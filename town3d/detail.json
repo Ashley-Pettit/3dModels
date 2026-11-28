@@ -167,6 +167,14 @@
       "size": 86.05158203,
       "file": "detail-wattle-court-5-v1.webp",
       "lo": "detail-wattle-court-5-v1-lo.webp"
+    },
+    {
+      "name": "detail-toorak-road-8-v1",
+      "x": -1102,
+      "z": -19,
+      "size": 80,
+      "file": "detail-toorak-road-8-v1.webp",
+      "lo": "detail-toorak-road-8-v1-lo.webp"
     }
   ]
 }
