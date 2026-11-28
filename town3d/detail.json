@@ -263,6 +263,14 @@
       "size": 107.56447754,
       "file": "detail-lavender-place-18-v1.webp",
       "lo": "detail-lavender-place-18-v1-lo.webp"
+    },
+    {
+      "name": "detail-glendale-court-24-v1",
+      "x": -1697.89688533,
+      "z": -704.67200224,
+      "size": 91.91873535,
+      "file": "detail-glendale-court-24-v1.webp",
+      "lo": "detail-glendale-court-24-v1-lo.webp"
     }
   ]
 }
