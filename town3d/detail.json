@@ -287,6 +287,14 @@
       "size": 97.78588867,
       "file": "detail-headland-way-11-v1.webp",
       "lo": "detail-headland-way-11-v1-lo.webp"
+    },
+    {
+      "name": "detail-wonthaggi-clinic-77-79-v1",
+      "x": -678,
+      "z": -1136,
+      "size": 88,
+      "file": "detail-wonthaggi-clinic-77-79-v1.webp",
+      "lo": "detail-wonthaggi-clinic-77-79-v1-lo.webp"
     }
   ]
 }
