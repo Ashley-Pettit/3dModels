@@ -319,6 +319,14 @@
       "size": 86.05158203,
       "file": "detail-florida-avenue-69-v1.webp",
       "lo": "detail-florida-avenue-69-v1-lo.webp"
+    },
+    {
+      "name": "detail-stanley-court-15-17-v1",
+      "x": 1009.15037109,
+      "z": -1098.31510742,
+      "size": 80.18442871,
+      "file": "detail-stanley-court-15-17-v1.webp",
+      "lo": "detail-stanley-court-15-17-v1-lo.webp"
     }
   ]
 }
