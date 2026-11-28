@@ -10330,6 +10330,7 @@ const handle = async (m, post) => {
     // 2 Hobson Place: clear the two seeded trunks within the observed house wings.
     if (inv) clearLatLon.push({ lat: -38.63495511, lon: 145.70650221, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63495736, lon: 145.70659695, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.64453095, lon: 145.69902276, r: 0.16 }); // 29 Paperbark Place: retire seeded slot 2705.
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.

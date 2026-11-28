@@ -183,6 +183,14 @@
       "size": 111.47591309,
       "file": "detail-blue-wren-way-1-v1.webp",
       "lo": "detail-blue-wren-way-1-v1-lo.webp"
+    },
+    {
+      "name": "detail-paperbark-place-29-v1",
+      "x": -2737,
+      "z": 800,
+      "size": 79,
+      "file": "detail-paperbark-place-29-v1.webp",
+      "lo": "detail-paperbark-place-29-v1-lo.webp"
     }
   ]
 }
