@@ -1883,6 +1883,7 @@ body.bsfly input, body.bsfly textarea, body.bsfly [contenteditable] { -webkit-us
 body.bsfly #bsFly, body.bsfly #bsTown, body.bsfly #bsTown * { touch-action: none; }
 body.bsfly input, body.bsfly textarea { -webkit-user-select: text !important; user-select: text !important; }  /* on foot, no Up and Down (Ash, 15 November 2026) */
 .bs-me input[type="range"] { height: 28px; padding: 0; background: none; accent-color: #ffd36b; }
+.bs-me-height { display: flex; align-items: center; gap: 10px; } .bs-me-height input { flex: 1; } .bs-me-height output { min-width: 3.2em; text-align: right; font-weight: 600; }
 .bs-me-time { display: flex; justify-content: space-between; align-items: baseline; }
 .bs-me-time output { font: 700 0.9rem var(--ui); }
 .bs-me ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; color: rgba(255, 255, 255, 0.86); font-size: 0.78rem; }
@@ -9626,10 +9627,12 @@ const handle = async (m, post) => {
       if (t < 1) { F.pos.x = beforeX + (F.pos.x - beforeX) * t; F.pos.z = beforeZ + (F.pos.z - beforeZ) * t;
         if (F.wv) F.wv = [0, 0]; F.stk = null; trafficBlocked = true; }
     }
-    // on foot, pushing to move for 0.8 s and gone less than 0.3 m: helped round what's in the way (bsUnstick)
+    // on foot, pushing to move for 0.35 s and gone less than 0.15 m: helped round what's in the way (bsUnstick). (It was 0.8 s and
+    // 0.3 m: you stood pressed against a pole or a corner for most of a second each time. Ash, 29 November 2026, "I struggle to get
+    // around objects")
     if (F.walk && !trafficBlocked) { const now = performance.now(), want = kb || go || Math.hypot(F.stick.x, F.stick.y) > 0.3;
       if (!want) F.stk = null; else if (!F.stk) F.stk = { t: now, x: F.pos.x, z: F.pos.z };
-      else if (now - F.stk.t > 800) { if (Math.hypot(F.pos.x - F.stk.x, F.pos.z - F.stk.z) < 0.3) bsUnstick(F, go ? go[0] : -sy * f + cy * r, go ? go[1] : -cy * f - sy * r); F.stk = { t: now, x: F.pos.x, z: F.pos.z }; } }
+      else if (now - F.stk.t > 350) { if (Math.hypot(F.pos.x - F.stk.x, F.pos.z - F.stk.z) < 0.15) bsUnstick(F, go ? go[0] : -sy * f + cy * r, go ? go[1] : -cy * f - sy * r); F.stk = { t: now, x: F.pos.x, z: F.pos.z }; } }
     // Sue's bread: on foot, Space (or Jump) jumps, rather than raising your eyes (Ash, 16 November 2026: "Make sues bread give me the
     // ability to jump rather than be big"); C and Down still lower them
     if (F.walk && (F.canJump || has("Space") || F.jumpH > 0)) { const want = has("Space") || F.jumpBtn; if (want && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = 7.2; F.jumpH = 0.001; } F.jumpWas = want;
@@ -11407,8 +11410,8 @@ const handle = async (m, post) => {
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
           m.setCoastalMist(T.coastalMist);
         }
-        const EYE = 2.4,  /* (Ash, 24 November 2026: "Starting height to 2.4"; 2.6 till then: Ash, 16 November 2026, "Set starting height to 2.6m") */ touch = matchMedia("(pointer: coarse)").matches;  // walking: your eyes 2.8 m up to start (Ash, 16 November 2026: "Set my start height to 2.8"; was 3), for a clear view over the cars and fences (Up and Down change it)
-        F.eye = EYE;
+        const EYE = townEyeHeight(),  /* (your height, from Settings: 1 to 2.4 m, 2.2 to start. Ash, 29 November 2026, "Add a btn in settings where the person can choose their height from 1m - 2.4m. Default to 2.2". It was 2.4: Ash, 24 November 2026, "Starting height to 2.4"; 2.6 till then) */ touch = matchMedia("(pointer: coarse)").matches;  // walking: your eyes 2.8 m up to start (Ash, 16 November 2026: "Set my start height to 2.8"; was 3), for a clear view over the cars and fences (Up and Down change it)
+        F.eye = townEyeHeight();
         // the ground, or the water over it: the sea and the inlet (Inverloch), or a flood that's on the map (Logan)
         // the ground: the model's, the water's, or a flat pad the app has laid (11 Norman Road's lot sits on one, a little above the
         // model's ground, so the helicopter behind it, you and anything else there stand on the lawn rather than sink into it)
@@ -11883,7 +11886,7 @@ const handle = async (m, post) => {
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
           esc: () => { if (!ask.hidden) { closeAsk(); return true; } if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
-          r: () => { T.tween = null; F.eye = EYE; if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
+          r: () => { T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         F.heightAt = () => F.pos.y - ground(); $("bsHeight").hidden = false;  // the height shown top left
@@ -25018,6 +25021,11 @@ const handle = async (m, post) => {
         label.append(slow, "Turn more slowly with the Look stick");
         st.append(el("span", "bs-me-lbl", "Walking controls"), label);
       } else st.hidden = true;  // phones always use Simple controls
+      // your height (Ash, 29 November 2026: "Add a btn in settings where the person can choose their height from 1m - 2.4m. Default to 2.2")
+      const ht = el("div", "bs-me-sec"), htIn = el("input"), htOut = el("output", "", townEyeHeight().toFixed(1) + " m"), htLbl = el("label", "bs-me-lbl", "Your height");
+      htIn.type = "range"; htIn.min = "1"; htIn.max = "2.4"; htIn.step = "0.1"; htIn.value = String(townEyeHeight()); htIn.id = "bsMeHeight"; htLbl.htmlFor = "bsMeHeight"; htOut.htmlFor = "bsMeHeight";
+      htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 2.2)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
+      const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow, el("p", "", "How tall you stand when you walk. Up and Down still change it as you go."));
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", "Play as");
       for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v === "builder") localStorage.setItem("an-player-role", "builder"); else localStorage.removeItem("an-player-role"); } catch {}
@@ -25122,7 +25130,7 @@ const handle = async (m, post) => {
         for (const g of A.gold) sec.append(btn(g, "bs-me-go"));
         if (A.news.length) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `New to check (${A.news.length})`)); for (const q of A.news) { const b = btn(q, "bs-me-newi"); b.append(el("small", "", q.what)); d.append(b); } sec.append(d); }
         return sec; };
-      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), you, st, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), you, st, ht, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
@@ -25302,6 +25310,8 @@ const handle = async (m, post) => {
   // T-rex fight music. Each cue loops for as long as its encounter is active. Inverloch's are Bangerz's placeholder score (#427);
   // Moorooka's is Ash's own song, "Loose in Moorooka" (Ash, 28 November 2026: "When fighting the trex In moorooka play my trex
   // moorooka song on loop"), mono at 24 kHz so it decodes to about 10 MB
+  // your height on foot (the eyes' height over the ground): Settings > Your height, 1 to 2.4 m, 2.2 to start (Ash, 29 November 2026)
+  function townEyeHeight() { let v = NaN; try { v = parseFloat(localStorage.getItem("an3d-height")); } catch {} return Number.isFinite(v) ? Math.min(2.4, Math.max(1, v)) : 2.2; }
   function townMusicDirector() {
     const tracks = {
       rex: "music/deckbuilder-boss-escalation-1.mp3",
@@ -30366,6 +30376,13 @@ const handle = async (m, post) => {
             else if (inIt && rexAway && rex.live) { rexAway = false; rexSend(["join", rexFid, String(playerName() || "").slice(0, 16)], rexHost); } }
           else if (rex.live && !rexTarget() && !(rexOut && !rexGhost)) { if (rexOut || [...rexGuests.values()].some(g => g.out)) rexLost(); else rexOver("🦖 The T-rex lost interest and stomped off. Get back in the hotrod to take it on again."); }
           if (rex) rexTick(dt); if (rex) rexSync(false); }
+        // (Inverloch's T-rex and Mumma fight music, from the beta: Ash, 29 November 2026, "Merge beta into prod but flag that music has high
+        // risk for the joystick bug". Each cue downloads and decodes its song when it starts, mid-fight: if the stick drops in an
+        // Inverloch fight, take this out first)
+        if (place === "inv") {
+          const playing = rex?.live && rex.st !== "dead" && stillIn();
+          snd.music(playing ? (rex.mum ? "mumma" : "rex") : null);
+        }
         if (place === "moo") snd.music(rex?.live && rex.st !== "dead" && stillIn() ? "moo" : null);  // ("Loose in Moorooka", on loop)
         if (fb || fbP) fbTick(dt);
         const noSpud = !(rex && rex.live && fighting() && !rex.nuke); if (spudBtn.hidden !== noSpud) spudBtn.hidden = noSpud;
@@ -30615,9 +30632,20 @@ const handle = async (m, post) => {
           const t = trafficTravel(x, z, h);
           if (t < 1) { x = car.x + (x - car.x) * t; z = car.z + (z - car.z) * t; h = car.h + wrap(h - car.h) * t;
             bump = Math.abs(car.v); car.v = 0; }
-          if (!civicStep(x, z, h)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
-          if (inside(x, z) && (fits(SHAPE, x, z, h) || !fits(SHAPE, car.x, car.z, car.h))) { car.x = x; car.z = z; car.h = h; car.dir = d; }  // (a car parked inside a building's outline can still drive out)
-          else { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; } }
+          const free = (x, z, h) => civicStep(x, z, h) && inside(x, z) && (fits(SHAPE, x, z, h) || !fits(SHAPE, car.x, car.z, car.h));  // (a car parked inside a building's outline can still drive out)
+          if (free(x, z, h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
+          // Glancing off something, not stopping dead: the same step turned 15 to 60 degrees either way, a little shorter, and the car
+          // carries on along the wall, pole or kerb with most of its speed, nosing round to follow it. Only head-on does it stop.
+          // (Ash, 29 November 2026: "Look into collision, I keep getting stuck in places, I struggle to get around objects")
+          const L = Math.hypot(x - car.x, z - car.z); let went = false;
+          if (L > 1e-4 && !car.flip) for (const a of [0.26, -0.26, 0.52, -0.52, 0.79, -0.79, 1.05, -1.05]) {
+            const dd = d + (car.v >= 0 ? a : -a), k = Math.cos(a), x2 = car.x + Math.sin(dd) * car.v * st * k, z2 = car.z + Math.cos(dd) * car.v * st * k;
+            const h2 = car.h + wrap(dd - d) * 0.35 + wrap(h - car.h);  // (nosing round to follow it)
+            if (trafficTravel(x2, z2, h2) < 1) continue;
+            const hh = free(x2, z2, h2) ? h2 : free(x2, z2, car.h) ? car.h : null; if (hh == null) continue;
+            car.x = x2; car.z = z2; car.h = hh; car.dir = dd; car.v *= 0.97 * k + 0.03; if (Math.abs(a) > 0.6) bump = Math.max(bump, Math.abs(car.v) * 0.3); went = true; break; }
+          if (went) continue;
+          bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
         if (bump > 1.5) snd.thud(Math.min(1.6, 0.4 + bump / 14));
         const now = performance.now();
         let signal = 0;
@@ -31816,10 +31844,6 @@ const handle = async (m, post) => {
       let path = 0, push = 0; for (let i = 1; i < un.trail.length; i++) { const a = un.trail[i - 1], b = un.trail[i]; path += Math.hypot(b[1] - a[1], b[2] - a[2]); push += b[3]; }
       const still = now - un.trail[0][0] > UN_WIN - 150 && push >= (un.trail.length - 1) * 0.85 && path < 2.5 && !car.boat && !car.trick && !car.flip;
       const show = un.at ? Math.hypot(car.x - un.at[0], car.z - un.at[1]) < 12 && now - un.at[2] < 20000 : still && !!T.roadsAll;
-      if (place === "inv" && !gaveClearanceHint && show && still && hit && !auto && Math.abs(thr) > 0.4) {
-        gaveClearanceHint = true;
-        toast(thr > 0 ? "Reverse straight back to make room, then steer." : "Pull straight forward to make room, then steer.", 3500, true);
-      }
       if (show && !un.at) un.at = [car.x, car.z, now]; else if (!show) un.at = null;
       if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } else if (show && now - un.placed > 500) { un.placed = now; unPlace(); } };
     const recover = () => { if (C.canUnstickWalk()) { recoverWalk(); return; } const roads = T.roadsAll; if (veh !== "car" || !car || !roads) return;
@@ -31851,6 +31875,7 @@ const handle = async (m, post) => {
     let unDown = 0; unBtn.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; e.preventDefault(); unDown = performance.now(); unBtn.onclick(e); });
     { const tap = unBtn.onclick; unBtn.onclick = e => { if (e.type === "click" && performance.now() - unDown < 800) return; tap(e); }; }
     C.unstick = () => { if (!C.canUnstickWalk() && (veh !== "car" || unBtn.hidden)) return false; recover(); return true; };
+    C.carPoke = f => veh === "car" && car ? f(car) : null;  // (for checking: place the car you're driving)
     C.unTest = () => { if (car) un.at = [car.x, car.z, performance.now()]; };  // (for tests: shows Unstick as if the car were stuck)
     // ---- powers for the one along for the ride (Ash, 16 November 2026: "Whilst someone else is driving as the passenger give me access
     // to a boost with charge to power up my teammates car or plane with a tiny extra of 2kmph plus a 50% of a normal boost; the ability
