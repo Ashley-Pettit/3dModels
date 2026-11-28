@@ -151,6 +151,14 @@
       "size": 111.47591309,
       "file": "detail-tamara-crescent-81-83-v1.webp",
       "lo": "detail-tamara-crescent-81-83-v1-lo.webp"
+    },
+    {
+      "name": "detail-shellback-lane-vacant-lot-v1",
+      "x": 1869.66619141,
+      "z": -856.40572159,
+      "size": 82.14014648,
+      "file": "detail-shellback-lane-vacant-lot-v1.webp",
+      "lo": "detail-shellback-lane-vacant-lot-v1-lo.webp"
     }
   ]
 }
