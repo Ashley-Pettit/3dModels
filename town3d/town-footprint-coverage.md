@@ -160,3 +160,9 @@ The main house uses [Microsoft Global ML Building Footprints](https://github.com
 A 0.65 m eaves inset yields a 300 m² one-storey wall approximation. A 0.16 m centre mask retires the seeded house at slot 3725. The neighbouring slot 3723 and both existing driveway alignments remain. The roof and façade use the native approximation. The covered deck and secondary shed await a clear outline.
 
 The exact old slab fits beneath the new walls, and its baked shadow extends outside. The local lossless patch trims that exposed shadow while preserving the western garage forecourt, both drives, roadway and path colours, and the ground outside the active lot. One nearby detail crop transfers 2,572 bytes standard or 850 bytes low resolution.
+
+## Main house at 10 Jazmine Court
+
+The [13 May 2025 Esri World Imagery aerial](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70481038,-38.63570137&level=19) corroborates the [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) outline `microsoft-311223133-cb535774fcbd8f06` on active Vicmap Property parcel `124898018` (© State of Victoria, CC BY 4.0). The [selling agent’s December 2021 archive](https://www.ratemyagent.com.au/property/10-jazmine-court-inverloch-vic-3996-162mo) describes a main home with an attached garage and workshop. The small detached garden shed has no confirmed perimeter here.
+
+The model uses a 348 m² one-storey envelope inset by 1 m from the 438 m² eaves polygon. The source aerial shows a dark hipped roof. Its profile, colour and façade use the renderer’s existing estimates. The western service approach, nearby footpaths, neighbouring shells, seeded vegetation and ground are preserved.
