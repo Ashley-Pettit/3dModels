@@ -11007,6 +11007,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63820036, lon: 145.72088111, r: 0.16 }); // 4 Western Street: the verified garage contains seed 40164.
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
+    if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
     if (inv) clearPolygons.push({ latLon: invScrewCreekMask(), roads: true });
     // Hide only the two seeded trunks within the mapped dwelling off Ullathornes Road.
     if (inv) for (const [lat, lon] of [[-38.62886999, 145.71068840], [-38.62885648, 145.71075156]]) clearLatLon.push({ lat, lon, r: 0.16 });
@@ -11184,6 +11185,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invIndustrialEstateSign(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
+        if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
@@ -22140,6 +22142,63 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .88 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 4 Stanley Court. The pale west approach remains open beside the dated hip-roof return.
+  function invStanleyCourt4(T, model, THREE) {
+    const [x0,z0,cos,sin] = [1050.08289665,-951.08187682,0.977617,-0.21039248];
+    const walls = [[21.06,1.66],
+      [1.01,1.66],
+      [1.01,7.16],
+      [7.94,7.16],
+      [7.94,18.62],
+      [21.06,18.62]];
+    const eaves = [[21.6,1.12],
+      [7.4,1.12],
+      [0.47,1.12],
+      [0.47,7.7],
+      [7.4,7.7],
+      [7.4,19.16],
+      [21.6,19.16],
+      [21.6,7.7]], hips = [[[14.5,12.06,2.059],[7.4,7.7,0.0],[7.4,19.16,0.0]],
+      [[7.4,7.7,0.0],[14.5,8.22,2.059],[10.69,4.41,0.9541]],
+      [[14.5,12.06,2.059],[14.5,8.22,2.059],[7.4,7.7,0.0]],
+      [[14.5,8.22,2.059],[21.6,19.16,0.0],[21.6,1.12,0.0]],
+      [[14.5,8.22,2.059],[14.5,12.06,2.059],[21.6,19.16,0.0]],
+      [[18.31,4.41,0.9541],[21.6,1.12,0.0],[7.4,1.12,0.0]],
+      [[10.69,4.41,0.9541],[14.5,8.22,2.059],[18.31,4.41,0.9541]],
+      [[18.31,4.41,0.9541],[7.4,1.12,0.0],[10.69,4.41,0.9541]],
+      [[7.4,19.16,0.0],[21.6,19.16,0.0],[14.5,12.06,2.059]],
+      [[3.76,4.41,0.9541],[0.47,1.12,0.0],[0.47,7.7,0.0]],
+      [[7.4,1.12,0.0],[3.76,4.41,0.9541],[10.69,4.41,0.9541]],
+      [[3.76,4.41,0.9541],[7.4,1.12,0.0],[0.47,1.12,0.0]],
+      [[7.4,7.7,0.0],[10.69,4.41,0.9541],[3.76,4.41,0.9541]],
+      [[3.76,4.41,0.9541],[0.47,7.7,0.0],[7.4,7.7,0.0]]];
+    const positions = [], colours = [];
+    const render = new THREE.Color(0xb3a694), roof = new THREE.Color(0x6f605a);
+    const fascia = new THREE.Color(0x86786b);
+    const offset = ([u,v]) => [u*cos+v*sin,u*sin-v*cos];
+    const world = p => { const [x,z] = offset(p); return [x+x0,z+z0]; };
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const ground = p => model.groundAt(...world(p));
+    const tri = (a,b,c,paint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colours.push(paint.r,paint.g,paint.b);
+    };
+    const quad = (a,b,c,d,paint) => { tri(a,b,c,paint); tri(a,c,d,paint); };
+    const top = Math.max(...walls.map(ground))+2.67;
+    walls.forEach((a,i) => {
+      const b=walls[(i+1)%walls.length];
+      quad(point(a,ground(a)-.12),point(b,ground(b)-.12),point(b,top+.02),point(a,top+.02),render);
+    });
+    hips.forEach(face => tri(...face.map(p => point(p,top+p[2])),roof));
+    eaves.forEach((p,i) => {
+      const q=eaves[(i+1)%eaves.length];
+      quad(point(p,top-.115),point(q,top-.115),point(q,top),point(p,top),fascia);
+    });
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
+    (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
   }
 
   function invWestJettyParts(model, THREE) {
