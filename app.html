@@ -9824,7 +9824,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model.js?v=51", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=81", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
@@ -10030,6 +10030,7 @@ const handle = async (m, post) => {
         const fn = ck.split(":")[0];
         if (staged) replacements.get(H)[fn](...a); else try { H.real[fn](...a); } catch {}
       }
+      T.glade?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -11272,6 +11273,8 @@ const handle = async (m, post) => {
     // The verified vacant lot at 8 Mangrove Drive has one seeded house centre.
     if (inv) clearLatLon.push({ lat: -38.63238774, lon: 145.70474504, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
+    // Retire the one trunk planted inside the primary residence at 26 Glendale Court.
+    if (inv) clearLatLon.push({ lat: -38.63129548, lon: 145.71113917, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64395442, lon: 145.70520730, r: 0.16 }); // 2 Miriam Court: replace the seeded trunk inside the main wall.
     if (inv) clearLatLon.push({ lat: -38.63257241, lon: 145.70701615, r: 0.16 }); // 2 Somerset Place: replace shell 1671 that extends into No. 4.
     if (inv) clearLatLon.push({ lat: -38.63717341, lon: 145.71014287, r: 0.16 }); // 67 Florida Avenue: replace the displaced house (209).
@@ -11341,7 +11344,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.631378809, lon: 145.706080141, r: .16 }); // Superseded rear shed at 9 Albatross Drive.
     if (inv) clearLatLon.push({ lat: -38.63477720, lon: 145.72454187, r: 0.16 }); // 25 Sandy Mount Avenue: seeded trunk 38442 inside the surveyed roof.
     // Moorooka's bridges (town.json's roads marked as one): their decks, so a car drives over them, not down through them into the creek.
-    if (inv) clearLatLon.push({ lat: -38.63166933, lon: 145.72236838, r: 0.16 }); // 6 Banksia Place: the roof contains seeded trunk 35390.
     // The deck is as the model draws it (moorooka-model.js ?v=79): straight from one end's ground to the other's, a metre's hump in the
     // middle, and 0.6 m up, coming up from the road over its first and last 8 m. Under a bridge (a road under an overpass) you stay down:
     // the deck only counts for something no more than 2.5 m under it (T.deckY: the car's height now), or, on foot, for a deck within 3 m
@@ -11366,19 +11368,22 @@ const handle = async (m, post) => {
             if (T.deckY != null ? T.deckY > y - 2.5 : y - m.groundAt(x, z) < 3) { if (best == null || y > best) best = y; } } }
         return best; };
       T.decks = L; }).catch(() => {});
-    // Retire the one trunk planted inside the primary residence at 26 Glendale Court.
-    if (inv) clearLatLon.push({ lat: -38.63129548, lon: 145.71113917, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.63166933, lon: 145.72236838, r: 0.16 }); // 6 Banksia Place: the roof contains seeded trunk 35390.
+    const glade = inv ? import(new URL("glade-soundshell.mjs", new URL(cfg.assets, document.baseURI)))
+      .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
+      .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
     // 5 McGregor Court: remove only the generated trunks under the main roof.
     if (inv) for (const [lat, lon] of [
       [-38.64311214, 145.70796364],
       [-38.64313692, 145.70809859],
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
-    townModelLoad(cfg).then(lib => {
+    Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.7432936, r: 0.16 }); // Seeded trunk 33464.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.74337399, r: 0.16 }); // Seeded trunk 33465.
       if (T.dead) return;
+      if (gladeAsset) clearLatLon.push(...gladeAsset.clearings);
       // Clear only the two seeded trunks within the main roof at 10 Artisan Way.
       if (inv) for (const [lat, lon] of [
         [-38.63754726, 145.70572986],
@@ -11417,6 +11422,7 @@ const handle = async (m, post) => {
           if (LIFT && x > LIFT[0] && x < LIFT[2] && z > LIFT[1] && z < LIFT[3]) g += LIFT[4];
           if (T.pads) { const g0 = g; for (const P of T.pads) g = Math.max(g, padGround(P, x, z, g0)); }
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
+          if (T.glade) g = T.glade.heightAt(T.pair.cur, x, z, g);
           if (T.bal6) g = T.bal6.top(x, z, g);  // number 6's floor, decks and stairs, where you can step up onto them
           return g; };
         ground.bed = bed;
@@ -11432,6 +11438,13 @@ const handle = async (m, post) => {
 
         // the town centre round the Rotary clock and number 11 Norman Road, stood in the model where they really are
         let mine = []; if (inv) try { mine = townModelGuests(T, m); } catch (e) { console.warn("Town model: the town centre and Norman Road couldn't be added", e); }
+        if (gladeAsset && m.addParts) try {
+          const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+          const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
+          layout.install(T.pair.cur);
+          T.glade = layout;
+          mine.push(...layout.jumps);
+        } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossShed9(T, m, BS.B.THREE);
         if (inv) {
@@ -19016,6 +19029,9 @@ const handle = async (m, post) => {
     // Leave the timber seams inside the connector, clear of the taller shared path at the join.
     joints([-70.95,-199.37, -55.99,-184.5], 1.64, 0.15, 0.27, 0x79654e, 1.4);
 
+    // The Soundshell (T.glade, #426) stands on this same mapped roof. Where it is installed, the open picnic shelter that #391 drew
+    // in its place is left out (its gable and posts came through the shell); the path seams above stay.
+    if (T.glade) { m.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours), matrix, roughness: 0.97, onGround: true }]); return; }
     const [[ax, az], [bx, bz], [cx, cz], [dx, dz]] = INV_GLADE_SHELTER.map(([lat, lon]) => m.fromLatLon(lat, lon));
     const x = (ax + bx + cx + dx) / 4, z = (az + bz + cz + dz) / 4;
     const width = Math.hypot(bx - ax, bz - az), depth = Math.hypot(dx - ax, dz - az);
@@ -24089,7 +24105,7 @@ const handle = async (m, post) => {
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
         { x: -237.2, z: -375.5, h: Math.PI, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, on the lawn by The Hub. Get in if you dare" }],
       more: { planes: [{ x: -1602.1, z: 422, h: 2.6, heli: true, name: "The helicopter", at: "behind 11 Norman Road", what: "On the grass behind 11 Norman Road" }], cars: [{ x: -206.731, z: -348.385, h: -1.683, bus: true, hide: [[-203.77, -345.76]], name: "The bus", what: "In A'Beckett Street, at the kerb across the road from The Hub" }] },
-      roam: [[-278, -562], [627, -1086], [-108, -190], [22, -143], [-1585, 1221], [575, 1066]] },
+      roam: [[-278, -562], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]] },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
       cars: [{ x: 5816.2, z: -13302.9, h: 1.94, spare: true, name: "The red car", what: "On the lawn out the front of the council, by the plane" }, { x: 5788.7, z: -13204.6, h: 3.63, gold: true, name: "The golden car", what: "In the car park behind the council. A fifth faster than the red one" },
         // Logan's potato hotrod and its T-rex (Ash, 27 November 2026: "start working on adding the boss fight to Logan. Make sure multiplayer
@@ -25338,7 +25354,7 @@ const handle = async (m, post) => {
       });
     };
   }
-  function townSound(weather) {
+  function townSound(inverloch) {
     let ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {};
     const setMusic = townMusicDirector();
     const ctx = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -25357,7 +25373,7 @@ const handle = async (m, post) => {
     for (const ev of ["touchend", "pointerup", "keydown"]) document.addEventListener(ev, touched, { capture: true, passive: true });
     window.addEventListener("pageshow", back); window.addEventListener("focus", back);
     // A walking player can hear weather after the first town interaction, even before starting a vehicle.
-    const gestures = weather ? new AbortController() : null;
+    const gestures = inverloch ? new AbortController() : null;
     if (gestures) {
       const unlock = () => { if (vol > 0 && ctx()?.state === "running") gestures.abort(); };
       for (const type of ["pointerup", "keydown"]) document.addEventListener(type, unlock, { passive: true, signal: gestures.signal });
@@ -25370,7 +25386,6 @@ const handle = async (m, post) => {
       if (note) { const o = a.createOscillator(), og = a.createGain(); o.type = "sine"; o.frequency.setValueAtTime(note, t); o.frequency.exponentialRampToValueAtTime(note * 0.55, t + len);
         og.gain.setValueAtTime(loud * 1.4, t); og.gain.exponentialRampToValueAtTime(0.001, t + len); o.connect(og); og.connect(master); o.start(t); o.stop(t + len + 0.02); } };
     return {
-      music(cue) { setMusic?.(cue, vol > 0 && !hush ? ac : null, master); },
       // (the helicopter and the plane each have their own sound: Ash, 15 November 2026: "Add sounds to the heli and plane and animal".
       // A helicopter: a low turbine, a whine over it, and the rotor's whop-whop chopping the lot and the air it pushes, four to
       // seven times a second. A plane: a propeller's buzz on its engine, and its rush of air, louder than a car's)
@@ -25391,6 +25406,7 @@ const handle = async (m, post) => {
         to(eng.wf.frequency, (eng.heli ? 350 : 450) + 1500 * Math.min(1, speed / 70)); to(eng.wg.gain, eng.heli ? 0.03 + 0.045 * rev : Math.min(0.19, (speed / 45) ** 2 * 0.065) * (eng.plane ? 1.4 : 1) + (boost ? 0.055 : 0));
         to(eng.sg.gain, skid * 0.1, 0.03); },
       level(v) { vol = v; if (master) master.gain.value = 0.9 * v; },
+      music(cue) { setMusic?.(cue, vol > 0 && !hush ? ac : null, master); },
       // Preload the compressed lines for this fight and decode one at a time for playback.
       voiceLoad(set, keys) { for (const k of keys) { const id = set + "/" + k; if (vbuf[id]) continue; vbuf[id] = fetch(TOWN3D + "voice/" + id + ".mp3").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } },
       voice(set, key) { if (!vol) return; const a = ctx(), id = set + "/" + key; if (!a) return; this.voiceLoad(set, [key]);
