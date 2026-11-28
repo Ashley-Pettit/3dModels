@@ -311,6 +311,14 @@
       "size": 97.78588867,
       "file": "detail-bayview-avenue-113-115-v1.webp",
       "lo": "detail-bayview-avenue-113-115-v1-lo.webp"
+    },
+    {
+      "name": "detail-florida-avenue-69-v1",
+      "x": -1756.23456055,
+      "z": -140.77902273,
+      "size": 86.05158203,
+      "file": "detail-florida-avenue-69-v1.webp",
+      "lo": "detail-florida-avenue-69-v1-lo.webp"
     }
   ]
 }
