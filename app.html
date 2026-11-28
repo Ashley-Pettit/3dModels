@@ -10168,6 +10168,11 @@ const handle = async (m, post) => {
       [-38.62833174, 145.71566991], [-38.62834526, 145.71591683], [-38.62839030, 145.71604316],
       [-38.62846011, 145.71606039]
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) { // 3 Radiata Place: retire the seeded house and the trunk inside the traced roof.
+      for (const [lat, lon] of [[-38.64296576, 145.69729718], [-38.64307611, 145.69733450]]) {
+        clearLatLon.push({ lat, lon, r: 0.16 });
+      }
+    }
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     // the model's power poles that land in a road (each is set out beside its own street, so where another street runs past, one can stand
     // in it): taken out, so none stands in the road. Seven in the detail round the town centre, one right in the middle of A'Beckett
