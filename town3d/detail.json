@@ -207,6 +207,14 @@
       "size": 132.98880859,
       "file": "detail-estuary-view-15-v1.webp",
       "lo": "detail-estuary-view-15-v1-lo.webp"
+    },
+    {
+      "name": "detail-queenscliff-drive-19-v1",
+      "x": -2168.89101074,
+      "z": -423.59247559,
+      "size": 105.60875977,
+      "file": "detail-queenscliff-drive-19-v1.webp",
+      "lo": "detail-queenscliff-drive-19-v1-lo.webp"
     }
   ]
 }
