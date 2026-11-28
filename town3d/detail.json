@@ -119,6 +119,14 @@
       "size": 105.60875977,
       "file": "detail-albatross-drive-16-v1.webp",
       "lo": "detail-albatross-drive-16-v1-lo.webp"
+    },
+    {
+      "name": "detail-nesci-court-9-v1",
+      "x": -1724.94307617,
+      "z": -1063.66372727,
+      "size": 113.43163086,
+      "file": "detail-nesci-court-9-v1.webp",
+      "lo": "detail-nesci-court-9-v1-lo.webp"
     }
   ]
 }
