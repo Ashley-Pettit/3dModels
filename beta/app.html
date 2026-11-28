@@ -11310,6 +11310,7 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.63297328, 145.70687546], [-38.63291923, 145.70699318]])
       clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63196885, lon: 145.73880880, r: 0.16 }); // 109 Bayview Avenue: tree seed 35741 inside the measured house.
+    if (inv) clearLatLon.push({ lat: -38.639146232, lon: 145.716465224, r: .16 }); // False shell on the Ayr Creek bank near 26 Beacon Court.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) clearLatLon.push({ lat: -38.63749321, lon: 145.70811007, r: 0.16 }); // 56 Tamara Crescent: remove the generated block at the open deck.
     if (inv) clearLatLon.push({ lat: -38.63820036, lon: 145.72088111, r: 0.16 }); // 4 Western Street: the verified garage contains seed 40164.
