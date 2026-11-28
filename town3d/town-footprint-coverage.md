@@ -152,3 +152,11 @@ The one-storey main house uses the [Microsoft Global ML Building Footprints](htt
 A 0.85 m inset of the roof yields a 215 m² main wall outline. The roof profile, walls and single-storey height use the existing native house treatment. The western roof group remains pending an exterior view or plan that distinguishes its enclosed workshop from its open carport. Two 0.16 m centre masks retire procedural slots `3659` and `3663` and their collision.
 
 The original painter replaces those two slabs and their contact shadows with contact paint under the reconstructed house. The parcel-clipped detail preserves the western roof area, the existing roads and five nearby painted approach corridors. The shared ground atlases stay in use, with one nearby lossless crop at 9,108 bytes standard or 7,296 bytes low.
+
+## 16–18 Jazmine Court house
+
+The main house uses [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) outline microsoft-311223133-3cd95539cb7fe61a from the November 2026 Australia release. The [13 May 2025 Vantor aerial](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70487496,-38.63525576&level=20), scene 6072283, and the [March 2025 selling-agent gallery](https://soho.com.au/properties/sold/16-18-jazmine-court-inverloch-vic-3996-australia) corroborate the house and garage approach. The outline lies within [Vicmap Property](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon-with-parcel-detail) parcel PFI 124897994. Vicmap data is © State of Victoria, CC BY 4.0.
+
+A 0.65 m eaves inset yields a 300 m² one-storey wall approximation. A 0.16 m centre mask retires the seeded house at slot 3725. The neighbouring slot 3723 and both existing driveway alignments remain. The roof and façade use the native approximation. The covered deck and secondary shed await a clear outline.
+
+The exact old slab fits beneath the new walls, and its baked shadow extends outside. The local lossless patch trims that exposed shadow while preserving the western garage forecourt, both drives, roadway and path colours, and the ground outside the active lot. One nearby detail crop transfers 2,572 bytes standard or 850 bytes low resolution.
