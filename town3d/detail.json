@@ -247,6 +247,14 @@
       "size": 79,
       "file": "detail-piper-place-13-v1.webp",
       "lo": "detail-piper-place-13-v1-lo.webp"
+    },
+    {
+      "name": "detail-ullathornes-road-27-v1",
+      "x": -1979.18638672,
+      "z": -384.47812012,
+      "size": 105.60875977,
+      "file": "detail-ullathornes-road-27-v1.webp",
+      "lo": "detail-ullathornes-road-27-v1-lo.webp"
     }
   ]
 }
