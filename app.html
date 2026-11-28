@@ -1461,11 +1461,15 @@ body.bsdizzy #bsTown canvas { animation: bsDizzy 0.8s ease-in-out infinite; }
 .bs-boss-me .bs-boss-bar i { background: linear-gradient(90deg, #c58c47, #ffd23a); }
 .bs-boss.rage > .bs-boss-bar i { animation: bsRage 0.45s infinite alternate; }
 .bs-boss.hurt .bs-boss-me { animation: bsHurt 0.45s; }
-.bs-boss-call { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; white-space: nowrap; font: 900 clamp(1.6rem, 7vw, 3rem) var(--ui); letter-spacing: 0.04em; color: #ffd23a; text-shadow: 0 3px 0 #7a1a0c, 0 6px 22px rgba(0, 0, 0, 0.6); }
+.bs-boss-call { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; white-space: normal; width: max-content; max-width: min(92vw, 30rem); text-align: center; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; font: 900 clamp(1.6rem, 7vw, 3rem) var(--ui); letter-spacing: 0.04em; color: #ffd23a; text-shadow: 0 3px 0 #7a1a0c, 0 6px 22px rgba(0, 0, 0, 0.6); }
 /* a phone on its side (a short screen): the big words and FIRE below the boss bars, between the sticks; the messages smaller and narrower,
    clear of the buttons beside the Look stick (Ash, 27 November 2026: "Do a mobile ui ux check of the gameplay inc button layouts") */
 @media (max-height: 500px) { .bs-boss-call { top: 52%; font-size: clamp(1.4rem, 6vh, 2.2rem); } .bs-nuke-btn { top: 60%; min-height: 54px; font-size: 1.05rem; }
   body.bsfly.bsboss .toast { max-width: min(400px, 48vw); padding: 8px 12px; font-size: 0.78rem; } }
+/* (the longer calls wrap onto a second or third line, a little smaller, rather than running off a phone's screen: Ash, 29 November 2026,
+   "Fix the red messages. They go off the mobile screen and need to wrap") */
+.bs-boss-call.long { font-size: clamp(1.25rem, 5.4vw, 2.3rem); letter-spacing: 0.02em; }
+@media (max-height: 500px) { .bs-boss-call { max-width: min(80vw, 34rem); } .bs-boss-call.long { font-size: clamp(1.1rem, 4.6vh, 1.7rem); } }
 .bs-boss-call.bad { color: #ff5a3c; text-shadow: 0 3px 0 #3a0806, 0 6px 22px rgba(0, 0, 0, 0.6); }
 .bs-boss-call.pop { animation: bsPop 0.35s ease-out; }
 @keyframes bsRage { to { filter: brightness(1.7); } }
@@ -29293,7 +29297,7 @@ const handle = async (m, post) => {
       rexHud.innerHTML = '<div class="bs-boss-name"><b></b><span></span><button type="button" class="bs-boss-inv">Seek help</button></div><div class="bs-boss-bar"><i></i></div><div class="bs-boss-me"><b></b><div class="bs-boss-bar"><i></i></div><small class="bs-boss-spd"></small></div><div class="bs-boss-nuke" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#5c3a00" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-nuke bs-boss-pack" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#0b4d2c" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-ghost" hidden>👻 You’re out until the others win, or everyone’s out</div>';
       const ib = rexHud.querySelector(".bs-boss-inv"); ib.setAttribute("aria-label", "Seek help: send friends a link to join the T-rex fight"); /* (was Invite: Ash, 27 November 2026, "Change invite to seek help") */ ib.onclick = () => { rexInvite(); ib.blur(); };
       rexCall = document.createElement("div"); rexCall.className = "bs-boss-call"; rexCall.hidden = true; rexCall.setAttribute("aria-hidden", "true"); $("bsFly")?.append(rexHud, rexCall); };
-    let callT = 0; const rexSay = (text, ms = 1800, bad = false) => { rexHudMake(); rexCall.textContent = text; rexCall.classList.toggle("bad", bad); rexCall.hidden = false; rexCall.classList.remove("pop"); void rexCall.offsetWidth; rexCall.classList.add("pop"); clearTimeout(callT); callT = setTimeout(() => { rexCall.hidden = true; }, ms); };
+    let callT = 0; const rexSay = (text, ms = 1800, bad = false) => { rexHudMake(); rexCall.textContent = text; rexCall.classList.toggle("bad", bad); rexCall.classList.toggle("long", String(text).length > 16); rexCall.hidden = false; rexCall.classList.remove("pop"); void rexCall.offsetWidth; rexCall.classList.add("pop"); clearTimeout(callT); callT = setTimeout(() => { rexCall.hidden = true; }, ms); };
     // how many are fighting it: the host counts itself and the friends still in; a friend hears it from the host
     const rexCount = () => rexRole === "host" ? (stillIn() ? 1 : 0) + [...rexGuests.values()].filter(g => !g.out).length : rex?.n || 1;
     let hudK = ""; const rexHudShow = () => { rexHudMake(); const on = !!rex && rex.live && !!rexRole, n = on ? rexCount() : 0, k = on ? [Math.ceil(rex.hp), Math.ceil(rex.maxHp), Math.ceil(rex.me), rex.phase, rex.st, n, rexOut, rexGhost, !!car?.hotrod, rex.mum, rex.nuke, !!rex.choppa, veh, !!rex.fixing, raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0, rex.wings || 0, packWay(), rex.hitsAll || 0].join() : "";
