@@ -239,6 +239,14 @@
       "size": 76.27299316,
       "file": "detail-townsend-bluff-henderson-5044-v1.webp",
       "lo": "detail-townsend-bluff-henderson-5044-v1-lo.webp"
+    },
+    {
+      "name": "detail-piper-place-13-v1",
+      "x": 2318,
+      "z": -643,
+      "size": 79,
+      "file": "detail-piper-place-13-v1.webp",
+      "lo": "detail-piper-place-13-v1-lo.webp"
     }
   ]
 }
