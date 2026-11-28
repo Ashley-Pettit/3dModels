@@ -231,6 +231,14 @@
       "size": 94,
       "file": "detail-beachcomber-drive-2-v2.webp",
       "lo": "detail-beachcomber-drive-2-v2-lo.webp"
+    },
+    {
+      "name": "detail-townsend-bluff-henderson-5044-v1",
+      "x": 2541.47289616,
+      "z": -616.44449642,
+      "size": 76.27299316,
+      "file": "detail-townsend-bluff-henderson-5044-v1.webp",
+      "lo": "detail-townsend-bluff-henderson-5044-v1-lo.webp"
     }
   ]
 }
