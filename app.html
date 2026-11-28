@@ -10185,6 +10185,8 @@ const handle = async (m, post) => {
       [-38.632673755, 145.745406790],
       [-38.632624209, 145.745699651],
     ]) clearLatLon.push({ lat, lon, r: 0.25 });
+    // The verified vacant lot at 10 Bennison Way has one seeded house centre.
+    if (inv) clearLatLon.push({ lat: -38.63008161, lon: 145.75162004, r: 0.16 });
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
