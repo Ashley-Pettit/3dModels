@@ -223,6 +223,14 @@
       "size": 86.05158203,
       "file": "detail-boobialla-terrace-13-v1.webp",
       "lo": "detail-boobialla-terrace-13-v1-lo.webp"
+    },
+    {
+      "name": "detail-beachcomber-drive-2-v2",
+      "x": -2360,
+      "z": 213,
+      "size": 94,
+      "file": "detail-beachcomber-drive-2-v2.webp",
+      "lo": "detail-beachcomber-drive-2-v2-lo.webp"
     }
   ]
 }
