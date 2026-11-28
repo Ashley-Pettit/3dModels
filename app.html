@@ -10199,6 +10199,11 @@ const handle = async (m, post) => {
       [-38.64381705, 145.69974917],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63718242, lon: 145.71780894, r: 0.16 }); // 8 Toorak Road: retire displaced slot 4047.
+    // 1 Blue Wren Way replaces the seeded house and clears one tree from the verified garage apron.
+    if (inv) for (const [lat, lon] of [
+      [-38.63043519, 145.70900588],
+      [-38.63040816, 145.70922122],
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     // the model's power poles that land in a road (each is set out beside its own street, so where another street runs past, one can stand
