@@ -343,6 +343,14 @@
       "size": 113.43163086,
       "file": "detail-cashin-street-49-v1.webp",
       "lo": "detail-cashin-street-49-v1-lo.webp"
+    },
+    {
+      "name": "detail-toorak-road-18-v1",
+      "x": -1200.81071289,
+      "z": -50.83686932,
+      "size": 97.78588867,
+      "file": "detail-toorak-road-18-v1.webp",
+      "lo": "detail-toorak-road-18-v1-lo.webp"
     }
   ]
 }
