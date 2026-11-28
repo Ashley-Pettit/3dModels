@@ -11525,6 +11525,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
+        if (inv && m.addParts) invPhillipStreet10(T, m, BS.B.THREE);
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
@@ -31999,6 +32000,69 @@ const handle = async (m, post) => {
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); } catch {} };
     return C;
   }
+  // 10 Phillip Street. Fit the witnessed rear house alone and leave the screened frontage in place.
+  function invPhillipStreet10(T, model, THREE) {
+    const [x0,z0,cos,sin] = [210.27888,-1032.823084,0.9968759,0.07898384];
+    const walls = [[14.22,0.69],
+      [0.71,0.69],
+      [0.71,4.24],
+      [7.44,4.24],
+      [7.44,8.71],
+      [14.22,8.71]];
+    const eaves = [[14.67,0.24],
+      [6.99,0.24],
+      [0.26,0.24],
+      [0.26,4.69],
+      [6.99,4.69],
+      [6.99,9.16],
+      [14.67,9.16],
+      [14.67,4.69]], hips = [[[0.26,4.69,0.0],[2.485,2.465,0.534],[0.26,0.24,0.0]],
+      [[14.67,4.69,0.0],[14.67,0.24,0.0],[12.445,2.465,0.534]],
+      [[9.215,2.465,0.534],[0.26,0.24,0.0],[2.485,2.465,0.534]],
+      [[9.215,2.465,0.534],[12.445,2.465,0.534],[14.67,0.24,0.0]],
+      [[0.26,0.24,0.0],[9.215,2.465,0.534],[14.67,0.24,0.0]],
+      [[6.99,4.69,0.0],[2.485,2.465,0.534],[0.26,4.69,0.0]],
+      [[2.485,2.465,0.534],[6.99,4.69,0.0],[9.215,2.465,0.534]],
+      [[6.99,4.69,0.0],[6.99,9.16,0.0],[10.83,5.32,0.9216]],
+      [[6.99,4.69,0.0],[10.83,4.08,0.9216],[9.215,2.465,0.534]],
+      [[10.83,4.08,0.9216],[6.99,4.69,0.0],[10.83,5.32,0.9216]],
+      [[14.67,4.69,0.0],[10.83,5.32,0.9216],[14.67,9.16,0.0]],
+      [[12.445,2.465,0.534],[10.83,4.08,0.9216],[14.67,4.69,0.0]],
+      [[10.83,5.32,0.9216],[14.67,4.69,0.0],[10.83,4.08,0.9216]],
+      [[12.445,2.465,0.534],[9.215,2.465,0.534],[10.83,4.08,0.9216]],
+      [[6.99,9.16,0.0],[14.67,9.16,0.0],[10.83,5.32,0.9216]]], panel = [[5.27,1.02,0.2112],
+      [5.27,1.92,0.4272],
+      [2.44,1.92,0.4272],
+      [2.44,1.02,0.2112]];
+    const positions = [], colours = [];
+    const render = new THREE.Color(0x947059), roof = new THREE.Color(0xa5a49b);
+    const fascia = new THREE.Color(0xb1a895);
+    const offset = ([u,v]) => [u*cos+v*sin,u*sin-v*cos];
+    const world = p => { const [x,z] = offset(p); return [x+x0,z+z0]; };
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const ground = p => model.groundAt(...world(p));
+    const tri = (a,b,c,paint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colours.push(paint.r,paint.g,paint.b);
+    };
+    const quad = (a,b,c,d,paint) => { tri(a,b,c,paint); tri(a,c,d,paint); };
+    const top = Math.max(...walls.map(ground))+2.67;
+    walls.forEach((a,i) => {
+      const b=walls[(i+1)%walls.length];
+      quad(point(a,ground(a)-.12),point(b,ground(b)-.12),point(b,top+.02),point(a,top+.02),render);
+    });
+    hips.forEach(face => tri(...face.map(p => point(p,top+p[2])),roof));
+    const solar = new THREE.Color(0x424a52);
+    quad(...panel.map(p => point(p,top+p[2])),solar);
+    eaves.forEach((p,i) => {
+      const q=eaves[(i+1)%eaves.length];
+      quad(point(p,top-.115),point(q,top-.115),point(q,top),point(p,top),fascia);
+    });
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
+    (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
   function townStreetNames(T, cfg, box, m) {
     const THREE = BS.B.THREE, cam = new THREE.PerspectiveCamera(60, 1, 1, 1e7), v = new THREE.Vector3(), CELL = 250;
     const LIM = [2200, 1800, 1300, 800, 550, 450];  // how far off a name can be read, by class of road (m)
