@@ -10279,6 +10279,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
+    if (inv) clearLatLon.push({ lat: -38.63536274, lon: 145.70583896, r: 0.16 }); // 14 Hobson Place: superseded generated house slot 3731.
+    if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) clearPolygons.push({ latLon: invScrewCreekMask(), roads: true });
     // Hide only the two seeded trunks within the mapped dwelling off Ullathornes Road.
