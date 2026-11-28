@@ -159,6 +159,14 @@
       "size": 82.14014648,
       "file": "detail-shellback-lane-vacant-lot-v1.webp",
       "lo": "detail-shellback-lane-vacant-lot-v1-lo.webp"
+    },
+    {
+      "name": "detail-wattle-court-5-v1",
+      "x": -2683.24478516,
+      "z": 706.81239746,
+      "size": 86.05158203,
+      "file": "detail-wattle-court-5-v1.webp",
+      "lo": "detail-wattle-court-5-v1-lo.webp"
     }
   ]
 }
