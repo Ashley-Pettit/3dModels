@@ -215,6 +215,14 @@
       "size": 105.60875977,
       "file": "detail-queenscliff-drive-19-v1.webp",
       "lo": "detail-queenscliff-drive-19-v1-lo.webp"
+    },
+    {
+      "name": "detail-boobialla-terrace-13-v1",
+      "x": 1386.60390137,
+      "z": -476.39685547,
+      "size": 86.05158203,
+      "file": "detail-boobialla-terrace-13-v1.webp",
+      "lo": "detail-boobialla-terrace-13-v1-lo.webp"
     }
   ]
 }
