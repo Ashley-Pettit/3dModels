@@ -10335,6 +10335,12 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [
       [-38.64389136, 145.70545422],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    // 15 Estuary View replaces the seeded buildings and clears one tree inside the mapped house.
+    if (inv) for (const [lat, lon] of [
+      [-38.62923933, 145.75915116],
+      [-38.62913349, 145.75919423],
+      [-38.62914249, 145.75935789],
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.
