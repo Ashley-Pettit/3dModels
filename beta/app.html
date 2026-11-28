@@ -1403,7 +1403,9 @@ body.bsboss .bs-boss-offer:not(.bs-boss-lobby) { top: var(--bs-toast-t, calc(160
 .bs-boss-lobby .bs-lob-h { font-weight: 800; } .bs-boss-lobby .bs-lob-who { margin-bottom: 8px; font-size: 0.8rem; opacity: 0.85; }
 /* Mumma T-rex's nuke and the ghosts (townCar): the way to the bunker on the bars, Fire the nuke, the white flash, a ghost's pale edges */
 .bs-boss-nuke, .bs-boss-ghost { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); font: 750 0.78rem var(--ui); text-transform: none; letter-spacing: 0; }
-.bs-boss-nuke { color: #ffe066; font-size: 0.95rem; padding: 7px 12px; gap: 10px; }  /* (bigger, the way to the choppa or the bunker: Ash, 27 November 2026) */
+.bs-boss-nuke { color: #ffe066; font-size: 0.95rem; padding: 7px 12px; gap: 10px; }
+.bs-boss-pack { color: #9df5b8; font-size: 0.85rem; padding: 5px 12px; }  /* (the health pack's own row, under the main way) */
+.bs-boss-pack i { color: #3ddc84; }  /* (bigger, the way to the choppa or the bunker: Ash, 27 November 2026) */
 .bs-boss-nuke i { display: inline-block; font-style: normal; color: #ffd23a; font-size: 1.5rem; line-height: 1; transition: transform 0.15s linear; }
 .bs-boss-nuke i svg { display: block; }  /* (an arrow with a shaft and a point, so it's clear which way it points: Ash, 27 November 2026) */
 .bs-scare { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(160, 0, 0, 0) 28%, rgba(210, 12, 12, 0.8) 100%); }
@@ -20782,16 +20784,21 @@ const handle = async (m, post) => {
   // The boss fight's numbers (the T-rex and Mumma), which Ash can change in Explore's Settings (Ash, 27 November 2026: "Give me an admin
   // panel where I can modify all the boss fight settings"). Each is [usual, name, unit, least, most], kept on that device ("an3d-rex").
   // The one who starts a fight uses theirs, and friends who join it take the starter's for as long as they're in it
-  const REX_DEF = { hp: [240, "T-rex health", "points, and this again for each extra player", 10, 20000], mumHp: [200, "Mumma's health", "% of the T-rex's", 10, 2000],
-    size: [90, "T-rex size", "%", 30, 300], mumSize: [160, "Mumma's size", "% of a T-rex at 100%", 30, 500], speed: [110, "How fast they run", "%", 20, 400], wait: [20, "Wait in the hotrod before it comes", "seconds", 3, 300],
+  const REX_DEF = { hp: [480, "T-rex health", "points, and this again for each extra player", 10, 20000], mumHp: [200, "Mumma's health", "% of the T-rex's", 10, 2000],
+    size: [90, "T-rex size", "%", 30, 300], mumSize: [144, "Mumma's size", "% of a T-rex at 100%", 30, 500], speed: [110, "How fast they run", "%", 20, 400], wait: [20, "Wait in the hotrod before it comes", "seconds", 3, 300],
     trexDmg: [125, "The T-rex's hits on you", "%", 0, 1000], mumDmg: [56.25, "Mumma's hits on you", "%", 0, 1000], hitMax: [30, "Most one hit can take off you", "health", 1, 100],
-    raceHit: [25, "Her hits while you race for the choppa", "% of a normal hit", 0, 200], airDmg: [50, "Hits on you in a plane in the air", "% of a normal hit", 0, 200], repair: [0.5, "Your car mends itself by", "health a second", 0, 50],
+    raceHit: [50, "Her hits while you race for the choppa", "% of a normal hit", 0, 200], airDmg: [50, "Hits on you in a plane in the air", "% of a normal hit", 0, 200], repair: [0.5, "Your car mends itself by", "health a second", 0, 50],
     rageSecs: [14, "Angry for", "seconds", 0, 120], rageDmg: [156, "Angry hits", "% of a normal hit", 50, 500], rageSpd: [144, "Angry speed", "% of normal", 50, 500],
     pace: [140, "Time between the T-rex's moves", "%", 10, 1000], mumPace: [200, "Time between Mumma's moves", "%", 10, 1000], gap: [2, "The T-rex rests between moves", "seconds", 0, 30], mumGap: [2.4, "Mumma rests between moves", "seconds", 0, 30],
     spud: [3, "Spud damage", "points", 0, 500], rocket: [3, "Rocket damage", "points", 0, 500], ram: [100, "Ramming damage", "%", 0, 1000], mumCar: [12, "Car hits on Mumma do", "% of their damage", 0, 100],
     choppa: [35, "Car hits on Mumma before Get to the choppa", "hits, everyone's added together", 1, 1000], packs: [3, "Health packs out at once", "packs", 0, 6], packSecs: [30, "A new health pack every", "seconds", 3, 600] };
   function rexClean(o) { const r = {}; for (const k in REX_DEF) { const [d, , , lo, hi] = REX_DEF[k], v = o?.[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
-  function rexSettings() { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rex") || "{}") || {}; } catch {} return rexClean(o); }
+  // (Ash, 29 November 2026: "Mummas damage while I'm driving to the heli - increase by x2. Initial Dino's hp double", and "Make mumma 10%
+  // smaller": the usual numbers above moved, and a fight's settings saved on this device before then move the same way, once)
+  function rexSettings() { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rex") || "{}") || {}; } catch {}
+    try { if (+(localStorage.getItem("an3d-rex-v") || 1) < 2) { let ch = false; for (const [k, f] of [["hp", 2], ["raceHit", 2], ["mumSize", 0.9]]) if (o[k] != null && o[k] !== "" && Number.isFinite(+o[k])) { o[k] = Math.round(+o[k] * f * 100) / 100; ch = true; }
+      if (ch) localStorage.setItem("an3d-rex", JSON.stringify(o)); localStorage.setItem("an3d-rex-v", "2"); } } catch {}
+    return rexClean(o); }
   // T-rex fight music. Each cue loops for as long as its encounter is active. Inverloch's are Bangerz's placeholder score (#427);
   // Moorooka's is Ash's own song, "Loose in Moorooka" (Ash, 28 November 2026: "When fighting the trex In moorooka play my trex
   // moorooka song on loop"), mono at 24 kHz so it decodes to about 10 MB
@@ -24444,7 +24451,7 @@ const handle = async (m, post) => {
     const REX_S = 2.6, REX_SPUDS = 10, REX_NET = 150, PACK_MAX = 6, rexMs = () => performance.now();
     // the numbers Ash can change (REX_DEF, in Explore's Settings: rexApply puts them here). These are the usual ones. A friend in someone
     // else's fight has the starter's (the "cfg" message), and their own again after
-    let REX_K = 0.9, REX_HP = 240, MUM_HP = 2, REX_WAIT = 20000, MUM_K = 1.6, MUM_CAR = 0.12, CHOPPA_HITS = 35, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.25, REX_SPD = 1.1, REPAIR = 0.5,
+    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 20000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 35, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
       RAGE_MS = 14000, RAGE_DMG = 1.56, RAGE_SPD = 1.44, HIT_MAX = 30, PACE = 2, TREX_PACE = 1.4, GAP = 2, MUM_GAP = 2.4, PACKS = 3, PACK_MS = 30000;
     const rexApply = S => { REX_HP = S.hp; MUM_HP = S.mumHp / 100; REX_K = S.size / 100; MUM_K = S.mumSize / 100; REX_SPD = S.speed / 100; REX_WAIT = S.wait * 1000; TREX_DMG = S.trexDmg / 100; MUM_DMG = S.mumDmg / 100;
       HIT_MAX = S.hitMax; RACE_HIT = S.raceHit / 100; AIR_DMG = S.airDmg / 100; REPAIR = S.repair; RAGE_MS = S.rageSecs * 1000; RAGE_DMG = S.rageDmg / 100; RAGE_SPD = S.rageSpd / 100; TREX_PACE = S.pace / 100; PACE = S.mumPace / 100;
@@ -24478,6 +24485,10 @@ const handle = async (m, post) => {
     const choppaOf = () => planes.find(P => P.heli && !P.gold) || planes.find(P => P.heli);
     // racing for it: told to get to the choppa, not in one yet, nuke not up
     const racing = () => !!rex?.mum && !!rex.choppa && !rex.nuke && !inChoppa() && !rexOut;
+    // (and once she's knocked your chopper out of the sky, on your way to the bunker: the race's moves again, leaping way out in front,
+    // breathing fire at you and charging. Ash, 29 November 2026: "After she kills my chopper add in the similar jumps as before where she
+    // jumps way infront and breathes fires at Me and such")
+    const chasing = () => racing() || (!!rex?.mum && !!rex.downed && rex.nuke === "ready" && !inChoppa() && !rexOut && stillIn());
     // angry: for 10 seconds each time it gets angrier (a third down, two thirds down, Mumma up, her wings out, her wings off), its hits 30%
     // harder and it 10% quicker (Ash, 27 November 2026: "When angry increase damage by 30% and speed by 10%. Last 10 seconds")
     // (14 s now, not 16, and 56% harder, not 30%: Ash, 28 November 2026, "Make angry last 2 seconds less but 20% more powerful". The
@@ -24495,7 +24506,7 @@ const handle = async (m, post) => {
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
     // tap: a finger goes through the rest)
     const rexHudMake = () => { if (rexHud) return; rexHud = document.createElement("div"); rexHud.className = "bs-boss"; rexHud.hidden = true; rexHud.setAttribute("role", "status");
-      rexHud.innerHTML = '<div class="bs-boss-name"><b></b><span></span><button type="button" class="bs-boss-inv">Seek help</button></div><div class="bs-boss-bar"><i></i></div><div class="bs-boss-me"><b></b><div class="bs-boss-bar"><i></i></div><small class="bs-boss-spd"></small></div><div class="bs-boss-nuke" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#5c3a00" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-ghost" hidden>👻 You’re out until the others win, or everyone’s out</div>';
+      rexHud.innerHTML = '<div class="bs-boss-name"><b></b><span></span><button type="button" class="bs-boss-inv">Seek help</button></div><div class="bs-boss-bar"><i></i></div><div class="bs-boss-me"><b></b><div class="bs-boss-bar"><i></i></div><small class="bs-boss-spd"></small></div><div class="bs-boss-nuke" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#5c3a00" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-nuke bs-boss-pack" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#0b4d2c" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-ghost" hidden>👻 You’re out until the others win, or everyone’s out</div>';
       const ib = rexHud.querySelector(".bs-boss-inv"); ib.setAttribute("aria-label", "Seek help: send friends a link to join the T-rex fight"); /* (was Invite: Ash, 27 November 2026, "Change invite to seek help") */ ib.onclick = () => { rexInvite(); ib.blur(); };
       rexCall = document.createElement("div"); rexCall.className = "bs-boss-call"; rexCall.hidden = true; rexCall.setAttribute("aria-hidden", "true"); $("bsFly")?.append(rexHud, rexCall); };
     let callT = 0; const rexSay = (text, ms = 1800, bad = false) => { rexHudMake(); rexCall.textContent = text; rexCall.classList.toggle("bad", bad); rexCall.hidden = false; rexCall.classList.remove("pop"); void rexCall.offsetWidth; rexCall.classList.add("pop"); clearTimeout(callT); callT = setTimeout(() => { rexCall.hidden = true; }, ms); };
@@ -24511,7 +24522,7 @@ const handle = async (m, post) => {
       // (everyone's car hits on Mumma so far, of the number that brings the choppa)
       const hits = rex.mum && !rex.choppa && !rex.nuke ? `🚗 ${rex.hitsAll || 0} of ${rex.hitsGoal || CHOPPA_HITS} car hits` : "";
       rexHud.querySelector(".bs-boss-name span").textContent = [rg ? `😡 Angry · ${rg} sec` : "", mood, hits, n > 1 ? `${n} of you` : ""].filter(Boolean).join(" · "); rexHud.classList.toggle("rage", !!rg);
-      rexHud.querySelector(".bs-boss-ghost").hidden = !rexGhost; rexHud.querySelector(".bs-boss-nuke").hidden = !((rex.nuke && rex.nuke !== "done") || choppaWay() || packWay()); nukeWay = ""; };
+      rexHud.querySelector(".bs-boss-ghost").hidden = !rexGhost; rexHud.querySelector(".bs-boss-nuke:not(.bs-boss-pack)").hidden = !((rex.nuke && rex.nuke !== "done" && rex.nuke !== "soon") || choppaWay()); nukeWay = ""; packWayTxt = ""; };
     // a sound each time her mood changes: angry (a deep growl), dizzy (a wobbly tweeting), and back to herself (a short low call). Ash,
     // 28 November 2026: "Play a sound indicating she's angry, dizzy, standard"
     let moodK = ""; const moodSound = () => { const on = !!rex && rex.live && !!rexRole && !rexGhost && rex.st !== "rise" && rex.st !== "dead", k = !on ? "" : raging() ? "angry" : rex.st === "dizzy" ? "dizzy" : "calm";
@@ -24531,8 +24542,14 @@ const handle = async (m, post) => {
       if (k === stackK) return; stackK = k; st.setProperty("--bs-gps-t", Math.round(b + 8) + "px"); st.setProperty("--bs-toast-t", Math.round(b + 8 + (gh ? gh + 8 : 0)) + "px"); };
     // the nuke's way, kept up as you go: how far the bunker is, and an arrow pointing at it (up the screen: straight ahead)
     // (and the choppa's, the same way, before the nuke's up)
-    let nukeWay = "", nukeTurn = 99; const nukeWayShow = () => { if (!rexHud || rexHud.hidden || !rex) return; const pk = packWay() && !(rex.nuke && atConsole()) ? packNear() : null, chop = !pk && !rex.nuke && choppaWay(); if (!pk && !chop && (!rex.nuke || !rex.bunker)) return;
-      const el = rexHud.querySelector(".bs-boss-nuke"); if (el.hidden) return;
+    // (a health pack has its own row under it, so the main way stays up: Ash, 29 November 2026, "allow me to see nav to hp packs at the same
+    // time as my main objective. At the moment it covers it")
+    let packWayTxt = "", packTurn = 99; const packWayShow = () => { const el = rexHud.querySelector(".bs-boss-pack"), pk = packWay() && !(rex.nuke && atConsole()) ? packNear() : null; if (el.hidden !== !pk) el.hidden = !pk; if (!pk) return;
+      const me = meNow() || F.pos, d = Math.hypot(pk.x - me.x, pk.z - me.z), txt = `💚 Health pack (full health): ${d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km"}`;
+      if (txt !== packWayTxt) { packWayTxt = txt; el.querySelector("span").textContent = txt; }
+      const a = rexWrap(Math.atan2(pk.x - me.x, pk.z - me.z) - (F.yaw + Math.PI)); if (Math.abs(a - packTurn) > 0.03) { packTurn = a; el.querySelector("i").style.transform = `rotate(${(-a).toFixed(3)}rad)`; } };
+    let nukeWay = "", nukeTurn = 99; const nukeWayShow = () => { if (!rexHud || rexHud.hidden || !rex) return; packWayShow(); const pk = null, chop = !rex.nuke && choppaWay(); if (!chop && (!rex.nuke || !rex.bunker || rex.nuke === "soon")) return;
+      const el = rexHud.querySelector(".bs-boss-nuke:not(.bs-boss-pack)"); if (el.hidden) return;
       const H = chop ? choppaOf() : null, me = meNow() || F.pos, nearB = !pk && !chop && Math.hypot(rex.bunker[0] - me.x, rex.bunker[1] - me.z) < 30, inside = nearB && !veh;
       const to = pk ? [pk.x, pk.z] : chop ? [H.x, H.z] : inside ? bunkTo(...TOWN_BUNKER.button) : rex.bunker, d = Math.hypot(to[0] - me.x, to[1] - me.z), far = d < 1000 ? Math.round(d / 10) * 10 + " m" : (d / 1000).toFixed(1) + " km";
       const txt = pk ? `💚 Health pack (full health): ${far}` : chop ? (d < 12 ? "🚁 Get in the choppa!" : `🚁 Get to the choppa: ${far}`) : rex.nuke === "away" || rex.nuke === "boom" ? "☢ The nuke's on its way!" : !stillIn() && nearB ? "☢ At the bunker: only someone still in can fire it"
@@ -24661,10 +24678,10 @@ const handle = async (m, post) => {
       // (Mumma half as hard, and half that again while you're flying: Ash, 27 November 2026, "Decrease her damage by 50%. When flying
       // reduce damage by a further 50%")
       // (the T-rex about 40% harder than it was: Ash, 27 November 2026, "The first Dino was ... not doing enough dmg")
-      dmg *= (rex.mum ? MUM_DMG : TREX_DMG) * (raging() ? RAGE_DMG : 1); if (racing()) dmg *= RACE_HIT; if (veh === "plane" && meNow()?.air) dmg *= AIR_DMG; dmg = Math.min(HIT_MAX, dmg); rex.hitAt = rexMs(); rex.me = Math.max(0, rex.me - dmg); rex.meCd = 1.3; rexCam.shake = Math.max(rexCam.shake, big ? 1.1 : 0.7);
+      dmg *= (rex.mum ? MUM_DMG : TREX_DMG) * (raging() ? RAGE_DMG : 1); if (chasing()) dmg *= RACE_HIT; if (veh === "plane" && meNow()?.air) dmg *= AIR_DMG; dmg = Math.min(HIT_MAX, dmg); rex.hitAt = rexMs(); rex.me = Math.max(0, rex.me - dmg); rex.meCd = 1.3; rexCam.shake = Math.max(rexCam.shake, big ? 1.1 : 0.7);
       snd.thud(1.6); snd.crunch?.(); const q = meNow(); if (q) fxBurst(q, false);
       // (racing for the choppa: knocked about, but not sent backwards, so you can still get there)
-      if (veh === "car" && racing()) { car.v *= 0.6; if (!car.trick && !car.flip) car.trick = { t: 0, len: 0.5, high: big ? 1.6 : 1, spin: false, hit: true }; }
+      if (veh === "car" && chasing()) { car.v *= 0.6; if (!car.trick && !car.flip) car.trick = { t: 0, len: 0.5, high: big ? 1.6 : 1, spin: false, hit: true }; }
       else if (veh === "car") { car.v = -Math.max(4, Math.abs(car.v) * 0.3) * (big ? 2 : 1); if (!car.trick && !car.flip) car.trick = { t: 0, len: big ? 1 : 0.6, high: big ? 2.8 : 1.4, spin: big, hit: true }; }
       else if (q) q.v *= 0.4;  // (the choppa: knocked, and slowed right down)
       rexHud?.classList.remove("hurt"); void rexHud?.offsetWidth; rexHud?.classList.add("hurt"); 
@@ -24691,7 +24708,7 @@ const handle = async (m, post) => {
       for (let i = 0; i < 6; i++) fxAdd(x, y, z, (Math.random() - 0.5) * 8, 3 + Math.random() * 5, (Math.random() - 0.5) * 8, 0.5 + Math.random() * 0.3);
       if (rexRole === "guest") { rexSend(["hit", rexFid, r2(dmg), fromCar && rex.mum ? 1 : 0], rexHost); return; }  // (and whether it was a car's hit on Mumma, for the shared count)
       const k = rex.st === "dizzy" ? 2 : 1; rex.hp = Math.max(0, rex.hp - dmg * k);
-      if (rex.hp <= 0) { if (rex.mum) nukeReady(); else { rexEnter("dead"); rexSay("IT'S DOWN!", 2000); } return; }
+      if (rex.hp <= 0) { if (rex.mum) nukeSoon(); else { rexEnter("dead"); rexSay("IT'S DOWN!", 2000); } return; }
       const ph = rex.mum ? 3 : rex.hp <= rex.maxHp / 3 ? 3 : rex.hp <= rex.maxHp * 2 / 3 ? 2 : 1;
       if (ph > rex.phase) { rex.phase = ph; enrage(); rexEnter("roar"); rexSay("IT'S ANGRY! RUN!", 1800, true); }
       if (rex.mum && !rex.wings && rex.hp <= rex.maxHp * 0.3) wingsOut(); };
@@ -24700,7 +24717,7 @@ const handle = async (m, post) => {
     const mumUp = (x, z, h, host) => { if (!mumMake()) return false; const B = rex; rexCorpse = { x: B.x, z: B.z, h: B.h, s: B.s, pose: { ...B.pose }, t: 0, glow: 0, st: "dead", corpse: true };
       const n = rexRole === "host" ? rexGuests.size : 0, keep = { n: B.n, hostName: B.hostName };
       Object.assign(B, rexNew(x, z, h, host, true), keep); B.maxHp = B.hp = B.base * (1 + n); /* (her full health times how many are in the fight: Ash, 27 November 2026, "Increase both Dino's hps by a factor of the number of players in the lobby") */ B.me = rexOut ? 0 : 100; enrage();
-      gloom(false); snd.voiceLoad?.(rexVoiceSet, ["choppa", "back", "roll"]); rexSay("MUMMA T-REX!", 2800, true); snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, 1.4); hudK = "";
+      gloom(false); snd.voiceLoad?.(rexVoiceSet, ["choppa", "back", "roll", "nuke"]); rexSay("MUMMA T-REX!", 2800, true); snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, 1.4); hudK = "";
        return true; };
     // her wings, at 30% health: out with a roar, and she's angry again (Ash, 27 November 2026: "At 30% hp give her wings and start flying
     // after the chopper")
@@ -24942,10 +24959,17 @@ const handle = async (m, post) => {
       if (rexHud) rexHud.classList.toggle("safe", rollSafe()); };
     // (her wings come off, and she's furious: Ash, 27 November 2026, "Getting her to 0% takes off her wings but she gets super mad and jumps
     // lots swiping")
-    const nukeReady = () => { const R = rex; R.hp = 0; R.nuke = "ready"; if (R.host) { R.bunker = bunkerSpot(); rexSync(true); } nukeShow();
-      if (R.mum && R.host && (R.st === "fly" || (R.pose?.jump || 0) > 6)) { R.fallH = R.jumpH = Math.max(R.pose?.jump || 0, 0); rexEnter("fall"); }  // (out of the sky, properly: the "fall" state)
-      if (R.mum) { if (R.wings === 1) { snd.crunch?.(); snd.roar?.(1.2); rexCam.shake = Math.max(rexCam.shake, 1); for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI * 2; fxAdd(R.x + Math.sin(a) * 2 * R.k, m.groundAt(R.x, R.z) + 4.3 * R.s, R.z + Math.cos(a) * 2 * R.k, Math.sin(a) * 8, 3 + Math.random() * 5, Math.cos(a) * 8, 1.2); } } R.wings = 2; enrage(); }
-      rexSay("NUKE READY!", 2600, true); hudK = ""; };
+    // Mumma at no health: her wings come off and she's furious, but the nuke isn't ready yet. 10 seconds on, "We need to try something
+    // else"; 10 seconds after that, the silo's found and the bunker comes up (Ash, 29 November 2026: "Nuke ready shows too early. Wait 10
+    // secs after where this was and instead write We need to try something else. 10 seconds later go - we discovered a nuclear silo, head
+    // to it and nuke her!"). A friend in the fight hears the same, from when their copy of her runs out; the host's bunker follows
+    const nukeSoon = () => { const R = rex; if (!R || R.nuke) return; R.hp = 0; R.nuke = "soon"; nukeWings(); hudK = "";
+      setTimeout(() => { if (rex === R && R.live && R.nuke === "soon") rexSay("WE NEED TO TRY SOMETHING ELSE.", 3600, true); }, 10000);
+      setTimeout(() => { if (rex !== R || !R.live || (R.nuke !== "soon" && R.nuke !== "ready")) return; rexSay("WE DISCOVERED A NUCLEAR SILO. HEAD TO IT AND NUKE HER!", 5000, true); if (R.host && R.nuke === "soon") nukeReady(); }, 20000); };
+    const nukeReady = () => { const R = rex; R.hp = 0; R.nuke = "ready"; if (R.host) { R.bunker = bunkerSpot(); rexSync(true); } nukeShow(); nukeWings(); hudK = ""; };
+    const nukeWings = () => { const R = rex; if (!R?.mum || R.wings === 2) return;
+      if (R.host && (R.st === "fly" || (R.pose?.jump || 0) > 6)) { R.fallH = R.jumpH = Math.max(R.pose?.jump || 0, 0); rexEnter("fall"); }  // (out of the sky, properly: the "fall" state)
+      if (R.mum) { if (R.wings === 1) { snd.crunch?.(); snd.roar?.(1.2); rexCam.shake = Math.max(rexCam.shake, 1); for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI * 2; fxAdd(R.x + Math.sin(a) * 2 * R.k, m.groundAt(R.x, R.z) + 4.3 * R.s, R.z + Math.cos(a) * 2 * R.k, Math.sin(a) * 8, 3 + Math.random() * 5, Math.cos(a) * 8, 1.2); } } R.wings = 2; enrage(); } };
     const nukeShow = () => { const R = rex; if (!R?.bunker || !nukeMake()) return; const [x, z, h] = R.bunker; const y = m.groundAt(x, z);
       RT.compose(RV.set(x, y, z), Q.setFromEuler(E.set(0, h, 0, "YXZ")), ONE); for (let i = 0; i < 4; i++) bunkP.setMatrix(i, RT.elements.slice()); };
     // Fire the nuke: shown to someone still in, in a car within 30 m of the bunker. The host fires it; a friend asks the host to
@@ -24964,11 +24988,13 @@ const handle = async (m, post) => {
       if (nukeBtn.hidden === on) { nukeBtn.hidden = !on; if (on && document.pointerLockElement) { F.codeFree = true; try { document.exitPointerLock?.(); } catch {} } } };
     const nukeAsk = () => { if (!rex || rex.nuke !== "ready" || !atConsole()) return; nukeBtnShow(false); if (rexRole === "host") nukeFire(); else { rexSend(["nuke", rexFid], rexHost);  } };
     const nukeFire = () => { const R = rex; if (!R || R.nuke !== "ready") return; R.nuke = "away"; R.nukeT = 0; nukeFlight(); rexSync(true); };
+    // (as it goes up, for everyone: "Nuclear missile launched", in an original announcer's voice. Ash, 29 November 2026: "When I launch the nuke I want a song line like red alert 2 nuclear missle launched")
+    const nukeCall = () => { snd.voice?.(rexVoiceSet, "nuke"); rexSay("NUCLEAR MISSILE LAUNCHED", 2600, true); };
     // the flight: up out of the silo and across in a long curve, a turn and a bit round her high up, then down on her (where she is by
     // then): about 9 to 12 seconds (Ash, 27 November 2026: "When the nuke flies in fly it around a bit before it homes in to kill mumma")
     const silo = () => { const [x, z, h] = rex.bunker, c = Math.cos(h), s = Math.sin(h), lx = 9, lz = -2; return [x + lx * c + lz * s, m.groundAt(x, z) + 2, z - lx * s + lz * c]; };
     const NUKE_RING = 4.2, NUKE_DIVE = 1.6, NUKE_TURN = Math.PI * 2.3, NUKE_R = 170;
-    const nukeFlight = () => { const R = rex, [sx, , sz] = silo(); R.nukeCr = Math.max(3, Math.min(5.5, Math.hypot(R.x - sx, R.z - sz) / 350)); R.nukeFT = R.nukeCr + NUKE_RING + NUKE_DIVE; snd.whoosh(); snd.roar?.(0.3);
+    const nukeFlight = () => { const R = rex, [sx, , sz] = silo(); R.nukeCr = Math.max(3, Math.min(5.5, Math.hypot(R.x - sx, R.z - sz) / 350)); R.nukeFT = R.nukeCr + NUKE_RING + NUKE_DIVE; nukeCall(); snd.whoosh(); snd.roar?.(0.3);
       rexSay("NUKE AWAY!", 2200); hudK = ""; };
     // where it is t seconds in: each part a curve that runs on smoothly into the next
     const bez = (a, b, c, d, q) => { const r = 1 - q; return [0, 1, 2].map(i => r * r * r * a[i] + 3 * r * r * q * b[i] + 3 * r * q * q * c[i] + q * q * q * d[i]); };
@@ -24991,7 +25017,7 @@ const handle = async (m, post) => {
     // her mega charges and her catching up out in front of your nose, which was back towards her, so holding back she never got you.
     // Ash, 28 November 2026: "If I hold backwards she can never hit me. Improve this so she can")
     const goingWay = q => { const v = q.v || 0, dir = q.dir ?? q.h; return v < 0 ? [rexWrap(dir + Math.PI), -v] : [dir, v]; };
-    const rexTarget = () => { if (!rex) return null; const c = []; if (stillIn() && rexRole === "host") { const q = meNow(); if (q) { const [dir, v] = goingWay(q); c.push({ x: q.x, y: q.y, z: q.z, h: q.h, dir, v, race: racing() }); } else c.push({ x: F.pos.x, z: F.pos.z, h: F.yaw + Math.PI, v: 0, race: racing() }); }
+    const rexTarget = () => { if (!rex) return null; const c = []; if (stillIn() && rexRole === "host") { const q = meNow(); if (q) { const [dir, v] = goingWay(q); c.push({ x: q.x, y: q.y, z: q.z, h: q.h, dir, v, race: chasing() }); } else c.push({ x: F.pos.x, z: F.pos.z, h: F.yaw + Math.PI, v: 0, race: chasing() }); }
       if (rexGuests.size) { const L = T.peers?.list?.() || []; for (const [id, g] of rexGuests) { if (g.out) continue; const q = L.find(v => v.id === id); if (q && q.x != null && (/^(car|gold|hotrod|bus)$/.test(q.k) || (rex.mum && q.k !== "ghost"))) { const now = rexMs(); if (!g.lp || now - g.lp[2] > 400) { if (g.lp && now - g.lp[2] < 2000) { g.v = Math.min(60, Math.hypot(q.x - g.lp[0], q.z - g.lp[1]) / ((now - g.lp[2]) / 1000)); if (g.v > 1) g.dir = Math.atan2(q.x - g.lp[0], q.z - g.lp[1]); } g.lp = [q.x, q.z, now]; }  // (how fast they're going, from where they were)
           // (only a friend who's there and in something it can go for: this was outside that check, so a friend gone from the list crashed it)
           c.push({ x: q.x, y: q.y, z: q.z, h: q.h || 0, dir: g.dir ?? q.h ?? 0, v: g.v || 0, id, race: !!g.choppa && rex.mum && !/heli|plane/.test(q.k) }); } } }
@@ -25145,7 +25171,7 @@ const handle = async (m, post) => {
     // for Mumma, and it hits harder than a swipe (Ash, 28 November 2026: "Make her occasionally shoot a fireball at me that I need to use
     // barrel roll to dodge. Give the player lots of grace")
     const FB_V = 38;
-    const fbGo = R => { const P = heliFight() ? meNow() : null; if (!P || !R.mouth || rexGhost || rexOut) return; const [mx, my, mz] = R.mouth, ux = P.x - mx, uy = P.y - my, uz = P.z - mz, l = Math.hypot(ux, uy, uz) || 1;
+    const fbGo = R => { const P = heliFight() ? meNow() : null; if (!P || !R.mouth || rexGhost || rexOut) return; const [mx, my, mz] = R.mouth, [gd, gv] = goingWay(P), ft = Math.min(2, Math.hypot(P.x - mx, P.y - my, P.z - mz) / FB_V), ux = P.x + Math.sin(gd) * gv * ft - mx, uy = P.y - my, uz = P.z + Math.cos(gd) * gv * ft - mz, l = Math.hypot(ux, uy, uz) || 1;  // (at where you'll be)
       fb = { x: mx, y: my, z: mz, vx: ux / l * FB_V, vy: uy / l * FB_V, vz: uz / l * FB_V, t: 0, told: false, r: 3 * R.k }; snd.whoosh(); snd.tone?.(220, 90, 0.6, 0.12, "sawtooth"); };
     const fbTick = dt => { if (!fb) { if (fbP) fbP.setMatrix(0, NONE.slice()); return; } const P = heliFight() ? meNow() : null; fb.t += dt;
       if (P) { const ux = P.x - fb.x, uy = P.y - fb.y, uz = P.z - fb.z, l = Math.hypot(ux, uy, uz) || 1, k = Math.min(1, dt * 0.9);  // (steering after you, a little)
@@ -25188,7 +25214,7 @@ const handle = async (m, post) => {
         case "rise": { const f = Math.min(1, R.t / 0.9); p.rise = -9 * (1 - f) * (1 - f); to({ pitch: -0.15, neck: -0.5, jaw: 0.2 }); if (f >= 1) { p.rise = 0; go("roar"); } break; }
         case "roar": { stand(); to({ pitch: -0.12, neck: -0.65, jaw: 0.85, tail: 0, tailP: -0.15 }, 5); look(); if (R.t < 0.1 && !R.roared) { R.roared = true; snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, dm < 150 * K ? 0.6 * K : 0); }
           if (R.t > 1.6) go(R.won || !R.live ? "leave" : "walk"); break; }
-        case "walk": { const race = R.mum && !R.nuke && !!tg?.race;  // (racing you for the choppa: she keeps up, up to 46 m/s)
+        case "walk": { const race = R.mum && (!R.nuke || R.nuke === "ready") && !!tg?.race;  // (racing you for the choppa: she keeps up, up to 46 m/s)
           to(raging() ? { pitch: 0.1, neck: -0.08, jaw: 0.42 + 0.18 * Math.sin(R.t * 13), tailP: 0.15 * Math.sin(R.t * 5) } : { pitch: 0.04, neck: 0.12, jaw: 0.15 + 0.1 * Math.sin(R.t * 3), tailP: 0 }, raging() ? 6 : 3); /* (angry: head down, snarling) */ const airK = R.mum && tg && up0(tg) > 6 ? 1.35 : 1, awayK = R.mum && tg && d > 14 * K && (tg.v || 0) * (Math.sin(tg.dir ?? tg.h) * dx + Math.cos(tg.dir ?? tg.h) * dz) / d > 4 ? 1.4 : 1; look();  /* (backing off from her: she comes on 40% faster) */ walk((d > 14 * K ? (race ? Math.min(46, 14 + d * 0.5) : R.mum && d > 60 * K ? 26 : 12 * fast) : d > 8 * K ? 6 * K : 0) * airK * awayK, true, race && d > 14 * K);  // (Mumma runs to catch you up)
           if (!host) break; if (!tg) { go("leave"); break; }
           // too far away: it gives up after six seconds of everyone being 320 m off (not Mumma, waiting on the nuke: she's not giving up)
@@ -25248,7 +25274,7 @@ const handle = async (m, post) => {
           if (R.t > 1.7) { R.cd.stomp = (R.mum ? 2 : R.phase === 3 ? 4 : 6) * (R.mum ? PACE : TREX_PACE); go("walk"); } break; }
         // (a longer wind-up: pawing the ground, turning after you till 0.6 s before, then a red flash and off. Ash, 27 November 2026: "When
         // charging wait a bit before doing the charge so the player can be ready")
-        case "charge": { const W = chargeW(R); if (R.t < W) { stand(); if (host && tg && R.t < W - 0.6) R.lock = Math.atan2(tg.x + Math.sin(tg.dir ?? tg.h) * tg.v * 0.8 - R.x, tg.z + Math.cos(tg.dir ?? tg.h) * tg.v * 0.8 - R.z);
+        case "charge": { const W = chargeW(R); if (R.t < W) { stand(); if (host && tg && R.t < W - 0.6) { const [lx, lz] = aheadOf(tg, R.mum ? Math.min(2.5, (W - R.t) + Math.hypot(tg.x - R.x, tg.z - R.z) / 38) : 0.8); R.lock = Math.atan2(lx - R.x, lz - R.z); }  // (Mumma: where you'll be when she gets there. Ash, 29 November 2026: "more accurate against a moving target")
             turn(R.lock, 3); to({ pitch: 0.3, neck: 0.5, jaw: 0.5, legR: Math.sin(R.t * 9) * 0.4 }, 8); if (R.t < 0.05 && !R.roared) { R.roared = true; snd.roar?.(0.6); if (rexRole && !rexGhost) rexSay("CHARGE! RUN!", 1800, true); }
             if (R.t >= W - 0.6 && R.t - dt < W - 0.6) { R.glow = Math.max(R.glow, 1.2); snd.thud(1.2); } if (Math.random() < dt * 20) fxAdd(R.x - fx * 2 * s, m.groundAt(R.x, R.z) + 0.3, R.z - fz * 2 * s, (Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.7); }
           else { if (host) R.h = R.lock; walk(R.mum ? 38 : R.phase === 3 ? 34 : 30, false); to({ pitch: 0.3, neck: 0.4, jaw: 0.6 }, 6);
@@ -25286,7 +25312,7 @@ const handle = async (m, post) => {
           if (R.t > 1.2) { R.cd.tail = (R.mum ? 1.5 : 4) * (R.mum ? PACE : TREX_PACE); go("walk"); } break; }
         // fire breath: she rears back, then breathes a long flame for two seconds, turning after you slowly (each player's copy aims the
         // head down at their own car, so the flame each sees is the one that can hit them)
-        case "breath": { stand(); look(); if (host && tg) turn(Math.atan2(dx, dz), R.t < 0.5 ? 2.2 : 0.7);
+        case "breath": { stand(); look(); if (host && tg) { if (R.mum) { const [lx, lz] = aheadOf(tg, 0.35 + d / 40); turn(Math.atan2(lx - R.x, lz - R.z), R.t < 0.5 ? 2.6 : 1.5); } else turn(Math.atan2(dx, dz), R.t < 0.5 ? 2.2 : 0.7); }
           const dd = me ? dm : d, aimDown = bsClamp(Math.atan2(3.9 * s, Math.max(4 * s, dd - 5 * s)) - 0.12, 0.1, 0.95);
           if (R.t < 0.5) { to({ pitch: -0.2, neck: -0.6, jaw: 0.5 }, 6); if (R.t < 0.05 && !R.roared) { R.roared = true; snd.roar?.(0.5); if (rexRole && !rexGhost) rexSay("FIRE!", 1100, true); } }
           else if (R.t < 2.4) { to({ pitch: 0.12, neck: aimDown, jaw: 1.15 }, 8); if (Math.random() < dt * 2.5) snd.whoosh(); }
@@ -25516,7 +25542,7 @@ const handle = async (m, post) => {
       if (mum && !R.mum) { if (!mumUp(+x || 0, +z || 0, +h || 0, false)) return; }  // (the T-rex is down, and here's Mumma)
       // (everyone's car hits on her, and the host's word that it's time for the choppa)
       if (ha != null && R.mum) { if ((+ha || 0) !== (R.hitsAll || 0)) hudK = ""; R.hitsAll = +ha || 0; R.hitsGoal = +cn || CHOPPA_HITS; if (+chp === 1 && !R.choppa && !R.nuke) choppaCall(); }
-      R.tx = +x || 0; R.tz = +z || 0; R.th = +h || 0; R.nv = +v || 0; R.hp = +hp || 0; R.maxHp = Math.max(1, +mx || R.base); R.n = +n || 1; R.nAll = +all || R.n; R.hostName = String(hn || "").slice(0, 16); R.lock = +lock || 0; R.spin = +spin || 0; if (+jh > 0 || st === "fly") R.jumpH = +jh || 0;
+      R.tx = +x || 0; R.tz = +z || 0; R.th = +h || 0; R.nv = +v || 0; R.hp = +hp || 0; R.maxHp = Math.max(1, +mx || R.base); R.n = +n || 1; R.nAll = +all || R.n; R.hostName = String(hn || "").slice(0, 16); if (R.mum && R.hp <= 0 && !R.nuke && R.live !== false) nukeSoon(); R.lock = +lock || 0; R.spin = +spin || 0; if (+jh > 0 || st === "fly") R.jumpH = +jh || 0;
       R.rageTil = +rg > 0 ? rexMs() + rg * 1000 : 0; if (+lt > 0) R.leapT = +lt; if (+wg === 1 && !R.wings) wingsOut(); if (+lx || +lz) R.land = [+lx, +lz];
       if (ph > R.phase) { R.phase = ph; if (!R.mum) rexSay("IT'S ANGRY! RUN!", 1800, true); }
       if ((bx || bz) && !R.bunker) { R.bunker = [+bx, +bz, +bh || 0]; nukeReady(); }
@@ -25595,6 +25621,7 @@ const handle = async (m, post) => {
     // for testing: Ash taps the version number in the corner and he's back to full health (Ash, 27 November 2026: "For testing purposes if I
     // press on the version number set my hp to full")
     C.epiTest = () => { epiStart(); return true; };  // (for checking Dino Land)
+    C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
     C.rexInfo = () => rex ? { x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
