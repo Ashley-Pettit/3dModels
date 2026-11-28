@@ -10215,6 +10215,41 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
+  function invFloridaAvenue67(T, model, THREE) {
+    const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
+    const eaves = [[-1752.28,10.51],[-1740.34,15.11],[-1742.79,21.04],[-1754.49,17.28]];
+    const x0 = -1747.57, z0 = 15.93, floor = model.groundAt(x0,z0)+.09, wallTop = 2.56;
+    const positions = [], colors = [];
+    const point = ([x,z],y) => [x-x0,y,z-z0];
+    const triangle = (a,b,c,hex) => {
+      const color = new THREE.Color(hex);
+      positions.push(...a,...b,...c);
+      for (let i = 0; i < 3; i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,hex) => { triangle(a,b,c,hex); triangle(a,c,d,hex); };
+    const ridge = (a,b) => point([(a[0]+b[0])/2,(a[1]+b[1])/2],3.72);
+    const roof = eaves.map(p => point(p,wallTop));
+    const west = ridge(eaves[3],eaves[0]), east = ridge(eaves[1],eaves[2]);
+    for (let i = 0; i < walls.length; i++) {
+      const j = (i+1)%walls.length, a = walls[i], b = walls[j];
+      const mid = [(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const base = Math.min(-.12,Math.min(model.groundAt(...a),model.groundAt(...b),model.groundAt(...mid))-floor-.13);
+      quad(point(a,base),point(a,.16),point(b,.16),point(b,base),0x9b9989);
+      quad(point(a,.16),point(a,wallTop),point(b,wallTop),point(b,.16),0xc5c6ba);
+      quad(point(eaves[i],wallTop-.12),roof[i],roof[j],point(eaves[j],wallTop-.12),0xb4bcb8);
+      quad(point(eaves[i],wallTop-.12),point(eaves[j],wallTop-.12),point(b,wallTop-.12),point(a,wallTop-.12),0xb2b4a7);
+    }
+    quad(roof[0],west,east,roof[1],0xcfd5d1);
+    quad(roof[2],east,west,roof[3],0xc1cac7);
+    triangle(point(walls[1],wallTop),east,point(walls[2],wallTop),0xc5c6ba);
+    triangle(point(walls[3],wallTop),west,point(walls[0],wallTop),0xc5c6ba);
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .86 }]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls);
+  }
+
   function invScrewCreekMask() {
     const { length, point } = INV_SCREW_CREEK;
     // Clear the shared endpoint by a few millimetres so the native bridge's solid rails disappear.
@@ -10766,6 +10801,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
     if (inv) clearLatLon.push({ lat: -38.64395442, lon: 145.70520730, r: 0.16 }); // 2 Miriam Court: replace the seeded trunk inside the main wall.
     if (inv) clearLatLon.push({ lat: -38.63257241, lon: 145.70701615, r: 0.16 }); // 2 Somerset Place: replace shell 1671 that extends into No. 4.
+    if (inv) clearLatLon.push({ lat: -38.63717341, lon: 145.71014287, r: 0.16 }); // 67 Florida Avenue: replace the displaced house (209).
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv) clearLatLon.push({ lat: -38.62834075, lon: 145.75833862, r: 0.16 }); // 1 Estuary View: superseded house slot 4702.
     if (inv) clearLatLon.push({ lat: -38.62849840, lon: 145.75828981, r: 0.16 }); // 1 Estuary View: superseded house slot 4703.
@@ -10991,6 +11027,7 @@ const handle = async (m, post) => {
           mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
+        if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
