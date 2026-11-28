@@ -10296,6 +10296,18 @@ const handle = async (m, post) => {
       [-38.627782237, 145.744849779],
       [-38.627680894, 145.744189406],
     ]) clearLatLon.push({ lat, lon, r: 0.25 });
+    // Broadbeach clubhouse replaces three overlapping generated shells and hides six trunks within its footprint.
+    if (inv) for (const [lat, lon] of [
+      [-38.632685015, 145.745912119],
+      [-38.632709788, 145.745702522],
+      [-38.632691771, 145.745501539],
+      [-38.632437286, 145.745903505],
+      [-38.632599436, 145.745257488],
+      [-38.632531874, 145.745409661],
+      [-38.632520613, 145.745992512],
+      [-38.632673755, 145.745406790],
+      [-38.632624209, 145.745699651],
+    ]) clearLatLon.push({ lat, lon, r: 0.25 });
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
