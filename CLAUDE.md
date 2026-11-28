@@ -147,6 +147,22 @@ has broken three times. Before any change that touches Explore's input, loading 
   it fixed: a desktop browser does not behave like iOS.
 - **If Ash reports the stick dropping again,** revert the most recent change to Explore loading or input first, then investigate.
   Don't stack fixes on top.
+- **Resolved 29 November 2026: the stick dropped because the page changed under a held thumb.** Ash's iPhone (Safari and Edge) said
+  "Move stick let go: the phone cancelled the touch (0 other fingers down)": not a second finger, not Explore restarting. Fixed in
+  #560 (live as 9458c0c; Ash: "Issue resolved, mark this as a resolve for the future"). Keep all of these:
+  - *Never write the viewport meta while a finger is down* (#559). #381's zoom reset rewrote it 400 ms later even if a thumb had
+    come down in between. Any viewport write waits until `e.touches.length` is 0, and a new touch cancels a pending one.
+  - *While Explore is open the page is exactly the screen* (`body.bsfly > #home, #dock, #ptr { display: none }`). The hidden news
+    home made the page 1005 px tall on a 664 px phone, so the browser had something to scroll under the thumb. Check with
+    `document.body.scrollHeight === innerHeight` at phone size after any layout change.
+  - *No news-app timers while Explore is open* (#558): the weather reload (it rebuilds `#wBody`), the news reload, the version check
+    and the news render all skip while `BS.fly` is set.
+  - *Don't move or rescale the game sheet while a finger is down.* #434's zoom fit did, and came out with #557; it came back in #561
+    fitting only once every finger is up (without it an iPhone that zooms in anyway stays zoomed: "Regression? Zoom issue").
+  - *The Move stick says why it let go* (#558): a toast for Ash, and `BS.stickLog` for everyone. When Ash reports a drop, ask what
+    it says: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
+    changes under the thumb); "Explore closed or restarted" means `bsFlyOff` ran mid-game.
+  - Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts.
 
 Where this comes from: on 16 November 2026 Ash said "Okay this works. Now do a full report for yourself and never break this again",
 after the #168 revert brought the stick back. The bullet points are Claude's reading of what went wrong; if Ash words it
