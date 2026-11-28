@@ -10267,6 +10267,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63008161, lon: 145.75162004, r: 0.16 });
     // The verified vacant lot at 8 Mangrove Drive has one seeded house centre.
     if (inv) clearLatLon.push({ lat: -38.63238774, lon: 145.70474504, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
