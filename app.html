@@ -10226,6 +10226,7 @@ const handle = async (m, post) => {
     // The Henderson field has no structure at this isolated generated house slot.
     if (inv) clearLatLon.push({ lat: -38.63178869, lon: 145.75961917, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63155447, lon: 145.75707529, r: 0.16 }); // 13 Piper Place: retire rear shed slot 4776.
+    if (inv) clearLatLon.push({ lat: -38.6370563, lon: 145.70941359, r: 0.16 }); // 97 Tamara Crescent: retire overlapping seeded trunk 39580.
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.
