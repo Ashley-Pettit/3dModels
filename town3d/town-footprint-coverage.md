@@ -173,3 +173,11 @@ The [seller’s listing and frontage photos](https://www.domain.com.au/4-spinosa
 
 The nearby Mountain Ash ground detail now includes the recovered pad correction inside the parcel. The expanded crop preserves the Mountain Ash correction pixels at the original sample positions. The eligible part of the synthetic approach inside the lot is also cleared.
 The remaining painted spur in the road reserve is offset from the real concrete crossing shown in the seller’s photos. The footpath, crossing, asphalt lane and neighbouring lots retain their existing ground.
+
+## 12–14 Jazmine Court house
+
+The main house uses [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) outline `microsoft-311223133-d102244f9638e99a` from the November 2026 Australia release. It falls within active [Vicmap Property](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon-with-parcel-detail) parcel PFI `124898002`. Vicmap data is © State of Victoria, CC BY 4.0. The [13 May 2025 Vantor aerial](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70482543,-38.63544156&level=20), scene `6072283`, shows the tan hip roof and the turn from the west service lane. The [adjacent listing's aerial](https://cribflyer-pdf.s3.us-west-1.amazonaws.com/57653/documents/65051.pdf#page=2) corroborates the continuous roof above the generated trunk and the pale paved entrance. That photo is undated and serves as visual corroboration.
+
+A 0.65 m eaves inset gives a 350 m² one-storey wall approximation. A 0.16 m centre mask suppresses packed trunk 38870 under the roof while retaining that index and the neighbouring trees. The native building style approximates roof and wall colours. The west service lane stays open in the model. The pale private entrance, small structures and pool remain outside this footprint pass.
+
+The recovered original painter shows the seed's strongest residual shade within or immediately beside the new roof. It reads as wall shade in the matched overhead view. Both original ground textures remain byte-identical and this site adds no detail download.
