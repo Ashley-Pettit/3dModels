@@ -181,3 +181,9 @@ The main house uses [Microsoft Global ML Building Footprints](https://github.com
 A 0.65 m eaves inset gives a 350 m² one-storey wall approximation. A 0.16 m centre mask suppresses packed trunk 38870 under the roof while retaining that index and the neighbouring trees. The native building style approximates roof and wall colours. The west service lane stays open in the model. The pale private entrance, small structures and pool remain outside this footprint pass.
 
 The recovered original painter shows the seed's strongest residual shade within or immediately beside the new roof. It reads as wall shade in the matched overhead view. Both original ground textures remain byte-identical and this site adds no detail download.
+
+## Western building at 139 Albert Ruttle Drive
+
+Three adjacent western roof planes visible in the [27 January 2026 Vantor aerial](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69051795,-38.63360235&level=19) corroborate [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) outline `microsoft-311223133-bd2d142c6000dc7a`. It lies inside active Vicmap Property parcel PFI `52935637` (© State of Victoria, CC BY 4.0). The native wall is inset approximately 0.7 m and stays about 5.9 m clear of the closest modeled drive edge.
+
+The western volume uses the existing one-storey height, roof and façade estimates. The eastern detached roof already has a model footprint. The eastern dark roof and the round tank remain outside this pass. The pale circular access lane and seeded vegetation are preserved.
