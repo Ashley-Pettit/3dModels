@@ -164,7 +164,8 @@ try {
     const now = Date.now();
     // A slow optional device sample may span completion. Always read the final replay first.
     if (current.end === null && now >= finishDeadline) break;
-    if (phone && now >= nextThermal) {
+    // Short drives finish before the next scheduled temperature reading.
+    if (phone && (now >= nextThermal || current.end !== null)) {
       nextThermal = now + 15000;
       await sample('thermal', thermalSample);
     }

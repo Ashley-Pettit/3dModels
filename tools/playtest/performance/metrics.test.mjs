@@ -2,6 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {summarize} from './metrics.mjs';
 
+test('skin endpoint requires a device reading at or after the drive ends', () => {
+  const report = {timing: {startUtcMs: 100_000}, end: 12_600, progress: [{metres: 0}], renders: [], rafs: [],
+    plan: [], presentation: [], thermal: [{deviceEpochMs: 100_200, sensors: {'VIRTUAL-SKIN': [34, 0]}, systemStatus: 0}]};
+  assert.deepEqual(summarize(report).virtualSkinC, {start: 34, end: null, peak: 34});
+  report.thermal.push({deviceEpochMs: 112_700, sensors: {}, systemStatus: 0});
+  assert.equal(summarize(report).virtualSkinC.end, null);
+  report.thermal.push({deviceEpochMs: 112_800, sensors: {'VIRTUAL-SKIN': [35, 0]}, systemStatus: 0});
+  assert.deepEqual(summarize(report).virtualSkinC, {start: 34, end: 35, peak: 35});
+});
+
 test('compositor coverage uses device time even when the host clock differs or thermal reads fail', () => {
   const startUtcMs = 1_800_000_000_000;
   const snapshot = {deviceEpochMs: startUtcMs + 10_000, periodNs: 16_666_667, presentNs: [1e9, 2e9, 3e9]};

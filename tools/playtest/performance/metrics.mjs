@@ -50,6 +50,8 @@ function cadence(report, begin, end) {
 export function summarize(report) {
   const {startUtcMs} = report.timing;
   const skin = report.thermal.map(sample => sample.sensors['VIRTUAL-SKIN']?.[0]).filter(Number.isFinite);
+  const endpoint = report.thermal.findLast(sample => sample.deviceEpochMs >= startUtcMs + report.end &&
+    Number.isFinite(sample.sensors['VIRTUAL-SKIN']?.[0]));
   const compositorWindows = [];
   let latestPresentation = -Infinity;
   for (const {deviceEpochMs, periodNs, presentNs} of report.presentation) {
@@ -71,7 +73,7 @@ export function summarize(report) {
     segments: report.plan.filter(segment => segment.end <= report.end).map(({street, cycle, begin, end}) => ({
       street, cycle, beginMs: begin, endMs: end, ...cadence(report, begin + 500, end - 500),
     })),
-    virtualSkinC: skin.length ? {start: skin[0], end: skin.at(-1), peak: Math.max(...skin)} : null,
+    virtualSkinC: skin.length ? {start: skin[0], end: endpoint?.sensors['VIRTUAL-SKIN'][0] ?? null, peak: Math.max(...skin)} : null,
     maxAndroidThermalStatus: report.thermal.length ? Math.max(...report.thermal.map(sample => sample.systemStatus)) : null,
     compositorFpsP50: percentile(compositorWindows.map(sample => sample.fps), 0.5), compositorWindows,
   };
