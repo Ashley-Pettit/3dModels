@@ -9865,6 +9865,41 @@ const handle = async (m, post) => {
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
+  function invWirildaCrescent21(T, model, THREE) {
+    const ring = [[1596.0,-485.622],[1596.0,-496.7278],[1595.3882,-497.0],[1585.8012,-497.0],[1578.0,-484.9346],[1578.0,-479.0],[1591.7199,-479.0]];
+    const positions = [], uvs = [], indices = [];
+    for (const [x, z] of ring) {
+      positions.push(x, .035, z);
+      uvs.push((x - 1578) / 18, (-479 - z) / 18);
+    }
+    for (let i = 1; i < ring.length - 1; i++) indices.push(0, i, i + 1);
+    const groundPatch = new Image();
+    groundPatch.onload = () => {
+      if (T.dead || T.model !== model) return;
+      model.addParts([{ positions: new Float32Array(positions), uvs: new Float32Array(uvs), indices,
+        matrix: new THREE.Matrix4().elements, onGround: true, map: groundPatch, opacity: .999, roughness: .96 }]);
+    };
+    // Restore only the old outbuilding pad. Alpha preserves the nearby terrain shader.
+    groundPatch.src = "data:image/webp;base64," +
+      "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";
+  }
+
   function townModelLoad(cfg) {
     if (window[cfg.lib]) return Promise.resolve(window[cfg.lib]);
     const libs = BS.townLibs || (BS.townLibs = {});
@@ -11185,6 +11220,7 @@ const handle = async (m, post) => {
       [-38.63043519, 145.70900588],
       [-38.63040816, 145.70922122],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.632601688, lon: 145.748223424, r: 0.16 }); // 21 Wirilda Crescent: spurious planted outbuilding 5595.
     // 2 Hobson Place: clear the two seeded trunks within the observed house wings.
     if (inv) clearLatLon.push({ lat: -38.63495511, lon: 145.70650221, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63495736, lon: 145.70659695, r: 0.16 });
@@ -11548,6 +11584,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
