@@ -22737,6 +22737,8 @@ const handle = async (m, post) => {
       edges(walls,(a,b)=>panel(a,b,floor(a),floor(b),eave,eave,paint[0]));
       for (const [a,b,c] of roof) {
         tri(point(a,eave+a[2]),point(b,eave+b[2]),point(c,eave+c[2]),paint[1]);
+        // Close the underside of the deep eave above No. 29's recessed balcony.
+        if (veranda) tri(point(c,eave-.136),point(b,eave-.136),point(a,eave-.136),paint[2]);
       }
       edges(fascia,(a,b)=>panel(a,b,eave-.14,eave-.14,eave+a[2],eave+b[2],paint[2]));
       for (const [a,b,low,high,tone] of facade) band(b,a,base+low,base+high,paint[tone]);
