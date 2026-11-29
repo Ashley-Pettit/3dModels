@@ -11478,7 +11478,6 @@ const handle = async (m, post) => {
           mine.push(...layout.jumps);
         } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
-        if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossShed9(T, m, BS.B.THREE);
         if (inv) {
           if (m.addParts) invGiardiniCourt5(T, m, BS.B.THREE);
@@ -11556,6 +11555,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
+        if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHouse24(T, m); } catch (e) { console.warn("Town model: 24 Beaudesert Road couldn't be added", e); }  // Pandy's house as it really is (a demo)
