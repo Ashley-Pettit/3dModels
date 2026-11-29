@@ -11166,8 +11166,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
-    if (inv) clearLatLon.push({ lat: -38.631863006, lon: 145.730301475, r: 0.16 }); // 26 Williams Street: replace displaced shell 4051 (frozen 4053).
-    if (inv) clearLatLon.push({ lat: -38.631799948, lon: 145.730129203, r: 0.16 }); // 26 Williams Street: replace displaced shell 4052 (frozen 4054).
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
@@ -11224,6 +11222,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63373674, lon: 145.70427704, r: 0.16 }); // 3 Dalmont Bay Court: south duplicate packed house 3773.
     if (inv) clearLatLon.push({ lat: -38.63358134, lon: 145.70430575, r: 0.16 }); // 3 Dalmont Bay Court: north duplicate packed house 3774.
     if (inv) clearLatLon.push({ lat: -38.63365791, lon: 145.70425694, r: 0.16 }); // 3 Dalmont Bay Court: seeded trunk under the dated main roof 37541.
+    if (inv) clearLatLon.push({ lat: -38.631863006, lon: 145.730301475, r: 0.16 }); // 26 Williams Street: replace displaced shell 4051 (frozen 4053).
+    if (inv) clearLatLon.push({ lat: -38.631799948, lon: 145.730129203, r: 0.16 }); // 26 Williams Street: replace displaced shell 4052 (frozen 4054).
     // Clinic roof and displaced structures at 77–79 Wonthaggi Road.
     if (inv) for (const [lat, lon] of [[-38.62710436,145.72267273], [-38.62721697,145.72273877], [-38.62714039,145.72283065], [-38.62715841,145.72285649]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.63609241, lon: 145.71035534, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 222.
@@ -11536,6 +11536,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
@@ -11549,7 +11550,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
@@ -18630,6 +18630,58 @@ const handle = async (m, post) => {
 
   // Bunurong Environment Centre. Two mapped landmarks at the Ramsey foreshore approach.
   // 6 Banksia Place. Low hips, a cream garage and the open timber porch face the court.
+  // 26 Williams Street. Fit the two main roofs and keep the northern occupied roof fragment.
+  function invWilliamsStreet26(T, model, THREE) {
+    const homes = [{"origin":[9.389,-571.465],"walls":[[13.587,-574.285],[11.873,-567.071],[5.19,-568.645],[6.904,-575.859]],"eaves":[[14.105,-574.605],[12.192,-566.554],[4.673,-568.325],[6.585,-576.376]],"roof":[[0,[[12.192,-566.554,0],[14.105,-574.605,0],[10.345,-575.49,1.24]]],[0,[[10.345,-575.49,1.24],[8.432,-567.439,1.24],[12.192,-566.554,0]]],[0,[[6.585,-576.376,0],[8.432,-567.439,1.24],[10.345,-575.49,1.24]]],[0,[[8.432,-567.439,1.24],[6.585,-576.376,0],[4.673,-568.325,0]]]],"height":2.67,"colors":["e4d6a3","905345","7e473e","dfd9c6","54666b"],"openings":[[[5.464,-569.876],[5.91,-571.751],0.83,1.89,3],[[5.464,-569.967],[5.869,-571.669],0.88,1.8399999999999999,4],[[6.133,-572.689],[6.595,-574.637],0.84,1.89,3],[[6.133,-572.78],[6.554,-574.555],0.89,1.8399999999999999,4]],"ends":[[[4.673,-568.325],[12.192,-566.554],[8.432,-567.439,1.24]],[[14.105,-574.605],[6.585,-576.376],[10.345,-575.49,1.24]]]},{"origin":[18.929,-568.483],"walls":[[22.872,-574.223],[23.226,-563.0],[14.986,-562.742],[14.632,-573.965]],"eaves":[[23.288,-574.667],[23.669,-562.584],[14.57,-562.299],[14.189,-574.382]],"roof":[[1,[[23.669,-562.584,0],[18.976,-566.991,0.98],[14.57,-562.299,0]]],[1,[[14.189,-574.382,0],[18.882,-569.975,0.98],[23.288,-574.667,0]]],[0,[[23.288,-574.667,0],[18.976,-566.991,0.98],[23.669,-562.584,0]]],[0,[[18.976,-566.991,0.98],[23.288,-574.667,0],[18.882,-569.975,0.98]]],[0,[[14.57,-562.299,0],[18.976,-566.991,0.98],[18.882,-569.975,0.98]]],[0,[[18.882,-569.975,0.98],[14.189,-574.382,0],[14.57,-562.299,0]]]],"height":2.65,"colors":["c2b8a5","817971","72695e","d8d1c0","4c5b5d"],"openings":[[[14.908,-564.65],[14.816,-567.568],0.83,1.89,3],[[14.883,-564.784],[14.799,-567.432],0.88,1.8399999999999999,4],[[14.77,-569.027],[14.674,-572.057],0.84,1.89,3],[[14.745,-569.161],[14.658,-571.922],0.89,1.8399999999999999,4]],"ends":[]},{"origin":[18.791,-558.272],"walls":[[22.4,-560.638],[22.278,-555.368],[14.986,-556.313],[15.09,-560.806]],"eaves":[[22.84,-561.058],[22.697,-554.88],[14.547,-555.937],[14.67,-561.246]],"roof":[[0,[[22.764,-557.803,0.72],[14.595,-557.991,0.72],[14.547,-555.937,0.265]]],[0,[[14.547,-555.937,0.265],[22.697,-554.88,0.073],[22.764,-557.803,0.72]]],[0,[[14.67,-561.246,0],[14.595,-557.991,0.72],[22.764,-557.803,0.72]]],[0,[[22.764,-557.803,0.72],[22.84,-561.058,0],[14.67,-561.246,0]]]],"height":2.35,"colors":["ccbfaa","aca08e","8b7864","d7c7ab","595651"],"openings":[[[14.986,-557.077],[15.052,-559.953],0.08,2.05,3],[[14.966,-557.132],[15.03,-559.899],0.13,1.9999999999999998,4]],"ends":[[[22.697,-554.88],[22.84,-561.058],[22.764,-557.803,0.72]],[[14.67,-561.246],[14.547,-555.937],[14.595,-557.991,0.72]]]}];
+    const kept = {"basePoints":[[17.77865798927097,-582.2276123652941],[13.440811382817213,-569.3379619891637],[4.721342010729027,-572.2723876347059],[9.059188617182787,-585.1620380108363],[11.25,-577.25]],"walls":[[8.133,-582.411],[9.059,-585.162],[15.865,-582.872],[15.847,-582.206]],"eaves":[[7.534,-582.197],[8.745,-585.795],[16.107,-583.318],[16.07,-581.97]],"roof":[[1,[[16.1066,-583.3179,0],[10.5712,-582.1162,1.278],[16.0703,-581.9697,0.5673]]],[1,[[10.5712,-582.1162,1.278],[16.1066,-583.3179,0],[8.7448,-585.7954,0]]],[0,[[7.5338,-582.197,0],[10.5712,-582.1162,1.278],[8.7448,-585.7954,0.0]]]]};
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const [x0,z0] = homes[0].origin;
+    const positions=[],colors=[];
+    const point=([x,z],y)=>[x-x0,y,z-z0];
+    const yAt=([x,z])=>model.groundAt(x,z);
+    const tri=(a,b,c,tint)=>{
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,c,d,tint)=>{tri(a,b,c,tint);tri(a,c,d,tint);};
+    const panel=(a,b,loA,loB,hiA,hiB,tint)=>quad(point(b,loB),point(a,loA),point(a,hiA),point(b,hiB),tint);
+    const edges=(ring,visit)=>ring.forEach((a,i)=>visit(a,ring[(i+1)%ring.length]));
+    for(const {origin,walls,eaves,roof,height,colors:palette,openings,ends} of homes) {
+      const grade=yAt(origin)+.07;
+      const eave=grade+height;
+      const tint=palette.map(color=>new THREE.Color(parseInt(color,16)));
+      edges(walls,(a,b)=>panel(a,b,Math.min(grade,yAt(a))-.08,Math.min(grade,yAt(b))-.08,eave,eave,tint[0]));
+      edges(eaves,(a,b)=>panel(a,b,eave-.14,eave-.14,eave,eave,tint[3]));
+      for(const [shade,[a,b,c]] of roof) {
+        tri(point(a,eave+a[2]),point(b,eave+b[2]),point(c,eave+c[2]),tint[shade+1]);
+        tri(point(c,eave-.137),point(b,eave-.137),point(a,eave-.137),tint[3]);
+      }
+      for(const [a,b,low,high,color] of openings) {
+        panel(a,b,grade+low,grade+low,grade+high,grade+high,tint[color]);
+      }
+      for(const [a,b,c] of ends) tri(point(a,eave-.03),point(b,eave-.03),point(c,eave+c[2]),tint[0]);
+      grid.polygon(walls);
+    }
+    // Rebuild only the clipped part of the existing northern house. Its native hip elevation is retained.
+    const historicGrade=Math.max(...kept.basePoints.map(yAt))+.18;
+    const historicBottom=Math.min(...kept.basePoints.map(yAt))-.30;
+    const historicEave=historicGrade+2.85;
+    const oldWall=new THREE.Color(0xf2efe6);
+    const oldColors=[new THREE.Color(0xb1ada3),new THREE.Color(0xb1ada3).multiplyScalar(.9)];
+    edges(kept.walls,(a,b)=>panel(a,b,historicBottom,historicBottom,historicEave,historicEave,oldWall));
+    edges(kept.eaves,(a,b)=>panel(a,b,historicEave-.07,historicEave-.07,historicEave,historicEave,oldColors[0]));
+    for(const [shade,[a,b,c]] of kept.roof) {
+      tri(point(a,historicEave+a[2]),point(b,historicEave+b[2]),point(c,historicEave+c[2]),oldColors[shade]);
+      tri(point(c,historicEave-.06),point(b,historicEave-.06),point(a,historicEave-.06),oldWall);
+    }
+    grid.polygon(kept.walls);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.94}]);
+    const apron=[[8.61,-559.93],[-0.24,-559.72],[-0.304,-557.851],[14.986,-556.313],[15.185,-555.844],[15.189,-556.287],[14.986,-556.313],[15.05,-559.101],[8.61,-559.93],[8.61,-559.93],[15.185,-555.844],[14.986,-556.313],[15.185,-555.844],[8.61,-559.93],[-0.304,-557.851]];
+    model.addParts([{positions:new Float32Array(apron.flatMap(([x,z])=>[x,.037,z])),
+      matrix:new THREE.Matrix4().elements,color:new THREE.Color(0x898579).toArray(),onGround:true,roughness:.95}]);
+  }
+
   function invBanksiaPlace6(T, model, THREE) {
     const x0 = -675, z0 = -598, eaveHeight = 2.69;
     const outline = [[10.92,7.33],[10.92,-2.16],[3.38,-2.16],[3.38,-8.22],
@@ -22710,58 +22762,6 @@ const handle = async (m, post) => {
     }
     model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
       matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness:.88, doubleSide:true }]);
-  }
-
-  // 26 Williams Street. Fit the two main roofs and keep the northern occupied roof fragment.
-  function invWilliamsStreet26(T, model, THREE) {
-    const homes = [{"origin":[9.389,-571.465],"walls":[[13.587,-574.285],[11.873,-567.071],[5.19,-568.645],[6.904,-575.859]],"eaves":[[14.105,-574.605],[12.192,-566.554],[4.673,-568.325],[6.585,-576.376]],"roof":[[0,[[12.192,-566.554,0],[14.105,-574.605,0],[10.345,-575.49,1.24]]],[0,[[10.345,-575.49,1.24],[8.432,-567.439,1.24],[12.192,-566.554,0]]],[0,[[6.585,-576.376,0],[8.432,-567.439,1.24],[10.345,-575.49,1.24]]],[0,[[8.432,-567.439,1.24],[6.585,-576.376,0],[4.673,-568.325,0]]]],"height":2.67,"colors":["e4d6a3","905345","7e473e","dfd9c6","54666b"],"openings":[[[5.464,-569.876],[5.91,-571.751],0.83,1.89,3],[[5.464,-569.967],[5.869,-571.669],0.88,1.8399999999999999,4],[[6.133,-572.689],[6.595,-574.637],0.84,1.89,3],[[6.133,-572.78],[6.554,-574.555],0.89,1.8399999999999999,4]],"ends":[[[4.673,-568.325],[12.192,-566.554],[8.432,-567.439,1.24]],[[14.105,-574.605],[6.585,-576.376],[10.345,-575.49,1.24]]]},{"origin":[18.929,-568.483],"walls":[[22.872,-574.223],[23.226,-563.0],[14.986,-562.742],[14.632,-573.965]],"eaves":[[23.288,-574.667],[23.669,-562.584],[14.57,-562.299],[14.189,-574.382]],"roof":[[1,[[23.669,-562.584,0],[18.976,-566.991,0.98],[14.57,-562.299,0]]],[1,[[14.189,-574.382,0],[18.882,-569.975,0.98],[23.288,-574.667,0]]],[0,[[23.288,-574.667,0],[18.976,-566.991,0.98],[23.669,-562.584,0]]],[0,[[18.976,-566.991,0.98],[23.288,-574.667,0],[18.882,-569.975,0.98]]],[0,[[14.57,-562.299,0],[18.976,-566.991,0.98],[18.882,-569.975,0.98]]],[0,[[18.882,-569.975,0.98],[14.189,-574.382,0],[14.57,-562.299,0]]]],"height":2.65,"colors":["c2b8a5","817971","72695e","d8d1c0","4c5b5d"],"openings":[[[14.908,-564.65],[14.816,-567.568],0.83,1.89,3],[[14.883,-564.784],[14.799,-567.432],0.88,1.8399999999999999,4],[[14.77,-569.027],[14.674,-572.057],0.84,1.89,3],[[14.745,-569.161],[14.658,-571.922],0.89,1.8399999999999999,4]],"ends":[]},{"origin":[18.791,-558.272],"walls":[[22.4,-560.638],[22.278,-555.368],[14.986,-556.313],[15.09,-560.806]],"eaves":[[22.84,-561.058],[22.697,-554.88],[14.547,-555.937],[14.67,-561.246]],"roof":[[0,[[22.764,-557.803,0.72],[14.595,-557.991,0.72],[14.547,-555.937,0.265]]],[0,[[14.547,-555.937,0.265],[22.697,-554.88,0.073],[22.764,-557.803,0.72]]],[0,[[14.67,-561.246,0],[14.595,-557.991,0.72],[22.764,-557.803,0.72]]],[0,[[22.764,-557.803,0.72],[22.84,-561.058,0],[14.67,-561.246,0]]]],"height":2.35,"colors":["ccbfaa","aca08e","8b7864","d7c7ab","595651"],"openings":[[[14.986,-557.077],[15.052,-559.953],0.08,2.05,3],[[14.966,-557.132],[15.03,-559.899],0.13,1.9999999999999998,4]],"ends":[[[22.697,-554.88],[22.84,-561.058],[22.764,-557.803,0.72]],[[14.67,-561.246],[14.547,-555.937],[14.595,-557.991,0.72]]]}];
-    const kept = {"basePoints":[[17.77865798927097,-582.2276123652941],[13.440811382817213,-569.3379619891637],[4.721342010729027,-572.2723876347059],[9.059188617182787,-585.1620380108363],[11.25,-577.25]],"walls":[[8.133,-582.411],[9.059,-585.162],[15.865,-582.872],[15.847,-582.206]],"eaves":[[7.534,-582.197],[8.745,-585.795],[16.107,-583.318],[16.07,-581.97]],"roof":[[1,[[16.1066,-583.3179,0],[10.5712,-582.1162,1.278],[16.0703,-581.9697,0.5673]]],[1,[[10.5712,-582.1162,1.278],[16.1066,-583.3179,0],[8.7448,-585.7954,0]]],[0,[[7.5338,-582.197,0],[10.5712,-582.1162,1.278],[8.7448,-585.7954,0.0]]]]};
-    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
-    const [x0,z0] = homes[0].origin;
-    const positions=[],colors=[];
-    const point=([x,z],y)=>[x-x0,y,z-z0];
-    const yAt=([x,z])=>model.groundAt(x,z);
-    const tri=(a,b,c,tint)=>{
-      positions.push(...a,...b,...c);
-      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
-    };
-    const quad=(a,b,c,d,tint)=>{tri(a,b,c,tint);tri(a,c,d,tint);};
-    const panel=(a,b,loA,loB,hiA,hiB,tint)=>quad(point(b,loB),point(a,loA),point(a,hiA),point(b,hiB),tint);
-    const edges=(ring,visit)=>ring.forEach((a,i)=>visit(a,ring[(i+1)%ring.length]));
-    for(const {origin,walls,eaves,roof,height,colors:palette,openings,ends} of homes) {
-      const grade=yAt(origin)+.07;
-      const eave=grade+height;
-      const tint=palette.map(color=>new THREE.Color(parseInt(color,16)));
-      edges(walls,(a,b)=>panel(a,b,Math.min(grade,yAt(a))-.08,Math.min(grade,yAt(b))-.08,eave,eave,tint[0]));
-      edges(eaves,(a,b)=>panel(a,b,eave-.14,eave-.14,eave,eave,tint[3]));
-      for(const [shade,[a,b,c]] of roof) {
-        tri(point(a,eave+a[2]),point(b,eave+b[2]),point(c,eave+c[2]),tint[shade+1]);
-        tri(point(c,eave-.137),point(b,eave-.137),point(a,eave-.137),tint[3]);
-      }
-      for(const [a,b,low,high,color] of openings) {
-        panel(a,b,grade+low,grade+low,grade+high,grade+high,tint[color]);
-      }
-      for(const [a,b,c] of ends) tri(point(a,eave-.03),point(b,eave-.03),point(c,eave+c[2]),tint[0]);
-      grid.polygon(walls);
-    }
-    // Rebuild only the clipped part of the existing northern house. Its native hip elevation is retained.
-    const historicGrade=Math.max(...kept.basePoints.map(yAt))+.18;
-    const historicBottom=Math.min(...kept.basePoints.map(yAt))-.30;
-    const historicEave=historicGrade+2.85;
-    const oldWall=new THREE.Color(0xf2efe6);
-    const oldColors=[new THREE.Color(0xb1ada3),new THREE.Color(0xb1ada3).multiplyScalar(.9)];
-    edges(kept.walls,(a,b)=>panel(a,b,historicBottom,historicBottom,historicEave,historicEave,oldWall));
-    edges(kept.eaves,(a,b)=>panel(a,b,historicEave-.07,historicEave-.07,historicEave,historicEave,oldColors[0]));
-    for(const [shade,[a,b,c]] of kept.roof) {
-      tri(point(a,historicEave+a[2]),point(b,historicEave+b[2]),point(c,historicEave+c[2]),oldColors[shade]);
-      tri(point(c,historicEave-.06),point(b,historicEave-.06),point(a,historicEave-.06),oldWall);
-    }
-    grid.polygon(kept.walls);
-    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
-      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.94}]);
-    const apron=[[8.61,-559.93],[-0.24,-559.72],[-0.304,-557.851],[14.986,-556.313],[15.185,-555.844],[15.189,-556.287],[14.986,-556.313],[15.05,-559.101],[8.61,-559.93],[8.61,-559.93],[15.185,-555.844],[14.986,-556.313],[15.185,-555.844],[8.61,-559.93],[-0.304,-557.851]];
-    model.addParts([{positions:new Float32Array(apron.flatMap(([x,z])=>[x,.037,z])),
-      matrix:new THREE.Matrix4().elements,color:new THREE.Color(0x898579).toArray(),onGround:true,roughness:.95}]);
   }
 
   // 8 Venus Street. The detached rear shed is separate from the main house and side access.
