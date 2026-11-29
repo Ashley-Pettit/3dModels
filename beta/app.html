@@ -11185,6 +11185,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63929487, lon: 145.7034932, r: 0.16 }); // 2 Beachcomber Drive: retire former slot 2585.
     // The Henderson field has no structure at this isolated generated house slot.
     if (inv) clearLatLon.push({ lat: -38.63178869, lon: 145.75961917, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.632189558, lon: 145.719278988, r: 0.16 }); // 8 Club Avenue: replace the displaced procedural block.
     if (inv) clearLatLon.push({ lat: -38.63155447, lon: 145.75707529, r: 0.16 }); // 13 Piper Place: retire rear shed slot 4776.
     if (inv) clearLatLon.push({ lat: -38.6370563, lon: 145.70941359, r: 0.16 }); // 97 Tamara Crescent: retire overlapping seeded trunk 39580.
     // 27 Ullathornes Road replaces the displaced seeded house.
@@ -11559,6 +11560,7 @@ const handle = async (m, post) => {
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
+        if (inv && m.addParts) invClubAvenue8(T, m, BS.B.THREE);
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
         // Places to jump to: each as somewhere to stand (walking) and a view from above (flying). Where the model knows a
         // spot on the kerb of the nearest street (Moorooka's does), you stand there; otherwise a few steps back from the place.
@@ -23019,6 +23021,56 @@ const handle = async (m, post) => {
   }
 
   // 83 Toorak Road. Longitudinal cottage with a separate open rear roof.
+  // 8 Club Avenue. Compact charcoal cottage set behind the existing street garden.
+  function invClubAvenue8(T, model, THREE) {
+    const [x0,z0,cos,sin] = [-933.2,-529.5,0.9917831801,0.1279301513];
+    const walls = [[-5.15,-3.92],[5.14,-3.92],[5.14,3.98],[-5.15,3.98]];
+    const eaves = [[-5.66,-4.48],[5.59,-4.48],[5.59,4.43],[-5.66,4.43]];
+    const offset = ([u,v]) => [u*cos-v*sin,u*sin+v*cos];
+    const world = p => { const [x,z] = offset(p); return [x+x0,z+z0]; };
+    const ground = p => model.groundAt(...world(p));
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const floor = Math.max(...walls.map(ground))+.11, cap = floor+2.30, apex = cap+.78;
+    const cladding = new THREE.Color(0x465157), trim = new THREE.Color(0x788384);
+    const roofLight = new THREE.Color(0xa7acaa), roofShade = new THREE.Color(0x989f9e);
+    const glass = new THREE.Color(0x526c73), frame = new THREE.Color(0xbebbb0);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const up = (a,b,c,tint) => {
+      const normalY=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      if (normalY<0) tri(a,c,b,tint);
+      else tri(a,b,c,tint);
+    };
+    for (let i=0; i<walls.length; i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      for (const [p,q] of [[a,mid],[mid,b]]) {
+        quad(point(p,ground(p)-.12),point(q,ground(q)-.12),point(q,cap),point(p,cap),cladding);
+      }
+    }
+    const [a,b,c,d]=eaves.map(p=>point(p,cap));
+    const west=point([-5.66,0],apex), east=point([5.59,0],apex);
+    up(a,b,east,roofLight); up(a,east,west,roofLight);
+    up(c,d,west,roofShade); up(c,west,east,roofShade);
+    tri(point([-5.15,-3.92],cap),point([-5.15,3.98],cap),point([-5.15,0],apex-.06),cladding);
+    tri(point([5.14,-3.92],cap),point([5.14,3.98],cap),point([5.14,0],apex-.06),cladding);
+    for (const [p,q] of [[eaves[0],eaves[1]],[eaves[3],eaves[2]]]) {
+      quad(point(p,cap-.09),point(q,cap-.09),point(q,cap),point(p,cap),trim);
+    }
+    const sash = (u,l,r,b,t,tint) =>
+      quad(point([u,l],floor+b),point([u,r],floor+b),point([u,r],floor+t),point([u,l],floor+t),tint);
+    sash(-5.17,.45,2.31,.52,1.97,frame);
+    sash(-5.181,.51,2.25,.58,1.91,glass);
+    sash(-5.190,1.37,1.43,.58,1.91,frame);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      color:[1,1,1], roughness:.86, doubleSide:true, matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] }]);
+  }
+
   function invDriftwoodCottage(T, model, THREE) {
     const originX = -1880, originZ = -38;
     const wall = [[-7.671,-9.27], [2.242,-7.888], [0.802,5.27], [-8.23,4.483]];
