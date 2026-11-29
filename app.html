@@ -11121,6 +11121,7 @@ const handle = async (m, post) => {
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     // Retire the seeded trunk within the confirmed 10 The Mews roof.
     if (inv) clearLatLon.push({ lat: -38.63443038, lon: 145.71003664, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.631968854, lon: 145.742702132, r: 0.16 }); // 4 Lindsey Close: replace the shifted main shell.
     if (inv) clearLatLon.push({ lat: -38.63386285, lon: 145.70516710, r: 0.16 }); // 11 Dalmont Bay Court: seed 37688 under the witnessed upper house.
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
@@ -11555,6 +11556,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHouse24(T, m); } catch (e) { console.warn("Town model: 24 Beaudesert Road couldn't be added", e); }  // Pandy's house as it really is (a demo)
         if (inv && m.addParts) invHobsonPlace4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invLindseyClose4(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
@@ -27758,6 +27760,107 @@ const handle = async (m, post) => {
       hide() { if (parts && shown >= 0) parts.setMatrix(shown, TOWN_WHEEL_FAR.slice()); shown = -1; },
       remove() { try { parts?.remove(); } catch {} parts = null; shown = -1; } }; }
   // 11 Dalmont Bay Court. The cream upper house and low brick garage share one guest.
+  // 4 Lindsey Close. Three joined pale hips and two small solar banks.
+  function invLindseyClose4(T, model, THREE) {
+    const [x0,z0,cos,sin] = [1096,-557,0.8746197071,-0.4848096202];
+    const walls = [[11.34,-8.7401],[5.7,-8.3797],[5.7,-5.77],[-5.83,-5.77],[-5.83,1.2],[-14.82,1.2],[-14.82,8.3],[-1.3,8.3],[-1.3,3.65],[11.34,3.65]];
+    const eaves = [[12.14,-9.5928],[4.9,-9.1302],[4.9,-6.57],[-6.63,-6.57],[-6.63,0.4],[-15.62,0.4],[-15.62,9.1],[-0.5,9.1],[-0.5,4.45],[4.9,4.45],[6.25,4.45],[12.14,4.45]];
+    const fasciaLifts = [0,0,0,0,0,0,0,0,0,0,0,0];
+    const roofFaces = [
+      [0,[-15.62,9.1,0.0],[-15.62,0.4,0.0],[-11.27,4.75,1.479]],
+      [1,[-4.85,4.75,1.479],[-2.3643,2.2643,0.6339],[-0.5,4.45,0.0]],
+      [1,[-4.85,4.75,1.479],[-0.5,4.45,0.0],[-0.5,9.1,0.0]],
+      [2,[-11.27,4.75,1.479],[-15.62,0.4,0.0],[-6.63,0.4,0.0]],
+      [2,[-11.27,4.75,1.479],[-6.63,0.4,0.0],[-4.85,4.75,1.479]],
+      [2,[-4.85,4.75,1.479],[-6.63,0.4,0.0],[-4.4443,2.2643,0.6339]],
+      [2,[-4.85,4.75,1.479],[-4.4443,2.2643,0.6339],[-2.3643,2.2643,0.6339]],
+      [3,[-15.62,9.1,0.0],[-11.27,4.75,1.479],[-4.85,4.75,1.479]],
+      [3,[-15.62,9.1,0.0],[-4.85,4.75,1.479],[-0.5,9.1,0.0]],
+      [0,[-4.4443,2.2643,0.6339],[-6.63,0.4,0.0],[-1.12,-1.06,1.5979]],
+      [0,[-1.12,-1.06,1.5979],[-6.63,0.4,0.0],[-6.63,-6.57,0.0]],
+      [1,[0.74,-1.06,1.5979],[5.5868,-5.9068,0.1923],[5.5868,3.7632,0.1923]],
+      [1,[0.74,-1.06,1.5979],[5.5868,3.7632,0.1923],[6.25,4.45,0.0]],
+      [2,[-6.63,-6.57,0.0],[0.74,-1.06,1.5979],[-1.12,-1.06,1.5979]],
+      [2,[0.74,-1.06,1.5979],[-6.63,-6.57,0.0],[4.9,-6.57,0.0]],
+      [2,[0.74,-1.06,1.5979],[4.9,-6.57,0.0],[5.5868,-5.9068,0.1923]],
+      [3,[-4.4443,2.2643,0.6339],[-1.12,-1.06,1.5979],[-2.3643,2.2643,0.6339]],
+      [3,[-0.5,4.45,0.0],[-2.3643,2.2643,0.6339],[0.74,-1.06,1.5979]],
+      [3,[-0.5,4.45,0.0],[0.74,-1.06,1.5979],[4.9,4.45,0.0]],
+      [3,[6.25,4.45,0.0],[4.9,4.45,0.0],[0.74,-1.06,1.5979]],
+      [3,[0.74,-1.06,1.5979],[-2.3643,2.2643,0.6339],[-1.12,-1.06,1.5979]],
+      [0,[5.5868,3.7632,0.1923],[5.5868,-5.9068,0.1923],[8.52,0.83,1.0136]],
+      [0,[8.52,0.83,1.0136],[5.5868,-5.9068,0.1923],[8.52,-7.13,1.0136]],
+      [0,[6.4225,-9.2275,0.4263],[8.52,-7.13,1.0136],[5.5868,-5.9068,0.1923]],
+      [0,[6.4225,-9.2275,0.4263],[5.5868,-5.9068,0.1923],[4.9,-6.57,0.0]],
+      [0,[6.4225,-9.2275,0.4263],[4.9,-6.57,0.0],[4.9,-9.1302,0.0]],
+      [1,[8.52,0.83,1.0136],[8.52,-7.13,1.0136],[12.14,-9.5928,0.0]],
+      [1,[8.52,0.83,1.0136],[12.14,-9.5928,0.0],[12.14,4.45,0.0]],
+      [1,[12.14,-9.5928,0.0],[8.52,-7.13,1.0136],[10.9038,-9.5138,0.3461]],
+      [2,[6.4225,-9.2275,0.4263],[10.9038,-9.5138,0.3461],[8.52,-7.13,1.0136]],
+      [3,[6.25,4.45,0.0],[8.52,0.83,1.0136],[12.14,4.45,0.0]],
+      [3,[8.52,0.83,1.0136],[6.25,4.45,0.0],[5.5868,3.7632,0.1923]]
+    ];
+    const solarFaces = [
+      [[-12.2,6.15,1.043],[-11.22,6.15,1.043],[-11.22,7.03,0.7438],[-12.2,7.03,0.7438]],
+      [[-11.15,6.15,1.043],[-10.17,6.15,1.043],[-10.17,7.03,0.7438],[-11.15,7.03,0.7438]],
+      [[-10.1,6.15,1.043],[-9.12,6.15,1.043],[-9.12,7.03,0.7438],[-10.1,7.03,0.7438]],
+      [[-9.05,6.15,1.043],[-8.07,6.15,1.043],[-8.07,7.03,0.7438],[-9.05,7.03,0.7438]],
+      [[-8.0,6.15,1.043],[-7.02,6.15,1.043],[-7.02,7.03,0.7438],[-8.0,7.03,0.7438]],
+      [[-6.95,6.15,1.043],[-5.97,6.15,1.043],[-5.97,7.03,0.7438],[-6.95,7.03,0.7438]],
+      [[-5.9,6.15,1.043],[-4.92,6.15,1.043],[-4.92,7.03,0.7438],[-5.9,7.03,0.7438]],
+      [[-0.95,-5.1,0.4663],[0.03,-5.1,0.4663],[0.03,-4.45,0.6548],[-0.95,-4.45,0.6548]],
+      [[-0.95,-4.39,0.6722],[0.03,-4.39,0.6722],[0.03,-3.74,0.8607],[-0.95,-3.74,0.8607]],
+      [[-0.95,-3.68,0.8781],[0.03,-3.68,0.8781],[0.03,-3.03,1.0666],[-0.95,-3.03,1.0666]],
+      [[-0.95,-2.97,1.084],[0.03,-2.97,1.084],[0.03,-2.32,1.2725],[-0.95,-2.32,1.2725]],
+      [[-0.95,-2.26,1.2899],[0.03,-2.26,1.2899],[0.03,-1.61,1.4784],[-0.95,-1.61,1.4784]]
+    ];
+    const offset = ([u,v]) => [u*cos-v*sin,u*sin+v*cos];
+    const world = p => { const [x,z] = offset(p); return [x+x0,z+z0]; };
+    const ground = p => model.groundAt(...world(p));
+    const vertex = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const wallTop = Math.max(...walls.map(ground)) + 2.65;
+    const positions = [], colors = [];
+    const masonry = new THREE.Color(0xb8b3a7), fascia = new THREE.Color(0xd2ccc1), panel = new THREE.Color(0x414f57);
+    const roofPaint = [0xd9d7cc,0xe4e0d4,0xe5e2d8,0xd6d4c9].map(hex => new THREE.Color(hex));
+    const triangle = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const flat = (a,b,c,tint) => {
+      const up = (b[2]-a[2])*(c[0]-a[0]) - (b[0]-a[0])*(c[2]-a[2]);
+      if (up < 0) triangle(a,c,b,tint);
+      else triangle(a,b,c,tint);
+    };
+    const band = (a,b,yA,yB,top,tint) => {
+      const lowA=vertex(a,yA), lowB=vertex(b,yB), highA=vertex(a,top), highB=vertex(b,top);
+      triangle(lowA,lowB,highB,tint); triangle(lowA,highB,highA,tint);
+    };
+    for (let i=0; i<walls.length; i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      const segments=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/4);
+      const at = j => [a[0]+(b[0]-a[0])*j/segments,a[1]+(b[1]-a[1])*j/segments];
+      for (let j=0; j<segments; j++) {
+        const p=at(j), q=at(j+1);
+        band(p,q,ground(p)-.12,ground(q)-.12,wallTop,masonry);
+      }
+    }
+    for (let i=0; i<eaves.length; i++) {
+      const next=(i+1)%eaves.length, a=eaves[i], b=eaves[next];
+      const lowA=vertex(a,wallTop-.13), lowB=vertex(b,wallTop-.13);
+      const topA=vertex(a,wallTop+fasciaLifts[i]), topB=vertex(b,wallTop+fasciaLifts[next]);
+      triangle(lowA,lowB,topB,fascia); triangle(lowA,topB,topA,fascia);
+    }
+    const roofVertex = ([u,v,y]) => vertex([u,v],wallTop+y);
+    for (const [tone,a,b,c] of roofFaces) flat(roofVertex(a),roofVertex(b),roofVertex(c),roofPaint[tone]);
+    for (const ring of solarFaces) {
+      const [a,b,c,d]=ring.map(roofVertex);
+      flat(a,b,c,panel); flat(a,c,d,panel);
+    }
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      color:[1,1,1], roughness:.82, doubleSide:true, matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] }]);
+  }
+
   function invDalmontBayCourt11(T, model, THREE) {
     const [x0,z0,cos,sin] = [-2169.4608402,-340.60655245,0.99320618,-0.11636789];
     const house = [[1.035,5.693], [11.332,6.019], [11.418,19.259], [3.039,20.222]];
