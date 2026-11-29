@@ -11543,6 +11543,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
+        if (inv && m.addParts) invCeresPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
@@ -21110,6 +21111,59 @@ const handle = async (m, post) => {
   }
 
   // 5 Giardini Court. One attributed wall and roof batch and one collision polygon.
+  // The enclosed 2 Ceres Place core sits clear of the retained northern title’s stock.
+  function invCeresPlace2(town, model, THREE) {
+    const [x0,z0] = [-2361.59,556.524];
+    const lower = [[3.3931,-3.0883],[2.9348,-0.7004],[6.85,0.0451],[5.7892,5.5694],[-5.6782,3.3859],[-5.1658,-5.6136],[3.1277,-5.0978]], upper = [[2.8803,-4.8326],[3.1096,-3.0966],[2.607,-0.4778],[4.4,-0.1364],[4.4,5.0199],[-5.3847,3.1568],[-4.9023,-5.3167]], fascia = [[3.7172,-3.0789],[3.3095,-0.9548],[7.2247,-0.2093],[6.0432,5.9435],[-6.0136,3.6478],[-5.467,-5.953],[3.4105,-5.4009]], frontEdge = 2;
+    const ground = ([x,z]) => model.groundAt(x0+x,z0+z);
+    const floor = ground([0,0])+.13;
+    const step = floor+2.74;
+    const lowerRoof = ([x]) => step + x*.035;
+    const upperRoof = ([,z]) => floor+5.22-z*.13;
+    const paint = hex => new THREE.Color(hex);
+    const wall = paint(0xc7c8bf), boards = paint(0xd4d6cf), roof = paint(0x7c888a);
+    const trim = paint(0x475154), timber = paint(0x8d533d), grain = paint(0x754b3d), glass = paint(0x53676a);
+    const positions=[], colors=[];
+    const pt=([x,z],y)=>[x,y,z];
+    const tri=(a,b,c,tint)=>{
+      positions.push(...a,...b,...c);
+      for (let n=0;n<3;n++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,c,d,tint)=>{tri(a,b,c,tint);tri(a,c,d,tint);};
+    const side=(a,b,base,top,color)=>quad(pt(a,base(a)),pt(a,top(a)),pt(b,top(b)),pt(b,base(b)),color);
+    const band=(shape,base,top,color)=>shape.forEach((a,i)=>side(a,shape[(i+1)%shape.length],base,top,color));
+    band(lower,p=>ground(p)-.19,()=>floor+.16,trim);
+    band(lower,()=>floor+.16,p=>lowerRoof(p)-.10,wall);
+    band(fascia,p=>lowerRoof(p)-.13,lowerRoof,boards);
+    band(upper,p=>lowerRoof(p)-.08,p=>upperRoof(p)-.065,boards);
+    band(upper,p=>upperRoof(p)-.10,upperRoof,trim);
+    for (const [planes,y,tint] of [[[[[-6.0136,3.6478],[-5.467,-5.953],[3.3095,-0.9548]],[[-6.0136,3.6478],[3.3095,-0.9548],[6.0432,5.9435]],[[6.0432,5.9435],[3.3095,-0.9548],[7.2247,-0.2093]],[[3.4105,-5.4009],[3.7172,-3.0789],[-5.467,-5.953]],[[-5.467,-5.953],[3.7172,-3.0789],[3.3095,-0.9548]]],lowerRoof,roof],[[[[-5.3847,3.1568],[-4.9023,-5.3167],[2.607,-0.4778]],[[-5.3847,3.1568],[2.607,-0.4778],[4.4,5.0199]],[[4.4,5.0199],[2.607,-0.4778],[4.4,-0.1364]],[[2.8803,-4.8326],[3.1096,-3.0966],[-4.9023,-5.3167]],[[-4.9023,-5.3167],[3.1096,-3.0966],[2.607,-0.4778]]],upperRoof,roof]]) {
+      for (const [a,b,c] of planes) {
+        tri(pt(a,y(a)),pt(c,y(c)),pt(b,y(b)),tint);
+        tri(pt(a,y(a)-.11),pt(b,y(b)-.11),pt(c,y(c)-.11),boards);
+      }
+    }
+    const atFace=(line,f,out)=>{
+      const [a,b]=line, dx=b[0]-a[0], dz=b[1]-a[1], w=Math.hypot(dx,dz);
+      return [a[0]+dx*f+dz*out/w,a[1]+dz*f-dx*out/w];
+    };
+    const onFace=(line,a,b,lo,hi,out,tint)=>side(atFace(line,a,out),atFace(line,b,out),()=>floor+lo,()=>floor+hi,tint);
+    const lowerFront=[lower[frontEdge],lower[(frontEdge+1)%lower.length]];
+    onFace(lowerFront,.13,.91,.10,2.32,.026,trim);
+    onFace(lowerFront,.148,.895,.13,2.24,.041,timber);
+    for (const y of [.46,.82,1.18,1.54,1.90]) onFace(lowerFront,.148,.895,y,y+.020,.046,grain);
+    const upperFront = [upper[3],upper[(3+1)%upper.length]];
+    onFace(upperFront,.04,.56,2.91,4.60,.022,trim);
+    onFace(upperFront,.085,.48,3.23,3.82,.038,glass);
+    onFace(upperFront,.64,.91,3.08,4.46,.032,glass);
+    const apron=paint(0xb7afa2);
+    const laid=point=>pt(point,ground(point)+.045);
+    for(const [a,b,c,d] of [[[5.94874,4.31436],[6.44847,1.71191],[7.24069,2.00554],[6.70547,4.59805]],[[6.70547,4.59805],[7.24069,2.00554],[8.0329,2.29918],[7.4622,4.88174]],[[7.4622,4.88174],[8.0329,2.29918],[8.82512,2.59281],[8.21894,5.16543]],[[8.21894,5.16543],[8.82512,2.59281],[9.61733,2.88644],[8.97567,5.44912]],[[8.97567,5.44912],[9.61733,2.88644],[10.40955,3.18008],[9.73241,5.73281]],[[9.73241,5.73281],[10.40955,3.18008],[11.20176,3.47371],[10.48914,6.0165]],[[10.48914,6.0165],[11.20176,3.47371],[11.99398,3.76734],[11.24588,6.30019]],[[11.24588,6.30019],[11.99398,3.76734],[12.7862,4.06098],[12.00261,6.58388]],[[12.00261,6.58388],[12.7862,4.06098],[13.57841,4.35461],[12.75935,6.86757]],[[12.75935,6.86757],[13.57841,4.35461],[14.37063,4.64825],[13.51608,7.15126]],[[13.51608,7.15126],[14.37063,4.64825],[15.16284,4.94188],[14.27281,7.43495]],[[14.27281,7.43495],[15.16284,4.94188],[15.95506,5.23551],[15.02955,7.71864]]]) quad(laid(a),laid(d),laid(c),laid(b),apron);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.87}]);
+    (town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(lower.map(([x,z])=>[x0+x,z0+z]));
+  }
+
   function invGiardiniCourt5(town, model, THREE) {
     const walls = [[-1307.9,-142.1], [-1306.5,-141.8], [-1302.8,-136.9], [-1300.0,-134.0],
       [-1312.7,-126.9], [-1316.1,-133.1], [-1313.5,-134.8], [-1313.3,-135.3],
