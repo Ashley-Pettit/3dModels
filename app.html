@@ -1408,6 +1408,19 @@ body.bsboss .bs-boss-offer:not(.bs-boss-lobby) { top: var(--bs-toast-t, calc(160
 .bs-boss-offer button.ok { background: #ff6a1c; }
 @media (max-width: 700px) { .bs-boss-offer { top: calc(108px + env(safe-area-inset-top)); } }  /* (below the speed and the GPS on a phone: the rule above came after the one for phones, so it sat over them) */
 .bs-boss-lobby .bs-lob-h { font-weight: 800; } .bs-boss-lobby .bs-lob-who { margin-bottom: 8px; font-size: 0.8rem; opacity: 0.85; }
+/* (who's in the lobby, like the race's list: a row each, the host marked) */
+.bs-lob-list { flex-basis: 100%; list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; max-height: 9.5em; overflow-y: auto; }
+.bs-lob-list li { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); font-size: 0.85rem; }
+.bs-lob-list li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-lob-list li small { padding: 1px 8px; border-radius: 999px; background: #3a8f5c; font-weight: 800; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.bs-lob-list li:first-child small { background: #ff6a1c; }
+.bs-boss-lobby .bs-lob-town { margin-bottom: 8px; font-size: 0.75rem; opacity: 0.7; }
+.bs-boss-lobby .bs-lob-town[hidden] { display: none; }
+.bs-boss-lobby button.x { position: absolute; top: 6px; right: 6px; min-height: 32px; width: 32px; padding: 0; font-size: 1.2rem; line-height: 1; }
+/* (a phone on its side: flatter, so it clears the sticks and the buttons beside and under it) */
+@media (max-height: 500px) { .bs-boss-lobby { top: calc(56px + env(safe-area-inset-top)); width: min(440px, calc(100% - 400px)); transform: translateX(calc(-50% - 40px)); padding: 9px 12px; gap: 6px; font-size: 0.85rem; }  /* (a little left of centre: clear of the hotrod's 180 and Spuds) */
+  .bs-boss-lobby .bs-lob-who { margin-bottom: 2px; font-size: 0.72rem; } .bs-lob-list { gap: 3px; margin-bottom: 2px; max-height: 6.6em; } .bs-lob-list li { padding: 3px 9px; font-size: 0.78rem; }
+  .bs-boss-lobby .bs-lob-town { margin-bottom: 2px; font-size: 0.7rem; } .bs-boss-lobby button { min-height: 34px; padding: 0 12px; font-size: 0.78rem; } }
 /* Mumma T-rex's nuke and the ghosts (townCar): the way to the bunker on the bars, Fire the nuke, the white flash, a ghost's pale edges */
 .bs-boss-nuke, .bs-boss-ghost { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); font: 750 0.78rem var(--ui); text-transform: none; letter-spacing: 0; }
 .bs-boss-nuke { color: #ffe066; font-size: 0.95rem; padding: 7px 12px; gap: 10px; }
@@ -25305,7 +25318,7 @@ const handle = async (m, post) => {
   // panel where I can modify all the boss fight settings"). Each is [usual, name, unit, least, most], kept on that device ("an3d-rex").
   // The one who starts a fight uses theirs, and friends who join it take the starter's for as long as they're in it
   const REX_DEF = { hp: [480, "T-rex health", "points, and this again for each extra player", 10, 20000], mumHp: [200, "Mumma's health", "% of the T-rex's", 10, 2000],
-    size: [90, "T-rex size", "%", 30, 300], mumSize: [144, "Mumma's size", "% of a T-rex at 100%", 30, 500], speed: [110, "How fast they run", "%", 20, 400], wait: [20, "Wait in the hotrod before it comes", "seconds", 3, 300],
+    size: [90, "T-rex size", "%", 30, 300], mumSize: [144, "Mumma's size", "% of a T-rex at 100%", 30, 500], speed: [110, "How fast they run", "%", 20, 400], wait: [8, "Countdown after Start the fight", "seconds", 3, 300],
     trexDmg: [125, "The T-rex's hits on you", "%", 0, 1000], mumDmg: [56.25, "Mumma's hits on you", "%", 0, 1000], hitMax: [30, "Most one hit can take off you", "health", 1, 100],
     raceHit: [50, "Her hits while you race for the choppa", "% of a normal hit", 0, 200], airDmg: [50, "Hits on you in a plane in the air", "% of a normal hit", 0, 200], repair: [0.5, "Your car mends itself by", "health a second", 0, 50],
     rageSecs: [14, "Angry for", "seconds", 0, 120], rageDmg: [156, "Angry hits", "% of a normal hit", 50, 500], rageSpd: [151.2, "Angry speed", "% of normal", 50, 500],
@@ -25322,6 +25335,8 @@ const handle = async (m, post) => {
     // movespeed by a further 5%": a saved angry speed goes up 5%, and the old all-together car hits count is dropped for the per-player one)
     try { if (+(localStorage.getItem("an3d-rex-v") || 1) < 3) { let ch = false; if (o.rageSpd != null && o.rageSpd !== "" && Number.isFinite(+o.rageSpd)) { o.rageSpd = Math.round(+o.rageSpd * 1.05 * 100) / 100; ch = true; }
       if ("choppa" in o) { delete o.choppa; ch = true; } if (ch) localStorage.setItem("an3d-rex", JSON.stringify(o)); localStorage.setItem("an3d-rex-v", "3"); } } catch {}
+    // (v4: the wait in the hotrod is now the countdown after Start the fight, in the lobby: an old wait is dropped for the new 8 s)
+    try { if (+(localStorage.getItem("an3d-rex-v") || 1) < 4) { if ("wait" in o) { delete o.wait; localStorage.setItem("an3d-rex", JSON.stringify(o)); } localStorage.setItem("an3d-rex-v", "4"); } } catch {}
     return rexClean(o); }
   // T-rex fight music. Each cue loops for as long as its encounter is active. Inverloch's are Bangerz's placeholder score (#427);
   // Moorooka's is Ash's own song, "Loose in Moorooka" (Ash, 28 November 2026: "When fighting the trex In moorooka play my trex
@@ -29252,7 +29267,7 @@ const handle = async (m, post) => {
     const REX_S = 2.6, REX_SPUDS = 10, REX_NET = 150, PACK_MAX = 6, rexMs = () => performance.now();
     // the numbers Ash can change (REX_DEF, in Explore's Settings: rexApply puts them here). These are the usual ones. A friend in someone
     // else's fight has the starter's (the "cfg" message), and their own again after
-    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 20000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 100, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
+    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 8000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 100, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
       RAGE_MS = 14000, RAGE_DMG = 1.56, RAGE_SPD = 1.512, HIT_MAX = 30, PACE = 2, TREX_PACE = 1.4, GAP = 2, MUM_GAP = 2.4, PACKS = 3, PACK_MS = 30000;
     const rexApply = S => { REX_HP = S.hp; MUM_HP = S.mumHp / 100; REX_K = S.size / 100; MUM_K = S.mumSize / 100; REX_SPD = S.speed / 100; REX_WAIT = S.wait * 1000; TREX_DMG = S.trexDmg / 100; MUM_DMG = S.mumDmg / 100;
       HIT_MAX = S.hitMax; RACE_HIT = S.raceHit / 100; AIR_DMG = S.airDmg / 100; REPAIR = S.repair; RAGE_MS = S.rageSecs * 1000; RAGE_DMG = S.rageDmg / 100; RAGE_SPD = S.rageSpd / 100; TREX_PACE = S.pace / 100; PACE = S.mumPace / 100;
@@ -29455,11 +29470,12 @@ const handle = async (m, post) => {
     const rexGuestEnd = () => { if (rexRole !== "guest") return;
       rescueClear(); ghostOff(false); gloom(false); rexHide(); rex = null; rexRole = ""; rexFid = ""; rexHost = null; rexOut = false; spudBtn.hidden = true; spudHeld = false; nukeBtnShow(false); rexHudShow(); rexMine(); mouseFire = false;
       };
-    // you get in the hotrod: 20 seconds, footsteps from about 12, then up it comes
+    // you get in the hotrod: the lobby (lobTick), and once you press Start the countdown, its footsteps, then up it comes
     const rexArm = () => { if (!REX_TOWN || T.race?.active?.() || rexRole === "guest" || rexGhost) return;
       if (rex && rex.live) return;  // (already on: a wrecked host stays out till it's over)
       // (back in while it's walking off, not having beaten you: it turns round and the fight carries on where it was)
       if (rex && rexRole === "host" && rex.st === "leave" && !rex.won) { Object.assign(rex, { live: true, far: 0 }); rexOut = false; rex.pose.sink = 0; rexEnter("roar"); rexSay("IT'S BACK!", 1600); rexLoop(); return; }
+      if (lobMine) return;  // (in a friend's lobby: their fight, not one of your own, even if you've ended up in the hotrod)
       rexArmed = rexMs(); rexStep = 0; rexLoop(); };
     let rexStep = 0, rexChop = false;
     // a win, for everyone in on it: Mumma down, fireworks round her and round you, a fanfare, the count of wins, and ghosts back
@@ -30326,34 +30342,59 @@ const handle = async (m, post) => {
       if (!T.toStart?.(spot[0], spot[1], spot[2]) || veh !== "car") { if (!already) { rexRole = ""; rexFid = ""; rexHost = null; } toast("Couldn't find a car near the T-rex. Try again in a moment.", 3000, true); return; }
       if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0], H.id); rexAway = false;
       rexLoop(); };
-    // the lobby (Ash, 27 November 2026: "As soon as I get into the potatoe car allow me to invite my friends in a lobby"): while the hotrod
-    // waits for the T-rex, a card on top with who's in, Invite friends and Start now, and everyone else in the town asked (lobOffer) to
-    // jump in with you, bring their own car, or not right now. The lobby's id is the fight's, so they're in it the moment it starts, and
-    // anyone who joins with under 6 s to go gets 6 s to settle
-    let lobFid = "", lobEl = null, lobAt = 0, lobK = ""; const lobIn = new Map(), lobSeen = new Set();
+    // the lobby, as the race's is (Ash, 27 November 2026: "As soon as I get into the potatoe car allow me to invite my friends in a lobby";
+    // 29 November 2026: "I want trex to work like the race where I can invite friends and see lobby"). In the hotrod you're the host: a
+    // card with who's in, who else is in town, Invite friends and Start the fight, and it waits for you: nothing comes till you press Start,
+    // then the countdown (Settings: "Countdown after Start the fight") and its footsteps. Everyone else in the town is asked once (lobOffer)
+    // to jump in with you, bring their own car, or not right now; anyone who came by your invite link is put in your lobby in a car. Those
+    // in it see the same card (whose lobby, who's in, waiting for the host or the countdown) with Invite friends and Leave. The lobby's id
+    // is the fight's, so they're in it the moment it starts, and anyone who joins with under 6 s to go gets 6 s to settle
+    let lobFid = "", lobEl = null, lobAt = 0, lobK = "", lobGo = 0, lobMine = null; const lobIn = new Map(), lobSeen = new Set();
     const lobHide = () => { if (lobEl) lobEl.hidden = true; lobK = ""; };
-    const lobEnd = () => { if (lobFid) rexSend(["lobx", lobFid]); lobFid = ""; lobIn.clear(); lobHide(); };
-    const lobTick = t => { if (!lobFid) { lobFid = Math.random().toString(36).slice(2, 10); lobIn.clear(); } const now = rexMs(), left = Math.max(0, Math.ceil((REX_WAIT - t) / 1000)), me0 = String(playerName() || "").slice(0, 16);
-      if (now - lobAt > 1000) { lobAt = now; rexSend(["lob", lobFid, me0, left]); }
-      const ids = T.peers?.ids?.(); if (ids) for (const id of [...lobIn.keys()]) if (!ids.includes(id)) lobIn.delete(id);  // (gone from the town; one riding with you isn't on the list of bodies, but is here)
-      const k = left + "|" + [...lobIn.values()].join(","); if (k === lobK) return; lobK = k;
-      if (!lobEl) { lobEl = document.createElement("div"); lobEl.className = "bs-boss-offer bs-boss-lobby"; lobEl.setAttribute("role", "dialog"); lobEl.setAttribute("aria-label", "Boss fight lobby"); $("bsFly")?.append(lobEl);
-        const h = document.createElement("p"), who = document.createElement("p"), inv = document.createElement("button"), go = document.createElement("button"); h.className = "bs-lob-h"; who.className = "bs-lob-who";
-        inv.type = go.type = "button"; inv.className = "ok"; inv.textContent = "Invite friends"; go.textContent = "Start now"; inv.setAttribute("aria-label", "Invite friends: send them a link to join"); go.setAttribute("aria-label", "Start the boss fight now");
-        inv.onclick = () => { rexInvite(); inv.blur(); }; go.onclick = () => { if (rexArmed && !rex) { rexArmed = rexMs() - REX_WAIT; rexStep = 4; } go.blur(); }; lobEl.append(h, who, inv, go); }
-      const [h, who] = lobEl.querySelectorAll("p"); h.textContent = `🦖 Boss fight lobby · the T-rex comes in ${left} s`;
-      who.textContent = lobIn.size ? `In with you: ${[...lobIn.values()].join(", ")}` : `Everyone in ${REX_TOWN.name} is asked to join. Invite friends to bring them here.`; lobEl.hidden = false; };
-    // someone else's lobby: asked once (Jump in their car, Join in my own car, Not right now)
-    const lobOffer = (fid, name, left, id) => { if (rexRole || rexGhost || rexArmed || T.race?.active?.() || F.waitPlay || lobSeen.has(fid) || rexSeen.has(fid)) return; lobSeen.add(fid);
+    const lobEnd = () => { if (lobFid) rexSend(["lobx", lobFid]); lobFid = ""; lobGo = 0; lobIn.clear(); if (!lobMine) lobHide(); };
+    const lobNames = list => list.map(v => String(v || "").replace(/[<>]/g, "").slice(0, 16)).filter(Boolean);
+    const lobCard = () => { if (lobEl) return lobEl; lobEl = document.createElement("div"); lobEl.className = "bs-boss-offer bs-boss-lobby"; lobEl.setAttribute("role", "dialog"); lobEl.setAttribute("aria-label", "Boss fight lobby"); $("bsFly")?.append(lobEl); return lobEl; };
+    // (the card: a heading, the line under it, the players, and its buttons, each [label, what it does, "ok" for the orange one])
+    const lobDraw = (head, sub, inNames, town, btns) => { const el = lobCard(), h = document.createElement("p"), u = document.createElement("p"), ul = document.createElement("ul"), tw = document.createElement("p");
+      h.className = "bs-lob-h"; h.textContent = head; u.className = "bs-lob-who"; u.textContent = sub; ul.className = "bs-lob-list";
+      for (const [nm, tag] of inNames) { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = nm; li.append(b); if (tag) { const t = document.createElement("small"); t.textContent = tag; li.append(t); } ul.append(li); }
+      tw.className = "bs-lob-town"; tw.textContent = town; tw.hidden = !town; const row = [];
+      for (const [label, go, ok] of btns) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = label; if (ok === "x") { bt.className = "x"; bt.textContent = "\u00d7"; bt.setAttribute("aria-label", label); } else if (ok) bt.className = "ok"; bt.onclick = () => { bt.blur(); go(); }; row.push(bt); }
+      el.replaceChildren(h, u, ul, tw, ...row); el.hidden = false; };
+    // the host's: each second it tells the town (["lob", id, name, seconds left or -1 while waiting, who's in])
+    const lobTick = t => { if (!lobFid) { lobFid = Math.random().toString(36).slice(2, 10); lobIn.clear(); lobGo = 0; }
+      const now = rexMs(), left = lobGo ? Math.max(0, Math.ceil((REX_WAIT - t) / 1000)) : -1, me0 = String(playerName() || "").slice(0, 16), inN = [...lobIn.values()];
+      if (now - lobAt > 1000) { lobAt = now; rexSend(["lob", lobFid, me0, left, [me0 || "Host", ...inN]]); }
+      const ids = T.peers?.ids?.() || []; for (const id of [...lobIn.keys()]) if (!ids.includes(id)) lobIn.delete(id);  // (gone from the town; one riding with you isn't on the list of bodies, but is here)
+      const town = lobNames(ids.filter(id => !lobIn.has(id)).map(id => T.peers?.nameOf?.(id) || "A player"));
+      const k = left + "|" + inN.join(",") + "|" + town.join(","); if (k === lobK) return; lobK = k; const n = 1 + lobIn.size;
+      lobDraw(lobGo ? `🦖 The T-rex comes in ${left} s!` : "🦖 Boss fight lobby", lobGo ? "Get ready. Anyone who joins now still makes it." : "You're the host. Invite friends, then start the fight when everyone's in.",
+        [["You", "host"], ...inN.map(v => [v, "in"])], town.length ? `Also in ${REX_TOWN.name} (they've been asked): ${town.slice(0, 6).join(", ")}${town.length > 6 ? ` and ${town.length - 6} more` : ""}` : "",
+        [["Invite friends", () => rexInvite(), true], ...(lobGo ? [] : [[`Start the fight · ${n === 1 ? "just you" : n + " players"}`, lobStart, true], ["Close the lobby", lobClose, "x"]])]); };
+    const lobStart = () => { if (!rexArmed || rex || lobGo) return; lobGo = rexMs(); rexArmed = rexMs(); rexStep = 0; lobK = ""; lobAt = 0; snd.roar?.(0.4); rexSay("HERE IT COMES…", 1500, true); };
+    const lobClose = () => { rexArmed = 0; lobEnd(); lobHide(); toast("Lobby closed. Get out and back into the hotrod to open it again.", 3200); };
+    // someone else's lobby: asked once (Jump in their car, Join in my own car, Not right now). Opened from their invite link: straight in,
+    // in a car beside them
+    const lobOffer = (fid, name, left, id, auto = false) => { if (rexRole || rexGhost || rexArmed || T.race?.active?.() || F.waitPlay || lobMine?.fid === fid || ((lobSeen.has(fid) || rexSeen.has(fid)) && !auto)) return; lobSeen.add(fid);
+      const who = String(name || "A player").slice(0, 16), hp = (T.peers?.list?.() || []).find(v => v.id === id);
+      const done = () => { rexSeen.add(fid); lobMine = { fid, id, host: who, at: rexMs(), left, names: [who] }; rexSend(["lobin", fid, String(playerName() || "").slice(0, 16)], id); lobGuest(); };
+      if (auto) { rexOfferHide(); if (lobCar(id) || C.rideWith(id)) { done(); toast(`You're in ${who}'s boss fight lobby.`, 3000); } else toast(`Couldn't get you over to ${who}. Walk to them, or try the link again.`, 4000, true); return; }
       if (!offerEl) { offerEl = document.createElement("div"); offerEl.className = "bs-boss-offer"; offerEl.setAttribute("role", "dialog"); offerEl.setAttribute("aria-label", "A T-rex fight"); $("bsFly")?.append(offerEl); }
-      const p = document.createElement("p"), rd = document.createElement("button"), yes = document.createElement("button"), no = document.createElement("button"), who = String(name || "A player").slice(0, 16), hp = (T.peers?.list?.() || []).find(v => v.id === id);
-      p.textContent = `🦖 ${who} is starting a boss fight! The T-rex comes in about ${Math.max(1, left)} s.`; rd.type = yes.type = no.type = "button"; rd.className = yes.className = "ok";
+      const p = document.createElement("p"), rd = document.createElement("button"), yes = document.createElement("button"), no = document.createElement("button");
+      p.textContent = left > 0 ? `🦖 ${who} is starting a boss fight! The T-rex comes in about ${left} s.` : `🦖 ${who} has a boss fight lobby open. Want in?`; rd.type = yes.type = no.type = "button"; rd.className = yes.className = "ok";
       rd.textContent = `Jump in ${who}'s ${rideWord(hp?.k)}`; yes.textContent = "Join in my own car"; no.textContent = "Not right now"; rd.hidden = !(hp && RIDE_REACH[hp.k] && hp.k !== "possum");
-      const done = () => { rexSeen.add(fid); rexSend(["lobin", fid, String(playerName() || "").slice(0, 16)], id); rexSay("YOU'RE IN! IT'S COMING…", 2200); };
       rd.onclick = () => { rexOfferHide(); if (C.rideWith(id)) done(); else if (lobCar(id)) done(); else toast("Couldn't get you over there. Try again in a moment.", 3000, true); };
       yes.onclick = () => { rexOfferHide(); if (lobCar(id)) done(); else toast("Couldn't find a car by them. Try again in a moment.", 3000, true); };
       no.onclick = () => { rexSeen.add(fid); rexOfferHide(); };
-      offerEl.replaceChildren(p, rd, yes, no); offerEl.hidden = false; clearTimeout(offerT); offerT = setTimeout(rexOfferHide, Math.max(8000, left * 1000 + 4000)); };
+      offerEl.replaceChildren(p, rd, yes, no); offerEl.hidden = false; clearTimeout(offerT); offerT = setTimeout(rexOfferHide, left > 0 ? Math.max(8000, left * 1000 + 4000) : 30000); };
+    // in someone else's lobby: their card, kept up to date by their "lob" each second; gone when the fight starts, or they close it
+    let lobMineT = 0; const lobGuest = () => { const L = lobMine; if (!L) return; if (rexRole) { lobMine = null; lobHide(); return; }
+      clearTimeout(lobMineT); lobMineT = setTimeout(() => { if (lobMine === L && !rexRole && rexMs() - L.at > 11500) { lobMine = null; lobHide(); } }, 12000);  // (they've gone quiet: the card goes)
+      const me0 = String(playerName() || "").slice(0, 16), names = L.names.length ? L.names : [L.host], k = "g|" + L.left + "|" + names.join(","); if (k === lobK && lobEl && !lobEl.hidden) return; lobK = k;
+      lobDraw(L.left > 0 ? `🦖 The T-rex comes in ${L.left} s!` : `🦖 ${L.host}'s boss fight lobby`, L.left > 0 ? "Get ready!" : `You're in. Waiting for ${L.host} to start the fight.`,
+        names.map((v, i) => [i === 0 ? v : v === me0 ? "You" : v, i === 0 ? "host" : "in"]), "",
+        [["Invite friends", () => rexInvite(), true], ["Leave", lobLeave]]); };
+    const lobLeave = () => { const L = lobMine; if (!L) return; rexSend(["lobout", L.fid], L.id); lobMine = null; lobHide(); toast("You've left the lobby.", 2000); };
     // a car of your own, beside or behind theirs and facing the same way
     const lobCar = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q || q.x == null) return false; const h = q.h || 0, rx = Math.cos(h), rz = -Math.sin(h), fx = Math.sin(h), fz = Math.cos(h);
       for (const [a, b] of [[-4.5, -1], [4.5, -1], [-4.5, -8], [4.5, -8], [0, -10], [-9, 2], [9, 2], [0, -17], [-9, -12], [9, -12]]) { const x = q.x + rx * a + fx * b, z = q.z + rz * a + fz * b;
@@ -30381,9 +30422,13 @@ const handle = async (m, post) => {
         if (rexInvited && rexMs() - rexInvitedAt < 120000) { rexInvited = ""; rexJoin(fid); return; }
         if (!T.race?.active?.()) rexJoin(fid, "here"); rexOffer(fid, String(raw[2] || "").slice(0, 16) || rexName(id), !!raw[15]); return; }
       if (k === "end") { rexHeardOf.delete(fid); if (rexRole === "guest" && fid === rexFid && rex && rex.live) rexGuestEnd("gone"); return; }
-      if (k === "lob") { lobOffer(fid, String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id), +raw[3] || 0, id); return; }
-      if (k === "lobx") { lobSeen.delete(fid); if (offerEl && !offerEl.hidden && !rexRole) rexOfferHide(); return; }
-      if (k === "lobin") { if (fid === lobFid && rexArmed && !rex) { lobIn.set(id, String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id)); lobK = ""; const left = REX_WAIT - (rexMs() - rexArmed); if (left < 6000) rexArmed += 6000 - left; } return; }
+      if (k === "lob") { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id), left = +raw[3] || 0;
+        if (lobMine?.fid === fid) { lobMine.at = rexMs(); lobMine.left = left; lobMine.host = nm; if (Array.isArray(raw[4])) lobMine.names = lobNames(raw[4]).slice(0, 12); lobGuest(); return; }
+        if (rexInvited && rexMs() - rexInvitedAt < 120000 && !rexRole && !rexArmed) { rexInvited = ""; lobOffer(fid, nm, left, id, true); return; }  // (here by their invite link: into their lobby)
+        lobOffer(fid, nm, left, id); return; }
+      if (k === "lobx") { lobSeen.delete(fid); if (offerEl && !offerEl.hidden && !rexRole) rexOfferHide(); if (lobMine?.fid === fid && !rexRole) { toast(`${lobMine.host} closed the lobby.`, 2500); lobMine = null; lobHide(); } return; }
+      if (k === "lobin") { if (fid === lobFid && rexArmed && !rex) { lobIn.set(id, String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id)); lobK = ""; lobAt = 0; if (lobGo) { const left = REX_WAIT - (rexMs() - rexArmed); if (left < 6000) rexArmed += 6000 - left; } } return; }
+      if (k === "lobout") { if (fid === lobFid && lobIn.delete(id)) { lobK = ""; lobAt = 0; } return; }
       // (a friend in it: the fight's numbers, the starter's. Its size too, for one already up)
       if (k === "cfg") { if (rexRole === "guest" && fid === rexFid && raw[2] && typeof raw[2] === "object") { rexCfg = rexClean(raw[2]); rexApply(rexCfg); if (rex) { rex.s = rex.mum ? REX_S * MUM_K : REX_S * REX_K; rex.k = rex.s / REX_S; } hudK = ""; } return; }
       if (rexRole !== "host" || fid !== rexFid || !rex) return;
@@ -30403,8 +30448,9 @@ const handle = async (m, post) => {
     const rexLoop = () => { if (rexRaf) return; rexLast = rexMs(); const f = () => { rexRaf = 0; if (BS.town !== T || T.dead || !T.on) { rexEnd(); return; }
         const now = rexMs(), dt = Math.min(0.05, (now - rexLast) / 1000); rexLast = now;
         if (rexArmed && !rex) { if (!inHotrod() || T.race?.active?.() || rexRole) { rexArmed = 0; lobEnd(); }
-          else { const t = now - rexArmed; lobTick(t); if (t > 12000 + rexStep * 2300 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) {  } }
-            if (t >= REX_WAIT) { rexArmed = 0; rexStart(); if (!rex) lobEnd(); } } }
+          else { if (!lobGo) rexArmed = now; /* (in the lobby: nothing comes till Start) */ const t = now - rexArmed; lobTick(t); if (lobGo && t > REX_WAIT - 8000 + rexStep * 1700 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) {  } }
+            if (lobGo && t >= REX_WAIT) { rexArmed = 0; rexStart(); if (!rex) lobEnd(); } } }
+        if (lobMine && rexRole) { lobMine = null; lobHide(); }  // (in someone's lobby, and now in the fight)
         if (rex) {
           // a friend out of their car (not as a ghost): out of the fight. The host: when no one's left fighting it, it stomps off, the
           // T-rex having won if anyone was wrecked
@@ -30448,6 +30494,7 @@ const handle = async (m, post) => {
     C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
+    C.lobInfo = () => ({ fid: lobFid, go: !!lobGo, armed: !!rexArmed, in: [...lobIn.values()], mine: lobMine ? { host: lobMine.host, left: lobMine.left, names: lobMine.names } : null, card: lobEl && !lobEl.hidden ? lobEl.innerText : "" });  // (for checking)
     C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
     // Jump to's Boss fight: beside the hotrod, in it, and the T-rex in about three and a half seconds (the ground shaking first) instead of
     // twenty (Ash, 26 November 2026: "Add a jump to boss fight")
