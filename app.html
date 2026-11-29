@@ -11100,6 +11100,41 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  function invWirildaCrescent5(T, model, THREE) {
+    const ring = [[1495.4306,-539.0],[1492.1908,-539.0],[1492.0533,-528.9517],[1521.2777,-528.5537],[1521.4158,-538.6452]];
+    const positions = [], uvs = [], indices = [];
+    for (const [x, z] of ring) {
+      positions.push(x, .035, z);
+      uvs.push((x - 1492) / 30, (-528 - z) / 11);
+    }
+    for (let i = 1; i < ring.length - 1; i++) indices.push(0, i, i + 1);
+    const groundPatch = new Image();
+    groundPatch.onload = () => {
+      if (T.dead || T.model !== model) return;
+      model.addParts([{ positions: new Float32Array(positions), uvs: new Float32Array(uvs), indices,
+        matrix: new THREE.Matrix4().elements, onGround: true, map: groundPatch, opacity: .999, roughness: .96 }]);
+    };
+    // Restore only the old in-lot pad and spur. Alpha preserves the nearby terrain shader.
+    groundPatch.src = "data:image/webp;base64," +
+      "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";
+  }
+
   function townModelOn(T) {
     const F = BS.fly, box = $("bsTown"), tip = $("bsFlyTip"), jump = $("bsFlyJump"), list = $("bsTownList"), modeBox = $("bsTownMode");
     const fb = $("bsTownFlood"), fl = $("bsTownFloods"), riseBox = $("bsTownRise"), riseIn = $("bsTownRiseIn"), riseOut = $("bsTownRiseOut");
@@ -11301,6 +11336,7 @@ const handle = async (m, post) => {
     // The verified vacant lot at 8 Mangrove Drive has one seeded house centre.
     if (inv) clearLatLon.push({ lat: -38.63238774, lon: 145.70474504, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
+    if (inv) clearLatLon.push({ lat: -38.632200818, lon: 145.747258705, r: 0.16 }); // 5 Wirilda Crescent: spurious v52 shell 5587.
     // Retire the one trunk planted inside the primary residence at 26 Glendale Court.
     if (inv) clearLatLon.push({ lat: -38.63129548, lon: 145.71113917, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64395442, lon: 145.70520730, r: 0.16 }); // 2 Miriam Court: replace the seeded trunk inside the main wall.
@@ -11537,6 +11573,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWirildaCrescent5(T, m, BS.B.THREE);
         if (inv && m.addParts) invHeadlandWay11(T, m, BS.B.THREE);
         if (inv && m.addParts) invEvanPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invWesternStreet8(T, m, BS.B.THREE);
