@@ -50,7 +50,7 @@ function invCivicCollision(at, inPilot) {
       for (const B of bucket) {
         if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1) continue;
         B.stamp = id;
-        let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0;
+        let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0, rimX = 0, rimZ = 0;
         for (const e of B.edges) {
           const dx = x-e.x, dz = z-e.z;
           if ((e.z > z) !== (e.bz > z) && dx < e.dx * dz / e.dz) inside = !inside;
@@ -60,13 +60,23 @@ function invCivicCollision(at, inPilot) {
           if (!hl) continue;
           const ax = -dx*c+dz*s, az = -dx*s-dz*c, bx = ax+e.dx*c-e.dz*s, bz = az+e.dx*s+e.dz*c;
           const support = hw*Math.abs(c*e.nx-s*e.nz) + hl*Math.abs(s*e.nx+c*e.nz);
-          rim = Math.max(rim, Math.min(hw-Math.min(ax,bx), hw+Math.max(ax,bx), hl-Math.min(az,bz), hl+Math.max(az,bz), support-Math.abs(dx*e.nx+dz*e.nz)));
+          const side = Math.min(hw-Math.min(ax,bx), hw+Math.max(ax,bx));
+          const end = Math.min(hl-Math.min(az,bz), hl+Math.max(az,bz));
+          const distance = dx*e.nx + dz*e.nz, overlap = Math.min(side, end, support-Math.abs(distance));
+          if (overlap <= rim) continue;
+          rim = overlap;
+          if (normal) {
+            // The first separating axis may be a face of the car, e.g. the tip of a fence.
+            if (overlap === side) { const sign = ax+bx > 0 ? -1 : 1; rimX = sign*c; rimZ = -sign*s; }
+            else if (overlap === end) { const sign = az+bz > 0 ? -1 : 1; rimX = sign*s; rimZ = sign*c; }
+            else { const sign = distance < 0 ? -1 : 1; rimX = sign*e.nx; rimZ = sign*e.nz; }
+          }
         }
         const d = Math.sqrt(distance2);
         const push = hl ? Math.max(rim, inside ? d + Math.min(hl,hw) : 0) : hw + (inside ? d : -d);
         if (push <= deepest) continue;
         deepest = push;
-        if (normal) { const sign = (inside ? -1 : 1) / (d || 1); normal.x = vx*sign; normal.z = vz*sign; normal.shape = B; }
+        if (normal) { const sign = (inside ? -1 : 1) / (d || 1); normal.x = hl && !inside ? rimX : vx*sign; normal.z = hl && !inside ? rimZ : vz*sign; normal.shape = B; }
       }
     });
     return deepest;
@@ -76,23 +86,72 @@ function invCivicCollision(at, inPilot) {
     const hit = {};
     return contact(x,z,h,hl,hw,hit) > 0 ? hit.shape : null;
   };
+  // A box translating alongside a wall can stay exactly tangent for many frames.
+  // Sweep the box against the individual boundary segments, including concave corners.
+  function straightDrive(x,z,h,dx,dz,hl,hw,hit) {
+    const c = Math.cos(h), s = Math.sin(h);
+    const ex = hw*Math.abs(c) + hl*Math.abs(s), ez = hw*Math.abs(s) + hl*Math.abs(c);
+    const x0 = Math.min(x,x+dx)-ex, x1 = Math.max(x,x+dx)+ex;
+    const z0 = Math.min(z,z+dz)-ez, z1 = Math.max(z,z+dz)+ez;
+    let earliest = 1, enter, leave, nx, nz;
+    const clip = (ax,az,offset,speed,edgeSpan,radius) => {
+      const low = Math.min(0,edgeSpan)-radius, high = Math.max(0,edgeSpan)+radius;
+      if (Math.abs(speed) < 1e-10) return offset > low+1e-9 && offset < high-1e-9;
+      const a = (low-offset)/speed, b = (high-offset)/speed, first = Math.min(a,b);
+      if (first >= enter) { enter = first; nx = -Math.sign(speed)*ax; nz = -Math.sign(speed)*az; }
+      leave = Math.min(leave,Math.max(a,b));
+      return enter < leave;
+    };
+    const id = ++stamp;
+    eachCell(x0,z0,x1,z1,k => {
+      for (const shape of cells.get(k) || []) {
+        if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1) continue;
+        shape.stamp = id;
+        for (const e of shape.edges) {
+          const ox = x-e.x, oz = z-e.z;
+          enter = -Infinity; leave = earliest;
+          if (!clip(c,-s,ox*c-oz*s,dx*c-dz*s,e.dx*c-e.dz*s,hw) ||
+              !clip(s,c,ox*s+oz*c,dx*s+dz*c,e.dx*s+e.dz*c,hl) ||
+              !clip(e.nx,e.nz,ox*e.nx+oz*e.nz,dx*e.nx+dz*e.nz,0,
+                hw*Math.abs(c*e.nx-s*e.nz) + hl*Math.abs(s*e.nx+c*e.nz))) continue;
+          if (leave <= 0 || enter < -1e-8 || enter >= earliest) continue;
+          earliest = Math.max(0,enter);
+          hit.x = nx; hit.z = nz; hit.shape = shape;
+        }
+      }
+    });
+    if (earliest === 1) return true;
+    hit.t = Math.max(0,earliest-1e-5);
+    return false;
+  }
   // Bound the entire rotating body during a step. Only subdivide when its conservative
   // midpoint box touches something; centimetre-scale uncertainty stops the step.
-  function canDrive(x,z,h,tx,tz,th,hl,hw) {
+  function canDrive(x,z,h,tx,tz,th,hl,hw,hit) {
     if (!nearby(x,z,hl+hw+Math.abs(tx-x)+Math.abs(tz-z))) return true;
     const dh = Math.atan2(Math.sin(th-h),Math.cos(th-h)), dx = tx-x, dz = tz-z;
-    const old = depth(x,z,h,hl,hw), next = depth(tx,tz,h+dh,hl,hw);
-    if (next > 0 && (!old || next >= old - 1e-7)) return false;
+    const old = depth(x,z,h,hl,hw);
+    if (hit && !old && Math.abs(dh) < 1e-10) return straightDrive(x,z,h,dx,dz,hl,hw,hit);
+    const next = depth(tx,tz,h+dh,hl,hw);
+    if (next > 0 && (!old || next >= old - 1e-7)) {
+      if (!hit) return false;
+      if (old && next >= old - 1e-7) { contact(x,z,h,hl,hw,hit); hit.t = 0; return false; }
+    }
     function clear(t0,t1,start,end) {
       const t = (t0+t1)/2, span = (t1-t0)/2, a = h+dh*t, c = Math.cos(a), s = Math.sin(a);
       const rot = 2*Math.hypot(hl,hw)*Math.sin(Math.abs(dh)*span/2);
       const side = Math.abs(dx*c-dz*s)*span + rot, along = Math.abs(dx*s+dz*c)*span + rot;
       if (!depth(x+dx*t,z+dz*t,a,hl+along,hw+side)) return true;
       const mid = depth(x+dx*t,z+dz*t,a,hl,hw);
-      if (start > 0) {
-        if (mid > start + 1e-7 || end > mid + 1e-7) return false;
-      } else if (mid || end) return false;
-      if (Math.max(side,along) < 0.01) return start > 0;
+      const blocked = start > 0 ? mid > start + 1e-7 || end > mid + 1e-7 : mid > 0 || end > 0;
+      if (!hit && blocked) return false;
+      if (Math.max(side,along) < 0.01) {
+        if (start > 0 && !blocked) return true;
+        if (hit) {
+          contact(x+dx*t,z+dz*t,a,hl+along,hw+side,hit);
+          hit.t = t0;
+        }
+        return false;
+      }
       return clear(t0,t,start,mid) && clear(t,t1,mid,end);
     }
     return clear(0,1,old,next);
@@ -192,7 +251,7 @@ const townTrafficBodies = { walk: [0.32, 0.32, 1.75], car: [0.98, 2.22, 1.4], bu
 // First contact in [0,1] for two moving footprints. Straight travel is a swept
 // separating-axis test. On turns, enclose the turning corners and refine only
 // intervals that can touch, to a centimetre. Headings use +Z for the nose.
-function townTrafficSweep(a, endA, bodyA, b, endB, bodyB) {
+function townTrafficSweep(a, endA, bodyA, b, endB, bodyB, hit) {
   const x = a.x - b.x, z = a.z - b.z, ex = endA.x - endB.x, ez = endA.z - endB.z;
   const reach = bodyA[0] + bodyA[1] + bodyB[0] + bodyB[1];
   if (Math.min(x, ex) > reach || Math.max(x, ex) < -reach || Math.min(z, ez) > reach || Math.max(z, ez) < -reach) return 1;
@@ -207,7 +266,7 @@ function townTrafficSweep(a, endA, bodyA, b, endB, bodyB) {
     const sa = Math.sin(a.h + da * mid), ca = Math.cos(a.h + da * mid);
     const sb = Math.sin(b.h + db * mid), cb = Math.cos(b.h + db * mid);
     const pad = (ra * Math.abs(da) + rb * Math.abs(db)) * len / 2;  // maximum travel of a corner from the midpoint orientation
-    let enter = 0, leave = 1, shallowest = -Infinity, outward = 0;
+    let enter = 0, leave = 1, shallowest = -Infinity, outward = 0, nearX = 0, nearZ = 0, entryX = 0, entryZ = 0;
     const axes = [ca, -sa, sa, ca, cb, -sb, sb, cb];
     for (let i = 0; i < axes.length; i += 2) {
       const ax = axes[i], az = axes[i + 1];
@@ -215,10 +274,18 @@ function townTrafficSweep(a, endA, bodyA, b, endB, bodyB) {
                  + bodyB[0] * Math.abs(ax * cb - az * sb) + bodyB[1] * Math.abs(ax * sb + az * cb) + pad;
       const offset = (x + dx * lo) * ax + (z + dz * lo) * az, speed = (dx * ax + dz * az) * len;
       const gap = Math.abs(offset) - span;
-      if (gap > shallowest) { shallowest = gap; outward = Math.sign(offset) * speed; }
+      if (gap > shallowest) {
+        shallowest = gap; const sign = Math.sign(offset); outward = sign * speed;
+        if (hit) { nearX = ax*sign; nearZ = az*sign; }
+      }
       if (Math.abs(speed) < 1e-10) { if (gap >= 0) return 1; continue; }
       const t0 = (-span - offset) / speed, t1 = (span - offset) / speed;
-      enter = Math.max(enter, Math.min(t0, t1)); leave = Math.min(leave, Math.max(t0, t1));
+      const first = Math.min(t0, t1);
+      if (first > enter) {
+        enter = first;
+        if (hit) { const sign = -Math.sign(speed); entryX = ax*sign; entryZ = az*sign; }
+      }
+      leave = Math.min(leave, Math.max(t0, t1));
       if (enter >= leave) return 1;
     }
     if (pad > 0.01) { const left = at(lo, mid); return left < 1 ? left : at(mid, hi); }
@@ -226,6 +293,7 @@ function townTrafficSweep(a, endA, bodyA, b, endB, bodyB) {
     // centres, or sliding along that face, the centres must also move apart.
     if (shallowest < 0 && (outward > 2 * pad + 1e-8 ||
         (!pad && outward >= 0 && (dx || dz) && (x + dx * lo) * dx + (z + dz * lo) * dz >= 0))) return 1;
+    if (hit) { hit.x = enter > 0 ? entryX : nearX; hit.z = enter > 0 ? entryZ : nearZ; }
     return Math.max(0, lo + enter * len - 1e-5);
   };
   return at(0, 1);
