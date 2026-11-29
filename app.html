@@ -11165,6 +11165,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.6279016, lon: 145.71093819, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3659.
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
+    if (inv) clearLatLon.push({ lat: -38.638896251, lon: 145.715009532, r: 0.16 }); // 3 Beacon Court: replace the misplaced procedural main.
+    if (inv) clearLatLon.push({ lat: -38.638810672, lon: 145.714998048, r: 0.16 }); // 3 Beacon Court: clear the seeded trunk through the confirmed rear roof.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
@@ -11533,6 +11535,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBeaconCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
@@ -21881,6 +21884,78 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness: .88 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls.map(world));
+  }
+
+  // 3 Beacon Court. A pale gable shelters the main house, with an open return behind it.
+  function invBeaconCourt3(T, model, THREE) {
+    const [x0,z0,cos,sin] = [-1305.6304124633,214.9601387483,0.0346283813,-0.9994002578];
+    const [south,west,north,east] = [.12,-7.13,10.40,2.13];
+    const [rearStart,rearWest,rearEnd,rearEast] = [10.30,-5.60,15.48,-.33];
+    const inset = .47, ridge = (south+north)/2, rise = 1.28, rim = .105;
+    const world = ([u,v]) => [x0+u*cos-v*sin,z0+u*sin+v*cos];
+    const point = ([u,v],y) => [u*cos-v*sin,y,u*sin+v*cos];
+    const ground = p => model.groundAt(...world(p));
+    const rectangle = (u0,v0,u1,v1) => [[u0,v0],[u0,v1],[u1,v1],[u1,v0]];
+    const walls = rectangle(south+inset,west+inset,north-inset,east-inset);
+    const floor = Math.max(...walls.map(ground)), eave = floor + 2.48;
+    const siding = new THREE.Color(0xa8aba1), steel = new THREE.Color(0xc8cac3);
+    const darkSteel = new THREE.Color(0x8f9690), fascia = new THREE.Color(0xb9b9aa);
+    const recess = new THREE.Color(0x737c76), glazing = new THREE.Color(0x445b5b);
+    const skirt = new THREE.Color(0x8b918a);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const cap = p => eave + rise*(1-Math.abs(p[0]-ridge)/(ridge-south));
+    const roofPanels = [rectangle(south,west,ridge,east),rectangle(ridge,west,north,east)];
+    for (const panel of roofPanels) quad(...panel.map(p=>point(p,cap(p))),steel);
+    const eaves = [[south,west],[south,east],[ridge,east],[north,east],[north,west],[ridge,west]];
+    const wallEdge = [[south+inset,west+inset],[south+inset,east-inset],[ridge,east-inset],
+      [north-inset,east-inset],[north-inset,west+inset],[ridge,west+inset]];
+    for (let i=0; i<eaves.length; i++) {
+      const j=(i+1)%eaves.length, a=eaves[i], b=eaves[j], c=wallEdge[i], d=wallEdge[j];
+      quad(point(a,cap(a)-rim),point(b,cap(b)-rim),point(b,cap(b)),point(a,cap(a)),fascia);
+      quad(point(c,ground(c)-.08),point(d,ground(d)-.08),point(d,cap(d)-rim),point(c,cap(c)-rim),siding);
+      quad(point(a,cap(a)-rim),point(b,cap(b)-rim),point(d,cap(d)-rim),point(c,cap(c)-rim),skirt);
+    }
+
+    const front = (v0,v1,y0,y1,x,tint) => quad(point([x,v0],floor+y0),point([x,v1],floor+y0),
+      point([x,v1],floor+y1),point([x,v0],floor+y1),tint);
+    for (const [left,right] of [[-6.03,-4.18],[-3.92,-2.27],[-1.88,-.10]]) {
+      const centre=(left+right)/2;
+      front(left,right,.73,2.08,.573,fascia);
+      front(left+.064,right-.064,.80,2.01,.562,glazing);
+      front(centre-.020,centre+.020,.80,2.01,.547,fascia);
+    }
+    front(.17,1.20,.06,2.12,.571,fascia);
+    front(.25,1.12,.10,2.04,.558,recess);
+    const side = (u0,u1,y0,y1,v,tint) => quad(point([u0,v],floor+y0),point([u1,v],floor+y0),
+      point([u1,v],floor+y1),point([u0,v],floor+y1),tint);
+    side(3.17,5.95,1.02,2.04,1.681,fascia);
+    side(3.24,5.88,1.09,1.97,1.694,glazing);
+
+    const lean = p => eave-.12-.14*(p[0]-rearStart);
+    const awning = rectangle(rearStart,rearWest,rearEnd,rearEast);
+    quad(...awning.map(p=>point(p,lean(p))),darkSteel);
+    quad(...awning.map(p=>point(p,lean(p)-rim)),skirt);
+    for (let i=0; i<awning.length; i++) {
+      const a=awning[i], b=awning[(i+1)%awning.length];
+      quad(point(a,lean(a)-rim),point(b,lean(b)-rim),point(b,lean(b)),point(a,lean(a)),darkSteel);
+    }
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls.map(world));
+    for (const v of [-5.28,-.65]) {
+      const post=rectangle(15.05,v-.06,15.17,v+.06);
+      for (let i=0; i<post.length; i++) {
+        const a=post[i], b=post[(i+1)%post.length];
+        quad(point(a,ground(a)-.045),point(b,ground(b)-.045),point(b,lean(b)-rim),point(a,lean(a)-rim),fascia);
+      }
+      grid.polygon(post.map(world));
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.90,doubleSide:true}]);
   }
 
   function invGoodeniaPlace2(T, model, THREE) {
