@@ -11406,6 +11406,7 @@ const handle = async (m, post) => {
       [-38.64313692, 145.70809859],
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.630133409, lon: 145.706240927, r: .16 }); // False shell across the Pacific Way rear gardens.
     Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.7432936, r: 0.16 }); // Seeded trunk 33464.
