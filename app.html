@@ -11167,6 +11167,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
+    if (inv) clearLatLon.push({ lat: -38.631363044, lon: 145.730562753, r: 0.16 }); // 33 Bayview Avenue: replace generated house 4620.
+    if (inv) clearLatLon.push({ lat: -38.631212155, lon: 145.730597207, r: 0.16 }); // 33 Bayview Avenue: replace generated house 4621.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
       [-38.63655634, 145.70788325],
@@ -11559,6 +11561,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBayviewAvenue33(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
         // the planes (townCar), each with somewhere to stand beside it
@@ -23618,6 +23621,81 @@ const handle = async (m, post) => {
   }
 
   // 2 Somerset Place. The corner house turns its garage towards the court.
+  // The two-level brick front and sheltered entry at 33 Bayview Avenue.
+  function invBayviewAvenue33(T, model, THREE) {
+    const [x0,z0,c,s] = [49.404246,-632.258899,.05459231,-.99850873];
+    const walls = [[-7.52,-4.34],[5.56,-4.34],[5.56,-.73],[10.72,-.73],[10.72,3.76],[-7.52,3.76]];
+    const world = ([u,v]) => [x0+u*c-v*s,z0+u*s+v*c];
+    const grade = p => model.groundAt(...world(p));
+    const at = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const floor = Math.max(...walls.map(grade))+.07;
+    const upper = floor+2.71, cap = floor+5.27;
+    const colors = [], positions = [];
+    const tones = {
+      brick: new THREE.Color(0x9b6146), lower: new THREE.Color(0x925a43),
+      steel: new THREE.Color(0x545a5c), hip: new THREE.Color(0x646969),
+      trim: new THREE.Color(0x9b978a), deck: new THREE.Color(0x777d79),
+      glass: new THREE.Color(0x566c72), rail: new THREE.Color(0xa4afb0),
+      shadow: new THREE.Color(0x594c45)
+    };
+    const tri = (a,b,d,tint) => {
+      positions.push(...a,...b,...d);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,tint) => { tri(a,b,d,tint); tri(a,d,e,tint); };
+    const panel = (a,b,y0a,y0b,y1,tint) =>
+      quad(at(b,y0b),at(a,y0a),at(a,y1),at(b,y1),tint);
+    const rect = (u0,v0,u1,v1) => [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+    const grid = (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false));
+    for (let i=0;i<walls.length;i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      panel(a,b,grade(a)-.09,grade(b)-.09,upper,tones.lower);
+    }
+    const upperBox=rect(-7.38,-4.28,5.54,3.72);
+    for (let i=0;i<4;i++) {
+      panel(upperBox[i],upperBox[(i+1)%4],upper,upper,cap,tones.brick);
+    }
+    const hipRoof = (ring,eave,ridgeU0,ridgeU1,ridgeV,rise) => {
+      const [a,b,d,e] = ring.map(p => at(p,eave));
+      const left=at([ridgeU0,ridgeV],eave+rise), right=at([ridgeU1,ridgeV],eave+rise);
+      quad(a,left,right,b,tones.steel);
+      quad(d,right,left,e,tones.hip);
+      tri(b,right,d,tones.hip);
+      tri(e,left,a,tones.hip);
+      for (let i=0;i<4;i++) panel(ring[i],ring[(i+1)%4],eave-.11,eave-.11,eave,tones.trim);
+    };
+    hipRoof(rect(-9.30,-4.70,5.96,4.09),cap,-6.19,3.25,-.24,1.28);
+    hipRoof(rect(5.54,-1.04,11.04,4.09),upper,7.48,9.25,1.55,.65);
+    const balcony=rect(-8.96,-4.05,-7.43,3.46);
+    quad(...balcony.map(p=>at(p,upper+.08)),tones.deck);
+    panel(balcony[3],balcony[0],upper-.18,upper-.18,upper+.08,tones.deck);
+    const block = (ring,y0,y1,tint) => {
+      for (let i=0;i<4;i++) panel(ring[i],ring[(i+1)%4],y0,y0,y1,tint);
+      quad(...ring.map(p=>at(p,y1)),tint);
+    };
+    for (const v of [-3.79,-.96,1.56,3.22]) {
+      const post=rect(-8.82,v-.095,-8.63,v+.095);
+      const y = Math.min(...post.map(grade));
+      block(post,y,cap-.03,tones.trim);
+      grid.polygon(post.map(world));
+    }
+    for (const [lo,hi] of [[-3.70,-1.05],[-.865,1.465],[1.655,3.125]]) {
+      panel([-8.84,hi],[-8.84,lo],upper+.15,upper+.15,upper+.99,tones.glass);
+      panel([-8.855,hi],[-8.855,lo],upper+.97,upper+.97,upper+1.025,tones.rail);
+    }
+    const window = (u,lo,hi,base,head) => {
+      panel([u,hi],[u,lo],base,base,head,tones.shadow);
+      panel([u-.018,hi-.085],[u-.018,lo+.085],base+.065,base+.065,head-.065,tones.glass);
+    };
+    window(-7.54,-3.53,-1.53,floor+.48,floor+2.31);
+    window(-7.54,.35,2.40,floor+.22,floor+2.34);
+    window(-7.40,-3.52,3.03,upper+.15,cap-.36);
+    grid.polygon(walls.map(world));
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      color:[1,1,1], roughness:.84, doubleSide:true,
+      matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] }]);
+  }
+
   function invSomersetPlace2(T, model, THREE) {
     const origin = [-2000,-495], angle = 6.81821 * Math.PI / 180;
     const walls = [[-8.83,-5.67],[-8.83,3.09],[6.84,3.09],[6.84,4.91],
