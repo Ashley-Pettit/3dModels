@@ -11145,8 +11145,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
-    if (inv) clearLatLon.push({ lat: -38.631324759, lon: 145.730244051, r: 0.16 }); // 29–31 Bayview Avenue: retire cross-title shell 4049 (frozen 4051).
-    if (inv) clearLatLon.push({ lat: -38.631381061, lon: 145.730447905, r: 0.16 }); // 29–31 Bayview Avenue: remove seeded trunk 35126 on the observed east driveway.
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
@@ -11343,6 +11341,8 @@ const handle = async (m, post) => {
       [-38.63116261, 145.71081473],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64516604, lon: 145.69671720, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4106.
+    if (inv) clearLatLon.push({ lat: -38.631324759, lon: 145.730244051, r: 0.16 }); // 29–31 Bayview Avenue: retire cross-title shell 4049 (frozen 4051).
+    if (inv) clearLatLon.push({ lat: -38.631381061, lon: 145.730447905, r: 0.16 }); // 29–31 Bayview Avenue: remove seeded trunk 35126 on the observed east driveway.
     if (inv) clearLatLon.push({ lat: -38.64533720, lon: 145.69676601, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4107.
     if (inv) clearLatLon.push({ lat: -38.64520207, lon: 145.69660809, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42447.
     if (inv) clearLatLon.push({ lat: -38.64528090, lon: 145.69667413, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42488.
@@ -11528,9 +11528,9 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
-        if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
