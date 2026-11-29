@@ -11166,6 +11166,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
+    if (inv) clearLatLon.push({ lat: -38.631324759, lon: 145.730244051, r: 0.16 }); // 29–31 Bayview Avenue: retire cross-title shell 4049 (frozen 4051).
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
@@ -11547,6 +11548,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
@@ -22708,6 +22710,86 @@ const handle = async (m, post) => {
     model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
       matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness:.88, doubleSide:true }]);
   }
+
+  // 29–31 Bayview Avenue. A retired fallback crossed the two separate title roofs.
+  function invBayview29And31(T, model, THREE) {
+    const homes = [{"origin":[16.518,-634.201],"eaveHeight":4.32,"tints":["303846","c4c5bf","b3b1a9","dfd7c3","4c6876","53504a","816c52"],"walls":[[-5.701,0.212],[-4.739,-3.726],[-0.671,-2.74],[0.456,-7.351],[5.416,-6.149],[2.503,5.773],[-4.54,4.065],[-3.716,0.693]],"roof":[[[1.646,-4.354,1.43],[0.118,-7.906,0.691],[-0.616,-4.903,0.689]],[[0.118,-7.906,0.691],[1.646,-4.354,1.43],[2.375,-7.359,1.43]],[[-1.009,-3.295,0.688],[-5.076,-4.281,0.375],[-5.467,-2.683,0.74]],[[-1.009,-3.295,0.688],[1.646,-4.354,1.43],[-0.616,-4.903,0.689]],[[-1.009,-3.295,0.688],[-5.467,-2.683,0.74],[0.869,-1.147,1.43]],[[1.646,-4.354,1.43],[-1.009,-3.295,0.688],[0.869,-1.147,1.43]],[[-5.467,-2.683,0.74],[-6.257,0.55,0.0],[-4.273,1.031,0.003]],[[-4.273,1.031,0.003],[-4.273,1.033,0.003],[0.084,2.089,1.43]],[[-4.273,1.031,0.003],[0.869,-1.147,1.43],[-5.467,-2.683,0.74]],[[0.869,-1.147,1.43],[-4.273,1.031,0.003],[0.084,2.089,1.43]],[[-4.273,1.033,0.003],[-5.429,5.764,0.0],[-1.063,6.822,1.43]],[[-1.063,6.822,1.43],[0.084,2.089,1.43],[-4.273,1.033,0.003]],[[2.375,-7.359,1.43],[2.509,7.688,0.0],[5.972,-6.488,0.0]],[[2.509,7.688,0.0],[2.375,-7.359,1.43],[-1.063,6.822,1.43]]],"fascia":[[-5.076,-4.281,0.375],[-1.009,-3.295,0.688],[-0.616,-4.903,0.689],[0.118,-7.906,0.691],[2.375,-7.359,1.43],[5.972,-6.488,0.0],[2.509,7.688,0.0],[-1.063,6.822,1.43],[-5.429,5.764,0.0],[-4.273,1.033,0.003],[-4.273,1.031,0.003],[-6.257,0.55,0.0],[-5.467,-2.683,0.74]],"facade":[[[-4.14,4.183,2.32],[-2.76,4.517,2.32],2.32,3.91,4],[[-2.041,4.692,2.32],[-0.496,5.066,2.32],2.32,3.91,4],[[0.35,5.271,2.32],[2.051,5.684,2.32],2.32,3.91,4],[[-4.201,4.178,2.23],[2.184,5.726,2.23],2.23,2.34,3],[[0.25,5.257,0.32],[2.019,5.686,0.32],0.32,1.64,5],[[-2.957,4.48,0.83],[-1.509,4.831,0.83],0.83,1.57,4],[[-4.903,5.418,0.05],[2.18,7.135,0.05],0.05,0.24,6]],"veranda":[[-4.847,5.442],[2.177,7.145],[2.512,5.765],[-4.512,4.062]]},{"origin":[32.151,-635.127],"eaveHeight":2.71,"tints":["ae8d6d","71584a","d8d3c3","e9e2d4","52646a","5a4a42","9b8368"],"walls":[[-6.011,7.298],[-3.512,-8.769],[6.011,-7.299],[3.511,8.768]],"roof":[[[3.92,9.327,0],[-0.532,3.377,1.73],[-6.571,7.708,0]],[[-0.532,3.377,1.73],[-3.92,-9.328,0],[-6.571,7.708,0]],[[-0.532,3.377,1.73],[0.511,-3.381,1.73],[-3.92,-9.328,0]],[[0.511,-3.381,1.73],[6.571,-7.709,0],[-3.92,-9.328,0]],[[6.571,-7.709,0],[-0.532,3.377,1.73],[3.92,9.327,0]],[[0.511,-3.381,1.73],[-0.532,3.377,1.73],[6.571,-7.709,0]]],"fascia":[[-6.571,7.708,0],[-3.92,-9.328,0],[6.571,-7.709,0],[3.92,9.327,0]],"facade":[[[-5.559,7.381,0.88],[-3.672,7.673,0.88],0.88,1.99,4],[[-2.99,7.778,0.1],[-2.061,7.921,0.1],0.1,2.12,3],[[-1.112,8.068,0.91],[0.894,8.377,0.91],0.91,1.99,4],[[1.339,8.446,0.91],[2.94,8.693,0.91],0.91,1.99,4],[[3.925,6.211,0.92],[4.279,3.918,0.92],0.92,1.99,4],[[4.819,0.42,0.92],[5.173,-1.873,0.92],0.92,1.99,4]],"pickets":[[-5.071,17.757],[3.689,18.907]]}];
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    for (const shape of homes) {
+      const {origin:[x0,z0], roof, eaveHeight, walls, fascia, facade, tints, veranda, pickets} = shape;
+      const base = model.groundAt(x0,z0)+.04;
+      const eave = base+eaveHeight;
+      const paint = tints.map(rgb => new THREE.Color(parseInt(rgb,16)));
+      const positions = [], colors = [];
+      const point = ([x,z],y) => [x,y,z];
+      const world = ([x,z]) => [x+x0,z+z0];
+      const floor = p => Math.min(base,model.groundAt(...world(p)))-.08;
+      const tri = (a,b,c,tone) => {
+        positions.push(...a,...b,...c);
+        for (let i=0;i<3;i++) colors.push(tone.r,tone.g,tone.b);
+      };
+      const quad = (a,b,c,d,tone) => { tri(a,b,c,tone); tri(a,c,d,tone); };
+      const panel = (a,b,lowA,lowB,highA,highB,tone) =>
+        quad(point(b,lowB),point(a,lowA),point(a,highA),point(b,highB),tone);
+      const band = (a,b,low,high,tone) => panel(a,b,low,low,high,high,tone);
+      const edges = (ring,visit) => ring.forEach((a,i)=>visit(a,ring[(i+1)%ring.length]));
+      edges(walls,(a,b)=>panel(a,b,floor(a),floor(b),eave,eave,paint[0]));
+      for (const [a,b,c] of roof) {
+        tri(point(a,eave+a[2]),point(b,eave+b[2]),point(c,eave+c[2]),paint[1]);
+      }
+      edges(fascia,(a,b)=>panel(a,b,eave-.14,eave-.14,eave+a[2],eave+b[2],paint[2]));
+      for (const [a,b,low,high,tone] of facade) band(b,a,base+low,base+high,paint[tone]);
+
+      if (veranda) {
+        const [a,b,c,d] = veranda;
+        const deck = base+2.23;
+        quad(point(a,deck),point(b,deck),point(c,deck),point(d,deck),paint[6]);
+        band(b,a,deck-.18,deck,paint[6]);
+        band(b,a,deck+.92,deck+.989,paint[3]);
+        band(b,a,deck+.12,deck+.164,paint[3]);
+        const [vx,vz] = [b[0]-a[0],b[1]-a[1]];
+        for (let i=0;i<=15;i++) {
+          const lo = i/15;
+          const hi = lo+.0066;
+          band([a[0]+vx*hi,a[1]+vz*hi],[a[0]+vx*lo,a[1]+vz*lo],
+              deck+.10,deck+.96,paint[3]);
+        }
+        for (const [x,z] of [a,b]) {
+          const corners = [[x-.065,z-.065],[x+.065,z-.065],[x+.065,z+.065],[x-.065,z+.065]];
+          edges(corners,(u,v)=>panel(u,v,floor(u),floor(v),eave-.11,eave-.11,paint[3]));
+        }
+      }
+
+      if (pickets) {
+        const [a,b] = pickets;
+        const vx = (b[0]-a[0])/25, vz = (b[1]-a[1])/25;
+        const fencePoint = t => [a[0]+vx*t,a[1]+vz*t];
+        const south = b;
+        const north = a;
+        const ground = p => model.groundAt(...world(p));
+        for (const lift of [.35,.64]) {
+          panel(north,south,ground(north)+lift,ground(south)+lift,ground(north)+lift+.07,ground(south)+lift+.07,paint[3]);
+          panel(south,north,ground(south)+lift,ground(north)+lift,ground(south)+lift+.07,ground(north)+lift+.07,paint[3]);
+        }
+        for (let i=0;i<25;i++) {
+          const p=fencePoint(i), q=fencePoint(i+.38);
+          panel(p,q,ground(p)+.14,ground(q)+.14,ground(p)+.94,ground(q)+.94,paint[3]);
+          panel(q,p,ground(q)+.14,ground(p)+.14,ground(q)+.94,ground(p)+.94,paint[3]);
+        }
+      }
+
+      model.addParts([{positions:new Float32Array(positions), colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.93}]);
+      grid.polygon(walls.map(world));
+    }
+
+    const slabs = [[[22.7,-628.36],[20.66,-628.66],[20.0,-623.44],[20.0,-623.44],[19.332,-618.826],[23.507,-618.279],[20.0,-623.44],[23.99,-623.56],[22.7,-628.36],[23.99,-623.56],[20.0,-623.44],[23.507,-618.279]],[[41.49,-628.5],[41.9,-633.67],[39.3,-634.16],[40.28,-620.43],[38.17,-628.09],[36.396,-616.589],[36.396,-616.589],[39.852,-616.136],[40.28,-620.43],[38.17,-628.09],[41.49,-628.5],[39.3,-634.16],[41.49,-628.5],[38.17,-628.09],[40.28,-620.43]]];
+    const surfaces = [0xa7a499,0x99958c];
+    model.addParts(slabs.map((slab,i)=>({positions:new Float32Array(slab.flatMap(([x,z])=>[x,.037,z])),
+      color:new THREE.Color(surfaces[i]).toArray(),matrix:new THREE.Matrix4().elements,
+      onGround:true,roughness:.94})));
+  }
+
 
   // 8 Venus Street. The detached rear shed is separate from the main house and side access.
   function invVenusShed8(town, model, THREE) {
