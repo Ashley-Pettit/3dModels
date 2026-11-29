@@ -1363,6 +1363,12 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-
 /* the golden car's 180: over Boost on a phone, beside it on a desktop (X) */
 .bs-fly-x.bs-flip { top: auto; left: auto; right: 34px; bottom: calc(316px + env(safe-area-inset-bottom)); min-width: 58px; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; background: #e8b923; color: #1b1830; }
 .bs-fly-x.bs-flip[hidden] { display: none; }
+/* the potato hotrod's 180 (Ash, 29 November 2026): above Spuds, filling up over its 5 s */
+.bs-fly-x.bs-flip.rod { bottom: calc(378px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #e8b923 var(--charge, 100%), #8d8676 var(--charge, 100%)); }
+.bs-fly-x.bs-flip.rod.wait { color: rgba(255, 255, 255, 0.85); }
+/* a car's hit on Mumma once it's time for the choppa: a 0 that floats up off her */
+.bs-zero { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; font: 900 2.1rem var(--ui); color: #fff; -webkit-text-stroke: 2px #b3261e; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); animation: bsZero 0.9s ease-out forwards; }
+@keyframes bsZero { from { translate: 0 -6px; opacity: 1; scale: 1.3; } to { translate: 0 -70px; opacity: 0; scale: 1; } }
 /* the helicopter against Mumma: Barrel roll and Boost, under Rockets, filling up as they come back (Ash, 27 November 2026) */
 .bs-fly-x.bs-flip.bs-roll { bottom: calc(254px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #7fd3ff var(--charge, 100%), #8d8676 var(--charge, 100%)); color: #10213a; }
 .bs-fly-x.bs-flip.bs-hboost { bottom: calc(192px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #ffb347 var(--charge, 100%), #8d8676 var(--charge, 100%)); color: #1b1830; }
@@ -1370,6 +1376,7 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.bs-roll { bottom: calc(114px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-flip.bs-hboost { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 .bs-boss.safe .bs-boss-me .bs-boss-bar i { background: linear-gradient(90deg, #7fd3ff, #e8fbff); }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip { right: auto; left: calc(50% + 190px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.rod { bottom: calc(122px + env(safe-area-inset-bottom)); } }
 /* The hotrod's T-rex fight (Inverloch; townCar): the Spuds button where the golden car's 180 goes, the two health bars along the top
    and the big words in the middle. Only the button takes a tap */
 .bs-fly-x.bs-spud { background: #ff6a1c; color: #fff; min-width: 70px; }
@@ -2171,6 +2178,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   body.bstown .bs-fly-x.bs-grip { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }
   body.bstown .bs-fly-x.bs-coo { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
   body.bstown .bs-fly-x.bs-spud { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's Spuds, above Boost) */
+  body.bstown .bs-fly-x.bs-flip.rod { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's 180, above Spuds) */
   body.bstown .bs-fly-x.bs-roll { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the helicopter's Roll and Boost, under Rockets) */
   body.bstown .bs-fly-x.bs-hboost { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
   body.bstown.bspossum:has(#bsHandBtn[hidden]) .bs-fly-x.bs-boost { bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the plain possum: down one each) */
@@ -25300,16 +25308,20 @@ const handle = async (m, post) => {
     size: [90, "T-rex size", "%", 30, 300], mumSize: [144, "Mumma's size", "% of a T-rex at 100%", 30, 500], speed: [110, "How fast they run", "%", 20, 400], wait: [20, "Wait in the hotrod before it comes", "seconds", 3, 300],
     trexDmg: [125, "The T-rex's hits on you", "%", 0, 1000], mumDmg: [56.25, "Mumma's hits on you", "%", 0, 1000], hitMax: [30, "Most one hit can take off you", "health", 1, 100],
     raceHit: [50, "Her hits while you race for the choppa", "% of a normal hit", 0, 200], airDmg: [50, "Hits on you in a plane in the air", "% of a normal hit", 0, 200], repair: [0.5, "Your car mends itself by", "health a second", 0, 50],
-    rageSecs: [14, "Angry for", "seconds", 0, 120], rageDmg: [156, "Angry hits", "% of a normal hit", 50, 500], rageSpd: [144, "Angry speed", "% of normal", 50, 500],
+    rageSecs: [14, "Angry for", "seconds", 0, 120], rageDmg: [156, "Angry hits", "% of a normal hit", 50, 500], rageSpd: [151.2, "Angry speed", "% of normal", 50, 500],
     pace: [140, "Time between the T-rex's moves", "%", 10, 1000], mumPace: [200, "Time between Mumma's moves", "%", 10, 1000], gap: [2, "The T-rex rests between moves", "seconds", 0, 30], mumGap: [2.4, "Mumma rests between moves", "seconds", 0, 30],
     spud: [3, "Spud damage", "points", 0, 500], rocket: [3, "Rocket damage", "points", 0, 500], ram: [100, "Ramming damage", "%", 0, 1000], mumCar: [12, "Car hits on Mumma do", "% of their damage", 0, 100],
-    choppa: [35, "Car hits on Mumma before Get to the choppa", "hits, everyone's added together", 1, 1000], packs: [3, "Health packs out at once", "packs", 0, 6], packSecs: [30, "A new health pack every", "seconds", 3, 600] };
+    choppaEach: [100, "Car hits on Mumma before Get to the choppa", "hits for each player in the fight, everyone's added together", 1, 1000], packs: [3, "Health packs out at once", "packs", 0, 6], packSecs: [30, "A new health pack every", "seconds", 3, 600] };
   function rexClean(o) { const r = {}; for (const k in REX_DEF) { const [d, , , lo, hi] = REX_DEF[k], v = o?.[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // (Ash, 29 November 2026: "Mummas damage while I'm driving to the heli - increase by x2. Initial Dino's hp double", and "Make mumma 10%
   // smaller": the usual numbers above moved, and a fight's settings saved on this device before then move the same way, once)
   function rexSettings() { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rex") || "{}") || {}; } catch {}
     try { if (+(localStorage.getItem("an3d-rex-v") || 1) < 2) { let ch = false; for (const [k, f] of [["hp", 2], ["raceHit", 2], ["mumSize", 0.9]]) if (o[k] != null && o[k] !== "" && Number.isFinite(+o[k])) { o[k] = Math.round(+o[k] * f * 100) / 100; ch = true; }
       if (ch) localStorage.setItem("an3d-rex", JSON.stringify(o)); localStorage.setItem("an3d-rex-v", "2"); } } catch {}
+    // (v3, Ash, 29 November 2026: "Need 100x player count to change mum say not working go heli. Currently 35" and, when angry, "Increase
+    // movespeed by a further 5%": a saved angry speed goes up 5%, and the old all-together car hits count is dropped for the per-player one)
+    try { if (+(localStorage.getItem("an3d-rex-v") || 1) < 3) { let ch = false; if (o.rageSpd != null && o.rageSpd !== "" && Number.isFinite(+o.rageSpd)) { o.rageSpd = Math.round(+o.rageSpd * 1.05 * 100) / 100; ch = true; }
+      if ("choppa" in o) { delete o.choppa; ch = true; } if (ch) localStorage.setItem("an3d-rex", JSON.stringify(o)); localStorage.setItem("an3d-rex-v", "3"); } } catch {}
     return rexClean(o); }
   // T-rex fight music. Each cue loops for as long as its encounter is active. Inverloch's are Bangerz's placeholder score (#427);
   // Moorooka's is Ash's own song, "Loose in Moorooka" (Ash, 28 November 2026: "When fighting the trex In moorooka play my trex
@@ -25369,7 +25381,7 @@ const handle = async (m, post) => {
     };
   }
   function townSound(inverloch) {
-    let ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {};
+    let ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {}, vdec = {};
     const setMusic = townMusicDirector();
     const ctx = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
         ac = new AC(); master = ac.createGain(); master.gain.value = 0.9 * vol; master.connect(ac.destination);
@@ -25424,7 +25436,7 @@ const handle = async (m, post) => {
       // Preload the compressed lines for this fight and decode one at a time for playback.
       voiceLoad(set, keys) { for (const k of keys) { const id = set + "/" + k; if (vbuf[id]) continue; vbuf[id] = fetch(TOWN3D + "voice/" + id + ".mp3").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } },
       voice(set, key) { if (!vol) return; const a = ctx(), id = set + "/" + key; if (!a) return; this.voiceLoad(set, [key]);
-        vbuf[id].then(b => b && new Promise((ok, no) => a.decodeAudioData(b.slice(0), ok, no))).then(d => { if (!d) return; try { vsrc?.stop(); } catch {}
+        (vdec[id] ||= vbuf[id].then(b => b && new Promise((ok, no) => a.decodeAudioData(b.slice(0), ok, no))).catch(() => { delete vdec[id]; return null; })).then(d => { if (!d) return; try { vsrc?.stop(); } catch {}
           const sn = a.createBufferSource(), g = a.createGain(); sn.buffer = d; g.gain.value = 1.3; sn.connect(g); g.connect(master); sn.start(); vsrc = sn; }).catch(() => {}); },
       thunder(strength) {
         if (vol > 0 && ac?.state === "running") hit(1.7 + strength, 145 + 120 * strength, 0.16 * strength, 43);
@@ -29121,6 +29133,7 @@ const handle = async (m, post) => {
           for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }).flat(); keysList.prepend(...rows); keysH.textContent = "Boss fight: " + (KEYS_TITLE[kind] || "").toLowerCase(); } }
       // in a car, in teal: M for Settings, to change the controls style (Ash, 25 November 2026: "In the controls panel show in teal the user
       // can click m to change to a different driving style")
+      if (kind === "car" && inHotrod()) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
       if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Gamer or Simple"; keysList.append(dt, dd); }
       // the stick and the Up and Down buttons say what they do in it
       if (joyName) joyName.textContent = kind === "plane" ? "Fly: up, down, turn" : kind === "heli" ? "Go and turn" : kind === "car" ? "Drive" : kind === "possum" ? "Run and turn" : "Move";
@@ -29239,11 +29252,11 @@ const handle = async (m, post) => {
     const REX_S = 2.6, REX_SPUDS = 10, REX_NET = 150, PACK_MAX = 6, rexMs = () => performance.now();
     // the numbers Ash can change (REX_DEF, in Explore's Settings: rexApply puts them here). These are the usual ones. A friend in someone
     // else's fight has the starter's (the "cfg" message), and their own again after
-    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 20000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 35, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
-      RAGE_MS = 14000, RAGE_DMG = 1.56, RAGE_SPD = 1.44, HIT_MAX = 30, PACE = 2, TREX_PACE = 1.4, GAP = 2, MUM_GAP = 2.4, PACKS = 3, PACK_MS = 30000;
+    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 20000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 100, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
+      RAGE_MS = 14000, RAGE_DMG = 1.56, RAGE_SPD = 1.512, HIT_MAX = 30, PACE = 2, TREX_PACE = 1.4, GAP = 2, MUM_GAP = 2.4, PACKS = 3, PACK_MS = 30000;
     const rexApply = S => { REX_HP = S.hp; MUM_HP = S.mumHp / 100; REX_K = S.size / 100; MUM_K = S.mumSize / 100; REX_SPD = S.speed / 100; REX_WAIT = S.wait * 1000; TREX_DMG = S.trexDmg / 100; MUM_DMG = S.mumDmg / 100;
       HIT_MAX = S.hitMax; RACE_HIT = S.raceHit / 100; AIR_DMG = S.airDmg / 100; REPAIR = S.repair; RAGE_MS = S.rageSecs * 1000; RAGE_DMG = S.rageDmg / 100; RAGE_SPD = S.rageSpd / 100; TREX_PACE = S.pace / 100; PACE = S.mumPace / 100;
-      GAP = S.gap; MUM_GAP = S.mumGap; SPUD_DMG = S.spud; ROCKET = S.rocket; RAM_K = S.ram / 100; MUM_CAR = S.mumCar / 100; CHOPPA_HITS = Math.max(1, Math.round(S.choppa)); PACKS = Math.min(PACK_MAX, Math.round(S.packs)); PACK_MS = S.packSecs * 1000; };
+      GAP = S.gap; MUM_GAP = S.mumGap; SPUD_DMG = S.spud; ROCKET = S.rocket; RAM_K = S.ram / 100; MUM_CAR = S.mumCar / 100; CHOPPA_HITS = Math.max(1, Math.round(S.choppaEach)); PACKS = Math.min(PACK_MAX, Math.round(S.packs)); PACK_MS = S.packSecs * 1000; };
     let rexCfg = rexSettings(); rexApply(rexCfg); const rexMine = () => { rexCfg = rexSettings(); rexApply(rexCfg); };
     const RX = new THREE.Matrix4(), RB = new THREE.Matrix4(), RH = new THREE.Matrix4(), RT = new THREE.Matrix4(), RQ = new THREE.Matrix4(), RS = new THREE.Matrix4(), RV = new THREE.Vector3(), E3 = new THREE.Euler();
     let fbP = null, fb = null, angP = null, rex = null, rexP = null, rexPm = null, rexCorpse = null, bunkP = null, nukeP = null, rockP = null, fireP = null, beacP = null, rexArmed = 0, rexRaf = 0, rexLast = 0, rexHud = null, rexCall = null, spudP = null, spudHeld = false, spudCd = 0, mouseFire = false;
@@ -29308,7 +29321,7 @@ const handle = async (m, post) => {
       const rg = raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0;
       const mood = rex.nuke ? "☢ Nuke her!" : !rex.mum && rex.st === "dead" ? "Down!" : rex.st === "dizzy" ? "Dizzy! Hit it now" : rex.mum && choppaWay() ? "Get to the choppa!" : rex.wings === 1 ? "Wings out!" : "";
       // (everyone's car hits on Mumma so far, of the number that brings the choppa)
-      const hits = rex.mum && !rex.choppa && !rex.nuke ? `🚗 ${rex.hitsAll || 0} of ${rex.hitsGoal || CHOPPA_HITS} car hits` : "";
+      const hits = rex.mum && !rex.choppa && !rex.nuke ? `🚗 ${rex.hitsAll || 0} of ${choppaGoal()} car hits` : "";
       rexHud.querySelector(".bs-boss-name span").textContent = [rg ? `😡 Angry · ${rg} sec` : "", mood, hits, n > 1 ? `${n} of you` : ""].filter(Boolean).join(" · "); rexHud.classList.toggle("rage", !!rg);
       rexHud.querySelector(".bs-boss-ghost").hidden = !rexGhost; rexHud.querySelector(".bs-boss-nuke:not(.bs-boss-pack)").hidden = !((rex.nuke && rex.nuke !== "done" && rex.nuke !== "soon") || choppaWay()); nukeWay = ""; packWayTxt = ""; };
     // a sound each time her mood changes: angry (a deep growl), dizzy (a wobbly tweeting), and back to herself (a short low call). Ash,
@@ -29353,7 +29366,7 @@ const handle = async (m, post) => {
     // fingers down ... Appears to be memory related")
     const parts = (L, n) => m.addParts((n ? Array.from({ length: n }, () => L[0]) : L).map(q => ({ ...q, matrix: NONE.slice() })));
     const rexMake = () => { try { rexP ||= parts(townRexParts()); spudP ||= parts([townSpudShot()], REX_SPUDS); rockP ||= parts([townRocketShot()], REX_SPUDS);
-        fireP ||= parts(townFireParts()); beacP ||= parts(townBeaconParts(), 2); warnP ||= parts(townWarnParts()); return true; } catch (e) { console.warn("The T-rex couldn't be made", e); return false; } };
+        fireP ||= parts(townFireParts()); try { fbP ||= parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); } beacP ||= parts(townBeaconParts(), 2); warnP ||= parts(townWarnParts()); return true; } catch (e) { console.warn("The T-rex couldn't be made", e); return false; } };
     const mumMake = () => { if (rexPm) return true; try { rexPm = m.addParts(townRexParts(true).map(q => ({ ...q, matrix: NONE.slice() }))); return true; } catch (e) { console.warn("Mumma T-rex couldn't be made", e); return false; } };
     const nukeMake = () => { try { if (!bunkP) bunkP = m.addParts(townBunkerParts().map(q => ({ ...q, matrix: NONE.slice() }))); if (!nukeP) nukeP = m.addParts(townNukeParts().map(q => ({ ...q, matrix: NONE.slice() }))); return true; } catch (e) { console.warn("The nuke couldn't be made", e); return false; } };
     const hideAllOf = (P, n) => { if (P) for (let i = 0; i < n; i++) P.setMatrix(i, NONE.slice()); };
@@ -29406,7 +29419,7 @@ const handle = async (m, post) => {
     const r2 = v => Math.round(v * 100) / 100;
     const rexSync = force => { if (rexRole !== "host" || !rex) return; const now = rexMs(); if (!force && now - rexNetAt < REX_NET) return; rexNetAt = now; const R = rex, B = R.bunker || [0, 0, 0];
       rexSend(["s", rexFid, String(playerName() || "").slice(0, 16), r2(R.x), r2(R.z), r2(R.h), R.st, r2(R.t), Math.round(R.hp), Math.round(R.maxHp), R.phase, r2(R.v), r2(R.lock || 0), R.spin || 0, rexCount(),
-        R.mum ? 1 : 0, r2(B[0]), r2(B[1]), r2(B[2]), R.nuke === "away" || R.nuke === "boom" ? r2(R.nukeT) : -1, R.live ? 1 : 0, R.lost ? 1 : 0, 1 + rexGuests.size, r2(R.jumpH || 0), r2(raging() ? (R.rageTil - rexMs()) / 1000 : 0), R.wings || 0, r2(R.leapT || 0), (R.st === "leap" || R.st === "lunge") && R.land ? r2(R.land[0]) : 0, (R.st === "leap" || R.st === "lunge") && R.land ? r2(R.land[1]) : 0, R.hitsAll || 0, R.choppa ? 1 : 0, CHOPPA_HITS]); };
+        R.mum ? 1 : 0, r2(B[0]), r2(B[1]), r2(B[2]), R.nuke === "away" || R.nuke === "boom" ? r2(R.nukeT) : -1, R.live ? 1 : 0, R.lost ? 1 : 0, 1 + rexGuests.size, r2(R.jumpH || 0), r2(raging() ? (R.rageTil - rexMs()) / 1000 : 0), R.wings || 0, r2(R.leapT || 0), (R.st === "leap" || R.st === "lunge") && R.land ? r2(R.land[0]) : 0, (R.st === "leap" || R.st === "lunge") && R.land ? r2(R.land[1]) : 0, R.hitsAll || 0, R.choppa ? 1 : 0, choppaGoal()]); };
     const rexStart = () => { if (!rexMake()) return; rexMine(); const [x, z] = rexSpot();
       rexRole = "host"; rexFid = lobFid || Math.random().toString(36).slice(2, 10); lobFid = ""; lobIn.clear(); lobHide(); rexGuests.clear(); rexOut = false; rex = rexNew(x, z, Math.atan2(car.x - x, car.z - z), true);
       rexHudMake(); hudK = ""; rexSay("BOSS FIGHT!", 2200); snd.thud(2); rexCam.shake = 1.2; rexSync(true);
@@ -29482,17 +29495,24 @@ const handle = async (m, post) => {
     // a hit on Mumma from your car: barely a scratch, and counted. The twentieth: "This isn't working… Get to the choppa!"
     // (everyone's car hits count together now, kept by the host: when they reach CHOPPA_HITS it's "Get to the choppa!" for everyone at
     // once. Ash, 27 November 2026: "When one player triggers get to the chopper trigger it for all players. Like a shared counter of hits")
+    // (how many: CHOPPA_HITS for each player in the fight, Ash, 29 November 2026: "Need 100x player count to change mum say not working go heli")
+    const choppaGoal = () => rexRole === "guest" ? (rex?.hitsGoal || CHOPPA_HITS) : CHOPPA_HITS * (1 + rexGuests.size);
+    // once it's time for the choppa, a car's hits on her show a 0 over her, and if you keep at it: "WE NEED A DIFFERENT WEAPON!" (Ash, 29
+    // November 2026: "After that many show 0 damage and if player keep shooting show we need to get a different weapon")
+    const zeroPop = () => { const R = rex; if (!R) return; const box = $("bsTown"); if (box) { const z = document.createElement("div"), on = !!dinoTag && !dinoTag.hidden; z.className = "bs-zero"; z.textContent = "0";
+        z.style.transform = on ? dinoTag.style.transform : `translate(${Math.round(box.clientWidth / 2)}px, ${Math.round(box.clientHeight * 0.42)}px) translate(-50%, -100%)`; box.append(z); setTimeout(() => z.remove(), 900); }  // (over her, or mid-screen when she's off it)
+      R.zeroN = (R.zeroN || 0) + 1; if (R.zeroN === 6 || (R.zeroN > 6 && (R.zeroN - 6) % 20 === 0)) { rexSay("WE NEED A DIFFERENT WEAPON!", 2400, true); } };
     const carHit = () => { const R = rex; if (!R?.mum || R.nuke || veh !== "car") return; R.myHits = (R.myHits || 0) + 1;
       if (R.myHits === 5 || R.myHits === 12) rexSay("BARELY A SCRATCH!", 1100, true);
       if (rexRole !== "guest") choppaCount(); };
     const choppaCount = () => { const R = rex; if (!R?.mum || R.nuke || R.choppa) return; R.hitsAll = (R.hitsAll || 0) + 1; hudK = "";
-      if (R.hitsAll >= CHOPPA_HITS) { choppaCall(); rexSync(true); } };
+      if (R.hitsAll >= choppaGoal()) { choppaCall(); rexSync(true); } };
     const choppaCall = () => { const R = rex, H = choppaOf(); R.choppa = true; hudK = ""; rexSay("THIS ISN'T WORKING…", 1500, true); snd.roar?.(0.5);
       setTimeout(() => { if (rex === R && R.live && !R.nuke) { rexSay("GET TO THE CHOPPA!", 3200, true); snd.voice?.(rexVoiceSet, "choppa"); rexCam.shake = Math.max(rexCam.shake, 0.6); } }, 1500);
       // (no GPS: the arrow in the boss bar and the one over the choppa show the way. Ash, 27 November 2026: "When it says get to the
       // chopper don't use the standard gps")
        if (rexRole === "guest") rexSend(["chop", rexFid], rexHost); else for (const g of rexGuests.values()) g.choppa = true; R.choppaNear = false; };
-    const rexHurt = (dmg, x, y, z, flash = 1, fromCar = false) => { if (fromCar && rex?.mum) { const told = !!rex.choppa; carHit(); if (told) return; dmg *= MUM_CAR; } /* (once told to get to the choppa, a car does her nothing) */ if (!rex || !rex.live || rex.nuke || (!rex.mum && rex.st === "dead")) return; rex.glow = Math.max(rex.glow, flash); snd.thud(1.1 + dmg / 20);
+    const rexHurt = (dmg, x, y, z, flash = 1, fromCar = false) => { if (fromCar && rex?.mum) { const told = !!rex.choppa; carHit(); if (told) { if (!rex.nuke) zeroPop(); return; } dmg *= MUM_CAR; } /* (once told to get to the choppa, a car does her nothing) */ if (!rex || !rex.live || rex.nuke || (!rex.mum && rex.st === "dead")) return; rex.glow = Math.max(rex.glow, flash); snd.thud(1.1 + dmg / 20);
       for (let i = 0; i < 6; i++) fxAdd(x, y, z, (Math.random() - 0.5) * 8, 3 + Math.random() * 5, (Math.random() - 0.5) * 8, 0.5 + Math.random() * 0.3);
       if (rexRole === "guest") { rexSend(["hit", rexFid, r2(dmg), fromCar && rex.mum ? 1 : 0], rexHost); return; }  // (and whether it was a car's hit on Mumma, for the shared count)
       const k = rex.st === "dizzy" ? 2 : 1; rex.hp = Math.max(0, rex.hp - dmg * k);
@@ -29700,7 +29720,7 @@ const handle = async (m, post) => {
     // twice as fast for 3 s, every 8 s. (Ash, 27 November 2026: "When in the helicopter against mumma I want buttons for barrel roll. 10
     // sec cd and boost. Barrel roll should make me invul for 2 sec after a .1s delay and quickly move me to the left or right based on my
     // joystick")
-    const ROLL_CD = 10000, BOOST_CD = 8000, BOOST_MS = 3000;
+    const ROLL_CD = 10000, BOOST_CD = 8000, BOOST_MS = 3000; const ROD_FLIP_CD = 5000;  // (the hotrod's 180)
     let rollAt = -1e9, boostAt = -1e9, keyQ = false, keyB = false;
     const rollSafe = () => { const u = rexMs() - rollAt; return (u >= 100 && u < 2100) || (!!rex && (rex.nuke === "away" || rex.nuke === "boom")); };  // (and while the nuke's coming in)
     const heliFight = () => !!(rex && rex.live && rex.mum && fighting() && inChoppa() && meNow()?.air);
@@ -29738,7 +29758,7 @@ const handle = async (m, post) => {
     // the right button in the choppa against Mumma: a barrel roll, to the side of the screen it was clicked on (or the stick's, caught)
     C.rexRoll = sx => { if (!heliFight()) return false; doRoll(sx == null ? 0 : sx < innerWidth / 2 ? -1 : 1); return true; };
     // (each frame, from the helicopter's own flying: the dash and the roll; and the boost's trail)
-    const heliPow = (P, dt) => { const R0 = P.rollFx; if (P.boostTil > performance.now() && Math.random() < dt * 40) fxAdd(P.x - Math.sin(P.h) * 4, P.y + 1, P.z - Math.cos(P.h) * 4, (Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2, 0.5);
+    const heliPow = (P, dt) => { const R0 = P.rollFx; if (P.boostTil > performance.now() && Math.random() < dt * 40) fxAdd(P.x - Math.sin(P.h) * 4 * Math.sign(P.v || 1), P.y + 1, P.z - Math.cos(P.h) * 4 * Math.sign(P.v || 1), (Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2, 0.5);
       if (!R0) return; const u = (rexMs() - R0.at) / 1000; if (u < 0) return; const f = Math.min(1, u / 0.55), sm = f * f * (3 - 2 * f), step = (sm - R0.sm) * 30; R0.sm = sm;
       P.x = bsClamp(P.x - Math.cos(P.h) * R0.side * step, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.sin(P.h) * R0.side * step, F.lim[2], F.lim[3]); P.roll = R0.side * Math.PI * 2 * sm; if (f >= 1) { P.rollFx = null; P.roll = 0; } };
     const heliPowShow = () => { const on = heliFight(); for (const [b, at, cd] of [[rollBtn, rollAt, ROLL_CD], [hBoostBtn, boostAt, BOOST_CD]]) { if (b.hidden === on) b.hidden = !on; if (!on) continue;
@@ -29954,21 +29974,31 @@ const handle = async (m, post) => {
       else if (R.beacH) { R.beacH = false; beacP.setMatrix(1, NONE.slice()); } };
     // one frame of the fight. The host moves it and decides what it does next; a friend's copy glides to where the host says and does the
     // same moves. Everyone checks their own car against its bites, stomps, charges and tail, and their own rams and spuds against it
-    // the fireball in flight: at your own helicopter (each player in one gets one), 38 m/s (the helicopter's faster), steering after you
-    // a little. A barrel roll any time in the 3 s before it gets to you and it misses; a second off it tells you to roll. It's 6 m across
-    // for Mumma, and it hits harder than a swipe (Ash, 28 November 2026: "Make her occasionally shoot a fireball at me that I need to use
-    // barrel roll to dodge. Give the player lots of grace")
-    const FB_V = 38;
-    const fbGo = R => { const P = heliFight() ? meNow() : null; if (!P || !R.mouth || rexGhost || rexOut) return; const [mx, my, mz] = R.mouth, [gd, gv] = goingWay(P), ft = Math.min(2, Math.hypot(P.x - mx, P.y - my, P.z - mz) / FB_V), ux = P.x + Math.sin(gd) * gv * ft - mx, uy = P.y - my, uz = P.z + Math.cos(gd) * gv * ft - mz, l = Math.hypot(ux, uy, uz) || 1;  // (at where you'll be)
-      fb = { x: mx, y: my, z: mz, vx: ux / l * FB_V, vy: uy / l * FB_V, vz: uz / l * FB_V, t: 0, told: false, r: 3 * R.k }; snd.whoosh(); snd.tone?.(220, 90, 0.6, 0.12, "sawtooth"); };
+    // the fireball in flight: at your own helicopter (each player in one gets one). It always gets there in about 1.5 s, and it's always
+    // quicker than you (30 m/s more than your helicopter), homing right in: only a barrel roll beats it. The roll counts any time in the
+    // 3.5 s before it gets to you (so one in her wind-up still does), or while the roll keeps you safe. The moment she spits it: "ROLL
+    // NOW!" and the "Do a barrel roll!" line together (the line is 1.1 s, so it's said before it gets to you). It's 6 m across for Mumma,
+    // and it hits harder than a swipe (Ash, 28 November 2026: "Make her occasionally shoot a fireball at me that I need to use barrel roll
+    // to dodge. Give the player lots of grace"; 29 November 2026: "The fireball should travel faster and always hit unless I barrel roll",
+    // "Make the do a barrel roll voice line at the same time as roll now. Check that timing is correct for sped up fireball")
+    const FB_T = 1.5, FB_MIN = 45, FB_GRACE = 3500;
+    const fbWhy = why => { try { (BS.fireLog ||= []).push([Math.round(rexMs()), why]); if (BS.fireLog.length > 30) BS.fireLog.shift(); } catch {} };  // (why one didn't go: BS.fireLog, for checking)
+    const fbGo = R => { const P = heliFight() ? meNow() : null; if (!P) return fbWhy("not in the choppa, in the air"); if (rexGhost || rexOut) return fbWhy("out");
+      const mo = R.mouth || [R.x + Math.sin(R.h) * 2 * R.s, m.groundAt(R.x, R.z) + 4.4 * R.s + (R.pose?.jump || 0), R.z + Math.cos(R.h) * 2 * R.s];  // (her mouth, or near enough)
+      const [mx, my, mz] = mo, [gd, gv] = goingWay(P), dist = Math.hypot(P.x - mx, P.y - my, P.z - mz), v0 = Math.max(FB_MIN, dist / FB_T, Math.abs(gv || 0) + 30), ft = dist / v0;
+      const ux = P.x + Math.sin(gd) * gv * ft - mx, uy = P.y - my, uz = P.z + Math.cos(gd) * gv * ft - mz, l = Math.hypot(ux, uy, uz) || 1;  // (at where you'll be)
+      fb = { x: mx, y: my, z: mz, vx: ux / l * v0, vy: uy / l * v0, vz: uz / l * v0, v0, t: 0, r: 3 * R.k }; snd.whoosh(); snd.tone?.(220, 90, 0.6, 0.12, "sawtooth");
+      if (!fbP) try { fbP = parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); fbWhy("no fireball model"); }
+      if (!rollSafe()) { rexSay("ROLL NOW!", 1400, true); snd.voice?.(rexVoiceSet, "roll"); } };
     const fbTick = dt => { if (!fb) { if (fbP) fbP.setMatrix(0, NONE.slice()); return; } const P = heliFight() ? meNow() : null; fb.t += dt;
-      if (P) { const ux = P.x - fb.x, uy = P.y - fb.y, uz = P.z - fb.z, l = Math.hypot(ux, uy, uz) || 1, k = Math.min(1, dt * 0.9);  // (steering after you, a little)
-        fb.vx += (ux / l * FB_V - fb.vx) * k; fb.vy += (uy / l * FB_V - fb.vy) * k; fb.vz += (uz / l * FB_V - fb.vz) * k; const n = Math.hypot(fb.vx, fb.vy, fb.vz) || 1; fb.vx *= FB_V / n; fb.vy *= FB_V / n; fb.vz *= FB_V / n;
-        if (!fb.told && l / FB_V < 1.1) { fb.told = true; if (rexMs() - rollAt > 3000) rexSay("ROLL NOW!", 1100, true); } }
-      fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.z += fb.vz * dt;
+      // (homing right in: straight at you every frame, so it can't circle round you, and once it's a frame away it's there)
+      if (P) { const [, gv] = goingWay(P), V = Math.max(fb.v0, Math.abs(gv || 0) + 30), ux = P.x - fb.x, uy = P.y - fb.y, uz = P.z - fb.z, l = Math.hypot(ux, uy, uz) || 1;
+        fb.vx = ux / l * V; fb.vy = uy / l * V; fb.vz = uz / l * V;
+        if (l <= V * dt) { fb.x = P.x; fb.y = P.y; fb.z = P.z; } else { fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.z += fb.vz * dt; } }
+      else { fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.z += fb.vz * dt; }
       if (Math.random() < dt * 40) fxAdd(fb.x + (Math.random() - 0.5) * fb.r, fb.y + (Math.random() - 0.5) * fb.r, fb.z + (Math.random() - 0.5) * fb.r, -fb.vx * 0.1 + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, -fb.vz * 0.1 + (Math.random() - 0.5) * 3, 0.5);
-      const hit = P && Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z) < fb.r + 3.5, gone = !P || fb.t > 10 || fb.y < m.groundAt(fb.x, fb.z);
-      if (hit) { const dodged = rollSafe() || rexMs() - rollAt < 3000; if (dodged) { rexSay("DODGED!", 1000); snd.whoosh(); } else { fxBurst({ x: fb.x, y: fb.y, z: fb.z }, true); snd.crunch?.(); snd.thud(1.8); rexCam.shake = Math.max(rexCam.shake, 0.9); meHit(30, true, "Fireball!"); } fb = null; }
+      const hit = P && Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z) < fb.r + 3.5, gone = !P || fb.t > 8;
+      if (hit) { const dodged = rollSafe() || rexMs() - rollAt < FB_GRACE; if (dodged) { rexSay("DODGED!", 1000); snd.whoosh(); } else { fxBurst({ x: fb.x, y: fb.y, z: fb.z }, true); snd.crunch?.(); snd.thud(1.8); rexCam.shake = Math.max(rexCam.shake, 0.9); meHit(30, true, "Fireball!"); } fb = null; }
       else if (gone) { fxBurst({ x: fb.x, y: fb.y, z: fb.z }, false); fb = null; }
       if (!fbP && fb) try { fbP = parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); }
       if (fbP) { const sc = fb ? fb.r * 2 * (0.9 + 0.2 * Math.sin(fb.t * 30)) : 0; fbP.setMatrix(0, fb ? [sc, 0, 0, 0, 0, sc, 0, 0, 0, 0, sc, 0, fb.x, fb.y, fb.z, 1] : NONE.slice()); } };
@@ -30023,7 +30053,10 @@ const handle = async (m, post) => {
             R.from = [R.x, R.z]; R.land = [tg.x - Math.sin(R.h) * 3 * K, tg.z - Math.cos(R.h) * 3 * K]; R.missV = missBy(tg); R.jumpH = Math.max(3 * s, Math.min(150, up - 4.2 * s + 3 + R.missV)); go("skyleap"); break; }
           // a long way off: a mega charge, past you and out in front (Mumma sometimes leaps instead). Ash, 27 November 2026: "If I get a fair way
           // away so a mega charge to get way infront of me"
-          if (up < 4 && R.cd.dash <= 0 && d > 110 * K) { if (R.mum && Math.random() < 0.4) R.cd.dash = 6; else { go("dash"); break; } }
+          // (angry: no charging at all, she just runs you down: Ash, 29 November 2026, "When angry don't charge ... The idea is I dodge a
+          // charge, I run from angry, I shoot at dizzy and I otherwise standard fight")
+          const calm = !raging();
+          if (calm && up < 4 && R.cd.dash <= 0 && d > 110 * K) { if (R.mum && Math.random() < 0.4) R.cd.dash = 6; else { go("dash"); break; } }
           // too far behind you: she leaps to catch you up, often landing in front (Ash, 27 November 2026: "Make mumma always able to jump catch
           // up to me or infront")
           if (R.mum && up < 4 && R.cd.catch <= 0 && d > 70 * K) { const bx = tg.x - dx / d * 14 * K, bz = tg.z - dz / d * 14 * K, far = Math.random() < 0.5 ? 1 : 0.35, LS = leapSpot(tg, far), L = LS || (inside(bx, bz) && !wetAt(bx, bz) ? [bx, bz] : null);
@@ -30036,12 +30069,12 @@ const handle = async (m, post) => {
           if (R.cd.any > 0) break;
           // (4 s without a move, near enough: a stomp or a charge, whatever's waiting. Ash, 27 November 2026: "The first Dino was getting a bit
           // stuck, not doing enough dmg")
-          if (R.t > 4 && up < 4) { if (d < 15 * K) { go("stomp"); break; } if (d > 22 * K && d < 100 * K) { R.lock = Math.atan2(tg.x - R.x, tg.z - R.z); go("charge"); break; } }
+          if (R.t > 4 && up < 4) { if (d < 15 * K) { go("stomp"); break; } if (calm && d > 22 * K && d < 100 * K) { R.lock = Math.atan2(tg.x - R.x, tg.z - R.z); go("charge"); break; } }
           if (race && R.cd.breath <= 0 && d > 14 * K && d < 42 * K && a < 0.9) { go("breath"); break; }
           // (a charge from the start, from a bit closer and a bit wider, and sooner again: Ash, 27 November 2026, "Make the dinasaurs
           // charge a bit more and 5% more speed". Not at a helicopter: "Don't do a charge along the ground if I'm in the chopper". Sometimes
           // a pounce instead, when it's angry enough)
-          if (R.cd.charge <= 0 && up < 4 && d > 22 * K && d < 100 * K && a < 0.75) { if ((R.mum || R.phase === 3) && R.cd.lunge <= 0 && Math.random() < 0.35) { lungeAt(tg, up); break; }
+          if (calm && R.cd.charge <= 0 && up < 4 && d > 22 * K && d < 100 * K && a < 0.75) { if ((R.mum || R.phase === 3) && R.cd.lunge <= 0 && Math.random() < 0.35) { lungeAt(tg, up); break; }
             R.lock = Math.atan2(tg.x + Math.sin(tg.dir ?? tg.h) * tg.v * 0.8 - R.x, tg.z + Math.cos(tg.dir ?? tg.h) * tg.v * 0.8 - R.z); go("charge"); }
           else if (R.phase === 3 && R.cd.tail <= 0 && up < 6 && d < 20 * K && a > 2.1) { R.spin = Math.sign(ang) || 1; go("tail"); }
           else if (R.cd.stomp <= 0 && up < 6 && d < 15 * K) go("stomp");
@@ -30169,7 +30202,7 @@ const handle = async (m, post) => {
         // the fireball: she rears back, glowing and roaring, for 1.6 s ("FIREBALL! ROLL!"), then spits it at your helicopter (fbTick flies it)
         case "fireball": { const W = 1.6; stand(); look(); if (host && tg) turn(Math.atan2(dx, dz), 2.2);
           if (R.t < W) { to({ pitch: -0.3, neck: -0.75, jaw: 0.35 + 0.5 * R.t / W }, 6); R.glow = Math.max(R.glow, 0.5 + 0.5 * Math.sin(R.t * 18));
-            if (!R.roared) { R.roared = true; snd.roar?.(0.9); if (rexRole && !rexGhost && heliFight()) { rexSay("FIREBALL! ROLL!", 1700, true); setTimeout(() => { if (rex === R && R.st === "fireball") snd.voice?.(rexVoiceSet, "roll"); }, 450); } } }  // ("Do a barrel roll!" over the radio, in an original voice: Ash, 28 November 2026, "I want a voice line as she fireballs ... that says do a barrel role")
+            if (!R.roared) { R.roared = true; snd.roar?.(0.9); if (rexRole && !rexGhost && heliFight()) rexSay("FIREBALL INCOMING!", 1500, true); } }  // (the "Do a barrel roll!" line comes with ROLL NOW!, as she spits it: fbGo)
           else { to({ pitch: 0.1, neck: -0.25, jaw: R.t < W + 0.35 ? 1.2 : 0.3 }, 10); if (!R.slam) { R.slam = true; fbGo(R); } }
           if (R.t > W + 0.9) { R.cd.fireball = 10 + Math.random() * 5; go("walk"); } break; }
         // flying (her wings out): up to a helicopter's height and after it, snapping and swiping when she's near; down again when it lands
@@ -30415,7 +30448,7 @@ const handle = async (m, post) => {
     C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
-    C.rexInfo = () => rex ? { x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
+    C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
     // Jump to's Boss fight: beside the hotrod, in it, and the T-rex in about three and a half seconds (the ground shaking first) instead of
     // twenty (Ash, 26 November 2026: "Add a jump to boss fight")
     C.bossGo = () => { const G = owns.find(o => o.hotrod); if (!G) return false;
@@ -30577,7 +30610,11 @@ const handle = async (m, post) => {
         const teamOn = car.teamTil > performance.now() && !boosting && !brake && thr > -0.05, go = boosting ? (back ? -1 : 1) : teamOn ? 1 : thr;
         // (the golden car has its own boost, handbrake spin and handbrake drag: Settings > Admin > Cars and planes)
         const xk = has("KeyX"), xNew = xk && !C.xWas; C.xWas = xk;
-        if ((xNew || F.flip) && car.gold && !car.flip) { F.flip = false; car.flip = { t: 0, h0: car.h, d0: car.dir, way: str < -0.1 ? -1 : 1 }; snd.thud?.(0.3); }
+        // (the potato hotrod has it too, every 5 s: Ash, 29 November 2026, "Add the 180 spin to the potato car with a 5 sec cd")
+        const rodWait = car.hotrod ? Math.max(0, ROD_FLIP_CD - (performance.now() - (C.rodFlipAt || -1e9))) : 0;
+        if ((xNew || F.flip) && (car.gold || car.hotrod) && !car.flip) { F.flip = false; if (rodWait > 0) toast(`180 ready in ${Math.ceil(rodWait / 1000)} s`, 900);
+          else { if (car.hotrod) C.rodFlipAt = performance.now(); car.flip = { t: 0, h0: car.h, d0: car.dir, way: str < -0.1 ? -1 : 1 }; snd.thud?.(0.3); } }
+        if (car.hotrod) { const pc = Math.round(Math.min(1, 1 - rodWait / ROD_FLIP_CD) * 50) * 2 + "%"; if (flipBtn.dataset.pc !== pc) { flipBtn.dataset.pc = pc; flipBtn.style.setProperty("--charge", pc); flipBtn.classList.toggle("wait", rodWait > 0); } }
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
@@ -30891,7 +30928,8 @@ const handle = async (m, post) => {
         if (P.heli) {  // the helicopter: the rotor spins up, then it lifts straight off. W and S go forward and back, A and D turn it on the spot, and it sets down wherever it meets open ground
           P.spin += (1 - P.spin) * Math.min(1, dt * 0.9); const up = P.spin > 0.8, e = Math.min(1, dt * 3);
           const HK = P.gold ? 1.4 : 1, boostOn = P.air && P.boostTil > performance.now();  // the golden helicopter: 40% faster, forward and up. (Boost, against Mumma: flat out at 1.9 times)
-          P.v += ((P.air ? (boostOn ? 95 * HK : thr >= 0 ? thr * 50 * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? 0.9 : 4));
+          // (holding back as it boosts: flat out backwards. Ash, 29 November 2026: "When holding backwards in the heli and I press boost, boost backwards")
+          P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * 50 * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? 0.9 : 4));
           P.turn += (str - P.turn) * Math.min(1, dt * 5); P.h -= P.turn * 1.25 * dt;
           P.vy = (P.vy || 0) + ((up ? climb * 11 * HK : -3) - (P.vy || 0)) * Math.min(1, dt * 2.2);
           if (!P.air) { if (up && climb > 0.05) P.air = true; else { P.vy = 0; const [y, p, r] = lie(P, 1.5, 0.9); P.y = y; P.p += (p - P.p) * e; P.r += (r - P.r) * e; } }
@@ -31676,7 +31714,7 @@ const handle = async (m, post) => {
       C.in = true; camOff = null; camBack = 0; off = [wrap(F.yaw - camYaw), bsClamp(F.pitch + 0.2, -1, 0.55)]; idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
-      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : veh === "ride" && ride?.local ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && car?.gold); plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
+      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : veh === "ride" && ride?.local ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
       boostBtn.textContent = veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" ? "Space" : "Shift";
       if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone") { snd.door(); snd.start(veh === "plane" && plane.heli ? "heli" : veh); } showKeys(veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
@@ -31917,7 +31955,7 @@ const handle = async (m, post) => {
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };
     // what the possum is riding on or gripping: a car of the traffic does not stop for it (it was stopping for the possum on its roof)
     C.carrying = () => veh === "possum" && pos ? pos.grip?.ref || pos.ride?.ref || null : null;
-    const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && car?.gold) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress);
+    const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && (car?.gold || car?.hotrod)) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress);
     const hidden = () => snd.quiet(document.hidden); document.addEventListener("visibilitychange", hidden);
     C.riding = () => veh === "ride";
     // (the golden possum doubles it all: twice the boost, a mega high jump, and turbo rockets on the back: Ash, 16 November 2026, "The
