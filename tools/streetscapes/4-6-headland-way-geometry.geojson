@@ -1,0 +1,431 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-f14214c56aeaf7d6",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 3.9852077960968018,
+        "confidence": null,
+        "role": "No. 4 licensed model input",
+        "license": "CDLA-Permissive-2.0",
+        "release": "2026-11-12",
+        "parcelPFI": "124533635"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7071985292001,
+              -38.63195577830041
+            ],
+            [
+              145.707204425335,
+              -38.63184911846869
+            ],
+            [
+              145.706998279657,
+              -38.63184216445549
+            ],
+            [
+              145.7069923835222,
+              -38.63194882429758
+            ],
+            [
+              145.7071985292001,
+              -38.63195577830041
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70718991179714,
+              -38.631948494935074
+            ],
+            [
+              145.70719507993385,
+              -38.63185579933068
+            ],
+            [
+              145.70700684490998,
+              -38.631849493507254
+            ],
+            [
+              145.70700167677327,
+              -38.63194209902845
+            ],
+            [
+              145.70718991179714,
+              -38.631948494935074
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 4 derived wall extent",
+        "parent": "microsoft-311223133-f14214c56aeaf7d6",
+        "license": "CDLA-Permissive-2.0",
+        "parcelPFI": "124533635",
+        "mitreInsetM": 0.78
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70719335722163,
+              -38.63195137759721
+            ],
+            [
+              145.7071987550533,
+              -38.63185318691812
+            ],
+            [
+              145.7070033994855,
+              -38.631846610845116
+            ],
+            [
+              145.70699800165383,
+              -38.631944801524206
+            ],
+            [
+              145.70719335722163,
+              -38.63195137759721
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 4 derived eave extent",
+        "parent": "microsoft-311223133-f14214c56aeaf7d6",
+        "license": "CDLA-Permissive-2.0",
+        "parcelPFI": "124533635",
+        "mitreInsetM": 0.47
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-cf8417342f65c4f1",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 4.069587230682373,
+        "confidence": null,
+        "role": "No. 6 licensed model input",
+        "license": "CDLA-Permissive-2.0",
+        "release": "2026-11-12",
+        "parcelPFI": "124533643"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.706924873404,
+              -38.63209361592769
+            ],
+            [
+              145.7071545599709,
+              -38.63211628257795
+            ],
+            [
+              145.7071648990963,
+              -38.63205234971613
+            ],
+            [
+              145.707212420455,
+              -38.63205703937118
+            ],
+            [
+              145.7072217590199,
+              -38.63199929351524
+            ],
+            [
+              145.7069445510942,
+              -38.63197193716763
+            ],
+            [
+              145.706924873404,
+              -38.63209361592769
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7069355246233,
+              -38.63208713296729
+            ],
+            [
+              145.7071462697538,
+              -38.63210794218461
+            ],
+            [
+              145.7071566060272,
+              -38.63204398311841
+            ],
+            [
+              145.707204152885,
+              -38.63204866744439
+            ],
+            [
+              145.70721115858143,
+              -38.632005787845074
+            ],
+            [
+              145.70695286659318,
+              -38.63198029430179
+            ],
+            [
+              145.7069355246233,
+              -38.63208713296729
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 6 derived wall extent",
+        "parent": "microsoft-311223133-cf8417342f65c4f1",
+        "license": "CDLA-Permissive-2.0",
+        "parcelPFI": "124533643",
+        "mitreInsetM": 0.83
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70693150496143,
+              -38.63208956521348
+            ],
+            [
+              145.70714937063582,
+              -38.63211109509632
+            ],
+            [
+              145.70715970690924,
+              -38.632047136030124
+            ],
+            [
+              145.70720725376702,
+              -38.6320518203561
+            ],
+            [
+              145.70721506339584,
+              -38.6320033555989
+            ],
+            [
+              145.70694976571116,
+              -38.631977141390074
+            ],
+            [
+              145.70693150496143,
+              -38.63208956521348
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 6 derived eave extent",
+        "parent": "microsoft-311223133-cf8417342f65c4f1",
+        "license": "CDLA-Permissive-2.0",
+        "parcelPFI": "124533643",
+        "mitreInsetM": 0.52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707237,
+              -38.631939
+            ],
+            [
+              145.707332,
+              -38.631947
+            ],
+            [
+              145.707328,
+              -38.631991
+            ],
+            [
+              145.707237,
+              -38.631985
+            ],
+            [
+              145.707237,
+              -38.631939
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 4 private-garage-approach observation",
+        "source": "Vantor 13 May 2025 Esri World Imagery scene 6072283, ArcGIS Online Map Viewer",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "method": "Manual digitizing in ArcGIS Online Map Viewer",
+        "title": "124533635"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7071907898869,
+              -38.63194202395358
+            ],
+            [
+              145.707237,
+              -38.631970471568835
+            ],
+            [
+              145.707237,
+              -38.631975215390916
+            ],
+            [
+              145.7072915177099,
+              -38.63198071850763
+            ],
+            [
+              145.7072973869237,
+              -38.63194408521463
+            ],
+            [
+              145.7072481413038,
+              -38.63193993821506
+            ],
+            [
+              145.70719280546024,
+              -38.631905872667865
+            ],
+            [
+              145.7071907898869,
+              -38.63194202395358
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 4 fitted private garage apron",
+        "title": "124533635",
+        "model": "Clipped to title and public-surface mask, connected at garage threshold"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707237,
+              -38.632012
+            ],
+            [
+              145.707324,
+              -38.632016
+            ],
+            [
+              145.707318,
+              -38.632071
+            ],
+            [
+              145.707235,
+              -38.63206
+            ],
+            [
+              145.707237,
+              -38.632012
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 6 private-garage-approach observation",
+        "source": "Vantor 13 May 2025 Esri World Imagery scene 6072283, ArcGIS Online Map Viewer",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "method": "Manual digitizing in ArcGIS Online Map Viewer",
+        "title": "124533643"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70723696913922,
+              -38.63201274065867
+            ],
+            [
+              145.70721097063327,
+              -38.63201012733285
+            ],
+            [
+              145.70720536607612,
+              -38.6320444310123
+            ],
+            [
+              145.7072355224052,
+              -38.63204746227546
+            ],
+            [
+              145.707235,
+              -38.63206
+            ],
+            [
+              145.70727790459398,
+              -38.632065686151016
+            ],
+            [
+              145.70728614393138,
+              -38.6320142594911
+            ],
+            [
+              145.707237,
+              -38.632012
+            ],
+            [
+              145.70723696913922,
+              -38.63201274065867
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 6 fitted private garage apron",
+        "title": "124533643",
+        "model": "Clipped to title and public-surface mask, connected at garage threshold"
+      }
+    }
+  ]
+}

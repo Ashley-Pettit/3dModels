@@ -11303,6 +11303,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
     // Retire the one trunk planted inside the primary residence at 26 Glendale Court.
     if (inv) clearLatLon.push({ lat: -38.63129548, lon: 145.71113917, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.631989122, lon: 145.707136737, r: 0.16 }); // 4–6 Headland Way: cross-title generated shell 1674.
     if (inv) clearLatLon.push({ lat: -38.64395442, lon: 145.70520730, r: 0.16 }); // 2 Miriam Court: replace the seeded trunk inside the main wall.
     if (inv) clearLatLon.push({ lat: -38.63257241, lon: 145.70701615, r: 0.16 }); // 2 Somerset Place: replace shell 1671 that extends into No. 4.
     if (inv) clearLatLon.push({ lat: -38.63717341, lon: 145.71014287, r: 0.16 }); // 67 Florida Avenue: replace the displaced house (209).
@@ -11479,6 +11480,7 @@ const handle = async (m, post) => {
           if (m.addParts) invGiardiniCourt5(T, m, BS.B.THREE);
           if (m.addParts) invTeaTreeCourt1(T, m, BS.B.THREE);
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
+          if (m.addParts) invHeadlandWay4And6(T, m, BS.B.THREE);
           if (m.addParts) townGlade(T, m, BS.B.THREE);
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt19(T, m, BS.B.THREE);
@@ -20581,6 +20583,105 @@ const handle = async (m, post) => {
   }
 
   // 20 Hobson Place. One roof and wall batch follows the attributed eaves trace.
+  function invHeadlandWay4And6(T, model, THREE) {
+    const houses = [{"no":4,"walls":[[-1986.12,-560.76],[-1985.67,-571.05],[-2002.06,-571.75],[-2002.51,-561.47]],"eaves":[[-1985.82,-560.44],[-1985.35,-571.34],[-2002.36,-572.07],[-2002.83,-561.17]],"roofRing":[[-1985.82,-560.44],[-1985.35,-571.34],[-2002.36,-572.07],[-2002.83,-561.17]],"ridges":[[-1989.67,-566.07,1.28],[-1998.85,-566.46,1.28]],"faces":[[0,1,4],[1,2,5,4],[2,3,5],[3,0,4,5]]},{"no":6,"walls":[[-2008.27,-545.37],[-1989.92,-543.06],[-1989.02,-550.16],[-1984.88,-549.64],[-1984.27,-554.4],[-2006.76,-557.23]],"eaves":[[-2008.62,-545.1],[-1989.65,-542.71],[-1988.75,-549.81],[-1984.61,-549.29],[-1983.93,-554.67],[-2007.03,-557.58]],"roofRing":[[-2007.03,-557.58],[-2008.62,-545.1],[-1989.65,-542.71],[-1988.75,-549.81],[-1984.61,-549.29],[-1983.93,-554.67]],"ridges":[[-2001.58,-550.55,1.2],[-1995.1,-549.74,1.2],[-1991.1,-552.84,0.52],[-1986.96,-552.32,0.52]],"faces":[[0,1,6],[1,2,7,6],[2,3,8,7],[3,4,9,8],[4,5,9],[0,6,7,8,9,5]]}];
+    const aprons = [[12499370,[[[-1986.044,-561.478],[-1985.0,-564.81],[-1985.868,-565.491]],[[-1985.0,-564.81],[-1986.044,-561.478],[-1985.0,-560.659]],[[-1985.0,-560.659],[-1983.0,-563.24],[-1985.0,-564.81]],[[-1983.0,-563.24],[-1985.0,-560.659],[-1983.0,-559.09]],[[-1982.02,-558.32],[-1982.02,-557.794],[-1981.0,-557.663]],[[-1982.02,-558.32],[-1981.05,-561.71],[-1983.0,-559.09]],[[-1981.05,-561.71],[-1983.0,-563.24],[-1983.0,-559.09]],[[-1981.0,-561.705],[-1982.02,-558.32],[-1981.0,-557.663]],[[-1981.05,-561.71],[-1982.02,-558.32],[-1981.0,-561.705]],[[-1981.0,-557.663],[-1979.0,-561.49],[-1981.0,-561.705]],[[-1979.0,-561.49],[-1981.0,-557.663],[-1979.0,-557.405]],[[-1979.0,-561.49],[-1977.0,-559.355],[-1977.0,-561.275]],[[-1977.0,-559.355],[-1979.0,-561.49],[-1979.0,-557.405]],[[-1977.0,-559.355],[-1979.0,-557.405],[-1977.273,-557.183]],[[-1976.762,-561.25],[-1977.0,-561.275],[-1977.0,-559.355]]]],[11381146,[[[-1983.0,-553.753],[-1984.774,-550.11],[-1983.0,-549.883]],[[-1984.774,-550.11],[-1983.0,-553.753],[-1984.286,-553.918]],[[-1982.023,-553.628],[-1983.0,-549.883],[-1982.149,-549.774]],[[-1982.149,-549.774],[-1982.194,-548.382],[-1981.0,-548.18]],[[-1982.023,-553.628],[-1981.0,-553.651],[-1982.02,-553.71]],[[-1983.0,-549.883],[-1982.023,-553.628],[-1983.0,-553.753]],[[-1981.0,-553.651],[-1982.149,-549.774],[-1981.0,-548.18]],[[-1981.0,-553.651],[-1982.023,-553.628],[-1982.149,-549.774]],[[-1981.0,-548.18],[-1979.0,-553.533],[-1981.0,-553.651]],[[-1979.0,-553.533],[-1981.0,-548.18],[-1979.0,-547.842]],[[-1979.0,-547.842],[-1977.741,-553.46],[-1979.0,-553.533]],[[-1977.741,-553.46],[-1979.0,-547.842],[-1978.458,-547.751]]]]];
+    const x0 = -1995, z0 = -553;
+    const positions = [], colors = [];
+    const level = p => model.groundAt(...p);
+    const point = ([x,z],h) => [x-x0,h,z-z0];
+    const lerp = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const tri = (a,b,c,hex) => {
+      const color = new THREE.Color(hex);
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,hex) => { tri(a,b,c,hex); tri(a,c,d,hex); };
+    const edge = (a,b) => {
+      const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+      return (t,offset,h) => {
+        const [x,z]=lerp(a,b,t);
+        return point([x-dz*offset/length,z+dx*offset/length],h);
+      };
+    };
+    const frontDetails = (walls,floor,wallTop,no) => {
+      const makePanel = index => {
+        const at=edge(walls[index],walls[(index+1)%walls.length]);
+        return (from,to,bottom,top,tint,depth=.028) => {
+          const a=at(from,depth,floor+bottom),b=at(to,depth,floor+bottom);
+          quad(a,b,at(to,depth,floor+top),at(from,depth,floor+top),tint);
+        };
+      };
+      const garage = no===4 ? makePanel(0) : makePanel(3);
+      const start=no===4 ? .065 : .08, end=no===4 ? .46 : .92;
+      garage(start,end,0,2.24,no===4 ? 0xcac9bf : 0x815951);
+      for (let h=.36; h<2.22; h+=.36) garage(start,end,h,h+.020,no===4 ? 0xa7aaa3 : 0x694640,.044);
+      const entry=makePanel(no===4 ? 0 : 1);
+      if (no===4) {
+        entry(.48,.66,0,wallTop,0x534c50);
+        entry(.518,.615,.03,2.20,0x979890,.046);
+        entry(.72,.90,.47,2.29,0x536167);
+        entry(.798,.818,.47,2.29,0xc7c5b9,.047);
+      } else {
+        entry(.59,.94,.03,2.29,0x825f4a);
+        entry(.686,.839,.03,2.16,0xa98457,.048);
+        entry(.12,.25,.41,2.10,0x595752);
+        entry(.30,.43,.41,2.10,0x595752);
+      }
+    };
+    const gableAccent = (wallEdge,floor,lo,hi,peak,roof,finish,inset) => {
+      const at=edge(...wallEdge), mid=(lo+hi)/2;
+      const a=at(lo,.28,floor),b=at(hi,.28,floor),c=at(mid,.28,floor+peak);
+      tri(a,b,c,finish);
+      // Short returns sit over the front eave and join the lower main roof.
+      const back=at(mid,-inset,floor+peak*.65);
+      quad(a,c,back,at(lo,-inset,floor+.08),roof);
+      quad(c,b,at(hi,-inset,floor+.08),back,roof);
+    };
+    for (const house of houses) {
+      const {no,walls,eaves,roofRing,ridges,faces} = house;
+      const floor = Math.max(...walls.map(level))+.055, wallTop = no===4 ? 2.76 : 2.83;
+      const cornice=floor+wallTop;
+      const wall = no===4 ? 0xbab6a6 : 0xb1aa97;
+      const roof = no===4 ? 0x777975 : 0x666969;
+      for (let i=0; i<walls.length; i++) {
+        const j=(i+1)%walls.length,a=walls[i],b=walls[j],c=eaves[i],d=eaves[j];
+        const base=Math.min(level(a),level(b),level(lerp(a,b,.5)))-.11;
+        quad(point(a,base),point(b,base),point(b,cornice),point(a,cornice),wall);
+        quad(point(c,cornice-.11),point(d,cornice-.11),point(d,cornice),point(c,cornice),0xaeb0a6);
+        quad(point(a,cornice-.11),point(b,cornice-.11),point(d,cornice-.11),point(c,cornice-.11),wall);
+      }
+      const pts = roofRing.map(p=>point(p,cornice)).concat(ridges.map(([x,z,h])=>point([x,z],cornice+h)));
+      for (const [a,...tail] of faces) for (let i=0; i<tail.length-1; i++) tri(pts[a],pts[tail[i]],pts[tail[i+1]],roof);
+      frontDetails(walls,floor,wallTop,no);
+      if (no===4) {
+        gableAccent([walls[0],walls[1]],cornice,.48,.67,.83,roof,wall,2.8);
+        gableAccent([walls[0],walls[1]],cornice,.70,.97,.98,roof,wall,3.25);
+      } else {
+        gableAccent([walls[1],walls[2]],cornice,.37,.90,.94,roof,0xb3956f,3.3);
+      }
+    }
+    const pave = [], paveColors = [];
+    for (const [hex,faces] of aprons) {
+      const color = new THREE.Color(hex);
+      for (const [a,b,c] of faces) {
+        const upright=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);
+        for (const [x,z] of upright>0 ? [a,b,c] : [a,c,b]) {
+          pave.push(x,.04,z);
+          paveColors.push(color.r,color.g,color.b);
+        }
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.92,doubleSide:true},
+      {positions:new Float32Array(pave),colors:new Float32Array(paveColors),
+        matrix:new THREE.Matrix4().elements,roughness:.96,onGround:true,lambertNoCast:true},
+    ]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    for (const {walls} of houses) grid.polygon(walls);
+  }
+
   function invHobsonPlace20(T, model, THREE) {
     const walls = [[-2154.2,-164.4],[-2134.6,-161.5],[-2133.9,-165.6],[-2132.7,-167.4],
       [-2132.6,-171.7],[-2151.8,-173.7],[-2152.4,-171.3],[-2153.8,-171.3]];
