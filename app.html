@@ -11138,6 +11138,9 @@ const handle = async (m, post) => {
       [-38.63287419, 145.71543447],
       [-38.63270754, 145.71528517]
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.635049699, lon: 145.704914439, r: 0.16 }); // 20–22 Jazmine Court: houses slot 3721.
+    if (inv) clearLatLon.push({ lat: -38.635027178, lon: 145.705043642, r: 0.16 }); // 20–22 Jazmine Court: houses slot 3722.
+    if (inv) clearLatLon.push({ lat: -38.634961868, lon: 145.704905825, r: 0.16 }); // 20–22 Jazmine Court: trees slot 38480.
     // Preserve seeded indices and hide the 22 procedural trunks inside both Coast Care roof outlines.
     if (inv) for (const [lat, lon] of [
       [-38.62763360, 145.71495785], [-38.62781377, 145.71492627], [-38.62783854, 145.71537992],
@@ -11494,6 +11497,7 @@ const handle = async (m, post) => {
           const buildings = m.buildingBlockers?.();
           if (m.addParts) invTowerStreet13(T, m, BS.B.THREE);
           if (m.addParts) invStanleyCourt12(T, m, BS.B.THREE);
+          if (m.addParts) invJazmineCourt20Main(T, m, BS.B.THREE);
           if (m.addParts) invGlendaleHouse25(T, m, BS.B.THREE);
           if (buildings) {
             const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
@@ -21792,6 +21796,70 @@ const handle = async (m, post) => {
   // bed of tussock grasses and low shrubs round the two poles, their broad teal bases, and the four mosaic blocks in a row out
   // the front, towards the library (their pictures are the weather's own). Then tables and chairs outside the bakery and The
   // Larder, a sandwich board out the front of each named shop, and the signs either side of the zebra crossing.
+  // 20–22 Jazmine Court. Only the surveyed dark-roofed main envelope.
+  function invJazmineCourt20Main(T, model, THREE) {
+    const [originX, originZ] = [-2180, -220];
+    const walls = [[-9.252, -7.049], [13.954, -5.781], [12.753, 7.685], [-11.094, 6.734]];
+    const eaves = [[-9.774, -7.678], [14.606, -6.346], [13.3, 8.307], [-11.776, 7.308]];
+    const world = ([x,z]) => [x + originX, z + originZ];
+    const ground = walls.map(p => model.groundAt(...world(p)));
+    const floor = Math.max(...ground) + .04;
+    const eaveHeight = 2.78;
+    const siding = new THREE.Color(0xb1aaa0), trim = new THREE.Color(0x66625c);
+    const roof = new THREE.Color(0x524744), entry = new THREE.Color(0x676566);
+    const positions = [], colors = [];
+    const at = ([x,z],y) => [x,y,z];
+    const triangle = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { triangle(a,b,c,tint); triangle(a,c,d,tint); };
+    walls.forEach((a,i) => {
+      const j = (i+1) % walls.length;
+      const b = walls[j], ea = eaves[i], eb = eaves[j];
+      quad(at(a,ground[i]-floor-.13),at(a,eaveHeight-.09),
+        at(b,eaveHeight-.09),at(b,ground[j]-floor-.13),siding);
+      quad(at(a,eaveHeight-.09),at(ea,eaveHeight-.09),at(eb,eaveHeight-.09),at(b,eaveHeight-.09),trim);
+      quad(at(ea,eaveHeight-.09),at(ea,eaveHeight),at(eb,eaveHeight),at(eb,eaveHeight-.09),trim);
+    });
+    const [a,b,c,d] = eaves.map(p => at(p,eaveHeight));
+    const end0 = [(a[0]+d[0])/2, (a[2]+d[2])/2];
+    const end1 = [(b[0]+c[0])/2, (b[2]+c[2])/2];
+    const ridge = f => [end0[0]+(end1[0]-end0[0])*f, eaveHeight+1.45, end0[1]+(end1[1]-end0[1])*f];
+    const r0 = ridge(.23), r1 = ridge(.77);
+    quad(a,r0,r1,b,roof);
+    quad(c,r1,r0,d,roof);
+    triangle(b,r1,c,roof);
+    triangle(d,r0,a,roof);
+
+    const [south,north] = [walls[3],walls[0]];
+    const dx = north[0]-south[0], dz = north[1]-south[1], length = Math.hypot(dx,dz);
+    const panel = (f,y,offset) => [south[0]+dx*f+dz*offset/length,y,south[1]+dz*f-dx*offset/length];
+    const face = (from,to,low,high,offset,tint) => quad(panel(from,low,offset),panel(from,high,offset),
+      panel(to,high,offset),panel(to,low,offset),tint);
+    face(.08,.34,.025,2.24,.019,trim);
+    face(.09,.33,.04,2.19,.023,entry);
+
+    const apron = [[-2201.82, -217.26], [-2190.38, -217.34], [-2190.94, -213.66], [-2201.82, -213.28]];
+    const pavement = [], pavingColors = [], concrete = new THREE.Color(0xbab4a7);
+    const pathEdge = ([x0,z0],[x1,z1],t) => [x0+(x1-x0)*t,.037,z0+(z1-z0)*t];
+    for (let i=0;i<8;i++) {
+      const a=pathEdge(apron[0],apron[1],i/8), b=pathEdge(apron[0],apron[1],(i+1)/8);
+      const c=pathEdge(apron[3],apron[2],(i+1)/8), d=pathEdge(apron[3],apron[2],i/8);
+      pavement.push(...a,...d,...c,...a,...c,...b);
+      for (let j=0;j<6;j++) pavingColors.push(concrete.r,concrete.g,concrete.b);
+    }
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors), roughness:.91,
+        matrix:new THREE.Matrix4().makeTranslation(originX,floor,originZ).elements },
+      { positions:new Float32Array(pavement), colors:new Float32Array(pavingColors), roughness:.93, onGround:true,
+        matrix:new THREE.Matrix4().elements },
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls.map(world));
+  }
+
+
   // 4 Western Street. The lower garage roof meets the pale raked living wing.
   function invWesternStreet4(T, model, THREE) {
     const origin = [-785,135], angle = 4.57462 * Math.PI / 180;
