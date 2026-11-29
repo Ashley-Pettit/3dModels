@@ -11277,6 +11277,7 @@ const handle = async (m, post) => {
     ]) clearLatLon.push({ lat, lon, r: 0.25 });
     // The verified vacant lot at 10 Bennison Way has one seeded house centre.
     if (inv) clearLatLon.push({ lat: -38.63008161, lon: 145.75162004, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.633932667, lon: 145.747976502, r: 0.16 }); // 38 Lomandra Lane: remove v52 procedural shell 5633 (frozen 5637).
     // The verified vacant lot at 8 Mangrove Drive has one seeded house centre.
     if (inv) clearLatLon.push({ lat: -38.63238774, lon: 145.70474504, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63374574, lon: 145.70733485, r: 0.16 }); // 4 Inlet Court: seeded trunk beneath the sourced main roof.
@@ -11399,7 +11400,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
-        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
+        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=00846805" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
