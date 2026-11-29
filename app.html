@@ -11249,6 +11249,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63279311, lon: 145.74176900, r: 0.16 }); // 7 Evan Place: seeded trunk 36729 inside the registered roof.
     if (inv) clearLatLon.push({ lat: -38.6377049, lon: 145.71999391, r: .16 }); // Displaced shed at 8 Venus Street.
     if (inv) clearLatLon.push({ lat: -38.637551760, lon: 145.719479971, r: 0.16 }); // 4 Venus Street stock 473.
+    if (inv) clearLatLon.push({ lat: -38.634815483, lon: 145.714797064, r: 0.16 }); // 64 Royal Parade: displaced house 1769.
+    if (inv) clearLatLon.push({ lat: -38.634905566, lon: 145.714690831, r: 0.16 }); // 64 Royal Parade: seeded trunk 38516 under the corroborated roof.
+    if (inv) clearLatLon.push({ lat: -38.634896557, lon: 145.714708058, r: 0.16 }); // 64 Royal Parade: seeded trunk 38517 under the corroborated roof.
     if (inv) clearLatLon.push({ lat: -38.637695893, lon: 145.719482842, r: 0.16 }); // 4 Venus Street stock 474.
     // the model's power poles that land in a road (each is set out beside its own street, so where another street runs past, one can stand
     // in it): taken out, so none stands in the road. Seven in the detail round the town centre, one right in the middle of A'Beckett
@@ -11558,6 +11561,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invRoyalParade64(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
@@ -21050,6 +21054,90 @@ const handle = async (m, post) => {
   // END GENERATED src/explore/collision.mjs
 
   // 18 Lavender Place. One untextured batch and its exact wall-ring collision.
+  // Royal Parade’s reserve-side garage and the hipped house share one original mesh.
+  function invRoyalParade64(town, model, THREE) {
+    const [x0,z0] = [-1328.691,-239.343];
+    const walls = [[-7.2315,8.7635],[-6.1867,-1.5845],[-4.874,-9.6388],[7.2785,-9.2466],[5.0028,9.7339],[3.6243,9.476],[3.0838,9.9901]], eaves = [[-7.6252,9.0792],[-6.5438,-1.6316],[-5.1784,-10.0088],[7.6827,-9.5937],[5.3145,10.1585],[3.739,9.8637],[3.2093,10.3675]];
+    const garageCentre = 0.21, garageWidth = 0.35;
+    const ground = ([x,z]) => model.groundAt(x0+x,z0+z);
+    const floor = ground([0,0])+.13;
+    const top = floor+2.71;
+    const tint = hex => new THREE.Color(hex);
+    const masonry = tint(0xd5c7ac), skirt = tint(0xb9ae98), trim = tint(0xe3e3d8);
+    const roof = tint(0xbec6b1), shade = tint(0xb1bcaa), glass = tint(0x506e70), solar = tint(0x304558);
+    const garage = tint(0x9da594), joints = tint(0x8f9989), porchDoor = tint(0x696b59);
+    const positions=[], colors=[];
+    const pt = ([x,z],y) => [x,y,z];
+    const tri = (a,b,c,color) => {
+      positions.push(...a,...b,...c);
+      for(let n=0;n<3;n++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,color) => {tri(a,b,c,color);tri(a,c,d,color);};
+    const side = (a,b,lo,hi,color) => quad(pt(a,lo),pt(a,hi),pt(b,hi),pt(b,lo),color);
+    walls.forEach((a,n)=>{
+      const b=walls[(n+1)%walls.length];
+      quad(pt(a,ground(a)-.21),pt(a,floor+.14),pt(b,floor+.14),pt(b,ground(b)-.21),skirt);
+      side(a,b,floor+.14,top-.08,masonry);
+    });
+    eaves.forEach((a,n)=>side(a,eaves[(n+1)%eaves.length],top-.14,top+.024,trim));
+    for (const [a,b,c] of [[[-7.6252,9.0792,0],[-6.5438,-1.6316,0],[-0.6396,8.0715,1.42]],[[-7.6252,9.0792,0],[-0.6396,8.0715,1.42],[3.2093,10.3675,0]],[[3.2093,10.3675,0],[-0.6396,8.0715,1.42],[3.739,9.8637,0]],[[5.3145,10.1585,0],[3.739,9.8637,0],[-0.3589,-0.6239,1.42]],[[5.3145,10.1585,0],[-0.3589,-0.6239,1.42],[7.6827,-9.5937,0]],[[7.6827,-9.5937,0],[-0.3589,-0.6239,1.42],[-5.1784,-10.0088,0]],[[-5.1784,-10.0088,0],[-0.3589,-0.6239,1.42],[-6.5438,-1.6316,0]],[[-6.5438,-1.6316,0],[-0.3589,-0.6239,1.42],[-0.6396,8.0715,1.42]],[[-0.6396,8.0715,1.42],[-0.3589,-0.6239,1.42],[3.739,9.8637,0]]]) {
+      tri(pt(a,top+a[2]),pt(c,top+c[2]),pt(b,top+b[2]),(a[0]+b[0]+c[0])/3<0?shade:roof);
+      tri(pt(a,top-.135),pt(b,top-.135),pt(c,top-.135),trim);
+    }
+    for (const [a,b,c] of [[[1.3262,3.6886,0.8781],[1.2195,3.4156,0.9151],[1.9669,3.7962,0.8799]],[[1.9669,3.7962,0.8799],[1.2195,3.4156,0.9151],[1.352,2.6276,1.0338]],[[1.9669,3.7962,0.8799],[1.352,2.6276,1.0338],[2.5979,3.9023,0.7487]],[[2.5979,3.9023,0.7487],[1.352,2.6276,1.0338],[3.904,-3.8683,0.6723]],[[3.904,-3.8683,0.6723],[1.352,2.6276,1.0338],[2.4193,-3.7229,0.9714]],[[3.904,-3.8683,0.6723],[2.4193,-3.7229,0.9714],[2.7271,-4.0661,0.9171]],[[2.4193,-3.7229,0.9714],[2.4839,-4.107,0.912],[2.7271,-4.0661,0.9171]],[[1.1778,3.6636,0.9258],[1.2195,3.4156,0.9151],[1.3262,3.6886,0.8781]]]) tri(pt(a,top+a[2]),pt(c,top+c[2]),pt(b,top+b[2]),solar);
+
+    const [frontA,frontB]=[walls[2],walls[(2+1)%walls.length]];
+    const dx=frontB[0]-frontA[0],dz=frontB[1]-frontA[1],length=Math.hypot(dx,dz);
+    const front=(u,out)=>[frontA[0]+dx*u+dz*out/length,frontA[1]+dz*u-dx*out/length];
+    const inset=(a,b,lo,hi,out,color)=>side(front(a,out),front(b,out),floor+lo,floor+hi,color);
+    const left=garageCentre-garageWidth/2, right=garageCentre+garageWidth/2;
+    inset(left,right,.09,2.31,.028,trim);
+    inset(left+.014,right-.014,.13,2.25,.039,garage);
+    for (const y of [.45,.81,1.17,1.53,1.89]) inset(left+.017,right-.017,y,y+.015,.045,joints);
+    inset(.48,.58,.12,2.18,.027,trim);
+    inset(.493,.565,.15,2.11,.042,porchDoor);
+    for (const [p,q] of [[.67,.79],[.81,.94]]) {
+      inset(p,q,.79,1.96,.025,trim);
+      inset(p+.01,q-.01,.86,1.88,.040,glass);
+    }
+    const [a,b,c,d]=[front(.455,-.05),front(.455,.79),front(.625,.79),front(.625,-.05)];
+    quad(pt(a,floor+2.62),pt(d,floor+2.62),pt(c,floor+2.44),pt(b,floor+2.44),roof);
+    quad(pt(a,floor+2.56),pt(b,floor+2.38),pt(c,floor+2.38),pt(d,floor+2.56),trim);
+    side(b,c,floor+2.37,floor+2.44,trim);
+    for(const u of [.46,.619]) {
+      const [x,z]=front(u,.68),r=.053;
+      const polygon=[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]];
+      polygon.forEach((p,i)=>side(p,polygon[(i+1)%polygon.length],ground(p),floor+2.39,trim));
+    }
+
+    const concrete = tint(0xb3ab99);
+    const grade = point => pt(point,ground(point)+.043);
+    for(const [a,b,c,d] of [[[-0.775,-9.4385],[-3.8734,-9.5385],[-4.0309,-10.2844],[-0.9381,-10.2503]],[[-0.9381,-10.2503],[-4.0309,-10.2844],[-4.1884,-11.0304],[-1.1013,-11.0622]],[[-1.1013,-11.0622],[-4.1884,-11.0304],[-4.3459,-11.7763],[-1.2645,-11.8741]],[[-1.2645,-11.8741],[-4.3459,-11.7763],[-4.5035,-12.5223],[-1.4277,-12.6859]],[[-1.4277,-12.6859],[-4.5035,-12.5223],[-4.661,-13.2682],[-1.5908,-13.4978]],[[-1.5908,-13.4978],[-4.661,-13.2682],[-4.8185,-14.0141],[-1.754,-14.3096]],[[-1.754,-14.3096],[-4.8185,-14.0141],[-4.9761,-14.7601],[-1.9172,-15.1215]],[[-1.9172,-15.1215],[-4.9761,-14.7601],[-5.1336,-15.506],[-2.0803,-15.9334]],[[-2.0803,-15.9334],[-5.1336,-15.506],[-5.2911,-16.252],[-2.2435,-16.7452]],[[-2.2435,-16.7452],[-5.2911,-16.252],[-5.4487,-16.9979],[-2.4067,-17.5571]],[[-2.4067,-17.5571],[-5.4487,-16.9979],[-5.6062,-17.7439],[-2.5699,-18.3689]],[[-2.5699,-18.3689],[-5.6062,-17.7439],[-5.3597,-18.4651],[-2.3696,-18.5096]],[[-2.3696,-18.5096],[-5.3597,-18.4651],[-5.1132,-19.1864],[-2.1693,-18.6502]],[[-2.1693,-18.6502],[-5.1132,-19.1864],[-5.1801,-19.9295],[-2.1894,-19.3709]],[[-2.1894,-19.3709],[-5.1801,-19.9295],[-5.2471,-20.6727],[-2.2095,-20.0917]],[[-2.2095,-20.0917],[-5.2471,-20.6727],[-5.314,-21.4159],[-2.2296,-20.8124]],[[-2.2296,-20.8124],[-5.314,-21.4159],[-5.381,-22.159],[-2.2497,-21.5332]],[[-2.2497,-21.5332],[-5.381,-22.159],[-5.448,-22.9022],[-2.2698,-22.2539]]]) quad(grade(a),grade(d),grade(c),grade(b),concrete);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9}]);
+    (town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(([x,z])=>[x0+x,z0+z]));
+
+    const paint = new Image();
+    paint.onload = () => {
+      if (!town.on || town.model!==model) return;
+      const [x,z,w,h] = [-1329.427917,-252.2946071,9.9703259,19.1737037];
+      const r=x+w,b=z+h,y=.054;
+      model.addParts([{positions:new Float32Array([x,y,z,x,y,b,r,y,b,x,y,z,r,y,b,r,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),matrix:new THREE.Matrix4().elements,
+        onGround:true,map:paint,opacity:.999,roughness:.94}]);
+    };
+    paint.src = "data:image/webp;base64," +
+      "UklGRhYCAABXRUJQVlA4TAkCAAAvGUAMEC/lIJIkScniB5f4V/C3DQdtJDmS6xLM48/hQztoG0mSXPuAPP4wdvfi" +
+      "RrLdtnkAZMjZVc4+ke9f5s5dpggqnu9vHG7oYPQ9xBlipCFIDCQzYDJa9t4fx5OT8w9RSIOK2cqAo4CSWUFAGwI1" +
+      "MVFHOaCHSOHYX6WglZJR0THYv6orEJRxNk+KTfoD84ENmFFWgkKBmND/m9sTMImggMRgvRGGkYhjOTGoUSWiYPNA" +
+      "sJjNOBh7VIYBMmNTMUam2oD/qA9QhY7J4SjMi38mtCY6AproWOfP/yTP7fU52fSsCJt0W7OkbWzgz8DmxqAcBOP9" +
+      "m15SiJFltoFhe1yvrKNpRzye6+TQC2ASCYQxvKpMldYbGKDdtm26iY3atm3btm0rqG3bbu4/Tbrrfrw3ov8TQL5q" +
+      "Q3NTYx1jiJYZ/bROq2mrpVUlxe+o17+8McPz+ATt7pktLSuvqDRB82p4fHi6v727uR7ro/1DucbmWien2js7ukZ7" +
+      "R+jA4DANnzdGq2uKCvMK8jMzaHra0gJjqyb8v1rLcLandjAbDysUx8FbiOI5OgtQXCd7GN9FSmBuEpjaUwlTuYph" +
+      "lu4ilPmZlxxl5nOiQFn4HhP0ud8R7MD/ELYbsAPbC9yGXQRtofYvgzdR6yFXG6i10GWCXglLhS1GpMCSI5Ng2VGJ" +
+      "sKzoBFhsTA4sPo58YQA=";
+  }
+
   function invLavenderHouse(T, model, THREE) {
     const walls = [[-2110.9,-216.2],[-2110.3,-222.9],[-2113.3,-223.2],[-2112.7,-229.7],
       [-2108.9,-229.3],[-2107.9,-239.9],[-2121.5,-241.1],[-2123.6,-217.4]];
