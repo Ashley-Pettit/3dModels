@@ -22739,7 +22739,7 @@ const handle = async (m, post) => {
         tri(point(c,eave-.137),point(b,eave-.137),point(a,eave-.137),tint[3]);
       }
       for(const [a,b,low,high,color] of openings) {
-        panel(b,a,grade+low,grade+low,grade+high,grade+high,tint[color]);
+        panel(a,b,grade+low,grade+low,grade+high,grade+high,tint[color]);
       }
       for(const [a,b,c] of ends) tri(point(a,eave-.03),point(b,eave-.03),point(c,eave+c[2]),tint[0]);
       grid.polygon(walls);
