@@ -10694,6 +10694,147 @@ const handle = async (m, post) => {
   }
 
   // 1 Tea Tree Court. The main single-storey roof and integral garage share one mesh.
+  // 41 Ripple Drive, beside the public path, with the occupied No. 43 corner retained.
+  function invRippleDrive41(T, model, THREE) {
+    const shape={
+      transform: [-2004.17962, 768.86697, 0.98881815, -0.14912634],
+      roofFaces: [[[1.043432, 22.9952977, 2.69761683], [0.99409445, 19.20093299, 2.68230518], [4.08, 22.99529899, 3.64]], [[4.08, 22.99529899, 3.64], [0.99409445, 19.20093299, 2.68230518], [4.08, 16.85, 3.64]], [[4.08, 16.85, 3.64], [0.99409445, 19.20093299, 2.68230518], [0.96351474, 16.85, 2.67281492]], [[4.08, 22.99529899, 3.64], [4.08, 16.85, 3.64], [7.17881977, 16.85, 2.67829731]], [[4.08, 22.99529899, 3.64], [7.17881977, 16.85, 2.67829731], [7.18656485, 22.99530032, 2.67589367]], [[0.96351474, 16.85, 2.82994602], [0.7443387, -2e-07, 2.78368395], [6.27, -2e-07, 3.95]], [[0.96351474, 16.85, 2.82994602], [6.27, -2e-07, 3.95], [6.27, 16.85, 3.95]], [[6.27, 16.85, 3.95], [6.27, -2e-07, 3.95], [7.178588, 16.66610394, 3.75822191]], [[6.27, 16.85, 3.95], [7.178588, 16.66610394, 3.75822191], [7.17881977, 16.85, 3.75817299]], [[11.88985004, 16.66578431, 2.76380328], [7.178588, 16.66610394, 3.75822191], [11.8677046, -2e-07, 2.76847758]], [[11.8677046, -2e-07, 2.76847758], [7.178588, 16.66610394, 3.75822191], [6.27, -2e-07, 3.95]]],
+      wallSegments: [[[11.54939798, 16.3258074], [6.83815925, 16.32612704], [2.73, 6.27, 5.78, 1.22]], [[6.83815925, 16.32612704], [6.8388195, 16.85], [2.73, 6.27, 5.78, 1.22]], [[6.8388195, 16.85], [6.84613607, 22.65530018], [2.56, 4.08, 3.48, 1.08]], [[6.84613607, 22.65530018], [4.08, 22.65529899], [2.56, 4.08, 3.48, 1.08]], [[4.08, 22.65529899], [1.37903978, 22.65529784], [2.56, 4.08, 3.48, 1.08]], [[1.37903978, 22.65529784], [1.33406569, 19.19651082], [2.56, 4.08, 3.48, 1.08]], [[1.33406569, 19.19651082], [1.3035435, 16.85], [2.56, 4.08, 3.48, 1.08]], [[1.3035435, 16.85], [1.08879, 0.3399998], [2.73, 6.27, 5.78, 1.22]], [[1.08879, 0.3399998], [6.27, 0.3399998], [2.73, 6.27, 5.78, 1.22]], [[6.27, 0.3399998], [11.52815609, 0.3399998], [2.73, 6.27, 5.78, 1.22]], [[11.52815609, 0.3399998], [11.54939798, 16.3258074], [2.73, 6.27, 5.78, 1.22]]],
+      fascia: [[[11.88985004, 16.66578431], [7.178588, 16.66610394], [2.73, 6.27, 5.78, 1.22]], [[7.178588, 16.66610394], [7.17881977, 16.85], [2.73, 6.27, 5.78, 1.22]], [[7.17881977, 16.85], [7.18656485, 22.99530032], [2.56, 4.08, 3.48, 1.08]], [[7.18656485, 22.99530032], [4.08, 22.99529899], [2.56, 4.08, 3.48, 1.08]], [[4.08, 22.99529899], [1.043432, 22.9952977], [2.56, 4.08, 3.48, 1.08]], [[1.043432, 22.9952977], [0.99409445, 19.20093299], [2.56, 4.08, 3.48, 1.08]], [[0.99409445, 19.20093299], [0.96351474, 16.85], [2.56, 4.08, 3.48, 1.08]], [[0.96351474, 16.85], [0.7443387, -2e-07], [2.73, 6.27, 5.78, 1.22]], [[0.7443387, -2e-07], [6.27, -2e-07], [2.73, 6.27, 5.78, 1.22]], [[6.27, -2e-07], [11.8677046, -2e-07], [2.73, 6.27, 5.78, 1.22]], [[11.8677046, -2e-07], [11.88985004, 16.66578431], [2.73, 6.27, 5.78, 1.22]]],
+      seam: [0.96351474, 4.08, 6.27, 7.17881977],
+      seamV: 16.85,
+      frontRoof: [2.56, 4.08, 3.48, 1.08],
+      backRoof: [2.73, 6.27, 5.78, 1.22],
+      frontWallV: 22.65530018,
+      walls: [[11.54939798, 16.3258074], [6.83815925, 16.32612704], [6.84613607, 22.65530018], [1.37903978, 22.65529784], [1.33406569, 19.19651082], [1.08879, 0.3399998], [11.52815609, 0.3399998]]
+    }, kept={
+      transform: [-1989.5, 781.0, 0.9957247, -0.09237059],
+      width: 10.9,
+      depth: 11.9,
+      walls: [[2.81936628, -5.95], [5.45, -5.95], [5.45, 3.01210971], [3.4538803, 3.07027912]],
+      eaves: [[[3.35787986, 3.2731616, 3.89606007], [2.68095724, -6.35, 4.23452138], [5.85, -6.35, 2.65]], [[3.35787986, 3.2731616, 3.89606007], [5.85, -6.35, 2.65], [5.85, 3.20053811, 2.65]]]
+    };
+    const [x0,z0,c,s]=shape.transform;
+    const world=(u,v)=>[x0+c*u-s*v,z0+s*u+c*v];
+    const point=(u,v,y)=>[c*u-s*v,y,s*u+c*v];
+    const floor=model.groundAt(...world(3.8,19.1))+.07;
+    const positions=[], colors=[];
+    const tri=(a,b,d,color,shade=1)=>{
+      const tint=new THREE.Color(color).multiplyScalar(shade);
+      positions.push(...a,...b,...d);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,d,e,color,shade)=>{tri(a,b,d,color,shade); tri(a,d,e,color,shade);};
+    const top=(a,b,d,color)=>{
+      if ((b[2]-a[2])*(d[0]-a[0])>(b[0]-a[0])*(d[2]-a[2])) tri(a,b,d,color);
+      else tri(a,d,b,color);
+    };
+    const roofY=(u,[eave,ridge,half,rise])=>eave+rise*(1-Math.abs(u-ridge)/half);
+    for (const [[u,v],[a,b],part] of shape.wallSegments) {
+      const grade=Math.min(...[0,.25,.5,.75,1].map(t=>model.groundAt(...world(u+(a-u)*t,v+(b-v)*t))));
+      const low=Math.min(-.05,grade-floor-.13);
+      quad(point(u,v,low),point(u,v,roofY(u,part)),point(a,b,roofY(a,part)),point(a,b,low),0xb08772);
+    }
+    for (const face of shape.roofFaces) top(...face.map(([u,v,y])=>point(u,v,y)),0xc7c8be);
+    for (const [[u,v],[a,b],part] of shape.fascia) {
+      const h=roofY(u,part), j=roofY(a,part);
+      quad(point(u,v,h-.105),point(u,v,h),point(a,b,j),point(a,b,j-.105),0x678da7);
+    }
+    const stepBetweenRoofs = u => roofY(u,shape.backRoof)-roofY(u,shape.frontRoof);
+    const closeRoofStep = (u,a,v) => {
+      const leftFront=point(u,v,roofY(u,shape.frontRoof)), rightFront=point(a,v,roofY(a,shape.frontRoof));
+      const leftBack=point(u,v,roofY(u,shape.backRoof)), rightBack=point(a,v,roofY(a,shape.backRoof));
+      if (stepBetweenRoofs((u+a)/2)>0) quad(leftFront,rightFront,rightBack,leftBack,0x9eaaad);
+      else quad(leftBack,leftFront,rightFront,rightBack,0x9eaaad);
+    };
+    for (let i=1;i<shape.seam.length;i++) {
+      const u=shape.seam[i-1], a=shape.seam[i], v=shape.seamV;
+      const start=stepBetweenRoofs(u), end=stepBetweenRoofs(a);
+      if (start*end<0) {
+        const crossing=u+(a-u)*start/(start-end);
+        closeRoofStep(u,crossing,v);
+        closeRoofStep(crossing,a,v);
+      } else closeRoofStep(u,a,v);
+    }
+    const panel=(a,b,lo,hi,color,offset)=>{
+      const v=shape.frontWallV+offset;
+      quad(point(b,v,lo),point(b,v,hi),point(a,v,hi),point(a,v,lo),color);
+    };
+    panel(4.45,6.53,.48,2.49,0xc0b9a0,.018);
+    panel(4.60,6.07,.59,2.27,0x687973,.034);
+    panel(5.29,5.36,.60,2.28,0xbabcae,.045);
+    panel(3.18,3.52,2.32,3.35,0xd3c9af,.023);
+    for (let row=1;row<=6;row++) {
+      const y=.22+row*.29;
+      panel(1.50,4.29,y,y+.013,0x9e775f,.015);
+    }
+    for (let row=0;row<6;row++) for (let column=0;column<2;column++) {
+      const u=7.55+column*1.04, v=4.0+row*1.20;
+      const h=roofY(u,shape.backRoof)+.019, j=roofY(u+.93,shape.backRoof)+.019;
+      const a=point(u,v,h), b=point(u+.93,v,j), d=point(u+.93,v+1.08,j), e=point(u,v+1.08,h);
+      top(a,b,d,0x40505d); top(a,d,e,0x40505d);
+    }
+
+    // Retain the existing occupied roof and wall plane on the adjacent title.
+    const [xr,zr,cr,sr]=kept.transform, { width,depth }=kept;
+    const legacyWorld=(u,v)=>[xr+cr*u-sr*v,zr+sr*u+cr*v];
+    const oldGround=[[-width/2,-depth/2],[width/2,-depth/2],
+      [width/2,depth/2],[-width/2,depth/2],[0,0]].map(([u,v])=>model.groundAt(...legacyWorld(u,v)));
+    const legacyFloor=Math.max(...oldGround)+.18-floor, legacyBase=Math.min(...oldGround)-.30-floor;
+    const legacyPoint=(u,v,y)=>{const [x,z]=legacyWorld(u,v); return [x-x0,y,z-z0];};
+    for (let i=0;i<kept.walls.length;i++) {
+      const [u,v]=kept.walls[i], [a,b]=kept.walls[(i+1)%kept.walls.length];
+      const eave=u=>legacyFloor+2.85+(width/2-Math.abs(u))*.50;
+      quad(legacyPoint(u,v,legacyBase),legacyPoint(u,v,legacyFloor),legacyPoint(a,b,legacyFloor),legacyPoint(a,b,legacyBase),0xb4c0a8,.70);
+      quad(legacyPoint(u,v,legacyFloor),legacyPoint(u,v,eave(u)),legacyPoint(a,b,eave(a)),legacyPoint(a,b,legacyFloor),0xb4c0a8);
+    }
+    for (const face of kept.eaves) top(...face.map(([u,v,y])=>legacyPoint(u,v,legacyFloor+y)),0xe4e2d5);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.84}]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(shape.walls.map(([u,v])=>world(u,v)));
+    grid.polygon(kept.walls.map(([u,v])=>legacyWorld(u,v)));
+    // Replace the obsolete pad and keep the separate light gravel approach.
+    const groundPatch = new Image();
+    groundPatch.onload = () => {
+      if (!T.on || T.model !== model) return;
+      const [x, z, w, h] = [-2003.63285889, 766.13583659, 18.25336589, 28.35790771], y = .028;
+      model.addParts([{ positions: new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs: new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]), matrix: new THREE.Matrix4().elements,
+        onGround: true, map: groundPatch, opacity: .999, roughness: .94 }]);
+    };
+    groundPatch.src = "data:image/webp;base64," +
+      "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";
+  }
+
   function invTeaTreeCourt1(T, model, THREE) {
     const walls = [[-2781,688.66],[-2779.56,692.04],[-2773.22,703.59],[-2769.35,701.63],
       [-2769.88,700.58],[-2768.77,700.01],[-2768.23,701.06],[-2764.62,699.23],
@@ -11162,6 +11303,7 @@ const handle = async (m, post) => {
       [-38.62977308, 145.76032548],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63109054, lon: 145.70698169, r: 0.16 }); // 16 Albatross Drive: retire the seeded house.
+    if (inv) clearLatLon.push({ lat: -38.644035497, lon: 145.707151093, r: 0.16 }); // 41 Ripple Drive: retire the cross-title seed 2264.
     if (inv) clearLatLon.push({ lat: -38.6279016, lon: 145.71093819, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3659.
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
@@ -11559,6 +11701,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
+        if (inv && m.addParts) invRippleDrive41(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
         // the planes (townCar), each with somewhere to stand beside it
