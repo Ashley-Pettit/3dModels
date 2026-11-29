@@ -11219,6 +11219,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62745343, lon: 145.74275956, r: 0.16 }); // 21 Stanley Court: retire overlapping seeded trunk 31881.
     if (inv) clearLatLon.push({ lat: -38.63631086, lon: 145.71511577, r: 0.16 }); // 1 Giardini Court: keep the new house clear of seeded trunk 39258.
     if (inv) clearLatLon.push({ lat: -38.64309188, lon: 145.69809824, r: 0.16 }); // 1 Tea Tree Court: superseded generated house slot 2696.
+    if (inv) clearLatLon.push({ lat: -38.631802200, lon: 145.734703004, r: .16 }); // 71 Bayview Avenue: the measured cottage replaces packed shell 59.
     if (inv) clearLatLon.push({ lat: -38.63373674, lon: 145.70427704, r: 0.16 }); // 3 Dalmont Bay Court: south duplicate packed house 3773.
     if (inv) clearLatLon.push({ lat: -38.63358134, lon: 145.70430575, r: 0.16 }); // 3 Dalmont Bay Court: north duplicate packed house 3774.
     if (inv) clearLatLon.push({ lat: -38.63365791, lon: 145.70425694, r: 0.16 }); // 3 Dalmont Bay Court: seeded trunk under the dated main roof 37541.
@@ -11481,6 +11482,7 @@ const handle = async (m, post) => {
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
           if (m.addParts) townGlade(T, m, BS.B.THREE);
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
+          if (m.addParts) invBayviewAvenue71(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt19(T, m, BS.B.THREE);
           if (m.addParts) invPowlett36Unit2(T, m, BS.B.THREE);
           if (m.addParts) invDriftwoodCottage(T, m, BS.B.THREE);
@@ -19960,6 +19962,90 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .86 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 71 Bayview Avenue. The low front roof and open porch step up to the rear room.
+  function invBayviewAvenue71(town, model, THREE) {
+    const [x0,z0]=[410,-577], uvOrigin=[-5.3528,8.1739];
+    const cos=0.99923633, sin=0.03907372;
+    const shape={"frontWestWalls":[[-4.948,7.809],[-4.614,-0.741],[0.232,-0.551],[-0.102,7.999]],"frontPorchWalls":[[-0.036,6.32],[0.232,-0.551],[4.654,-0.378],[4.385,6.493]],"frontWestRoof":[[-5.353,8.174],[-4.99,-1.116],[0.246,-0.911],[-0.117,8.379]],"frontPorchRoof":[[-0.107,8.139],[0.246,-0.911],[5.037,-0.724],[4.684,8.326]],"linkWalls":[[-3.592,-0.521],[-3.461,-3.861],[3.733,-3.58],[3.603,-0.239]],"linkRoof":[[-3.852,-0.27],[-3.702,-4.091],[4.002,-3.79],[3.852,0.031]],"rearWalls":[[4.253,-2.527],[-4.723,-3.674],[-4.015,-9.167],[4.961,-8.02]],"rearRoof":[[4.59,-2.09],[-5.159,-3.337],[-4.352,-9.603],[5.397,-8.357]],"collision":[[4.253,-2.527],[3.695,-2.598],[3.61,-0.419],[4.654,-0.378],[4.385,6.493],[-0.036,6.32],[-0.102,7.999],[-4.948,7.809],[-4.614,-0.741],[-3.585,-0.7],[-3.475,-3.515],[-4.723,-3.674],[-4.015,-9.167],[4.961,-8.02]]};
+    const world=([x,z])=>[x+x0,z+z0];
+    const uv=(u,v)=>[uvOrigin[0]+u*cos+v*sin,uvOrigin[1]+u*sin-v*cos];
+    const depth=([x,z])=>(x-uvOrigin[0])*sin-(z-uvOrigin[1])*cos;
+    const at=([x,z],y)=>[x,y,z];
+    const ground=point=>model.groundAt(...world(point));
+    const floor=Math.max(ground(uv(.7,.35)),ground(uv(9.4,.35)))+.24;
+    const pale=new THREE.Color(0xe5e2d8), trim=new THREE.Color(0xc9ccca);
+    const silver=new THREE.Color(0xd0d2cf), plinth=new THREE.Color(0x727879);
+    const concrete=new THREE.Color(0x9c9d98), glass=new THREE.Color(0x647483);
+    const entry=new THREE.Color(0x826c54);
+    const positions=[], colors=[];
+    const triangle=(a,b,c,tint)=>{
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,c,d,tint)=>{ triangle(a,b,c,tint); triangle(a,c,d,tint); };
+    const skirt=(ring,base,top,tint)=>{
+      for(let i=0;i<ring.length;i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length];
+        quad(at(a,base(a)),at(a,top(a)),at(b,top(b)),at(b,base(b)),tint);
+      }
+    };
+    const topFace=(ring,top,tint)=>{
+      for(let i=1;i<ring.length-1;i++) triangle(at(ring[0],top(ring[0])),at(ring[i+1],top(ring[i+1])),at(ring[i],top(ring[i])),tint);
+    };
+    const solid=(ring,bottom,top,tint)=>{
+      skirt(ring,()=>bottom,()=>top,tint);
+      topFace(ring,()=>top,tint);
+    };
+    const rectangle=(l,f,r,b)=>[uv(r,f),uv(l,f),uv(l,b),uv(r,b)];
+    const westTop=p=>floor+3.23-.034*depth(p);
+    const porchTop=p=>floor+2.96-.022*depth(p);
+    const linkTop=p=>floor+2.94-.022*depth(p);
+    const rearTop=p=>floor+5.22+.035*(depth(p)-10);
+    const fascia=(roof,height)=>{
+      const soffit=p=>height(p)-.17;
+      skirt(roof,soffit,height,trim);
+      topFace(roof,height,silver);
+      triangle(at(roof[0],soffit(roof[0])),at(roof[1],soffit(roof[1])),at(roof[2],soffit(roof[2])),trim);
+      triangle(at(roof[0],soffit(roof[0])),at(roof[2],soffit(roof[2])),at(roof[3],soffit(roof[3])),trim);
+    };
+    for(const [walls,height] of [
+      [shape.frontWestWalls,p=>westTop(p)-.16],
+      [shape.frontPorchWalls,p=>porchTop(p)-.16],
+      [shape.linkWalls,p=>linkTop(p)-.16],
+      [shape.rearWalls,p=>rearTop(p)-.16],
+    ]) {
+      skirt(walls,p=>ground(p)-.08,()=>floor+.08,plinth);
+      skirt(walls,()=>floor+.08,height,pale);
+    }
+    fascia(shape.frontWestRoof,westTop);
+    fascia(shape.frontPorchRoof,porchTop);
+    fascia(shape.linkRoof,linkTop);
+    fascia(shape.rearRoof,rearTop);
+
+    const panel=(u0,u1,v,y0,y1,tint)=>quad(at(uv(u1,v),floor+y0),at(uv(u1,v),floor+y1),
+      at(uv(u0,v),floor+y1),at(uv(u0,v),floor+y0),tint);
+    for(const [left,right,wall] of [[1.30,3.79,.38],[7.16,9.27,2.06]]) {
+      panel(left-.08,right+.08,wall-.022,.44,2.21,trim);
+      panel(left,right,wall-.033,.51,2.11,glass);
+      const middle=(left+right)/2;
+      panel(middle-.028,middle+.028,wall-.046,.51,2.11,trim);
+      panel(left,right,wall-.046,.79,.845,trim);
+    }
+    panel(5.73,6.60,2.03,.08,2.23,entry);
+    for(const h of [.38,.71,1.04,1.37,1.70,2.03,2.36,2.69]) {
+      panel(.44,5.19,.368,h,h+.018,trim);
+    }
+    solid(rectangle(5.28,.66,9.72,2.11),floor-.15,floor+.035,concrete);
+    solid(rectangle(5.30,.33,9.71,.665),floor-.19,floor-.09,concrete);
+    const post=rectangle(9.17,.60,9.28,.71);
+    solid(post,floor+.032,porchTop(uv(9.22,.66))-.16,trim);
+
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.88,
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements}]);
+    const grid=town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(shape.collision.map(world));
   }
 
   // 109 Bayview Avenue: the confirmed low roof steps back in three connected sections.
