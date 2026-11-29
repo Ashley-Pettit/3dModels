@@ -11255,6 +11255,8 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.636608138, 145.708451741], [-38.636747767, 145.708356992], [-38.636668944, 145.708420158]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.630838310, lon: 145.719557493, r: 0.16 }); // 2 Goodenia Place stock 1898.
     if (inv) clearLatLon.push({ lat: -38.630795520, lon: 145.719425418, r: 0.16 }); // 2 Goodenia Place stock 34532.
+    if (inv) clearLatLon.push({ lat: -38.634295252, lon: 145.715931183, r: 0.16 }); // 33 Cashin Street, slots 804.
+    if (inv) clearLatLon.push({ lat: -38.634308765, lon: 145.715756041, r: 0.16 }); // 33 Cashin Street, slots 805.
     // Building centres on the verified vacant parcels at 1, 12, 16 and 17 Mountain Ash Close.
     // Centre masks remove these legacy shells and their blockers without changing their packed slots.
     if (inv) for (const [lat, lon] of [
@@ -11508,6 +11510,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invFloridaAvenue69(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount45(T, m, BS.B.THREE);
         if (inv && m.addParts) invGoodeniaPlace2(T, m, BS.B.THREE);
+        if (inv && m.addParts) invCashinStreet33(T, m, BS.B.THREE);
         if (inv && m.addParts) invIndustrialEstateSign(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
@@ -21928,6 +21931,107 @@ const handle = async (m, post) => {
       { positions:new Float32Array(positions), colors:new Float32Array(colours), roughness:.89,
         matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements },
       { positions:new Float32Array(pavement), colors:new Float32Array(paint), onGround:true, roughness:.92,
+        matrix:new THREE.Matrix4().elements },
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls.map(world));
+  }
+
+  function invCashinStreet33(T, model, THREE) {
+    const [x0,z0,cos,sin] = [-1246.0,-303.7,0.99909622,0.04250571];
+    const walls = [[0.52,0.51],[0.52,7.44],[6.61,7.44],[13.56,7.44],[19.24,7.44],[19.24,0.51],[13.56,0.51],[6.61,0.51]];
+    const drive = [[[0.55,0.43],[6.51,0.43],[7.9,-5.05],[0.74,-5.51]],[[6.51,0.43],[26.4,-0.94],[26.75,-3.74],[7.9,-5.05]]];
+    const offset = ([u,v]) => [u*cos-v*sin,u*sin+v*cos];
+    const world = p => { const [x,z] = offset(p); return [x+x0,z+z0]; };
+    const level = p => model.groundAt(...world(p));
+    const floor = Math.max(...walls.map(level))+.02;
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const positions = [], colours = [];
+    const masonry = new THREE.Color(0xa77d63), foundation = new THREE.Color(0x877367);
+    const roof = new THREE.Color(0xb2b7b8), fascia = new THREE.Color(0xc3c2b6);
+    const glass = new THREE.Color(0x455c64), frames = new THREE.Color(0x504943);
+    const door = new THREE.Color(0xa39f96), timber = new THREE.Color(0x8e6a4e);
+    const gravel = new THREE.Color(0x9c9081);
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colours.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const segmentTop = [2.53,2.53,4.95,2.47,2.47,2.47,4.95,2.53];
+    walls.forEach((a,i) => {
+      const b=walls[(i+1)%walls.length], sill=Math.max(level(a),level(b))+.12;
+      quad(point(a,level(a)-.12),point(b,level(b)-.12),point(b,sill),point(a,sill),foundation);
+      quad(point(a,sill),point(b,sill),point(b,floor+segmentTop[i]),point(a,floor+segmentTop[i]),masonry);
+    });
+    const crossWall = (u,y1,y2,east) => {
+      const a=[u,east ? 7.44 : .51], b=[u,east ? .51 : 7.44];
+      quad(point(a,floor+y1),point(b,floor+y1),point(b,floor+y2),point(a,floor+y2),masonry);
+    };
+    crossWall(6.61,2.53,4.95,false);
+    crossWall(13.56,2.47,4.95,true);
+    const plate = (a,b,c,d,top,tint) => {
+      quad(point(a,top),point(b,top),point(c,top),point(d,top),tint);
+      for (const [p,q] of [[a,b],[b,c],[c,d],[d,a]]) {
+        quad(point(p,top-.12),point(q,top-.12),point(q,top),point(p,top),fascia);
+      }
+    };
+    plate([.12,.09],[.12,7.86],[6.61,7.86],[6.61,.09],floor+2.58,timber);
+    plate([13.41,.09],[13.41,7.86],[19.69,7.86],[19.69,.09],floor+2.53,roof);
+    const y=floor+5.0, peak=floor+5.82;
+    const a=point([6.24,.09],y), b=point([6.24,7.86],y);
+    const c=point([13.93,7.86],y), d=point([13.93,.09],y);
+    const w=point([6.24,3.975],peak), e=point([13.93,3.975],peak);
+    quad(a,w,e,d,roof);
+    quad(w,b,c,e,roof);
+    tri(a,b,w,masonry);
+    tri(c,d,e,masonry);
+    const underside = p => [p[0],p[1]-.17,p[2]];
+    quad(underside(a),underside(d),underside(c),underside(b),fascia);
+    for (const [p,q] of [[a,b],[b,c],[c,d],[d,a]]) {
+      quad(underside(p),underside(q),q,p,fascia);
+    }
+    const front = (left,right,z,lo,hi,tint) =>
+      quad(point([right,z],lo),point([left,z],lo),point([left,z],hi),point([right,z],hi),tint);
+    for (const [u,v] of [[.83,3.48],[3.73,6.32]]) {
+      const low=Math.min(level([u,.51]),level([v,.51]))+.045;
+      front(u,v,.487,low,floor+2.27,frames);
+      front(u+.092,v-.092,.474,low+.035,floor+2.18,door);
+      for (const h of [.54,1.02,1.52]) front(u+.12,v-.12,.467,floor+h,floor+h+.018,foundation);
+    }
+    for (const [u,v,h] of [[7.15,8.98,0],[10.62,12.66,0],[7.15,8.98,2.55],[10.62,12.66,2.55],[15.19,17.70,0]]) {
+      front(u,v,.486,floor+h+.42,floor+h+2.21,frames);
+      front(u+.073,v-.073,.472,floor+h+.51,floor+h+2.13,glass);
+      front((u+v)/2-.025,(u+v)/2+.025,.455,floor+h+.48,floor+h+2.16,frames);
+    }
+    function deckRail(x1,z1,x2,z2,bottom,top,thick) {
+      const alongX=Math.abs(x2-x1)>Math.abs(z2-z1);
+      const a=alongX?[x1,z1-thick]:[x1-thick,z1], b=alongX?[x1,z1+thick]:[x1-thick,z2];
+      const c=alongX?[x2,z2+thick]:[x2+thick,z2], d=alongX?[x2,z2-thick]:[x2+thick,z1];
+      quad(point(a,top),point(b,top),point(c,top),point(d,top),timber);
+      for (const [p,q] of [[a,b],[b,c],[c,d],[d,a]]) {
+        quad(point(p,bottom),point(q,bottom),point(q,top),point(p,top),timber);
+      }
+    }
+    for (const h of [2.82,3.13,3.44]) {
+      deckRail(.25,.24,6.60,.24,floor+h,floor+h+.085,.033);
+      deckRail(.27,.29,.27,7.71,floor+h,floor+h+.085,.033);
+    }
+    for (const u of [.30,3.44,6.53]) {
+      deckRail(u-.045,.24,u+.045,.24,floor+2.58,floor+3.59,.045);
+    }
+    const pavement = [], paint = [];
+    const at = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const groundPoint = p => { const [x,z]=world(p); return [x,.033,z]; };
+    for (const [p,q,r,s] of drive) for (let i=0; i<8; i++) {
+      const a=groundPoint(at(p,q,i/8)), b=groundPoint(at(p,q,(i+1)/8));
+      const c=groundPoint(at(s,r,(i+1)/8)), d=groundPoint(at(s,r,i/8));
+      pavement.push(...a,...b,...c,...a,...c,...d);
+      for (let j=0; j<6; j++) paint.push(gravel.r,gravel.g,gravel.b);
+    }
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colours), roughness:.9,
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements },
+      { positions:new Float32Array(pavement), colors:new Float32Array(paint), onGround:true, roughness:.94,
         matrix:new THREE.Matrix4().elements },
     ]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
