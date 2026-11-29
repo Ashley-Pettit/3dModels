@@ -123,7 +123,7 @@ export function beginControls({segments, clock, key, frameTarget, stallMs}) {
       }
       if (target) {
         row.gap = clearance(car); row.beforeGap = clearance(before);
-        if (phase.target.kind === 'traffic') row.npc = [npc.x, npc.z, npc.v];
+        if (phase.target.kind === 'traffic') row.npc = [npc.x, npc.z, npc.v, npc.h];
       }
       if (applied.length) row.applied = applied;
       if (blockedMs !== undefined) row.stallMs = blockedMs;
@@ -156,6 +156,26 @@ export function beginControls({segments, clock, key, frameTarget, stallMs}) {
   return {startUtcMs: performance.timeOrigin + started, durationMs: duration};
 }
 
+// Classify the first touching sample independently of the controller's response.
+function trafficFace(row, target) {
+  const [x, z, speed, heading] = row.npc;
+  const dx = row.x - x, dz = row.z - z;
+  const projectedGap = axis => {
+    const nx = Math.sin(axis), nz = Math.cos(axis);
+    const radius = (h, w, l) => w * Math.abs(nx * Math.cos(h) - nz * Math.sin(h))
+      + l * Math.abs(nx * Math.sin(h) + nz * Math.cos(h));
+    return Math.abs(dx * nx + dz * nz) - radius(row.h, 0.98, 2.22) - radius(heading, target.width / 2, target.length / 2);
+  };
+  const uteSide = row.h + Math.PI / 2, npcSide = heading + Math.PI / 2;
+  const normal = projectedGap(npcSide) >= projectedGap(uteSide) ? npcSide : uteSide;
+  const endGap = Math.max(projectedGap(row.h), projectedGap(heading));
+  const vx = row.beforeSpeed * Math.sin(row.beforeDir) - speed * Math.sin(heading);
+  const vz = row.beforeSpeed * Math.cos(row.beforeDir) - speed * Math.cos(heading);
+  const closing = Math.abs(vx * Math.sin(normal) + vz * Math.cos(normal));
+  return {longitudinalOverlapM: -endGap, sideClosingMps: closing,
+    side: endGap < -0.15 && speed > 1 && closing < Math.hypot(vx, vz) * 0.5};
+}
+
 export function controlChecks(report) {
   return report.plan.map(phase => {
     const rows = report.progress.filter(row => row.street === phase.name);
@@ -172,12 +192,16 @@ export function controlChecks(report) {
     const gapM = phase.target && rows.length ? Math.min(...rows.map(r => r.gap)) : null;
     // The shipping controller can reject an entire 1.2 m substep before a square impact.
     // Require both proximity and a measurable departure from the unobstructed motion.
-    const response = phase.target && rows.find(r => r.gap < 1.25 &&
+    const traffic = phase.target?.kind === 'traffic';
+    const response = traffic ? rows.find(r => r.gap >= -0.001 && r.gap <= 0.001 && r.beforeGap > r.gap) :
+      phase.target && rows.find(r => r.gap < 1.25 &&
       (r.beforeSpeed - r.speed > 0.18 || Math.abs(Math.sin(r.dir - (phase.start.heading + (phase.angle ?? 0)))) > 0.025));
+    const face = traffic && response ? trafficFace(response, phase.target) : null;
+    const later = response && rows.find(r => r.ms >= response.ms + 250);
     const npcTravelM = first?.npc && last?.npc ? Math.hypot(last.npc[0]-first.npc[0],last.npc[1]-first.npc[1]) : null;
     const turned = last && Math.abs(Math.sin(last.h - phase.start.heading)) > 0.07;
     const passed = heldInputs && travelledM > 8 && peakKmh >= (phase.name.includes('boosted') ? 130 : 95) &&
-      (phase.target ? Boolean(response) && (npcTravelM === null || npcTravelM > 0.5) : turned);
+      (phase.target ? Boolean(response) && (!traffic || (face?.side && npcTravelM > 0.5)) : turned);
     const stall = rows.find(r => r.stallMs);
     const exercisedStall = !report.stallMs || phase !== report.plan[1] || stall?.stallMs >= report.stallMs;
     return {name: phase.name, passed: Boolean(passed && exercisedStall), heldInputs,
@@ -186,6 +210,6 @@ export function controlChecks(report) {
       injectedStallMs: stall?.stallMs ?? 0,
       contact: response ? {ms: response.ms-phase.begin, x: response.x, z: response.z, beforeMps: response.beforeSpeed,
         afterMps: response.speed, heading: response.h, direction: response.dir,
-        beforeDir: response.beforeDir, npcMps: response.npc?.[2] ?? null} : null};
+        beforeDir: response.beforeDir, npcMps: response.npc?.[2] ?? null, face, speed250msMps: later?.speed ?? null} : null};
   });
 }

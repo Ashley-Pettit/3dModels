@@ -43,7 +43,7 @@ assert.ok([30, 60].includes(frameTarget) && [0, 90].includes(stallMs), 'Invalid 
 assert.ok(controls ? !options.smoke : frameTarget === 60 && !stallMs, 'Invalid workload options');
 const source = await fs.readFile(new URL(controls ? 'high-speed-inputs.json' : 'inverloch-v44-traces.json', import.meta.url));
 const traceSha256 = sha256(source);
-const expectedHash = controls ? '31cc62e71b994e1c799428bbd212d9daea3335b1015dc05f110f9fd018efd3db' :
+const expectedHash = controls ? 'e76a7f1c9e472910303821140391febd9a3390ea1492bfadbce1a5a62f540814' :
   'd7bdf2112e9ed0ed273a87d0f48a6e7d53483b4f91c7b993250132c3895fd6dd';
 assert.equal(traceSha256, expectedHash, 'Pinned workload bytes changed');
 const traces = JSON.parse(source);
