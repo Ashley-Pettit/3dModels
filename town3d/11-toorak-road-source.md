@@ -1,0 +1,9 @@
+# 11 Toorak Road
+
+The model updates the main hipped house and its open timber veranda. The roof fit covers about 208 m², with a 137 m² enclosed wall footprint. The veranda has an accessible stair approach and open sides bounded by its timber railing. The porch width, stair placement, window pattern and heights are approximate where trees or the view angle prevent measurement.
+
+- [ArcGIS World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.71691183,-38.63756589&level=20) shows the long hipped roof among the trees. [Scene metadata](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?where=OBJECTID%3D6072283&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CNICE_DESC&returnGeometry=false&f=pjson) identifies Vantor scene 6072283 from 13 May 2025 at 0.34 m.
+- [Microsoft Global Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) observation `microsoft-311223133-558eeb8e602b2691` lies wholly on [Vicmap Property](https://discover.data.vic.gov.au/dataset/vicmap-property) parcel PFI 5284040. The historical Vicmap mosaic corroborates the main roof. Acquisition at this site falls within overlapping index coverage for December 2021 and January 2023.
+- [The September 2018 agent listing](https://www.realestate.com.au/sold/property-house-vic-inverloch-128587010) describes 142 m² of house excluding garage and veranda. Its exterior photograph shows brick walls, an open wraparound veranda, red timber uprights and rails, and a short flight of stairs.
+
+The revision supersedes two seeded solids at live v52 slots 4031 and 4032. A small feathered ground overlay restores only their foundation paint. The existing approach, trees, neighboring buildings and the terrain tiles used by the other Toorak Road revisions remain intact. The separate garage and southern lane route require better current imagery. No aerial or listing pixels are shipped.

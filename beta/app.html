@@ -10615,6 +10615,140 @@ const handle = async (m, post) => {
       "4Itf1O1Oe1vgTnkUbE4MFdw0/Oe58jCL16E7wJsktgMc7/ziP+aOsPLkvEQ5q/x5XxnA/6cA";
   }
 
+  // 11 Toorak Road: the main hipped house and open timber veranda.
+  function invToorakRoad11(T, model, THREE) {
+    const x0 = -1139.65, z0 = 62.8, c = .9781476007, s = .2079116908;
+    const world = (u,v) => [x0+u*c-v*s,z0+u*s+v*c];
+    const ground = (u,v) => model.groundAt(...world(u,v));
+    const ring = (l,r,a,b) => [[l,a],[r,a],[r,b],[l,b]];
+    const walls = ring(-4,2.52,-9.88,11.18);
+    const eaves = ring(-4.45,4.55,-11.45,11.65);
+    const decks = [[-4,4.24,-11.14,-9.88],[2.52,4.24,-9.88,11.18]];
+    const floor = Math.max(...walls.map(p=>ground(...p)), ...decks.flatMap(d=>ring(...d).map(p=>ground(...p))))+.32;
+    const pt = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const positions = [], colours = [];
+    const tri = (a,b,d,hex) => {
+      const tint = new THREE.Color(hex);
+      positions.push(...a,...b,...d);
+      for (let i=0; i<3; i++) colours.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,hex) => { tri(a,b,d,hex); tri(a,d,e,hex); };
+    const side = (a,b,lower,upper,tint) => quad(pt(a,lower),pt(a,upper),pt(b,upper),pt(b,lower),tint);
+    const groundSides = (a,b,top,tint) => {
+      const parts = Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/3);
+      const at = k => [a[0]+(b[0]-a[0])*k/parts,a[1]+(b[1]-a[1])*k/parts];
+      for (let j=0; j<parts; j++) {
+        const p=at(j), q=at(j+1), m=at(j+.5);
+        const bottom=Math.min(-.06,ground(...p)-floor-.07,ground(...q)-floor-.07,ground(...m)-floor-.07);
+        side(p,q,bottom,top,tint);
+      }
+    };
+    const block = (l,r,a,b,low,high,tint,skirt=false) => {
+      const shape=ring(l,r,a,b), top=shape.map(p=>pt(p,high));
+      quad(top[0],top[3],top[2],top[1],tint);
+      for (let i=0;i<4;i++) {
+        const p=shape[i],q=shape[(i+1)%4];
+        if (skirt) groundSides(p,q,high,0x75665a);
+        else side(p,q,low,high,tint);
+      }
+    };
+    const wallTop=2.51;
+    for (let i=0; i<walls.length; i++) {
+      const j=(i+1)%walls.length, a=walls[i], b=walls[j];
+      groundSides(a,b,0,0x7b7063);
+      side(a,b,0,wallTop,0x795047);
+      side(eaves[i],eaves[j],wallTop-.15,wallTop,0x554d42);
+    }
+    const soffit=eaves.map(p=>pt(p,wallTop-.15));
+    quad(soffit[0],soffit[1],soffit[2],soffit[3],0xb3a179);
+    const roof=eaves.map(p=>pt(p,wallTop));
+    const north=pt([.01,-7.07],3.91),south=pt([.01,7.16],3.91);
+    tri(roof[0],north,roof[1],0x5e574f);
+    quad(roof[0],roof[3],south,north,0x504b47);
+    quad(north,south,roof[2],roof[1],0x62584f);
+    tri(roof[2],south,roof[3],0x514b45);
+    const pads=T.pads ??= [];
+    const pad=(l,r,a,b,top) => {
+      const [x,z]=world((l+r)/2,(a+b)/2);
+      pads.push({x,z,c,s:-s,hw:(r-l)/2,hd:(b-a)/2,top:floor+top});
+    };
+    for (const deck of decks) {
+      block(...deck,-.12,0,0x857666,true);
+      pad(...deck,0);
+    }
+    const stepGround=ground(-.87,-12.10)-floor;
+    for (let i=0;i<3;i++) {
+      const v=-11.14-.34*i, top=stepGround*(i+1)/4;
+      block(-1.64,-.10,v-.34,v,top-.22,top,0x826454,true);
+      pad(-1.64,-.10,v-.34,v,top);
+    }
+    for (const v of [-11.08,-6.80,-2.32,2.16,6.67,11.10]) block(4.08,4.22,v-.07,v+.07,0,2.39,0x804236);
+    for (const u of [-3.93,-1.68,-.06,2.33]) block(u-.07,u+.07,-11.13,-10.99,0,2.39,0x804236);
+    const rails=[
+      [4.08,4.17,-11.12,11.16],[-4.01,-3.91,-11.12,-9.89],
+      [-3.98,-1.68,-11.12,-11.03],[-.06,4.16,-11.12,-11.03],[2.54,4.15,11.07,11.16]
+    ];
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(([u,v])=>world(u,v)));
+    for (const rail of rails) {
+      for (const h of [.45,.93]) block(...rail,h-.045,h+.028,0x8e7563);
+      const [l,r,a,b]=rail, [x,z]=world((l+r)/2,(a+b)/2);
+      grid.worldBox(x,z,-Math.atan2(s,c),r-l,b-a);
+    }
+    for (const [a,b] of [[-7.64,-6.15],[-3.37,-1.74],[1.6,3.2],[6.18,8.04]]) {
+      const near=[2.536,a], far=[2.536,b];
+      side(near,far,.68,1.95,0x9c5d49);
+      side([2.548,a+.075],[2.548,b-.075],.75,1.88,0x364047);
+    }
+    side([2.537,4.08],[2.537,5.06],.02,2.02,0x7d4b3b);
+    side([2.549,4.16],[2.549,4.99],.14,1.93,0x364245);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.91}]);
+    // Cover only the displaced pad paint, leaving through routes and neighbor tiles visible.
+    const groundPatch=new Image();
+    groundPatch.onload=()=>{
+      if (!T.on || T.model!==model) return;
+      const [x,z,w,h]=[-1150.93990967,39.91263672,27.38004883,44.00364990], y=.035;
+      model.addParts([{
+        positions:new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),
+        matrix:new THREE.Matrix4().elements,onGround:true,map:groundPatch,opacity:.999,roughness:.94
+      }]);
+    };
+    groundPatch.src="data:image/webp;base64," +
+      "UklGRtAHAABXRUJQVlA4TMMHAAAvGwALEA0oaCNJyTPs+Dd8ZCGi/xMgXIE8K7XWDhLQuyOOIYpbaw1aYcAkkiRJ" +
+      "6V/ZwZPQ9y9sOAJOBNu2kRwn+f7D8//hMGkkSVD5V3bwJbSDm2cH+58LMAI63IzJFwx+ip0ofwQ/RQlJ3NvfX4uw" +
+      "2Glu1HcIiHKmNCCAODQaLwgObQrjrUxGKW2lFFhesyqCArFaAQg/AihHku3aVqp6fwH4P8JHRvr9f84ulBG+BUmy" +
+      "JEmSLEBW//+/rXuZEOVIkhxJklnEYczrUX1vfLOTYdSrbVskKVd5VVf3+Czu7g5RQADEQwTEAX/d3d3d3cZayr5v" +
+      "An7+fk/OIAAYWDUAhaJAEFMGBhsYnzZ+MKRv6WlBUHTlkWf5Lg4MwH91SggDIDAQIsOExMDOTS0FxOX74OLCgACQ" +
+      "aBEgLBUKwMAPJUUyOQBBnnvxhYHy8QMOOwxMFBfVEDfAf6ZAldwUjqHS7Pv1C2A6i1BC3sAvPFmcPn65HRYGigNC" +
+      "1GQhDq3zy95mpql9s+HNO8/HESAMFOGGHrhrWUtF+HNJECYAIByUjpKrKZZGoyErjG8uz4zIFoMDwnDTxi7ZM5eG" +
+      "jylAIAiZWsYW3x0zollZgRvnZ4uN35LLAOcKA8FBtGh+nn23/0tP33ABaiBAWO5j7HkeERk88j0K29xN9jTjJ/hS" +
+      "Hvnz5Qnnl4Uvs1m7xbf/+9ueW6/lAJQISCBzr5xXYWTNzkxbI+n9v2cnHLnyAa+z4Syfa2tvQvv6P/60pzt1AAAE" +
+      "AkTGj0YvsJICTZBZeuv7++5inSRCHHCgaVZLrJxovKEDADBQGAJRuDIU3SY3J5Vsff2xH2znBQRABMQmd+TxyOTw" +
+      "3EMAAKBpatntE39gk9aAT9vLofLK+ubnt1m+SyJIJMGVlUsUtyg3Af99L2+f1xztnl7rqj61jUd2ZuFN8mu/Pfx7" +
+      "+/LEDp53eUVdjK6Jb7haiRT8D6PpPdacKLjyc9MOxcnKJvN8+5fff4/c9YsePFdyvpqb7vNuu1ffg5MEOJAAAHC4" +
+      "OKFqPqu+WreFTX3O2TJdFe7jvY///Pnhn97P7PVf//+u/+nHdfe6KGy3oUjCBmkAAIDNutufqHkF7hMH5uxkfTRT" +
+      "6Xkf1fn/X4XvP7emo1s7L79mFtZTyWmwrTNIJAAAJuB9Ru3aCUNIqkXMrNJRdATa1CaJEwxgEiTGesPoExyQAAAA" +
+      "3O3y+/9B1m/1zaMc36VtNmmx3UhFOVadgSbZbUpOcBxMiqWyRTjyP3k7eG1RgTmmFE+E1tG0CfRmjAyrDGSkOjlw" +
+      "9RbcZouw5dMeyAEA/urddePS+80KG/HuY1XYA/U6e+/jNY4dZuZZYIHA2ii8OupztKYowtkBnAAAnzXunvf7pikz" +
+      "lpS7ahn4eTY9xzysV2EzmAkuapiAXxmUkrAdCAKKFndVOb9/32zzZwyGkDKauX974f3fXqT3EGafTcW9dO9VaBC9" +
+      "3IwKEUsNBYKAu85rd3fR1FY3MxUa2c7oJrlZ7O8V/WfOA48VyUaLV21HdGc6JDDcUy8AgEg3ti7LO6u3KU5MbFLA" +
+      "TLio/9t/yezG3Cdd0xkmZDcXP70Zdlpp+B4AABKepg3FjTxkkAyryA5gH6OPf/vH/EfdgLWq7n3dsWFpboxMkJKH" +
+      "boIk6H2U97aoTWOKopHgbB/D+hLIkX/zv8f97eufvM+B24l93fdNxwSFHrk7AZBBAEjdyFeyKcRCEgHHLpw+Trzu" +
+      "un1dWhh/Z0/5NmGTlJ1R380RywUW4DYkEgR1m/Z9nZJEbCQ07P9gb5j/r8Q1tEcgo+FYvX27qRnGqucXqVXuIZi0" +
+      "IQDSc5vTkIHEDjdhdyEmvs9e7wJjADCjxnuNmIkJV5Y/BwJ7CsC94UAghHQrDOH8drq3ibuIi+5j8J/ktbO7iTYj" +
+      "53QVGOlQE8nlmSgBQoQAgSBsGAI3aBlU5Ir9cO5jXV2SPRVT6XK0mTBFewMjirIYHSBAKAADYTQT/db+sK8wE9gk" +
+      "3sfY+2Nq7Gb6zshketm5Mmaug6RBAzipRouhIAEmc0JUVAkz9Dbtn07N4VYmkxCZgUdJUBEUQGOQTJDLTQsMwI2D" +
+      "T2r0vvUZQQIi/tH+8nw/Lrh96iJt07AL7c7fY9e9HJeHzZ5l2Q+aSjUcBibgjvp8n5fw4xMrTgGGVsr/dso3npub" +
+      "NM/f9UO4hlelN2NixP3aKr9ErUapDYR0AKrhMKzsS3SMJVyUISebil+uqTmu7qlrhc3uWu9ZVSuyAySGIAM4Cwm4" +
+      "UYYHjGpbfhk60W2s44rm88U/BHE1n1u2pnbCDKASoIghKn2Sm0LL5mC6rK+dkWnsjtblyscynPj5iejBPti22fFj" +
+      "a+AIoBKYCBkA0wkMZTMCc2PmATbL9epvccKAjsJ3aAlaeeWwYxh0Bqp2KEFAU/DJQCLiVCzIBLRySZDAiXGU+8e1" +
+      "afaghPV0YNrBkbQpBQCAbnjgk9EBtVUj8DwEB+VCnEIcRwHuF971EJPC6axmUJYIZGAAojcsdSoYGHi0SGg6iXUp" +
+      "lLzrWcsgIhgGA0UgAAAJYTDdBAAAA0tA6BS0WtayJYgUw8ICA6BEEAIBFwKgwMAQFYAOSdDQwkvBsrJwQCkwCIQ2" +
+      "ACCKSgwRQ1QoFJKgpZcAsZzOkZMAhRAwObBAAA==";
+  }
+
   function invScrewCreekMask() {
     const { length, point } = INV_SCREW_CREEK;
     // Clear the shared endpoint by a few millimetres so the native bridge's solid rails disappear.
@@ -11214,6 +11348,8 @@ const handle = async (m, post) => {
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.
+    if (inv) clearLatLon.push({ lat: -38.637495458, lon: 145.716941841, r: 0.16 }); // 11 Toorak Road: displaced slot 4031.
+    if (inv) clearLatLon.push({ lat: -38.637623826, lon: 145.716947584, r: 0.16 }); // 11 Toorak Road: displaced slot 4032.
     if (inv) clearLatLon.push({ lat: -38.63045095, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1838.
     if (inv) clearLatLon.push({ lat: -38.63058157, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1839.
     if (inv) clearLatLon.push({ lat: -38.63079327, lon: 145.70641033, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5225.
@@ -11543,6 +11679,7 @@ const handle = async (m, post) => {
         // the planes (townCar), each with somewhere to stand beside it
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
+        if (inv && m.addParts) invToorakRoad11(T, m, BS.B.THREE);
         const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
         // golden ones only for Ash (Ash, 15 November 2026: "Only show the teleport to the golden objects if user name is ash or Ashley")
         // (the golden ones are under "Just for you" at the top of the list instead, made each time it opens: players(), below)
