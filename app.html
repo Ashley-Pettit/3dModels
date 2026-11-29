@@ -10899,6 +10899,180 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 3 Claire Court. A low hipped house and its east-side approach.
+  function invClaireCourt3(T, model, THREE) {
+    const [x,z,c,s] = [-1631.15, -439.5, 0.9988950265648164, 0.04699708399544331];
+    const walls = [
+      [-4.91, -3.31],
+      [-6.9879, -3.31],
+      [-6.5691, -8.3],
+      [-4.91, -8.3],
+      [-4.91, -12.17],
+      [6.27, -12.17],
+      [6.27, 11.38],
+      [-7.75, 11.38],
+      [-7.75, 5.7703],
+      [-7.6031, 4.02],
+      [-4.91, 4.02]
+    ];
+    const eaves = [
+      [-5.4, -2.82],
+      [-7.5207, -2.82],
+      [-7.0197, -8.79],
+      [-5.4, -8.79],
+      [-5.4, -12.66],
+      [6.76, -12.66],
+      [6.76, 11.87],
+      [2.15, 11.87],
+      [-5.4, 11.87],
+      [-8.24, 11.87],
+      [-8.24, 5.7498],
+      [-8.0537, 3.53],
+      [-5.4, 3.53]
+    ];
+    const roof = [
+      [[-3.6456, -7.1444, 0.4772], [0.68, -6.58, 1.6538], [-5.4, -12.66, 0.0]],
+      [[-5.4, 3.53, 0.0], [-3.6456, -4.4656, 0.4772], [-5.4, -2.82, 0.0]],
+      [[0.68, 5.79, 1.6538], [-5.4, 3.53, 0.0], [-1.7102, 7.3902, 1.0036]],
+      [[-5.4, -8.79, 0.0], [-3.6456, -7.1444, 0.4772], [-5.4, -12.66, 0.0]],
+      [[-5.4, 3.53, 0.0], [0.68, 5.79, 1.6538], [-3.6456, -4.4656, 0.4772]],
+      [[-1.7102, 8.0098, 1.0036], [-5.4, 11.87, 0.0], [0.68, 5.79, 1.6538]],
+      [[-3.6456, -4.4656, 0.4772], [0.68, -6.58, 1.6538], [-3.6456, -7.1444, 0.4772]],
+      [[-1.7102, 7.3902, 1.0036], [-1.7102, 8.0098, 1.0036], [0.68, 5.79, 1.6538]],
+      [[0.68, -6.58, 1.6538], [-3.6456, -4.4656, 0.4772], [0.68, 5.79, 1.6538]],
+      [[0.68, -6.58, 1.6538], [0.68, 5.79, 1.6538], [6.76, 11.87, 0.0]],
+      [[6.76, 11.87, 0.0], [6.76, -12.66, 0.0], [0.68, -6.58, 1.6538]],
+      [[6.76, -12.66, 0.0], [-5.4, -12.66, 0.0], [0.68, -6.58, 1.6538]],
+      [[2.15, 11.87, 0.0], [0.68, 5.79, 1.6538], [-5.4, 11.87, 0.0]],
+      [[2.15, 11.87, 0.0], [6.76, 11.87, 0.0], [0.68, 5.79, 1.6538]],
+      [[-7.0979, -7.8579, 0.2703], [-7.4741, -3.3759, 0.1612], [-5.045, -5.805, 0.8656]],
+      [[-4.985, -5.805, 0.8657], [-3.6456, -4.4656, 0.4772], [-3.6456, -7.1444, 0.4772]],
+      [[-7.0979, -7.8579, 0.2703], [-5.4, -8.79, 0.0], [-7.0197, -8.79, 0.0]],
+      [[-3.6456, -7.1444, 0.4772], [-5.045, -5.805, 0.8656], [-4.985, -5.805, 0.8656]],
+      [[-5.045, -5.805, 0.8656], [-3.6456, -7.1444, 0.4772], [-5.4, -8.79, 0.0]],
+      [[-5.045, -5.805, 0.8656], [-5.4, -8.79, 0.0], [-7.0979, -7.8579, 0.2703]],
+      [[-5.4, -2.82, 0.0], [-5.045, -5.805, 0.8657], [-7.4741, -3.3759, 0.1612]],
+      [[-3.6456, -4.4656, 0.4772], [-5.045, -5.805, 0.8657], [-5.4, -2.82, 0.0]],
+      [[-7.5207, -2.82, 0.0], [-5.4, -2.82, 0.0], [-7.4741, -3.3759, 0.1612]],
+      [[-5.045, -5.805, 0.8657], [-3.6456, -4.4656, 0.4772], [-4.985, -5.805, 0.8657]],
+      [[-8.24, 5.7498, 0.0], [-8.24, 11.87, 0.0], [-4.07, 7.7, 1.0842]],
+      [[-8.24, 5.7498, 0.0], [-4.07, 7.7, 1.0842], [-8.0681, 3.7019, 0.0447]],
+      [[-2.02, 7.7, 1.0842], [-1.7102, 8.0098, 1.0037], [-1.7102, 7.3902, 1.0037]],
+      [[-5.4, 3.53, 0.0], [-8.0537, 3.53, 0.0], [-8.0681, 3.7019, 0.0447]],
+      [[-4.07, 7.7, 1.0842], [-1.7102, 7.3902, 1.0037], [-5.4, 3.53, 0.0]],
+      [[-5.4, 3.53, 0.0], [-8.0681, 3.7019, 0.0447], [-4.07, 7.7, 1.0842]],
+      [[-1.7102, 7.3902, 1.0037], [-4.07, 7.7, 1.0842], [-2.02, 7.7, 1.0842]],
+      [[-5.4, 11.87, 0.0], [-4.07, 7.7, 1.0842], [-8.24, 11.87, 0.0]],
+      [[-1.7102, 8.0098, 1.0037], [-4.07, 7.7, 1.0842], [-5.4, 11.87, 0.0]],
+      [[-4.07, 7.7, 1.0842], [-1.7102, 8.0098, 1.0037], [-2.02, 7.7, 1.0842]]
+    ];
+    const world=([u,v]) => [x+u*c-v*s,z+u*s+v*c];
+    const ground=p => model.groundAt(...world(p));
+    const floor=Math.max(...walls.map(ground))+.07;
+    const point=([u,v],height) => [u*c-v*s,height,u*s+v*c];
+    const positions=[], colours=[];
+    const tri=(a,b,d,colour) => {
+      positions.push(...a,...b,...d);
+      for (let i=0; i<3; i++) colours.push(colour.r,colour.g,colour.b);
+    };
+    const quad=(a,b,d,e,colour) => { tri(a,b,d,colour); tri(a,d,e,colour); };
+    const wall=new THREE.Color(0x9e9588), plinth=new THREE.Color(0x868178);
+    const fascia=new THREE.Color(0x60686a), roofTint=new THREE.Color(0x686b6a);
+    const sill=new THREE.Color(0xa8a79e), glass=new THREE.Color(0x465656);
+    const top=2.46, eaveTop=top+.10;
+    const face=(a,b,low,high,tint) =>
+      quad(point(a,low),point(a,high),point(b,high),point(b,low),tint);
+    for (let i=0; i<walls.length; i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      face(a,b,0,top,wall);
+      const count=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/2.4);
+      const at=k => [a[0]+(b[0]-a[0])*k/count,a[1]+(b[1]-a[1])*k/count];
+      for (let j=0; j<count; j++) {
+        const p=at(j), q=at(j+1);
+        face(p,q,Math.min(-.06,ground(p)-floor-.08,ground(q)-floor-.08,ground(at(j+.5))-floor-.08),0,plinth);
+      }
+    }
+    for (let i=0; i<eaves.length; i++) {
+      const a=eaves[i], b=eaves[(i+1)%eaves.length];
+      face(a,b,eaveTop-.18,eaveTop,fascia);
+    }
+    for (const [a,b,d] of roof) {
+      tri(point(a,eaveTop+a[2]),point(b,eaveTop+b[2]),point(d,eaveTop+d[2]),roofTint);
+    }
+    function panel(u,v,w,h,colour) {
+      const lift=q=>point(q,eaveTop+.272*(q[0]+5.40)+.019);
+      quad(lift([u,v]),lift([u,v+h]),lift([u+w,v+h]),lift([u+w,v]),colour);
+    }
+    const solar=new THREE.Color(0x414d5a);
+    for (const u of [-4.68,-3.77,-2.86]) {
+      for (const v of [-.60,1.10]) panel(u,v,.84,1.62,solar);
+    }
+    for (const [a,b] of [[-4.3,-2.2],[.35,2.15],[3.55,5.22]]) {
+      face([a,-12.184],[b,-12.184],.78,2.08,sill);
+      face([a+.08,-12.198],[b-.08,-12.198],.86,2.00,glass);
+    }
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      matrix:new THREE.Matrix4().makeTranslation(x,floor,z).elements,roughness:.92}]);
+    // Correct the old spur and the verified east approach in one terrain pass.
+    const groundPatch=new Image();
+    groundPatch.onload=()=>{
+      if (!T.on || T.model!==model) return;
+      const [x,z,w,h]=[-1639.54340007,-461.07706624,20.86098958,37.81054362], y=.035;
+      model.addParts([{
+        positions:new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),
+        matrix:new THREE.Matrix4().elements,onGround:true,map:groundPatch,opacity:.999,roughness:.94
+      }]);
+    };
+    groundPatch.src="data:image/webp;base64," +
+      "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";
+  }
+
   // 49 Cashin Street. Two observed gable sections meet above a single solid shell.
   function invCashinStreet49(T, model, THREE) {
     const walls = [[-1221.97,-425.45],[-1222.12,-424.4],[-1209.92,-422.69],
@@ -11336,6 +11510,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64520433, lon: 145.69699570, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4105.
     // 13 Tower Street: the principal roof encloses the seeded tree position.
     if (inv) clearLatLon.push({ lat: -38.6270931, lon: 145.73376126, r: 0.16 }); // Seeded trunk 31547.
+    if (inv) clearLatLon.push({ lat: -38.633016071, lon: 145.711274118, r: 0.16 }); // 3 Claire Court: seeded house 3625.
+    if (inv) clearLatLon.push({ lat: -38.633133179, lon: 145.711291345, r: 0.16 }); // 3 Claire Court: seeded house 3626.
     // 8 Somerset Place: clear the two synthetic trees intersecting the verified roof.
     if (inv) for (const [lat, lon] of [[-38.63297328, 145.70687546], [-38.63291923, 145.70699318]])
       clearLatLon.push({ lat, lon, r: 0.16 });
@@ -11543,6 +11719,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
+        if (inv && m.addParts) invClaireCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
