@@ -11164,6 +11164,8 @@ const handle = async (m, post) => {
       [-38.63043519, 145.70900588],
       [-38.63040816, 145.70922122],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.634070044, lon: 145.704216740, r: 0.16 }); // 2–4 Dalmont Bay Court: replace generated shell 3773.
+    if (inv) clearLatLon.push({ lat: -38.634074548, lon: 145.704038727, r: 0.16 }); // 2–4 Dalmont Bay Court: replace generated shell 3775.
     // 2 Hobson Place: clear the two seeded trunks within the observed house wings.
     if (inv) clearLatLon.push({ lat: -38.63495511, lon: 145.70650221, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63495736, lon: 145.70659695, r: 0.16 });
@@ -11506,6 +11508,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invQueenscliffDrive17(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue109(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue69(T, m, BS.B.THREE);
+        if (inv && m.addParts) invDalmontBayCourt24(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount45(T, m, BS.B.THREE);
         if (inv && m.addParts) invGoodeniaPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invIndustrialEstateSign(T, m, BS.B.THREE);
@@ -23318,6 +23321,61 @@ const handle = async (m, post) => {
   const townLaneOf = r => { const w = r.wd || 0; if (!(w > 3)) return r.one ? 1.2 : 1.9;
     return r.one ? 1.7 * (Math.max(1, Math.min(w < 13 ? 2 : 3, Math.round((w - 2.4) / 3.4))) - 1) : Math.min(1.75, w / 4); };
   // 7 Dalmont Bay Court. Hipped roof and two-tone court facade in one untextured guest.
+  // The single-storey house and driveway at 2–4 Dalmont Bay Court.
+  function invDalmontBayCourt24(T, model, THREE) {
+    const [x0,z0,c,s] = [-2253.74775,-327.55546,.99393006,.11001377];
+    const walls = [[-11.05,-4.02],[11.03,-4.02],[11.03,4.02],[-11.05,4.02]];
+    const eaves = [[-11.43,-4.47],[11.43,-4.47],[11.43,4.47],[-11.43,4.47]];
+    const world = ([u,v]) => [x0+u*c-v*s,z0+u*s+v*c];
+    const grade = p => model.groundAt(...world(p));
+    const at = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const floor = Math.max(...walls.map(grade)), cap = floor+2.55;
+    const brick = new THREE.Color(0xb9a381), fascia = new THREE.Color(0xb2af98);
+    const tile = new THREE.Color(0x666868), sideTile = new THREE.Color(0x767774);
+    const glass = new THREE.Color(0x6a7c7d), frame = new THREE.Color(0xc7c0a8);
+    const garage = new THREE.Color(0x535754), trim = new THREE.Color(0x777970);
+    const entry = new THREE.Color(0x625c4d), baseBrick = new THREE.Color(0x9e876e);
+    const positions = [], colors = [];
+    const tri = (a,b,d,tint) => {
+      positions.push(...a,...b,...d);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,tint) => { tri(a,b,d,tint); tri(a,d,e,tint); };
+    const panel = (a,b,y0a,y0b,y1,tint) =>
+      quad(at(b,y0b),at(a,y0a),at(a,y1),at(b,y1),tint);
+    for (let i=0;i<4;i++) {
+      const a=walls[i], b=walls[(i+1)%4];
+      panel(a,b,grade(a)-.06,grade(b)-.06,floor+.30,baseBrick);
+      panel(a,b,floor+.30,floor+.30,cap,brick);
+      panel(eaves[i],eaves[(i+1)%4],cap-.11,cap-.11,cap,fascia);
+    }
+    const [a,b,d,e]=eaves.map(p=>at(p,cap));
+    const ridgeWest=at([-7.13,0],cap+1.16), ridgeEast=at([7.13,0],cap+1.16);
+    quad(a,ridgeWest,ridgeEast,b,tile);
+    quad(d,ridgeEast,ridgeWest,e,sideTile);
+    tri(b,ridgeEast,d,sideTile); tri(e,ridgeWest,a,sideTile);
+    const face = (u0,u1,v,y0,y1,tint) => panel([u0,v],[u1,v],y0,y0,y1,tint);
+    const garageFloor = grade([7.89,-4.09])+.055;
+    face(5.07,10.68,-4.043,garageFloor,cap-.29,trim);
+    face(5.21,10.54,-4.052,garageFloor+.026,cap-.38,garage);
+    for (const u of [-9.24,-6.23,-3.20,.10,2.92]) {
+      face(u-.85,u+.85,-4.034,floor+.32,cap-.23,frame);
+      face(u-.764,u+.764,-4.045,floor+.39,cap-.32,glass);
+      face(u-.027,u+.027,-4.056,floor+.38,cap-.31,frame);
+    }
+    face(-2.33,-1.27,-4.036,floor+.03,cap-.24,frame);
+    face(-2.25,-1.35,-4.046,floor+.03,cap-.31,entry);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+    const slab = [[[-2247.6088,0.04,-337.8425],[-2241.657,0.04,-338.3449],[-2247.5499,0.04,-339.0996]],[[-2247.6088,0.04,-337.8425],[-2248.2339,0.04,-331.0128],[-2242.7275,0.04,-330.4034]],[[-2241.657,0.04,-338.3449],[-2247.6088,0.04,-337.8425],[-2241.844,0.04,-337.2044]],[[-2241.844,0.04,-337.2044],[-2247.6088,0.04,-337.8425],[-2242.7275,0.04,-330.4034]],[[-2241.2613,0.04,-340.7582],[-2247.4323,0.04,-341.6124],[-2247.4613,0.04,-340.9937]],[[-2247.4613,0.04,-340.9937],[-2241.351,0.04,-340.2112],[-2241.2613,0.04,-340.7582]]];
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors),
+        color:[1,1,1], roughness:.86, doubleSide:true,
+        matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] },
+      { positions:new Float32Array(slab.flat(2)), color:[.44,.425,.39], roughness:.96,
+        onGround:true, doubleSide:true, matrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] }
+    ]);
+  }
+
   function invDalmontBayCourt7(T, model, THREE) {
     const [x0,z0,cos,sin] = [-2207.68368606,-354.9718796,0.99381588,0.1110405];
     const walls = [[0.48,0.42],
