@@ -10142,6 +10142,133 @@ const handle = async (m, post) => {
       else if (!manual && first === best) save({ q: best, ms: loadMs }); });
     return m;
   }
+  // 11 Oceanic Drive. The main house and its Oceanic-facing garage share one closed shell.
+  function invOceanicDrive11(T, model, THREE) {
+    const walls = [[-1983.38,-675.06],[-1974.98,-674.94],[-1974.11,-678.10],
+      [-1964.20,-677.23],[-1965.15,-662.96],[-1984.45,-665.58]];
+    const eaves = [[-1983.70,-675.42],[-1975.25,-675.30],[-1974.38,-678.48],
+      [-1963.82,-677.56],[-1964.82,-662.55],[-1984.85,-665.27]];
+    const x0 = -1974.1, z0 = -670, floor = model.groundAt(x0,z0)+.08, wallTop = 2.55;
+    const positions = [], colors = [];
+    const point = ([x,z],y) => [x-x0,y,z-z0];
+    const between = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const triangle = (a,b,c,hex) => {
+      const colour = new THREE.Color(hex);
+      positions.push(...a,...b,...c);
+      for (let i = 0; i < 3; i++) colors.push(colour.r,colour.g,colour.b);
+    };
+    const quad = (a,b,c,d,hex) => { triangle(a,b,c,hex); triangle(a,c,d,hex); };
+    const roof = [
+      ...eaves.map(q => point(q,wallTop)),
+      point([-1979.02,-669.94],4.11), point([-1972.71,-669.70],4.11),
+      point([-1970.08,-673.71],3.91), point([-1968.95,-667.18],3.66)
+    ];
+    for (const [a,b,c,shade] of [
+      [5,6,0,0x55565a],[6,1,0,0x58585b],[6,7,1,0x58585b],[7,8,1,0x484c50],
+      [8,2,1,0x484c50],[8,3,2,0x56585c],[7,9,8,0x515258],[4,3,9,0x515258],
+      [3,8,9,0x515258],[5,7,6,0x4f5357],[5,9,7,0x4f5357],[5,4,9,0x4f5357]
+    ]) triangle(roof[a],roof[b],roof[c],shade);
+    for (let i = 0; i < walls.length; i++) {
+      const j = (i+1)%walls.length, a = walls[i], b = walls[j];
+      quad(point(a,.10),point(a,wallTop),point(b,wallTop),point(b,.10),0xa29e8f);
+      const breaks = 4;
+      for (let k = 0; k < breaks; k++) {
+        const p = between(a,b,k/breaks), q = between(a,b,(k+1)/breaks);
+        const base = Math.min(-.06,Math.min(model.groundAt(...p),model.groundAt(...between(p,q,.5)),
+          model.groundAt(...q))-floor-.12);
+        quad(point(p,base),point(p,.10),point(q,.10),point(q,base),0x827d6d);
+      }
+      quad(point(eaves[i],wallTop-.13),roof[i],roof[j],point(eaves[j],wallTop-.13),0x777877);
+      quad(point(eaves[i],wallTop-.13),point(eaves[j],wallTop-.13),
+        point(b,wallTop-.13),point(a,wallTop-.13),0x827f73);
+    }
+    const [a,b] = walls.slice(3,5);
+    const edge = Math.hypot(b[0]-a[0], b[1]-a[1]);
+    const front = (t,h,lift) => {
+      const [x,z] = between(a,b,t);
+      return point([x+(b[1]-a[1])/edge*lift,z-(b[0]-a[0])/edge*lift],h);
+    };
+    const panel = (left,right,low,high,offset,shade) => quad(
+      front(left,low,offset),front(left,high,offset),front(right,high,offset),front(right,low,offset),shade
+    );
+    const garageLow = Math.min(model.groundAt(...between(a,b,.64)),model.groundAt(...between(a,b,.976)))-floor-.04;
+    panel(.64,.976,garageLow,2.13,.022,0x74716a);
+    panel(.652,.963,garageLow,2.04,.030,0x777a78);
+    for (const h of [garageLow+.46,.48,.95,1.42]) panel(.654,.961,h,h+.017,.038,0x636663);
+    panel(.24,.51,.73,1.99,.022,0x777770);
+    for (const [l,r] of [[.248,.324],[.333,.412],[.421,.502]]) panel(l,r,.78,1.94,.034,0x3a494d);
+    // The surveyed apron meets the modeled asphalt at the verge. Give it no separate blocker.
+    const mouth = t => {
+      const p = front(t,0,.027);
+      return [p[0]+x0,p[2]+z0];
+    };
+    const sections = [
+      [mouth(.64),mouth(.976)],
+      [[-1961.94,-667.19],[-1962.02,-662.33]],
+      [[-1958.13,-665.64],[-1957.88,-661.69]],
+      [[-1955.65,-665.04],[-1955.65,-661.49]]
+    ];
+    const toe = (z) => {
+      for (let x = -1955.48; x <= -1952.35; x += .06) {
+        const surface = model.roadSurfaceAt?.(x,z);
+        if (surface != null) return point([x,z],surface-floor-.014);
+      }
+      return point([-1953.80,z],model.groundAt(-1953.80,z)-floor+.035);
+    };
+    const course = sections.map(([l,r]) => [l,between(l,r,.5),r].map(p => point(p,model.groundAt(...p)-floor+.055)));
+    course.push([-665.05,-663.15,-661.25].map(toe));
+    for (let i = 0; i < course.length-1; i++) {
+      const first = course[i], next = course[i+1], tint = i%2 ? 0xafaa9e : 0xb0ac9f;
+      for (let k = 0; k < first.length-1; k++) quad(first[k],first[k+1],next[k+1],next[k],tint);
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .86 }]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls);
+    // Feather the retired pad and Ontario spur within their original paint support.
+    const groundPatch = new Image();
+    groundPatch.onload = () => {
+      if (!T.on || T.model !== model) return;
+      const [x,z,width,depth] = [-1993.85427002,-688.59223389,40.09221436,28.35790772];
+      const y = .035;
+      model.addParts([{
+        positions: new Float32Array([x,y,z,x,y,z+depth,x+width,y,z+depth,x,y,z,x+width,y,z+depth,x+width,y,z]),
+        uvs: new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),
+        matrix: new THREE.Matrix4().elements, onGround: true, map: groundPatch, opacity: .999, roughness: .94
+      }]);
+    };
+    groundPatch.src = "data:image/webp;base64," +
+      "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" +
+      "AREkDhsZMJhhr4ANsNyGw/BeiMLwGPWwF2ahCw==";
+  }
+
   // Screw Creek footbridge, OSM way 596679699, as encoded in town.json. The low timber deck and
   // paired open metal rails are documented in Bass Coast Council's walk film (2020) and in the
   // For Our Future field report (2023, p. 45). The render and walking surface share one profile.
@@ -11218,6 +11345,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63058157, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1839.
     if (inv) clearLatLon.push({ lat: -38.63079327, lon: 145.70641033, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5225.
     if (inv) clearLatLon.push({ lat: -38.63080903, lon: 145.70624093, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5226.
+    if (inv) clearLatLon.push({ lat: -38.63096443, lon: 145.70722, r: 0.16 }); // 11 Oceanic Drive: displaced house 1860.
+    if (inv) clearLatLon.push({ lat: -38.63090362, lon: 145.70735782, r: 0.16 }); // 11 Oceanic Drive: trunk inside the fitted walls 34654.
     // These two seeded trunks are fully inside the main house at 27 Glendale Court.
     if (inv) for (const [lat, lon] of [
       [-38.63074823, 145.71169905],
@@ -11540,6 +11669,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
+        if (inv && m.addParts) invOceanicDrive11(T, m, BS.B.THREE);
         // the planes (townCar), each with somewhere to stand beside it
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
