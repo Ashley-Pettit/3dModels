@@ -11166,6 +11166,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
+    if (inv) clearLatLon.push({ lat: -38.632975533, lon: 145.719178496, r: 0.16 }); // 2 Club Avenue: replace the generated portion of the house (441).
+    if (inv) clearLatLon.push({ lat: -38.632973281, lon: 145.719382350, r: 0.16 }); // 2 Club Avenue: replace the generated portion of the house (442).
+    if (inv) clearLatLon.push({ lat: -38.632833652, lon: 145.719178496, r: 0.16 }); // 2 Club Avenue: retire the shell spanning the driveway and the adjoining planted strip (1659).
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
@@ -11548,6 +11551,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
+        if (inv && m.addParts) invClubAvenue2(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
@@ -23548,6 +23552,65 @@ const handle = async (m, post) => {
   // - Copy puts the edits on the clipboard to paste to Claude instead, who adds them the same way (no key needed).
   // Painted ground shows where the model draws the ground by kind (near the view), on devices that draw it.
   // 5 Scott Place. The two roof wings enclose the house and leave the planted courtyard open.
+  // The mapped house and rear garage at 2 Club Avenue.
+  function invClubAvenue2(T, model, THREE) {
+    const x0 = -934.89117, z0 = -447.85952;
+    const paint = {
+      timber: new THREE.Color(0x747268), garage: new THREE.Color(0x96958d),
+      roof: new THREE.Color(0xb5ad94), shade: new THREE.Color(0xa8a18b),
+      metal: new THREE.Color(0xa1a3a0), trim: new THREE.Color(0xc3bfae),
+      cells: new THREE.Color(0x343d40)
+    };
+    const positions = [], colors = [];
+    const collision = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+    const tri = (a, b, c, tint) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, tint) => { tri(a, b, c, tint); tri(a, c, d, tint); };
+    const ring = (u, v) => [[-u, -v], [u, -v], [u, v], [-u, v]];
+    const volumes = [
+      { x: x0, z: z0, cos: .96272114, sin: .27049587, width: 10.92, depth: 5.40,
+        rise: 1.54, wallHeight: 2.79, panel: paint.timber, north: paint.roof, south: paint.shade, solar: true },
+      { x: -919.77, z: -456.63, cos: .06039753, sin: -.99817440, width: 3.97, depth: 3.88,
+        rise: .55, wallHeight: 2.46, panel: paint.garage, north: paint.metal, south: paint.shade, solar: false }
+    ];
+    for (const v of volumes) {
+      const world = ([a, b]) => [v.x + a*v.cos - b*v.sin, v.z + a*v.sin + b*v.cos];
+      const pt = (p, y) => { const [x, z] = world(p); return [x - x0, y, z - z0]; };
+      const grade = p => model.groundAt(...world(p));
+      const u = v.width - .34, w = v.depth - .34;
+      const wall = ring(u, w), eaves = ring(v.width, v.depth);
+      const floor = Math.max(...wall.map(grade)), cap = floor + v.wallHeight;
+      const peak = cap + v.rise;
+      for (let i = 0; i < 4; i++) {
+        const a = wall[i], b = wall[(i+1)%4];
+        quad(pt(b, grade(b)-.08), pt(a, grade(a)-.08), pt(a, cap), pt(b, cap), v.panel);
+      }
+      const [a, b, c, d] = eaves.map(p => pt(p, cap));
+      const west = pt([-v.width, 0], peak), east = pt([v.width, 0], peak);
+      quad(a, west, east, b, v.north);
+      quad(c, east, west, d, v.south);
+      tri(pt([-u, -w], cap), pt([-u, w], cap), pt([-u, 0], peak), v.panel);
+      tri(pt([u, w], cap), pt([u, -w], cap), pt([u, 0], peak), v.panel);
+      for (const [p, q] of [[eaves[0],eaves[1]], [eaves[2],eaves[3]]]) {
+        quad(pt(p,cap-.09), pt(q,cap-.09), pt(q,cap), pt(p,cap), paint.trim);
+      }
+      if (v.solar) {
+        const panelPoint = (x, z) => pt([x,z], peak + z*v.rise/v.depth + .025);
+        for (let i = 0; i < 8; i++) {
+          const left = -4.10 + 1.02*i, right = left + .96;
+          quad(panelPoint(left,-2.07), panelPoint(left,-.91),
+            panelPoint(right,-.91), panelPoint(right,-2.07), paint.cells);
+        }
+      }
+      collision.polygon(wall.map(world));
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      color: [1,1,1], roughness: .86, doubleSide: true,
+      matrix: [1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] }]);
+  }
+
   function invScottPlace5(town, model, THREE) {
     const x0 = 972.93348, z0 = -568.53153, cosine = .94920145, sine = -.31466906;
     const eave = 2.66, peak = 1.31;
