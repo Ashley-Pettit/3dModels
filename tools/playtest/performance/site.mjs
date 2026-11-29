@@ -69,6 +69,11 @@ export async function serveSite({site, three, channel = "production", ...options
   html = replaceOnce(html, 'mm.t0 = t0; return mm;', 'mm.__playtestScene = window.__playtestConstructed; mm.t0 = t0; return mm;');
   html = replaceOnce(html, 'const ready = cur.ready.then(() => {',
     'const ready = cur.ready.then(() => { window.__playtestStable = {first, best, direct};');
+  if (options.workload === 'controls') {
+    // The controls fixture removes all traffic between encounters. Keep its native frame clock current.
+    html = replaceOnce(html, 'P.frame = () => { if (!P.cars.length) return;',
+      'P.frame = () => { if (!P.cars.length) { last = performance.now(); return; }');
+  }
   html = replaceOnce(html, 'C.enterCar = c =>', `C.playtestPose = (x,z,h,v) => {
     if (!car || veh !== "car") return false;
     Object.assign(car, {x,z,h,dir:h,v,steer:0}); sit(0); return true; }; C.enterCar = c =>`);
