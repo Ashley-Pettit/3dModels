@@ -11540,7 +11540,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
-        if (inv && m.addParts) invRoyalParade64(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
@@ -11561,6 +11560,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
+        if (inv && m.addParts) invRoyalParade64(T, m, BS.B.THREE);
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
