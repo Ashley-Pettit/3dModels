@@ -6,6 +6,7 @@ Pick the run that answers the question. The two technical runners arrive in sepa
 |---|---|---|
 | Can someone discover the controls, explore, or drive using what they see? | [Simulated playtesters and role briefs](personas/README.md) | The player's choices, expectations, outcome and pivotal frames |
 | Does a visual change cost frame time as the phone warms up? | [Matched A’Beckett and Cuttriss drive](performance/README.md) | Scene frame intervals, render rate, buffer size, route identity and temperatures |
+| How does high-speed player steering, braking and contact behave on the same inputs? | [High-speed drive with native controls](performance/README.md#high-speed-drive-with-native-controls) | Applied key schedule, actual trajectory, obstacle clearance, impact speeds and native frame times |
 | Does input freeze, release, or recover while content loads? | [Cold Auto upgrade and settled Norman Road imagery](input/README.md) | Actual overlap, both touch IDs, stick displacement, event delivery, frame gaps and release |
 | Did a shared input change affect the other towns or first GPS route? | [Existing three-town touch requirements](../../CLAUDE.md#explores-touch-sticks-dont-break-them) and [two-finger fixture](../sticks/two-finger.js) | Move with a second contact on the view and on Look, immediately and after 30 seconds; add a first-route check when GPS or loading changed |
 

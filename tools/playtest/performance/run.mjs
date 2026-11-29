@@ -6,9 +6,12 @@ import {parseArgs} from 'node:util';
 import {connect, debugJson, device, emulate, launchDesktop} from './browser.mjs';
 import {presentationSample, summarize, thermalSample} from './metrics.mjs';
 import {beginReplay, occupyUte, readiness, readReplay, weatherEpoch} from './replay.mjs';
+import {beginControls, controlChecks} from './controls.mjs';
 import {serveSite, sha256} from './site.mjs';
 
 const {values: options} = parseArgs({options: {
+  workload: {type: 'string', default: 'poses'}, 'frame-target': {type: 'string', default: '60'},
+  'stall-ms': {type: 'string', default: '0'},
   channel: {type: 'string', default: 'production'}, mode: {type: 'string', default: 'emulated'}, site: {type: 'string'}, out: {type: 'string'},
   label: {type: 'string'}, chrome: {type: 'string'}, adb: {type: 'string', default: 'adb'},
   three: {type: 'string'}, 'expect-host': {type: 'string'}, 'expect-model': {type: 'string'},
@@ -16,6 +19,8 @@ const {values: options} = parseArgs({options: {
 }});
 if (options.help) {
   console.log(`Usage: node run.mjs --mode emulated|physical --site BUILT_SITE --out RUN.json --label LABEL
+  --workload controls exercises the native driving controller with a pinned keyboard schedule.
+  --frame-target 30|60 and --stall-ms 0|90 select the controls test configuration.
   --channel production|beta selects the host, versioned renderer and map (default production).
   Emulated mode requires --chrome PATH (or an executable on PATH).
   Physical mode uses USB and --adb PATH (defaults to adb on PATH).
@@ -31,13 +36,25 @@ assert.ok(options.site && options.out && options.label, 'Supply --site, --out an
 assert.ok(physical || options.chrome, 'Emulation requires --chrome PATH');
 assert.ok(!physical || !options.smoke, '--smoke is emulated only');
 
-const source = await fs.readFile(new URL('inverloch-v44-traces.json', import.meta.url));
+const controls = options.workload === 'controls';
+const frameTarget = Number(options['frame-target']), stallMs = Number(options['stall-ms']);
+assert.ok(['controls', 'poses'].includes(options.workload), 'Unknown workload');
+assert.ok([30, 60].includes(frameTarget) && [0, 90].includes(stallMs), 'Invalid target or stall');
+assert.ok(controls ? !options.smoke : frameTarget === 60 && !stallMs, 'Invalid workload options');
+const source = await fs.readFile(new URL(controls ? 'high-speed-inputs.json' : 'inverloch-v44-traces.json', import.meta.url));
 const traceSha256 = sha256(source);
-assert.equal(traceSha256, 'd7bdf2112e9ed0ed273a87d0f48a6e7d53483b4f91c7b993250132c3895fd6dd', 'Original trace bytes changed');
+const expectedHash = controls ? '31cc62e71b994e1c799428bbd212d9daea3335b1015dc05f110f9fd018efd3db' :
+  'd7bdf2112e9ed0ed273a87d0f48a6e7d53483b4f91c7b993250132c3895fd6dd';
+assert.equal(traceSha256, expectedHash, 'Pinned workload bytes changed');
 const traces = JSON.parse(source);
 const segments = [];
 let end = 0, priorMetres = 0;
-for (let cycle = 1; cycle <= (options.smoke ? 1 : 3); cycle++) {
+if (controls) {
+  for (const phase of traces) {
+    segments.push({...phase, street: phase.name, cycle: 1, begin: end, end: end + phase.ms});
+    end += phase.ms;
+  }
+} else for (let cycle = 1; cycle <= (options.smoke ? 1 : 3); cycle++) {
   for (const [street, ms] of (options.smoke ? [['abeckett', 3000]] : [['abeckett', 40000], ['cuttriss', 17000]])) {
     const trace = traces[street];
     segments.push({street, cycle, begin: end, end: end + ms, trace, priorMetres});
@@ -47,7 +64,7 @@ for (let cycle = 1; cycle <= (options.smoke ? 1 : 3); cycle++) {
 }
 
 const report = {label: options.label, mode: options.mode, smoke: options.smoke ?? false, note: options.note,
-  status: 'setup', traceSha256, weatherEpoch, plan: segments.map(({trace, priorMetres, ...segment}) => segment),
+  status: 'setup', workload: options.workload, frameTarget, stallMs, traceSha256, weatherEpoch, plan: segments.map(({trace, priorMetres, ...segment}) => segment),
   pageErrors: [], sampleErrors: [], thermal: [], presentation: [], renders: [], rafs: [], progress: []};
 const output = path.resolve(options.out);
 await fs.mkdir(path.dirname(output), {recursive: true});
@@ -70,7 +87,7 @@ async function sample(name, getter) {
 }
 
 try {
-  hosted = await serveSite(options);
+  hosted = await serveSite({...options, frameTarget});
   report.hashes = hosted.hashes;
   if (phone) {
     const endpoint = 'tcp:' + hosted.port;
@@ -122,10 +139,19 @@ try {
   assert.ok(hosted.requests.some(request => request.path === hosted.expectedModelRequest && request.method === 'GET' && request.status === 200),
     `Expected versioned native model was never requested: ${hosted.expectedModelRequest}`);
   if (phone) await sample('presentation', presentationSample);
-  report.state = await page.evaluate(occupyUte, {first: segments[0].trace[0], physical});
+  report.state = await page.evaluate(occupyUte, {first: controls ? segments[0].start : segments[0].trace[0], physical, frameTarget});
   assert.equal(report.state.reducedMotion, false, 'Replay requires full motion');
   await delay(1800, undefined, {signal: signal.signal});
-  report.timing = await page.evaluate(beginReplay, {segments, clock: weatherEpoch, key: report.state.key});
+  if (controls) {
+    // Native traffic starts four seconds after the town, independently of model readiness.
+    const deadline = Date.now() + 20000;
+    while (!await page.evaluate(() => window.__playtestHost.town.traffic?.cars?.length > 0)) {
+      assert.ok(Date.now() < deadline, 'Native traffic failed to start');
+      await delay(250, undefined, {signal: signal.signal});
+    }
+  }
+  report.timing = await page.evaluate(controls ? beginControls : beginReplay,
+    {segments, clock: weatherEpoch, key: report.state.key, frameTarget, stallMs});
   report.status = 'running';
   await save();
   console.log(`${report.label} started ${report.timing.durationMs / 1000}s, ${report.state.gpu}, ${report.state.quality}/${report.state.frameTarget}`);
@@ -148,11 +174,14 @@ try {
     }
     if (current.end !== null) {
       report.end = current.end;
-      report.summary = summarize(report);
       if (current.error) throw Error(current.error);
+      report.summary = summarize(report);
       assert.equal(report.end, report.timing.durationMs, 'Replay ended early');
       assert.ok(report.summary.segments.every(segment => segment.renderCount > 0), 'Missing native scene samples in a street window');
-      if (!options.smoke) assert.ok(Math.abs(report.summary.replayedMetres - priorMetres) < 1, 'Replay distance mismatch');
+      if (controls) {
+        report.controlChecks = controlChecks(report);
+        assert.ok(report.controlChecks.every(result => result.passed), 'One or more high-speed cases missed the intended workload');
+      } else if (!options.smoke) assert.ok(Math.abs(report.summary.replayedMetres - priorMetres) < 1, 'Replay distance mismatch');
       assert.equal(report.pageErrors.length, 0, 'Chrome reported page exceptions');
       report.status = 'complete';
       break;
