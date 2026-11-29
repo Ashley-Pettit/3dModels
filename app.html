@@ -11332,6 +11332,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63552714, lon: 145.70541690, r: 0.16 }); // 20 Hobson Place: superseded generated house slot 4831.
     if (inv) clearLatLon.push({ lat: -38.63195309, lon: 145.70923558, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete house in slot 5883.
     if (inv) clearLatLon.push({ lat: -38.63192606, lon: 145.70903172, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete tree in slot 35666.
+    if (inv) clearLatLon.push({ lat: -38.645039925, lon: 145.696099894, r: 0.16 }); // 24 Acacia Court: replace v52 house 5702.
+    if (inv) clearLatLon.push({ lat: -38.645091723, lon: 145.696266423, r: 0.16 }); // 24 Acacia Court: replace v52 house 5703.
     if (inv) clearLatLon.push({ lat: -38.64505119, lon: 145.69694977, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4104.
     if (inv) clearLatLon.push({ lat: -38.64520433, lon: 145.69699570, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4105.
     // 13 Tower Street: the principal roof encloses the seeded tree position.
@@ -11518,6 +11520,7 @@ const handle = async (m, post) => {
           if (m.addParts) invGlendalePlace26(T, m, BS.B.THREE);
           if (m.addParts) invSomersetPlace8(T, m, BS.B.THREE);
         }
+        if (inv && m.addParts) invAcaciaCourt24(T, m, BS.B.THREE);
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
@@ -22427,6 +22430,93 @@ const handle = async (m, post) => {
   const streetsPref = () => { try { return localStorage.getItem(STREETS_KEY) === "1"; } catch { return false; } };  // off to start with (Ash, 14 November 2026: "Names start off")
   const streetsSave = on => { try { localStorage.setItem(STREETS_KEY, on ? "1" : "0"); } catch {} };
   // 23 Acacia Court. The main cream roof and walls share one vertex-coloured batch.
+  // 24 Acacia Court. The dark compound roof sits above the existing lane.
+  function invAcaciaCourt24(T, model, THREE) {
+    const [x0,z0,cos,sin] = [-2948,898,0.8829475929,-0.4694715628];
+    const walls = [[-6.82,-8.63],[-6.82,-2.88],[-13.1,-2.88],[-13.1,6.42],[14.06,6.42],[14.06,-2.5222],[11.0579,-4.65],[1.14,-4.65],[1.14,-8.63]];
+    const eaves = [[-7.49,-9.3],[-7.49,-3.55],[-13.77,-3.55],[-13.77,7.09],[0.72,7.09],[14.73,7.09],[14.73,-2.8686],[11.2712,-5.32],[1.81,-5.32],[1.81,-9.3]];
+    const fasciaLifts = [0,0,0,0,0,0,0,0,0,0];
+    const roofFaces = [
+      [0,[-13.77,7.09,0.0],[-13.77,-3.55,0.0],[-8.45,1.77,1.3832]],
+      [1,[9.41,1.77,1.3832],[14.3312,-3.1512,0.1037],[14.73,0.0,0.0]],
+      [1,[9.41,1.77,1.3832],[14.73,0.0,0.0],[14.73,7.09,0.0]],
+      [1,[14.73,-2.8686,0.0],[14.73,0.0,0.0],[14.3312,-3.1512,0.1037]],
+      [2,[-13.77,-3.55,0.0],[-7.49,-3.55,0.0],[-8.45,1.77,1.3832]],
+      [2,[-8.45,1.77,1.3832],[-7.49,-3.55,0.0],[-5.4146,-1.0754,0.6434]],
+      [2,[-8.45,1.77,1.3832],[-5.4146,-1.0754,0.6434],[-0.2654,-1.0754,0.6434]],
+      [2,[-8.45,1.77,1.3832],[-0.2654,-1.0754,0.6434],[6.4833,1.3267,1.2679]],
+      [2,[-8.45,1.77,1.3832],[6.4833,1.3267,1.2679],[9.41,1.77,1.3832]],
+      [2,[9.41,1.77,1.3832],[6.4833,1.3267,1.2679],[8.9667,1.3267,1.2679]],
+      [2,[9.41,1.77,1.3832],[8.9667,1.3267,1.2679],[14.2918,-3.1792,0.0964]],
+      [2,[9.41,1.77,1.3832],[14.2918,-3.1792,0.0964],[14.3312,-3.1512,0.1037]],
+      [2,[-0.2654,-1.0754,0.6434],[1.3575,-3.0105,0.1403],[6.4833,1.3267,1.2679]],
+      [3,[-13.77,7.09,0.0],[-8.45,1.77,1.3832],[0.72,7.09,0.0]],
+      [3,[0.72,7.09,0.0],[9.41,1.77,1.3832],[14.73,7.09,0.0]],
+      [3,[9.41,1.77,1.3832],[0.72,7.09,0.0],[-8.45,1.77,1.3832]],
+      [0,[1.3575,-3.0105,0.1403],[1.3575,-4.6825,0.1403],[6.925,0.885,1.3651]],
+      [0,[1.3575,-3.0105,0.1403],[6.925,0.885,1.3651],[6.4833,1.3267,1.2679]],
+      [1,[8.525,0.885,1.3651],[13.2954,-3.8854,0.3156],[8.9667,1.3267,1.2679]],
+      [1,[8.9667,1.3267,1.2679],[13.2954,-3.8854,0.3156],[14.2918,-3.1792,0.0964]],
+      [2,[1.3575,-4.6825,0.1403],[1.81,-5.32,0.0],[6.925,0.885,1.3651]],
+      [2,[6.925,0.885,1.3651],[1.81,-5.32,0.0],[11.2712,-5.32,0.0]],
+      [2,[6.925,0.885,1.3651],[11.2712,-5.32,0.0],[8.525,0.885,1.3651]],
+      [2,[8.525,0.885,1.3651],[11.2712,-5.32,0.0],[13.2954,-3.8854,0.3156]],
+      [3,[8.525,0.885,1.3651],[8.9667,1.3267,1.2679],[6.925,0.885,1.3651]],
+      [3,[6.925,0.885,1.3651],[8.9667,1.3267,1.2679],[6.4833,1.3267,1.2679]],
+      [0,[-5.4146,-1.0754,0.6434],[-7.49,-3.55,0.0],[-2.84,-3.65,1.4415]],
+      [0,[-2.84,-3.65,1.4415],[-7.49,-3.55,0.0],[-2.84,-4.65,1.4415]],
+      [0,[-7.49,-9.3,0.0],[-2.84,-4.65,1.4415],[-7.49,-3.55,0.0]],
+      [1,[-2.84,-3.65,1.4415],[-2.84,-4.65,1.4415],[1.3575,-4.6825,0.1403]],
+      [1,[-2.84,-3.65,1.4415],[1.3575,-4.6825,0.1403],[1.3575,-3.0105,0.1403]],
+      [1,[-2.84,-3.65,1.4415],[1.3575,-3.0105,0.1403],[-0.2654,-1.0754,0.6434]],
+      [1,[1.81,-9.3,0.0],[1.81,-5.32,0.0],[-2.84,-4.65,1.4415]],
+      [1,[-2.84,-4.65,1.4415],[1.81,-5.32,0.0],[1.3575,-4.6825,0.1403]],
+      [2,[-7.49,-9.3,0.0],[1.81,-9.3,0.0],[-2.84,-4.65,1.4415]],
+      [3,[-5.4146,-1.0754,0.6434],[-2.84,-3.65,1.4415],[-0.2654,-1.0754,0.6434]]
+    ];
+    const offset = ([u,v]) => [u*cos-v*sin,u*sin+v*cos];
+    const world = p => { const [x,z] = offset(p); return [x+x0,z+z0]; };
+    const ground = p => model.groundAt(...world(p));
+    const vertex = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const wallTop = Math.max(...walls.map(ground)) + 2.65;
+    const positions = [], colors = [];
+    const masonry = new THREE.Color(0xada8a0), fascia = new THREE.Color(0x747875);
+    const roofPaint = [0x50595d,0x596367,0x616c6e,0x555b60].map(hex => new THREE.Color(hex));
+    const triangle = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const flat = (a,b,c,tint) => {
+      const up = (b[2]-a[2])*(c[0]-a[0]) - (b[0]-a[0])*(c[2]-a[2]);
+      if (up < 0) triangle(a,c,b,tint);
+      else triangle(a,b,c,tint);
+    };
+    const band = (a,b,yA,yB,top,tint) => {
+      const lowA=vertex(a,yA), lowB=vertex(b,yB), highA=vertex(a,top), highB=vertex(b,top);
+      triangle(lowA,lowB,highB,tint); triangle(lowA,highB,highA,tint);
+    };
+    for (let i=0; i<walls.length; i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      const segments=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/4);
+      const at = j => [a[0]+(b[0]-a[0])*j/segments,a[1]+(b[1]-a[1])*j/segments];
+      for (let j=0; j<segments; j++) {
+        const p=at(j), q=at(j+1);
+        band(p,q,ground(p)-.12,ground(q)-.12,wallTop,masonry);
+      }
+    }
+    for (let i=0; i<eaves.length; i++) {
+      const next=(i+1)%eaves.length, a=eaves[i], b=eaves[next];
+      const lowA=vertex(a,wallTop-.13), lowB=vertex(b,wallTop-.13);
+      const topA=vertex(a,wallTop+fasciaLifts[i]), topB=vertex(b,wallTop+fasciaLifts[next]);
+      triangle(lowA,lowB,topB,fascia); triangle(lowA,topB,topA,fascia);
+    }
+    const roofVertex = ([u,v,y]) => vertex([u,v],wallTop+y);
+    for (const [tone,a,b,c] of roofFaces) flat(roofVertex(a),roofVertex(b),roofVertex(c),roofPaint[tone]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      color:[1,1,1], roughness:.82, doubleSide:true, matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] }]);
+  }
+
   function invAcaciaCourt23(town, model, THREE) {
     const walls = [[-2937.2,944.6], [-2939.9,945.4], [-2942.0,939.4], [-2944.5,926.7],
       [-2931.5,923.3], [-2930.5,927.4], [-2932.7,929.4], [-2933.8,929.7],
