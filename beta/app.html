@@ -30635,16 +30635,17 @@ const handle = async (m, post) => {
             bump = Math.abs(car.v); car.v = 0; }
           const free = (x, z, h) => civicStep(x, z, h) && inside(x, z) && (fits(SHAPE, x, z, h) || !fits(SHAPE, car.x, car.z, car.h));  // (a car parked inside a building's outline can still drive out)
           if (free(x, z, h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
-          // Glancing off something, not stopping dead: the same step turned 15 to 60 degrees either way, a little shorter, and the car
-          // carries on along the wall, pole or kerb with most of its speed, nosing round to follow it. Only head-on does it stop.
-          // (Ash, 29 November 2026: "Look into collision, I keep getting stuck in places, I struggle to get around objects")
+          // Glancing off something, not stopping dead: the same step turned 15 to 45 degrees either way, a little shorter, and the car
+          // scrapes along the wall, pole or kerb, losing speed, with only a slight turn of the nose. Steeper than that, it stops.
+          // (Ash, 29 November 2026: "Look into collision, I keep getting stuck in places, I struggle to get around objects";
+          // then "The new bouncing off walls is nice but can you dial it down a fair bit": was up to 60 degrees, nose 0.35, speed kept up to 97% a step.)
           const L = Math.hypot(x - car.x, z - car.z); let went = false;
-          if (L > 1e-4 && !car.flip) for (const a of [0.26, -0.26, 0.52, -0.52, 0.79, -0.79, 1.05, -1.05]) {
+          if (L > 1e-4 && !car.flip) for (const a of [0.26, -0.26, 0.52, -0.52, 0.79, -0.79]) {
             const dd = d + (car.v >= 0 ? a : -a), k = Math.cos(a), x2 = car.x + Math.sin(dd) * car.v * st * k, z2 = car.z + Math.cos(dd) * car.v * st * k;
-            const h2 = car.h + wrap(dd - d) * 0.35 + wrap(h - car.h);  // (nosing round to follow it)
+            const h2 = car.h + wrap(dd - d) * 0.1 + wrap(h - car.h);  // (just a touch of nosing round)
             if (trafficTravel(x2, z2, h2) < 1) continue;
             const hh = free(x2, z2, h2) ? h2 : free(x2, z2, car.h) ? car.h : null; if (hh == null) continue;
-            car.x = x2; car.z = z2; car.h = hh; car.dir = dd; car.v *= 0.97 * k + 0.03; if (Math.abs(a) > 0.6) bump = Math.max(bump, Math.abs(car.v) * 0.3); went = true; break; }
+            car.x = x2; car.z = z2; car.h = hh; car.dir = dd; car.v *= 0.95 * k + 0.04; if (Math.abs(a) > 0.4) bump = Math.max(bump, Math.abs(car.v) * 0.3); went = true; break; }
           if (went) continue;
           bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
         if (bump > 1.5) snd.thud(Math.min(1.6, 0.4 + bump / 14));
