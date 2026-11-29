@@ -11212,6 +11212,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63319849, lon: 145.7158795, r: 0.16 }); // 49 Cashin Street: retire overlapping stock 791.
     if (inv) clearLatLon.push({ lat: -38.63317146, lon: 145.71596277, r: 0.16 }); // 49 Cashin Street: retire overlapping stock 36978.
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
+    if (inv) clearLatLon.push({ lat: -38.627660625, lon: 145.734102926, r: 0.16 }); // 22 Tower Street: the generated shed overlaps the main house.
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.
     if (inv) clearLatLon.push({ lat: -38.63045095, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1838.
@@ -11500,6 +11501,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
+        if (inv && m.addParts) invTowerStreet22(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue113115(T, m, BS.B.THREE);
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
@@ -21715,6 +21717,56 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0, floor, z0).elements }]);
     const grid = town.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
     grid.polygon(walls);
+  }
+
+  // 22 Tower Street. Keep the known main shell and its planted approach.
+  function invTowerStreet22(T, model, THREE) {
+    const [originX, originZ] = [361.46,-1041.24];
+    const eaves = [[-4.614,-9.269],[4.959,-9.094],[4.619,9.276],[-4.953,9.101]];
+    const walls = [[-4.074,-8.709],[4.398,-8.554],[4.079,8.716],[-4.393,8.561]];
+    const world = ([x,z]) => [originX + x, originZ + z];
+    const ground = walls.map(p => model.groundAt(...world(p)));
+    const eaveHeight = Math.max(...ground) + 2.78;
+    const roofRise = 1.68, roofThickness = .11, overhang = .55;
+    const roofSpan = Math.hypot(eaves[1][0] - eaves[0][0], eaves[1][1] - eaves[0][1]);
+    const wallTop = eaveHeight + roofRise * (2 * overhang / roofSpan) - roofThickness;
+    const at = ([x,z],y) => [x,y,z];
+    const midpoint = (a,b) => [(a[0] + b[0]) / 2,(a[1] + b[1]) / 2];
+    const [nw,ne,se,sw] = eaves;
+    const [wnw,wne,wse,wsw] = walls;
+    const north = midpoint(nw,ne), south = midpoint(sw,se);
+    const wallNorth = midpoint(wnw,wne), wallSouth = midpoint(wsw,wse);
+    const peak = eaveHeight + roofRise;
+    const wallPeak = peak - roofThickness;
+    const siding = new THREE.Color(0xb7a790), metal = new THREE.Color(0xbab2a4);
+    const trim = new THREE.Color(0x9d9180);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+
+    walls.forEach((p,i) => {
+      const next = (i + 1) % walls.length, q = walls[next];
+      quad(at(p,ground[i] - .14),at(q,ground[next] - .14),at(q,wallTop),at(p,wallTop),siding);
+    });
+    tri(at(wnw,wallTop),at(wallNorth,wallPeak),at(wne,wallTop),siding);
+    tri(at(wse,wallTop),at(wallSouth,wallPeak),at(wsw,wallTop),siding);
+    quad(at(nw,eaveHeight),at(sw,eaveHeight),at(south,peak),at(north,peak),metal);
+    quad(at(north,peak),at(south,peak),at(se,eaveHeight),at(ne,eaveHeight),metal);
+
+    const fascia = [[nw,eaveHeight],[north,peak],[ne,eaveHeight],[se,eaveHeight],[south,peak],[sw,eaveHeight]];
+    const soffit = [[wnw,wallTop],[wallNorth,wallPeak],[wne,wallTop],[wse,wallTop],[wallSouth,wallPeak],[wsw,wallTop]];
+    fascia.forEach(([p,y],i) => {
+      const j = (i + 1) % fascia.length;
+      const [q,nextHeight] = fascia[j], [inner,top] = soffit[i], [next,nextTop] = soffit[j];
+      quad(at(p,y),at(q,nextHeight),at(q,nextHeight - roofThickness),at(p,y - roofThickness),trim);
+      quad(at(p,y - roofThickness),at(q,nextHeight - roofThickness),at(next,nextTop),at(inner,top),trim);
+    });
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(originX,0,originZ).elements, roughness:.92, doubleSide:true }]);
+    (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false)).polygon(walls.map(world));
   }
 
   // 25 Glendale Court. Keep the covered rear recess outside the enclosed core.
