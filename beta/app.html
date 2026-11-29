@@ -11344,6 +11344,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64533720, lon: 145.69676601, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4107.
     if (inv) clearLatLon.push({ lat: -38.64520207, lon: 145.69660809, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42447.
     if (inv) clearLatLon.push({ lat: -38.64528090, lon: 145.69667413, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42488.
+    if (inv) clearLatLon.push({ lat: -38.633752501, lon: 145.722557883, r: 0.16 }); // 5 Howsam Place: replace the displaced forecourt house.
+    if (inv) clearLatLon.push({ lat: -38.633871861, lon: 145.722537785, r: 0.16 }); // 5 Howsam Place: clear the seeded tree inside the verified roof.
     if (inv) clearLatLon.push({ lat: -38.64532143, lon: 145.70003629, r: 0.16 }); // 48 Lohr Avenue: roof replaces seed 42500.
     if (inv) clearLatLon.push({ lat: -38.64534396, lon: 145.70011669, r: 0.16 }); // 48 Lohr Avenue: roof replaces seed 42501.
     if (inv) clearLatLon.push({ lat: -38.63375701, lon: 145.70490295, r: 0.16 }); // 9 Dalmont Bay Court: seeded trunk 37542 beneath the main roof.
@@ -11529,6 +11531,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
+        if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
@@ -23267,6 +23270,98 @@ const handle = async (m, post) => {
     note(performance.getEntriesByType("resource")); try { new PerformanceObserver(note).observe({ type: "resource", buffered: true }); } catch {} };
   const townAsset = (cfg, f) => BS.assetSeen?.get(new URL(cfg.assets + f, document.baseURI).pathname) || cfg.assets + f;
   // 7 Cook Close. The cream render, low tiled hips and approach-facing accents share one mesh.
+  // 5 Howsam Place. A long pale gable and low entrance deck at the rear of the lot.
+  function invHowsamPlace5(T, model, THREE) {
+    const [x0,z0,cos,sin] = [-661.914462988,-350.804109266,0.912138129,0.409882951];
+    const walls = [[17.65,-9.37],[2.82,-9.37],[2.82,-1.33],[17.65,-1.33]];
+    const roofFaces = [
+      [[2.37,-9.82,0.0],[2.37,-5.35,1.2963],[18.1,-5.35,1.2963]],
+      [[18.1,-5.35,1.2963],[18.1,-9.82,0.0],[2.37,-9.82,0.0]],
+      [[18.1,-0.88,0.0],[18.1,-5.35,1.2963],[2.37,-5.35,1.2963]],
+      [[2.37,-5.35,1.2963],[2.37,-0.88,0.0],[18.1,-0.88,0.0]]];
+    const soffitFaces = [
+      [[2.37,-5.35,1.2963],[2.82,-5.35,1.2963],[2.82,-9.37,0.1305]],
+      [[17.65,-9.37,0.1305],[17.65,-5.35,1.2963],[18.1,-5.35,1.2963]],
+      [[2.37,-9.82,0.0],[2.37,-5.35,1.2963],[2.82,-9.37,0.1305]],
+      [[17.65,-9.37,0.1305],[18.1,-5.35,1.2963],[18.1,-9.82,0.0]],
+      [[18.1,-9.82,0.0],[2.37,-9.82,0.0],[2.82,-9.37,0.1305]],
+      [[2.82,-9.37,0.1305],[17.65,-9.37,0.1305],[18.1,-9.82,0.0]],
+      [[18.1,-5.35,1.2963],[17.65,-5.35,1.2963],[17.65,-1.33,0.1305]],
+      [[2.82,-1.33,0.1305],[2.82,-5.35,1.2963],[2.37,-5.35,1.2963]],
+      [[18.1,-0.88,0.0],[18.1,-5.35,1.2963],[17.65,-1.33,0.1305]],
+      [[2.82,-1.33,0.1305],[2.37,-5.35,1.2963],[2.37,-0.88,0.0]],
+      [[2.37,-0.88,0.0],[18.1,-0.88,0.0],[17.65,-1.33,0.1305]],
+      [[17.65,-1.33,0.1305],[2.82,-1.33,0.1305],[2.37,-0.88,0.0]]];
+    const fasciaProfiles = [
+      [[18.1,-9.82,0.0],[18.1,-5.35,1.2963],[18.1,-0.88,0.0]],
+      [[18.1,-0.88,0.0],[2.37,-0.88,0.0]],
+      [[2.37,-0.88,0.0],[2.37,-5.35,1.2963],[2.37,-9.82,0.0]],
+      [[2.37,-9.82,0.0],[18.1,-9.82,0.0]]];
+    const wallProfiles = [
+      [[17.65,-9.37,0.1305],[2.82,-9.37,0.1305]],
+      [[2.82,-9.37,0.1305],[2.82,-5.35,1.2963],[2.82,-1.33,0.1305]],
+      [[2.82,-1.33,0.1305],[17.65,-1.33,0.1305]],
+      [[17.65,-1.33,0.1305],[17.65,-5.35,1.2963],[17.65,-9.37,0.1305]]];
+    const offset = ([u,v]) => [u*cos - v*sin,u*sin + v*cos];
+    const world = p => { const [x,z] = offset(p); return [x0 + x,z0 + z]; };
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const floor = p => model.groundAt(...world(p));
+    const base = Math.max(...walls.map(floor)), top = base + 2.43, rim = .13;
+    const brick = new THREE.Color(0x826c5f), steel = new THREE.Color(0xcbc7b5);
+    const trim = new THREE.Color(0xc6c1b2), fascia = new THREE.Color(0xa9a597);
+    const shade = new THREE.Color(0x99917e), glass = new THREE.Color(0x55636a);
+    const doorway = new THREE.Color(0x635548);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    for (const profile of wallProfiles) {
+      for (let i = 1; i < profile.length; i++) {
+        const a = profile[i - 1], b = profile[i];
+        quad(point(a,floor(a) - .10),point(b,floor(b) - .10),
+          point(b,top + b[2] - rim),point(a,top + a[2] - rim),brick);
+      }
+    }
+    for (const face of roofFaces) tri(...face.map(p => point(p,top + p[2])),steel);
+    for (const face of soffitFaces) tri(...face.map(p => point(p,top + p[2] - rim)),shade);
+    for (const profile of fasciaProfiles) {
+      for (let i = 1; i < profile.length; i++) {
+        const a = profile[i - 1], b = profile[i];
+        quad(point(a,top + a[2] - rim),point(b,top + b[2] - rim),
+          point(b,top + b[2]),point(a,top + a[2]),fascia);
+      }
+    }
+
+    const front = (u0,u1,y0,y1,v,tint) => quad(point([u0,v],base+y0),point([u1,v],base+y0),
+      point([u1,v],base+y1),point([u0,v],base+y1),tint);
+    for (const [left,right,low] of [[4.46,6.31,.43],[8.02,9.83,.45],[10.70,11.93,.37],[13.70,14.93,.39],[15.54,17.02,.40]]) {
+      const middle = (left + right)/2;
+      front(left,right,low,2.16,-9.386,trim);
+      front(left + .061,right - .061,low + .07,2.09,-9.398,glass);
+      front(middle - .023,middle + .023,low + .07,2.09,-9.41,trim);
+    }
+    front(12.31,13.22,.04,2.16,-9.387,trim);
+    front(12.40,13.13,.10,2.10,-9.399,doorway);
+    const deck = [[17.54,-11.78],[17.54,-9.37],[12.0,-9.37],[12.0,-11.78]], deckTop = base + .105;
+    const boards = [new THREE.Color(0xa38b6c),new THREE.Color(0x978061)];
+    const [outsideEast, insideEast, , outsideWest] = deck;
+    for (let i = 0; i < 5; i++) {
+      const v0 = outsideWest[1] + (insideEast[1] - outsideWest[1])*i/5;
+      const v1 = outsideWest[1] + (insideEast[1] - outsideWest[1])*(i + 1)/5;
+      quad(point([outsideWest[0],v0],deckTop),point([outsideWest[0],v1],deckTop),
+        point([outsideEast[0],v1],deckTop),point([outsideEast[0],v0],deckTop),boards[i%2]);
+    }
+    deck.forEach((a,i) => {
+      const b = deck[(i + 1) % deck.length];
+      quad(point(a,floor(a) - .03),point(b,floor(b) - .03),point(b,deckTop),point(a,deckTop),boards[1]);
+    });
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements, roughness:.9, doubleSide:true }]);
+    (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false)).polygon(walls.map(world));
+  }
+
   function invCookClose7(town, model, THREE) {
     const x0 = -1917.203, z0 = 82.042, eave = 2.60;
     const outline = [[4.113,6.328], [-3.657,6.128], [-4.087,-5.282], [-1.927,-7.192], [2.573,-6.302], [4.423,0.988]];
