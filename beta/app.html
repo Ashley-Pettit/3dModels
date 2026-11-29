@@ -11379,6 +11379,9 @@ const handle = async (m, post) => {
     const glade = inv ? import(new URL("glade-soundshell.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
+    if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
+    if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
+    if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
     // 5 McGregor Court: remove only the generated trunks under the main roof.
     if (inv) for (const [lat, lon] of [
       [-38.64311214, 145.70796364],
@@ -11467,6 +11470,7 @@ const handle = async (m, post) => {
           if (m.addParts) invLavenderHouse(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace20(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
+          if (m.addParts) invStanleyCourt19(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
@@ -22453,6 +22457,73 @@ const handle = async (m, post) => {
   }
 
   // 4 Hobson Place. The olive hip and east approach follow the dated aerial.
+  // 19 Stanley Court. The garage apron approaches on the east side.
+  function invStanleyCourt19(T, model, THREE) {
+    const [originX,originZ] = [1075,-1070];
+    const walls = [[-8.79,11.182],[5.827,13.356],[9.04,-2.189],[4.876,-4.789],[4.199,-10.188],[-5.466,-11.703]];
+    const eaves = [[-9.413,11.645],[6.26,13.976],[9.656,-2.453],[5.389,-5.117],[4.693,-10.668],[-5.93,-12.333]];
+    const ridgeFaces = [[[-3.0,-5.5,1.25],[-5.93,-12.333,0],[-9.413,11.645,0]],[[-1.45,4.4,1.48],[-3.0,-5.5,1.25],[-9.413,11.645,0]],[[6.26,13.976,0],[-1.45,4.4,1.48],[-9.413,11.645,0]],[[5.0,2.8,1.07],[-1.45,4.4,1.48],[6.26,13.976,0]],[[9.656,-2.453,0],[5.0,2.8,1.07],[6.26,13.976,0]],[[5.389,-5.117,0],[5.0,2.8,1.07],[9.656,-2.453,0]],[[-3.0,-5.5,1.25],[5.389,-5.117,0],[4.693,-10.668,0]],[[-5.93,-12.333,0],[-3.0,-5.5,1.25],[4.693,-10.668,0]],[[5.0,2.8,1.07],[5.389,-5.117,0],[-3.0,-5.5,1.25]],[[-1.45,4.4,1.48],[5.0,2.8,1.07],[-3.0,-5.5,1.25]]];
+    const world = ([x,z]) => [x+originX,z+originZ];
+    const grade = ([x,z]) => model.groundAt(...world([x,z]));
+    const floor = Math.max(...walls.map(grade))+.045;
+    const top = 2.73;
+    const pale = new THREE.Color(0xc9c4b1), trim = new THREE.Color(0x8e8981);
+    const charcoal = new THREE.Color(0x494c51), glass = new THREE.Color(0x424d51);
+    const positions = [], colors = [];
+    const point = ([x,z],y) => [x,y,z];
+    const triangle = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { triangle(a,b,c,tint); triangle(a,c,d,tint); };
+    walls.forEach((a,i) => {
+      const j = (i+1)%walls.length;
+      const b = walls[j], ea = eaves[i], eb = eaves[j];
+      quad(point(a,grade(a)-floor-.12),point(b,grade(b)-floor-.12),point(b,top-.09),point(a,top-.09),pale);
+      quad(point(a,top-.09),point(ea,top-.09),point(eb,top-.09),point(b,top-.09),trim);
+      quad(point(ea,top-.09),point(eb,top-.09),point(eb,top),point(ea,top),charcoal);
+    });
+    for (const face of ridgeFaces) {
+      const [a,b,c] = face.map(([x,z,h])=>[x,top+h,z]);
+      triangle(a,b,c,charcoal);
+    }
+
+    const [west,east] = [walls[0],walls[1]];
+    const dx=east[0]-west[0], dz=east[1]-west[1], width=Math.hypot(dx,dz);
+    const at=(f,y,offset)=>[west[0]+dx*f-dz*offset/width,y,west[1]+dz*f+dx*offset/width];
+    const panel=(a,b,low,high,offset,tint)=>quad(at(a,low,offset),at(b,low,offset),at(b,high,offset),at(a,high,offset),tint);
+    panel(.63,.975,.02,2.34,.025,trim);
+    panel(.65,.955,.035,2.19,.032,charcoal);
+    panel(.12,.27,.56,2.10,.025,trim);
+    panel(.135,.255,.62,2.04,.032,glass);
+    const archCenter=.37, archWidth=.083, spring=1.88;
+    panel(.31,.43,.05,spring,.026,trim);
+    for(let i=0;i<6;i++) {
+      const a=i*Math.PI/6, b=(i+1)*Math.PI/6;
+      triangle(at(archCenter,spring,.027),at(archCenter+Math.cos(a)*archWidth,spring+Math.sin(a)*.33,.027),
+        at(archCenter+Math.cos(b)*archWidth,spring+Math.sin(b)*.33,.027),trim);
+    }
+    panel(.335,.405,.06,1.81,.033,glass);
+
+    const apron = [[1076.1,-1057.45],[1081.04,-1056.65],[1080.76,-1042.46],[1075.78,-1042.86]];
+    const pavement=[], pavingColors=[], concrete=new THREE.Color(0xb6b2a5);
+    const edge=([x0,z0],[x1,z1],t)=>[x0+(x1-x0)*t,.035,z0+(z1-z0)*t];
+    for(let i=0;i<8;i++) {
+      const a=edge(apron[0],apron[3],i/8), b=edge(apron[1],apron[2],i/8);
+      const c=edge(apron[1],apron[2],(i+1)/8), d=edge(apron[0],apron[3],(i+1)/8);
+      pavement.push(...a,...d,...c,...a,...c,...b);
+      for(let j=0;j<6;j++) pavingColors.push(concrete.r,concrete.g,concrete.b);
+    }
+    model.addParts([
+      { positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.9,
+        matrix:new THREE.Matrix4().makeTranslation(originX,floor,originZ).elements },
+      { positions:new Float32Array(pavement),colors:new Float32Array(pavingColors),roughness:.93,onGround:true,
+        matrix:new THREE.Matrix4().elements },
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+  }
+
   function invHobsonPlace4(T, model, THREE) {
     const shell = [[-2030.8,-215.77],[-2029.56,-215.7],[-2024.55,-215.06],[-2025.39,-199.93],[-2044.33,-200.98],[-2043.74,-211.49],[-2031.08,-210.78]];
     const coveredBay = [[-2024.763,-211.216],[-2028.857,-211.443],[-2029.159,-206.002],[-2025.066,-205.774]];
