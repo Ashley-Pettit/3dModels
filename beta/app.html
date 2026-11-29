@@ -11309,6 +11309,10 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62805699, lon: 145.75027345, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5023.
     if (inv) clearLatLon.push({ lat: -38.62789259, lon: 145.75030791, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5024.
     if (inv) clearLatLon.push({ lat: -38.63552714, lon: 145.70541690, r: 0.16 }); // 20 Hobson Place: superseded generated house slot 4831.
+    if (inv) clearLatLon.push({ lat: -38.635416788, lon: 145.706450524, r: 0.16 }); // 6–8 Hobson Place: generated shell 3735.
+    if (inv) clearLatLon.push({ lat: -38.635279411, lon: 145.706496463, r: 0.16 }); // 6–8 Hobson Place: generated shell 3736.
+    if (inv) clearLatLon.push({ lat: -38.635434805, lon: 145.706642893, r: 0.16 }); // 6–8 Hobson Place: generated shell 3738.
+    if (inv) clearLatLon.push({ lat: -38.635277159, lon: 145.706651507, r: 0.16 }); // 6–8 Hobson Place: generated shell 3743.
     if (inv) clearLatLon.push({ lat: -38.63195309, lon: 145.70923558, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete house in slot 5883.
     if (inv) clearLatLon.push({ lat: -38.63192606, lon: 145.70903172, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete tree in slot 35666.
     if (inv) clearLatLon.push({ lat: -38.64505119, lon: 145.69694977, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4104.
@@ -11467,6 +11471,7 @@ const handle = async (m, post) => {
           if (m.addParts) invLavenderHouse(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace20(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
+          if (m.addParts) invHobsonPlace6And8(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
@@ -19942,6 +19947,105 @@ const handle = async (m, post) => {
   }
 
   // 109 Bayview Avenue: the confirmed low roof steps back in three connected sections.
+  function invHobsonPlace6And8(T, model, THREE) {
+    const main6 = {"walls": [[-2035.8, -190.94], [-2047.12, -191.47], [-2047.51, -183.22], [-2029.44, -182.37], [-2029.25, -186.21], [-2036.01, -186.53]], "eaves": [[-2035.49, -191.22], [-2047.41, -191.78], [-2047.83, -182.93], [-2029.15, -182.06], [-2028.94, -186.49], [-2035.7, -186.81]]};
+    const shed6 = {"walls": [[-2055.3, -195.71], [-2050.32, -194.81], [-2049.41, -199.8], [-2054.4, -200.69]], "eaves": [[-2055.48, -195.59], [-2050.2, -194.64], [-2049.24, -199.92], [-2054.52, -200.87]]};
+    const main8 = {"walls": [[-2049.77, -178.73], [-2051.49, -167.96], [-2032.24, -164.92], [-2030.52, -175.68]], "eaves": [[-2050.02, -179.07], [-2051.83, -167.71], [-2031.99, -164.57], [-2030.18, -175.93]]};
+    const canopy = [[-2032.4, -197.27], [-2033.08, -191.5], [-2026.94, -190.83], [-2026.16, -196.8]];
+    const posts = [[-2031.85, -196.64], [-2032.4, -192.01], [-2026.86, -196.25], [-2027.17, -193.87], [-2027.48, -191.49]];
+    const x0 = -2038, z0 = -185;
+    const positions = [], colors = [];
+    const level = p => model.groundAt(...p);
+    const point = ([x,z], y) => [x-x0,y,z-z0];
+    const mid = ([x,z],[xx,zz]) => [(x+xx)/2,(z+zz)/2];
+    const tri = (a,b,c,hex) => {
+      const tint = new THREE.Color(hex);
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const perimeter = (ring, fn) => ring.forEach((p,i) => fn(p,ring[(i+1)%ring.length]));
+    const rim = (ring,h,tint) => perimeter(ring,(a,b) => {
+      quad(point(a,h(a)-.11),point(b,h(b)-.11),point(b,h(b)),point(a,h(a)),tint);
+    });
+    const shell = (walls,top,tint) => perimeter(walls,(a,b) => {
+      const low = Math.min(level(a),level(b),level(mid(a,b)))-.11;
+      quad(point(a,low),point(b,low),point(b,top(b)),point(a,top(a)),tint);
+    });
+    const hipped = (ring,base,rise,hex) => {
+      const [a,b,c,d] = ring.map(p=>point(p,base));
+      const left = mid(ring[0],ring[1]), right = mid(ring[2],ring[3]);
+      const ridge = t => point([left[0]+(right[0]-left[0])*t,left[1]+(right[1]-left[1])*t],base+rise);
+      const r1=ridge(.24), r2=ridge(.76);
+      tri(a,b,r1,hex); quad(b,c,r2,r1,hex); tri(c,d,r2,hex); quad(d,a,r1,r2,hex);
+    };
+
+    // No. 6 uses the observed low pale single plane and detached rear shed.
+    const floor6 = Math.max(...main6.walls.map(level))+.045;
+    const slope6 = ([x,z]) => floor6+2.61+(-183.1-z)*.073;
+    shell(main6.walls,slope6,0xbbbeb3);
+    rim(main6.eaves,slope6,0x818b86);
+    const roofPlane = main6.eaves.map(p=>new THREE.Vector2(...p));
+    for (const face of THREE.ShapeUtils.triangulateShape(roofPlane,[])) {
+      const [a,b,c] = face.map(i=>point(main6.eaves[i],slope6(main6.eaves[i])));
+      tri(a,b,c,0xc8cac4);
+    }
+    const shedTop = Math.max(...shed6.walls.map(level))+2.27;
+    shell(shed6.walls,()=>shedTop,0xc6c1b1);
+    rim(shed6.eaves,()=>shedTop,0xa7a59b);
+    hipped(shed6.eaves,shedTop,.58,0xdad9cc);
+
+    // The carport has two drive-through bays below a single gable and five slender supports.
+    const canopyBase = Math.max(...posts.map(level))+2.67;
+    const [nw,sw,se,ne] = canopy, west = mid(nw,sw), east = mid(ne,se);
+    const [a,b,c,d] = canopy.map(p=>point(p,canopyBase));
+    const r1 = point(west,canopyBase+.76), r2 = point(east,canopyBase+.76);
+    quad(a,d,r2,r1,0xc9cbbe); quad(b,c,r2,r1,0xbebfb4);
+    tri(a,b,r1,0xaab0a7); tri(c,d,r2,0xaab0a7);
+    rim(canopy,()=>canopyBase,0x848780);
+    for (const [x,z] of posts) {
+      const ring = [[x-.075,z-.075],[x-.075,z+.075],[x+.075,z+.075],[x+.075,z-.075]];
+      shell(ring,()=>canopyBase,0x686e66);
+    }
+
+    // No. 8's low hip shelters the warm brick frontage toward the outside bend.
+    const floor8 = Math.max(...main8.walls.map(level))+.045, top8 = floor8+2.60;
+    shell(main8.walls,()=>top8,0x846650);
+    rim(main8.eaves,()=>top8,0xb5ad9d);
+    hipped(main8.eaves,top8,1.32,0xc7c4b7);
+    const [x,z] = main8.walls[2], [xx,zz] = main8.walls[3];
+    const dx=xx-x, dz=zz-z, mag=Math.hypot(dx,dz);
+    const panel = (a,b,lo,hi,tint,offset=.032) => {
+      const p = (t,y) => point([x+dx*t-dz*offset/mag,z+dz*t+dx*offset/mag],floor8+y);
+      quad(p(a,lo),p(b,lo),p(b,hi),p(a,hi),tint);
+    };
+    panel(.53,.93,.03,2.24,0x615147);
+    for (let y=.37;y<2.2;y+=.35) panel(.54,.92,y,y+.018,0x7b6659,.047);
+    panel(.35,.47,.04,2.16,0x4c4b43);
+    panel(.11,.29,.72,2.0,0x565f59);
+    panel(.19,.205,.72,2.0,0xa29c83,.046);
+    const paving = [], pavingColors = [];
+    for (const [hex, faces] of [[11315355, [[[-2032.0, -197.124], [-2033.218, -192.156], [-2032.0, -191.787]], [[-2033.218, -192.156], [-2032.0, -197.124], [-2032.26, -197.151]], [[-2030.0, -196.912], [-2032.0, -191.787], [-2030.0, -191.181]], [[-2032.0, -191.787], [-2030.0, -196.912], [-2032.0, -197.124]], [[-2028.0, -196.701], [-2030.0, -191.181], [-2028.0, -190.576]], [[-2030.0, -191.181], [-2028.0, -196.701], [-2030.0, -196.912]], [[-2026.0, -196.49], [-2028.0, -190.576], [-2026.253, -190.047]], [[-2026.253, -190.047], [-2026.0, -189.999], [-2026.0, -196.49]], [[-2028.0, -190.576], [-2026.0, -196.49], [-2028.0, -196.701]], [[-2024.0, -196.278], [-2026.0, -189.999], [-2024.0, -189.624]], [[-2026.0, -189.999], [-2024.0, -196.278], [-2026.0, -196.49]], [[-2024.0, -196.278], [-2022.0, -194.885], [-2022.0, -196.067]], [[-2022.0, -194.766], [-2024.0, -196.278], [-2024.0, -189.624]], [[-2024.0, -189.624], [-2022.0, -189.249], [-2022.0, -194.766]], [[-2022.0, -194.885], [-2024.0, -196.278], [-2022.006, -194.83]], [[-2024.0, -196.278], [-2022.0, -194.766], [-2022.006, -194.83]], [[-2021.979, -194.535], [-2022.0, -194.766], [-2022.0, -189.249]], [[-2022.0, -189.249], [-2020.356, -188.941], [-2020.0, -191.706]], [[-2020.494, -194.67], [-2020.0, -195.856], [-2020.365, -195.894]], [[-2021.841, -194.272], [-2021.979, -194.535], [-2022.0, -189.249]], [[-2020.0, -195.856], [-2020.494, -194.67], [-2020.0, -191.706]], [[-2021.613, -194.082], [-2021.841, -194.272], [-2022.0, -189.249]], [[-2020.582, -194.387], [-2020.0, -191.706], [-2020.494, -194.67]], [[-2020.0, -191.706], [-2021.613, -194.082], [-2022.0, -189.249]], [[-2020.772, -194.159], [-2020.0, -191.706], [-2020.582, -194.387]], [[-2021.613, -194.082], [-2020.0, -191.706], [-2021.33, -193.994]], [[-2021.035, -194.021], [-2020.0, -191.706], [-2020.772, -194.159]], [[-2021.33, -193.994], [-2020.0, -191.706], [-2021.035, -194.021]], [[-2021.876, -196.054], [-2022.0, -196.067], [-2022.0, -194.885]], [[-2019.473, -195.8], [-2020.0, -195.856], [-2020.0, -191.706]]]], [10591634, [[[-2030.581, -175.028], [-2031.303, -170.508], [-2030.0, -170.844]], [[-2030.0, -170.844], [-2030.0, -175.222], [-2030.581, -175.028]], [[-2028.0, -171.358], [-2030.0, -175.222], [-2030.0, -170.844]], [[-2029.124, -175.515], [-2028.0, -171.358], [-2028.0, -178.031]], [[-2028.0, -178.031], [-2028.691, -177.725], [-2029.124, -175.515]], [[-2030.0, -175.222], [-2028.0, -171.358], [-2029.124, -175.515]], [[-2026.833, -174.674], [-2028.0, -171.358], [-2027.335, -171.529]], [[-2026.833, -174.674], [-2026.0, -174.539], [-2026.0, -178.676]], [[-2026.0, -178.676], [-2026.425, -178.731], [-2028.0, -178.031]], [[-2028.0, -171.358], [-2026.833, -174.674], [-2028.0, -178.031]], [[-2026.833, -174.674], [-2026.0, -178.676], [-2028.0, -178.031]], [[-2024.424, -174.283], [-2024.0, -173.675], [-2024.0, -178.419]], [[-2024.0, -178.419], [-2026.0, -178.676], [-2026.0, -174.539]], [[-2026.0, -174.539], [-2024.424, -174.283], [-2024.0, -178.419]], [[-2024.0, -178.419], [-2022.0, -176.164], [-2022.0, -178.161]], [[-2022.0, -176.164], [-2024.0, -178.419], [-2024.0, -173.675]], [[-2022.0, -176.164], [-2024.0, -173.675], [-2022.582, -171.641]], [[-2021.747, -178.129], [-2022.0, -178.161], [-2022.0, -176.164]]]]]) {
+      const color = new THREE.Color(hex);
+      for (const [a,b,c] of faces) {
+        const up = (b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);
+        for (const [x,z] of up>0 ? [a,b,c] : [a,c,b]) {
+          paving.push(x,.04,z);
+          pavingColors.push(color.r,color.g,color.b);
+        }
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.91,doubleSide:true},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingColors),
+        matrix:new THREE.Matrix4().elements,roughness:.96,onGround:true,lambertNoCast:true},
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const {walls} of [main6,shed6,main8]) grid.polygon(walls);
+    for (const post of posts) grid.worldBox(...post,0,.15,.15);
+  }
+
   function invBayviewAvenue109(T, model, THREE) {
     const x0 = 765.29897328, z0 = -552.3502281, cosine = 0.99767001, sine = 0.06822424;
     const walls = [[0.48,0.48],[0.48,5.84],[-2.31,5.84],[-2.31,13.19],[3.99,13.19],[3.99,25.06],[6.53,25.06],[6.53,0.48]];
