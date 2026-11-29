@@ -11159,6 +11159,8 @@ const handle = async (m, post) => {
       [-38.64381705, 145.69974917],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63718242, lon: 145.71780894, r: 0.16 }); // 8 Toorak Road: retire displaced slot 4047.
+    if (inv) clearLatLon.push({ lat: -38.645918236, lon: 145.704078923, r: .16 }); // 148 Surf Parade: retire packed slot 5688.
+    if (inv) clearLatLon.push({ lat: -38.645776355, lon: 145.704044469, r: .16 }); // 148 Surf Parade: retire packed slot 5689.
     // 1 Blue Wren Way replaces the seeded house and clears one tree from the verified garage apron.
     if (inv) for (const [lat, lon] of [
       [-38.63043519, 145.70900588],
@@ -11489,6 +11491,7 @@ const handle = async (m, post) => {
               else grid.park(c.id, B.x, B.z, B.h); } } catch (e) { console.warn("Inverloch: couldn't move the parked cars stuck in poles", e); }
           } else invAddDesignedWalls(T, m.designedWallFootprints?.());
           if (m.addParts) invLohrAvenue48(T, m, BS.B.THREE);
+          if (m.addParts) invSurfParade148(T, m, BS.B.THREE);
           if (m.addParts) invMcGregorCourt5(T, m, BS.B.THREE);
           if (m.addParts) invWesternStreet6(T, m, BS.B.THREE);
           if (m.addParts) invToorakRoad10(T, m, BS.B.THREE);
@@ -20377,6 +20380,113 @@ const handle = async (m, post) => {
   }
 
   // 47 Cashin Street. A low cottage, open west deck and inner north access share one batch.
+  // 148 Surf Parade. The cottage stays behind its open garden and grass approach.
+  function invSurfParade148(town, model, THREE) {
+    const [x0,z0]=[-2261,975];
+    const walls=[[-5.55,4.144],[-5.887,-3.878],[6.011,-4.373],[6.349,3.649]], eaves=[[-5.932,4.561],[-6.303,-4.261],[6.394,-4.79],[6.765,4.032]];
+    const front=3, east=2;
+    const world=([x,z])=>[x0+x,z0+z];
+    const ground=p=>model.groundAt(...world(p));
+    const floor=Math.max(...walls.map(ground))+.16;
+    const top=floor+2.47, ridge=floor+3.47;
+    const pale=new THREE.Color(0xcbd2ce), silver=new THREE.Color(0xc5c7c4);
+    const trim=new THREE.Color(0xe1e4da), shade=new THREE.Color(0x889084);
+    const glass=new THREE.Color(0x536c72), door=new THREE.Color(0x424f49);
+    const positions=[], colors=[];
+    const at=([x,z],y)=>[x,y,z];
+    const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const triangle=(a,b,c,tint)=>{
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,c,d,tint)=>{ triangle(a,b,c,tint); triangle(a,c,d,tint); };
+    for(let i=0;i<walls.length;i++) {
+      const j=(i+1)%walls.length,a=walls[i],b=walls[j], ea=eaves[i],eb=eaves[j];
+      quad(at(a,ground(a)-.09),at(a,floor+.07),at(b,floor+.07),at(b,ground(b)-.09),shade);
+      quad(at(a,floor+.07),at(a,top-.12),at(b,top-.12),at(b,floor+.07),pale);
+      quad(at(ea,top-.13),at(ea,top),at(eb,top),at(eb,top-.13),trim);
+      quad(at(a,top-.12),at(ea,top-.12),at(eb,top-.12),at(b,top-.12),trim);
+    }
+    const [sw,nw,ne,se]=eaves, westPeak=mid(sw,nw),eastPeak=mid(ne,se);
+    for(const [side,a,b] of [[0,sw,nw],[2,ne,se]]) {
+      const peak=mid(a,b);
+      const [innerA,innerB]=[walls[side],walls[side+1]];
+      triangle(at(innerA,top-.12),at(mid(innerA,innerB),ridge-.13),at(innerB,top-.12),pale);
+      for(const corner of [a,b]) {
+        const inner=corner===a?innerA:innerB;
+        const innerPeak=mid(innerA,innerB);
+        if(corner===a) quad(at(inner,top-.12),at(innerPeak,ridge-.13),at(peak,ridge),at(corner,top),trim);
+        else quad(at(innerPeak,ridge-.13),at(inner,top-.12),at(corner,top),at(peak,ridge),trim);
+      }
+    }
+    quad(at(sw,top),at(se,top),at(eastPeak,ridge),at(westPeak,ridge),silver);
+    quad(at(nw,top),at(westPeak,ridge),at(eastPeak,ridge),at(ne,top),silver);
+
+    const face=(edge,t,y,offset)=>{
+      const a=walls[edge],b=walls[(edge+1)%walls.length];
+      const dx=b[0]-a[0],dz=b[1]-a[1],width=Math.hypot(dx,dz);
+      return [a[0]+dx*t+dz*offset/width,floor+y,a[1]+dz*t-dx*offset/width];
+    };
+    const panel=(edge,a,b,low,high,offset,tint)=>quad(face(edge,a,low,offset),face(edge,a,high,offset),
+      face(edge,b,high,offset),face(edge,b,low,offset),tint);
+    for(const [edge,left,right] of [[front,.13,.29],[front,.52,.76],[east,.32,.62]]) {
+      panel(edge,left-.008,right+.008,.72,2.05,.020,trim);
+      panel(edge,left,right,.79,1.97,.032,glass);
+      const divider=(left+right)/2;
+      panel(edge,divider-.0028,divider+.0028,.79,1.97,.043,trim);
+    }
+    panel(front,.359,.473,.08,2.11,.022,trim);
+    panel(front,.376,.457,.12,2.04,.033,door);
+
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.9,
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements}]);
+    const grid=town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+
+    // Feather away the exact stock garden slab and its misplaced shortcut to the street.
+    const paint=new Image();
+    paint.onload=()=>{
+      if (!town.on || town.model!==model) return;
+      const [x,z,w,h]=[-2266.16986147,967.42989927,15.93547815,39.11435547];
+      const y=.035;
+      model.addParts([{positions:new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),matrix:new THREE.Matrix4().elements,
+        onGround:true,map:paint,opacity:.999,roughness:.94}]);
+    };
+    paint.src="data:image/webp;base64," +
+      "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";
+  }
+
   function invCashinStreet47(T, model, THREE) {
     const origin = [-1229.30,-400.24], angle = 2.79 * Math.PI / 180;
     const c = Math.cos(angle), s = Math.sin(angle);
