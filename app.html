@@ -9952,6 +9952,55 @@ const handle = async (m, post) => {
       for (const [key, n] of [["positions", 3], ["normals", 3], ["colors", 3], ["uvs", 2]]) { const src = q[key]; if (!src) continue; const dst = new Float32Array(I.length * n);
         for (let i = 0; i < I.length; i++) { const o = I[i] * n; for (let c = 0; c < n; c++) dst[i * n + c] = src[o + c]; } out[key] = dst; }
       return out; }); }
+  function invAlbertRuttle14(T, model, THREE) {
+    const walls = [[-2284.3, -168.0], [-2261.6, -166.1], [-2260.7, -176.9], [-2283.4, -178.7]];
+    const eaves = [[-2285.06, -167.32], [-2260.93, -165.39], [-2259.95, -177.53], [-2284.08, -179.46]];
+    const x0 = -2272, z0 = -172.5, wallTop = 2.75, ridgeTop = 4.55;
+    const grades = walls.map(p => model.groundAt(...p));
+    const floor = Math.max(...grades) + .06;
+    const positions = [], colors = [];
+    const point = ([x, z], y) => [x - x0, y, z - z0];
+    const tri = (a, b, c, tint) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, tint) => { tri(a, b, c, tint); tri(a, c, d, tint); };
+    const brick = new THREE.Color(0xbfa580), trim = new THREE.Color(0xd8c6a7);
+    const roof = new THREE.Color(0x95948b), soffit = new THREE.Color(0xb5ad97);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4, a = walls[i], b = walls[j], c = eaves[i], d = eaves[j];
+      const base = Math.min(grades[i], grades[j]) - floor - .08;
+      quad(point(a, base), point(b, base), point(b, wallTop), point(a, wallTop), brick);
+      quad(point(c, wallTop - .12), point(d, wallTop - .12), point(d, wallTop), point(c, wallTop), trim);
+      quad(point(a, wallTop - .12), point(b, wallTop - .12), point(d, wallTop - .12), point(c, wallTop - .12), soffit);
+    }
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const west = mid(eaves[0], eaves[3]), east = mid(eaves[1], eaves[2]);
+    const ridge = t => point([west[0] + t * (east[0] - west[0]), west[1] + t * (east[1] - west[1])], ridgeTop);
+    const near = ridge(.24), far = ridge(.76), [a, b, c, d] = eaves.map(p => point(p, wallTop));
+    quad(a, b, far, near, roof);
+    tri(b, c, far, roof);
+    quad(c, d, near, far, roof);
+    tri(d, a, near, roof);
+
+    // The October frontage shows the broad west garage with the entry to its north.
+    const panel = (lo, hi, bottom, top, hex, offset) => {
+      const [x, z] = walls[3], [x2, z2] = walls[0];
+      const dx = x2 - x, dz = z2 - z, length = Math.hypot(dx, dz);
+      const at = (t, y) => point([x + dx*t - dz*offset/length, z + dz*t + dx*offset/length], y);
+      quad(at(lo, bottom), at(hi, bottom), at(hi, top), at(lo, top), new THREE.Color(hex));
+    };
+    panel(.46, .96, .03, 2.31, 0xa59071, .035);
+    panel(.475, .945, .065, 2.25, 0xc9b997, .047);
+    for (let y = .37; y < 2.23; y += .33) panel(.475, .945, y, y + .019, 0xb3a489, .055);
+    panel(.28, .41, .04, 2.18, 0x755e4c, .035);
+    panel(.416, .447, .16, 2.13, 0x64655b, .037);
+
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(x0, floor, z0).elements, roughness: .92, doubleSide: true }]);
+    (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(walls);
+  }
+
   function townModelPair(T, library, box, cfg, opts, cb) {
     const lib = { ...library, create(node, options) {
       return (cur && graphics && library.createStaged?.(node, options, cur)) || library.create(node, options);
@@ -11180,6 +11229,8 @@ const handle = async (m, post) => {
       [-38.64381705, 145.69974917],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63718242, lon: 145.71780894, r: 0.16 }); // 8 Toorak Road: retire displaced slot 4047.
+    if (inv) clearLatLon.push({ lat: -38.635506871, lon: 145.703857842, r: 0.16 }); // 14 Albert Ruttle Drive: false cross-title shell.
+    if (inv) clearLatLon.push({ lat: -38.635437057, lon: 145.703794676, r: 0.16 }); // 14 Albert Ruttle Drive: seeded trunk under roof.
     // 1 Blue Wren Way replaces the seeded house and clears one tree from the verified garage apron.
     if (inv) for (const [lat, lon] of [
       [-38.63043519, 145.70900588],
@@ -11544,6 +11595,7 @@ const handle = async (m, post) => {
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
+        if (inv && m.addParts) invAlbertRuttle14(T, m, BS.B.THREE);
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);

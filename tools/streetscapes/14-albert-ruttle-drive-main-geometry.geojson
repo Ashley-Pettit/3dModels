@@ -1,0 +1,82 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-a9c459910cc7e29f",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 3.6662368774414062,
+        "confidence": null,
+        "role": "Licensed main roof outline",
+        "address": "14 Albert Ruttle Drive",
+        "license": "ODbL 1.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7037566123172,
+              -38.63549274572199
+            ],
+            [
+              145.7040337743485,
+              -38.63551012577585
+            ],
+            [
+              145.7040450279115,
+              -38.63540071873189
+            ],
+            [
+              145.7037678674288,
+              -38.63538332359605
+            ],
+            [
+              145.7037566123172,
+              -38.63549274572199
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70376538956268,
+              -38.6354866023773
+            ],
+            [
+              145.70402609334806,
+              -38.63550371818374
+            ],
+            [
+              145.70403642962148,
+              -38.635406428336566
+            ],
+            [
+              145.7037757258361,
+              -38.635390213362044
+            ],
+            [
+              145.70376538956268,
+              -38.6354866023773
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "Inset modeled main wall",
+        "parent": "microsoft-311223133-a9c459910cc7e29f",
+        "method": "0.70 m inset rounded to 0.1 m",
+        "parcelPFI": "124897904",
+        "license": "ODbL 1.0"
+      }
+    }
+  ]
+}
