@@ -11544,6 +11544,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invEvanPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invWesternStreet8(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
+        if (inv && m.addParts) invTheCrescent7And9(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
@@ -11582,7 +11583,6 @@ const handle = async (m, post) => {
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
-        if (inv && m.addParts) invTheCrescent7And9(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
         // Places to jump to: each as somewhere to stand (walking) and a view from above (flying). Where the model knows a
