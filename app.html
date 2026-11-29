@@ -11244,6 +11244,8 @@ const handle = async (m, post) => {
       [-38.63074823, 145.71169905],
       [-38.63076174, 145.71187132],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.642233833, lon: 145.702838570, r: 0.16 }); // 4 and 6 Ceres Place: shared stock 5165.
+    if (inv) clearLatLon.push({ lat: -38.642139246, lon: 145.702812730, r: 0.16 }); // 4 Ceres Place: seeded trunk 41473 inside the principal building.
     if (inv) clearLatLon.push({ lat: -38.64234644, lon: 145.70272659, r: 0.16 }); // 6 Ceres Place: seed 41515 was inside the principal house.
     if (inv) clearLatLon.push({ lat: -38.63263997, lon: 145.74169434, r: 0.16 }); // 7 Evan Place: seeded trunk 36560 inside the confirmed roof.
     if (inv) clearLatLon.push({ lat: -38.63279311, lon: 145.74176900, r: 0.16 }); // 7 Evan Place: seeded trunk 36729 inside the registered roof.
@@ -11536,6 +11538,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
+        if (inv && m.addParts) invCeresPlace4And6Garage(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
         if (inv && m.addParts) invHeadlandWay11(T, m, BS.B.THREE);
         if (inv && m.addParts) invEvanPlace7(T, m, BS.B.THREE);
@@ -20748,6 +20751,136 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .85 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // No.4 and No.6’s low garage replace the one generated volume that crossed their boundary.
+  function invCeresPlace4And6Garage(town, model, THREE) {
+    const sites = [
+      {"anchor":[-2362.335,574.398],"walls":[[-5.5158,-3.6362],[-3.9941,-5.3885],[6.099,-3.6476],[4.5311,5.3653],[-1.0035,4.8103],[-5.2052,4.0855]],"eaves":[[-5.8407,-3.7502],[-4.1175,-5.7345],[6.4691,-3.9084],[4.7954,5.7134],[-1.0468,5.1276],[-5.5146,4.3569]],"roofTriangles":[[[-5.5146,4.3569],[-5.8407,-3.7502],[-1.0468,5.1276]],[[-1.0468,5.1276],[-5.8407,-3.7502],[-4.1175,-5.7345]],[[-1.0468,5.1276],[-4.1175,-5.7345],[6.4691,-3.9084]],[[-1.0468,5.1276],[6.4691,-3.9084],[4.7954,5.7134]]],"solarTriangles":[[[0.0034,0.265],[0.0034,-2.9693],[5.1646,0.265]],[[5.1646,0.265],[0.0034,-2.9693],[5.7272,-2.9693]]],"frontEdge":2,"apron":[[[4.66506,4.12845],[5.11753,1.52751],[5.92269,1.62006],[5.48276,4.22281]],[[5.48276,4.22281],[5.92269,1.62006],[6.72785,1.71261],[6.30046,4.31717]],[[6.30046,4.31717],[6.72785,1.71261],[7.53302,1.80516],[7.11815,4.41153]],[[7.11815,4.41153],[7.53302,1.80516],[8.33818,1.89772],[7.93585,4.5059]],[[7.93585,4.5059],[8.33818,1.89772],[9.14334,1.99027],[8.75355,4.60026]],[[8.75355,4.60026],[9.14334,1.99027],[9.94851,2.08282],[9.57124,4.69462]],[[9.57124,4.69462],[9.94851,2.08282],[10.75367,2.17537],[10.38894,4.78898]],[[10.38894,4.78898],[10.75367,2.17537],[11.55883,2.26792],[11.20664,4.88334]],[[11.20664,4.88334],[11.55883,2.26792],[12.364,2.36048],[12.02433,4.97771]],[[12.02433,4.97771],[12.364,2.36048],[13.16916,2.45303],[12.84203,5.07207]],[[12.84203,5.07207],[13.16916,2.45303],[13.97433,2.54558],[13.65972,5.16643]],[[13.65972,5.16643],[13.97433,2.54558],[14.77949,2.63813],[14.47742,5.26079]]]},
+      {"anchor":[-2362.924,586.063],"walls":[[-3.6381,1.5391],[-3.2875,-2.2151],[3.7308,-1.4285],[3.3122,2.1298]],"eaves":[[-3.9322,1.785],[-3.5308,-2.514],[4.0307,-1.6665],[3.5498,2.421]],"roofTriangles":[[[-3.9322,1.785],[-3.5308,-2.514],[3.5498,2.421]],[[3.5498,2.421],[-3.5308,-2.514],[4.0307,-1.6665]]],"solarTriangles":[],"frontEdge":2,"apron":[[[3.25979,1.89056],[3.52384,-0.35396],[4.36462,-0.35369],[4.11928,1.89194]],[[4.11928,1.89194],[4.36462,-0.35369],[5.2054,-0.35342],[4.97876,1.89332]],[[4.97876,1.89332],[5.2054,-0.35342],[6.04618,-0.35314],[5.83824,1.8947]],[[5.83824,1.8947],[6.04618,-0.35314],[6.88696,-0.35287],[6.69772,1.89608]],[[6.69772,1.89608],[6.88696,-0.35287],[7.72773,-0.3526],[7.55721,1.89745]],[[7.55721,1.89745],[7.72773,-0.3526],[8.56851,-0.35232],[8.41669,1.89883]],[[8.41669,1.89883],[8.56851,-0.35232],[9.40929,-0.35205],[9.27617,1.90021]],[[9.27617,1.90021],[9.40929,-0.35205],[10.25007,-0.35178],[10.13565,1.90159]],[[10.13565,1.90159],[10.25007,-0.35178],[11.09085,-0.3515],[10.99514,1.90297]],[[10.99514,1.90297],[11.09085,-0.3515],[11.93163,-0.35123],[11.85462,1.90435]],[[11.85462,1.90435],[11.93163,-0.35123],[12.77241,-0.35096],[12.7141,1.90573]],[[12.7141,1.90573],[12.77241,-0.35096],[13.61319,-0.35068],[13.57358,1.90711]],[[13.57358,1.90711],[13.61319,-0.35068],[14.45397,-0.35041],[14.43307,1.90848]],[[14.43307,1.90848],[14.45397,-0.35041],[15.29475,-0.35014],[15.29255,1.90986]]]}
+    ];
+    const parts = [];
+    const collision = town.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    for (const [index, site] of sites.entries()) {
+      const [x0, z0] = site.anchor;
+      const { walls, eaves, roofTriangles, solarTriangles, frontEdge, apron } = site;
+      const house = index === 0;
+      const ground = ([x,z]) => model.groundAt(x0 + x,z0 + z);
+      const floor = ground([0,0]) + .12;
+      const deck = floor + 2.96;
+      const top = floor + (house ? 5.35 : 2.68);
+      const yRoof = ([x]) => top + x * (house ? .072 : .043);
+      const tint = (hex) => new THREE.Color(hex);
+      const siding = tint(house ? 0xc6c8be : 0xc9ccc5), ribs = tint(0xdaddd3);
+      const roof = tint(house ? 0xa6aea9 : 0xc5ccc7), soffit = tint(0xd3d7cc);
+      const charcoal = tint(0x444b4b), glass = tint(0x557375), panel = tint(0x283c4b);
+      const glassRail = tint(0x9daeaa), shadow = tint(0x2d3535);
+      const positions = [], colors = [];
+      const p = ([x,z],y) => [x,y,z];
+      const tri = (a,b,c,color) => {
+        positions.push(...a,...b,...c);
+        for (let n=0; n<3; n++) colors.push(color.r,color.g,color.b);
+      };
+      const quad = (a,b,c,d,color) => { tri(a,b,c,color); tri(a,c,d,color); };
+      const side = (a,b,low,high,color) => quad(p(a,low),p(a,high),p(b,high),p(b,low),color);
+      const [frontA,frontB] = [walls[frontEdge],walls[(frontEdge+1)%walls.length]];
+      const dx = frontB[0]-frontA[0], dz = frontB[1]-frontA[1], length = Math.hypot(dx,dz);
+      const front = (t,out) => [frontA[0]+dx*t+dz*out/length,frontA[1]+dz*t-dx*out/length];
+      const setBack = point => point===frontA || point===frontB
+        ? [point[0]-.97*dz/length,point[1]+.97*dx/length] : point;
+      const infill = (a,b,low,high,out,color) => side(front(a,out),front(b,out),floor+low,floor+high,color);
+      const opening = (a,b,low,high,out,frame,bay) => {
+        infill(a,b,low,high,out,frame);
+        infill(a+.012,b-.012,low+.06,high-.06,out+.011,bay);
+      };
+      const post = ([x,z],width,low,high,color) => {
+        const e = width/2, corners = [[x-e,z-e],[x+e,z-e],[x+e,z+e],[x-e,z+e]];
+        corners.forEach((point,i)=>side(point,corners[(i+1)%corners.length],low,high,color));
+      };
+      walls.forEach((a,i)=>{
+        const b=walls[(i+1)%walls.length];
+        quad(p(a,ground(a)-.2),p(a,floor+.14),p(b,floor+.14),p(b,ground(b)-.2),ribs);
+        if (!house) {
+          quad(p(a,floor+.14),p(a,yRoof(a)-.07),p(b,yRoof(b)-.07),p(b,floor+.14),siding);
+          return;
+        }
+        side(a,b,floor+.14,deck,siding);
+        const upperA=setBack(a),upperB=setBack(b);
+        quad(p(upperA,deck),p(upperA,yRoof(upperA)-.07),p(upperB,yRoof(upperB)-.07),p(upperB,deck),siding);
+      });
+      eaves.forEach((a,i)=>{
+        const b=eaves[(i+1)%eaves.length];
+        quad(p(a,yRoof(a)-.13),p(a,yRoof(a)+.012),p(b,yRoof(b)+.012),p(b,yRoof(b)-.13),soffit);
+      });
+      for (const [a,b,c] of roofTriangles) {
+        tri(p(a,yRoof(a)),p(c,yRoof(c)),p(b,yRoof(b)),roof);
+        tri(p(a,yRoof(a)-.13),p(b,yRoof(b)-.13),p(c,yRoof(c)-.13),soffit);
+      }
+      for (const [a,b,c] of solarTriangles) tri(p(a,yRoof(a)+.035),p(c,yRoof(c)+.035),p(b,yRoof(b)+.035),panel);
+
+      if (house) {
+        opening(.12,.29,.12,2.34,.024,charcoal,shadow);
+        opening(.52,.91,.1,2.39,.024,charcoal,charcoal);
+        opening(.19,.42,3.13,4.85,-.953,charcoal,glass);
+        for (const t of [.55,.63,.71]) opening(t,t+.048,3.25,4.92,-.953,charcoal,glass);
+        for (const h of [.72,1.26,1.80]) {
+          const centre = p(front(.42,.043),floor+h);
+          for (let n=0; n<10; n++) {
+            const disc = angle => p(front(.42+Math.cos(angle)*.144/length,.043),floor+h+Math.sin(angle)*.144);
+            const a=n*Math.PI/5,b=(n+1)*Math.PI/5;
+            tri(centre,disc(b),disc(a),glass);
+          }
+        }
+        const [a,b,c,d] = [front(.10,-.95),front(.10,.24),front(.86,.24),front(.86,-.95)];
+        quad(p(a,deck-.015),p(d,deck-.015),p(c,deck-.015),p(b,deck-.015),soffit);
+        quad(p(a,deck-.19),p(b,deck-.19),p(c,deck-.19),p(d,deck-.19),soffit);
+        side(b,c,deck-.21,deck,soffit);
+        side(b,c,deck+.43,deck+.95,glassRail);
+        side(b,c,deck+.95,deck+.998,charcoal);
+        for (const t of [.10,.47,.86]) {
+          const point=front(t,.19);
+          post(point,.105,deck-.027,yRoof(point)-.12,soffit);
+        }
+        infill(.085,.14,.58,4.20,.15,charcoal);
+      } else {
+        opening(.13,.86,.10,2.24,.029,ribs,tint(0xb4b8ad));
+        for (const line of [.55,.98,1.41,1.84]) infill(.147,.845,line,line+.014,.055,tint(0x9da397));
+      }
+      const paving = tint(house ? 0xb4aca0 : 0xbab4a6);
+      const laid = point => p(point,ground(point)+.045);
+      for (const [a,b,c,d] of apron) quad(laid(a),laid(d),laid(c),laid(b),paving);
+      parts.push({ positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.86 });
+      collision.polygon(walls.map(([x,z])=>[x0+x,z0+z]));
+    }
+    model.addParts(parts);
+
+    const paint = new Image();
+    paint.onload = () => {
+      if (!town.on || town.model!==model) return;
+      const [x,z,w,h] = [-2374.7782407,572.1746504,19.5571777,11.5042222];
+      const r=x+w,b=z+h,y=.056;
+      model.addParts([{ positions:new Float32Array([x,y,z,x,y,b,r,y,b,x,y,z,r,y,b,r,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]), matrix:new THREE.Matrix4().elements,
+        onGround:true,map:paint,opacity:.999,roughness:.94 }]);
+    };
+    paint.src = "data:image/webp;base64," +
+      "UklGRuwDAABXRUJQVlA4TOADAAAvMkAHEAFFbRtJSnd/zfIHfFKI6P8EAOQ+0IdkfeS5VfbOogCqKY8fMDDTto0h" +
+      "hD/dbdcIGGQbOde7f4AneMZt20hSAXPoOceukef2X9mW0P8JAOKEh4hAkJcPAGxsAPkBKEREkhZgEsonFbPCdoOO" +
+      "bduqrarPtauJu7tWgEZIahFUk7fnd9mtkcuKbNu1lR7r+XgOCIpy/sIKaMLXmRAaSXIkRQ6XezzeUPRP6LFsybZt" +
+      "W22btY8YeusyM3Pf+O+Z4Y2ZuRW50bB00LZtG9oJOnVqn4DAL5inP+5Dn1Hx6Ot9OOfd8xIKJt1QscEj2raps9Mk" +
+      "SE95/+ctsNRsre2EE7GYQ9uUWSHZPEB0SEJsd7XPLNjBEk+i4oFgrdE83c8a4QxGGaPzyTFsCXuxKFPkcYlgy4u5" +
+      "B0Z2xIe/n435W/6OLiTn0w6ZrbFvAAhbc9ZHpsQVZ1YDS1gddmMrMxITIIvBSMf3eKQzukGxRGmWzTIWAwoWSJTK" +
+      "9iY7SbTl4ZencKYGUBDTBDNKCAJdm5GmK5MDhUMDggAjjsUMgkAis63VdjCAU4kpGCNlMQvKkE2JjAxnVoFhEIIF" +
+      "JQoWETTNRN0QxEx66BwsWKJEMQVpUioAoUM3OhwREHIARFCaChkDoPBHNI4gIohAIkVERordKABLhUABnEpEkJCo" +
+      "AVgUtHxaVZJUdcND++3+mgMwJgR0wA/xIEUNoqGQa2tqd1KgnjQ39rDceGfeTHsbC9/31/w3b70Ejb9QVKvWXLv+" +
+      "s137OXdiO2pq04Yu1ajyuU4keW5Lq0JhYIhF6eZN+baPl7lM+zaO+PH62/yL5z2Esi+Hbfz1DY0KLpX1dh3sdAAA" +
+      "YAStF1uwfc/X/fi0Z9j47zHD5tW2puPVvJuXOXqnvg2IR2AGaoqBcYrPfTR/GCt6dnqa/vrp9nbPRMzKVtuB0oPi" +
+      "kTGKh8SWVyWTUgeSKZudlmqfNkPxmm956ZPX1LRIYBABZoBivLvnfTki5XPx6f+/PIaL8zfwp4//PhsAwKv3L6EG" +
+      "YjKDBrBgBeYKm8QqjBCqg6ggIlFQL5IyBQ2MLhRxycFAhGWZUBCCjdLvtH16OaT/eD0mgBkO7nx4WJpPBUSwAsls" +
+      "a/bZjKQIJiJSYepQqkxpMGEuy2goU7uc0uQsZniil7ezung8SdYcwH/N1d2HGpSa6HckRdg2OZDDjAaLWGiaJusW" +
+      "h4ZqGgutpQlWyRb4smsOgP+bSwopptIhihhsRnNYbFu3AykWWrERy8TiKM91dhEngFO5++YurKS5WESr2YiFJOea" +
+      "ov/rdjWJwOG8/H1bU+9jKUET+FUCAA==";
   }
 
   // 6 Ceres Place. The upper level opens onto the covered street-side balcony.
