@@ -11371,6 +11371,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63380430, lon: 145.70485127, r: 0.16 }); // 9 Dalmont Bay Court: seeded trunk 37687 beneath the main roof.
     if (inv) clearLatLon.push({ lat: -38.631378809, lon: 145.706080141, r: .16 }); // Superseded rear shed at 9 Albatross Drive.
     if (inv) clearLatLon.push({ lat: -38.63477720, lon: 145.72454187, r: 0.16 }); // 25 Sandy Mount Avenue: seeded trunk 38442 inside the surveyed roof.
+    if (inv) clearLatLon.push({ lat: -38.644988127, lon: 145.705017801, r: 0.16 }); // 97–99 Lohr Avenue: remove the generated lawn shell 2650.
     // Moorooka's bridges (town.json's roads marked as one): their decks, so a car drives over them, not down through them into the creek.
     // The deck is as the model draws it (moorooka-model.js ?v=79): straight from one end's ground to the other's, a metre's hump in the
     // middle, and 0.6 m up, coming up from the road over its first and last 8 m. Under a bridge (a road under an overpass) you stay down:
@@ -11490,6 +11491,7 @@ const handle = async (m, post) => {
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
+          if (m.addParts) invLohrAvenue9799(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
           const buildings = m.buildingBlockers?.();
           if (m.addParts) invTowerStreet13(T, m, BS.B.THREE);
@@ -23339,6 +23341,79 @@ const handle = async (m, post) => {
   const townLaneOf = r => { const w = r.wd || 0; if (!(w > 3)) return r.one ? 1.2 : 1.9;
     return r.one ? 1.7 * (Math.max(1, Math.min(w < 13 ? 2 : 3, Math.round((w - 2.4) / 3.4))) - 1) : Math.min(1.75, w / 4); };
   // 7 Dalmont Bay Court. Hipped roof and two-tone court facade in one untextured guest.
+  function invLohrAvenue9799(T, model, THREE) {
+    const walls = [[-2172.26,876.17],[-2171.57,883.83],[-2161.43,882.96],[-2161.98,874.99]];
+    const eaves = [[-2172.79,875.74],[-2172.01,884.36],[-2160.91,883.41],[-2161.52,874.45]];
+    const deck = [[-2172.14,876.19],[-2172.47,873.34],[-2162.4,872.19],[-2162.08,875.04]];
+    const posts = [[-2172.21,873.39],[-2168.94,873.02],[-2165.82,872.66],[-2162.64,872.3]];
+    const x0=-2168, z0=879;
+    const positions=[], colors=[];
+    const grade = p=>model.groundAt(...p);
+    const point = ([x,z],y)=>[x-x0,y,z-z0];
+    const mix = (a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const base=Math.max(...walls.map(grade))+.08;
+    const middle=base+2.43, top=([x])=>base+5.08+.040*(x0-x);
+    const brick=0xa69177, upper=0xd7d6cd, gutter=0x565c5a;
+    const rail=0x686d65, timber=0x8f7862, glass=0x555f5f;
+    const tri=(a,b,c,hex)=>{
+      const color=new THREE.Color(hex);
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad=(a,b,c,d,hex)=>{tri(a,b,c,hex);tri(a,c,d,hex);};
+    const side = (a,b,low,high,hex)=>quad(point(a,low),point(b,low),point(b,high),point(a,high),hex);
+    for (let i=0;i<walls.length;i++) {
+      const j=(i+1)%walls.length,a=walls[i],b=walls[j],c=eaves[i],d=eaves[j];
+      const low=Math.min(grade(a),grade(b),grade(mix(a,b,.5)))-.11;
+      side(a,b,low,middle,brick);
+      quad(point(a,middle),point(b,middle),point(b,top(b)),point(a,top(a)),upper);
+      quad(point(c,top(c)-.14),point(d,top(d)-.14),point(d,top(d)),point(c,top(c)),gutter);
+      quad(point(a,top(a)-.14),point(b,top(b)-.14),point(d,top(d)-.14),point(c,top(c)-.14),upper);
+    }
+    quad(...eaves.map(p=>point(p,top(p))),0xbcc0ba);
+
+    const panel=(edge,lo,hi,bottom,top,hex,offset=.036)=>{
+      const a=walls[edge],b=walls[(edge+1)%walls.length],dx=b[0]-a[0],dz=b[1]-a[1],mag=Math.hypot(dx,dz);
+      const p=t=>{
+        const [x,z]=mix(a,b,t);
+        return [x-dz*offset/mag,z+dx*offset/mag];
+      };
+      side(p(lo),p(hi),base+bottom,base+top,hex);
+    };
+    // Narrow tall windows face Lohr Avenue above the warm brick base.
+    for (const u of [.14,.45,.76]) {
+      panel(1,u,u+.106,2.85,4.84,gutter);
+      panel(1,u+.01,u+.096,2.94,4.75,glass,.052);
+      panel(1,u+.01,u+.096,3.66,3.705,gutter,.063);
+    }
+    for (const [lo,hi] of [[.25,.45],[.62,.81]]) panel(1,lo,hi,1.00,1.88,glass);
+    panel(0,.45,.63,.03,2.12,0x37748a);
+    panel(0,.67,.82,.87,1.86,glass);
+    for (const [lo,hi] of [[.17,.31],[.70,.87]]) panel(0,lo,hi,3.47,4.33,glass);
+    panel(3,.07,.35,2.48,4.76,glass);
+    panel(3,.47,.59,3.32,4.36,glass);
+    panel(3,.73,.84,3.26,4.34,glass);
+
+    // The north deck has open space under it and three horizontal timber rails.
+    const deckY=middle+.042;
+    quad(...deck.map(p=>point(p,deckY)),timber);
+    const [attachWest,outerWest,outerEast,attachEast]=deck;
+    for (const [a,b] of [[attachWest,outerWest],[outerWest,outerEast],[outerEast,attachEast]]) {
+      side(a,b,deckY-.16,deckY,timber);
+      for (const h of [.34,.60,.87]) side(a,b,deckY+h-.10,deckY+h,rail);
+    }
+    for (const [x,z] of posts) {
+      const p=[[x-.055,z-.055],[x-.055,z+.055],[x+.055,z+.055],[x+.055,z-.055]];
+      const low=Math.min(...p.map(grade))-.05;
+      for (let i=0;i<p.length;i++) side(p[i],p[(i+1)%p.length],low,deckY+.94,rail);
+    }
+    model.addParts([{ positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.93,doubleSide:true }]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls);
+    for (const post of posts) grid.worldBox(...post,0,.11,.11);
+  }
+
   function invDalmontBayCourt7(T, model, THREE) {
     const [x0,z0,cos,sin] = [-2207.68368606,-354.9718796,0.99381588,0.1110405];
     const walls = [[0.48,0.42],
