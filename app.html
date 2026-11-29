@@ -11272,6 +11272,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64372246, lon: 145.70628974, r: 0.16 }); // 3 Sylvia Court: the confirmed main wall contains seeded trunk 41960.
     if (inv) clearLatLon.push({ lat: -38.62747145, lon: 145.74205324, r: 0.16 }); // 15–17 Stanley Court: obstructing synthetic frontage house 3097.
     if (inv) clearLatLon.push({ lat: -38.62745118, lon: 145.74191830, r: 0.16 }); // 15–17 Stanley Court: seeded trunk under the No. 15 roof 31878.
+    if (inv) clearLatLon.push({ lat: -38.627827279, lon: 145.742228386, r: 0.16 }); // 8 Stanley Court: retire packed building 3093.
+    if (inv) clearLatLon.push({ lat: -38.627912858, lon: 145.742354718, r: 0.16 }); // 8 Stanley Court: retire packed building 3094.
     // Displaced cottage shells and the seeded roof-interior trunk at 83 Toorak Road.
     if (inv) for (const [lat, lon] of [[-38.636608138, 145.708451741], [-38.636747767, 145.708356992], [-38.636668944, 145.708420158]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.630838310, lon: 145.719557493, r: 0.16 }); // 2 Goodenia Place stock 1898.
@@ -11493,6 +11495,7 @@ const handle = async (m, post) => {
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
           const buildings = m.buildingBlockers?.();
           if (m.addParts) invTowerStreet13(T, m, BS.B.THREE);
+          if (m.addParts) invStanleyCourt8(T, m, BS.B.THREE);
           if (m.addParts) invStanleyCourt12(T, m, BS.B.THREE);
           if (m.addParts) invGlendaleHouse25(T, m, BS.B.THREE);
           if (buildings) {
@@ -13270,6 +13273,55 @@ const handle = async (m, post) => {
       if (ws) for (const [ax, az, bx, bz] of ws) { const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, t = bsClamp(((mx - ax) * dx + (mz - az) * dz) / (l * l), 0, 1);
         if (Math.hypot(ax + dx * t - mx, az + dz * t - mz) < 2.5 && Math.abs((x1 - x0) * dx + (z1 - z0) * dz) / (L * l) > 0.85) return true; }
       return false; }; }
+  // 8 Stanley Court. Only the enclosed house is modeled here.
+  function invStanleyCourt8(town, model, THREE) {
+    const originX = 1065, originZ = -1013, eaveHeight = 2.66;
+    const walls = [[-7.643,5.14],[-7.081,-8.185],[-1.626,-7.957],[-1.773,-4.474],[3.962,-4.234],[4.06,-6.556],[8.816,-6.357],[8.303,5.807]];
+    const eaves = [[-8.081,5.542],[-7.483,-8.622],[-1.189,-8.359],[-1.336,-4.876],[3.56,-4.671],[3.658,-6.993],[9.253,-6.759],[8.705,6.244]];
+    const roofFaces = [[[-3.8,-1.5,1.06],[-7.483,-8.622,0],[-8.081,5.542,0]],[[1.0,0.1,1.37],[-3.8,-1.5,1.06],[-8.081,5.542,0]],[[8.705,6.244,0],[1.0,0.1,1.37],[-8.081,5.542,0]],[[5.3,0.15,1.12],[1.0,0.1,1.37],[8.705,6.244,0]],[[9.253,-6.759,0],[5.3,0.15,1.12],[8.705,6.244,0]],[[3.56,-4.671,0],[5.3,0.15,1.12],[9.253,-6.759,0]],[[3.658,-6.993,0],[3.56,-4.671,0],[9.253,-6.759,0]],[[-7.483,-8.622,0],[-1.336,-4.876,0],[-1.189,-8.359,0]],[[-3.8,-1.5,1.06],[-1.336,-4.876,0],[-7.483,-8.622,0]],[[1.0,0.1,1.37],[-1.336,-4.876,0],[-3.8,-1.5,1.06]],[[3.56,-4.671,0],[-1.336,-4.876,0],[1.0,0.1,1.37]],[[5.3,0.15,1.12],[3.56,-4.671,0],[1.0,0.1,1.37]]];
+    const world = ([x,z]) => [x+originX,z+originZ];
+    const grade = walls.map(point => model.groundAt(...world(point)));
+    const floor = Math.max(...grade) + .045;
+    const paleBrick = new THREE.Color(0xc4aa86), fascia = new THREE.Color(0xb8b1a0);
+    const roof = new THREE.Color(0x434750), garage = new THREE.Color(0xe1dfd8);
+    const porchShade = new THREE.Color(0x777069), glass = new THREE.Color(0x586269);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const at = ([x,z], y) => [x,y,z];
+    const fasciaBottom = eaveHeight-.11;
+    for (let i=0;i<walls.length;i++) {
+      const j = (i+1)%walls.length;
+      const a = walls[i], b = walls[j], ea = eaves[i], eb = eaves[j];
+      quad(at(a,grade[i]-floor-.11),at(a,fasciaBottom),at(b,fasciaBottom),at(b,grade[j]-floor-.11),paleBrick);
+      quad(at(a,fasciaBottom),at(ea,fasciaBottom),at(eb,fasciaBottom),at(b,fasciaBottom),fascia);
+      quad(at(ea,fasciaBottom),at(ea,eaveHeight),at(eb,eaveHeight),at(eb,fasciaBottom),fascia);
+    }
+    for (const face of roofFaces) {
+      const [a,b,c] = face.map(([x,z,rise])=>[x,eaveHeight+rise,z]);
+      tri(a,b,c,roof);
+    }
+    const south = walls[0], north = walls[(0+1)%walls.length];
+    const dx = north[0]-south[0], dz = north[1]-south[1], width = Math.hypot(dx,dz);
+    const front = (f,y,offset) => [south[0]+dx*f+dz*offset/width,y,south[1]+dz*f-dx*offset/width];
+    const panel = (a,b,low,high,offset,tint) => quad(front(a,low,offset),front(a,high,offset),front(b,high,offset),front(b,low,offset),tint);
+    panel(.08,.47,.025,2.31,.023,fascia);
+    panel(.09,.46,.038,2.24,.03,garage);
+    panel(.48,.635,.04,2.33,.024,porchShade);
+    panel(.51,.598,.05,2.11,.031,glass);
+    panel(.73,.877,.77,2.13,.022,fascia);
+    panel(.741,.866,.83,2.07,.03,glass);
+
+    model.addParts([{ positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.9,
+      matrix:new THREE.Matrix4().makeTranslation(originX,floor,originZ).elements }]);
+    const grid = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+  }
+
+
   // 12 Stanley Court. The connected terracotta roof hips and enclosed walls share one guest mesh.
   function invStanleyCourt12(town, model, THREE) {
     const originX = 1104, originZ = -1029, eaveHeight = 2.64;
