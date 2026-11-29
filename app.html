@@ -11396,6 +11396,8 @@ const handle = async (m, post) => {
             if (T.deckY != null ? T.deckY > y - 2.5 : y - m.groundAt(x, z) < 3) { if (best == null || y > best) best = y; } } }
         return best; };
       T.decks = L; }).catch(() => {});
+    // 2 Holt Court: replace the misplaced shell and suppress the two seeded trunks within observed eaves.
+    if (inv) for (const [lat, lon] of [[-38.638013436,145.722707185],[-38.637993167,145.722618178],[-38.638058478,145.722715798]]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63166933, lon: 145.72236838, r: 0.16 }); // 6 Banksia Place: the roof contains seeded trunk 35390.
     const glade = inv ? import(new URL("glade-soundshell.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
@@ -11553,6 +11555,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
+        if (inv && m.addParts) invHoltCourt2(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHouse24(T, m); } catch (e) { console.warn("Town model: 24 Beaudesert Road couldn't be added", e); }  // Pandy's house as it really is (a demo)
         if (inv && m.addParts) invHobsonPlace4(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
@@ -21275,6 +21278,91 @@ const handle = async (m, post) => {
   }
 
   // 7 Bunurong Court. The smaller hip covers the street-facing double garage.
+  // 2 Holt Court: the raised garage/living bay and its lower connected wing.
+  function invHoltCourt2(T, model, THREE) {
+    const [x0,z0] = [-644.223,115.364];
+    const upperEaves = [[-5.138,-9.768],[1.869,-8.489],[2.92,-6.512],[2.686,-5.349],[0.935,-4.652],[1.635,-2.791],[-6.539,0.93]];
+    const wingEaves = [[-3.036,-1.279],[0.584,-3.14],[0.351,-4.535],[3.036,-5.466],[4.788,-6.512],[7.941,-5.233],[11.327,2.674],[6.89,4.419],[8.174,7.093],[1.985,9.768]];
+    const upperWalls = [[-4.787,-9.287],[-6.037,0.251],[1.116,-3.005],[0.41,-4.884],[2.328,-5.648],[2.489,-6.449],[1.6,-8.121]];
+    const wingWalls = [[-2.501,-1.093],[2.192,9.232],[7.62,6.886],[6.329,4.199],[10.784,2.447],[7.631,-4.916],[4.823,-6.055],[3.21,-5.092],[0.812,-4.261],[1.038,-2.912]];
+    const wallOutline = [[-6.037,0.251],[1.029,-2.966],[1.038,-2.912],[-2.501,-1.093],[2.192,9.232],[7.62,6.886],[6.329,4.199],[10.784,2.447],[7.631,-4.916],[4.823,-6.055],[3.21,-5.092],[0.812,-4.261],[0.947,-3.456],[0.41,-4.884],[2.328,-5.648],[2.489,-6.449],[1.6,-8.121],[-4.787,-9.287]];
+    const apron = [[-5.622,-3.147],[-4.904,-8.626],[-9.711,-9.062],[-10.502,-3.003],[-7.24,-2.442]];
+    const ground = ([x,z]) => model.groundAt(x+x0,z+z0);
+    const point = ([x,z],y) => [x,y,z];
+    const lerp = ([ax,az],[bx,bz],t) => [ax+(bx-ax)*t,az+(bz-az)*t];
+    const turn = (ring) => THREE.ShapeUtils.triangulateShape(ring.map(([x,z]) => new THREE.Vector2(x,z)),[]);
+    const color = value => new THREE.Color(value);
+    const steel = color(0xbabdc0), wingSteel = color(0xa1a1a0), render = color(0xb2b4b0);
+    const fascia = color(0xafb2b2), shadow = color(0x767d7f), trim = color(0x778287);
+    const glass = color(0x425763), garage = color(0x4d5457), concrete = color(0xa6a08f);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const garageGrade = ground(lerp(upperWalls[0],upperWalls[1],.33));
+    const wingGrade = Math.max(...wingWalls.map(ground));
+    const upperTop = ([x,z]) => Math.max(garageGrade+4.62,wingGrade+3.35) + .03*z;
+    const wingTop = ([x,z]) => wingGrade+2.74 + .035*x;
+    const rim = .14;
+    function shell(eaves,walls,top,tint) {
+      for (const ids of turn(eaves)) {
+        const vertices=ids.map(i => point(eaves[i],top(eaves[i])));
+        tri(...vertices,tint);
+        tri(...ids.map(i => point(eaves[i],top(eaves[i])-rim)),shadow);
+      }
+      for (const [ring,isWall] of [[eaves,false],[walls,true]]) {
+        for (let i=0;i<ring.length;i++) {
+          const a=ring[i], b=ring[(i+1)%ring.length];
+          const ya=top(a), yb=top(b);
+          quad(point(a,isWall ? ground(a)-.12 : ya-rim),point(b,isWall ? ground(b)-.12 : yb-rim),
+            point(b,isWall ? yb-rim : yb),point(a,isWall ? ya-rim : ya),isWall ? render : fascia);
+        }
+      }
+    }
+    shell(upperEaves,upperWalls,upperTop,steel);
+    shell(wingEaves,wingWalls,wingTop,wingSteel);
+    const front = (a,b,l,r,base,top,offset,tint) => {
+      const at = t => { const p=lerp(a,b,t); return [p[0]-offset,p[1]]; };
+      const left=at(l), right=at(r);
+      quad(point(left,base),point(right,base),point(right,top),point(left,top),tint);
+    };
+    const [garageA,garageB] = upperWalls;
+    const viewHead = Math.min(upperTop(garageA),upperTop(garageB))-.29;
+    front(garageA,garageB,.095,.552,garageGrade-.025,garageGrade+2.12,.012,trim);
+    front(garageA,garageB,.112,.535,garageGrade+.02,garageGrade+2.01,.024,garage);
+    front(garageA,garageB,.067,.910,viewHead-1.57,viewHead,.013,trim);
+    for (const [from,to] of [[.082,.326],[.337,.613],[.624,.894]]) {
+      front(garageA,garageB,from,to,viewHead-1.50,viewHead-.055,.025,glass);
+    }
+    front(garageA,garageB,.662,.838,garageGrade+1.22,garageGrade+1.62,.017,glass);
+    const [wingA,wingB] = wingWalls;
+    for (const [from,to] of [[.11,.35],[.37,.67]]) {
+      front(wingA,wingB,from,to,wingGrade+.56,wingGrade+2.38,.016,glass);
+    }
+    const pavement=[], paint=[];
+    const groundVertex = ([x,z]) => [x+x0,.035,z+z0];
+    for (const [i,j,k] of turn(apron)) {
+      const a=apron[i], b=apron[j], c=apron[k];
+      const ab=lerp(a,b,.5), bc=lerp(b,c,.5), ca=lerp(c,a,.5);
+      for (const p of [a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca]) {
+        pavement.push(...groundVertex(p));
+        paint.push(concrete.r,concrete.g,concrete.b);
+      }
+    }
+    const matrix = new THREE.Matrix4();
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.9,
+        doubleSide:true,matrix:matrix.makeTranslation(x0,0,z0).elements},
+      {positions:new Float32Array(pavement),colors:new Float32Array(paint),roughness:.95,
+        onGround:true,doubleSide:true,matrix:new THREE.Matrix4().elements},
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(wallOutline.map(([x,z]) => [x+x0,z+z0]));
+  }
+
+
   function invBunurongCourt7(T, model, THREE) {
     const walls = [[-1836.68,536.47],[-1835.23,546.08],[-1851.6,548.4],[-1852.78,540.63],
       [-1856.89,541.25],[-1857.57,536.79],[-1851.5,535.75],[-1837.4,534.65]];
