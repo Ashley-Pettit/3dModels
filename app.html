@@ -11374,11 +11374,6 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [
       [-38.63355657, 145.70571263],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
-    if (inv) clearLatLon.push({ lat: -38.642323917, lon: 145.705701144, r: 0.16 }); // 64–66 Beachcomber Drive: retired house seed 2526.
-    if (inv) clearLatLon.push({ lat: -38.642382471, lon: 145.705853317, r: 0.16 }); // 64–66 Beachcomber Drive: retired house seed 2527.
-    if (inv) clearLatLon.push({ lat: -38.642384723, lon: 145.705770052, r: 0.16 }); // 64–66 Beachcomber Drive: retired tree seed 41522.
-    if (inv) clearLatLon.push({ lat: -38.642371210, lon: 145.705927968, r: 0.16 }); // 64–66 Beachcomber Drive: retired tree seed 41523.
-    if (inv) clearLatLon.push({ lat: -38.642425260, lon: 145.705801635, r: 0.16 }); // 64–66 Beachcomber Drive: retired tree seed 41577.
     if (inv) clearLatLon.push({ lat: -38.63929487, lon: 145.7034932, r: 0.16 }); // 2 Beachcomber Drive: retire former slot 2585.
     // The Henderson field has no structure at this isolated generated house slot.
     if (inv) clearLatLon.push({ lat: -38.63178869, lon: 145.75961917, r: 0.16 });
@@ -11521,6 +11516,11 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63749321, lon: 145.70811007, r: 0.16 }); // 56 Tamara Crescent: remove the generated block at the open deck.
     if (inv) clearLatLon.push({ lat: -38.63820036, lon: 145.72088111, r: 0.16 }); // 4 Western Street: the verified garage contains seed 40164.
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
+    if (inv) clearLatLon.push({ lat: -38.642323917, lon: 145.705701144, r: 0.16 }); // 64–66 Beachcomber Drive: retired house seed 2526.
+    if (inv) clearLatLon.push({ lat: -38.642382471, lon: 145.705853317, r: 0.16 }); // 64–66 Beachcomber Drive: retired house seed 2527.
+    if (inv) clearLatLon.push({ lat: -38.642384723, lon: 145.705770052, r: 0.16 }); // 64–66 Beachcomber Drive: retired tree seed 41522.
+    if (inv) clearLatLon.push({ lat: -38.642371210, lon: 145.705927968, r: 0.16 }); // 64–66 Beachcomber Drive: retired tree seed 41523.
+    if (inv) clearLatLon.push({ lat: -38.642425260, lon: 145.705801635, r: 0.16 }); // 64–66 Beachcomber Drive: retired tree seed 41577.
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
     if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
     if (inv) clearPolygons.push({ latLon: invScrewCreekMask(), roads: true });
@@ -11734,12 +11734,12 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBeachcomberDrive64And66(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
         // the planes (townCar), each with somewhere to stand beside it
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
-        if (inv && m.addParts) invBeachcomberDrive64And66(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
         const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
         // golden ones only for Ash (Ash, 15 November 2026: "Only show the teleport to the golden objects if user name is ash or Ashley")
