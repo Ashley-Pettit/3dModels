@@ -11397,6 +11397,10 @@ const handle = async (m, post) => {
         return best; };
       T.decks = L; }).catch(() => {});
     if (inv) clearLatLon.push({ lat: -38.63166933, lon: 145.72236838, r: 0.16 }); // 6 Banksia Place: the roof contains seeded trunk 35390.
+    if (inv) clearLatLon.push({ lat: -38.636051874, lon: 145.726299040, r: 0.16 }); // 14–16 St Kilda Street: seeded house 3545.
+    if (inv) clearLatLon.push({ lat: -38.636171235, lon: 145.726316267, r: 0.16 }); // 14–16 St Kilda Street: seeded house 3546.
+    if (inv) clearLatLon.push({ lat: -38.636074395, lon: 145.726488538, r: 0.16 }); // 14–16 St Kilda Street: seeded house 3548.
+    if (inv) clearLatLon.push({ lat: -38.636225285, lon: 145.726367948, r: 0.16 }); // 14–16 St Kilda Street: seeded tree 39295.
     const glade = inv ? import(new URL("glade-soundshell.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
@@ -11573,6 +11577,7 @@ const handle = async (m, post) => {
         if (rides) for (const G of rides.cars) { if ((G.spare && m.nearestCar) || G.gold) continue; /* a red car of the app's own only where the model has no cars to hand over */ const dx = Math.sin(G.h) * (G.bus ? 13 : 5.5), dz = Math.cos(G.h) * (G.bus ? 13 : 5.5);  // in front of its nose (nearer to it than to a car parked beside it)
           mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
+        if (inv && m.addParts) invStKildaStreet1416(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
@@ -20395,6 +20400,130 @@ const handle = async (m, post) => {
     const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     grid.polygon(walls.map(world));
     grid.polygon(postRing.map(world));
+  }
+
+  // 14–16 St Kilda Street. The pale gable sits beyond the reinstated front lawn.
+  function invStKildaStreet1416(T, model, THREE) {
+    const [x,z,c,s] = [-318.25, -90.1, 0.999292460189801, 0.03761088948449565];
+    const walls = [[-5.92,-5.04],[5.92,-5.04],[5.92,5.04],[-5.92,5.04]];
+    const eaves = [[-6.40,-5.49],[6.40,-5.49],[6.40,5.49],[-6.40,5.49]];
+    const world = (u,v) => [x+u*c-v*s,z+u*s+v*c];
+    const ground = ([u,v]) => model.groundAt(...world(u,v));
+    const floor = Math.max(...walls.map(ground))+.08;
+    const point = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const positions = [], colours = [];
+    const tri = (a,b,d,hex) => {
+      const tint = new THREE.Color(hex);
+      positions.push(...a,...b,...d);
+      for (let i=0; i<3; i++) colours.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,hex) => { tri(a,b,d,hex); tri(a,d,e,hex); };
+    const face = (a,b,bottom,top,tint) =>
+      quad(point(a,bottom),point(a,top),point(b,top),point(b,bottom),tint);
+    const wallTop = 2.43, ridge = wallTop+1.28;
+    for (let i=0; i<4; i++) {
+      const a=walls[i], b=walls[(i+1)%4];
+      face(a,b,0,wallTop,i===0 ? 0xb6c3c3 : 0xaab9ba);
+      const parts=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/2.4);
+      const at = k => [a[0]+(b[0]-a[0])*k/parts,a[1]+(b[1]-a[1])*k/parts];
+      for (let j=0; j<parts; j++) {
+        const p=at(j), q=at(j+1);
+        const bottom=Math.min(-.045,ground(p)-floor-.08,ground(q)-floor-.08,ground(at(j+.5))-floor-.08);
+        face(p,q,bottom,0,0x8b9794);
+      }
+    }
+    tri(point(walls[0],wallTop),point([0,-5.04],ridge-.11),point(walls[1],wallTop),0xaebfbe);
+    tri(point(walls[3],wallTop),point(walls[2],wallTop),point([0,5.04],ridge-.11),0xa5b0b1);
+    const r0=point([0,-5.49],ridge), r1=point([0,5.49],ridge);
+    const roof=eaves.map(p=>point(p,wallTop+.06));
+    quad(roof[0],roof[3],r1,r0,0xcbd2d4);
+    quad(r0,r1,roof[2],roof[1],0xd4d8d7);
+    face(eaves[3],eaves[0],wallTop-.13,wallTop+.06,0x9aada9);
+    face(eaves[1],eaves[2],wallTop-.13,wallTop+.06,0x9aada9);
+    for (const [left,right,z,back] of [
+      [eaves[0],[0,-5.49],-5.49,false],[[0,-5.49],eaves[1],-5.49,false],
+      [eaves[2],[0,5.49],5.49,true],[[0,5.49],eaves[3],5.49,true]
+    ]) {
+      const high=p => p[0] ? wallTop+.06 : ridge;
+      const low=p => high(p)-.145;
+      quad(point([left[0],z],low(left)),point([left[0],z],high(left)),
+        point([right[0],z],high(right)),point([right[0],z],low(right)),back ? 0xa6b6b3 : 0xcfd8d4);
+    }
+    for (const [a,b] of [[-4.39,-2.50],[-.90,1.16],[2.12,3.89]]) {
+      face([a,-5.053],[b,-5.053],.80,2.09,0xd6dfd9);
+      face([a+.085,-5.065],[b-.085,-5.065],.88,2.01,0x54696c);
+      face([(a+b)/2-.043,-5.073],[(a+b)/2+.043,-5.073],.90,1.99,0xcad7d3);
+    }
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(([u,v])=>world(u,v)));
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      matrix:new THREE.Matrix4().makeTranslation(x,floor,z).elements,roughness:.91}]);
+    // Restore the two former driveway spurs and pads inside the lot.
+    const groundPatch=new Image();
+    groundPatch.onload=()=>{
+      if (!T.on || T.model!==model) return;
+      const [x,z,w,h]=[-331.49416260,-113.61120850,35.69184937,27.86897827], y=.035;
+      model.addParts([{
+        positions:new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),
+        matrix:new THREE.Matrix4().elements,onGround:true,map:groundPatch,opacity:.999,roughness:.94
+      }]);
+    };
+    groundPatch.src="data:image/webp;base64," +
+      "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";
   }
 
   // 47 Cashin Street. A low cottage, open west deck and inner north access share one batch.
