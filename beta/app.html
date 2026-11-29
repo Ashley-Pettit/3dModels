@@ -10834,6 +10834,149 @@ const handle = async (m, post) => {
   }
 
   // 69 Florida Avenue. The pale hipped roof and enclosed main house share one batch.
+  // 2 Estuary View. Keep the west drive, front veranda and rear approach outside the house blocker.
+  function invEstuaryView2Main(town, model, THREE) {
+    const [x0, z0] = [2467,-838];
+    const walls = [[1.1992,-12.7699],[2.5934,-14.3683],[8.5239,-11.4014],[6.1627,-6.9377],[6.6822,-5.3922],[5.9902,-5.1596],[6.96,-2.2748],[3.9484,4.9034],[4.6216,5.1858],[4.0095,6.6448],[0.9627,5.9974],[-2.1776,10.6682],[-5.1454,10.1118],[-7.9804,14.4929],[-12.3452,12.9421],[-11.3058,8.8647],[-12.4146,5.1673],[-9.1656,-0.8866],[-7.9991,-2.224],[-7.042,-1.3893],[2.1563,-11.9351]];
+    const eaves = [[2.449,-15.1003],[9.3277,-11.6591],[6.8026,-6.8857],[8.3699,-2.2233],[4.3646,7.3234],[1.23,6.6573],[-1.9046,11.3197],[-4.8651,10.7647],[-7.7384,15.205],[-13.0498,13.3179],[-11.9179,8.8775],[-13.0498,5.1032],[-9.654,-1.2243]];
+    const hips = [[[-13.0498,13.3179,0],[-11.9179,8.8775,0],[-8.9,11.1,1.04]],[[-13.0498,13.3179,0],[-8.9,11.1,1.04],[-7.7384,15.205,0]],[[-7.7384,15.205,0],[-8.9,11.1,1.04],[-4.8651,10.7647,0]],[[4.3646,7.3234,0],[1.23,6.6573,0],[5.1,2.2,1.27]],[[4.3646,7.3234,0],[5.1,2.2,1.27],[8.3699,-2.2233,0]],[[8.3699,-2.2233,0],[5.1,2.2,1.27],[0.6,-4.7,1.66]],[[8.3699,-2.2233,0],[0.6,-4.7,1.66],[6.8026,-6.8857,0]],[[9.3277,-11.6591,0],[6.8026,-6.8857,0],[4.1,-10.9,1.1]],[[9.3277,-11.6591,0],[4.1,-10.9,1.1],[2.449,-15.1003,0]],[[2.449,-15.1003,0],[4.1,-10.9,1.1],[0.6,-4.7,1.66]],[[2.449,-15.1003,0],[0.6,-4.7,1.66],[-9.654,-1.2243,0]],[[-9.654,-1.2243,0],[0.6,-4.7,1.66],[-1.0,-1.9,1.66]],[[-9.654,-1.2243,0],[-1.0,-1.9,1.66],[-2.4,0.8,1.58]],[[-9.654,-1.2243,0],[-2.4,0.8,1.58],[-4.2,3.3,1.52]],[[-9.654,-1.2243,0],[-4.2,3.3,1.52],[-13.0498,5.1032,0]],[[-13.0498,5.1032,0],[-4.2,3.3,1.52],[-6.0,7.1,1.28]],[[-13.0498,5.1032,0],[-6.0,7.1,1.28],[-11.9179,8.8775,0]],[[-11.9179,8.8775,0],[-6.0,7.1,1.28],[-8.9,11.1,1.04]],[[-8.9,11.1,1.04],[-6.0,7.1,1.28],[-4.8651,10.7647,0]],[[-4.8651,10.7647,0],[-6.0,7.1,1.28],[-1.9046,11.3197,0]],[[-1.9046,11.3197,0],[-6.0,7.1,1.28],[-0.2,5.7,1.09]],[[-1.9046,11.3197,0],[-0.2,5.7,1.09],[1.23,6.6573,0]],[[1.23,6.6573,0],[-0.2,5.7,1.09],[5.1,2.2,1.27]],[[5.1,2.2,1.27],[-0.2,5.7,1.09],[-2.4,0.8,1.58]],[[5.1,2.2,1.27],[-2.4,0.8,1.58],[-1.0,-1.9,1.66]],[[5.1,2.2,1.27],[-1.0,-1.9,1.66],[0.6,-4.7,1.66]],[[-2.4,0.8,1.58],[-0.2,5.7,1.09],[-4.2,3.3,1.52]],[[-4.2,3.3,1.52],[-0.2,5.7,1.09],[-6.0,7.1,1.28]],[[0.6,-4.7,1.66],[4.1,-10.9,1.1],[6.8026,-6.8857,0]]];
+    const garage = 16;
+    const frontage = 19;
+    const world = ([x, z]) => [x0 + x, z0 + z];
+    const ground = point => model.groundAt(...world(point));
+    const at = ([x, z], y) => [x, y, z];
+    const left = walls[frontage], right = walls[(frontage + 1) % walls.length];
+    const floor = ground([(left[0] + right[0]) / 2, (left[1] + right[1]) / 2]) + .12;
+    const roofline = floor + 2.72;
+    const stone = new THREE.Color(0xc2bcad), footing = new THREE.Color(0xada697);
+    const fascia = new THREE.Color(0x414b54), iron = new THREE.Color(0x697681), ironLight = new THREE.Color(0x748089);
+    const trim = new THREE.Color(0xd7d0bb), glass = new THREE.Color(0x526067), door = new THREE.Color(0xc5bfb2);
+    const points = [], colors = [];
+    const tri = (a, b, c, tint) => {
+      points.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, tint) => { tri(a, b, c, tint); tri(a, c, d, tint); };
+    walls.forEach((a, i) => {
+      const b = walls[(i + 1) % walls.length];
+      quad(at(a, ground(a) - .12), at(a, floor + .23), at(b, floor + .23), at(b, ground(b) - .12), footing);
+      quad(at(a, floor + .23), at(a, roofline), at(b, roofline), at(b, floor + .23), stone);
+    });
+    eaves.forEach((a, i) => {
+      const b = eaves[(i + 1) % eaves.length];
+      quad(at(a, roofline - .15), at(a, roofline + .02), at(b, roofline + .02), at(b, roofline - .15), fascia);
+    });
+    hips.forEach(([a, b, c]) => {
+      const tint = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]) < .15 ? iron : ironLight;
+      tri(at(a, roofline + a[2]), at(c, roofline + c[2]), at(b, roofline + b[2]), tint);
+      tri(at(a, roofline - .13), at(b, roofline - .13), at(c, roofline - .13), trim);
+    });
+    const face = (edge, t, y, projection) => {
+      const a = walls[edge], b = walls[(edge + 1) % walls.length];
+      const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+      return [a[0] + dx * t + dz * projection / length, floor + y, a[1] + dz * t - dx * projection / length];
+    };
+    const panel = (edge, a, b, low, high, depth, tint) => quad(face(edge, a, low, depth), face(edge, a, high, depth),
+      face(edge, b, high, depth), face(edge, b, low, depth), tint);
+    panel(garage, .055, .85, 0, 2.30, .038, fascia);
+    panel(garage, .075, .83, .04, 2.24, .051, door);
+    for (const y of [.41, .77, 1.13, 1.49, 1.85]) panel(garage, .077, .828, y, y + .012, .058, footing);
+
+    // The three glazed bays sit behind the open veranda, with a gabled frame around the entrance.
+    for (const [a, b] of [[.055, .28], [.31, .42], [.68, .91]]) {
+      const m = (a + b) / 2;
+      panel(frontage, a, b, .32, 2.27, .026, trim);
+      panel(frontage, a + .01, b - .01, .40, 2.20, .038, glass);
+      panel(frontage, m - .004, m + .004, .36, 2.23, .049, trim);
+      panel(frontage, a + .005, b - .005, .90, .946, .049, trim);
+    }
+    panel(frontage, .448, .648, 0, 2.60, .050, trim);
+    panel(frontage, .477, .617, .02, 2.36, .056, fascia);
+    panel(frontage, .50, .594, .36, 2.25, .065, glass);
+    tri(face(frontage, .448, 2.60, .067), face(frontage, .548, 3.00, .067), face(frontage, .648, 2.60, .067), trim);
+
+    for (const [x, z] of [[-7.7114,-2.7061],[-5.8959,-4.7875],[-3.7174,-7.2852],[-1.6599,-9.6441],[0.6397,-12.2805]]) {
+      const post = [[x - .057, z - .057], [x + .057, z - .057], [x + .057, z + .057], [x - .057, z + .057]];
+      post.forEach((a, i) => {
+        const b = post[(i + 1) % post.length];
+        quad(at(a, ground(a)), at(a, roofline - .07), at(b, roofline - .07), at(b, ground(b)), trim);
+      });
+    }
+    const paving = new THREE.Color(0xaaa58f);
+    for (const [a, b, c] of [[[-18.05,8.0],[-18.05,1.6447],[-16.5937,2.5833]],[[-18.05,8.0],[-16.5937,2.5833],[-14.1992,3.982]],[[-18.05,8.0],[-14.1992,3.982],[-14.0418,8.0]],[[-14.0418,8.0],[-14.1992,3.982],[-12.3881,6.1356]],[[-12.3881,6.1356],[-14.1992,3.982],[-12.4276,5.166]],[[-12.3881,6.1356],[-12.4276,5.166],[-12.314,5.5447]],[[-10.9448,2.3693],[-12.2119,4.7303],[-14.1992,3.982]],[[-14.1992,3.982],[-12.2119,4.7303],[-12.4276,5.166]],[[-12.4276,5.166],[-12.2119,4.7303],[-12.2174,4.7745]]]) {
+      tri(at(a, ground(a) + .047), at(c, ground(c) + .047), at(b, ground(b) + .047), paving);
+    }
+    model.addParts([{positions: new Float32Array(points), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(x0, 0, z0).elements, roughness: .89}]);
+    (town.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(walls.map(world));
+
+    const paint = new Image();
+    paint.onload = () => {
+      if (!town.on || town.model !== model) return;
+      const [x, z, width, depth] = [2462.32111075,-860.07970902,23.54104727,31.87095631];
+      const y = .035;
+      model.addParts([{positions: new Float32Array([x,y,z,x,y,z+depth,x+width,y,z+depth,x,y,z,x+width,y,z+depth,x+width,y,z]),
+        uvs: new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]), matrix: new THREE.Matrix4().elements,
+        onGround: true, map: paint, opacity: .999, roughness: .94}]);
+    };
+    paint.src = "data:image/webp;base64," +
+      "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" +
+      "HMFiAmUIZiOYIOB/VOUBAA==";
+  }
+
   function invFloridaAvenue69(T, model, THREE) {
     const walls = [[-1725.38,-107.66],[-1706.69,-102.46],[-1708.98,-93.81],[-1727.44,-98.92]];
     const eaves = [[-1725.63,-108.08],[-1706.28,-102.70],[-1708.74,-93.39],[-1727.85,-98.68]];
@@ -11302,6 +11445,8 @@ const handle = async (m, post) => {
     // Retire the two displaced structures belonging to 25 Glendale Court.
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
+    if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
+    if (inv) clearLatLon.push({ lat: -38.629471297, lon: 145.758350101, r: .16 }); // 2 Estuary View main: supersede v52 shell 4745.
     if (inv) clearLatLon.push({ lat: -38.63536274, lon: 145.70583896, r: 0.16 }); // 14 Hobson Place: superseded generated house slot 3731.
     if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
     // Seeded tree 38484 stands inside 16 Lavender Place's measured wall ring.
@@ -11502,6 +11647,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue113115(T, m, BS.B.THREE);
+        if (inv && m.addParts) invEstuaryView2Main(T, m, BS.B.THREE);
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
         if (inv && m.addParts) invQueenscliffDrive17(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue109(T, m, BS.B.THREE);
