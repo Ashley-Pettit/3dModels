@@ -10855,6 +10855,54 @@ const handle = async (m, post) => {
   }
 
   // 69 Florida Avenue. The pale hipped roof and enclosed main house share one batch.
+  function invHeadlandWay20(T, model, THREE) {
+    const walls = [[-2117.76, -457.86], [-2120.54, -446.27], [-2099.51, -441.25], [-2098.32, -446.2], [-2095.09, -445.43], [-2093.49, -452.08]];
+    const eaves = [[-2117.99, -458.25], [-2120.93, -446.03], [-2099.27, -440.86], [-2098.08, -445.81], [-2094.85, -445.04], [-2093.11, -452.31]];
+    const ridges = [[-2113.34, -450.68, 1.57], [-2103.92, -448.43, 1.57], [-2100.85, -450.32, 0.93], [-2097.62, -449.54, 0.93]];
+    const faces = [[0, 1, 6], [1, 2, 7, 6], [2, 3, 8, 7], [3, 4, 9, 8], [4, 5, 9], [0, 6, 7, 8, 9, 5]];
+    const x0 = -2106, z0 = -449, wallTop = 2.65;
+    const grades = walls.map(p => model.groundAt(...p));
+    const floor = Math.max(...grades) + .06;
+    const positions = [], colors = [];
+    const point = ([x, z], y) => [x - x0, y, z - z0];
+    const tri = (a, b, c, tint) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, tint) => { tri(a, b, c, tint); tri(a, c, d, tint); };
+    const brick = new THREE.Color(0xa88b70), trim = new THREE.Color(0xb5a88f);
+    const roof = new THREE.Color(0x5a6062), fascia = new THREE.Color(0x58595a);
+    for (let i = 0; i < walls.length; i++) {
+      const j = (i + 1) % walls.length, a = walls[i], b = walls[j], c = eaves[i], d = eaves[j];
+      const base = Math.min(grades[i], grades[j]) - floor - .08;
+      quad(point(a, base), point(b, base), point(b, wallTop), point(a, wallTop), brick);
+      quad(point(c, wallTop - .10), point(d, wallTop - .10), point(d, wallTop), point(c, wallTop), fascia);
+      quad(point(a, wallTop - .10), point(b, wallTop - .10), point(d, wallTop - .10), point(c, wallTop - .10), trim);
+    }
+    const roofPoints = eaves.map(p => point(p, wallTop)).concat(ridges.map(([x,z,h]) => point([x,z], wallTop+h)));
+    for (const [a, ...corners] of faces) for (let i = 0; i < corners.length - 1; i++) {
+      tri(roofPoints[a], roofPoints[corners[i]], roofPoints[corners[i+1]], roof);
+    }
+
+    // The street-facing projection contains the double garage beside a recessed entry.
+    const panel = (edge, lo, hi, bottom, top, hex, offset) => {
+      const [x,z] = walls[edge], [x2,z2] = walls[(edge + 1) % walls.length];
+      const dx = x2-x, dz = z2-z, length = Math.hypot(dx,dz);
+      const at = (t, y) => point([x + dx*t - dz*offset/length, z + dz*t + dx*offset/length], y);
+      quad(at(lo,bottom), at(hi,bottom), at(hi,top), at(lo,top), new THREE.Color(hex));
+    };
+    panel(4,.09,.91,.01,2.34,0xb4a38b,.025);
+    panel(4,.118,.882,.045,2.25,0x535657,.041);
+    for (let y = .35; y < 2.21; y += .35) panel(4,.118,.882,y,y+.018,0x636665,.055);
+    panel(2,.18,.42,.03,2.22,0x6e6152,.035);
+    panel(2,.50,.81,.87,2.02,0x555c59,.035);
+    panel(2,.644,.658,.87,2.02,0x97856c,.048);
+
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(x0, floor, z0).elements, roughness: .92, doubleSide: true }]);
+    (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(walls);
+  }
+
   function invFloridaAvenue69(T, model, THREE) {
     const walls = [[-1725.38,-107.66],[-1706.69,-102.46],[-1708.98,-93.81],[-1727.44,-98.92]];
     const eaves = [[-1725.63,-108.08],[-1706.28,-102.70],[-1708.74,-93.39],[-1727.85,-98.68]];
@@ -11306,6 +11354,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64395442, lon: 145.70520730, r: 0.16 }); // 2 Miriam Court: replace the seeded trunk inside the main wall.
     if (inv) clearLatLon.push({ lat: -38.63257241, lon: 145.70701615, r: 0.16 }); // 2 Somerset Place: replace shell 1671 that extends into No. 4.
     if (inv) clearLatLon.push({ lat: -38.63717341, lon: 145.71014287, r: 0.16 }); // 67 Florida Avenue: replace the displaced house (209).
+    if (inv) clearLatLon.push({ lat: -38.632953013, lon: 145.705907869, r: 0.16 }); // 20 Headland Way: retire generated shell 3752.
+    if (inv) clearLatLon.push({ lat: -38.632944004, lon: 145.705755696, r: 0.16 }); // 20 Headland Way: retire generated shell 3753.
     if (inv) clearLatLon.push({ lat: -38.633369647, lon: 145.716046031, r: 0.16 }); // 47 Cashin Street: displaced shell 792.
     if (inv) clearLatLon.push({ lat: -38.633333614, lon: 145.715882373, r: 0.16 }); // 47 Cashin Street: displaced shell 793.
     if (inv) clearLatLon.push({ lat: -38.63707207, lon: 145.71682986, r: 0.16 }); // 18 Toorak Road: displaced house 4031.
@@ -11491,6 +11541,7 @@ const handle = async (m, post) => {
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
+          if (m.addParts) invHeadlandWay20(T, m, BS.B.THREE);
           const buildings = m.buildingBlockers?.();
           if (m.addParts) invTowerStreet13(T, m, BS.B.THREE);
           if (m.addParts) invStanleyCourt12(T, m, BS.B.THREE);
