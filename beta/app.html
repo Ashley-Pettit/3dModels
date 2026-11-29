@@ -11522,7 +11522,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
-        if (inv && m.addParts) invCeresPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
@@ -11537,6 +11536,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHobsonPlace4(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
+        if (inv && m.addParts) invCeresPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
