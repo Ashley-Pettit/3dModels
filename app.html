@@ -10900,6 +10900,102 @@ const handle = async (m, post) => {
   }
 
   // 49 Cashin Street. Two observed gable sections meet above a single solid shell.
+  // 5 Dalmont Bay Court. The tiled hip sits behind a squared garage and recessed entrance.
+  function invDalmontBayCourt5(T, model, THREE) {
+    const [x0,z0,cos,sin] = [-2228.1269260041,-358.6336565864,0.9902150866,0.1395495689];
+    const main = [[0.12,0.32],[12.07,0.32],[11.55,18.39],[0.12,18.38]];
+    const garage = [[4.2,-0.62],[12.25,-0.62],[12.25,4.42],[4.2,4.42]];
+    const rear = [[6.14,17.1],[11.58,17.1],[11.55,20.44],[6.14,19.52]];
+    const entry = [[0.52,-0.2],[4.3,-0.2],[4.3,2.55],[0.52,2.55]];
+    const coreWalls = [[0.53,0.73],[11.648,0.73],[11.152,17.98],[0.53,17.97]];
+    const garageWalls = [[4.4,-0.42],[12.05,-0.42],[12.05,4.22],[4.4,4.22]];
+    const rearWalls = [[6.48,17.44],[11.237,17.44],[11.214,20.038],[6.48,19.233]];
+    const entryWalls = [[0.68,0.42],[4.14,0.42],[4.14,2.39],[0.68,2.39]];
+    const collider = [[11.214,20.038],[6.48,19.233],[6.48,17.976],[0.53,17.97],[0.53,0.73],[0.68,0.73],[0.68,0.42],[4.14,0.42],[4.14,0.73],[4.4,0.73],[4.4,-0.42],[12.05,-0.42],[12.05,4.22],[11.548,4.22],[11.167,17.44],[11.237,17.44]];
+    const offset = ([u,v]) => [u*cos+v*sin,u*sin-v*cos];
+    const world = p => { const [x,z]=offset(p); return [x+x0,z+z0]; };
+    const point = (p,y) => { const [x,z]=offset(p); return [x,y,z]; };
+    const ground = p => model.groundAt(...world(p));
+    const floor = Math.max(ground([2,.62]),ground([8,-.42]));
+    const eave = Math.max(floor+2.69, ...coreWalls.map(p=>ground(p)+2.35));
+    const garageTop = floor+2.97, entryTop=floor+2.79;
+    const rearTop = Math.max(...rearWalls.map(p=>ground(p)))+2.67;
+    const ridgeY=eave+1.63, ridgeFront=[5.98,6.20],ridgeBack=[5.85,13.5];
+    const colors = [], positions = [];
+    const tone = hex => new THREE.Color(hex);
+    const tile=tone(0x777779), backShade=tone(0x707476), render=tone(0xb0aba0), eaveTrim=tone(0x96948b);
+    const light=tone(0xc0bcb0), cream=tone(0xb6ab92), charcoal=tone(0x505559), shadow=tone(0x363d3f);
+    const door=tone(0x444a4b), glass=tone(0x435357), solar=tone(0x455565), solarFrame=tone(0x727f81);
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => {tri(a,b,c,tint);tri(a,c,d,tint);};
+    const rim=(ring,top,tint) => {
+      for (let i=0;i<ring.length;i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length];
+        quad(point(a,top-.12),point(b,top-.12),point(b,top),point(a,top),tint);
+      }
+    };
+    const wall=(ring,top,tint) => {
+      for (let i=0;i<ring.length;i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length];
+        quad(point(a,ground(a)-.16),point(b,ground(b)-.16),point(b,top-.11),point(a,top-.11),tint);
+      }
+    };
+    const cap=(ring,top,tint) => {
+      const topPoints=ring.map(p=>point(p,top));
+      quad(...topPoints,tint);
+      quad(...ring.map(p=>point(p,top-.12)),eaveTrim);
+    };
+    const [a,b,c,d]=main.map(p=>point(p,eave));
+    const f=point(ridgeFront,ridgeY), n=point(ridgeBack,ridgeY);
+    tri(a,b,f,tile); quad(b,c,n,f,tile); tri(c,d,n,backShade); quad(d,a,f,n,tile);
+    rim(main,eave,eaveTrim);
+    wall(coreWalls,eave,render);
+    cap(rear,rearTop,backShade); rim(rear,rearTop,eaveTrim); wall(rearWalls,rearTop,render);
+    cap(garage,garageTop,backShade); rim(garage,garageTop,light); wall(garageWalls,garageTop,light);
+    cap(entry,entryTop,charcoal); rim(entry,entryTop,charcoal); wall(entryWalls,entryTop,charcoal);
+
+    const panel=(l,r,v,low,high,tint) => quad(point([l,v],low),point([r,v],low),point([r,v],high),point([l,v],high),tint);
+    panel(5.68,11.42,-.438,floor-.025,floor+2.17,shadow);
+    panel(5.75,11.35,-.452,floor+.035,floor+2.09,door);
+    for (const h of [.54,1.05,1.55]) panel(5.77,11.33,-.460,floor+h,floor+h+.022,shadow);
+    panel(.95,2.75,.406,floor+.88,floor+2.22,eaveTrim);
+    panel(1.03,2.66,.396,floor+.94,floor+2.14,glass);
+    panel(1.83,1.86,.388,floor+.94,floor+2.14,eaveTrim);
+    panel(3.05,3.92,.405,floor+.02,floor+2.19,shadow);
+    panel(3.16,3.84,.395,floor+.05,floor+2.10,cream);
+
+    // Match the blue-grey solar bank on the east roof facet with small, texture-free panels.
+    const eastEdge = main[1], farEdge = main[2];
+    const heightOnTriangle = (u,v,a,b,c,hA,hB,hC) => {
+      const [ax,av]=a, [bx,bv]=b, [cx,cv]=c;
+      const t=((bv-cv)*(u-cx)+(cx-bx)*(v-cv))/((bv-cv)*(ax-cx)+(cx-bx)*(av-cv));
+      const r=((cv-av)*(u-cx)+(ax-cx)*(v-cv))/((bv-cv)*(ax-cx)+(cx-bx)*(av-cv));
+      return {height:t*hA+r*hB+(1-t-r)*hC, inside:Math.min(t,r,1-t-r)>=-.001};
+    };
+    const eastSlope=(u,v) => {
+      const far = heightOnTriangle(u,v,eastEdge,farEdge,ridgeBack,eave,eave,ridgeY);
+      if (far.inside) return far.height;
+      return heightOnTriangle(u,v,eastEdge,ridgeBack,ridgeFront,eave,ridgeY,ridgeY).height;
+    };
+    for (const v of [5.3,7.11,8.92,10.73,12.54,14.35]) {
+      const patch=(u0,v0,u1,v1,y,tint) => {
+        const corners=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+        quad(...corners.map(([u,w])=>point([u,w],eastSlope(u,w)+y)),tint);
+      };
+      patch(9.30,v,10.76,v+1.62,.065,solarFrame);
+      patch(9.36,v+.052,10.70,v+1.57,.074,solar);
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.90,doubleSide:true}]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(collider.map(world));
+  }
+
+
+
   function invCashinStreet49(T, model, THREE) {
     const walls = [[-1221.97,-425.45],[-1222.12,-424.4],[-1209.92,-422.69],
       [-1211.14,-413.99],[-1223.33,-415.69],[-1223.31,-415.82],
@@ -11351,6 +11447,7 @@ const handle = async (m, post) => {
     // Hide only the two seeded trunks within the mapped dwelling off Ullathornes Road.
     if (inv) for (const [lat, lon] of [[-38.62886999, 145.71068840], [-38.62885648, 145.71075156]]) clearLatLon.push({ lat, lon, r: 0.16 });
     // Suppress the generated trunk inside the sourced Ullathornes Lot 1 roof.
+    if (inv) clearLatLon.push({ lat: -38.633725476, lon: 145.704475147, r: 0.16 }); // 5 Dalmont Bay Court: replace v52 shell 3769.
     if (inv) clearLatLon.push({ lat: -38.62864704, lon: 145.71025485, r: 0.16 });
     // Suppress the seeded trunk inside a sourced RACV villa.
     if (inv) clearLatLon.push({ lat: -38.64825139, lon: 145.68489939, r: 0.16 });
@@ -11602,6 +11699,7 @@ const handle = async (m, post) => {
         const ptrs = new Map(); let pinch = null;
         T.mapGestureHeld = () => !T.walk && ptrs.size > 0;
         if (inv && m.addParts) invSomersetPlace2(T, m, BS.B.THREE);
+        if (inv && m.addParts) invDalmontBayCourt5(T, m, BS.B.THREE);
         const clearMapGesture = () => { ptrs.clear(); pinch = null; };
         const endMapPointer = id => { if (ptrs.delete(id)) pinch = null; };
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
