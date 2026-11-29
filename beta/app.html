@@ -11292,6 +11292,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63155898, lon: 145.72515344, r: 0.16 }); // 51 Sandy Mount Avenue: packed house 4006.
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv) clearLatLon.push({ lat: -38.62834075, lon: 145.75833862, r: 0.16 }); // 1 Estuary View: superseded house slot 4702.
+    if (inv) clearLatLon.push({ lat: -38.629498322, lon: 145.758737711, r: .16 }); // 12 Estuary View: wrong west-lawn shell, v52 slot 4747.
     if (inv) clearLatLon.push({ lat: -38.62849840, lon: 145.75828981, r: 0.16 }); // 1 Estuary View: superseded house slot 4703.
     if (inv) clearLatLon.push({ lat: -38.62860425, lon: 145.75843911, r: 0.16 }); // 1 Estuary View: seeded trunk 32853.
     // 7 Bunurong Court: one generated trunk falls under the verified main roof.
@@ -11500,6 +11501,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
+        if (inv && m.addParts) invEstuaryView12WestLawn(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue113115(T, m, BS.B.THREE);
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
@@ -22744,6 +22746,61 @@ const handle = async (m, post) => {
     return stop;
   }
   // 1 Estuary View. Two gables, detached garage and rainwater tank in one asset-free batch.
+  // Restore the lawn over the misplaced pad and the proven on-title end of its generated spur.
+  function invEstuaryView12WestLawn(town, model, THREE) {
+    const paint = new Image();
+    paint.onload = () => {
+      if (!town.on || town.model !== model) return;
+      const [x, z, width, depth] = [2491.29470739, -846.31725061, 22.09236744, 24.26538719];
+      const y = .035;
+      model.addParts([{positions: new Float32Array([x,y,z,x,y,z+depth,x+width,y,z+depth,
+            x,y,z,x+width,y,z+depth,x+width,y,z]),
+        uvs: new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]), matrix: new THREE.Matrix4().elements,
+        onGround: true, map: paint, opacity: .999, roughness: .94}]);
+    };
+    paint.src = "data:image/webp;base64," +
+      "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" +
+      "m7PPjhjtJUZjZlKoAju7xTsCM96h+H7XLc6zJg==";
+  }
+
   function invEstuaryView1(T, model, THREE) {
     const x0 = 2473, z0 = -929, eave = 2.67;
     const walls = [
