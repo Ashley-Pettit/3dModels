@@ -11174,6 +11174,8 @@ const handle = async (m, post) => {
       [-38.63668696, 145.70779998],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63284266, lon: 145.71346196, r: 0.16 }); // 8 Golders Green: clear the seeded trunk inside the roof.
+    if (inv) clearLatLon.push({ lat: -38.632502597, lon: 145.737645971, r: 0.16 }); // 60 Bayview Avenue: houses slot 3056.
+    if (inv) clearLatLon.push({ lat: -38.632439538, lon: 145.737533995, r: 0.16 }); // 60 Bayview Avenue: trees slot 36215.
     // 5 Wattle Court replaces these trees where their seeded trunks fall within the observed eaves.
     if (inv) for (const [lat, lon] of [
       [-38.64381479, 145.69970611],
@@ -11478,6 +11480,7 @@ const handle = async (m, post) => {
         if (inv) {
           if (m.addParts) invGiardiniCourt5(T, m, BS.B.THREE);
           if (m.addParts) invTeaTreeCourt1(T, m, BS.B.THREE);
+          if (m.addParts) invBayviewAvenue60(T, m, BS.B.THREE);
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
           if (m.addParts) townGlade(T, m, BS.B.THREE);
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
@@ -22981,6 +22984,65 @@ const handle = async (m, post) => {
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
   }
+
+  // 60 Bayview Avenue. The entrance and garage face Nautilus Road.
+  function invBayviewAvenue60(town, model, THREE) {
+    const originX=658, originZ=-503;
+    const walls=[[0.85,7.533],[-3.665,-1.111],[-4.442,-5.038],[0.301,-7.495],[6.595,4.557]];
+    const eaves=[[0.667,8.112],[-4.075,-0.966],[-4.927,-5.271],[0.483,-8.074],[7.175,4.741]];
+    const west=0, north=2;
+    const site=([x,z])=>[x+originX,z+originZ];
+    const ground=walls.map(point=>model.groundAt(...site(point)));
+    const floor=Math.min(...ground)+.09;
+    const upper=floor+2.83, roof=floor+5.83;
+    const pale=new THREE.Color(0xe8e6e0), fascia=new THREE.Color(0xd5d9db);
+    const glass=new THREE.Color(0x778990), darkGlass=new THREE.Color(0x53656d);
+    const timber=new THREE.Color(0x936d59), door=new THREE.Color(0xe3e1dc);
+    const positions=[], colors=[];
+    const tri=(a,b,c,tint)=>{
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,c,d,tint)=>{ tri(a,b,c,tint); tri(a,c,d,tint); };
+    const at=([x,z],y)=>[x,y,z];
+    for(let i=0;i<walls.length;i++) {
+      const j=(i+1)%walls.length;
+      const a=walls[i], b=walls[j], ea=eaves[i], eb=eaves[j];
+      quad(at(a,ground[i]-.12),at(a,roof-.30),at(b,roof-.30),at(b,ground[j]-.12),pale);
+      quad(at(a,roof-.30),at(ea,roof-.30),at(eb,roof-.30),at(b,roof-.30),fascia);
+      quad(at(ea,roof-.30),at(ea,roof),at(eb,roof),at(eb,roof-.30),fascia);
+    }
+    for(let i=1;i<eaves.length-1;i++) tri(at(eaves[0],roof),at(eaves[i+1],roof),at(eaves[i],roof),fascia);
+    const onFace=(edge,f,y,offset)=>{
+      const a=walls[edge], b=walls[(edge+1)%walls.length];
+      const dx=b[0]-a[0], dz=b[1]-a[1], width=Math.hypot(dx,dz);
+      return [a[0]+dx*f+dz*offset/width,y,a[1]+dz*f-dx*offset/width];
+    };
+    const panel=(edge,a,b,y0,y1,offset,tint)=>quad(onFace(edge,a,y0,offset),onFace(edge,a,y1,offset),
+      onFace(edge,b,y1,offset),onFace(edge,b,y0,offset),tint);
+
+    panel(west,.04,.375,floor+.07,floor+2.35,.026,fascia);
+    panel(west,.051,.364,floor+.08,floor+2.28,.037,door);
+    panel(west,.406,.533,floor+.08,roof-.43,.026,timber);
+    panel(west,.43,.512,floor+.10,floor+2.29,.034,darkGlass);
+    panel(west,.43,.512,upper+.26,roof-.53,.034,darkGlass);
+    panel(west,.569,.735,floor+.66,floor+2.29,.03,glass);
+    panel(west,.806,.94,floor+.70,floor+2.27,.03,glass);
+    for(const [lo,hi] of [[.09,.163],[.176,.249],[.261,.344],[.575,.658],[.678,.745],[.809,.932]]) {
+      panel(west,lo,hi,upper+.20,roof-.59,.03,glass);
+    }
+    panel(west,.058,.378,upper-.09,upper+.14,.13,fascia);
+    panel(west,.058,.378,upper+.15,upper+.72,.14,darkGlass);
+    panel(west,.058,.378,upper+.71,upper+.78,.15,fascia);
+    panel(north,.22,.51,floor+1.10,floor+1.51,.028,darkGlass);
+    panel(north,.24,.49,roof-1.46,roof-1.08,.028,glass);
+
+    model.addParts([{ positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.88,
+      matrix:new THREE.Matrix4().makeTranslation(originX,0,originZ).elements }]);
+    const grid=town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(site));
+  }
+
 
   // 4 Stanley Court. The pale west approach remains open beside the dated hip-roof return.
   function invStanleyCourt4(T, model, THREE) {
