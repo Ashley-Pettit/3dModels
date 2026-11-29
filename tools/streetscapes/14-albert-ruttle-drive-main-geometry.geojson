@@ -11,7 +11,7 @@
         "confidence": null,
         "role": "Licensed main roof outline",
         "address": "14 Albert Ruttle Drive",
-        "license": "ODbL 1.0"
+        "license": "CDLA-Permissive-2.0"
       },
       "geometry": {
         "type": "Polygon",
@@ -75,7 +75,7 @@
         "parent": "microsoft-311223133-a9c459910cc7e29f",
         "method": "0.70 m inset rounded to 0.1 m",
         "parcelPFI": "124897904",
-        "license": "ODbL 1.0"
+        "license": "CDLA-Permissive-2.0"
       }
     }
   ]
