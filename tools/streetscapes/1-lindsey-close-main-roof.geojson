@@ -1,0 +1,144 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-5428765536a019ea",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7441122139349,
+              -38.63219937720461
+            ],
+            [
+              145.7441993544909,
+              -38.63221406061328
+            ],
+            [
+              145.7442402649471,
+              -38.63206590473072
+            ],
+            [
+              145.7441659391787,
+              -38.63205338062113
+            ],
+            [
+              145.7441841830308,
+              -38.63198731099573
+            ],
+            [
+              145.7440611610694,
+              -38.63196658141121
+            ],
+            [
+              145.7440058766691,
+              -38.63216679226798
+            ],
+            [
+              145.7441160838429,
+              -38.63218536246919
+            ],
+            [
+              145.7441122139349,
+              -38.63219937720461
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Lindsey Close, Inverloch",
+        "vicmapParcelPfi": "50009313",
+        "vicmapAddressPfi": "50009604",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74412209,-38.63209506&level=20",
+        "aerialCaptureDate": "2025-02-23",
+        "aerialSceneId": 6072276,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.31,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewReference": "https://www.google.com/maps/@?api=1&map_action=pano&pano=SXP4u-AivEFBhmwOZPABUw&heading=9&pitch=0",
+        "streetViewCapture": "2025-10",
+        "role": "Licensed Main roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-f3c3c56b9043ff1d7d34-right"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lindsey-1-modeled-eaves",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7442578968,
+              -38.6321194234
+            ],
+            [
+              145.7442317247,
+              -38.6322149835
+            ],
+            [
+              145.7441418962,
+              -38.6321998471
+            ],
+            [
+              145.744145032,
+              -38.6321883975
+            ],
+            [
+              145.7441051705,
+              -38.6321816808
+            ],
+            [
+              145.7440108505,
+              -38.6321657876
+            ],
+            [
+              145.7440627123,
+              -38.6319764289
+            ],
+            [
+              145.7442120523,
+              -38.6320015931
+            ],
+            [
+              145.7441894985,
+              -38.6320839421
+            ],
+            [
+              145.7442338514,
+              -38.6320914157
+            ],
+            [
+              145.7442275797,
+              -38.6321143149
+            ],
+            [
+              145.7442578968,
+              -38.6321194234
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Lindsey Close, Inverloch",
+        "vicmapParcelPfi": "50009313",
+        "vicmapAddressPfi": "50009604",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74412209,-38.63209506&level=20",
+        "aerialCaptureDate": "2025-02-23",
+        "aerialSceneId": 6072276,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.31,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewReference": "https://www.google.com/maps/@?api=1&map_action=pano&pano=SXP4u-AivEFBhmwOZPABUw&heading=9&pitch=0",
+        "streetViewCapture": "2025-10",
+        "role": "Approximate model eaves of the main residence and attached garage",
+        "areaM2": 370.13,
+        "method": "Registered licensed outline adjusted to manually observed visible roof edges in dated aerial. Front geometry is approximate."
+      }
+    }
+  ]
+}

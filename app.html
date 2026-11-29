@@ -11173,6 +11173,9 @@ const handle = async (m, post) => {
       [-38.63667345, 145.70790334],
       [-38.63668696, 145.70779998],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.632191810, lon: 145.744200891, r: 0.16 }); // 1 Lindsey Close: misplaced main house.
+    if (inv) clearLatLon.push({ lat: -38.632085962, lon: 145.744037234, r: 0.16 }); // 1 Lindsey Close: seeded trunk within the west eave.
+    if (inv) clearLatLon.push({ lat: -38.632056685, lon: 145.744086044, r: 0.16 }); // 1 Lindsey Close: seeded trunk within the main roof.
     if (inv) clearLatLon.push({ lat: -38.63284266, lon: 145.71346196, r: 0.16 }); // 8 Golders Green: clear the seeded trunk inside the roof.
     // 5 Wattle Court replaces these trees where their seeded trunks fall within the observed eaves.
     if (inv) for (const [lat, lon] of [
@@ -11524,6 +11527,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue113115(T, m, BS.B.THREE);
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
+        if (inv && m.addParts) invLindseyClose1(T, m, BS.B.THREE);
         if (inv && m.addParts) invQueenscliffDrive17(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue109(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue69(T, m, BS.B.THREE);
@@ -20578,6 +20582,115 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .87 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 1 Lindsey Close. The main house and the attached garage share the hipped roof.
+  function invLindseyClose1(T, model, THREE) {
+    const [x0,z0,cos,sin] = [1219.51969333,-536.52714052,0.977694297,0.210033002];
+    const walls = [[19.87,9.27],[19.87,-0.62],[12.83,-0.62],[12.83,0.68],[0.88,0.68],[0.88,21.22],[13.22,21.22],[13.22,11.87],[17.17,11.87],[17.17,9.27]];
+    const eaves = [[20.35,9.75],[20.35,-1.1],[12.35,-1.1],[12.35,0.2],[8.8,0.2],[0.4,0.2],[0.4,21.7],[13.7,21.7],[13.7,12.35],[17.65,12.35],[17.65,9.75]];
+    const hips = [
+      [[7.05,6.85,1.8952],[0.4,0.2,0.0],[0.4,21.7,0.0]],
+      [[0.4,21.7,0.0],[7.05,15.05,1.8952],[7.05,6.85,1.8952]],
+      [[7.05,15.05,1.8952],[13.7,21.7,0.0],[13.7,12.35,0.0]],
+      [[11.25,9.9,0.6982],[11.25,2.65,0.6982],[7.05,6.85,1.8952]],
+      [[11.25,9.9,0.6982],[7.05,15.05,1.8952],[13.7,12.35,0.0]],
+      [[7.05,15.05,1.8952],[11.25,9.9,0.6982],[7.05,6.85,1.8952]],
+      [[11.25,2.65,0.6983],[13.025,0.875,0.1924],[12.35,0.2,0.0]],
+      [[11.25,2.65,0.6983],[0.4,0.2,0.0],[7.05,6.85,1.8953]],
+      [[0.4,0.2,0.0],[11.25,2.65,0.6983],[12.35,0.2,0.0]],
+      [[13.7,21.7,0.0],[7.05,15.05,1.8952],[0.4,21.7,0.0]],
+      [[13.225,4.625,1.2611],[11.25,2.65,0.6982],[11.25,9.9,0.6982]],
+      [[13.225,4.625,1.2611],[11.25,9.9,0.6982],[13.225,7.925,1.2611]],
+      [[17.65,9.75,0.0],[13.225,7.925,1.2611],[17.65,12.35,0.0]],
+      [[15.0,2.85,0.7552],[13.225,4.625,1.2611],[15.0,7.1,0.7552]],
+      [[13.225,7.925,1.2611],[15.0,7.1,0.7552],[13.225,4.625,1.2611]],
+      [[13.225,7.925,1.2611],[17.65,9.75,0.0],[15.0,7.1,0.7552]],
+      [[13.225,4.625,1.2611],[15.0,2.85,0.7552],[13.025,0.875,0.1924]],
+      [[13.025,0.875,0.1924],[11.25,2.65,0.6983],[13.225,4.625,1.2611]],
+      [[13.225,7.925,1.2611],[11.25,9.9,0.6982],[13.7,12.35,0.0]],
+      [[13.7,12.35,0.0],[17.65,12.35,0.0],[13.225,7.925,1.2611]],
+      [[15.0,2.85,0.7552],[16.35,5.75,1.14],[16.35,2.9,1.14]],
+      [[15.0,2.85,0.7552],[15.0,7.1,0.7552],[16.35,5.75,1.14]],
+      [[13.025,0.875,0.1924],[12.35,-1.1,0.0],[12.35,0.2,0.0]],
+      [[12.35,-1.1,0.0],[13.025,0.875,0.1924],[16.35,2.9,1.14]],
+      [[16.35,2.9,1.14],[13.025,0.875,0.1924],[15.0,2.85,0.7552]],
+      [[16.35,5.75,1.14],[20.35,9.75,0.0],[20.35,-1.1,0.0]],
+      [[20.35,-1.1,0.0],[16.35,2.9,1.14],[16.35,5.75,1.14]],
+      [[12.35,-1.1,0.0],[16.35,2.9,1.14],[20.35,-1.1,0.0]],
+      [[16.35,5.75,1.14],[17.65,9.75,0.0],[20.35,9.75,0.0]],
+      [[17.65,9.75,0.0],[16.35,5.75,1.14],[15.0,7.1,0.7553]]];
+    const soffit = [
+      [[0.4,0.2],[0.4,21.7],[0.88,0.68]],
+      [[0.88,21.22],[0.88,0.68],[0.4,21.7]],
+      [[8.8,0.2],[0.4,0.2],[0.88,0.68]],
+      [[13.22,21.22],[0.88,21.22],[0.4,21.7]],
+      [[12.83,0.68],[8.8,0.2],[0.88,0.68]],
+      [[13.22,21.22],[0.4,21.7],[13.7,21.7]],
+      [[8.8,0.2],[12.83,0.68],[12.35,0.2]],
+      [[13.7,12.35],[13.22,21.22],[13.7,21.7]],
+      [[12.83,-0.62],[12.35,0.2],[12.83,0.68]],
+      [[13.22,21.22],[13.7,12.35],[13.22,11.87]],
+      [[12.35,0.2],[12.83,-0.62],[12.35,-1.1]],
+      [[17.17,11.87],[13.22,11.87],[13.7,12.35]],
+      [[20.35,-1.1],[12.35,-1.1],[12.83,-0.62]],
+      [[17.17,11.87],[13.7,12.35],[17.65,12.35]],
+      [[20.35,-1.1],[12.83,-0.62],[19.87,-0.62]],
+      [[17.65,9.75],[17.17,11.87],[17.65,12.35]],
+      [[20.35,9.75],[20.35,-1.1],[19.87,-0.62]],
+      [[17.17,11.87],[17.65,9.75],[17.17,9.27]],
+      [[20.35,9.75],[19.87,-0.62],[19.87,9.27]],
+      [[19.87,9.27],[17.17,9.27],[17.65,9.75]],
+      [[17.65,9.75],[20.35,9.75],[19.87,9.27]]];
+    const offset = ([u,v]) => [u*cos + v*sin,u*sin - v*cos];
+    const world = p => { const [x,z] = offset(p); return [x0 + x,z0 + z]; };
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const floors = walls.map(p => model.groundAt(...world(p)));
+    const base = Math.max(...floors), top = base + 2.76, rim = .12;
+    const stone = new THREE.Color(0xc9ba99), roof = new THREE.Color(0xa8ad9e);
+    const trim = new THREE.Color(0xa6a69b), fascia = new THREE.Color(0xd3cbb5);
+    const shade = new THREE.Color(0xaaa69d), garage = new THREE.Color(0x999b97);
+    const glass = new THREE.Color(0x415259), solar = new THREE.Color(0x394d57);
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    walls.forEach((a,i) => {
+      const j = (i + 1) % walls.length, b = walls[j];
+      quad(point(a,floors[i] - .14),point(b,floors[j] - .14),point(b,top - rim),point(a,top - rim),stone);
+    });
+    hips.forEach(face => tri(...face.map(p => point(p,top + p[2])),roof));
+    soffit.forEach(face => tri(...face.map(p => point(p,top - rim)),shade));
+    eaves.forEach((p,i) => {
+      const q = eaves[(i + 1) % eaves.length];
+      quad(point(p,top - rim),point(q,top - rim),point(q,top),point(p,top),fascia);
+    });
+
+    const front = (u0,u1,y0,y1,v,tint) => quad(point([u0,v],base + y0),point([u1,v],base + y0),
+      point([u1,v],base + y1),point([u0,v],base + y1),tint);
+    front(13.78,19.05,.03,2.28,-.634,trim);
+    front(13.98,18.85,.10,2.12,-.656,garage);
+    for (const line of [.61,1.12,1.63]) front(14.01,18.82,line,line + .024,-.665,shade);
+    for (const [left,right] of [[1.75,4.45],[5.46,8.05]]) {
+      front(left,right,.64,2.17,.671,trim);
+      front(left + .09,right - .09,.73,2.08,.649,glass);
+      front((left + right)/2 - .033,(left + right)/2 + .033,.73,2.08,.635,trim);
+    }
+    front(9.18,10.43,.04,2.19,.669,trim);
+    front(9.39,10.20,.17,1.95,.643,shade);
+
+    for (let i = 0; i < 7; i++) {
+      const v = 7.25 + i*1.04;
+      for (const u of [3.17,4.47]) {
+        const panel = [[u,v],[u + 1.2,v],[u + 1.2,v + .94],[u,v + .94]];
+        quad(...panel.map(p => point(p,top + .285*(p[0] - .40) + .036)),solar);
+      }
+    }
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements, roughness:.9, doubleSide:true }]);
+    (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false)).polygon(walls.map(world));
   }
 
   // 20 Hobson Place. One roof and wall batch follows the attributed eaves trace.
