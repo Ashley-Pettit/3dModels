@@ -33037,26 +33037,39 @@ const handle = async (m, post) => {
   let tLast = null, tArr = null, tTimer = 0, cands = [], candAt = 0;
   const town = () => window.anTownNow?.(), T3 = () => window.anCam && window.anScene && town()?.on && town()?.cfg?.place === "moo";
   const camInfo = () => { const c = window.anCam, p = c.position, g = town()?.model?.groundAt?.(p.x, p.z) ?? 0; return { x: p.x, y: p.y, z: p.z, alt: Math.max(0, p.y - g) }; };
-  // 1. the ground
-  const terrain = ci => { const A = window.anTerrain; if (!A?.g?.index) return; const hf = A.i, g = A.g, nx = hf.nx, nz = hf.nz, B = 32;
-    const near = 260 + ci.alt * 0.5, fmin = ci.alt > 400 ? 4 : ci.alt > 150 ? 2 : 1;
-    const key = [Math.round(ci.x / 60), Math.round(ci.z / 60), fmin, Math.round(near / 40)].join(",");
-    if (key === tLast) return; tLast = key;
-    const full = (nx - 1) * (nz - 1) * 6; if (!tArr || tArr.length !== full) tArr = new Uint32Array(full);
-    const out = tArr; let n = 0; const V = (c, r) => r * nx + c;
-    const tri = (a, b, c) => { const s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (s > 0) { const t = b; b = c; c = t; } out[n++] = V(a[0], a[1]); out[n++] = V(b[0], b[1]); out[n++] = V(c[0], c[1]); };
+  // (Beta, Moorooka only. Ash, 29 November 2026, after a lag check: "Do these three in beta only", "Only moorooka". Three jobs here each
+  // used to run in one go and hold up a frame: the ground rebuilt every 60 m you moved (about 8 ms and a 1 MB upload), the look over the
+  // whole scene every 5 s (about 3 ms), and the shop signs and extras sent to the graphics card 40 at a time the first time they came into
+  // view. Now each is done a little at a time, at most about 2 ms in a frame, by the one runner below)
+  let tJob = null, pJob = null, warm = new WeakSet(), wQ = [];
+  const runner = () => { requestAnimationFrame(runner); if (document.hidden || !T3()) return; const t0 = performance.now();
+    try { if (tJob && tJob()) tJob = null; if (pJob && performance.now() - t0 < 2 && pJob()) pJob = null; if (performance.now() - t0 < 1.5) warmOne(); } catch (e) { tJob = pJob = null; console.warn("Moorooka lag saver", e); }
+    const ms = performance.now() - t0; if (ms > cost.frame) cost.frame = ms; };
+  requestAnimationFrame(runner);
+  // 1. the ground. Each 192 m block's coarseness is worked out first (quick), and nothing is rebuilt unless a block's changed. When one
+  // has, the new ground is built a few blocks a frame and swapped in whole when done
+  const plan = ci => { const A = window.anTerrain; if (!A?.g?.index) return null; const hf = A.i, nx = hf.nx, nz = hf.nz, B = 32;
+    const near = 260 + ci.alt * 0.5, fmin = ci.alt > 400 ? 4 : ci.alt > 150 ? 2 : 1, bl = [];
     for (let r0 = 0; r0 < nz - 1; r0 += B) for (let c0 = 0; c0 < nx - 1; c0 += B) { const r1 = Math.min(nz - 1, r0 + B), c1 = Math.min(nx - 1, c0 + B);
       const mx = hf.xMin + (c0 + c1) / 2 * hf.dx, mz = hf.zMin + (r0 + r1) / 2 * hf.dz, d = Math.max(0, Math.hypot(mx - ci.x, mz - ci.z) - B * hf.dx * 0.7);
-      let f = d < near ? 1 : d < near * 2.6 ? 2 : 4; f = Math.max(f, fmin); if ((r1 - r0) % f || (c1 - c0) % f) f = 1;
-      for (let r = r0; r < r1; r += f) for (let c = c0; c < c1; c += f) {
-        const edge = f > 1 && (r === r0 || c === c0 || r + f === r1 || c + f === c1);
-        if (!edge) { tri([c, r], [c, r + f], [c + f, r]); tri([c + f, r], [c, r + f], [c + f, r + f]); continue; }
-        const m = [c + f / 2, r + f / 2], P = []; for (let k = 0; k < f; k++) P.push([c + k, r]); for (let k = 0; k < f; k++) P.push([c + f, r + k]); for (let k = 0; k < f; k++) P.push([c + f - k, r + f]); for (let k = 0; k < f; k++) P.push([c, r + f - k]);
-        for (let k = 0; k < P.length; k++) tri(m, P[k], P[(k + 1) % P.length]); } }
-    const at = g.index; if (at.count * 1 !== full) return; at.array = out; at.clearUpdateRanges?.(); at.addUpdateRange?.(0, n); at.needsUpdate = true;  /* (only the part in use goes to the graphics card: about a third of the 2.6 MB) */ g.setDrawRange(0, n); window.anTerrainTris = n / 3; };
-  // 2 and 3. what's drawn, by distance and height
-  const pick = () => { const L = []; window.anScene.traverse(o => { if (!(o.isMesh || o.isInstancedMesh)) return; let top = o; while (top.parent && top.parent !== window.anScene) top = top.parent;
-      const nm = top.name || ""; if (!/^(buildings|trees|guest|detail|square)$/.test(nm) || o.userData.anDyn) return;
+      let f = d < near ? 1 : d < near * 2.6 ? 2 : 4; f = Math.max(f, fmin); if ((r1 - r0) % f || (c1 - c0) % f) f = 1; bl.push([r0, r1, c0, c1, f]); }
+    return { A, bl, key: bl.map(q => q[4]).join("") }; };
+  const terrain = ci => { if (tJob) return; const P = plan(ci); if (!P || P.key === tLast) return;
+    const { A, bl, key } = P, hf = A.i, g = A.g, nx = hf.nx, nz = hf.nz, full = (nx - 1) * (nz - 1) * 6; if (g.index.count * 1 !== full) return;
+    const out = tArr && tArr.length === full ? tArr : (tArr = new Uint32Array(full)); let n = 0, i = 0; const V = (c, r) => r * nx + c;  /* (the graphics card has its own copy: this one is only read when it's sent) */
+    const tri = (a, b, c) => { const s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (s > 0) { const t = b; b = c; c = t; } out[n++] = V(a[0], a[1]); out[n++] = V(b[0], b[1]); out[n++] = V(c[0], c[1]); };
+    tJob = () => { const t0 = performance.now();
+      while (i < bl.length && performance.now() - t0 < 1.5) { const [r0, r1, c0, c1, f] = bl[i++];
+        for (let r = r0; r < r1; r += f) for (let c = c0; c < c1; c += f) {
+          const edge = f > 1 && (r === r0 || c === c0 || r + f === r1 || c + f === c1);
+          if (!edge) { tri([c, r], [c, r + f], [c + f, r]); tri([c + f, r], [c, r + f], [c + f, r + f]); continue; }
+          const m = [c + f / 2, r + f / 2], Q = []; for (let k = 0; k < f; k++) Q.push([c + k, r]); for (let k = 0; k < f; k++) Q.push([c + f, r + k]); for (let k = 0; k < f; k++) Q.push([c + f - k, r + f]); for (let k = 0; k < f; k++) Q.push([c, r + f - k]);
+          for (let k = 0; k < Q.length; k++) tri(m, Q[k], Q[(k + 1) % Q.length]); } }
+      if (i < bl.length) return false;
+      const at = g.index; at.array = out; at.clearUpdateRanges?.(); at.addUpdateRange?.(0, n); at.needsUpdate = true;  /* (only the part in use goes to the graphics card) */ g.setDrawRange(0, n); window.anTerrainTris = n / 3; tLast = key; cost.builds++; return true; }; };
+  // 2 and 3. what's drawn, by distance and height. The look over the scene goes a bit at a time too, and only into the groups it's for
+  // (it used to visit every object in the scene and walk up to its group from each)
+  const pickOne = (o, nm, L) => { if (!(o.isMesh || o.isInstancedMesh) || o.userData.anDyn) return;
       let c = null, r = 0;
       const kept = o.userData.anBound; if (kept && kept.n === (o.isInstancedMesh ? o.userData.anN ?? o.count : -1) && kept.v === (o.isInstancedMesh ? o.instanceMatrix?.version : 0)) { L.push({ o, c: kept.c, r: kept.r, mask: o.userData.anMask ?? o.layers.mask, tree: nm === "trees" && o.isInstancedMesh, v0: kept.v }); return; }  // (worked out once: they don't move)
       try { if (o.isInstancedMesh) { const a = o.instanceMatrix?.array; if (!a) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y = 0; for (let i = 0; i < o.count; i++) { const x = a[i * 16 + 12], z = a[i * 16 + 14]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; y = a[i * 16 + 13]; }
@@ -33064,23 +33077,39 @@ const handle = async (m, post) => {
         else { const s = o.geometry?.boundingSphere; if (!s) return; o.updateWorldMatrix?.(true, false); const e = o.matrixWorld.elements, sc = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[8], e[9], e[10]));
           if (sc < 1e-3) return; c = [e[0] * s.center.x + e[4] * s.center.y + e[8] * s.center.z + e[12], 0, e[2] * s.center.x + e[6] * s.center.y + e[10] * s.center.z + e[14]]; r = s.radius * sc; } } catch { return; }
       if (r > 420) return; if (o.isInstancedMesh) o.userData.anBound = { n: o.userData.anN ?? o.count, v: o.instanceMatrix?.version, c, r };
-      L.push({ o, c, r, mask: o.userData.anMask ?? o.layers.mask, tree: nm === "trees" && o.isInstancedMesh, at: o.isInstancedMesh ? null : o.matrixWorld.elements.slice(12, 15), v0: o.isInstancedMesh ? o.instanceMatrix?.version : undefined }); });
-    return L; };
+          L.push({ o, c, r, mask: o.userData.anMask ?? o.layers.mask, tree: nm === "trees" && o.isInstancedMesh, at: o.isInstancedMesh ? null : o.matrixWorld.elements.slice(12, 15), v0: o.isInstancedMesh ? o.instanceMatrix?.version : undefined }); };
+  const startPick = () => { const st = [], L = [], tx = [];
+    for (const top of window.anScene.children) if (/^(buildings|trees|guest|detail|square)$/.test(top.name || "")) st.push([top, top.name]);
+    pJob = () => { const t0 = performance.now(); let k = 0; try {
+      while (st.length && (++k % 8 || performance.now() - t0 < 1.5)) { const [o, nm] = st.pop(); const n0 = L.length; pickOne(o, nm, L);
+        if (L.length > n0 && !o.isInstancedMesh) for (const m of [].concat(o.material || [])) for (const t of [m?.map, m?.emissiveMap]) if (t && !warm.has(t)) tx.push([t, L[n0].c]);
+        for (const ch of o.children) st.push([ch, nm]); }
+      if (st.length) return false; } finally { cost.pick = Math.max(cost.pick * 0.9, performance.now() - t0); }
+      const inL = new Set(L.map(x => x.o)); for (const q of cands) if (q.o.layers.mask === 0 && !inL.has(q.o)) q.o.layers.mask = q.mask;  /* (no longer one of these: shown as it was) */
+      cands = L; wQ = tx; return true; }; };
+  // 4. a shop sign or extra's picture goes to the graphics card before you turn to it (anything within the draw distance), one a frame, nearest first, rather
+  // than all at once the first time they come into view
+  // (the model doesn't hand over its renderer, so it's caught as it draws the scene: three.js passes it to the scene's onBeforeRender)
+  let rend = null; const catchR = () => { const sc = window.anScene; if (!sc || sc.userData.anCatch) return; sc.userData.anCatch = true; const prev = sc.onBeforeRender; sc.onBeforeRender = function (r, ...a) { rend = r; return prev.call(this, r, ...a); }; };
+  const warmOne = () => { catchR(); const R = rend; if (!R?.initTexture || !wQ.length) return; const ci = camInfo(), D = Math.min(6000, 700 + ci.alt * 8);  /* (only what's within the draw distance: anything further isn't drawn, so would only take memory) */
+    let bi = -1, bd = 1e9; for (let j = 0; j < wQ.length; j++) { const [t, c] = wQ[j]; if (warm.has(t)) { wQ[j--] = wQ[wQ.length - 1]; wQ.pop(); continue; } const d = Math.hypot(c[0] - ci.x, c[2] - ci.z); if (d < bd) { bd = d; bi = j; } }
+    if (bi < 0 || bd > D) return; const [t] = wQ[bi]; const im = t.image || t.source?.data; if (!im || !(im.width > 0) || !(t.version > 0)) return;
+    warm.add(t); R.initTexture(t); cost.warmed++; };
   // (anything that moves isn't the lag saver's: a car, its wheels' hubcaps, a dinosaur. It judged them by where they'd been at the last
   // look, up to 5 seconds before, and hid them while they were right in front of you: the hubcaps flashed on and off (Ash, 28 November
   // 2026: "Wheels appear to flash on and off. Same for red car. Maybe anti lag related"). Seen to move, it's let go for good, shown as it was)
   const moved = q => { if (q.o.isInstancedMesh ? q.v0 !== undefined && q.o.instanceMatrix?.version !== q.v0 : !!q.at && (Math.abs(q.o.matrixWorld.elements[12] - q.at[0]) > 0.05 || Math.abs(q.o.matrixWorld.elements[14] - q.at[2]) > 0.05 || q.o.matrixWorld.elements[0] === 0)) {
       q.o.userData.anDyn = true; if (q.o.layers.mask === 0) q.o.layers.mask = q.mask; return true; } return false; };
-  const cull = ci => { const now = performance.now(); if (now - candAt > 5000) { for (const q of cands) if (q.o.layers.mask === 0) q.o.layers.mask = q.mask; const t = performance.now(); cands = pick(); cost.pick = Math.max(cost.pick * 0.9, performance.now() - t); candAt = now; }
+  const cull = ci => { const now = performance.now(); if (now - candAt > 5000 && !pJob) { startPick(); candAt = now; }
     const D = Math.min(6000, 700 + ci.alt * 8), thin = ci.alt > 200; let off = 0;
     let dyn = false; for (const q of cands) if (q.o.userData.anDyn || moved(q)) dyn = true; if (dyn) cands = cands.filter(q => !q.o.userData.anDyn);
-    for (const q of cands) { const far = Math.hypot(q.c[0] - ci.x, q.c[2] - ci.z) - q.r > D; const want = far ? 0 : q.mask; if (q.o.layers.mask !== want) q.o.layers.mask = want; if (far) off++;
+    for (const q of cands) { const far = Math.hypot(q.c[0] - ci.x, q.c[2] - ci.z) - q.r > D; const want = far ? 0 : q.mask; if (want === 0 && q.o.userData.anMask === undefined) q.o.userData.anMask = q.mask; if (q.o.layers.mask !== want) q.o.layers.mask = want; if (far) off++;
       if (q.tree) { const N = q.o.userData.anN ?? (q.o.userData.anN = q.o.count), w = thin ? Math.ceil(N / 2) : N; if (q.o.count === N || q.o.count === Math.ceil(N / 2)) q.o.count = w; } }
     window.anDrawInfo = { D: Math.round(D), alt: Math.round(ci.alt), off, of: cands.length, ground: window.anTerrainTris }; };
-  let cost = { cull: 0, terrain: 0, pick: 0 };  // (how long each took last time, in ms: anDrawInfo.ms, for checking it never holds up a frame)
+  let cost = { cull: 0, terrain: 0, pick: 0, frame: 0, builds: 0, warmed: 0 };  // (how long each took last time, in ms: anDrawInfo.ms, for checking it never holds up a frame; frame: the most the runner has taken in one frame)
   setInterval(() => { try { if (!T3()) return; const ci = camInfo(); let t = performance.now(); cull(ci); cost.cull = performance.now() - t;
       if (performance.now() - tTimer > 400) { tTimer = performance.now(); t = tTimer; terrain(ci); cost.terrain = Math.max(cost.terrain * 0.9, performance.now() - t); }
-      if (window.anDrawInfo) window.anDrawInfo.ms = { cull: +cost.cull.toFixed(1), terrain: +cost.terrain.toFixed(1), pick: +cost.pick.toFixed(1) }; } catch (e) { console.warn("Moorooka draw distance", e); } }, 250);
+      if (window.anDrawInfo) window.anDrawInfo.ms = { cull: +cost.cull.toFixed(1), terrain: +cost.terrain.toFixed(1), pick: +cost.pick.toFixed(1), frame: +cost.frame.toFixed(1), builds: cost.builds, warmed: cost.warmed, waiting: wQ.length }; } catch (e) { console.warn("Moorooka draw distance", e); } }, 250);
 })();
 
 
