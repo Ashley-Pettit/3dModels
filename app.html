@@ -10694,6 +10694,158 @@ const handle = async (m, post) => {
   }
 
   // 1 Tea Tree Court. The main single-storey roof and integral garage share one mesh.
+  // 10 Club Avenue. The garage faces Club and the Dixon side remains fenced.
+  function invClubAvenue10(T, model, THREE) {
+    const [x,z,c,s] = [-932.65, -547.28, 0.9975640502598242, 0.0697564737441253];
+    const walls = [
+      [7.84, 3.27],
+      [-5.6, 3.27],
+      [-5.6, 4.1],
+      [-10.49, 4.1],
+      [-10.49, 1.04],
+      [-5.64, 1.04],
+      [-5.64, -4.14],
+      [7.84, -4.14]
+    ];
+    const fence = [
+      [9.9165, -10.7649],
+      [-5.9321, -11.6973],
+      [-5.9219, -11.871],
+      [9.9267, -10.9386]
+    ];
+    const world=([u,v])=>[x+u*c-v*s,z+u*s+v*c];
+    const grade=p=>model.groundAt(...world(p));
+    const main=[[-5.64,-4.14],[7.84,-4.14],[7.84,3.27],[-5.64,3.27]];
+    const faceWest=[[-10.49,4.10],[-10.49,1.04]];
+    const floor=Math.max(...main.map(grade))+.065;
+    const garageBase=Math.max(...faceWest.map(grade))+.037-floor;
+    const point=([u,v],y)=>[u*c-v*s,y,u*s+v*c];
+    const positions=[], colors=[];
+    const quad=(a,b,d,e,hex)=>{
+      const color=new THREE.Color(hex);
+      positions.push(...a,...b,...d,...a,...d,...e);
+      for (let j=0;j<6;j++) colors.push(color.r,color.g,color.b);
+    };
+    const face=(a,b,aLow,bLow,aTop,bTop,tint)=>
+      quad(point(a,aLow),point(a,aTop),point(b,bTop),point(b,bLow),tint);
+    const mainRoof=([,v]) => 3.59-.244*Math.abs(v+.03);
+    const garageRoof=([,v]) => garageBase+3.17-.187*(v-.75);
+    const northGable=([u]) => 3.51-.29*Math.abs(u-.285);
+    const roof=(poly,height,hex,trim=true)=>{
+      const [a,b,d,e]=poly;
+      quad(point(a,height(a)),point(e,height(e)),point(d,height(d)),point(b,height(b)),hex);
+      if (trim) for (let i=0;i<4;i++) {
+        const p=poly[i], q=poly[(i+1)%4], h=height(p), k=height(q);
+        face(p,q,h-.125,k-.125,h,k,0xc2c5b4);
+      }
+    };
+    const rectangle=(l,r,n,b)=>[[l,n],[r,n],[r,b],[l,b]];
+    for (let i=0;i<walls.length;i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      const onGarage=Math.max(a[0],b[0])<= -5.60 && Math.min(a[1],b[1])>=1.04;
+      const base=onGarage?garageBase:0, top=onGarage?garageRoof:mainRoof;
+      const colour=onGarage?0xac986d:0xb8b3a1;
+      const at=k=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+      const count=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.25);
+      const breaks=Array.from({length:count+1},(_,j)=>j/count);
+      if (!onGarage && (a[1]+.03)*(b[1]+.03)<0) {
+        breaks.push((-.03-a[1])/(b[1]-a[1]));
+        breaks.sort((u,v)=>u-v);
+      }
+      for (let j=0;j<breaks.length-1;j++) {
+        const start=breaks[j], end=breaks[j+1];
+        const p=at(start), q=at(end);
+        const bottom=Math.min(base-.043,grade(p)-floor-.07,grade(q)-floor-.07,grade(at((start+end)/2))-floor-.07);
+        face(p,q,bottom,bottom,base,base,0x898376);
+        face(p,q,base,base,top(p)-.06,top(q)-.06,colour);
+      }
+    }
+    roof(rectangle(-6.08,8.29,-4.55,-.03),mainRoof,0xc2c6c5);
+    roof(rectangle(-6.08,8.29,-.03,3.67),mainRoof,0xc5c7c0);
+    roof(rectangle(-10.90,-5.85,.75,4.37),garageRoof,0x818b8d);
+    roof(rectangle(-2.18,.285,-5.03,-2.64),northGable,0xbabcba);
+    roof(rectangle(.285,2.75,-5.03,-2.64),northGable,0xb8bdbb);
+    const roller=-10.505;
+    face([roller,3.91],[roller,1.26],garageBase+.06,garageBase+.06,
+      garageBase+2.27,garageBase+2.27,0x4c585e);
+    for (const row of [.40,.74,1.08,1.42,1.76,2.10]) {
+      const y=garageBase+row;
+      face([roller-.01,3.86],[roller-.01,1.31],y,y,y+.028,y+.028,0x657074);
+    }
+    for (const [u,v,w] of [[-.78,-4.157,2.0],[3.63,-4.157,2.15]]) {
+      face([u,v],[u+w,v],.77,.77,2.07,2.07,0x898d85);
+      face([u+.07,v-.012],[u+w-.07,v-.012],.85,.85,1.99,1.99,0x484e50);
+    }
+
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+    grid.polygon(fence.map(world));
+    for (let i=0;i<fence.length;i++) {
+      const a=fence[i], b=fence[(i+1)%fence.length];
+      const relief=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/1.8);
+      const at=f=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+      for (let j=0;j<relief;j++) {
+        const p=at(j/relief), q=at((j+1)/relief);
+        const low=grade(p)-floor, far=grade(q)-floor;
+        face(p,q,low-.045,far-.045,low+1.66,far+1.66,j%3===1?0x817266:0x746859);
+      }
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x,floor,z).elements,roughness:.94}]);
+    // Correct the old spur and the verified Club approach in one terrain pass.
+    const groundPatch=new Image();
+    groundPatch.onload=()=>{
+      if (!T.on || T.model!==model) return;
+      const [x,z,w,h]=[-950.47883789,-559.18890788,25.42433105,18.90527181], y=.035;
+      model.addParts([{
+        positions:new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),
+        matrix:new THREE.Matrix4().elements,onGround:true,map:groundPatch,opacity:.999,roughness:.94
+      }]);
+    };
+    groundPatch.src="data:image/webp;base64," +
+      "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";
+  }
+
   function invTeaTreeCourt1(T, model, THREE) {
     const walls = [[-2781,688.66],[-2779.56,692.04],[-2773.22,703.59],[-2769.35,701.63],
       [-2769.88,700.58],[-2768.77,700.01],[-2768.23,701.06],[-2764.62,699.23],
@@ -11334,6 +11486,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63192606, lon: 145.70903172, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete tree in slot 35666.
     if (inv) clearLatLon.push({ lat: -38.64505119, lon: 145.69694977, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4104.
     if (inv) clearLatLon.push({ lat: -38.64520433, lon: 145.69699570, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4105.
+    if (inv) clearLatLon.push({ lat: -38.632061189, lon: 145.719270374, r: 0.16 }); // 10 Club Avenue: seeded house 1019.
     // 13 Tower Street: the principal roof encloses the seeded tree position.
     if (inv) clearLatLon.push({ lat: -38.6270931, lon: 145.73376126, r: 0.16 }); // Seeded trunk 31547.
     // 8 Somerset Place: clear the two synthetic trees intersecting the verified roof.
@@ -11538,6 +11691,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
         if (inv && m.addParts) invHeadlandWay11(T, m, BS.B.THREE);
+        if (inv && m.addParts) invClubAvenue10(T, m, BS.B.THREE);
         if (inv && m.addParts) invEvanPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invWesternStreet8(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
