@@ -11227,6 +11227,10 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63609241, lon: 145.71035534, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 222.
     if (inv) clearLatLon.push({ lat: -38.63611493, lon: 145.71016297, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 223.
     if (inv) clearLatLon.push({ lat: -38.6385134, lon: 145.72086963, r: 0.16 }); // 8 Western Street: retire overlapping stock 4058.
+    if (inv) clearLatLon.push({ lat: -38.635511375, lon: 145.715738814, r: 0.16 }); // 4 Giardini Court: replace the displaced shell on the east title, slot 819.
+    if (inv) clearLatLon.push({ lat: -38.635493359, lon: 145.715529217, r: 0.16 }); // 4 Giardini Court: replace the cross-title shell with separate houses, slot 820.
+    if (inv) clearLatLon.push({ lat: -38.635513627, lon: 145.715311007, r: 0.16 }); // 4 Giardini Court: replace the interior shell (frozen slot 5272), slot 5270.
+    if (inv) clearLatLon.push({ lat: -38.635491107, lon: 145.715408627, r: 0.16 }); // 4 Giardini Court: remove the seed below the licensed interior, slot 38907.
     if (inv) clearLatLon.push({ lat: -38.63856745, lon: 145.72106199, r: 0.16 }); // 8 Western Street: retire overlapping stock 4059.
     if (inv) clearLatLon.push({ lat: -38.6385179, lon: 145.72103903, r: 0.16 }); // 8 Western Street: retire overlapping stock 40307.
     if (inv) clearLatLon.push({ lat: -38.63321651, lon: 145.7160891, r: 0.16 }); // 49 Cashin Street: retire overlapping stock 790.
@@ -11270,10 +11274,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62709535, lon: 145.74066359, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1055.
     if (inv) clearLatLon.push({ lat: -38.62712238, lon: 145.74049132, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1056.
     if (inv) clearLatLon.push({ lat: -38.64372246, lon: 145.70628974, r: 0.16 }); // 3 Sylvia Court: the confirmed main wall contains seeded trunk 41960.
-    if (inv) clearLatLon.push({ lat: -38.635511375, lon: 145.715738814, r: 0.16 }); // 4 Giardini Court: replace the displaced shell on the east title, slot 819.
-    if (inv) clearLatLon.push({ lat: -38.635493359, lon: 145.715529217, r: 0.16 }); // 4 Giardini Court: replace the cross-title shell with separate houses, slot 820.
-    if (inv) clearLatLon.push({ lat: -38.635513627, lon: 145.715311007, r: 0.16 }); // 4 Giardini Court: replace the interior shell (frozen slot 5272), slot 5270.
-    if (inv) clearLatLon.push({ lat: -38.635491107, lon: 145.715408627, r: 0.16 }); // 4 Giardini Court: remove the seed below the licensed interior, slot 38907.
     if (inv) clearLatLon.push({ lat: -38.62747145, lon: 145.74205324, r: 0.16 }); // 15–17 Stanley Court: obstructing synthetic frontage house 3097.
     if (inv) clearLatLon.push({ lat: -38.62745118, lon: 145.74191830, r: 0.16 }); // 15–17 Stanley Court: seeded trunk under the No. 15 roof 31878.
     // Displaced cottage shells and the seeded roof-interior trunk at 83 Toorak Road.
@@ -11481,6 +11481,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossShed9(T, m, BS.B.THREE);
         if (inv) {
           if (m.addParts) invGiardiniCourt5(T, m, BS.B.THREE);
+          if (m.addParts) invGiardiniCourt4(T, m, BS.B.THREE);
           if (m.addParts) invTeaTreeCourt1(T, m, BS.B.THREE);
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
           if (m.addParts) townGlade(T, m, BS.B.THREE);
@@ -11492,7 +11493,6 @@ const handle = async (m, post) => {
           if (m.addParts) invLavenderHouse(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace20(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
-          if (m.addParts) invGiardiniCourt4(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
