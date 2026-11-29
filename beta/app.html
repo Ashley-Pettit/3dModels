@@ -10295,6 +10295,62 @@ const handle = async (m, post) => {
     grid.polygon(garageWalls);
   }
 
+  // 61 The Esplanade. The two measured enclosed volumes share one guest batch.
+  function invEsplanade61(town, model, THREE) {
+    const originX = 645, originZ = -389;
+    const cream = new THREE.Color(0xd1c4ad), pale = new THREE.Color(0xdfdcd5);
+    const slate = new THREE.Color(0x555b5e), dark = new THREE.Color(0x3b4044);
+    const zinc = new THREE.Color(0x8e9393), glass = new THREE.Color(0x5b6c72);
+    const blocks = [
+      { walls:[[1.819,-9.61],[6.439,-6.211],[-5.08,9.315],[-9.699,5.916],[-6.979,2.25],[-4.3,1.726],[-4.78,-0.715]], roof:[[1.725,-10.239],[7.069,-6.306],[-4.986,9.943],[-10.33,6.011],[-7.237,1.842],[-4.828,1.371],[-5.259,-0.824]], east:1, shore:2, height:5.55, upper:cream, lower:pale, cap:zinc },
+      { walls:[[3.932,-0.004],[11.759,7.029],[8.002,11.175],[0.175,4.142]], roof:[[3.899,-0.639],[12.396,6.997],[8.035,11.81],[-0.462,4.175]], east:1, shore:2, height:5.95, upper:dark, lower:cream, cap:slate },
+    ];
+    const world = ([x,z]) => [x+originX,z+originZ];
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const grid = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    for (const block of blocks) {
+      const {walls,roof,east,shore,height,upper,lower,cap}=block;
+      const grade=walls.map(point=>model.groundAt(...world(point)));
+      const floor=Math.min(...grade)+.18;
+      const top=floor+height, level=floor+2.54;
+      const at=([x,z],y)=>[x,y,z];
+      for (let i=0;i<walls.length;i++) {
+        const j=(i+1)%walls.length;
+        const a=walls[i], b=walls[j], ea=roof[i], eb=roof[j];
+        quad(at(a,grade[i]-.16),at(a,level),at(b,level),at(b,grade[j]-.16),lower);
+        quad(at(a,level),at(a,top-.16),at(b,top-.16),at(b,level),upper);
+        quad(at(a,top-.16),at(ea,top-.16),at(eb,top-.16),at(b,top-.16),cap);
+        quad(at(ea,top-.16),at(ea,top),at(eb,top),at(eb,top-.16),cap);
+      }
+      for (let i=1;i<roof.length-1;i++) tri(at(roof[0],top),at(roof[i+1],top),at(roof[i],top),cap);
+      const strip=(edge,start,end,y0,y1,tint,offset) => {
+        const a=walls[edge], b=walls[(edge+1)%walls.length];
+        const dx=b[0]-a[0], dz=b[1]-a[1], width=Math.hypot(dx,dz);
+        const pos=(f,y)=>[a[0]+f*dx+dz*offset/width,y,a[1]+f*dz-dx*offset/width];
+        quad(pos(start,y0),pos(start,y1),pos(end,y1),pos(end,y0),tint);
+      };
+      if (upper===dark) {
+        strip(shore,.12,.88,level+.74,level+1.63,slate,.024);
+        for (const [a,b] of [[.137,.355],[.366,.562],[.574,.767],[.779,.862]]) strip(shore,a,b,level+.85,level+1.52,glass,.034);
+        strip(east,.26,.77,level+.88,level+1.55,glass,.028);
+      } else {
+        strip(east,.08,.31,level+1.42,level+2.02,glass,.029);
+        strip(east,.45,.65,level+.40,level+.83,glass,.029);
+        strip(east,.73,.90,level+.87,level+1.36,glass,.029);
+        strip(shore,.25,.67,floor+.75,level-.18,glass,.027);
+      }
+      grid.polygon(walls.map(world));
+    }
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors), roughness:.89,
+      matrix:new THREE.Matrix4().makeTranslation(originX,0,originZ).elements }]);
+  }
+
+
   // 6 McGregor Court. The pale main roof and enclosed west wing share one batch.
   function invMcGregorCourt6(T, model, THREE) {
     const walls = [[-1881.64,672.65],[-1874.5,668.84],[-1870.46,676.34],[-1870.96,677.41],[-1882.47,683.54],[-1884.22,680.29],
@@ -11183,6 +11239,7 @@ const handle = async (m, post) => {
       [-38.63355657, 145.70571263],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63929487, lon: 145.7034932, r: 0.16 }); // 2 Beachcomber Drive: retire former slot 2585.
+    if (inv) clearLatLon.push({ lat: -38.633452974, lon: 145.737376080, r: 0.16 }); // 61 The Esplanade: generated shell 3044.
     // The Henderson field has no structure at this isolated generated house slot.
     if (inv) clearLatLon.push({ lat: -38.63178869, lon: 145.75961917, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63155447, lon: 145.75707529, r: 0.16 }); // 13 Piper Place: retire rear shed slot 4776.
@@ -11461,6 +11518,7 @@ const handle = async (m, post) => {
           if (m.addParts) townGlade(T, m, BS.B.THREE);
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt19(T, m, BS.B.THREE);
+          if (m.addParts) invEsplanade61(T, m, BS.B.THREE);
           if (m.addParts) invPowlett36Unit2(T, m, BS.B.THREE);
           if (m.addParts) invDriftwoodCottage(T, m, BS.B.THREE);
           invMotelFrontage(T, m, BS.B.THREE);
