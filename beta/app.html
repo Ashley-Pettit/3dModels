@@ -11145,7 +11145,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
-    if (inv) clearLatLon.push({ lat: -38.62721246, lon: 145.74553025, r: 0.16 }); // 2 Spinosa Drive: retire v52 slot 5298 (frozen 5300).
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
@@ -11305,6 +11304,7 @@ const handle = async (m, post) => {
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.63536274, lon: 145.70583896, r: 0.16 }); // 14 Hobson Place: superseded generated house slot 3731.
     if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
+    if (inv) clearLatLon.push({ lat: -38.62721246, lon: 145.74553025, r: 0.16 }); // 2 Spinosa Drive: retire v52 slot 5298 (frozen 5300).
     // Seeded tree 38484 stands inside 16 Lavender Place's measured wall ring.
     if (inv) clearLatLon.push({ lat: -38.63492809, lon: 145.70552887, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.62805699, lon: 145.75027345, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5023.
