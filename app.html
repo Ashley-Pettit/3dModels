@@ -10457,6 +10457,104 @@ const handle = async (m, post) => {
   }
 
   // 18 Toorak Road: the enclosed pale gable observed through the tree canopy.
+  // 4 Lighthouse Place. Two street-facing gables above a pale garage and brick-based frontage.
+  function invLighthousePlace4(T, model, THREE) {
+    const [x0,z0,cos,sin] = [1893.8309053787,-761.3676021373,0.9895231595,0.1443742249];
+    const main = [[0.24,0.56],[12.55,0.56],[12.55,18.55],[0.24,18.55]];
+    const garage = [[9.1,0.62],[18.48,0.62],[18.48,6.72],[9.1,6.72]];
+    const bay = [[10.75,5.75],[14.07,5.75],[14.07,13.47],[10.75,13.47]];
+    const shortWing = [[10.08,12.75],[12.52,12.75],[12.52,15.43],[10.08,15.43]];
+    const walls = [[[0.65,0.97],[0.65,18.14],[12.14,18.14],[12.14,0.97]],[[9.48,1.0],[9.48,6.34],[18.1,6.34],[18.1,1.0]],[[11.13,6.13],[11.13,13.09],[13.69,13.09],[13.69,6.13]],[[10.36,13.03],[10.36,15.15],[12.24,15.15],[12.24,13.03]]];
+    const wallOutline = [[18.1,1.0],[12.14,1.0],[12.14,0.97],[0.65,0.97],[0.65,18.14],[12.14,18.14],[12.14,15.15],[12.24,15.15],[12.24,13.09],[13.69,13.09],[13.69,6.34],[18.1,6.34]];
+    const apron = [[23.245,4.836],[25.069,1.161],[18.846,2.187],[18.59,5.28],[17.835,7.388],[19.915,7.084]];
+    const offset = ([u,v]) => [u*cos-v*sin,u*sin+v*cos];
+    const world = p => { const [x,z]=offset(p); return [x0+x,z0+z]; };
+    const point = (p,y) => { const [x,z]=offset(p); return [x,y,z]; };
+    const ground = p => model.groundAt(...world(p));
+    const frontGrade = Math.max(ground([18.1,3.58]),ground([13.69,9.48]));
+    const eave = Math.max(frontGrade+2.48,...walls[0].map(p=>ground(p)+2.30));
+    const garageEave=eave+.03,bayEave=eave+.015, shortEave=eave-.24;
+    const color = n => new THREE.Color(n);
+    const steel=color(0xc2c4c0), roofShade=color(0xa5aeae), trim=color(0xbfc4be), pane=color(0x67787b);
+    const white=color(0xd0d2c8), masonry=color(0xa26e60), shadow=color(0x5a6560), concrete=color(0xb1a690);
+    const positions=[], colors=[];
+    const tri=(a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad=(a,b,c,d,tint) => {tri(a,b,c,tint);tri(a,c,d,tint);};
+    const wall=(ring,top,tint,baseTint) => {
+      for (let i=0;i<ring.length;i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length], loA=ground(a),loB=ground(b);
+        const base=Math.max(loA,loB)+.45;
+        quad(point(a,loA-.12),point(b,loB-.12),point(b,base),point(a,base),baseTint);
+        quad(point(a,base),point(b,base),point(b,top-.09),point(a,top-.09),tint);
+      }
+    };
+    const fascia=(ring,height) => {
+      for (let i=0;i<ring.length;i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length], topA=height(a),topB=height(b);
+        quad(point(a,topA-.10),point(b,topB-.10),point(b,topB),point(a,topA),trim);
+      }
+    };
+    const [a,b,c,d]=main.map(p=>point(p,eave));
+    const ridgeA=point([6.395,5.55],eave+1.46),ridgeB=point([6.395,12.8],eave+1.46);
+    tri(a,b,ridgeA,steel); quad(b,c,ridgeB,ridgeA,steel); tri(c,d,ridgeB,roofShade); quad(d,a,ridgeA,ridgeB,roofShade);
+    fascia(main,()=>eave);
+    wall(walls[0],eave,white,masonry);
+    function gable(ring,wallRing,eaveHeight,rise,wallTint) {
+      const [p0,p1,p2,p3]=ring;
+      const v=(p0[1]+p3[1])/2;
+      const r0=[p0[0],v], r1=[p1[0],v];
+      const high=eaveHeight+rise;
+      const a=point(p0,eaveHeight), b=point(p1,eaveHeight),c=point(p2,eaveHeight),d=point(p3,eaveHeight);
+      const f=point(r0,high), g=point(r1,high);
+      quad(a,b,g,f,steel); quad(f,g,c,d,roofShade);
+      const uValues=wallRing.map(p=>p[0]);
+      const minV=Math.min(...wallRing.map(p=>p[1])), maxV=Math.max(...wallRing.map(p=>p[1]));
+      for (const u of [Math.min(...uValues),Math.max(...uValues)]) tri(point([u,minV],eaveHeight-.11),point([u,v],high-.125),point([u,maxV],eaveHeight-.11),white);
+      fascia([p0,p1,r1,p2,p3,r0],p=>p[1]===v?high:eaveHeight);
+      wall(wallRing,eaveHeight,wallTint,masonry);
+    }
+    gable(garage,walls[1],garageEave,1.10,masonry);
+    gable(bay,walls[2],bayEave,1.16,white);
+    quad(...shortWing.map(p=>point(p,shortEave)),roofShade);
+    fascia(shortWing,()=>shortEave);
+    wall(walls[3],shortEave,white,masonry);
+    const panel=(u,v0,v1,base,top,tint) => quad(point([u,v0],base),point([u,v1],base),point([u,v1],top),point([u,v0],top),tint);
+    const garageFloor=ground([18.1,3.58]);
+    panel(18.107,1.05,6.28,garageFloor-.02,garageFloor+2.22,shadow);
+    panel(18.119,1.14,6.20,garageFloor+.03,garageFloor+2.13,white);
+    for (const h of [.57,1.12,1.67]) panel(18.128,1.17,6.17,garageFloor+h,garageFloor+h+.025,trim);
+    const front=ground([13.69,9.48]);
+    panel(13.700,7.01,8.06,front+.02,front+2.20,shadow);
+    panel(13.712,7.10,7.97,front+.08,front+2.10,pane);
+    panel(13.700,9.21,12.51,front+.72,front+2.08,trim);
+    for (const [l,r] of [[9.28,10.26],[10.35,11.34],[11.43,12.43]]) {
+      panel(13.713,l,r,front+.79,front+2.01,pane);
+      for (const h of [1.17,1.47]) panel(13.722,l,r,front+h,front+h+.036,white);
+    }
+
+    const paving=[], paint=[];
+    const mix=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const surface=THREE.ShapeUtils.triangulateShape(apron.map(([u,v])=>new THREE.Vector2(u,v)),[]);
+    for (const [i,j,k] of surface) {
+      const a=apron[i],b=apron[j],c=apron[k],ab=mix(a,b),bc=mix(b,c),ca=mix(c,a);
+      for (const p of [a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca]) {
+        const [x,z]=world(p); paving.push(x,.036,z);
+        paint.push(concrete.r,concrete.g,concrete.b);
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.91,doubleSide:true,
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements},
+      {positions:new Float32Array(paving),colors:new Float32Array(paint),roughness:.95,doubleSide:true,
+        onGround:true,matrix:new THREE.Matrix4().elements},
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(wallOutline.map(world));
+  }
+
   function invToorakRoad18(T, model, THREE) {
     const walls = [[-1150.98,-5.74],[-1143.22,-5.05],[-1144.16,5.43],[-1151.92,4.73]];
     const eaves = [[-1151.28,-6.10],[-1142.87,-5.35],[-1143.86,5.79],[-1152.28,5.03]];
@@ -11378,6 +11476,8 @@ const handle = async (m, post) => {
     // of the ground. Ash, 28 November 2026: "in moorooka fix the bridges so my car will drive over them"
     // 23 Acacia Court: the traced main walls enclose the two seeded tree positions.
     if (inv) clearLatLon.push({ lat: -38.64537774, lon: 145.69622336, r: 0.16 }); // Seeded trunk 42486.
+    if (inv) clearLatLon.push({ lat: -38.630173946, lon: 145.751855476, r: 0.16 }); // 4 Lighthouse Place: replace v52 shell 5335 (frozen 5337).
+    if (inv) clearLatLon.push({ lat: -38.630153677, lon: 145.751749242, r: 0.16 }); // 4 Lighthouse Place: clear the conifer beside the western eave.
     if (inv) clearLatLon.push({ lat: -38.64540927, lon: 145.69623197, r: 0.16 }); // Seeded trunk 42531.
     if (inv) clearLatLon.push({ lat: -38.63374800, lon: 145.70467326, r: 0.16 }); // 7 Dalmont Bay Court: duplicate packed house 3769.
     if (inv) clearLatLon.push({ lat: -38.63359035, lon: 145.70469910, r: 0.16 }); // 7 Dalmont Bay Court: synthetic rear shell 3770.
@@ -11574,6 +11674,7 @@ const handle = async (m, post) => {
           mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
+        if (inv && m.addParts) invLighthousePlace4(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
