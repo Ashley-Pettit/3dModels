@@ -11343,6 +11343,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.639146232, lon: 145.716465224, r: .16 }); // False shell on the Ayr Creek bank near 26 Beacon Court.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) clearLatLon.push({ lat: -38.63749321, lon: 145.70811007, r: 0.16 }); // 56 Tamara Crescent: remove the generated block at the open deck.
+    if (inv) clearLatLon.push({ lat: -38.632968777, lon: 145.704762266, r: 0.16 }); // 30 Headland Way: superseded generated house 4784.
+    if (inv) clearLatLon.push({ lat: -38.633020575, lon: 145.704690486, r: 0.16 }); // 30 Headland Way: seeded trunk inside the verified garage 36802.
     if (inv) clearLatLon.push({ lat: -38.63820036, lon: 145.72088111, r: 0.16 }); // 4 Western Street: the verified garage contains seed 40164.
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
@@ -11466,6 +11468,7 @@ const handle = async (m, post) => {
 
         // the town centre round the Rotary clock and number 11 Norman Road, stood in the model where they really are
         let mine = []; if (inv) try { mine = townModelGuests(T, m); } catch (e) { console.warn("Town model: the town centre and Norman Road couldn't be added", e); }
+        if (inv && m.addParts) invHeadlandWay30(T, m, BS.B.THREE);
         if (gladeAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
@@ -20282,6 +20285,125 @@ const handle = async (m, post) => {
   }
 
   // 9 Dalmont Bay Court. A single guest with a hip roof, closed garage and recessed entry.
+  function invHeadlandWay30(T, model, THREE) {
+    const plan = {"origin":[-2201.4414,-462.9054],"east":[0.986514346,0.163674817],"south":[-0.163674817,0.986514346],"walls":[[5.48,0.66],[12.09,0.66],[13.04,22.11],[8.43,22.11],[8.43,20.65],[7.11,20.65],[7.11,21.62],[1.11,21.62],[1.11,15.62],[2.34,15.62],[2.34,4.55],[5.48,4.55]],"rearHip":[[0.65,0.23],[12.42,0.23],[13.19,19.4],[1.87,19.4],[1.87,14.45],[0.65,14.45]],"garageRoof":[[0.66,15.22],[7.47,15.22],[7.47,22.04],[0.66,22.04]],"frontRoof":[[7.12,18.6],[13.51,18.6],[13.51,22.56],[7.12,22.56]],"porch":[[7.13,20.65],[8.43,20.65],[8.43,22.44],[7.13,22.44]],"drive":[[1.26,21.62],[6.9,21.62],[5.35,25.68],[1.18,25.82]]};
+    const [x0,z0] = plan.origin, [ux,uz] = plan.east, [vx,vz] = plan.south;
+    const world = ([u,v]) => [x0 + ux*u + vx*v,z0 + uz*u + vz*v];
+    const ground = uv => model.groundAt(...world(uv));
+    const floor = Math.max(...plan.walls.map(ground)) + .04;
+    const local = ([u,v],y) => [ux*u + vx*v,y,uz*u + vz*v];
+    const positions = [], colors = [];
+    const tint = Object.fromEntries(Object.entries({
+      brick:0xac8469, weatherboard:0xd8d6ca, trim:0xe3dfd4, footing:0xa4a7a0,
+      roof:0x53585a, fascia:0x555752, glass:0x4d5a5b, door:0x393e3d, garage:0xd4d2c8,
+      groove:0xc0c1b7, concrete:0x777971,
+    }).map(([k,h])=>[k,new THREE.Color(h)]));
+    const tri = (a,b,c,color) => {
+      positions.push(...a,...b,...c);
+      const {r,g,b:blue} = tint[color];
+      for (let i=0;i<3;i++) colors.push(r,g,blue);
+    };
+    const quad = (a,b,c,d,color) => { tri(a,b,c,color); tri(a,c,d,color); };
+    const wallTop = 2.78;
+    for (let i=0;i<plan.walls.length;i++) {
+      const a = plan.walls[i], b = plan.walls[(i+1)%plan.walls.length];
+      const y = Math.min(ground(a),ground(b),ground([(a[0]+b[0])/2,(a[1]+b[1])/2]))-floor-.07;
+      const front = i>=2 && i<=6;
+      quad(local(a,y),local(b,y),local(b,.21),local(a,.21),'footing');
+      quad(local(a,.21),local(b,.21),local(b,wallTop),local(a,wallTop),front?'weatherboard':'brick');
+      if (front) {
+        const du=b[0]-a[0], dv=b[1]-a[1], offset=.007/Math.hypot(du,dv);
+        const c=[a[0]+dv*offset,a[1]-du*offset], d=[b[0]+dv*offset,b[1]-du*offset];
+        for (let h=.37;h<2.70;h+=.20) quad(local(c,h),local(d,h),local(d,h+.012),local(c,h+.012),'groove');
+      }
+    }
+    const fence = (ring,y) => ring.forEach((a,i) => {
+      const b = ring[(i+1)%ring.length];
+      quad(local(a,y-.13),local(b,y-.13),local(b,y),local(a,y),'fascia');
+    });
+    const byHeight = (uv,y) => uv.map(p=>local(p,y));
+    const rear = byHeight(plan.rearHip,wallTop);
+    const r1 = local([6.62,5.55],4.32), r2 = local([7.26,14.20],4.32);
+    tri(rear[0],rear[1],r1,'roof');
+    quad(rear[1],rear[2],r2,r1,'roof');
+    tri(rear[2],rear[3],r2,'roof');
+    tri(rear[3],rear[4],r2,'roof');
+    tri(rear[4],rear[5],r2,'roof');
+    quad(rear[5],rear[0],r1,r2,'roof');
+    fence(plan.rearHip,wallTop);
+    const garageY = 2.75, garage = byHeight(plan.garageRoof,garageY);
+    const g1 = local([3.05,18.7],3.63), g2 = local([5.18,18.7],3.63);
+    quad(garage[0],garage[1],g2,g1,'roof');
+    tri(garage[1],garage[2],g2,'roof');
+    quad(garage[2],garage[3],g1,g2,'roof');
+    tri(garage[3],garage[0],g1,'roof');
+    fence(plan.garageRoof,garageY);
+
+    // The broad shallow verandah sits below the two street-facing gables.
+    const [nw,ne,se,sw] = plan.frontRoof;
+    quad(local(nw,2.88),local(ne,2.88),local(se,2.68),local(sw,2.68),'roof');
+    quad(local(sw,2.53),local(se,2.53),local(se,2.68),local(sw,2.68),'fascia');
+    quad(local(nw,2.55),local(ne,2.55),local(se,2.55),local(sw,2.55),'trim');
+    for (const [left,right,ridge,top,end] of [[6.8,11.87,9.33,4.18,21.63],[8.64,13.40,11.02,4.08,22.1]]) {
+      const back=17.9,eave=2.90;
+      const a=local([left,back],eave), b=local([right,back],eave);
+      const c=local([right,end],eave), d=local([left,end],eave);
+      const p=local([ridge,back],top), q=local([ridge,end],top);
+      quad(a,p,q,d,'roof'); quad(p,b,c,q,'roof');
+      tri(d,c,q,'weatherboard');
+      quad(local([left,end+.025],eave),local([ridge,end+.025],top),local([ridge,end+.025],top-.11),local([left,end+.025],eave-.11),'trim');
+      quad(local([ridge,end+.025],top),local([right,end+.025],eave),local([right,end+.025],eave-.11),local([ridge,end+.025],top-.11),'trim');
+    }
+    const panel = (lo,hi,v,bottom,top,color) =>
+      quad(local([lo,v],bottom),local([hi,v],bottom),local([hi,v],top),local([lo,v],top),color);
+    panel(1.32,6.87,21.642,.03,2.38,'trim');
+    panel(1.49,6.70,21.656,.08,2.28,'garage');
+    for (let h=.43;h<2.26;h+=.36) panel(1.49,6.70,21.671,h,h+.020,'groove');
+    panel(7.29,8.13,20.673,.03,2.28,'door');
+    for (let h=.75;h<2.14;h+=.34) panel(7.43,8.02,20.685,h,h+.083,'glass');
+    for (const [lo,hi] of [[8.84,10.27],[10.71,12.34]]) {
+      panel(lo,hi,22.131,.61,2.23,'door');
+      panel(lo+.055,hi-.055,22.145,.67,2.17,'glass');
+      const middle=(lo+hi)/2;
+      panel(middle-.035,middle+.035,22.155,.67,2.17,'door');
+    }
+    const posts=[[7.26,22.37],[9.22,22.37],[11.26,22.37],[13.27,22.37]];
+    for (const [u,v] of posts) {
+      const base = ground([u,v])-floor-.07;
+      for (const [radius,bottom,top] of [[.16,base,.25],[.065,.25,2.56]]) {
+        const ring=[[u-radius,v-radius],[u+radius,v-radius],[u+radius,v+radius],[u-radius,v+radius]];
+        for (let i=0;i<ring.length;i++) {
+          const a=ring[i],b=ring[(i+1)%ring.length];
+          quad(local(a,bottom),local(b,bottom),local(b,top),local(a,top),'trim');
+        }
+      }
+    }
+    const porchRing=byHeight(plan.porch,.013);
+    quad(...porchRing,'concrete');
+    const [leftNear,rightNear,rightFar,leftFar] = plan.drive;
+    const pave = (a,b,t) => {
+      const [x,z] = world([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+      return [x,.04,z];
+    };
+    const apron = [];
+    for (let i=0;i<3;i++) {
+      const a=pave(leftNear,leftFar,i/3), b=pave(rightNear,rightFar,i/3);
+      const c=pave(rightNear,rightFar,(i+1)/3), d=pave(leftNear,leftFar,(i+1)/3);
+      apron.push(...a,...b,...c,...a,...c,...d);
+    }
+    const aggregate = new THREE.Color(0x9e9b92);
+    const apronColors = new Float32Array(apron.length);
+    for (let i=0;i<apronColors.length;i+=3) apronColors.set([aggregate.r,aggregate.g,aggregate.b],i);
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.92,doubleSide:true},
+      {positions:new Float32Array(apron),colors:apronColors,matrix:new THREE.Matrix4().elements,roughness:.98,doubleSide:true,onGround:true},
+    ]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(plan.walls.map(world));
+    for (const post of posts) grid.worldBox(...world(post),Math.atan2(-uz,ux),.32,.32);
+  }
+
   function invDalmontBayCourt9(T, model, THREE) {
     const x0 = -2193.13858, z0 = -354.77827, cos = .99580679, sin = .09148132;
     const walls = [[2.21,0.07],
