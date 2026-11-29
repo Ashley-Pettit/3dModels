@@ -11173,6 +11173,13 @@ const handle = async (m, post) => {
       [-38.63667345, 145.70790334],
       [-38.63668696, 145.70779998],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.630237004, lon: 145.708537877, r: 0.16 }); // 69–71 Ullathornes Road: retire houses slot 1408.
+    if (inv) clearLatLon.push({ lat: -38.630178450, lon: 145.708385704, r: 0.16 }); // 69–71 Ullathornes Road: retire houses slot 1409.
+    if (inv) clearLatLon.push({ lat: -38.630385642, lon: 145.708514907, r: 0.16 }); // 69–71 Ullathornes Road: retire houses slot 1412.
+    if (inv) clearLatLon.push({ lat: -38.630405910, lon: 145.708336894, r: 0.16 }); // 69–71 Ullathornes Road: retire houses slot 1413.
+    if (inv) clearLatLon.push({ lat: -38.630212231, lon: 145.708282341, r: 0.16 }); // 69–71 Ullathornes Road: retire trees slot 33966.
+    if (inv) clearLatLon.push({ lat: -38.630239256, lon: 145.708288083, r: 0.16 }); // 69–71 Ullathornes Road: retire trees slot 34101.
+    if (inv) clearLatLon.push({ lat: -38.630444196, lon: 145.708365605, r: 0.16 }); // 69–71 Ullathornes Road: retire trees slot 34235.
     if (inv) clearLatLon.push({ lat: -38.63284266, lon: 145.71346196, r: 0.16 }); // 8 Golders Green: clear the seeded trunk inside the roof.
     // 5 Wattle Court replaces these trees where their seeded trunks fall within the observed eaves.
     if (inv) for (const [lat, lon] of [
@@ -11542,6 +11549,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invWesternStreet8(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
+        if (inv && m.addParts) invUllathornesRoad69And71(T, m, BS.B.THREE);
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
         if (inv && m.addParts) invBanksiaPlace4Main(T, m, BS.B.THREE);
         if (inv && m.addParts) invVenusStreet4(T, m, BS.B.THREE);
@@ -26608,6 +26616,179 @@ const handle = async (m, post) => {
       dot.push(0, 0.1, z, r * Math.cos(a), 0.1 + r * Math.sin(a), z, r * Math.cos(b), 0.1 + r * Math.sin(b), z); }
     return gpsPinMade = { ring: new Float32Array(ring), beam: new Float32Array(beam), pin: new Float32Array(pin), pinN: new Float32Array(pinN), dot: new Float32Array(dot) }; }
   // 3 Dalmont Bay Court. One roof and enclosed principal shell follow the dated eaves.
+  // 69 and 71 Ullathornes Road each retain their open court and driveway.
+  function invUllathornesRoad69And71(T, model, THREE) {
+    const layouts = [
+      {"kind":"courtyard","transform":[-1882.12043094,-732.11745557,0.99500709,0.09980428],"roof":[[[-13.77002547,6.39628675,2.98346743],[-8.97593992,1.99900065,3.02064985],[-13.76698294,2.64457337,2.98349103]],[[-13.77002547,6.39628675,2.98346743],[-4.47204621,1.99900094,3.05558157],[-8.97593992,1.99900065,3.02064985]],[[-13.77002547,6.39628675,2.98346743],[4.97655885,6.39628675,3.12886395],[-4.47204621,1.99900094,3.05558157]],[[4.97655885,6.39628675,3.12886395],[4.98881095,6.00027668,3.12895897],[-4.47204621,1.99900094,3.05558157]],[[11.55740665,6.20350141,3.17990431],[3.43260443,-3.42615763,3.1168892],[4.98881095,6.00027668,3.12895897]],[[11.55740665,6.20350141,3.17990431],[11.56974495,-9.01150254,3.18],[3.43260443,-3.42615763,3.1168892]],[[11.56974495,-9.01150254,3.18],[3.43731737,-9.23843489,3.11692576],[3.43260443,-3.42615763,3.1168892]],[[-14.07235565,-6.44793129,2.98112259],[-9.19676768,-2.87701095,3.01893713],[-9.11775263,-6.84985283,3.01954997]],[[-14.07235565,-6.44793129,2.98112259],[-14.21709602,-1.27828076,2.98],[-9.19676768,-2.87701095,3.01893713]],[[-14.21709602,-1.27828076,2.98],[-8.97593992,1.99900065,3.02064985],[-9.19676768,-2.87701095,3.01893713]],[[-14.21709602,-1.27828076,2.98],[-13.76698294,2.64457337,2.98349103],[-8.97593992,1.99900065,3.02064985]],[[-14.21709602,-1.27828076,2.98],[-14.12776961,2.62392533,2.98069281],[-13.76698294,2.64457337,2.98349103]],[[-4.47204621,1.99900094,3.05558157],[3.43260443,-3.42615763,3.1168892],[-4.46764639,-3.42670378,3.0556157]],[[-4.47204621,1.99900094,3.05558157],[4.98881095,6.00027668,3.12895897],[3.43260443,-3.42615763,3.1168892]],[[-9.11775263,-6.84985283,3.01954997],[-9.19676768,-2.87701095,3.01893713],[-8.79870784,-2.9093019,3.02202444]]],"walls":[[-4.08795443,-3.04667753],[3.81229641,-3.04613138],[3.81700065,-8.84769205],[11.18944516,-8.64196674],[11.17772435,5.81157265],[4.62074382,5.60870729],[4.60813379,6.01628675],[-13.38971718,6.01628675],[-13.38669179,2.28571586],[-13.75589578,2.26458609],[-13.83697427,-1.27731078],[-13.7020399,-6.09672336],[-9.46584229,-6.44036725],[-9.20812984,-3.2573375],[-9.59296781,-3.22611912],[-9.33911975,2.37900062],[-4.09235423,2.37900096]],"wallSegments":[[[-4.08795443,-3.04667753,3.05856055],[2.87898655,-3.0461959,3.1125954]],[[2.87898655,-3.0461959,3.1125954],[3.49533925,-3.04615329,3.11737577]],[[3.49533925,-3.04615329,3.11737577],[3.75323935,-3.04613546,3.11937601]],[[3.75323935,-3.04613546,3.11937601],[3.81229641,-3.04613138,3.11983405]],[[3.81229641,-3.04613138,3.11983405],[3.81281617,-3.68713547,3.11983808]],[[3.81281617,-3.68713547,3.11983808],[3.81700065,-8.84769205,3.11987054]],[[3.81700065,-8.84769205,3.11987054],[11.03755299,-8.64620524,3.17587238]],[[11.03755299,-8.64620524,3.17587238],[11.18944516,-8.64196674,3.17705044]],[[11.18944516,-8.64196674,3.17705044],[11.17777141,5.75355102,3.17695989]],[[11.17777141,5.75355102,3.17695989],[11.17772435,5.81157265,3.17695953]],[[11.17772435,5.81157265,3.17695953],[4.92572468,5.61814304,3.12846968]],[[4.92572468,5.61814304,3.12846968],[4.62074382,5.60870729,3.12610429]],[[4.62074382,5.60870729,3.12610429],[4.61353952,5.84156337,3.12604841]],[[4.61353952,5.84156337,3.12604841],[4.60813379,6.01628675,3.12600648]],[[4.60813379,6.01628675,3.12600648],[4.16003929,6.01628675,3.12253111]],[[4.16003929,6.01628675,3.12253111],[-12.96652251,6.01628675,2.98969932]],[[-12.96652251,6.01628675,2.98969932],[-13.35573531,6.01628675,2.98668062]],[[-13.35573531,6.01628675,2.98668062],[-13.38971718,6.01628675,2.98641706]],[[-13.38971718,6.01628675,2.98641706],[-13.38694129,2.59336438,2.98643859]],[[-13.38694129,2.59336438,2.98643859],[-13.38669179,2.28571588,2.98644053]],[[-13.38669179,2.28571586,2.98644053],[-13.75589575,2.26458609,2.98357702]],[[-13.75589578,2.26458609,2.98357702],[-13.83147678,-1.03715405,2.98299082]],[[-13.83147678,-1.03715405,2.98299082],[-13.83697427,-1.27731073,2.98294818]],[[-13.83697427,-1.27731078,2.98294818],[-13.8335272,-1.40042873,2.98297492]],[[-13.8335272,-1.40042873,2.98297492],[-13.7020399,-6.09672336,2.98399472]],[[-13.7020399,-6.09672336,2.98399472],[-13.60372057,-6.1046991,2.98475727]],[[-13.60372057,-6.1046991,2.98475727],[-9.46584229,-6.44036725,3.01685022]],[[-9.46584229,-6.44036725,3.01685022],[-9.20812984,-3.2573375,3.01884901]],[[-9.20812984,-3.2573375,3.01884901],[-9.59296779,-3.22611912,3.01586425]],[[-9.59296781,-3.22611912,3.01586425],[-9.59020748,-3.1651695,3.01588566]],[[-9.59020748,-3.1651695,3.01588566],[-9.57174912,-2.75759766,3.01602882]],[[-9.57174912,-2.75759766,3.01602882],[-9.36741556,1.75421192,3.01761361]],[[-9.36741556,1.75421192,3.01761361],[-9.35402219,2.04994559,3.01771748]],[[-9.35402219,2.04994559,3.01771748],[-9.3411582,2.33399035,3.01781726]],[[-9.3411582,2.33399035,3.01781726],[-9.33911975,2.37900061,3.01783307]],[[-9.33911975,2.37900062,3.01783307],[-5.27554905,2.37900088,3.04934969]],[[-5.27554905,2.37900088,3.04934969],[-4.09235425,2.37900096,3.05852642]],[[-4.09235423,2.37900096,3.05852642],[-4.09218944,2.17578243,3.0585277]],[[-4.09218944,2.17578243,3.0585277],[-4.09217636,2.15965913,3.0585278]],[[-4.09217636,2.15965913,3.0585278],[-4.09183447,1.73805217,3.05853045]],[[-4.09183447,1.73805217,3.05853045],[-4.08795443,-3.04667753,3.05856055]]],"facade":[[11.18944516,-8.64196674],[11.17772435,5.81157265]],"wallColor":11971480,"roofColor":14079951},
+      {"kind":"hip","transform":[-1882.49329813,-748.68825774,0.99693941,0.07817814],"roof":[[[-10.15382833,5.48792502,2.54],[-7.42062026,1.60963271,3.92],[-10.14463937,-10.74411217,2.54]],[[-3.3715811,2.45867484,3.92],[-7.42062026,1.60963271,3.92],[-10.15382833,5.48792502,2.54]],[[-3.3715811,2.45867484,3.92],[-10.15382833,5.48792502,2.54],[14.63708923,5.48792091,2.54]],[[10.47452379,2.77276104,3.92],[-3.3715811,2.45867484,3.92],[14.63708923,5.48792091,2.54]],[[10.47452379,2.77276104,3.92],[14.63708923,5.48792091,2.54],[14.64159649,-1.59895842,2.54]],[[10.47452379,2.77276104,3.92],[14.64159649,-1.59895842,2.54],[5.76420452,-1.59834252,3.47373385]],[[10.47452379,2.77276104,3.92],[5.76420452,-1.59834252,3.47373385],[-4.09649219,-1.59765841,2.54]],[[-4.09131466,-10.74411217,2.54],[-7.60227581,-8.17523544,3.92],[-4.09649219,-1.59765841,2.54]],[[-7.60227581,-8.17523544,3.92],[-4.09131466,-10.74411217,2.54],[-10.14463937,-10.74411217,2.54]],[[-7.42062026,1.60963271,3.92],[-7.60227581,-8.17523544,3.92],[-10.14463937,-10.74411217,2.54]],[[-7.60227581,-8.17523544,3.92],[-7.42062026,1.60963271,3.92],[-4.09649219,-1.59765841,2.54]],[[-7.42062026,1.60963271,3.92],[-3.3715811,2.45867484,3.92],[-4.09649219,-1.59765841,2.54]],[[-3.3715811,2.45867484,3.92],[10.47452379,2.77276104,3.92],[-4.09649219,-1.59765841,2.54]]],"walls":[[-9.77361315,5.10792495],[-9.76485443,-10.36411217],[-4.47152983,-10.36411217],[-4.47670737,-1.21763203],[14.26135472,-1.21893204],[14.25733083,5.10792098]],"wallSegments":[[[-9.77361315,5.10792495,2.6825217],[-9.77352278,4.94828948,2.73201672]],[[-9.77352278,4.94828948,2.73201672],[-9.7656124,-9.02518058,2.73201672]],[[-9.7656124,-9.02518058,2.73201672],[-9.76485654,-10.36036877,2.74614687]],[[-9.76485654,-10.36036877,2.74614687],[-9.76485443,-10.36411217,2.74413592]],[[-9.76485443,-10.36411217,2.74413591],[-4.61067213,-10.36411217,2.74413592]],[[-4.61067213,-10.36411217,2.74413592],[-4.47152983,-10.36411217,2.68942272]],[[-4.47152983,-10.36411217,2.68942272],[-4.4760891,-2.30986096,2.68942272]],[[-4.4760891,-2.30986096,2.68942272],[-4.47669991,-1.23081433,2.69784189]],[[-4.47669991,-1.23081433,2.69784189],[-4.47670737,-1.21763204,2.70250176]],[[-4.47670737,-1.21763203,2.70250176],[-4.02858287,-1.21766312,2.66927772]],[[-4.02858287,-1.21766312,2.66927772],[-2.82986188,-1.21774629,2.65996074]],[[-2.82986188,-1.21774629,2.65996074],[6.1736635,-1.21837093,3.51252691]],[[6.1736635,-1.21837093,3.51252691],[14.26135468,-1.21893204,2.66185465]],[[14.26135472,-1.21893204,2.66185465],[14.2613427,-1.20003024,2.66592779]],[[14.2613427,-1.20003024,2.66592779],[14.25733083,5.10792098,2.66592779]],[[14.25733083,5.10792098,2.66592779],[14.05451783,5.10792101,2.73313775]],[[14.05451783,5.10792101,2.73313775],[12.37801623,5.10792129,2.71311221]],[[12.37801623,5.10792129,2.71311221],[-9.30303857,5.10792487,2.71311221]],[[-9.30303857,5.10792487,2.71311221],[-9.77361315,5.10792495,2.6825217]]],"facade":[[14.26135472,-1.21893204],[14.25733083,5.10792098]],"wallColor":12429712,"roofColor":7566702},
+      {"kind":"garage","transform":[-1870.40004038,-754.44378663,0.99885204,0.04790195],"roof":[[[-3.44372809,2.85313378,2.44],[-0.70457828,-0.00014727,3.42],[-3.44150013,-2.85294975,2.44]],[[-0.70457828,-0.00014727,3.42],[-3.44372809,2.85313378,2.44],[3.44160386,2.85313378,2.44]],[[0.70428211,-0.00014727,3.42],[-0.70457828,-0.00014727,3.42],[3.44160386,2.85313378,2.44]],[[0.70428211,-0.00014727,3.42],[3.44160386,2.85313378,2.44],[3.44343192,-2.85342833,2.44]],[[0.70428211,-0.00014727,3.42],[3.44343192,-2.85342833,2.44],[-3.44150013,-2.85294975,2.44]],[[-0.70457828,-0.00014727,3.42],[0.70428211,-0.00014727,3.42],[-3.44150013,-2.85294975,2.44]]],"walls":[[3.1633422,-2.57340886],[3.16169354,2.57313378],[-3.16361874,2.57313378],[-3.16160943,-2.57296921]],"wallSegments":[[[3.1633422,-2.57340886,2.5361764],[3.16333844,-2.56166426,2.54021051]],[[3.16333844,-2.56166426,2.54021051],[3.16169731,2.56136978,2.5402105]],[[3.16169731,2.56136978,2.5402105],[3.16169354,2.57313378,2.53616999]],[[3.16169354,2.57313378,2.53616999],[3.03472804,2.57313378,2.53616999]],[[3.03472804,2.57313378,2.53616999],[-3.16361874,2.57313378,2.53616999]],[[-3.16361874,2.57313378,2.53616999],[-3.16361414,2.56134838,2.54021784]],[[-3.16361414,2.56134838,2.54021784],[-3.16161402,-2.56121333,2.54021784]],[[-3.16161402,-2.56121333,2.54021784],[-3.16160943,-2.57296921,2.53617944]],[[-3.16160943,-2.57296921,2.53617944],[-3.03463643,-2.57297803,2.5361764]],[[-3.03463643,-2.57297803,2.5361764],[3.16334215,-2.57340886,2.5361764]]],"facade":[[3.1633422,-2.57340886],[3.16169354,2.57313378]],"wallColor":11707277,"roofColor":6974306}
+    ];
+    const [originX, originZ] = layouts[0].transform;
+    const baseY = model.groundAt(originX, originZ);
+    const positions = [], colors = [];
+    const tint = new THREE.Color();
+    const triangle = (a, b, c, color) => {
+      tint.set(color);
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, color) => {
+      triangle(a, b, c, color);
+      triangle(a, c, d, color);
+    };
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    for (const lay of layouts) {
+      const [x, z, c, s] = lay.transform;
+      const world = (u, v) => [x + c * u - s * v, z + s * u + c * v];
+      const floor = Math.max(model.groundAt(x, z), ...lay.walls.map(([u, v]) => model.groundAt(...world(u, v)))) + .045;
+      const point = (u, v, height) => {
+        const [px, pz] = world(u, v);
+        return [px - originX, floor + height - baseY, pz - originZ];
+      };
+      for (const [[u, v, height], [a, b, nextHeight]] of lay.wallSegments) {
+        const lower = Math.min(...[0, .25, .5, .75, 1].map(f => model.groundAt(...world(u + (a-u)*f, v + (b-v)*f)))) - floor - .12;
+        quad(point(u, v, lower), point(u, v, height), point(a, b, nextHeight), point(a, b, lower), lay.wallColor);
+      }
+      for (const face of lay.roof) {
+        const [a, b, c] = face.map(([u, v, h]) => point(u, v, h));
+        const facesUp = (b[2] - a[2]) * (c[0] - a[0]) > (b[0] - a[0]) * (c[2] - a[2]);
+        triangle(a, facesUp ? b : c, facesUp ? c : b, lay.roofColor);
+      }
+      const [[u, v], [a, b]] = lay.facade;
+      const width = Math.hypot(a-u, b-v);
+      const along = (f, h, off) => point(u + (a-u)*f + (b-v)*off/width, v + (b-v)*f - (a-u)*off/width, h);
+      const panel = (lo, hi, sill, top, color, off) =>
+        quad(along(lo, sill, off), along(lo, top, off), along(hi, top, off), along(hi, sill, off), color);
+      const wideDoor = (lo, hi) => {
+        panel(lo, hi, .03, 2.22, 0xa99f91, .018);
+        panel(lo+.012, hi-.012, .075, 2.14, 0x975d47, .029);
+        for (let k = 1; k <= 6; k++) panel(lo+.014, hi-.014, .13 + k*.27, .145 + k*.27, 0x805441, .038);
+      };
+      const window = (lo, hi, sill, top) => {
+        panel(lo, hi, sill, top, 0xd2cbb9, .018);
+        panel(lo+.012, hi-.012, sill+.06, top-.06, 0x5e6862, .032);
+        panel((lo+hi)/2-.006, (lo+hi)/2+.006, sill+.06, top-.06, 0xbfb9a6, .043);
+      };
+      if (lay.kind === "garage") {
+        wideDoor(.08, .90);
+      } else if (lay.kind === "courtyard") {
+        wideDoor(.07, .426);
+        window(.50, .66, .26, 2.45);
+        window(.728, .924, .74, 2.36);
+        panel(.679, .70, .02, 2.86, 0xd1c5aa, .027);
+        panel(.038, .95, 2.67, 2.99, 0xc0b7a5, .021);
+      } else {
+        window(.25, .76, .69, 2.24);
+      }
+      grid.polygon(lay.walls.map(([u, v]) => world(u, v)));
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(originX, baseY, originZ).elements, roughness: .87 }]);
+    // Replace the displaced pads and join both observed entries to the verge.
+    const groundPatch = new Image();
+    groundPatch.onload = () => {
+      if (!T.on || T.model !== model) return;
+      const [x, z, w, h] = [-1897.37219320, -760.62783854, 44.65555583, 36.18077881], y = .028;
+      model.addParts([{ positions: new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs: new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]), matrix: new THREE.Matrix4().elements,
+        onGround: true, map: groundPatch, opacity: .999, roughness: .94 }]);
+    };
+    groundPatch.src = "data:image/webp;base64," +
+      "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";
+  }
+
   function invDalmontBayCourt3(T, model, THREE) {
     const [x0,z0,cos,sin] = [-2244.00054655,-358.35082962,0.99669686,0.08121192];
     const walls = [[0.55,0.54],
