@@ -11199,7 +11199,6 @@ const handle = async (m, post) => {
       [-38.63043519, 145.70900588],
       [-38.63040816, 145.70922122],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
-    if (inv) clearLatLon.push({ lat: -38.632601688, lon: 145.748223424, r: 0.16 }); // 21 Wirilda Crescent: spurious planted outbuilding 5595.
     // 2 Hobson Place: clear the two seeded trunks within the observed house wings.
     if (inv) clearLatLon.push({ lat: -38.63495511, lon: 145.70650221, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63495736, lon: 145.70659695, r: 0.16 });
@@ -11282,6 +11281,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63104775, lon: 145.71098987, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34801.
     if (inv) clearLatLon.push({ lat: -38.63113784, lon: 145.71098413, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34938.
     if (inv) clearLatLon.push({ lat: -38.63577712, lon: 145.71494637, r: 0.16 }); // 5 Giardini Court: keep the new house clear of seeded trunk 39055.
+    if (inv) clearLatLon.push({ lat: -38.632601688, lon: 145.748223424, r: 0.16 }); // 21 Wirilda Crescent: spurious planted outbuilding 5595.
     if (inv) clearLatLon.push({ lat: -38.62709535, lon: 145.74066359, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1055.
     if (inv) clearLatLon.push({ lat: -38.62712238, lon: 145.74049132, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1056.
     if (inv) clearLatLon.push({ lat: -38.64372246, lon: 145.70628974, r: 0.16 }); // 3 Sylvia Court: the confirmed main wall contains seeded trunk 41960.
@@ -11563,7 +11563,6 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
@@ -11591,6 +11590,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
