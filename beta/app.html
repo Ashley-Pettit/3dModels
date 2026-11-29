@@ -11204,6 +11204,8 @@ const handle = async (m, post) => {
     // Clinic roof and displaced structures at 77–79 Wonthaggi Road.
     if (inv) for (const [lat, lon] of [[-38.62710436,145.72267273], [-38.62721697,145.72273877], [-38.62714039,145.72283065], [-38.62715841,145.72285649]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.63609241, lon: 145.71035534, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 222.
+    if (inv) clearLatLon.push({ lat: -38.634180396, lon: 145.704555540, r: 0.16 }); // 8 Dalmont Bay Court: seeded trunk 37942 in roof or driveway.
+    if (inv) clearLatLon.push({ lat: -38.634036263, lon: 145.704532571, r: 0.16 }); // 8 Dalmont Bay Court: seeded trunk 37822 in roof or driveway.
     if (inv) clearLatLon.push({ lat: -38.63611493, lon: 145.71016297, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 223.
     if (inv) clearLatLon.push({ lat: -38.6385134, lon: 145.72086963, r: 0.16 }); // 8 Western Street: retire overlapping stock 4058.
     if (inv) clearLatLon.push({ lat: -38.63856745, lon: 145.72106199, r: 0.16 }); // 8 Western Street: retire overlapping stock 4059.
@@ -11519,6 +11521,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHeadlandWay11(T, m, BS.B.THREE);
         if (inv && m.addParts) invEvanPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invWesternStreet8(T, m, BS.B.THREE);
+        if (inv && m.addParts) invDalmontBayCourt8(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
@@ -19673,6 +19676,65 @@ const handle = async (m, post) => {
   // thing in the street (a car, a lamp, a tree), by where it stands; the streets and footpaths are trimmed exactly at the
   // block's edge.
   // 113–115 Bayview Avenue. Two confirmed houses replace a shared displaced shell and an east duplicate.
+  // The paired street gables and integrated garage at 8 Dalmont Bay Court.
+  function invDalmontBayCourt8(T, model, THREE) {
+    const [x0,z0,c,s] = [-2217.23603,-318.36589,.09417330,-.99555582];
+    const walls = [[-8.91,-2.78],[8.96,-2.78],[8.96,7.15],[-8.91,7.15]];
+    const eaves = [[-9.26,-3.15],[9.32,-3.15],[9.32,7.53],[-9.26,7.53]];
+    const world = ([u,v]) => [x0+u*c-v*s,z0+u*s+v*c];
+    const grade = p => model.groundAt(...world(p));
+    const at = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const floor = Math.max(...walls.map(grade))+.025, cap = floor+2.57;
+    const brick = new THREE.Color(0xa27457), fascia = new THREE.Color(0xd3c9b4);
+    const tile = new THREE.Color(0x727678), sideTile = new THREE.Color(0x64696a);
+    const glass = new THREE.Color(0x687d83), trim = new THREE.Color(0xc0b9a6);
+    const shutter = new THREE.Color(0x585f60), entrance = new THREE.Color(0x5b574a);
+    const positions = [], colors = [];
+    const tri = (a,b,d,tint) => {
+      positions.push(...a,...b,...d);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,tint) => { tri(a,b,d,tint); tri(a,d,e,tint); };
+    const panel = (a,b,y0a,y0b,y1,tint) =>
+      quad(at(b,y0b),at(a,y0a),at(a,y1),at(b,y1),tint);
+    for (let i=0;i<4;i++) {
+      const a=walls[i], b=walls[(i+1)%4];
+      panel(a,b,grade(a)-.08,grade(b)-.08,cap,brick);
+      panel(eaves[i],eaves[(i+1)%4],cap-.10,cap-.10,cap,fascia);
+    }
+    const [a,b,d,e] = eaves.map(p => at(p,cap));
+    const ridgeBack=at([-5.18,2.14],cap+1.29), ridgeFront=at([5.22,2.14],cap+1.29);
+    quad(a,ridgeBack,ridgeFront,b,tile);
+    quad(d,ridgeFront,ridgeBack,e,sideTile);
+    tri(b,ridgeFront,d,tile); tri(e,ridgeBack,a,sideTile);
+    for (const [lo,hi,start] of [[1.95,4.45,6.6],[4.81,7.34,6.2]]) {
+      const mid=(lo+hi)/2, end=9.55, top=cap+.77;
+      const back=at([start,mid],top+.26), front=at([end,mid],top);
+      quad(at([start,lo],cap),back,front,at([end,lo],cap),tile);
+      quad(at([end,hi],cap),front,back,at([start,hi],cap),sideTile);
+      tri(at([8.975,lo+.17],cap),at([8.975,hi-.17],cap),at([8.975,mid],top-.08),brick);
+      panel([end,lo],[end,hi],cap-.064,cap-.064,cap,fascia);
+    }
+    const face = (v0,v1,u,y0,y1,tint) => panel([u,v0],[u,v1],y0,y0,y1,tint);
+    const garageFloor=grade([9.02,-.32])+.043;
+    face(-2.66,1.84,8.982,garageFloor,cap-.23,trim);
+    face(-2.57,1.75,8.992,garageFloor+.037,cap-.33,shutter);
+    face(2.35,3.83,8.981,floor+.22,cap-.23,trim);
+    face(2.45,3.67,8.992,floor+.25,cap-.31,entrance);
+    face(5.03,6.92,8.981,floor+.55,cap-.23,trim);
+    face(5.12,6.79,8.992,floor+.62,cap-.32,glass);
+    face(5.94,6.00,9.003,floor+.60,cap-.30,trim);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+    const apron = [[[-2218.6425,0.04,-333.8672],[-2214.2792,0.04,-327.1123],[-2213.5751,0.04,-333.3879]],[[-2213.5751,0.04,-333.3879],[-2213.3923,0.04,-334.7251],[-2218.4779,0.04,-335.3764]],[[-2214.2792,0.04,-327.1123],[-2218.6425,0.04,-333.8672],[-2219.2669,0.04,-327.5841]],[[-2218.6425,0.04,-333.8672],[-2213.5751,0.04,-333.3879],[-2218.4779,0.04,-335.3764]],[[-2213.1009,0.04,-336.8572],[-2218.2389,0.04,-337.5684],[-2218.273,0.04,-337.2556]],[[-2218.273,0.04,-337.2556],[-2213.1363,0.04,-336.5977],[-2213.1009,0.04,-336.8572]]];
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors),
+        color:[1,1,1], roughness:.85, doubleSide:true,
+        matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x0,0,z0,1] },
+      { positions:new Float32Array(apron.flat(2)), color:[.425,.404,.375], roughness:.96,
+        onGround:true, doubleSide:true, matrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] }
+    ]);
+  }
+
   function invBayviewAvenue113115(T, model, THREE) {
     const sites = [
       {type:113, origin:[809.64901167,-562.2301633], cos:0.998661319, sin:0.051725918, walls:[[0.56,0.58],[0.56,7.14],[5.51,7.14],[5.51,14.69],[10.59,14.69],[10.59,0.58]], eaves:[[0.22,0.24],[10.93,0.24],[10.93,15.03],[5.17,15.03],[5.17,7.48],[0.22,7.48]], faces:[[[[0.22,3.75],[0.22,0.24],[10.93,0.24]],[[0.22,3.75],[10.93,0.24],[10.93,3.75]]],[[[5.17,15.03],[5.17,7.48],[10.93,15.03]],[[10.93,15.03],[5.17,7.48],[10.93,3.75]],[[10.93,3.75],[5.17,7.48],[0.22,3.75]],[[0.22,3.75],[5.17,7.48],[0.22,7.48]]]]},
