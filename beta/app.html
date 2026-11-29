@@ -11464,13 +11464,13 @@ const handle = async (m, post) => {
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt19(T, m, BS.B.THREE);
           if (m.addParts) invPowlett36Unit2(T, m, BS.B.THREE);
+          if (m.addParts) invLohrAvenue101And103(T, m, BS.B.THREE);
           if (m.addParts) invDriftwoodCottage(T, m, BS.B.THREE);
           invMotelFrontage(T, m, BS.B.THREE);
           if (m.addParts) invLavenderHouse(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace20(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
-          if (m.addParts) invLohrAvenue101And103(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
           const buildings = m.buildingBlockers?.();
@@ -21492,6 +21492,90 @@ const handle = async (m, post) => {
   }
 
 
+  function invLohrAvenue101And103(T, model, THREE) {
+    const house101 = {"wall":[[-2142.38,870.25],[-2141.18,888.87],[-2130.21,887.24],[-2132.52,868.73]],"eave":[[-2142.82,869.89],[-2141.57,889.35],[-2129.74,887.59],[-2132.16,868.25]]};
+    const house103 = {"wall":[[-2127.45,865.27],[-2126.87,880.98],[-2117.62,880.64],[-2118.2,864.93]],"eave":[[-2127.83,864.91],[-2127.22,881.36],[-2117.23,880.99],[-2117.84,864.55]]};
+    const x0 = -2132, z0 = 875;
+    const positions = [], colors = [];
+    const point = ([x,z], y) => [x-x0,y,z-z0];
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const grade = p => model.groundAt(...p);
+    const floor = ring => Math.max(...ring.map(grade))+.045;
+    const tri = (a,b,c,hex) => {
+      const color = new THREE.Color(hex);
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const profile = (ring, cap, color, skip = -1) => {
+      ring.forEach((a,i) => {
+        if (i===skip) return;
+        const b=ring[(i+1)%ring.length], low=Math.min(grade(a),grade(b),grade(mix(a,b,.5)))-.10;
+        quad(point(a,low),point(b,low),point(b,cap(b)),point(a,cap(a)),color);
+      });
+    };
+    const roofPlane = (ring, height, tint, fascia) => {
+      ring.forEach((a,i) => {
+        const b=ring[(i+1)%ring.length];
+        quad(point(a,height(a)-.14),point(b,height(b)-.14),point(b,height(b)),point(a,height(a)),fascia);
+      });
+      quad(...ring.map(p=>point(p,height(p))),tint);
+    };
+
+    const floor101=floor(house101.wall), top101=([x])=>floor101+5.38+.028*(x+2141);
+    const white=0xdfded4, west=house101.wall.slice(0,2);
+    profile(house101.wall,top101,white,0);
+    roofPlane(house101.eave,top101,0x9b9e99,0xc4c6bc);
+
+    // Two open upper bays are visible from Wave Street above garden level.
+    const dx=west[1][0]-west[0][0], dz=west[1][1]-west[0][1], span=Math.hypot(dx,dz);
+    const at101 = (station, inward, lift) => {
+      const [x,z]=mix(...west,station);
+      return point([x+dz*inward/span,z-dx*inward/span],floor101+lift);
+    };
+    const a0=at101(0,0,0), a1=at101(1,0,0);
+    a0[1]=a1[1]=Math.min(...west.map(grade))-.11;
+    quad(a0,a1,at101(1,0,3.36),at101(0,0,3.36),white);
+    const panel = (l,r,b,t,depth,tint) => quad(at101(l,depth,b),at101(r,depth,b),at101(r,depth,t),at101(l,depth,t),tint);
+    panel(0,1,5.03,5.37,0,white);
+    for (const [lo,hi] of [[0,.30],[.55,.60],[.88,1]]) panel(lo,hi,3.36,5.03,0,white);
+    for (const [lo,hi] of [[.30,.55],[.60,.88]]) {
+      const b=3.36,t=5.03, d=1.44;
+      quad(at101(lo,0,b),at101(lo,d,b),at101(hi,d,b),at101(hi,0,b),0xb7b6a9);
+      quad(at101(lo,0,t),at101(hi,0,t),at101(hi,d,t),at101(lo,d,t),0xb6b8ae);
+      for (const s of [lo,hi]) quad(at101(s,0,b),at101(s,d,b),at101(s,d,t),at101(s,0,t),0xbcbfb7);
+      panel(lo,hi,b,t,d,0x545e5d);
+      panel((lo+hi)/2-.006,(lo+hi)/2+.006,b,t,d-.018,0xb2b5a8);
+    }
+    for (const y of [3.84,4.08,4.32,4.56,4.80]) panel(.014,.283,y,y+.012,-.01,0xcccec5);
+
+    const floor103=floor(house103.wall), top103=([x])=>floor103+5.12+.043*(x+2127);
+    profile(house103.wall,top103,0xc5c6bc);
+    roofPlane(house103.eave,top103,0xd5d7d0,0xa1a599);
+    const surface = (u,v) => mix(mix(house103.eave[0],house103.eave[3],u),mix(house103.eave[1],house103.eave[2],u),v);
+    for (const [vStart,n] of [[.33,5],[.54,4],[.76,6]]) {
+      for (let i=0; i<n; i++) {
+        const u=.15+i*.108;
+        const tile=[surface(u,vStart),surface(u+.089,vStart),surface(u+.089,vStart+.095),surface(u,vStart+.095)];
+        quad(...tile.map(p=>point(p,top103(p)+.058)),0x4e5d65);
+      }
+    }
+    const front103 = (station,offset,lift) => {
+      const [x,z] = mix(house103.wall[1],house103.wall[2],station);
+      return point([x,z+offset],floor103+lift);
+    };
+    quad(front103(.10,.03,2.95),front103(.87,.03,2.95),front103(.87,.03,4.56),front103(.10,.03,4.56),0x657371);
+    for (let u=.28;u<.87;u+=.18) {
+      quad(front103(u,.044,2.95),front103(u+.012,.044,2.95),front103(u+.012,.044,4.56),front103(u,.044,4.56),0xb2b5ab);
+    }
+
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.90,doubleSide:true}]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(house101.wall);
+    grid.polygon(house103.wall);
+  }
+
   function invToorakRoad10(T, model, THREE) {
     const originX = -1077, originZ = 5;
     const outline = [[5.44, 5.08], [7.06, -2.54], [-3.81, -4.84], [-5.44, 2.77]];
@@ -22330,90 +22414,6 @@ const handle = async (m, post) => {
     if (out.length) m.addParts(out);
   }
   // 17 Queenscliff Drive. The hip, eaves and documented street-front panels share one mesh.
-  function invLohrAvenue101And103(T, model, THREE) {
-    const house101 = {"wall":[[-2142.38,870.25],[-2141.18,888.87],[-2130.21,887.24],[-2132.52,868.73]],"eave":[[-2142.82,869.89],[-2141.57,889.35],[-2129.74,887.59],[-2132.16,868.25]]};
-    const house103 = {"wall":[[-2127.45,865.27],[-2126.87,880.98],[-2117.62,880.64],[-2118.2,864.93]],"eave":[[-2127.83,864.91],[-2127.22,881.36],[-2117.23,880.99],[-2117.84,864.55]]};
-    const x0 = -2132, z0 = 875;
-    const positions = [], colors = [];
-    const point = ([x,z], y) => [x-x0,y,z-z0];
-    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    const grade = p => model.groundAt(...p);
-    const floor = ring => Math.max(...ring.map(grade))+.045;
-    const tri = (a,b,c,hex) => {
-      const color = new THREE.Color(hex);
-      positions.push(...a,...b,...c);
-      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
-    };
-    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
-    const profile = (ring, cap, color, skip = -1) => {
-      ring.forEach((a,i) => {
-        if (i===skip) return;
-        const b=ring[(i+1)%ring.length], low=Math.min(grade(a),grade(b),grade(mix(a,b,.5)))-.10;
-        quad(point(a,low),point(b,low),point(b,cap(b)),point(a,cap(a)),color);
-      });
-    };
-    const roofPlane = (ring, height, tint, fascia) => {
-      ring.forEach((a,i) => {
-        const b=ring[(i+1)%ring.length];
-        quad(point(a,height(a)-.14),point(b,height(b)-.14),point(b,height(b)),point(a,height(a)),fascia);
-      });
-      quad(...ring.map(p=>point(p,height(p))),tint);
-    };
-
-    const floor101=floor(house101.wall), top101=([x])=>floor101+5.38+.028*(x+2141);
-    const white=0xdfded4, west=house101.wall.slice(0,2);
-    profile(house101.wall,top101,white,0);
-    roofPlane(house101.eave,top101,0x9b9e99,0xc4c6bc);
-
-    // Two open upper bays are visible from Wave Street above garden level.
-    const dx=west[1][0]-west[0][0], dz=west[1][1]-west[0][1], span=Math.hypot(dx,dz);
-    const at101 = (station, inward, lift) => {
-      const [x,z]=mix(...west,station);
-      return point([x+dz*inward/span,z-dx*inward/span],floor101+lift);
-    };
-    const a0=at101(0,0,0), a1=at101(1,0,0);
-    a0[1]=a1[1]=Math.min(...west.map(grade))-.11;
-    quad(a0,a1,at101(1,0,3.36),at101(0,0,3.36),white);
-    const panel = (l,r,b,t,depth,tint) => quad(at101(l,depth,b),at101(r,depth,b),at101(r,depth,t),at101(l,depth,t),tint);
-    panel(0,1,5.03,5.37,0,white);
-    for (const [lo,hi] of [[0,.30],[.55,.60],[.88,1]]) panel(lo,hi,3.36,5.03,0,white);
-    for (const [lo,hi] of [[.30,.55],[.60,.88]]) {
-      const b=3.36,t=5.03, d=1.44;
-      quad(at101(lo,0,b),at101(lo,d,b),at101(hi,d,b),at101(hi,0,b),0xb7b6a9);
-      quad(at101(lo,0,t),at101(hi,0,t),at101(hi,d,t),at101(lo,d,t),0xb6b8ae);
-      for (const s of [lo,hi]) quad(at101(s,0,b),at101(s,d,b),at101(s,d,t),at101(s,0,t),0xbcbfb7);
-      panel(lo,hi,b,t,d,0x545e5d);
-      panel((lo+hi)/2-.006,(lo+hi)/2+.006,b,t,d-.018,0xb2b5a8);
-    }
-    for (const y of [3.84,4.08,4.32,4.56,4.80]) panel(.014,.283,y,y+.012,-.01,0xcccec5);
-
-    const floor103=floor(house103.wall), top103=([x])=>floor103+5.12+.043*(x+2127);
-    profile(house103.wall,top103,0xc5c6bc);
-    roofPlane(house103.eave,top103,0xd5d7d0,0xa1a599);
-    const surface = (u,v) => mix(mix(house103.eave[0],house103.eave[3],u),mix(house103.eave[1],house103.eave[2],u),v);
-    for (const [vStart,n] of [[.33,5],[.54,4],[.76,6]]) {
-      for (let i=0; i<n; i++) {
-        const u=.15+i*.108;
-        const tile=[surface(u,vStart),surface(u+.089,vStart),surface(u+.089,vStart+.095),surface(u,vStart+.095)];
-        quad(...tile.map(p=>point(p,top103(p)+.058)),0x4e5d65);
-      }
-    }
-    const front103 = (station,offset,lift) => {
-      const [x,z] = mix(house103.wall[1],house103.wall[2],station);
-      return point([x,z+offset],floor103+lift);
-    };
-    quad(front103(.10,.03,2.95),front103(.87,.03,2.95),front103(.87,.03,4.56),front103(.10,.03,4.56),0x657371);
-    for (let u=.28;u<.87;u+=.18) {
-      quad(front103(u,.044,2.95),front103(u+.012,.044,2.95),front103(u+.012,.044,4.56),front103(u,.044,4.56),0xb2b5ab);
-    }
-
-    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
-      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.90,doubleSide:true}]);
-    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
-    grid.polygon(house101.wall);
-    grid.polygon(house103.wall);
-  }
-
   function invQueenscliffDrive17(town, model, THREE) {
     const x0 = -2125.69, z0 = -364.08, eave = 2.64;
     const outline = [[-9.62,4.63], [-9.05,-5.74], [9.63,-5.06], [9.14,5.91]];
