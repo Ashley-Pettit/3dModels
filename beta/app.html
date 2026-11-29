@@ -11361,6 +11361,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63374800, lon: 145.70467326, r: 0.16 }); // 7 Dalmont Bay Court: duplicate packed house 3769.
     if (inv) clearLatLon.push({ lat: -38.63359035, lon: 145.70469910, r: 0.16 }); // 7 Dalmont Bay Court: synthetic rear shell 3770.
     if (inv) clearLatLon.push({ lat: -38.63363764, lon: 145.70479672, r: 0.16 }); // 7 Dalmont Bay Court: seeded trunk under the dated main roof 37398.
+    if (inv) clearLatLon.push({ lat: -38.63462630789534, lon: 145.72339052737965, r: 0.16 }); // 11 The Crescent: displaced slot 351.
+    if (inv) clearLatLon.push({ lat: -38.634646576613505, lon: 145.72360299522236, r: 0.16 }); // 11 The Crescent: displaced slot 352.
     if (cfg.place === "moo") townStreetData(cfg).then(d => { const L = [];
       for (const r of d.town?.roads || []) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
         for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(P[i * 2] - P[i * 2 - 2], P[i * 2 + 1] - P[i * 2 - 1]));
@@ -11539,6 +11541,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
+        if (inv && m.addParts) invTheCrescent11(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
         // the planes (townCar), each with somewhere to stand beside it
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
@@ -21027,6 +21030,134 @@ const handle = async (m, post) => {
     return at(0, 1);
   }
   // END GENERATED src/explore/collision.mjs
+
+  // Approximate courtyard house at 11 The Crescent. The existing southwest drive stays in place.
+  function invTheCrescent11(T, model, THREE) {
+    const [x, z, c, s] = [-566.25, -262.375, 0.9919112627840405, 0.12693323742097684];
+    const left = -13, right = 13, north = -7.5, south = 7.5;
+    const westCourt = -4.5, eastCourt = 4.5, courtEnd = 1;
+    const ring = [
+      [left,north],[westCourt,north],[westCourt,courtEnd],[eastCourt,courtEnd],
+      [eastCourt,north],[right,north],[right,south],[left,south]
+    ];
+    const world = (u,v) => [x+u*c-v*s,z+u*s+v*c];
+    const grade = ([u,v]) => model.groundAt(...world(u,v));
+    const floor = Math.max(grade([left,north]),grade([left,south]))+.08;
+    const point = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const positions = [], colors = [];
+    const quad = (a,b,d,e,hex) => {
+      const tint = new THREE.Color(hex);
+      positions.push(...a,...b,...d,...a,...d,...e);
+      for (let i=0; i<6; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const facade = (a,b,bottom,top,tint) =>
+      quad(point(a,bottom),point(a,top),point(b,top),point(b,bottom),tint);
+    const flat = (l,r,a,b,y,tint) =>
+      quad(point([l,a],y),point([l,b],y),point([r,b],y),point([r,a],y),tint);
+
+    const roof = 2.85;
+    for (let i=0; i<ring.length; i++) {
+      const a = ring[i], b = ring[(i+1)%ring.length];
+      const sections = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.4);
+      const at = f => [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+      const palette = i===7 ? 0x717276 : (i===1 || i===2 || i===3 ? 0x626569 : 0xb5b0a6);
+      facade(a,b,0,roof-.18,palette);
+      facade(a,b,roof-.18,roof,0x43464b);
+      for (let j=0; j<sections; j++) {
+        const p = at(j/sections), q = at((j+1)/sections), middle = at((j+.5)/sections);
+        const bottom = Math.min(-.05,grade(p)-floor-.09,grade(q)-floor-.09,grade(middle)-floor-.09);
+        facade(p,q,bottom,0,0x77776f);
+      }
+    }
+    flat(left,westCourt,north,south,roof,0xc9cbc8);
+    flat(westCourt,eastCourt,courtEnd,south,roof,0xc2c5c4);
+    flat(eastCourt,right,north,south,roof,0xc9cbc8);
+    flat(-10.7,-6.3,-5.7,1.7,roof+.016,0x3d4652);
+    flat(6.3,10.9,-5.6,2.1,roof+.016,0x454e57);
+
+    for (const v of [-6.31,-4.52,-2.73,-.94]) {
+      facade([left-.014,v+1.40],[left-.014,v],.12,2.52,0xaaa89e);
+      facade([left-.026,v+1.21],[left-.026,v+.22],.35,2.31,0x383f45);
+    }
+    facade([left-.016,7.14],[left-.016,2.38],.04,2.37,0x34383b);
+    facade([left-.026,6.95],[left-.026,2.57],.11,2.22,0x565a5c);
+
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(ring.map(([u,v])=>world(u,v)));
+    model.addParts([{
+      positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x,floor,z).elements, roughness:.89
+    }]);
+    // The local house-pad correction and concrete approach share one transparent terrain pass.
+    const groundPatch=new Image();
+    groundPatch.onload=()=>{
+      if (!T.on || T.model!==model) return;
+      const [x,z,w,h]=[-594.21225016,-273.98006592,44.98150879,21.83884847], y=.035;
+      model.addParts([{
+        positions:new Float32Array([x,y,z,x,y,z+h,x+w,y,z+h,x,y,z,x+w,y,z+h,x+w,y,z]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),
+        matrix:new THREE.Matrix4().elements,onGround:true,map:groundPatch,opacity:.999,roughness:.94
+      }]);
+    };
+    groundPatch.src="data:image/webp;base64," +
+      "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";
+  }
 
   // 18 Lavender Place. One untextured batch and its exact wall-ring collision.
   function invLavenderHouse(T, model, THREE) {
