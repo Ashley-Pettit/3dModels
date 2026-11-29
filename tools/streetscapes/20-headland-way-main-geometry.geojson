@@ -11,7 +11,7 @@
         "confidence": null,
         "role": "Licensed main roof outline",
         "address": "20 Headland Way",
-        "license": "ODbL 1.0"
+        "license": "CDLA-Permissive-2.0"
       },
       "geometry": {
         "type": "Polygon",
@@ -91,7 +91,7 @@
         "parent": "microsoft-311223133-d59809901c1c37e0",
         "method": "0.56 m mitred inset rounded to 0.01 m",
         "parcelPFI": "130939365",
-        "license": "ODbL 1.0"
+        "license": "CDLA-Permissive-2.0"
       }
     },
     {
@@ -136,7 +136,7 @@
         "parent": "microsoft-311223133-d59809901c1c37e0",
         "method": "0.88 m mitred inset rounded to 0.01 m",
         "parcelPFI": "130939365",
-        "license": "ODbL 1.0"
+        "license": "CDLA-Permissive-2.0"
       }
     }
   ]
