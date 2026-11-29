@@ -11134,6 +11134,7 @@ const handle = async (m, post) => {
       }
     }
     if (inv) clearLatLon.push({ lat: -38.64337113, lon: 145.69639276, r: 0.16 }); // 13 Radiata Place: retire the seeded house.
+    if (inv) clearLatLon.push({ lat: -38.634506948, lon: 145.724323663, r: 0.16 }); // 1 Clerk Crescent: replace the undersized procedural house 387.
     // 27 Estuary View: retire seed shells on the surveyed lawn and vegetated ground.
     if (inv) for (const [lat, lon] of [
       [-38.6296875, 145.76015608],
@@ -11153,7 +11154,6 @@ const handle = async (m, post) => {
       [-38.63668696, 145.70779998],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63284266, lon: 145.71346196, r: 0.16 }); // 8 Golders Green: clear the seeded trunk inside the roof.
-    if (inv) clearLatLon.push({ lat: -38.634506948, lon: 145.724323663, r: 0.16 }); // 1 Clerk Crescent: replace the undersized procedural house 387.
     // 5 Wattle Court replaces these trees where their seeded trunks fall within the observed eaves.
     if (inv) for (const [lat, lon] of [
       [-38.64381479, 145.69970611],
@@ -11535,7 +11535,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHouse24(T, m); } catch (e) { console.warn("Town model: 24 Beaudesert Road couldn't be added", e); }  // Pandy's house as it really is (a demo)
         if (inv && m.addParts) invHobsonPlace4(T, m, BS.B.THREE);
-        if (inv && m.addParts) invClerkCrescent1(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHousesLite(T, m); } catch (e) { console.warn("Town model: the houses drawn the light way couldn't be added", e); }
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
@@ -11580,6 +11579,7 @@ const handle = async (m, post) => {
         const tideBox = $("bsTownTide"), tideIn = $("bsTownTideIn"), tideOut = $("bsTownTideOut"), tidal = m.tide.max > m.tide.min, tideBtn = $("bsTideBtn");
         tideBtn.setAttribute("aria-expanded", "false"); tideBtn.onclick = () => { tideBox.hidden = !tideBox.hidden; tideBtn.setAttribute("aria-expanded", String(!tideBox.hidden)); };  // Moorooka has no tide to move
         if (inv && m.addParts) invWesternStreet4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invClerkCrescent1(T, m, BS.B.THREE);
         const ptrs = new Map(); let pinch = null;
         T.mapGestureHeld = () => !T.walk && ptrs.size > 0;
         if (inv && m.addParts) invSomersetPlace2(T, m, BS.B.THREE);
