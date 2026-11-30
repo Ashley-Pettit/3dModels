@@ -27605,9 +27605,11 @@ const handle = async (m, post) => {
     // Sprint on a phone (Pandy's cordial): held, like Boost
     const sprint = document.createElement("button"); sprint.type = "button"; sprint.className = "bs-fly-x bs-sprint"; sprint.textContent = "Sprint"; sprint.hidden = true; ($("bsFly") || box).append(sprint);
     const hold = on => e => { BS.fly.sprint = on; sprint.classList.toggle("on", on); e.preventDefault(); };
-    sprint.addEventListener("pointerdown", hold(true)); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) sprint.addEventListener(ev, hold(false));
+    // (every game button's pointer listeners are passive on a phone, like the sticks': one that could cancel makes an iPhone wait for the page
+    // whenever a thumb lands on it, and under lag it cancels the other thumb on the Move stick. Ash, 1 December 2026, "Joystick bug back")
+    sprint.addEventListener("pointerdown", hold(true), { passive: BS_PASSIVE }); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) sprint.addEventListener(ev, hold(false), { passive: BS_PASSIVE });
     const jumpB = document.createElement("button"); jumpB.type = "button"; jumpB.className = "bs-fly-x bs-sprint bs-jumpb"; jumpB.textContent = "Jump"; jumpB.hidden = true; ($("bsFly") || box).append(jumpB);
-    const jhold = on => e => { BS.fly.jumpBtn = on; e.preventDefault(); }; jumpB.addEventListener("pointerdown", jhold(true)); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpB.addEventListener(ev, jhold(false));
+    const jhold = on => e => { BS.fly.jumpBtn = on; e.preventDefault(); }; jumpB.addEventListener("pointerdown", jhold(true), { passive: BS_PASSIVE }); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpB.addEventListener(ev, jhold(false), { passive: BS_PASSIVE });
     // while drunk: a pointer to the doctor at the Moorooka Medical Hub, with how far (Ash, 16 November 2026: "If I get drunk show a pointer to the dr")
     const ptr = document.createElement("div"); ptr.className = "bs-ptr"; ptr.hidden = true; ptr.innerHTML = '<span class="bs-ptr-a" aria-hidden="true">\u27a4</span> <span class="bs-ptr-t"></span>'; box.appendChild(ptr);
     const DOC = MOO_LOCALS.find(q => q.id === "doc");
@@ -29392,7 +29394,7 @@ const handle = async (m, post) => {
     const rexSend = (d, to) => T.peers?.rexSend?.(d, to), rexName = id => String(T.peers?.nameOf?.(id) || "A player").replace(/[<>]/g, "").slice(0, 16);
     const spudBtn = document.createElement("button"); spudBtn.type = "button"; spudBtn.className = "bs-fly-x bs-flip bs-spud"; spudBtn.textContent = "Spuds"; spudBtn.dataset.key = "Z"; spudBtn.hidden = true; spudBtn.setAttribute("aria-label", "Fire the spud gun (Z or L)");
     const spudPress = on => e => { spudHeld = on; e.preventDefault(); }, spudOn = { pointerdown: spudPress(true), pointerup: spudPress(false), pointercancel: spudPress(false), pointerleave: spudPress(false), contextmenu: e => e.preventDefault() };
-    Object.entries(spudOn).forEach(([k, f]) => spudBtn.addEventListener(k, f)); $("bsFly")?.append(spudBtn);
+    Object.entries(spudOn).forEach(([k, f]) => spudBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(spudBtn);
     // Fire the nuke (by the bunker, Mumma at no health), and the white flash and the ghost's pale edges: made when first needed
     let nukeBtn = null, nukeFlash = null, ghostVeil = null, gloomEl = null, deadEl = null;
     // the gloom before Mumma: the edges of the view going dark red, slowly
@@ -29834,7 +29836,7 @@ const handle = async (m, post) => {
     // second at most (Ash, 27 November 2026: "For testing purposes above the standard potato add a laser which deals 50x a potato's dmg,
     // move this small bottom left. Of screen. It's not a normal thing it's testing")
     let laserP = null, laserAt = 0, laserBeam = 0; const laserBtn = document.createElement("button"); laserBtn.type = "button"; laserBtn.className = "bs-fly-x bs-laser"; laserBtn.textContent = "Laser (test)"; laserBtn.hidden = true; laserBtn.setAttribute("aria-label", "Test laser: 50 spuds of damage");
-    laserBtn.addEventListener("pointerdown", e => { e.preventDefault(); laserFire(); }); $("bsFly")?.append(laserBtn);
+    laserBtn.addEventListener("pointerdown", e => { e.preventDefault(); laserFire(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(laserBtn);
     const laserFire = () => { const R = rex, q = meNow() || F.pos; if (!R || !R.live || R.nuke || rexMs() - laserAt < 500) return; laserAt = rexMs(); laserBeam = rexMs() + 160;
       const fx = Math.sin(R.h), fz = Math.cos(R.h); rexHurt(150, R.x + fx * 1.6 * R.s, m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), R.z + fz * 1.6 * R.s, 1); snd.tone?.(1800, 300, 0.25, 0.08, "sawtooth"); };
     const laserTick = () => { const on = !!(isAsh() && rex && rex.live && !rex.nuke && stillIn() && !rexOut); if (laserBtn.hidden === on) laserBtn.hidden = !on;
@@ -29852,7 +29854,7 @@ const handle = async (m, post) => {
     const rollSafe = () => { const u = rexMs() - rollAt; return (u >= 100 && u < 2100) || (!!rex && (rex.nuke === "away" || rex.nuke === "boom")); };  // (and while the nuke's coming in)
     const heliFight = () => !!(rex && rex.live && rex.mum && fighting() && inChoppa() && meNow()?.air);
     const heliBtn = (cls, label, key, aria, go) => { const b = document.createElement("button"); b.type = "button"; b.className = "bs-fly-x bs-flip bs-hpow " + cls; b.textContent = label; b.dataset.key = key; b.hidden = true; b.setAttribute("aria-label", aria);
-      const on = { pointerdown: e => { e.preventDefault(); go(); }, contextmenu: e => e.preventDefault() }; Object.entries(on).forEach(([k, f]) => b.addEventListener(k, f)); $("bsFly")?.append(b); return b; };
+      const on = { pointerdown: e => { e.preventDefault(); go(); }, contextmenu: e => e.preventDefault() }; Object.entries(on).forEach(([k, f]) => b.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(b); return b; };
     const doRoll = side => { const P = meNow(); if (!heliFight() || !P || rexMs() - rollAt < ROLL_CD) return; rollAt = rexMs();
       const sx = side || F.stick?.x || ((F.keys.has("KeyD") || F.keys.has("ArrowRight") ? 1 : 0) - (F.keys.has("KeyA") || F.keys.has("ArrowLeft") ? 1 : 0));
       const away = rex ? (rexWrap(Math.atan2(rex.x - P.x, rex.z - P.z) - P.h) > 0 ? 1 : -1) : 1;  // (her to the left: off to the right)
@@ -31894,10 +31896,10 @@ const handle = async (m, post) => {
     btn.onclick = () => { C.enter(); btn.blur(); };
     const hold = on => e => { F.boost = on && !!veh; boostBtn.classList.toggle("on", F.boost); e.preventDefault(); };
     const press = { pointerdown: hold(true), pointerup: hold(false), pointercancel: hold(false), pointerleave: hold(false), contextmenu: e => e.preventDefault() };
-    Object.entries(press).forEach(([k, f]) => boostBtn.addEventListener(k, f));
+    Object.entries(press).forEach(([k, f]) => boostBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
     const handBtn = $("bsHandBtn"), pull = on => e => { F.hand = on && (veh === "car" || veh === "possum" || veh === "pigeon"); handBtn.classList.toggle("on", !!F.hand); e.preventDefault(); };
     const handPress = { pointerdown: pull(true), pointerup: pull(false), pointercancel: pull(false), pointerleave: pull(false), contextmenu: e => e.preventDefault() };
-    Object.entries(handPress).forEach(([k, f]) => handBtn.addEventListener(k, f));
+    Object.entries(handPress).forEach(([k, f]) => handBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
     // the possum plants things (Ash, 15 November 2026: "also plant trees or bushes or flowers"): Plant (or G) opens four choices; what
     // it plants goes in just in front of it, into your own map edits (a construction worker can Send or Save them as usual)
     const plantBtn = document.createElement("button"), plantMenu = document.createElement("div");
@@ -32073,7 +32075,7 @@ const handle = async (m, post) => {
     // on a phone it goes on the finger touching it, not on the click after (Ash, 23 November 2026: "With unstuck some users on phone are
     // struggling to press it"): a phone sends no click while another finger is down, and the other thumb is usually on the stick. Boost
     // and the handbrake work the same way
-    let unDown = 0; unBtn.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; e.preventDefault(); unDown = performance.now(); unBtn.onclick(e); });
+    let unDown = 0; unBtn.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; e.preventDefault(); unDown = performance.now(); unBtn.onclick(e); }, { passive: BS_PASSIVE });
     { const tap = unBtn.onclick; unBtn.onclick = e => { if (e.type === "click" && performance.now() - unDown < 800) return; tap(e); }; }
     C.unstick = () => { if (!C.canUnstickWalk() && (veh !== "car" || unBtn.hidden)) return false; recover(); return true; };
     C.carPoke = f => veh === "car" && car ? f(car) : null;  // (for checking: place the car you're driving)
@@ -32092,8 +32094,8 @@ const handle = async (m, post) => {
     const usePower = () => { const to = powerTo(); if (!to) return false; if (pwSpent) toast("Still charging.", 900); return true; };
     const useTrick = () => { const to = powerTo(); if (!to) return false; if (tkWait > 0) return true; const air = /plane|heli/.test(to.k || ""), boss = !!(rexRole && rex?.live && veh === "ride");
       if (T.peers?.power?.(to.id, 2, to.possum && !air, to.gold)) { tkWait = boss ? 10 : R.trickBack; snd.boing(); if (boss) rexSay("BARREL ROLL!", 1100); else toast(air ? "Spin!" : to.possum ? "Jump and roll!" : "Jump!", 1200); } return true; };
-    pwBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); pwHeld = true; usePower(); });
-    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) pwBtn.addEventListener(ev, () => { pwHeld = false; }); tkBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); useTrick(); });
+    pwBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); pwHeld = true; usePower(); }, { passive: BS_PASSIVE });
+    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) pwBtn.addEventListener(ev, () => { pwHeld = false; }, { passive: BS_PASSIVE }); tkBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); useTrick(); }, { passive: BS_PASSIVE });
     $("bsFly")?.append(pwBtn, tkBtn); C.powerKey = k => (k === "B" ? usePower : useTrick)();
     const powersTick = dt => { const to = powerTo(); tkWait = Math.max(0, tkWait - dt);
       const on = !!to && boostPressed() && pwCharge > 0 && !pwSpent;
@@ -32105,15 +32107,15 @@ const handle = async (m, post) => {
       pwBtn.style.setProperty("--charge", Math.round(pwCharge * 100) + "%"); pwBtn.classList.toggle("ready", !pwSpent);
       const air = /plane|heli/.test(to.k || ""), name = rexRole && rex?.live && veh === "ride" ? "Roll" : air ? "Spin" : to.possum ? "Jump 360" : "Jump", tx = tkWait > 0 ? `${name} ${Math.ceil(tkWait)}` : name; if (tkBtn.textContent !== tx) tkBtn.textContent = tx; tkBtn.classList.toggle("ready", tkWait <= 0); };
     const gripBtn = document.createElement("button"); gripBtn.type = "button"; gripBtn.className = "bs-fly-x bs-grip"; gripBtn.textContent = grippy ? "Grippy: on" : "Grippy: off"; gripBtn.dataset.key = "Q"; gripBtn.hidden = true;
-    gripBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (veh === "possum") gripAsk = true; else if (veh === "pigeon" || veh === "drone") nestAsk = true; }); $("bsFly")?.append(gripBtn);
+    gripBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (veh === "possum") gripAsk = true; else if (veh === "pigeon" || veh === "drone") nestAsk = true; }, { passive: BS_PASSIVE }); $("bsFly")?.append(gripBtn);
     // the pigeon's Coo (X): everyone near hears it
     const cooBtn = document.createElement("button"); cooBtn.type = "button"; cooBtn.className = "bs-fly-x bs-coo"; cooBtn.textContent = "Coo"; cooBtn.dataset.key = "X"; cooBtn.hidden = true; let cooAt = 0;
     C.coo = () => { if (veh !== "pigeon") return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
-    cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }); $("bsFly")?.append(cooBtn);
+    cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(cooBtn);
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };
     // what the possum is riding on or gripping: a car of the traffic does not stop for it (it was stopping for the possum on its roof)
     C.carrying = () => veh === "possum" && pos ? pos.grip?.ref || pos.ride?.ref || null : null;
-    const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && (car?.gold || car?.hotrod)) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress);
+    const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && (car?.gold || car?.hotrod)) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress, { passive: BS_PASSIVE });
     const hidden = () => snd.quiet(document.hidden); document.addEventListener("visibilitychange", hidden);
     C.riding = () => veh === "ride";
     // (the golden possum doubles it all: twice the boost, a mega high jump, and turbo rockets on the back: Ash, 16 November 2026, "The
