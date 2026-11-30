@@ -25820,12 +25820,16 @@ const handle = async (m, post) => {
       // Arlo: a few steps across the lawn, a sniff, then off again (only moved while he moves); his tail goes when you're near
       const ME = F.home || { x: F.pos.x, z: F.pos.z, yaw: F.yaw };  // (in Explore mode Arlo stays with your player)
       let d = Math.hypot(ME.x - dog.x, ME.z - dog.z);
-      if (dog.follow && d > 50) { const fx = -Math.sin(ME.yaw), fz = -Math.cos(ME.yaw); dog.x = ME.x - fx * 4; dog.z = ME.z - fz * 4; dog.h = ME.yaw + Math.PI; d = 4; T.snd?.woof?.(); }  // always catches up
+      if (dog.follow && d > 50) { const fx = -Math.sin(ME.yaw), fz = -Math.cos(ME.yaw); dog.x = ME.x + fx * 8; dog.z = ME.z + fz * 8; dog.h = ME.yaw + Math.PI; d = 8; T.snd?.woof?.(); }  // always catches up
       { const show = dog.follow || (d < 12 && !!T.walk && !T.car?.in);  /* (only by his lawn again: Ash, 16 November 2026, "Arlo only available from my house plz") */ if (arloBtn.hidden === show) arloBtn.hidden = !show; const tx = dog.follow ? "Arlo, home" : "Arlo, come!"; if (arloBtn.textContent !== tx) arloBtn.textContent = tx; }
       if (d > 260 || up > 220) { if (dogShown) { for (let i = 0; i < 2; i++) ap.setMatrix(i, FAR.slice()); dogShown = false; } return; }
       let pet = !dogShown; dogShown = true;
       if (dog.follow) { const fx = -Math.sin(ME.yaw), fz = -Math.cos(ME.yaw), rx = Math.cos(ME.yaw), rz = -Math.sin(ME.yaw);
-        if ((dog.offT -= dt) <= 0) { dog.offT = 2.5 + Math.random() * 4; const r = Math.random(); dog.off = [r < 0.45 ? 3 + Math.random() * 5 : r < 0.85 ? -(2 + Math.random() * 4) : 1, (Math.random() - 0.5) * 3]; }
+        // (a little way off, out where you can see him: mostly 7 to 11 m ahead, sometimes 5 to 7 m ahead and off to one side, never behind you
+        // or at your feet, where he's under the bottom of the view. Ash, 1 December 2026, "Arlo comes too close, I want him to stay a tiny bit
+        // back so i can see him")
+        if ((dog.offT -= dt) <= 0) { dog.offT = 2.5 + Math.random() * 4; const r = Math.random(), side = Math.random() < 0.5 ? -1 : 1;
+          dog.off = r < 0.65 ? [7 + Math.random() * 4, (Math.random() - 0.5) * 3] : [5 + Math.random() * 2.5, side * (2 + Math.random() * 1.5)]; }
         const tx = ME.x + fx * dog.off[0] + rx * dog.off[1], tz = ME.z + fz * dog.off[0] + rz * dog.off[1], ex = tx - dog.x, ez = tz - dog.z, L = Math.hypot(ex, ez);
         if (L > 0.35) { const sp = Math.min(L * 2, L > 10 ? 16 : 9), st = Math.min(L, sp * dt), hw = wrap(Math.atan2(ex, ez) - dog.h);
           dog.h += hw * Math.min(1, dt * 10); dog.x += ex / L * st; dog.z += ez / L * st; dog.bob = 0.05 * Math.abs(Math.sin(t * 17)); }
