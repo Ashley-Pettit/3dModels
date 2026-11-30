@@ -3539,3 +3539,18 @@ looks, its date and what it shows (Google's imagery is not put in this public re
 Not done: the back streets' smaller workshops (about 450 big buildings still unstyled, most outside Moorooka itself), the Clapham
 rail yard (grass in the model, a gravel yard with stacked sleepers in the satellite view), Figtree Street (not in the street data:
 the street is drawn but has no name), Ballistic Beer Company on McCarthy Road (its front is not visible from the street).
+
+## Moorooka: fences and trees off the roads (1 December 2026)
+
+Ash: "There are some fences on roads and buildings too close to roads ... Fix broken paths, trees on roads". `tools/ground/off_roads.py`
+(run once, `--write`) checks every fence and tree against the carriageways (town.json roads, class 5 or less, half their width each
+side, which matches the ground plan's asphalt: checked across Hansen Street, where Street View shows a 3 m verge and footpath):
+
+- 53 house front fences (`MOO_LITE`) that stood on the asphalt or within 0.7 m of it, along the street, are moved back onto their
+  lots to 1.5 m behind the asphalt's edge, never into the house behind (7 whose house is at the road too are left). 9 whose end poked
+  into a side street are cut short (`from`/`to`).
+- 4 boundary fences (`town.json` `fences`) trimmed off the carriageway.
+- 115 trees moved: in streets to the nearest open spot within 6 m, on Toohey Forest's tracks just off the track.
+
+Not done: about 30 buildings stand partly in a carriageway, mostly where a street is drawn wider than its reserve (Hansen, Vale and
+Carson Streets) or at a dead end's turning head. The right fix is the streets' widths and the ground plan, not moving the houses.
