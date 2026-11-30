@@ -11312,6 +11312,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63492809, lon: 145.70552887, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.62805699, lon: 145.75027345, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5023.
     if (inv) clearLatLon.push({ lat: -38.62789259, lon: 145.75030791, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5024.
+    if (inv) clearLatLon.push({ lat: -38.629185283, lon: 145.714857359, r: 0.16 }); // 20–22 Grevillea Way: superseded generated shed 4849.
     if (inv) clearLatLon.push({ lat: -38.63552714, lon: 145.70541690, r: 0.16 }); // 20 Hobson Place: superseded generated house slot 4831.
     if (inv) clearLatLon.push({ lat: -38.63195309, lon: 145.70923558, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete house in slot 5883.
     if (inv) clearLatLon.push({ lat: -38.63192606, lon: 145.70903172, r: 0.16 }); // 44 Ullathornes Road: replace the obsolete tree in slot 35666.
@@ -11458,6 +11459,7 @@ const handle = async (m, post) => {
         } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossShed9(T, m, BS.B.THREE);
+        if (inv && m.addParts) invGrevilleaWay22RearShed(T, m, BS.B.THREE);
         if (inv) {
           if (m.addParts) invGiardiniCourt5(T, m, BS.B.THREE);
           if (m.addParts) invTeaTreeCourt1(T, m, BS.B.THREE);
@@ -20150,6 +20152,38 @@ const handle = async (m, post) => {
   // The westbound wayfinder in the south verge, before the Bear Street turn.
   // Estimated from maxim752 Mapillary frames 588735650795644 and 584548554484819 (18 January 2025).
   // 10 Artisan Way. The east apron meets Artisan Way beside the planted Meridian corner.
+  function invGrevilleaWay22RearShed(T, model, THREE) {
+    const walls = [[-1321.85,-871.4],[-1322.14,-868.89],[-1318.93,-868.5],[-1318.54,-871.2]], eaves = [[-1321.99,-871.57],[-1322.31,-868.75],[-1318.79,-868.32],[-1318.36,-871.35]];
+    const x0 = -1320, z0 = -870;
+    const grade = p => model.groundAt(...p);
+    const floor = Math.max(...walls.map(grade)) + .018, top = 1.94;
+    const positions = [], colors = [];
+    const point = ([x,z],y) => [x-x0,y,z-z0];
+    const palette = [0xa5a39a,0x8f9694,0xb9bdb6,0xc4c8c1].map(hex=>new THREE.Color(hex));
+    const tri = (a,b,c,color) => {
+      positions.push(...a,...b,...c);
+      const {r,g,b:blue}=palette[color];
+      for (let i=0;i<3;i++) colors.push(r,g,blue);
+    };
+    const quad = (a,b,c,d,color) => { tri(a,b,c,color); tri(a,c,d,color); };
+    for (let i=0;i<4;i++) {
+      const j=(i+1)%4, a=walls[i], b=walls[j], c=eaves[i], d=eaves[j];
+      const low = Math.min(grade(a),grade(b)) - floor - .04;
+      quad(point(a,low),point(b,low),point(b,top),point(a,top),0);
+      quad(point(c,top-.065),point(d,top-.065),point(d,top),point(c,top),1);
+    }
+    const [nw,sw,se,ne] = eaves;
+    const mid = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const w = point(mid(nw,sw),top+.21), e = point(mid(ne,se),top+.21);
+    tri(point(nw,top),point(sw,top),w,1);
+    tri(point(ne,top),point(se,top),e,1);
+    quad(point(nw,top),w,e,point(ne,top),2);
+    quad(w,point(sw,top),point(se,top),e,3);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.93,doubleSide:true}]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls);
+  }
+
   function invArtisanWay10(T, model, THREE) {
     const walls = [[-2102,61.2],[-2103.1,71.8],[-2115.8,69.7],[-2115.6,68.3],[-2125.1,67.4],[-2124,59.5],[-2123.4,59.1]];
     const eaves = [[-2101.6,60.88],[-2102.78,72.22],[-2116.21,70],[-2116.01,68.62],[-2125.51,67.72],[-2124.33,59.29],[-2123.49,58.73]];
