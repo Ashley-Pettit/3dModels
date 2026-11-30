@@ -3518,6 +3518,15 @@ point), then Street View from the nearest point on the street's centre line, loo
   at 201 Evans Road (Wall and Floor, COMTEL, PHILCOMM) and Ampac's light grey block at 210. 210's dark offices were tried as one
   dark colour and left grey: a whole building in the offices' charcoal read as a black slab in the shade.
 
+- **Stimpson Park and the Moorooka Lions park** (1 December 2026, the satellite view): the Lions park along Moolabin Creek was a lawn
+  with scattered trees where the satellite shows bush, and Stimpson Park lacked the big trees along its Ipswich Road side.
+  `tools/ground/parks_bush.py town.json parcels.geojson out.json --write` plants 293 gums and broadleaf trees (kinds 0 and 1) in the
+  parks' own lots from the cadastre (Stimpson Park 508SL1195 and 507SL1195; the creek reserves 506SL4101, 900RP842919, 717SL4101):
+  in Stimpson Park a row along Ipswich Road, a dense south-west corner and a few in the open middle, keeping clear of Flick's walk,
+  the pigeon, the shelter, the toilet and the bollards; along the creek, bush with a clearing round the playground's shelters and a
+  grassy strip by Ipswich Road. 6 m apart, and 6 m (Stimpson) or 5 m (creek) from the trees already there. Seeded, so a rerun on the
+  original `town.json` gives the same trees; run it once only, as a second run plants more.
+
 Tools (in the session's scratchpad, not the repo): `walls.py <building> "<street>"` prints a `MOO_STYLE` `at` and each wall's
 `MOO_FRONTS` `a`, `b`, `n`, `kerb`, `across`; `svpt.py "<street>" lat lon` prints where on the street to stand and which way to look.
 `tools/ground/shop_wall.py` does the second for a Google Maps point.
