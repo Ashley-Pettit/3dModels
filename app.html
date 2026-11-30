@@ -12502,6 +12502,39 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "1160 Ipswich Road", a: [-1135.8, 280.6], b: [-1139.9, 298.7], n: [-0.9753, -0.2209], kerb: 17.69, across: 27.29, eave: 19.1, wall: "#e7e7e4",
       yardFront: [11.2, 11.5, 11.9, 12.1, 12.5, 12.8, 13.2, 13.5, 13.6, 13.6, 13.5, 13.4, 13.3, 13.2], flags: [-6, 20, ["#e8337a", "#e8337a", "#c8102e"]], band: true,
       shops: [{ n: "MOTORAMA", sub: "PRE-OWNED", w: 10, c: ["#e8337a", "#ffffff"], what: "Used cars", jump: true }] },
+    // ---- Motorama's row on the Magic Mile, the east side of Ipswich Road from the Toyota yard (1032) to Chery (1178): every one of them was a
+    // plain grey box (Ash, 30 November 2026: "Using street view and satellite make improvements to areas of the model which are not yet
+    // recognisable. Look for missing businesses, grey buildings"). From Street View (September 2026) and the satellite view: each showroom's
+    // front in its brand's colours, its glass, its name, its yard of cars with feather flags along the footpath, and the tall signs by the road.
+    // Names are plain lettering in the brand's colours, no logos. Which building is which: Google Maps' place for each (Motorama Toyota,
+    // Mitsubishi and the Car Buying Centre are all 1060, the one long building; Kia 1086; MG 1130; Ford 1166; Chery 1178). Its walls' colours
+    // and flat roofs are in MOO_STYLE.
+    { kind: "sign", addr: "1032 Ipswich Road (Motorama Toyota's used cars)", a: [-862.0, -234.7], b: [-864.4, -219.9], n: [-0.9871, -0.1601], kerb: 32.1, across: 41.7, eave: 19.4, wall: "#f2f2f0", glass: "#2d3a42", band: true,
+      yardFront: [26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8], flags: [-10, 24, ["#eb0a1e", "#ffffff"], 27.6],
+      shops: [{ n: "Used Vehicles", sub: "MOTORAMA TOYOTA", w: 14, c: ["#ffffff", "#eb0a1e"], what: "Motorama Toyota's used car yard" }] },
+    { kind: "sign", addr: "1060 Ipswich Road (Motorama Toyota)", a: [-907.2, -186.1], b: [-924.0, -159.8], n: [-0.8427, -0.5383], kerb: 19.7, across: 29.3, eave: 19.2, wall: "#f4f4f2", glass: "#2b3a40", hedge: true,
+      sy: [4.4, 5.6], pole: { n: "TOYOTA", sub: "MOTORAMA", c: ["#ffffff", "#eb0a1e"], x: -3.5, o: 16.6, big: 1.7 },
+      yardFront: [14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9, 14.9], flags: [0, 31, ["#eb0a1e", "#ffffff"], 18.4],
+      shops: [{ n: "TOYOTA", sub: "MOTORAMA", w: 12, c: ["#ffffff", "#eb0a1e"], what: "Motorama Toyota: new cars, a Toyota dealer", jump: true }] },
+    { kind: "sign", addr: "1060 Ipswich Road (Motorama Car Buying Centre)", a: [-941.8, -133.8], b: [-948.6, -122.5], n: [-0.8568, -0.5156], kerb: 19.4, across: 29.0, eave: 17.0, wall: "#f4f4f2", glass: "#2b3a40", band: true,
+      shops: [{ n: "MOTORAMA", sub: "PRE OWNED", w: 12.8, c: ["#ffffff", "#d7141a"], what: "Motorama Car Buying Centre: they buy your car" }] },
+    { kind: "sign", addr: "1060 Ipswich Road (Motorama Mitsubishi)", a: [-959.5, -114.1], b: [-978.9, -83.7], n: [-0.8430, -0.5380], kerb: 15.2, across: 24.8, eave: 19.2, wall: "#3a3e44", glass: "#2a3a46",
+      sy: [4.6, 5.5], bx: 26, bw: 12,
+      yardFront: [10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4, 10.4], flags: [0, 36, ["#e60012", "#ffffff"], 13.9],
+      shops: [{ n: "MITSUBISHI MOTORS", w: 12, c: ["#3a3e44", "#ffffff"], what: "Motorama Mitsubishi: new cars, a Mitsubishi dealer", jump: true }] },
+    { kind: "sign", addr: "1086 Ipswich Road (Motorama Kia)", a: [-996.4, -62.2], b: [-1013.5, -37.6], n: [-0.8211, -0.5708], kerb: 12.0, across: 21.6, eave: 18.1, wall: "#d9dcdf", glass: "#26323a", band: true,
+      yardFront: [7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2, 7.2], flags: [-4, 29, ["#3a4652", "#ffffff"], 10.9],
+      shops: [{ n: "KIA", w: 29, c: ["#2a2c30", "#e8e8e6"], what: "Motorama Kia: new cars, a Kia dealer", jump: true }] },
+    { kind: "sign", addr: "1130 Ipswich Road (Motorama MG)", a: [-1100.0, 118.9], b: [-1105.3, 146.6], n: [-0.9822, -0.1879], kerb: 21.4, across: 31.0, eave: 19.2, wall: "#5d6167", glass: "#25303a", band: true,
+      pole: { n: "MG", sub: "MOTORAMA", c: ["#d1202a", "#ffffff"], x: 2.5, o: 19.2, big: 1.6 },
+      yardFront: [16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6], flags: [-2, 28, ["#d1202a", "#1f3a66", "#d1202a", "#9aa0a6"], 20.3],
+      shops: [{ n: "MG", sub: "MOTORAMA", w: 27.8, c: ["#d1202a", "#ffffff"], what: "Motorama MG: new cars, an MG dealer", jump: true }] },
+    { kind: "sign", addr: "1166 Ipswich Road (Motorama Ford)", a: [-1112.6, 204.5], b: [-1133.5, 254.4], n: [-0.9224, -0.3863], kerb: 21.2, across: 30.8, eave: 22.9, wall: "#e8eaec", glass: "#22303a", band: true,
+      yardFront: [16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4, 16.4], flags: [0, 54, ["#14325e", "#ffffff", "#14325e", "#d7141a"], 20.1],
+      shops: [{ n: "MOTORAMA FORD", w: 53.6, c: ["#14325e", "#ffffff"], what: "Motorama Ford: new and used cars, a Ford dealer", jump: true }] },
+    { kind: "sign", addr: "1178 Ipswich Road (Motorama Chery)", a: [-1143.7, 319.6], b: [-1146.1, 331.3], n: [-0.9796, -0.2009], kerb: 17.3, across: 26.9, eave: 19.6, wall: "#e4e5e6", glass: "#25303a", band: true,
+      yardFront: [12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5], flags: [-8, 14, ["#454a52", "#dfe2e6"], 16.2],
+      shops: [{ n: "CHERY", sub: "MOTORAMA", w: 11.5, c: ["#1d1d1f", "#ffffff"], what: "Motorama Chery: new cars, a Chery dealer", jump: true }] },
     { kind: "sign", addr: "5 Hamilton Road", a: [-1130.9, 386.5], b: [-1152.8, 383.3], n: [0.1446, -0.9895], kerb: 8.61, across: 19.21, eave: 22.6, wall: "#585c62",
       shops: [{ n: "Connections", sub: "EARLY LEARNING", w: 8, c: ["#e5501f", "#ffffff"], what: "Childcare" }] },
     { kind: "sign", addr: "12/115 Muriel Avenue", a: [-1204.7, 742.9], b: [-1193.4, 744.5], n: [-0.1402, 0.9901], kerb: 19.49, across: 24.69, eave: 19.4, wall: "#e2e2df",
@@ -13201,6 +13234,16 @@ const handle = async (m, post) => {
     { at: [-1146.98, -1061.06], gone: true }, { at: [-1159.70, -1083.05], gone: true },
     // MMG Auto's showroom strip and the white office on the Gow Street corner: flat roofs, pale walls (Street View)
     { at: [-539.89, -809.36], flat: true, wall: [228, 230, 232] }, { at: [-489.46, -866.18], flat: true, wall: [242, 242, 240] },
+    // Motorama's row on the Magic Mile (Street View, September 2026; their fronts are in MOO_FRONTS): flat roofs behind parapets and the
+    // showrooms' own colours, where every one was the model's plain grey (Ash, 30 November 2026)
+    { at: [-845.15, -224.35], kind: 2, flat: true, wall: [240, 240, 238] },   // Motorama Toyota's used car office (1032): white
+    { at: [-910.87, -134.62], kind: 2, flat: true, wall: [236, 237, 236] },   // Motorama Toyota and Mitsubishi (1060), the one long building: white
+    { at: [-937.55, -123.60], kind: 2, flat: true, wall: [244, 244, 242] },   // Motorama's car buying office in the 1060 yard: white
+    { at: [-995.40, -42.30], kind: 2, flat: true, wall: [214, 216, 218] },    // Motorama Kia (1086): pale grey
+    { at: [-1072.39, 116.38], kind: 2, flat: true, wall: [93, 97, 103] },     // Motorama MG (1130): charcoal grey
+    { at: [-1113.08, 233.62], kind: 2, flat: true, wall: [226, 229, 232] },   // Motorama Ford (1166): its showroom by the road, white
+    { at: [-1072.60, 228.80], kind: 2, flat: true, wall: [214, 217, 220] }, { at: [-1063.75, 196.52], kind: 2, flat: true, wall: [214, 217, 220] },  // and its workshops behind
+    { at: [-1136.26, 332.76], kind: 2, flat: true, wall: [228, 229, 230] },   // Motorama Chery (1178): a showroom, not the house it was drawn as
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
