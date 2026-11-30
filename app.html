@@ -12882,6 +12882,22 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "Woolworths Yeerongpilly, Queens Way", a: [-1365.1, -1110.8], b: [-1321.6, -1104.3], n: [-0.1475, 0.9887], kerb: 12, across: 18, eave: 17.5, wall: "#8c5a42", glass: "#262d33",
       upper: { h: 7.1, from: 2.75, wall: "#8c5a42", cap: "#6e4535", depth: 0.25 }, posters: [[9.0, 43.4, 4.05, 5.05, "", "", "#2a3036", "#2a3036"]], sy: [5.3, 6.75], bx: 4.6, bw: 7.0,
       shops: [{ n: "Woolworths", w: 9.2, c: ["#178841", "#ffffff"], what: "Supermarket, Woolworths Yeerongpilly", jump: true }, { w: 34.8 }] },
+    // Businesses on the big grey boxes along the main roads (Ash, 30 November 2026: "Look for missing businesses, grey buildings"), each
+    // from Street View: ABSOE in the long cream-clad block on Station Road (September 2026), EGR's office behind its stone wall on Evans
+    // Road (September 2026), the 201 Evans Road units (October 2024) and Ampac beside Greg's Office Furniture at 210 (September 2026)
+    { kind: "sign", addr: "170 Station Road, Yeerongpilly", a: [-1066.7, -715.2], b: [-1027.3, -708.4], n: [-0.1691, 0.9856], kerb: 6.0, across: 13.8, eave: 19.3, wall: "#ddc98f",
+      skirt: [3.0, "#3c444a"], windows: [[0.9, 2.4, 3, "#2a3640", 6.5, 16.5], [0.9, 2.4, 3, "#2a3640", 23.5, 33.5]], sy: [3.15, 4.45], bx: 18.5, bw: 8.5,
+      posters: [[23.0, 25.2, 3.15, 4.45, "USED", "& NEW", "#d4383b", "#ffffff"]],
+      shops: [{ n: "ABSOE", sub: "BUSINESS EQUIPMENT", w: 40, c: ["#ffffff", "#1d1d1d"], what: "Office furniture and business equipment, used and new", jump: true }] },
+    { kind: "sign", addr: "86 Evans Road, Salisbury", a: [-36.5, 1036.9], b: [-15.9, 1040.9], n: [-0.1906, 0.9817], kerb: 6.1, across: 12.1, eave: 27.8, wall: "#464a50", noBoard: true,
+      pole: { n: "EGR", sub: "RECEPTION", c: ["#ffffff", "#1d1d1d"], x: 9, back: 2.0 },
+      shops: [{ n: "EGR", w: 21, c: ["#ffffff", "#1d1d1d"], what: "Car accessories maker", jump: true }] },
+    { kind: "row", addr: "201 Evans Road, Salisbury", a: [462.42, 1160.67], b: [440.04, 1156.88], n: [0.1673, -0.9859], kerb: 13.4, across: 19.4, eave: 36.5, wall: "#a8805f", fascia: "#c9ced4",
+      shops: [{ w: 5.0 }, { n: "Wall and Floor", sub: "NATURAL STONE AND PORCELAIN", w: 4.0, c: ["#1f8f8f", "#ffffff"], what: "Stone and porcelain tiles" }, { w: 3.5 },
+        { n: "COMTEL", sub: "TELEPHONE SYSTEMS", w: 3.3, c: ["#ffffff", "#1f3f9a"], what: "Business phone systems" }, { w: 1.0 }, { n: "PHILCOMM", w: 5.9, c: ["#ffffff", "#1f3f9a"] }] },
+    { kind: "sign", addr: "210 Evans Road, Salisbury (Ampac)", a: [607.95, 1137.43], b: [616.82, 1139.04], n: [-0.178, 0.984], kerb: 17.97, across: 23.97, eave: 46.8, wall: "#8f98a0", glass: "#2a3640",
+      upper: { h: 6.5, from: 2.75, wall: "#9aa3ab", depth: 0.2 }, sy: [4.7, 5.9], bw: 4.6,  // (its own light grey cladding, beside the dark offices)
+      shops: [{ n: "Ampac", w: 9, c: ["#ffffff", "#d0202e"], what: "Fire alarm systems" }] },
     // Sundays Cafe on the corner of Brooke Street and Pegg Road, Rocklea (Street View, 2024: a pale blue-grey corner shop under a flat
     // awning, then signed Rocklea Rail Takeaway), and Future Auto in the long white building at the Moorooka Servo (485 Beaudesert Road)
     { kind: "sign", addr: "59 Brooke Street, Rocklea", a: [-1206.80, 1153.17], b: [-1214.90, 1146.57], n: [0.6317, -0.7752], kerb: 0.94, across: 10.49, eave: 11.9, wall: "#b8c7d0", noBoard: true,
@@ -13277,6 +13293,12 @@ const handle = async (m, post) => {
     { at: [-1244.30, -1111.88], kind: 2, flat: true, wall: [200, 203, 206] },
     { at: [-1323.90, -1069.69], kind: 0, hip: true, roof: [158, 78, 60], wall: [180, 104, 78] },
     { at: [-1398.60, -1132.54], kind: 0, hip: true, roof: [162, 72, 56], wall: [180, 104, 78] },
+    // the biggest grey boxes on the main roads, from Street View (their businesses are in MOO_FRONTS): flat roofs behind parapets
+    { at: [-1036.82, -751.85], kind: 2, flat: true, wall: [222, 204, 140] },   // 170 Station Road (ABSOE's block): cream cladding (September 2026)
+    { at: [-473.74, 1125.07], kind: 2, flat: true, wall: [210, 200, 186] },    // 460 Beaudesert Road: a beige warehouse with loading docks (September 2026)
+    { at: [-86.45, 1120.16], kind: 2, flat: true, wall: [222, 226, 230] },     // 121 Evans Road: white corrugated cladding (August 2024)
+    { at: [-10.50, 1007.54], kind: 2, flat: true, wall: [70, 74, 80] },        // EGR, 86 Evans Road: charcoal (September 2026)
+    { at: [446.27, 1180.72], kind: 2, flat: true, wall: [168, 128, 100] },     // 201 Evans Road's units: brown brick (October 2024)
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
