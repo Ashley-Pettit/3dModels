@@ -25473,6 +25473,7 @@ const handle = async (m, post) => {
       rex: "music/deckbuilder-boss-escalation-1.mp3",
       mumma: "music/deckbuilder-boss-escalation-2.mp3",
       moo: "music/loose-in-moorooka.mp3",
+      logan: "music/loose-in-logan.mp3",  // (the Moorooka song with Logan in it: Ash, 1 December 2026, "Logan needs a song for the Dino")
     };
     let current = null, ready = null;  // (ready: { cue, buffer }: a song fetched and decoded ahead, in the boss fight's countdown)
     // Fetch and decode a cue's song (decoded at the files' native rate: the longer stereo cue takes 33 MiB even on a 48 kHz device)
@@ -30629,7 +30630,7 @@ const handle = async (m, post) => {
     const rexLoop = () => { if (rexRaf) return; rexLast = rexMs(); const f = () => { rexRaf = 0; if (BS.town !== T || T.dead || !T.on) { rexEnd(); return; }
         const now = rexMs(), dt = Math.min(0.05, (now - rexLast) / 1000); rexLast = now;
         if (rexArmed && !rex) { if (!inHotrod() || T.race?.active?.() || rexRole) { rexArmed = 0; lobEnd(); }
-          else { if (!lobGo) rexArmed = now; /* (in the lobby: nothing comes till Start) */ const t = now - rexArmed; lobTick(t); if (lobGo && t > REX_WAIT - 8000 + rexStep * 1700 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) snd.musicAhead?.(place === "moo" ? "moo" : place === "inv" ? "rex" : null); if (rexStep === 2) rexMake(); }  // (the song, then the T-rex, made ready in the countdown: not all at once as it comes up)
+          else { if (!lobGo) rexArmed = now; /* (in the lobby: nothing comes till Start) */ const t = now - rexArmed; lobTick(t); if (lobGo && t > REX_WAIT - 8000 + rexStep * 1700 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) snd.musicAhead?.(place === "moo" || place === "logan" ? place : place === "inv" ? "rex" : null); if (rexStep === 2) rexMake(); }  // (the song, then the T-rex, made ready in the countdown: not all at once as it comes up)
             if (lobGo && t >= REX_WAIT) { rexArmed = 0; rexStart(); if (!rex) lobEnd(); } } }
         if (lobMine && rexRole) { lobMine = null; lobHide(); }  // (in someone's lobby, and now in the fight)
         if (rex) {
@@ -30647,7 +30648,7 @@ const handle = async (m, post) => {
           const playing = rex?.live && rex.st !== "dead" && stillIn();
           snd.music(playing ? (rex.mum ? "mumma" : "rex") : null);
         }
-        if (place === "moo") snd.music(rex?.live && rex.st !== "dead" && stillIn() ? "moo" : null);  // ("Loose in Moorooka", on loop)
+        if (place === "moo" || place === "logan") snd.music(rex?.live && rex.st !== "dead" && stillIn() ? place : null);  // ("Loose in Moorooka", or "Loose in Logan", on loop)
         if (fb || fbP) fbTick(dt);
         const noSpud = !(rex && rex.live && fighting() && !rex.nuke); if (spudBtn.hidden !== noSpud) spudBtn.hidden = noSpud;
         // into the choppa against Mumma: the button's Rockets, the GPS is done with, and how to fight her from up there
