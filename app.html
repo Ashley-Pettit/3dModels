@@ -12857,16 +12857,31 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "124 Evans Road, Salisbury", a: [188.5, 1072.8], b: [200.0, 1074.7], n: [-0.163, 0.9866], kerb: 9.56, across: 15.56, eave: 26.8, wall: "#efe8d8", noBoard: true,
       veranda: { deep: 2.2, col: "#b9bcbd", posts: "#efefe9", sign: [1.5, 10.2, 0.65] },
       shops: [{ n: "Salisbury Snack Bar", w: 8, c: ["#c8102e", "#ffffff"], what: "Takeaway", jump: true }] },
-    // YG Riverside Village, Yeerongpilly (Street View, September 2024): grey precast walls, Woolworths' sign high on the King Arthur
-    // Terrace side, and shops behind glass under a grey fascia along Queens Way (the row covers 50 m of that wall: a canvas the whole
-    // 117 m would be wider than some phones' largest texture)
-    // (Woolworths' front is only the stretch of the King Arthur Terrace wall round its sign, so Jump to looks at the sign)
-    { kind: "sign", addr: "240 King Arthur Terrace, Yeerongpilly", a: [-1330.89, -1224.01], b: [-1344.74, -1226.04], n: [0.1451, -0.9894], kerb: 7.78, across: 12.38, eave: 17.5, wall: "#9a9da0", sy: [5.2, 6.7], bx: 7, bw: 7,
-      shops: [{ n: "Woolworths", w: 12, c: ["#178841", "#ffffff"], what: "Supermarket", jump: true }] },
+    // YG Riverside Village, Yeerongpilly (Street View, September 2024): grey precast walls on King Arthur Terrace, and shops behind glass
+    // under a grey fascia along Queens Way (the row covers 50 m of that wall: a canvas the whole 117 m would be wider than some phones'
+    // largest texture). From the laneway south, round the corner and along the south side: copper-coloured cladding over a ribbon of
+    // dark windows, with Woolworths' sign by the south-west corner (Ash, 30 November 2026: "Using street view and satellite make
+    // improvements". Woolworths had been on the King Arthur Terrace wall, which Street View shows plain grey with no sign; the photos
+    // are kept on Ash's PC, in Downloads\Moorooka Street View, not in the repo). Upper storeys' heights are above each front's own
+    // footpath, so the window ribbon lines up round the corner (it is at about 14.4 m above sea level)
     { kind: "row", addr: "26 Queens Way, Yeerongpilly", a: [-1354.5, -1182.0], b: [-1361.9, -1132.5], n: [-0.9891, -0.147], kerb: 6.34, across: 16.94, eave: 17.5, wall: "#9a9da0", fascia: "#5a5f66",
       shops: [{ w: 8 }, { n: "Figtree Social", w: 8, c: ["#2f4a3a", "#ffffff"], what: "Cafe", jump: true }, { n: "Bureau of Beauty", w: 8, c: ["#1d1d1d", "#ffffff"], what: "Beauty salon" },
         { w: 6 }, { n: "Jessica James", sub: "HAIR", w: 8, c: ["#ffffff", "#1d1d1d"], what: "Hairdresser" }, { w: 2 },
         { n: "Jimmy Rods", sub: "BARBERSHOP", w: 8, c: ["#141414", "#ffffff"], what: "Barber", jump: true }, { w: 2 }] },
+    // the YG badge high on the grey corner north of the laneway
+    { kind: "sign", addr: "YG Riverside Village, Queens Way, Yeerongpilly", a: [-1354.8, -1180.0], b: [-1357.3, -1163.0], n: [-0.9891, -0.147], kerb: 6.34, across: 16.94, eave: 17.5, wall: "#9a9da0",
+      sy: [4.6, 6.4], bw: 3.2, shops: [{ t: "YG.", sub: "RIVERSIDE VILLAGE", w: 17.2, c: ["#7b7f84", "#ffffff"] }] },
+    // the copper upper storey from the laneway to the corner, over the row's shops and Goodlife's, with its ribbon of windows, and the YG sign
+    // out in the square south of the corner (Street View: a grey slab with YG. on it). Who is inside but not on a wall facing a street is
+    // listed on the slab (Google Maps, 2026: the bottle shop and the places to eat), so they can be found
+    { kind: "sign", addr: "YG Riverside Village, Queens Way, Yeerongpilly", a: [-1357.3, -1163.0], b: [-1365.1, -1110.8], n: [-0.9891, -0.147], kerb: 6.34, across: 16.94, eave: 17.5, wall: "#8c5a42", noBoard: true,
+      upper: { h: 7.2, from: 3.4, wall: "#8c5a42", cap: "#6e4535", depth: 0.25 }, posters: [[0.8, 52.0, 4.15, 5.15, "", "", "#2a3036", "#2a3036"]],
+      tenants: { n: "Yeerongpilly Green", lines: ["Woolworths", "BWS", "Siam Sunset @ YG", "Banh Mi 9", "Amoroso Gelateria", "One in a Million Coffee"], c: ["#62666b", "#ffffff"], foot: { n: "YG.", c: ["#4d5156", "#ffffff"] }, x: 68.9, o: -4, w: 1.7, y: 0.1 },
+      shops: [{ w: 52.8 }] },
+    // and the south side: its sign by the corner (Jump to looks at it), the ribbon of windows along the copper
+    { kind: "sign", addr: "Woolworths Yeerongpilly, Queens Way", a: [-1365.1, -1110.8], b: [-1321.6, -1104.3], n: [-0.1475, 0.9887], kerb: 12, across: 18, eave: 17.5, wall: "#8c5a42", glass: "#262d33",
+      upper: { h: 7.1, from: 2.75, wall: "#8c5a42", cap: "#6e4535", depth: 0.25 }, posters: [[9.0, 43.4, 4.05, 5.05, "", "", "#2a3036", "#2a3036"]], sy: [5.3, 6.75], bx: 4.6, bw: 7.0,
+      shops: [{ n: "Woolworths", w: 9.2, c: ["#178841", "#ffffff"], what: "Supermarket, Woolworths Yeerongpilly", jump: true }, { w: 34.8 }] },
     // Sundays Cafe on the corner of Brooke Street and Pegg Road, Rocklea (Street View, 2024: a pale blue-grey corner shop under a flat
     // awning, then signed Rocklea Rail Takeaway), and Future Auto in the long white building at the Moorooka Servo (485 Beaudesert Road)
     { kind: "sign", addr: "59 Brooke Street, Rocklea", a: [-1206.80, 1153.17], b: [-1214.90, 1146.57], n: [0.6317, -0.7752], kerb: 0.94, across: 10.49, eave: 11.9, wall: "#b8c7d0", noBoard: true,
@@ -12890,8 +12905,9 @@ const handle = async (m, post) => {
       pole: { n: "MOTEL", sub: "MOOROOKA", c: ["#1f4f9a", "#ffffff"], x: 14.0, back: 1.0, big: 1.2 },
       tenants: { lines: ["MOOROOKA MOTEL"], c: ["#5d6f86", "#ffffff"], x: 4.5, back: 1.4, w: 5.5, lh: 0.42, y: 0.15 },
       shops: [{ n: "Moorooka Motel", w: 12, c: ["#1f4f9a", "#ffffff"], what: "Motel" }] },
-    // Goodlife at the south end of YG Riverside Village's Queens Way side
-    { kind: "sign", addr: "25 Figtree Street, Yeerongpilly", a: [-1362.6, -1127.6], b: [-1365.1, -1110.8], n: [-0.9891, -0.147], kerb: 6.34, across: 16.94, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [3.4, 4.4],
+    // Goodlife at the south end of YG Riverside Village's Queens Way side (its sign high on the copper by the corner, over the windows:
+    // Street View, September 2024)
+    { kind: "sign", addr: "25 Figtree Street, Yeerongpilly", a: [-1362.6, -1127.6], b: [-1365.1, -1110.8], n: [-0.9891, -0.147], kerb: 6.34, across: 16.94, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [5.35, 6.55],
       shops: [{ n: "Goodlife", sub: "HEALTH CLUBS", w: 8, c: ["#1d1d1d", "#ffffff"], what: "Gym" }] },
     // Bandesha Autos (26 Baldock Street): a beige brick workshop with two doors open and its signs over them; Wilson Timbers (13 Davey
     // Street, Salisbury): the timber yard's sheds behind its tall blue and white sign by the fence (Street View)
@@ -12984,7 +13000,7 @@ const handle = async (m, post) => {
     { at: [-995.26, -202.71], kind: 2, wall: [234, 235, 233] },             // Prestige (2 Baldock Street): white iron
     { at: [194.40, -392.70], kind: 2, wall: [152, 80, 62] },                // The Clubhouse Moorooka (76 Koala Road): red-brown brick
     { at: [-372.98, 278.00], wall: [226, 216, 192] },                      // Bugsy's Fish & Chips (293 Beaudesert Road) and the house behind it on Keats Street: cream weatherboard
-    { at: [-1298.44, -1182.92], kind: 2, wall: [150, 154, 158] },           // YG Riverside Village (Yeerongpilly): grey precast concrete
+    { at: [-1298.44, -1182.92], kind: 2, flat: true, wall: [150, 154, 158] },  // YG Riverside Village (Yeerongpilly): grey precast concrete, a flat roof (the satellite view; its low gable stood a grey triangle over the copper)
     { at: [-1210.47, 1156.48], kind: 2, wall: [184, 199, 208], shift: [-1.30, -0.23] },            // Sundays Cafe (59 Brooke Street, Rocklea): pale blue-grey
     { at: [-606.21, 1160.49], kind: 2, wall: [238, 237, 233] },             // the Moorooka Servo's building (485 Beaudesert Road): white
     { at: [-591.45, 1163.25], kind: 1, flat: true, wall: [244, 244, 242], canopy: { band: 1.0, stripe: [31, 79, 160] } },  // the Moorooka Servo's canopy over the pumps: white, a blue stripe (Street View)
@@ -13244,6 +13260,23 @@ const handle = async (m, post) => {
     { at: [-1113.08, 233.62], kind: 2, flat: true, wall: [226, 229, 232] },   // Motorama Ford (1166): its showroom by the road, white
     { at: [-1072.60, 228.80], kind: 2, flat: true, wall: [214, 217, 220] }, { at: [-1063.75, 196.52], kind: 2, flat: true, wall: [214, 217, 220] },  // and its workshops behind
     { at: [-1136.26, 332.76], kind: 2, flat: true, wall: [228, 229, 230] },   // Motorama Chery (1178): a showroom, not the house it was drawn as
+    // Moorooka's biggest grey boxes, in their real colours from Street View (Ash, 30 November 2026: "grey buildings"): each was the model's
+    // plain grey. Flat roofs where Street View shows a parapet or a low skillion
+    { at: [-584.66, -836.14], flat: true, wall: [188, 192, 196] },             // 29 Gow Street: a warehouse in light grey cladding, its office white (September 2026)
+    { at: [-948.27, -438.99], flat: true, wall: [238, 237, 232] },             // 24 Dexter Street: white industrial units under red trim (October 2024)
+    { at: [-659.56, -727.76], wall: [166, 98, 68] },                           // 951 Ipswich Road: orange-brown brick in a garden (August 2026)
+    { at: [-1050.15, -400.20], flat: true, wall: [188, 186, 178] },            // 44 Baldock Street: weathered concrete tilt-up (October 2024)
+    { at: [-1168.66, 735.90], flat: true, wall: [182, 182, 176] },             // Muriel Avenue: grey precast panels (September 2022)
+    { at: [-1169.55, 619.45], flat: true, wall: [226, 222, 208] },             // Muriel Avenue, Rocklea: cream (September 2026)
+    { at: [-980.57, 513.49], flat: true, wall: [232, 231, 226] },              // 32 Anson Street: townhouses, white render and grey cladding (June 2022)
+    { at: [-672.35, 305.10], wall: [172, 104, 72] },                           // St Brendan's school, 9 Hawtree Street: orange-brown brick (May 2024)
+    // Yeerongpilly Green (the satellite view, 2026, and Street View, September 2024 and 2022): the office east of Figtree Street has a flat
+    // roof, pale grey with dark glass bands; the old Animal Research Institute's brick buildings have terracotta roofs, hipped (kind 0: as
+    // a big building, kind 2, an L or a T gets a flat roof whatever it is asked for, and as a small one, kind 1, no windows. Their walls
+    // stay under 4.4 m, so neither is drawn as a highset house)
+    { at: [-1244.30, -1111.88], kind: 2, flat: true, wall: [200, 203, 206] },
+    { at: [-1323.90, -1069.69], kind: 0, hip: true, roof: [158, 78, 60], wall: [180, 104, 78] },
+    { at: [-1398.60, -1132.54], kind: 0, hip: true, roof: [162, 72, 56], wall: [180, 104, 78] },
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
