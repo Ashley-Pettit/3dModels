@@ -1417,6 +1417,20 @@ body.bsboss .bs-boss-offer:not(.bs-boss-lobby) { top: var(--bs-toast-t, calc(160
 .bs-lob-list li:first-child small { background: #ff6a1c; }
 .bs-boss-lobby .bs-lob-town { margin-bottom: 8px; font-size: 0.75rem; opacity: 0.7; }
 .bs-boss-lobby .bs-lob-town[hidden] { display: none; }
+/* (Start the fight first and widest; Invite friends beside it, quieter. Ash, 1 December 2026: "Improve the feel of the load before the
+   boss fight of how that menu works and shows") */
+.bs-boss-lobby button.ok { flex: 1 1 auto; } .bs-boss-lobby button.ok + button:not(.x) { background: rgba(255, 255, 255, 0.14); }
+/* (after Start: the card goes and a big countdown takes the middle of the screen, the ground rumbling louder each second, while the
+   T-rex and its music get ready behind it so the fight starts smooth) */
+.bs-boss-count { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); z-index: 4; pointer-events: none; text-align: center; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65); }
+.bs-boss-count[hidden] { display: none; }
+.bs-boss-count p { margin: 0; font: 800 1rem var(--ui); letter-spacing: 0.02em; }
+.bs-boss-count b { display: block; font: 900 5.5rem/1 var(--ui); -webkit-text-stroke: 3px #b3261e; color: #fff; }
+.bs-boss-count b.pop { animation: bsCount 0.9s ease-out; }
+.bs-boss-count small { display: block; margin-top: 4px; font: 650 0.8rem var(--ui); opacity: 0.9; }
+@keyframes bsCount { from { scale: 1.6; opacity: 0.2; } 30% { scale: 1; opacity: 1; } to { scale: 0.92; } }
+@media (prefers-reduced-motion: reduce) { .bs-boss-count b.pop { animation: none; } }
+@media (max-height: 500px) { .bs-boss-count { top: 18%; } .bs-boss-count b { font-size: 4.2rem; } }
 .bs-boss-lobby button.x { position: absolute; top: 6px; right: 6px; min-height: 32px; width: 32px; padding: 0; font-size: 1.2rem; line-height: 1; }
 /* (a phone on its side: flatter, so it clears the sticks and the buttons beside and under it) */
 @media (max-height: 500px) { .bs-boss-lobby { top: calc(56px + env(safe-area-inset-top)); width: min(440px, calc(100% - 400px)); transform: translateX(calc(-50% - 40px)); padding: 9px 12px; gap: 6px; font-size: 0.85rem; }  /* (a little left of centre: clear of the hotrod's 180 and Spuds) */
@@ -25460,18 +25474,15 @@ const handle = async (m, post) => {
       mumma: "music/deckbuilder-boss-escalation-2.mp3",
       moo: "music/loose-in-moorooka.mp3",
     };
-    let current = null;
+    let current = null, ready = null;  // (ready: { cue, buffer }: a song fetched and decoded ahead, in the boss fight's countdown)
+    // Fetch and decode a cue's song (decoded at the files' native rate: the longer stereo cue takes 33 MiB even on a 48 kHz device)
+    const load = async (cue, signal) => { const response = await fetch(TOWN3D + tracks[cue], { signal }); if (!response.ok) throw new Error("HTTP " + response.status);
+      const bytes = await response.arrayBuffer(); if (signal?.aborted) return null; return new OfflineAudioContext(1, 1, 24000).decodeAudioData(bytes); };
 
     async function play(track, audio, master) {
       const { signal } = track.request;
-      const response = await fetch(TOWN3D + tracks[track.cue], { signal });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const bytes = await response.arrayBuffer();
-      if (signal.aborted) return;
-      // Decode at the files' native rate. The longer stereo cue takes 33 MiB even on a 48 kHz device.
-      const decoder = new OfflineAudioContext(1, 1, 24000);
-      const buffer = await decoder.decodeAudioData(bytes);
-      if (signal.aborted) return;
+      const buffer = ready?.cue === track.cue && ready.buffer ? ready.buffer : await (ready?.cue === track.cue && ready.p ? ready.p : load(track.cue, signal));
+      if (signal.aborted || !buffer) return;
       const source = audio.createBufferSource(), gain = audio.createGain();
       source.buffer = buffer;
       source.loop = true;
@@ -25485,9 +25496,13 @@ const handle = async (m, post) => {
       track.gain = gain;
     }
 
-    return function setCue(cue, audio, master) {
+    // (the boss fight's countdown gets its song ready, so it isn't downloaded and decoded as the T-rex comes up: the stutter at the start.
+    // CLAUDE.md: "Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts")
+    const preload = cue => { if (!tracks[cue] || ready?.cue === cue) return; const r = { cue, buffer: null, p: null }; ready = r;
+      r.p = load(cue).then(b => { if (ready === r) r.buffer = b; return b; }).catch(e => { if (ready === r) ready = null; console.warn("The T-rex music couldn't load ahead", cue, e); return null; }); };
+    const setCue = function setCue(cue, audio, master) {
       if (cue === (current?.cue ?? null)) return;
-      if (current) {
+      if (current) { ready = null;  // (a song that's stopped lets its decoded copy go)
         const { request, source, gain } = current;
         request.abort();
         if (source) {
@@ -25505,6 +25520,8 @@ const handle = async (m, post) => {
         if (!track.request.signal.aborted) console.warn("The T-rex music could not play", cue, error);
       });
     };
+    setCue.preload = preload;
+    return setCue;
   }
   function townSound(inverloch) {
     let ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {}, vdec = {};
@@ -25559,6 +25576,7 @@ const handle = async (m, post) => {
         to(eng.sg.gain, skid * 0.1, 0.03); },
       level(v) { vol = v; if (master) master.gain.value = 0.9 * v; },
       music(cue) { setMusic?.(cue, vol > 0 && !hush ? ac : null, master); },
+      musicAhead(cue) { if (vol > 0) setMusic?.preload?.(cue); },
       // Preload the compressed lines for this fight and decode one at a time for playback.
       voiceLoad(set, keys) { for (const k of keys) { const id = set + "/" + k; if (vbuf[id]) continue; vbuf[id] = fetch(TOWN3D + "voice/" + id + ".mp3").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } },
       voice(set, key) { if (!vol) return; const a = ctx(), id = set + "/" + key; if (!a) return; this.voiceLoad(set, [key]);
@@ -30506,7 +30524,12 @@ const handle = async (m, post) => {
     // in it see the same card (whose lobby, who's in, waiting for the host or the countdown) with Invite friends and Leave. The lobby's id
     // is the fight's, so they're in it the moment it starts, and anyone who joins with under 6 s to go gets 6 s to settle
     let lobFid = "", lobEl = null, lobAt = 0, lobK = "", lobGo = 0, lobMine = null; const lobIn = new Map(), lobSeen = new Set();
-    const lobHide = () => { if (lobEl) lobEl.hidden = true; lobK = ""; };
+    let cntEl = null, cntN = -1;
+    const countShow = (left, sub) => { if (!cntEl) { cntEl = document.createElement("div"); cntEl.className = "bs-boss-count"; cntEl.setAttribute("role", "status"); cntEl.setAttribute("aria-live", "polite");
+        cntEl.append(document.createElement("p"), document.createElement("b"), document.createElement("small")); $("bsFly")?.append(cntEl); }
+      const [p, b, sm] = cntEl.children; p.textContent = "🦖 Get ready"; sm.textContent = sub; if (cntN !== left) { cntN = left; b.textContent = left; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } cntEl.hidden = false; };
+    const countHide = () => { if (cntEl) cntEl.hidden = true; cntN = -1; };
+    const lobHide = () => { if (lobEl) lobEl.hidden = true; lobK = ""; countHide(); };
     const lobEnd = () => { if (lobFid) rexSend(["lobx", lobFid]); lobFid = ""; lobGo = 0; lobIn.clear(); if (!lobMine) lobHide(); };
     const lobNames = list => list.map(v => String(v || "").replace(/[<>]/g, "").slice(0, 16)).filter(Boolean);
     const lobCard = () => { if (lobEl) return lobEl; lobEl = document.createElement("div"); lobEl.className = "bs-boss-offer bs-boss-lobby"; lobEl.setAttribute("role", "dialog"); lobEl.setAttribute("aria-label", "Boss fight lobby"); $("bsFly")?.append(lobEl); return lobEl; };
@@ -30524,10 +30547,11 @@ const handle = async (m, post) => {
       const ids = T.peers?.ids?.() || []; for (const id of [...lobIn.keys()]) if (!ids.includes(id)) lobIn.delete(id);  // (gone from the town; one riding with you isn't on the list of bodies, but is here)
       const town = lobNames(ids.filter(id => !lobIn.has(id)).map(id => T.peers?.nameOf?.(id) || "A player"));
       const k = left + "|" + inN.join(",") + "|" + town.join(","); if (k === lobK) return; lobK = k; const n = 1 + lobIn.size;
-      lobDraw(lobGo ? `🦖 The T-rex comes in ${left} s!` : "🦖 Boss fight lobby", lobGo ? "Get ready. Anyone who joins now still makes it." : "You're the host. Invite friends, then start the fight when everyone's in.",
+      if (lobGo) { if (lobEl) lobEl.hidden = true; countShow(left, n > 1 ? `${n} of you. Friends who join now still make it.` : "Friends who join now still make it."); return; }
+      lobDraw("🦖 Boss fight", "Start now, or invite friends first.",
         [["You", "host"], ...inN.map(v => [v, "in"])], town.length ? `Also in ${REX_TOWN.name} (they've been asked): ${town.slice(0, 6).join(", ")}${town.length > 6 ? ` and ${town.length - 6} more` : ""}` : "",
-        [["Invite friends", () => rexInvite(), true], ...(lobGo ? [] : [[`Start the fight · ${n === 1 ? "just you" : n + " players"}`, lobStart, true], ["Close the lobby", lobClose, "x"]])]); };
-    const lobStart = () => { if (!rexArmed || rex || lobGo) return; lobGo = rexMs(); rexArmed = rexMs(); rexStep = 0; lobK = ""; lobAt = 0; snd.roar?.(0.4); rexSay("HERE IT COMES…", 1500, true); };
+        [[`Start the fight · ${n === 1 ? "just you" : n + " players"}`, lobStart, true], ["Invite friends", () => rexInvite()], ["Close the lobby", lobClose, "x"]]); };
+    const lobStart = () => { if (!rexArmed || rex || lobGo) return; lobGo = rexMs(); rexArmed = rexMs(); rexStep = 0; lobK = ""; lobAt = 0; snd.roar?.(0.4); lobK = ""; };
     const lobClose = () => { rexArmed = 0; lobEnd(); lobHide(); toast("Lobby closed. Get out and back into the hotrod to open it again.", 3200); };
     // someone else's lobby: asked once (Jump in their car, Join in my own car, Not right now). Opened from their invite link: straight in,
     // in a car beside them
@@ -30547,7 +30571,8 @@ const handle = async (m, post) => {
     let lobMineT = 0; const lobGuest = () => { const L = lobMine; if (!L) return; if (rexRole) { lobMine = null; lobHide(); return; }
       clearTimeout(lobMineT); lobMineT = setTimeout(() => { if (lobMine === L && !rexRole && rexMs() - L.at > 11500) { lobMine = null; lobHide(); } }, 12000);  // (they've gone quiet: the card goes)
       const me0 = String(playerName() || "").slice(0, 16), names = L.names.length ? L.names : [L.host], k = "g|" + L.left + "|" + names.join(","); if (k === lobK && lobEl && !lobEl.hidden) return; lobK = k;
-      lobDraw(L.left > 0 ? `🦖 The T-rex comes in ${L.left} s!` : `🦖 ${L.host}'s boss fight lobby`, L.left > 0 ? "Get ready!" : `You're in. Waiting for ${L.host} to start the fight.`,
+      if (L.left > 0) { if (lobEl) lobEl.hidden = true; countShow(L.left, `${L.host}'s fight. ${names.length} of you.`); return; } countHide();
+      lobDraw(`🦖 ${L.host}'s boss fight`, `You're in. Waiting for ${L.host} to start the fight.`,
         names.map((v, i) => [i === 0 ? v : v === me0 ? "You" : v, i === 0 ? "host" : "in"]), "",
         [["Invite friends", () => rexInvite(), true], ["Leave", lobLeave]]); };
     const lobLeave = () => { const L = lobMine; if (!L) return; rexSend(["lobout", L.fid], L.id); lobMine = null; lobHide(); toast("You've left the lobby.", 2000); };
@@ -30604,7 +30629,7 @@ const handle = async (m, post) => {
     const rexLoop = () => { if (rexRaf) return; rexLast = rexMs(); const f = () => { rexRaf = 0; if (BS.town !== T || T.dead || !T.on) { rexEnd(); return; }
         const now = rexMs(), dt = Math.min(0.05, (now - rexLast) / 1000); rexLast = now;
         if (rexArmed && !rex) { if (!inHotrod() || T.race?.active?.() || rexRole) { rexArmed = 0; lobEnd(); }
-          else { if (!lobGo) rexArmed = now; /* (in the lobby: nothing comes till Start) */ const t = now - rexArmed; lobTick(t); if (lobGo && t > REX_WAIT - 8000 + rexStep * 1700 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) {  } }
+          else { if (!lobGo) rexArmed = now; /* (in the lobby: nothing comes till Start) */ const t = now - rexArmed; lobTick(t); if (lobGo && t > REX_WAIT - 8000 + rexStep * 1700 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) snd.musicAhead?.(place === "moo" ? "moo" : place === "inv" ? "rex" : null); if (rexStep === 2) rexMake(); }  // (the song, then the T-rex, made ready in the countdown: not all at once as it comes up)
             if (lobGo && t >= REX_WAIT) { rexArmed = 0; rexStart(); if (!rex) lobEnd(); } } }
         if (lobMine && rexRole) { lobMine = null; lobHide(); }  // (in someone's lobby, and now in the fight)
         if (rex) {
