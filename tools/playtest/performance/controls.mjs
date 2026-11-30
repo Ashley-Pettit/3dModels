@@ -9,7 +9,11 @@ export function beginControls({segments, clock, key, frameTarget, stallMs}) {
   const npc = actors.find(actor => !actor.bus);
   if (!npc) throw Error('Moving traffic fixture requires a native car');
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0).elements;
-  for (const actor of actors) actor.parts.setMatrix(0, hidden);
+  function hideActor(actor) {
+    actor.parts.setMatrix(0, hidden);
+    actor.spin?.hide();
+  }
+  actors.forEach(hideActor);
   model.weatherTime = () => clock;
   const state = window.__playtestReplay = {renders: [], rafs: [], progress: [], end: null, error: null};
   const duration = segments.at(-1).end, started = performance.now();
@@ -31,7 +35,7 @@ export function beginControls({segments, clock, key, frameTarget, stallMs}) {
     if (wall) wall.hidden = true;
     mesh?.remove();
     traffic.cars.length = 0;
-    npc.parts.setMatrix(0, hidden);
+    hideActor(npc);
     wall = mesh = target = null;
   }
 
