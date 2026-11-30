@@ -3513,6 +3513,11 @@ point), then Street View from the nearest point on the street's centre line, loo
   building (kind 2) shaped like an L or a T always gets a flat roof, so those two are kind 0, whose walls under 4.4 m keep them from
   being drawn as highset houses.
 
+- **The main roads' biggest grey boxes** (1 December 2026): ABSOE's cream-clad block on Station Road with its sign, the beige
+  warehouse at 460 Beaudesert Road, 121 Evans Road's white cladding, EGR's charcoal office and its reception sign, the brick units
+  at 201 Evans Road (Wall and Floor, COMTEL, PHILCOMM) and Ampac's light grey block at 210. 210's dark offices were tried as one
+  dark colour and left grey: a whole building in the offices' charcoal read as a black slab in the shade.
+
 Tools (in the session's scratchpad, not the repo): `walls.py <building> "<street>"` prints a `MOO_STYLE` `at` and each wall's
 `MOO_FRONTS` `a`, `b`, `n`, `kerb`, `across`; `svpt.py "<street>" lat lon` prints where on the street to stand and which way to look.
 `tools/ground/shop_wall.py` does the second for a Google Maps point.
