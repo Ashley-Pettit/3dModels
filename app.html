@@ -29503,14 +29503,18 @@ const handle = async (m, post) => {
     const rexFwd = (R = rex) => [Math.sin(R.h), Math.cos(R.h)];
     // (sizes: the T-rex 10% smaller, Mumma 20% smaller (1.6 times the T-rex's old size, from 2): Ash, 27 November 2026, "Make mumma 20%
     // smaller", "Make the first Dino 10% smaller". Its reach and its moves' distances go with its size)
-    const rexNew = (x, z, h, host, mum = false) => { const s = mum ? REX_S * MUM_K : REX_S * REX_K, base = mum ? REX_HP * MUM_HP : REX_HP;
-      return { x, z, h, tx: x, tz: z, th: h, nv: 0, host, mum, s, k: s / REX_S, base, hp: base, maxHp: base, me: 100, st: "rise", t: 0, live: true, phase: mum ? 3 : 1, cd: mum ? { bite: 1.2, stomp: 2.5, charge: 3, tail: 1.5, breath: 2, leap: 2.5, sky: 2, knock: 1, any: 2.5, lunge: 6, catch: 2, fly: 0, dash: 4, fireball: 8 } : { bite: 1.5, stomp: 3, charge: 4, tail: 2, breath: 99, leap: 6, sky: 99, knock: 99, any: 2, lunge: 8, catch: 99, fly: 99, dash: 5, fireball: 99 },
+    let rexBorn = 0;  // (when this fight's T-rex came up)
+    const rexNew = (x, z, h, host, mum = false) => { if (!mum) rexBorn = rexMs(); const s = mum ? REX_S * MUM_K : REX_S * REX_K, base = mum ? REX_HP * MUM_HP : REX_HP;
+      return { x, z, h, tx: x, tz: z, th: h, nv: 0, host, mum, s, k: s / REX_S, base, hp: base, maxHp: base, me: 100, st: "rise", t: 0, live: true, phase: mum ? 3 : 1, cd: mum ? { bite: 1.2, stomp: 2.5, charge: 3, tail: 1.5, breath: 2, leap: 2.5, sky: 2, knock: 1, any: 2.5, lunge: 6, catch: 2, fly: 0, dash: 4, fireball: 8, swipe: 1.5, smash: 9 } : { bite: 1.5, stomp: 3, charge: 4, tail: 2, breath: 99, leap: 6, sky: 99, knock: 99, any: 2, lunge: 8, catch: 99, fly: 99, dash: 5, fireball: 99, swipe: 1.5, smash: 99 },
         wings: 0, rageTil: 0, leapT: 0, walk: 0, v: 0, far: 0, meCd: 0, ramCd: 0, n: 1, nuke: "", nukeT: 0, bunker: null, lost: false,
         pose: { pitch: 0, roll: 0, neck: 0, yaw: 0, jaw: 0, tail: 0, tailP: 0, legL: 0, legR: 0, liftL: 0, liftR: 0, rise: -9, sink: 0, jump: 0 }, ring: null, glow: 0 }; };
     // a new state: what it was doing is forgotten (the host changes it, and tells everyone; a friend changes it when told)
     // (after each move, a pause before the next: about a third as many moves as before. Ash, 27 November 2026: "The Dino cycles way to fast
     // between dizzy charging etc… about 1/3 of that speed". Shorter while it's angry)
-    const PACED = new Set(["bite", "stomp", "charge", "tail", "breath", "dizzy", "lunge", "fly", "fireball"]), chargeW = R => R.mum ? 1.8 : 2.2;
+    const PACED = new Set(["bite", "stomp", "charge", "tail", "breath", "dizzy", "lunge", "fly", "fireball", "swipe", "smash"]), chargeW = R => R.mum ? 1.8 : 2.2;
+    // a tester in your fight doesn't make the boss tougher: a test bot (Claude's), or you on a second phone under your own name (Ash, 1 December
+    // 2026: "If you are testing, don't make that player increase the boss hp")
+    const rexTester = nm => /claude|test|bot\b|playtest/i.test(nm) || (!!nm && nm === String(playerName() || "").slice(0, 16));
     const rexEnter = (st, t = 0) => { const R = rex; if (st === "walk" && R.host && PACED.has(R.st)) R.cd.any = (R.mum ? MUM_GAP : GAP) * (raging() ? 0.6 : 1); R.st = st; R.t = t; R.hitMe = false; R.hitTg = false; R.slam = false; R.roared = false; R.down = false; if (R.host) rexSync(true); };
     // where it comes up: about 60 m off the way you're looking (past the car, so you see it come up). Best with nothing in the way; else
     // still straight ahead if it isn't in a building (at 13 m it's taller than the roofs, and walks through them); else beside or behind.
@@ -29545,7 +29549,7 @@ const handle = async (m, post) => {
     const r2 = v => Math.round(v * 100) / 100;
     const rexSync = force => { if (rexRole !== "host" || !rex) return; const now = rexMs(); if (!force && now - rexNetAt < REX_NET) return; rexNetAt = now; const R = rex, B = R.bunker || [0, 0, 0];
       rexSend(["s", rexFid, String(playerName() || "").slice(0, 16), r2(R.x), r2(R.z), r2(R.h), R.st, r2(R.t), Math.round(R.hp), Math.round(R.maxHp), R.phase, r2(R.v), r2(R.lock || 0), R.spin || 0, rexCount(),
-        R.mum ? 1 : 0, r2(B[0]), r2(B[1]), r2(B[2]), R.nuke === "away" || R.nuke === "boom" ? r2(R.nukeT) : -1, R.live ? 1 : 0, R.lost ? 1 : 0, 1 + rexGuests.size, r2(R.jumpH || 0), r2(raging() ? (R.rageTil - rexMs()) / 1000 : 0), R.wings || 0, r2(R.leapT || 0), (R.st === "leap" || R.st === "lunge") && R.land ? r2(R.land[0]) : 0, (R.st === "leap" || R.st === "lunge") && R.land ? r2(R.land[1]) : 0, R.hitsAll || 0, R.choppa ? 1 : 0, choppaGoal()]); };
+        R.mum ? 1 : 0, r2(B[0]), r2(B[1]), r2(B[2]), R.nuke === "away" || R.nuke === "boom" ? r2(R.nukeT) : -1, R.live ? 1 : 0, R.lost ? 1 : 0, 1 + rexGuests.size, r2(R.jumpH || 0), r2(raging() ? (R.rageTil - rexMs()) / 1000 : 0), R.wings || 0, r2(R.leapT || 0), (R.st === "leap" || R.st === "lunge" || R.st === "smash") && R.land ? r2(R.land[0]) : 0, (R.st === "leap" || R.st === "lunge" || R.st === "smash") && R.land ? r2(R.land[1]) : 0, R.hitsAll || 0, R.choppa ? 1 : 0, choppaGoal()]); };
     const rexStart = () => { if (!rexMake()) return; rexMine(); const [x, z] = rexSpot();
       rexRole = "host"; rexFid = lobFid || Math.random().toString(36).slice(2, 10); lobFid = ""; lobIn.clear(); lobHide(); rexGuests.clear(); rexOut = false; rex = rexNew(x, z, Math.atan2(car.x - x, car.z - z), true);
       rexHudMake(); hudK = ""; rexSay("BOSS FIGHT!", 2200); snd.thud(2); rexCam.shake = 1.2; rexSync(true);
@@ -29599,14 +29603,16 @@ const handle = async (m, post) => {
         gPop(x + (Math.random() - 0.5) * (near ? 40 : 20), m.groundAt(x, z) + (near ? 40 : 14) + Math.random() * 8, z + (Math.random() - 0.5) * (near ? 40 : 20)); snd.whoosh(); }, 2400 + i * 350); };
     // a hit on you: knocked about, the car hopping (and spinning, for a big one). Mumma's hit twice as hard. Wrecked, you're out: a ghost
     // till it's over, unless no one's left, when the T-rex wins
-    const meHit = (dmg, big, why) => { if (rollSafe() || veh === "ride") return; /* (a passenger isn't hurt: the driver is) */ if (!rex || !rex.live || rex.meCd > 0 || !fighting()) return; // (a tenth less from every dinosaur, and Mumma's a quarter harder than the T-rex's, not twice: smaller hits, more often. Ash, 27 November
+    const meHit = (dmg, big, why, flat = false) => { if (rollSafe() || veh === "ride") return; /* (a passenger isn't hurt: the driver is) */ if (!rex || !rex.live || rex.meCd > 0 || !fighting()) return; // (a tenth less from every dinosaur, and Mumma's a quarter harder than the T-rex's, not twice: smaller hits, more often. Ash, 27 November
       // 2026: "Mummya damage is a bit too all or nothing. Less damaging more frequent attacks", "Reduce overall Dino dmg by 10%")
       // (angry: 30% harder. Never more than 30 at once, and 1.3 s at least between hits: "It should feel hard but possible to win. Avoiding
       // instant deaths", Ash, 27 November 2026)
       // (Mumma half as hard, and half that again while you're flying: Ash, 27 November 2026, "Decrease her damage by 50%. When flying
       // reduce damage by a further 50%")
       // (the T-rex about 40% harder than it was: Ash, 27 November 2026, "The first Dino was ... not doing enough dmg")
-      dmg *= (rex.mum ? MUM_DMG : TREX_DMG) * (raging() ? RAGE_DMG : 1); if (chasing()) dmg *= RACE_HIT; if (veh === "plane" && meNow()?.air) dmg *= AIR_DMG; dmg = Math.min(HIT_MAX, dmg); rex.hitAt = rexMs(); rex.me = Math.max(0, rex.me - dmg); rex.meCd = 1.3; rexCam.shake = Math.max(rexCam.shake, big ? 1.1 : 0.7);
+      if (!flat) { dmg *= (rex.mum ? MUM_DMG : TREX_DMG) * (raging() ? RAGE_DMG : 1); if (chasing()) dmg *= RACE_HIT; if (veh === "plane" && meNow()?.air) dmg *= AIR_DMG;
+        // (her wings out early, because you flew too high: 30% softer until she's down to 30%, when she'd have grown them anyway. Ash, 1 December 2026)
+        if (rex.mum && rex.wings === 1 && rex.hp > rex.maxHp * 0.3) dmg *= 0.7; dmg = Math.min(HIT_MAX, dmg); } rex.hitAt = rexMs(); rex.me = Math.max(0, rex.me - dmg); rex.meCd = 1.3; rexCam.shake = Math.max(rexCam.shake, big ? 1.1 : 0.7);
       snd.thud(1.6); snd.crunch?.(); const q = meNow(); if (q) fxBurst(q, false);
       // (racing for the choppa: knocked about, but not sent backwards, so you can still get there)
       if (veh === "car" && chasing()) { car.v *= 0.6; if (!car.trick && !car.flip) car.trick = { t: 0, len: 0.5, high: big ? 1.6 : 1, spin: false, hit: true }; }
@@ -29650,7 +29656,7 @@ const handle = async (m, post) => {
     // Mumma: up out of the ground near the T-rex's body (away from whoever's nearest), twice its size, health and bite. Everyone still in is
     // mended. A friend's copy does the same when the host says she's up
     const mumUp = (x, z, h, host) => { if (!mumMake()) return false; const B = rex; rexCorpse = { x: B.x, z: B.z, h: B.h, s: B.s, pose: { ...B.pose }, t: 0, glow: 0, st: "dead", corpse: true };
-      const n = rexRole === "host" ? rexGuests.size : 0, keep = { n: B.n, hostName: B.hostName };
+      const n = rexRole === "host" ? [...rexGuests.values()].filter(g => !g.test).length : 0, keep = { n: B.n, hostName: B.hostName };
       Object.assign(B, rexNew(x, z, h, host, true), keep); B.maxHp = B.hp = B.base * (1 + n); /* (her full health times how many are in the fight: Ash, 27 November 2026, "Increase both Dino's hps by a factor of the number of players in the lobby") */ B.me = rexOut ? 0 : 100; enrage();
       gloom(false); snd.voiceLoad?.(rexVoiceSet, ["choppa", "back", "roll", "nuke"]); rexSay("MUMMA T-REX!", 2800, true); snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, 1.4); hudK = "";
        return true; };
@@ -29692,6 +29698,10 @@ const handle = async (m, post) => {
     const packWay = () => !!rex && rex.live && !rexOut && !rexGhost && rex.me < 55 && packs.length > 0;
     const packNear = () => { const q = meNow() || F.pos; let b = null, bd = Infinity; for (const k of packs) { const d = Math.hypot(k.x - q.x, k.z - q.z); if (d < bd) { bd = d; b = k; } } return b; };
     const packDrop = () => { const q = meNow() || F.pos; for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, r = 220 + Math.random() * 260, x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r;
+        // (in the chopper: it floats up in the sky, at about your height, for you to fly through. Ash, 1 December 2026, "Add the occasional
+        // floating hp pack when in chopper for full hp. Just like the ground ones")
+        const sky = veh === "plane" ? q.y - m.groundAt(q.x, q.z) : 0;
+        if (sky > 20) { if (!inside(x, z) || packs.some(k => Math.hypot(k.x - x, k.z - z) < 150)) continue; const g = m.groundAt(x, z); packs.push({ x, z, y: g + Math.max(30, Math.min(260, sky + (Math.random() - 0.5) * 30)), air: true }); return true; }
         if (!inside(x, z) || wetAt(x, z) || !fits(CAR, x, z, a) || packs.some(k => Math.hypot(k.x - x, k.z - z) < 150)) continue; packs.push({ x, z, y: m.groundAt(x, z) }); return true; } return false; };
     const packClear = () => { packs.length = 0; packAt = rexMs(); hideAllOf(packP, PACK_MAX * 2); };
     const packTick = () => { const on = !!rex && rex.live && stillIn() && !rexOut && !rexGhost && veh !== "ride"; if (!on) { if (packs.length) packClear(); return; }
@@ -29700,18 +29710,18 @@ const handle = async (m, post) => {
       const q = meNow() || F.pos, air = veh === "plane" ? q.y - m.groundAt(q.x, q.z) : 0, t = now / 1000;
       for (let i = packs.length - 1; i >= 0; i--) { const k = packs[i], d = Math.hypot(k.x - q.x, k.z - q.z);
         if (d > 1200) { packs.splice(i, 1); continue; }  // (left far behind: another's dropped nearer)
-        if (d < (veh ? 5 : 2.5) && air < 6) { packs.splice(i, 1); packAt = now; rex.me = 100; hudK = ""; rexSay("💚 FULL HEALTH!", 1500); snd.whoosh();
+        if (k.air ? Math.hypot(d, q.y - k.y) < 9 : d < (veh ? 5 : 2.5) && air < 6) { packs.splice(i, 1); packAt = now; rex.me = 100; hudK = ""; rexSay("💚 FULL HEALTH!", 1500); snd.whoosh();
           for (let n = 0; n < 24; n++) gAdd(k.x + (Math.random() - 0.5) * 3, k.y + Math.random() * 2.5, k.z + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.9); } }
       if (packP) for (let i = 0; i < PACK_MAX; i++) { const k = packs[i];
         if (!k) { packP.setMatrix(i * 2, NONE.slice()); packP.setMatrix(i * 2 + 1, NONE.slice()); continue; }
         packP.setMatrix(i * 2, RT.makeTranslation(k.x, k.y + 0.6 + 0.25 * Math.sin(t * 2 + i), k.z).multiply(RQ.makeRotationY(t * 1.8 + i)).multiply(RS.makeScale(1.6, 1.6, 1.6)).elements.slice());
-        packP.setMatrix(i * 2 + 1, RT.makeTranslation(k.x, k.y, k.z).elements.slice()); } };
+        packP.setMatrix(i * 2 + 1, k.air ? NONE.slice() : RT.makeTranslation(k.x, k.y, k.z).elements.slice()); } };
     // (Claude's playtest, 27 November 2026, Ash: "Do a playtest, decide what's missing and add it to the boss fight". Three things:)
     // 1. where it's about to land: a red ring on the ground there, pulsing, for a leap or a pounce, so you can get out of the way
     const warnDraw = () => { const R = rex; if (!warnP) return; let on = false;
-      if (R && R.live && R.land && !R.corpse) { if (R.st === "leap") on = R.t < 0.35 + (R.leapT || 1.3); else if (R.st === "lunge") on = R.t < 2.7 && (R.jumpH || 0) < 2.6 * R.s; }  // (a pounce on a car, not one at a helicopter)
+      if (R && R.live && R.land && !R.corpse) { if (R.st === "leap") on = R.t < 0.35 + (R.leapT || 1.3); else if (R.st === "smash") on = R.t < 2.4; else if (R.st === "lunge") on = R.t < 2.7 && (R.jumpH || 0) < 2.6 * R.s; }  // (a pounce on a car, not one at a helicopter)
       if (!on) { if (warnP.on) { warnP.on = false; hideAllOf(warnP, 2); } return; }
-      const [x, z] = R.land, y = m.groundAt(x, z) + 0.3, r = 4.5 * R.k * (1 + 0.08 * Math.sin(rexMs() / 90)); warnP.on = true;
+      const [x, z] = R.land, y = m.groundAt(x, z) + 0.3, r = (R.st === "smash" ? 7 : R.mum && R.st === "leap" ? 10 : 4.5) * R.k * (1 + 0.08 * Math.sin(rexMs() / 90)); warnP.on = true;
       for (let i = 0; i < 2; i++) warnP.setMatrix(i, RT.makeTranslation(x, y + i * 0.05, z).multiply(RS.makeScale(r, 1, r)).elements.slice()); };
     // 2. below 30%: the edges of the screen pulse red, with a heartbeat (and the way row points to a health pack)
     let lowEl = null, lowBeat = 0; const lowOn = on => { if (!on && !lowEl) return; if (!lowEl) { lowEl = document.createElement("div"); lowEl.className = "bs-low"; lowEl.setAttribute("aria-hidden", "true"); $("bsFly")?.prepend(lowEl); } lowEl.hidden = !on; };
@@ -29847,7 +29857,7 @@ const handle = async (m, post) => {
     // twice as fast for 3 s, every 8 s. (Ash, 27 November 2026: "When in the helicopter against mumma I want buttons for barrel roll. 10
     // sec cd and boost. Barrel roll should make me invul for 2 sec after a .1s delay and quickly move me to the left or right based on my
     // joystick")
-    const ROLL_CD = 10000, BOOST_CD = 8000, BOOST_MS = 3000; const ROD_FLIP_CD = 5000;  // (the hotrod's 180)
+    const ROLL_CD = 10000, BOOST_CD = 8000, BOOST_MS = 3000; const ROD_FLIP_CD = 3000;  // (the hotrod's 180: 2 s sooner, Ash, 1 December 2026)
     let rollAt = -1e9, boostAt = -1e9, keyQ = false, keyB = false;
     const rollSafe = () => { const u = rexMs() - rollAt; return (u >= 100 && u < 2100) || (!!rex && (rex.nuke === "away" || rex.nuke === "boom")); };  // (and while the nuke's coming in)
     const heliFight = () => !!(rex && rex.live && rex.mum && fighting() && inChoppa() && meNow()?.air);
@@ -30037,7 +30047,7 @@ const handle = async (m, post) => {
     // (Mumma further again, 48 m plus 3 s, and her landing follows where you're going while she's in the air, so she comes down way out in
     // front of where you are by then and turns to chase you. Ash, 27 November 2026: "She needs to jump further forward predicting where
     // I'll be and go way infront then chase me")
-    const leapSpot = (tg, far = 1) => { const dir = tg.dir ?? tg.h, ahead = (rex?.mum ? 48 + Math.max(12, tg.v || 22) * 3 : 40 + Math.max(12, tg.v || 22) * 2.6) * far;
+    const leapSpot = (tg, far = 1) => { const dir = tg.dir ?? tg.h, ahead = (rex?.mum ? 42 + Math.max(12, tg.v || 22) * 2.6 : 40 + Math.max(12, tg.v || 22) * 2.6) * far;  // (Mumma's dialled back a little: Ash, 1 December 2026, "She jumps a little bit too far infront now")
       for (const k of [1, 0.75, 1.3, 0.5]) { const x = tg.x + Math.sin(dir) * ahead * k, z = tg.z + Math.cos(dir) * ahead * k; if (inside(x, z) && ground(x, z) - ground.bed(x, z) < 0.5) return [x, z]; } return null; };
     // a leap to a spot, taking secs in the air (a long one, from far off, higher)
     const leapTo = (L, secs, far = 0) => { const R = rex; R.from = [R.x, R.z]; R.land = L; R.leapT = secs; R.leapFar = far; rexEnter("leap"); };
@@ -30108,18 +30118,18 @@ const handle = async (m, post) => {
     // and it hits harder than a swipe (Ash, 28 November 2026: "Make her occasionally shoot a fireball at me that I need to use barrel roll
     // to dodge. Give the player lots of grace"; 29 November 2026: "The fireball should travel faster and always hit unless I barrel roll",
     // "Make the do a barrel roll voice line at the same time as roll now. Check that timing is correct for sped up fireball")
-    const FB_T = 1.5, FB_MIN = 45, FB_GRACE = 3500;
+    const FB_T = 2.2, FB_MIN = 26, FB_GRACE = 3500;  // (slower, so a close one can be rolled: Ash, 1 December 2026, "The fireball slow down a bit, if I'm close I have no chance to dodge")
     const fbWhy = why => { try { (BS.fireLog ||= []).push([Math.round(rexMs()), why]); if (BS.fireLog.length > 30) BS.fireLog.shift(); } catch {} };  // (why one didn't go: BS.fireLog, for checking)
     const fbGo = R => { const P = heliFight() ? meNow() : null; if (!P) return fbWhy("not in the choppa, in the air"); if (rexGhost || rexOut) return fbWhy("out");
       const mo = R.mouth || [R.x + Math.sin(R.h) * 2 * R.s, m.groundAt(R.x, R.z) + 4.4 * R.s + (R.pose?.jump || 0), R.z + Math.cos(R.h) * 2 * R.s];  // (her mouth, or near enough)
-      const [mx, my, mz] = mo, [gd, gv] = goingWay(P), dist = Math.hypot(P.x - mx, P.y - my, P.z - mz), v0 = Math.max(FB_MIN, dist / FB_T, Math.abs(gv || 0) + 30), ft = dist / v0;
+      const [mx, my, mz] = mo, [gd, gv] = goingWay(P), dist = Math.hypot(P.x - mx, P.y - my, P.z - mz), v0 = Math.max(FB_MIN, dist / FB_T, Math.abs(gv || 0) + 18), ft = dist / v0;
       const ux = P.x + Math.sin(gd) * gv * ft - mx, uy = P.y - my, uz = P.z + Math.cos(gd) * gv * ft - mz, l = Math.hypot(ux, uy, uz) || 1;  // (at where you'll be)
       fb = { x: mx, y: my, z: mz, vx: ux / l * v0, vy: uy / l * v0, vz: uz / l * v0, v0, t: 0, r: 3 * R.k }; snd.whoosh(); snd.tone?.(220, 90, 0.6, 0.12, "sawtooth");
       if (!fbP) try { fbP = parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); fbWhy("no fireball model"); }
       if (!rollSafe()) { rexSay("ROLL NOW!", 1400, true); snd.voice?.(rexVoiceSet, "roll"); } };
     const fbTick = dt => { if (!fb) { if (fbP) fbP.setMatrix(0, NONE.slice()); return; } const P = heliFight() ? meNow() : null; fb.t += dt;
       // (homing right in: straight at you every frame, so it can't circle round you, and once it's a frame away it's there)
-      if (P) { const [, gv] = goingWay(P), V = Math.max(fb.v0, Math.abs(gv || 0) + 30), ux = P.x - fb.x, uy = P.y - fb.y, uz = P.z - fb.z, l = Math.hypot(ux, uy, uz) || 1;
+      if (P) { const [, gv] = goingWay(P), V = Math.max(fb.v0, Math.abs(gv || 0) + 18), ux = P.x - fb.x, uy = P.y - fb.y, uz = P.z - fb.z, l = Math.hypot(ux, uy, uz) || 1;
         fb.vx = ux / l * V; fb.vy = uy / l * V; fb.vz = uz / l * V;
         if (l <= V * dt) { fb.x = P.x; fb.y = P.y; fb.z = P.z; } else { fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.z += fb.vz * dt; } }
       else { fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.z += fb.vz * dt; }
@@ -30171,6 +30181,9 @@ const handle = async (m, post) => {
           // (and flying to the bunker, at the beach: she knocks you out of the sky, from wherever she is. Ash, 27 November 2026: "While I'm
           // flying towards the bunker if I make it near the beach I want mumma to knock me out of the sky")
           // her wings out: up she flies after it
+          // (too high for her leaps for 3 s: her wings come out early and she chases you down. Ash, 1 December 2026, "if I go too high in the
+          // chopper get wings early and chase me down")
+          if (R.mum && !R.nuke && !R.wings) { if (up > 130) { R.highAt ||= rexMs(); if (rexMs() - R.highAt > 3000) { wingsOut(); break; } } else R.highAt = 0; }
           if (R.mum && !R.nuke && R.wings === 1 && up > 8 && R.cd.fly <= 0) { go("fly"); break; }
           // now and then a fireball at it (only when its Roll is ready, if it's yours: Ash, 28 November 2026, "Give the player lots of grace")
           if (R.mum && !R.nuke && up > 8 && R.cd.fireball <= 0 && R.cd.any <= 0 && d > 25 * K && d < 180 * K && (tg.id || rexMs() - rollAt >= ROLL_CD)) { go("fireball"); break; }
@@ -30187,7 +30200,7 @@ const handle = async (m, post) => {
           // too far behind you: she leaps to catch you up, often landing in front (Ash, 27 November 2026: "Make mumma always able to jump catch
           // up to me or infront")
           if (R.mum && up < 4 && R.cd.catch <= 0 && d > 70 * K) { const bx = tg.x - dx / d * 14 * K, bz = tg.z - dz / d * 14 * K, far = Math.random() < 0.5 ? 1 : 0.35, LS = leapSpot(tg, far), L = LS || (inside(bx, bz) && !wetAt(bx, bz) ? [bx, bz] : null);
-            if (L) { leapTo(L, Math.max(1.3, Math.min(3.2, Math.hypot(L[0] - R.x, L[1] - R.z) / 95)), LS ? far : 0); R.cd.catch = 2.5; break; } R.cd.catch = 1; }
+            if (L) { leapTo(L, Math.max(1.3, Math.min(3.2, Math.hypot(L[0] - R.x, L[1] - R.z) / 95)), LS ? far : 0); R.cd.catch = 4.5; break; } R.cd.catch = 1; }
           // racing for the choppa (or on the move, with her after you): over you and down in front with a stomp, now and then way out in front
           // (Ash, 27 November 2026: "When I'm driving for the chopper jump mummy occasionally way infront of me")
           // (the T-rex too, once it's furious)
@@ -30203,7 +30216,9 @@ const handle = async (m, post) => {
           // a pounce instead, when it's angry enough)
           if (calm && R.cd.charge <= 0 && up < 4 && d > 22 * K && d < 100 * K && a < 0.75) { if ((R.mum || R.phase === 3) && R.cd.lunge <= 0 && Math.random() < 0.35) { lungeAt(tg, up); break; }
             R.lock = Math.atan2(tg.x + Math.sin(tg.dir ?? tg.h) * tg.v * 0.8 - R.x, tg.z + Math.cos(tg.dir ?? tg.h) * tg.v * 0.8 - R.z); go("charge"); }
+          else if (R.mum && R.cd.smash <= 0 && up < 4 && d > 6 * K && d < 26 * K && a < 0.8) go("smash");
           else if (R.phase === 3 && R.cd.tail <= 0 && up < 6 && d < 20 * K && a > 2.1) { R.spin = Math.sign(ang) || 1; go("tail"); }
+          else if (R.cd.swipe <= 0 && up < 6 && d < 13 * K && a < 1.1 && Math.random() < 0.6) { R.spin = Math.random() < 0.5 ? -1 : 1; go("swipe"); }
           else if (R.cd.stomp <= 0 && up < 6 && d < 15 * K) go("stomp");
           else if (R.cd.bite <= 0 && up < 6 && d < 17 * K && d > 3 * K && a < 0.6) go("bite");
           break; }
@@ -30216,6 +30231,26 @@ const handle = async (m, post) => {
             if (!R.hitMe && R.t > 0.86) { R.hitMe = true; const bx = R.x + fx * 5.2 * s, bz = R.z + fz * 5.2 * s; if (dm < 80 * K) snd.crunch?.(); if (me && Math.hypot(me.x - bx, me.z - bz) < 4.6 * K && upOff(me) < 6 * s) meHit(R.phase === 3 ? 22 : 18, false, "Chomp!"); } }
           else to({ pitch: 0.04, neck: 0.12, jaw: 0.2 }, 4);
           if (R.t > 1.6) { R.cd.bite = (R.mum ? 0.75 : R.phase === 3 ? 1.6 : 2.4) * (R.mum ? PACE : TREX_PACE); go("walk"); } break; }
+        // a swipe: a quick swing of the head across in front, a standard hit (Ash, 1 December 2026: "Add some standard swipe attacks in the
+        // place of other attacks")
+        case "swipe": { const W = 0.55, sp = R.spin || 1; stand();
+          if (R.t < W) { if (host && tg) turn(Math.atan2(dx, dz), 3); to({ pitch: -0.05, neck: -0.2, yaw: -0.7 * sp, jaw: 0.5, tailP: 0.1 }, 8); if (!R.roared) { R.roared = true; snd.roar?.(0.35); } }
+          else if (R.t < W + 0.3) { to({ yaw: 0.8 * sp, neck: 0.2, jaw: 0.9, pitch: 0.15 }, 18);
+            if (!R.hitMe && R.t > W + 0.12) { R.hitMe = true; snd.whoosh(); const bx = R.x + fx * 3.6 * s, bz = R.z + fz * 3.6 * s; if (me && Math.hypot(me.x - bx, me.z - bz) < 6 * K && upOff(me) < 5 * s) meHit(R.mum ? 14 : 12, false, "Swiped!"); } }
+          else to({ yaw: 0, neck: 0.12, jaw: 0.2, pitch: 0.04 }, 5);
+          if (R.t > W + 0.9) { R.cd.swipe = (R.mum ? 2.2 : 3) * (R.mum ? PACE : TREX_PACE); go("walk"); } break; }
+        // Mumma's big one: she rears right up for 2.4 s, glowing and roaring, a red ring on the ground where it'll land (fixed 1.1 s before),
+        // then slams down on it: half your health if you're in the ring, nothing if you're not (Ash, 1 December 2026: "Give mumma a big wind up
+        // attack that hits me for half my hp but make it easy to dodge")
+        case "smash": { const W = 2.4; stand();
+          if (R.t < W) { if (host && tg && R.t < W - 1.1) { turn(Math.atan2(dx, dz), 2); const reach = Math.min(Math.hypot(dx, dz), 6 * s); R.land = [R.x + Math.sin(R.h) * reach, R.z + Math.cos(R.h) * reach]; }
+            const f = R.t / W; to({ pitch: -0.55 * f, neck: -0.8 * f, jaw: 0.3 + 0.8 * f, legL: 0.3 * f, legR: 0.3 * f, tailP: -0.3 * f }, 5); p.jump = 2.2 * s * Math.sin(f * Math.PI / 2); R.glow = Math.max(R.glow, 0.4 + 0.6 * f * (0.5 + 0.5 * Math.sin(R.t * 16)));
+            if (!R.roared) { R.roared = true; snd.roar?.(1.3); if (rexRole && !rexGhost) rexSay("BIG ONE! GET CLEAR!", 1800, true); } }
+          else { p.jump = 0; to({ pitch: 0.35, neck: 0.5, jaw: 1.0 }, 14);
+            if (!R.slam && R.land) { R.slam = true; const [lx, lz] = R.land; snd.thud(3); snd.crunch?.(); rexCam.shake = Math.max(rexCam.shake, Math.max(0.5, 1.8 - dm / 60)); R.ring = { x: lx, z: lz, r: 1, hit: true };
+              for (let k = 0; k < 26; k++) { const a2 = Math.random() * Math.PI * 2; fxAdd(lx + Math.sin(a2) * 3 * K, m.groundAt(lx, lz) + 0.4, lz + Math.cos(a2) * 3 * K, Math.sin(a2) * 14, 5 + Math.random() * 5, Math.cos(a2) * 14, 1.2); }
+              if (me && Math.hypot(me.x - lx, me.z - lz) < 7 * K && upOff(me) < 4 * s) meHit(50, true, "SMASHED!", true); } }
+          if (R.t > W + 1.1) { R.cd.smash = 12 + Math.random() * 6; R.land = null; go("walk"); } break; }
         case "stomp": { stand(); look(); if (R.t < 0.9) { to({ pitch: -0.28, neck: -0.3, jaw: 0.6, legR: -0.7, liftR: 0.6 }, 5); if (R.t < 0.05 && !R.roared) { R.roared = true; snd.roar?.(0.4); } }
           else if (!R.slam) { R.slam = true; p.pitch = 0.12; p.legR = 0; p.liftR = 0; R.ring = { x: R.x + fx * 1.2 * s, z: R.z + fz * 1.2 * s, r: 1, hit: false }; snd.thud(2.4); rexCam.shake = Math.max(rexCam.shake, me ? Math.max(0.3, 1.2 * K - dm / 60) : 0); }
           else to({ pitch: 0.04, neck: 0.12, jaw: 0.2 }, 4);
@@ -30231,7 +30266,8 @@ const handle = async (m, post) => {
             if (host && (R.t > W + 2.2 || !inside(R.x + fx * 20 * K, R.z + fz * 20 * K))) { R.cd.charge = (R.mum ? 2 : R.phase === 3 ? 3.6 : R.phase === 2 ? 5 : 6.5) * (R.mum ? PACE : TREX_PACE);
               // (not Mumma while you're racing her to the choppa or the bunker: Ash, 27 November 2026, "Mumma shouldn't get dizzy if I'm running
               // for the chopper or the bunker")
-              const dizzy = !R.hitTg && !(R.mum && (tg?.race || R.nuke)); go(dizzy ? "dizzy" : "walk"); if (dizzy) rexSay("DIZZY!", 1300); } } break; }
+              // (never in the fight's first minute: Ash, 1 December 2026, "Don't get dizzy at least for the first 60 secs")
+              const dizzy = !R.hitTg && !(R.mum && (tg?.race || R.nuke)) && rexMs() - rexBorn > 60000; go(dizzy ? "dizzy" : "walk"); if (dizzy) rexSay("DIZZY!", 1300); } } break; }
         // dizzy: longer (5 s, 4.5 for Mumma), swaying and staggering about with its head lolling, stars going round it (Ash, 27 November 2026:
         // "When dizzy stay dizzy a bit longer and look dizzy")
         // knocked out of the sky at no health, her wings torn off: she tumbles down trailing smoke, hits the ground with a crash, lies on her
@@ -30275,10 +30311,12 @@ const handle = async (m, post) => {
             if (host && R.from && R.land) { R.x = R.from[0] + (R.land[0] - R.from[0]) * f; R.z = R.from[1] + (R.land[1] - R.from[1]) * f; R.h = Math.atan2(R.land[0] - R.from[0], R.land[1] - R.from[1]); R.v = Math.hypot(R.land[0] - R.from[0], R.land[1] - R.from[1]) / (T1 - T0); } }
           else { p.jump = 0; if (!R.slam) { R.slam = true; const lx = host ? R.x : R.tx, lz = host ? R.z : R.tz; R.ring = { x: lx, z: lz, r: 1, hit: false }; snd.thud(2.8); snd.roar?.(0.6);
               rexCam.shake = Math.max(rexCam.shake, Math.max(0.4, 1.6 - dm / 80)); for (let k = 0; k < 22; k++) { const a2 = Math.random() * Math.PI * 2; fxAdd(lx + Math.sin(a2) * 4 * K, m.groundAt(lx, lz) + 0.4, lz + Math.cos(a2) * 4 * K, Math.sin(a2) * 12, 4 + Math.random() * 5, Math.cos(a2) * 12, 1.1); }
-              if (me && Math.hypot(me.x - lx, me.z - lz) < 4.5 * K && upOff(me) < 3 * s) meHit(24, true, "Squashed!");
+              // (Mumma: out to 10 m a size, hardest under her and less further out. Ash, 1 December 2026, "Increase her aoe for dmg when she jumps, closer to
+              // centre more dmg")
+              { const dl = me ? Math.hypot(me.x - lx, me.z - lz) : 1e9, rr = (R.mum ? 10 : 4.5) * K; if (me && dl < rr && upOff(me) < 3 * s) meHit(R.mum ? 10 + 26 * (1 - dl / rr) : 24, true, dl < rr * 0.4 ? "Squashed!" : "Shockwave!"); }
               if (host) { R.v = 0; if (tg) R.h = Math.atan2(tg.x - R.x, tg.z - R.z); } }
             stand(); to({ pitch: 0.04, neck: -0.5, jaw: 0.9, legL: 0, legR: 0, liftL: 0, liftR: 0 }, 5); }
-          if (R.t > T1 + 0.9) { R.cd.leap = tg?.race ? 3.2 : R.mum ? 7 : 11; go("walk"); } break; }
+          if (R.t > T1 + 0.9) { R.cd.leap = tg?.race ? 4.2 : R.mum ? 9.5 : 15; go("walk"); } break; }  // (less often: Ash, 1 December 2026, "The Dino jumps a bit too much")
         // up after a helicopter: a crouch, straight up as high as it is (drifting under it), a snap and a swing of the head at the top,
         // then down with a stomp
         case "skyleap": { const T0 = 0.32, T1 = 1.12, T2 = 1.55, T3 = 2.2, H = R.jumpH || 6 * s;
@@ -30334,9 +30372,9 @@ const handle = async (m, post) => {
           if (R.t > W + 0.9) { R.cd.fireball = 10 + Math.random() * 5; go("walk"); } break; }
         // flying (her wings out): up to a helicopter's height and after it, snapping and swiping when she's near; down again when it lands
         case "fly": { const up = tg ? up0(tg) : 0, near = d < 22 * K;
-          if (host) { R.jumpH = tg && up > 6 ? Math.max(3 * s, Math.min(170, up - 4.2 * s + 2)) : 0; if (tg) turn(Math.atan2(dx, dz), 2.4); R.v = ease(R.v, d > 12 * K ? Math.min(70, 16 + d * 0.7) : 4, dt * 2);
+          if (host) { R.jumpH = tg && up > 6 ? Math.max(3 * s, Math.min(420, up - 4.2 * s + 2)) : 0;  /* (as high as you go: Ash, 1 December 2026, "the trex needs to fly higher") */ if (tg) turn(Math.atan2(dx, dz), 2.4); R.v = ease(R.v, d > 12 * K ? Math.min(70, 16 + d * 0.7) : 4, dt * 2);
             const nx = R.x + Math.sin(R.h) * R.v * dt, nz = R.z + Math.cos(R.h) * R.v * dt; if (inside(nx, nz)) { R.x = nx; R.z = nz; } } else R.v = R.nv;
-          { const dj = (R.jumpH || 0) - (p.jump || 0); p.jump = (p.jump || 0) + Math.sign(dj) * Math.min(Math.abs(dj), 24 * dt); }
+          { const dj = (R.jumpH || 0) - (p.jump || 0); p.jump = (p.jump || 0) + Math.sign(dj) * Math.min(Math.abs(dj), 40 * dt); }
           to({ pitch: 0.18, neck: near ? 0.2 + 0.4 * Math.sin(R.t * 6) : 0.1, yaw: near ? 0.5 * Math.sin(R.t * 9) : 0, jaw: near ? 0.6 + 0.5 * Math.sin(R.t * 12) : 0.4, legL: -0.7, legR: -0.6, liftL: 0.3, liftR: 0.3 }, 6);
           if (Math.sin(R.t * 7) > 0.97 && Math.random() < 0.5) snd.whoosh();
           R.swipeCd = Math.max(0, (R.swipeCd || 0) - dt);
@@ -30543,8 +30581,8 @@ const handle = async (m, post) => {
       // (a friend in it: the fight's numbers, the starter's. Its size too, for one already up)
       if (k === "cfg") { if (rexRole === "guest" && fid === rexFid && raw[2] && typeof raw[2] === "object") { rexCfg = rexClean(raw[2]); rexApply(rexCfg); if (rex) { rex.s = rex.mum ? REX_S * MUM_K : REX_S * REX_K; rex.k = rex.s / REX_S; } hudK = ""; } return; }
       if (rexRole !== "host" || fid !== rexFid || !rex) return;
-      if (k === "join") { if (!rexGuests.has(id)) { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id); rexGuests.set(id, { name: nm, out: false });
-          if (rex.live && !rex.nuke) { rex.maxHp += rex.base; rex.hp += rex.base; } /* (one more player: another full health's worth) */  rexSync(true); } else rexGuests.get(id).out = false;
+      if (k === "join") { if (!rexGuests.has(id)) { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id); const test = rexTester(nm); rexGuests.set(id, { name: nm, out: false, test });
+          if (rex.live && !rex.nuke && !test) { rex.maxHp += rex.base; rex.hp += rex.base; } /* (one more player: another full health's worth) */  rexSync(true); } else rexGuests.get(id).out = false;
         rexSend(["cfg", rexFid, rexCfg], id); }  // (the fight's numbers: the starter's)
       else if (k === "hit") { if (rexGuests.has(id) && rex.live) { if (+raw[3] === 1 && rex.mum) { if (rex.choppa) return; choppaCount(); } const f = rexFwd(); rexHurt(Math.max(0, Math.min(40, +raw[2] || 0)), rex.x + f[0] * rex.s, m.groundAt(rex.x, rex.z) + 3 * rex.s, rex.z + f[1] * rex.s, 0.5); } }
       else if (k === "nuke") { if (rexGuests.has(id) && !rexGuests.get(id).out) {  nukeFire(); } }
@@ -30825,7 +30863,7 @@ const handle = async (m, post) => {
             if (inside(x, z) && fits(SHAPE, x, z, h)) { car.x = x; car.z = z; } car.h = h; car.dir = Fp.d0;
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
-          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1)) * st;
+          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026)
           const d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           const t = trafficTravel(x, z, h);
@@ -30859,7 +30897,7 @@ const handle = async (m, post) => {
         snd.set(0.18 + 0.82 * bsClamp((a - G[g]) / (top - G[g]), 0, 1), Math.abs(thr) > 0.05 && !brake ? 0.35 + 0.65 * Math.abs(thr) : 0.08, a, boosting || teamOn, slide ? 1 : Math.min(1, Math.abs(wrap(car.h - car.dir)) * 2.5));
         showRing(boosting || charge < 0.999, boosting);
         if (camBack && a > 2) camBack = Math.max(0, camBack - dt * 2.6);  // (off the line, it glides in to the usual view in a couple of seconds)
-        o = car; D = (car.bus ? 15 : 7.5) + Math.min(5, a / 9) + camBack + rexCam.d;  // (further back while the T-rex is after you, to see it)
+        o = car; D = (car.bus ? 15 : 7.5) + Math.min(5, a / 9) + camBack;  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
         // The model faces south at zero yaw. Compass bearings start at north and run clockwise.
         const bearing = place === "inv" ? " \u00b7 " + compass(180 - car.h * 180 / Math.PI) : "";
         text = Math.round(a * 3.6) + " km/h" + bearing + autoText();
@@ -31150,17 +31188,17 @@ const handle = async (m, post) => {
       // (in the T-rex fight, in a car or the helicopter: swung round part of the way towards the dinosaur, so it's usually in the picture,
       // unless it's behind you. Not once you've set the view yourself. Ash, 27 November 2026: "With the camera pan, look for an angle that
       // typically keeps the Dino's in los")
-      const aim = (veh === "car" || veh === "plane") && camSet < 0.15 ? rexAim() : null;
+      const aim = veh === "plane" && camSet < 0.15 ? rexAim() : null;
       { let want = 0; if (aim) { const rel = wrap(Math.atan2(aim[0] - o.x, aim[2] - o.z) - o.h), hd = Math.hypot(aim[0] - o.x, aim[2] - o.z); if (Math.abs(rel) < 2.3 && hd > 6 && hd > (o.y - aim[3]) * 0.5) want = bsClamp(rel * 0.75, -1.25, 1.25); }
         rexCam.yaw = (rexCam.yaw || 0) + (want - (rexCam.yaw || 0)) * Math.min(1, dt * 1.6); }
       camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
       const critter = veh === "possum" || veh === "pigeon" || (veh === "ride" && ride.k === "possum"), high = critter && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
       const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
-      if (!o.air && !high) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
+      if (!o.air && !high) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
       const room = veh === "drone" && R6()?.floorAt(o.x, o.z, o.y) != null ? R6() : null;  // flying the drone indoors: the view stays in the room with it
       if (room) { D = Math.min(D, room.near(o.x, o.z)); while (D > 0.6 && room.floorAt(o.x + sx * D, o.z + sz * D, o.y) == null) D -= 0.3; }
       else if (veh === "drone" && R6() && o.y < R6().ceil + 1) while (D > 0.6 && R6().inHouse(o.x + sx * D, o.z + sz * D)) D -= 0.3;  // (just out of the door: the view comes out with it, not left behind the wall)
-      const px = o.x + sx * D, pz = o.z + sz * D, py0 = Math.max(o.y + (veh === "ride" ? RIDE_UP[ride.k] : veh === "car" ? (car.bus ? 3.4 : 1.5 + rexCam.d * 0.55) : critter ? 0.9 : veh === "drone" ? (room ? 0.55 : 1.0) : 2.4) - Math.sin(pitch) * D, critter ? surf(px, pz) + 0.5 : ground(px, pz) + 0.7);
+      const px = o.x + sx * D, pz = o.z + sz * D, py0 = Math.max(o.y + (veh === "ride" ? RIDE_UP[ride.k] : veh === "car" ? (car.bus ? 3.4 : 1.5) : critter ? 0.9 : veh === "drone" ? (room ? 0.55 : 1.0) : 2.4) - Math.sin(pitch) * D, critter ? surf(px, pz) + 0.5 : ground(px, pz) + 0.7);
       const py = room && room.ceilAt(px, pz, o.y) != null ? Math.min(py0, room.ceilAt(px, pz, o.y) - 0.2) : py0;
       // the view rides with what you're in and only eases its place round it (Ash, 15 November 2026: "When flying the plane it's a bit
       // laggy/choppy": it used to ease after the plane itself, so at speed it fell back further on a slow frame than a quick one and
@@ -31169,7 +31207,7 @@ const handle = async (m, post) => {
       if (!camOff || Math.hypot(F.pos.x - o.x - camOff[0], F.pos.z - o.z - camOff[2]) > 60) camOff = to; else for (let i = 0; i < 3; i++) camOff[i] += (to[i] - camOff[i]) * e;
       F.pos.x = o.x + camOff[0]; F.pos.y = Math.max(o.y + camOff[1], (critter ? surf(F.pos.x, F.pos.z) + 0.5 : ground(F.pos.x, F.pos.z) + 0.7)); F.pos.z = o.z + camOff[2]; F.yaw = yaw;
       // (and tipped up or down to fit in its head and feet as well as you, where they'll both fit; you come first)
-      { let tilt = veh === "car" ? rexCam.up : 0; if (aim) { const hv = (innerWidth / innerHeight < 0.8 ? 38 : 30) * Math.PI / 180 * 0.8, v0 = pitch + tilt, ang = (x, y, z) => Math.atan2(y - F.pos.y, Math.hypot(x - F.pos.x, z - F.pos.z) || 1);
+      { let tilt = 0; if (aim) { const hv = (innerWidth / innerHeight < 0.8 ? 38 : 30) * Math.PI / 180 * 0.8, v0 = pitch + tilt, ang = (x, y, z) => Math.atan2(y - F.pos.y, Math.hypot(x - F.pos.x, z - F.pos.z) || 1);
           const look = Math.atan2(o.x - F.pos.x, o.z - F.pos.z), seen = Math.abs(wrap(Math.atan2(aim[0] - F.pos.x, aim[2] - F.pos.z) - look)) < 0.9;
           if (seen) { const me0 = ang(o.x, o.y + 0.8, o.z), lo = Math.max(me0 - hv, ang(aim[0], aim[1], aim[2]) - hv), hi = Math.min(me0 + hv, ang(aim[0], aim[3], aim[2]) + hv);
             const v = lo <= hi ? bsClamp(v0, lo, hi) : bsClamp(v0, me0 - hv, me0 + hv); tilt = v - pitch; } }
