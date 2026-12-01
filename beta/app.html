@@ -11217,6 +11217,11 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63317146, lon: 145.71596277, r: 0.16 }); // 49 Cashin Street: retire overlapping stock 36978.
     if (inv && BS.W.invClock) { const [lat, lon] = townLL(D.c[0], D.c[1]); clearLatLon.push({ lat, lon, r: 4.5 }); detailLatLon.push({ lat, lon, r: 260 }); }
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
+    if (inv) clearLatLon.push({ lat: -38.627689902, lon: 145.719881937, r: 0.16 }); // Woodland Cottages 81A houses 1836.
+    if (inv) clearLatLon.push({ lat: -38.627489467, lon: 145.720441818, r: 0.16 }); // Woodland Cottages 81A houses 4851.
+    if (inv) clearLatLon.push({ lat: -38.627518744, lon: 145.720249449, r: 0.16 }); // Woodland Cottages 81A houses 4852.
+    if (inv) clearLatLon.push({ lat: -38.627498475, lon: 145.720591120, r: 0.16 }); // Woodland Cottages 81A trees 31831.
+    if (inv) clearLatLon.push({ lat: -38.627651617, lon: 145.720315486, r: 0.16 }); // Woodland Cottages 81A trees 31933.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.
     if (inv) clearLatLon.push({ lat: -38.63045095, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1838.
     if (inv) clearLatLon.push({ lat: -38.63058157, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1839.
@@ -11639,6 +11644,7 @@ const handle = async (m, post) => {
         // puts you on foot (Ash, 15 November 2026: "If I'm on fly and I zoom in right into the ground auto switch to walk", then
         // "only go to walk when closer to ground", and, after it was taken out to rule it out, "Add back fly into walk, it wasn't that")
         let squeeze = 1, squeezeAt = 0;
+        if (inv && m.addParts) invWoodlandCottages81A(T, m, BS.B.THREE);
         const zoomTurn = (scale, turn) => { const R = reach(), d = look3(), L = [F.pos.x + d[0] * R, F.pos.y + d[1] * R, F.pos.z + d[2] * R];  // about the ground in the middle of the view
           const was = F.pos.clone();
           F.yaw += turn; const R2 = bsClamp(R * scale, 6, out), e = look3(); F.pos.set(L[0] - e[0] * R2, L[1] - e[1] * R2, L[2] - e[2] * R2); keepIn();
@@ -19149,6 +19155,117 @@ const handle = async (m, post) => {
   // is) and stood in the whole-town model where they really are: their shapes, colours and pictures. The clock's hands, its lit
   // faces, the flags, the koala, the wombats and the windows' glow at night keep following the weather's own, frame by frame.
   // Returns places to jump to: where to stand for each and where the thing itself is.
+  // Woodland Cottages. Low roofs and the witnessed open west entrance.
+  function invWoodlandCottages81A(T, model, THREE) {
+    const layout = {
+      origin: [-844.0, -1037.0],
+      roofs: [
+        {"role":"west","base":[-20.986,-0.484],"eave":3.03,"ring":[[-24.543,7.209],[-27.579,-5.817],[-17.653,-8.143],[-16.019,-2.56],[-14.384,4.767]],"roof":[[[-24.543,7.209],[-14.384,4.767],[-16.019,-2.56]],[[-16.019,-2.56],[-17.653,-8.143],[-27.579,-5.817]],[[-27.579,-5.817],[-24.543,7.209],[-16.019,-2.56]]],"walls":[[-23.969,6.279],[-26.655,-5.242],[-18.187,-7.227],[-16.765,-2.368],[-15.3,4.195]],"solar":[[[-24.426,4.418],[-17.77,3.255],[-18.12,1.743]],[[-18.12,1.743],[-24.893,2.79],[-24.426,4.418]]]},
+        {"role":"westLink","base":[-13.55,1.399],"eave":2.52,"ring":[[-13.8,5.465],[-15.551,-2.211],[-13.45,-2.793],[-11.464,4.883]],"roof":[[[-15.551,-2.211],[-11.464,4.883],[-13.45,-2.793]],[[-11.464,4.883],[-15.551,-2.211],[-13.8,5.465]]],"walls":[],"solar":[]},
+        {"role":"innerWest","base":[-7.749,-2.611],"eave":3.03,"ring":[[-11.931,5.232],[-14.033,-8.724],[-4.225,-10.701],[-0.955,3.255]],"roof":[[[-11.931,5.232],[-0.955,3.255],[-4.225,-10.701]],[[-4.225,-10.701],[-14.033,-8.724],[-11.931,5.232]]],"walls":[[-11.288,4.334],[-13.163,-8.114],[-4.804,-9.799],[-1.89,2.641]],"solar":[[[-11.698,-4.188],[-6.677,-5.351],[-7.144,-7.445]],[[-7.144,-7.445],[-12.282,-5.933],[-11.698,-4.188]]]},
+        {"role":"middle","base":[1.416,-5.278],"eave":3.03,"ring":[[-1.305,3.255],[-4.108,-11.399],[-1.305,-11.864],[-1.305,-12.562],[4.066,-13.725],[6.986,0.813]],"roof":[[[-1.305,-11.864],[6.986,0.813],[4.066,-13.725]],[[4.066,-13.725],[-1.305,-12.562],[-1.305,-11.864]],[[-1.305,-11.864],[-4.108,-11.399],[-1.305,3.255]],[[6.986,0.813],[-1.305,-11.864],[-1.305,3.255]]],"walls":[[-0.708,2.276],[-3.203,-10.769],[-0.535,-11.212],[-0.535,-11.941],[3.465,-12.807],[6.092,0.273]],"solar":[[[-1.539,-1.513],[4.884,-3.142],[4.417,-4.886]],[[4.417,-4.886],[-2.006,-3.258],[-1.539,-1.513]]]},
+        {"role":"middleLink","base":[7.778,-3.549],"eave":2.52,"ring":[[7.102,1.045],[5.234,-7.212],[8.737,-7.91],[10.139,0.231]],"roof":[[[5.234,-7.212],[10.139,0.231],[8.737,-7.91]],[[10.139,0.231],[5.234,-7.212],[7.102,1.045]]],"walls":[],"solar":[]},
+        {"role":"innerEast","base":[13.93,-7.918],"eave":3.03,"ring":[[10.372,0.347],[7.803,-14.19],[16.678,-16.168],[17.495,-13.842],[20.648,-2.328]],"roof":[[[10.372,0.347],[20.648,-2.328],[17.495,-13.842]],[[17.495,-13.842],[16.678,-16.168],[7.803,-14.19]],[[7.803,-14.19],[10.372,0.347],[17.495,-13.842]]],"walls":[[10.985,-0.608],[8.69,-13.599],[16.178,-15.267],[16.76,-13.612],[19.699,-2.876]],"solar":[[[9.204,-11.632],[14.342,-10.585],[13.992,-12.679]],[[14.342,-10.585],[9.204,-11.632],[9.555,-9.538]]]},
+        {"role":"east","base":[23.43,-11.641],"eave":3.03,"ring":[[19.947,-2.676],[17.612,-18.843],[25.553,-20.936],[27.771,-12.446],[28.822,-11.981],[30.34,-5.817],[27.654,-5.003]],"roof":[[[28.822,-11.981],[27.654,-5.003],[30.34,-5.817]],[[27.654,-5.003],[28.822,-11.981],[27.771,-12.446]],[[27.771,-12.446],[25.553,-20.936],[17.612,-18.843]],[[27.771,-12.446],[19.947,-2.676],[27.654,-5.003]],[[19.947,-2.676],[27.771,-12.446],[17.612,-18.843]]],"walls":[[20.582,-3.672],[18.472,-18.273],[25.003,-19.995],[27.12,-11.892],[28.165,-11.43],[29.418,-6.342],[27.432,-5.74]],"solar":[[[19.947,-6.398],[27.071,-8.143],[26.603,-9.771]],[[26.603,-9.771],[19.48,-7.91],[19.947,-6.398]]]},
+        {"role":"westCottage","base":[-39.897,9.764],"eave":3.03,"ring":[[-34.585,15.002],[-35.197,15.135],[-35.329,14.662],[-35.387,14.56],[-35.472,14.479],[-35.577,14.426],[-35.77,14.411],[-39.256,15.377],[-39.379,15.473],[-39.467,15.647],[-39.471,15.803],[-39.406,16.045],[-43.81,16.979],[-45.679,4.418],[-36.103,3.139],[-33.768,13.257]],"roof":[[[-35.77,14.411],[-33.768,13.257],[-36.103,3.139]],[[-39.379,15.473],[-43.81,16.979],[-39.467,15.647]],[[-43.81,16.979],[-39.406,16.045],[-39.471,15.803]],[[-35.329,14.662],[-35.197,15.135],[-34.585,15.002]],[[-43.81,16.979],[-39.471,15.803],[-39.467,15.647]],[[-35.387,14.56],[-35.329,14.662],[-34.585,15.002]],[[-43.81,16.979],[-39.379,15.473],[-45.679,4.418]],[[-33.768,13.257],[-35.387,14.56],[-34.585,15.002]],[[-39.256,15.377],[-45.679,4.418],[-39.379,15.473]],[[-35.387,14.56],[-33.768,13.257],[-35.472,14.479]],[[-45.679,4.418],[-39.256,15.377],[-36.103,3.139]],[[-33.768,13.257],[-35.577,14.426],[-35.472,14.479]],[[-36.103,3.139],[-39.256,15.377],[-35.77,14.411]],[[-33.768,13.257],[-35.77,14.411],[-35.577,14.426]]],"walls":[[-40.144,15.507],[-43.244,16.164],[-44.905,5.001],[-36.627,3.895],[-34.483,13.181],[-34.905,14.08],[-35.075,13.917],[-35.391,13.758],[-35.838,13.724],[-39.568,14.758],[-39.918,15.031],[-40.143,15.477]],"solar":[[[-38.906,12.094],[-34.702,11.513],[-35.753,8.489]],[[-35.753,8.489],[-39.723,9.07],[-38.906,12.094]]]},
+        {"role":"shelter","base":[-42.206,2.258],"eave":2.52,"ring":[[-46.613,0.929],[-40.541,-0.35],[-37.038,3.255],[-44.861,4.883]],"roof":[[[-40.541,-0.35],[-44.861,4.883],[-37.038,3.255]],[[-44.861,4.883],[-40.541,-0.35],[-46.613,0.929]]],"walls":[],"solar":[]}
+      ],
+      pave: [[[-31.383,3.942],[-36.064,5.312],[-34.573,7.14]],[[-24.5,8.148],[-30.505,10.175],[-26.069,12.369]],[[-18.564,10.119],[-19.935,14.405],[-16.252,13.373]],[[-8.424,7.321],[-9.596,11.164],[-7.245,10.363]],[[-9.596,11.164],[-8.424,7.321],[-12.449,8.88]],[[-40.309,-7.725],[-39.416,-6.9],[-40.185,-7.754]],[[-42.383,-11.184],[-42.555,-11.742],[-46.286,-10.878]],[[-42.383,-11.184],[-45.939,-9.754],[-44.427,-6.742]],[[-44.427,-6.742],[-45.209,-6.555],[-42.986,-4.156]],[[-34.069,0.624],[-37.324,3.756],[-36.635,3.665]],[[-31.383,3.942],[-30.505,10.175],[-28.152,6.33]],[[-18.564,10.119],[-13.45,11.978],[-12.449,8.88]],[[-9.596,11.164],[-12.449,8.88],[-13.45,11.978]],[[-42.986,-4.156],[-39.416,-6.9],[-40.309,-7.725]],[[-45.939,-9.754],[-42.383,-11.184],[-46.286,-10.878]],[[-40.309,-7.725],[-44.427,-6.742],[-42.986,-4.156]],[[-34.069,0.624],[-36.47,3.727],[-31.383,3.942]],[[-13.45,11.978],[-18.564,10.119],[-16.252,13.373]],[[-44.427,-6.742],[-40.309,-7.725],[-41.152,-8.733]],[[-42.383,-11.184],[-44.427,-6.742],[-41.152,-8.733]],[[-30.505,10.175],[-31.383,3.942],[-34.573,7.14]],[[-24.5,8.148],[-19.935,14.405],[-18.564,10.119]],[[-39.416,-6.9],[-42.986,-4.156],[-34.069,0.624]],[[-19.935,14.405],[-24.5,8.148],[-26.069,12.369]],[[-37.324,3.756],[-34.069,0.624],[-42.986,-4.156]],[[-30.505,10.175],[-24.5,8.148],[-28.152,6.33]],[[-36.47,3.727],[-34.069,0.624],[-36.635,3.665]],[[-36.064,5.312],[-31.383,3.942],[-36.47,3.727]]],
+      posts: [[-46.029,1.045],[-40.658,-0.118]]
+    };
+    const [ox, oz] = layout.origin;
+    const world = ([x, z]) => [ox + x, oz + z];
+    const anchor = model.groundAt(ox, oz);
+    const positions = [], colors = [], tint = new THREE.Color();
+    const collision = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    function triangle(a, b, c, colour) {
+      tint.set(colour);
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    }
+    function quad(a, b, c, d, colour) {
+      triangle(a, b, c, colour);
+      triangle(a, c, d, colour);
+    }
+    function loftTop(part, floor, [x, z]) {
+      return floor + part.eave + .051 * (z - part.base[1] + .204 * (x - part.base[0]));
+    }
+    function roofFace(face, height, colour, underside) {
+      const [a, b, c] = face.map(p => [p[0], height(p), p[1]]);
+      const up = (b[2] - a[2]) * (c[0] - a[0]) > (b[0] - a[0]) * (c[2] - a[2]);
+      const [u, v] = up ? [b, c] : [c, b];
+      triangle(a, u, v, colour);
+      if (underside) {
+        const lower = ([x, y, z]) => [x, y - .084, z];
+        triangle(lower(a), lower(v), lower(u), underside);
+      }
+    }
+    function sides(ring, height, lower, colour) {
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        const lo = lower(a, b);
+        const y = height(a), w = height(b);
+        quad([a[0], lo ?? y - .10, a[1]], [a[0], y, a[1]],
+          [b[0], w, b[1]], [b[0], lo ?? w - .10, b[1]], colour);
+      }
+    }
+    function courtyardGlazing(ring, base) {
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+        if (dx > -.82 * len || len < 4.3) continue;
+        function corner(u, y, offset) {
+          return [a[0] + dx * u + dz * offset / len, base + y,
+            a[1] + dz * u - dx * offset / len];
+        }
+        quad(corner(.19, .80, .025), corner(.19, 2.04, .025),
+          corner(.54, 2.04, .025), corner(.54, .80, .025), 0xd6cfc0);
+        quad(corner(.21, .86, .036), corner(.21, 1.98, .036),
+          corner(.52, 1.98, .036), corner(.52, .86, .036), 0x50626a);
+        break;
+      }
+    }
+    for (const part of layout.roofs) {
+      const floor = model.groundAt(...world(part.base)) - anchor;
+      const top = p => loftTop(part, floor, p);
+      const closed = part.walls.length > 0;
+      for (const face of part.roof) roofFace(face, top, closed ? 0xc8cbd0 : 0xb9bdbf, 0xb4b1a7);
+      sides(part.ring, top, () => null, 0xc5c5be);
+      for (const face of part.solar) roofFace(face, p => top(p) + .032, 0x465669, 0);
+      if (closed) {
+        sides(part.walls, p => top(p) - .028, (a, b) => {
+          const middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          return Math.min(...[a, middle, b].map(p => model.groundAt(...world(p)))) - anchor - .09;
+        }, 0xbba993);
+        courtyardGlazing(part.walls, floor);
+        collision.polygon(part.walls.map(world));
+      }
+      if (part.role === "shelter") for (const [x, z] of layout.posts) {
+        const post = [[x - .11, z - .09], [x + .11, z - .09],
+          [x + .11, z + .09], [x - .11, z + .09]];
+        const bottom = model.groundAt(...world([x, z])) - anchor - .035;
+        sides(post, p => top(p) - .06, () => bottom, 0xc9c0af);
+        collision.polygon(post.map(world));
+      }
+    }
+
+    const paving = [], pavingColour = [], pavedTint = new THREE.Color(0xa19e95);
+    for (const face of layout.pave) {
+      const [a, b, c] = face.map(world);
+      const up = (b[1] - a[1]) * (c[0] - a[0]) > (b[0] - a[0]) * (c[1] - a[1]);
+      for (const [x, z] of [a, up ? b : c, up ? c : b]) {
+        paving.push(x, .034, z);
+        pavingColour.push(pavedTint.r, pavedTint.g, pavedTint.b);
+      }
+    }
+    model.addParts([
+      { positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .92,
+        matrix: new THREE.Matrix4().makeTranslation(ox, anchor, oz).elements },
+      { positions: new Float32Array(paving), colors: new Float32Array(pavingColour), roughness: .98,
+        matrix: new THREE.Matrix4().elements, onGround: true },
+    ]);
+  }
+
   function townModelGuests(T, m) {
     const W = BS.W, THREE = BS.B.THREE, TG = W.invTG, D = INV_TOWN, G0 = 2.2, jumps = [];
     if (!TG || !m.addParts) return jumps;

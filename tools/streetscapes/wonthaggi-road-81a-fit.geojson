@@ -1,0 +1,753 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "west",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.720025,
+              -38.62772331
+            ],
+            [
+              145.71999013,
+              -38.62760597
+            ],
+            [
+              145.72010413,
+              -38.62758502
+            ],
+            [
+              145.7201229,
+              -38.62763531
+            ],
+            [
+              145.72014168,
+              -38.62770132
+            ],
+            [
+              145.720025,
+              -38.62772331
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "westLink",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72014838,
+              -38.6277076
+            ],
+            [
+              145.72012827,
+              -38.62763846
+            ],
+            [
+              145.7201524,
+              -38.62763321
+            ],
+            [
+              145.72017521,
+              -38.62770236
+            ],
+            [
+              145.72014838,
+              -38.6277076
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "innerWest",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72016985,
+              -38.6277055
+            ],
+            [
+              145.72014571,
+              -38.62757978
+            ],
+            [
+              145.72025835,
+              -38.62756197
+            ],
+            [
+              145.7202959,
+              -38.6276877
+            ],
+            [
+              145.72016985,
+              -38.6277055
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "middle",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72029188,
+              -38.6276877
+            ],
+            [
+              145.72025969,
+              -38.62755569
+            ],
+            [
+              145.72029188,
+              -38.6275515
+            ],
+            [
+              145.72029188,
+              -38.62754521
+            ],
+            [
+              145.72035357,
+              -38.62753473
+            ],
+            [
+              145.7203871,
+              -38.6276657
+            ],
+            [
+              145.72029188,
+              -38.6276877
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "middleLink",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72038844,
+              -38.62766779
+            ],
+            [
+              145.72036698,
+              -38.62759341
+            ],
+            [
+              145.72040721,
+              -38.62758712
+            ],
+            [
+              145.72042332,
+              -38.62766045
+            ],
+            [
+              145.72038844,
+              -38.62766779
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "innerEast",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72042599,
+              -38.6276615
+            ],
+            [
+              145.72039649,
+              -38.62753054
+            ],
+            [
+              145.72049842,
+              -38.62751273
+            ],
+            [
+              145.7205078,
+              -38.62753368
+            ],
+            [
+              145.72054401,
+              -38.6276374
+            ],
+            [
+              145.72042599,
+              -38.6276615
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "east",
+        "outline_id": "microsoft-311223133-095e58efd93b5de8",
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72053596,
+              -38.62763427
+            ],
+            [
+              145.72050914,
+              -38.62748863
+            ],
+            [
+              145.72060034,
+              -38.62746977
+            ],
+            [
+              145.72062582,
+              -38.62754626
+            ],
+            [
+              145.72063789,
+              -38.62755044
+            ],
+            [
+              145.72065532,
+              -38.62760597
+            ],
+            [
+              145.72062447,
+              -38.6276133
+            ],
+            [
+              145.72053596,
+              -38.62763427
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "westCottage",
+        "outline_id": null,
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.71990967,
+              -38.62779352
+            ],
+            [
+              145.71990264,
+              -38.62779471
+            ],
+            [
+              145.71990113,
+              -38.62779045
+            ],
+            [
+              145.71990046,
+              -38.62778953
+            ],
+            [
+              145.71989949,
+              -38.6277888
+            ],
+            [
+              145.71989828,
+              -38.62778833
+            ],
+            [
+              145.71989606,
+              -38.62778819
+            ],
+            [
+              145.71985603,
+              -38.62779689
+            ],
+            [
+              145.71985461,
+              -38.62779776
+            ],
+            [
+              145.7198536,
+              -38.62779933
+            ],
+            [
+              145.71985356,
+              -38.62780073
+            ],
+            [
+              145.7198543,
+              -38.62780291
+            ],
+            [
+              145.71980373,
+              -38.62781133
+            ],
+            [
+              145.71978226,
+              -38.62769817
+            ],
+            [
+              145.71989224,
+              -38.62768665
+            ],
+            [
+              145.71991906,
+              -38.6277778
+            ],
+            [
+              145.71990967,
+              -38.62779352
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "shelter",
+        "outline_id": null,
+        "parcel_pfi": "100400506",
+        "accuracy": "approximate exterior roof envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.71977153,
+              -38.62766674
+            ],
+            [
+              145.71984127,
+              -38.62765522
+            ],
+            [
+              145.7198815,
+              -38.6276877
+            ],
+            [
+              145.71979166,
+              -38.62770236
+            ],
+            [
+              145.71977153,
+              -38.62766674
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "west",
+        "accuracy": "conservative enclosed collision plane",
+        "parcel_pfi": "100400506"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72003159,
+              -38.62771494
+            ],
+            [
+              145.72000075,
+              -38.62761115
+            ],
+            [
+              145.720098,
+              -38.62759327
+            ],
+            [
+              145.72011433,
+              -38.62763704
+            ],
+            [
+              145.72013116,
+              -38.62769616
+            ],
+            [
+              145.72003159,
+              -38.62771494
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "innerWest",
+        "accuracy": "conservative enclosed collision plane",
+        "parcel_pfi": "100400506"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72017723,
+              -38.62769742
+            ],
+            [
+              145.7201557,
+              -38.62758528
+            ],
+            [
+              145.7202517,
+              -38.6275701
+            ],
+            [
+              145.72028517,
+              -38.62768216
+            ],
+            [
+              145.72017723,
+              -38.62769742
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "middle",
+        "accuracy": "conservative enclosed collision plane",
+        "parcel_pfi": "100400506"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72029874,
+              -38.62767888
+            ],
+            [
+              145.72027009,
+              -38.62756136
+            ],
+            [
+              145.72030073,
+              -38.62755737
+            ],
+            [
+              145.72030073,
+              -38.6275508
+            ],
+            [
+              145.72034667,
+              -38.627543
+            ],
+            [
+              145.72037684,
+              -38.62766083
+            ],
+            [
+              145.72029874,
+              -38.62767888
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "innerEast",
+        "accuracy": "conservative enclosed collision plane",
+        "parcel_pfi": "100400506"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72043303,
+              -38.6276529
+            ],
+            [
+              145.72040667,
+              -38.62753587
+            ],
+            [
+              145.72049267,
+              -38.62752084
+            ],
+            [
+              145.72049936,
+              -38.62753575
+            ],
+            [
+              145.72053311,
+              -38.62763247
+            ],
+            [
+              145.72043303,
+              -38.6276529
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "east",
+        "accuracy": "conservative enclosed collision plane",
+        "parcel_pfi": "100400506"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72054325,
+              -38.62762529
+            ],
+            [
+              145.72051902,
+              -38.62749376
+            ],
+            [
+              145.72059403,
+              -38.62747825
+            ],
+            [
+              145.72061834,
+              -38.62755125
+            ],
+            [
+              145.72063034,
+              -38.62755541
+            ],
+            [
+              145.72064473,
+              -38.62760124
+            ],
+            [
+              145.72062192,
+              -38.62760667
+            ],
+            [
+              145.72054325,
+              -38.62762529
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "westCottage",
+        "accuracy": "conservative enclosed collision plane",
+        "parcel_pfi": "100400506"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.71984583,
+              -38.62779807
+            ],
+            [
+              145.71981023,
+              -38.62780398
+            ],
+            [
+              145.71979115,
+              -38.62770342
+            ],
+            [
+              145.71988622,
+              -38.62769346
+            ],
+            [
+              145.71991084,
+              -38.62777711
+            ],
+            [
+              145.719906,
+              -38.62778521
+            ],
+            [
+              145.71990404,
+              -38.62778374
+            ],
+            [
+              145.71990042,
+              -38.62778231
+            ],
+            [
+              145.71989528,
+              -38.627782
+            ],
+            [
+              145.71985244,
+              -38.62779132
+            ],
+            [
+              145.71984842,
+              -38.62779378
+            ],
+            [
+              145.71984584,
+              -38.62779779
+            ],
+            [
+              145.71984583,
+              -38.62779807
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "81A Wonthaggi Road",
+        "role": "gateCrossover",
+        "accuracy": "conservative observed paved gate tie clipped against native carriageway"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.71981818,
+              -38.62761826
+            ],
+            [
+              145.71983528,
+              -38.62763926
+            ],
+            [
+              145.71983706,
+              -38.62763995
+            ],
+            [
+              145.71987317,
+              -38.62762186
+            ],
+            [
+              145.71985363,
+              -38.62759788
+            ],
+            [
+              145.71983425,
+              -38.6275797
+            ],
+            [
+              145.71982012,
+              -38.62755762
+            ],
+            [
+              145.71981814,
+              -38.6275526
+            ],
+            [
+              145.71977529,
+              -38.62756038
+            ],
+            [
+              145.71977928,
+              -38.62757051
+            ],
+            [
+              145.71979733,
+              -38.62759872
+            ],
+            [
+              145.71981818,
+              -38.62761826
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
