@@ -3749,3 +3749,16 @@ low, round the middle of the view, none from above 150 m) gets a dot on the line
 modules work out what and where a few times a second (`tagsNow`, handed to `ctx.tags.set`), and `townServices` keeps each label on
 its spot every frame (`tags.update`, a camera matched to the model's). The labels can't be touched (`pointer-events: none`) and
 nothing listens for anything, so the sticks are untouched. There's no gas in Moorooka: its gas mains aren't published.
+
+## Settings: Usage, who visited and for how long (2 December 2026)
+
+Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each Explore visit (any town) posts a small note to a
+public ntfy.sh topic (`explore-3dmodels-usage-v6q3p`, no account): the player name (or none), town, phone or computer, whether
+it's the installed app, the seconds the page was showing, a random id for the visit and one for the browser (`an-uid`), and the
+version. No address, no location; Settings, Privacy says so. A visit counts from 15 seconds showing; its note goes when the page
+is hidden or closed and every five minutes while it's open (`townUsage` in app.html, started in `townModelOn`, stopped in
+`townModelOff`). ntfy keeps notes 12 hours, so `.github/workflows/usage.yml` runs every hour (at 23 past) and
+`tools/usage/usage.py` files them in `usage/visits.json` on the `usage` branch (one commit, never main, so it never publishes),
+each visit once with its longest time, kept 400 days. Settings, Usage (Ash only) reads that file and the last 12 hours from ntfy:
+today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
+Anyone who knows the topic could read the notes, so nothing private goes in them.

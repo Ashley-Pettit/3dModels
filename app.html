@@ -1962,6 +1962,11 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
 .bs-me .bs-me-go[hidden] { display: none; }
 .bs-me-mem { margin: 0; font: 600 0.78rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.8); }
+/* Settings, Usage (Ash only): who visited and for how long */
+.bs-me-usebox { display: grid; gap: 6px; }
+.bs-me-uselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.bs-me-uselist li { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font: 500 0.78rem/1.3 var(--ui); color: rgba(255, 255, 255, 0.85); }
+.bs-me-uselist b { display: block; font-weight: 700; color: #fff; }
 .bs-me-new summary { min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.84rem/1.2 var(--ui); cursor: pointer; }
 .bs-me-new[open] summary { margin-bottom: 6px; }
 .bs-me-newi { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #fff; font: 650 0.8rem/1.25 var(--ui); cursor: pointer; }
@@ -11188,6 +11193,7 @@ const handle = async (m, post) => {
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
+    try { T.usage = townUsage(cfg.place); } catch {}  // (this visit, for Ash's usage stats: see townUsage)
     // Two seeded trees stand within the principal house at 14 Lavender Place.
     if (inv) for (const [lat, lon] of [
       [-38.63481999, 145.70529344],
@@ -25698,7 +25704,7 @@ const handle = async (m, post) => {
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
       const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, and how long it was open. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
@@ -25715,7 +25721,32 @@ const handle = async (m, post) => {
         for (const g of A.gold) sec.append(btn(g, "bs-me-go"));
         if (A.news.length) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `New to check (${A.news.length})`)); for (const q of A.news) { const b = btn(q, "bs-me-newi"); b.append(el("small", "", q.what)); d.append(b); } sec.append(d); }
         return sec; };
-      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), you, st, ht, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      // Usage (Ash only; Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): read when Settings opens
+      const usageSec = () => { const sec = el("div", "bs-me-sec bs-me-usage"), body = el("div", "bs-me-usebox"); sec.append(el("span", "bs-me-lbl", "Usage (just you)"), body);
+        body.append(el("p", "bs-me-mem", "Loading the visits…"));
+        usageLoad().then(vs => {
+          const day = new Date(); day.setHours(0, 0, 0, 0); const today = day.getTime() / 1000, week = Date.now() / 1000 - 7 * 86400, yday = today - 86400;
+          const TOWN = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }, who = v => v.n || "Guest " + String(v.u || v.i).slice(0, 4), key = v => v.u || v.n || v.i;
+          const span = t => t < 60 ? t + " s" : t < 3600 ? Math.round(t / 60) + " min" : (t / 3600).toFixed(1).replace(/\.0$/, "") + " h";
+          const when = s => { const d = new Date(s * 1000), t = d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "").toLowerCase();
+            return (s >= today ? "Today" : s >= yday ? "Yesterday" : d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })) + " " + t; };
+          const sum = list => { const n = new Set(list.map(key)).size; return `${n} ${n === 1 ? "person" : "people"}, ${list.length} visit${list.length === 1 ? "" : "s"}, ${span(list.reduce((t, v) => t + v.d, 0))}`; };
+          const towns = list => { const c = {}; for (const v of list) c[TOWN[v.p] || "?"] = (c[TOWN[v.p] || "?"] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} ${n}`).join(", "); };
+          const ul = rows => { const u = el("ul", "bs-me-uselist"); for (const [b, t] of rows) { const li = el("li"); li.append(el("b", "", b), el("span", "", t)); u.append(li); } return u; };
+          const tday = vs.filter(v => v.s >= today), wk = vs.filter(v => v.s >= week);
+          if (!vs.length) { body.replaceChildren(el("p", "bs-me-mem", "No visits counted yet. They show here within a minute or two of someone using the app.")); return; }
+          const people = new Map(); for (const v of wk) { const k = key(v), p = people.get(k) || { name: who(v), n: 0, d: 0, last: 0, towns: new Set() }; p.n++; p.d += v.d; p.last = Math.max(p.last, v.s); p.towns.add(TOWN[v.p] || "?"); people.set(k, p); }
+          body.replaceChildren(
+            el("p", "bs-me-mem", `Today: ${sum(tday)}${tday.length ? " (" + towns(tday) + ")" : ""}.`),
+            el("p", "bs-me-mem", `Last 7 days: ${sum(wk)}${wk.length ? " (" + towns(wk) + ")" : ""}.`),
+            el("p", "bs-me-mem", `Since ${new Date(vs[vs.length - 1].s * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}: ${sum(vs)}.`),
+            el("span", "bs-me-lbl", "Who, last 7 days"),
+            ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
+            el("span", "bs-me-lbl", "Latest visits"),
+            ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
+        }).catch(() => body.replaceChildren(el("p", "bs-me-mem", "Couldn't load the visits. Check your connection, then open Settings again.")));
+        return sec; };
+      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), you, st, ht, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? [usageSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
@@ -32971,7 +33002,7 @@ const handle = async (m, post) => {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
@@ -33277,6 +33308,38 @@ const handle = async (m, post) => {
   // me admin": each town's app keeps its own news name, but the player name is the same in all of them)
   // Ash: the player name decides when one is set (Ash, 15 November 2026: "my name is Ben so I shouldn't have admin but I can see go to
   // golden helicopter": the news app's own name was still Ash), otherwise the news app's name. Read once a second at most.
+  // ---- Usage: who visits Explore and for how long (Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"). Each
+  // visit posts a small note to a public ntfy.sh topic (no account; ntfy keeps it 12 hours): its player name (or none), town, phone or
+  // computer, whether it's the installed app, the seconds the page was showing, a random id for the visit and one for this browser,
+  // and the version. No address, no location. An hourly job (tools/usage/usage.py) files them on the `usage` branch; Ash reads them in
+  // Settings. A visit counts from 15 seconds showing; its note goes when it's hidden or closed, and every five minutes while open.
+  // Nothing here listens for touches. ----
+  const USAGE_NTFY = "https://ntfy.sh/explore-3dmodels-usage-v6q3p", USAGE_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/usage/usage/visits.json";
+  function townUsage(place) {
+    let uid = ""; try { uid = localStorage.getItem("an-uid") || ""; if (!/^[a-z0-9]{4,12}$/.test(uid)) { uid = Math.random().toString(36).slice(2, 10); localStorage.setItem("an-uid", uid); } } catch {}
+    const id = Math.random().toString(36).slice(2, 12), start = Math.round(Date.now() / 1000), phone = matchMedia("(pointer: coarse)").matches,
+      app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
+    const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
+    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}
+      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
+      try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
+      fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
+    const vis = () => { if (document.hidden) { if (shown) { spent += performance.now() - shown; shown = 0; } send(); } else if (!shown) shown = performance.now(); };
+    document.addEventListener("visibilitychange", vis); addEventListener("pagehide", send);
+    const timer = setInterval(() => { if (!document.hidden) send(); }, 5 * 60000);
+    return { stop() { if (dead) return; dead = true; if (shown) { spent += performance.now() - shown; shown = 0; } send(); clearInterval(timer);
+      document.removeEventListener("visibilitychange", vis); removeEventListener("pagehide", send); } };
+  }
+  // the visits so far: the kept file (to the last hour) and the last 12 hours from ntfy, the same visit once with its longest time
+  async function usageLoad() {
+    const all = new Map(), add = v => { if (v && v.i && v.d > 0 && (!all.has(v.i) || v.d >= all.get(v.i).d)) all.set(v.i, v); };
+    const [kept, live] = await Promise.allSettled([fetch(USAGE_FILE + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { v: [] }),
+      fetch(USAGE_NTFY + "/json?poll=1&since=12h", { cache: "no-store" }).then(r => r.ok ? r.text() : "")]);
+    if (kept.status === "fulfilled") for (const v of kept.value?.v || []) add(v);
+    if (live.status === "fulfilled") for (const line of live.value.split("\n")) { try { const ev = JSON.parse(line); if (ev.event !== "message") continue; const b = JSON.parse(ev.message); if (b?.k === "v") add(b); } catch {} }
+    if (kept.status !== "fulfilled" && live.status !== "fulfilled") throw new Error("usage: nothing loaded");
+    return [...all.values()].sort((a, b) => b.s - a.s); }
   function isAsh() { const now = Date.now();
     if (now - (isAsh.at || 0) > 1000) { isAsh.at = now; let p = ""; try { p = (localStorage.getItem("an-player") || "").trim(); } catch {}
       isAsh.v = p ? /^ash(ley)?$/i.test(p) : /^ash(ley)?$/i.test((S.name || "").trim()); }
