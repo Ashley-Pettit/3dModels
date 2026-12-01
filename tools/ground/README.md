@@ -94,3 +94,9 @@ fence is cut to suit.
    `python3 lamps_fix.py town.json surface/ <spots.json> --write`: a pole on or within 0.35 m of paving, or on the street,
    moves along the kerb (up to 8 m) and across the verge (0.5 to 4.5 m out) to the nearest clear spot, not in a building;
    on a paved shopfront verge it stands 0.6 m behind the kerb. Written to `town.json` as `lampFix`.
+
+## Moorooka: half-chain streets at their real width (1 December 2026)
+
+`python3 narrow_streets.py <repo> <parcels.geojson> --write`: local streets that crowd a narrow road reserve (about 10 m, property line
+to property line) drawn at the reserve less 4 m and moved to its middle where they are off it; the ground plan, footpath offsets and
+parked cars to suit. The rules are at the top of the file. Then `off_roads.py` for any tree or fence the moved streets reach.

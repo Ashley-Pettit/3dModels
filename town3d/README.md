@@ -3554,3 +3554,32 @@ side, which matches the ground plan's asphalt: checked across Hansen Street, whe
 
 Not done: about 30 buildings stand partly in a carriageway, mostly where a street is drawn wider than its reserve (Hansen, Vale and
 Carson Streets) or at a dead end's turning head. The right fix is the streets' widths and the ground plan, not moving the houses.
+
+## Moorooka: the half-chain streets at their real width (1 December 2026)
+
+Ash: "Keep adding detail to moorooka following prev rules" (fences and buildings too close to roads, from 1 December). The
+buildings left standing in a carriageway last time were mostly on streets drawn as wide as their whole road reserve.
+
+Many of Moorooka's older streets sit in a half-chain reserve, about 10 m from property line to property line. `suburb_streets.py`
+never drew a local street narrower than 7.2 m and the designed square measured some at 10 m, so on those streets the asphalt took
+the whole reserve (Hansen Street at 9.8 m in a 10.1 m reserve) or, where the centre line sits off the reserve's middle (Carson
+Street, 3.5 m), ran into the lots. The satellite view (Hansen, Percy, Carson Streets) and Street View (17 Vale Street, 33 Hansen
+Street) show about 6 m of road, a verge of about 2 m each side, no centre line, and a footpath on some.
+
+`tools/ground/narrow_streets.py <repo> parcels.geojson --write` (about a minute; run once, a second run finds nothing) measures the
+lots each side every 4 m along every local street and fits 33 of them (Albemarle Street, Baldock Street, Biarra Street, Cam Lane, Carson Street, Caskey Street, Coin Street, Ellen Street, Engineering Street, Forest Street, Giardini Lane, Hansen Street, Horatio Street, Kiltie Street, Percy Street, Pitt Street, Radburn Lane, Tiverton Street, Vale Street, Wall Street, Wharton Street, and two unnamed lanes):
+
+- the road is the reserve less 4 m (a 2 m verge each side), a lane the reserve less 1 m, never wider than it was;
+- on half-chain streets and lanes whose centre line is more than 0.5 m off the reserve's middle, the line moves there, gently
+  (taken over 60 m, smoothed over 40 m) and tapering to where it was over 12 m at a junction: Albemarle Street, Cam Lane, Carson Street, Caskey Street, Coin Street, Ellen Street, Engineering Street, Hansen Street, Horatio Street, Kiltie Street, Percy Street, Radburn Lane, Tiverton Street, Vale Street;
+- the ground plan: asphalt left outside the new road becomes lawn, or concrete where a driveway, a yard or an apron is just
+  past the old kerb or where the street has a footpath on that side (the footpath brought in to fit the verge), and the corners
+  where it meets another street keep a 3 m curve of asphalt; 9567 m2 changed, 783 m2 laid;
+- 40 parked cars moved to the new kerb, and 11 taken off a street under 7 m where both sides had them (the side with more keeps its cars);
+- not counted: a side whose nearest lot is over 4000 m2 (a railway corridor, a park, a school) or that faces another street first
+  (a service road beside a main road), so Fairlie Terrace under the railway, Tennessee Avenue by the park and Unwin Street beside
+  Ipswich Road are left as they were.
+
+At their new width these streets are drawn without a centre line, as Street View shows them. `tools/ground/off_roads.py`
+afterwards found no tree or fence the moved streets reach. Buildings standing in a carriageway went from 46 to 38: what is left
+is mostly a footprint that pokes into its street's reserve (an awning, a lean-to), not a street that is too wide.
