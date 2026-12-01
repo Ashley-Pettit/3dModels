@@ -11267,6 +11267,9 @@ const handle = async (m, post) => {
       [-38.627782237, 145.744849779],
       [-38.627680894, 145.744189406],
     ]) clearLatLon.push({ lat, lon, r: 0.25 });
+    if (inv) clearLatLon.push({ lat: -38.634977632, lon: 145.726505765, r: .16 }); // Scarborough Street church: superseded shell 1487.
+    if (inv) clearLatLon.push({ lat: -38.634982137, lon: 145.726307653, r: .16 }); // Scarborough Street church: superseded shell 1490.
+    if (inv) clearLatLon.push({ lat: -38.635094740, lon: 145.726241616, r: .16 }); // Scarborough Street church: superseded shell 1491.
     // Broadbeach clubhouse replaces three overlapping generated shells and hides six trunks within its footprint.
     if (inv) for (const [lat, lon] of [
       [-38.632685015, 145.745912119],
@@ -11481,6 +11484,7 @@ const handle = async (m, post) => {
           if (buildings) {
             const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
             grid.addTown(buildings, m.parkedCarBlockers());
+            if (m.addParts) invScarboroughChurch(T, m, BS.B.THREE);
             // The odd parked car the model stood in a pole, a sign or a wall (8 of Inverloch's 1,593, round the town centre): moved
             // to the nearest clear spot, along its bay first and then out a little sideways, so it can be driven away (Ash, 28 November
             // 2026: "Some of the Inverloch parked cars are locked inside poles and can't move when I get in to drive")
@@ -20512,6 +20516,111 @@ const handle = async (m, post) => {
   }
 
   // 14 Lavender Place. Keep the detached garage and uncertain rear cover out of the wall ring.
+  // The church and its attached west hall at 16–18 Scarborough Street.
+  function invScarboroughChurch(town, model, THREE) {
+    const [originX, originZ] = [-314.7872,-212.3549];
+    const envelope = [[-13.6224,2.1272],[-14.2604,7.4263],[9.4849,10.2614],[11.7515,-8.5656],[-7.8496,-10.9059],[-9.4782,2.622]];
+    const naveWalls = [[-5.5062,8.4715],[9.4849,10.2614],[11.7515,-8.5656],[-3.1386,-10.3434]], hallWalls = [[-3.1386,-10.3434],[-7.8496,-10.9059],[-9.4782,2.622],[-13.6224,2.1272],[-14.2604,7.4263],[-5.5062,8.4715]];
+    const [westSouth, eastSouth, eastNorth, westNorth] = [[-5.5911,9.1462],[10.0789,11.0171],[12.5079,-9.1601],[-3.0537,-11.0181]];
+    const [ridgeNorth, ridgeSouth] = [[4.5228,-10.1135],[1.209,9.9581]];
+    const hallFaces = [[[-15.0169,8.0208],[-10.0721,1.8663],[-14.2164,1.3715]],[[-15.0169,8.0208],[-5.5911,9.1462],[-10.0721,1.8663]],[[-5.5911,9.1462],[-3.0537,-11.0181],[-10.0721,1.8663]],[[-3.0537,-11.0181],[-8.4435,-11.6617],[-10.0721,1.8663]]];
+    const canopy = [[0.3698,-10.6094],[6.7501,-9.8476],[6.9339,-11.3867],[0.5536,-12.1484]];
+    const world = ([x,z]) => [originX+x,originZ+z];
+    const grade = point => model.groundAt(...world(point));
+    const floor = Math.max(...envelope.map(grade)) + .06;
+    const eave = floor + 3.36, apex = eave + 1.33;
+    const clay = new THREE.Color(0xaf9d82), base = new THREE.Color(0x7e6b58);
+    const cream = new THREE.Color(0xcabfa3), trim = new THREE.Color(0xaeb7b5);
+    const glass = new THREE.Color(0x536065), clerestory = new THREE.Color(0x394348);
+    const roofMetal = new THREE.Color(0xb7b9b4), weatheredRoof = new THREE.Color(0xa4998b);
+    const hallMetal = new THREE.Color(0xb9bfbe), beam = new THREE.Color(0x85918f);
+    const vertices=[], colours=[];
+    const at = ([x,z],y) => [x,y,z];
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const triangle = (a,b,c,colour) => {
+      vertices.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colours.push(colour.r,colour.g,colour.b);
+    };
+    const quad = (a,b,c,d,colour) => { triangle(a,b,c,colour); triangle(a,c,d,colour); };
+    const hallTop = ([x,z]) => {
+      const t = (z-westNorth[1])/(westSouth[1]-westNorth[1]);
+      const joint = westNorth[0] + t*(westSouth[0]-westNorth[0]);
+      return eave - .14 - .037*Math.max(0,joint-x);
+    };
+    for (const [walls,top] of [[naveWalls,()=>eave],[hallWalls,hallTop]]) {
+      for (let i=0;i<walls.length;i++) {
+        const a=walls[i], b=walls[(i+1)%walls.length];
+        quad(at(a,grade(a)-.10),at(b,grade(b)-.10),at(b,floor+.28),at(a,floor+.28),base);
+        quad(at(a,floor+.28),at(b,floor+.28),at(b,top(b)),at(a,top(a)),clay);
+      }
+    }
+    const roofStrips = (leftNorth,leftSouth,rightNorth,rightSouth,leftY,rightY,reverseWear) => {
+      const wear=[.22,.41,.17,.48,.30,.19,.46,.24];
+      for(let i=0;i<wear.length;i++) {
+        const start=i/wear.length,end=(i+1)/wear.length;
+        const a=at(mix(leftNorth,leftSouth,start),leftY), b=at(mix(leftNorth,leftSouth,end),leftY);
+        const c=at(mix(rightNorth,rightSouth,end),rightY), d=at(mix(rightNorth,rightSouth,start),rightY);
+        quad(a,b,c,d,roofMetal.clone().lerp(weatheredRoof,wear[reverseWear?wear.length-i-1:i]));
+      }
+    };
+    roofStrips(westNorth,westSouth,ridgeNorth,ridgeSouth,eave,apex,false);
+    roofStrips(ridgeNorth,ridgeSouth,eastNorth,eastSouth,apex,eave,true);
+    triangle(at(westNorth,eave),at(ridgeNorth,apex),at(eastNorth,eave),cream);
+    triangle(at(eastSouth,eave),at(ridgeSouth,apex),at(westSouth,eave),cream);
+    quad(at(westNorth,eave-.08),at(eastNorth,eave-.08),at(eastSouth,eave-.08),at(westSouth,eave-.08),beam);
+    const rim = [westSouth,eastSouth,eastNorth,westNorth];
+    for (let i=0;i<rim.length;i++) {
+      const a=rim[i], b=rim[(i+1)%rim.length];
+      quad(at(a,eave-.09),at(b,eave-.09),at(b,eave+.01),at(a,eave+.01),trim);
+    }
+    for (const [a,b,c] of hallFaces) {
+      triangle(at(a,hallTop(a)),at(b,hallTop(b)),at(c,hallTop(c)),hallMetal);
+      triangle(at(a,hallTop(a)-.085),at(c,hallTop(c)-.085),at(b,hallTop(b)-.085),beam);
+    }
+
+    const pane = (line,start,end,bottom,hi,push,colour) => {
+      const [a,b]=line, dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+      const face = (t,y) => {
+        const [x,z]=mix(a,b,t);
+        return [x+push*dz/length,y,z-push*dx/length];
+      };
+      quad(face(start,bottom),face(start,hi(start)),face(end,hi(end)),face(end,bottom),colour);
+    };
+    const naveFront = [[-3.1386,-10.3434],[11.7515,-8.5656]], hallFront = [[-7.8496,-10.9059],[-3.1386,-10.3434]];
+    for (const [line,ranges,top] of [[naveFront,[[.14,.27],[.28,.46],[.47,.65],[.67,.86]],floor+2.45],
+                                      [hallFront,[[.13,.36],[.38,.60],[.62,.86]],floor+2.42]]) {
+      for (const [left,right] of ranges) {
+        pane(line,left,right,floor+.14,()=>top,.025,trim);
+        pane(line,left+.009,right-.009,floor+.20,()=>top-.06,.049,glass);
+        const middle=(left+right)/2;
+        pane(line,middle-.004,middle+.004,floor+.20,()=>top-.06,.075,cream);
+        pane(line,left+.009,right-.009,floor+1.17,()=>floor+1.215,.075,trim);
+      }
+    }
+    const gableSpan=Math.hypot(eastNorth[0]-westNorth[0],eastNorth[1]-westNorth[1]);
+    const peak=Math.hypot(ridgeNorth[0]-westNorth[0],ridgeNorth[1]-westNorth[1])/gableSpan;
+    const clerestoryTop = t => eave + .84*(t<peak?t/peak:(1-t)/(1-peak));
+    for (const [left,right] of [[.16,.235],[.25,.34],[.355,.475],[.493,.61],[.63,.71],[.73,.81]]) {
+      pane([westNorth,eastNorth],left,right,eave+.09,clerestoryTop,.032,clerestory);
+    }
+    const [a,b,c,d]=canopy, shelter=floor+2.83;
+    quad(at(a,shelter+.08),at(b,shelter+.08),at(c,shelter),at(d,shelter),roofMetal);
+    quad(at(a,shelter-.04),at(d,shelter-.12),at(c,shelter-.12),at(b,shelter-.04),beam);
+    quad(at(d,shelter-.12),at(d,shelter),at(c,shelter),at(c,shelter-.12),trim);
+
+    const [crossX,crossZ]=mix(ridgeNorth,ridgeSouth,.035);
+    const accent = new THREE.Color(0xd7dcda);
+    quad([crossX-.04,apex-.03,crossZ],[crossX-.04,apex+.88,crossZ],
+      [crossX+.04,apex+.88,crossZ],[crossX+.04,apex-.03,crossZ],accent);
+    quad([crossX-.24,apex+.54,crossZ],[crossX-.24,apex+.61,crossZ],
+      [crossX+.24,apex+.61,crossZ],[crossX+.24,apex+.54,crossZ],accent);
+
+    model.addParts([{positions:new Float32Array(vertices),colors:new Float32Array(colours),roughness:.91,
+      matrix:new THREE.Matrix4().makeTranslation(originX,0,originZ).elements}]);
+    const collision = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    collision.polygon(envelope.map(world));
+  }
+
   function invLavenderPlace14(T, model, THREE) {
     const walls = [[-2159.3,-226.8],[-2147.8,-225.4],[-2146.2,-235.8],
       [-2145,-235.7],[-2143.4,-242.9],[-2157.1,-245]];
