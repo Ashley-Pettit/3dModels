@@ -11183,6 +11183,7 @@ const handle = async (m, post) => {
     // 2 Hobson Place: clear the two seeded trunks within the observed house wings.
     if (inv) clearLatLon.push({ lat: -38.63495511, lon: 145.70650221, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63495736, lon: 145.70659695, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.644382318, lon: 145.708308182, r: 0.16 }); // 68-70 Ripple Drive: clear seeded tree 42235 from the western house.
     if (inv) clearLatLon.push({ lat: -38.64453095, lon: 145.69902276, r: 0.16 }); // 29 Paperbark Place: retire seeded slot 2705.
     // 3 Miriam Court replaces the seeded tree that stood inside the main roof.
     if (inv) for (const [lat, lon] of [
@@ -11516,6 +11517,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
+        if (inv && m.addParts) invRippleDrive68West(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue113115(T, m, BS.B.THREE);
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
@@ -20908,6 +20910,43 @@ const handle = async (m, post) => {
   }
 
   // 6 Ceres Place. The upper level opens onto the covered street-side balcony.
+  function invRippleDrive68West(T, model, THREE) {
+    const [originX,originZ] = [-1886,819];
+    const walls = [[-1884.057,805.306],[-1893.967,807.624],[-1889.143,828.067],[-1886.045,827.343],[-1884.433,834.175],[-1877.621,832.581]];
+    const roofEaves = [[-1883.699,804.729,0.0],[-1894.544,807.267,0.0],[-1889.5,828.644,0],[-1889.474,828.638,0.0102],[-1886.402,827.919,0.008],[-1884.79,834.751,0.0],[-1877.043,832.939,0]];
+    const roofFaces = [[[-1894.544,807.267,0.0],[-1894.544,807.267,0],[-1883.72,804.734,0.0078]],[[-1894.544,807.267,0.0],[-1883.72,804.734,0.0078],[-1887.845,811.408,2.0605]],[[-1885.353,821.972,2.0605],[-1887.845,811.408,2.0605],[-1880.861,816.76,0.0]],[[-1885.353,821.972,2.0605],[-1880.861,816.76,0.0],[-1883.439,823.155,1.4718]],[[-1883.439,823.155,1.4718],[-1880.861,816.76,0.0],[-1878.654,826.113,0.0]],[[-1883.699,804.729,0.0],[-1880.861,816.76,0.0],[-1887.845,811.408,2.0605]],[[-1883.699,804.729,0.0],[-1887.845,811.408,2.0605],[-1883.72,804.734,0.0078]],[[-1889.474,828.638,0.0102],[-1885.353,821.972,2.0605],[-1886.402,827.919,0.008]],[[-1886.397,827.94,0.0],[-1886.402,827.919,0.008],[-1883.439,823.155,1.4718]],[[-1883.439,823.155,1.4718],[-1886.402,827.919,0.008],[-1885.353,821.972,2.0605]],[[-1889.5,828.644,0],[-1894.544,807.267,0.0],[-1887.845,811.408,2.0605]],[[-1889.5,828.644,0],[-1887.845,811.408,2.0605],[-1885.353,821.972,2.0605]],[[-1889.5,828.644,0],[-1885.353,821.972,2.0605],[-1889.474,828.638,0.0102]],[[-1881.828,829.981,1.4718],[-1883.439,823.155,1.4718],[-1878.654,826.113,0.0]],[[-1881.828,829.981,1.4718],[-1878.654,826.113,0.0],[-1877.043,832.939,0]],[[-1884.775,834.748,0.0056],[-1881.828,829.981,1.4718],[-1877.043,832.939,0]],[[-1884.79,834.751,0.0],[-1886.397,827.94,0.0],[-1884.775,834.748,0.0056]],[[-1884.775,834.748,0.0056],[-1886.397,827.94,0.0],[-1881.828,829.981,1.4718]],[[-1881.828,829.981,1.4718],[-1886.397,827.94,0.0],[-1883.439,823.155,1.4718]],[[-1885.353,821.972,0.8831],[-1883.439,823.155,1.4718],[-1883.439,823.155,1.4718]],[[-1886.397,827.94,0.0],[-1883.439,823.155,1.4718],[-1883.439,823.155,1.4718]]];
+    const solarFaces = [[[-1880.815,824.777,0.6986],[-1881.082,823.645,0.6986],[-1880.002,823.39,0.2879]],[[-1880.815,824.777,0.6986],[-1880.002,823.39,0.2879],[-1879.721,824.577,0.2879]],[[-1880.815,824.777,0.6986],[-1879.721,824.577,0.2879],[-1880.747,824.819,0.6778]],[[-1880.802,824.832,0.6986],[-1880.815,824.777,0.6986],[-1880.747,824.819,0.6778]],[[-1880.591,824.916,0.6297],[-1879.692,824.704,0.2879],[-1879.479,825.603,0.2879]],[[-1880.492,826.146,0.6986],[-1880.772,824.959,0.6986],[-1880.591,824.916,0.6297]],[[-1880.492,826.146,0.6986],[-1880.591,824.916,0.6297],[-1879.479,825.603,0.2879]],[[-1880.492,826.146,0.6986],[-1879.479,825.603,0.2879],[-1879.411,825.891,0.2879]],[[-1880.182,827.46,0.6986],[-1880.462,826.273,0.6986],[-1879.382,826.018,0.2879]],[[-1880.182,827.46,0.6986],[-1879.382,826.018,0.2879],[-1879.101,827.205,0.2879]],[[-1879.872,828.774,0.6986],[-1880.152,827.586,0.6986],[-1879.071,827.332,0.2879]],[[-1879.872,828.774,0.6986],[-1879.071,827.332,0.2879],[-1878.791,828.519,0.2879]],[[-1879.562,830.088,0.6986],[-1879.842,828.9,0.6986],[-1878.761,828.645,0.2879]],[[-1879.562,830.088,0.6986],[-1878.761,828.645,0.2879],[-1878.481,829.833,0.2879]]];
+    const positions = [], colors = [];
+    const siding = new THREE.Color(0xb5aea1);
+    const fascia = new THREE.Color(0xbbb9b0);
+    const roof = new THREE.Color(0x9e9f9d);
+    const solar = new THREE.Color(0x464e58);
+    const ground = ([x,z]) => model.groundAt(x,z);
+    const eave = Math.max(...walls.map(ground)) + 2.93;
+    const point = ([x,z],y) => [x-originX,y,z-originZ];
+    const triangle = (a,b,c,color) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,color) => {
+      triangle(a,b,c,color);
+      triangle(a,c,d,color);
+    };
+    walls.forEach((a,i) => {
+      const b = walls[(i+1)%walls.length];
+      quad(point(a,ground(a)-.08),point(b,ground(b)-.08),point(b,eave+.17),point(a,eave+.17),siding);
+    });
+    roofFaces.forEach(face => triangle(...face.map(p => point(p,eave+p[2])),roof));
+    roofEaves.forEach((a,i) => {
+      const b = roofEaves[(i+1)%roofEaves.length];
+      quad(point(a,eave+a[2]-.13),point(b,eave+b[2]-.13),point(b,eave+b[2]),point(a,eave+a[2]),fascia);
+    });
+    solarFaces.forEach(face => triangle(...face.map(p => point(p,eave+p[2])),solar));
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(originX,0,originZ).elements, roughness:.9, doubleSide:true }]);
+    (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls);
+  }
+
   function invCeresPlace6(T, model, THREE) {
     const origin = [-2367,592.60], angle = 3.59 * Math.PI / 180;
     const walls = [[-1.76,-3.02],[-1.76,-3.83],[-9.16,-3.83],[-9.16,3.62],[7.2,3.62],[7.2,-3.02]];
