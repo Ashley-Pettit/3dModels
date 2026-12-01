@@ -11097,6 +11097,9 @@ const handle = async (m, post) => {
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
+    // 36 and 38 Ripple Drive. Retire the shared displaced house and the trunk on the witnessed concrete.
+    if (inv) clearLatLon.push({ lat: -38.644510686, lon: 145.705548971, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.644434115, lon: 145.705462835, r: 0.16 });
     // Two seeded trees stand within the principal house at 14 Lavender Place.
     if (inv) for (const [lat, lon] of [
       [-38.63481999, 145.70529344],
@@ -19256,6 +19259,7 @@ const handle = async (m, post) => {
     else if (W.invClock) { const [x, z] = m.fromLatLon(...townLL(D.c[0], D.c[1])), top = m.addPad({ x, z, radius: 2.7, color: [0.19, 0.3, 0.12], lift: 0.3 });
       const place = new THREE.Matrix4().makeTranslation(x - D.c[0], top - G0, z - D.c[1]);
       whole(W.invClock, place); if (W.invSpot) stop("the clock", W.invSpot, place, [x, z]); }
+    invRippleDrive36And38(T, m, THREE);
     // number 11 Norman Road: the house, garage, driveway, garden and everything in it
     const home = D.nr?.home;
     if (home && W.invHouse) { const [hx, hz, nx, nz] = home, ry = Math.atan2(nx, nz), half = 16.5, zBack = -17, zFront = 15.4, zc = (zBack + zFront) / 2;
@@ -32095,6 +32099,156 @@ const handle = async (m, post) => {
       },
     };
   }
+  // 36 and 38 Ripple Drive share one displaced stock shell across their separate titles.
+  function invRippleDrive36And38(town, model, THREE) {
+    const [x0,z0] = [-2133,839];
+    const eaves = {
+      main36: [[-11.845,-7.768],[-1.048,-8.323],[-0.438,6.33],[-11.235,6.996]],
+      garage36: [[-5.575,-10.322],[-1.309,-10.544],[-1.135,-4.438],[-5.401,-4.216]],
+      main38: [[2.348,-10.433],[8.008,-10.655],[8.443,4.665],[2.871,4.887]],
+      east38: [[7.398,-5.548],[14.19,-5.77],[14.364,-1.108],[7.572,-0.886]]
+    };
+    const walls = {
+      main36: [[-11.46,-7.418],[-1.402,-7.935],[-0.823,5.983],[-10.881,6.603]],
+      garage36: [[-5.288,-10.056],[-1.581,-10.249],[-1.422,-4.704],[-5.13,-4.511]],
+      main38: [[3.208,4.523],[2.768,-8.387],[7.716,-8.59],[8.084,4.329]],
+      east38: [[7.709,-5.258],[13.901,-5.461],[14.053,-1.398],[7.861,-1.195]]
+    };
+    const aprons = [[[-1.396,-9.878],[-5.401,-9.544],[-5.248,-16.096],[-1.549,-16.41]],[[3.741,-11.876],[2.696,-14.762],[2.757,-16.775],[6.835,-17.121],[6.963,-14.762],[8.095,-12.431],[7.921,-9.322],[4.09,-9.211]]];
+    const porch = [[2.409,-10.355],[8.095,-10.599],[8.165,-8.679],[2.479,-8.446]];
+    const world = ([x,z]) => [x+x0,z+z0];
+    const grade = p => model.groundAt(...world(p));
+    const point = ([x,z],y) => [x,y,z];
+    const mix = ([x,z],[a,b],t) => [x+(a-x)*t,z+(b-z)*t];
+    const positions=[], colors=[], groundPositions=[], groundColors=[];
+    const [brick, pale, footing, trim, glass, shutter, roof, shade, tanConcrete, grayConcrete] =
+      [0x9b745d,0xd6d6ca,0x8b6652,0xe6e0d0,0x4a6064,0xa19b8d,0xd6d4c9,0xbcbdba,0xa9987c,0xa4a79f]
+        .map(hex => new THREE.Color(hex));
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const wall = (a,b,lower,top,tint) => quad(point(a,lower(a)),point(b,lower(b)),point(b,top),point(a,top),tint);
+    const shell = (ring,lower,top,tint) => ring.forEach((p,i) => wall(p,ring[(i+1)%ring.length],lower,top,tint));
+    const level = ring => Math.max(...ring.map(grade));
+    const slab = (ring,y,tint) => quad(...ring.map(p => point(p,y)),tint);
+    const hip = (ring,y,rise,tint) => {
+      const [a,b,c,d]=ring;
+      const north=mix(a,b,.5), south=mix(d,c,.5);
+      const forward=point(mix(north,south,.20),y+rise), back=point(mix(north,south,.79),y+rise);
+      tri(point(a,y),point(b,y),forward,roof);
+      quad(point(b,y),point(c,y),back,forward,tint);
+      tri(point(c,y),point(d,y),back,shade);
+      quad(point(d,y),point(a,y),forward,back,roof);
+      shell(ring,() => y-.075,y,trim);
+    };
+    const northEdge = ring => ring.reduce((edge,p,i) => {
+      const q=ring[(i+1)%ring.length], previous=ring[(edge+1)%ring.length];
+      return p[1]+q[1]<ring[edge][1]+previous[1]?i:edge;
+    },0);
+    const panel = (ring,left,right,low,high,tint,offset) => {
+      const edge=northEdge(ring), a=ring[edge], b=ring[(edge+1)%ring.length];
+      const dx=b[0]-a[0], dz=b[1]-a[1], n=offset/Math.hypot(dx,dz);
+      const place=f=>{const [x,z]=mix(a,b,f);return [x+dz*n,z-dx*n];};
+      wall(place(left),place(right),()=>low,high,tint);
+    };
+    const foot = p => grade(p)-.09;
+    const house36Floor=level(walls.main36)+.13;
+    const garage36Threshold=mix(walls.garage36[0],walls.garage36[1],.5);
+    const garage36Floor=grade(garage36Threshold)+.047;
+    const house38Floor=grade(mix(walls.main38[0],walls.main38[2],.5))+.49;
+    const eastFloor=level(walls.east38)+.12;
+    shell(walls.main36,foot,house36Floor+2.65,pale);
+    hip(eaves.main36,house36Floor+2.65,1.36,shade);
+    panel(walls.main36,.13,.43,house36Floor+.99,house36Floor+2.07,trim,.025);
+    panel(walls.main36,.15,.41,house36Floor+1.06,house36Floor+2.00,glass,.047);
+    shell(walls.garage36,foot,garage36Floor+2.41,brick);
+    hip(eaves.garage36,garage36Floor+2.41,.65,shade);
+    panel(walls.garage36,.077,.923,garage36Floor+.014,garage36Floor+2.17,footing,.022);
+    panel(walls.garage36,.095,.905,garage36Floor+.043,garage36Floor+2.132,shutter,.049);
+    for (const h of [.48,.89,1.30,1.71])
+      panel(walls.garage36,.102,.898,garage36Floor+h,garage36Floor+h+.017,trim,.059);
+
+    shell(walls.main38,foot,house38Floor,footing);
+    shell(walls.main38,() => house38Floor,house38Floor+2.40,pale);
+    hip(eaves.main38,house38Floor+2.40,1.04,shade);
+    shell(walls.east38,foot,eastFloor+2.56,pale);
+    hip(eaves.east38,eastFloor+2.56,.72,shade);
+    panel(walls.east38,.20,.61,eastFloor+.92,eastFloor+1.91,trim,.029);
+    panel(walls.east38,.22,.59,eastFloor+.99,eastFloor+1.84,glass,.043);
+    panel(walls.main38,.25,.83,house38Floor+.04,house38Floor+2.06,trim,.026);
+    panel(walls.main38,.28,.80,house38Floor+.11,house38Floor+2.01,glass,.046);
+    panel(walls.main38,.545,.559,house38Floor+.105,house38Floor+2.014,trim,.060);
+    // The 2020 front photograph shows a small upper level and an open covered entry.
+    const [a,b,c,d]=eaves.main38;
+    const upper=[mix(mix(a,d,.16),mix(b,c,.16),.12),mix(mix(a,d,.16),mix(b,c,.16),.84),
+      mix(mix(a,d,.50),mix(b,c,.50),.84),mix(mix(a,d,.50),mix(b,c,.50),.12)];
+    shell(upper,() => house38Floor+2.55,house38Floor+3.91,pale);
+    hip(upper,house38Floor+3.91,.58,shade);
+    for (const [left,right] of [[.19,.40],[.62,.81]]) {
+      panel(upper,left,right,house38Floor+3.08,house38Floor+3.65,trim,.025);
+      panel(upper,left+.018,right-.018,house38Floor+3.14,house38Floor+3.59,glass,.041);
+    }
+    const entryFloor=house38Floor-.074;
+    slab(porch,entryFloor,shutter);
+    shell(porch,foot,entryFloor,footing);
+    const [p,q,r,s] = porch;
+    quad(point(p,entryFloor+2.17),point(q,entryFloor+2.17),point(r,entryFloor+2.46),point(s,entryFloor+2.46),roof);
+    wall(p,q,() => entryFloor+2.09,entryFloor+2.17,trim);
+    const collision=town.invStatic ??= invCivicCollision((x,z) => [x,z],() => false);
+    for (const ring of Object.values(walls)) collision.polygon(ring.map(world));
+    for (const f of [.10,.91]) {
+      const [x,z]=mix(p,q,f);
+      const post=[[x-.052,z-.052],[x+.052,z-.052],[x+.052,z+.052],[x-.052,z+.052]];
+      shell(post,() => entryFloor,entryFloor+2.16,trim);
+      collision.polygon(post.map(world));
+    }
+    for (const [ring,tint] of [[aprons[0],tanConcrete],[aprons[1],grayConcrete]]) {
+      const points = ring.map(([x,z]) => new THREE.Vector2(x,z));
+      for (const face of THREE.ShapeUtils.triangulateShape(points,[])) {
+        for (const i of face) {
+          groundPositions.push(...point(ring[i],.023));
+          groundColors.push(tint.r,tint.g,tint.b);
+        }
+      }
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+    model.addParts([
+      { positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.91,doubleSide:true },
+      { positions:new Float32Array(groundPositions),colors:new Float32Array(groundColors),matrix,
+        onGround:true,roughness:.96,doubleSide:true },
+    ]);
+    const matte = new Image();
+    matte.onload = () => {
+      if (!town.on || town.model !== model) return;
+      const [left,top,width,depth]=[-2135.1069449,823.7336424,16.8728592,20.3241259];
+      const right=left+width, bottom=top+depth, y=.051;
+      model.addParts([{positions:new Float32Array([left,y,top,left,y,bottom,right,y,bottom,left,y,top,right,y,bottom,right,y,top]),
+        uvs:new Float32Array([0,1,0,0,1,0,0,1,1,0,1,1]),matrix:new THREE.Matrix4().elements,
+        onGround:true,map:matte,opacity:.999,roughness:.97}]);
+    };
+    matte.src = 'data:image/webp;base64,' +
+      "UklGRlwEAABXRUJQVlA4TE8EAAAvKwANEAHFbdtGkP2095846bFBRP8nALSTf64lW4fNAfgEjlAX0aFkCzZNJK4H" +
+      "bCNJatRIW+YfKSa8yEBR20Zy0HPt7nMQLINGkhTnSsGFn2H6PwG4UgHsn9U5eBXABg+AxiW7q1lNAOAnuBLvwJ0P" +
+      "/zMJeAHwAoQCCwCoAJUK+wCESgVAxUtIrm3bbZtzHoQlV5lzjrOc7TLUp4h/HSg8CMueS4pt27WVMQ85OkDD+3bI" +
+      "qY0bxKCB3jfzW7/ukhXZtmsrPfaV8bTwngByzn9Iy9EAVtByJ1RJsl037RyUxYxu1eP3cCMxo/e5+gFnfi9XQGJO" +
+      "T9FoAuAM/Me//PsUGzz9/TQuYaDx8GFRu9DF0weRwyUc0IiRdtrFtLWOS1hGI2AUrTN1S48fxHbf//8rDZBgSFZZ" +
+      "bNfNAEHxoE0lPfz5KHYSsMHU0UzJJoudZGDYaD0zEGDzx3d30cBkCI0Gg9lsQQMAFkyQkbHVw9ttBA0EJMYCfZhm" +
+      "Szc/3cQ29263YVKkEUmJSSRNLEd5YJM7t3tRSUlO0zAolIAIhsnY4Ma3F3H7x4uopGKGGVg3ylJ10ceBmjhn4bGr" +
+      "K1c/3o9eNiZpeX40myYHjDW3X91GwSUSbVK7wzK0Tf2HDrTP+lMW1sAn8qwnNQCrb7+6ixNSFQtyUs7DyJLoxQzq" +
+      "sBrM18l1IcQacP/VXRzqeVRBTssI4MhJqwIEaZvRdgIAHKsiFBwIJ3TgSCCtmBNlT5ihMa54sIhVlDgUTuiwEJRe" +
+      "gCkNKOfBQERiFQ5kSBwEUBCiBcRSDnwCkQ6lsAoBlAgOOgAL0hvlwJwlYbBYwOoIAggEIFUYrcCwJBRDIcDt7y9j" +
+      "VQRBEAQHKGmd7W8BWzIiERagEGCvjAAAgRC7CBgAAAIIsM8A/E3sg4HJYAABgNgFYIAYDCDATgXGwRBlhLELQQg3" +
+      "bjSiYicOppOdG8MQhX1oVavYQtRGCLEL4Kzly9mysbjJAdmHUUajAZwwwKYPP7wMxRAaDwphXOSBKBRoWIxI68GP" +
+      "FzEvloJJkglFEECg+rrX8arXcaykwBkDAEJplVxROxcHNZWcY+CgGEToWHVy2sIxD4KLRI2kz1yTwd2eRacQKbXT" +
+      "U5h/00AP0FACtFsuRYhjBgMQFKcJPVCHjkJJV7XzOAegIYYAYJjOMI5VJBQuMBw9dR7rSjolAUJgCAYRpGSohdRK" +
+      "tTlm6ACEwq4wREWnFgxlGByCyEgoWbuwCV/M+uffn+XYFCMCFkEBtZnQKSlRykEJGCC2s7MomTStU3rz522A454w" +
+      "QEBxaBLV0anwxBPqE8QABq3TqTpfJRPAhRURBKRhGI4JnZKC+jBfgMjQBKrWWtsBLraIxBjL48xP22E9UNGyqqHW" +
+      "gAYBIOWT/wWsLESCxfUzJnSDWih0wLu7j6H5fP+5gL4LzeI6BwPZhDpYW1rbGovNE2Bsguzq2/2vAnb54f2PggH/" +
+      "YAA=";
+  }
+
   function townModelFrame() {
     const T = BS.town, F = BS.fly, m = T.model;
     if (T.capturingStill) return;
