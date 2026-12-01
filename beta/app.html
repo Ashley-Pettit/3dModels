@@ -31286,7 +31286,8 @@ const handle = async (m, post) => {
     const autoIndexedPass = (A, at, rem, v, cars, homeTraffic, oncoming, latCar, path, passHorizon, motion) => {
       const grid = T.invStatic, shape = townTrafficBodies[car.bus ? "bus" : "car"], [width, length] = shape;
       const margin = 0.55, transition = offset => 8 + 4 * Math.abs(offset);
-      const blockers = [], seen = new Set();
+      const blockers = [];
+      let previousHit = null, obstruction;
       // Look beyond the first blocker for a place to merge back. Testing the home lane alongside the car
       // keeps the target until its rear clears, including after braking, reversing or a route-buffer trim.
       for (const [d,x,z,ux,uz] of path) {
@@ -31295,15 +31296,33 @@ const handle = async (m, post) => {
         // Only an obstruction of the actual home lane needs to be overtaken. The candidate
         // sweep below still checks nearby walls and parked vehicles throughout the return.
         const hit = grid.obstacle(x,z,Math.atan2(ux,uz),length,width);
-        if (!hit || seen.has(hit)) continue;
-        seen.add(hit);
-        let near = Infinity, far = -Infinity, left = Infinity, right = -Infinity;
-        for (const e of hit.edges) {
-          const dx = e.x-x, dz = e.z-z, along = d + dx*ux + dz*uz, across = dz*ux - dx*uz;
-          near = Math.min(near,along); far = Math.max(far,along);
-          left = Math.min(left,across); right = Math.max(right,across);
+        if (!hit) { previousHit = null; continue; }
+        if (hit !== previousHit) {
+          obstruction = {near:Infinity, far:-Infinity, left:Infinity, right:-Infinity, key:hit.key, wall:true, still:true};
+          blockers.push(obstruction);
+          previousHit = hit;
         }
-        blockers.push({near,far,left,right,key:hit.key,wall:true,still:true});
+        // The body overlaps the home lane here. Keep the straight-line extents within
+        // that stretch of route, even when the wall continues past a bend.
+        let near = Infinity, far = -Infinity;
+        for (const e of hit.edges) {
+          const along = (e.x-x)*ux + (e.z-z)*uz;
+          near = Math.min(near,along); far = Math.max(far,along);
+        }
+        obstruction.near = Math.min(obstruction.near,d+Math.max(near,-length-2));
+        obstruction.far = Math.max(obstruction.far,d+Math.min(far,length+2));
+        // Size the offset from the polygon's cross-section nearest this route sample.
+        // Remote vertices around a corner need not be passed laterally at this point.
+        const section = bsClamp(0,near,far);
+        for (const e of hit.edges) {
+          const dx = e.x-x, dz = e.z-z, along = dx*ux + dz*uz, across = dz*ux - dx*uz;
+          const da = e.dx*ux + e.dz*uz, dl = e.dz*ux - e.dx*uz;
+          if (section < Math.min(along,along+da)-1e-7 || section > Math.max(along,along+da)+1e-7) continue;
+          let side0 = across, side1 = across+dl;
+          if (Math.abs(da) >= 1e-7) side0 = side1 = across + dl*bsClamp((section-along)/da,0,1);
+          obstruction.left = Math.min(obstruction.left,side0,side1);
+          obstruction.right = Math.max(obstruction.right,side0,side1);
+        }
       }
       for (const lead of homeTraffic) blockers.push({
         near:lead.al-lead.ext, far:lead.al+lead.ext, left:lead.lat-lead.across, right:lead.lat+lead.across, ...lead
@@ -31368,7 +31387,7 @@ const handle = async (m, post) => {
       if (!passing) {
         if (A.dTgt || Math.abs(latCar) > 0.15) {
           const cap = check(0, transition(latCar)+length+1, transition(latCar));
-          if (cap == null) { A.cap = 0; A.blk = {still:true, wall:true, free:0}; return; }
+          if (cap == null) { A.cap = 0; A.blk = {still:true, wall:!trafficConflict, waitForTraffic, free:0}; return; }
           A.passCap = cap;
         }
         A.dTgt = 0; return;
