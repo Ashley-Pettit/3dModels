@@ -11297,6 +11297,15 @@ const handle = async (m, post) => {
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
     if (inv) clearLatLon.push({ lat: -38.62834075, lon: 145.75833862, r: 0.16 }); // 1 Estuary View: superseded house slot 4702.
     if (inv) clearLatLon.push({ lat: -38.62849840, lon: 145.75828981, r: 0.16 }); // 1 Estuary View: superseded house slot 4703.
+    // Cuttriss Street Deluxe Cabins D10–D19. Six displaced park cabins.
+    if (inv) for (const [lat, lon] of [
+      [-38.634047523, 145.742656193], // packed cabin 173
+      [-38.634052027, 145.742776782], // packed cabin 175
+      [-38.634184900, 145.742245613], // packed cabin 192
+      [-38.634184900, 145.742366203], // packed cabin 193
+      [-38.634196161, 145.742475308], // packed cabin 195
+      [-38.634196161, 145.742595898], // packed cabin 196
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.62860425, lon: 145.75843911, r: 0.16 }); // 1 Estuary View: seeded trunk 32853.
     // 7 Bunurong Court: one generated trunk falls under the verified main roof.
     if (inv) clearLatLon.push({ lat: -38.64189377, lon: 145.70880777, r: 0.16 });
@@ -11430,6 +11439,7 @@ const handle = async (m, post) => {
         const LIFT = cfg.lift, b = m.bounds(), ground = (x = F.pos.x, z = F.pos.z) => { const fo = T.floorOver?.(x, z); if (fo != null) return fo;  /* (Dino Land's island, up in the sky) */ let g = Math.max(bed(x, z), m.waterAt ? m.waterAt(x, z) : m.waterLevel());
           const deck = T.deckAt?.(x, z);
           if (deck != null && deck > g) g = deck;
+          if (T.walk && T.cuttrissDeluxeTop) g = Math.max(g, T.cuttrissDeluxeTop(x,z) ?? g);
           if (LIFT && x > LIFT[0] && x < LIFT[2] && z > LIFT[1] && z < LIFT[3]) g += LIFT[4];
           if (T.pads) { const g0 = g; for (const P of T.pads) g = Math.max(g, padGround(P, x, z, g0)); }
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
@@ -11633,6 +11643,7 @@ const handle = async (m, post) => {
         const look3 = () => { const cp = Math.cos(F.pitch); return [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp]; };
         const reach = () => { const d = look3(), h = Math.max(2, F.pos.y - ground()); return bsClamp(d[1] < -0.08 ? h / -d[1] : h * 6, 6, far); };  // how far off the ground you're looking at is
         const fovK = m.fov ? () => 2 * Math.tan(m.fov() * Math.PI / 360) : () => 1.1547;  // the model's own field of view where it gives one, so the ground stays under your finger
+        if (inv && m.addParts) invCuttrissDeluxeCabins(T, m, BS.B.THREE);
         const pan = (dx, dy) => { const k = fovK() * reach() / (box.clientHeight || 600), sy = Math.sin(F.yaw), cy = Math.cos(F.yaw), up = k / Math.max(0.35, Math.sin(-F.pitch));
           F.pos.x += -cy * dx * k - sy * dy * up; F.pos.z += sy * dx * k - cy * dy * up; keepIn(); };
         // Zooming comes right down to about 6 m from the ground you look at; squeezing on in there, under 6 m up and looking down,
@@ -23209,6 +23220,96 @@ const handle = async (m, post) => {
     const [x, z] = at(access - 2, 0), target = at(8, 0);
     const stop = { name: "Boat ramp jetty", walk: { x, z, yaw: Math.atan2(x - target[0], z - target[1]), pitch: -0.06 }, target };
     return { blockers, bearing, deckAt, stop };
+  }
+
+  // Deluxe cabin porches are open beneath the fitted park roofs.
+  function invCuttrissDeluxeCabins(T, model, THREE) {
+    const units = [
+      [1051.19945, -317.40778, 0.999365162, 0.035626869, 2.5706, 9.833, 0.15],
+      [1059.25676, -317.29149, 0.999564181, 0.029520294, 2.5405, 9.8892, 0.15],
+      [1067.37246, -316.94261, 0.999727458, 0.023345442, 2.5697, 10.0039, 0.15],
+      [1075.66332, -316.59373, 0.999379911, 0.035210704, 2.629, 9.9492, 0.15],
+      [1083.77902, -316.41929, 0.998898416, 0.046924987, 2.5693, 9.954, 0.15],
+      [1091.95311, -315.95412, 0.998539009, 0.054035609, 2.5998, 9.7246, 0.15],
+      [1100.41912, -315.66339, 0.999325901, 0.036711619, 2.5113, 9.5424, 0.15],
+      [1109.17707, -315.31451, 0.998503456, 0.054688643, 2.6023, 9.6085, 0.15],
+      [1102.2291, -323.62945, 0.011715554, -0.999931371, 2.6179, 9.9264, 0.15],
+      [1102.28749, -330.43258, 0.03492225, -0.999390032, 2.5047, 9.9902, 0.62]
+    ];
+    const [x0,z0] = units[0];
+    const positions=[], colors=[], entrances=[];
+    const paint=value=>new THREE.Color(value).toArray();
+    const cream=paint(0xd6c69b), metal=paint(0xa6a8a1), roof=paint(0xc4cbcc), trim=paint(0xe2dfca);
+    const boards=paint(0x68665c), glass=paint(0x384344);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const tri=(a,b,c,color)=>{
+      positions.push(...a,...b,...c);
+      colors.push(...color,...color,...color);
+    };
+    const quad=(a,b,c,d,color)=>{tri(a,b,c,color); tri(a,c,d,color);};
+    const ring=(left,right,front,back)=>[[left,front],[right,front],[right,back],[left,back]];
+    for (const [x,z,c,s,w,d,sideSetback] of units) {
+      const world=([u,v])=>[x-u*c-v*s,z-u*s+v*c];
+      const point=(uv,y)=>{const [px,pz]=world(uv); return [px-x0,y,pz-z0];};
+      const left=-w+sideSetback, right=w-.15, patio=left+1.67;
+      const wallStart=.38, first=.19, front=.55, back=2.05;
+      const arrival=world([patio-.43,first]);
+      const ground=uv=>model.groundAt(...world(uv));
+      const floor=Math.max(model.groundAt(...arrival),T.pair.cur.roadSurfaceAt?.(...arrival) ?? -Infinity)+.32;
+      const top=u=>floor+2.43+.61*(1-Math.abs(u)/w);
+      const face=(p,q,y0,y1,h0,h1,color)=>quad(point(p,y0),point(q,y1),point(q,h1),point(p,h0),color);
+      const edges=(polygon,draw)=>polygon.forEach((p,i)=>draw(p,polygon[(i+1)%polygon.length]));
+      const box=(a,b,l,r,low,high,color)=>{
+        const shape=ring(a,b,l,r);
+        edges(shape,(p,q)=>face(p,q,low,low,high,high,color));
+        quad(...shape.map(p=>point(p,high)),color);
+      };
+      const wall=(a,b)=>{
+        const low=floor+.51;
+        face(a,b,ground(a)-.086,ground(b)-.086,low,low,metal);
+        face(a,b,low,low,top(a[0])-.075,top(b[0])-.075,cream);
+      };
+      const walls=[[left,back],[patio,back],[patio,wallStart],[right,wallStart],[right,d-.20],[left,d-.20]];
+      edges(walls,(a,b)=>{
+        if (a[0]*b[0]>=0) {wall(a,b); return;}
+        const ridge=[0,a[1]+(b[1]-a[1])*(-a[0])/(b[0]-a[0])];
+        wall(a,ridge);
+        wall(ridge,b);
+      });
+      grid.polygon(walls.map(world));
+      for(const [a,b] of [[-w,0],[0,w]]) {
+        const panel=ring(a,b,0,d);
+        quad(...panel.map(p=>point(p,top(p[0]))),roof);
+        edges(panel,(p,q)=>face(p,q,top(p[0])-.11,top(q[0])-.11,top(p[0]),top(q[0]),trim));
+      }
+      box(left,patio,front,back,ground([left,front])-.07,floor,boards);
+      box(left+.49,patio-.06,first,front,ground([left+.49,first])-.07,floor-.16,boards);
+      for (const u of [left+.04,patio-.045]) {
+        box(u-.035,u+.035,front,front+.076,floor,top(u)-.08,trim);
+      }
+      for(const v of [front+.24,front+.52,front+.80,front+1.08]) {
+        box(left+.008,left+.048,v,v+.038,floor,floor+.70,trim);
+      }
+      box(left-.015,left+.085,front+.16,back-.075,floor+.70,floor+.78,trim);
+      grid.polygon(ring(left-.015,left+.085,front+.16,back-.075).map(world));
+      face([left+.12,back-.015],[patio-.14,back-.015],floor+.035,floor+.035,floor+2.02,floor+2.02,trim);
+      face([left+.17,back-.028],[patio-.19,back-.028],floor+.11,floor+.11,floor+1.94,floor+1.94,glass);
+      face([patio+.29,wallStart-.013],[right-.24,wallStart-.013],floor+.70,floor+.70,floor+1.93,floor+1.93,trim);
+      face([patio+.34,wallStart-.024],[right-.29,wallStart-.024],floor+.76,floor+.76,floor+1.87,floor+1.87,glass);
+      face([right+.012,2.08],[right+.012,4.51],floor+.71,floor+.71,floor+1.86,floor+1.86,glass);
+      entrances.push({x,z,c,s,left,patio,floor,first,front,back});
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
+    T.cuttrissDeluxeTop=(x,z)=>{
+      if(x<x0-7 || x>x0+66 || z<z0-18 || z>z0+5) return null;
+      for(const e of entrances) {
+        const dx=x-e.x,dz=z-e.z,u=-dx*e.c-dz*e.s,v=dz*e.c-dx*e.s;
+        if(u>=e.left && u<=e.patio && v>=e.front && v<=e.back) return e.floor;
+        if(u>=e.left+.49 && u<=e.patio-.06 && v>=e.first && v<e.front) return e.floor-.16;
+      }
+      return null;
+    };
   }
 
   // 45 Meanderri Drive. The hip, eaves and documented street-front panels share one mesh.

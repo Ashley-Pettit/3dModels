@@ -1,0 +1,11 @@
+# Deluxe Cabins D10–D19 at Cuttriss Street
+
+The November 2026 Ingenia map identifies eight Deluxe Cabins along Seaside Grove and two at the end of Willow Grove. The 23 February 2025 Vantor scene and registered public Vicmap aerial show both groups. The operator gallery shows the number on D19 and the pale gable, cream cladding, gray metal skirt, and open porch with white posts and rails. The porch and window details for the other units follow the documented cabin type and their visible approach direction. Heights and partially concealed wall positions are estimates.
+
+The ten individual eaves and occupied walls sit inside active Vicmap parcel 135716645. The licensed traces `microsoft-311223133-2d2afba191568d2e` and `microsoft-311223133-0d2dc4b545bbfc2b` point to the first two side-by-side units at the west end of Seaside Grove. Their older centers lie 2.88 m and 2.70 m west of the individual registered roof centers. The dated imagery and numbered park plan support a repeated offset in the old outlines. The fitted D19 eaves cover 37.62 m² of observation `microsoft-311223133-ccec1ce0ce47dbb4`.
+
+Six exact 0.16 m masks retire generated cabin rows 173, 175, 192, 193, 195 and 196. The ten replacements share a vertex-coloured batch. Occupied walls, porch slabs and steps clear the modeled private road footprints. D19’s north eave extends over the modeled shoulder above the vehicle path. Native roads, the existing terrain, surrounding facility buildings and neighboring Ensuite Cabins retain their geometry.
+
+- [November 2026 park map](https://cdn.sanity.io/files/06scyj92/production/5c4e72ee117cdbda3ed2bef6424a52634ede85ca.pdf) and [operator gallery showing D19](https://www.big4.com.au/caravan-parks/vic/gippsland/ingenia-holidays-inverloch/accommodation/deluxe-holiday-unit-2-bedroom)
+- [Vantor scene 6072276 metadata](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?where=OBJECTID%3D6072276&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CNICE_DESC&returnGeometry=false&f=pjson)
+- [Vicmap Property Parcel](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon-with-parcel-detail) and [registered site fit](../tools/streetscapes/cuttriss-deluxe-fit.geojson)
