@@ -11320,6 +11320,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63113784, lon: 145.71098413, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34938.
     if (inv) clearLatLon.push({ lat: -38.63577712, lon: 145.71494637, r: 0.16 }); // 5 Giardini Court: keep the new house clear of seeded trunk 39055.
     if (inv) clearLatLon.push({ lat: -38.62709535, lon: 145.74066359, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1055.
+    if (inv) clearLatLon.push({ lat: -38.6324440426, lon: 145.7432361724, r: 0.16 }); // 8 Lindsey Close: superseded generated house slot 3150.
     if (inv) clearLatLon.push({ lat: -38.62712238, lon: 145.74049132, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1056.
     if (inv) clearLatLon.push({ lat: -38.64372246, lon: 145.70628974, r: 0.16 }); // 3 Sylvia Court: the confirmed main wall contains seeded trunk 41960.
     if (inv) clearLatLon.push({ lat: -38.62747145, lon: 145.74205324, r: 0.16 }); // 15–17 Stanley Court: obstructing synthetic frontage house 3097.
@@ -11687,6 +11688,7 @@ const handle = async (m, post) => {
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; toMode(bn.dataset.townMode === "walk"); bn.blur(); };  // (Explore or Free view: the side you tap)
+        if (inv && m.addParts) invLindseyClose8(T, m, BS.B.THREE);
         // Google Maps style (Ash, 19 November 2026: Standard or Google Maps, "Both" the controls and the look): the map from above (Explore
         // mode, with its drag, pinch and twist), in map colours; your player waits where you were, under the You are here pin
         // (a phone is always Simple, which keeps the quick tap to walk there: Ash, 25 November 2026, "On mobile remove gamer and simple control
@@ -22562,6 +22564,128 @@ const handle = async (m, post) => {
       matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements}]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // No. 8 Lindsey Close. One batch for the rendered house, open porch and detached garage.
+  function invLindseyClose8(T, model, THREE) {
+    const house = [[1146.6,-512.3],[1164.4,-507.2],[1166.5,-514.3],[1148.6,-519.4]];
+    const garage = [[1150.1,-499.4],[1154.8,-502.3],[1152.0,-507.0],[1147.2,-504.1]];
+    const [x0, z0] = house[0];
+    const positions = [], colours = [];
+    const palette = {
+      wall: 0xd4cec0, trim: 0xe2ddd0, glass: 0x4d5653, door: 0x464b45,
+      roof: 0xc7b6a3, gable: 0xafb0a5, porchGlass: 0x73817d,
+      garage: 0xcccbc0, garageRoof: 0xc4bfb4,
+      deck: 0x907663, seam: 0x745c4c,
+    };
+    for (const key of Object.keys(palette)) palette[key] = new THREE.Color(palette[key]).toArray();
+    const ground = ([x, z]) => model.groundAt(x, z);
+    const point = ([x, z], y) => [x - x0, y, z - z0];
+    const triangle = (a, b, c, colour) => {
+      positions.push(...a, ...b, ...c);
+      colours.push(...colour, ...colour, ...colour);
+    };
+    const quad = (a, b, c, d, colour) => {
+      triangle(a, b, c, colour);
+      triangle(a, c, d, colour);
+    };
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const frame = (ring, u, v) => mix(mix(ring[0], ring[1], u), mix(ring[3], ring[2], u), v);
+    const walls = (ring, top, tint) => ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      quad(point(a, ground(a) - .13), point(b, ground(b) - .13),
+        point(b, top), point(a, top), tint);
+    });
+    const h = (u, v) => frame(house, u, v), g = (u, v) => frame(garage, u, v);
+    const facade = (frameAt, u0, u1, v, bottom, top, tint) => {
+      const a = frameAt(u0, v), b = frameAt(u1, v);
+      quad(point(a, bottom), point(b, bottom), point(b, top), point(a, top), tint);
+    };
+    const floor = Math.max(...house.map(ground));
+    const wallTop = floor + 2.54, ridge = wallTop + 1.38;
+    walls(house, wallTop, palette.wall);
+    const roof = (u, v, height = wallTop) => point(h(u, v), height);
+    const left = .37, centre = .50, right = .63, end = 1.168;
+    const vNear = 1.041, vFar = -.042;
+    const ridgeWest = roof(-.017, .5, ridge), ridgeCentre = roof(centre, .5, ridge);
+    const ridgeEast = roof(.998, .5, ridge);
+    const farWest = roof(-.017, vFar), farEast = roof(.998, vFar);
+    const nearWest = roof(-.017, vNear), nearEast = roof(.998, vNear);
+    const valleyWest = roof(left, vNear), valleyEast = roof(right, vNear);
+    const eaveWest = roof(left, end), eaveEast = roof(right, end), gableTop = roof(centre, end, ridge);
+    // Stop the main roof at the valleys so the entry gable has a clean open underside.
+    quad(farWest, farEast, ridgeEast, ridgeWest, palette.roof);
+    quad(nearWest, valleyWest, ridgeCentre, ridgeWest, palette.roof);
+    quad(valleyEast, nearEast, ridgeEast, ridgeCentre, palette.roof);
+    quad(valleyWest, eaveWest, gableTop, ridgeCentre, palette.roof);
+    quad(ridgeCentre, gableTop, eaveEast, valleyEast, palette.roof);
+    triangle(farWest, ridgeWest, nearWest, palette.wall);
+    triangle(nearEast, ridgeEast, farEast, palette.wall);
+    triangle(eaveWest, gableTop, eaveEast, palette.trim);
+    const collarBottom = wallTop + .095, paneV = end + .002;
+    triangle(roof(left + .02, paneV, collarBottom), roof(centre - .008, paneV, ridge - .22),
+      roof(centre - .008, paneV, collarBottom), palette.porchGlass);
+    triangle(roof(centre + .008, paneV, collarBottom), roof(centre + .008, paneV, ridge - .22),
+      roof(right - .02, paneV, collarBottom), palette.porchGlass);
+    const fascia = (a, b) => quad(a, b, [b[0], b[1] - .13, b[2]], [a[0], a[1] - .13, a[2]], palette.trim);
+    fascia(farWest, farEast);
+    fascia(nearWest, valleyWest);
+    fascia(valleyEast, nearEast);
+    fascia(eaveWest, gableTop);
+    fascia(gableTop, eaveEast);
+
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon(house);
+    grid.polygon(garage);
+    for (const u of [left + .012, right - .012]) {
+      const foot = h(u, end - .016);
+      const [x, z] = foot;
+      const post = [[x-.07,z-.07],[x+.07,z-.07],[x+.07,z+.07],[x-.07,z+.07]];
+      walls(post, wallTop, palette.trim);
+      grid.polygon(post);
+    }
+    for (const [start, finish] of [[.095,.325],[.395,.47],[.534,.606],[.675,.885]]) {
+      facade(h, start, finish, 1.003, floor + .23, floor + 2.20, palette.trim);
+      facade(h, start+.007, finish-.007, 1.005, floor + .32, floor + 2.12, palette.glass);
+      const mullion = (start + finish) / 2;
+      facade(h, mullion-.003, mullion+.003, 1.007, floor + .27, floor + 2.17, palette.trim);
+    }
+    facade(h, .472, .531, 1.006, floor + .07, floor + 2.12, palette.door);
+    facade(h, .64, .825, -.004, floor + .12, floor + 2.09, palette.glass);
+
+    // The photographed rear deck is an open, near-grade surface.
+    const deck = (u, v, lift = .12) => {
+      const p = h(u, v);
+      return point(p, ground(p) + lift);
+    };
+    const deckLeft = .583, deckRight = .846, deckEnd = -.419;
+    quad(deck(deckLeft,0), deck(deckRight,0), deck(deckRight,deckEnd), deck(deckLeft,deckEnd), palette.deck);
+    for (let i = 1; i < 12; i++) {
+      const v = i * deckEnd / 12;
+      quad(deck(deckLeft,v,.123), deck(deckRight,v,.123),
+        deck(deckRight,v+.002,.123), deck(deckLeft,v+.002,.123), palette.seam);
+    }
+
+    const garageFloor = Math.max(...garage.map(ground));
+    const garageTop = garageFloor + 2.22, garageRidge = garageTop + .61;
+    walls(garage, garageTop, palette.garage);
+    const shed = (u, v, y = garageTop) => point(g(u, v), y);
+    const eaves = [shed(-.023,-.026), shed(1.023,-.026), shed(1.023,1.026), shed(-.023,1.026)];
+    const frontRidge = shed(.5,1.026,garageRidge), backRidge = shed(.5,-.026,garageRidge);
+    quad(eaves[0], backRidge, frontRidge, eaves[3], palette.garageRoof);
+    quad(backRidge, eaves[1], eaves[2], frontRidge, palette.garageRoof);
+    triangle(eaves[0], eaves[1], backRidge, palette.garage);
+    triangle(eaves[2], eaves[3], frontRidge, palette.garage);
+    fascia(eaves[3], frontRidge);
+    fascia(frontRidge, eaves[2]);
+    facade(g, .19, .79, 1.004, garageFloor + .04, garageFloor + 1.98, palette.trim);
+    for (let i = 1; i < 6; i++) {
+      const y = garageFloor + i * .31;
+      facade(g, .197, .783, 1.007, y, y + .021, palette.gable);
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(x0, 0, z0).elements;
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours),
+      matrix, roughness: .90, doubleSide: true }]);
   }
 
   // ---- Street names, in every town model (Ash, 13 November 2026: "On each of the models I want to be able to turn street
