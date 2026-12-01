@@ -11320,6 +11320,7 @@ const handle = async (m, post) => {
     // remove that"). Found by laying the poles out as the model does (every 42 m, 2.5 m past each street's edge) and keeping those inside
     // another street's width; the wires to each go with it
     // 1/36 Powlett Street. Clear the seeded trunk inside the enclosed main walls.
+    if (inv) clearLatLon.push({ lat: -38.636056379, lon: 145.715201902, r: .16 }); // 1 Giardini Court north accessory, displaced house 5272.
     if (inv) clearLatLon.push({ lat: -38.62733858, lon: 145.72310628, r: 0.16 });
     if (inv) for (const [lat, lon] of [[-38.6337246, 145.7267682], [-38.6339579, 145.7292535], [-38.6348371, 145.7287447], [-38.6342723, 145.7293649],
       [-38.6338849, 145.7295854], [-38.6329661, 145.7297324], [-38.6348155, 145.7301642]]) clearLatLon.push({ lat, lon, r: 1.5 });
@@ -11931,6 +11932,51 @@ const handle = async (m, post) => {
         T.atStart = () => first?.walk && F.pos.distanceTo(F.start.pos) < 3;  // still where Explore opened
         // the keys (desktop): F walk or fly, J the places list, R back to the start
         T.first = first;
+        if (inv && m.addParts) {
+          // Detached northern roof at 1 Giardini Court, separate from the main house.
+          function invGiardiniCourt1North(town, model, THREE) {
+            const [x0,z0] = [-1290.8506,-103.7796];
+            const eaves = [[-4.71981,-3.554519],[1.897662,-5.585974],[4.718795,3.561126],[-1.898677,5.581481]];
+            const walls = [[-4.294464,-3.329433],[1.672837,-5.161297],[4.293407,3.335507],[-1.673809,5.157334]];
+            const ridge = [[0.389909,1.265628],[-0.390924,-1.264571]];
+            const faces = [[2,3,4],[3,0,5,4],[0,1,5],[1,2,4,5]];
+            const world = walls.map(([x,z]) => [x0+x,z0+z]);
+            const ground = world.map(point => model.groundAt(...point));
+            const floor = Math.max(...ground) + .04;
+            const fascia = new THREE.Color(0xc7ccc7);
+            const siding = new THREE.Color(0xc5c0b1);
+            const roofTints = [0xccd2cd,0xcbd0ca,0xd7dad2,0xd0d3ca].map(hex => new THREE.Color(hex));
+            const positions = [], colors = [];
+            const at = ([x,z], y) => [x,y,z];
+            const tri = (a,b,c,tint) => {
+              positions.push(...a,...b,...c);
+              for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+            };
+            const quad = (a,b,c,d,tint) => {
+              tri(a,b,c,tint);
+              tri(a,c,d,tint);
+            };
+            const soffit = 2.36, edge = 2.46;
+            for (let i=0; i<4; i++) {
+              const j = (i+1)%4;
+              const a = walls[i], b = walls[j], ea = eaves[i], eb = eaves[j];
+              quad(at(a,ground[i]-floor-.07),at(a,soffit),at(b,soffit),at(b,ground[j]-floor-.07),siding);
+              quad(at(a,soffit),at(ea,soffit),at(eb,soffit),at(b,soffit),fascia);
+              quad(at(ea,soffit),at(ea,edge),at(eb,edge),at(eb,soffit),fascia);
+            }
+            const vertices = [...eaves.map(point => at(point,edge)),...ridge.map(point => at(point,edge+.92))];
+            for (const [i,face] of faces.entries()) {
+              const [a,b,c,d] = face.map(index => vertices[index]);
+              if (d) quad(a,d,c,b,roofTints[i]);
+              else tri(a,c,b,roofTints[i]);
+            }
+            const matrix = new THREE.Matrix4().makeTranslation(x0,floor,z0).elements;
+            model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.88,matrix}]);
+            const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+            grid.polygon(world);
+          }
+          invGiardiniCourt1North(T, m, BS.B.THREE);
+        }
         // the one-row top on a wide screen needs the widths of Exit explore and Jump to (they change with the font and the words)
         { const fly = $("bsFly"), ex = $("bsFlyX"), jb = $("bsFlyJump"), ro = new ResizeObserver(() => { if (ex.offsetWidth) fly.style.setProperty("--bs-exitw", ex.offsetWidth + "px"); if (jb.offsetWidth) fly.style.setProperty("--bs-jumpw", jb.offsetWidth + "px"); });
           ro.observe(ex); ro.observe(jb); T.unbar = () => ro.disconnect(); }
