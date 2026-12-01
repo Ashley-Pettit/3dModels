@@ -3659,3 +3659,10 @@ Ash: "Keep improving". Ten more from Street View, in the industrial streets sout
 41 Standish Street and the warehouse across Raynham Street, 495 Tarragindi Road (ochre), 15 Commerce Street (cream and sage green),
 22 Raynham Street (slate grey), and 8 Ethel Street (white, two buildings) and 12 Pulle Street (grey-blue) off Fairfield Road.
 Left grey: 32 Industries Road (behind trees in Street View).
+
+## Moorooka: grey boxes, part 6 (2 December 2026)
+
+New three-storey unit blocks at Yeerongpilly (80 Wilkie Street, 7 Stamford Street with its grey hipped roof, 8 Livingstone Street)
+were two storeys in the survey: raised to three from Street View against the model's ground, and coloured white. Also 24 Keats Street's
+units and the red shed at 37 Davey Street, Salisbury. Looked at and left grey (blocked in Street View): 24 Anson Street, 809 Fairfield
+Road (a parked truck), 42 Raynham Street.
