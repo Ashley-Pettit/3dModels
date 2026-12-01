@@ -11473,6 +11473,8 @@ const handle = async (m, post) => {
     Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.7432936, r: 0.16 }); // Seeded trunk 33464.
+      if (inv) clearLatLon.push({ lat: -38.6449926312, lon: 145.6990658306, r: 0.16 }); // 33–35 Lohr Avenue: retire the house actor spanning both titles (2771).
+      if (inv) clearLatLon.push({ lat: -38.6449813708, lon: 145.6992582001, r: 0.16 }); // 35–37 Lohr Avenue: retire the house actor spanning both titles (2769).
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.74337399, r: 0.16 }); // Seeded trunk 33465.
       if (T.dead) return;
       if (gladeAsset) clearLatLon.push(...gladeAsset.clearings);
@@ -11929,6 +11931,120 @@ const handle = async (m, post) => {
         T.spawn = first?.walk ? [first.walk.x, first.walk.z] : first?.target ? [first.target[0], first.target[1]] : [cfg.air[0], cfg.air[2]];  // where the traffic keeps to
         if (first) go(first, !!first.walk); else  /* (on foot is where every town opens now: Ash, 15 November 2026, "Make walk the default") */ { setMode(false); F.pos.set(cfg.air[0], cfg.air[1], cfg.air[2]); F.yaw = cfg.air[3]; F.pitch = cfg.air[4]; }
         F.start = { pos: F.pos.clone(), yaw: F.yaw, pitch: F.pitch }; const startWalk = T.walk;
+        if (inv && m.addParts) {
+          function invLohrAvenue33To37(town, model, THREE) {
+            const sites = [{"origin":[-2703,887],"wall":[[1.1252,-4.3779],[5.0735,-4.2814],[4.8367,5.3179],[-4.3778,5.0932],[-4.2102,-1.7179],[1.0564,-1.589]],"surfaces":[{"paint":"slate","edge":[[0.7742,-4.7466,5.0323],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871],[0.7054,-1.9577,4.9849]],"faces":[[[0.7054,-1.9577,4.9849],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871]],[[0.7054,-1.9577,4.9849],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549]],[[5.4423,-4.6324,5.0304],[0.7054,-1.9577,4.9849],[0.7742,-4.7466,5.0323]],[[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[0.7054,-1.9577,4.9849]]]}],"style":"timber","solar":[[[-3.1,-0.76,5.1245],[4.3,-0.76,5.1245],[4.3,-1.38,5.0351],[-3.1,-1.38,5.0351]],[[-3.1,1.12,5.0926],[4.3,1.12,5.0926],[4.3,0.5,5.0031],[-3.1,0.5,5.0031]],[[-3.1,3.04,5.0599],[4.3,3.04,5.0599],[4.3,2.42,4.9705],[-3.1,2.42,4.9705]],[[-3.1,4.46,5.0358],[4.3,4.46,5.0358],[4.3,3.84,4.9463],[-3.1,3.84,4.9463]]]},{"origin":[-2686,886],"wall":[[3.9456,0.5752],[3.9502,0.5751],[4.0673,5.8387],[-6.1313,6.0598],[-6.5093,-0.5675],[-6.5526,-2.5456],[-2.6857,-2.6292],[-2.8174,-8.6726],[0.0054,-8.7336],[0.1274,-3.155],[3.8623,-3.2357]],"surfaces":[{"paint":"silver","edge":[[4.2437,-3.6341,3.0688],[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282],[0.5088,-3.5534,3.0664]],"faces":[[[0.5088,-3.5534,3.0664],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282]],[[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507]],[[-2.9993,1.0,2.9344],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794]],[[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.5088,-3.5534,3.0664],[4.2437,-3.6341,3.0688]],[[0.5088,-3.5534,3.0664],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282]],[[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[-6.8991,-0.5521,2.9794]],[[0.6074,1.0,2.9344],[4.327,0.1769,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.6074,1.0,2.9344],[0.5088,-3.5534,3.0664]],[[0.6074,1.0,2.9344],[-6.4992,6.4578,2.7761],[-2.9993,1.0,2.9344]],[[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[0.6074,1.0,2.9344]]]},{"paint":"silverRidge","edge":[[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],"faces":[[[-3.0841,-3.0106,3.4594],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],[[-3.0841,-3.0106,3.4594],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25]],[[-1.3479,-9.0945,4.25],[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595]],[[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0841,-3.0106,3.4594]]]},{"paint":"silverRidge","edge":[[0.6074,1.0,3.5162],[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],"faces":[[[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],[[0.386,-9.1319,3.5162],[0.6074,1.0,3.5162],[-1.1273,1.0,4.25]]]},{"paint":"silver","edge":[[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],"faces":[[[4.4659,6.2202,2.5316],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],[[7.396,1.68,2.3968],[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362]]]}],"style":"weatherboard","carport":[[7.17,5.73],[7.15,1.96]],"gableClose":[[-2.9993,1,3.4582],[-1.1273,1,4.25],[0.6074,1,3.5162]]},{"origin":[-2670,887],"wall":[[-6.2359,-4.22],[5.283,-4.6599],[5.6296,4.3535],[-5.8887,4.7933]],"surfaces":[{"paint":"silver","edge":[[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],"faces":[[[-6.4324,0.2924,3.98],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],[[5.6385,-5.0437,2.7164],[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173]]]},{"paint":"silver","edge":[[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164],[6.0135,4.7091,2.7139]],"faces":[[[6.0135,4.7091,2.7139],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164]],[[5.8258,-0.1722,3.98],[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98]],[[-6.2442,5.1772,2.713],[5.8258,-0.1722,3.98],[6.0135,4.7091,2.7139]]]}],"style":"cottage"}];
+            const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+            const paints = Object.fromEntries(Object.entries({
+              concrete: 0xb7afa0, cedar: 0x997754, weatherboard: 0x766954, green: 0x375047,
+              glass: 0x3c5457, frame: 0x302e29, slate: 0x5d6770, silver: 0xbcc2c3,
+              silverRidge: 0xc3c9cb, solar: 0x313b43, timber: 0x80684b, cottage: 0xb6b8ac
+            }).map(([name, hex]) => [name, new THREE.Color(hex)]));
+
+            model.addParts(sites.map(site => {
+              const [x0,z0] = site.origin;
+              const timber = site.style === 'timber';
+              const cottage = site.style === 'cottage';
+              const world = ([x,z]) => [x0+x,z0+z];
+              const at = ([x,z],y) => [x,y,z];
+              const ground = point => model.groundAt(...world(point));
+              const floor = Math.max(...site.wall.map(ground)) + .045;
+              const positions = [], colors = [];
+              function tri(a,b,c,paint) {
+                positions.push(...a,...b,...c);
+                const {r,g,b:blue} = paints[paint];
+                for (let i=0; i<3; i++) colors.push(r,g,blue);
+              }
+              function quad(a,b,c,d,paint) {
+                tri(a,b,c,paint);
+                tri(a,c,d,paint);
+              }
+              const visit = (ring,fn) => ring.forEach((a,i) => fn(a,ring[(i+1)%ring.length]));
+              const fromRidge = ([x,z]) => z-.06+.0379*(x+.30);
+              function shellTop(point) {
+                const [,z] = point;
+                if (cottage) return 3.89-.259*Math.abs(fromRidge(point));
+                if (timber) return 4.87+(4.8-z)*.017-.09;
+                return 2.83+(4.6-z)*.029-.104;
+              }
+              visit(site.wall,(a,b) => {
+                const bottomA = ground(a)-floor-.08, bottomB = ground(b)-floor-.08;
+                const topA = shellTop(a), topB = shellTop(b);
+                if (timber) {
+                  quad(at(b,bottomB),at(a,bottomA),at(a,2.39),at(b,2.39),'concrete');
+                  quad(at(b,2.39),at(a,2.39),at(a,topA),at(b,topB),'cedar');
+                } else if (cottage) {
+                  const sideA = fromRidge(a), sideB = fromRidge(b);
+                  if (sideA*sideB<0) {
+                    const fraction = sideA/(sideA-sideB);
+                    const ridge = [a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction];
+                    const bottom = ground(ridge)-floor-.08;
+                    quad(at(ridge,bottom),at(a,bottomA),at(a,topA),at(ridge,3.89),'cottage');
+                    quad(at(b,bottomB),at(ridge,bottom),at(ridge,3.89),at(b,topB),'cottage');
+                  } else {
+                    quad(at(b,bottomB),at(a,bottomA),at(a,topA),at(b,topB),'cottage');
+                  }
+                } else {
+                  quad(at(b,bottomB),at(a,bottomA),at(a,topA),at(b,topB),'weatherboard');
+                }
+              });
+
+              for (const {paint,edge,faces} of site.surfaces) {
+                const gable = paint === 'silverRidge';
+                for (const [a,b,c] of faces) {
+                  tri(at(a,a[2]),at(c,c[2]),at(b,b[2]),paint);
+                  tri(at(a,a[2]-.09),at(b,b[2]-.09),at(c,c[2]-.09),timber?'slate':'silver');
+                }
+                visit(edge,(a,b) => {
+                  const trim = timber || cottage ? 'frame' : 'green';
+                  quad(at(b,b[2]-.09),at(a,a[2]-.09),at(a,a[2]),at(b,b[2]),trim);
+                  if (gable && Math.abs(b[0]-a[0])<.6 && Math.min(a[2],b[2])<3.65) {
+                    quad(at(b,shellTop(b)),at(a,shellTop(a)),at(a,a[2]-.09),at(b,b[2]-.09),'weatherboard');
+                  }
+                });
+              }
+
+              if (timber) {
+                for (const [a,b,c,d] of site.solar) {
+                  quad(at(a,a[2]),at(b,b[2]),at(c,c[2]),at(d,d[2]),'solar');
+                }
+              } else if (!cottage) {
+                const [left,top,right] = site.gableClose;
+                for (const [a,b] of [[left,top],[top,right]]) {
+                  quad(at(a,shellTop(a)),at(b,shellTop(b)),at(b,b[2]-.09),at(a,a[2]-.09),'green');
+                }
+                for (const [x,z] of site.carport) {
+                  const post = [[x-.05,z-.05],[x+.05,z-.05],[x+.05,z+.05],[x-.05,z+.05]];
+                  const groundY = ground([x,z])-floor-.04;
+                  const roofY = 2.44-(x-4.5)*.046;
+                  visit(post,(a,b) => quad(at(b,groundY),at(a,groundY),at(a,roofY),at(b,roofY),'timber'));
+                }
+              }
+
+              const faceZ = Math.max(...site.wall.map(([,z]) => z));
+              visit(site.wall,(a,b) => {
+                const dx = b[0]-a[0], dz = b[1]-a[1], width = Math.hypot(dx,dz);
+                if (cottage || width<4 || Math.min(a[1],b[1])<faceZ-.5) return;
+                function panel(start,end,bottom,top,offset,paint) {
+                  const p = [a[0]+dx*start+dz/width*offset,a[1]+dz*start-dx/width*offset];
+                  const q = [a[0]+dx*end+dz/width*offset,a[1]+dz*end-dx/width*offset];
+                  quad(at(q,bottom),at(p,bottom),at(p,top),at(q,top),paint);
+                }
+                const levels = timber ? [[.16,2.08],[2.78,4.49]] : [[.66,2.30]];
+                for (const [bottom,top] of levels) {
+                  for (const [start,end] of [[.11,.29],[.38,.64],[.72,.90]]) {
+                    panel(start,end,bottom,top,.014,timber?'frame':'green');
+                    panel(start+.009,end-.009,bottom+.07,top-.07,.025,'glass');
+                  }
+                }
+              });
+              grid.polygon(site.wall.map(world));
+              return {positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.89,
+                      matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements};
+            }));
+          }
+          invLohrAvenue33To37(T, m, BS.B.THREE);
+        }
         T.atStart = () => first?.walk && F.pos.distanceTo(F.start.pos) < 3;  // still where Explore opened
         // the keys (desktop): F walk or fly, J the places list, R back to the start
         T.first = first;
