@@ -11471,6 +11471,8 @@ const handle = async (m, post) => {
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
+      if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
+      if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.7432936, r: 0.16 }); // Seeded trunk 33464.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.74337399, r: 0.16 }); // Seeded trunk 33465.
@@ -11940,6 +11942,7 @@ const handle = async (m, post) => {
         if (T.streets) { const nb = $("bsNamesBtn"), show = on => { T.streets.set(on); nb.setAttribute("aria-pressed", String(on)); nb.title = on ? "Hide street names (N)" : "Show street names (N)"; };
           show(streetsPref()); nb.hidden = false; nb.onclick = () => { const on = nb.getAttribute("aria-pressed") !== "true"; show(on); streetsSave(on); };
           T.namesToggle = () => nb.click(); }
+        if (inv && m.addParts) invTheMews8(T, m, BS.B.THREE);
         // admin mode: published edits for everyone, the editing tools for Ash (townAdmin)
         if (!OFF.has("admin")) try { T.admin = townAdmin(T, cfg, box, m, { ptrs }); } catch (e) { console.warn("Town model: admin mode couldn't start", e); }
         // driving: Enter, or the Get in button, when a parked car is close (townCar)
@@ -19759,6 +19762,75 @@ const handle = async (m, post) => {
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
     return jumps;
   }
+  // 8 The Mews. A low curved house roof leads to the flat double garage.
+  function invTheMews8(T, model, THREE) {
+    const [x0,z0,ux,uz,vx,vz] = [-1754.7881376,-303.5527433,0.9907671,-0.1355749,0.1355749,0.9907671];
+    const wallRing = [[0.4330058,10.2707528],[0.420532,0.4198939],[14.0692614,0.4164496],[14.0612303,-6.3971077],[20.6816739,-6.4026403],[22.0108675,-6.1415614],[22.0241828,5.4299206],[19.4843885,5.4297117],[19.4898676,10.2707528]];
+    const walls = [[0.4330058,10.2707528],[0.4312828,8.91],[0.4290288,7.13],[0.4267723,5.348],[0.4245082,3.56],[0.4222543,1.78],[0.420532,0.4198939],[14.0692614,0.4164496],[14.0687705,0],[14.0612303,-6.3971077],[20.6816739,-6.4026403],[22.0108675,-6.1415614],[22.0179346,0],[22.0199828,1.78],[22.0220311,3.56],[22.0240885,5.348],[22.0241828,5.4299206],[19.4843885,5.4297117],[19.4863129,7.13],[19.4883275,8.91],[19.4898676,10.2707528]];
+    const eaves = [[19.9103432,10.6907528],[0.0135373,10.6907528],[0.0112824,8.91],[0.0090285,7.13],[0.006772,5.348],[0.0045079,3.56],[0.002254,1.78],[0.0,0.0],[13.6487662,-0.0034443],[13.6407354,-6.8167564],[18.862434,-6.8211202],[22.3444791,-6.1371802],[22.2605918,-5.8405682],[22.4312696,-5.7922974],[22.4379348,0],[22.4399831,1.78],[22.4420313,3.56],[22.4440888,5.348],[22.4446664,5.8499552],[19.9048642,5.8497463],[19.9063132,7.13],[19.9083278,8.91]];
+    const roof = [[[0.0,0.0],[22.4379348,0.0],[13.6487662,-0.0034443]],[[22.4379348,0.0],[18.862434,-6.8211202],[13.6487662,-0.0034443]],[[22.4379348,0.0],[22.2605918,-5.8405682],[18.862434,-6.8211202]],[[22.4379348,0.0],[22.4312696,-5.7922974],[22.2605918,-5.8405682]],[[22.3444791,-6.1371802],[18.862434,-6.8211202],[22.2605918,-5.8405682]],[[18.862434,-6.8211202],[13.6407354,-6.8167564],[13.6487662,-0.0034443]],[[0.002254,1.78],[22.4379348,0.0],[0.0,0.0]],[[0.002254,1.78],[22.4399831,1.78],[22.4379348,0.0]],[[0.0045079,3.56],[22.4399831,1.78],[0.002254,1.78]],[[0.0045079,3.56],[22.4420313,3.56],[22.4399831,1.78]],[[0.006772,5.348],[22.4420313,3.56],[0.0045079,3.56]],[[0.006772,5.348],[22.4440888,5.348],[22.4420313,3.56]],[[0.0090285,7.13],[19.9048642,5.8497463],[0.006772,5.348]],[[0.0090285,7.13],[19.9063132,7.13],[19.9048642,5.8497463]],[[22.4446664,5.8499552],[22.4440888,5.348],[19.9048642,5.8497463]],[[22.4440888,5.348],[0.006772,5.348],[19.9048642,5.8497463]],[[0.0112824,8.91],[19.9063132,7.13],[0.0090285,7.13]],[[0.0112824,8.91],[19.9083278,8.91],[19.9063132,7.13]],[[0.0135373,10.6907528],[19.9083278,8.91],[0.0112824,8.91]],[[0.0135373,10.6907528],[19.9103432,10.6907528],[19.9083278,8.91]]];
+    const bands = [-7.0,0,1.78,3.56,5.348,7.13,8.91,11.0];
+    const heights = [3.05,3.12,3.5306189,3.7772851,3.86,3.7778393,3.5317258,3.12];
+    const openings = [[[22.0391005,-5.07],[22.0444973,-0.38],0.035,2.22],[[22.0460853,1.0],[22.0506305,4.95],0.26,2.55],[[19.5138901,7.64],[19.5157802,9.31],0.4,2.45]];
+    const offset = ([u,v]) => [ux*u+vx*v,uz*u+vz*v];
+    const world = p => { const [x,z] = offset(p); return [x0+x,z0+z]; };
+    const grade = p => model.groundAt(...world(p));
+    const floor = grade([22.02,-2.73])+.055;
+    const height = ([,v]) => {
+      const i = bands.findIndex(bound => v <= bound);
+      return floor+heights[i-1]+(heights[i]-heights[i-1])*(v-bands[i-1])/(bands[i]-bands[i-1]);
+    };
+    const vertex = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const pos = [], rgb = [];
+    const [plaster, fascia, silver, door, glass, screen, panels] =
+      [0xd9d5c8,0x526778,0xb4bdc0,0x4b6174,0x354449,0x384447,0x45525d].map(hex => new THREE.Color(hex).toArray());
+    const tri = (a,b,c,t) => { pos.push(...a,...b,...c); rgb.push(...t,...t,...t); };
+    const quad = (a,b,c,d,t) => { tri(a,b,c,t); tri(a,c,d,t); };
+    const face = (a,b,lowA,lowB,highA,highB,t) =>
+      quad(vertex(a,lowA),vertex(b,lowB),vertex(b,highB),vertex(a,highA),t);
+    for (let i=0;i<walls.length;i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      face(a,b,Math.min(floor-.08,grade(a)-.09),Math.min(floor-.08,grade(b)-.09),height(a)-.025,height(b)-.025,plaster);
+    }
+    for (let i=0;i<eaves.length;i++) {
+      const a=eaves[i], b=eaves[(i+1)%eaves.length];
+      face(a,b,height(a)-.18,height(b)-.18,height(a),height(b),fascia);
+    }
+    for (const [a,b,c] of roof) tri(vertex(a,height(a)),vertex(b,height(b)),vertex(c,height(c)),silver);
+
+    for (let i=0;i<openings.length;i++) {
+      const [a,b,low,high] = openings[i];
+      face(a,b,floor+low,floor+low,floor+high,floor+high,[door,glass,screen][i]);
+    }
+    const [doorA,doorB] = openings[0];
+    for (const low of [.34,.69,1.04,1.39,1.74,2.09]) {
+      const a=[doorA[0]+.007,doorA[1]], b=[doorB[0]+.007,doorB[1]];
+      face(a,b,floor+low,floor+low,floor+low+.012,floor+low+.012,fascia);
+    }
+    // Keep the existing panel array as one small part of the roof batch.
+    for (let i=0;i<9;i++) {
+      const u = 5.07+i*.85;
+      const a=[u,1.87], b=[u,3.45], c=[u+.76,3.45], d=[u+.76,1.87];
+      quad(vertex(a,height(a)+.05),vertex(b,height(b)+.05),vertex(c,height(c)+.05),vertex(d,height(d)+.05),panels);
+    }
+    const paving = [[[-1720.906111,-310.6041027],[-1719.9576195,-306.1379364],[-1719.5542532,-307.0983101]],[[-1717.1701547,-310.3588889],[-1715.697038,-311.6156766],[-1720.7229603,-311.9072872]],[[-1732.987559,-306.5157103],[-1732.0741679,-312.1736707],[-1733.7517845,-311.9825755]],[[-1732.0741679,-312.1736707],[-1732.987559,-306.5157103],[-1727.6642737,-306.6991072]],[[-1720.906111,-310.6041027],[-1719.5542532,-307.0983101],[-1718.4894136,-308.821746]],[[-1720.906111,-310.6041027],[-1717.1701547,-310.3588889],[-1720.7229603,-311.9072872]],[[-1732.0741679,-312.1736707],[-1727.6642737,-306.6991072],[-1720.906111,-310.6041027]],[[-1717.1701547,-310.3588889],[-1720.906111,-310.6041027],[-1718.4894136,-308.821746]],[[-1719.9576195,-306.1379364],[-1720.906111,-310.6041027],[-1727.6642737,-306.6991072]]];
+    const pavedPos = [], pavedRgb = [], aggregate = new THREE.Color(0x777a79).toArray();
+    for (const face of paving) {
+      for (const [x,z] of face) {
+        pavedPos.push(x,.030,z);
+        pavedRgb.push(...aggregate);
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(pos),colors:new Float32Array(rgb),
+       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.87,doubleSide:true},
+      {positions:new Float32Array(pavedPos),colors:new Float32Array(pavedRgb),
+       matrix:new THREE.Matrix4().elements,onGround:true,roughness:.94}
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(wallRing.map(world));
+  }
+
   // 10 The Mews. Keep the hip and eastern return beside the existing approach.
   function invTheMews10(T, model, THREE) {
     const walls = [[-1727.8,-293.1],[-1723.6,-285.8],[-1729.6,-283],[-1727.9,-279.4],[-1735.5,-275.7],[-1740.9,-286.9]];
