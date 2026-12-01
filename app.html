@@ -11323,6 +11323,13 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62712238, lon: 145.74049132, r: 0.16 }); // 71 Cuttriss Street: superseded generated slot 1056.
     if (inv) clearLatLon.push({ lat: -38.64372246, lon: 145.70628974, r: 0.16 }); // 3 Sylvia Court: the confirmed main wall contains seeded trunk 41960.
     if (inv) clearLatLon.push({ lat: -38.62747145, lon: 145.74205324, r: 0.16 }); // 15–17 Stanley Court: obstructing synthetic frontage house 3097.
+    // Lindsey Close Reserve: retire the four procedural houses on witnessed ground and canopy.
+    if (inv) for (const [lat, lon] of [
+      [-38.632937248, 145.747689383],
+      [-38.632874190, 145.747494143],
+      [-38.632612949, 145.746825156],
+      [-38.632885450, 145.747238607],
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.62745118, lon: 145.74191830, r: 0.16 }); // 15–17 Stanley Court: seeded trunk under the No. 15 roof 31878.
     // Displaced cottage shells and the seeded roof-interior trunk at 83 Toorak Road.
     if (inv) for (const [lat, lon] of [[-38.636608138, 145.708451741], [-38.636747767, 145.708356992], [-38.636668944, 145.708420158]]) clearLatLon.push({ lat, lon, r: .16 });
