@@ -1,0 +1,34 @@
+name: Usage
+
+# Explore's usage (Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): every hour, keep the visits
+# posted to ntfy (it only holds them for 12 hours) in usage/visits.json on the `usage` branch, as a single commit. Data
+# only: it never touches main, so it never publishes the site. See tools/usage/usage.py.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: usage
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the visits
+        run: |
+          mkdir -p /tmp/usage/usage
+          git fetch -q origin usage 2>/dev/null && git show origin/usage:usage/visits.json > /tmp/usage/usage/visits.json 2>/dev/null || true
+          python3 tools/usage/usage.py /tmp/usage/usage/visits.json
+      - name: Save to the usage branch
+        run: |
+          cd /tmp/usage
+          git init -q -b usage && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add usage/visits.json && git commit -qm "Usage [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" usage:usage

@@ -3739,3 +3739,16 @@ everyone: Flood first (the same floods and notice as before), then Brisbane City
 planning areas, overland flow, stormwater, lots, zoning, heritage and character, power, and This spot (the lot you stand on,
 its zone and overlays, and the nearest stormwater). It reuses Logan's Services button and card (`townServices`, with `svcMod`,
 `svcAll`, `svcText` and `floodInMenu` in Moorooka's settings). The data, its sources and limits: `moorooka/council/README.md`.
+
+## Settings: Usage, who visited and for how long (2 December 2026)
+
+Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each Explore visit (any town) posts a small note to a
+public ntfy.sh topic (`explore-3dmodels-usage-v6q3p`, no account): the player name (or none), town, phone or computer, whether
+it's the installed app, the seconds the page was showing, a random id for the visit and one for the browser (`an-uid`), and the
+version. No address, no location; Settings, Privacy says so. A visit counts from 15 seconds showing; its note goes when the page
+is hidden or closed and every five minutes while it's open (`townUsage` in app.html, started in `townModelOn`, stopped in
+`townModelOff`). ntfy keeps notes 12 hours, so `.github/workflows/usage.yml` runs every hour (at 23 past) and
+`tools/usage/usage.py` files them in `usage/visits.json` on the `usage` branch (one commit, never main, so it never publishes),
+each visit once with its longest time, kept 400 days. Settings, Usage (Ash only) reads that file and the last 12 hours from ntfy:
+today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
+Anyone who knows the topic could read the notes, so nothing private goes in them.
