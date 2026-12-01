@@ -9834,7 +9834,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=b1f4b728", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=81", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
@@ -11201,6 +11201,7 @@ const handle = async (m, post) => {
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.62745343, lon: 145.74275956, r: 0.16 }); // 21 Stanley Court: retire overlapping seeded trunk 31881.
     if (inv) clearLatLon.push({ lat: -38.63631086, lon: 145.71511577, r: 0.16 }); // 1 Giardini Court: keep the new house clear of seeded trunk 39258.
+    if (inv) clearLatLon.push({ lat: -38.633074625, lon: 145.711498071, r: .16 }); // 7 Surrey Place: remove displaced stock shell 2095.
     if (inv) clearLatLon.push({ lat: -38.64309188, lon: 145.69809824, r: 0.16 }); // 1 Tea Tree Court: superseded generated house slot 2696.
     if (inv) clearLatLon.push({ lat: -38.63373674, lon: 145.70427704, r: 0.16 }); // 3 Dalmont Bay Court: south duplicate packed house 3773.
     if (inv) clearLatLon.push({ lat: -38.63358134, lon: 145.70430575, r: 0.16 }); // 3 Dalmont Bay Court: north duplicate packed house 3774.
@@ -11545,6 +11546,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt15And17(T, m, BS.B.THREE);
         // the planes (townCar), each with somewhere to stand beside it
+        if (inv && m.addParts) invSurreyPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
         const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
@@ -21201,6 +21203,130 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .86 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 7 Surrey Place. Single-storey brick house and its open north-east verandah.
+  function invSurreyPlace7(town, model, THREE) {
+    const [x0, z0] = [-1600,-442];
+    const [ux, uz] = [0.9989891848037082,0.04495118068774572];
+    const [vx, vz] = [-0.04495118068774572,0.9989891848037082];
+    const walls = [
+      [9.911,3.5642],
+      [9.869,6.3971],
+      [-10.6029,6.1033],
+      [-10.4312,-5.4677],
+      [8.4623,-5.4677],
+      [8.4623,3.5642]
+    ];
+    const eaves = [
+      [10.3516,6.8941],
+      [-11.1002,6.5862],
+      [-10.914,-5.9577],
+      [10.5423,-5.9577]
+    ];
+    const world = ([x,z]) => [x0 + ux*x + vx*z, z0 + uz*x + vz*z];
+    const ground = p => model.groundAt(...world(p));
+    const at = ([x,z],y) => [x,y,z];
+    const edge = i => [walls[i],walls[(i+1)%walls.length]];
+    const mid = ([a,b],t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const [brick, brickLight, mortar, roofDark, roofLight, door, trim, glass] = [
+      0xa77653, 0xb7825e, 0x8e7b66, 0x60656a, 0x757b80, 0xb8b09a, 0xc6bdac, 0x6c8b97
+    ].map(hex => new THREE.Color(hex));
+    const positions = [], colors = [];
+    const tri = (a,b,c,col) => {
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(col.r,col.g,col.b);
+    };
+    const quad = (a,b,c,d,col) => {
+      tri(a,b,c,col);
+      tri(a,c,d,col);
+    };
+    const wallFaces = (ring,bottom,top,col) => {
+      for(let i=0;i<ring.length;i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length];
+        quad(at(a,bottom(a)),at(a,top(a)),at(b,top(b)),at(b,bottom(b)),col);
+      }
+    };
+    const face = (run,t,y,out) => {
+      const [a,b]=run, [x,z]=mid(run,t);
+      const dx=b[0]-a[0], dz=b[1]-a[1], d=Math.hypot(dx,dz);
+      return [x+dz*out/d,y,z-dx*out/d];
+    };
+    const panel = (run,l,r,lo,hi,out,col) => {
+      quad(face(run,l,lo,out),face(run,l,hi,out),face(run,r,hi,out),face(run,r,lo,out),col);
+    };
+    const garage = edge(0);
+    const frontage = edge(4);
+    const floor = ground(mid(garage,.53))+.105;
+    const fascia = floor+2.76;
+    wallFaces(walls,p=>ground(p)-.15,()=>floor+.17,mortar);
+    wallFaces(walls,()=>floor+.17,()=>fascia,brick);
+    wallFaces(eaves,()=>fascia-.165,()=>fascia,roofDark);
+    for(const [a,b,c] of [
+      [[-11.1002,6.5862,0],[-10.914,-5.9577,0],[-6.1002,0.3397,1.08]],
+      [[-11.1002,6.5862,0],[-6.1002,0.3397,1.08],[6.1423,3.8941,0.83]],
+      [[-11.1002,6.5862,0],[6.1423,3.8941,0.83],[10.3516,6.8941,0]],
+      [[10.3516,6.8941,0],[6.1423,3.8941,0.83],[5.9423,0.4682,1.24]],
+      [[10.3516,6.8941,0],[5.9423,0.4682,1.24],[10.5423,-5.9577,0]],
+      [[10.5423,-5.9577,0],[5.9423,0.4682,1.24],[-6.1002,0.3397,1.08]],
+      [[10.5423,-5.9577,0],[-6.1002,0.3397,1.08],[-10.914,-5.9577,0]],
+      [[-6.1002,0.3397,1.08],[5.9423,0.4682,1.24],[6.1423,3.8941,0.83]]
+    ]) {
+      const northSlope=(b[1]-a[1])*(c[2]-a[2])-(c[1]-a[1])*(b[2]-a[2]);
+      tri(at(a,fascia+a[2]),at(c,fascia+c[2]),at(b,fascia+b[2]),northSlope>1?roofLight:roofDark);
+      tri(at(a,fascia-.135),at(b,fascia-.135),at(c,fascia-.135),trim);
+    }
+    panel(garage,.038,.956,floor,floor+2.22,.033,brickLight);
+    panel(garage,.08,.918,floor+.029,floor+2.165,.044,door);
+    for(let row=1;row<7;row++) panel(garage,.084,.914,floor+row*.305,floor+row*.305+.016,.055,trim);
+    panel(frontage,.13,.31,floor+.02,floor+2.37,.035,trim);
+    panel(frontage,.153,.285,floor+.065,floor+2.28,.044,glass);
+    panel(frontage,.405,.932,floor+.19,floor+2.41,.034,trim);
+    for(const [l,r] of [[.42,.536],[.549,.664],[.68,.795],[.813,.915]]) {
+      panel(frontage,l,r,floor+.27,floor+2.33,.046,glass);
+      panel(frontage,l,r,floor+.86,floor+.901,.059,trim);
+    }
+    const [porchX,north,south]=[10.19234943208894,-5.727738800438903,3.564208556130773];
+    for(const t of [.18,.52,.89]) {
+      const z=north+t*(south-north), size=.052;
+      const post=[[porchX-size,z-size],[porchX+size,z-size],[porchX+size,z+size],[porchX-size,z+size]];
+      wallFaces(post,ground,()=>fascia-.115,trim);
+    }
+    // A small front gable above the verandah follows the photographed silhouette.
+    const gableX = porchX-.216, centerZ = (north+south)/2;
+    const bodyBase = fascia+.24, ridgeY = fascia+1.16;
+    const left=at([gableX,north+.42],bodyBase), right=at([gableX,south-.44],bodyBase);
+    const peak=at([gableX,centerZ],ridgeY);
+    const rearRidge=at([gableX-3.7,centerZ],fascia+1.05);
+    const rearLeft=at([gableX-3.7,north+.62],fascia+.63), rearRight=at([gableX-3.7,south-.65],fascia+.63);
+    tri(left,peak,right,trim);
+    quad(left,rearLeft,rearRidge,peak,roofLight);
+    quad(peak,rearRidge,rearRight,right,roofDark);
+
+    const matrix = new THREE.Matrix4().set(ux,0,vx,x0, 0,1,0,0, uz,0,vz,z0, 0,0,0,1).elements;
+    const apron=[];
+    const apronTint = new THREE.Color(0x88857c);
+    const pavementColors=[];
+    // Follow the grade between the garage and the private title line.
+    for (const [a,b,c] of [
+      [[11.7319,9.0849],[11.7398,8.5277],[18.88,9.6997]],
+      [[18.88,9.6997],[11.7398,8.5277],[19.3898,3.767]],
+      [[19.3898,3.767],[11.7398,8.5277],[11.8068,3.7952]],
+      [[19.3898,3.767],[11.8068,3.7952],[11.8088,3.6554]],
+      [[9.9259,3.7713],[11.8068,3.7952],[9.8899,6.1991]],
+      [[9.8899,6.1991],[11.8068,3.7952],[11.7398,8.5277]]
+    ]) {
+      for (const [x,z] of [a,c,b]) {
+        apron.push(x,.038,z);
+        pavementColors.push(apronTint.r,apronTint.g,apronTint.b);
+      }
+    }
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors), matrix, roughness:.88 },
+      { positions:new Float32Array(apron), colors:new Float32Array(pavementColors), matrix, onGround:true, roughness:.98 }
+    ]);
+    const collision = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    collision.polygon(walls.map(world));
   }
 
   // 3 Sylvia Court. A pale compound roof sits west of the shared approach.
