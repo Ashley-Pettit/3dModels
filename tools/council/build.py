@@ -272,13 +272,84 @@ def main(raw, out):
             P[key] += rings(f["geometry"], 0.3)
     json.dump(P, open(os.path.join(out, "power.json"), "w"), separators=(",", ":"))
 
+    # ---- water and sewer: Urban Utilities ----
+    MATS = {"VC": "vitrified clay", "AC": "asbestos cement", "CI": "cast iron", "DI": "ductile iron", "EW": "earthenware", "SGW": "salt glazed ware",
+            "PE": "polyethylene", "HDPE": "HDPE", "MDPE": "MDPE", "PVC": "PVC", "UPVC": "uPVC", "MPVC": "PVC-M", "OPVC": "PVC-O", "ABS": "ABS", "GRP": "GRP",
+            "MS": "mild steel", "SS": "stainless steel", "GI": "galvanised iron", "CU": "copper", "RC": "reinforced concrete", "UC": "concrete", "PP": "polypropylene",
+            "PCR": "polycrete", "BC": "box culvert", "LEAD": "lead", "AQPI": "relined", "PRLN": "relined"}
+    mat_list = [""]
+    def mat(code):
+        name = MATS.get(code or "", "")
+        if name not in mat_list:
+            mat_list.append(name)
+        return mat_list.index(name)
+    OWNERS = ["QUU", "PRIV", "DEV"]
+    own = lambda o: OWNERS.index(o) if o in OWNERS else 0
+    U = {"sewer": {"mains": [], "rising": [], "holes": [], "pumps": [], "conn": []}, "water": {"mains": [], "hydrants": [], "valves": [], "conn": [], "places": []}}
+    def lines(name):
+        F, src = load(raw, name); sources[name] = src
+        for f in F:
+            for ln in lines_of(f["geometry"]):
+                pts = [xz(*c[:2]) for c in ln]
+                if len(pts) >= 2 and inside(pts):
+                    yield f["properties"], pts
+    def points(name):
+        F, src = load(raw, name); sources[name] = src
+        for f in F:
+            g = f["geometry"]
+            if not g:
+                continue
+            c = g["coordinates"] if g["type"] == "Point" else g["coordinates"][0] if g["type"] == "MultiPoint" else None
+            if c is None and g["type"] == "Polygon":
+                r = g["coordinates"][0]; c = [sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r)]
+            if c is None:
+                continue
+            x, z = xz(*c[:2])
+            if abs(x) <= HALF and abs(z) <= HALF:
+                yield f["properties"], x, z
+    for p, pts in lines("uu_sewer_gravity"):
+        if p.get("STATUS") not in (None, "ASCON", "ASDES", "REH") or p.get("SUBTYPECD") in (21205,):
+            continue
+        sub = 1 if p.get("SUBTYPECD") == 21201 else 0 if p.get("SUBTYPECD") == 21202 else 2
+        dia = p.get("DIAMETER") if isinstance(p.get("DIAMETER"), int) and 0 < p["DIAMETER"] <= 5000 else 0
+        U["sewer"]["mains"].append([sub, dia, mat(p.get("MATERIAL")), cm(num(p.get("USIL"), -20, 120)), cm(num(p.get("DSIL"), -20, 120)), own(p.get("OWNER")), pack(rdp(pts, 0.1))])
+    for p, pts in lines("uu_sewer_pressure"):
+        dia = p.get("DIAMETER") if isinstance(p.get("DIAMETER"), int) and 0 < p["DIAMETER"] <= 5000 else 0
+        U["sewer"]["rising"].append([dia, mat(p.get("MATERIAL")), pack(rdp(pts, 0.1))])
+    for p, x, z in points("uu_sewer_manholes"):
+        U["sewer"]["holes"] += [round(x * 10), round(z * 10), cm(num(p.get("DEPTH"), 0.05, 15)), cm(num(p.get("IL"), -20, 120)), 1 if p.get("SUBTYPECD") == 22202 else 0]
+    for p, x, z in points("uu_sewer_pumps"):
+        U["sewer"]["pumps"] += [round(x * 10), round(z * 10)]
+    for p, pts in lines("uu_sewer_services"):
+        if p.get("SUBTYPECD") == 21301:
+            U["sewer"]["conn"].append(pack(rdp(pts, 0.1)))
+    for p, pts in lines("uu_water_mains"):
+        if p.get("SUBTYPECD") == 11104:
+            continue
+        sub = 1 if p.get("SUBTYPECD") == 11102 else 0 if p.get("SUBTYPECD") == 11103 else 2
+        dia = p.get("DIAMETER") if isinstance(p.get("DIAMETER"), int) and 0 < p["DIAMETER"] <= 5000 else 0
+        U["water"]["mains"].append([sub, 0 if p.get("WATERTYPE") in (None, "POT") else 1, dia, mat(p.get("MATERIAL")), own(p.get("OWNER")), pack(rdp(pts, 0.1))])
+    for p, x, z in points("uu_water_hydrants"):
+        U["water"]["hydrants"] += [round(x * 10), round(z * 10), 1 if p.get("SUBTYPECD") == 12302 else 0]
+    for p, x, z in points("uu_water_valves"):
+        U["water"]["valves"] += [round(x * 10), round(z * 10), p.get("DIAMETER") if isinstance(p.get("DIAMETER"), int) and 0 < p["DIAMETER"] <= 5000 else 0]
+    for p, pts in lines("uu_water_services"):
+        U["water"]["conn"].append(pack(rdp(pts, 0.1)))
+    for name, kind in [("uu_water_reservoirs", "Reservoir"), ("uu_water_pumps", "Water pump station")]:
+        for p, x, z in points(name):
+            U["water"]["places"].append([round(x * 10), round(z * 10), kind + (": " + title(p["NAME"]) if p.get("NAME") else "")])
+    U["materials"] = mat_list
+    json.dump(U, open(os.path.join(out, "uu.json"), "w"), separators=(",", ":"))
+
     idx = {"v": 1, "built": date.today().isoformat(), "scale": 10, "council": "Brisbane City Council",
            "sources": {k: {"dataset": v.get("dataset"), "asAt": (v.get("modified") or "")[:10], "licence": v.get("licence")} for k, v in sources.items()}}
     json.dump(idx, open(os.path.join(out, "index.json"), "w"), indent=1)
-    for n in ["storm", "lots", "zones", "overlays", "power"]:
+    for n in ["storm", "lots", "zones", "overlays", "power", "uu"]:
         print(f"{n}.json {os.path.getsize(os.path.join(out, n + '.json')) / 1024:.0f} KB")
     print("pipes", len(S["pipes"]), "gullies", len(S["gullies"]) // 4, "holes", len(S["holes"]) // 5, "lots", len(L["lots"]), "strata", len(L["strata"]),
           "easements", len(L["eas"]), "zones", len(Z["zones"]), "overlays", len(V["polys"]), "power lines", len(P["lines"]))
+    print("sewer mains", len(U["sewer"]["mains"]), "rising", len(U["sewer"]["rising"]), "manholes", len(U["sewer"]["holes"]) // 5, "sewer connections", len(U["sewer"]["conn"]),
+          "water mains", len(U["water"]["mains"]), "hydrants", len(U["water"]["hydrants"]) // 3, "valves", len(U["water"]["valves"]) // 3, "water connections", len(U["water"]["conn"]), "places", U["water"]["places"])
 
 
 if __name__ == "__main__":

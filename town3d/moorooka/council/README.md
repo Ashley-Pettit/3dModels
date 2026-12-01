@@ -25,6 +25,8 @@ from it.
 | Flood planning areas | The City Plan flood overlay's Brisbane River (1, 2a, 2b, 3, 4) and creek (1 to 5) flood planning areas, darker blue for 1 | `cp14-flood-overlay-brisbane-river-flood-planning-area`, `cp14-flood-overlay-creek-waterway-flood-planning-area` |
 | Overland flow | The City Plan flood overlay's overland flow flood planning area | `cp14-flood-overlay-overland-flow` |
 | Stormwater | 4,129 pipes (council drains green, gully connections and roof water pale green), culverts, open drains, 2,722 gullies (pale squares), 1,306 manholes (dark discs), outlets (triangles), treatment devices | `stormwater-pipe-existing`, `stormwater-gully-existing`, `stormwater-manhole-existing`, `stormwater-end-structures-existing`, `stormwater-surface-drain-existing`, `stormwater-quality-improvement-device-existing`, `structures-culvert` |
+| Sewer (Ash only) | 3,929 sewer mains (trunk sewers wider), 27 rising mains (pink), 3,207 manholes, pump stations, and 7,670 house connections (thin, close up only) | Urban Utilities GIS Open Data: `UU_Sewer_OpenData` layers 18, 25, 20, 27, 30 |
+| Water (Ash only) | 4,694 water mains (trunk mains wider, recycled purple), 1,610 hydrants (yellow), 1,378 valves, 7,148 house connections, the Toohey Mountain and Tarragindi reservoirs and pump stations | Urban Utilities GIS Open Data: `UU_Water_OpenData` layers 21, 15, 33, 28, 25, 24 |
 | Lots | 8,242 lots (yellow), 3,396 units (pale, close up only), 1,124 easements (orange) | `property-boundaries-parcel` |
 | Zoning | City Plan 2014 zones, coloured roughly as the City Plan colours them, with a key for what's in view | `cp14-zoning-overlay` |
 | Heritage and character | State heritage places, local heritage areas, pre-1911 buildings, and the traditional building (neighbourhood) and dwelling house character overlays | `cp14-heritage-overlay-state-heritage-area`, `cp14-heritage-overlay-local-heritage-area`, `cp14-pre-1911-building-overlay`, `cp14-traditional-building-character-overlay`, `cp14-dwelling-house-character-overlay` |
@@ -37,7 +39,11 @@ the edge.
 
 ## What is left out, and why
 
-- **Water and sewer.** They belong to Urban Utilities, whose network isn't open data.
+- **Gas.** The gas mains (Australian Gas Networks) aren't published. The one gas pipeline Brisbane's City Plan maps (APA's high
+  pressure line) doesn't pass through Moorooka.
+- **Water and sewer for everyone.** They come from Urban Utilities' public "GIS Open Data" map services (© Urban Utilities), but
+  the terms of use on them are still a placeholder, so they're shown to Ash only (`ash: true` in `LAYERS`), as Logan's Services
+  are. Removed, abandoned and proposed sewers, and model links, are left out.
 - **Street power lines.** Energex's network isn't open data (see Logan's Services README). Only the City Plan's high voltage
   lines are shown.
 - **Development applications.** Not in Brisbane's open data portal as a map layer.
@@ -46,7 +52,8 @@ the edge.
 
 ## Licence
 
-All of it: © Brisbane City Council, Creative Commons Attribution 4.0 (data.brisbane.qld.gov.au). Each layer's date is in
+Brisbane City Council's layers: © Brisbane City Council, Creative Commons Attribution 4.0 (data.brisbane.qld.gov.au). Water and
+sewer: © Urban Utilities, from its GIS Open Data map (terms of use not yet published). Each layer's date is in
 `index.json` and shown in the list.
 
 ## The files
@@ -60,6 +67,7 @@ All of it: © Brisbane City Council, Creative Commons Attribution 4.0 (data.bris
 | `zones.json` | Zones and their codes |
 | `overlays.json` | Flood planning, overland flow, heritage and character areas |
 | `power.json` | High voltage lines, substations, easements |
+| `uu.json` | Urban Utilities' sewer and water: mains, rising mains, manholes, pump stations, hydrants, valves, house connections, reservoirs |
 
 Points are in the model's metres (x east, z south from `town.json`'s `meta.origin`) as decimetres: a line or ring is its
 first point, then each step from the one before.

@@ -103,6 +103,61 @@
    "dataset": "cp14-regional-infrastructure-corridors-substations-high-voltage-easements",
    "asAt": "2025-09-23",
    "licence": "CC BY 4.0"
+  },
+  "uu_sewer_gravity": {
+   "dataset": "Urban Utilities GIS Open Data: Sewer Gravity Main",
+   "asAt": "2026-10-01",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_sewer_pressure": {
+   "dataset": "Urban Utilities GIS Open Data: Sewer Pressure Main",
+   "asAt": "2026-10-01",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_sewer_manholes": {
+   "dataset": "Urban Utilities GIS Open Data: Sewer Manholes",
+   "asAt": "2026-10-01",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_sewer_pumps": {
+   "dataset": "Urban Utilities GIS Open Data: Sewer Pump Station",
+   "asAt": "2026-10-01",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_sewer_services": {
+   "dataset": "Urban Utilities GIS Open Data: Sewer Service",
+   "asAt": "2026-10-01",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_water_mains": {
+   "dataset": "Urban Utilities GIS Open Data: Water Pressure Main",
+   "asAt": "2026-09-29",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_water_hydrants": {
+   "dataset": "Urban Utilities GIS Open Data: Water Hydrant",
+   "asAt": "2026-09-29",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_water_valves": {
+   "dataset": "Urban Utilities GIS Open Data: Water System Valve",
+   "asAt": "2026-09-29",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_water_services": {
+   "dataset": "Urban Utilities GIS Open Data: Water Service",
+   "asAt": "2026-09-29",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_water_reservoirs": {
+   "dataset": "Urban Utilities GIS Open Data: Water Reservoir",
+   "asAt": "2026-09-29",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
+  },
+  "uu_water_pumps": {
+   "dataset": "Urban Utilities GIS Open Data: Water Pump Station",
+   "asAt": "2026-09-29",
+   "licence": "\u00a9 Urban Utilities (terms of use not yet published)"
   }
  }
 }
