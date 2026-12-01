@@ -11325,6 +11325,12 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63196885, lon: 145.73880880, r: 0.16 }); // 109 Bayview Avenue: tree seed 35741 inside the measured house.
     if (inv) clearLatLon.push({ lat: -38.639146232, lon: 145.716465224, r: .16 }); // False shell on the Ayr Creek bank near 26 Beacon Court.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
+    // 13 Kanowna Place. Retire the procedural lawn house, false pavilion shell and enclosed trunk.
+    if (inv) for (const [lat, lon] of [
+      [-38.62634766, 145.75221725], // Stock house 4316.
+      [-38.62659990, 145.75238377], // Stock house 5003.
+      [-38.62649180, 145.75240100], // Seeded trunk 31201.
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63749321, lon: 145.70811007, r: 0.16 }); // 56 Tamara Crescent: remove the generated block at the open deck.
     if (inv) clearLatLon.push({ lat: -38.63820036, lon: 145.72088111, r: 0.16 }); // 4 Western Street: the verified garage contains seed 40164.
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
@@ -13288,6 +13294,103 @@ const handle = async (m, post) => {
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: 0.87, matrix }]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 13 Kanowna Place. Two gabled pavilions open onto a shared timber deck.
+  function invKanownaPlace13(T, model, THREE) {
+    const origin = [1939.6057848342,-1171.1583887557], angle = .2519239969;
+    const c = Math.cos(angle), s = Math.sin(angle), [x0,z0] = origin;
+    const world = ([u,v]) => [x0+u*c-v*s,z0+u*s+v*c];
+    const point = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const ground = p => model.groundAt(...world(p));
+    const living = [[.38,.37],[15.72,.39],[15.65,5.45],[.28,5.37]];
+    const beds = [[-.78,9.68],[15.42,10.33],[15.39,15.19],[-1.59,15.13]];
+    const link = [[8.88,5.38],[11.89,5.45],[12.0,10.37],[8.80,10.0]];
+    const garage = [[4.53,18.58],[13.08,18.83],[12.82,25.28],[4.24,25.01]];
+    const livingEaves = [[0,0],[16.10,0],[16.12,5.94],[-.11,5.73]];
+    const bedEaves = [[-1.19,9.29],[15.88,9.96],[15.83,15.60],[-2.02,15.50]];
+    const garageEaves = [[4.22,18.25],[13.47,18.39],[13.18,25.67],[3.94,25.35]];
+    const linkEaves = [[8.63,5.52],[12.12,5.64],[12.26,10.19],[8.56,9.98]];
+    const deck = [[.09,5.63],[8.86,5.96],[8.79,9.91],[-.69,9.46]];
+    const apron = [[13.08,18.88],[19.02,18.80],[20.62,18.16],[20.87,21.15],[23.30,22.18],[22.18,24.42],[12.87,24.97]];
+    const base = p => ground(p)-.08;
+    const floor = Math.max(...deck.map(ground))+.11;
+    const garageFloor = ground([12.97,22.15])+.063;
+    const positions = [], colors = [];
+    const [white, shadow, steel, fascia, cedar, deckwood, glass, trim, shutter] =
+      [0xe6e4d8,0xd4d4cb,0xd7d9d8,0x9ba7ae,0x996039,0x8d765b,0x53676a,0xe8e9de,0xc7c9c6].map(hex => new THREE.Color(hex));
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const mid = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const wall = (a,b,low,high,tint) =>
+      quad(point(a,low(a)),point(b,low(b)),point(b,high),point(a,high),tint);
+    const shell = (ring,low,high,tint,end=tint) =>
+      ring.forEach((a,i) => wall(a,ring[(i+1)%ring.length],low,high,i===1?end:tint));
+    const layer = (ring,y,tint) => quad(...ring.map(p => point(p,y)),tint);
+    const band = (a,b,y0,y1,tint) => wall(a,b,() => y0,y1,tint);
+    const gable = (walls,eaves,y,rise,endTint) => {
+      const [a,b,c,d] = eaves;
+      const back = point(mid(a,d),y+rise), face = point(mid(b,c),y+rise);
+      quad(point(a,y),point(b,y),face,back,steel);
+      quad(back,face,point(c,y),point(d,y),steel);
+      shell(eaves,() => y-.075,y,fascia);
+      const [e,f,g,h] = walls;
+      tri(point(e,y),point(mid(e,h),y+rise-.085),point(h,y),white);
+      tri(point(f,y),point(mid(f,g),y+rise-.085),point(g,y),endTint);
+    };
+    const livingTop=floor+2.68, bedTop=floor+2.61, garageTop=garageFloor+2.38;
+    shell(living,base,livingTop,white,cedar);
+    shell(beds,base,bedTop,white,cedar);
+    shell(garage,base,garageTop,shadow);
+    shell(link,base,floor+2.57,shadow);
+    gable(living,livingEaves,livingTop,1.22,cedar);
+    gable(beds,bedEaves,bedTop,1.14,cedar);
+    gable(garage,garageEaves,garageTop,1.16,white);
+    shell(linkEaves,() => floor+2.48,floor+2.60,fascia);
+    layer(linkEaves,floor+2.60,steel);
+    layer(deck,floor,deckwood);
+    shell(deck,p => ground(p)-.035,floor,deckwood);
+    const faceBand = (ring,i,a,b,offset,y0,y1,tint) => {
+      const p=ring[i], q=ring[(i+1)%ring.length];
+      const du=q[0]-p[0], dv=q[1]-p[1], normal=offset/Math.hypot(du,dv);
+      const edge = t => [p[0]+du*t+dv*normal,p[1]+dv*t-du*normal];
+      band(edge(a),edge(b),y0,y1,tint);
+    };
+    const endBand = (ring,a,b,offset,y0,y1,tint) => faceBand(ring,1,a,b,offset,y0,y1,tint);
+    endBand(living,.19,.82,.018,floor+1.04,floor+2.12,trim);
+    endBand(living,.23,.78,.031,floor+1.12,floor+2.04,glass);
+    endBand(beds,.28,.70,.018,floor+1.12,floor+2.07,trim);
+    endBand(beds,.33,.65,.031,floor+1.20,floor+1.98,glass);
+    endBand(link,.11,.88,.02,floor+.06,floor+2.25,cedar);
+    endBand(link,.24,.76,.037,floor+.08,floor+2.17,trim);
+    endBand(link,.30,.70,.050,floor+.16,floor+2.09,glass);
+    endBand(garage,.08,.93,.025,garageFloor+.045,garageFloor+2.14,fascia);
+    endBand(garage,.095,.915,.04,garageFloor+.08,garageFloor+2.095,shutter);
+    for (let y=.32; y<2.07; y+=.425)
+      endBand(garage,.098,.912,.047,garageFloor+y,garageFloor+y+.017,fascia);
+    faceBand(beds,0,.106,.244,.021,floor+.06,floor+2.13,trim);
+    faceBand(beds,0,.112,.238,.034,floor+.12,floor+2.06,glass);
+    faceBand(beds,0,.172,.178,.047,floor+.11,floor+2.07,trim);
+    faceBand(link,3,.23,.77,.021,floor+.035,floor+2.22,trim);
+    faceBand(link,3,.25,.75,.034,floor+.10,floor+2.14,glass);
+    faceBand(link,3,.411,.425,.047,floor+.09,floor+2.15,trim);
+    faceBand(link,3,.575,.589,.047,floor+.09,floor+2.15,trim);
+    band([-.81,10.55],[-.98,11.74],floor+.51,floor+2.15,glass);
+    band([-1.13,12.69],[-1.29,13.76],floor+.51,floor+2.15,glass);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const ring of [living,beds,link,garage]) grid.polygon(ring.map(world));
+    const paving=[], concrete=new THREE.Color(0xa29f90);
+    for (const face of THREE.ShapeUtils.triangulateShape(apron.map(([u,v]) => new THREE.Vector2(u,v)),[]))
+      for (const i of face) paving.push(...point(apron[i],.024));
+    const matrix = new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+    model.addParts([
+      { positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.92,doubleSide:true },
+      { positions:new Float32Array(paving),color:[concrete.r,concrete.g,concrete.b],matrix,onGround:true,
+        opacity:.999,roughness:.99,doubleSide:true },
+    ]);
   }
 
   function townShops(T, m) {
@@ -19309,6 +19412,7 @@ const handle = async (m, post) => {
         for (const car of T.cars) car.cp.copy(place);
       } };
       if (W.invNormanSpot) stop("Norman Rd", W.invNormanSpot, place, [x, z]); }
+    invKanownaPlace13(T, m, THREE);
     // Collision stays in the host. Each native world owns a mesh fitted to its terrain.
     const museumGrid = T.invStatic ??= invCivicCollision((X,Z) => [X,Z], () => false);
     townMuseumFrontage(T.pair.cur, THREE, museumGrid);
