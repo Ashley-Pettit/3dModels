@@ -9082,6 +9082,66 @@ const handle = async (m, post) => {
   // The controls list (desktop, bottom left). "?" hides it to one line and back; remembered on this device.
   function bsTip(text) { const tip = $("bsFlyTip"); if (text != null) tip.dataset.full = text; let off = false; try { off = localStorage.getItem("an-tipoff") === "1"; } catch {}
     tip.textContent = off ? "? to show the controls" : tip.dataset.full || ""; }
+  // 7 Holt Court. The north garage and its private approach below the larger home.
+  function invHoltCourt7Garage(T, model, THREE) {
+    const garage = {
+      origin: [-689.8975776,154.2352099],
+      axis: [0.0192262,-0.9998152,-0.9998152,-0.0192262],
+      roof: [[8.5925693,7.3439834],[0.0179872,7.3353081],[0.0150061,0.015],[8.1131626,0.015],[8.5914087,4.321547]],
+      walls: [[8.3374713,7.0887252],[0.2728834,7.0805659],[0.27011,0.27],[7.8849131,0.27],[8.3364141,4.3357114]],
+      door: [1.33,7.23,0.27],
+      roofTri: [[[0.0150061,0.015],[8.5914087,4.321547],[8.1131626,0.015]],[[8.5914087,4.321547],[0.0150061,0.015],[0.0179872,7.3353081]],[[8.5914087,4.321547],[0.0179872,7.3353081],[8.5925693,7.3439834]]],
+      paving: [[[-690.1683743,153.6498953],[-680.0808555,153.843876],[-679.8346558,153.1272998]],[[-687.9257707,146.3169074],[-677.4020988,149.29449],[-676.7660818,148.5571421]],[[-676.7660818,148.5571421],[-676.2430911,147.8421925],[-687.9257707,146.3169074]],[[-687.9257707,146.3169074],[-690.0265857,146.2765092],[-690.1683743,153.6498953]],[[-687.9257707,146.3169074],[-679.8346558,153.1272998],[-679.3306285,152.0253656]],[[-677.4020988,149.29449],[-687.9257707,146.3169074],[-677.9603184,149.936193]],[[-679.8346558,153.1272998],[-687.9257707,146.3169074],[-690.1683743,153.6498953]],[[-678.7061612,150.9568061],[-677.9603184,149.936193],[-687.9257707,146.3169074]],[[-687.9257707,146.3169074],[-679.3306285,152.0253656],[-678.7061612,150.9568061]]]
+    };
+    const [x0,z0] = garage.origin, [ux,uz,vx,vz] = garage.axis;
+    const offset = ([u,v]) => [ux*u+vx*v,uz*u+vz*v];
+    const world = p => { const [x,z] = offset(p); return [x0+x,z0+z]; };
+    const [lo,hi,front] = garage.door;
+    const grade = p => model.groundAt(...world(p));
+    const floor = grade([(lo+hi)*.5,front])+.040;
+    const high = ([u,v]) => floor+2.84+v*.018;
+    const local = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const paint = hex => new THREE.Color(hex).toArray();
+    const [walls, fascia, roof, door, seam, apron] =
+      [0x574740,0x687377,0xb6bab8,0x754331,0x613d33,0xb6aa97].map(paint);
+    const pos = [], rgb = [];
+    const tri = (a,b,c,c0) => { pos.push(...a,...b,...c); rgb.push(...c0,...c0,...c0); };
+    const quad = (a,b,c,d,t) => { tri(a,b,c,t); tri(a,c,d,t); };
+    const vertical = (a,b,lowA,lowB,highA,highB,t) =>
+      quad(local(a,lowA),local(b,lowB),local(b,highB),local(a,highA),t);
+    for (let i=0;i<garage.walls.length;i++) {
+      const a=garage.walls[i], b=garage.walls[(i+1) % garage.walls.length];
+      vertical(a,b,Math.min(floor-.12,grade(a)-.10),Math.min(floor-.12,grade(b)-.10),high(a),high(b),walls);
+    }
+    for (let i=0;i<garage.roof.length;i++) {
+      const a=garage.roof[i], b=garage.roof[(i+1) % garage.roof.length];
+      vertical(a,b,high(a)-.36,high(b)-.36,high(a)+.015,high(b)+.015,fascia);
+    }
+    for (const [a,b,c] of garage.roofTri) tri(local(a,high(a)),local(b,high(b)),local(c,high(c)),roof);
+    const a = [lo,front-.024], b = [hi,front-.024];
+    vertical(a,b,floor+.008,floor+.008,floor+2.36,floor+2.36,door);
+    for (const h of [.27,.62,.97,1.32,1.67,2.02]) {
+      vertical([lo,front-.027],[hi,front-.027],floor+h,floor+h,floor+h+.009,floor+h+.009,seam);
+    }
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(garage.walls.map(world));
+    const pavePos = [], paveColours = [];
+    for (const points of garage.paving) {
+      const [a,b,c] = points;
+      const up = (b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])>0;
+      for (const [x,z] of (up ? points : [a,c,b])) {
+        pavePos.push(x,.034,z);
+        paveColours.push(...apron);
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(pos),colors:new Float32Array(rgb),
+       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true},
+      {positions:new Float32Array(pavePos),colors:new Float32Array(paveColours),
+       matrix:new THREE.Matrix4().elements,onGround:true,roughness:.96}
+    ]);
+  }
+
   function bsTipToggle() { let off = false; try { off = localStorage.getItem("an-tipoff") === "1"; localStorage.setItem("an-tipoff", off ? "0" : "1"); } catch {} bsTip(); }
   // ---- Explore: fly round the 3D scene with game controls ----
   // Computer: drag the scene to look, WASD or the arrow keys to move, Space up,
@@ -11412,6 +11472,7 @@ const handle = async (m, post) => {
         [-38.63754726, 145.70572986],
         [-38.63755626, 145.70584183],
       ]) clearLatLon.push({ lat, lon, r: 0.16 });
+      if (inv) clearLatLon.push({ lat: -38.638389533, lon: 145.722055425, r: 0.16 }); // 7 Holt Court: retire displaced garage stock 3824.
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
@@ -11766,6 +11827,7 @@ const handle = async (m, post) => {
         // New is in Settings now, for Ash only (Ash, 23 November 2026: "Move new into settings admin only"): its button there opens
         // Jump to at the New list. The yellow button up top stays hidden
         clearInterval(BS.newT); const newBtn = $("bsTownNew"); if (newBtn) newBtn.hidden = true;
+        if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
           news: cfg.place === "moo" ? MOO_NEW.map(q => ({ name: q[0], what: q[1], run: () => { T.tween = null; if (!T.walk) setMode(true); F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } })) : [] });
