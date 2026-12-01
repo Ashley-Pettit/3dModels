@@ -12372,8 +12372,12 @@ const handle = async (m, post) => {
     // Slipstream Brewing Company's black front and beer garden on Wilkie Street (Street View, September 2026), Urban Saigon round the corner
     // of the Yeronga shops on Park Road, Goodyear's blue and yellow on Sherwood Road (Street View, September 2026), and a sign at 210 Evans
     // Road's gate for Greg's Office Furniture at the back of the complex (Google Maps)
-    { kind: "sign", addr: "94 Wilkie Street, Yeerongpilly", a: [-1155.0, -870.2], b: [-1158.8, -845.3], n: [-0.9886, -0.1509], kerb: 23.45, across: 33.35, eave: 19.5, wall: "#2e3034", high: true, bx: 12.6, bw: 12,
-      shops: [{ n: "Slipstream", sub: "BREWING CO", w: 12, c: ["#141414", "#ffffff"], what: "Brewery, bar and pizza", jump: true }] },
+    // (more like it: the red script name high on the black iron, no windows, and the beer garden filling the front yard to the footpath
+    // behind its creeper-covered lattice fence, rather than a car park: Ash, 2 December 2026, "Make slipstream more recognisable")
+    { kind: "sign", addr: "94 Wilkie Street, Yeerongpilly", a: [-1155.0, -870.2], b: [-1158.8, -845.3], n: [-0.9886, -0.1509], kerb: 23.45, across: 33.35, eave: 19.5, wall: "#2e3034", face: "#1e1f22", sy: [3.7, 6.3], bx: 12.6, bw: 10.5,
+      garden: { x: [-0.4, 25.6], o: [0.4, 19.1], gates: [[0.2, 3.4]], floor: "#8f8a80", base: "#6f7173", fence: "#1f2622", brolly: "#c8342c", pergola: [15.5, 24.5, 3.5, 12.0, 3.3], palm: [21.5, 16.8],
+        spots: [[5.5, 8.5, true], [9.5, 8.5], [5.5, 12.5], [9.5, 12.5, true], [13.0, 15.5, true], [6.5, 16.0], [18.0, 6.0], [22.0, 6.0], [18.0, 9.5], [22.0, 9.5]] },
+      shops: [{ n: "Slipstream", sub: "BREWING COMPANY", script: true, w: 12, c: ["#141414", "#d8262e"], what: "Brewery, bar and pizza, with a beer garden out the front", jump: true }] },
     { kind: "sign", addr: "100 Park Road, Yeronga", a: [-639.2, -1485.0], b: [-641.6, -1470.9], n: [-0.9858, -0.1678], kerb: 14.51, across: 25.11, eave: 32.3, wall: "#ece8df", bx: 7.15, bw: 7,
       shops: [{ n: "Urban Saigon", w: 7, c: ["#1d1d1d", "#e8c26a"], what: "Vietnamese", jump: true }] },
     { kind: "sign", addr: "21 Sherwood Road, Rocklea", a: [-1500.0, 686.4], b: [-1485.8, 691.0], n: [-0.3082, 0.9513], kerb: 22.24, across: 28.24, eave: 12.1, wall: "#dfe1e3", band: true,
@@ -14616,6 +14620,49 @@ const handle = async (m, post) => {
         if (Dn.heater && n > 1) { const hx = x0 + 0.9 + 0.875, y = fy(hx, o); box(hx - 0.2, hx + 0.2, y, y + 0.06, o - 0.2, o + 0.2, "#55585c"); box(hx - 0.04, hx + 0.04, y, y + 2.0, o - 0.04, o + 0.04, "#8a8d90");
           box(hx - 0.38, hx + 0.38, y + 2.0, y + 2.08, o - 0.38, o + 0.38, "#9a9da1"); box(hx - 0.09, hx + 0.09, y + 1.7, y + 2.0, o - 0.09, o + 0.09, "#c4572e"); }  // the patio heater between the first two tables, its glowing head
         if (Dn.bowl) { const bx = door + 0.75, y = fy(bx, 0.45); box(bx - 0.13, bx + 0.13, y, y + 0.08, 0.32, 0.58, "#2f6db5"); box(bx - 0.09, bx + 0.09, y + 0.06, y + 0.085, 0.36, 0.54, "#9fc7e0"); } });  // a dog's water bowl by the door
+      // a wall's own colour over the model's windows, where the real wall has none (Slipstream's black iron front: Street View)
+      if (f.face) box(0, len, -0.4, wallH, 0.02, 0.1, f.face);
+      // a beer garden out the front, fenced off from the street (Slipstream Brewing Company: Street View, September 2026; Ash, 2 December
+      // 2026, "Make slipstream more recognisable"): its paved floor, a low block wall carrying a dark steel lattice fence (posts, rails and
+      // crossed braces) along the street side and both ends, a gate with no wall under it, creepers on the fence, timber picnic tables (red
+      // umbrellas over some), a pergola and a palm. garden: { x: [x0, x1] along the front, o: [o0, o1] out from the wall, gates: [[x0, x1]]
+      // on the street side, floor, base, fence, spots: [[x, o, brolly?]], brolly, pergola: [x0, x1, o0, o1, height], palm: [x, o] }
+      if (f.garden) { const G = f.garden, [gx0, gx1] = G.x, [go0, go1] = G.o, gy = (x, o) => { const q = at(x, 0, o); return m.groundAt(q[0], q[2]) + 0.03 - q[1]; };
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const fc = rgb(G.floor || "#9a958c"), nx = Math.max(1, Math.ceil((gx1 - gx0) / 3)), no = Math.max(1, Math.ceil((go1 - go0) / 3));
+        for (let i = 0; i < nx; i++) for (let j = 0; j < no; j++) { const xa = gx0 + (gx1 - gx0) * i / nx, xb = gx0 + (gx1 - gx0) * (i + 1) / nx, oa = go0 + (go1 - go0) * j / no, ob = go0 + (go1 - go0) * (j + 1) / no;
+          quad(at(xa, gy(xa, oa) + 0.02, oa), at(xa, gy(xa, ob) + 0.02, ob), at(xb, gy(xb, ob) + 0.02, ob), at(xb, gy(xb, oa) + 0.02, oa), fc); }
+        const fcol = G.fence || "#1f2622", bcol = G.base || "#6f7173", fr = rgb(fcol), greens = ["#3a5f2f", "#44693a", "#2f4f28", "#4e7038", "#5c5a34"];
+        // one run of fence from (xa, oa) to (xb, ob), straight along x or along o, in bays of up to 2.4 m
+        const run = (xa, oa, xb, ob, street) => { const L = Math.hypot(xb - xa, ob - oa), n = Math.max(1, Math.ceil(L / 2.4));
+          for (let k = 0; k < n; k++) { const x0 = xa + (xb - xa) * k / n, x1 = xa + (xb - xa) * (k + 1) / n, o0 = oa + (ob - oa) * k / n, o1 = oa + (ob - oa) * (k + 1) / n, mx = (x0 + x1) / 2;
+            const gate = street && (G.gates || []).some(([g0, g1]) => mx > g0 && mx < g1), y0 = gy(x0, o0), y1 = gy(x1, o1), lo = Math.min(y0, y1), w = gate ? 0 : 0.5;
+            const along = Math.abs(x1 - x0) > Math.abs(o1 - o0), bx = (xa0, xa1, ya, yb, oo0, oo1, c) => along ? box(xa0, xa1, ya, yb, oo0, oo1, c) : box(oo0, oo1, ya, yb, xa0, xa1, c);
+            const A = along ? [x0, x1] : [o0, o1], C = along ? (o0 + o1) / 2 : (x0 + x1) / 2;  // along the run, and where across it
+            const P3 = (s, y) => along ? at(s, y, C) : at(C, y, s);
+            if (!gate) bx(A[0], A[1], lo - 0.4, lo + w, C - 0.12, C + 0.12, bcol);  // the block wall
+            bx(A[0] - 0.05, A[0] + 0.05, lo + w, lo + 2.1, C - 0.05, C + 0.05, fcol);  // a post
+            if (k === n - 1) bx(A[1] - 0.05, A[1] + 0.05, lo + w, lo + 2.1, C - 0.05, C + 0.05, fcol);
+            for (const yy of [lo + w, lo + 2.05]) bx(A[0], A[1], yy, yy + 0.06, C - 0.03, C + 0.03, fcol);  // the rails
+            const yb = lo + w + 0.06, yt = lo + 2.05;
+            quad(P3(A[0], yb), P3(A[0] + 0.07, yb), P3(A[1], yt), P3(A[1] - 0.07, yt), fr); quad(P3(A[0], yt), P3(A[0] + 0.07, yt), P3(A[1], yb), P3(A[1] - 0.07, yb), fr);  // the braces
+            if (!gate) for (let c = 0; c < 4; c++) if (rnd() < 0.9) { const s0 = A[0] + (A[1] - A[0]) * (c / 4) + rnd() * 0.15, s1 = s0 + (A[1] - A[0]) / 4 * (0.9 + rnd() * 0.6), h = lo + w + 0.9 + rnd() * 1.0, inn = street ? -1 : (along ? (C > (go0 + go1) / 2 ? -1 : 1) : (C > (gx0 + gx1) / 2 ? -1 : 1));
+              const d = 0.25 + rnd() * 0.3, oo = inn < 0 ? [C - d, C - 0.04] : [C + 0.04, C + d]; bx(s0, Math.min(A[1], s1), lo + w, h, oo[0], oo[1], greens[Math.floor(rnd() * greens.length)]); } } };  // creepers, mostly up the inside
+        run(gx0, go1, gx1, go1, true); run(gx0, go0 + 0.6, gx0, go1, false); run(gx1, go0 + 0.6, gx1, go1, false);
+        // picnic tables, timber, some under a red umbrella
+        for (const [tx, to, br] of G.spots || []) { const y = gy(tx, to), tc = "#8a6a4a", lc = "#5b4632";
+          box(tx - 0.9, tx + 0.9, y + 0.72, y + 0.77, to - 0.38, to + 0.38, tc); for (const sx of [-0.75, 0.75]) box(tx + sx - 0.04, tx + sx + 0.04, y, y + 0.72, to - 0.3, to + 0.3, lc);
+          for (const so of [-0.68, 0.68]) box(tx - 0.9, tx + 0.9, y + 0.43, y + 0.47, to + so - 0.14, to + so + 0.14, tc);
+          if (br && G.brolly) { box(tx - 0.025, tx + 0.025, y + 0.77, y + 2.35, to - 0.025, to + 0.025, "#8a8d90"); const c = rgb(G.brolly), d = rgb(shade(G.brolly, 0.8)), top = at(tx, y + 2.6, to);
+            for (let k = 0; k < 8; k++) { const a0 = k * Math.PI / 4, a1 = a0 + Math.PI / 4, r = 1.35; tri(top, at(tx + Math.cos(a1) * r, y + 2.1, to + Math.sin(a1) * r), at(tx + Math.cos(a0) * r, y + 2.1, to + Math.sin(a0) * r), k % 2 ? c : d); } } }
+        if (G.pergola) { const [px0, px1, po0, po1, ph] = G.pergola, y = Math.min(gy(px0, po0), gy(px1, po1), gy(px0, po1), gy(px1, po0));
+          for (const px of [px0, (px0 + px1) / 2, px1]) for (const po of [po0, po1]) box(px - 0.08, px + 0.08, y, y + ph, po - 0.08, po + 0.08, "#2a2c2f");
+          box(px0 - 0.3, px1 + 0.3, y + ph, y + ph + 0.12, po0 - 0.3, po1 + 0.3, "#9a9ea2"); }
+        if (G.palm) { const [hx, ho] = G.palm, y = gy(hx, ho), ht = 7.5, top = at(hx, y + ht, ho);
+          for (let k = 0; k < 6; k++) { const s = 0.17 - k * 0.012; box(hx - s, hx + s, y + k * ht / 6, y + (k + 1) * ht / 6 + 0.05, ho - s, ho + s, k % 2 ? "#8b7f6c" : "#7d7262"); }
+          for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = 2.8, c = rgb(k % 2 ? "#4f7a34" : "#5f8a3c");
+            tri(top, at(hx + Math.cos(a - 0.22) * r * 0.55, y + ht + 0.35, ho + Math.sin(a - 0.22) * r * 0.55), at(hx + Math.cos(a) * r, y + ht - 1.2, ho + Math.sin(a) * r), c);
+            tri(top, at(hx + Math.cos(a) * r, y + ht - 1.2, ho + Math.sin(a) * r), at(hx + Math.cos(a + 0.22) * r * 0.55, y + ht + 0.35, ho + Math.sin(a + 0.22) * r * 0.55), c); } } }
       // in Jump to: across the street (or on the near footpath, when the shop stands well back), looking at the shop's sign
       // (a shop on a post out the front: its tag over the post, not over the wall behind it)
       shops.forEach((s, i) => { if (s.n && where[i]) { const pk = f.pole?.big || 1, q = f.pole && f.noBoard ? at(f.pole.x ?? -1.6, 1.15 + 1.45 * pk + 0.15 + 0.8 * pk + 0.35, f.pole.o ?? bsClamp(f.kerb - (f.pole.back ?? 1.6), 2, 9)) : at(f.kind === "sign" && f.bx != null && shops.length === 1 ? f.bx : (where[i][0] + where[i][1]) / 2, signY + signH + 0.35, 0.3); T.shopTags.push({ n: s.n === "POST OFFICE" ? "Post Office" : s.n, x: q[0], y: q[1], z: q[2] }); }
@@ -14650,6 +14697,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Slipstream Brewing Co", "More like the real thing: the red Slipstream script high on its black iron front, no windows, and its beer garden filling the front yard behind the creeper-covered steel fence, with picnic tables, red umbrellas, a pergola and a palm (the car park that was there is gone)", -1185.6, -858.2, -1.587, 0.1],
     ["New units at their real height", "Unit blocks on Wilkie, Stamford and Livingstone Streets at Yeerongpilly now stand three storeys tall in white, as in Street View, with Keats Street's units and a red shed on Davey Street, Salisbury", -1166.9, -954.1, -2.185, 0.12],
     ["Salisbury's factories", "Ten more grey buildings in their real colours from Street View: the old textile mill's white sawtooth sheds on Textile Crescent, this ochre factory on Tarragindi Road, EGR's office and its neighbours on Standish Street, Commerce and Raynham Streets, and the warehouses on Ethel and Pulle Streets at Yeerongpilly", 523.6, 727.9, 2.074, 0.05],
     ["Weston Milling and Fairfield Road", "The flour mill at Yeerongpilly at its real height in its beige concrete, and Fairfield Road's big warehouses in their real colours, plus units on Fairy and Gainsborough Streets and a workshop on Unwin Street (Street View)", -1387.9, -131.2, -2.163, 0.2],

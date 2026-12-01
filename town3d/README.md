@@ -3666,3 +3666,15 @@ New three-storey unit blocks at Yeerongpilly (80 Wilkie Street, 7 Stamford Stree
 were two storeys in the survey: raised to three from Street View against the model's ground, and coloured white. Also 24 Keats Street's
 units and the red shed at 37 Davey Street, Salisbury. Looked at and left grey (blocked in Street View): 24 Anson Street, 809 Fairfield
 Road (a parked truck), 42 Raynham Street.
+
+## Moorooka: Slipstream Brewing Co (2 December 2026)
+
+Ash: "Make slipstream more recognisable". From Street View (September 2026) of 94 Wilkie Street, Yeerongpilly: a black iron building
+with its name in red script high on the front and no windows to the street, and in front of it, filling the yard to the footpath, the
+beer garden behind a low block wall with a dark steel lattice fence (crossed braces) covered in creepers, a black gate at the north end,
+red umbrellas and a pergola. The model had a black box with two rows of house windows, a small white sign and a car park out the front.
+
+- `MOO_FRONTS` (its sign front): `face` paints the wall's own colour over the model's windows; `sy` sets the sign high and big; `script`
+  draws the name in script; `garden` is new, a fenced beer garden out the front (its floor, fence, gate, creepers, picnic tables under
+  umbrellas, a pergola and a palm), drawn with the front's other shapes in the same draw call. Any front can use it.
+- `town.json`: the four parked cars in the yard taken out.
