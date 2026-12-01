@@ -1,0 +1,166 @@
+{
+  "type": "FeatureCollection",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "Microsoft Global ML Building Footprints (ODbL 1.0). State of Victoria, Vicmap Property (CC BY 4.0).",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "address": "41 Paperbark Place",
+        "parcel_pfi": "126544548",
+        "role": "ODbL outline",
+        "footprint_source": "773236f3-6429-4630-9818-b5f54368dfec"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6980752,
+              -38.6437884
+            ],
+            [
+              145.6977973,
+              -38.6438798
+            ],
+            [
+              145.697841,
+              -38.6439609
+            ],
+            [
+              145.698119,
+              -38.6438695
+            ],
+            [
+              145.6980752,
+              -38.6437884
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "address": "41 Paperbark Place",
+        "parcel_pfi": "126544548",
+        "role": "modelled eaves",
+        "footprint_source": "773236f3-6429-4630-9818-b5f54368dfec"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.697991662,
+              -38.643815875
+            ],
+            [
+              145.6980752,
+              -38.6437884
+            ],
+            [
+              145.698119,
+              -38.6438695
+            ],
+            [
+              145.697841,
+              -38.6439609
+            ],
+            [
+              145.697834749,
+              -38.6439493
+            ],
+            [
+              145.697840977,
+              -38.643883522
+            ],
+            [
+              145.697991662,
+              -38.643815875
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "address": "41 Paperbark Place",
+        "parcel_pfi": "126544548",
+        "role": "closed walls",
+        "footprint_source": "773236f3-6429-4630-9818-b5f54368dfec"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.697994004,
+              -38.643819598
+            ],
+            [
+              145.698072389,
+              -38.643793818
+            ],
+            [
+              145.698112067,
+              -38.643867286
+            ],
+            [
+              145.697843816,
+              -38.643955481
+            ],
+            [
+              145.697840112,
+              -38.643948609
+            ],
+            [
+              145.697846037,
+              -38.643886025
+            ],
+            [
+              145.697994004,
+              -38.643819598
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "address": "41 Paperbark Place",
+        "parcel_pfi": "126544548",
+        "role": "conservative garage crossing"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698194868,
+              -38.643756436
+            ],
+            [
+              145.698213528,
+              -38.643786239
+            ],
+            [
+              145.698090551,
+              -38.643827101
+            ],
+            [
+              145.698074065,
+              -38.643796576
+            ],
+            [
+              145.698194868,
+              -38.643756436
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
