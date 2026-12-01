@@ -11365,6 +11365,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
     if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
+    if (inv) clearLatLon.push({ lat: -38.640301549, lon: 145.706651507, r: 0.16 }); // 21 Regatta Place: retire only procedural house 2232.
     if (inv) clearPolygons.push({ latLon: invScrewCreekMask(), roads: true });
     // Hide only the two seeded trunks within the mapped dwelling off Ullathornes Road.
     if (inv) for (const [lat, lon] of [[-38.62886999, 145.71068840], [-38.62885648, 145.71075156]]) clearLatLon.push({ lat, lon, r: 0.16 });
@@ -11514,6 +11515,7 @@ const handle = async (m, post) => {
           if (m.addParts) invStanleyCourt12(T, m, BS.B.THREE);
           if (m.addParts) invGlendaleHouse25(T, m, BS.B.THREE);
           if (buildings) {
+            if (m.addParts) invRegattaPlace21(T, m, BS.B.THREE);
             const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
             grid.addTown(buildings, m.parkedCarBlockers());
             // The odd parked car the model stood in a pole, a sign or a wall (8 of Inverloch's 1,593, round the town centre): moved
@@ -20022,6 +20024,57 @@ const handle = async (m, post) => {
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .90, matrix }]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(world);
+  }
+
+  // 21 Regatta Place. The dark tiled hip and northern garage bay belong to the low brick house.
+  function invRegattaPlace21(T, model, THREE) {
+    const {origin:[x0,z0],ux,uz} = {"origin":[-2037.1106968904592,369.4404892577892],"ux":0.9994707456066709,"uz":0.03253042693303158};
+    const {eaves,walls,roof} = {"eaves":[[7.0753,7.0301],[-10.2984,7.0289],[-10.2946,-6.5708],[5.2126,-6.5708],[5.2128,-7.149],[10.5815,-7.1486],[10.5773,4.9384],[7.076,4.9381]],"walls":[[6.6354,6.5901],[-9.8582,6.5889],[-9.8547,-6.1308],[5.6525,-6.1308],[5.6527,-6.7089],[10.1413,-6.7086],[10.1375,4.4984],[6.6362,4.4981]],"roof":[[[-5.35,4.18,0.17],[7.0753,2.72,7.0301],[-10.2984,2.72,7.0289]],[[7.076,2.72,4.9381],[10.57896,2.72,0.17],[10.5773,2.72,4.9384]],[[-10.2984,2.72,7.0289],[-10.29648,2.72,0.17],[-5.35,4.18,0.17]],[[7.076,2.72,4.9381],[4.75,4.18,0.17],[10.57896,2.72,0.17]],[[7.076,2.72,4.9381],[7.0753,2.72,7.0301],[-5.35,4.18,0.17]],[[-5.35,4.18,0.17],[4.75,4.18,0.17],[7.076,2.72,4.9381]],[[5.2126,2.72,-6.5708],[5.2128,2.72,-7.149],[10.5815,2.72,-7.1486]],[[-5.35,4.18,0.17],[-10.29648,2.72,0.17],[-10.2946,2.72,-6.5708]],[[10.5815,2.72,-7.1486],[10.57896,2.72,0.17],[5.2126,2.72,-6.5708]],[[-10.2946,2.72,-6.5708],[5.2126,2.72,-6.5708],[-5.35,4.18,0.17]],[[4.75,4.18,0.17],[5.2126,2.72,-6.5708],[10.57896,2.72,0.17]],[[5.2126,2.72,-6.5708],[4.75,4.18,0.17],[-5.35,4.18,0.17]]]};
+    const rotate = ([u,v]) => [u*ux-v*uz,u*uz+v*ux];
+    const at = p => { const [x,z]=rotate(p); return [x+x0,z+z0]; };
+    const height = p => model.groundAt(...at(p));
+    const floor = height([9.7,-2.8])+.07;
+    const point = (p,y) => { const [x,z]=rotate(p); return [x,y,z]; };
+    const base = p => height(p)-floor-.08;
+    const positions=[], colors=[];
+    function tri(a,b,c,tint) {
+      positions.push(...a,...b,...c);
+      const {r,g,b:blue}=new THREE.Color(tint);
+      colors.push(r,g,blue,r,g,blue,r,g,blue);
+    }
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const upper = 2.72, fascia = 0x494642;
+    for (let i=0;i<walls.length;i++) {
+      const j=(i+1)%walls.length, a=walls[i], b=walls[j];
+      quad(point(a,base(a)),point(b,base(b)),point(b,upper),point(a,upper),i%2 ? 0x9b654f : 0xa06a51);
+      const p=eaves[i], q=eaves[j];
+      quad(point(p,upper-.12),point(q,upper-.12),point(q,upper),point(p,upper),fascia);
+      quad(point(p,upper-.12),point(a,upper-.12),point(b,upper-.12),point(q,upper-.12),fascia);
+    }
+    for (const plane of roof) {
+      const [a,b,c]=plane.map(([x,h,z])=>point([x,z],h));
+      const tint=plane.reduce((v,p)=>v+p[2],0)<0 ? 0x504c48 : 0x444744;
+      tri(a,b,c,tint);
+    }
+    function panel(edge,start,end,lower,top,tint,gap) {
+      const a=walls[edge], b=walls[(edge+1)%walls.length];
+      const du=b[0]-a[0], dv=b[1]-a[1], len=Math.hypot(du,dv);
+      const v=(p,y)=>point([a[0]+(p*du+gap*dv)/len,a[1]+(p*dv-gap*du)/len],y);
+      quad(v(start,lower),v(end,lower),v(end,top),v(start,top),tint);
+    }
+    panel(5,.62,5.52,.07,2.28,0x514338,.022);
+    panel(5,.72,5.41,.12,2.20,0xa16543,.035);
+    for (let y=.35;y<2.2;y+=.27) panel(5,.73,5.40,y,y+.018,0x8b5b43,.042);
+    panel(5,6.28,7.63,.03,2.34,0x594b41,.024);
+    panel(5,6.46,7.45,.16,2.20,0x373e3f,.037);
+    panel(5,6.92,6.97,.16,2.20,0xccb8a0,.044);
+    panel(5,8.41,10.19,.59,2.07,0xc5af93,.026);
+    panel(5,8.50,10.10,.69,1.98,0x5b6768,.037);
+    panel(7,.27,1.28,.45,2.09,0xa58d71,.026);
+    panel(7,.34,1.20,.55,1.99,0x697271,.039);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.91,doubleSide:true}]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(at));
   }
 
   // 16 Lavender Place. Only the main house and its attached garage use this wall ring.
