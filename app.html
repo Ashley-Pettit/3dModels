@@ -11428,6 +11428,8 @@ const handle = async (m, post) => {
     // middle, and 0.6 m up, coming up from the road over its first and last 8 m. Under a bridge (a road under an overpass) you stay down:
     // the deck only counts for something no more than 2.5 m under it (T.deckY: the car's height now), or, on foot, for a deck within 3 m
     // of the ground. Ash, 28 November 2026: "in moorooka fix the bridges so my car will drive over them"
+    if (inv) clearLatLon.push({ lat: -38.631664823, lon: 145.712135474, r: .16 }); // 2 Plover Way: retire displaced packed house 2113.
+    if (inv) clearLatLon.push({ lat: -38.631813460, lon: 145.712132603, r: .16 }); // 2 Plover Way: retire interior seed tree 35517.
     // 23 Acacia Court: the traced main walls enclose the two seeded tree positions.
     if (inv) clearLatLon.push({ lat: -38.64537774, lon: 145.69622336, r: 0.16 }); // Seeded trunk 42486.
     if (inv) clearLatLon.push({ lat: -38.64540927, lon: 145.69623197, r: 0.16 }); // Seeded trunk 42531.
@@ -11745,6 +11747,7 @@ const handle = async (m, post) => {
         const mapHidden = () => { if (document.hidden) clearMapGesture(); };
         // If capture was refused, the release can be delivered outside the town.
         const releaseOutside = e => { if (ptrs.has(e.pointerId) && !box.contains(e.target)) endMapPointer(e.pointerId); };
+        if (inv && m.addParts) invPloverWay2(T, m, BS.B.THREE);
         window.addEventListener("blur", clearMapGesture);
         document.addEventListener("visibilitychange", mapHidden);
         for (const event of ["pointerup", "pointercancel"]) document.addEventListener(event, releaseOutside, { capture: true, passive: true });
@@ -20880,6 +20883,74 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .85 }]);
     const staticGrid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     staticGrid.polygon(walls);
+  }
+
+  // 2 Plover Way. Retain the licensed stepped eaves and one closed brick shell.
+  function invPloverWay2(T, model, THREE) {
+    const [x0, z0] = [-1554.9923,-586.1258];
+    const footprint = [[4.37293,12.94455],[5.23274,-13.14867],[-4.04295,-13.45346],[-4.65233,4.9812],[-5.58388,4.959],[-5.83447,12.60667]];
+    const eaves = [[4.78853,13.38855],[5.67667,-13.56432],[-4.45851,-13.89734],[-5.06802,4.54117],[-5.99969,4.51897],[-6.27832,13.02222]];
+    const roofFaces = [[0,[[4.78853,13.38855,0],[5.67667,-13.56432,0],[0.35305,-8.63726,1.4],[-0.47631,7.86213,1.4]]],[1,[[5.67667,-13.56432,0],[-4.45851,-13.89734,0],[0.35305,-8.63726,1.4]]],[2,[[-4.45851,-13.89734,0],[-5.06802,4.54117,0],[-5.99969,4.51897,0],[-6.27832,13.02222,0],[-0.47631,7.86213,1.4],[0.35305,-8.63726,1.4]]],[1,[[-6.27832,13.02222,0],[4.78853,13.38855,0],[-0.47631,7.86213,1.4]]]];
+    const front = [[-5.83447,12.60667],[4.37293,12.94455]];
+    const floor = model.groundAt(x0, z0) + .045;
+    const soffit = 2.55, fasciaTop = 2.69;
+    const positions = [], colors = [];
+    const roofTints = [0x504e4c, 0x58534e, 0x464449].map(value => new THREE.Color(value));
+    const brickTints = [0x87483b, 0x915343, 0x805042].map(value => new THREE.Color(value));
+    const trim = new THREE.Color(0x363e45), lining = new THREE.Color(0xa19c90);
+    const glass = new THREE.Color(0x334955);
+
+    function triangle(a, b, c, tint) {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    }
+    function quad(a, b, c, d, tint) {
+      triangle(a, b, c, tint);
+      triangle(a, c, d, tint);
+    }
+    function vertex([x, z], y) {
+      return [x, y, z];
+    }
+    function cap(ring, height, tint, upward) {
+      const points = ring.map(([x, z]) => new THREE.Vector2(x, z));
+      for (const indices of THREE.ShapeUtils.triangulateShape(points, [])) {
+        const face = indices.map(i => vertex(ring[i], height + (ring[i][2] || 0)));
+        if (upward) face.reverse();
+        triangle(...face, tint);
+      }
+    }
+
+    for (const [shade, ring] of roofFaces) cap(ring, fasciaTop, roofTints[shade], true);
+    cap(eaves, soffit, lining, false);
+    for (const [i, a] of eaves.entries()) {
+      const b = eaves[(i + 1) % eaves.length];
+      quad(vertex(a, soffit), vertex(a, fasciaTop), vertex(b, fasciaTop), vertex(b, soffit), trim);
+    }
+
+    const ground = ([x,z]) => model.groundAt(x0 + x, z0 + z) - floor - .09;
+    for (const [i, a] of footprint.entries()) {
+      const b = footprint[(i + 1) % footprint.length];
+      quad(vertex(b, ground(b)), vertex(b, soffit), vertex(a, soffit), vertex(a, ground(a)), brickTints[i % 3]);
+    }
+
+    const [a, b] = front;
+    const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+    function frontPanel(start, end, bottom, top, offset, tint) {
+      const point = (t, y) => [a[0] + dx*t, y, a[1] + dz*t + offset];
+      quad(point(start,bottom), point(end,bottom), point(end,top), point(start,top), tint);
+    }
+    for (const [start, end] of [[.12,.35],[.62,.86]]) {
+      frontPanel(start-.011, end+.011, .78, 2.20, .019, trim);
+      frontPanel(start, end, .86, 2.12, .024, glass);
+      const mid = (start+end)/2;
+      frontPanel(mid-.003, mid+.003, .86, 2.12, .027, trim);
+    }
+
+    const collider = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    collider.polygon(footprint.map(([x,z]) => [x0+x,z0+z]));
+    const matrix = new THREE.Matrix4().makeTranslation(x0, floor, z0).elements;
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), matrix,
+      roughness: .91, doubleSide: true }]);
   }
 
   // 1 Giardini Court. One attributed wall and roof batch and one collision polygon.
