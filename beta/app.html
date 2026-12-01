@@ -11556,6 +11556,7 @@ const handle = async (m, post) => {
         if (rides) for (const G of rides.cars) { if ((G.spare && m.nearestCar) || G.gold) continue; /* a red car of the app's own only where the model has no cars to hand over */ const dx = Math.sin(G.h) * (G.bus ? 13 : 5.5), dz = Math.cos(G.h) * (G.bus ? 13 : 5.5);  // in front of its nose (nearer to it than to a car parked beside it)
           mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
+        if (inv && m.addParts) invAlbertRuttle111(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
@@ -21133,6 +21134,108 @@ const handle = async (m, post) => {
   }
 
   // 19 Acacia Court. The two-level house and lower garage share a grounded wall ring.
+  // 111 Albert Ruttle Drive. Stepped pale roof, solar arrays and the attached western cover.
+  function invAlbertRuttle111(T, model, THREE) {
+    const home = {"origin":[-3086.0,-418.0],"eaves":[[-8.814,-9.131],[9.053,-7.154],[7.651,9.709],[-10.215,7.848]],"walls":[[-8.467,-8.71],[8.643,-6.817],[7.305,9.291],[-9.806,7.509]],"westWing":[[-16.871,-5.758],[-8.752,-4.828],[-9.386,2.848],[-17.338,2.266]],"coveredDrive":[-3100.2,-420.4],"postUV":[[0.42,0.043],[0.07,0.92]]};
+    const [ox, oz] = home.origin;
+    const world = ([x, z]) => [ox + x, oz + z];
+    const at = (a, b, t) => a.map((n, i) => n + (b[i] - n)*t);
+    const lerpPlan = ([nw, ne, se, sw], u, v) => at(at(nw, ne, u), at(sw, se, u), v);
+    const deck = model.groundAt(ox, oz) + .12;
+    const positions = [], colors = [], color = new THREE.Color();
+    const vertex = ([x, z], y) => [x, y, z];
+    const tri = (a, b, c, material) => {
+      positions.push(...a, ...b, ...c);
+      color.set(material);
+      for (let i = 0; i < 3; i++) colors.push(color.r, color.g, color.b);
+    };
+    const quad = (a, b, c, d, material) => {
+      tri(a, b, c, material);
+      tri(a, c, d, material);
+    };
+    const roofSkin = 0xd5d5c9, trim = 0x7b8384, cladding = 0xa8a59c;
+    const panels = [
+      {front:0, back:.28, high:3.89, low:3.32},
+      {front:.28, back:.64, high:4.49, low:3.63},
+      {front:.64, back:1, high:4.39, low:3.43},
+    ];
+    const floorAlong = (a, b) => Math.min(...[0, .2, .4, .6, .8, 1].map(f =>
+      model.groundAt(...world(at(a, b, f))))) - deck - .11;
+    const wall = (a, b, ha, hb) => {
+      const y = floorAlong(a, b);
+      quad(vertex(a, y), vertex(a, ha), vertex(b, hb), vertex(b, y), cladding);
+    };
+    const eave = (u, v, height) => vertex(lerpPlan(home.eaves, u, v), height);
+    const wallAt = (u, v) => lerpPlan(home.walls, u, v);
+    for (const [i, pitch] of panels.entries()) {
+      const {front, back, high, low} = pitch;
+      const lf = eave(0, front, high), rf = eave(1, front, high);
+      const lb = eave(0, back, low), rb = eave(1, back, low);
+      quad(lf, lb, rb, rf, roofSkin);
+      const wlf = wallAt(0, front), wlb = wallAt(0, back);
+      const wrf = wallAt(1, front), wrb = wallAt(1, back);
+      wall(wlb, wlf, low, high);
+      wall(wrf, wrb, high, low);
+      quad(vertex(wlb, low), lb, lf, vertex(wlf, high), trim);
+      quad(vertex(wrf, high), rf, rb, vertex(wrb, low), trim);
+      if (i === 0) {
+        wall(wlf, wrf, high, high);
+        quad(vertex(wlf, high), lf, rf, vertex(wrf, high), trim);
+      } else {
+        const edge = panels[i - 1].low;
+        quad(eave(0, front, edge), lf, rf, eave(1, front, edge), trim);
+      }
+      if (i === panels.length - 1) {
+        wall(wrb, wlb, low, low);
+        quad(vertex(wrb, low), rb, lb, vertex(wlb, low), trim);
+      }
+    }
+    const array = (pitch, u0, u1, v0, v1, modules) => {
+      const lift = v => pitch.high + (pitch.low - pitch.high)*(v - pitch.front)/(pitch.back - pitch.front);
+      const part = (l, r, material, gap = 0, offset = .04) =>
+        quad(eave(l, v0 + gap, lift(v0 + gap) + offset), eave(l, v1 - gap, lift(v1 - gap) + offset),
+          eave(r, v1 - gap, lift(v1 - gap) + offset), eave(r, v0 + gap, lift(v0 + gap) + offset), material);
+      part(u0, u1, 0x4f5859);
+      const step = (u1 - u0)/modules;
+      for (let module = 0; module < modules; module++) {
+        const l = u0 + module*step;
+        part(l + .003, l + step - .003, 0x36434e, .003, .057);
+      }
+    };
+    array(panels[1], .11, .56, .43, .53, 8);
+    array(panels[2], .24, .96, .79, .90, 11);
+    // The wing covers the original private lane. No enclosing walls or lane changes are evidenced.
+    const underWing = model.groundAt(...home.coveredDrive) - deck + 3.18;
+    const wingHeights = [underWing + .16, underWing - .43, underWing - .43, underWing + .16];
+    const canopy = home.westWing.map((p, i) => vertex(p, wingHeights[i]));
+    const [a, b, c, d] = canopy;
+    quad(a, d, c, b, 0xb4b8b2);
+    for (const [i, top] of canopy.entries()) {
+      const next = canopy[(i + 1)%canopy.length];
+      quad([top[0],top[1]-.16,top[2]], top, next, [next[0],next[1]-.16,next[2]], trim);
+    }
+    const soffit = ([x, y, z]) => [x, y - .16, z];
+    quad(soffit(a), soffit(b), soffit(c), soffit(d), 0xa2a29a);
+    // Approximate supports sit outside the measured native vehicle swept corridor.
+    const supports = home.postUV.map(([u, v]) => {
+      const plan = lerpPlan(home.westWing, u, v);
+      const high = underWing + .16 - .59*u - .13;
+      const low = model.groundAt(...world(plan)) - deck - .08;
+      const ring = [[-.08,-.08],[.08,-.08],[.08,.08],[-.08,.08]]
+        .map(([x,z]) => [plan[0]+x,plan[1]+z]);
+      for (const [i, p] of ring.entries()) {
+        const q = ring[(i + 1)%ring.length];
+        quad(vertex(p, low), vertex(p, high), vertex(q, high), vertex(q, low), 0x737873);
+      }
+      return world(plan);
+    });
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors), roughness:.86,
+      matrix:new THREE.Matrix4().makeTranslation(ox, deck, oz).elements }]);
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x,z], () => false);
+    grid.polygon(home.walls.map(world));
+    for (const [x, z] of supports) grid.worldBox(x, z, 0, .16, .16);
+  }
+
   function invAcaciaCourt19(T, model, THREE) {
     const walls = [[-2910.42,920.10],[-2907.58,922.30],[-2899.22,919.11],[-2904.4,906.17],
       [-2909.32,907.93],[-2909.83,906.50],[-2913.84,908.22]];
