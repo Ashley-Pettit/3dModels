@@ -3696,3 +3696,18 @@ be like wasd", and "When the app first loads I see the news background, go strai
 - **Straight to the spinner:** `build.py` puts a small style (`#exBoot`) at the top of each Explore page's head. It hides the page
   and draws the loading spinner and "Loading <town> 3D model" on the Explore background, so the news app's background never shows
   first. `exLoadDone` takes it away.
+
+## App icons (2 December 2026)
+
+Ash: "Can you improve the iOS app icons". The towns' icons were aerial screenshots of the models (a grey blur at icon size) and the
+site's was Awesome News's. Now each is a small isometric scene on a sky gradient, drawn by `tools/icons/make.js`:
+
+- the site: three little blocks of town (a red-roofed house, a blue-roofed one, a purple-topped office) round a crossroads;
+- Moorooka: a white Queenslander with a red tin hipped roof, a jacaranda in flower, the street out front;
+- Inverloch: sand and the blue inlet, a beach box with a red and white striped roof, a Norfolk pine;
+- Logan: a glass office block in the council's purple with a gum tree, on a lilac sky.
+
+`node tools/icons/make.js <dir>` writes `<name>-1024.png`; they are resized into `local/<town>/` (explore-icon 180/192/512 and
+icon-180/192/512) and `icons/` (apple-touch-icon 180, icon-192, icon-512, favicon-64, and maskable-512 with the scene at 78% for the
+safe zone). The links' `?v=` went up so phones fetch the new ones; an icon already on a home screen keeps the old picture until it is
+added again.
