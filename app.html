@@ -11422,6 +11422,12 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63375701, lon: 145.70490295, r: 0.16 }); // 9 Dalmont Bay Court: seeded trunk 37542 beneath the main roof.
     if (inv) clearLatLon.push({ lat: -38.63380430, lon: 145.70485127, r: 0.16 }); // 9 Dalmont Bay Court: seeded trunk 37687 beneath the main roof.
     if (inv) clearLatLon.push({ lat: -38.631378809, lon: 145.706080141, r: .16 }); // Superseded rear shed at 9 Albatross Drive.
+    // Cuttriss Street Ensuite Cabins E9–E16: three displaced park cabins.
+    if (inv) for (const [lat, lon] of [
+      [-38.634029507, 145.741616823], // packed cabin 183
+      [-38.634031759, 145.741496233], // packed cabin 185
+      [-38.634027255, 145.741372772], // packed cabin 187
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63477720, lon: 145.72454187, r: 0.16 }); // 25 Sandy Mount Avenue: seeded trunk 38442 inside the surveyed roof.
     // Moorooka's bridges (town.json's roads marked as one): their decks, so a car drives over them, not down through them into the creek.
     // The deck is as the model draws it (moorooka-model.js ?v=79): straight from one end's ground to the other's, a metre's hump in the
@@ -11500,6 +11506,7 @@ const handle = async (m, post) => {
           const deck = T.deckAt?.(x, z);
           if (deck != null && deck > g) g = deck;
           if (LIFT && x > LIFT[0] && x < LIFT[2] && z > LIFT[1] && z < LIFT[3]) g += LIFT[4];
+          if (T.walk && T.cuttrissEnsuiteTop) g = Math.max(g, T.cuttrissEnsuiteTop(x,z) ?? g);
           if (T.pads) { const g0 = g; for (const P of T.pads) g = Math.max(g, padGround(P, x, z, g0)); }
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
           if (T.glade) g = T.glade.heightAt(T.pair.cur, x, z, g);
@@ -11685,6 +11692,7 @@ const handle = async (m, post) => {
           F.pos.set(x - Math.cos(h) * 1.8, ground(x, z) + F.eye, z + Math.sin(h) * 1.8); F.yaw = h + Math.PI; F.pitch = -0.04; return !!T.car?.grid?.(x, z, h); };
         // (and on your feet somewhere, facing a way: to walk up to the race's host, Inverloch's Ash)
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
+        if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; toMode(bn.dataset.townMode === "walk"); bn.blur(); };  // (Explore or Free view: the side you tap)
         // Google Maps style (Ash, 19 November 2026: Standard or Google Maps, "Both" the controls and the look): the map from above (Explore
@@ -18780,6 +18788,105 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .82 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // E9–E16 occupy the two visible western rows of the park's Ensuite Cabins.
+  function invCuttrissEnsuiteCabins(T, model, THREE) {
+    const cabins = [
+      [977.36994, -336.16, 0.994869977, 0.101161896, 4.0296, 4.6173],
+      [987.90867, -335.78205, 0.998368255, 0.05710366, 4.0168, 4.6011],
+      [1002.7388, -335.4041, 0.996162432, 0.087523765, 4.1763, 4.6696],
+      [1013.01479, -335.14244, 0.998726201, 0.050457659, 4.3527, 4.6285],
+      [976.84446, -325.17033, -0.997140773, -0.075566391, 4.0892, 4.6359],
+      [987.26642, -324.93774, -0.995371332, -0.096103652, 3.9854, 4.5565],
+      [1002.15494, -324.44349, -0.995486984, -0.09489818, 4.2496, 4.6144],
+      [1012.40174, -324.12369, -0.996015249, -0.08918309, 4.3226, 4.5828]
+    ];
+    const [x0,z0]=cabins[0];
+    const positions=[], colours=[], entrances=[];
+    const paint = value => new THREE.Color(value).toArray();
+    const walls=paint(0xd3d1c8), panels=paint(0xbcb8aa), roof=paint(0xc6ccce);
+    const sage=paint(0x78907d), edge=paint(0x718174), glass=paint(0x596b6b), boards=paint(0x807866);
+    const grid=T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const tri=(a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      colours.push(...tint,...tint,...tint);
+    };
+    const quad=(a,b,c,d,tint) => {
+      tri(a,b,c,tint);
+      tri(a,c,d,tint);
+    };
+    for (const [x,z,c,s,w,depth] of cabins) {
+      const world=(u,v) => [x+u*c-v*s,z+u*s+v*c];
+      const pt=(u,v,y) => {
+        const location=world(u,v);
+        return [location[0]-x0,y,location[1]-z0];
+      };
+      const across=.20, inset=1.41, front=.19, step=-.24;
+      const left=-w+.16, right=w-.18, porchLeft=w-1.55;
+      const landing=world(right-.45,step);
+      const terrain=model.groundAt(...landing);
+      const lane=T.pair.cur.roadSurfaceAt?.(...landing);
+      const floor=Math.max(terrain,lane ?? terrain)+.26;
+      const height=u => floor+2.50+.045*u;
+      const face=(a,b,lowA,lowB,highA,highB,tint) =>
+        quad(pt(...a,lowA),pt(...b,lowB),pt(...b,highB),pt(...a,highA),tint);
+      const rectangle=(a,b,u,v) => [[a,u],[b,u],[b,v],[a,v]];
+      const edges=(ring,f) => ring.forEach((a,i) => f(a,ring[(i+1)%ring.length]));
+      const slab=(ring,top,tint) => quad(...ring.map(p => pt(...p,top)),tint);
+      const box=(a,b,u,v,bottom,top,tint) => {
+        const ring=rectangle(a,b,u,v);
+        edges(ring,(p,q)=>face(p,q,bottom,bottom,top,top,tint));
+        slab(ring,top,tint);
+      };
+      const mainRing=[[left,across],[porchLeft,across],[porchLeft,inset],
+        [right,inset],[right,depth-.18],[left,depth-.18]];
+      edges(mainRing,(a,b) => {
+        const ground=p=>model.groundAt(...world(...p))-.07;
+        face(a,b,ground(a),ground(b),floor,floor,boards);
+        face(a,b,floor,floor,height(a[0])-.09,height(b[0])-.09,walls);
+      });
+      grid.polygon(mainRing.map(p=>world(...p)));
+      const rim=rectangle(-w,w,0,depth);
+      quad(...rim.map(p=>pt(...p,height(p[0]))),roof);
+      edges(rim,(a,b)=>face(a,b,height(a[0])-.12,height(b[0])-.12,height(a[0]),height(b[0]),edge));
+
+      const lower = model.groundAt(...world(right-.40,front))-.06;
+      box(porchLeft,right,front,inset,lower,floor,boards);
+      box(porchLeft+.30,right-.05,step,front,lower,floor-.13,boards);
+      for (const u of [porchLeft+.07,right-.06]) {
+        box(u-.035,u+.035,front,front+.077,floor,height(u)-.10,sage);
+      }
+      face([porchLeft+.13,inset-.021],[right-.15,inset-.021],floor+.025,floor+.025,
+           floor+2.10,floor+2.10,edge);
+      face([porchLeft+.18,inset-.034],[right-.20,inset-.034],floor+.12,floor+.12,
+           floor+2.02,floor+2.02,glass);
+      face([right-.02,front+.12],[right-.02,inset-.08],floor+.74,floor+.74,
+           floor+.82,floor+.82,sage);
+      for (const v of [front+.18,front+.42,front+.66,front+.90]) {
+        box(right-.05,right+.023,v,v+.035,floor,floor+.77,sage);
+      }
+      grid.polygon(rectangle(right-.07,right+.043,front+.12,inset-.08).map(p=>world(...p)));
+      face([left+.84,across-.014],[porchLeft-.33,across-.014],floor+.22,floor+.22,
+           floor+1.98,floor+1.98,panels);
+      face([left+.91,across-.023],[porchLeft-.40,across-.023],floor+.94,floor+.94,
+           floor+1.88,floor+1.88,glass);
+      face([right+.013,1.97],[right+.013,3.27],floor+.96,floor+.96,floor+1.91,floor+1.91,glass);
+      face([left-.014,1.12],[left-.014,2.86],floor+.96,floor+.96,floor+1.91,floor+1.91,glass);
+      entrances.push({x,z,c,s,porchLeft,right,floor,front,inset,step});
+    }
+    model.addParts([{positions:new Float32Array(positions),
+      colors:new Float32Array(colours),roughness:.94,doubleSide:true,
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements}]);
+    T.cuttrissEnsuiteTop=(x,z) => {
+      if (x<x0-5 || x>x0+41 || z<z0-2 || z>z0+13) return null;
+      for (const e of entrances) {
+        const dx=x-e.x,dz=z-e.z,u=dx*e.c+dz*e.s,v=dz*e.c-dx*e.s;
+        if (u>=e.porchLeft && u<=e.right && v>=e.front && v<=e.inset) return e.floor;
+        if (u>=e.porchLeft+.30 && u<=e.right-.05 && v>=e.step && v<e.front) return e.floor-.13;
+      }
+      return null;
+    };
   }
 
   // Bunurong Environment Centre. Two mapped landmarks at the Ramsey foreshore approach.
