@@ -19768,6 +19768,36 @@ const handle = async (m, post) => {
           if (sp >= 0) out.push(p);
           if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq), r = new Array(11); for (let k = 0; k < 11; k++) r[k] = p[k] + (q[k] - p[k]) * t; out.push(r); } }
         poly = out; } return poly; };
+    const layFlat = (bk, poly) => {
+      for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); }
+    };
+    // The authored bitumen and the native road use different cross-sections at two block edges.
+    // Sample across each driving lane and tie the final four metres to the adjoining pavement.
+    const joinAsphalt = (bk, poly) => {
+      const ends = bk.mat.userData.asphaltEnds;
+      if (!ends || !m.roadSurfaceAt) { layFlat(bk, poly); return; }
+      const [east, centreZ] = ends.points[1], northZ = TOWN_BLOCK[0][0][1];
+      // Reilly's 10 m carriageway crosses the north edge at local x=45.93; A'Beckett crosses the east edge.
+      const north = poly.some(p => p[2] < northZ + 4 && Math.abs(p[0] - 45.93) < 6);
+      if (!north && !poly.some(p => p[0] > east - 4 && Math.abs(p[2] - centreZ) < ends.halfWidth)) { layFlat(bk, poly); return; }
+      const edge = north ? -northZ : east, inner = edge - 4;
+      const along = p => north ? -p[2] : p[0], across = p => north ? p[0] : p[2];
+      const point = (u, v) => north ? [v, -u] : [u, v];
+      const rect = (u0, u1, v0, v1) => [point(u0,v0),point(u1,v0),point(u1,v1),point(u0,v1)];
+      const u0 = Math.min(...poly.map(along)), vs = poly.map(across);
+      const v0 = Math.floor(Math.min(...vs) * 2) / 2, v1 = Math.ceil(Math.max(...vs) * 2) / 2;
+      if (u0 < inner) layFlat(bk, trim(poly, rect(u0 - 1, inner, v0 - 1, v1 + 1)));
+      for (let v = v0; v < v1; v += 0.5) {
+        const strip = trim(poly, rect(inner, edge, v, v + 0.5)).map(p => {
+          const [x,z] = at(...point(edge + 0.003, across(p))), deck = m.roadSurfaceAt(x,z);
+          if (deck == null) return p;
+          const q = p.slice(), weight = (along(p) - inner) / (edge - inner);
+          q[1] += weight * (deck - m.groundAt(x,z) - (p[1] - G0 + LIFT));
+          return q;
+        });
+        layFlat(bk, strip);
+      }
+    };
     const zx0 = Math.min(...TOWN_BLOCK.flat().map(p => p[0])), zx1 = Math.max(...TOWN_BLOCK.flat().map(p => p[0])), zz0 = Math.min(...TOWN_BLOCK.flat().map(p => p[1])), zz1 = Math.max(...TOWN_BLOCK.flat().map(p => p[1]));
 
     const rel = new THREE.Matrix4(), nm = new THREE.Matrix3(), q = new THREE.Vector3(), R2 = REACH * REACH;
@@ -19827,7 +19857,7 @@ const handle = async (m, post) => {
           if (mat.name === "Inverloch bitumen") {
             for (const p of tri) { p[6] += .091; p[7] += .091; p[8] += .083; }
           }
-          for (const piece of TOWN_BLOCK) { const poly = trim(tri, piece); for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); } }
+          for (const piece of TOWN_BLOCK) joinAsphalt(bk, trim(tri, piece));
           continue; }
         if (drop?.(mx, mz, false, 0)) continue;  // (a piece of something the model builds afresh, joined to something it keeps)
         // part of a building: inside its outline, a little behind the face
