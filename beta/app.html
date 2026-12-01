@@ -11347,6 +11347,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64516604, lon: 145.69671720, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4106.
     if (inv) clearLatLon.push({ lat: -38.64533720, lon: 145.69676601, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4107.
     if (inv) clearLatLon.push({ lat: -38.64520207, lon: 145.69660809, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42447.
+    if (inv) clearLatLon.push({ lat: -38.630955418, lon: 145.706352903, r: 0.16 }); // 13 Albatross Drive: obsolete shell 5221.
+    if (inv) clearLatLon.push({ lat: -38.630935149, lon: 145.706163405, r: 0.16 }); // 13 Albatross Drive: obsolete shell 5222.
     if (inv) clearLatLon.push({ lat: -38.64528090, lon: 145.69667413, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42488.
     if (inv) clearLatLon.push({ lat: -38.64532143, lon: 145.70003629, r: 0.16 }); // 48 Lohr Avenue: roof replaces seed 42500.
     if (inv) clearLatLon.push({ lat: -38.64534396, lon: 145.70011669, r: 0.16 }); // 48 Lohr Avenue: roof replaces seed 42501.
@@ -11468,6 +11470,7 @@ const handle = async (m, post) => {
           if (m.addParts) invPowlett36Unit2(T, m, BS.B.THREE);
           if (m.addParts) invDriftwoodCottage(T, m, BS.B.THREE);
           invMotelFrontage(T, m, BS.B.THREE);
+          if (m.addParts) invAlbatrossDrive13(T, m, BS.B.THREE);
           if (m.addParts) invLavenderHouse(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace20(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
@@ -19002,6 +19005,124 @@ const handle = async (m, post) => {
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .89, matrix }]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 13 Albatross Drive. The upper roof, open deck and private garage apron share the measured parcel.
+  function invAlbatrossDrive13(T, model, THREE) {
+    const {origin:[x0,z0],u:[ux,uz],v:[vx,vz]} = {"origin":[-2063.4323,-675.3757],"u":[0.991824508,0.12760935],"v":[-0.12760935,0.991824508]};
+    const plan = {"upper":[[0.55,0.5],[8.31,0.5],[8.31,4.59],[13.96,4.59],[13.96,8.71],[0.55,8.71]],"garageRoof":[[8.03,-1.7],[14.63,-1.7],[14.63,4.94],[8.03,4.94]],"deck":[[-5.48,0.84],[0.56,0.84],[0.56,8.97],[-5.48,8.97]],"shed":[[9.56,9.87],[13.92,9.87],[13.92,12.28],[9.56,12.28]],"shedRoof":[[9.38,9.64],[14.08,9.64],[14.08,12.49],[9.38,12.49]],"porch":[[13.98,4.91],[15.0,4.91],[15.0,7.54],[13.98,7.54]],"apron":[[14.32,-1.29],[18.88,-1.12],[18.88,4.15],[14.32,4.46]]};
+    const xy = ([u,v]) => [ux*u+vx*v,uz*u+vz*v];
+    const world = p => { const [x,z]=xy(p); return [x+x0,z+z0]; };
+    const ground = p => model.groundAt(...world(p));
+    const walls = [[.52,.50],[8.35,.50],[8.35,-1.41],[14.32,-1.41],[14.32,4.61],[13.98,4.61],[13.98,8.75],[.52,8.75]];
+    const floor = ground([14.3,1.66])+.08;
+    const positions=[], colors=[];
+    const palette = [0xdcdcd0,0xa8a9a0,0x4d555a,0xecebe0,0xaebbb3,0x4e6067,0x887363,0x61665e,0xd3cfc0]
+      .map(hex=>new THREE.Color(hex));
+    const point = (p,y) => { const [x,z]=xy(p); return [x,y,z]; };
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      const {r,g,b:blue}=palette[tint];
+      for (let i=0;i<3;i++) colors.push(r,g,blue);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const slope = (ring,height,paint,fascia) => {
+      const top=ring.map(p=>point(p,height(p)));
+      quad(...top,paint);
+      if (fascia) for (let i=0;i<ring.length;i++) {
+        const j=(i+1)%ring.length,a=ring[i],b=ring[j];
+        quad(point(a,height(a)-.11),point(b,height(b)-.11),top[j],top[i],3);
+      }
+    };
+    const shell = (ring,lower,upper,tint) => {
+      for (let i=0;i<ring.length;i++) {
+        const a=ring[i],b=ring[(i+1)%ring.length];
+        quad(point(a,lower(a)),point(b,lower(b)),point(b,upper(b)),point(a,upper(a)),tint(i));
+      }
+    };
+    const rect = (u1,v1,u2,v2) => [[u1,v1],[u2,v1],[u2,v2],[u1,v2]];
+    const garage = ([,v])=>2.70+.078*(v+1.7);
+    const rearNorth=([,v])=>5.20+.26*v;
+    const rearSouth=([,v])=>6.41-.185*(v-4.65);
+    const front=([,v])=>5.22+.26*(v-4.59);
+    const upper = ([u,v]) => u>8.32 ? front([u,v]) : v<=4.65 ? rearNorth([u,v]) : rearSouth([u,v]);
+    shell(walls,p=>Math.min(-.15,ground(p)-floor-.08),p=>p[0]>=8.34 && p[1]<=4.62 ? garage(p)-.025 : 2.87,()=>0);
+    shell(plan.upper,()=>2.76,upper,i=>i===4?2:0);
+    const westLowNorth=[.55,.50],westPeak=[.55,4.65],westLowSouth=[.55,8.71];
+    tri(point(westLowSouth,upper(westLowSouth)),point(westLowNorth,upper(westLowNorth)),point(westPeak,upper(westPeak)),0);
+    slope(rect(.13,.15,8.36,4.65),rearNorth,3,true);
+    slope(rect(.13,4.65,8.36,9.16),rearSouth,4,true);
+    slope(rect(8.33,4.59,14.31,9.16),front,3,true);
+    slope(plan.garageRoof,garage,3,true);
+    const roofJoin = v => [8.345,v];
+    const transition = (6.41+.185*4.65-5.22+.26*4.59)/(.185+.26);
+    const seam=point(roofJoin(transition),front(roofJoin(transition)));
+    for (const v of [4.65,9.16]) {
+      const p=roofJoin(v);
+      tri(point(p,rearSouth(p)),point(p,front(p)),seam,0);
+    }
+    const centreWall = (v1,v2,u,y1,y2,tint) =>
+      quad(point([u,v1],y1),point([u,v2],y1),point([u,v2],y2),point([u,v1],y2),tint);
+    centreWall(-1.24,4.44,14.345,.045,2.49,1);
+    centreWall(-1.12,4.32,14.362,.108,2.38,3);
+    for (let h=.45;h<2.3;h+=.36) centreWall(-1.12,4.32,14.374,h,h+.018,1);
+    centreWall(5.58,6.86,14.015,.095,2.33,2);
+    centreWall(5.78,6.58,14.027,.24,2.16,5);
+    for (const [lo,hi] of [[5.36,5.90],[6.38,6.92]]) {
+      centreWall(lo,hi,13.988,3.12,5.04,3);
+      centreWall(lo+.065,hi-.065,14.001,3.19,4.97,5);
+    }
+    const glazing = (u1,u2,v,bottom,top,tint) =>
+      quad(point([u1,v],bottom),point([u2,v],bottom),point([u2,v],top),point([u1,v],top),tint);
+    for (const [a,b] of [[1.0,2.38],[4.19,5.37],[8.85,10.4]]) {
+      glazing(a,b,8.741,3.48,4.91,3);
+      glazing(a+.06,b-.06,8.755,3.55,4.84,5);
+    }
+    centreWall(2.29,6.85,.489,.13,2.37,5);
+    for (const [lo,hi] of [[1.22,2.28],[3.89,5.08],[6.13,7.80]]) {
+      centreWall(lo,hi,.530,3.34,4.80,3);
+      centreWall(lo+.055,hi-.055,.512,3.40,4.73,5);
+    }
+    const canopyHeight = u=>2.47+.067*(u+5.84);
+    for (let i=0;i<8;i++) {
+      const v=.56+i*1.08625;
+      slope(rect(-5.84,v,.51,v+1.08625),([u])=>canopyHeight(u),i%2===0?3:4,false);
+    }
+    const deckY=ground([-5.5,5.0])-floor+.105;
+    slope(plan.deck,()=>deckY,6,false);
+    const supports=[[-5.55,.86,.16],[-5.55,3.50,.16],[-5.55,6.19,.16],[-5.55,8.88,.16],[14.25,8.28,.46]];
+    for (const [x,z,w] of supports) {
+      const low=ground([x,z])-floor-.05;
+      shell(rect(x-w/2,z-w/2,x+w/2,z+w/2),()=>low,()=>x<0?2.49:4.60,()=>3);
+    }
+    slope(plan.porch,()=>.036,1,false);
+    const shedLevel=Math.max(...plan.shed.map(ground))-floor+.022;
+    const shedTop=([,v])=>shedLevel+2.25-.075*(v-9.64);
+    shell(plan.shed,p=>ground(p)-floor-.07,shedTop,()=>2);
+    slope(plan.shedRoof,shedTop,7,true);
+    centreWall(10.18,12.00,9.535,shedLevel+.027,shedLevel+1.94,7);
+    for (let h=.38;h<1.89;h+=.24) centreWall(10.18,12.00,9.520,shedLevel+h,shedLevel+h+.018,2);
+
+    const [nearNorth,farNorth,farSouth,nearSouth]=plan.apron;
+    const pave = (a,b,t) => { const [x,z]=world([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]); return [x,.041,z]; };
+    const apron=[];
+    for (let i=0;i<3;i++) {
+      const a=pave(nearNorth,farNorth,i/3), b=pave(nearSouth,farSouth,i/3);
+      const c=pave(nearSouth,farSouth,(i+1)/3), d=pave(nearNorth,farNorth,(i+1)/3);
+      apron.push(...a,...b,...c,...a,...c,...d);
+    }
+    const shade=palette[8], apronColors=new Float32Array(apron.length);
+    for (let i=0;i<apronColors.length;i+=3) apronColors.set([shade.r,shade.g,shade.b],i);
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.91,doubleSide:true},
+      {positions:new Float32Array(apron),colors:apronColors,matrix:new THREE.Matrix4().elements,
+        onGround:true,roughness:.98,doubleSide:true},
+    ]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+    grid.polygon(plan.shed.map(world));
+    for (const [u,v,width] of supports) grid.worldBox(...world([u,v]),Math.atan2(-uz,ux),width,width);
   }
 
   // Ramsey Boulevard to The Glade. Road, aerial ground and adjoining buildings are the native model's.

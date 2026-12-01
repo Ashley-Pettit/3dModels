@@ -1,0 +1,821 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70630719404633,
+              -38.630921096132276
+            ],
+            [
+              145.7064605154355,
+              -38.63093650035808
+            ],
+            [
+              145.70644845644986,
+              -38.63101027849219
+            ],
+            [
+              145.70629513506066,
+              -38.630994784183194
+            ],
+            [
+              145.70630719404633,
+              -38.630921096132276
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "groundBody",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70639918687985,
+              -38.630912988645015
+            ],
+            [
+              145.7064671765895,
+              -38.63091983496759
+            ],
+            [
+              145.70645833333336,
+              -38.63097361463311
+            ],
+            [
+              145.7063903436237,
+              -38.630966768310536
+            ],
+            [
+              145.70639918687985,
+              -38.630912988645015
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "garage",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70630753858876,
+              -38.630921096132276
+            ],
+            [
+              145.70639597115033,
+              -38.63093001436827
+            ],
+            [
+              145.70638988423374,
+              -38.630966588144155
+            ],
+            [
+              145.70645431367146,
+              -38.63097307413396
+            ],
+            [
+              145.7064482267549,
+              -38.63100982807623
+            ],
+            [
+              145.7062954796031,
+              -38.630994423850424
+            ],
+            [
+              145.70630753858876,
+              -38.630921096132276
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "upper",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70630328923193,
+              -38.630917492804606
+            ],
+            [
+              145.70646476479237,
+              -38.630933797862326
+            ],
+            [
+              145.7064515573319,
+              -38.63101433223582
+            ],
+            [
+              145.7062900817714,
+              -38.6309980271781
+            ],
+            [
+              145.70630328923193,
+              -38.630917492804606
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "mainRoof",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70639597115033,
+              -38.63091001589969
+            ],
+            [
+              145.70647119625139,
+              -38.63091767297099
+            ],
+            [
+              145.70646143421538,
+              -38.63097694771121
+            ],
+            [
+              145.70638620911433,
+              -38.6309693807231
+            ],
+            [
+              145.70639597115033,
+              -38.63091001589969
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "garageRoof",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7062384004043,
+              -38.63091722255503
+            ],
+            [
+              145.70630719404633,
+              -38.6309241589608
+            ],
+            [
+              145.70629524990815,
+              -38.63099676601341
+            ],
+            [
+              145.7062264562661,
+              -38.63098982960764
+            ],
+            [
+              145.7062384004043,
+              -38.63091722255503
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "deck",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70623461043735,
+              -38.6309142498097
+            ],
+            [
+              145.70630696435137,
+              -38.63092154654824
+            ],
+            [
+              145.7062942162808,
+              -38.630999198259595
+            ],
+            [
+              145.70622197721428,
+              -38.63099190152106
+            ],
+            [
+              145.70623461043735,
+              -38.6309142498097
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "deckRoof",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70639643054025,
+              -38.631015142984545
+            ],
+            [
+              145.70644604465272,
+              -38.63102018764329
+            ],
+            [
+              145.70644259922824,
+              -38.63104171752614
+            ],
+            [
+              145.7063928702683,
+              -38.631036672867396
+            ],
+            [
+              145.70639643054025,
+              -38.631015142984545
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "shed",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70639470782803,
+              -38.63101289090475
+            ],
+            [
+              145.7064482267549,
+              -38.63101829589626
+            ],
+            [
+              145.7064440922455,
+              -38.631043789439545
+            ],
+            [
+              145.70639057331866,
+              -38.63103838444804
+            ],
+            [
+              145.70639470782803,
+              -38.63101289090475
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "shedRoof",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7064540839765,
+              -38.6309759567961
+            ],
+            [
+              145.70646568357225,
+              -38.63097712787759
+            ],
+            [
+              145.70646177875784,
+              -38.63100063959066
+            ],
+            [
+              145.7064501791621,
+              -38.63099946850917
+            ],
+            [
+              145.7064540839765,
+              -38.6309759567961
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "porch",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70646706174202,
+              -38.630920915965895
+            ],
+            [
+              145.70651874310917,
+              -38.63092767220528
+            ],
+            [
+              145.70651093348036,
+              -38.630974785714606
+            ],
+            [
+              145.70645856302832,
+              -38.63097235346843
+            ],
+            [
+              145.70646706174202,
+              -38.630920915965895
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "apron",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798",
+        "interpretation": "Manual fit within the active title. Outer shadow positions were used as observations and do not determine shed eaves."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706237,
+          -38.630915
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "combinedNW",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706302,
+          -38.630916
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "rearWallNorth",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.70629,
+          -38.630999
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "rearWallSouth",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706471,
+          -38.630916
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "garageNE",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706463,
+          -38.630983
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "garageSE",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706449,
+          -38.631016
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "frontSouth",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706219,
+          -38.630994
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "coveredDeckSW",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706235,
+          -38.630921
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "coveredDeckNW",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706508,
+          -38.630922
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "garageApronNorth",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706498,
+          -38.630975
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "garageApronSouth",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.70639,
+          -38.631039
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "shedDarkNW",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706442,
+          -38.631045
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "shedDarkNE",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706435,
+          -38.631078
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "shedDarkSE",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.70638,
+          -38.631072
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "shedDarkSW",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706305,
+          -38.631089
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "southGate",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706384,
+          -38.630876
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "No15NearWall",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706156,
+          -38.630972
+        ]
+      },
+      "properties": {
+        "role": "manual aerial witness",
+        "name": "backLawn",
+        "parcelPFI": "424781298",
+        "scene": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70625815,-38.63094655&level=20",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "independentRoleEvidence": "https://www.homely.com.au/homes/13-albatross-drive-inverloch-vic-3996/13616798"
+      }
+    }
+  ]
+}
