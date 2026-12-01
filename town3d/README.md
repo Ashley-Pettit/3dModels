@@ -3583,3 +3583,24 @@ lots each side every 4 m along every local street and fits 33 of them (Albemarle
 At their new width these streets are drawn without a centre line, as Street View shows them. `tools/ground/off_roads.py`
 afterwards found no tree or fence the moved streets reach. Buildings standing in a carriageway went from 46 to 38: what is left
 is mostly a footprint that pokes into its street's reserve (an awning, a lean-to), not a street that is too wide.
+
+## Moorooka: Clapham Yard and Chale Street (1 December 2026)
+
+Ash: "Keep adding detail to moorooka following prev rules". The yard was on the 30 November list as not done: grass in the model, a
+gravel yard in the satellite.
+
+`tools/ground/clapham_yard.py <repo> --write` (run once): shapes taken off a 19z satellite view of QR's Clapham Yard at Yeerongpilly,
+located by a pin dropped at a model point (-1290, -180), at 0.345 m a pixel (the view is kept with the Street View photos on Ash's
+PC as `clapham-yard-19z.jpg`):
+
+- concrete: the old building's slab where trucks and caravans park, the yard east of Chale Street, and the yard south of the T past
+  the flour mill, each stopping 2.5 m short of the westmost track (about 27,000 m2);
+- asphalt: the heap of dark ballast, the yard's drive from the slab down to Chale Street, and Chale Street itself;
+- left as grass: the fenced paddock south of the slab and the trees by the ballast heap;
+- `town.json`: Chale Street, which stopped north of the yard, runs on south past it to a T; a new street (also Chale Street, 6.5 m,
+  no footpath) runs west from the T along the mill's north wall to Fairfield Road's median break, where it joins the model's own
+  crossover. One boundary fence that stood on the new street was trimmed off it (`off_roads.py`).
+
+Checked: the satellite and the model side by side at the same scale (the drive, the heap, the slab and the mill line up), and a
+walk down Chale Street. Not done: the yard's extra sidings (the model has the four running lines, the satellite about eight tracks)
+and the stacks of sleepers south of the T.
