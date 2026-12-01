@@ -11353,6 +11353,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64505119, lon: 145.69694977, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4104.
     if (inv) clearLatLon.push({ lat: -38.64520433, lon: 145.69699570, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4105.
     // 13 Tower Street: the principal roof encloses the seeded tree position.
+    if (inv) clearLatLon.push({ lat: -38.626498552, lon: 145.734978638, r: 0.16 }); // 76 Pier Road: remove only planted-foreground stock 1608.
     if (inv) clearLatLon.push({ lat: -38.6270931, lon: 145.73376126, r: 0.16 }); // Seeded trunk 31547.
     // 8 Somerset Place: clear the two synthetic trees intersecting the verified roof.
     if (inv) for (const [lat, lon] of [[-38.63297328, 145.70687546], [-38.63291923, 145.70699318]])
@@ -11619,6 +11620,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invWesternStreet4(T, m, BS.B.THREE);
         const ptrs = new Map(); let pinch = null;
         T.mapGestureHeld = () => !T.walk && ptrs.size > 0;
+        if (inv && m.addParts) invPierRoad76(T, m, BS.B.THREE);
         if (inv && m.addParts) invSomersetPlace2(T, m, BS.B.THREE);
         const clearMapGesture = () => { ptrs.clear(); pinch = null; };
         const endMapPointer = id => { if (ptrs.delete(id)) pinch = null; };
@@ -20755,6 +20757,77 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .85 }]);
     const staticGrid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     staticGrid.polygon(walls);
+  }
+
+  // 76 Pier Road. Upper weatherboards and a light roof on posts over the open undercroft.
+  function invPierRoad76(T, model, THREE) {
+    const {origin:[ox,oz],ux,uz,length,width} = {"origin":[438.313,-1170.528],"ux":0.994906953,"uz":0.100797598,"length":13.92,"width":8.756};
+    const {roof,walls,balcony,posts} = {"roof":[[0,0],[13.92,0],[13.92,8.756],[0,8.756]],"walls":[[0.45,0.45],[13.47,0.45],[13.47,8.256],[0.45,8.256]],"balcony":[[3.65,-0.92],[14.8,-0.92],[14.8,8.376],[13.47,8.376],[13.47,0.45],[3.65,0.45]],"posts":[[0.77,0.77],[0.77,7.926],[13.12,0.74],[13.14,7.926],[14.61,0.25],[14.58,8.056000000000001]]};
+    const local = ([u,v]) => [u*ux-v*uz,u*uz+v*ux];
+    const world = p => { const [x,z]=local(p); return [x+ox,z+oz]; };
+    const ground = model.groundAt(...world([length*.40,width*.50]));
+    const vertex = (p,y) => { const [x,z]=local(p); return [x,y,z]; };
+    const positions=[], colors=[];
+    function tri(a,b,c,tint) {
+      positions.push(...a,...b,...c);
+      colors.push(tint.r,tint.g,tint.b,tint.r,tint.g,tint.b,tint.r,tint.g,tint.b);
+    }
+    function quad(a,b,c,d,tint) { tri(a,b,c,tint); tri(a,c,d,tint); }
+    const cream=new THREE.Color(0xc7c9bc), steel=new THREE.Color(0x9daba9), glass=new THREE.Color(0x476064);
+    const green=new THREE.Color(0x4d6760), wood=new THREE.Color(0x706153), postTint=new THREE.Color(0x494e45);
+    const panelTint=new THREE.Color(0x263c48), base=2.30, eave=4.82, ridge=5.52;
+    function upright(a,b,floor,top,tint) { quad(vertex(a,floor),vertex(b,floor),vertex(b,top),vertex(a,top),tint); }
+    function skirt(ring,floor,top,tint) {
+      for (let i=0;i<ring.length;i++) upright(ring[i],ring[(i+1)%ring.length],floor,top,tint);
+    }
+    skirt(walls,base,eave,cream);
+    skirt(walls,base-.18,base,green);
+    quad(...walls.map(p=>vertex(p,base-.18)),wood);
+    const [nw,ne,se,sw]=roof, middle=width*.50;
+    const west=vertex([0,middle],ridge), east=vertex([length,middle],ridge);
+    quad(vertex(ne,eave),vertex(nw,eave),west,east,steel);
+    quad(vertex(sw,eave),vertex(se,eave),east,west,steel);
+    tri(vertex(nw,eave),vertex(sw,eave),west,cream);
+    tri(vertex(se,eave),vertex(ne,eave),east,cream);
+
+    const under=base-.18;
+    const [a,b,c,d,e,f]=balcony;
+    for (const y of [under,base]) {
+      quad(...[a,b,[b[0],f[1]],f].map(p=>vertex(p,y)),wood);
+      quad(...[[e[0],f[1]],[b[0],f[1]],c,d].map(p=>vertex(p,y)),wood);
+    }
+    skirt(balcony,under,base,green);
+    for (const [i,j] of [[0,1],[1,2],[2,3],[5,0]]) {
+      const p=balcony[i],q=balcony[j],du=q[0]-p[0],dv=q[1]-p[1],distance=Math.hypot(du,dv);
+      const segments=Math.ceil(distance/1.0);
+      upright(p,q,base+.91,base+.98,green);
+      upright(p,q,base+.16,base+.21,green);
+      for (let k=0;k<=segments;k++) {
+        const u=p[0]+du*k/segments,v=p[1]+dv*k/segments;
+        upright([u-.024,v-.024],[u+.024,v+.024],base,base+.95,green);
+      }
+    }
+    for (const [a,b] of [[4.13,6.0],[6.35,9.24],[10.0,12.74]])
+      upright([a,.439],[b,.439],base+.36,eave-.28,glass);
+    for (const [a,b] of [[1.16,3.34],[4.10,6.89]])
+      upright([length-.438,a],[length-.438,b],base+.33,eave-.25,glass);
+    upright([.437,4.92],[.437,5.54],base+1.27,eave-.51,glass);
+    const sun = v => eave+(ridge-eave)*v/middle+.035;
+    for (const v of [1.30,2.32]) for(let i=0;i<6;i++) {
+      const u=3.12+i*.94;
+      quad(vertex([u,v],sun(v)),vertex([u+.85,v],sun(v)),
+           vertex([u+.85,v+.88],sun(v+.88)),vertex([u,v+.88],sun(v+.88)),panelTint);
+    }
+    const underPosts=posts.map(([u,v])=>[[u-.061,v-.061],[u+.061,v-.061],[u+.061,v+.061],[u-.061,v+.061]]);
+    for (const ring of underPosts) for(let i=0;i<ring.length;i++) {
+      const a=ring[i],b=ring[(i+1)%ring.length];
+      const floorA=model.groundAt(...world(a))-ground-.04,floorB=model.groundAt(...world(b))-ground-.04;
+      quad(vertex(a,floorA),vertex(b,floorB),vertex(b,under),vertex(a,under),postTint);
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(ox,ground,oz).elements,roughness:.91,doubleSide:true}]);
+    const grid=T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const ring of underPosts) grid.polygon(ring.map(world));
   }
 
   // 1 Giardini Court. One attributed wall and roof batch and one collision polygon.
