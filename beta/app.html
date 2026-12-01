@@ -29294,7 +29294,7 @@ const handle = async (m, post) => {
       const arc = (a0, a1, r0, r1, col, opacity, lean = 0) => { const P = [], N = [], K = [], n = Math.max(1, Math.round((a1 - a0) / 0.14));
         for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n, q = (t, r) => [Math.sin(t + (r === r1 ? lean : 0)) * r, 0.22, Math.cos(t + (r === r1 ? lean : 0)) * r];
           for (const v of [q(a, r0), q(b, r0), q(b, r1), q(a, r0), q(b, r1), q(a, r1)]) { P.push(...v); N.push(0, 1, 0); K.push(...col); } }
-        return { positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], unlit: true, opacity, doubleSide: true, matrix: new THREE.Matrix4().makeScale(0, 0, 0).elements }; };
+        return { positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], unlit: true, opacity, doubleSide: true, forceSinglePass: true, matrix: new THREE.Matrix4().makeScale(0, 0, 0).elements }; };
       const hair = [arc(0, Math.PI * 2, 2.9, 2.93, lin("#ffffff"), 0.34), arc(0, Math.PI * 2, 3.27, 3.3, lin("#ffffff"), 0.34)];
       const two = { ...hair[0], positions: new Float32Array([...hair[0].positions, ...hair[1].positions]), normals: new Float32Array([...hair[0].normals, ...hair[1].normals]), colors: new Float32Array([...hair[0].colors, ...hair[1].colors]) };
       const STOPS = [[0, "#ff4326"], [0.22, "#ff8a1c"], [0.55, "#ffd04a"], [1, "#fff4c2"]].map(([t, c]) => [t, lin(c)]);
