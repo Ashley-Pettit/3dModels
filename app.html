@@ -9917,10 +9917,10 @@ const handle = async (m, post) => {
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
       // before the list opens, and a banner says the same while a flood is showing (Ash asked for both).
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
-      // the Layers menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
-      // word council, that's misleading": it isn't the council's, only made from their open data): the
-      // services button, called Layers and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=3", svcAll: true, svcText: "Layers", svcLabel: "Layers: flood, stormwater, lots, zoning, heritage and power (L)", floodInMenu: true,
+      // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
+      // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
+      // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
+      services: "council/", svcMod: "council.mjs?v=4", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage and power (L)", floodInMenu: true,
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=47", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -11908,7 +11908,7 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu; fb.setAttribute("aria-pressed", "false"); openFloods(false);  // (Moorooka: Flood is in the Layers menu)
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu; fb.setAttribute("aria-pressed", "false"); openFloods(false);  // (Moorooka: Flood is in the What's here menu)
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = () => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -27225,7 +27225,7 @@ const handle = async (m, post) => {
   function townServices(T, m, F, ground, cfg, closeOthers, flood) {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     let lib = null, loading = null, dead = false;
-    // (Moorooka's Layers menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
+    // (Moorooka's What's here menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
     const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
     if (cfg.svcText) { btn.textContent = cfg.svcText; btn.className = "bs-fly-x bs-town-flood"; btn.setAttribute("aria-label", cfg.svcLabel || cfg.svcText); btn.title = cfg.svcLabel || cfg.svcText; btn.dataset.key = "L"; }
     const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); try { lib?.redraw?.(); } catch {} (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
@@ -27237,7 +27237,7 @@ const handle = async (m, post) => {
     btn.hidden = !cfg.svcAll && !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
     btn.onclick = async () => { if (!list.hidden) { open(false); return; }
       if (!lib) { btn.classList.add("busy");
-        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast(cfg.svcText ? "The map layers couldn't load. Check your connection and try again." : "The services couldn't load. Check your connection and try again."); return; }
+        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast(cfg.svcText ? "The services couldn't load. Check your connection and try again." : "The services couldn't load. Check your connection and try again."); return; }
         finally { btn.classList.remove("busy"); } }
       if (!dead && lib) open(true); };
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)

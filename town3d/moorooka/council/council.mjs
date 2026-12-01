@@ -1,10 +1,11 @@
-// Explore Moorooka's Layers menu (called Council at first, until Ash: "Not the word council, that's misleading"): the floods, and Brisbane City Council's open data laid over the 3D map: the City Plan's flood
+// Explore Moorooka's What's here menu (called Council, then Layers; Ash, 2 December 2026: "Not the word council, that's misleading",
+// "Different word than layers", "Actually call it what's here"): the floods, and Brisbane City Council's open data laid over the 3D map: the City Plan's flood
 // planning areas and overland flow, stormwater pipes and pits, lots and easements, zoning, heritage and character, and the high
 // voltage power lines (README.md here says which datasets, and their limits). Ash, 2 December 2026: "Onto the moorooka model add
 // useful developer and council features. Similar to Logan. Merge this with flood. Make it a menu and I press flood or (storm) or
 // pipes etc".
 //
-// The app (app.html, townServices) loads this file the first time the Layers button is pressed, and not before; each layer's data
+// The app (app.html, townServices) loads this file the first time the What's here button is pressed, and not before; each layer's data
 // is fetched the first time that layer is turned on. Everything drawn is published data; nothing is generated or guessed.
 //
 // How it draws: lines are flat ribbons laid just over the ground, points small shapes, and areas (zones, overlays) one picture laid
@@ -52,7 +53,7 @@ export async function create(ctx) {
   const UNIT = 1 / index.scale;
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
   const data = {}, loading = {};
-  const fail = () => { if (!warned) { warned = true; toast("Some of the map layers couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
+  const fail = () => { if (!warned) { warned = true; toast("Some of the services couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
   const need = name => { if (data[name] || loading[name]) return; loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
     .then(d => { if (!dead) { data[name] = prep[name] ? prep[name](d) : d; stamp = 0; } }, () => { fail(); }).finally(() => { loading[name] = null; }); };
 
@@ -263,7 +264,7 @@ export async function create(ctx) {
   const draw = () => { const fl = flood?.state?.() || "";
     list.innerHTML = `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation"}</small></button>`
       + shown.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`
       + `<p><b>Never dig or design from this.</b> A guide only, from Brisbane City Council's open data (CC BY 4.0), and not endorsed by the council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry, and check the <a href="https://cityplan.brisbane.qld.gov.au/" target="_blank" rel="noopener">City Plan</a>.</p>`
       + (shown.some(L => L.ash) ? `<p>Water and sewer: Urban Utilities' GIS open data (© Urban Utilities), a guide only. Shown to you only, until Urban Utilities publish their terms of use.</p>` : "")
       + `<p>Gas mains and street power lines (Energex) aren't published${shown.some(L => L.ash) ? "" : ", nor are water and sewer"}.</p>`; };
