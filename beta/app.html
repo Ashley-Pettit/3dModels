@@ -11551,6 +11551,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
         const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
+        if (inv && m.addParts) invAcaciaCourt4And6(T, m, BS.B.THREE);
         // golden ones only for Ash (Ash, 15 November 2026: "Only show the teleport to the golden objects if user name is ash or Ashley")
         // (the golden ones are under "Just for you" at the top of the list instead, made each time it opens: players(), below)
         if (rides) for (const P of rides.planes) if (!P.gold) mine.push({ name: P.name, group: "Things to drive and fly", what: P.what,
@@ -11564,7 +11565,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
-        if (inv && m.addParts) invAcaciaCourt4And6(T, m, BS.B.THREE);
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
