@@ -11582,6 +11582,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSandyMount45(T, m, BS.B.THREE);
         if (inv && m.addParts) invGoodeniaPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invIndustrialEstateSign(T, m, BS.B.THREE);
+        if (inv && m.addParts) invAlbertRuttleDrive184(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
@@ -21950,6 +21951,189 @@ const handle = async (m, post) => {
   // the front, towards the library (their pictures are the weather's own). Then tables and chairs outside the bakery and The
   // Larder, a sandwich board out the front of each named shop, and the signs either side of the zebra crossing.
   // 4 Western Street. The lower garage roof meets the pale raked living wing.
+  // 184 Albert Ruttle Drive: the two-storey L-shaped house beyond the existing lane terminal.
+  function invAlbertRuttleDrive184(T, model, THREE) {
+    const layout = {
+      origin: [-3819,-765],
+      walls: [[-8.092,9.202],[-8.101,1.818],[-7.555,-10.399],[7.683,-9.725],[7.683,-2.998],[-1.342,-3.397],[-1.916,9.475]],
+      eaves: [[-8.691,1.805],[-8.118,-11.015],[9.363,-10.241],[9.011,-2.348],[-0.779,-2.782],[-1.353,10.091],[-8.681,9.767]],
+      tops: [
+        [[-1.353,10.091],[-8.691,1.805],[-8.681,9.767]],
+        [[-8.691,1.805],[-1.353,10.091],[-0.876,-0.6]],
+        [[-8.691,1.805],[-0.876,-0.6],[-8.583,-0.6]],
+        [[-0.779,-2.782],[9.011,-2.348],[9.363,-10.241]],
+        [[-0.779,-2.782],[-8.118,-11.015],[-8.583,-0.6]],
+        [[-8.583,-0.6],[-0.876,-0.6],[-0.779,-2.782]],
+        [[-8.118,-11.015],[-0.779,-2.782],[9.363,-10.241]]
+      ],
+      paint: [
+        [[-5.566,20.512,1],[-4.743,23.179,1],[-0.494,25.406,1]],
+        [[15.591,33.213,1],[14.379,39.527,1],[18.011,37.595,1]],
+        [[14.379,39.527,1],[16.769,39.893,1],[18.011,37.595,1]],
+        [[5.221,29.912,1],[12.578,24.902,1],[8.855,20.499,1]],
+        [[-0.494,25.406,1],[6.559,15.239,1],[3.853,13.443,1]],
+        [[-5.566,16.691,1],[0.96,10.34,1],[-4.929,10.34,1]],
+        [[3.853,13.443,1],[-5.566,16.691,1],[-5.566,20.512,1]],
+        [[8.855,20.499,1],[-0.494,25.406,1],[5.221,29.912,1]],
+        [[14.379,39.527,1],[15.591,33.213,1],[9.433,35.273,1]],
+        [[6.559,15.239,1],[-0.494,25.406,1],[8.855,20.499,1]],
+        [[-5.566,16.691,1],[3.853,13.443,1],[0.96,10.34,1]],
+        [[12.578,24.902,1],[9.433,35.273,1],[15.591,33.213,1]],
+        [[9.433,35.273,1],[12.578,24.902,1],[5.221,29.912,1]],
+        [[-0.494,25.406,1],[3.853,13.443,1],[-5.566,20.512,1]],
+        [[14.379,39.527,1],[8.954,35.731,0],[14.092,40.15,0]],
+        [[-5.566,20.512,1],[-6.226,16.658,0],[-6.226,20.612,0]],
+        [[-6.226,16.658,0],[-5.566,16.691,1],[-4.929,10.34,1]],
+        [[4.283,12.936,0],[3.853,13.443,1],[6.559,15.239,1]],
+        [[16.194,32.94,0],[15.591,33.213,1],[18.011,37.595,1]],
+        [[-0.855,25.962,0],[-0.494,25.406,1],[-4.743,23.179,1]],
+        [[-6.226,16.658,0],[-5.566,20.512,1],[-5.566,16.691,1]],
+        [[-6.226,16.658,0],[-4.929,10.34,1],[-5.526,9.68,0]],
+        [[-4.743,23.179,1],[-5.566,20.512,1],[-6.226,20.612,0]],
+        [[1.247,9.68,0],[-5.526,9.68,0],[-4.929,10.34,1]],
+        [[-4.743,23.179,1],[-6.226,20.612,0],[-5.292,23.636,0]],
+        [[1.247,9.68,0],[-4.929,10.34,1],[0.96,10.34,1]],
+        [[-4.743,23.179,1],[-5.292,23.636,0],[-0.855,25.962,0]],
+        [[4.283,12.936,0],[1.247,9.68,0],[0.96,10.34,1]],
+        [[4.75,30.381,0],[-0.494,25.406,1],[-0.855,25.962,0]],
+        [[3.853,13.443,1],[4.283,12.936,0],[0.96,10.34,1]],
+        [[-0.494,25.406,1],[4.75,30.381,0],[5.221,29.912,1]],
+        [[7.086,14.797,0],[4.283,12.936,0],[6.559,15.239,1]],
+        [[9.433,35.273,1],[5.221,29.912,1],[4.75,30.381,0]],
+        [[9.421,20.147,0],[7.086,14.797,0],[6.559,15.239,1]],
+        [[8.954,35.731,0],[9.433,35.273,1],[4.75,30.381,0]],
+        [[9.421,20.147,0],[6.559,15.239,1],[8.855,20.499,1]],
+        [[8.954,35.731,0],[14.379,39.527,1],[9.433,35.273,1]],
+        [[12.578,24.902,1],[9.421,20.147,0],[8.855,20.499,1]],
+        [[16.769,39.893,1],[14.379,39.527,1],[14.092,40.15,0]],
+        [[9.421,20.147,0],[12.578,24.902,1],[13.158,24.566,0]],
+        [[16.769,39.893,1],[14.092,40.15,0],[17.128,40.615,0]],
+        [[16.194,32.94,0],[13.158,24.566,0],[12.578,24.902,1]],
+        [[18.763,37.592,0],[16.769,39.893,1],[17.128,40.615,0]],
+        [[15.591,33.213,1],[16.194,32.94,0],[12.578,24.902,1]],
+        [[16.769,39.893,1],[18.763,37.592,0],[18.011,37.595,1]],
+        [[18.763,37.592,0],[16.194,32.94,0],[18.011,37.595,1]]
+      ],
+      edges: [
+        [[-8.092,9.202],[-8.101,1.818],7.384],
+        [[-8.101,1.818],[-7.555,-10.399],12.229],
+        [[-7.555,-10.399],[7.683,-9.725],15.253],
+        [[7.683,-9.725],[7.683,-2.998],6.727],
+        [[7.683,-2.998],[-1.342,-3.397],9.034],
+        [[-1.342,-3.397],[-1.916,9.475],12.885],
+        [[-1.916,9.475],[-8.092,9.202],6.181]
+      ]
+    };
+    const [ox, oz] = layout.origin;
+    const world = ([x, z]) => [x + ox, z + oz];
+    const at = ([x, z], y) => [x, y, z];
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const crest = -.6;
+    const roofY = ([x, z]) => 6.56 - Math.abs(z - crest) * .076 + x * .018;
+    function splitAtCrest(a, b) {
+      if ((a[1] - crest) * (b[1] - crest) >= 0) return [[a,b]];
+      const middle = mix(a,b,(crest - a[1]) / (b[1] - a[1]));
+      return [[a,middle],[middle,b]];
+    }
+    const [garageA, garageB] = layout.edges[6];
+    const entry = mix(garageA, garageB, .5);
+    const floor = model.groundAt(...world(entry)) + .09;
+    const positions = [], colors = [], tint = new THREE.Color();
+
+    function triangle(a, b, c, color) {
+      tint.set(color);
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    }
+    const quad = (a, b, c, d, color) => {
+      triangle(a, b, c, color);
+      triangle(a, c, d, color);
+    };
+    function roofFace(face, height, up, color) {
+      const [a, b, c] = face;
+      const winding = (b[1] - a[1]) * (c[0] - a[0]) > (b[0] - a[0]) * (c[1] - a[1]);
+      const [p, q, r] = (up === winding ? [a, b, c] : [a, c, b]).map(v => at(v, height(v)));
+      triangle(p, q, r, color);
+    }
+
+    const cream = 0xa49f94, upper = 0x6d6c69, roof = 0xb6b8ae, edge = 0xc6c2b8;
+    for (const [edgeA, edgeB] of layout.edges) for (const [a, b] of splitAtCrest(edgeA, edgeB)) {
+      const span = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.25);
+      for (let i = 0; i < span; i++) {
+        const p = mix(a, b, i / span), q = mix(a, b, (i + 1) / span);
+        const underside = Math.min(...[p, mix(p, q, .5), q].map(v => model.groundAt(...world(v)))) - floor - .19;
+        quad(at(p, underside), at(p, 2.88), at(q, 2.88), at(q, underside), cream);
+        quad(at(p, 2.88), at(p, roofY(p) - .16), at(q, roofY(q) - .16), at(q, 2.88), upper);
+      }
+    }
+    for (const face of layout.tops) {
+      roofFace(face, roofY, true, roof);
+      roofFace(face, p => roofY(p) - .21, false, 0xa09a8e);
+    }
+    for (const [i, point] of layout.eaves.entries()) {
+      for (const [a,b] of splitAtCrest(point, layout.eaves[(i + 1) % layout.eaves.length])) {
+        const yA = roofY(a), yB = roofY(b);
+        quad(at(a, yA - .21), at(a, yA), at(b, yB), at(b, yB - .21), edge);
+      }
+    }
+
+    function panel(face, left, right, bottom, top, offset, color) {
+      const [a, b, length] = layout.edges[face];
+      const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+      const vertex = (u, y) => {
+        const [x, z] = mix(a, b, u);
+        return [x + dz * offset / length, y, z - dx * offset / length];
+      };
+      quad(vertex(left, bottom), vertex(left, top), vertex(right, top), vertex(right, bottom), color);
+    }
+    function glazing(face, lo, hi, bottom, top) {
+      panel(face, lo, hi, bottom, top, .019, edge);
+      panel(face, lo + .014, hi - .014, bottom + .075, top - .075, .032, 0x435459);
+      const split = (lo + hi) / 2;
+      panel(face, split - .006, split + .006, bottom, top, .044, edge);
+    }
+    panel(6, .09, .9, .016, 2.42, .023, edge);
+    panel(6, .113, .875, .04, 2.34, .039, 0x6e6d67);
+    for (const y of [.54, 1.03, 1.52, 2.01]) panel(6, .115, .873, y, y + .023, .049, 0x585953);
+    for (const [face, left, right, bottom, top] of [
+      [3,.09,.90,3.19,5.46], [3,.19,.82,.28,2.48],
+      [4,.13,.59,3.18,5.39], [4,.22,.65,.63,2.50],
+      [5,.58,.86,3.43,5.50], [5,.11,.42,3.39,5.52],
+      [5,.63,.81,1.05,2.14], [5,.16,.32,1.03,2.15], [2,.55,.82,3.43,5.41],
+    ]) glazing(face, left, right, bottom, top);
+
+    // Shallow balcony projection on the lawn side, under the overhanging roof.
+    const deck = [[7.57,-9.61],[8.85,-9.61],[8.52,-2.73],[7.57,-2.89]];
+    const [a,b,c,d] = deck;
+    quad(at(a,2.98),at(d,2.98),at(c,2.98),at(b,2.98),0x6f645d);
+    for (const [u,v] of [[a,b],[b,c],[c,d]]) {
+      quad(at(u,2.75),at(u,2.98),at(v,2.98),at(v,2.75),0x69635d);
+      quad(at(u,3.88),at(u,3.95),at(v,3.95),at(v,3.88),edge);
+      for (const offset of [.1,.42,.74,.97]) {
+        const p = mix(u,v,offset), q = mix(u,v,offset+.014);
+        quad(at(p,2.98),at(p,3.95),at(q,3.95),at(q,2.98),edge);
+      }
+    }
+
+    (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false)).polygon(layout.walls.map(world));
+    const gravel = [], gravelColors = [];
+    for (const face of layout.paint) {
+      const [a,b,c] = face;
+      const up = (b[1]-a[1])*(c[0]-a[0]) > (b[0]-a[0])*(c[1]-a[1]);
+      for (const [x,z,inside] of [a,up ? b : c,up ? c : b]) {
+        tint.set(inside ? 0xbab29e : 0x96917a);
+        gravel.push(ox+x,.026,oz+z);
+        gravelColors.push(tint.r,tint.g,tint.b);
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(positions), colors:new Float32Array(colors), roughness:.86,
+        matrix:new THREE.Matrix4().makeTranslation(ox,floor,oz).elements},
+      {positions:new Float32Array(gravel), colors:new Float32Array(gravelColors), onGround:true,
+        opacity:.999, roughness:.98, matrix:new THREE.Matrix4().elements},
+    ]);
+  }
+
   function invWesternStreet4(T, model, THREE) {
     const origin = [-785,135], angle = 4.57462 * Math.PI / 180;
     const walls = [[16.13,-5.56],[-3.79,-5.56],[-3.79,-2.09],
