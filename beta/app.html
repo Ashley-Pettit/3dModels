@@ -10629,6 +10629,61 @@ const handle = async (m, post) => {
     });
   }
 
+  // 2B Nesci Court. The main house is separate from the held roadside shed.
+  function invNesciCourt2BMain(T, model, THREE) {
+    const home = {"origin":[-1666.0,-1107.0],"eaves":[[-5.82,-10.25],[7.26,-8.39],[7.96,0.45],[7.26,8.82],[1.42,8.24],[1.3,6.26],[-2.9,6.03],[-2.9,7.19],[-7.22,6.85],[-6.76,0.22]],"walls":[[-5.2969,-9.5898],[6.7185,-7.8812],[7.3781,0.4487],[6.7311,8.1846],[1.969,7.7117],[1.8477,5.7091],[-3.48,5.4174],[-3.48,6.5626],[-6.6016,6.3169],[-6.1818,0.266]],"roof":[[[-5.82,-10.25,2.73],[0.48,-4.78,4.53],[7.26,-8.39,2.73]],[[7.96,0.45,2.73],[0.48,-4.78,4.53],[0.25,-0.83,4.53]],[[0.48,-4.78,4.53],[7.96,0.45,2.73],[7.26,-8.39,2.73]],[[7.96,0.45,2.73],[0.25,-0.83,4.53],[4.34,5.57,3.96]],[[4.34,5.57,3.96],[7.26,8.82,2.73],[7.96,0.45,2.73]],[[7.26,8.82,2.73],[4.34,5.57,3.96],[1.42,8.24,2.73]],[[4.34,5.57,3.96],[0.37,3.24,3.3],[1.3,6.26,2.73]],[[1.3,6.26,2.73],[1.42,8.24,2.73],[4.34,5.57,3.96]],[[1.3,6.26,2.73],[0.37,3.24,3.3],[-2.9,6.03,2.73]],[[-2.9,6.03,2.73],[0.37,3.24,3.3],[-5.0,4.52,3.9]],[[-5.0,4.52,3.9],[-2.9,7.19,2.73],[-2.9,6.03,2.73]],[[-2.9,7.19,2.73],[-5.0,4.52,3.9],[-7.22,6.85,2.73]],[[-5.0,4.52,3.9],[0.25,-0.83,4.53],[-6.76,0.22,2.73]],[[-6.76,0.22,2.73],[-7.22,6.85,2.73],[-5.0,4.52,3.9]],[[-6.76,0.22,2.73],[0.25,-0.83,4.53],[0.48,-4.78,4.53]],[[0.48,-4.78,4.53],[-5.82,-10.25,2.73],[-6.76,0.22,2.73]],[[0.25,-0.83,4.53],[-5.0,4.52,3.9],[0.37,3.24,3.3]],[[0.25,-0.83,4.53],[0.37,3.24,3.3],[4.34,5.57,3.96]]],"garage":[[6.7311,8.1846],[1.969,7.7117]],"front":[[-3.48,6.5626],[-6.6016,6.3169]]};
+    const [ox, oz] = home.origin;
+    const world = (x, z) => [ox + x, oz + z];
+    const floor = model.groundAt(...world(3.0, 7.0)) + .12;
+    const positions = [], colors = [];
+    const tint = new THREE.Color();
+    const vertex = ([x, z, h]) => [x, h, z];
+    const tri = (a, b, c, color) => {
+      tint.set(color);
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a,b,c,d,color) => {
+      tri(a,b,c,color);
+      tri(a,c,d,color);
+    };
+    const edges = ring => ring.map((p,i) => [p,ring[(i+1)%ring.length]]);
+    for (const [[x,z],[a,b]] of edges(home.walls)) {
+      const grade = Math.min(...[0,.25,.5,.75,1].map(t =>
+        model.groundAt(...world(x + (a-x)*t,z + (b-z)*t))));
+      const bottom = grade - floor - .12;
+      quad([x,bottom,z],[x,2.73,z],[a,2.73,b],[a,bottom,b],0xa1614e);
+    }
+    for (const triPoints of home.roof) {
+      const [a,b,c] = triPoints.map(vertex);
+      const upward = (b[2]-a[2])*(c[0]-a[0]) > (b[0]-a[0])*(c[2]-a[2]);
+      tri(a,upward?b:c,upward?c:b,0x54585c);
+    }
+    for (const [[x,z],[a,b]] of edges(home.eaves)) {
+      quad([x,2.58,z],[x,2.73,z],[a,2.73,b],[a,2.58,b],0x7d868d);
+    }
+    const onWall = ([[x,z],[a,b]]) => {
+      const width = Math.hypot(a-x,b-z);
+      const p = (u,y,d) => [x+(a-x)*u+(b-z)*d/width,y,z+(b-z)*u-(a-x)*d/width];
+      return (lo,hi,bottom,top,d,color) => quad(p(lo,bottom,d),p(lo,top,d),p(hi,top,d),p(hi,bottom,d),color);
+    };
+    const garage = onWall(home.garage), windows = onWall(home.front);
+    garage(.06,.94,.025,2.34,.025,0xc1bdb4);
+    garage(.08,.92,.02,2.17,.043,0x50637c);
+    for (let i = 1; i < 6; i++) {
+      const y=.31*i;
+      garage(.08,.92,y,y+.017,.054,0x3d4d62);
+    }
+    for (const [l,r] of [[.24,.36],[.49,.61],[.74,.86]]) {
+      windows(l,r,.28,2.35,.025,0xbbc8cb);
+      windows(l+.013,r-.013,.34,2.27,.043,0x415353);
+    }
+    model.addParts([{ positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.84,
+      matrix:new THREE.Matrix4().makeTranslation(ox,floor,oz).elements }]);
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(home.walls.map(([x,z])=>world(x,z)));
+  }
+
   // 44 Ullathornes Road. The pale roof continues across its two mapped sections.
   function invUllathornes44(T, model, THREE) {
     const walls = [[-1816.6,-558.1],[-1816.8,-555.2],[-1794.8,-553.4],[-1794.5,-557.4],
@@ -11109,6 +11164,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
     // Keep the seeded tree indices stable. Clear only trunks enclosed by the two surveyed Bayview school roofs.
     // 17 Queenscliff Drive. Clear the seeded trunk inside both the roof and main walls.
+    if (inv) clearLatLon.push({ lat: -38.62704581, lon: 145.71086928, r: 0.16 }); // 2B Nesci Court: trunk 31495 inside the house.
     if (inv) clearLatLon.push({ lat: -38.63368269, lon: 145.70566669, r: 0.16 }); // Seeded trunk 37546.
     if (inv) for (const [lat, lon] of [
       [-38.63102523, 145.72813660], [-38.63101172, 145.72819115], [-38.63104325, 145.72849263],
@@ -11503,6 +11559,7 @@ const handle = async (m, post) => {
         }
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
+        if (inv && m.addParts) invNesciCourt2BMain(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue113115(T, m, BS.B.THREE);
