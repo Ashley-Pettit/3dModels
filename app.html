@@ -10801,6 +10801,98 @@ const handle = async (m, post) => {
     collision.polygon(walls);
   }
 
+  // 28 Beachcomber Drive. The upper balcony has a walkable porch below it.
+  function invBeachcomberDrive28(T, model, THREE) {
+    const origin = [-2348.43, 465.10], angle = .13256;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const world = ([u,v]) => [origin[0]+u*c-v*s, origin[1]+u*s+v*c];
+    const point = ([u,v], y) => [u*c-v*s,y,u*s+v*c];
+    const ground = p => model.groundAt(...world(p));
+    const rect = (u0,v0,u1,v1) => [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+    const house = rect(.72,.72,13.04,8.14);
+    const garage = rect(9.83,5.68,15.49,11.38);
+    const highWing = rect(.70,.71,13.10,4.83);
+    const lowWing = rect(.72,4.84,9.77,8.14);
+    const garageFloor = ground([15.49,8.53])+.07;
+    const upperFloor = garageFloor+2.78;
+    const highTop = ([,v]) => upperFloor+2.49+.23*v;
+    const lowTop = ([,v]) => upperFloor+1.87+.105*v;
+    const garageTop = ([,v]) => garageFloor+2.91-.11*(v-5.68);
+    const positions = [], colors = [];
+    const [siding, shade, roof, fascia, roller, glass, timber] =
+      [0xc5c0ac,0xb8b7ab,0x79848d,0x536572,0x435b6e,0x506371,0x806d56].map(hex => new THREE.Color(hex));
+    const quad = (a,b,c,d,tint) => {
+      positions.push(...a,...b,...c,...a,...c,...d);
+      for (let i=0; i<6; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const wall = (a,b,base,top,tint) =>
+      quad(point(a,base(a)),point(b,base(b)),point(b,top(b)),point(a,top(a)),tint);
+    const shell = (ring,base,top,tint) => ring.forEach((a,i) => wall(a,ring[(i+1)%ring.length],base,top,tint));
+    const panel = (u,v0,v1,y0,y1,tint) => wall([u,v0],[u,v1],() => y0,() => y1,tint);
+    const layer = (ring,y,tint) => quad(...ring.map(p => point(p,y(p))),tint);
+    const cap = (ring,y) => {
+      shell(ring,p => y(p)-.14,y,fascia);
+      layer(ring,y,roof);
+    };
+    const bed = p => ground(p)-.065;
+    shell(house,bed,() => upperFloor,siding);
+    shell(garage,bed,garageTop,siding);
+    shell(highWing,() => upperFloor,highTop,shade);
+    shell(lowWing,() => upperFloor,lowTop,siding);
+    cap(rect(.38,.35,13.90,5.01),highTop);
+    cap(rect(.48,4.69,10.08,8.80),lowTop);
+    cap(rect(9.55,5.47,15.88,11.65),garageTop);
+    panel(15.51,6.03,11.01,garageFloor+.045,garageFloor+2.22,fascia);
+    panel(15.525,6.13,10.92,garageFloor+.085,garageFloor+2.13,roller);
+    for (let y=.29; y<2.1; y+=.255) panel(15.532,6.13,10.92,garageFloor+y,garageFloor+y+.018,fascia);
+    panel(13.055,1.14,2.89,garageFloor+.72,garageFloor+2.29,glass);
+    panel(13.057,3.68,4.64,garageFloor+.08,garageFloor+2.24,glass);
+    panel(13.115,1.07,3.17,upperFloor+.13,upperFloor+2.16,glass);
+    panel(13.116,3.81,4.50,upperFloor+1.29,upperFloor+2.07,glass);
+    panel(.703,1.13,3.84,garageFloor+.58,upperFloor-.24,glass);
+    panel(.683,1.11,3.92,upperFloor+.12,upperFloor+2.13,glass);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(house.map(world));
+    grid.polygon(garage.map(world));
+    const balcony = rect(13.04,.56,15.76,4.94);
+    layer(balcony,() => upperFloor-.07,timber);
+    shell(balcony,() => upperFloor-.27,() => upperFloor-.065,fascia);
+    for (const v of [.63,4.87]) {
+      const post = rect(15.66,v-.055,15.77,v+.055);
+      shell(post,bed,() => upperFloor-.06,fascia);
+      grid.polygon(post.map(world));
+    }
+    const rail = (u,v0,v1) => {
+      panel(u,v0,v1,upperFloor+.81,upperFloor+.90,fascia);
+      for (let v=v0; v<v1-.07; v+=.26) panel(u,v,v+.055,upperFloor-.05,upperFloor+.82,fascia);
+    };
+    rail(15.74,.61,4.91);
+    for (const v of [.60,4.91]) {
+      wall([13.06,v],[15.73,v],() => upperFloor+.81,() => upperFloor+.90,fascia);
+      for (let u=13.12; u<15.69; u+=.27)
+        wall([u,v],[u+.05,v],() => upperFloor-.05,() => upperFloor+.82,fascia);
+    }
+    const rear = rect(-2.10,.76,.71,4.94), rearFloor = ground([.72,2.85])+.18;
+    layer(rear,() => rearFloor,timber);
+    layer(rear,() => upperFloor-.07,timber);
+    shell(rear,() => upperFloor-.21,() => upperFloor-.065,fascia);
+    rail(-2.06,.78,4.91);
+    // The asphalt fans out at the garage and narrows before the public crossover.
+    const apron = [[15.45,5.66],[18.75,6.36],[20.85,6.63],[24.18,6.54],
+      [24.02,9.50],[21.0,9.35],[18.55,10.28],[15.45,11.23]];
+    const asphalt = [], tint = new THREE.Color(0x64645c);
+    const outline = apron.map(([u,v]) => new THREE.Vector2(u,v));
+    for (const face of THREE.ShapeUtils.triangulateShape(outline,[]))
+      for (const i of face) asphalt.push(...point(apron[i],.024));
+    const matrix = new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+    model.addParts([
+      { positions: new Float32Array(positions), colors: new Float32Array(colors),
+        matrix, roughness: .91, doubleSide: true },
+      { positions: new Float32Array(asphalt), color: [tint.r,tint.g,tint.b],
+        matrix, onGround: true, opacity: .999, roughness: .98, doubleSide: true },
+    ]);
+  }
+
   // 2 Miriam Court. One pale hip spans the main house and its eastern return.
   function invMiriamCourt2(T, model, THREE) {
     const origin = [-2160.50,766], angle = -11.55 * Math.PI / 180;
@@ -11412,6 +11504,11 @@ const handle = async (m, post) => {
       [-38.63131575, 145.71086641],
       [-38.63136530, 145.71098700],
       [-38.63116261, 145.71081473],
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    // 28 Beachcomber Drive. These stock houses occupy the measured garage and the rear garden.
+    if (inv) for (const [lat, lon] of [
+      [-38.64127895, 145.70310846], // Stock house 2558.
+      [-38.64124517, 145.70290174], // Stock house 2559.
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64516604, lon: 145.69671720, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4106.
     if (inv) clearLatLon.push({ lat: -38.64533720, lon: 145.69676601, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4107.
@@ -19486,6 +19583,7 @@ const handle = async (m, post) => {
     // Collision stays in the host. Each native world owns a mesh fitted to its terrain.
     const museumGrid = T.invStatic ??= invCivicCollision((X,Z) => [X,Z], () => false);
     townMuseumFrontage(T.pair.cur, THREE, museumGrid);
+    invBeachcomberDrive28(T, m, THREE);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
     return jumps;
   }
