@@ -11533,6 +11533,7 @@ const handle = async (m, post) => {
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
           if (m.addParts) townGlade(T, m, BS.B.THREE);
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
+          if (m.addParts) invLohrAvenue60(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt19(T, m, BS.B.THREE);
           if (m.addParts) invPowlett36Unit2(T, m, BS.B.THREE);
           if (m.addParts) invDriftwoodCottage(T, m, BS.B.THREE);
@@ -21031,6 +21032,95 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness: .86 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls.map(world));
+  }
+
+  function invLohrAvenue60(town, model, THREE) {
+    const origin = [-2517.080791,928.885135];
+    const [ux, uz] = [0.999772695,-0.021320363];
+    const walls = [[0.56,0.66],[6.28,0.66],[6.28,4.44],[8.9,4.44],[8.9,0.66],[12.64,0.66],[12.64,9.54],[0.56,9.54]];
+    const roofWings = [[[0.43,0.22],[6.27,0.22],[6.27,9.96],[0.43,9.96]],[[6.16,0.27],[9.0,0.27],[9.0,9.91],[6.16,9.91]],[[8.9,0.26],[12.98,0.26],[12.98,9.91],[8.9,9.91]]];
+    const [frontDeck, entryLanding] = [[[1.0,-0.88],[12.49,-0.88],[12.49,0.66],[1.0,0.66]],[[6.28,0.66],[8.9,0.66],[8.9,4.44],[6.28,4.44]]];
+    const world = ([u,v]) => [origin[0] + u*ux - v*uz, origin[1] + u*uz + v*ux];
+    const ground = point => model.groundAt(...world(point));
+    const [siding, base, eave, westRoof, raisedRoof, eastRoof, trim, glazing, shadow, timber, painted] =
+      [0xd0c7b9,0x80877a,0x82927c,0xb5bbba,0xbfc6c2,0xacb6b0,0xe0dfd5,0x5a6965,0x6e796d,0x976f4c,0x748967].map(value => new THREE.Color(value));
+    const positions = [], colors = [];
+    const floor = Math.max(...walls.map(ground)) + 0.29;
+    const westY = u => floor + 2.28 + (u-0.43)*0.13;
+    const raisedY = (u,v) => floor + 3.81 - (u-6.16)*0.057 - (v-.27)*0.016;
+    const eastY = u => floor + 3.03 - (u-8.90)*0.15;
+    const triangle = (a,b,c,color) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,color) => {
+      triangle(a,b,c,color);
+      triangle(a,c,d,color);
+    };
+    const ring = (points, visit) => points.forEach((a,i) => visit(a, points[(i+1)%points.length], i));
+    const vertex = ([u,v], y) => [u,y,v];
+    const wallFaces = (a,b,roofY) => {
+      quad(vertex(a,ground(a)-.08),vertex(b,ground(b)-.08),vertex(b,floor),vertex(a,floor),base);
+      quad(vertex(a,floor),vertex(b,floor),vertex(b,roofY(...b)-.065),vertex(a,roofY(...a)-.065),siding);
+    };
+    ring(walls, (a,b,i) => {
+      if (i !== 6) {
+        wallFaces(a,b,i<2 || i===7 ? westY : i===2 ? raisedY : eastY);
+        return;
+      }
+      const eastRib = [8.90,a[1]], westRib = [6.28,a[1]];
+      wallFaces(a,eastRib,eastY);
+      wallFaces(eastRib,westRib,raisedY);
+      wallFaces(westRib,b,westY);
+    });
+    const roofLevels = [westY,raisedY,eastY], metal = [westRoof,raisedRoof,eastRoof];
+    roofWings.forEach((points,i) => {
+      const top = roofLevels[i];
+      quad(...points.map(point => vertex(point,top(...point))),metal[i]);
+      ring(points,(a,b) => quad(vertex(a,top(...a)-.12),vertex(b,top(...b)-.12),
+        vertex(b,top(...b)),vertex(a,top(...a)),eave));
+    });
+    for (const [u, lowerY] of [[6.26,westY],[8.91,eastY]]) {
+      const a = [u,.87], b = [u,9.62];
+      quad(vertex(a,lowerY(u)-.04),vertex(b,lowerY(u)-.04),
+        vertex(b,raisedY(...b)-.08),vertex(a,raisedY(...a)-.08),glazing);
+      for (const v of [.87,3.65,6.62,9.52]) {
+        const p = [u,v], q = [u,v+.075];
+        quad(vertex(p,lowerY(u)-.07),vertex(q,lowerY(u)-.07),
+          vertex(q,raisedY(...q)-.07),vertex(p,raisedY(...p)-.07),eave);
+      }
+    }
+    const framedOpening = (u0,u1,v,y0,y1) => {
+      const face = (a,b,z,low,high,color) => quad([a,low,z],[b,low,z],[b,high,z],[a,high,z],color);
+      face(u0,u1,v,y0,y1,trim);
+      face(u0+.07,u1-.07,v-.018,y0+.07,y1-.07,shadow);
+      face(u0+.135,u1-.135,v-.030,y0+.135,y1-.135,glazing);
+    };
+    framedOpening(1.82,4.80,.637,floor+1.02,floor+2.04);
+    framedOpening(9.62,11.99,.637,floor+1.03,floor+2.07);
+    framedOpening(6.94,8.27,4.416,floor+.06,floor+2.14);
+    // The documented open timber deck continues through the entry recess. The
+    // unregistered outer stairs and ramp are outside this visual landing.
+    for (const section of [frontDeck,entryLanding]) {
+      quad(...section.map(point => vertex(point,floor)),timber);
+    }
+    const [deckWest,deckEast,deckEastWall,deckWestWall] = frontDeck;
+    for (const [a,b] of [[deckWest,deckEast],[deckEast,deckEastWall],[deckWestWall,deckWest]]) {
+      quad(vertex(a,floor-.36),vertex(b,floor-.36),vertex(b,floor),vertex(a,floor),painted);
+    }
+    const v = deckWest[1], railTop = floor+.91;
+    const rail = (u0,u1,y0,y1) => quad([u0,y0,v],[u1,y0,v],[u1,y1,v],[u0,y1,v],painted);
+    rail(deckWest[0],deckEast[0]-.78,railTop-.10,railTop);
+    for (let u=deckWest[0]+.08;u<deckEast[0]-.79;u+=.41) {
+      rail(u,u+.082,floor,railTop-.08);
+    }
+    const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls.map(world));
+    const matrix = new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(ux,0,uz), new THREE.Vector3(0,1,0), new THREE.Vector3(-uz,0,ux));
+    matrix.setPosition(origin[0],0,origin[1]);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:matrix.elements,roughness:.88,doubleSide:true}]);
   }
 
   // BEGIN GENERATED src/explore/collision.mjs
