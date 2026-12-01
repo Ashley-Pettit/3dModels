@@ -1,4 +1,7 @@
-# Moorooka's Council menu
+# Moorooka's Layers menu
+
+It was called Council at first. Ash, 2 December 2026: "Not the word council, that's misleading": it isn't the council's, it
+is only made from their open data. The folder and file names (`council/`, `council.mjs`) stayed.
 
 The floods, and Brisbane City Council's open data laid over the Moorooka 3D model: the City Plan's flood planning areas and
 overland flow, stormwater pipes and pits, lots and easements, zoning, heritage and character, and the high voltage power
@@ -14,7 +17,7 @@ from it.
 
 ## What it shows
 
-**Council** is a button in Explore Moorooka's top row, where Flood was (key L). Everyone sees it. Its list:
+**Layers** is a button in Explore Moorooka's top row, where Flood was (key L). Everyone sees it. Its list:
 
 | Item | What it is | Source (Brisbane City Council open data) |
 | --- | --- | --- |
@@ -50,7 +53,7 @@ All of it: © Brisbane City Council, Creative Commons Attribution 4.0 (data.bris
 
 | File | What it is |
 | --- | --- |
-| `council.mjs` | The menu and the drawing, loaded the first time Council is pressed (`townServices` in `app.html`, with `svcMod`) |
+| `council.mjs` | The menu and the drawing, loaded the first time Layers is pressed (`townServices` in `app.html`, with `svcMod`) |
 | `index.json` | The build date, and each source dataset with its date and licence |
 | `storm.json` | Pipes, drains, culverts (lines), gullies, manholes, outlets and devices (points) |
 | `lots.json` | Lots, units and easements, with address, lot, plan and area |
