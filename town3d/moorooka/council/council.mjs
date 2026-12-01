@@ -1,10 +1,10 @@
-// Explore Moorooka's Council menu: the floods, and Brisbane City Council's open data laid over the 3D map: the City Plan's flood
+// Explore Moorooka's Layers menu (called Council at first, until Ash: "Not the word council, that's misleading"): the floods, and Brisbane City Council's open data laid over the 3D map: the City Plan's flood
 // planning areas and overland flow, stormwater pipes and pits, lots and easements, zoning, heritage and character, and the high
 // voltage power lines (README.md here says which datasets, and their limits). Ash, 2 December 2026: "Onto the moorooka model add
 // useful developer and council features. Similar to Logan. Merge this with flood. Make it a menu and I press flood or (storm) or
 // pipes etc".
 //
-// The app (app.html, townServices) loads this file the first time the Council button is pressed, and not before; each layer's data
+// The app (app.html, townServices) loads this file the first time the Layers button is pressed, and not before; each layer's data
 // is fetched the first time that layer is turned on. Everything drawn is published data; nothing is generated or guessed.
 //
 // How it draws: lines are flat ribbons laid just over the ground, points small shapes, and areas (zones, overlays) one picture laid
@@ -47,7 +47,7 @@ export async function create(ctx) {
   const UNIT = 1 / index.scale;
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
   const data = {}, loading = {};
-  const fail = () => { if (!warned) { warned = true; toast("Some of the council's maps couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
+  const fail = () => { if (!warned) { warned = true; toast("Some of the map layers couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
   const need = name => { if (data[name] || loading[name]) return; loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
     .then(d => { if (!dead) { data[name] = prep[name] ? prep[name](d) : d; stamp = 0; } }, () => { fail(); }).finally(() => { loading[name] = null; }); };
 
