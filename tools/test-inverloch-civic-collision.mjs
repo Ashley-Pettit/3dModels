@@ -97,6 +97,34 @@ assert.equal(town.depth(320,400,0,0,.35),0);
 const hostCar = {x:300,z:380,h:0};
 town.own(hostCar,false); assert.ok(town.depth(300,380,0,0,.35)>0);
 town.own(hostCar,true); assert.equal(town.depth(300,380,0,0,.35),0);
+
+// The Reilly ute has a tapered nose. The legacy lane trace passes the nose at
+// station 224.25 m, then overlaps the visible body when travelling back to 223.58 m.
+const reilly = makeIndex(), uteId = [-149.75,-502.75], uteHeading = 172.7*Math.PI/180;
+const ute = {id:uteId,x:uteId[0],z:uteId[1],heading:uteHeading,halfWidth:.912,halfLength:2.312};
+reilly.addTown({polygons:[],circles:[]},[ute]);
+const nose = [-147.333966,-506.815468], lane = [-147.241350,-507.559728], side = [-147.416704,-506.150596];
+for (const h of [3.01778354,3.01778354+Math.PI]) {
+  assert.equal(reilly.depth(...nose,h,2.22,.98),0);
+  assert.ok(reilly.canDrive(...lane,h,...nose,h,2.22,.98));
+  assert.ok(reilly.canDrive(...nose,h,...lane,h,2.22,.98));
+  assert.ok(reilly.depth(...side,h,2.22,.98)>0);
+  assert.equal(reilly.canDrive(...nose,h,...side,h,2.22,.98),false);
+}
+reilly.take(uteId);
+assert.equal(reilly.depth(...side,3.01778354,2.22,.98),0);
+const uteBay = reilly.originalBay(uteId);
+assert.ok(reilly.bayFree(uteBay,uteId));
+reilly.park(uteId,30,40,0,2,0,0);
+assert.equal(reilly.obstacle(30,40,0,0,.35).edges.length,4);
+reilly.park(uteId,uteBay.x,uteBay.z,uteBay.h);
+assert.equal(reilly.depth(...nose,3.01778354,2.22,.98),0);
+reilly.hideCars([uteId]); assert.equal(reilly.depth(...side,3.01778354,2.22,.98),0);
+reilly.hideCars([]); assert.ok(reilly.depth(...side,3.01778354,2.22,.98)>0);
+const differentModel = makeIndex();
+differentModel.addTown({polygons:[],circles:[]},[{...ute,halfLength:2.1}]);
+assert.equal(differentModel.obstacle(...uteId,uteHeading,0,.35).edges.length,4);
+
 // The kerbside bus must clear the retained awning post in both directions on leaving its bay.
 const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-1\.683), bus: true, hide:/);
 assert.ok(bay);
