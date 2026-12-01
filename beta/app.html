@@ -11406,6 +11406,11 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
+      // Cuttriss Street Action Court Villas LV1-LV5.
+      if (inv) for (const [lat, lon] of [
+        [-38.6331939851, 145.7422484840], // packed cabin 207
+        [-38.6330926416, 145.7422427416], // packed cabin 209
+      ]) clearLatLon.push({ lat, lon, r: 0.16 });
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
@@ -11428,6 +11433,7 @@ const handle = async (m, post) => {
         if (inv) T.screwCreek = invScrewCreekBridge(T.pair.cur, BS.B.THREE);
         const bed = (x, z) => (inv ? T.pair.cur.roadSurfaceAt?.(x, z) : null) ?? m.groundAt(x, z);
         const LIFT = cfg.lift, b = m.bounds(), ground = (x = F.pos.x, z = F.pos.z) => { const fo = T.floorOver?.(x, z); if (fo != null) return fo;  /* (Dino Land's island, up in the sky) */ let g = Math.max(bed(x, z), m.waterAt ? m.waterAt(x, z) : m.waterLevel());
+          if (T.walk && T.cuttrissActionCourtTop) g = Math.max(g, T.cuttrissActionCourtTop(x, z) ?? g);
           const deck = T.deckAt?.(x, z);
           if (deck != null && deck > g) g = deck;
           if (LIFT && x > LIFT[0] && x < LIFT[2] && z > LIFT[1] && z < LIFT[3]) g += LIFT[4];
@@ -11652,6 +11658,7 @@ const handle = async (m, post) => {
         let hoverAt = 0;
         const mapHover = e => { const now = performance.now(); if (now - hoverAt < 120) return; hoverAt = now; const c = gmDesk() && !T.tween && T.car ? mapCar(e.clientX, e.clientY)[1] : null;
           const cur = c ? "pointer" : ""; if (box.style.cursor !== cur) { box.style.cursor = cur; box.title = c ? "Click to get in" : ""; } };
+        if (inv && m.addParts) invCuttrissActionCourtVillas(T, m, BS.B.THREE);
         const mapClick = (sx, sy) => { if (!gmDesk() || T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return;
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
           if (c && !(own && Math.hypot(mine.x - c.x, mine.z - c.z) < 1.5)) { const h = c.heading ?? 0, bx = c.x - Math.sin(h) * 7, bz = c.z - Math.cos(h) * 7;
@@ -20095,6 +20102,96 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness: .86 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(garageWalls.map(world));
+  }
+
+  // Five registered Action Court roofs fit in one small model batch.
+  function invCuttrissActionCourtVillas(T, model, THREE) {
+    const villas = [
+      [1062.05931, -443.29564, -0.03809313, -0.999274193, 2.8614, 12.2116, 0.49],
+      [1062.23447, -434.05023, -0.047992665, -0.998847688, 2.765, 13.3274, 0.64],
+      [1062.75994, -425.90963, -0.036522535, -0.99933283, 2.807, 12.7367, 0.49],
+      [1063.05188, -416.14091, -0.031246243, -0.999511717, 2.8325, 13.0265, 0.49],
+      [1063.51897, -407.06997, -0.036027319, -0.999350805, 2.8626, 12.9118, 0.49]
+    ];
+    const [x0,z0] = villas[0];
+    const positions = [], colours = [], porches = [];
+    const paint = value => new THREE.Color(value).toArray();
+    const siding = paint(0xd8d8ce), roof = paint(0xc8d0d2), fascia = paint(0xbac0c0);
+    const skirt = paint(0x858984), shadow = paint(0xa3a89f), panes = paint(0x58686b);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const triangle = (a,b,c,colour) => {
+      positions.push(...a,...b,...c);
+      colours.push(...colour,...colour,...colour);
+    };
+    const quad = (a,b,c,d,colour) => {
+      triangle(a,b,c,colour);
+      triangle(a,c,d,colour);
+    };
+    const ring = (a,b,p,q) => [[a,p],[b,p],[b,q],[a,q]];
+    const perimeter = (shape,edge) => shape.forEach((a,i) => edge(a,shape[(i+1)%shape.length]));
+    for (const [x,z,c,s,w,depth,inset] of villas) {
+      const local = (u,v) => [x+u*c-v*s,z+u*s+v*c];
+      const ground = (u,v) => model.groundAt(...local(u,v));
+      const vertex = ([u,v],h) => [x-x0+u*c-v*s,h,z-z0+u*s+v*c];
+      const grade = ground(0,.2);
+      const floor = grade+.28, eaves = floor+2.52, ridge = eaves+.64;
+      const front = 1.22, rear = depth-.54, left = -w+inset, right = w-inset;
+      const face = (a,b,y1,y2,y3,y4,colour) =>
+        quad(vertex(b,y2),vertex(a,y1),vertex(a,y4),vertex(b,y3),colour);
+      const level = (shape,y,colour) => quad(vertex(shape[3],y),vertex(shape[2],y),vertex(shape[1],y),vertex(shape[0],y),colour);
+      const solid = (shape,base,top,colour) => {
+        perimeter(shape,(a,b)=>face(a,b,base,base,top,top,colour));
+        level(shape,top,colour);
+      };
+      const enclosed = ring(left,right,front,rear);
+      perimeter(enclosed,(a,b) => {
+        face(a,b,ground(...a)-.07,ground(...b)-.07,floor,floor,skirt);
+        face(a,b,floor,floor,eaves,eaves,siding);
+      });
+      grid.polygon(enclosed.map(p => local(...p)));
+      const eaveRing = ring(-w,w,0,depth);
+      const [a,b,d,e] = eaveRing;
+      const p = [0,0], q = [0,depth];
+      quad(vertex(e,eaves),vertex(q,ridge),vertex(p,ridge),vertex(a,eaves),roof);
+      quad(vertex(q,ridge),vertex(d,eaves),vertex(b,eaves),vertex(p,ridge),roof);
+      triangle(vertex(b,eaves),vertex(a,eaves),vertex(p,ridge),fascia);
+      triangle(vertex(e,eaves),vertex(d,eaves),vertex(q,ridge),fascia);
+      perimeter(eaveRing,(u,v)=>face(u,v,eaves-.10,eaves-.10,eaves,eaves,fascia));
+      const porch = ring(left,right,.43,front);
+      solid(porch,grade-.07,floor,shadow);
+      solid(ring(left+.36,right-.36,.08,.43),grade-.07,floor-.14,skirt);
+      for (const side of [left+.10,right-.10]) {
+        const post = ring(side-.035,side+.035,.45,.52);
+        solid(post,floor,eaves,fascia);
+        grid.polygon(post.map(p => local(...p)));
+        const rail = ring(side-.025,side+.025,.48,front-.035);
+        solid(rail,floor+.77,floor+.82,fascia);
+        solid(ring(side-.018,side+.018,.82,.86),floor,floor+.77,fascia);
+        grid.polygon(rail.map(p => local(...p)));
+      }
+      face([-.89,front-.012],[.89,front-.012],floor+.025,floor+.025,eaves-.21,eaves-.21,shadow);
+      face([-.82,front-.024],[-.027,front-.024],floor+.10,floor+.10,eaves-.29,eaves-.29,panes);
+      face([.027,front-.024],[.82,front-.024],floor+.10,floor+.10,eaves-.29,eaves-.29,panes);
+      face([-.027,front-.027],[.027,front-.027],floor+.10,floor+.10,eaves-.29,eaves-.29,fascia);
+      const window = (flank, a, b) =>
+        face([flank,a],[flank,b],floor+1.0,floor+1.0,floor+1.90,floor+1.90,panes);
+      window(left-.013,4.55,3.14);
+      window(right+.013,3.14,4.55);
+      window(left-.013,depth-2.16,depth-3.18);
+      window(right+.013,depth-3.18,depth-2.16);
+      porches.push({x,z,c,s,left,right,floor,front});
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      roughness:.93,matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements}]);
+    T.cuttrissActionCourtTop = (x,z) => {
+      if (x<x0-3 || x>x0+4 || z<z0-5 || z>z0+42) return null;
+      for (const {x:ox,z:oz,c,s,left,right,floor,front} of porches) {
+        const dx=x-ox,dz=z-oz,u=dx*c+dz*s,v=dz*c-dx*s;
+        if (u>=left && u<=right && v>=.43 && v<=front) return floor;
+        if (u>=left+.36 && u<=right-.36 && v>=.08 && v<.43) return floor-.14;
+      }
+      return null;
+    };
   }
 
   // 5 McGregor Court. The lower southeast roof and the approach are outside the main house.

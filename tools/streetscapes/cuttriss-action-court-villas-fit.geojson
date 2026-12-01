@@ -1,0 +1,541 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV1",
+        "role": "eaves",
+        "park_pfi": "135716645",
+        "area_m2": 69.885,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-82da4ce952019bf8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7421987356, -38.6330324091],
+            [145.742196232, -38.6329808937],
+            [145.7423363773, -38.6329767032],
+            [145.742338881, -38.6330282186],
+            [145.7421987356, -38.6330324091]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV1",
+        "role": "enclosed_walls",
+        "park_pfi": "135716645",
+        "area_m2": 49.57,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-82da4ce952019bf8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422125225, -38.6330275796],
+            [145.7422104476, -38.6329848859],
+            [145.7423303944, -38.6329812994],
+            [145.7423324694, -38.633023993],
+            [145.7422125225, -38.6330275796]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV1",
+        "role": "approximate_open_porch",
+        "park_pfi": "135716645",
+        "area_m2": 3.747,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-82da4ce952019bf8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422034561, -38.6330278506],
+            [145.7422013812, -38.632985157],
+            [145.7422104476, -38.6329848859],
+            [145.7422125225, -38.6330275796],
+            [145.7422034561, -38.6330278506]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV1",
+        "role": "approximate_tread",
+        "park_pfi": "135716645",
+        "area_m2": 1.408,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-82da4ce952019bf8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7421992819, -38.6330247301],
+            [145.742197522, -38.6329885177],
+            [145.7422015387, -38.6329883976],
+            [145.7422032986, -38.63302461],
+            [145.7421992819, -38.6330247301]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV2",
+        "role": "eaves",
+        "park_pfi": "135716645",
+        "area_m2": 73.701,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422010195, -38.6331148163],
+            [145.7421979715, -38.6330650577],
+            [145.7423508569, -38.6330592958],
+            [145.742353905, -38.6331090544],
+            [145.7422010195, -38.6331148163]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV2",
+        "role": "enclosed_walls",
+        "park_pfi": "135716645",
+        "area_m2": 49.161,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.742214662, -38.6331085302],
+            [145.7422123195, -38.6330702889],
+            [145.7423450151, -38.6330652879],
+            [145.7423473576, -38.6331035292],
+            [145.742214662, -38.6331085302]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV2",
+        "role": "approximate_open_porch",
+        "park_pfi": "135716645",
+        "area_m2": 3.357,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422055995, -38.6331088717],
+            [145.742203257, -38.6330706305],
+            [145.7422123195, -38.6330702889],
+            [145.742214662, -38.6331085302],
+            [145.7422055995, -38.6331088717]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV2",
+        "role": "approximate_tread",
+        "park_pfi": "135716645",
+        "area_m2": 1.235,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.742201386, -38.6331057838],
+            [145.7421994404, -38.633074021],
+            [145.7422034554, -38.6330738697],
+            [145.7422054011, -38.6331056324],
+            [145.742201386, -38.6331057838]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV3",
+        "role": "eaves",
+        "park_pfi": "135716645",
+        "area_m2": 71.504,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-8078c46316041cac"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422067078, -38.6331885396],
+            [145.742204353, -38.6331380006],
+            [145.7423505332, -38.6331338102],
+            [145.742352888, -38.6331843491],
+            [145.7422067078, -38.6331885396]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV3",
+        "role": "enclosed_walls",
+        "park_pfi": "135716645",
+        "area_m2": 50.866,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-8078c46316041cac"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422205043, -38.6331837271],
+            [145.7422185605, -38.6331420104],
+            [145.7423445411, -38.633138399],
+            [145.7423464848, -38.6331801157],
+            [145.7422205043, -38.6331837271]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV3",
+        "role": "approximate_open_porch",
+        "park_pfi": "135716645",
+        "area_m2": 3.661,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-8078c46316041cac"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422114374, -38.633183987],
+            [145.7422094936, -38.6331422703],
+            [145.7422185605, -38.6331420104],
+            [145.7422205043, -38.6331837271],
+            [145.7422114374, -38.633183987]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV3",
+        "role": "approximate_tread",
+        "park_pfi": "135716645",
+        "area_m2": 1.37,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-8078c46316041cac"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422072694, -38.6331808613],
+            [145.7422056277, -38.6331456263],
+            [145.7422096446, -38.6331455111],
+            [145.7422112864, -38.6331807462],
+            [145.7422072694, -38.6331808613]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV4",
+        "role": "eaves",
+        "park_pfi": "135716645",
+        "area_m2": 73.795,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-86ce6f44f13cf65f"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422098997, -38.6332767735],
+            [145.7422078668, -38.6332257663],
+            [145.7423573998, -38.6332220996],
+            [145.7423594327, -38.6332731068],
+            [145.7422098997, -38.6332767735]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV4",
+        "role": "enclosed_walls",
+        "park_pfi": "135716645",
+        "area_m2": 52.784,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-86ce6f44f13cf65f"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422237284, -38.6332720181],
+            [145.7422220472, -38.6332298348],
+            [145.7423513769, -38.6332266635],
+            [145.7423530581, -38.6332688469],
+            [145.7422237284, -38.6332720181]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV4",
+        "role": "approximate_open_porch",
+        "park_pfi": "135716645",
+        "area_m2": 3.701,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-86ce6f44f13cf65f"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422146599, -38.6332722405],
+            [145.7422129786, -38.6332300571],
+            [145.7422220472, -38.6332298348],
+            [145.7422237284, -38.6332720181],
+            [145.7422146599, -38.6332722405]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV4",
+        "role": "approximate_tread",
+        "park_pfi": "135716645",
+        "area_m2": 1.388,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-86ce6f44f13cf65f"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.742210513, -38.6332690976],
+            [145.7422090901, -38.6332333971],
+            [145.7422131078, -38.6332332986],
+            [145.7422145307, -38.6332689991],
+            [145.742210513, -38.6332690976]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV5",
+        "role": "eaves",
+        "park_pfi": "135716645",
+        "area_m2": 73.923,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-7ed3b6673dc3569a"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422154321, -38.6333587543],
+            [145.7422130632, -38.6333072133],
+            [145.7423612557, -38.6333030228],
+            [145.7423636246, -38.6333545638],
+            [145.7422154321, -38.6333587543]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV5",
+        "role": "enclosed_walls",
+        "park_pfi": "135716645",
+        "area_m2": 52.918,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-7ed3b6673dc3569a"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422292316, -38.6333539471],
+            [145.7422272682, -38.6333112286],
+            [145.7423552607, -38.6333076093],
+            [145.7423572241, -38.6333503278],
+            [145.7422292316, -38.6333539471]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV5",
+        "role": "approximate_open_porch",
+        "park_pfi": "135716645",
+        "area_m2": 3.749,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-7ed3b6673dc3569a"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422201646, -38.6333542035],
+            [145.7422182012, -38.633311485],
+            [145.7422272682, -38.6333112286],
+            [145.7422292316, -38.6333539471],
+            [145.7422201646, -38.6333542035]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "unit": "LV5",
+        "role": "approximate_tread",
+        "park_pfi": "135716645",
+        "area_m2": 1.409,
+        "source_windows": [
+          "23 February 2025 Vantor",
+          "November 2026 Ingenia park plan",
+          "Vicmap registered aerial"
+        ],
+        "historical_observation": "microsoft-311223133-7ed3b6673dc3569a"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.7422159986, -38.6333510762],
+            [145.7422143331, -38.6333148394],
+            [145.7422183501, -38.6333147259],
+            [145.7422200156, -38.6333509626],
+            [145.7422159986, -38.6333510762]
+          ]
+        ]
+      }
+    }
+  ]
+}
