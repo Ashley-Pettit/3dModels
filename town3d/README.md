@@ -3604,3 +3604,26 @@ PC as `clapham-yard-19z.jpg`):
 Checked: the satellite and the model side by side at the same scale (the drive, the heap, the slab and the mill line up), and a
 walk down Chale Street. Not done: the yard's extra sidings (the model has the four running lines, the satellite about eight tracks)
 and the stacks of sleepers south of the T.
+
+## Moorooka: grey boxes, part 2 (1 December 2026)
+
+Ash: "Keep adding detail to moorooka following prev rules". The 30 November list left about 450 big buildings (kind 2) with no
+style, drawn as plain grey boxes. This batch takes the biggest of those near Moorooka's centre (within 900 m of the shops, with no
+business front of their own), each looked at in Street View from the nearest point on its street (`svnear.py <building>...` in the
+session's scratchpad prints that point and heading for any building), and coloured in `MOO_STYLE`:
+
+- unit blocks on Beaudesert Road: 91 (beige), 216 (white), 279 (mustard and dusty pink), with `noShop`, since the
+  model puts its own shopfronts on any wall facing Beaudesert Road;
+- storeys as in Street View where the survey's eaves were a floor or two short (checked against the model's ground): 91 and 279
+  Beaudesert Road and 3 Gainsborough Street three, 216 Beaudesert Road four, 15 Kipling Street two;
+- unit blocks and townhouses behind it: 128 Hansen Street, 27 Wall Street (tan brick), 3 and 20 Gainsborough Street, 19 Caskey Street
+  (dark roofs), 43 Dinmore Street (sage green roofs), 8 and 15 Kipling Street, 35 Homestead Street (pale yellow);
+- Moorooka State School's hall on Brier Street (pale grey iron; its lower red-brown brick is not drawn, one colour a wall);
+- the Baldock Street end's workshops: 28 Baldock Street's white units, 11 Baldock Street (the Woodworkers Company's factory, dark green),
+  11 Dexter Street's tan weatherboard workshop, 13 Ellen Street's weathered timber sheds, 22 Kensal Street's pale grey warehouse.
+
+Two signs in `MOO_FRONTS`: the Queensland Ostomy Association's board on a pole by its fence at 22 Beaudesert Road (it is on the fence
+itself), and THE WOODWORKERS on the factory's containers at 11 Baldock Street (no Jump to: its shop on Ipswich Road has that).
+
+Looked at and left grey: 21 Ellen Street (hidden by bush in Street View), and two big buildings inside the school grounds (60 m from
+the street). The photos are with the others on Ash's PC (`Downloads\Moorooka Street View`).
