@@ -11391,6 +11391,9 @@ const handle = async (m, post) => {
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
+      if (inv) clearLatLon.push({ lat: -38.6389277803, lon: 145.7033955807, r: 0.16 }); // 9 and 11 Tamara Crescent: replaced shell 3856.
+      if (inv) clearLatLon.push({ lat: -38.6389503011, lon: 145.7035936926, r: 0.16 }); // 9 and 11 Tamara Crescent: replaced shell 3857.
+      if (inv) clearLatLon.push({ lat: -38.6387678826, lon: 145.7033151874, r: 0.16 }); // 9 and 11 Tamara Crescent: replaced shell 5195.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.7432936, r: 0.16 }); // Seeded trunk 33464.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.74337399, r: 0.16 }); // Seeded trunk 33465.
       if (T.dead) return;
@@ -11691,6 +11694,92 @@ const handle = async (m, post) => {
         // ---- the tide (flying) ----
         const tideName = v => { const f = (v - m.tide.min) / (m.tide.max - m.tide.min); return f < 0.25 ? "Low tide" : f < 0.7 ? "Mid tide" : "High tide"; };
         tideIn.min = m.tide.min; tideIn.max = m.tide.max; tideIn.value = m.tide.initial; tideOut.textContent = tideName(m.tide.initial);
+        // Independently registered corner house, garage and weatherboard frontage at 9 and 11 Tamara Crescent.
+        function invTamaraCrescent9And11(T, model, THREE) {
+          const { origin, parts, ground } = {
+            origin:[-2313.37096, 211.64833],
+            parts:[
+              {"name":"9-house","axis":[0.9943561560888026,0.10609351935109482],"roofOrigin":[-11.097,-10.808],"range":[-5.1781,5.5652],"wall":[[-16.113,0.358],[-14.85,-20.287],[-14.683,-21.599],[-5.833,-20.654],[-6.728,-3.609],[-8.619,-3.166],[-9.882,0.151]],"eaves":[[-16.582,0.814],[-15.288,-20.329],[-15.065,-22.082],[-5.372,-21.048],[-6.306,-3.256],[-8.291,-2.791],[-9.575,0.581]],"roof":[[[-16.582,0.814],[-8.291,-2.791],[-9.575,0.581]],[[-8.291,-2.791],[-5.372,-21.048],[-6.306,-3.256]],[[-5.372,-21.048],[-15.288,-20.329],[-15.065,-22.082]],[[-15.288,-20.329],[-8.291,-2.791],[-16.582,0.814]],[[-8.291,-2.791],[-15.288,-20.329],[-5.372,-21.048]]],"front":6,"style":"skillion","base":2.66,"rise":1.18,"windows":[[0.18,0.28,0.78,2.13],[0.37,0.46,0.77,2.13]],"colours":[7436152,5660256,11647160,12763834]},
+              {"name":"9-garage","axis":[-0.09441671781034623,0.9955327635984269],"roofOrigin":[-4.567,0.841],"range":[-3.6393,3.698],"wall":[[-9.247,3.685],[-8.833,-2.797],[0.138,-1.946],[-0.275,4.43]],"eaves":[[-9.692,4.07],[-9.225,-3.256],[0.584,-2.326],[0.117,4.884]],"roof":[[[0.347,1.337],[0.117,4.884],[-9.692,4.07]],[[-9.692,4.07],[-9.459,0.407],[0.347,1.337]],[[-9.459,0.407],[-9.225,-3.256],[0.584,-2.326]],[[0.584,-2.326],[0.347,1.337],[-9.459,0.407]]],"front":3,"style":"gable","base":2.61,"rise":0.6,"garage":[0.5289,0.871,0.035,2.17],"colours":[13882825,12632501,12699072,14013643]},
+              {"name":"11-house","axis":[-0.12611148721537918,0.9920160748658892],"roofOrigin":[8.964,3.41],"range":[-4.4906,4.879],"wall":[[16.49,7.964],[0.79,6.769],[1.88,-1.524],[17.216,0.426]],"eaves":[[16.932,8.489],[0.237,7.219],[1.457,-2.071],[17.749,0.0]],"roof":[[[0.847,2.574],[16.932,8.489],[0.237,7.219]],[[16.932,8.489],[0.847,2.574],[17.3,4.665]],[[0.847,2.574],[1.457,-2.071],[17.749,0.0]],[[17.749,0.0],[17.3,4.665],[0.847,2.574]]],"front":0,"style":"gable","base":2.69,"rise":0.56,"windows":[[0.72,0.92,1.24,1.92],[0.49,0.6699999999999999,0.8,2.08]],"entry":[0.27,0.43999999999999995,0.05,2.2],"colours":[12499877,11183243,12174016,12371395]},
+              {"name":"11-east-wing","axis":[0.9865050493671587,0.1637308387967888],"roofOrigin":[19.258,5.099],"range":[-2.7657,3.5834],"wall":[[17.1,8.462],[17.615,1.385],[20.944,1.938],[21.257,3.807],[22.273,5.122],[20.174,7.944],[19.219,8.989]],"eaves":[[16.582,8.838],[17.166,0.814],[21.369,1.512],[21.72,3.605],[22.887,5.117],[20.552,8.256],[19.384,9.535]],"roof":[[[16.582,8.838],[20.552,8.256],[19.384,9.535]],[[20.552,8.256],[21.72,3.605],[22.887,5.117]],[[21.72,3.605],[17.166,0.814],[21.369,1.512]],[[21.72,3.605],[20.552,8.256],[16.582,8.838]],[[16.582,8.838],[17.166,0.814],[21.72,3.605]]],"front":6,"style":"skillion","base":2.54,"rise":0.38,"windows":[[0.19,0.47,1.18,2.09]],"colours":[11840141,10327678,11186605,13157808]},
+            ],
+            ground:[
+              {"role":"9-concrete-drive","colour":11710371,"lift":0.042,"faces":[[[-3.62,7.675],[-9.096,3.698],[-3.727,4.144]],[[-8.875,9.768],[-2.686,17.21],[-8.641,16.28]],[[-8.875,9.768],[-9.096,3.698],[-3.62,7.675]],[[-3.62,7.675],[-2.686,17.21],[-8.875,9.768]]]},
+              {"role":"9-asphalt-curb-tie","colour":4935764,"lift":0.03,"faces":[[[-8.641,16.28],[-8.854,20.075],[-8.646,16.141]],[[-8.854,20.075],[-2.757,17.199],[-2.39,20.85]],[[-2.757,17.199],[-8.854,20.075],[-8.641,16.28]]]},
+            ],
+          };
+          const [x0,z0] = origin;
+          const positions=[], colors=[], paving=[], pavingColors=[];
+          const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+          const shade = color => new THREE.Color(color);
+          const at = ([x,z],y) => [x,y,z];
+          const terrain = ([x,z]) => model.groundAt(x+x0,z+z0);
+          const triangle = (a,b,c,color,target=positions,tones=colors) => {
+            target.push(...a,...b,...c);
+            for (let i=0;i<3;i++) tones.push(color.r,color.g,color.b);
+          };
+          const quad = (a,b,c,d,color) => { triangle(a,b,c,color); triangle(a,c,d,color); };
+          const facade = (a,b,loA,loB,hiA,hiB,color) => quad(at(a,loA),at(a,hiA),at(b,hiB),at(b,loB),color);
+          const edge = (ring,visitor) => ring.forEach((point,index)=>visitor(point,ring[(index+1)%ring.length],index));
+          for (const part of parts) {
+            const [cladding,otherWall,roof,trim]=part.colours.map(shade);
+            const datum=Math.max(...part.wall.map(terrain));
+            const eave=datum+part.base;
+            const level = ([x,z]) => {
+              const [dx,dz]=part.roofOrigin,[ux,uz]=part.axis;
+              const [lo,hi]=part.range;
+              const t=Math.min(1,Math.max(0,((x-dx)*ux+(z-dz)*uz-lo)/(hi-lo)));
+              const grade=part.style==="gable" ? 1-Math.abs(2*t-1) : t;
+              return eave+part.rise*grade;
+            };
+            edge(part.wall,(a,b,index)=>facade(a,b,terrain(a)-.08,terrain(b)-.08,level(a),level(b),index===part.front?cladding:otherWall));
+            edge(part.eaves,(a,b)=>facade(a,b,level(a)-.105,level(b)-.105,level(a)+.012,level(b)+.012,trim));
+            for (const [a,b,c] of part.roof) triangle(at(c,level(c)),at(b,level(b)),at(a,level(a)),roof);
+            const a=part.wall[part.front],b=part.wall[(part.front+1)%part.wall.length];
+            const dx=b[0]-a[0], dz=b[1]-a[1], width=Math.hypot(dx,dz);
+            const onFront=(t,offset)=>[a[0]+dx*t+dz/width*offset,a[1]+dz*t-dx/width*offset];
+            const panel=([from,to,low,high],offset,colour)=>{
+              const p=onFront(from,offset),q=onFront(to,offset);
+              facade(p,q,datum+low,datum+low,datum+high,datum+high,colour);
+            };
+            for (const [start,end,bottom,top] of part.windows??[]) {
+              panel([start,end,bottom,top],.020,trim);
+              panel([start+.008,end-.008,bottom+.065,top-.065],.034,shade(0x49595c));
+            }
+            if (part.entry) {
+              const [start,end,low,high]=part.entry;
+              panel(part.entry,.028,shade(0x74483e));
+              panel([start+.02,end-.02,low+.03,high-.08],.041,shade(0x614039));
+            }
+            if (part.garage) {
+              const [start,end,low,high]=part.garage;
+              panel([start-.012,end+.012,low,high+.055],.020,trim);
+              panel(part.garage,.034,shade(0x3d4242));
+              for (let i=1;i<7;i++) {
+                const line=low+(high-low)*i/7;
+                panel([start,end,line,line+.016],.038,shade(0x515453));
+              }
+            }
+            grid.polygon(part.wall.map(([x,z])=>[x+x0,z+z0]));
+          }
+          for (const layer of ground) {
+            const tint=shade(layer.colour);
+            for (const [a,b,c] of layer.faces) {
+              const height = p => {
+                const road=model.roadSurfaceAt?.(p[0]+x0,p[1]+z0);
+                return road==null ? layer.lift : Math.max(layer.lift,road-terrain(p)+.012);
+              };
+              triangle(at(c,height(c)),at(b,height(b)),at(a,height(a)),tint,paving,pavingColors);
+            }
+          }
+          const matrix=new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+          model.addParts([
+            { positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.93 },
+            { positions:new Float32Array(paving),colors:new Float32Array(pavingColors),matrix,roughness:.96,onGround:true }
+          ]);
+        }
+        if (inv && m.addParts) invTamaraCrescent9And11(T, m, BS.B.THREE);
         tideIn.oninput = () => { m.setTide(+tideIn.value); tideOut.textContent = tideName(+tideIn.value); };
 
         // ---- Jump: a list of places. It stands you there in Explore (from Free view too); the water and the whole city show from above. First in it (Logan) is
