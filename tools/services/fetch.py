@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Download the source data for Explore Logan's Services layers into a cache folder (not committed).
+"""Download the source data for Explore Logan's Services and site check layers into a cache folder (not committed).
 
 Usage: python3 tools/services/fetch.py RAW_DIR
 
 Sources (all public, see town3d/logan/services/README.md for licences):
   - Logan City Council open data: Water Information, Sewerage Information, LCC Stormwater Infrastructure
+  - Logan City Council open data, for the site check (tools/services/site.py): Property Report (LPS2015 v9.2), Easements,
+    Undecided Development Applications (without the applicants' names: that field is never asked for)
   - Queensland Government: petroleum pipeline licences
   - Geoscience Australia: National Electricity Infrastructure (KMZ)
 A layer already in RAW_DIR is left alone, so delete a file there to fetch it again.
@@ -40,6 +42,12 @@ LAYERS = {
     "storm_headwalls": (LCC + "LCC_Stormwater_Infrastructure/FeatureServer/11", "Asset_ID,Owner,Type,Construction_Date", False),
     "storm_gpts": (LCC + "LCC_Stormwater_Infrastructure/FeatureServer/13", "Asset_ID,Owner,Type,Function_1,Construction_Date", False),
     "storm_wsud": (LCC + "LCC_Stormwater_Infrastructure/FeatureServer/17", "Asset_ID,Owner,Treatment_Measure,Function_1,Construction_Date", False),
+    # the site check (site.py). "lots" asks for the property report's own fields and its overlay flags, not their 80 text columns
+    "lots": (LCC + "Property_Report_LPS2015/FeatureServer/0", "*lots", False),
+    "easements": (LCC + "AGOL_Easements/FeatureServer/0", "Lot_plan,Area_sqm", False),
+    "da_undecided": (LCC + "Logan_City_Undecided_Development_Applications/FeatureServer/0",
+                     "Application_Number,Application_Amendment,Application_Lodgement_Date,Application_Description,Application_Status,Application_Development_Type_De,"
+                     "Application_Assessment_Category,Application_Decision_Due_Date,Application_Property_Lot_Plan,Application_Property_Address,Latitude,Longitude,PDonline_Link", False),
     "gas_ppl": (QLD + "Economy/CurrentQldResourceAuthorities/MapServer/180", "displayname,permitname,permitstatus,authorisedholdername,permitpurpose,permitminerals", True),
 }
 UA = {"User-Agent": "explore-logan-services-build"}
@@ -72,13 +80,17 @@ def fetch_layer(raw, name):
     info = call(url + "?f=json")
     edited = (info.get("editingInfo") or {}).get("dataLastEditDate")
     step = 1000
+    if fields == "*lots":
+        flags = [f["name"] for f in info["fields"] if re.fullmatch(r"(OM|LGIP)_\d{4}[A-Z](_Linear)?", f["name"])]
+        fields = ",".join(["Formatted_Lot_Plan", "Formatted_Address", "Area_sqm", "Zone", "Precinct", "LP", "LP_PREC", "Division", "Address_Type"] + flags)
+        step = 500
 
     def chunk(i):
         return call(url + "/query", {"objectIds": ",".join(map(str, ids[i:i + step])), "outFields": fields, "outSR": "4326",
                                      "geometryPrecision": "6", "returnGeometry": "true", "f": "json"}).get("features", [])
 
     feats = []
-    with ThreadPoolExecutor(3) as ex:
+    with ThreadPoolExecutor(4 if step == 500 else 3) as ex:
         for part in ex.map(chunk, range(0, len(ids), step)):
             feats.extend(part)
     if len(feats) != len(ids):
@@ -86,6 +98,23 @@ def fetch_layer(raw, name):
     json.dump({"source": url, "fetched": time.strftime("%Y-%m-%d"), "edited": edited, "features": feats}, open(out + ".tmp", "w"), separators=(",", ":"))
     os.replace(out + ".tmp", out)
     return f"{len(feats)} features"
+
+
+def fetch_overlay_names(raw):
+    """Council's own words for each overlay flag of the property report (its OM_Text_ and LGIP_Text_ columns), one lot's worth each."""
+    out = os.path.join(raw, "lot_overlay_names.json")
+    if os.path.exists(out):
+        return "cached"
+    url = LAYERS["lots"][0]
+    flags = [f["name"] for f in call(url + "?f=json")["fields"] if re.fullmatch(r"(OM|LGIP)_\d{4}[A-Z]", f["name"])]
+    names = {}
+    for k in flags:
+        tf = k.replace("_", "_Text_", 1)
+        d = call(url + "/query", {"where": f"{k}=1", "outFields": tf, "returnGeometry": "false", "resultRecordCount": "1", "f": "json"})
+        names[k] = ((d.get("features") or [{}])[0].get("attributes") or {}).get(tf) or ""
+        names[k] = names[k].strip()
+    json.dump(names, open(out, "w"), indent=0)
+    return f"{sum(1 for v in names.values() if v)} of {len(flags)} named"
 
 
 def fetch_power(raw):
@@ -137,4 +166,5 @@ if __name__ == "__main__":
     for n in LAYERS:
         t = time.time()
         print(n, fetch_layer(raw, n), f"{time.time() - t:.0f}s", flush=True)
+    print("lot_overlay_names", fetch_overlay_names(raw), flush=True)
     print("ga_power", fetch_power(raw), flush=True)
