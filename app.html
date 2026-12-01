@@ -11470,6 +11470,8 @@ const handle = async (m, post) => {
         [-38.63755626, 145.70584183],
       ]) clearLatLon.push({ lat, lon, r: 0.16 });
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
+      // 7 Radiata Place: replace the misplaced front house and its disconnected rear volume.
+      if (inv) for (const [lat, lon] of [[-38.643123404964,145.696949765711],[-38.643256277672,145.697061742007]]) clearLatLon.push({ lat, lon, r: .16 });
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
@@ -11683,6 +11685,7 @@ const handle = async (m, post) => {
         // a race's grid (townRace): out of anything, on your feet beside your place (out of Explore mode), then into a standard car on it
         T.toStart = (x, z, h) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true);
           F.pos.set(x - Math.cos(h) * 1.8, ground(x, z) + F.eye, z + Math.sin(h) * 1.8); F.yaw = h + Math.PI; F.pitch = -0.04; return !!T.car?.grid?.(x, z, h); };
+        if (inv && m.addParts) invRadiataPlace7(T, m, BS.B.THREE);
         // (and on your feet somewhere, facing a way: to walk up to the race's host, Inverloch's Ash)
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
@@ -19317,6 +19320,74 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements }]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 7 Radiata Place. The north return and two solar bands fit one enclosed house.
+  function invRadiataPlace7(T, model, THREE) {
+    const walls = [[-2873.2,698.8],[-2876.3,698.9],[-2887.2,677.7],[-2884.0,675.4],[-2880.8,676.4],[-2877.0,674.3],[-2867.0,695.0]];
+    const eaves = [[-2873.114,699.087],[-2876.474,699.196],[-2887.572,677.61],[-2884.052,675.08],[-2880.832,676.086],[-2876.872,673.898],[-2866.625,695.11]];
+    const roofFaces = [[[-2876.474,699.196,0],[-2878.7,683.0,1.56],[-2887.572,677.61,0]],[[-2874.65,691.1,1.56],[-2878.7,683.0,1.56],[-2876.474,699.196,0]],[[-2874.65,691.1,1.56],[-2876.474,699.196,0],[-2873.114,699.087,0]],[[-2874.65,691.1,1.56],[-2873.114,699.087,0],[-2866.625,695.11,0]],[[-2874.65,691.1,1.56],[-2866.625,695.11,0],[-2876.872,673.898,0]],[[-2878.7,683.0,1.56],[-2874.65,691.1,1.56],[-2876.872,673.898,0]],[[-2880.4,680.0,1.14],[-2878.7,683.0,1.56],[-2876.872,673.898,0]],[[-2880.4,680.0,1.14],[-2876.872,673.898,0],[-2880.832,676.086,0]],[[-2884.052,675.08,0],[-2880.4,680.0,1.14],[-2880.832,676.086,0]],[[-2880.4,680.0,1.14],[-2884.052,675.08,0],[-2887.572,677.61,0]],[[-2878.7,683.0,1.56],[-2880.4,680.0,1.14],[-2887.572,677.61,0]]];
+    const solarFaces = [[[-2875.242,686.517,1.1704],[-2874.255,688.492,1.1618],[-2873.485,688.107,0.9171]],[[-2873.485,688.107,0.9171],[-2875.577,683.924,0.9353],[-2875.242,686.517,1.1704]],[[-2875.577,683.924,0.9353],[-2876.504,682.07,0.9353],[-2877.273,682.454,1.1704]],[[-2877.273,682.454,1.1704],[-2875.242,686.517,1.1704],[-2875.577,683.924,0.9353]],[[-2877.984,688.212,1.084],[-2880.144,683.89,1.0997],[-2880.914,684.275,0.8524]],[[-2877.984,688.212,1.084],[-2877.895,690.312,0.8306],[-2877.708,690.218,0.8907]],[[-2877.895,690.312,0.8306],[-2877.984,688.212,1.084],[-2880.914,684.275,0.8524]],[[-2877.708,690.218,0.8907],[-2877.126,689.927,1.084],[-2877.984,688.212,1.084]]];
+    const x0 = -2877.0, z0 = 687.0;
+    const floor = Math.max(...walls.map(([x, z]) => model.groundAt(x, z)));
+    const firstStorey = floor + 2.62, top = floor + 5.18;
+    const positions = [], colours = [];
+    const tone = hex => new THREE.Color(hex).toArray();
+    const upper = tone(0xb5b6af), brick = tone(0x88756b), trim = tone(0x767a79);
+    const roof = tone(0x565b62), panels = tone(0x293e55), offWhite = tone(0xd0cec3), glass = tone(0x535c5d);
+    const point = ([x, z], y) => [x-x0, y, z-z0];
+    const tri = (a, b, c, c0) => {
+      positions.push(...a, ...b, ...c);
+      colours.push(...c0, ...c0, ...c0);
+    };
+    // The occupied envelope uses outward faces so it casts clean shadows.
+    const face = (a, b, c, d, colour) => { tri(a,c,b,colour); tri(a,d,c,colour); };
+    walls.forEach((a, i) => {
+      const b = walls[(i+1)%walls.length];
+      face(point(a,model.groundAt(...a)-.15), point(b,model.groundAt(...b)-.15),
+        point(b,firstStorey), point(a,firstStorey), brick);
+      face(point(a,firstStorey),point(b,firstStorey),point(b,top),point(a,top),upper);
+    });
+    eaves.forEach((a, i) => {
+      const b = eaves[(i+1)%eaves.length];
+      face(point(a,top-.12), point(b,top-.12), point(b,top), point(a,top), trim);
+      const c = walls[(i+1)%walls.length], d = walls[i];
+      face(point(a,top-.12), point(d,top-.12), point(c,top-.12), point(b,top-.12), trim);
+    });
+    const frontage = (side, from, to, low, high, tint, offset = .018) => {
+      const [x,z] = walls[side], [u,v] = walls[(side+1)%walls.length];
+      const dx = u-x, dz = v-z, length = Math.hypot(dx,dz);
+      const at = (fraction,y) => point([x+dx*fraction+offset*dz/length,z+dz*fraction-offset*dx/length],y);
+      face(at(from,low),at(to,low),at(to,high),at(from,high),tint);
+    };
+    // The driveway meets an enclosed garage. Its white door and the upper front
+    // glazing are shallow layers, leaving the footprint and side patio clear.
+    const garageBase = Math.max(...walls.slice(4,6).map(([x,z]) => model.groundAt(x,z)));
+    frontage(4,.065,.94,garageBase+.02,garageBase+2.19,offWhite);
+    const doorJoint = tone(0xb9b9af);
+    for (let i=1; i<7; i++) {
+      const y = garageBase + i*.30;
+      frontage(4,.071,.934,y,y+.014,doorJoint,.029);
+    }
+    frontage(3,.08,.23,floor+.02,top-.05,offWhite,.025);
+    frontage(3,.34,.76,floor+.08,floor+2.21,glass);
+    for (const [side,from,to] of [[2,.19,.78],[3,.35,.84],[4,.18,.68]]) {
+      frontage(side,from,to,firstStorey+.53,firstStorey+2.15,offWhite);
+      frontage(side,from+.018,to-.018,firstStorey+.61,firstStorey+2.06,glass,.029);
+    }
+    const surface = (facets, tint) => {
+      for (const facet of facets) {
+        const [a,b,c] = facet.map(p => point(p,top+p[2]));
+        tri(a,b,c,tint);
+      }
+    };
+    surface(roofFaces,roof);
+    surface(solarFaces,panels);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls);
+    const matrix = new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
+      matrix,roughness:.90}]);
   }
 
   // The town centre, the Rotary clock and number 11 Norman Road are copied out of the weather's Inverloch (which is left as it
