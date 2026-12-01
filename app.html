@@ -9882,6 +9882,63 @@ const handle = async (m, post) => {
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
+  function invEstuaryView30(T, model, THREE) {
+    const ring = [[2667.3692,-752.79528],[2649.0,-720.57881],[2649.0,-710.0],[2691.0,-710.0],[2691.0,-739.32234]];
+    const positions = [], uvs = [], indices = [];
+    for (const [x, z] of ring) {
+      positions.push(x, .035, z);
+      uvs.push((x - 2649) / 42, (-710 - z) / 43);
+    }
+    for (let i = 1; i < ring.length - 1; i++) indices.push(0, i, i + 1);
+    const grass = new Image();
+    grass.onload = () => {
+      if (T.dead || T.model !== model) return;
+      model.addParts([{ positions: new Float32Array(positions), uvs: new Float32Array(uvs), indices,
+        matrix: new THREE.Matrix4().elements, onGround: true, map: grass, opacity: .999, roughness: .96 }]);
+    };
+    // The grass correction fades out before No. 24 and the public footpath.
+    grass.src = "data:image/webp;base64," +
+      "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";
+  }
+
   function townModelLoad(cfg) {
     if (window[cfg.lib]) return Promise.resolve(window[cfg.lib]);
     const libs = BS.townLibs || (BS.townLibs = {});
@@ -11142,6 +11199,13 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63386285, lon: 145.70516710, r: 0.16 }); // 11 Dalmont Bay Court: seed 37688 under the witnessed upper house.
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
+    // 30 Estuary View: four procedurally generated shells on the open parcel.
+    if (inv) for (const [lat, lon] of [
+      [-38.630327088, 145.760609725], // 4759
+      [-38.630462212, 145.760512105], // 4760
+      [-38.630385642, 145.760773383], // 4762
+      [-38.630520766, 145.760707346], // 4763
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     // Keep the seeded tree indices stable. Clear only trunks enclosed by the two surveyed Bayview school roofs.
     // 17 Queenscliff Drive. Clear the seeded trunk inside both the roof and main walls.
     if (inv) clearLatLon.push({ lat: -38.63368269, lon: 145.70566669, r: 0.16 }); // Seeded trunk 37546.
@@ -11555,6 +11619,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
+        if (inv && m.addParts) invEstuaryView30(T, m, BS.B.THREE);
         if (inv && m.addParts) invHeadlandWay11(T, m, BS.B.THREE);
         if (inv && m.addParts) invEvanPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invWesternStreet8(T, m, BS.B.THREE);
