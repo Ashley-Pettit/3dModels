@@ -11242,6 +11242,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62733858, lon: 145.72310628, r: 0.16 });
     if (inv) for (const [lat, lon] of [[-38.6337246, 145.7267682], [-38.6339579, 145.7292535], [-38.6348371, 145.7287447], [-38.6342723, 145.7293649],
       [-38.6338849, 145.7295854], [-38.6329661, 145.7297324], [-38.6348155, 145.7301642]]) clearLatLon.push({ lat, lon, r: 1.5 });
+    if (inv) clearLatLon.push({ lat: -38.626890414, lon: 145.733844519, r: 0.16 }); // 4 Roberts Court: superseded synthetic house.
     if (inv) clearLatLon.push({ lat: -38.629147, lon: 145.74456553, r: 0.16 }); // 7 Bursaria Grove: retire seeded house 4940.
     if (inv) clearLatLon.push({ lat: -38.62965597, lon: 145.75192726, r: 0.16 }); // 8 Shellback Lane: retire the seeded house at slot 5343.
     if (inv) clearLatLon.push({ lat: -38.63305886, lon: 145.74638586, r: 0.16 }); // 13 Boobialla Terrace: retire the seeded house at slot 4658.
@@ -11502,6 +11503,7 @@ const handle = async (m, post) => {
           if (m.addParts) invSomersetPlace8(T, m, BS.B.THREE);
         }
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
+        if (inv && m.addParts) invRobertsCourt4(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
@@ -20210,6 +20212,45 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .87 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 4 Roberts Court. The east roof covers the enclosed house; leave the west approach clear.
+  function invRobertsCourt4(T, model, THREE) {
+    const [x0,z0,cos,sin] = [330.645109243,-1119.356445124,0.998917608,0.046514654];
+    const rect = ([u0,v0,u1,v1]) => [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+    const wall = rect([0.65,0.65,14.8,5.82]), eaves = rect([0.1,0.1,15.35,6.37]);
+    const offset = ([u,v]) => [u*cos + v*sin,u*sin - v*cos];
+    const world = p => { const [x,z] = offset(p); return [x0 + x,z0 + z]; };
+    const point = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const floor = wall.map(p => model.groundAt(...world(p)));
+    const ceiling = Math.max(...floor) + 2.68;
+    const roofY = ([,v]) => ceiling + .063*v;
+    const rim = .09;
+    const positions = [], colors = [];
+    const walls = new THREE.Color(0x695d56), roof = new THREE.Color(0xc4c2b7);
+    const fascia = new THREE.Color(0x92938b), solar = new THREE.Color(0x45545b);
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    wall.forEach((a,i) => {
+      const j = (i + 1) % wall.length, b = wall[j];
+      const s = eaves[i], t = eaves[j];
+      const topA = point(a,roofY(a) - rim), topB = point(b,roofY(b) - rim);
+      const edgeA = point(s,roofY(s) - rim), edgeB = point(t,roofY(t) - rim);
+      quad(point(a,floor[i] - .13),point(b,floor[j] - .13),topB,topA,walls);
+      quad(topA,topB,edgeB,edgeA,fascia);
+      quad(edgeA,edgeB,point(t,roofY(t)),point(s,roofY(s)),fascia);
+    });
+    quad(...eaves.map(p => point(p,roofY(p))),roof);
+    for (let i = 0; i < 8; i++) {
+      const u = 2.28 + i*1.32;
+      quad(...rect([u,3.09,u + 1.23,4.38]).map(p => point(p,roofY(p) + .047)),solar);
+    }
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements, roughness:.88, doubleSide:true }]);
+    (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false)).polygon(wall.map(world));
   }
 
   // 11 Headland Way. One hipped house and the shorter west roof over the garage.
