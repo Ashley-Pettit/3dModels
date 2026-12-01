@@ -351,6 +351,14 @@
       "size": 97.78588867,
       "file": "detail-toorak-road-18-v1.webp",
       "lo": "detail-toorak-road-18-v1-lo.webp"
+    },
+    {
+      "name": "40 Pearsalls Road western approach",
+      "x": -2777.119238,
+      "z": -2103.864284,
+      "size": 80,
+      "file": "detail-pearsalls-road-40-west-v1.webp",
+      "lo": "detail-pearsalls-road-40-west-v1-lo.webp"
     }
   ]
 }

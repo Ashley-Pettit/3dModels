@@ -9869,7 +9869,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=dcbe8317", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=81", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
@@ -11438,7 +11438,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
-        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
+        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=5bae8d6a" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
@@ -11638,6 +11638,7 @@ const handle = async (m, post) => {
           if (d[1] < -0.05) for (let t = 0; t < far; t += Math.max(5, t * stride)) { const px = F.pos.x + d[0] * t, pz = F.pos.z + d[2] * t; if (F.pos.y + d[1] * t <= ground(px, pz) + 1) { x = px; z = pz; break; } }
           x = bsClamp(x, inner[0], inner[1]); z = bsClamp(z, inner[2], inner[3]);
           return { x, y: ground(x, z) + F.eye, z, yaw: F.yaw, pitch: -0.04 }; };
+        if (inv && m.addParts) invPearsallsRoad40West(T, m, BS.B.THREE);
         // Explore mode (Ash, 16 November 2026: "Instead of walk/fly call this explore mode. Typically the person is walking and can turn on
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
         // player stays where they stood (and others see them there); off, the view comes back down to your player
@@ -23668,6 +23669,50 @@ const handle = async (m, post) => {
   //   they are dropped, and if it still does not 20 minutes on they are put back as waiting, to save again.
   // - Copy puts the edits on the clipboard to paste to Claude instead, who adds them the same way (no key needed).
   // Painted ground shows where the model draws the ground by kind (near the view), on devices that draw it.
+  // 40 Pearsalls Road. The western metal outbuilding sits south of the shared drive.
+  function invPearsallsRoad40West(T, model, THREE) {
+    const {origin:[ox,oz],ux,uz,eaves,walls}= {"origin":[-2741.674,-2046.39],"ux":0.999388147,"uz":0.034976163,"eaves":[[0.0,0.0],[13.538,0.0],[13.533,16.042],[-0.002,9.997],[8.167,9.997],[8.165,16.042]],"walls":[[13.098,0.44],[0.44,0.44],[0.438,9.557],[8.607,9.557],[8.605,15.602],[13.093,15.602]]};
+    const local=([u,v])=>[u*ux-v*uz,u*uz+v*ux];
+    const world=p=>{const [x,z]=local(p);return [ox+x,oz+z];};
+    const base=model.groundAt(...world([8,5]));
+    const pt=(p,y)=>{const [x,z]=local(p);return [x,y,z];};
+    const positions=[], colors=[];
+    function tri(a,b,c,tint) {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    }
+    const quad=(a,b,c,d,tint)=>{tri(a,b,c,tint);tri(a,c,d,tint);};
+    const light=new THREE.Color(0xb7b8ae), dark=new THREE.Color(0x8e9695);
+    const metal=new THREE.Color(0xbcc0b9), shade=new THREE.Color(0xa2ada9);
+    const drip=new THREE.Color(0x69736e), eave=2.6;
+    const bottom=p=>Math.min(-.06,model.groundAt(...world(p))-base-.06);
+    for(let i=0;i<walls.length;i++) {
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      quad(pt(a,bottom(a)),pt(b,bottom(b)),pt(b,eave),pt(a,eave),i===1?dark:light);
+    }
+    function fascia(a,b,y) {
+      quad(pt(a,y-.075),pt(b,y-.075),pt(b,y),pt(a,y),drip);
+    }
+    const [nw,ne,se,sw,returnW,returnS]=eaves;
+    const mix=([u,v],[U,V],t)=>[u+(U-u)*t,v+(V-v)*t];
+    const joint=mix(ne,se,(returnW[1]-ne[1])/(se[1]-ne[1]));
+    const westRidge=pt(mix(nw,sw,.5),eave+.62),eastRidge=pt(mix(ne,joint,.5),eave+.62);
+    quad(pt(nw,eave),pt(ne,eave),eastRidge,westRidge,metal);
+    quad(westRidge,eastRidge,pt(joint,eave),pt(sw,eave),shade);
+    tri(pt(nw,eave),westRidge,pt(sw,eave),dark);
+    tri(pt(ne,eave),pt(joint,eave),eastRidge,light);
+    const returnN=pt(mix(returnW,joint,.5),eave+.43),returnRidge=pt(mix(returnS,se,.5),eave+.43);
+    quad(pt(returnW,eave),returnN,returnRidge,pt(returnS,eave),metal);
+    quad(returnN,pt(joint,eave),pt(se,eave),returnRidge,shade);
+    tri(pt(returnW,eave),pt(joint,eave),returnN,light);
+    tri(pt(returnS,eave),returnRidge,pt(se,eave),dark);
+    for(const [a,b] of [[nw,ne],[ne,se],[se,returnS],[returnS,returnW],[returnW,sw],[sw,nw]])
+      fascia(a,b,eave);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(ox,base,oz).elements,roughness:.93,doubleSide:true}]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
   // 5 Scott Place. The two roof wings enclose the house and leave the planted courtyard open.
   function invScottPlace5(town, model, THREE) {
     const x0 = 972.93348, z0 = -568.53153, cosine = .94920145, sine = -.31466906;
