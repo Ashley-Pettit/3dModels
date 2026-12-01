@@ -11471,6 +11471,12 @@ const handle = async (m, post) => {
       ]) clearLatLon.push({ lat, lon, r: 0.16 });
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
+      // Cuttriss Street Ensuite Cabins E1–E8: three displaced park cabins.
+      if (inv) for (const [lat, lon] of [
+        [-38.634043019, 145.742073342], // packed cabin 168
+        [-38.634034011, 145.742193931], // packed cabin 170
+        [-38.634063288, 145.742369074], // packed cabin 194
+      ]) clearLatLon.push({ lat, lon, r: 0.16 });
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
@@ -11502,6 +11508,7 @@ const handle = async (m, post) => {
           if (LIFT && x > LIFT[0] && x < LIFT[2] && z > LIFT[1] && z < LIFT[3]) g += LIFT[4];
           if (T.pads) { const g0 = g; for (const P of T.pads) g = Math.max(g, padGround(P, x, z, g0)); }
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
+          if (T.walk && T.cuttrissEastEnsuiteTop) g = Math.max(g, T.cuttrissEastEnsuiteTop(x,z) ?? g);
           if (T.glade) g = T.glade.heightAt(T.pair.cur, x, z, g);
           if (T.bal6) g = T.bal6.top(x, z, g);  // number 6's floor, decks and stairs, where you can step up onto them
           return g; };
@@ -11701,6 +11708,7 @@ const handle = async (m, post) => {
         // ---- flying: drag the view to move, pinch (or scroll) to zoom, two fingers (or right-drag) to turn ----
         const look3 = () => { const cp = Math.cos(F.pitch); return [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp]; };
         const reach = () => { const d = look3(), h = Math.max(2, F.pos.y - ground()); return bsClamp(d[1] < -0.08 ? h / -d[1] : h * 6, 6, far); };  // how far off the ground you're looking at is
+        if (inv && m.addParts) invCuttrissEastEnsuiteCabins(T, m, BS.B.THREE);
         const fovK = m.fov ? () => 2 * Math.tan(m.fov() * Math.PI / 360) : () => 1.1547;  // the model's own field of view where it gives one, so the ground stays under your finger
         const pan = (dx, dy) => { const k = fovK() * reach() / (box.clientHeight || 600), sy = Math.sin(F.yaw), cy = Math.cos(F.yaw), up = k / Math.max(0.35, Math.sin(-F.pitch));
           F.pos.x += -cy * dx * k - sy * dy * up; F.pos.z += sy * dx * k - cy * dy * up; keepIn(); };
@@ -23194,6 +23202,106 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
+  // E1–E8 occupy the two visible eastern rows of the park's Ensuite Cabins.
+  function invCuttrissEastEnsuiteCabins(T, model, THREE) {
+    const cabins = [
+      [1050.84913, -333.74693, 0.999677046, 0.025412682, 4.2048, 4.5951, 0.2, 0.56, 0.23],
+      [1061.35867, -333.51434, 0.999925033, 0.012244512, 4.1762, 4.7684, 0.2, 0.56, 0.23],
+      [1076.01364, -333.10731, 0.99966006, 0.02607231, 4.2624, 4.4788, 0.2, 0.56, 0.23],
+      [1086.40641, -333.04917, 0.999309175, 0.037164134, 4.1797, 4.7131, 0.54, 0.88, 0.55],
+      [1050.67397, -322.58281, -0.999325904, -0.036711554, 4.1754, 4.7712, 0.2, 0.19, -0.24],
+      [1061.00835, -322.00135, -0.999934906, -0.011409781, 4.1787, 5.1172, 0.2, 0.19, -0.24],
+      [1075.66332, -321.82691, -0.998130868, -0.061112761, 4.1766, 4.7769, 0.2, 0.19, -0.24],
+      [1085.88093, -321.53618, -0.999325904, -0.036711559, 4.2346, 4.7712, 0.2, 0.19, -0.24]
+    ];
+    const [x0,z0]=cabins[0];
+    const positions=[], colours=[], entrances=[];
+    const paint = value => new THREE.Color(value).toArray();
+    const walls=paint(0xd3d1c8), panels=paint(0xbcb8aa), roof=paint(0xc6ccce);
+    const sage=paint(0x78907d), edge=paint(0x718174), glass=paint(0x596b6b), boards=paint(0x807866);
+    const grid=T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const tri=(a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      colours.push(...tint,...tint,...tint);
+    };
+    const quad=(a,b,c,d,tint) => {
+      tri(a,b,c,tint);
+      tri(a,c,d,tint);
+    };
+    for (const [x,z,c,s,w,depth,across,front,step] of cabins) {
+      const world=(u,v) => [x+u*c-v*s,z+u*s+v*c];
+      const pt=(u,v,y) => {
+        const location=world(u,v);
+        return [location[0]-x0,y,location[1]-z0];
+      };
+      const inset=1.41;
+      const left=-w+.16, right=w-.18, porchLeft=w-1.55;
+      const landing=world(right-.45,step);
+      const terrain=model.groundAt(...landing);
+      const lane=T.pair.cur.roadSurfaceAt?.(...landing);
+      const floor=Math.max(terrain,lane ?? terrain)+.26;
+      const height=u => floor+2.50+.045*u;
+      const face=(a,b,lowA,lowB,highA,highB,tint) =>
+        quad(pt(...a,lowA),pt(...b,lowB),pt(...b,highB),pt(...a,highA),tint);
+      const rectangle=(a,b,u,v) => [[a,u],[b,u],[b,v],[a,v]];
+      const edges=(ring,f) => ring.forEach((a,i) => f(a,ring[(i+1)%ring.length]));
+      const slab=(ring,top,tint) => quad(...ring.map(p => pt(...p,top)),tint);
+      const box=(a,b,u,v,bottom,top,tint) => {
+        const ring=rectangle(a,b,u,v);
+        edges(ring,(p,q)=>face(p,q,bottom,bottom,top,top,tint));
+        slab(ring,top,tint);
+      };
+      const mainRing=[[left,across],[porchLeft,across],[porchLeft,inset],
+        [right,inset],[right,depth-.18],[left,depth-.18]];
+      edges(mainRing,(a,b) => {
+        const ground=p=>model.groundAt(...world(...p))-.07;
+        face(a,b,ground(a),ground(b),floor,floor,boards);
+        face(a,b,floor,floor,height(a[0])-.09,height(b[0])-.09,walls);
+      });
+      grid.polygon(mainRing.map(p=>world(...p)));
+      const rim=rectangle(-w,w,0,depth);
+      quad(...rim.map(p=>pt(...p,height(p[0]))),roof);
+      edges(rim,(a,b)=>face(a,b,height(a[0])-.12,height(b[0])-.12,height(a[0]),height(b[0]),edge));
+
+      const lower = model.groundAt(...world(right-.40,front))-.06;
+      box(porchLeft,right,front,inset,lower,floor,boards);
+      box(porchLeft+.30,right-.05,step,front,lower,floor-.13,boards);
+      for (const u of [porchLeft+.07,right-.06]) {
+        box(u-.035,u+.035,front,front+.077,floor,height(u)-.10,sage);
+      }
+      face([porchLeft+.13,inset-.021],[right-.15,inset-.021],floor+.025,floor+.025,
+           floor+2.10,floor+2.10,edge);
+      face([porchLeft+.18,inset-.034],[right-.20,inset-.034],floor+.12,floor+.12,
+           floor+2.02,floor+2.02,glass);
+      face([right-.02,front+.12],[right-.02,inset-.08],floor+.74,floor+.74,
+           floor+.82,floor+.82,sage);
+      for (const fraction of [.16,.39,.62,.85]) {
+        const v=front+.1+(inset-front-.24)*fraction;
+        box(right-.05,right+.023,v,v+.035,floor,floor+.77,sage);
+      }
+      grid.polygon(rectangle(right-.07,right+.043,front+.12,inset-.08).map(p=>world(...p)));
+      face([left+.84,across-.014],[porchLeft-.33,across-.014],floor+.22,floor+.22,
+           floor+1.98,floor+1.98,panels);
+      face([left+.91,across-.023],[porchLeft-.40,across-.023],floor+.94,floor+.94,
+           floor+1.88,floor+1.88,glass);
+      face([right+.013,1.97],[right+.013,3.27],floor+.96,floor+.96,floor+1.91,floor+1.91,glass);
+      face([left-.014,1.12],[left-.014,2.86],floor+.96,floor+.96,floor+1.91,floor+1.91,glass);
+      entrances.push({x,z,c,s,porchLeft,right,floor,front,inset,step});
+    }
+    model.addParts([{positions:new Float32Array(positions),
+      colors:new Float32Array(colours),roughness:.94,doubleSide:true,
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements}]);
+    T.cuttrissEastEnsuiteTop=(x,z) => {
+      if (x<x0-5 || x>x0+41 || z<z0-2 || z>z0+13) return null;
+      for (const e of entrances) {
+        const dx=x-e.x,dz=z-e.z,u=dx*e.c+dz*e.s,v=dz*e.c-dx*e.s;
+        if (u>=e.porchLeft && u<=e.right && v>=e.front && v<=e.inset) return e.floor;
+        if (u>=e.porchLeft+.30 && u<=e.right-.05 && v>=e.step && v<e.front) return e.floor-.13;
+      }
+      return null;
+    };
   }
 
   // 83 Toorak Road. Longitudinal cottage with a separate open rear roof.
