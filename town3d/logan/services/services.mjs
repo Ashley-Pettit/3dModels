@@ -4,8 +4,13 @@
 // fetched or made until someone asks for it. Everything drawn is real, published data; nothing is generated or guessed.
 //
 // How it draws: pipes and lines are flat ribbons laid just over the ground (model.addParts), in tiles of 1024 m read as you move.
-// From higher up the ribbons are made wider (three steps), and from high over the city only the trunk mains show (overview.json).
+// From higher up the ribbons are made wider (in steps), and from high over the city only the trunk mains show (overview.json).
 // Nothing here listens for touches or the mouse: it reads where you are and where you look once a frame, so the sticks are untouched.
+//
+// Zooming in and out (Ash, 2 December 2026: "When I zoom in close the pipe lines disappear"): what was on the map used to be taken off
+// the moment a different width step or the tiles took over, and what replaced it was laid one piece a frame in file order, so the
+// middle of the view could sit empty for seconds. Now what's drawn stays until what replaces it is laid, the pieces nearest the
+// middle of the view are laid first, and how far out the pipes are drawn grows with your height rather than jumping at a step.
 
 const TILED = ["w", "s", "d"];
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
@@ -30,16 +35,24 @@ const halfWidth = dia => dia >= 600 ? 0.72 : dia >= 375 ? 0.56 : dia >= 200 ? 0.
 // the materials' codes, spelt out where the code is a standard one
 const MATERIAL = { DI: "ductile iron", AC: "asbestos cement", MS: "mild steel", VC: "vitrified clay", RCP: "reinforced concrete", RCBC: "reinforced concrete box",
   FRC: "fibre reinforced concrete", GRP: "glass reinforced plastic", HDPE: "HDPE", "Ductile Iron": "ductile iron", "Polyvinyl Chloride Modified": "PVC-M" };
-// how wide, how high up and how far out things are drawn, by how high the camera is over the ground (metres)
+// how wide, how high up and how far out things are drawn, by how high the camera is over the ground (metres). The steps are close
+// enough together that the thinnest pipe is never under about four pixels wide at the top of one (it was under two, on a phone).
+// `near` to `radius` is how far out the tiles are read: it grows with your height (REACH) between the two.
 const BANDS = [
-  { below: 90, k: 1, radius: 300, piece: 12, points: true },
-  { below: 320, k: 2.2, radius: 760, piece: 24, points: true },
-  { below: 900, k: 6, radius: 1350, piece: 48, points: false },
+  { below: 45, k: 1, near: 300, radius: 300, piece: 12, points: true },
+  { below: 90, k: 1.6, near: 300, radius: 500, piece: 16, points: true },
+  { below: 180, k: 2.6, near: 440, radius: 760, piece: 24, points: true },
+  { below: 320, k: 4, near: 760, radius: 760, piece: 32, points: true },
+  { below: 550, k: 6.5, near: 1350, radius: 1350, piece: 48, points: false },
+  { below: 900, k: 10, near: 1350, radius: 1350, piece: 64, points: false },
   { below: 2600, k: 13, far: true, piece: 160, min: 0 },
   { below: 7500, k: 32, far: true, piece: 400, min: 0 },
   { below: Infinity, k: 75, far: true, piece: 900, min: 1 },
 ];
 const LIFT = 0.7;  // metres over the ground, close up (the model draws its roads a little over the terrain)
+const REACH = 5.5;  // how far out the pipes are drawn, as a multiple of your height (between its width step's `near` and `radius`)
+const KEEP = 6000;  // the longest something no longer asked for is left on the map while what replaces it is still coming (ms)
+const SPARE = 3;    // after a frame's first piece, more are laid only while the frame has spent less than this on them (ms)
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 export async function create(ctx) {
@@ -108,13 +121,13 @@ export async function create(ctx) {
   // ---- what's drawn: units, each one small enough to make inside a frame. A unit is some rows of one layer in one tile, a slice of
   // the trunk mains, a theme's facilities, or the power and gas. `sig` says what it was made for (the width step, and for power
   // and gas close up, whereabouts): when that changes, it is made again. ----
-  const units = new Map();    // key -> { parts, n, sig }
+  const units = new Map();    // key -> { parts, n, sig, k, out }: `k` is the width step it was made at, `out` when it stopped being asked for
   const stat = { points: 0, worst: 0, made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms); how many made
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
-  const put = (key, sig, groups) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; const parts = []; let n = 0;
+  const put = (key, sig, groups, k) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; u.k = k; u.out = 0; const parts = []; let n = 0;
     for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more }); n += arr.length / 3; }
     if (parts.length) { u.parts = m.addParts(parts); u.n = n; stat.points += n; } stat.made++; };
-  const CHUNK = { line: 350, point: 1200, over: 900 };
+  const CHUNK = { line: 240, point: 1200, over: 900 };
   const makers = {
     // t:<theme>/<tx>_<tz>:<layer>:<slice> — some rows of one layer of one tile
     t: (key, B) => { const [, at, id, slice] = key.split(":"), rec = tiles.get(at), rows = rec.data[id], L = index.layers[id], look = LOOK[id], [tx, tz] = at.split("/")[1].split("_").map(Number), ox = tx * TILE, oz = tz * TILE, out = [], up = (LIFT + look.up) * B.k;
@@ -153,37 +166,49 @@ export async function create(ctx) {
     get(key + ".json?v=" + index.built).then(d => { rec.data = d; }, () => { rec.failed = performance.now(); fail(); }).finally(() => { rec.loading = false; inflight--; }); };
   const slices = (n, size) => Math.max(1, Math.ceil(n / size));
 
-  let wanted = new Map();     // unit key -> sig, as of the last look round
+  let wanted = new Map();     // unit key -> sig, as of the last look round, nearest the middle of the view first
+  let flush = false, busySince = 0;
+  const held = () => !!(F.joys?.some(j => j.held?.()) || F.touches?.size);  // a thumb on a stick or the view (a phone)
   const frame = () => { if (dead) return; const now = performance.now();
     if (!on.size) { if (tiles.size || units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) return;  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
-    if (now - stamp > 180) { stamp = now; const want = new Set(); wanted = new Map();
-      // which tiles: those within reach of where you are (or look)
-      if (!B.far) { const R = touch ? Math.min(B.radius, 1000) : B.radius, a = Math.floor((V.fx - R) / TILE), b = Math.floor((V.fx + R) / TILE), c = Math.floor((V.fz - R) / TILE), d = Math.floor((V.fz + R) / TILE);
+    if (now - stamp > 180) { stamp = now; const want = [], asked = [];
+      // which tiles: those within reach of where you are (or look), nearest first
+      if (!B.far) { const R0 = Math.max(B.near, Math.min(B.radius, V.h * REACH)), R = touch ? Math.min(R0, 1000) : R0, a = Math.floor((V.fx - R) / TILE), b = Math.floor((V.fx + R) / TILE), c = Math.floor((V.fz - R) / TILE), d = Math.floor((V.fz + R) / TILE);
         for (const t of TILED) if (on.has(t)) for (let tx = a; tx <= b; tx++) for (let tz = c; tz <= d; tz++) { const at = tx + "_" + tz;
-          if (!has[t].has(at)) continue; const nx = Math.max(tx * TILE, Math.min(V.fx, (tx + 1) * TILE)), nz = Math.max(tz * TILE, Math.min(V.fz, (tz + 1) * TILE));
-          if (Math.hypot(nx - V.fx, nz - V.fz) <= R) want.add(t + "/" + at); } }
-      for (const [key, rec] of tiles) { rec.want = want.has(key); if (rec.want) continue;  // its data is kept while you're near, for coming back
+          if (!has[t].has(at)) continue; const nx = Math.max(tx * TILE, Math.min(V.fx, (tx + 1) * TILE)), nz = Math.max(tz * TILE, Math.min(V.fz, (tz + 1) * TILE)), far = Math.hypot(nx - V.fx, nz - V.fz);
+          if (far <= R) want.push([far, t + "/" + at]); } }
+      want.sort((p, q) => p[0] - q[0]); const wantSet = new Set(want.map(w => w[1])); let coming = false;
+      for (const [key, rec] of tiles) { rec.want = wantSet.has(key); if (rec.want) continue;  // its data is kept while you're near, for coming back
         const [tx, tz] = key.split("/")[1].split("_").map(Number); if (!on.has(key[0]) || Math.hypot((tx + 0.5) * TILE - V.fx, (tz + 0.5) * TILE - V.fz) > 4 * TILE) tiles.delete(key); }
-      for (const key of want) { let rec = tiles.get(key); if (!rec) tiles.set(key, rec = { want: true });
+      for (const [far, key] of want) { let rec = tiles.get(key); if (!rec) tiles.set(key, rec = { want: true });
         if (!rec.data && !rec.loading && inflight < 3 && !(rec.failed && now - rec.failed < 8000)) loadTile(key, rec);
-        if (rec.data) for (const [id, rows] of Object.entries(rec.data)) { const L = index.layers[id]; if (!L || !LOOK[id]) continue;
-          const n = L.kind === "line" ? slices(rows.length, CHUNK.line) : slices(rows.length / (2 + L.fields.length), CHUNK.point); for (let i = 0; i < n; i++) wanted.set(`t:${key}:${id}:${i}`, B.k); } }
+        if (!rec.data) { if (!rec.failed) coming = true; continue; }
+        for (const [id, rows] of Object.entries(rec.data)) { const L = index.layers[id]; if (!L || !LOOK[id]) continue;
+          const n = L.kind === "line" ? slices(rows.length, CHUNK.line) : slices(rows.length / (2 + L.fields.length), CHUNK.point); for (let i = 0; i < n; i++) asked.push([far, `t:${key}:${id}:${i}`, B.k]); } }
       const piped = [...on].some(t => t !== "e");
       if (piped && !facs && !loadingFacs) loadingFacs = get("facilities.json?v=" + index.built).then(d => { facs = d.fac; }, fail).finally(() => { loadingFacs = null; });
       if (piped && B.far && !overview && !loadingOver) loadingOver = get("overview.json?v=" + index.built).then(d => { overview = d; }, fail).finally(() => { loadingOver = null; });
       if (on.has("e") && !energy && !loadingEnergy) loadingEnergy = get("energy.json?v=" + index.built).then(d => { energy = d; }, fail).finally(() => { loadingEnergy = null; });
-      for (const t of TILED) if (on.has(t)) { if (facs) wanted.set("f:" + t, B.k);
-        if (B.far && overview) for (const [id, rows] of Object.entries(overview.lines)) if (index.layers[id].theme === t) for (let i = 0, n = slices(rows.length, CHUNK.over); i < n; i++) wanted.set(`o:${id}:${i}`, B.k); }
-      if (energy && on.has("e")) { const where = B.far ? "" : `:${Math.round(V.fx / 1000)}:${Math.round(V.fz / 1000)}`; wanted.set("e:lines", B.k + where); wanted.set("e:pipes", B.k + where); wanted.set("e:posts", B.k); }
-      for (const [key, u] of units) if (!wanted.has(key)) { drop(u); units.delete(key); } }
-    // make, or make again, one unit a frame: never a long stall
-    for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { if (key[0] === "t" && !tiles.get(key.split(":")[1])?.data) continue;
-      const t0 = performance.now(); put(key, sig, makers[key[0]](key, B, V)); stat.worst = Math.max(stat.worst, performance.now() - t0); break; }
+      for (const t of TILED) if (on.has(t)) { if (facs) asked.push([200, "f:" + t, B.k]);
+        if (B.far && overview) for (const [id, rows] of Object.entries(overview.lines)) if (index.layers[id].theme === t) for (let i = 0, n = slices(rows.length, CHUNK.over); i < n; i++) asked.push([0, `o:${id}:${i}`, B.k]); }
+      if (energy && on.has("e")) { const where = B.far ? "" : `:${Math.round(V.fx / 1000)}:${Math.round(V.fz / 1000)}`; asked.push([250, "e:lines", B.k + where], [250, "e:pipes", B.k + where], [260, "e:posts", B.k]); }
+      asked.sort((p, q) => p[0] - q[0]); wanted = new Map(asked.map(q => [q[1], q[2]]));
+      // What's no longer asked for stays on the map until what replaces it is there (or `KEEP` is up), so a zoom never empties the
+      // view. Not what's far too wide for where you now are (the city-wide ribbons, seen from close), nor a layer just turned off.
+      let more = coming || !!loadingOver || (B.far && piped && !overview); if (!more) for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { more = true; break; }
+      for (const [key, u] of units) { if (wanted.has(key)) { u.out = 0; continue; } u.out ||= now;
+        if (flush || !more || now - u.out > KEEP || u.k > B.k * 5 || stat.points > 800000) { drop(u); units.delete(key); } }
+      flush = false; busySince = more ? busySince || now : 0; busy.hidden = info || !busySince || now - busySince < 700; }
+    // lay what's asked for and isn't there yet, nearest first. One piece a frame, and more in the same frame only while they come
+    // cheap (and never more than one while a thumb is down on a phone): never a long stall.
+    const spare = touch && held() ? 0 : SPARE; let spent = 0;
+    for (const [key, sig] of wanted) { if (units.get(key)?.sig === sig) continue; if (key[0] === "t" && !tiles.get(key.split(":")[1])?.data) continue;
+      const t0 = performance.now(); put(key, sig, makers[key[0]](key, B, V), B.k); const took = performance.now() - t0; stat.worst = Math.max(stat.worst, took); spent += took; if (spent >= spare) break; }
     if (info && now - lastInfo > 500) { lastInfo = now; describe(V); }
   };
-  const clear = () => { for (const u of units.values()) drop(u); units.clear(); tiles.clear(); wanted = new Map(); };
+  const clear = () => { for (const u of units.values()) drop(u); units.clear(); tiles.clear(); wanted = new Map(); busySince = 0; busy.hidden = true; };
 
   // ---- What's here: the nearest of each kind to where you stand, or to the middle of the screen when flying ----
   const words = (id, f, row) => { const L = index.layers[id], i = fieldAt[id][f]; if (i == null) return ""; const v = row[i]; return L.look[f] ? L.look[f][v] || "" : v; };
@@ -248,6 +273,8 @@ export async function create(ctx) {
   // ---- the list, and the card under the top buttons ----
   const date = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
   const cross = document.createElement("i"); cross.className = "bs-svc-x"; cross.hidden = true; cross.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(cross);
+  // a line in the card while the layers for where you now are are still coming (when What's here is on, it says so itself)
+  const busy = document.createElement("p"); busy.className = "bs-svc-h"; busy.hidden = true; busy.textContent = "Loading the layers here…"; card.insertBefore(busy, card.firstChild);
   const draw = () => { list.innerHTML = index.themes.map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
       + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by Logan City Council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
@@ -257,7 +284,7 @@ export async function create(ctx) {
   list.onclick = e => { const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "here") { info = !info; if (info && !on.size) for (const t of TILED) on.add(t); }
     else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else on.add(id);
-    stamp = 0; lastInfo = 0; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
+    stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   draw(); showCard();
 
   return {
@@ -265,7 +292,7 @@ export async function create(ctx) {
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
     swapped: () => { for (const u of units.values()) u.sig = null; },
     active: () => on.size > 0,
-    dispose: () => { dead = true; clear(); cross.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
-    state: () => ({ on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, ...stat, worst: Math.round(stat.worst) }),
+    dispose: () => { dead = true; clear(); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    state: () => ({ on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, ...stat, worst: Math.round(stat.worst) }),
   };
 }
