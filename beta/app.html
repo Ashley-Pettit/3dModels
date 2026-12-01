@@ -11364,6 +11364,15 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64540927, lon: 145.69623197, r: 0.16 }); // Seeded trunk 42531.
     if (inv) clearLatLon.push({ lat: -38.63374800, lon: 145.70467326, r: 0.16 }); // 7 Dalmont Bay Court: duplicate packed house 3769.
     if (inv) clearLatLon.push({ lat: -38.63359035, lon: 145.70469910, r: 0.16 }); // 7 Dalmont Bay Court: synthetic rear shell 3770.
+    // Cuttriss Street: six generic cabin shells underneath the observed Superior Villas.
+    if (inv) for (const [lat, lon] of [
+      [-38.633802047, 145.741734542], // packed cabin 164
+      [-38.633892130, 145.741731670], // packed cabin 166
+      [-38.633905642, 145.741619694], // packed cabin 182
+      [-38.633905642, 145.741499104], // packed cabin 184
+      [-38.633903390, 145.741375643], // packed cabin 186
+      [-38.633898886, 145.741249311], // packed cabin 188
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63363764, lon: 145.70479672, r: 0.16 }); // 7 Dalmont Bay Court: seeded trunk under the dated main roof 37398.
     if (cfg.place === "moo") townStreetData(cfg).then(d => { const L = [];
       for (const r of d.town?.roads || []) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
@@ -11432,6 +11441,7 @@ const handle = async (m, post) => {
           if (deck != null && deck > g) g = deck;
           if (LIFT && x > LIFT[0] && x < LIFT[2] && z > LIFT[1] && z < LIFT[3]) g += LIFT[4];
           if (T.pads) { const g0 = g; for (const P of T.pads) g = Math.max(g, padGround(P, x, z, g0)); }
+          if (T.walk && T.cuttrissVillasTop) g = Math.max(g, T.cuttrissVillasTop(x,z) ?? g);
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
           if (T.glade) g = T.glade.heightAt(T.pair.cur, x, z, g);
           if (T.bal6) g = T.bal6.top(x, z, g);  // number 6's floor, decks and stairs, where you can step up onto them
@@ -11599,6 +11609,7 @@ const handle = async (m, post) => {
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
         // Fly: up and back from where you're standing, so the same spot stays in view. Walk: down to the ground you're looking at.
+        if (inv && m.addParts) invCuttrissSuperiorVillas(T, m, BS.B.THREE);
         const walkFromHere = () => { const cp = Math.cos(F.pitch), d = [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp]; let x = F.pos.x, z = F.pos.z;
           if (d[1] < -0.05) for (let t = 0; t < far; t += Math.max(5, t * stride)) { const px = F.pos.x + d[0] * t, pz = F.pos.z + d[2] * t; if (F.pos.y + d[1] * t <= ground(px, pz) + 1) { x = px; z = pz; break; } }
           x = bsClamp(x, inner[0], inner[1]); z = bsClamp(z, inner[2], inner[3]);
@@ -20145,6 +20156,130 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .88 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // The six Superior Villas along the western park lane at Cuttriss Street.
+  function invCuttrissSuperiorVillas(T, model, THREE) {
+    const villas = [[977.1364,-358.1394,0.99982392,0.01876535,2.9197,15.557],[985.7192,-357.7324,0.99974835,0.02243285,2.8911,15.6163],[994.3312,-357.4126,0.99974835,0.02243285,2.8029,15.6163],[1002.8848,-357.1218,0.99982326,0.01880048,2.774,15.5279],[1011.4092,-356.9183,0.99970247,0.02439199,2.7598,15.5588],[1019.8168,-356.6567,0.99974835,0.02243286,2.7747,15.6163]];
+    const forecourts = [[[974.655,-362.8202],[979.6762,-362.7039],[979.9681,-358.0522],[974.3047,-358.1103]],[[983.3545,-360.5525],[988.6093,-360.5525],[988.4342,-357.6452],[982.8874,-357.7033]],[[991.7038,-360.6688],[997.1921,-360.5525],[997.1337,-357.3544],[991.4702,-357.4126]],[[1000.6369,-360.0292],[1006.7091,-360.0873],[1006.3588,-356.8311],[1000.1698,-357.0056]],[[1009.0445,-359.9129],[1015.1751,-359.7966],[1015.0583,-356.6567],[1008.6358,-356.8311]],[[1017.6273,-359.7966],[1023.6411,-359.6221],[1022.9989,-356.3659],[1017.0435,-356.6567]]];
+    const [x0,z0] = villas[0];
+    const positions = [], colours = [], decks = [];
+    const colour = value => new THREE.Color(value).toArray();
+    const cladding = colour(0xdbdcd1), skirt = colour(0xa3917e), deck = colour(0x8b5140);
+    const paleRoof = colour(0xbac2c3), lightRoof = colour(0xd2d5d3), fascia = colour(0x42474b);
+    const frame = colour(0xb6a586), glazing = colour(0x53646b), screen = colour(0x805844);
+    const fore = .23, rear = 3.12, stepMin = .68, stepMax = 1.86, tread = .27, rise = .16;
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const triangle = (a,b,c,ink) => {
+      positions.push(...a,...b,...c);
+      colours.push(...ink,...ink,...ink);
+    };
+    const quad = (a,b,c,d,ink) => {
+      triangle(a,b,c,ink);
+      triangle(a,c,d,ink);
+    };
+    for (const [x,z,c,s,w,length] of villas) {
+      const world = (u,v) => [x+u*c-v*s,z+u*s+v*c];
+      const vertex = (u,v,y) => {
+        const [px,pz] = world(u,v);
+        return [px-x0,y,pz-z0];
+      };
+      const left = -w+.19, right = w-.21;
+      const ground = (u,v) => model.groundAt(...world(u,v));
+      const base = ground(right+.67,1.27);
+      const floor = base+3*rise, eave = floor+2.50, ridge = eave+.78;
+      const corners = (u0,u1,v0,v1) => [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+      const edges = (ring, fn) => ring.forEach((a,i) => fn(a,ring[(i+1)%ring.length]));
+      const face = (a,b,y0,y1,h0,h1,ink) =>
+        quad(vertex(...a,y0),vertex(...b,y1),vertex(...b,h1),vertex(...a,h0),ink);
+      const slab = (u0,u1,v0,v1,y,ink) =>
+        quad(...corners(u0,u1,v0,v1).map(p => vertex(...p,y)),ink);
+      const solid = (ring,y0,y1,ink) => {
+        edges(ring,(a,b) => face(a,b,y0,y0,y1,y1,ink));
+        quad(...ring.map(p => vertex(...p,y1)),ink);
+      };
+      const post = (u,v,size,bottom,top,ink) => {
+        const q=size/2;
+        solid(corners(u-q,u+q,v-q,v+q),bottom,top,ink);
+      };
+      const wallRing = corners(-w+.21,w-.24,rear,length-.23);
+      edges(wallRing,(a,b) => {
+        face(a,b,ground(...a)-.10,ground(...b)-.10,floor,floor,skirt);
+        face(a,b,floor,floor,eave-.08,eave-.08,cladding);
+      });
+      grid.polygon(wallRing.map(p => world(...p)));
+      const porchRing = corners(left,right,fore,rear);
+      edges(porchRing,(a,b) => face(a,b,ground(...a)-.04,ground(...b)-.04,floor,floor,deck));
+      slab(left,right,fore,rear,floor,deck);
+      quad(vertex(-w,0,eave),vertex(0,0,ridge),vertex(0,length,ridge),vertex(-w,length,eave),paleRoof);
+      quad(vertex(0,0,ridge),vertex(w,0,eave),vertex(w,length,eave),vertex(0,length,ridge),lightRoof);
+      slab(-w,w,0,length,eave-.09,cladding);
+      for (const v of [0,length]) {
+        triangle(vertex(-w,v,eave-.10),vertex(w,v,eave-.10),vertex(0,v,ridge-.09),cladding);
+        face([-w,v],[0,v],eave-.10,ridge-.10,eave,ridge,fascia);
+        face([0,v],[w,v],ridge-.10,eave-.10,ridge,eave,fascia);
+      }
+      for (const u of [-w,w]) face([u,0],[u,length],eave-.10,eave-.10,eave,eave,fascia);
+      const opening = (lo,hi,bottom,top) => {
+        face([lo,rear-.012],[hi,rear-.012],floor+bottom,floor+bottom,floor+top,floor+top,fascia);
+        face([lo+.055,rear-.024],[hi-.055,rear-.024],floor+bottom+.05,floor+bottom+.05,
+             floor+top-.05,floor+top-.05,glazing);
+      };
+      opening(right-1.42,right-.37,.035,2.18);
+      opening(left+.57,right-1.78,.87,2.06);
+      const mullion = (left+.57+right-1.78)/2;
+      face([mullion-.021,rear-.03],[mullion+.021,rear-.03],floor+.92,floor+.92,floor+2.01,floor+2.01,fascia);
+      for (const u of [-w+.2,w-.229]) {
+        for (const [start,end] of [[4.17,6.07],[8.05,9.11],[11.62,12.48]]) {
+          face([u,start],[u,end],floor+1.00,floor+1.00,floor+1.90,floor+1.90,glazing);
+        }
+      }
+      for (const u of [left+.10,0,right-.10]) post(u,fore+.05,.11,floor,eave-.10,frame);
+      const rail = (a,b,privacy = false) => {
+        const [du,dv] = b.map((val,i) => val-a[i]);
+        const d=.043/Math.hypot(du,dv), ox=dv*d, oz=-du*d;
+        const heights = privacy ? [.90,1.08,1.26,1.44,1.62] : [.32,.58,.84];
+        for (const h of heights) {
+          const thick = privacy ? .13 : .032;
+          face(a,b,floor+h-thick,floor+h-thick,floor+h,floor+h,privacy ? screen : frame);
+        }
+        grid.polygon([[a[0]+ox,a[1]+oz],[b[0]+ox,b[1]+oz],
+                      [b[0]-ox,b[1]-oz],[a[0]-ox,a[1]-oz]].map(p => world(...p)));
+      };
+      rail([left,fore],[right,fore]);
+      rail([left,fore],[left,rear],true);
+      rail([right,fore],[right,stepMin]);
+      rail([right,stepMax],[right,rear]);
+      for (let i=0; i<3; i++) {
+        const a = right+i*tread, b = a+tread, upper = floor-i*rise;
+        solid(corners(a,b,stepMin,stepMax),upper-rise,upper,deck);
+      }
+      decks.push({x,z,c,s,left,right,floor});
+    }
+    const concrete = colour(0xb7b5ab), pavingPositions = [], pavingColours = [];
+    for (const court of forecourts) {
+      const [a,b,c,d] = court.map(([x,z]) => [x,.044,z]);
+      pavingPositions.push(...a,...c,...b,...a,...d,...c);
+      for (let i=0; i<6; i++) pavingColours.push(...concrete);
+    }
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colours), roughness:.89,
+        doubleSide:true, matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements },
+      { positions:new Float32Array(pavingPositions), colors:new Float32Array(pavingColours),
+        roughness:.96, matrix:new THREE.Matrix4().elements, onGround:true, lambertNoCast:true },
+    ]);
+    T.cuttrissVillasTop = (x,z) => {
+      if (x<x0-3.3 || x>villas.at(-1)[0]+4 || z<z0-.4 || z>z0+5) return null;
+      for (const villa of decks) {
+        const dx=x-villa.x, dz=z-villa.z;
+        const u=dx*villa.c+dz*villa.s, v=dz*villa.c-dx*villa.s;
+        if (u>=villa.left && u<=villa.right && v>=fore && v<=rear) return villa.floor;
+        if (u>villa.right && u<villa.right+3*tread && v>=stepMin && v<=stepMax) {
+          return villa.floor-Math.floor((u-villa.right)/tread)*rise;
+        }
+      }
+      return null;
+    };
   }
 
   // The westbound wayfinder in the south verge, before the Bear Street turn.
