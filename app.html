@@ -11201,6 +11201,7 @@ const handle = async (m, post) => {
       [-38.62833174, 145.71566991], [-38.62834526, 145.71591683], [-38.62839030, 145.71604316],
       [-38.62846011, 145.71606039]
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.644747154, lon: 145.703539140, r: .16 }); // 5 Streeton Court: scoped seeded trunk 42324 under the rear house.
     if (inv) { // 3 Radiata Place: retire the seeded house and the trunk inside the traced roof.
       for (const [lat, lon] of [[-38.64296576, 145.69729718], [-38.64307611, 145.69733450]]) {
         clearLatLon.push({ lat, lon, r: 0.16 });
@@ -11550,6 +11551,44 @@ const handle = async (m, post) => {
           if (buildings) {
             const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
             grid.addTown(buildings, m.parkedCarBlockers());
+            function invStreetonCourt5(town, model, THREE) {
+              const origin = [-2300, 860];
+              const eaves = [[-7.739,4.623],[-7.913,-4.802],[7.037,-5.035],[7.211,4.212]];
+              const walls = [[-7.131,3.986],[-7.282,-4.191],[6.429,-4.405],[6.58,3.609]];
+              const [wall, north, plinth, fascia, roof] =
+                [0xbabbb2, 0xa8aaa1, 0x8f9288, 0xbfc3bb, 0xaeb5af].map(value => new THREE.Color(value));
+              const positions = [], colors = [];
+              const world = ([x,z]) => [x + origin[0], z + origin[1]];
+              const ground = point => model.groundAt(...world(point));
+              const floor = Math.max(...walls.map(ground)) + 0.07;
+              const roofY = ([,z]) => floor + 2.58 - z * 0.022;
+              const vertex = ([x,z],y) => [x,y,z];
+              const tri = (a,b,c,color) => {
+                positions.push(...a,...b,...c);
+                for (let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+              };
+              const quad = (a,b,c,d,color) => {
+                tri(a,b,c,color);
+                tri(a,c,d,color);
+              };
+              const sides = (ring, makeFace) => ring.forEach((a,i) => makeFace(a,ring[(i+1)%ring.length],i));
+              sides(walls,(a,b,i) => {
+                quad(vertex(a,ground(a)-0.07),vertex(b,ground(b)-0.07),vertex(b,floor),vertex(a,floor),plinth);
+                quad(vertex(a,floor),vertex(b,floor),vertex(b,roofY(b)-0.06),vertex(a,roofY(a)-0.06),i===1?north:wall);
+              });
+              const corners = eaves.map(point => vertex(point,roofY(point)));
+              quad(...corners,roof);
+              quad(...eaves.map(point => vertex(point,roofY(point)-0.10)),fascia);
+              sides(eaves,(a,b) => {
+                quad(vertex(a,roofY(a)-0.12),vertex(b,roofY(b)-0.12),vertex(b,roofY(b)),vertex(a,roofY(a)),fascia);
+              });
+              const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+              grid.polygon(walls.map(world));
+              const matrix = new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+              model.addParts([{positions:new Float32Array(positions), colors:new Float32Array(colors), matrix,
+                roughness:.89, doubleSide:true}]);
+            }
+            if (m.addParts) invStreetonCourt5(T, m, BS.B.THREE);
             // The odd parked car the model stood in a pole, a sign or a wall (8 of Inverloch's 1,593, round the town centre): moved
             // to the nearest clear spot, along its bay first and then out a little sideways, so it can be driven away (Ash, 28 November
             // 2026: "Some of the Inverloch parked cars are locked inside poles and can't move when I get in to drive")
