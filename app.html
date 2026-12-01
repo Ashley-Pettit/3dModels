@@ -11345,6 +11345,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
     // Seeded tree 38484 stands inside 16 Lavender Place's measured wall ring.
     if (inv) clearLatLon.push({ lat: -38.63492809, lon: 145.70552887, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.629626691, lon: 145.744094657, r: 0.16 }); // Meanderri/Bursaria: retire houses slot 4932.
+    if (inv) clearLatLon.push({ lat: -38.629588405, lon: 145.744301383, r: 0.16 }); // Meanderri/Bursaria: retire houses slot 4934.
+    if (inv) clearLatLon.push({ lat: -38.629529851, lon: 145.744289898, r: 0.16 }); // Meanderri/Bursaria: retire trees slot 33575.
     if (inv) clearLatLon.push({ lat: -38.62805699, lon: 145.75027345, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5023.
     if (inv) clearLatLon.push({ lat: -38.62789259, lon: 145.75030791, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5024.
     if (inv) clearLatLon.push({ lat: -38.63552714, lon: 145.70541690, r: 0.16 }); // 20 Hobson Place: superseded generated house slot 4831.
@@ -11383,9 +11386,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64533720, lon: 145.69676601, r: 0.16 }); // 19 Acacia Court: superseded generated house slot 4107.
     if (inv) clearLatLon.push({ lat: -38.64520207, lon: 145.69660809, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42447.
     if (inv) clearLatLon.push({ lat: -38.64528090, lon: 145.69667413, r: 0.16 }); // 19 Acacia Court: seeded trunk under the confirmed house roof 42488.
-    if (inv) clearLatLon.push({ lat: -38.629626691, lon: 145.744094657, r: 0.16 }); // Meanderri/Bursaria: retire houses slot 4932.
-    if (inv) clearLatLon.push({ lat: -38.629588405, lon: 145.744301383, r: 0.16 }); // Meanderri/Bursaria: retire houses slot 4934.
-    if (inv) clearLatLon.push({ lat: -38.629529851, lon: 145.744289898, r: 0.16 }); // Meanderri/Bursaria: retire trees slot 33575.
     if (inv) clearLatLon.push({ lat: -38.64532143, lon: 145.70003629, r: 0.16 }); // 48 Lohr Avenue: roof replaces seed 42500.
     if (inv) clearLatLon.push({ lat: -38.64534396, lon: 145.70011669, r: 0.16 }); // 48 Lohr Avenue: roof replaces seed 42501.
     if (inv) clearLatLon.push({ lat: -38.63375701, lon: 145.70490295, r: 0.16 }); // 9 Dalmont Bay Court: seeded trunk 37542 beneath the main roof.
@@ -11534,6 +11534,7 @@ const handle = async (m, post) => {
           if (m.addParts) invMcGregorCourt5(T, m, BS.B.THREE);
           if (m.addParts) invWesternStreet6(T, m, BS.B.THREE);
           if (m.addParts) invToorakRoad10(T, m, BS.B.THREE);
+          if (m.addParts) invBursariaMeanderriFrontage(T, m, BS.B.THREE);
           if (m.addParts) try { townSurfParadeBeachAccess(T, m); }
             catch (e) { console.warn("Inverloch: Surf Parade beach access couldn't be added", e); }
           if (m.addParts) invGlendalePlace26(T, m, BS.B.THREE);
@@ -11547,7 +11548,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
         if (inv && m.addParts) invQueenscliffDrive17(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue109(T, m, BS.B.THREE);
-        if (inv && m.addParts) invBursariaMeanderriFrontage(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue69(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount45(T, m, BS.B.THREE);
         if (inv && m.addParts) invGoodeniaPlace2(T, m, BS.B.THREE);
