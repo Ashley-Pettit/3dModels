@@ -9869,7 +9869,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=0a1465e0", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=81", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
@@ -10382,6 +10382,45 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .89 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 119 Albert Ruttle Drive. Solid walls sit clear of the retained private approach.
+  function invAlbertRuttle119(T, model, THREE) {
+    const home = {"origin":[-3176.0,-474.0],"eaves":[[-10.25,-9.42,3.02],[-4.87,-6.98,3.02],[-1.02,-6.74,3.02],[0.03,-4.77,3.02],[16.73,2.21,3.02],[11.94,12.45,3.02],[-7.33,3.84,3.02],[-5.46,1.28,3.02],[-15.15,-3.02,3.02]],"walls":[[-10.0076,-8.4536],[-5.0616,-6.2104],[-1.5034,-5.9886],[-0.5275,-4.1576],[15.6789,2.6161],[11.5583,11.4251],[-6.1313,3.5213],[-4.2598,0.9593],[-13.9291,-3.3316]],"roofs":[[[-4.87,-6.98,3.02],[-8.26,-4.65,4.76],[-2.07,-1.63,4.76]],[[-8.26,-4.65,4.76],[-4.87,-6.98,3.02],[-10.25,-9.42,3.02]],[[-4.87,-6.98,3.02],[-2.07,-4.53,4.26],[-1.02,-6.74,3.02]],[[-4.87,-6.98,3.02],[-2.07,-1.63,4.76],[-2.07,-4.53,4.26]],[[-1.02,-6.74,3.02],[-2.07,-4.53,4.26],[0.03,-4.77,3.02]],[[0.03,-4.77,3.02],[-2.07,-4.53,4.26],[-2.07,-1.63,4.76]],[[6.22,2.42,4.76],[11.59,5.05,4.76],[16.73,2.21,3.02]],[[6.22,2.42,4.76],[0.03,-4.77,3.02],[-2.07,-1.63,4.76]],[[0.03,-4.77,3.02],[6.22,2.42,4.76],[16.73,2.21,3.02]],[[16.73,2.21,3.02],[11.59,5.05,4.76],[11.94,12.45,3.02]],[[11.94,12.45,3.02],[11.59,5.05,4.76],[6.22,2.42,4.76]],[[11.94,12.45,3.02],[-3.71,1.63,4.24],[-7.33,3.84,3.02]],[[-3.71,1.63,4.24],[11.94,12.45,3.02],[6.22,2.42,4.76]],[[-7.33,3.84,3.02],[-3.71,1.63,4.24],[-5.46,1.28,3.02]],[[-2.07,-1.63,4.76],[-3.71,1.63,4.24],[6.22,2.42,4.76]],[[-5.46,1.28,3.02],[-2.07,-1.63,4.76],[-8.26,-4.65,4.76]],[[-8.26,-4.65,4.76],[-15.15,-3.02,3.02],[-5.46,1.28,3.02]],[[-2.07,-1.63,4.76],[-5.46,1.28,3.02],[-3.71,1.63,4.24]],[[-15.15,-3.02,3.02],[-8.26,-4.65,4.76],[-10.25,-9.42,3.02]]]};
+    const [ox, oz] = home.origin;
+    const world = (x, z) => [ox + x, oz + z];
+    const floor = model.groundAt(...world(-6, -8)) + .10;
+    const positions = [], colors = [];
+    const tint = new THREE.Color();
+    const point = ([x, z, h]) => [x, h, z];
+    const tri = (a, b, c, color) => {
+      tint.set(color);
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, color) => {
+      tri(a, b, c, color);
+      tri(a, c, d, color);
+    };
+    const edges = ring => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
+    for (const [[x, z], [a, b]] of edges(home.walls)) {
+      const grade = Math.min(...[0, .25, .5, .75, 1].map(f =>
+        model.groundAt(...world(x + (a - x) * f, z + (b - z) * f))));
+      const below = grade - floor - .14;
+      quad([x, below, z], [x, 3.02, z], [a, 3.02, b], [a, below, b], 0xbfbeb0);
+    }
+    for (const face of home.roofs) {
+      const [a, b, c] = face.map(point);
+      const upward = (b[2] - a[2]) * (c[0] - a[0]) > (b[0] - a[0]) * (c[2] - a[2]);
+      tri(a, upward ? b : c, upward ? c : b, 0xb9c2b9);
+    }
+    for (const [[x, z, h], [a, b, j]] of edges(home.eaves)) {
+      quad([x, h - .14, z], [x, h, z], [a, j, b], [a, j - .14, b], 0x8a948f);
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .90,
+      matrix: new THREE.Matrix4().makeTranslation(ox, floor, oz).elements }]);
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon(home.walls.map(([x, z]) => world(x, z)));
   }
 
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
@@ -11588,6 +11627,7 @@ const handle = async (m, post) => {
         if (rides) for (const P of rides.planes) if (!P.gold) mine.push({ name: P.name, group: "Things to drive and fly", what: P.what,
           walk: (() => { const s = Math.sin(P.h), c = Math.cos(P.h), dx = s * 7 - c * 5, dz = c * 7 + s * 5;  // ahead of its nose and off to one side, clear of the wing
             return { x: P.x + dx, z: P.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.06 }; })(), target: [P.x, P.z] });
+        if (inv && m.addParts) invAlbertRuttle119(T, m, BS.B.THREE);
         if (rides) for (const G of rides.cars) { if ((G.spare && m.nearestCar) || G.gold) continue; /* a red car of the app's own only where the model has no cars to hand over */ const dx = Math.sin(G.h) * (G.bus ? 13 : 5.5), dz = Math.cos(G.h) * (G.bus ? 13 : 5.5);  // in front of its nose (nearer to it than to a car parked beside it)
           mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
