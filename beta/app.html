@@ -2961,7 +2961,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     d.innerHTML = `<i aria-hidden="true"></i><b>Loading ${where} 3D model</b><small>This takes a few seconds</small>`; document.body.appendChild(d);
     // still waiting after 5 seconds: say so kindly (Ash, 15 November 2026: "after the person has waited 5 secs, change this to show good things take time")
     setTimeout(() => { if (exLoad === d && !/^Nearly/.test(d.querySelector("small").textContent)) d.querySelector("small").textContent = "Good things take time"; }, 5000); };
-  const exLoadDone = () => { const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };
+  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
   // script finds out what it wants (three.js, then the model's script, then its data: each used to wait for the one before)
@@ -9397,6 +9397,14 @@ const handle = async (m, post) => {
       for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
         if (y <= (m.groundAt?.(x, z) ?? 0)) { hit = { x, z }; break; } px = x; pz = z; }
+      // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
+      // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
+      // ray found; it stops short of it, a car's length or an arm's length, on your side
+      const th = m.pickThing?.(sx, sy);
+      if (th && (th.type === "car" || th.type === "person") && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
+        const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
+        if (od < stop + 0.6) return;
+        hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
@@ -9460,7 +9468,7 @@ const handle = async (m, post) => {
       // "When the game starts on desktop I can't use the menu as mouse moves the camera. Lock it until I press play")
       if (!BS.welcomed) { BS.welcomed = true; F.waitPlay = true; setTimeout(() => { F.waitPlay = false; }, 125000);
         const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
-        const needName = !(ls("an-player") || ls("an-player-asked")), needTut = !ls("an-tut") || !!F.rod?.offer, fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        const saved = (ls("an-player") || "").trim(), needName = !saved, needTut = !ls("an-tut") || !!F.rod?.offer, fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
         let onAt = 0; const t0 = performance.now(), wait = setInterval(() => { const T = BS.town, now = performance.now();
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
@@ -9470,12 +9478,16 @@ const handle = async (m, post) => {
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
           card.append(el("h2", "", `Welcome to ${place}`));
-          let inp = null; if (needName) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
+          // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
+          // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
+          // asking me for my name. On desktop combine name with the other initial stuff")
+          let inp = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
             inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp); }
           let gm = false; const seg = el("div", "bs-wel-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Controls style");
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
-          // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)")
-          const std = opt(false, exSay("Gamer", "WASD"), touch ? "Walk the streets with the sticks" : exSay("Walk the streets, game controls", "Walk the streets with the W, A, S and D keys")), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
+          // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
+          // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
           seg.append(std, gmb); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick(exSay("Play full screen (O switches it any time)", "Full screen (O switches it any time)"), true) : [null, null];
@@ -9496,7 +9508,7 @@ const handle = async (m, post) => {
           const poke = e => { if (!card.contains(e.target)) nudge(); };  // (passive, and only while the card's up: it never holds up a finger on the sticks)
           ["pointerdown", "wheel"].forEach(t => document.addEventListener(t, poke, { capture: true, passive: true }));
           const play = () => { if (!wrap.isConnected) return; ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
-            if (needName) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} BS.town?.peers?.tellName?.(); }
+            if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
             if (needTut) try { if (!ls("an-tut")) localStorage.setItem("an-tut", "offered"); } catch {}
             BS.mapStyle?.(gm, true); F.waitPlay = false;
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
@@ -9507,9 +9519,9 @@ const handle = async (m, post) => {
             const tut = tutC?.checked && !tutL.hidden;
             if (F.rod?.offer) { F.rod.offer = false; if (tut) setTimeout(() => F.rod?.setup?.(), 500); }
             else if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
-            if (needName) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
+            if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.onsubmit = e => { e.preventDefault(); play(); };
-          wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { (inp || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
+          wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
     F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap")) return;
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
     F.on.lockChange = () => { const on = document.pointerLockElement === canvas; document.body.classList.toggle("bslocked", on); $("bsLockTip").hidden = true;
@@ -25137,8 +25149,8 @@ const handle = async (m, post) => {
       const st = el("div", "bs-me-sec");
       if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const gmNow = (() => { try { return localStorage.getItem("an3d-style") === "gmaps"; } catch { return false; } })();
-        for (const [v, label] of [[false, exSay("Gamer", "WASD")], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
-          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : exSay("Gamer controls: on foot, with the game controls.", "WASD controls: walk with the W, A, S and D keys."), 2800); }; sr.append(bn); }
+        for (const [v, label] of [[false, "WASD"], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
+          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : "WASD controls: walk with the W, A, S and D keys.", 2800); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr);
       } else if (place === "inv") {
         const label = el("label", "bs-wel-tick"), slow = el("input");
