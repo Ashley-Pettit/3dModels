@@ -19313,6 +19313,7 @@ const handle = async (m, post) => {
     const museumGrid = T.invStatic ??= invCivicCollision((X,Z) => [X,Z], () => false);
     townMuseumFrontage(T.pair.cur, THREE, museumGrid);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
+    invLohrAvenue36(T, m, THREE);
     return jumps;
   }
   // 10 The Mews. Keep the hip and eastern return beside the existing approach.
@@ -20026,6 +20027,79 @@ const handle = async (m, post) => {
     grid.polygon(walls.map(world));
   }
 
+
+  // 36 Lohr Avenue, The Nest. The raised living floor leaves a walking route through the undercroft.
+  function invLohrAvenue36(T, model, THREE) {
+    const origin = [-2705.34837, 934.92937], angle = -.034203;
+    const roof = [[9.86,1.154],[7.85,1.215],[7.816,0.12],[0.12,0.12],[0.423,13.1],[6.663,13.1],[9.864,13.075]];
+    const upper = [[0.68,1.56],[3.6,1.56],[3.601,2.72],[9.821,2.72],[9.824,12.66],[0.684,12.66]];
+    const rooms = [[[4.531,2.79],[4.534,12.66],[0.684,12.66],[0.681,2.79]],[[9.501,2.84],[9.502,5.95],[6.582,5.95],[6.581,2.84]],[[9.812,7.15],[9.814,12.51],[6.474,12.51],[6.472,7.15]]];
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const local = (u,v) => [u*c-v*s,u*s+v*c];
+    const world = ([u,v]) => local(u,v).map((p,i) => p+origin[i]);
+    const point = (u,v,y) => { const [x,z] = local(u,v); return [x,y,z]; };
+    const ground = ([u,v]) => model.groundAt(...world([u,v]));
+    const floor = Math.max(...rooms.flat().map(ground)) + 2.53;
+    const eave = floor + 2.55;
+    const positions = [], colors = [];
+    const [brick, timber, fascia, silver, glass, rail, solar] =
+      [0xd5c6a4, 0xc1a582, 0x63796a, 0xcdd1c7, 0x788075, 0xb59c7d, 0x56616b].map(hex => new THREE.Color(hex));
+    const tri = (a,b,c,colour) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(colour.r,colour.g,colour.b);
+    };
+    const vertical = (a,b,baseA,baseB,top,colour) => {
+      const A=point(...a,baseA), B=point(...b,baseB), C=point(...b,top), D=point(...a,top);
+      tri(A,B,C,colour); tri(A,C,D,colour);
+    };
+    const shell = (ring,base,top,colour) => {
+      for (let i=0; i<ring.length; i++) {
+        const a=ring[i], b=ring[(i+1)%ring.length];
+        vertical(a,b,base(a),base(b),top,colour);
+      }
+    };
+    const layer = (ring,y,colour) => {
+      const vertices=ring.map(([u,v]) => new THREE.Vector2(u,v));
+      for (const face of THREE.ShapeUtils.triangulateShape(vertices,[]))
+        tri(...face.map(i => point(...ring[i],y)),colour);
+    };
+    const rect=(left,front,right,back) => [[left,front],[right,front],[right,back],[left,back]];
+    const band=(a,b,v,base,top,colour) => vertical([a,v],[b,v],base,base,top,colour);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const ring of rooms) {
+      shell(ring,p => ground(p)-.065,floor-.08,brick);
+      grid.polygon(ring.map(world));
+    }
+    shell(upper,() => floor,eave,timber);
+    shell(roof,() => eave-.13,eave+.018,fascia);
+    layer(roof,eave+.018,silver);
+    // The front balcony is open below. Only the two slim supports occupy the patio.
+    const deck=rect(.62,1.14,9.47,3.10);
+    layer(deck,floor-.005,timber);
+    band(.62,9.47,1.14,floor-.18,floor,fascia);
+    for (const [u,v] of [[1.06,1.20],[8.92,1.55]]) {
+      const post=rect(u-.055,v-.055,u+.055,v+.055);
+      shell(post,p => ground(p)-.03,floor-.01,fascia);
+      grid.polygon(post.map(world));
+    }
+    band(.97,3.34,1.547,floor+.11,eave-.29,glass);
+    band(4.03,9.33,2.707,floor+.12,eave-.34,glass);
+    vertical([.661,4.57],[.661,7.66],floor+1.02,floor+1.02,eave-.42,glass);
+    vertical([.661,8.41],[.661,10.55],floor+1.19,floor+1.19,eave-.44,glass);
+    band(4.04,9.25,1.138,floor+.69,floor+.77,rail);
+    for (let u=4.13; u<9.24; u+=.32)
+      band(u,u+.032,1.135,floor+.025,floor+.69,rail);
+    for (const [a,b,v,base] of [[1.03,3.83,2.778,.13],[6.96,9.10,2.827,.62]]) {
+      band(a,b,v,ground([(a+b)*.5,v])+base,floor-.47,glass);
+    }
+    // Group the documented rooftop array into a few panels, in the same guest batch.
+    for (const [a,v,b,w] of [[.67,2.35,1.62,10.83],[3.49,2.57,7.85,5.46],[6.31,8.38,8.65,11.53]]) {
+      layer(rect(a,v,b,w),eave+.055,solar);
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness: .91, doubleSide: true }]);
+  }
 
   // 48 Lohr Avenue. The street deck is raised over a partly open undercroft.
   function invLohrAvenue48(T, model, THREE) {
