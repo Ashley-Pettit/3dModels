@@ -23,3 +23,9 @@ The route uses stairs. The [Bass Coast Shire Pathways Register](https://www.bass
 ## Ground-level detail
 
 The beta removes v52's overlapping packed building 5921 at the stone shelter. Its exposed foundation now has masonry courses and a cap. The shelter floor and walking collision use the same horizontal footprint. An apron mask blends the stage approach into the lawn. The benches, red and yellow lid bins, and low scrub follow the editable handoff details. Their dimensions and placement are approximate.
+
+## Market day
+
+In the beta, open **Settings → The Glade → Market day** while walking. Market day starts off each time Explore opens. It adds generic canopies and trestles based on the [Inverloch Lions August 2026 site plan](https://inverlochlions.au/market/), using the approximate traces in the original handoff. No vendors or future event dates are assigned.
+
+`glade-market-data.mjs` retains all 65 traced frontages. The beta places a subset with room for the Esplanade steps, foreshore paths, shelter entries and park fixtures. The canopies and tables stay level, while each leg meets the active terrain. The market's collision appears and disappears with the stalls. Activation waits until the player has moved clear of the occupied bays.

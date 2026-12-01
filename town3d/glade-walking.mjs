@@ -39,7 +39,7 @@ export const gladeWalkingRoute = {
     { id: "foreshore-path", width: 1.8, points: foreshore },
   ],
   jumps: [{
-    name: "The Glade Â· Foreshore path",
+    name: "The Glade \u00b7 Foreshore path",
     target: foreshoreTarget,
     walk: { x: foreshoreStand[0], z: foreshoreStand[1],
       yaw: Math.atan2(foreshoreStand[0] - foreshoreTarget[0], foreshoreStand[1] - foreshoreTarget[1]), pitch: -.04 },
@@ -120,8 +120,8 @@ function wayfinding(THREE, model) {
   const positions = [], faces = [], wood = new THREE.Color(0x796348);
   // In-game directions on the two decision points, outside the walking corridor.
   for (const { at: [x, z], face: [nx, nz], name, arrow } of [
-    { at: [13.16, -210.48], face: [0, -1], name: "Soundshell", arrow: "â†‘" },
-    { at: [35.88, -189.93], face: [-1, 0], name: "Foreshore", arrow: "â†’" },
+    { at: [13.16, -210.48], face: [0, -1], name: "Soundshell", arrow: "\u2191" },
+    { at: [35.88, -189.93], face: [-1, 0], name: "Foreshore", arrow: "\u2192" },
   ]) {
     const y = model.groundAt(x, z);
     const post = new THREE.BoxGeometry(.07, .82, .07).translate(x, y + .39, z);
