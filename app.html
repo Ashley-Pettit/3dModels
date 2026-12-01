@@ -10228,6 +10228,98 @@ const handle = async (m, post) => {
   })();
 
   // 4 Sylvia Court uses the licensed roof fit with the pale roof seen in both aerials.
+  // 95 Tamara Crescent. The upper deck spans the genuine open under-house bays.
+  function invTamaraCrescent95(T, model, THREE) {
+    const {origin, rings, faces, posts} = {
+      origin:[-1813.350467263852,7.681858966863761],
+      rings:{"main-eaves":[[-5.872,-4.802],[7.148,-3.181],[6.162,4.737],[-6.858,3.117]],"upper-wall":[[-5.481,-3.816],[6.566,-2.317],[5.809,3.766],[-6.238,2.267]],"deck":[[-6.238,2.267],[5.809,3.766],[5.439,6.743],[-6.608,5.244]],"lower-room":[[-5.502,-3.648],[-2.445,-3.267],[-3.181,2.647],[-6.238,2.267]],"open-carport-slab":[[-6.564,5.29],[-6.193,2.313],[-3.137,2.693],[-2.487,-2.527],[6.474,-1.411],[5.454,6.786]],"garden-shed":[[-4.949,-13.245],[-0.067,-12.638],[-0.422,-9.78],[-5.305,-10.387]],"private-gravel":[[6.422,6.396],[5.722,9.187],[5.252,11.394],[5.153,11.458],[4.073,12.357],[3.104,13.372],[2.26,14.491],[1.932,15.047],[0.584,13.257],[-0.467,11.047],[-1.401,9.187],[-2.919,5.814],[-1.778,5.885],[5.454,6.786],[5.509,6.339]]},
+      faces:{"main-eaves":[[[-6.858,3.117],[-5.872,-4.802],[6.162,4.737]],[[6.162,4.737],[-5.872,-4.802],[7.148,-3.181]]],"upper-wall":[[[-6.238,2.267],[-5.481,-3.816],[6.566,-2.317]],[[-6.238,2.267],[6.566,-2.317],[5.809,3.766]]],"deck":[[[-6.608,5.244],[-6.238,2.267],[5.439,6.743]],[[5.439,6.743],[-6.238,2.267],[5.809,3.766]]],"lower-room":[[[-6.238,2.267],[-5.502,-3.648],[-2.445,-3.267]],[[-6.238,2.267],[-2.445,-3.267],[-3.181,2.647]]],"open-carport-slab":[[[-6.564,5.29],[-6.193,2.313],[-3.137,2.693]],[[-6.564,5.29],[-3.137,2.693],[5.454,6.786]],[[5.454,6.786],[-3.137,2.693],[6.474,-1.411]],[[6.474,-1.411],[-3.137,2.693],[-2.487,-2.527]]],"garden-shed":[[[-5.305,-10.387],[-4.949,-13.245],[-0.422,-9.78]],[[-0.422,-9.78],[-4.949,-13.245],[-0.067,-12.638]]],"private-gravel":[[[1.932,15.047],[0.584,13.257],[2.26,14.491]],[[5.252,11.394],[5.153,11.458],[5.722,9.187]],[[6.422,6.396],[5.722,9.187],[5.454,6.786]],[[6.422,6.396],[5.454,6.786],[5.509,6.339]],[[-1.778,5.885],[5.454,6.786],[-1.401,9.187]],[[-1.778,5.885],[-1.401,9.187],[-2.919,5.814]],[[-1.401,9.187],[5.454,6.786],[5.722,9.187]],[[-1.401,9.187],[5.722,9.187],[-0.467,11.047]],[[0.584,13.257],[-0.467,11.047],[4.073,12.357]],[[0.584,13.257],[4.073,12.357],[3.104,13.372]],[[0.584,13.257],[3.104,13.372],[2.26,14.491]],[[4.073,12.357],[-0.467,11.047],[5.722,9.187]],[[4.073,12.357],[5.722,9.187],[5.153,11.458]]]},
+      posts:[[[-6.44,5.02],[-6.296,5.02],[-6.296,5.164],[-6.44,5.164]],[[-1.141,5.68],[-0.997,5.68],[-0.997,5.824],[-1.141,5.824]],[[5.171,6.466],[5.315,6.466],[5.315,6.61],[5.171,6.61]],[[5.877,0.789],[6.021,0.789],[6.021,0.933],[5.877,0.933]],[[6.234,-2.078],[6.378,-2.078],[6.378,-1.934],[6.234,-1.934]],[[-0.057,-2.862],[0.087,-2.862],[0.087,-2.718],[-0.057,-2.718]]]
+    };
+    const world = ([x,z]) => [origin[0]+x,origin[1]+z];
+    const ground = p => model.groundAt(...world(p));
+    const datum = ground(rings.deck[2]);
+    const floor = datum+2.57;
+    const eave = floor+2.54;
+    const positions=[], colors=[], paving=[], pavingColors=[];
+    const paint = color => new THREE.Color(color).toArray();
+    const weatherboard=paint(0xe0ded1), edgeTint=paint(0xa7a8a0), soffit=paint(0xbeb8a9);
+    const gutter=paint(0xc1c6c6), steel=paint(0x818b90), ridge=paint(0xaeb4b5);
+    const blue=paint(0x435970), railing=paint(0xafb2ac), glass=paint(0x38494c);
+    const timber=paint(0x978575), concrete=paint(0xaaa799), gravel=paint(0x868681);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const at=([x,z],y)=>[x,y,z];
+    const mix=([x,z],[u,v],t)=>[x+(u-x)*t,z+(v-z)*t];
+    const tri=(a,b,c,color,p=positions,tint=colors)=>{p.push(...a,...b,...c);tint.push(...color,...color,...color);};
+    const quad=(a,b,c,d,color)=>{tri(a,b,c,color);tri(a,c,d,color);};
+    const edge=(a,b,lowA,lowB,highA,highB,color)=>quad(at(b,lowB),at(a,lowA),at(a,highA),at(b,highB),color);
+    const ring=(poly,draw)=>poly.forEach((a,i)=>draw(a,poly[(i+1)%poly.length]));
+    const surface=(key,y,color,down=false)=>{
+      for(const [a,b,c] of faces[key]) {
+        if(down) tri(at(a,y),at(b,y),at(c,y),color);
+        else tri(at(c,y),at(b,y),at(a,y),color);
+      }
+    };
+    const wall=key=>grid.polygon(rings[key].map(world));
+    ring(rings['upper-wall'],(a,b)=>edge(a,b,floor,floor,eave,eave,weatherboard));
+    surface('upper-wall',floor,soffit,true);
+    ring(rings['lower-room'],(a,b)=>edge(a,b,ground(a)-.055,ground(b)-.055,floor+.015,floor+.015,weatherboard));
+    wall('lower-room');
+    surface('deck',floor+.022,timber);
+    surface('deck',floor-.167,soffit,true);
+    ring(rings.deck,(a,b)=>edge(a,b,floor-.17,floor-.17,floor+.025,floor+.025,blue));
+    for(const post of posts) {
+      ring(post,(a,b)=>edge(a,b,ground(a)-.035,ground(b)-.035,floor-.105,floor-.105,blue));
+      grid.polygon(post.map(world));
+    }
+    const [nw,ne,se,sw]=rings['main-eaves'];
+    const left=mix(nw,sw,.5), right=mix(ne,se,.5), peak=eave+.73;
+    quad(at(left,peak),at(right,peak),at(ne,eave),at(nw,eave),steel);
+    quad(at(sw,eave),at(se,eave),at(right,peak),at(left,peak),ridge);
+    tri(at(nw,eave),at(sw,eave),at(left,peak),weatherboard);
+    tri(at(se,eave),at(ne,eave),at(right,peak),weatherboard);
+    surface('main-eaves',eave-.035,soffit,true);
+    ring(rings['main-eaves'],(a,b)=>edge(a,b,eave-.077,eave-.077,eave+.024,eave+.024,gutter));
+    const line=([a,b],offset,t)=>{
+      const u=b[0]-a[0],w=b[1]-a[1], L=Math.hypot(u,w);
+      const [x,z]=mix(a,b,t);return [x-w*offset/L,z+u*offset/L];
+    };
+    const panel=(points,push,start,end,low,high,color)=>edge(line(points,push,end),line(points,push,start),low,low,high,high,color);
+    const [a,b,c,d]=rings['upper-wall'];
+    const front=[d,c];
+    for(const [start,end] of [[.095,.255],[.404,.575],[.685,.849]]) {
+      panel(front,.023,start,end,floor+.14,floor+2.10,gutter);
+      panel(front,.032,start+.011,end-.011,floor+.20,floor+2.044,glass);
+      panel(front,.042,(start+end)/2-.006,(start+end)/2+.006,floor+.14,floor+2.10,gutter);
+    }
+    for(const height of [.39,.73,1.065,1.40,1.735,2.07,2.405]) panel(front,.010,.008,.992,floor+height,floor+height+.018,soffit);
+    const [dnw,dne,dse,dsw]=rings.deck;
+    for(const [edgeLine,segments] of [[[dsw,dse],21],[[dse,dne],5],[[dnw,dsw],5]]) {
+      panel(edgeLine,.013,0,1,floor+.927,floor+1.008,railing);
+      panel(edgeLine,.013,0,1,floor+.093,floor+.141,railing);
+      for(let j=0;j<=segments;j++) {
+        const x=j/segments;
+        panel(edgeLine,.018,Math.max(0,x-.008),Math.min(1,x+.008),floor+.034,floor+.949,railing);
+      }
+    }
+    const [,,roomA,roomB]=rings['lower-room'];
+    panel([roomB,roomA],.017,.16,.77,datum+.55,datum+1.78,gutter);
+    panel([roomB,roomA],.025,.19,.74,datum+.60,datum+1.73,glass);
+    const sh=rings['garden-shed'];
+    const shedBase=ground(sh[0]);
+    ring(sh,(a,b)=>edge(a,b,ground(a)-.045,ground(b)-.045,shedBase+2.12,shedBase+2.12,soffit));
+    quad(...sh.slice().reverse().map(p=>at(p,shedBase+2.16)),gutter);
+    wall('garden-shed');
+    for (const [role,color,offset] of [['open-carport-slab',concrete,.033],['private-gravel',gravel,.037]]) {
+      for(const [a,b,c] of faces[role]) tri(at(c,offset),at(b,offset),at(a,offset),color,paving,pavingColors);
+    }
+    const matrix=new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.92},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingColors),matrix,roughness:.96,onGround:true},
+    ]);
+  }
+
   function invSylviaHouse(T, model, THREE) {
     const walls = [[-2053.0,770.1],[-2052.7,772.4],[-2051.2,774.9],[-2041.5,769.2],
       [-2042.7,767.1],[-2030.0,759.7],[-2033.3,754.1],[-2042.3,759.4],
@@ -11476,6 +11568,8 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
+      if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
+      if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -11726,6 +11820,7 @@ const handle = async (m, post) => {
           if (c && !(own && Math.hypot(mine.x - c.x, mine.z - c.z) < 1.5)) { const h = c.heading ?? 0, bx = c.x - Math.sin(h) * 7, bz = c.z - Math.cos(h) * 7;
             T.tween = null; setMode(true); F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; T.car.enterCar?.(c); }
           else if (own) { toMode(true); T.car.driveTo?.(hit.x, hit.z); } };
+        if (inv && m.addParts) invTamaraCrescent95(T, m, BS.B.THREE);
         const gest = {
           pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
             ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim"); e.preventDefault(); },
