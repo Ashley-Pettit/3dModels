@@ -10439,6 +10439,92 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 9 Nesci Court. A closed workshop sits behind a driveable steel carport.
+  function invNesciCourt9WestOutbuilding(T, model, THREE) {
+    const x0 = -1683.450048, z0 = -1020.667653, bearing = -6.576165 * Math.PI / 180;
+    const s = Math.sin(bearing), c = Math.cos(bearing);
+    const at = (u, v) => [x0 + c*u + s*v, z0 - s*u + c*v];
+    const ring = (half, north, south) => [
+      at(-half,north), at(half,north), at(half,south), at(-half,south),
+    ];
+    const eave = 2.97, ridge = 3.41, wallHalf = 3.45, eaveHalf = 3.65;
+    const wallFront = 6.35, wallRear = 18.35, roofFront = .12, roofRear = 19.268;
+    const walls = ring(wallHalf,wallFront,wallRear);
+    const ground = walls.map(([x,z]) => model.groundAt(x,z));
+    const floor = Math.max(...ground)+.035;
+    const positions = [], colors = [];
+    const roof = new THREE.Color(0x879294), edge = new THREE.Color(0x626967);
+    const underside = new THREE.Color(0xa0a49d), steel = new THREE.Color(0x858d89);
+    const cladding = new THREE.Color(0x52554a), roller = new THREE.Color(0x383d39);
+    const seam = new THREE.Color(0x464b42), door = new THREE.Color(0x666a59);
+    const p = ([x,z],y) => [x-x0,y,z-z0];
+    const q = (u,v,y) => p(at(u,v),y);
+    const tri = (a,b,d,tint) => {
+      positions.push(...a,...b,...d);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,tint) => {
+      tri(a,b,d,tint);
+      tri(a,d,e,tint);
+    };
+    const roofRun = (left,right,yLeft,yRight) => {
+      const a=q(left,roofFront,yLeft), b=q(left,roofRear,yLeft);
+      const d=q(right,roofRear,yRight), e=q(right,roofFront,yRight);
+      quad(a,b,d,e,roof);
+      const lower=([x,y,z])=>[x,y-.095,z];
+      const al=lower(a), bl=lower(b), dl=lower(d), el=lower(e);
+      quad(el,dl,bl,al,underside);
+      quad(a,e,el,al,edge);
+      quad(d,b,bl,dl,edge);
+      if (left<0) quad(b,a,al,bl,edge);
+      if (right>0) quad(e,d,dl,el,edge);
+    };
+    roofRun(-eaveHalf,0,eave,ridge);
+    roofRun(0,eaveHalf,ridge,eave);
+    const topWall = eave-.055;
+    for (let i=0; i<walls.length; i++) {
+      const j=(i+1)%walls.length, base=Math.min(ground[i],ground[j])-floor-.11;
+      quad(p(walls[i],base),p(walls[i],topWall),p(walls[j],topWall),p(walls[j],base),cladding);
+    }
+    tri(q(wallHalf,wallRear,topWall),q(0,wallRear,ridge-.11),q(-wallHalf,wallRear,topWall),cladding);
+    tri(q(-wallHalf,wallFront,topWall),q(0,wallFront,ridge-.11),q(wallHalf,wallFront,topWall),cladding);
+    const frontPanel = (left,right,bottom,top,step,tint) =>
+      quad(q(left,wallFront-step,bottom),q(left,wallFront-step,top),
+        q(right,wallFront-step,top),q(right,wallFront-step,bottom),tint);
+    frontPanel(-2.57,2.57,.055,2.62,.020,steel);
+    frontPanel(-2.47,2.47,.075,2.52,.035,roller);
+    for (let y=.23; y<2.47; y+=.20) frontPanel(-2.47,2.47,y,y+.013,.041,seam);
+    quad(q(wallHalf+.025,10.92,.055),q(wallHalf+.025,10.92,2.14),
+      q(wallHalf+.025,11.77,2.14),q(wallHalf+.025,11.77,.055),door);
+
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls);
+    for (const u of [-3.39,3.39]) {
+      for (const v of [.42,3.46,6.34]) {
+        const [x,z] = at(u,v), radius=.055;
+        const base = model.groundAt(x,z)-floor-.035;
+        const top = eave-.06;
+        const corners = [
+          at(u-radius,v-radius), at(u+radius,v-radius),
+          at(u+radius,v+radius), at(u-radius,v+radius),
+        ];
+        for (let i=0; i<4; i++) {
+          const a=corners[i], b=corners[(i+1)%4];
+          quad(p(a,base),p(a,top),p(b,top),p(b,base),steel);
+        }
+        grid.worldBox(x,z,-bearing,.11,.11);
+      }
+    }
+    const slab = ring(3.49,.40,wallFront).map(([x,z]) => [x,.036,z]);
+    const concrete = new THREE.Color(0xaaa395);
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors), doubleSide:true,
+        matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness:.90 },
+      { positions:new Float32Array([...slab[0],...slab[3],...slab[2],...slab[0],...slab[2],...slab[1]]),
+        color:[concrete.r,concrete.g,concrete.b], matrix:new THREE.Matrix4().elements, onGround:true, roughness:.97 },
+    ]);
+  }
+
   // 18 Toorak Road: the enclosed pale gable observed through the tree canopy.
   function invToorakRoad18(T, model, THREE) {
     const walls = [[-1150.98,-5.74],[-1143.22,-5.05],[-1144.16,5.43],[-1151.92,4.73]];
@@ -11645,6 +11731,7 @@ const handle = async (m, post) => {
           const stuck = F.pos.distanceTo(was) < 0.3 && look3()[1] < -0.15 && F.pos.y - ground() < 6;
           if (!T.walk && !F.home && !T.tween && scale < 1 && stuck) { const now = performance.now(); if (now - squeezeAt > 700) squeeze = 1; squeezeAt = now;
             squeeze *= scale; if (squeeze < 0.5) { squeeze = 1; toMode(true); } } else if (scale >= 1 || !stuck) squeeze = 1; };
+        if (inv && m.addParts) invNesciCourt9WestOutbuilding(T, m, BS.B.THREE);
         // Google Maps controls on a computer (Ash, 22 November 2026): in the map view a click (not a drag) on a car gets you into it, seen
         // from behind, and the mouse turns to a hand over one. A click anywhere else while your car waits for you sends it driving there.
         const gmDesk = () => document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches && !T.admin?.tool;
