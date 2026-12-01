@@ -11362,6 +11362,7 @@ const handle = async (m, post) => {
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) clearLatLon.push({ lat: -38.63749321, lon: 145.70811007, r: 0.16 }); // 56 Tamara Crescent: remove the generated block at the open deck.
     if (inv) clearLatLon.push({ lat: -38.63820036, lon: 145.72088111, r: 0.16 }); // 4 Western Street: the verified garage contains seed 40164.
+    if (inv) clearLatLon.push({ lat: -38.630597337, lon: 145.707277426, r: 0.16 }); // 13 Oceanic Drive: superseded house slot 1861.
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
     if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
@@ -11498,6 +11499,7 @@ const handle = async (m, post) => {
           if (m.addParts) invTeaTreeCourt1(T, m, BS.B.THREE);
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
           if (m.addParts) townGlade(T, m, BS.B.THREE);
+          if (m.addParts) invOceanicDrive13(T, m, BS.B.THREE);
           if (m.addParts) invUllathornes44(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt19(T, m, BS.B.THREE);
           if (m.addParts) invPowlett36Unit2(T, m, BS.B.THREE);
@@ -19103,6 +19105,163 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .84 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 13 Oceanic Drive. The hip roofs, sunroom and balcony follow the dated corner-house references.
+  function invOceanicDrive13(T, model, THREE) {
+    const {origin:[x0,z0],u:[ux,uz],v:[vx,vz]} = {"origin":[-1987.12502,-718.22287],"u":[0.9918053043,0.127758516],"v":[-0.127758516,0.9918053043]};
+    const plan = {"houseWalls":[[12.13,7.94],[23.55,7.94],[23.55,5.4],[30.05,5.4],[30.05,12.04],[27.56,12.04],[27.56,12.9],[28.0,12.9],[28.0,15.81],[12.13,15.81]],"upperWalls":[[15.37,7.91],[27.96,7.91],[27.96,15.78],[15.37,15.78]],"mainEaves":[[14.86,7.43],[28.53,7.43],[28.53,16.25],[14.86,16.25]],"garageEaves":[[23.18,4.89],[30.62,4.89],[30.62,12.54],[23.18,12.54]],"westDeck":[[12.04,7.82],[15.49,7.82],[15.49,15.92],[12.04,15.92]],"openStair":[[10.93,9.06],[12.04,9.06],[12.04,15.18],[10.93,15.18]],"southernShed":[[23.55,16.21],[25.69,16.21],[25.69,18.03],[23.55,18.03]],"southernShedEaves":[[23.45,16.12],[25.87,16.12],[25.87,18.15],[23.45,18.15]],"frontPorch":[[27.67,12.06],[29.35,12.06],[29.35,13.02],[27.67,13.02]],"poolWater":[[5.8,9.45],[8.78,9.45],[8.78,2.23],[5.8,2.23]],"combinedPaving":[[32.45,11.64],[34.55,10.64],[34.55,2.14],[29.81,2.14],[29.76,2.14],[16.73,2.14],[9.45,2.37],[9.45,5.06],[15.14,5.32],[22.76,5.36],[29.76,5.439],[29.76,5.44],[29.81,5.44],[30.025,5.44],[30.025,12.02]]};
+    const xy = ([u,v]) => [ux*u+vx*v,uz*u+vz*v];
+    const world = p => { const [x,z] = xy(p); return [x+x0,z+z0]; };
+    const ground = p => model.groundAt(...world(p));
+    const floor = ground([30.01,8.74])+.065;
+    const palette = {
+      brick:0x625248, brickSide:0x6d5c50, joint:0xa79280, upper:0xe0ded0, upperShadow:0xc4c4b7,
+      glazing:0x4b616e, dark:0x343e46, deepDark:0x303941, lightRoof:0x505b64, soffit:0xe7e2d3,
+      door:0xd3cfc2, deck:0x7c6a59, rail:0x555952, shed:0x555e63, drive:0xc4bdac, pool:0x3c6a88,
+      poolLip:0xbbbbb3, solar:0x546a7f,
+    };
+    const colors = Object.fromEntries(Object.entries(palette).map(([name,hex])=>[name,new THREE.Color(hex)]));
+    const structure = {positions:[],colors:[]};
+    const surfaces = {positions:[],colors:[]};
+    const point = (p,y) => {const [x,z]=xy(p);return [x,y,z];};
+    const surfacePoint = (p,y) => {const [x,z]=world(p);return [x,y,z];};
+    function tri(batch,a,b,c,tint) {
+      batch.positions.push(...a,...b,...c);
+      const {r,g,b:blue}=colors[tint];
+      for (let i=0;i<3;i++) batch.colors.push(r,g,blue);
+    }
+    function quad(a,b,c,d,tint) {
+      tri(structure,a,b,c,tint);
+      tri(structure,a,c,d,tint);
+    }
+    const rect = (u1,v1,u2,v2) => [[u1,v1],[u2,v1],[u2,v2],[u1,v2]];
+    const wall = (a,b,low,high,tint) =>
+      quad(point(a,low(a)),point(b,low(b)),point(b,high(b)),point(a,high(a)),tint);
+    function shell(ring,low,high,tint) {
+      ring.forEach((a,i)=>wall(a,ring[(i+1)%ring.length],low,high,tint(i)));
+    }
+    const level = y => () => y;
+    const plate = (ring,y,tint) => quad(...ring.map(p=>point(p,y)),tint);
+    const fascia = (ring,y,drop,tint) => shell(ring,level(y-drop),level(y),()=>tint);
+    function hip(ring,eave,rise) {
+      const [a,b,c,d]=ring;
+      const depth=c[1]-b[1], length=b[0]-a[0], v=(a[1]+c[1])/2;
+      const inset=Math.min(length*.43,depth*.49);
+      const p=point([a[0]+inset,v],eave+rise), q=point([b[0]-inset,v],eave+rise);
+      const [ap,bp,cp,dp]=ring.map(x=>point(x,eave));
+      quad(ap,bp,q,p,'dark');
+      quad(dp,p,q,cp,'lightRoof');
+      tri(structure,ap,p,dp,'deepDark');
+      tri(structure,bp,cp,q,'deepDark');
+      fascia(ring,eave,.14,'soffit');
+      return ([u,w])=>eave+rise*Math.min((u-a[0])/inset,(b[0]-u)/inset,(w-a[1])/(depth/2),(c[1]-w)/(depth/2));
+    }
+    const wallLevel=2.75, deckLevel=2.67, topEave=5.52;
+    shell(plan.houseWalls,p=>Math.min(-.12,ground(p)-floor-.12),level(wallLevel),i=>i%2?'brick':'brickSide');
+    shell(plan.upperWalls,level(deckLevel),level(topEave),i=>i===2?'upperShadow':'upper');
+    const mainRoof = hip(plan.mainEaves,topEave+.035,1.09);
+    hip(plan.garageEaves,2.80,.81);
+    const porchEaves=rect(27.54,12.04,29.42,13.27);
+    plate(porchEaves,2.53,'deepDark');
+    fascia(porchEaves,2.53,.15,'soffit');
+    const solar=rect(18.38,8.22,20.23,9.31);
+    quad(...solar.map(p=>point(p,mainRoof(p)+.04)),'solar');
+
+    const face = (u,v1,v2,y1,y2,tint) => wall([u,v1],[u,v2],level(y1),level(y2),tint);
+    const flank = (v,u1,u2,y1,y2,tint) => wall([u1,v],[u2,v],level(y1),level(y2),tint);
+    face(30.062,5.84,11.61,.025,2.48,'dark');
+    face(30.076,5.95,11.51,.068,2.38,'door');
+    for (const y of [.60,1.18,1.76]) face(30.088,5.97,11.47,y,y+.018,'upperShadow');
+    face(28.015,13.19,15.12,.69,2.13,'deepDark');
+    face(28.026,13.27,15.04,.76,2.05,'glazing');
+    face(27.576,12.18,12.82,.04,2.26,'deepDark');
+    for (const [a,b] of [[8.57,10.89],[12.65,13.38]]) {
+      face(27.972,a,b,3.18,4.66,'deepDark');
+      face(27.985,a+.062,b-.062,3.25,4.59,'glazing');
+    }
+    for (const [a,b] of [[16.58,19.19],[23.59,25.58]]) {
+      flank(15.797,a,b,3.45,4.74,'deepDark');
+      flank(15.810,a+.065,b-.065,3.51,4.68,'glazing');
+    }
+    for (const [a,b] of [[8.24,11.24],[11.53,15.42]]) {
+      face(12.113,a,b,.23,2.44,'rail');
+      face(12.101,a+.06,b-.06,.3,2.37,'glazing');
+      face(15.353,a,b,2.79,5.18,'deepDark');
+      face(15.341,a+.08,b-.08,2.85,5.12,'glazing');
+    }
+    for (const y of [.36,.58,2.39,2.58]) {
+      face(28.007,13.05,15.76,y,y+.017,'joint');
+      face(30.057,5.41,5.77,y,y+.017,'joint');
+      face(30.057,11.68,12.02,y,y+.017,'joint');
+    }
+
+    plate(plan.westDeck,deckLevel,'deck');
+    fascia(plan.westDeck,deckLevel,.19,'rail');
+    const rail = (a,b,y) => wall(a,b,level(y+.91),level(y+1.01),'rail');
+    const post = (u,v,low,high,width=.042) =>
+      shell(rect(u-width/2,v-width/2,u+width/2,v+width/2),level(low),level(high),()=> 'rail');
+    rail([12.04,7.84],[15.38,7.84],deckLevel);
+    rail([12.04,15.90],[15.38,15.90],deckLevel);
+    rail([12.04,7.84],[12.04,9.05],deckLevel);
+    rail([12.04,15.18],[12.04,15.90],deckLevel);
+    for (const u of [12.07,13.1,14.2,15.33]) {
+      post(u,7.84,deckLevel,deckLevel+1.00);
+      post(u,15.90,deckLevel,deckLevel+1.00);
+    }
+    const [stairWest,stairNorth]=plan.openStair[0], [stairEast,stairSouth]=plan.openStair[2];
+    const endY=ground([stairWest,stairSouth])-floor+.09;
+    const stepY=i=>deckLevel+(endY-deckLevel)*i/13;
+    for (let i=0;i<13;i++) {
+      const a=stairNorth+(stairSouth-stairNorth)*i/13, b=stairNorth+(stairSouth-stairNorth)*(i+1)/13;
+      plate(rect(stairWest,a,stairEast,b),stepY(i),'deck');
+      wall([stairWest,b],[stairEast,b],level(stepY(i)-.071),level(stepY(i)),'rail');
+    }
+    for (const u of [stairWest,stairEast]) {
+      const a=[u,stairNorth], b=[u,stairSouth];
+      const height=([,v])=>deckLevel+(endY-deckLevel)*(v-stairNorth)/(stairSouth-stairNorth);
+      wall(a,b,p=>height(p)+.91,p=>height(p)+1.00,'rail');
+      for (const i of [0,4,8,12]) post(u,stairNorth+(stairSouth-stairNorth)*i/13,stepY(i),stepY(i)+.97);
+    }
+
+    const shedFloor=Math.max(...plan.southernShed.map(ground))-floor+.04;
+    shell(plan.southernShed,p=>ground(p)-floor-.08,level(shedFloor+1.85),()=> 'shed');
+    const [a,b,c,d]=plan.southernShedEaves, ridgeV=(a[1]+c[1])/2;
+    const ridge=[point([a[0],ridgeV],shedFloor+2.21),point([b[0],ridgeV],shedFloor+2.21)];
+    const eave=plan.southernShedEaves.map(p=>point(p,shedFloor+1.87));
+    quad(eave[0],eave[1],ridge[1],ridge[0],'dark');
+    quad(eave[2],eave[3],ridge[0],ridge[1],'lightRoof');
+    tri(structure,eave[0],ridge[0],eave[3],'shed');
+    tri(structure,eave[1],eave[2],ridge[1],'shed');
+
+    const gatePosts=[[28.63,1.94],[28.63,5.37]];
+    for (const [u,v] of gatePosts) {
+      const y=ground([u,v])-floor;
+      post(u,v,y-.07,y+1.57,.14);
+      flank(v,u-1.37,u,y+.12,y+1.47,'dark');
+    }
+
+    function drape(ring,height,tint) {
+      const faces=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      const vertices=ring.map(p=>surfacePoint(p,height));
+      for (const [a,b,c] of faces) tri(surfaces,vertices[a],vertices[b],vertices[c],tint);
+    }
+    drape(plan.combinedPaving,.041,'drive');
+    drape(plan.frontPorch,.044,'drive');
+    const [poolA,,poolC]=plan.poolWater;
+    const poolExtent=[Math.min(poolA[0],poolC[0]),Math.min(poolA[1],poolC[1]),Math.max(poolA[0],poolC[0]),Math.max(poolA[1],poolC[1])];
+    drape(rect(poolExtent[0]-.19,poolExtent[1]-.19,poolExtent[2]+.19,poolExtent[3]+.19),.042,'poolLip');
+    drape(plan.poolWater,.054,'pool');
+    const part = (batch,matrix,roughness,extra={})=>({positions:new Float32Array(batch.positions),
+      colors:new Float32Array(batch.colors),matrix:matrix.elements,roughness,doubleSide:true,...extra});
+    model.addParts([
+      part(structure,new THREE.Matrix4().makeTranslation(x0,floor,z0),.91),
+      part(surfaces,new THREE.Matrix4(),.98,{onGround:true}),
+    ]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(plan.houseWalls.map(world));
+    grid.polygon(plan.southernShed.map(world));
+    for (const p of gatePosts) grid.worldBox(...world(p),Math.atan2(-uz,ux),.14,.14);
   }
 
   // 77–79 Wonthaggi Road. The confirmed clinic's main and rear roof wings share one mesh.
