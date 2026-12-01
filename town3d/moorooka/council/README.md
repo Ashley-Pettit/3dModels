@@ -1,7 +1,8 @@
-# Moorooka's Layers menu
+# Moorooka's What's here menu
 
-It was called Council at first. Ash, 2 December 2026: "Not the word council, that's misleading": it isn't the council's, it
-is only made from their open data. The folder and file names (`council/`, `council.mjs`) stayed.
+It was called Council at first, then Layers. Ash, 2 December 2026: "Not the word council, that's misleading" (it isn't the
+council's, it is only made from their open data), "Different word than layers", then "Actually call it what's here". The
+item in its list that tells you about where you stand is called This spot, so the two don't share a name. The folder and file names (`council/`, `council.mjs`) stayed.
 
 The floods, and Brisbane City Council's open data laid over the Moorooka 3D model: the City Plan's flood planning areas and
 overland flow, stormwater pipes and pits, lots and easements, zoning, heritage and character, and the high voltage power
@@ -17,7 +18,7 @@ from it.
 
 ## What it shows
 
-**Layers** is a button in Explore Moorooka's top row, where Flood was (key L). Everyone sees it. Its list:
+**What's here** is a button in Explore Moorooka's top row, where Flood was (key L). Everyone sees it. Its list:
 
 | Item | What it is | Source (Brisbane City Council open data) |
 | --- | --- | --- |
@@ -31,7 +32,7 @@ from it.
 | Zoning | City Plan 2014 zones, coloured roughly as the City Plan colours them, with a key for what's in view | `cp14-zoning-overlay` |
 | Heritage and character | State heritage places, local heritage areas, pre-1911 buildings, and the traditional building (neighbourhood) and dwelling house character overlays | `cp14-heritage-overlay-state-heritage-area`, `cp14-heritage-overlay-local-heritage-area`, `cp14-pre-1911-building-overlay`, `cp14-traditional-building-character-overlay`, `cp14-dwelling-house-character-overlay` |
 | Power | High voltage lines (on the ground, and in the air close up, 24 m up only so they read as overhead), substations, and their easements | `cp14-regional-infrastructure-corridors-substations-high-voltage-*` |
-| What's here | Where you stand (or the + in the middle of the screen when flying): the lot's address, lot and plan and area (on a road or footpath, the nearest lot), units, easements, the zone, every overlay there, and the nearest stormwater pipe, gully and manhole with their size, depth and invert levels | the above |
+| This spot | Where you stand (or the + in the middle of the screen when flying): the lot's address, lot and plan and area (on a road or footpath, the nearest lot), units, easements, the zone, every overlay there, and the nearest stormwater pipe, gully and manhole with their size, depth and invert levels | the above |
 
 Lines are flat ribbons laid just over the ground, and areas one picture laid over the ground round where you are (520 m
 across on foot, up to 3.6 km from high up). Both are made again, a piece a frame, when you've gone a quarter of the way to
@@ -60,7 +61,7 @@ sewer: © Urban Utilities, from its GIS Open Data map (terms of use not yet publ
 
 | File | What it is |
 | --- | --- |
-| `council.mjs` | The menu and the drawing, loaded the first time Layers is pressed (`townServices` in `app.html`, with `svcMod`) |
+| `council.mjs` | The menu and the drawing, loaded the first time What's here is pressed (`townServices` in `app.html`, with `svcMod`) |
 | `index.json` | The build date, and each source dataset with its date and licence |
 | `storm.json` | Pipes, drains, culverts (lines), gullies, manholes, outlets and devices (points) |
 | `lots.json` | Lots, units and easements, with address, lot, plan and area |

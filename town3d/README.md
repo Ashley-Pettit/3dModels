@@ -3731,11 +3731,11 @@ Terrace with Homestead Street and with Pampas Street, May 2024):
 `MOO_RINGS` is each ring's centre and radius fitted to the street list (`town.json`, the roundabout flag), and each street's
 bearing and width where it joins. The cars and the race still drive the rings as before.
 
-## Moorooka: the Layers menu (2 December 2026)
+## Moorooka: the What's here menu (2 December 2026)
 
 Ash, 2 December 2026: "Onto the moorooka model add useful developer and council features. Similar to Logan. Merge this with
-flood. Make it a menu and I press flood or (storm) or pipes etc". Moorooka's Flood button is now **Layers** (key L; first called Council, until Ash: "Not the word council, that's misleading"), for
+flood. Make it a menu and I press flood or (storm) or pipes etc". Moorooka's Flood button is now **What's here** (key L; called Council, then Layers, until Ash: "Not the word council, that's misleading", "Different word than layers", "Actually call it what's here"), for
 everyone: Flood first (the same floods and notice as before), then Brisbane City Council's open data over the map: flood
-planning areas, overland flow, stormwater, lots, zoning, heritage and character, power, and What's here (the lot you stand on,
+planning areas, overland flow, stormwater, lots, zoning, heritage and character, power, and This spot (the lot you stand on,
 its zone and overlays, and the nearest stormwater). It reuses Logan's Services button and card (`townServices`, with `svcMod`,
 `svcAll`, `svcText` and `floodInMenu` in Moorooka's settings). The data, its sources and limits: `moorooka/council/README.md`.
