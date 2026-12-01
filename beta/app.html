@@ -10629,6 +10629,69 @@ const handle = async (m, post) => {
     });
   }
 
+  // LA6 stands at the north end of the Action Court villa row, next to annual site 110.
+  function invCuttrissActionCourtLA6(T, model, THREE) {
+    const origin = [1067.25,-451.25];
+    const eaves = [[-5.716,-3.152],[5.961,-3.384],[6.311,2.547],[-5.483,2.896]];
+    const walls = [[-5.016,-2.57],[5.377,-2.803],[5.728,1.849],[-4.665,2.198]];
+    const [ox,oz] = origin;
+    const world = ([x,z]) => [ox+x,oz+z];
+    const at = ([x,z],y) => [x,y,z];
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const ground = p => model.groundAt(...world(p));
+    const floor = ground([0,0])+0.19;
+    const top = floor+2.53, ridgeHeight = top+0.57;
+    const positions = [], colors = [], tint = new THREE.Color();
+    const tile = 0xc8ced0, trim = 0xb9c1c0, siding = 0xc5c4b8, under = 0x8b8e85;
+    function triangle(a,b,c,color) {
+      tint.set(color);
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    }
+    function quad(a,b,c,d,color) {
+      triangle(a,b,c,color);
+      triangle(a,c,d,color);
+    }
+    function wall(a,b,lo,hi,color) {
+      quad(at(a,lo),at(a,hi),at(b,hi),at(b,lo),color);
+    }
+    function perimeter(ring,edge) {
+      ring.forEach((a,i)=>edge(a,ring[(i+1)%ring.length],i));
+    }
+    perimeter(walls,(a,b)=>{
+      const count = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.75);
+      for (let i=0;i<count;i++) {
+        const p=mix(a,b,i/count), q=mix(a,b,(i+1)/count);
+        const bottom=Math.min(ground(p),ground(q),ground(mix(p,q,.5)))-.10;
+        wall(p,q,bottom,floor,under);
+        wall(p,q,floor,top-.09,siding);
+      }
+    });
+    const [nw,ne,se,sw] = eaves;
+    const rw = at(mix(nw,sw,.5),ridgeHeight), re = at(mix(ne,se,.5),ridgeHeight);
+    quad(at(nw,top),at(ne,top),re,rw,tile);
+    quad(rw,re,at(se,top),at(sw,top),tile);
+    triangle(at(nw,top),rw,at(sw,top),trim);
+    triangle(at(se,top),re,at(ne,top),trim);
+    perimeter(eaves,(a,b)=>wall(a,b,top-.14,top,trim));
+
+    const [a,,,b] = walls;
+    const width = Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const west = (u,offset) => {
+      const [x,z]=mix(a,b,u);
+      return [x-(b[1]-a[1])*offset/width,z+(b[0]-a[0])*offset/width];
+    };
+    wall(west(.10,.021),west(.51,.021),floor+.73,floor+2.10,trim);
+    wall(west(.119,.036),west(.491,.036),floor+.79,floor+2.04,0x57666a);
+    wall(west(.298,.041),west(.313,.041),floor+.78,floor+2.05,trim);
+    wall(west(.65,.026),west(.88,.026),floor+.04,floor+2.12,0x747972);
+    wall(west(.669,.043),west(.861,.043),floor+.11,floor+2.05,0xa9ada0);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls.map(world));
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(ox,0,oz).elements,roughness:.93,doubleSide:true}]);
+  }
+
   // 44 Ullathornes Road. The pale roof continues across its two mapped sections.
   function invUllathornes44(T, model, THREE) {
     const walls = [[-1816.6,-558.1],[-1816.8,-555.2],[-1794.8,-553.4],[-1794.5,-557.4],
@@ -11842,6 +11905,7 @@ const handle = async (m, post) => {
         // Logan: on foot (onFoot), on the path across the council's front lawn, facing the wall with its name on it: the
         // model picks the spot (the place's `stand`). Moorooka: at Ash's pick (walkStart).
         // The others open flying, over that spot; Walk (or F) from there takes you down onto it at 3 m
+        if (inv && m.addParts) invCuttrissActionCourtLA6(T, m, BS.B.THREE);
         const first = cfg.walkStart ? { walk: { ...cfg.walkStart, pitch: 0.02 }, fly: above(cfg.walkStart.x, cfg.walkStart.z, cfg.walkStart.yaw) }
           : cfg.start ? places.find(p => p.id === cfg.start) || places[0] : places[0] && (mine.length || !inv) ? places[0] : null;
         T.spawn = first?.walk ? [first.walk.x, first.walk.z] : first?.target ? [first.target[0], first.target[1]] : [cfg.air[0], cfg.air[2]];  // where the traffic keeps to
