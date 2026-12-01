@@ -37,7 +37,7 @@ async function world(place="inv", model={}, roads=[-100,0,100].map(x=>({cls:0,pt
     P.cars.push(C); return C;
   }
   function drive(car, v, dt=.1) {
-    const locals={T,car,v,dt,bump:0,mine:true,slide:false,st:dt,gc:false,R:{carTurn:100},C:{starTil:0},
+    const locals={T,car,v,dt,bump:0,auto:null,mine:true,slide:false,st:dt,gc:false,R:{carTurn:100},C:{starTil:0},
       SHAPE:[],inside:()=>true,fits:()=>true,wrap:n=>Math.atan2(Math.sin(n),Math.cos(n)),snd:{thud(){}}};
     Object.assign(ctx,locals); vm.runInContext("{"+normalDrive+"}",ctx); return car;
   }
@@ -208,4 +208,74 @@ test("ordinary borrowed model cars use the car footprint when traffic crosses th
   c.s+=1.4; c.z+=1.4;
   tick();
   assert.equal(c.s,station+1.4); assert.equal(c.v,0);
+});
+
+test("high-speed fence scrapes carry along the wall at 30 and 60 Hz; square hits stop and reverse cleanly", async()=>{
+  const {invCivicCollision}=await collision;
+  for (const hz of [30,60]) {
+    const {T,drive}=await world();
+    const grid=T.invStatic=invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.worldBox(0,0,0,.15,70);
+    const car={...at(-2.7,-18,.115),dir:.115,v:32,steer:0};
+    let closest=Infinity;
+    for(let i=0;i<hz;i++){
+      drive(car,car.v,1/hz);
+      closest=Math.min(closest,-car.x);
+      assert.equal(grid.depth(car.x,car.z,car.h,2.22,.98),0);
+    }
+    assert.ok(closest<1.35 && car.z>13 && car.v>30 && car.v<=32,JSON.stringify(car));
+    Object.assign(car,at(-9,0,Math.PI/2),{dir:Math.PI/2,v:32});
+    for(let i=0;i<hz/2;i++)drive(car,car.v,1/hz);
+    assert.equal(car.v,0);assert.ok(car.x <= -2.295 && car.x > -2.32,car.x);
+    const stopped=car.x;
+    car.v=-5;drive(car,car.v,1/hz);assert.ok(car.x<stopped);
+  }
+});
+test("passing a moving car preserves along-lane speed on a glance and clears its footprint",async()=>{
+  for(const hz of [30,60]){
+    const {P,npc,drive}=await world();
+    const lead=npc(0,0,10);
+    const car={...at(-2.8,-7,.10),dir:.10,v:32,steer:0};
+    let approached=false;
+    for(let i=0;i<hz/2;i++){
+      drive(car,car.v,1/hz);
+      approached ||= car.x > -2.25;
+      assert.equal(P.occupied("car",car.x,car.z,car.h),false);
+      lead.z+=lead.v/hz;
+    }
+    assert.ok(approached && car.z>8 && car.v>30 && car.v<=32,JSON.stringify(car));
+  }
+});
+
+test("a manual car can drive along a wall from a shallow overlap in forward and reverse",async()=>{
+  const {invCivicCollision}=await collision;
+  const {T,drive}=await world();
+  const grid=T.invStatic=invCivicCollision((x,z)=>[x,z],()=>false);
+  grid.worldBox(0,0,0,2,30);
+  for(const v of [10,-10]){
+    const car={...at(-1.95,0),dir:0,v,steer:0};
+    assert.ok(Math.abs(grid.depth(car.x,car.z,car.h,2.22,.98)-.03)<1e-9);
+    drive(car,v,1/60);
+    assert.ok(car.z*Math.sign(v)>.14,JSON.stringify(car));
+    assert.equal(grid.depth(car.x,car.z,car.h,2.22,.98),0);
+  }
+  const nose={...at(-3.19,0,Math.PI/2),dir:Math.PI/2,v:10,steer:0};
+  drive(nose,10,1/60);
+  assert.equal(nose.v,0);
+  assert.equal(nose.x,-3.19);
+  nose.v=-10;
+  drive(nose,-10,1/60);
+  assert.ok(nose.x < -3.34);
+  assert.equal(grid.depth(nose.x,nose.z,nose.h,2.22,.98),0);
+
+  const creep={...at(-1.95,0),dir:0,v:.6,steer:0};
+  drive(creep,.6,1/60);
+  assert.ok(Math.abs(creep.x+1.96)<1e-9);
+  assert.ok(Math.abs(creep.z-.01)<1e-9);
+
+  grid.worldBox(-2,2.4,0,2,.2);
+  const corner={...at(-1.95,0),dir:0,v:10,steer:0};
+  drive(corner,10,1/60);
+  assert.equal(corner.v,0);
+  assert.equal(corner.z,0);
 });
