@@ -1,0 +1,569 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "title": "35 and 37 Honeyeater Circuit",
+    "observations": {
+      "35": {
+        "address": "35 Honeyeater Circuit, Inverloch",
+        "vicmapParcelPFI": "131323109",
+        "aerial": {
+          "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.712315,-38.630178&level=20",
+          "provider": "Vantor, Esri World Imagery",
+          "date": "2025-05-13",
+          "scene": 6072283,
+          "statedGroundResolutionM": 0.34,
+          "statedAbsoluteAccuracyM": 5,
+          "registeredReadouts": [
+            {
+              "pixel": [
+                488,
+                291
+              ],
+              "wgs84": [
+                145.712395,
+                -38.630088
+              ],
+              "role": "pale main roof northeast corner, address readout 35 Honeyeater Circuit"
+            },
+            {
+              "pixel": [
+                519,
+                484
+              ],
+              "wgs84": [
+                145.712437,
+                -38.63029
+              ],
+              "role": "east drive, address readout 35 Honeyeater Circuit"
+            }
+          ],
+          "observations": "Near-white main roof separate from the dark No. 37 at the west. Distinct small southern roof belongs to the east-facing double garage. A brown approach crosses the east verge at this southern bay."
+        },
+        "street": {
+          "viewer": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-38.630292,145.712486&heading=285&pitch=0",
+          "panorama": "gQwmuBKUQAD2xd3c8EiIuQ",
+          "camera": [
+            -38.6303335,
+            145.7124872
+          ],
+          "cameraLabel": "34 Surrey Pl",
+          "date": "2025-10",
+          "observations": [
+            "The camera on the other side of the street faces the address-registered No.35 roof and apron.",
+            "Pale cream brick, pale shallow hip with small roof termination, and a single level.",
+            "Closed double garage on the southern portion, facing east toward the camera.",
+            "Open covered eastern verandah along the living core with thin light posts.",
+            "There is a separately surfaced gravel strip south of the garage. Its far legal/use boundary is unresolved."
+          ]
+        },
+        "saleProfile": "https://www.realestate.com.au/property/35-honeyeater-cct-inverloch-vic-3996/",
+        "observedRelation": "Packed house slot 2139 lies under the vicinity of the pale No.35 roof and intrudes across No.37's supported current walls. A joint change is required if correcting both."
+      },
+      "37": {
+        "address": "37 Honeyeater Circuit, Inverloch",
+        "vicmapParcelPFI": "131323117",
+        "vicmapAddressPFI": "131323121",
+        "originalOutline": "microsoft-311223133-2051304ff51a4803",
+        "originalSide": "inverloch-road-358ad463b6cd542c09c1-right",
+        "aerial": {
+          "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7121218,-38.6301515&level=20",
+          "provider": "Vantor, Esri World Imagery",
+          "date": "2025-05-13",
+          "scene": 6072283,
+          "statedGroundResolutionM": 0.34,
+          "statedAbsoluteAccuracyM": 5,
+          "registeredReadouts": [
+            {
+              "pixel": [
+                505,
+                246
+              ],
+              "wgs84": [
+                145.712225,
+                -38.630014
+              ],
+              "role": "north garage approach; address readout 37 Honeyeater Circuit"
+            },
+            {
+              "pixel": [
+                495,
+                490
+              ],
+              "wgs84": [
+                145.712212,
+                -38.63027
+              ],
+              "role": "eastern dark eave near the south end; address readout 37 Honeyeater Circuit"
+            }
+          ],
+          "observedPixels": {
+            "northApproachAtCurb": [
+              [
+                492,
+                211
+              ],
+              [
+                530,
+                217
+              ]
+            ],
+            "northApproachAtGarage": [
+              [
+                474,
+                283
+              ],
+              [
+                515,
+                286
+              ]
+            ],
+            "easternEave": [
+              [
+                516,
+                285
+              ],
+              [
+                495,
+                490
+              ]
+            ],
+            "northFacingGreyHouse": "Long dark grey roof west of the separate pale No.35 roof. Western eaves partly screened by tall trees."
+          }
+        },
+        "street": {
+          "viewer": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-38.629955,145.712210&heading=192&pitch=0",
+          "panorama": "tDdtO9mbgrY88NhCQsoSqg",
+          "date": "2025-10",
+          "attribution": "Google Street View, source displayed exact 37 Honeyeater Cct",
+          "observations": [
+            "One storey. Grey steel intersecting hips and dark brick.",
+            "House is on the west side of the separate pale neighbor. Its garage sits on the east half of the north facade.",
+            "Flat brown exposed-aggregate garage path crosses the existing concrete public footway.",
+            "Garage door is raised in the source. Outer walls, a lintel, covered front entry and two light cream piers are visible.",
+            "A short lower bay lies west of the sheltered entry. Vegetation screens detailed joinery and the west eaves."
+          ]
+        },
+        "hold": "Verify bounded on-title enclosure and both routes against adjoining packed slots 2136 and 2139. Establish the stale 2140 spill role before any mask."
+      }
+    },
+    "worldImageryTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-2051304ff51a4803",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7122058244604,
+              -38.63005933735883
+            ],
+            [
+              145.7120542992992,
+              -38.63004812000588
+            ],
+            [
+              145.7120366651237,
+              -38.63019348704373
+            ],
+            [
+              145.7120659068214,
+              -38.63019565179184
+            ],
+            [
+              145.7120588531511,
+              -38.63025379852266
+            ],
+            [
+              145.7121811366145,
+              -38.63026285109748
+            ],
+            [
+              145.7122058244604,
+              -38.63005933735883
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "historical Microsoft outline for No. 37",
+        "license": "CDLA-Permissive-2.0",
+        "source": "https://github.com/microsoft/GlobalMLBuildingFootprints"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "35:bounded-eaves",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7122598758,
+              -38.6300712578
+            ],
+            [
+              145.7123972614,
+              -38.6300864027
+            ],
+            [
+              145.7123664768,
+              -38.6302582144
+            ],
+            [
+              145.7123520332,
+              -38.6302566222
+            ],
+            [
+              145.7123444089,
+              -38.6302991737
+            ],
+            [
+              145.7122536526,
+              -38.630289169
+            ],
+            [
+              145.712258112,
+              -38.6302642804
+            ],
+            [
+              145.7122259265,
+              -38.6302607324
+            ],
+            [
+              145.7122598758,
+              -38.6300712578
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "35 Honeyeater Circuit, Inverloch",
+        "role": "bounded-eaves",
+        "parcelPFI": "131323109",
+        "datedAerial": "2025-05-13",
+        "scene": 6072283
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "35:occupied-walls",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7122633965,
+              -38.6300755575
+            ],
+            [
+              145.7123807657,
+              -38.6300884959
+            ],
+            [
+              145.7123511319,
+              -38.6302538847
+            ],
+            [
+              145.71234772,
+              -38.6302535086
+            ],
+            [
+              145.7123402716,
+              -38.6302950789
+            ],
+            [
+              145.7122587274,
+              -38.6302860897
+            ],
+            [
+              145.7122632028,
+              -38.6302611119
+            ],
+            [
+              145.7122307898,
+              -38.6302575388
+            ],
+            [
+              145.7122633965,
+              -38.6300755575
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "35 Honeyeater Circuit, Inverloch",
+        "role": "occupied-walls",
+        "parcelPFI": "131323109",
+        "datedAerial": "2025-05-13",
+        "scene": 6072283
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "35:private-apron",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7123460022,
+              -38.6302630962
+            ],
+            [
+              145.7123413558,
+              -38.6302890279
+            ],
+            [
+              145.7123413558,
+              -38.6303025596
+            ],
+            [
+              145.7123991306,
+              -38.630308639
+            ],
+            [
+              145.7124064071,
+              -38.6302671082
+            ],
+            [
+              145.7123460022,
+              -38.6302630962
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "35 Honeyeater Circuit, Inverloch",
+        "role": "private-apron",
+        "parcelPFI": "131323109",
+        "datedAerial": "2025-05-13",
+        "scene": 6072283
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "35:witness-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.712395,
+          -38.630088
+        ]
+      },
+      "properties": {
+        "address": "35 Honeyeater Circuit, Inverloch",
+        "role": "pale main roof northeast corner, address readout 35 Honeyeater Circuit"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "35:witness-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.712437,
+          -38.63029
+        ]
+      },
+      "properties": {
+        "address": "35 Honeyeater Circuit, Inverloch",
+        "role": "east drive, address readout 35 Honeyeater Circuit"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37:bounded-eaves",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7120870294,
+              -38.6300463176
+            ],
+            [
+              145.712238529,
+              -38.630057533
+            ],
+            [
+              145.712214039,
+              -38.6302610634
+            ],
+            [
+              145.7120915815,
+              -38.6302519979
+            ],
+            [
+              145.7120985787,
+              -38.6301938464
+            ],
+            [
+              145.7120695365,
+              -38.6301916964
+            ],
+            [
+              145.7120870294,
+              -38.6300463176
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "37 Honeyeater Circuit, Inverloch",
+        "role": "bounded-eaves",
+        "parcelPFI": "131323117",
+        "datedAerial": "2025-05-13",
+        "scene": 6072283
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37:occupied-walls",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7120913633,
+              -38.6300505654
+            ],
+            [
+              145.7121356126,
+              -38.6300538412
+            ],
+            [
+              145.7121341989,
+              -38.6300655899
+            ],
+            [
+              145.7121706732,
+              -38.63006829
+            ],
+            [
+              145.7121720869,
+              -38.6300565413
+            ],
+            [
+              145.7122333728,
+              -38.6300610783
+            ],
+            [
+              145.7122097827,
+              -38.6302571289
+            ],
+            [
+              145.7120965867,
+              -38.6302487491
+            ],
+            [
+              145.7121035796,
+              -38.6301906334
+            ],
+            [
+              145.7120747661,
+              -38.6301885004
+            ],
+            [
+              145.7120913633,
+              -38.6300505654
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "37 Honeyeater Circuit, Inverloch",
+        "role": "occupied-walls",
+        "parcelPFI": "131323117",
+        "datedAerial": "2025-05-13",
+        "scene": 6072283
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37:private-apron",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7121838369,
+              -38.6300528432
+            ],
+            [
+              145.7121832921,
+              -38.6300573709
+            ],
+            [
+              145.7122304,
+              -38.6300608582
+            ],
+            [
+              145.7122310393,
+              -38.6300555452
+            ],
+            [
+              145.712238411,
+              -38.6300559672
+            ],
+            [
+              145.7122474599,
+              -38.6300178488
+            ],
+            [
+              145.7121941685,
+              -38.6300124791
+            ],
+            [
+              145.7121834258,
+              -38.6300528197
+            ],
+            [
+              145.7121838369,
+              -38.6300528432
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "37 Honeyeater Circuit, Inverloch",
+        "role": "private-apron",
+        "parcelPFI": "131323117",
+        "datedAerial": "2025-05-13",
+        "scene": 6072283
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37:witness-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.712225,
+          -38.630014
+        ]
+      },
+      "properties": {
+        "address": "37 Honeyeater Circuit, Inverloch",
+        "role": "north garage approach; address readout 37 Honeyeater Circuit"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37:witness-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.712212,
+          -38.63027
+        ]
+      },
+      "properties": {
+        "address": "37 Honeyeater Circuit, Inverloch",
+        "role": "eastern dark eave near the south end; address readout 37 Honeyeater Circuit"
+      }
+    }
+  ]
+}
