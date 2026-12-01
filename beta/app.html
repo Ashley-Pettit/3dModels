@@ -11305,6 +11305,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63206795, lon: 145.72494384, r: 0.16 }); // 45 Sandy Mount Avenue: packed house 958.
     // Retire the two displaced structures belonging to 25 Glendale Court.
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
+    if (inv) clearLatLon.push({ lat: -38.635648752, lon: 145.703800418, r: 0.16 }); // 10 Albert Ruttle Drive: superseded on-title house 3783 (original 3785).
+    if (inv) clearLatLon.push({ lat: -38.635763608, lon: 145.703817645, r: 0.16 }); // 10 Albert Ruttle Drive: seeded trunk 39015 under the main roof.
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.63536274, lon: 145.70583896, r: 0.16 }); // 14 Hobson Place: superseded generated house slot 3731.
     if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
@@ -11750,6 +11752,108 @@ const handle = async (m, post) => {
         // a tap anywhere else closes it (Ash, 22 November 2026: "If I tap out of the jump to menu, close the menu"). Passive, and it never
         // stops the tap: a thumb that lands on a stick still drives it
         T.listOut = e => { if (!list.hidden && !list.contains(e.target) && !jump.contains(e.target) && !$("bsTownNew")?.contains(e.target)) openList(false); };
+        if (inv && m.addParts) {
+          // 10 Albert Ruttle Drive keeps the west verandah and rear roof open.
+          function invAlbertRuttle10Main(T, model, THREE) {
+            const [x, z] = [-2282.38284,-160.35031];
+            const [ux, uz] = [-0.039957043527076144,0.9992013984540731], [vx, vz] = [0.9992013984540731,0.039957043527076144];
+            const walls = [[11.71181,8.73099],[18.58883,8.73099],[24.72608,8.73099],[24.72865,0.92],[0.52171,0.92],[1.23394,8.73099]], roof = [[12.08169,9.10099],[18.58883,9.10099],[25.09596,9.10099],[25.09895,0.0],[0.06628,0.0],[0.89614,9.10099]], rear = [[12.08031,13.30145],[12.08169,9.10099],[0.89614,9.10099],[1.17318,12.13919],[-0.00403,12.24653],[-0.00438,13.30145]];
+            const hips = [[[0.0732,0.0762,0.0259],[0.821,8.277,0.2802],[4.5475,4.5505,1.5472]],[[25.096,9.098,0.001],[25.099,0.0,0.0],[20.5485,4.5505,1.5472]],[[20.5485,4.5505,1.5472],[25.099,0.0,0.0],[0.0663,0.0,0.0],[0.0732,0.0762,0.0259],[4.5475,4.5505,1.5472]],[[12.0817,9.101,0.0],[18.5888,9.101,0.0],[25.096,9.101,0.0],[25.096,9.098,0.001],[20.5485,4.5505,1.5472],[4.5475,4.5505,1.5472],[0.821,8.277,0.2802],[0.8961,9.101,0.0]]];
+            const eave = 2.78;
+            const offset = (u, v) => [u * ux + v * vx, u * uz + v * vz];
+            const [cx, cz] = offset(12.5, 4.5);
+            const ground = model.groundAt(x + cx, z + cz);
+            const heightAt = (u, v) => {
+              const [dx, dz] = offset(u, v);
+              return model.groundAt(x + dx, z + dz) - ground;
+            };
+            const vertex = ([u, v], y) => {
+              const [dx, dz] = offset(u, v);
+              return [dx, y, dz];
+            };
+
+            const positions = [], colors = [];
+            const brick = new THREE.Color(0x87654d), steel = new THREE.Color(0xbfc2bd);
+            const fascia = new THREE.Color(0x938c7d), soffit = new THREE.Color(0xa89d87);
+            const porch = new THREE.Color(0x9b8772), glass = new THREE.Color(0x555c58);
+            const door = new THREE.Color(0x615045);
+            const triangle = (a, b, c, shade) => {
+              positions.push(...a, ...b, ...c);
+              for (let i = 0; i < 3; i++) colors.push(shade.r, shade.g, shade.b);
+            };
+            const quad = (a, b, c, d, shade) => {
+              triangle(a, b, c, shade);
+              triangle(a, c, d, shade);
+            };
+            const surface = (ring, height, shade) => {
+              const points = ring.map(([u, v]) => new THREE.Vector2(u, v));
+              const vertices = ring.map(point => vertex(point, height(point)));
+              for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(points, [])) {
+                triangle(vertices[a], vertices[b], vertices[c], shade);
+              }
+            };
+            const rim = (ring, height) => {
+              for (const [i, start] of ring.entries()) {
+                const end = ring[(i + 1) % ring.length];
+                quad(vertex(start, height(start)), vertex(end, height(end)),
+                  vertex(end, height(end) - .10), vertex(start, height(start) - .10), fascia);
+              }
+            };
+            for (const face of hips) surface(face, point => eave + point[2], steel);
+            surface(roof, () => eave - .10, soffit);
+            rim(roof, () => eave);
+            const leanTo = ([, v]) => eave - .055 * (v - 9.101);
+            surface(rear, leanTo, steel);
+            surface(rear, point => leanTo(point) - .10, soffit);
+            rim(rear, leanTo);
+
+            for (const [i, start] of walls.entries()) {
+              const end = walls[(i + 1) % walls.length];
+              quad(vertex(start, heightAt(...start) - .08), vertex(end, heightAt(...end) - .08),
+                vertex(end, eave - .10), vertex(start, eave - .10), brick);
+            }
+            const westPanel = (a, b, y0, y1, v, shade) => {
+              quad(vertex([a, v], y0), vertex([b, v], y0), vertex([b, v], y1), vertex([a, v], y1), shade);
+            };
+            for (const start of [3.1, 7.55, 14.35, 19.55]) {
+              westPanel(start, start + 1.88, .78, 2.28, .907, fascia);
+              westPanel(start + .10, start + 1.78, .94, 2.17, .897, glass);
+              westPanel(start + .89, start + .98, .94, 2.17, .889, fascia);
+            }
+            westPanel(11.83, 12.88, .20, 2.30, .897, door);
+
+            const entrance = [[11.18, .06], [13.5, .06], [13.5, 1.60], [11.18, 1.60]];
+            const ridgeFront = vertex([12.34, .06], 3.31), ridgeBack = vertex([12.34, 1.60], 3.31);
+            const [a, b, c, d] = entrance.map(point => vertex(point, eave));
+            triangle(a, b, ridgeFront, fascia);
+            quad(a, d, ridgeBack, ridgeFront, steel);
+            quad(ridgeFront, ridgeBack, c, b, steel);
+
+            const post = (u, v, top) => {
+              const corners = [[u - .065, v - .065], [u + .065, v - .065],
+                [u + .065, v + .065], [u - .065, v + .065]];
+              for (const [i, start] of corners.entries()) {
+                const end = corners[(i + 1) % corners.length];
+                quad(vertex(start, heightAt(...start) - .03), vertex(end, heightAt(...end) - .03),
+                  vertex(end, top), vertex(start, top), porch);
+              }
+            };
+            for (const u of [2.7, 6.9, 11.22, 13.46, 18.4, 23.55]) post(u, .18, eave - .1);
+            for (const u of [1.8, 6.1, 11.15]) post(u, 13.07, leanTo([u, 13.07]) - .1);
+
+            model.addParts([{
+              positions: new Float32Array(positions), colors: new Float32Array(colors),
+              doubleSide: true, roughness: .91,
+              matrix: new THREE.Matrix4().makeTranslation(x, ground, z).elements,
+            }]);
+            const grid = T.invStatic ??= invCivicCollision((px, pz) => [px, pz], () => false);
+            grid.polygon(walls.map(([u, v]) => {
+              const [dx, dz] = offset(u, v);
+              return [x + dx, z + dz];
+            }));
+          }
+          invAlbertRuttle10Main(T, m, BS.B.THREE);
+        }
         document.addEventListener("pointerdown", T.listOut, { capture: true, passive: true });
         // New is in Settings now, for Ash only (Ash, 23 November 2026: "Move new into settings admin only"): its button there opens
         // Jump to at the New list. The yellow button up top stays hidden
