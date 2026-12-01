@@ -1,0 +1,246 @@
+// Explore Moorooka's Council menu: the floods, and Brisbane City Council's open data laid over the 3D map: the City Plan's flood
+// planning areas and overland flow, stormwater pipes and pits, lots and easements, zoning, heritage and character, and the high
+// voltage power lines (README.md here says which datasets, and their limits). Ash, 2 December 2026: "Onto the moorooka model add
+// useful developer and council features. Similar to Logan. Merge this with flood. Make it a menu and I press flood or (storm) or
+// pipes etc".
+//
+// The app (app.html, townServices) loads this file the first time the Council button is pressed, and not before; each layer's data
+// is fetched the first time that layer is turned on. Everything drawn is published data; nothing is generated or guessed.
+//
+// How it draws: lines are flat ribbons laid just over the ground, points small shapes, and areas (zones, overlays) one picture laid
+// over the ground round where you are. All of it is made again when you've gone a quarter of the way to its edge, one piece a
+// frame. Nothing here listens for touches or the mouse: it reads where you are once a frame, so the sticks are untouched.
+
+const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
+const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+const LAYERS = [
+  { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5", files: ["overlays"] },
+  { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area", files: ["overlays"] },
+  { id: "storm", name: "Stormwater", colour: "#22b563", what: "Pipes, culverts, open drains, gullies, manholes and outlets", files: ["storm"] },
+  { id: "lots", name: "Lots", colour: "#ffd84a", what: "Property boundaries (orange: easements), with address, lot and plan", files: ["lots"] },
+  { id: "zone", name: "Zoning", colour: "#ee8a8a", what: "City Plan 2014 zones", files: ["zones"] },
+  { id: "char", name: "Heritage and character", colour: "#a0522d", what: "Heritage places, pre-1911 buildings, and the character overlays", files: ["overlays"] },
+  { id: "power", name: "Power", colour: "#ff9d1c", what: "High voltage lines, substations and their easements", files: ["power"] },
+];
+const FILLS = ["zone", "fpa", "over", "char", "power"];
+// how wide, how high up and how far round things are drawn, by how high the camera is over the ground (metres)
+const BANDS = [
+  { below: 70, k: 1, S: 520, points: true },
+  { below: 260, k: 2.2, S: 1040, points: true },
+  { below: 800, k: 5, S: 2080, points: false },
+  { below: Infinity, k: 11, S: 3600, points: false },
+];
+const HALF = 1650, PX = 1024, GRID = 84;
+// City Plan zones, coloured roughly as the City Plan maps colour them (by the zone's code, then its name)
+const zoneColour = (code, name) => {
+  if (code === "LDR") return "#f7c3c4"; if (code === "LMR") return /3 or 4/.test(name) ? "#ee8b8b" : "#f3a5a5"; if (code === "MDR") return "#e06363"; if (code === "HDR") return "#c0392b";
+  if (code === "CR") return /Infill/.test(name) ? "#d99bd0" : "#e9b7de"; if (code === "NC") return "#9ec9f5"; if (code === "DC" || code === "MC" || code === "PC") return "#5f9ee6";
+  if (code === "MU") return "#b39ddb"; if (code === "SC") return "#8ecae6"; if (code === "LII") return "#ddd0f0"; if (code === "IN") return / B/.test(name) ? "#b59ad6" : "#c9b3e6";
+  if (code === "CF") return "#f6d55c"; if (code === "SP") return /Transport/.test(name) ? "#a2a2a2" : "#c4c4c4"; if (code === "OS") return "#95d48a"; if (code === "SR") return "#5fbf5f";
+  if (code === "CN" || code === "EM") return "#2e8b57"; if (code === "EC") return "#f1d9a8"; if (code === "RU") return "#cfe3a0"; return "#dddddd"; };
+const FPA_COLOUR = { 1: "#0b2e8a", "2a": "#1745b0", 2: "#1745b0", "2b": "#2a5fcf", 3: "#3f7de0", 4: "#6aa3ee", 5: "#a5c8f5" };
+const CHAR_COLOUR = { "State heritage place": "#c0392b", "Local heritage area": "#a0522d", "Pre-1911 building": "#e67e22", "Neighbourhood character": "#c77dde", "Dwelling house character": "#9b59b6" };
+
+export async function create(ctx) {
+  const { T, m, F, ground, base, list, card, toast, esc, flood } = ctx;
+  const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });
+  const UNIT = 1 / index.scale;
+  const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
+  const data = {}, loading = {};
+  const fail = () => { if (!warned) { warned = true; toast("Some of the council's maps couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
+  const need = name => { if (data[name] || loading[name]) return; loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
+    .then(d => { if (!dead) { data[name] = prep[name] ? prep[name](d) : d; stamp = 0; } }, () => { fail(); }).finally(() => { loading[name] = null; }); };
+
+  // ---- the data, unpacked: lines and rings in metres, each with the box round it ----
+  const line = flat => { const p = new Float64Array(flat.length); let x = 0, z = 0; for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; p[i] = x * UNIT; p[i + 1] = z * UNIT; } return p; };
+  const boxOf = (ps, b = [Infinity, Infinity, -Infinity, -Infinity]) => { for (const p of ps) for (let i = 0; i < p.length; i += 2) { const x = p[i], z = p[i + 1]; if (x < b[0]) b[0] = x; if (z < b[1]) b[1] = z; if (x > b[2]) b[2] = x; if (z > b[3]) b[3] = z; } return b; };
+  const polys = rs => rs.map(poly => poly.map(line));  // [[outer, hole, …], …]
+  const prep = {
+    storm: d => ({ pipes: d.pipes.map(r => { const p = line(r[9]); return { kind: r[0], dia: r[1], w: r[2], n: r[3], own: r[4], us: r[5], ds: r[6], depth: r[7], mat: r[8], p, b: boxOf([p]) }; }),
+      drains: d.drains.map(r => { const p = line(r[1]); return { kind: r[0], p, b: boxOf([p]) }; }),
+      culverts: d.culverts.map(r => { const p = line(r[4]); return { box: r[0], dia: r[1], w: r[2], n: r[3], p, b: boxOf([p]) }; }),
+      gullies: d.gullies, holes: d.holes, ends: d.ends, devices: d.devices, kinds: d.kinds }),
+    lots: d => { const mk = (r, strata) => { const ps = polys(r[5]); return { addr: r[0], lot: r[1], plan: r[2], area: r[3], ten: d.tenure[r[4]], ps, b: boxOf(ps.flat()), strata }; };
+      return { lots: d.lots.map(r => mk(r, false)), strata: d.strata.map(r => mk(r, true)), eas: d.eas.map(r => { const ps = polys(r[1]); return { lp: r[0], ps, b: boxOf(ps.flat()) }; }) }; },
+    zones: d => ({ codes: d.codes, zones: d.zones.map(r => { const ps = polys(r[1]), c = d.codes[r[0]]; return { k: r[0], name: c[2] || c[1], colour: zoneColour(c[0], c[2] || c[1]), ps, b: boxOf(ps.flat()) }; }) }),
+    overlays: d => ({ polys: d.polys.map(r => { const ps = polys(r[1]), [group, what] = d.kinds[r[0]], lvl = (what.match(/area (\w+)$/) || [])[1];
+      return { group, what, note: r[2], lvl, colour: group === "fpa" ? FPA_COLOUR[lvl] || "#3f7de0" : group === "over" ? "#18a8e0" : CHAR_COLOUR[what] || "#a0522d", ps, b: boxOf(ps.flat()) }; }) }),
+    power: d => ({ lines: d.lines.map(f => { const p = line(f); return { p, b: boxOf([p]) }; }), subs: d.subs.map(r => { const ps = polys([r])[0]; return { ps, b: boxOf(ps) }; }),
+      eas: d.eas.map(r => { const ps = polys([r])[0]; return { ps, b: boxOf(ps) }; }) }),
+  };
+  // a grid of 64 m squares over the lots, for finding the one you stand on
+  const gridOf = items => { const G = new Map(); items.forEach((q, i) => { for (let a = Math.floor(q.b[0] / 64); a <= Math.floor(q.b[2] / 64); a++) for (let c = Math.floor(q.b[1] / 64); c <= Math.floor(q.b[3] / 64); c++) { const k = a * 4096 + c; let l = G.get(k); if (!l) G.set(k, l = []); l.push(i); } }); return G; };
+  const hits = (x, z, items, G) => { const out = []; for (const i of (G ? G.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) || [] : items.keys())) { const q = items[i]; if (x >= q.b[0] && x <= q.b[2] && z >= q.b[1] && z <= q.b[3] && inPolys(x, z, q.ps)) out.push(q); } return out; };
+  const inRing = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const zi = p[i + 1], zj = p[j + 1]; if ((zi > z) !== (zj > z) && x < (p[j] - p[i]) * (z - zi) / (zj - zi) + p[i]) c = !c; } return c; };
+  const inPolys = (x, z, ps) => { for (const poly of ps) { const rs = Array.isArray(poly) ? poly : [poly]; if (rs[0] instanceof Float64Array ? inRing(x, z, rs[0]) && !rs.slice(1).some(h => inRing(x, z, h)) : false) return true; } return false; };
+  const grids = {};
+  const pathOf = ps => { const P = new Path2D(); for (const poly of ps) for (const r of (Array.isArray(poly) ? poly : [poly])) { P.moveTo(r[0], r[1]); for (let j = 2; j < r.length; j += 2) P.lineTo(r[j], r[j + 1]); P.closePath(); } return P; };
+
+  // ---- shapes ----
+  const ribbon = (out, p, hw, up, piece) => { const n = p.length >> 1;
+    for (let i = 0; i + 1 < n; i++) { let ax = p[i * 2], az = p[i * 2 + 1], bx = p[i * 2 + 2], bz = p[i * 2 + 3]; const len = Math.hypot(bx - ax, bz - az); if (len < 0.02) continue;
+      const ux = (bx - ax) / len, uz = (bz - az) / len, ext = Math.min(hw * 0.6, len * 0.4); if (i > 0) { ax -= ux * ext; az -= uz * ext; } if (i + 2 < n) { bx += ux * ext; bz += uz * ext; }
+      const nx = -uz * hw, nz = ux * hw, steps = Math.max(1, Math.ceil(len / piece)); let lx = ax - nx, lz = az - nz, rx = ax + nx, rz = az + nz, ly = ground(lx, lz) + up, ry = ground(rx, rz) + up;
+      for (let s = 1; s <= steps; s++) { const t = s / steps, cx = ax + (bx - ax) * t, cz = az + (bz - az) * t, Lx = cx - nx, Lz = cz - nz, Rx = cx + nx, Rz = cz + nz, Ly = ground(Lx, Lz) + up, Ry = ground(Rx, Rz) + up;
+        out.push(lx, ly, lz, rx, ry, rz, Rx, Ry, Rz, lx, ly, lz, Rx, Ry, Rz, Lx, Ly, Lz); lx = Lx; lz = Lz; ly = Ly; rx = Rx; rz = Rz; ry = Ry; } } };
+  const ring = (out, p, hw, up, piece) => { const q = new Float64Array(p.length + 2); q.set(p); q[p.length] = p[0]; q[p.length + 1] = p[1]; ribbon(out, q, hw, up, piece); };
+  const wire = (out, p, hw, h, piece) => { for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.02) continue;
+    const nx = -(bz - az) / len * hw, nz = (bx - ax) / len * hw, steps = Math.max(1, Math.ceil(len / piece)); let px = ax, pz = az, py = ground(ax, az) + h;
+    for (let s = 1; s <= steps; s++) { const t = s / steps, cx = ax + (bx - ax) * t, cz = az + (bz - az) * t, cy = ground(cx, cz) + h; out.push(px - nx, py, pz - nz, px + nx, py, pz + nz, cx + nx, cy, cz + nz, px - nx, py, pz - nz, cx + nx, cy, cz + nz, cx - nx, cy, cz - nz); px = cx; pz = cz; py = cy; } } };
+  const SIDES = { disc: 10, square: 4, tri: 3 };
+  const marker = (out, x, z, r, up, shape) => { const y = ground(x, z) + up, n = SIDES[shape], a0 = shape === "square" ? Math.PI / 4 : shape === "tri" ? Math.PI : 0;
+    for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2, b = a0 + (i + 1) / n * Math.PI * 2; out.push(x, y, z, x + Math.sin(a) * r, y, z + Math.cos(a) * r, x + Math.sin(b) * r, y, z + Math.cos(b) * r); } };
+  const post = (out, x, z, w, h) => { const y0 = ground(x, z), y1 = y0 + h, c = [[-w, -w], [w, -w], [w, w], [-w, w]];
+    for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; out.push(x + ax, y0, z + az, x + bx, y0, z + bz, x + bx, y1, z + bz, x + ax, y0, z + az, x + bx, y1, z + bz, x + ax, y1, z + az); } };
+  const pipeHalf = q => { const d = Math.max(q.dia, q.w); return d >= 900 ? 0.6 : d >= 450 ? 0.45 : d >= 300 ? 0.34 : d >= 150 ? 0.24 : 0.16; };
+
+  // ---- what's drawn: units, each made inside one frame. `sig` is the window and band it was made for ----
+  const units = new Map(), stat = { points: 0, worst: 0, made: 0, by: {} };
+  const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
+  const put = (key, sig, parts) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; const ok = parts.filter(p => p.positions.length); let n = 0; for (const p of ok) n += p.positions.length / 3;
+    if (ok.length) { u.parts = m.addParts(ok); u.n = n; stat.points += n; } stat.made++; };
+  const flat = (hex, arr, more) => ({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more });
+  const near = (q, W) => q.b[2] >= W.x0 && q.b[0] <= W.x1 && q.b[3] >= W.z0 && q.b[1] <= W.z1;
+  const CHUNK = { storm: 300, lots: 150 };
+  // the lots, units (close up only) and easements in the window, as [which, lot]: made 150 at a time
+  const lotsNear = (W, B) => { if (W.lots?.k === B.k) return W.lots.list; const L = data.lots, list = [];
+    for (const q of L.lots) if (near(q, W)) list.push([0, q]); if (B.points) for (const q of L.strata) if (near(q, W)) list.push([1, q]); for (const q of L.eas) if (near(q, W)) list.push([2, q]);
+    W.lots = { k: B.k, list }; return list; };
+  const makers = {
+    storm: (i, W, B) => { const S = data.storm, k = B.k, up = 0.34 * k, piece = 6 * k, A = [], Bp = [], C = [], D = [], P1 = [], P2 = [], P3 = [];
+      const pipes = S.pipes.filter(q => near(q, W)).slice(i * CHUNK.storm, (i + 1) * CHUNK.storm);
+      for (const q of pipes) ribbon(q.kind === 0 ? A : Bp, q.p, pipeHalf(q) * (q.kind === 0 ? 1 : 0.75) * k, up + (q.kind === 0 ? 0.04 : 0) * k, piece);
+      if (i === 0) { for (const q of S.culverts) if (near(q, W)) ribbon(C, q.p, Math.max(0.45, Math.max(q.dia, q.w) / 1600) * k, up + 0.06 * k, piece);
+        for (const q of S.drains) if (near(q, W)) ribbon(D, q.p, 0.7 * k, up - 0.02 * k, piece);
+        if (B.points) { const g = S.gullies; for (let j = 0; j < g.length; j += 4) { const x = g[j] * UNIT, z = g[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) marker(P1, x, z, 0.42 * k, up + 0.1 * k, "square"); }
+          const h = S.holes; for (let j = 0; j < h.length; j += 5) { const x = h[j] * UNIT, z = h[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) marker(P2, x, z, 0.55 * k, up + 0.12 * k, "disc"); }
+          const e = S.ends; for (let j = 0; j < e.length; j += 3) { const x = e[j] * UNIT, z = e[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) marker(P3, x, z, 0.75 * k, up + 0.12 * k, "tri"); }
+          for (const d of S.devices) { const x = d[0] * UNIT, z = d[1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) post(P3, x, z, 0.5, 6); } } }
+      return [flat("#22b563", A), flat("#9be7b5", Bp), flat("#0f7a3e", C), flat("#4fd1c5", D), flat("#d9fbe4", P1), flat("#0b6e37", P2), flat("#0b4d2a", P3, { doubleSide: true })]; },
+    lots: (i, W, B) => { const k = B.k, up = 0.3 * k, piece = 8 * k, out = [[], [], []], hw = [0.09, 0.05, 0.08];
+      for (const [t, q] of lotsNear(W, B).slice(i * CHUNK.lots, (i + 1) * CHUNK.lots)) for (const poly of q.ps) ring(out[t], poly[0], hw[t] * k, up + t * 0.01 * k, piece);
+      return [flat("#ffd84a", out[0]), flat("#fff2b0", out[1]), flat("#ff8a1c", out[2])]; },
+    power: (i, W, B) => { const k = B.k, A = [], Wr = []; for (const q of data.power.lines) if (near(q, W)) { ribbon(A, q.p, 0.8 * k, 0.36 * k, 10 * k); if (B.points) wire(Wr, q.p, 0.25, 24, 20); }
+      for (const q of data.power.subs) if (near(q, W)) for (const r of q.ps) ring(A, r, 0.5 * k, 0.37 * k, 10 * k);
+      return [flat("#ff9d1c", A), flat("#ffb347", Wr, { doubleSide: true })]; },
+    // the areas: painted in one frame, laid over the ground in the next (undefined: not done yet, come back next frame)
+    drape: (i, W, B, sig) => { if (W.painted === sig) return lay(W, B);
+      const legend = new Map();
+      const cv = document.createElement("canvas"); cv.width = cv.height = PX; const g = cv.getContext("2d"), s = PX / (W.x1 - W.x0);
+      // (each area's outline is made once, in metres, and drawn through the window's scale: far quicker than tracing it every time)
+      g.setTransform(s, 0, 0, s, -W.x0 * s, -W.z0 * s);
+      const paint = (items, colour, alpha, line, name) => { for (const q of items) { if (!near(q, W)) continue; const c = colour(q); q.path ||= pathOf(q.ps); g.globalAlpha = alpha; g.fillStyle = c; g.fill(q.path, "evenodd");
+        if (line) { g.globalAlpha = Math.min(1, alpha + 0.35); g.lineWidth = line / s; g.strokeStyle = c; g.stroke(q.path); }
+        const nm = name(q); if (nm) { const l = legend.get(nm) || { c, a: 0 }; l.a += (Math.min(q.b[2], W.x1) - Math.max(q.b[0], W.x0)) * (Math.min(q.b[3], W.z1) - Math.max(q.b[1], W.z0)); legend.set(nm, l); } } };
+      if (on.has("zone") && data.zones) paint(data.zones.zones, q => q.colour, 0.62, 1.5, q => q.name);
+      const ov = data.overlays?.polys || [];
+      if (on.has("fpa")) paint(ov.filter(q => q.group === "fpa").sort((a, b) => String(b.lvl).localeCompare(String(a.lvl))), q => q.colour, 0.42, 1.5, q => q.what.replace("Creek/waterway", "Creek"));
+      if (on.has("over")) paint(ov.filter(q => q.group === "over"), q => q.colour, 0.45, 2, q => q.what);
+      if (on.has("char")) paint(ov.filter(q => q.group === "char"), q => q.colour, 0.42, 2.5, q => q.what);
+      if (on.has("power") && data.power) { paint(data.power.eas, () => "#ff9d1c", 0.3, 2, () => "High voltage easement"); paint(data.power.subs, () => "#ff9d1c", 0.6, 2, () => "Substation"); }
+      W.legend = [...legend].sort((a, b) => b[1].a - a[1].a).slice(0, 6).map(([n, l]) => [n, l.c]);
+      if (!legend.size) return [];
+      W.cv = cv; W.painted = sig; return undefined; },
+  };
+  const lay = (W, B) => { const cv = W.cv;
+      // the picture over the ground: a grid that follows it, a little over it (more from higher up), lit by nothing so its colours are true
+      const n = GRID, step = (W.x1 - W.x0) / n, up = 0.05 + 0.2 * B.k, P = new Float32Array((n + 1) * (n + 1) * 3), U = new Float32Array((n + 1) * (n + 1) * 2), I = new Uint32Array(n * n * 6);
+      for (let a = 0, v = 0; a <= n; a++) for (let b = 0; b <= n; b++, v++) { const x = W.x0 + b * step, z = W.z0 + a * step; P[v * 3] = x; P[v * 3 + 1] = ground(x, z) + up; P[v * 3 + 2] = z; U[v * 2] = b / n; U[v * 2 + 1] = 1 - a / n; }
+      for (let a = 0, t = 0; a < n; a++) for (let b = 0; b < n; b++) { const v = a * (n + 1) + b; I.set([v, v + n + 1, v + 1, v + 1, v + n + 1, v + n + 2], t); t += 6; }
+      W.cv = null; W.painted = null; return [{ positions: P, uvs: U, indices: I, map: cv, color: [1, 1, 1], unlit: true, doubleSide: true, opacity: 0.999, matrix: I4 }]; };
+
+  // ---- where you are, and what that asks for ----
+  const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
+    const h = Math.max(0, c.y - ground(c.x, c.z)); let fx = foot ? (car?.x ?? F.pos.x) : c.x, fz = foot ? (car?.z ?? F.pos.z) : c.z, aimed = false;
+    if (!foot && c.pitch < -0.05) { const cp = Math.cos(c.pitch), dx = -Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = -Math.cos(c.yaw) * cp, far = Math.min(6000, 3 * h + 400);
+      for (let d = 0, st = 2; d < far; d += st, st = Math.max(2, d * 0.04)) { const x = c.x + dx * d, z = c.z + dz * d; if (c.y + dy * d <= ground(x, z)) { fx = x; fz = z; aimed = true; break; } } }
+    return { h, fx, fz, foot, aimed }; };
+  const pickBand = h => { if (band) { const i = BANDS.indexOf(band), lo = i ? BANDS[i - 1].below * 0.88 : -1, hi = band.below * 1.12; if (h >= lo && h < hi) return band; } return BANDS.find(b => h < b.below); };
+  let W = null, wanted = new Map();
+  const windowAt = (B, V) => { const S = B.S, q = S / 4, cl = v => Math.max(-HALF - S / 4, Math.min(HALF + S / 4, Math.round(v / q) * q)), cx = cl(V.fx), cz = cl(V.fz);
+    return { x0: cx - S / 2, x1: cx + S / 2, z0: cz - S / 2, z1: cz + S / 2, key: `${S}:${cx}:${cz}` }; };
+  const frame = () => { if (dead) return; const now = performance.now();
+    if (!on.size && !info) { if (units.size) clear(); return; }
+    if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) return;  // not while there's a fight or a race on
+    const V = view(), B = band = pickBand(V.h);
+    if (now - stamp > 200) { stamp = now; const Wn = windowAt(B, V); if (!W || W.key !== Wn.key) W = Wn; wanted = new Map(); const sig = W.key + ":" + B.k;
+      for (const L of LAYERS) if (on.has(L.id)) for (const f of L.files) need(f);
+      if (on.has("storm") && data.storm) { const n = Math.max(1, Math.ceil(data.storm.pipes.filter(q => near(q, W)).length / CHUNK.storm)); for (let i = 0; i < n; i++) wanted.set("storm:" + i, sig); }
+      if (on.has("lots") && data.lots) { const n = Math.max(1, Math.ceil(lotsNear(W, B).length / CHUNK.lots)); for (let i = 0; i < n; i++) wanted.set("lots:" + i, sig); }
+      if (on.has("power") && data.power) wanted.set("power:0", sig);
+      const fills = FILLS.filter(id => on.has(id)); if (fills.length) wanted.set("drape:0", sig + ":" + fills.join(",") + ":" + Object.keys(data).join(","));
+      for (const [key, u] of units) if (!wanted.has(key)) { drop(u); units.delete(key); }
+      if (info) for (const f of ["lots", "zones", "overlays"]) need(f); }
+    // make, or make again, one unit a frame: never a long stall
+    for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { const [what, i] = key.split(":"); const t0 = performance.now(), made = makers[what](+i, W, B, sig);
+      if (made) put(key, sig, made); const ms = performance.now() - t0; stat.worst = Math.max(stat.worst, ms); stat.by[what] = Math.max(stat.by[what] || 0, Math.round(ms)); if (what === "drape") legendDraw(); break; }
+    if (info && now - lastInfo > 500) { lastInfo = now; describe(V); } };
+  const clear = () => { for (const u of units.values()) drop(u); units.clear(); wanted = new Map(); W = null; };
+
+  // ---- What's here: the lot, its zone and overlays, and the nearest stormwater, at where you stand (or the middle of the screen) ----
+  const dist = d => d < 10 ? d.toFixed(1) + " m" : Math.round(d) + " m";
+  const metres = cm => (cm / 100).toFixed(2) + " m";
+  const alongLine = (p, x, z) => { let best = Infinity; for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2)); best = Math.min(best, Math.hypot(x - p[i] - ux * k, z - p[i + 1] - uz * k)); } return best; };
+  const li = (colour, text, right = "") => `<li><i style="background:${colour}"></i><span>${esc(text)}</span><b>${esc(right)}</b></li>`;
+  const pipeWords = q => { const S = data.storm, size = q.w && q.dia ? `${q.n > 1 ? q.n + " x " : ""}${q.w} x ${q.dia} mm` : q.dia ? `${q.n > 1 ? q.n + " x " : ""}${q.dia} mm` : "";
+    const inv = q.us != null && q.ds != null ? `invert ${metres(q.us)} to ${metres(q.ds)}` : q.us != null ? `invert ${metres(q.us)}` : q.ds != null ? `invert ${metres(q.ds)}` : "";
+    return [[size, q.mat, S.kinds.pipe[q.kind]].filter(Boolean).join(" "), q.own === 2 ? "private" : "", q.depth != null ? `about ${metres(q.depth)} deep` : "", inv].filter(Boolean).join(", "); };
+  const describe = V => { const x = V.fx, z = V.fz, rows = [];
+    const where = V.foot ? "you" : V.aimed ? "the +" : "the ground below you";
+    if (data.lots) { grids.lots ||= gridOf(data.lots.lots); grids.strata ||= gridOf(data.lots.strata); grids.eas ||= gridOf(data.lots.eas);
+      const lot = hits(x, z, data.lots.lots, grids.lots)[0], st = hits(x, z, data.lots.strata, grids.strata), ea = hits(x, z, data.lots.eas, grids.eas);
+      if (lot) rows.push(li("#ffd84a", `${lot.addr ? lot.addr + ": " : ""}Lot ${lot.lot} on ${lot.plan}`, lot.area ? lot.area.toLocaleString("en-AU") + " m²" : ""));
+      if (st.length) { const s = st[0]; rows.push(li("#fff2b0", st.length > 1 ? `${st.length} units here (${s.plan})` : `${s.addr ? s.addr + ": " : ""}Lot ${s.lot} on ${s.plan} (a unit)`, s.area ? s.area.toLocaleString("en-AU") + " m²" : "")); }
+      if (!lot && !st.length) { let nb = null; for (const q of data.lots.lots) { if (q.b[0] > x + 25 || q.b[2] < x - 25 || q.b[1] > z + 25 || q.b[3] < z - 25) continue; for (const poly of q.ps) { const r = poly[0], d = alongLine(Float64Array.from([...r, r[0], r[1]]), x, z); if (d <= 25 && (!nb || d < nb.d)) nb = { q, d }; } }
+        rows.push(li("#888888", "Road or footpath: no lot here"));
+        if (nb) rows.push(li("#ffd84a", `Nearest: ${nb.q.addr ? nb.q.addr + ", " : ""}Lot ${nb.q.lot} on ${nb.q.plan}${nb.q.area ? ", " + nb.q.area.toLocaleString("en-AU") + " m²" : ""}`, dist(nb.d))); }
+      for (const e of ea.slice(0, 2)) rows.push(li("#ff8a1c", `Easement ${e.lp}`)); }
+    if (data.zones) { const zn = hits(x, z, data.zones.zones)[0]; if (zn) rows.push(li(zn.colour, `Zone: ${zn.name}`)); }
+    if (data.overlays) for (const o of hits(x, z, data.overlays.polys).sort((a, b) => a.group.localeCompare(b.group))) rows.push(li(o.colour, o.what.replace("Creek/waterway", "Creek") + (o.note ? ` (${o.note})` : "")));
+    if (data.storm && (on.has("storm") || info)) { const S = data.storm, R = V.foot ? 40 : Math.max(40, Math.min(200, V.h * 0.35)); let best = null, bestC = null;
+      for (const q of S.pipes) { if (q.b[0] > x + R || q.b[2] < x - R || q.b[1] > z + R || q.b[3] < z - R) continue; const d = alongLine(q.p, x, z); if (d > R) continue;
+        if (!best || d < best.d) best = { q, d }; if (q.kind === 0 && q.own !== 2 && (!bestC || d < bestC.d)) bestC = { q, d }; }
+      for (const b of [bestC, best !== bestC && best?.q !== bestC?.q ? best : null]) if (b) rows.push(li(b.q.kind === 0 ? "#22b563" : "#9be7b5", pipeWords(b.q).replace(/^./, c => c.toUpperCase()), dist(b.d)));
+      let g = null; const G = S.gullies; for (let j = 0; j < G.length; j += 4) { const d = Math.hypot(G[j] * UNIT - x, G[j + 1] * UNIT - z); if (d <= R && (!g || d < g.d)) g = { d, k: G[j + 2], depth: G[j + 3] }; }
+      if (g) rows.push(li("#d9fbe4", [S.kinds.gully[g.k].replace(/^./, c => c.toUpperCase()), g.depth ? metres(g.depth) + " deep" : ""].filter(Boolean).join(", "), dist(g.d)));
+      let h = null; const H = S.holes; for (let j = 0; j < H.length; j += 5) { const d = Math.hypot(H[j] * UNIT - x, H[j + 1] * UNIT - z); if (d <= R && (!h || d < h.d)) h = { d, depth: H[j + 2], il: H[j + 3] }; }
+      if (h) rows.push(li("#0b6e37", ["Stormwater manhole", h.depth ? metres(h.depth) + " deep" : "", h.il != null ? "invert " + metres(h.il) : ""].filter(Boolean).join(", "), dist(h.d))); }
+    if (data.power && on.has("power")) { let d = Infinity; for (const q of data.power.lines) d = Math.min(d, alongLine(q.p, x, z)); if (d < 300) rows.push(li("#ff9d1c", "High voltage power line", dist(d))); }
+    const loadingNow = Object.values(loading).some(Boolean);
+    const html = rows.length ? `<p class="bs-svc-h">At ${esc(where)}</p><ul>${rows.slice(0, ctx.touch ? 6 : 9).join("")}</ul>` : `<p class="bs-svc-h">${loadingNow ? "Loading…" : "Nothing recorded at " + esc(where) + "."}</p>`;
+    if (html !== describe.last) { describe.last = html; card.querySelector("[data-svc-here]").innerHTML = html; }
+    cross.hidden = !(info && !V.foot && V.aimed); };
+
+  // ---- the list, and the card under the top buttons ----
+  const date = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
+  const asAt = { fpa: "creek_flood", over: "overland", storm: "storm_pipes", lots: "lots", zone: "zones", char: "character_house", power: "hv_lines" };
+  const cross = document.createElement("i"); cross.className = "bs-svc-x"; cross.hidden = true; cross.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(cross);
+  const note = card.querySelector(":scope > p"), oldNote = note?.textContent;
+  if (note) note.textContent = "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.";
+  let legendBox = card.querySelector("[data-svc-legend]"); if (!legendBox) { legendBox = document.createElement("ul"); legendBox.dataset.svcLegend = ""; card.insertBefore(legendBox, card.firstChild); }
+  const legendDraw = () => { const rows = W?.legend || []; legendBox.hidden = !rows.length || info; const html = rows.map(([n, c]) => li(c, n)).join(""); if (legendBox.innerHTML !== html) legendBox.innerHTML = html; };
+  const draw = () => { const fl = flood?.state?.() || "";
+    list.innerHTML = `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation"}</small></button>`
+      + LAYERS.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`
+      + `<p><b>Never dig or design from this.</b> A guide only, from Brisbane City Council's open data (CC BY 4.0), and not endorsed by the council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry, and check the <a href="https://cityplan.brisbane.qld.gov.au/" target="_blank" rel="noopener">City Plan</a>.</p>`
+      + `<p>Water and sewer belong to Urban Utilities and street power lines to Energex: neither is open data.</p>`; };
+  const showCard = () => { card.hidden = !on.size && !info; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
+    legendDraw(); ctx.btn.setAttribute("aria-pressed", String(on.size > 0 || info)); };
+  list.onclick = e => { const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
+    if (id === "flood") { flood?.open?.(); return; }
+    if (id === "here") { info = !info; if (info) for (const f of ["lots", "zones", "overlays", "storm"]) need(f); }
+    else if (on.has(id)) on.delete(id); else on.add(id);
+    stamp = 0; lastInfo = 0; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
+  draw(); showCard();
+
+  return {
+    frame,
+    redraw: draw,  // (the flood's name in the list, when one is turned on or off)
+    // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
+    swapped: () => { for (const u of units.values()) u.sig = null; },
+    active: () => on.size > 0 || info,
+    dispose: () => { dead = true; clear(); cross.remove(); legendBox.remove(); if (note && oldNote != null) note.textContent = oldNote; list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    state: () => ({ on: [...on], info, band: band?.k, window: W?.key, loaded: Object.keys(data), units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, ...stat, worst: Math.round(stat.worst) }),
+  };
+}

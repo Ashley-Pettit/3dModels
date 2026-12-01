@@ -9319,7 +9319,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyV" && !e.ctrlKey && !e.metaKey && BS.town?.car?.powerKey?.("V")) { e.preventDefault(); return; }  // a passenger's Jump or Spin
         if (e.code === "KeyB" && !e.ctrlKey && !e.metaKey && !e.repeat) BS.town?.car?.powerKey?.("B");  // a passenger's Boost: held, like Boost (so on into the held keys)  // a passenger's Power up and Jump or Spin
         if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && BS.town?.car?.grip?.()) { e.preventDefault(); return; }  // the possum's Grip
-        if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: "bsTownFlood" }[e.code]);
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: $("bsTownFlood").hidden && $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
         F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
@@ -9917,6 +9917,9 @@ const handle = async (m, post) => {
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
       // before the list opens, and a banner says the same while a flood is showing (Ash asked for both).
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
+      // the Council menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"): the
+      // services button, called Council and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
+      services: "council/", svcMod: "council.mjs?v=1", svcAll: true, svcText: "Council", svcLabel: "Council: flood, stormwater, lots, zoning, heritage and power (L)", floodInMenu: true,
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=47", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -11904,7 +11907,7 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          fb.hidden = cfg.place === "logan" && !isAsh(); fb.setAttribute("aria-pressed", "false"); openFloods(false);
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu; fb.setAttribute("aria-pressed", "false"); openFloods(false);  // (Moorooka: Flood is in the Council menu)
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = () => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -11959,7 +11962,8 @@ const handle = async (m, post) => {
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
-        if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); }); } catch (e) { console.warn("Town model: the services couldn't start", e); }
+        if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
+          m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null); } catch (e) { console.warn("Town model: the services couldn't start", e); }
         setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
@@ -27215,19 +27219,22 @@ const handle = async (m, post) => {
   // says where each layer comes from): this is only the button. services.mjs there is fetched the first time the button is pressed
   // and nothing before then, so Explore opens exactly as it did. It adds no touch or pointer listener to the view or the sticks (the
   // one here is passive, and only closes the list). For Ash only for now, as Logan's floods are, until he says otherwise. ----
-  function townServices(T, m, F, ground, cfg, closeOthers) {
+  function townServices(T, m, F, ground, cfg, closeOthers, flood) {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     let lib = null, loading = null, dead = false;
-    const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
-    const start = () => loading ||= import(new URL("services.mjs?v=2", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches }))
+    // (Moorooka's Council menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
+    const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
+    if (cfg.svcText) { btn.textContent = cfg.svcText; btn.className = "bs-fly-x bs-town-flood"; btn.setAttribute("aria-label", cfg.svcLabel || cfg.svcText); btn.title = cfg.svcLabel || cfg.svcText; btn.dataset.key = "L"; }
+    const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); try { lib?.redraw?.(); } catch {} (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
+    const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=2", base))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
-    btn.hidden = !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
+    btn.hidden = !cfg.svcAll && !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
     btn.onclick = async () => { if (!list.hidden) { open(false); return; }
       if (!lib) { btn.classList.add("busy");
-        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast("The services couldn't load. Check your connection and try again."); return; }
+        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast(cfg.svcText ? "The council's maps couldn't load. Check your connection and try again." : "The services couldn't load. Check your connection and try again."); return; }
         finally { btn.classList.remove("busy"); } }
       if (!dead && lib) open(true); };
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
@@ -27236,6 +27243,7 @@ const handle = async (m, post) => {
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
       esc: () => { if (list.hidden) return false; open(false); btn.focus({ preventScroll: true }); return true; },
       dispose: () => { dead = true; document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true;
+        if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
   }
 
