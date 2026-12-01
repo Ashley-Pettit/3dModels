@@ -1,0 +1,147 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "60 Ruttle Lane, Inverloch VIC 3996",
+    "parcelPFI": "5306486",
+    "addressPFI": "54446610",
+    "observation": "microsoft-311223133-45724144ebcfc9a3",
+    "directionalSide": "inverloch-road-172a5cd1f718648c1a25-left",
+    "licence": "CDLA-Permissive-2.0",
+    "captureDate": "2026-01-27",
+    "aerialScene": 6072300,
+    "aerialNativeResolutionM": 0.34,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&outSR=4326&geometryType=esriGeometryPoint&where=SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CMinMapLevel%2CDrawOrder%2CReleaseName&returnGeometry=false&geometry=145.69572706%2C-38.62343253",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69572706,-38.62343253&level=20",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "historicalReferenceCatalogue": "https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/ArcGIS/rest/services/Aerial_Imagery_viewable/FeatureServer/0/query?f=json&where=1%3D1&geometry=145.69572706%2C-38.62343253&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CWMS_NAME%2CYEAR%2CBEGIN_DATE&returnGeometry=false",
+    "osmWaysPreserved": [
+      1115963577,
+      1115963591
+    ],
+    "offsetFromMicrosoftM": [
+      3.42,
+      0.48
+    ],
+    "fitMetrics": {
+      "licensedAreaM2": 257.653,
+      "roofAreaM2": 257.677,
+      "wallAreaM2": 182.693,
+      "roofOverlapWithHistoricUnregisteredM2": 180.841,
+      "titleDistanceM": 94.223,
+      "footwayEndBeforeRoofInteriorDepthM": 3.6,
+      "footwayEndCorrectedRoofInteriorDepthM": 0.822,
+      "footwayEndFromWallM": 1.728,
+      "footwaySurfaceFromWallM": 0.828,
+      "drivewaySurfaceFromRoofM": 9.978,
+      "nearestOtherRoofM": 34.772,
+      "nearestHouseM": 34.731,
+      "nearestTreeM": 17.962
+    },
+    "masks": []
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6956499379833,
+              -38.62352608717583
+            ],
+            [
+              145.6957860083357,
+              -38.62353383251994
+            ],
+            [
+              145.6958041806331,
+              -38.62333896967553
+            ],
+            [
+              145.695668110971,
+              -38.62333121690938
+            ],
+            [
+              145.6956499379833,
+              -38.62352608717583
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "licensed original eaves",
+        "source": "microsoft-311223133-45724144ebcfc9a3",
+        "licence": "CDLA-Permissive-2.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695707392,
+              -38.623335542
+            ],
+            [
+              145.695843472,
+              -38.623343295
+            ],
+            [
+              145.695825425,
+              -38.623538172
+            ],
+            [
+              145.695689344,
+              -38.623530419
+            ],
+            [
+              145.695707392,
+              -38.623335542
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "registered eaves"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695736185,
+              -38.623341698
+            ],
+            [
+              145.695837329,
+              -38.623347461
+            ],
+            [
+              145.695820113,
+              -38.623533354
+            ],
+            [
+              145.695718969,
+              -38.623527591
+            ],
+            [
+              145.695736185,
+              -38.623341698
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "approximate enclosed walls"
+      }
+    }
+  ]
+}

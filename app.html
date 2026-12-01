@@ -11533,6 +11533,7 @@ const handle = async (m, post) => {
           if (m.addParts) invToorakRoad10(T, m, BS.B.THREE);
           if (m.addParts) try { townSurfParadeBeachAccess(T, m); }
             catch (e) { console.warn("Inverloch: Surf Parade beach access couldn't be added", e); }
+          if (m.addParts) invRuttleLane60(T, m, BS.B.THREE);
           if (m.addParts) invGlendalePlace26(T, m, BS.B.THREE);
           if (m.addParts) invSomersetPlace8(T, m, BS.B.THREE);
         }
@@ -19054,6 +19055,45 @@ const handle = async (m, post) => {
       return { glassMaterial, paving: { mesh: pavingMesh, map: sheet, aggregate: regions.aggregate, tiles: regions.paving } };
     };
     return { face, front, floor, brick, metal, finish };
+  }
+
+  // 60 Ruttle Lane. Keep the mapped footway open beneath the pale west eave.
+  function invRuttleLane60(T, model, THREE) {
+    const [originX, originZ] = [-2985.926,-1516.871];
+    const [eastX, eastZ] = [0.99737214,0.07244865];
+    const [width, length] = [11.88,21.69];
+    const eaves = [[0,0],[11.88,0],[11.88,21.69],[0,21.69]];
+    const walls = [[2.55,0.5],[11.38,0.5],[11.38,21.19],[2.55,21.19]];
+    const local = ([east, south]) => [east*eastX - south*eastZ, east*eastZ + south*eastX];
+    const world = p => { const [x,z] = local(p); return [x + originX, z + originZ]; };
+    const floor = model.groundAt(...world([width/2, length/2]));
+    const vertex = (p, y) => { const [x,z] = local(p); return [x,y,z]; };
+    const positions = [], colors = [];
+    function tri(a,b,c,tint) {
+      positions.push(...a,...b,...c);
+      colors.push(tint.r,tint.g,tint.b,tint.r,tint.g,tint.b,tint.r,tint.g,tint.b);
+    }
+    function quad(a,b,c,d,tint) { tri(a,b,c,tint); tri(a,c,d,tint); }
+    const wallTint = new THREE.Color(0xb7b0a1), eaveTint = new THREE.Color(0x777c65);
+    const roofTint = new THREE.Color(0xa9ab8e);
+    const eave = 2.85, rim = eave - .12, peak = 4.24;
+    const ridgeNorth = vertex([width/2,width/2],peak);
+    const ridgeSouth = vertex([width/2,length-width/2],peak);
+    for (let i=0;i<eaves.length;i++) {
+      const j = (i+1)%eaves.length, a = eaves[i], b = eaves[j], c = walls[i], d = walls[j];
+      const foot = p => model.groundAt(...world(p)) - floor - .05;
+      quad(vertex(c,foot(c)),vertex(d,foot(d)),vertex(d,rim),vertex(c,rim),wallTint);
+      quad(vertex(a,rim),vertex(b,rim),vertex(b,eave),vertex(a,eave),eaveTint);
+      quad(vertex(a,rim),vertex(c,rim),vertex(d,rim),vertex(b,rim),eaveTint);
+    }
+    const [nw,ne,se,sw] = eaves.map(p => vertex(p,eave));
+    tri(ne,nw,ridgeNorth,roofTint);
+    tri(sw,se,ridgeSouth,roofTint);
+    quad(se,ne,ridgeNorth,ridgeSouth,roofTint);
+    quad(nw,sw,ridgeSouth,ridgeNorth,roofTint);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(originX,floor,originZ).elements,roughness:.9,doubleSide:true}]);
+    (T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false)).polygon(walls.map(world));
   }
 
   // 26 Glendale Court. Model the pale primary roof and keep the shared crossover clear.
