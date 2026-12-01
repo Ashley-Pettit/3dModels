@@ -1,0 +1,123 @@
+# Logan's Services layers
+
+What is under and over the city, laid over the Logan 3D model from published open data: water, sewer and stormwater
+drainage, the transmission lines and substations, and the petroleum pipeline licences. Ash asked for it on
+1 December 2026: "I want you to include all the things developers would want like pipes, electricity etc".
+
+Everything here is real, published data moved into the model's coordinates. Nothing is generated, guessed or filled
+in, unlike the model's parked cars and street lights. Where a source leaves something blank, or holds a placeholder,
+it is left out and the app says nothing about it.
+
+It is a guide only. It is not surveyed, it is not complete, and it is not endorsed by Logan City Council. The app
+says so for as long as a layer is showing, and points to Before You Dig Australia. Nobody should dig or design from it.
+
+## What it shows
+
+**Services** is a button in Explore Logan's top row (the pipe icon, after Flood). It lists four layers to turn on
+and off, and **What's here**.
+
+| Layer | What is in it | Source, and its date |
+| --- | --- | --- |
+| Water (blue) | 109,871 mains (2,736 km), 29,115 hydrants, 26,159 valves, 26 reservoirs, 39 pump stations | Logan City Council open data, Water Information, 30 November 2026 |
+| Sewer (red; rising mains pink) | 68,905 gravity sewers (2,588 km), 3,711 rising mains (198 km), 62,807 maintenance holes, 218 pump stations | Logan City Council open data, Sewerage Information, 30 November 2026 |
+| Stormwater (green) | 91,160 pipes and culverts (2,036 km), 6,123 surface drains, 83,259 pits, 10,084 headwalls, 303 gross pollutant traps and other devices, 497 treatment basins and swales | Logan City Council open data, LCC Stormwater Infrastructure, 24 November 2026 |
+| Power and gas (orange; pipelines yellow) | 63 transmission lines (110, 132 and 275 kV), 24 substations, 5 power stations, 3 petroleum pipeline licences | Geoscience Australia, National Electricity Infrastructure, revised 19 November 2025; Queensland Government, petroleum pipeline licences |
+
+Pipes and lines are flat ribbons laid just over the ground, wider for bigger pipes. Hydrants are pale blue discs,
+valves dark blue diamonds, sewer maintenance holes pale red discs, stormwater pits pale green squares and headwalls
+dark green triangles. Reservoirs, pump stations, treatment devices, substations and power stations are posts you
+can see from a distance. Overhead transmission lines are also drawn in the air, 24 m up (32 m for 275 kV): those
+heights are only there so the line reads as overhead, they are not the conductors' real heights.
+
+From higher up the ribbons are drawn wider so they can still be seen, in three steps. From about 900 m up only the
+trunk mains show (water and sewer mains marked Trunk or 300 mm and over, rising mains 150 mm and over, stormwater
+900 mm and over or box culverts 1.2 m wide and over, and open drains), and from about 7.5 km up only the biggest
+of those.
+
+**What's here** lists the nearest pipes to where you stand, or to the cross in the middle of the screen when
+flying: size, material, the year laid, and a sewer's invert levels. It gives the nearest of each kind, a second
+where two different pipes are close (a trunk main beside a street main), then anything else nearby.
+
+## What is left out, and why
+
+- **Street-level power lines.** Energex publishes its poles, pillars, low voltage, 11 kV and 33 kV network, but under
+  terms that allow internal, non-commercial use only and forbid redistributing it or building products from it. So
+  it is not here. The list links to the Look up and Live map instead (lookupandlive.com.au, which shows the Energex
+  network). Energex can license the data (gisdata@energyq.com.au).
+- **Telecommunications and the gas distribution network.** Not published as open data.
+- **Stormwater invert levels.** In council's data they are a mix of levels and depths (thousands are between 1.0 and
+  1.4), with nothing to say which is which.
+- **Reservoir volumes.** The source holds a placeholder (999) for all but one.
+- **Placeholders.** 0, -999 and 999 mean "not recorded" in the sources, and a few records hold something else
+  entirely (an invert level of 25185). A level is kept only if it could be one in Logan (-20 m to 400 m, and not 0),
+  a diameter only if it is over 0 and no more than 4000 mm, a pit's depth only up to 15 m. In the app a sewer's
+  level is shown only when it also sits within reach of the model's ground at that spot (no more than 4 m above it
+  or 40 m below).
+- **Removed and retired sewers** (1,041 gravity, 311 rising). Only existing and newly constructed ones are kept.
+- **Lot boundaries, zoning, easements and development applications.** Council publishes all four as open data.
+  They are not in this first version.
+
+## Licences
+
+- Most datasets on Logan City Council's open data portal state Creative Commons Attribution 3.0 Australia.
+  The Water Information, Sewerage Information and LCC Stormwater Infrastructure items are published through that
+  portal (council's own page on water and sewerage development sends people there to download them) but do not
+  state a licence on the items themselves. Worth confirming with Logan Water's asset team before this is opened
+  to everyone.
+- Geoscience Australia, National Electricity Infrastructure: © Commonwealth of Australia (Geoscience Australia),
+  Creative Commons Attribution 4.0.
+- Petroleum pipeline licences: © State of Queensland, Creative Commons Attribution 4.0.
+
+The app credits all three in Settings, under About.
+
+## Who can see it
+
+Ash only, for now, the same as Logan's floods: the button is hidden unless the player's name is Ash or Ashley
+(`townServices` in `app.html`). To open it to everyone, change `btn.hidden = !isAsh()` there to `btn.hidden = false`.
+
+## The files
+
+| File | What it is |
+| --- | --- |
+| `services.mjs` | The layers themselves: reading, drawing and What's here. Fetched the first time the button is pressed |
+| `index.json` | What there is: layers, their fields and look-up lists, which tiles exist, the dates |
+| `w/`, `s/`, `d/` | Water, sewer and stormwater in 1024 m tiles (`TX_TZ.json`, TX and TZ being x and z over 1024, rounded down), read as you move. 1,655 files, 16 MB |
+| `overview.json` | The trunk mains, thinned, for the view from high up. Read only from 900 m up |
+| `facilities.json` | Reservoirs, pump stations and stormwater devices |
+| `energy.json` | Transmission lines, substations, power stations and pipeline licences |
+
+A tile holds each layer's rows. A line's row is its fields, then its points as whole decimetres from the tile's
+corner: the first point, then steps from one to the next. A point layer is one flat list: x, z, then its fields.
+Words (materials, uses, owners) are numbers into the look-up lists in `index.json`; 0 is "not recorded".
+
+## How the app uses it
+
+`townServices` in `app.html` is only the button. It imports `services.mjs` the first time the button is pressed, so
+Explore opens exactly as it did and nothing here is fetched until someone asks.
+
+- It draws with `model.addParts`, as the GPS line does, 0.7 m over the ground. The model draws its roads and
+  driveways a little over the terrain: at 0.3 m the ribbons were hidden under the driveways.
+- It makes one small piece a frame (350 pipes, 1,200 fittings or 900 trunk mains at most), so nothing stalls. The
+  slowest piece took 17 ms in testing on a software renderer.
+- It adds no touch or pointer listener to the view or the sticks. It reads where you are once a frame. The only
+  listener is a passive one on the page that closes the list.
+- It rests during a boss fight or a race.
+- Taking a part out now also forgets it (`townModelPair` in `app.html`), so tiles laid and lifted as you move are
+  not kept, or made again when the sharper model swaps in.
+
+Test it with `node tools/sticks/two-finger.js logan <site> 0.5 services`, which turns every layer on before the
+fingers go down.
+
+## Updating the data
+
+```
+python3 tools/services/fetch.py /tmp/logan-services-raw     # about 2 minutes, 125 MB, not committed
+python3 tools/services/build.py /tmp/logan-services-raw     # writes this folder
+```
+
+`fetch.py` leaves a layer it already has alone, so delete the folder to fetch everything again. Tiles and the
+other data files are fetched with the build date on their address, so new and old never mix. If `services.mjs`
+changes, bump `services.mjs?v=` in `app.html`.
+
+Council's layer addresses could change (the open data portal names them by service). If `fetch.py` fails on one,
+look it up at https://data-logancity.opendata.arcgis.com/.
