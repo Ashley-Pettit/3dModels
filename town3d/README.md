@@ -3612,8 +3612,10 @@ style, drawn as plain grey boxes. This batch takes the biggest of those near Moo
 business front of their own), each looked at in Street View from the nearest point on its street (`svnear.py <building>...` in the
 session's scratchpad prints that point and heading for any building), and coloured in `MOO_STYLE`:
 
-- unit blocks on Beaudesert Road: 91 (beige), 216 (white, four storeys), 279 (mustard and dusty pink), with `noShop`, since the
+- unit blocks on Beaudesert Road: 91 (beige), 216 (white), 279 (mustard and dusty pink), with `noShop`, since the
   model puts its own shopfronts on any wall facing Beaudesert Road;
+- storeys as in Street View where the survey's eaves were a floor or two short (checked against the model's ground): 91 and 279
+  Beaudesert Road and 3 Gainsborough Street three, 216 Beaudesert Road four, 15 Kipling Street two;
 - unit blocks and townhouses behind it: 128 Hansen Street, 27 Wall Street (tan brick), 3 and 20 Gainsborough Street, 19 Caskey Street
   (dark roofs), 43 Dinmore Street (sage green roofs), 8 and 15 Kipling Street, 35 Homestead Street (pale yellow);
 - Moorooka State School's hall on Brier Street (pale grey iron; its lower red-brown brick is not drawn, one colour a wall);
