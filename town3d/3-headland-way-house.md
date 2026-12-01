@@ -1,0 +1,7 @@
+# 3 Headland Way
+
+The house stands on active Vicmap parcel PFI 124533467 at the Oceanic Drive corner. The Microsoft outline `microsoft-311223133-1db2b37b4b509ea7` and Overture feature `4da4d5d8-cb5d-45bd-8b69-3973ec825c6a` agree on its footprint. May 2025 Vantor and the Vicmap aerial mosaic show the main hipped roof still present. A historical LJ Hooker frontage photo identifies the darker hip roof, cream walls, tall openings and western garage. These images are appearance references. The building coordinates come from the licensed vector.
+
+The fit replaces only original and live packed house 1678. That stock shell crosses the south title edge, but it has no geometrical overlap with either neighboring licensed roof. The separate garden-side stock 1679, adjacent houses and all public roads, paths and terrain assets stay in place. The garage door is closed. The private paving follows the photographed access side and stops inside the title, 2.12 m short of the nearest native public road or path surface. The public verge and porch screens are outside the fit.
+
+[Historical frontage](https://www.aussie.com.au/property/vic/inverloch-3996/3-headland-way/) · [Property history](https://www.realestate.com.au/property/3-headland-way-inverloch-vic-3996/) · [Vicmap Parcel](https://discover.data.vic.gov.au/dataset/vicmap-property-parcel-polygon) · [Overture building release](https://docs.overturemaps.org/blog/2026/11/18/release-notes/) · [Microsoft footprint license](https://cdla.dev/permissive-2-0/)
