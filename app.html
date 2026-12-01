@@ -10227,6 +10227,93 @@ const handle = async (m, post) => {
     return { length, half, point, local, nearby };
   })();
 
+  // 25 Correa Place. The western garage has a concrete apron wholly on its title.
+  function invCorreaPlace25(T, model, THREE) {
+    const x0 = -1272.465325, z0 = -701.210837, bearing = -7.4 * Math.PI / 180;
+    const s = Math.sin(bearing), c = Math.cos(bearing);
+    const local = (u, v, y) => [c*u + s*v, y, -s*u + c*v];
+    const at = (u, v) => [x0 + c*u + s*v, z0 - s*u + c*v];
+    const walls = [[-4.69,-6.40],[5.67,-6.40],[5.67,7.40],[-.62,7.40],
+      [-.62,6.95],[-5.59,6.95],[-5.59,-1.52],[-4.69,-1.52]];
+    const eaves = [[-5.06,-6.77],[6.09,-6.77],[6.09,7.84],[-1.04,7.84],
+      [-1.04,7.36],[-5.99,7.36],[-5.99,-1.90],[-5.06,-1.90]];
+    // Meeting planes of the rear hip and the two overlapping front hips.
+    const hips = [
+      [[-5.06,-6.77,0],[-5.06,-1.9,0],[-2.478,.218,1.012],[-2.478,2.158,1.012],[.515,-.835,2.185],[.515,-1.195,2.185]],
+      [[3.162,1.812,1.148],[6.09,-.62,0],[6.09,-6.77,0],[.515,-1.195,2.185],[.515,-.835,2.185]],
+      [[6.09,-6.77,0],[-5.06,-6.77,0],[.515,-1.195,2.185]],
+      [[-2.478,2.158,1.012],[-.698,4.328,.162],[1.392,1.812,1.148],[3.162,1.812,1.148],[.515,-.835,2.185]],
+      [[-5.99,-1.9,0],[-5.99,7.36,0],[-3.175,4.545,1.346],[-3.175,.915,1.346]],
+      [[-.698,7.022,.162],[-.698,4.328,.162],[-2.478,2.158,1.012],[-2.478,.218,1.012],[-3.175,.915,1.346],[-3.175,4.545,1.346]],
+      [[-3.175,.915,1.346],[-2.478,.218,1.012],[-5.06,-1.9,0],[-5.99,-1.9,0]],
+      [[-1.04,7.36,0],[-.698,7.022,.162],[-3.175,4.545,1.346],[-5.99,7.36,0]],
+      [[2.525,2.945,1.683],[1.392,1.812,1.148],[-.698,4.328,.162],[-.698,7.022,.162],[-1.04,7.36,0],[-1.04,7.84,0],[2.525,4.275,1.683]],
+      [[6.09,7.84,0],[6.09,4.74,0],[6.09,-.62,0],[2.525,2.945,1.683],[2.525,4.275,1.683]],
+      [[3.162,1.812,1.148],[1.392,1.812,1.148],[2.525,2.945,1.683],[6.09,-.62,0]],
+      [[6.09,7.84,0],[2.525,4.275,1.683],[-1.04,7.84,0]],
+    ];
+    const occupied = walls.map(([u,v]) => at(u,v));
+    const ground = occupied.map(([x,z]) => model.groundAt(x,z));
+    const floor = model.groundAt(...at(-3.14, 7.01)) + .07;
+    const eave = 2.86, underside = 2.74;
+    const positions = [], colors = [];
+    const steel = new THREE.Color(0x848889), fascia = new THREE.Color(0x676d70);
+    const soffit = new THREE.Color(0xa4a19a), brick = new THREE.Color(0x867466);
+    const door = new THREE.Color(0xbfc0b8), doorJoint = new THREE.Color(0x999c97);
+    const entry = new THREE.Color(0x494642), windowTint = new THREE.Color(0x647577);
+    const frame = new THREE.Color(0xdad6cb);
+    const tri = (a,b,d,tint) => {
+      positions.push(...a,...b,...d);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,d,e,tint) => {
+      tri(a,b,d,tint);
+      tri(a,d,e,tint);
+    };
+    const face = (ring, tint, upper) => {
+      const points = ring.map(([u,v]) => new THREE.Vector2(u,v));
+      for (const indexes of THREE.ShapeUtils.triangulateShape(points, [])) {
+        const vectors = indexes.map(i => local(ring[i][0],ring[i][1],ring[i][2]));
+        if (upper) vectors.reverse();
+        tri(...vectors,tint);
+      }
+    };
+    for (const hip of hips) face(hip.map(([u,v,rise]) => [u,v,eave+rise]),steel,true);
+    face(eaves.map(([u,v]) => [u,v,underside]),soffit,false);
+    for (let i=0; i<eaves.length; i++) {
+      const a=eaves[i], b=eaves[(i+1)%eaves.length];
+      quad(local(...a,underside),local(...a,eave),local(...b,eave),local(...b,underside),fascia);
+    }
+    for (let i=0; i<walls.length; i++) {
+      const j=(i+1)%walls.length, bottom=Math.min(ground[i],ground[j])-floor-.09;
+      const a=walls[i], b=walls[j];
+      quad(local(...a,bottom),local(...a,underside),local(...b,underside),local(...b,bottom),brick);
+    }
+    const frontPanel = (left,right,wall,y0,y1,offset,tint) =>
+      quad(local(left,wall+offset,y0),local(right,wall+offset,y0),
+        local(right,wall+offset,y1),local(left,wall+offset,y1),tint);
+    frontPanel(-5.39,-.83,6.95,0,2.30,.012,frame);
+    frontPanel(-5.32,-.91,6.95,.025,2.23,.023,door);
+    for (const y of [.48,.94,1.40,1.86]) frontPanel(-5.32,-.91,6.95,y,y+.009,.027,doorJoint);
+    frontPanel(-.29,.93,7.40,.02,2.29,.016,entry);
+    frontPanel(-.16,.74,7.40,.12,2.12,.025,windowTint);
+    frontPanel(1.61,4.78,7.40,.75,2.25,.015,frame);
+    frontPanel(1.69,4.70,7.40,.83,2.17,.026,windowTint);
+    for (const u of [2.70,3.68]) frontPanel(u,u+.047,7.40,.83,2.17,.035,frame);
+
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(occupied);
+    const apron = [[-1274.005041,.036,-694.402440],[-1279.102230,.036,-695.064449],
+      [-1279.633578,.036,-690.973299],[-1274.536037,.036,-690.313991]];
+    const concrete = new THREE.Color(0xa7a599);
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors), doubleSide:true,
+        matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness:.90 },
+      { positions:new Float32Array([...apron[0],...apron[1],...apron[2],...apron[0],...apron[2],...apron[3]]),
+        color:[concrete.r,concrete.g,concrete.b], matrix:new THREE.Matrix4().elements, onGround:true, roughness:.97 },
+    ]);
+  }
+
   // 4 Sylvia Court uses the licensed roof fit with the pale roof seen in both aerials.
   function invSylviaHouse(T, model, THREE) {
     const walls = [[-2053.0,770.1],[-2052.7,772.4],[-2051.2,774.9],[-2041.5,769.2],
@@ -11762,6 +11849,7 @@ const handle = async (m, post) => {
         tideIn.min = m.tide.min; tideIn.max = m.tide.max; tideIn.value = m.tide.initial; tideOut.textContent = tideName(m.tide.initial);
         tideIn.oninput = () => { m.setTide(+tideIn.value); tideOut.textContent = tideName(+tideIn.value); };
 
+        if (inv && m.addParts) invCorreaPlace25(T, m, BS.B.THREE);
         // ---- Jump: a list of places. It stands you there in Explore (from Free view too); the water and the whole city show from above. First in it (Logan) is
         // "Fly to Browns Plains" (cfg.flyTo, the block drawn in detail): it flies you there, up and over, the higher and the longer
         // the further it is, and down to the view from above it. ----
