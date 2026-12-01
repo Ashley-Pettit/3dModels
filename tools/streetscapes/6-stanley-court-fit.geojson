@@ -1,0 +1,69 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "6-stanley-court",
+      "properties": {
+        "address": "6 Stanley Court, Inverloch VIC 3996",
+        "parcel_pfi": "100514497",
+        "source_observation": "microsoft-311223133-60cc25b548963d99",
+        "source_dataset": "Microsoft Global ML Building Footprints",
+        "source_license": "CDLA-Permissive-2.0",
+        "title_dataset": "Vicmap Property, CC BY 4.0",
+        "fit_scope": "translated primary roof, valid wall inset and same-title exclusion of southeast collision with retained house 3088"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.742328657,
+              -38.628050874
+            ],
+            [
+              145.742349355,
+              -38.628107223
+            ],
+            [
+              145.742320299,
+              -38.628104222
+            ],
+            [
+              145.742314738,
+              -38.62813735
+            ],
+            [
+              145.742165278,
+              -38.628170863
+            ],
+            [
+              145.742144807,
+              -38.628115147
+            ],
+            [
+              145.74216711,
+              -38.628110146
+            ],
+            [
+              145.742139371,
+              -38.628034646
+            ],
+            [
+              145.742223108,
+              -38.62801587
+            ],
+            [
+              145.742243024,
+              -38.628070075
+            ],
+            [
+              145.742328657,
+              -38.628050874
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
