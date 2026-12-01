@@ -1,0 +1,222 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "9 Cliffy Place, Inverloch VIC 3996",
+    "parcelPFI": "427527771",
+    "frozenHouseSlot": 5331,
+    "currentHouseSlot": 5329,
+    "originalProceduralSide": "inverloch-road-a005acc60d687ef05e65-right",
+    "source": {
+      "publisher": "Esri World Imagery / Vantor Vivid",
+      "scene": 6072276,
+      "date": "2025-02-23",
+      "groundResolutionM": 0.31,
+      "statedAccuracyM": 5,
+      "arcgisItem": "10df2279f9684e4a9f6a7f08febac2a9",
+      "manualVectorUse": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+      "attribution": "Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+      "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.75093382,-38.62923933&level=20"
+    },
+    "titleSource": {
+      "publisher": "State of Victoria, Vicmap Parcel",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "geographicUse": "Title alignment and clipping of the private apron"
+    },
+    "corroboration": {
+      "street": "https://www.google.com/maps/@?api=1&map_action=pano&pano=EazTF96AaOFzYiS2e_sW5g&heading=190",
+      "streetCaptureMonth": "2025-10",
+      "salePlan": "https://www.homely.com.au/homes/9-cliffy-place-inverloch-vic-3996/12329955"
+    },
+    "note": "Open vector output from manual coordinate registration in ArcGIS Online Map Viewer. These fitted rings define the procedural house and private apron. The gallery and street panorama corroborate appearance and structure roles."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "enclosed walls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.750856222,
+              -38.629154781
+            ],
+            [
+              145.750911636,
+              -38.629161357
+            ],
+            [
+              145.750909948,
+              -38.629170086
+            ],
+            [
+              145.750936179,
+              -38.629173194
+            ],
+            [
+              145.750938327,
+              -38.62916206
+            ],
+            [
+              145.750995567,
+              -38.629168843
+            ],
+            [
+              145.750984679,
+              -38.629225316
+            ],
+            [
+              145.750978891,
+              -38.629224631
+            ],
+            [
+              145.75096504,
+              -38.629296509
+            ],
+            [
+              145.750907467,
+              -38.629289681
+            ],
+            [
+              145.750897579,
+              -38.629340992
+            ],
+            [
+              145.750822055,
+              -38.629332038
+            ],
+            [
+              145.750856222,
+              -38.629154781
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "hip-roof eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.750991857,
+              -38.629230271
+            ],
+            [
+              145.751004801,
+              -38.629163105
+            ],
+            [
+              145.750938706,
+              -38.629155276
+            ],
+            [
+              145.750938247,
+              -38.629157673
+            ],
+            [
+              145.750849332,
+              -38.629147133
+            ],
+            [
+              145.750812684,
+              -38.629337298
+            ],
+            [
+              145.750904091,
+              -38.629348145
+            ],
+            [
+              145.750914002,
+              -38.629296743
+            ],
+            [
+              145.750972023,
+              -38.629303625
+            ],
+            [
+              145.750986287,
+              -38.629229604
+            ],
+            [
+              145.750991857,
+              -38.629230271
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "open rear patio roof"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.750956312,
+              -38.629297211
+            ],
+            [
+              145.750949146,
+              -38.629334353
+            ],
+            [
+              145.75090486,
+              -38.629329101
+            ],
+            [
+              145.750912015,
+              -38.62929196
+            ],
+            [
+              145.750956312,
+              -38.629297211
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "private concrete apron"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.751005203,
+              -38.629120684
+            ],
+            [
+              145.750949892,
+              -38.629114126
+            ],
+            [
+              145.75093951,
+              -38.629163204
+            ],
+            [
+              145.750995142,
+              -38.629169798
+            ],
+            [
+              145.751005203,
+              -38.629120684
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

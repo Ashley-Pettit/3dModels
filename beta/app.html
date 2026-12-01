@@ -9930,6 +9930,113 @@ const handle = async (m, post) => {
     };
   })();
   // parts with shared points (`indices`) laid out as plain triangles, point by point, for a model that can't take indices (Logan's)
+  // 9 Cliffy Place. The fitted residence keeps the front porch and rear patio open.
+  function invCliffyPlace9(T, model, THREE) {
+    const [x0, z0] = [1815.392898,-871.734801];
+    const [ux, uz] = [0.988767246,0.149463482];
+    const [vx, vz] = [-0.149463482,0.988767246];
+    const walls = [[0.72,0.75],[5.6,0.75],[5.6,1.73],[7.91,1.73],[7.91,0.48],[12.95,0.48],[12.95,6.82],[12.44,6.82],[12.44,14.89],[7.37,14.89],[7.37,20.65],[0.72,20.65]];
+    const eaves = [[13.65,7.27],[13.65,-0.27],[7.83,-0.27],[7.83,0.0],[0.0,0.0],[0.0,21.35],[8.05,21.35],[8.05,15.58],[13.16,15.58],[13.16,7.27]];
+    const hips = [
+      [[0.0,0.0,0.0],[0.0,21.35,0.0],[4.025,17.325,1.57],[4.025,4.025,1.57]],
+      [[4.025,17.325,1.57],[8.05,21.35,0.0],[8.05,15.58,0.0],[7.885,15.415,0.064],[7.885,0.785,0.064],[7.94,0.73,0.043],[7.94,0.11,0.043],[4.025,4.025,1.57]],
+      [[7.94,0.11,0.043],[7.83,0.0,0.0],[0.0,0.0,0.0],[4.025,4.025,1.57]],
+      [[8.05,21.35,0.0],[4.025,17.325,1.57],[0.0,21.35,0.0]],
+      [[7.885,0.785,0.064],[7.885,15.415,0.064],[10.44,12.86,1.061],[10.44,3.34,1.061]],
+      [[13.16,15.58,0.0],[13.16,7.27,0.0],[10.495,4.605,1.039],[10.495,3.285,1.039],[10.44,3.34,1.061],[10.44,12.86,1.061]],
+      [[7.94,0.73,0.043],[7.885,0.785,0.064],[10.44,3.34,1.061],[10.495,3.285,1.039]],
+      [[7.885,15.415,0.064],[8.05,15.58,0.0],[13.16,15.58,0.0],[10.44,12.86,1.061]],
+      [[7.83,-0.27,0.0],[7.83,0.0,0.0],[7.94,0.11,0.043],[7.94,0.73,0.043],[10.495,3.285,1.039],[10.495,4.605,1.039],[10.74,4.36,1.135],[10.74,2.64,1.135]],
+      [[13.65,7.27,0.0],[13.65,-0.27,0.0],[10.74,2.64,1.135],[10.74,4.36,1.135]],
+      [[10.74,2.64,1.135],[13.65,-0.27,0.0],[7.83,-0.27,0.0]],
+      [[10.495,4.605,1.039],[13.16,7.27,0.0],[13.65,7.27,0.0],[10.74,4.36,1.135]]
+    ];
+    const patio = [[11.7,15.33],[11.7,19.5],[7.8,19.5],[7.8,15.33]];
+    const apron = [[1828.965,-874.671],[1824.149,-875.399],[1823.245,-869.951],[1828.089,-869.219]];
+    const local = (u, v, y) => [ux*u + vx*v, y, uz*u + vz*v];
+    const world = (u, v) => [x0 + ux*u + vx*v, z0 + uz*u + vz*v];
+    const grade = (u, v) => model.groundAt(...world(u, v));
+    const floor = grade(10.60, .48) + .053, eave = 2.87, soffit = 2.73;
+    const positions = [], colors = [];
+    const tint = color => new THREE.Color(color);
+    const roof = tint(0x4a5058), edge = tint(0x44474a), underside = tint(0xa69d8e);
+    const brick = tint(0xa89176), grayCladding = tint(0x48494a), beam = tint(0x875436);
+    const glass = tint(0x354952), garage = tint(0x515255), frame = tint(0x3e3b39);
+    const garageSeam = tint(0x46484a), entry = tint(0x6d4e3e);
+    const concrete = tint(0xbdb7ac);
+
+    function triangle(a, b, c, color) {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(color.r, color.g, color.b);
+    }
+    function quad(a, b, c, d, color) {
+      triangle(a, b, c, color);
+      triangle(a, c, d, color);
+    }
+    function plane(points, color, upper) {
+      const ring = points.map(([u, v]) => new THREE.Vector2(u, v));
+      for (const indices of THREE.ShapeUtils.triangulateShape(ring, [])) {
+        const face = indices.map(i => local(...points[i]));
+        if (upper) face.reverse();
+        triangle(...face, color);
+      }
+    }
+    function lip(ring, lower, upper, color) {
+      for (const [i, a] of ring.entries()) {
+        const b = ring[(i + 1) % ring.length];
+        quad(local(...a, lower), local(...a, upper), local(...b, upper), local(...b, lower), color);
+      }
+    }
+    for (const hip of hips) plane(hip.map(([u, v, y]) => [u, v, eave + y]), roof, true);
+    plane(eaves.map(([u, v]) => [u, v, soffit]), underside, false);
+    lip(eaves, soffit, eave, edge);
+    for (const [i, a] of walls.entries()) {
+      const b = walls[(i + 1) % walls.length];
+      const foot = Math.min(grade(...a), grade(...b)) - floor - .10;
+      quad(local(...a, foot), local(...a, soffit), local(...b, soffit), local(...b, foot), brick);
+    }
+    function frontPanel(u0, u1, v, bottom, top, color) {
+      quad(local(u0, v, bottom), local(u0, v, top), local(u1, v, top), local(u1, v, bottom), color);
+    }
+    frontPanel(.78, 5.48, .732, .20, soffit, grayCladding);
+    frontPanel(1.17, 4.85, .714, .79, 2.25, frame);
+    frontPanel(1.25, 4.77, .699, .87, 2.17, glass);
+    for (const post of [2.34, 3.56]) frontPanel(post, post + .044, .687, .87, 2.17, frame);
+    frontPanel(5.88, 7.37, 1.712, .03, 2.30, entry);
+    frontPanel(6.46, 7.24, 1.698, .25, 2.08, glass);
+    frontPanel(8.15, 12.78, .463, .025, 2.24, frame);
+    frontPanel(8.23, 12.70, .450, .041, 2.17, garage);
+    for (const y of [.49, .94, 1.40, 1.85]) frontPanel(8.23, 12.70, .438, y, y + .011, garageSeam);
+
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon(walls.map(([u, v]) => world(u, v)));
+    function woodPost(u, v, top) {
+      const ring = [[u-.060,v-.060],[u+.060,v-.060],[u+.060,v+.060],[u-.060,v+.060]];
+      lip(ring, grade(u,v) - floor - .037, top, beam);
+      grid.polygon(ring.map(p => world(...p)));
+    }
+    woodPost(5.58, .39, soffit);
+    woodPost(7.71, .39, soffit);
+
+    const patioTop = 2.57, patioCeiling = 2.47;
+    const roofedPatio = patio.map(([u,v]) => [u,v-.25]);
+    plane(roofedPatio.map(p => [...p,patioTop]), roof, true);
+    plane(roofedPatio.map(p => [...p,patioCeiling]), underside, false);
+    lip(roofedPatio, patioCeiling, patioTop, edge);
+
+    const apronFaces = THREE.ShapeUtils.triangulateShape(apron.map(([x,z]) => new THREE.Vector2(x,z)), []);
+    const groundParts = [];
+    for (const indices of apronFaces) {
+      for (const i of [...indices].reverse()) groundParts.push(apron[i][0], .042, apron[i][1]);
+    }
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors), doubleSide:true,
+        matrix:new THREE.Matrix4().makeTranslation(x0, floor, z0).elements, roughness:.91 },
+      { positions:new Float32Array(groundParts), color:[concrete.r, concrete.g, concrete.b],
+        matrix:new THREE.Matrix4().elements, onGround:true, roughness:.97 },
+    ]);
+  }
+
   function townFlatParts(parts) {
     return parts.map(q => { const I = q?.indices; if (!I || !I.length) return q; const out = { ...q }; delete out.indices;
       for (const [key, n] of [["positions", 3], ["normals", 3], ["colors", 3], ["uvs", 2]]) { const src = q[key]; if (!src) continue; const dst = new Float32Array(I.length * n);
@@ -11243,6 +11350,7 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.6337246, 145.7267682], [-38.6339579, 145.7292535], [-38.6348371, 145.7287447], [-38.6342723, 145.7293649],
       [-38.6338849, 145.7295854], [-38.6329661, 145.7297324], [-38.6348155, 145.7301642]]) clearLatLon.push({ lat, lon, r: 1.5 });
     if (inv) clearLatLon.push({ lat: -38.629147, lon: 145.74456553, r: 0.16 }); // 7 Bursaria Grove: retire seeded house 4940.
+    if (inv) clearLatLon.push({ lat: -38.62923933, lon: 145.75093382, r: 0.16 }); // 9 Cliffy Place: retire the displaced generated house 5329.
     if (inv) clearLatLon.push({ lat: -38.62965597, lon: 145.75192726, r: 0.16 }); // 8 Shellback Lane: retire the seeded house at slot 5343.
     if (inv) clearLatLon.push({ lat: -38.63305886, lon: 145.74638586, r: 0.16 }); // 13 Boobialla Terrace: retire the seeded house at slot 4658.
     if (inv) clearLatLon.push({ lat: -38.63100046, lon: 145.71084344, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete house in slot 1701.
@@ -11688,6 +11796,7 @@ const handle = async (m, post) => {
           clearMapGesture();
         };
 
+        if (inv && m.addParts) invCliffyPlace9(T, m, BS.B.THREE);
         // ---- the tide (flying) ----
         const tideName = v => { const f = (v - m.tide.min) / (m.tide.max - m.tide.min); return f < 0.25 ? "Low tide" : f < 0.7 ? "Mid tide" : "High tide"; };
         tideIn.min = m.tide.min; tideIn.max = m.tide.max; tideIn.value = m.tide.initial; tideOut.textContent = tideName(m.tide.initial);
