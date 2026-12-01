@@ -3627,3 +3627,20 @@ itself), and THE WOODWORKERS on the factory's containers at 11 Baldock Street (n
 
 Looked at and left grey: 21 Ellen Street (hidden by bush in Street View), and two big buildings inside the school grounds (60 m from
 the street). The photos are with the others on Ash's PC (`Downloads\Moorooka Street View`).
+
+## Moorooka: grey boxes, part 3 (1 December 2026)
+
+Ash: "Keep improving model". The next 16 unstyled big buildings (kind 2) within 1.1 km of the shops and within 20 m of a street, from
+Street View in the same way (`svnear.py`, then a check of which building spans which part of the photo, from the camera's position):
+
+- units: 32 Hamilton Road (three storeys), 10 Bow Street (three over parking), 30 Keats Street (townhouses under terracotta, hipped),
+  27 Helles Street;
+- 18 Lyon Street: a big white Queenslander under a grey hipped roof (left a big building, kind 2, with `hip`);
+- workshops: 180 Station Road (cream iron), 44 Baldock Street, 41 Evesham Street (twin white gables and the white building beside),
+  27 Ellen Street (a sage grey shed with a stepped parapet, and the cream one next door), 15 Michlin Street (tan) and its slate blue
+  neighbour, 18 Raynham Street's big warehouse, and the Woodworkers Company's brown brick building at 11 Baldock Street;
+- taken out (`gone`): the 1,784 m2 shed at 74 Chale Street. Street View (September 2022) and the satellite show Clapham Yard's car park
+  and ballast heap there, so the model had a big grey box standing on the yard painted in part 1 of the yard work.
+
+Left grey: the two sheds at the end of Raynham Street (behind a construction fence, not clear which is which), and 114 Ellen Street
+(the camera stands right in front of it).
