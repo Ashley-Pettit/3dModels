@@ -3711,3 +3711,22 @@ site's was Awesome News's. Now each is a small isometric scene on a sky gradient
 icon-180/192/512) and `icons/` (apple-touch-icon 180, icon-192, icon-512, favicon-64, and maskable-512 with the scene at 78% for the
 safe zone). The links' `?v=` went up so phones fetch the new ones; an icon already on a home screen keeps the old picture until it is
 added again.
+
+## Moorooka: the roundabouts as they're built (2 December 2026)
+
+Ash, 2 December 2026: "Improve the roundabouts". The model drew each of Moorooka's 13 roundabouts as a green drum 0.4 m tall
+with a blob on top. Now (`townRoundabouts` and `MOO_RINGS` in app.html; `moorooka-model.js` ?v=82 leaves the old island out when
+`window.anRings` is set), from the satellite and Street View (Mayfield and Tarragindi Roads, Koala Road and Weir Street, Goodwin
+Terrace with Homestead Street and with Pampas Street, May 2024):
+
+- **The island:** a white mountable kerb, a terracotta apron for trucks' back wheels, a second kerb, and a mounded garden of low
+  shrubs, with a tree in the middle of the bigger ones.
+- **A black board with a white chevron** on the island facing each street, pointing left, the way you go round.
+- **A splitter island** down the middle of each street 7.5 m or wider (not a divided one): white kerbs, mulch and a plant or two,
+  and a Keep Left sign. The two big roundabouts (Mayfield and Tarragindi Roads, Cracknell Road) have painted lines leading in.
+- **A Give Way sign over the roundabout sign** on the left of each street coming in.
+- Goodwin Terrace and Pampas Street's ring is drawn tight (4.9 m to its middle), so its island is as big as the cars going round
+  allow (3.5 m), not the model's 1.6 m.
+
+`MOO_RINGS` is each ring's centre and radius fitted to the street list (`town.json`, the roundabout flag), and each street's
+bearing and width where it joins. The cars and the race still drive the rings as before.
