@@ -11315,6 +11315,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62965597, lon: 145.75192726, r: 0.16 }); // 8 Shellback Lane: retire the seeded house at slot 5343.
     if (inv) clearLatLon.push({ lat: -38.63305886, lon: 145.74638586, r: 0.16 }); // 13 Boobialla Terrace: retire the seeded house at slot 4658.
     if (inv) clearLatLon.push({ lat: -38.63100046, lon: 145.71084344, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete house in slot 1701.
+    if (inv) clearLatLon.push({ lat: -38.634736660, lon: 145.724137036, r: .16 }); // 3 Clerk Crescent: retire slot 385.
+    if (inv) clearLatLon.push({ lat: -38.634792962, lon: 145.724226043, r: .16 }); // 3 Clerk Crescent: hide roof-interior seed 38440.
     if (inv) clearLatLon.push({ lat: -38.63110631, lon: 145.71089225, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34800.
     if (inv) clearLatLon.push({ lat: -38.63104775, lon: 145.71098987, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34801.
     if (inv) clearLatLon.push({ lat: -38.63113784, lon: 145.71098413, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34938.
@@ -11800,6 +11802,7 @@ const handle = async (m, post) => {
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
           for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: "Faster, and the only plane with a boost", G: P, k: "plane" });
           return out; };
+        if (inv && m.addParts) invClerkCrescent3(T, m, BS.B.THREE);
         const toGold = i => { const g = goldOnes()[i]; if (!g) return; const G = g.G; T.tween = null; if (!T.walk) setMode(true);
           const s = Math.sin(G.h), c = Math.cos(G.h); let dx, dz;
           if (g.k === "car") { dx = s * 5.5; dz = c * 5.5; } else if (g.k === "plane") { dx = s * 7 - c * 5; dz = c * 7 + s * 5; } else { dx = c * 9; dz = -s * 9; }  // in front of a car's nose; ahead of a plane and clear of its wing; beside a helicopter
@@ -23089,6 +23092,47 @@ const handle = async (m, post) => {
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .89, matrix }]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // 3 Clerk Crescent. The conservative L-shaped footprint keeps the planted courtyard open.
+  function invClerkCrescent3(T, model, THREE) {
+    const site = {"origin":[-511,-251],"roof":[[-501.371,-248.076],[-502.258,-239.139],[-518.968,-240.776],[-516.873,-262.159],[-511.854,-261.664],[-512.463,-255.49],[-514.866,-255.723],[-515.928,-244.946],[-510.572,-244.422],[-510.63,-243.834],[-504.659,-243.249],[-504.159,-248.347]],"wall":[[-501.721,-247.788],[-502.544,-239.489],[-518.618,-241.064],[-516.586,-261.809],[-512.203,-261.377],[-512.75,-255.839],[-515.154,-256.072],[-516.278,-244.659],[-510.922,-244.135],[-510.98,-243.546],[-504.371,-242.899],[-503.872,-247.997]],"faces":[[[-501.371,-248.076],[-504.659,-243.249],[-504.159,-248.347]],[[-510.63,-243.834],[-515.928,-244.946],[-510.572,-244.422]],[[-514.866,-255.723],[-511.854,-261.664],[-512.463,-255.49]],[[-502.258,-239.139],[-504.659,-243.249],[-501.371,-248.076]],[[-514.866,-255.723],[-516.873,-262.159],[-511.854,-261.664]],[[-510.63,-243.834],[-504.659,-243.249],[-502.258,-239.139]],[[-518.968,-240.776],[-516.873,-262.159],[-514.866,-255.723]],[[-502.258,-239.139],[-518.968,-240.776],[-510.63,-243.834]],[[-514.866,-255.723],[-515.928,-244.946],[-518.968,-240.776]],[[-518.968,-240.776],[-515.928,-244.946],[-510.63,-243.834]]],"lift":[-519.7588896043599,-263.46757390070707,0.027867,0.002731],"eave":3.37,"finish":{"wall":11053732,"base":8421233,"roof":12961732,"trim":6844522,"underside":10198423}};
+    const [originX, originZ] = site.origin;
+    const [slopeX, slopeZ, pitchX, pitchZ] = site.lift;
+    const height = ([x, z]) => (x - slopeX) * pitchX + (z - slopeZ) * pitchZ;
+    const ground = ([x, z]) => model.groundAt(x, z);
+    const eave = Math.max(...site.wall.map(ground)) + site.eave;
+    const top = q => eave + height(q);
+    const soffit = q => top(q) - .13;
+    const positions = [], colours = [];
+    const paint = Object.fromEntries(Object.entries(site.finish).map(([label, hex]) => [label, new THREE.Color(hex)]));
+    const vertex = ([x, z], y) => [x - originX, y, z - originZ];
+    const tri = (a, b, c, colour) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colours.push(colour.r, colour.g, colour.b);
+    };
+    const wall = (a, b, low, high, colour) => {
+      const p = vertex(a, low(a)), q = vertex(b, low(b));
+      const r = vertex(b, high(b)), s = vertex(a, high(a));
+      tri(p, q, r, colour); tri(p, r, s, colour);
+    };
+    const drawRing = (points, render) => points.forEach((a, i) => render(a, points[(i + 1) % points.length]));
+    const foundation = q => ground(q) - .06;
+    const wallBase = q => ground(q) + .22;
+    drawRing(site.wall, (a, b) => {
+      wall(a, b, foundation, wallBase, paint.base);
+      wall(a, b, wallBase, soffit, paint.wall);
+    });
+    drawRing(site.roof, (a, b) => wall(a, b, soffit, top, paint.trim));
+    for (const [a, b, c] of site.faces) {
+      tri(vertex(c, top(c)), vertex(b, top(b)), vertex(a, top(a)), paint.roof);
+      tri(vertex(a, soffit(a)), vertex(b, soffit(b)), vertex(c, soffit(c)), paint.underside);
+    }
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon(site.wall);
+    const matrix = new THREE.Matrix4().makeTranslation(originX, 0, originZ).elements;
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours),
+      matrix, roughness: .85, doubleSide: true }]);
   }
 
   function invWestJetty(T, THREE) {
