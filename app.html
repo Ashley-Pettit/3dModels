@@ -11360,6 +11360,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63717341, lon: 145.71014287, r: 0.16 }); // 67 Florida Avenue: replace the displaced house (209).
     if (inv) clearLatLon.push({ lat: -38.633369647, lon: 145.716046031, r: 0.16 }); // 47 Cashin Street: displaced shell 792.
     if (inv) clearLatLon.push({ lat: -38.633333614, lon: 145.715882373, r: 0.16 }); // 47 Cashin Street: displaced shell 793.
+    if (inv) clearLatLon.push({ lat: -38.645303418, lon: 145.705635107, r: .16 }); // 98 and 100 Lohr Avenue: crossed-title slot 2649.
     if (inv) clearLatLon.push({ lat: -38.63707207, lon: 145.71682986, r: 0.16 }); // 18 Toorak Road: displaced house 4031.
     if (inv) clearLatLon.push({ lat: -38.63693244, lon: 145.71681264, r: 0.16 }); // 18 Toorak Road: displaced house 4032.
     if (inv) clearLatLon.push({ lat: -38.63155898, lon: 145.72515344, r: 0.16 }); // 51 Sandy Mount Avenue: packed house 4006.
@@ -11915,6 +11916,7 @@ const handle = async (m, post) => {
           : cfg.start ? places.find(p => p.id === cfg.start) || places[0] : places[0] && (mine.length || !inv) ? places[0] : null;
         T.spawn = first?.walk ? [first.walk.x, first.walk.z] : first?.target ? [first.target[0], first.target[1]] : [cfg.air[0], cfg.air[2]];  // where the traffic keeps to
         if (first) go(first, !!first.walk); else  /* (on foot is where every town opens now: Ash, 15 November 2026, "Make walk the default") */ { setMode(false); F.pos.set(cfg.air[0], cfg.air[1], cfg.air[2]); F.yaw = cfg.air[3]; F.pitch = cfg.air[4]; }
+        if (inv && m.addParts) invLohrAvenue98And100(T, m, BS.B.THREE);
         F.start = { pos: F.pos.clone(), yaw: F.yaw, pitch: F.pitch }; const startWalk = T.walk;
         T.atStart = () => first?.walk && F.pos.distanceTo(F.start.pos) < 3;  // still where Explore opened
         // the keys (desktop): F walk or fly, J the places list, R back to the start
@@ -20182,6 +20184,113 @@ const handle = async (m, post) => {
     return { at, place, inPilot, parts: parts.length, corners: parts.reduce((n, p) => n + p.positions.length / 3, 0) };
   }
   // The detached shed at 9 Albatross Drive, seen from the west boundary.
+  // 98 and 100 Lohr Avenue. Two separate houses around one displaced procedural form.
+  function invLohrAvenue98And100(T, model, THREE) {
+    const sites=[{"address":98,"origin":[-2133.333657603711,933.7146951993927],"axisEast":[0.9994545304809607,-0.03302486186318852],"axisInterior":[-0.03302486186318852,-0.9994545304809607],"wallsUV":[[0.47009,0.47],[7.597087,0.47],[7.591654,14.646677],[0.472818,14.646423]],"roofUV":[[0.0,0.0],[8.067268,0.0],[8.061474,15.116694],[0.002908,15.116406]],"walkSurfacesUV":[]},{"address":100,"origin":[-2123.3203776013106,933.3261654498056],"axisEast":[0.9989348446575598,-0.046142996532268075],"axisInterior":[-0.046142996532268075,-0.9989348446575598],"wallsUV":[[1.28,0.49],[11.55,0.49],[11.55,7.04],[4.28,7.04],[4.28,10.92],[1.28,10.92]],"roofUV":[[12.020557,9.635078],[5.256624,9.636363],[5.259304,11.958791],[0.090419,11.957529],[0.547477,-0.0],[12.028748,0.0]],"walkSurfacesUV":[[[5.52,7.045],[11.51,7.045],[11.51,9.49],[5.52,9.49]],[[10.31,9.49],[11.45,9.49],[11.45,18.2],[10.31,18.2]]]}];
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const palette=Object.fromEntries(Object.entries({
+      ivory:0xdad6bf, plaster:0xb8b0a1, metal:0xbfc0ae, deepMetal:0x696b60,
+      brick:0xaa6746, mortar:0x8b6e54, weatherboard:0xb1ae91, deck:0x8d8068,
+      railing:0x899078, glass:0x3f4c46, timber:0x695142, shade:0x777a6c,
+      concrete:0xa9a595
+    }).map(([key,hex])=>[key,new THREE.Color(hex)]));
+    const support=[];
+    const parts=sites.map(site=>{
+      const [x0,z0]=site.origin, [ux,uz]=site.axisEast, [vx,vz]=site.axisInterior;
+      const world=([u,v])=>[x0+ux*u+vx*v,z0+uz*u+vz*v];
+      const local=([u,v],y)=>[ux*u+vx*v,y,uz*u+vz*v];
+      const project=(x,z)=>[(x-x0)*ux+(z-z0)*uz,(x-x0)*vx+(z-z0)*vz];
+      const ground=p=>model.groundAt(...world(p));
+      const floor=ground(site.address===98?[4,12.5]:[7.18,7.86]);
+      const skirt=(p)=>ground(p)-floor-.055;
+      const positions=[], colors=[];
+      const tri=(a,b,c,name)=>{
+        positions.push(...a,...b,...c);
+        const tint=palette[name];
+        for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+      };
+      const quad=(a,b,c,d,name)=>{ tri(a,b,c,name); tri(a,c,d,name); };
+      const side=(a,b,h0,h1,name)=>quad(local(a,h0),local(a,h1),local(b,h1),local(b,h0),name);
+      const panel=(p,q,fn,name)=>{
+        quad(local(p,fn(p)),local(q,fn(q)),local(q,fn(q)+.07),local(p,fn(p)+.07),name);
+      };
+      const edges=(ring,render)=>ring.forEach((p,i)=>render(p,ring[(i+1)%ring.length]));
+      const surface=(ring,height,tint)=>{
+        const points=ring.map(([u,v])=>new THREE.Vector2(u,v));
+        for(const face of THREE.ShapeUtils.triangulateShape(points,[])) {
+          tri(...face.map(i=>local(ring[i],height(ring[i]))),tint);
+        }
+      };
+      const roof=site.roofUV, wall=site.wallsUV;
+      grid.polygon(wall.map(world));
+      if(site.address===98) {
+        const eave=([u])=>2.72+u*.043;
+        surface(roof,eave,"metal");
+        surface(roof,p=>eave(p)-.104,"ivory");
+        edges(roof,(a,b)=>panel(a,b,p=>eave(p)-.07,"deepMetal"));
+        edges(wall,(a,b)=>{
+          quad(local(a,skirt(a)),local(a,.27),local(b,.27),local(b,skirt(b)),"timber");
+          quad(local(a,.27),local(a,eave(a)-.08),local(b,eave(b)-.08),local(b,.27),"ivory");
+        });
+        for(const [front,back] of [[2.15,3.75],[4.38,5.93],[6.58,8.26],[8.86,10.12]]) {
+          side([.443,front],[.443,back],.50,2.33,"timber");
+          side([.428,front+.085],[.428,back-.085],.81,2.24,"glass");
+          side([.416,front+.085],[.416,back-.085],.565,.74,"plaster");
+        }
+      } else {
+        const porchFloor=Math.max(1.84,ground([7.18,8.18])-floor+1.78);
+        const roofBase=porchFloor+2.50;
+        const eave=([u])=>roofBase+u*.022;
+        surface(roof,eave,"metal");
+        surface(roof,p=>eave(p)-.12,"weatherboard");
+        edges(roof,(a,b)=>panel(a,b,p=>eave(p)-.07,"deepMetal"));
+        edges(wall,(a,b)=>{
+          quad(local(a,skirt(a)),local(a,porchFloor),local(b,porchFloor),local(b,skirt(b)),"brick");
+          quad(local(a,porchFloor),local(a,eave(a)-.11),local(b,eave(b)-.11),local(b,porchFloor),"weatherboard");
+        });
+        for(const [a,b] of [[5.63,7.13],[7.36,9.12],[9.29,10.92]]) {
+          side([a,7.057],[b,7.057],porchFloor+.32,porchFloor+2.05,"timber");
+          side([a+.084,7.074],[b-.084,7.074],porchFloor+.44,porchFloor+1.95,"glass");
+        }
+        const [deck,ramp]=site.walkSurfacesUV;
+        surface(deck,()=>porchFloor,"deck");
+        for(const offset of [.32,.62,.92]) side([5.51,9.49],[10.30,9.49],porchFloor+offset,porchFloor+offset+.083,"railing");
+        for(const u of [5.54,8.14,10.24,11.45]) {
+          const p=[u,9.448], q=[u+.055,9.448];
+          side(p,q,Math.min(skirt(p),skirt(q)),porchFloor+1.0,"railing");
+          side(q,[u+.055,9.50],Math.min(skirt(p),skirt(q)),porchFloor+1.0,"railing");
+        }
+        const deckStart=9.49, rampEnd=18.2;
+        const rampLevel=ground([10.88,rampEnd])-floor+.026;
+        const heightAt=v=>porchFloor+(rampLevel-porchFloor)*((v-deckStart)/(rampEnd-deckStart));
+        surface(ramp,([,v])=>heightAt(v),"concrete");
+        for(const u of [10.333,11.427]) {
+          const a=[u,deckStart], b=[u,rampEnd-.12];
+          panel(a,b,p=>heightAt(p[1])+.82,"railing");
+        }
+        support.push((x,z)=>{
+          const [u,v]=project(x,z);
+          if(u>=5.52&&u<=11.51&&v>=7.045&&v<=deckStart) return floor+porchFloor;
+          if(u>=10.31&&u<=11.45&&v>deckStart&&v<=rampEnd) return floor+heightAt(v);
+          return null;
+        });
+      }
+      const matrix=new THREE.Matrix4().makeTranslation(x0,floor,z0).elements;
+      return {positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,
+        roughness:.92,doubleSide:true};
+    });
+    model.addParts(parts);
+    const inheritedDeck=T.deckAt;
+    T.deckAt=(x,z)=>{
+      let result=inheritedDeck?.(x,z)??null;
+      for(const deck of support) {
+        const surface=deck(x,z);
+        if(surface!==null&&(result===null||surface>result)) result=surface;
+      }
+      return result;
+    };
+  }
+
   function invAlbatrossShed9(town, model, THREE) {
     const originX = -2084, originZ = -625;
     const walls = [[-0.701, -2.849], [1.907, -2.417], [1.703, 2.767], [-1.117, 2.287]];
