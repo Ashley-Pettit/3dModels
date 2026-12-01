@@ -29,10 +29,18 @@ dark green triangles. Reservoirs, pump stations, treatment devices, substations 
 can see from a distance. Overhead transmission lines are also drawn in the air, 24 m up (32 m for 275 kV): those
 heights are only there so the line reads as overhead, they are not the conductors' real heights.
 
-From higher up the ribbons are drawn wider so they can still be seen, in three steps. From about 900 m up only the
+From higher up the ribbons are drawn wider so they can still be seen, in six steps up to 900 m (close enough
+together that the thinnest pipe stays about four pixels wide). From about 900 m up only the
 trunk mains show (water and sewer mains marked Trunk or 300 mm and over, rising mains 150 mm and over, stormwater
 900 mm and over or box culverts 1.2 m wide and over, and open drains), and from about 7.5 km up only the biggest
 of those.
+
+Zooming never empties the map (Ash, 2 December 2026: "When I zoom in close the pipe lines disappear"). When a
+different width step or the tiles take over, what is already drawn stays until what replaces it has been laid (for
+up to 6 seconds), the pieces nearest the middle of the view are laid first, and how far out the pipes are drawn
+grows with your height (5.5 times it, between each step's limits) instead of jumping. Before, zooming in from the
+city-wide view took the trunk mains off at once and laid the street pipes one piece a frame in file order: the
+view sat empty of pipes for about 160 frames.
 
 **What's here** lists the nearest pipes to where you stand, or to the cross in the middle of the screen when
 flying: size, material, the year laid, and a sewer's invert levels. It gives the nearest of each kind, a second

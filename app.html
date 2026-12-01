@@ -27027,7 +27027,7 @@ const handle = async (m, post) => {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     let lib = null, loading = null, dead = false;
     const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
-    const start = () => loading ||= import(new URL("services.mjs?v=1", base))
+    const start = () => loading ||= import(new URL("services.mjs?v=2", base))
       .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target)) open(false); };
