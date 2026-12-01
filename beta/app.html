@@ -11219,6 +11219,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63544156, lon: 145.70482543, r: 0.16 }); // 12–14 Jazmine Court: suppress the seeded trunk beneath the sourced roof.
     if (inv) clearLatLon.push({ lat: -38.63404978, lon: 145.70518146, r: 0.16 }); // 13 Dalmont Bay Court: seeded trunk beneath the sourced main roof.
     if (inv) clearLatLon.push({ lat: -38.63045095, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1838.
+    if (inv) clearLatLon.push({ lat: -38.640429918, lon: 145.705729856, r: 0.16 }); // 17–19 Outrigger Drive: retire the false shared procedural building 2461.
+    if (inv) clearLatLon.push({ lat: -38.640276776, lon: 145.705755696, r: 0.16 }); // 19 Outrigger Drive: seeded trunk 40980 inside the verified enclosed walls.
+    if (inv) clearLatLon.push({ lat: -38.640357851, lon: 145.705836090, r: 0.16 }); // 19 Outrigger Drive: seeded trunk 41016 inside the verified enclosed walls.
     if (inv) clearLatLon.push({ lat: -38.63058157, lon: 145.72096437, r: 0.16 }); // 11 Melaleuca Mews: superseded generated slot 1839.
     if (inv) clearLatLon.push({ lat: -38.63079327, lon: 145.70641033, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5225.
     if (inv) clearLatLon.push({ lat: -38.63080903, lon: 145.70624093, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5226.
@@ -11335,9 +11338,6 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.62886999, 145.71068840], [-38.62885648, 145.71075156]]) clearLatLon.push({ lat, lon, r: 0.16 });
     // Suppress the generated trunk inside the sourced Ullathornes Lot 1 roof.
     if (inv) clearLatLon.push({ lat: -38.62864704, lon: 145.71025485, r: 0.16 });
-    if (inv) clearLatLon.push({ lat: -38.640429918, lon: 145.705729856, r: 0.16 }); // 17–19 Outrigger Drive: retire the false shared procedural building 2461.
-    if (inv) clearLatLon.push({ lat: -38.640276776, lon: 145.705755696, r: 0.16 }); // 19 Outrigger Drive: seeded trunk 40980 inside the verified enclosed walls.
-    if (inv) clearLatLon.push({ lat: -38.640357851, lon: 145.705836090, r: 0.16 }); // 19 Outrigger Drive: seeded trunk 41016 inside the verified enclosed walls.
     // Suppress the seeded trunk inside a sourced RACV villa.
     if (inv) clearLatLon.push({ lat: -38.64825139, lon: 145.68489939, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64385758, lon: 145.70666299, r: 0.16 }); // 4 Sylvia Court: seeded trunk on the confirmed clear main eave.
@@ -11520,7 +11520,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
-        if (inv && m.addParts) invOutriggerDrive1719(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
@@ -11677,6 +11676,7 @@ const handle = async (m, post) => {
         };
         gest.pointercancel = gest.pointerup;
         gest.lostpointercapture = e => { if (e.target === box) endMapPointer(e.pointerId); };
+        if (inv && m.addParts) invOutriggerDrive1719(T, m, BS.B.THREE);
         const mapHidden = () => { if (document.hidden) clearMapGesture(); };
         // If capture was refused, the release can be delivered outside the town.
         const releaseOutside = e => { if (ptrs.has(e.pointerId) && !box.contains(e.target)) endMapPointer(e.pointerId); };
