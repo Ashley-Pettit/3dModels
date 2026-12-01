@@ -11331,6 +11331,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
     if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
     if (inv) clearPolygons.push({ latLon: invScrewCreekMask(), roads: true });
+    if (inv) clearLatLon.push({ lat: -38.638977326, lon: 145.704747910, r: .16 }); // 9 The Cove: seeded trunk 40469 inside the walls.
     // Hide only the two seeded trunks within the mapped dwelling off Ullathornes Road.
     if (inv) for (const [lat, lon] of [[-38.62886999, 145.71068840], [-38.62885648, 145.71075156]]) clearLatLon.push({ lat, lon, r: 0.16 });
     // Suppress the generated trunk inside the sourced Ullathornes Lot 1 roof.
@@ -11627,6 +11628,7 @@ const handle = async (m, post) => {
           // automatically". It drops the mouse look: Simple has no lock or unlock)
           if (on && document.pointerLockElement) { try { document.exitPointerLock?.(); } catch {} }
           if (!T.on || BS.town !== T) return; if (!on && !T.walk && !start) toMode(true); };
+        if (inv && m.addParts) invTheCove9(T, m, BS.B.THREE);
         try { document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || localStorage.getItem("an3d-style") === "gmaps"); } catch {}
 
         // ---- flying: drag the view to move, pinch (or scroll) to zoom, two fingers (or right-drag) to turn ----
@@ -19676,6 +19678,62 @@ const handle = async (m, post) => {
   // that it follows the ground beneath it. A building comes whole or not at all (by its outline on the map); so does each
   // thing in the street (a car, a lamp, a tree), by where it stands; the streets and footpaths are trimmed exactly at the
   // block's edge.
+  // 9 The Cove. A title-clipped hipped house sits behind the existing approach.
+  function invTheCove9(T, model, THREE) {
+    const origin = [-2193, 215];
+    const house = {
+      wall: [[-2192.314,216.418],[-2192.843,221.949],[-2207.546,220.554],[-2206.061,209.242],[-2194.829,210.306],[-2194.763,209.615],[-2181.045,210.917],[-2181.668,217.428]],
+      eaves: [[-2191.819,217.017],[-2192.348,222.548],[-2208.166,221.048],[-2206.537,208.644],[-2195.324,209.707],[-2195.258,209.016],[-2180.445,210.421],[-2181.173,218.027]],
+      eave: 2.66,
+      roof: [[[-2208.166,221.048,0.0],[-2206.537,208.644,0.0],[-2202.494,215.545,1.32]],[[-2208.166,221.048,0.0],[-2202.494,215.545,1.32],[-2197.218,216.046,1.32]],[[-2208.166,221.048,0.0],[-2197.218,216.046,1.32],[-2192.348,222.548,0.0]],[[-2192.348,222.548,0.0],[-2197.218,216.046,1.32],[-2191.819,217.017,0.0]],[[-2181.173,218.027,0.0],[-2191.819,217.017,0.0],[-2184.536,213.875,1.13]],[[-2181.173,218.027,0.0],[-2184.536,213.875,1.13],[-2180.445,210.421,0.0]],[[-2180.445,210.421,0.0],[-2184.536,213.875,1.13],[-2189.533,213.401,1.13]],[[-2180.445,210.421,0.0],[-2189.533,213.401,1.13],[-2195.258,209.016,0.0]],[[-2195.258,209.016,0.0],[-2189.533,213.401,1.13],[-2195.324,209.707,0.0]],[[-2206.537,208.644,0.0],[-2200.315,212.698,1.38],[-2202.494,215.545,1.32]],[[-2202.494,215.545,1.32],[-2200.315,212.698,1.38],[-2197.218,216.046,1.32]],[[-2197.218,216.046,1.32],[-2200.315,212.698,1.38],[-2195.324,209.707,0.0]],[[-2197.218,216.046,1.32],[-2195.324,209.707,0.0],[-2192.609,214.053,1.16]],[[-2197.218,216.046,1.32],[-2192.609,214.053,1.16],[-2191.819,217.017,0.0]],[[-2191.819,217.017,0.0],[-2192.609,214.053,1.16],[-2189.533,213.401,1.13]],[[-2191.819,217.017,0.0],[-2189.533,213.401,1.13],[-2184.536,213.875,1.13]],[[-2189.533,213.401,1.13],[-2192.609,214.053,1.16],[-2195.324,209.707,0.0]],[[-2206.537,208.644,0.0],[-2195.324,209.707,0.0],[-2200.315,212.698,1.38]]],
+    };
+    const earth = ([x, z]) => model.groundAt(x, z);
+    const base = Math.max(...house.wall.map(earth)) + .065;
+    const eave = base + house.eave;
+    const vertex = ([x, z], y) => [x - origin[0], y, z - origin[1]];
+    const positions = [], colors = [];
+    const stone = new THREE.Color(0xc6b38a), foundation = new THREE.Color(0x96896e);
+    const metal = new THREE.Color(0x9ba9b3), fascia = new THREE.Color(0x65737f);
+    const jamb = new THREE.Color(0xa59e87), garage = new THREE.Color(0x697478);
+    const tri = (a, b, c, colour) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(colour.r, colour.g, colour.b);
+    };
+    const quad = (a, b, c, d, colour) => {
+      tri(a, b, c, colour);
+      tri(a, c, d, colour);
+    };
+    const sides = (a, b, loA, loB, hiA, hiB, colour) =>
+      quad(vertex(a, loA), vertex(b, loB), vertex(b, hiB), vertex(a, hiA), colour);
+    const ring = (points, draw) => points.forEach((a, i) => draw(a, points[(i + 1) % points.length]));
+    ring(house.wall, (a, b) => {
+      sides(a, b, earth(a) - .06, earth(b) - .06, base + .16, base + .16, foundation);
+      sides(a, b, base + .16, base + .16, eave - .09, eave - .09, stone);
+    });
+    for (const face of house.roof) {
+      const [a, b, c] = face.map(([x, z, lift]) => vertex([x, z], eave + lift));
+      tri(c, b, a, metal);
+    }
+    house.eaves.forEach((a, i) => {
+      const next = (i + 1) % house.eaves.length, b = house.eaves[next];
+      const underside = eave - .135;
+      sides(a, b, underside, underside, eave, eave, fascia);
+      quad(vertex(a, underside), vertex(b, underside), vertex(house.wall[next], underside), vertex(house.wall[i], underside), jamb);
+    });
+    const a = house.wall[7], b = house.wall[0];
+    const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+    const along = (metres, offset) => [a[0] + (metres * dx + offset * dz) / length, a[1] + (metres * dz - offset * dx) / length];
+    const panel = (left, right, low, high, offset, colour) =>
+      sides(along(left, offset), along(right, offset), base + low, base + low, base + high, base + high, colour);
+    panel(1.15, 6.39, .08, 2.25, .018, jamb);
+    panel(1.26, 6.28, .13, 2.16, .027, garage);
+    for (let y = .39; y < 2.08; y += .24) panel(1.29, 6.25, y, y + .012, .032, fascia);
+    const matrix = new THREE.Matrix4().makeTranslation(origin[0], 0, origin[1]).elements;
+    model.addParts([{positions: new Float32Array(positions), colors: new Float32Array(colors), matrix,
+      roughness: .90, doubleSide: true}]);
+    (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(house.wall);
+  }
+
   // 113–115 Bayview Avenue. Two confirmed houses replace a shared displaced shell and an east duplicate.
   function invBayviewAvenue113115(T, model, THREE) {
     const sites = [
