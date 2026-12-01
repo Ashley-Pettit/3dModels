@@ -11313,6 +11313,14 @@ const handle = async (m, post) => {
       [-38.6338849, 145.7295854], [-38.6329661, 145.7297324], [-38.6348155, 145.7301642]]) clearLatLon.push({ lat, lon, r: 1.5 });
     if (inv) clearLatLon.push({ lat: -38.629147, lon: 145.74456553, r: 0.16 }); // 7 Bursaria Grove: retire seeded house 4940.
     if (inv) clearLatLon.push({ lat: -38.62965597, lon: 145.75192726, r: 0.16 }); // 8 Shellback Lane: retire the seeded house at slot 5343.
+    // 17 Coastal Way: open grass at the five recorded on-title procedural centres.
+    if (inv) for (const [lat, lon] of [
+      [-38.630293306, 145.758456335], // generated slot 4717
+      [-38.630444196, 145.758553955], // generated slot 4718
+      [-38.630520766, 145.758717613], // generated slot 4720
+      [-38.630595085, 145.758869786], // generated slot 4721
+      [-38.630507254, 145.758981762], // generated slot 4722
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63305886, lon: 145.74638586, r: 0.16 }); // 13 Boobialla Terrace: retire the seeded house at slot 4658.
     if (inv) clearLatLon.push({ lat: -38.63100046, lon: 145.71084344, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete house in slot 1701.
     if (inv) clearLatLon.push({ lat: -38.63110631, lon: 145.71089225, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34800.
