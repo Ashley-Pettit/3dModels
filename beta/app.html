@@ -11204,6 +11204,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64309188, lon: 145.69809824, r: 0.16 }); // 1 Tea Tree Court: superseded generated house slot 2696.
     if (inv) clearLatLon.push({ lat: -38.63373674, lon: 145.70427704, r: 0.16 }); // 3 Dalmont Bay Court: south duplicate packed house 3773.
     if (inv) clearLatLon.push({ lat: -38.63358134, lon: 145.70430575, r: 0.16 }); // 3 Dalmont Bay Court: north duplicate packed house 3774.
+    if (inv) clearLatLon.push({ lat: -38.632705284, lon: 145.704670388, r: 0.16 }); // 4 Mangrove Drive: retire vacant lot stock 5573.
     if (inv) clearLatLon.push({ lat: -38.63365791, lon: 145.70425694, r: 0.16 }); // 3 Dalmont Bay Court: seeded trunk under the dated main roof 37541.
     // Clinic roof and displaced structures at 77–79 Wonthaggi Road.
     if (inv) for (const [lat, lon] of [[-38.62710436,145.72267273], [-38.62721697,145.72273877], [-38.62714039,145.72283065], [-38.62715841,145.72285649]]) clearLatLon.push({ lat, lon, r: .16 });
@@ -11650,6 +11651,7 @@ const handle = async (m, post) => {
         const gmDesk = () => document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches && !T.admin?.tool;
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         let hoverAt = 0;
+        if (inv && m.addParts) invMangroveDrive4Ground(T, m, BS.B.THREE);
         const mapHover = e => { const now = performance.now(); if (now - hoverAt < 120) return; hoverAt = now; const c = gmDesk() && !T.tween && T.car ? mapCar(e.clientX, e.clientY)[1] : null;
           const cur = c ? "pointer" : ""; if (box.style.cursor !== cur) { box.style.cursor = cur; box.title = c ? "Click to get in" : ""; } };
         const mapClick = (sx, sy) => { if (!gmDesk() || T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return;
@@ -32211,6 +32213,73 @@ const handle = async (m, post) => {
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); } catch {} };
     return C;
   }
+  // Restore only the obsolete No.4 stock pad and its private spur.
+  function invMangroveDrive4Ground(T, model, THREE) {
+    const patch = new Image();
+    patch.onload = () => {
+      if (!T.on || T.model !== model) return;
+      model.addParts([{
+        positions: new Float32Array([-2213.54,0.036,-487.696,-2213.54,0.036,-482.154,-2207.998,0.036,-482.154,-2213.54,0.036,-487.696,-2207.998,0.036,-482.154,-2207.998,0.036,-487.696,-2207.998,0.036,-487.696,-2207.998,0.036,-482.154,-2202.456,0.036,-482.154,-2207.998,0.036,-487.696,-2202.456,0.036,-482.154,-2202.456,0.036,-487.696,-2202.456,0.036,-487.696,-2202.456,0.036,-482.154,-2196.914,0.036,-482.154,-2202.456,0.036,-487.696,-2196.914,0.036,-482.154,-2196.914,0.036,-487.696,-2213.54,0.036,-482.154,-2213.54,0.036,-476.612,-2207.998,0.036,-476.612,-2213.54,0.036,-482.154,-2207.998,0.036,-476.612,-2207.998,0.036,-482.154,-2207.998,0.036,-482.154,-2207.998,0.036,-476.612,-2202.456,0.036,-476.612,-2207.998,0.036,-482.154,-2202.456,0.036,-476.612,-2202.456,0.036,-482.154,-2202.456,0.036,-482.154,-2202.456,0.036,-476.612,-2196.914,0.036,-476.612,-2202.456,0.036,-482.154,-2196.914,0.036,-476.612,-2196.914,0.036,-482.154,-2219.082,0.036,-476.612,-2219.082,0.036,-471.07,-2213.54,0.036,-471.07,-2219.082,0.036,-476.612,-2213.54,0.036,-471.07,-2213.54,0.036,-476.612,-2213.54,0.036,-476.612,-2213.54,0.036,-471.07,-2207.998,0.036,-471.07,-2213.54,0.036,-476.612,-2207.998,0.036,-471.07,-2207.998,0.036,-476.612,-2207.998,0.036,-476.612,-2207.998,0.036,-471.07,-2202.456,0.036,-471.07,-2207.998,0.036,-476.612,-2202.456,0.036,-471.07,-2202.456,0.036,-476.612,-2202.456,0.036,-476.612,-2202.456,0.036,-471.07,-2196.914,0.036,-471.07,-2202.456,0.036,-476.612,-2196.914,0.036,-471.07,-2196.914,0.036,-476.612,-2213.54,0.036,-471.07,-2213.54,0.036,-468.136,-2207.998,0.036,-468.136,-2213.54,0.036,-471.07,-2207.998,0.036,-468.136,-2207.998,0.036,-471.07,-2207.998,0.036,-471.07,-2207.998,0.036,-468.136,-2202.456,0.036,-468.136,-2207.998,0.036,-471.07,-2202.456,0.036,-468.136,-2202.456,0.036,-471.07,-2202.456,0.036,-471.07,-2202.456,0.036,-468.136,-2196.914,0.036,-468.136,-2202.456,0.036,-471.07,-2196.914,0.036,-468.136,-2196.914,0.036,-471.07]),
+        uvs: new Float32Array([0.24638,1.0,0.24638,0.71667,0.49275,0.71667,0.24638,1.0,0.49275,0.71667,0.49275,1.0,0.49275,1.0,0.49275,0.71667,0.73913,0.71667,0.49275,1.0,0.73913,0.71667,0.73913,1.0,0.73913,1.0,0.73913,0.71667,0.98551,0.71667,0.73913,1.0,0.98551,0.71667,0.98551,1.0,0.24638,0.71667,0.24638,0.43333,0.49275,0.43333,0.24638,0.71667,0.49275,0.43333,0.49275,0.71667,0.49275,0.71667,0.49275,0.43333,0.73913,0.43333,0.49275,0.71667,0.73913,0.43333,0.73913,0.71667,0.73913,0.71667,0.73913,0.43333,0.98551,0.43333,0.73913,0.71667,0.98551,0.43333,0.98551,0.71667,0.0,0.43333,0.0,0.15,0.24638,0.15,0.0,0.43333,0.24638,0.15,0.24638,0.43333,0.24638,0.43333,0.24638,0.15,0.49275,0.15,0.24638,0.43333,0.49275,0.15,0.49275,0.43333,0.49275,0.43333,0.49275,0.15,0.73913,0.15,0.49275,0.43333,0.73913,0.15,0.73913,0.43333,0.73913,0.43333,0.73913,0.15,0.98551,0.15,0.73913,0.43333,0.98551,0.15,0.98551,0.43333,0.24638,0.15,0.24638,0.0,0.49275,0.0,0.24638,0.15,0.49275,0.0,0.49275,0.15,0.49275,0.15,0.49275,0.0,0.73913,0.0,0.49275,0.15,0.73913,0.0,0.73913,0.15,0.73913,0.15,0.73913,0.0,0.98551,0.0,0.73913,0.15,0.98551,0.0,0.98551,0.15]),
+        matrix: new THREE.Matrix4().elements, onGround: true, map: patch, opacity: .999, roughness: .95
+      }]);
+    };
+    patch.src = "data:image/webp;base64," +
+      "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" +
+      "AAA=";
+  }
+
   function townStreetNames(T, cfg, box, m) {
     const THREE = BS.B.THREE, cam = new THREE.PerspectiveCamera(60, 1, 1, 1e7), v = new THREE.Vector3(), CELL = 250;
     const LIM = [2200, 1800, 1300, 800, 550, 450];  // how far off a name can be read, by class of road (m)
