@@ -13,3 +13,9 @@ python tools/build-glade-mesh.py /path/to/Inverloch-Soundshell-3D-handoff.zip --
 ```
 
 The runtime imports the shell and shelters. Stairs, apron and paths are fitted locally. Keep the editable source and reference terrain in the original handoff.
+
+## Foreshore walking route
+
+The beta route uses the authored Esplanade stairway and lawn approach, adds a short gravel link east of the Soundshell, and follows the mapped park trail to the foreshore. It adds directional posts at the two turns and a **The Glade · Foreshore path** Jump to entry. The connector sits over the active terrain, aligns to both adjoining paths, and supplies the same raised surface to the walking controller.
+
+The route uses stairs. The [Bass Coast Shire Pathways Register](https://www.basscoast.vic.gov.au/assets/general-downloads/Communications/Publications/Pathways-Register-June-2024.pdf#page=38) records connections within The Glade. A separate step-free alignment and its gradients remain unverified.
