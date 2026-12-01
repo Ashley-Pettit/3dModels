@@ -11032,6 +11032,148 @@ const handle = async (m, post) => {
     return { floorAt, slideRail };
   }
 
+  // 11–13 Couta Court. The private west bay stays open, distinct from No.13's garage.
+  function invCoutaCourt11And13(T, model, THREE) {
+    const origin = [-1932,258];
+    const layouts = [
+      {
+        no: 11,
+        roof: [[-13.362,-7.338],[-3.32,-6.408],[-5.071,12.895],[-16.632,11.732]],
+        walls: [[-12.981,-6.841],[-3.82,-5.992],[-5.487,12.391],[-16.095,11.324]],
+        front: [[-16.095,11.324],[-5.487,12.391]],
+        garage: [0.59,0.97],
+        entry: [0.41,0.55],
+        window: [0.07,0.36],
+        hip: [[-8.691,-2.803],[-10.443,8.244]]
+      },
+      {
+        no: 13,
+        roof: [[2.869,-11.873],[16.065,-10.71],[15.131,0.453],[14.08,14.523],[0.651,13.477],[1.468,-0.477],[1.935,-0.477]],
+        walls: [[1.968,0.053],[2.423,0.053],[3.354,-11.298],[15.493,-10.228],[14.603,0.411],[13.591,13.953],[1.21,12.989]],
+        front: [[1.21,12.989],[13.591,13.953]],
+        garage: [0.08,0.4],
+        entry: [0.43,0.53],
+        window: [0.64,0.94],
+        backRoof: [[2.869,-11.873],[16.065,-10.71],[15.131,0.453],[1.935,-0.477]],
+        frontRoof: [[1.935,-0.477],[15.131,0.453],[14.08,14.523],[0.651,13.477],[1.468,-0.477]],
+        backSolar: [[6.373,-10.478],[9.409,-10.013],[8.591,-4.896],[5.555,-5.245]],
+        frontSolar: [[7.307,6.965],[10.226,7.197],[9.642,12.779],[6.489,12.546]]
+      }
+    ];
+    const [ox,oz] = origin;
+    const world = ([x,z]) => [ox+x,oz+z];
+    const point = ([x,z],y) => [x,y,z];
+    const mix = (a,b,u) => [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+    const heightAt = p => model.groundAt(...world(p));
+    const tint = new THREE.Color();
+    const positions = [], colors = [];
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    function tri(a,b,c,hex) {
+      tint.set(hex);
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    }
+    function quad(a,b,c,d,hex) {
+      tri(a,b,c,hex);
+      tri(a,c,d,hex);
+    }
+    function edge(a,b,bottom,top,hex) {
+      quad(point(a,bottom(a)),point(a,top(a)),point(b,top(b)),point(b,bottom(b)),hex);
+    }
+    function edges(ring,draw) {
+      ring.forEach((a,i)=>draw(a,ring[(i+1)%ring.length],i));
+    }
+    function facadeFoundation(a,b,top,hex) {
+      const count = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.9);
+      for (let i=0;i<count;i++) {
+        const u=mix(a,b,i/count), v=mix(a,b,(i+1)/count);
+        const bottom = Math.min(heightAt(u),heightAt(v),heightAt(mix(u,v,.5)))-.14;
+        edge(u,v,()=>bottom,top,hex);
+      }
+    }
+    function roofFace(ring,top,hex) {
+      const faces = THREE.ShapeUtils.triangulateShape(ring.map(([x,z])=>new THREE.Vector2(x,z)),[]);
+      for (const [i,j,k] of faces)
+        tri(point(ring[i],top(ring[i])),point(ring[j],top(ring[j])),point(ring[k],top(ring[k])),hex);
+    }
+
+    for (const home of layouts) {
+      const eleven = home.no===11;
+      const [west,east] = home.front, [dx,dz] = [east[0]-west[0],east[1]-west[1]];
+      const frontWidth = Math.hypot(dx,dz);
+      const floor = heightAt(mix(west,east,.5))+.15;
+      const roofTint = eleven ? 0x464348 : 0xcccdc5;
+      const fascia = eleven ? 0xb2a994 : 0x515458;
+      const frontTop = p => floor + (eleven ? 2.77 : 2.93+(p[0]-home.front[0][0])*.062);
+      const backTop = p => frontTop(p)+.31;
+      const faceBottom = p => frontTop(p)-.12;
+      if (eleven) {
+        const [a,b,c,d] = home.roof, [north,south] = home.hip;
+        const high = p => p===north || p===south ? floor+4.19 : frontTop(p);
+        roofFace([a,b,north],high,roofTint);
+        roofFace([b,c,south,north],high,roofTint);
+        roofFace([c,d,south],high,roofTint);
+        roofFace([d,a,north,south],high,roofTint);
+        edges(home.roof,(a,b)=>edge(a,b,faceBottom,frontTop,fascia));
+        edges(home.walls,(a,b)=>facadeFoundation(a,b,faceBottom,0x997969));
+      } else {
+        roofFace(home.backRoof,backTop,0xcfcec5);
+        roofFace(home.frontRoof,frontTop,roofTint);
+        const [cutA,cutB] = [home.backRoof[2],home.backRoof[3]];
+        edge(cutA,cutB,p=>frontTop(p)-.11,backTop,0x999c97);
+        edges(home.roof,(a,b,i)=>{
+          const top = i===0 || i===1 || i===6 ? backTop : frontTop;
+          edge(a,b,p=>top(p)-.14,top,fascia);
+        });
+        edges(home.walls,(a,b,i)=> {
+          const top = i>=1&&i<=3 ? backTop : frontTop;
+          facadeFoundation(a,b,p=>top(p)-.10,0x77746e);
+        });
+        for (const [solar,top] of [[home.backSolar,backTop],[home.frontSolar,frontTop]]) {
+          roofFace(solar,p=>top(p)+.026,0x354356);
+          for (const fraction of [.33,.66]) {
+            const [a,b,c,d] = solar;
+            const strip = [mix(a,d,fraction),mix(b,c,fraction),mix(b,c,fraction+.015),mix(a,d,fraction+.015)];
+            roofFace(strip,p=>top(p)+.029,0x687984);
+          }
+        }
+      }
+      function front(u,offset) {
+        const [x,z]=mix(west,east,u);
+        return [x-dz*offset/frontWidth,z+dx*offset/frontWidth];
+      }
+      function panel(a,b,low,high,offset,hex) {
+        edge(front(a,offset),front(b,offset),()=>floor+low,()=>floor+high,hex);
+      }
+      const [garageL,garageR]=home.garage, [doorL,doorR]=home.entry, [glassL,glassR]=home.window;
+      const shutter = eleven ? 0xcdcec7 : 0x56595a;
+      panel(garageL,garageR,.02,2.22,.025,0x3c3d3d);
+      panel(garageL+.008,garageR-.008,.06,2.15,.044,shutter);
+      for (const stripe of [.48,.88,1.28,1.68,2.04])
+        panel(garageL+.012,garageR-.012,stripe,stripe+.024,.046,eleven?0xbdbdb5:0x484b4b);
+      panel(doorL-.012,doorR+.012,.04,2.23,.026,0x35383a);
+      panel(doorL+.020,doorR-.017,.07,2.13,.038,eleven?0x8b572f:0x873b35);
+      panel(eleven?.03:.59,eleven?.40:.965,.32,2.62,.026,eleven?0x788897:0x887a6b);
+      if (eleven) {
+        for (const seamY of [.48,.76,1.04,1.32,1.60,1.88,2.16,2.44])
+          panel(.03,.40,seamY,seamY+.016,.030,0x687888);
+      } else {
+        for (const seam of [.615,.655,.70,.745,.79,.835,.88,.925,.947])
+          panel(seam,seam+.005,.33,2.61,.031,0x77695c);
+      }
+      panel(glassL,glassR,.48,2.13,.052,eleven?0x494947:0xc4c7bf);
+      panel(glassL+.010,glassR-.010,.55,2.06,.058,0x536369);
+      for (const t of (eleven?[.34,.66]:[.5])) {
+        const u=glassL+(glassR-glassL)*t;
+        panel(u-.008,u+.008,.50,2.11,.064,eleven?0x3e4145:0xb6bdb6);
+      }
+      grid.polygon(home.walls.map(world));
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(ox,0,oz).elements;
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,
+      doubleSide:true,roughness:.91}]);
+  }
+
   // 4 Banksia Place. The pale L-shaped main house sits behind the existing street-side garage.
   function invBanksiaPlace4Main(T, model, THREE) {
     const walls = [[-712.09,-595.16],[-711.43,-601.09],[-711.01,-601.59],[-699.76,-600.34],[-694.43,-611.12],
@@ -11394,6 +11536,12 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.7432936, r: 0.16 }); // Seeded trunk 33464.
       if (inv) clearLatLon.push({ lat: -38.62946905, lon: 145.74337399, r: 0.16 }); // Seeded trunk 33465.
       if (T.dead) return;
+    // 11–13 Couta Court. These three seeded trunks are inside the measured enclosed walls.
+    if (inv) for (const [lat, lon] of [
+      [-38.63927460, 145.70784879], // Tree slot 40628.
+      [-38.63943225, 145.70773107], // Tree slot 40683.
+      [-38.63938045, 145.70794067], // Tree slot 40684.
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
       if (gladeAsset) clearLatLon.push(...gladeAsset.clearings);
       // Clear only the two seeded trunks within the main roof at 10 Artisan Way.
       if (inv) for (const [lat, lon] of [
@@ -11837,6 +11985,7 @@ const handle = async (m, post) => {
           fl.onclick = e => { const bn = e.target.closest("[data-town-flood]"); if (!bn) return; openFloods(false); pick(bn.dataset.townFlood); fb.focus({ preventScroll: true }); };
         }
 
+        if (inv && m.addParts) invCoutaCourt11And13(T, m, BS.B.THREE);
         // Inverloch: start on foot at the clock, as Explore always has (R comes back here); with no clock, from the air.
         // Moorooka: on foot at the first of its places, the shops on Beaudesert Road.
         // Logan: on foot (onFoot), on the path across the council's front lawn, facing the wall with its name on it: the
