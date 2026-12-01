@@ -1,0 +1,364 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "71\u201373 Wonthaggi Road, Inverloch VIC 3996",
+    "activeParcelPFI": "53029403",
+    "addressPFI": "54696626",
+    "observation": "microsoft-311223133-98f1616d366cf7fc",
+    "directionalSide": "inverloch-road-77d2fc50af3e377b1e63-left",
+    "aerialCaptureDate": "2022-03-26",
+    "aerialScene": 6072228,
+    "aerialNativeResolutionM": 0.5,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72379123,-38.62698509&level=20",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false&geometry=145.72379123%2C-38.62698509",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "aerialDerivedGeometryScope": "The outline is fitted from the licensed Microsoft source. The overhead and street views corroborate geometry class, apron placement and appearance.",
+    "historicalReferenceCatalogue": "https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/ArcGIS/rest/services/Aerial_Imagery_viewable/FeatureServer/0/query?f=json&where=1%3D1&geometry=145.72379123%2C-38.62698509&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CWMS_NAME%2CYEAR%2CBEGIN_DATE&returnGeometry=false",
+    "streetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=42nkzx-AW6zCrVT39hT6Kg&heading=179",
+    "streetCaptureMonth": "2025-10",
+    "fitMetrics": {
+      "wallAreaM2": 211.83487598964805,
+      "licensedEavesAreaM2": 251.8251130026285,
+      "wallMarginToParcelM": 8.299959479904238,
+      "nearestRetainedStockM": 13.539976061361696,
+      "separateBackRoofM": 6.696257798943193,
+      "worldApronAreaM2": 155.03468937132112,
+      "inTitleGravelM2": 100.58002624532823,
+      "vergeCrossoverM2": 54.45466312599288,
+      "apronToNativeAsphaltM": 0.055000000000116345,
+      "closestTreeToWallsM": 0.3408839933391791,
+      "closestTreeToApronM": 6.408256335739216,
+      "wallTo75PackedM": 24.4817560603832
+    },
+    "preservedNeighborPackedSlot": 4647,
+    "retiredProceduralSlots": [
+      4648,
+      4649,
+      4650,
+      4651
+    ],
+    "frozenSlots": [
+      4650,
+      4651,
+      4652,
+      4653
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "licensed eaves observation",
+        "source": "microsoft-311223133-98f1616d366cf7fc",
+        "licence": "CDLA-Permissive-2.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7237627342791,
+              -38.62706079277902
+            ],
+            [
+              145.7239254437147,
+              -38.62701366814943
+            ],
+            [
+              145.7238729903406,
+              -38.62690313512459
+            ],
+            [
+              145.7236428562186,
+              -38.62696978768506
+            ],
+            [
+              145.7236774957836,
+              -38.62704276851261
+            ],
+            [
+              145.7237449131839,
+              -38.62702323909829
+            ],
+            [
+              145.7237627342791,
+              -38.62706079277902
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "main_wall"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723651759,
+              -38.626973355
+            ],
+            [
+              145.723869281,
+              -38.626910355
+            ],
+            [
+              145.723916502,
+              -38.627010664
+            ],
+            [
+              145.723766639,
+              -38.627054068
+            ],
+            [
+              145.723749015,
+              -38.627016632
+            ],
+            [
+              145.723681356,
+              -38.627036228
+            ],
+            [
+              145.723651759,
+              -38.626973355
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roof_east"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723710714,
+              -38.626950615
+            ],
+            [
+              145.723872644,
+              -38.626903716
+            ],
+            [
+              145.72392432,
+              -38.627013489
+            ],
+            [
+              145.72376239,
+              -38.627060388
+            ],
+            [
+              145.723710714,
+              -38.626950615
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roof_west"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723643702,
+              -38.626970023
+            ],
+            [
+              145.723710714,
+              -38.626950615
+            ],
+            [
+              145.723744727,
+              -38.627022867
+            ],
+            [
+              145.723677715,
+              -38.627042276
+            ],
+            [
+              145.723643702,
+              -38.626970023
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "approach_combined"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723905733,
+              -38.626740515
+            ],
+            [
+              145.723904814,
+              -38.626819158
+            ],
+            [
+              145.723879318,
+              -38.62689672
+            ],
+            [
+              145.723932952,
+              -38.626956355
+            ],
+            [
+              145.723949031,
+              -38.626995181
+            ],
+            [
+              145.72401346,
+              -38.6269732
+            ],
+            [
+              145.723986586,
+              -38.626949058
+            ],
+            [
+              145.72395305,
+              -38.626891405
+            ],
+            [
+              145.723949031,
+              -38.626818077
+            ],
+            [
+              145.723936397,
+              -38.626736101
+            ],
+            [
+              145.723933505,
+              -38.626674612
+            ],
+            [
+              145.723885475,
+              -38.626682711
+            ],
+            [
+              145.723905733,
+              -38.626740515
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "gravel_within_title"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723879318,
+              -38.62689672
+            ],
+            [
+              145.723932952,
+              -38.626956355
+            ],
+            [
+              145.723949031,
+              -38.626995181
+            ],
+            [
+              145.72401346,
+              -38.6269732
+            ],
+            [
+              145.723986586,
+              -38.626949058
+            ],
+            [
+              145.72395305,
+              -38.626891405
+            ],
+            [
+              145.723949058,
+              -38.626818576
+            ],
+            [
+              145.723902121,
+              -38.626827352
+            ],
+            [
+              145.723879318,
+              -38.62689672
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "verge_crossover"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723904814,
+              -38.626819158
+            ],
+            [
+              145.723902121,
+              -38.626827352
+            ],
+            [
+              145.723949058,
+              -38.626818576
+            ],
+            [
+              145.723949031,
+              -38.626818077
+            ],
+            [
+              145.723936397,
+              -38.626736101
+            ],
+            [
+              145.723933505,
+              -38.626674612
+            ],
+            [
+              145.723885475,
+              -38.626682711
+            ],
+            [
+              145.723905733,
+              -38.626740515
+            ],
+            [
+              145.723904814,
+              -38.626819158
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

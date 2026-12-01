@@ -11225,6 +11225,13 @@ const handle = async (m, post) => {
     // The Henderson field has no structure at this isolated generated house slot.
     if (inv) clearLatLon.push({ lat: -38.63178869, lon: 145.75961917, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63155447, lon: 145.75707529, r: 0.16 }); // 13 Piper Place: retire rear shed slot 4776.
+    // 71–73 Wonthaggi Road: retire the four seeded structures on the known house and front yard.
+    if (inv) for (const [lat, lon] of [
+      [-38.626894918, 145.723692002], // 4648
+      [-38.627039051, 145.723763782], // 4649
+      [-38.626856633, 145.723884372], // 4650
+      [-38.627012026, 145.723884372], // 4651
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.6370563, lon: 145.70941359, r: 0.16 }); // 97 Tamara Crescent: retire overlapping seeded trunk 39580.
     // 27 Ullathornes Road replaces the displaced seeded house.
     if (inv) for (const [lat, lon] of [
@@ -11646,6 +11653,7 @@ const handle = async (m, post) => {
           if (F.home?.veh && T.car?.held?.()) { F.home = null; setMode(true, null); T.car.unhold(); return; }  // (back in what you were in, as you left it)
           const H = F.home; F.home = null; const w = H ? { x: H.x, y: ground(H.x, H.z) + F.eye, z: H.z, yaw: H.yaw, pitch: H.pitch } : T.atStart?.() ? T.firstWalk() : null;
           setMode(true, w || walkFromHere()); };
+        if (inv && m.addParts) invWonthaggiRoad7173(T, m, BS.B.THREE);
         // a race's grid (townRace): out of anything, on your feet beside your place (out of Explore mode), then into a standard car on it
         T.toStart = (x, z, h) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true);
           F.pos.set(x - Math.cos(h) * 1.8, ground(x, z) + F.eye, z + Math.sin(h) * 1.8); F.yaw = h + Math.PI; F.pitch = -0.04; return !!T.car?.grid?.(x, z, h); };
@@ -28746,6 +28754,69 @@ const handle = async (m, post) => {
       }
     };
   }
+  // 71–73 Wonthaggi Road. Keep the main roof, west return and inner gravel in one local guest.
+  function invWonthaggiRoad7173(T, model, THREE) {
+    const { origin:[ox,oz], ux,uz } = {"origin":[-553.52922,-1113.43882],"ux":0.938092418,"uz":-0.346385067};
+    const { walls,roofBoxes,apronTriangles } = {"walls":[[0.59,0.64],[20.78,0.64],[20.78,12.51],[6.87,12.51],[6.87,8.08],[0.59,8.08]],"roofBoxes":[[6.28,0.05,21.31,13.04],[0.06,0.05,6.28,8.6]],"apronTriangles":[[[-526.87,-1110.62],[-523.6,-1115.74],[-528.27,-1114.93]],[[-526.87,-1110.62],[-521.26,-1113.06],[-523.6,-1115.74]],[[-528.22181,-1146.20579],[-532.40395,-1145.30683],[-527.97,-1139.38]],[[-532.40395,-1145.30683],[-530.64,-1138.89],[-527.97,-1139.38]],[[-532.94,-1121.55],[-526.52,-1122.14],[-530.72,-1130.16]],[[-532.94,-1121.55],[-528.27,-1114.93],[-526.52,-1122.14]],[[-528.27,-1114.93],[-523.6,-1115.74],[-526.52,-1122.14]],[[-526.52,-1122.14],[-526.87,-1130.28],[-530.72,-1130.16]],[[-526.87,-1130.28],[-530.64,-1138.89],[-530.72,-1130.16]],[[-526.87,-1130.28],[-527.97,-1139.38],[-530.64,-1138.89]]]};
+    const rotate = ([u,v]) => [u*ux-v*uz,u*uz+v*ux];
+    const world = p => { const [x,z]=rotate(p); return [ox+x,oz+z]; };
+    const ground = model.groundAt(...world([12,6]));
+    const vertex = (p,y) => { const [x,z]=rotate(p); return [x,y,z]; };
+    const positions=[], colors=[], drive=[], driveColors=[];
+    function tri(out, shades, a,b,c,tint) {
+      out.push(...a,...b,...c);
+      for (let i=0;i<3;i++) shades.push(tint.r,tint.g,tint.b);
+    }
+    function face(a,b,c,tint) { tri(positions,colors,a,b,c,tint); }
+    function quad(a,b,c,d,tint) { face(a,b,c,tint); face(a,c,d,tint); }
+    const wallsMain=new THREE.Color(0xb4b2a5), foundation=new THREE.Color(0xa49d87);
+    const steel=new THREE.Color(0xadbabb), fascia=new THREE.Color(0x8f9a94);
+    const panel=new THREE.Color(0x374e60), panelEdge=new THREE.Color(0x50636b);
+    const gravel=new THREE.Color(0xa19b89);
+    const eave=2.65;
+    const base = p => Math.min(-.06,model.groundAt(...world(p))-ground-.065);
+    for (let i=0;i<walls.length;i++) {
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      quad(vertex(a,base(a)),vertex(b,base(b)),vertex(b,.24),vertex(a,.24),foundation);
+      quad(vertex(a,.24),vertex(b,.24),vertex(b,eave),vertex(a,eave),wallsMain);
+    }
+    const [[u,v,U,V],[west,north,east,south]]=roofBoxes;
+    const a=vertex([u,v],eave), b=vertex([U,v],eave), c=vertex([U,V],eave), d=vertex([u,V],eave);
+    const span=(V-v)/2, rise=1.24, pitch=rise/span;
+    const r=vertex([u+span,v+span],eave+rise), s=vertex([U-span,v+span],eave+rise);
+    quad(a,b,s,r,steel); face(b,c,s,steel); quad(c,d,r,s,steel); face(d,a,r,steel);
+    const lower=eave-.03, upper=eave+.19;
+    quad(vertex([west,north],lower),vertex([east,north],upper),
+      vertex([east,south],upper),vertex([west,south],lower),steel);
+    for(const [ring,yAt] of [
+      [[[u,v],[U,v],[U,V],[u,V]],()=>eave],
+      [[[west,north],[east,north],[east,south],[west,south]],([x])=>lower+(upper-lower)*(x-west)/(east-west)],
+    ]) {
+      for(let i=0;i<4;i++) {
+        const a=ring[i],b=ring[(i+1)%4],y=yAt(a),h=yAt(b);
+        quad(vertex(a,y-.104),vertex(b,h-.104),vertex(b,h),vertex(a,y),fascia);
+      }
+    }
+    const pv=(x,z,offset)=>vertex([x,z],eave+pitch*Math.min(x-u,U-x,z-v,V-z)+offset);
+    for (const z of [2.72,4.03]) for (let i=0;i<6;i++) {
+      const x=9.39+i*1.025, far=x+.98, back=z+1.16;
+      quad(pv(x,z,.034),pv(far,z,.034),pv(far,back,.034),pv(x,back,.034),panelEdge);
+      quad(pv(x+.04,z+.045,.039),pv(far-.04,z+.045,.039),
+        pv(far-.04,back-.045,.039),pv(x+.04,back-.045,.039),panel);
+    }
+    for (const polygon of apronTriangles) {
+      const [a,b,c]=polygon.map(([x,z])=>[x,.043,z]);
+      tri(drive,driveColors,a,b,c,gravel);
+    }
+    model.addParts([
+      { positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(ox,ground,oz).elements,roughness:.92,doubleSide:true },
+      { positions:new Float32Array(drive),colors:new Float32Array(driveColors),
+        matrix:new THREE.Matrix4().elements,onGround:true,roughness:1,lambertNoCast:true },
+    ]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
   // 15 and 17 Stanley Court. Keep both court approaches open in one guest batch.
   function invStanleyCourt15And17(T, model, THREE) {
     const x0=1047, z0=-1066;
