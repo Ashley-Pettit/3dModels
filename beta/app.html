@@ -11287,6 +11287,7 @@ const handle = async (m, post) => {
     // Retire the one trunk planted inside the primary residence at 26 Glendale Court.
     if (inv) clearLatLon.push({ lat: -38.63129548, lon: 145.71113917, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64395442, lon: 145.70520730, r: 0.16 }); // 2 Miriam Court: replace the seeded trunk inside the main wall.
+    if (inv) clearLatLon.push({ lat: -38.631068022, lon: 145.764678197, r: 0.16 }); // 10 Townsend Bluff Road: superseded packed house 4498.
     if (inv) clearLatLon.push({ lat: -38.63257241, lon: 145.70701615, r: 0.16 }); // 2 Somerset Place: replace shell 1671 that extends into No. 4.
     if (inv) clearLatLon.push({ lat: -38.63717341, lon: 145.71014287, r: 0.16 }); // 67 Florida Avenue: replace the displaced house (209).
     if (inv) clearLatLon.push({ lat: -38.633369647, lon: 145.716046031, r: 0.16 }); // 47 Cashin Street: displaced shell 792.
@@ -11459,6 +11460,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossShed9(T, m, BS.B.THREE);
         if (inv) {
+          if (m.addParts) invTownsendBluffRoad10(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt5(T, m, BS.B.THREE);
           if (m.addParts) invTeaTreeCourt1(T, m, BS.B.THREE);
           if (m.addParts) invWonthaggiClinic(T, m, BS.B.THREE);
@@ -20509,6 +20511,83 @@ const handle = async (m, post) => {
       const foot = new THREE.Vector3(localX, 0, 0).applyMatrix4(matrix);
       grid.worldBox(foot.x, foot.z, angle, postWidth, postWidth);
     }
+  }
+
+  // 10 Townsend Bluff Road. The detached studio and workshop share a low roof along the private gravel approach.
+  function invTownsendBluffRoad10(T, model, THREE) {
+    const {origin:[x0,z0],u:[ux,uz],v:[vx,vz]} = {"origin":[3009.38246,-658.50242],"u":[0.9977563521,0.0669496969],"v":[-0.1180138089,0.9930119541]};
+    const plan = {"eaves":[[0.03,0.08],[6.58,0.08],[6.58,18.32],[0.03,18.32]],"studio":[[0.34,0.33],[6.29,0.33],[6.29,6.7],[0.34,6.7]],"shed":[[0.34,9.1],[6.29,9.1],[6.29,18.02],[0.34,18.02]],"eastLinkWall":[[6.15,6.7],[6.29,6.7],[6.29,9.1],[6.15,9.1]],"northDeck":[[0.38,-2.13],[6.19,-2.13],[6.19,0.34],[0.38,0.34]],"westThreshold":[[-4.45,10.65],[0.31,10.41],[0.31,13.46],[-3.75,14.18],[-4.78,12.4]]};
+    const xy = ([u,v]) => [ux*u+vx*v,uz*u+vz*v];
+    const world = p => {const [x,z]=xy(p);return [x+x0,z+z0];};
+    const ground = p => model.groundAt(...world(p));
+    const floor = ground([.34,10.98])+.060;
+    const point = (p,y) => {const [x,z]=xy(p);return [x,y,z];};
+    const palette = [0x717b7f,0x818b8d,0x515e66,0x697780,0xd1cfc0,0x61737a,0x3b4c54,0x847164,0xc5bda9,0x4c626f]
+      .map(hex=>new THREE.Color(hex));
+    const positions=[], colors=[], apron=[], apronColors=[];
+    function tri(target,tones,a,b,c,i) {
+      target.push(...a,...b,...c);
+      const {r,g,b:blue}=palette[i];
+      tones.push(r,g,blue,r,g,blue,r,g,blue);
+    }
+    const face = (a,b,c,i) => tri(positions,colors,a,b,c,i);
+    const quad = (a,b,c,d,i) => {face(a,b,c,i);face(a,c,d,i);};
+    const level = y => () => y;
+    const wall = (a,b,lo,hi,shade) => quad(point(a,lo(a)),point(b,lo(b)),point(b,hi(b)),point(a,hi(a)),shade);
+    const shell = (ring,lo,hi,tint) => ring.forEach((a,i)=>wall(a,ring[(i+1)%ring.length],lo,hi,tint(i)));
+    const glazing = (u,a,b,lo,hi,tint) => wall([u,a],[u,b],level(lo),level(hi),tint);
+    const rect = (u,v,x,z)=>[[u,v],[x,v],[x,z],[u,z]];
+    const eave=2.74, ridge=3.48, ridgeU=3.31;
+    const roofY=([u])=>eave+(ridge-eave)*(1-Math.abs(u-ridgeU)/3.28);
+    const bottom=p=>Math.min(-.05,ground(p)-floor-.08);
+    shell(plan.studio,bottom,roofY,i=>i%2===0?0:1);
+    shell(plan.shed,bottom,roofY,i=>i%2===0?0:1);
+    shell(plan.eastLinkWall,bottom,roofY,()=>0);
+    const [a,b,c,d]=plan.eaves, northRidge=point([ridgeU,a[1]],ridge), southRidge=point([ridgeU,c[1]],ridge);
+    quad(point(a,eave),northRidge,southRidge,point(d,eave),2);
+    quad(northRidge,point(b,eave),point(c,eave),southRidge,3);
+    for (const [p,q] of [[a,d],[c,b],[a,[ridgeU,a[1]]],[[ridgeU,a[1]],b],[d,[ridgeU,d[1]]],[[ridgeU,d[1]],c]])
+      wall(p,q,p=>roofY(p)-.098,roofY,2);
+    for (const v of [.33,6.70,9.10,18.02]) {
+      const left=[.34,v], right=[6.29,v], top=[ridgeU,v];
+      face(point(left,roofY(left)),point(top,ridge),point(right,roofY(right)),0);
+    }
+    for (const v of [5.16,6.19]) {
+      const solar=rect(.80,v,2.62,v+.93);
+      quad(...solar.map(p=>point(p,roofY(p)+.034)),9);
+    }
+
+    glazing(.329,10.48,13.46,.048,2.37,6);
+    glazing(.314,10.55,13.39,.096,2.28,4);
+    for (const height of [.47,.90,1.33,1.76,2.19]) glazing(.302,10.57,13.37,height,height+.019,0);
+    glazing(.322,14.16,14.97,.06,2.12,6);
+    glazing(.310,14.23,14.89,.11,2.05,0);
+    glazing(.324,1.12,2.49,.65,2.11,6);
+    glazing(.310,1.19,2.42,.72,2.04,5);
+    wall([.91,.317],[3.48,.317],level(.055),level(2.2),6);
+    wall([.98,.304],[3.41,.304],level(.12),level(2.13),5);
+    for (const u of [1.80,2.58]) wall([u,.294],[u+.042,.294],level(.12),level(2.13),6);
+
+    const deckY=ground([3.28,-1.04])-floor+.28;
+    const deck=plan.northDeck.map(p=>point(p,deckY));
+    quad(...deck,7);
+    shell(plan.northDeck,level(deckY-.15),level(deckY),()=>7);
+    for (let v=-1.87;v<.28;v+=.28) {
+      const board=rect(.42,v,6.15,v+.014);
+      quad(...board.map(p=>point(p,deckY+.006)),2);
+    }
+
+    const flat=plan.westThreshold.map(p=>{const [x,z]=world(p);return [x,.041,z];});
+    const faces=THREE.ShapeUtils.triangulateShape(plan.westThreshold.map(p=>new THREE.Vector2(...p)),[]);
+    for (const [a,b,c] of faces) tri(apron,apronColors,flat[a],flat[b],flat[c],8);
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements,roughness:.89,doubleSide:true},
+      {positions:new Float32Array(apron),colors:new Float32Array(apronColors),
+        matrix:new THREE.Matrix4().elements,roughness:.98,doubleSide:true,onGround:true},
+    ]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    for (const ring of [plan.studio,plan.shed,plan.eastLinkWall]) grid.polygon(ring.map(world));
   }
 
   // 14 Lavender Place. Keep the detached garage and uncertain rear cover out of the wall ring.
