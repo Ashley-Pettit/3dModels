@@ -11365,6 +11365,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63374800, lon: 145.70467326, r: 0.16 }); // 7 Dalmont Bay Court: duplicate packed house 3769.
     if (inv) clearLatLon.push({ lat: -38.63359035, lon: 145.70469910, r: 0.16 }); // 7 Dalmont Bay Court: synthetic rear shell 3770.
     if (inv) clearLatLon.push({ lat: -38.63363764, lon: 145.70479672, r: 0.16 }); // 7 Dalmont Bay Court: seeded trunk under the dated main roof 37398.
+    if (inv) clearLatLon.push({ lat: -38.63160627, lon: 145.76419010, r: 0.16 }); // 13 Townsend Bluff Road: superseded garage slot 4505.
     if (cfg.place === "moo") townStreetData(cfg).then(d => { const L = [];
       for (const r of d.town?.roads || []) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
         for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(P[i * 2] - P[i * 2 - 2], P[i * 2 + 1] - P[i * 2 - 1]));
@@ -11513,6 +11514,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSandyMount45(T, m, BS.B.THREE);
         if (inv && m.addParts) invGoodeniaPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invIndustrialEstateSign(T, m, BS.B.THREE);
+        if (inv && m.addParts) invTownsendBluffRoad13(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
@@ -19887,6 +19889,90 @@ const handle = async (m, post) => {
   }
 
   // 16 Lavender Place. Only the main house and its attached garage use this wall ring.
+  // 13 Townsend Bluff Road. Detached garage at the head of the existing south approach.
+  function invTownsendBluffRoad13(T, model, THREE) {
+    const garage = {"origin":[2983.6,-602.0],"eaves":[[-4.601,-3.993],[4.858,-3.528],[4.391,3.915],[-4.834,3.45]],"walls":[[-4.427,-3.805],[4.667,-3.357],[4.222,3.726],[-4.649,3.279]],"gravel":[[[-4.367,3.101],[3.34,3.566]],[[-5.535,6.939],[1.938,7.404]],[[-5.769,9.613],[0.42,9.846]],[[-6.002,12.637],[-0.747,12.986]],[[-6.469,17.522],[-1.331,17.754]],[[-7.754,22.755],[-2.265,23.22]],[[-9.505,27.523],[-3.9,28.105]],[[-10.439,29.5],[-4.834,29.965]]]};
+    const [ox, oz] = garage.origin;
+    const world = ([x, z]) => [ox + x, oz + z];
+    const pitch = 2.92, wallHeight = 2.64;
+    const deck = model.groundAt(ox, oz) + .1;
+    const position = [], color = [], tint = new THREE.Color();
+    const tri = (a, b, c, shade) => {
+      position.push(...a, ...b, ...c);
+      tint.set(shade);
+      for (let i = 0; i < 3; i++) color.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, shade) => {
+      tri(a, b, c, shade);
+      tri(a, c, d, shade);
+    };
+    const vertex = ([x, z], y) => [x, y, z];
+    const cross = ([x, z], [a, b], t) => [x + (a - x)*t, z + (b - z)*t];
+    const corner = garage.eaves.map(p => vertex(p, wallHeight + .05));
+    const [nw, ne, se, sw] = corner;
+    const westRidge = vertex(cross(garage.eaves[0], garage.eaves[3], .5), pitch);
+    const eastRidge = vertex(cross(garage.eaves[1], garage.eaves[2], .5), pitch);
+    quad(nw, westRidge, eastRidge, ne, 0x526575);
+    quad(westRidge, sw, se, eastRidge, 0x536675);
+    tri(nw, sw, westRidge, 0x849094);
+    tri(ne, eastRidge, se, 0x849094);
+    for (const [i, a] of garage.walls.entries()) {
+      const j = (i + 1) % garage.walls.length;
+      const b = garage.walls[j];
+      const grade = Math.min(...[0, .25, .5, .75, 1].map(t => model.groundAt(...world(cross(a, b, t)))));
+      const bottom = grade - deck - .1;
+      quad(vertex(a, bottom), vertex(a, wallHeight), vertex(b, wallHeight), vertex(b, bottom), 0x929489);
+      quad(vertex(a, wallHeight), corner[i], corner[j], vertex(b, wallHeight), 0x747d7d);
+    }
+    const [a, b] = [garage.walls[2], garage.walls[3]];
+    const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+    const face = (u, y, d) => {
+      const [x, z] = cross(a, b, u);
+      return [x + dz*d/length, y, z - dx*d/length];
+    };
+    const panel = (lo, hi, bottom, top, d, shade) =>
+      quad(face(lo, bottom, d), face(lo, top, d), face(hi, top, d), face(hi, bottom, d), shade);
+    panel(.16, .84, -.1, 2.23, .025, 0x575e5d);
+    panel(.18, .82, -.09, 2.16, .047, 0x858d8d);
+    for (const y of [.33, .69, 1.05, 1.41, 1.77]) panel(.18, .82, y, y + .017, .051, 0x727a7b);
+    // Drape the witnessed terminal gravel onto the existing grade without altering its collision.
+    const gravel = [], uvs = [];
+    const groundPoint = p => {
+      const [x, z] = world(p);
+      return [x, .038, z];
+    };
+    for (let i = 1; i < garage.gravel.length; i++) {
+      const [w0, e0] = garage.gravel[i - 1].map(groundPoint);
+      const [w1, e1] = garage.gravel[i].map(groundPoint);
+      const near = 1 - (i - 1)/(garage.gravel.length - 1);
+      const far = 1 - i/(garage.gravel.length - 1);
+      gravel.push(...w0, ...w1, ...e1, ...w0, ...e1, ...e0);
+      uvs.push(0,near,0,far,1,far,0,near,1,far,1,near);
+    }
+    const map = document.createElement('canvas');
+    map.width = 20;
+    map.height = 64;
+    const ctx = map.getContext('2d');
+    const pixels = ctx.createImageData(map.width, map.height);
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const at = (y*map.width + x)*4;
+        const grain = ((x*29 + y*37 + x*y*11)%17) - 8;
+        const edge = Math.min(1, x/2.5, (map.width - 1 - x)/2.5, (map.height - 1 - y)/13);
+        pixels.data.set([163 + grain, 158 + grain, 143 + grain, Math.round(247*edge)], at);
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    model.addParts([
+      { positions: new Float32Array(position), colors: new Float32Array(color), roughness: .86,
+        matrix: new THREE.Matrix4().makeTranslation(ox, deck, oz).elements },
+      { positions: new Float32Array(gravel), uvs: new Float32Array(uvs), map, roughness: .94, opacity: .999,
+        onGround: true, matrix: new THREE.Matrix4().elements },
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon(garage.walls.map(world));
+  }
+
   function invLavenderPlace16(T, model, THREE) {
     const walls = [[-2129.4,-223],[-2129.1,-226.9],[-2128.7,-239.8],
       [-2138.7,-240.1],[-2140.1,-230.6],[-2140.3,-223.3]];
