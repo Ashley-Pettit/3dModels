@@ -10453,6 +10453,114 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 4 Miller Terrace. Preserve the recessed patio and the east-side approach.
+  function invMillerTerrace4(T, model, THREE) {
+    const {origin, areas, triangles, front} = {
+      origin:[-454.8174377075775,163.27363235043032],
+      areas:{"footprint":[[-12.144,-4.07],[-2.219,-4.884],[-1.868,-9.884],[9.575,-8.721],[8.991,-2.558],[7.473,-1.163],[4.904,3.372],[1.284,4.535],[-0.35,4.768],[-0.467,3.023],[-3.853,3.256],[-3.62,5.233],[-11.327,5.698]],"east-tower":[[1.051,-6.047],[9.575,-8.838],[8.991,-2.558],[7.357,-1.395],[4.904,3.372],[1.284,4.535],[-0.117,4.07]],"upper-west":[[-12.378,-4.419],[-2.102,-5.349],[-1.168,0.93],[-6.072,1.628],[-6.189,2.209],[-11.677,2.675]],"covered-balcony":[[-11.56,1.163],[-0.701,0.465],[-0.234,3.837],[-11.093,5.465]],"balcony-eaves":[[-12.845,-4.651],[-0.701,-5.814],[0.234,3.721],[-11.444,6.047]],"stair-eaves":[[0.467,-6.628],[9.809,-9.419],[9.459,-2.675],[7.707,-1.279],[5.138,4.07],[0.817,5.233],[-0.234,4.07]],"utility-return":[[-7.59,-12.094],[-2.335,-11.861],[-2.102,-8.954],[-7.473,-9.303]],"open-patio":[[-3.737,3.256],[-0.467,2.907],[-0.117,4.768],[-3.737,5.117]],"private-apron":[[10.186,-2.371],[9.086,-2.817],[9.651,-8.777],[12.499,-9.407]],"front-garden":[[-2.569,6.396],[-10.86,7.442],[-11.911,6.163],[-0.117,5.117],[1.168,5.117],[2.102,5.814],[4.437,5.233],[5.955,3.489],[7.123,3.721],[5.021,5.814],[2.102,6.628],[0.817,6.163]]},
+      triangles:{"footprint":[[[-11.327,5.698],[-12.144,-4.07],[-3.853,3.256]],[[-11.327,5.698],[-3.853,3.256],[-3.62,5.233]],[[-0.35,4.768],[-0.467,3.023],[1.284,4.535]],[[1.284,4.535],[-0.467,3.023],[4.904,3.372]],[[4.904,3.372],[-0.467,3.023],[7.473,-1.163]],[[8.991,-2.558],[7.473,-1.163],[9.575,-8.721]],[[9.575,-8.721],[7.473,-1.163],[-2.219,-4.884]],[[9.575,-8.721],[-2.219,-4.884],[-1.868,-9.884]],[[-12.144,-4.07],[-2.219,-4.884],[-3.853,3.256]],[[-3.853,3.256],[-2.219,-4.884],[-0.467,3.023]],[[-0.467,3.023],[-2.219,-4.884],[7.473,-1.163]]],"east-tower":[[[-0.117,4.07],[1.051,-6.047],[4.904,3.372]],[[-0.117,4.07],[4.904,3.372],[1.284,4.535]],[[4.904,3.372],[1.051,-6.047],[7.357,-1.395]],[[8.991,-2.558],[7.357,-1.395],[1.051,-6.047]],[[8.991,-2.558],[1.051,-6.047],[9.575,-8.838]]],"upper-west":[[[-11.677,2.675],[-12.378,-4.419],[-6.072,1.628]],[[-11.677,2.675],[-6.072,1.628],[-6.189,2.209]],[[-1.168,0.93],[-6.072,1.628],[-2.102,-5.349]],[[-2.102,-5.349],[-6.072,1.628],[-12.378,-4.419]]],"covered-balcony":[[[-11.093,5.465],[-11.56,1.163],[-0.701,0.465]],[[-11.093,5.465],[-0.701,0.465],[-0.234,3.837]]],"balcony-eaves":[[[-11.444,6.047],[-12.845,-4.651],[0.234,3.721]],[[0.234,3.721],[-12.845,-4.651],[-0.701,-5.814]]],"stair-eaves":[[[0.817,5.233],[-0.234,4.07],[5.138,4.07]],[[5.138,4.07],[-0.234,4.07],[7.707,-1.279]],[[9.459,-2.675],[7.707,-1.279],[0.467,-6.628]],[[9.459,-2.675],[0.467,-6.628],[9.809,-9.419]],[[0.467,-6.628],[7.707,-1.279],[-0.234,4.07]]],"utility-return":[[[-7.473,-9.303],[-7.59,-12.094],[-2.335,-11.861]],[[-7.473,-9.303],[-2.335,-11.861],[-2.102,-8.954]]],"open-patio":[[[-3.737,5.117],[-3.737,3.256],[-0.117,4.768]],[[-0.117,4.768],[-3.737,3.256],[-0.467,2.907]]],"private-apron":[[[9.086,-2.817],[9.651,-8.777],[10.186,-2.371]],[[10.186,-2.371],[9.651,-8.777],[12.499,-9.407]]],"front-garden":[[[-10.86,7.442],[-11.911,6.163],[-2.569,6.396]],[[2.102,6.628],[0.817,6.163],[2.102,5.814]],[[2.102,6.628],[2.102,5.814],[4.437,5.233]],[[2.102,6.628],[4.437,5.233],[5.021,5.814]],[[5.021,5.814],[4.437,5.233],[5.955,3.489]],[[5.021,5.814],[5.955,3.489],[7.123,3.721]],[[-11.911,6.163],[-0.117,5.117],[-2.569,6.396]],[[-2.569,6.396],[-0.117,5.117],[0.817,6.163]],[[0.817,6.163],[-0.117,5.117],[1.168,5.117]],[[0.817,6.163],[1.168,5.117],[2.102,5.814]]]},
+      front:{"wide-glass":[[-11.327,5.697],[-3.62,5.232]],"recessed-door":[[-3.386,3.372],[-0.817,3.14]],"stair-window":[[1.285,4.535],[4.905,3.372]],"balcony-front":[[-11.093,5.465],[-0.234,3.837]],"balcony-west":[[-11.56,1.163],[-11.093,5.465]],"balcony-east":[[-0.234,3.837],[-0.701,0.465]],"upper-glass":[[-11.678,2.674],[-6.189,2.209]],"garage-cue":[[9.459,-8.024],[9.108,-3.14]]}
+    };
+    const world = ([x,z]) => [origin[0]+x,origin[1]+z];
+    const ground = point => model.groundAt(...world(point));
+    const datum = ground([0,0])+.16;
+    const positions=[], colors=[], paving=[], pavingColors=[];
+    const paint = color => new THREE.Color(color).toArray();
+    const wall=paint(0xd3cec0), west=paint(0x9b9d89), brick=paint(0xcbbb9d);
+    const cap=paint(0xc0c6c7), roof=paint(0x777d80), trim=paint(0xe0dfd4), wood=paint(0x785649);
+    const balconyGlass=paint(0x355972), darkGlass=paint(0x294252), windowLight=paint(0x60767b);
+    const pavingTint=paint(0xbdb8a6), paleRock=paint(0xa89a84), leaf=paint(0x52634c), lightLeaf=paint(0x748268);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const point=([x,z],y)=>[x,y,z];
+    const tri=(a,b,c,color,p=positions,tint=colors)=>{
+      p.push(...a,...b,...c); tint.push(...color,...color,...color);
+    };
+    const quad=(a,b,c,d,color)=>{tri(a,b,c,color);tri(a,c,d,color);};
+    const edge=(a,b,lowA,lowB,highA,highB,color)=>
+      quad(point(b,lowB),point(a,lowA),point(a,highA),point(b,highB),color);
+    const ring=(corners,draw)=>corners.forEach((a,i)=>draw(a,corners[(i+1)%corners.length]));
+    const cover=(name,bottom,top,topColor,edgeColor,underColor)=>{
+      for (const [a,b,c] of triangles[name]) {
+        const roofY=p=>datum+top+p[0]*.014;
+        tri(point(c,roofY(c)),point(b,roofY(b)),point(a,roofY(a)),topColor);
+        tri(point(a,datum+bottom),point(b,datum+bottom),point(c,datum+bottom),underColor);
+      }
+      ring(areas[name],(a,b)=>edge(a,b,datum+bottom,datum+bottom,datum+top+a[0]*.014,datum+top+b[0]*.014,edgeColor));
+    };
+    ring(areas.footprint,(a,b)=>edge(a,b,ground(a)-.055,ground(b)-.055,datum+2.94,datum+2.94,wall));
+    grid.polygon(areas.footprint.map(world));
+    ring(areas['upper-west'],(a,b)=>edge(a,b,datum+2.58,datum+2.58,datum+5.41,datum+5.41,west));
+    ring(areas['east-tower'],(a,b)=>edge(a,b,datum+2.90,datum+2.90,datum+5.82,datum+5.82,brick));
+    cover('balcony-eaves',5.18,5.57,roof,cap,wood);
+    cover('stair-eaves',5.82,6.02,roof,cap,trim);
+    cover('covered-balcony',2.69,2.96,trim,cap,wood);
+    cover('utility-return',2.71,2.96,roof,cap,trim);
+    // The street-facing deck sits under the balcony, outside the enclosed wall.
+    for (const [a,b,c] of triangles['open-patio']) {
+      const y=p=>ground(p)+.065;
+      tri(point(c,y(c)),point(b,y(b)),point(a,y(a)),wood);
+    }
+    ring(areas['open-patio'],(a,b)=>edge(a,b,ground(a)-.01,ground(b)-.01,ground(a)+.065,ground(b)+.065,wood));
+    const line=([a,b],offset,t)=>{
+      const d=[b[0]-a[0],b[1]-a[1]], length=Math.hypot(...d);
+      return [a[0]+d[0]*t-d[1]*offset/length,a[1]+d[1]*t+d[0]*offset/length];
+    };
+    const panel=(points,offset,start,end,low,high,color)=>{
+      const a=line(points,offset,start), b=line(points,offset,end);
+      edge(b,a,datum+low,datum+low,datum+high,datum+high,color);
+    };
+    const south=front['wide-glass'];
+    for (const [points,start,end,bottom,top] of [[south,.08,.88,.57,2.26],[front['recessed-door'],.045,.96,.16,2.38],
+      [front['upper-glass'],.07,.93,3.17,4.81]]) {
+      panel(points,.024,start,end,bottom,top,cap);
+      panel(points,.035,start+.012,end-.012,bottom+.048,top-.048,darkGlass);
+      const middle=(start+end)/2;
+      panel(points,.045,middle-.008,middle+.008,bottom,top,cap);
+    }
+    const balconyReturn = [[-6.13,2.209],[1.05,1.163]];
+    panel(balconyReturn,.018,0,1,2.935,5.40,wall);
+    panel(balconyReturn,.033,.148,.721,3.11,4.81,cap);
+    panel(balconyReturn,.044,.16,.709,3.16,4.76,darkGlass);
+    panel(balconyReturn,.052,.428,.44,3.11,4.81,cap);
+    const stairs=front['stair-window'];
+    panel(stairs,.015,.012,.988,.035,5.83,brick);
+    panel(stairs,.03,.139,.741,.34,5.26,cap);
+    panel(stairs,.042,.16,.72,.41,5.19,windowLight);
+    for (const y of [1.05,1.75,2.49,3.19,3.86,4.56]) panel(stairs,.051,.16,.72,y,y+.060,cap);
+    const rail=front['balcony-front'];
+    for (const key of ['balcony-front','balcony-west','balcony-east']) {
+      const points=front[key];
+      panel(points,.012,.015,.985,2.956,3.89,balconyGlass);
+      panel(points,.022,.012,.988,3.862,3.914,cap);
+      for (const t of [.025,.265,.502,.74,.98]) panel(points,.026,t-.005,t+.005,2.94,3.89,cap);
+    }
+    panel(rail,-1.08,.499,.523,2.96,5.18,wood);
+    const garage=front['garage-cue'].slice().reverse();
+    panel(garage,.023,.19,.82,.17,2.26,cap);
+    panel(garage,.034,.207,.803,.22,2.21,roof);
+    for (const [name,color] of [['private-apron',pavingTint],['front-garden',paleRock]]) {
+      for (const [a,b,c] of triangles[name]) tri(point(c,.035),point(b,.035),point(a,.035),color,paving,pavingColors);
+    }
+    const shrubs=[[-10.0,6.82,.38],[-8.9,6.77,.46],[-7.0,6.68,.45],[-5.51,6.52,.39],[-3.1,6.45,.52],
+      [1.4,6.26,.46],[3.6,5.75,.37],[4.9,5.67,.46]];
+    for (const [x,z,r] of shrubs) {
+      const y=ground([x,z]);
+      for(let i=0;i<7;i++) {
+        const a=i*2.39996, u=Math.cos(a)*r, v=Math.sin(a)*r;
+        const tip=[x+u*1.52,y+.28+r*(i%3)*.18,z+v*1.52];
+        const base=[x,y+.14,z], mid=[x+u*.49,y+.44,z+v*.49];
+        const left=[mid[0]-v*.21,mid[1]-.065,mid[2]+u*.21], right=[mid[0]+v*.21,mid[1]-.065,mid[2]-u*.21];
+        tri(base,left,mid,leaf);tri(base,mid,right,lightLeaf);
+        tri(tip,mid,left,leaf);tri(tip,right,mid,lightLeaf);
+      }
+    }
+    const matrix=new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.9},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingColors),matrix,roughness:.95,onGround:true},
+    ]);
+  }
+
   // 8 Western Street. Resolve the roof returns and the courtyard recess as one house.
   function invWesternStreet8(T, model, THREE) {
     const walls = [[-799.0,166.4],[-795.28,163.41],[-777.49,164.58],
@@ -11707,6 +11815,7 @@ const handle = async (m, post) => {
         // Zooming comes right down to about 6 m from the ground you look at; squeezing on in there, under 6 m up and looking down,
         // puts you on foot (Ash, 15 November 2026: "If I'm on fly and I zoom in right into the ground auto switch to walk", then
         // "only go to walk when closer to ground", and, after it was taken out to rule it out, "Add back fly into walk, it wasn't that")
+        if (inv && m.addParts) invMillerTerrace4(T, m, BS.B.THREE);
         let squeeze = 1, squeezeAt = 0;
         const zoomTurn = (scale, turn) => { const R = reach(), d = look3(), L = [F.pos.x + d[0] * R, F.pos.y + d[1] * R, F.pos.z + d[2] * R];  // about the ground in the middle of the view
           const was = F.pos.clone();
