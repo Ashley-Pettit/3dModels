@@ -11744,6 +11744,49 @@ const handle = async (m, post) => {
         gest.lostpointercapture = e => { if (e.target === box) endMapPointer(e.pointerId); };
         const mapHidden = () => { if (document.hidden) clearMapGesture(); };
         // If capture was refused, the release can be delivered outside the town.
+        if (inv && m.addParts) {
+          // The separate eastern Mia Mia cabin uses its licensed outline and existing path.
+          function invRacvMiaMiaEast(T, model, THREE) {
+            const [x, z] = [-3803.942362,1208.105752];
+            const eaves = [[-6.40719,2.28843],[4.36944,5.19705],[6.40688,-2.28894],[-4.36944,-5.19673]];
+            const walls = [[5.73144,-1.90153],[-3.98291,-4.52276],[-5.73171,1.90106],[3.98288,4.52303]];
+            const ridge = [[-1.64318,-0.44349],[1.64318,0.44349]];
+            const ground = model.groundAt(x, z), eave = 2.68;
+            const vertex = ([dx, dz], y) => [dx, y, dz];
+            const positions = [], colors = [];
+            const timber = new THREE.Color(0x8a7d69), steel = new THREE.Color(0x51555a), fascia = new THREE.Color(0x454749);
+            const triangle = (a, b, c, shade) => {
+              positions.push(...a, ...b, ...c);
+              for (let i = 0; i < 3; i++) colors.push(shade.r, shade.g, shade.b);
+            };
+            const quad = (a, b, c, d, shade) => {
+              triangle(a, b, c, shade);
+              triangle(a, c, d, shade);
+            };
+            const [a, b, c, d] = eaves.map(p => vertex(p, eave));
+            const [left, right] = ridge.map(p => vertex(p, 3.86));
+            quad(a, b, right, left, steel);
+            triangle(b, c, right, steel);
+            quad(c, d, left, right, steel);
+            triangle(d, a, left, steel);
+
+            const bottom = walls.map(p => vertex(p, model.groundAt(x + p[0], z + p[1]) - ground - .06));
+            for (const [i, start] of walls.entries()) {
+              const j = (i + 1) % walls.length, end = walls[j];
+              quad(bottom[i], vertex(start, eave - .12), vertex(end, eave - .12), bottom[j], timber);
+              quad(vertex(eaves[i], eave - .12), vertex(eaves[i], eave),
+                vertex(eaves[j], eave), vertex(eaves[j], eave - .12), fascia);
+            }
+            quad(...eaves.map(p => vertex(p, eave - .12)), fascia);
+            model.addParts([{
+              positions: new Float32Array(positions), colors: new Float32Array(colors), doubleSide: true, roughness: .9,
+              matrix: new THREE.Matrix4().makeTranslation(x, ground, z).elements,
+            }]);
+            const grid = T.invStatic ??= invCivicCollision((px, pz) => [px, pz], () => false);
+            grid.polygon(walls.map(([dx, dz]) => [x + dx, z + dz]));
+          }
+          invRacvMiaMiaEast(T, m, BS.B.THREE);
+        }
         const releaseOutside = e => { if (ptrs.has(e.pointerId) && !box.contains(e.target)) endMapPointer(e.pointerId); };
         window.addEventListener("blur", clearMapGesture);
         document.addEventListener("visibilitychange", mapHidden);
