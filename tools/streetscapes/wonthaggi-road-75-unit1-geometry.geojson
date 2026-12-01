@@ -1,0 +1,178 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "1/75 Wonthaggi Road, Inverloch VIC 3996",
+    "activeParcelPFI": "100060832",
+    "addressPFI": "100060836",
+    "observation": "microsoft-311223133-a63bc0b504ac44a9",
+    "directionalSide": "inverloch-road-d691394508adcb2d50a3-left",
+    "offsetFromMicrosoftM": [
+      2.05,
+      0
+    ],
+    "publicSaleWitness": "https://www.domain.com.au/1-75-wonthaggi-road-inverloch-vic-3996-2020177711",
+    "aerialCaptureDate": "2022-03-26",
+    "aerialScene": 6072228,
+    "aerialNativeResolutionM": 0.5,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72335201,-38.62704878&level=20",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false&geometry=145.72335201%2C-38.62704878",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "historicalReferenceCatalogue": "https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/ArcGIS/rest/services/Aerial_Imagery_viewable/FeatureServer/0/query?f=json&where=1%3D1&geometry=145.72335201%2C-38.62704878&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CWMS_NAME%2CYEAR%2CBEGIN_DATE&returnGeometry=false",
+    "retiredProceduralSlot": 4647,
+    "frozenSlot": 4649,
+    "fitMetrics": {
+      "roofM2": 84.244,
+      "wallM2": 60.074,
+      "deckM2": 15.363,
+      "titleRoofClearanceM": 0.707,
+      "roofToNearestIndependentSourceM": 7.006,
+      "roofToNearestTrunkM": 0.654,
+      "roofToWonthaggiM": 21.353,
+      "roofToSharedDriveM": 20.531,
+      "roofToSharedFootwayM": 20.865,
+      "oldPadM2": 172.2,
+      "oldPadWithinTitleM2": 109.753,
+      "oldPadWithinNeighborM2": 2.711,
+      "oldRoofNewRoofOverlapM2": 3.196,
+      "oldSolidNewWallOverlapM2": 0.0
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "licensed input eaves",
+        "source": "microsoft-311223133-a63bc0b504ac44a9",
+        "licence": "CDLA-Permissive-2.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7232765055976,
+              -38.62704157805132
+            ],
+            [
+              145.7233631568507,
+              -38.6271075618684
+            ],
+            [
+              145.7234275087945,
+              -38.62705598535914
+            ],
+            [
+              145.7233408575414,
+              -38.62699000149459
+            ],
+            [
+              145.7232765055976,
+              -38.62704157805132
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7233644,
+              -38.626990001
+            ],
+            [
+              145.723451054,
+              -38.627055987
+            ],
+            [
+              145.723386967,
+              -38.627107766
+            ],
+            [
+              145.723300313,
+              -38.627041779
+            ],
+            [
+              145.7233644,
+              -38.626990001
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "walls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723379799,
+              -38.627005493
+            ],
+            [
+              145.723446594,
+              -38.627056357
+            ],
+            [
+              145.723387307,
+              -38.627104258
+            ],
+            [
+              145.723320512,
+              -38.627053394
+            ],
+            [
+              145.723379799,
+              -38.627005493
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "open deck"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723363468,
+              -38.626992305
+            ],
+            [
+              145.723380279,
+              -38.627005106
+            ],
+            [
+              145.723320032,
+              -38.627053782
+            ],
+            [
+              145.723303222,
+              -38.627040981
+            ],
+            [
+              145.723363468,
+              -38.626992305
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
