@@ -11308,6 +11308,7 @@ const handle = async (m, post) => {
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.63536274, lon: 145.70583896, r: 0.16 }); // 14 Hobson Place: superseded generated house slot 3731.
     if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
+    if (inv) clearLatLon.push({ lat: -38.632173793, lon: 145.707096541, r: 0.16 }); // 8 Headland Way: replace only stock house 1673.
     // Seeded tree 38484 stands inside 16 Lavender Place's measured wall ring.
     if (inv) clearLatLon.push({ lat: -38.63492809, lon: 145.70552887, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.62805699, lon: 145.75027345, r: 0.16 }); // 11 Citadel Way: superseded generated house slot 5023.
@@ -11585,6 +11586,7 @@ const handle = async (m, post) => {
         const ptrs = new Map(); let pinch = null;
         T.mapGestureHeld = () => !T.walk && ptrs.size > 0;
         if (inv && m.addParts) invSomersetPlace2(T, m, BS.B.THREE);
+        if (inv && m.addParts) invHeadlandWay8(T, m, BS.B.THREE);
         const clearMapGesture = () => { ptrs.clear(); pinch = null; };
         const endMapPointer = id => { if (ptrs.delete(id)) pinch = null; };
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
@@ -22899,6 +22901,76 @@ const handle = async (m, post) => {
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.87,doubleSide:true}]);
     const collision=T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false);
     for (const shape of [walls,garageWalls,tankRing]) collision.polygon(shape.map(([x,z])=>[x+x0,z+z0]));
+  }
+
+  // 8 Headland Way. The hip-roofed house and northeast garage share one shell.
+  function invHeadlandWay8(T, model, THREE) {
+    const {origin:[ox,oz],ux,uz} = {"origin":[-2006.376,-527.028],"ux":0.993883735,"uz":0.110431526};
+    const {roofBoxes,wall,aprons} = {"roofBoxes":[[0.55,-10.5,21.77,0.02],[8.37,-12.51,17.6,-6.94],[14.33,-14.96,21.89,-7.78],[20.27,-7.49,22.94,-4.75]],"wall":[[21.46,-8.21],[21.46,-14.53],[14.76,-14.53],[14.76,-12.08],[8.8,-12.08],[8.8,-10.07],[0.98,-10.07],[0.98,-0.41],[21.34,-0.41],[21.34,-8.21]],"aprons":[[[21.43,-14.32],[25.3,-14.23],[25.26,-10.1],[21.43,-10.16]],[[27.32,-14.23],[35.45,-14.3],[35.32,-10.26],[27.24,-10.09]]]};
+    const local = ([u,v]) => [u*ux-v*uz,u*uz+v*ux];
+    const world = p => { const [x,z]=local(p); return [x+ox,z+oz]; };
+    const base = model.groundAt(...world([14,-6]));
+    const vertex = (p,y) => { const [x,z]=local(p); return [x,y,z]; };
+    const tri = (out,colour,a,b,c,tint) => {
+      out.push(...a,...b,...c);
+      colour.push(tint.r,tint.g,tint.b,tint.r,tint.g,tint.b,tint.r,tint.g,tint.b);
+    };
+    const positions=[], colors=[];
+    const face = (a,b,c,tint) => tri(positions,colors,a,b,c,tint);
+    const quad = (a,b,c,d,tint) => { face(a,b,c,tint); face(a,c,d,tint); };
+    const roof = new THREE.Color(0x68655e), fascia = new THREE.Color(0x3d3e3c);
+    const brick = new THREE.Color(0x876f60), trim = new THREE.Color(0x535650);
+    const glass = new THREE.Color(0x485c62), recess = new THREE.Color(0x393837);
+    const concrete = new THREE.Color(0xaaa69b), eave = 2.76;
+    const floorAt = p => Math.min(-.05,model.groundAt(...world(p))-base-.045);
+    const panel = (a,b,bottom,top,tint) =>
+      quad(vertex(a,bottom),vertex(b,bottom),vertex(b,top),vertex(a,top),tint);
+    for (let i=0;i<wall.length;i++) {
+      const a=wall[i], b=wall[(i+1)%wall.length];
+      quad(vertex(a,floorAt(a)),vertex(b,floorAt(b)),vertex(b,eave),vertex(a,eave),brick);
+    }
+    const pitches = [[.37,0],[.39,.015],[.34,-.022],[.41,-.095]];
+    roofBoxes.forEach(([u,v,U,V],i) => {
+      const [pitch,offset]=pitches[i], y=eave+offset;
+      const a=vertex([u,v],y), b=vertex([U,v],y), c=vertex([U,V],y), d=vertex([u,V],y);
+      const half=Math.min(U-u,V-v)/2, crest=y+half*pitch;
+      const r = U-u>=V-v ? vertex([u+half,(v+V)/2],crest) : vertex([(u+U)/2,v+half],crest);
+      const s = U-u>=V-v ? vertex([U-half,(v+V)/2],crest) : vertex([(u+U)/2,V-half],crest);
+      if (U-u>=V-v) {
+        quad(a,b,s,r,roof); face(b,c,s,roof);
+        quad(c,d,r,s,roof); face(d,a,r,roof);
+      } else {
+        face(a,b,r,roof); quad(b,c,s,r,roof);
+        face(c,d,s,roof); quad(d,a,r,s,roof);
+      }
+      const corners=[[u,v],[U,v],[U,V],[u,V]];
+      for(let k=0;k<4;k++) panel(corners[k],corners[(k+1)%4],y-.115,y,fascia);
+    });
+
+    const garage = 21.481, front = 21.361;
+    panel([garage,-14.26],[garage,-10.31],.035,2.23,trim);
+    panel([garage+.009,-14.14],[garage+.009,-10.43],.075,2.12,recess);
+    panel([front,-7.32],[front,-5.27],.08,2.32,recess);
+    panel([front+.013,-4.28],[front+.013,-1.12],.69,2.27,trim);
+    for (const [a,b] of [[-4.12,-3.24],[-3.1,-2.22],[-2.08,-1.24]])
+      panel([front+.025,a],[front+.025,b],.8,2.17,glass);
+    for (const [a,b] of [[5.6,8.22],[14.8,18.29]]) {
+      panel([a,-.395],[b,-.395],.76,2.2,trim);
+      panel([a+.09,-.384],[b-.09,-.384],.87,2.09,glass);
+    }
+    const pavement=[], paint=[];
+    for (const apron of aprons) {
+      const [a,b,c,d]=apron.map(p=>{ const [x,z]=world(p); return [x,.042,z]; });
+      tri(pavement,paint,a,c,b,concrete);
+      tri(pavement,paint,a,d,c,concrete);
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(ox,base,oz).elements,roughness:.93,doubleSide:true},
+      {positions:new Float32Array(pavement),colors:new Float32Array(paint),
+        matrix:new THREE.Matrix4().elements,onGround:true,roughness:.94,lambertNoCast:true},
+    ]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(wall.map(world));
   }
 
   // 8 Somerset Place. The east-facing garage meets the reserve-side footpath.

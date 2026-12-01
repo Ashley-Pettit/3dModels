@@ -1,0 +1,279 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "8 Headland Way, Inverloch VIC 3996",
+    "parcelPFI": "124533651",
+    "addressPFI": "124533655",
+    "originalObservation": "microsoft-311223133-4b50d71d68c75909",
+    "directionalSide": "inverloch-road-146218a044fe7b52cebd-right",
+    "microsoftLicence": "CDLA-Permissive-2.0",
+    "historicalSaleWitness": "https://www.realestate.com.au/sold/property-house-vic-inverloch-126064942",
+    "recentStreetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IhmBSoRICo9JcMfHvXDzAA&heading=270",
+    "aerialCaptureDate": "2025-05-13",
+    "aerialScene": 6072283,
+    "aerialNativeResolutionM": 0.34,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7070636,-38.63219973&level=20",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false&geometry=145.7070636%2C-38.63219973",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "vicmapCadastralLicence": "Creative Commons Attribution 4.0 International",
+    "historicalReferenceCatalogue": "https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/ArcGIS/rest/services/Aerial_Imagery_viewable/FeatureServer/0/query?f=json&where=1%3D1&geometry=145.7070636%2C-38.63219973&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CWMS_NAME%2CYEAR%2CBEGIN_DATE&returnGeometry=false",
+    "retiredHouseSlot": 1673,
+    "originalHouseSlot": 1673,
+    "retainedStock": [
+      1670,
+      1674
+    ],
+    "fitMetrics": {
+      "retained1670EaveClearanceM": 1.3156830553748449,
+      "retained1670WallClearanceM": 1.7535628145895672,
+      "retained35981TrunkToWallM": 0.5619537798789851,
+      "modelEavesM2": 272.46380000000175,
+      "modelWallM2": 238.76240000000087,
+      "historicalWitnessEavesM2": 298.9064333766035,
+      "historicalEavesFitM2": 270.41333799009595,
+      "rawMicrosoftEavesM2": 294.6264022236063,
+      "rawMicrosoftOverlapM2": 225.03759944789,
+      "apronM2": 15.959750000000309,
+      "vergeM2": 33.136849999999605,
+      "westWalkClearanceM": 0.0885558737027836,
+      "eastWalkClearanceM": 0.09138365321010312,
+      "modeledKerbGapM": 0.11594385189206353,
+      "reservedPaintAtRoadAndPath": true
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "historic Microsoft principal roof estimate",
+        "licence": "CDLA-Permissive-2.0",
+        "source": "microsoft-311223133-4b50d71d68c75909"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7069399958966,
+              -38.6321349367972
+            ],
+            [
+              145.7069319821097,
+              -38.63225403761228
+            ],
+            [
+              145.7071872022671,
+              -38.63226451682164
+            ],
+            [
+              145.7071952266954,
+              -38.63214541646084
+            ],
+            [
+              145.7069399958966,
+              -38.6321349367972
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "installed compound eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707226114,
+              -38.6321402
+            ],
+            [
+              145.70713982,
+              -38.632132679
+            ],
+            [
+              145.707136713,
+              -38.632154614
+            ],
+            [
+              145.707068682,
+              -38.632148685
+            ],
+            [
+              145.707066133,
+              -38.632166681
+            ],
+            [
+              145.706976872,
+              -38.632158902
+            ],
+            [
+              145.706963529,
+              -38.63225309
+            ],
+            [
+              145.707205745,
+              -38.632274199
+            ],
+            [
+              145.707211795,
+              -38.632231493
+            ],
+            [
+              145.70722515,
+              -38.632232657
+            ],
+            [
+              145.707228625,
+              -38.632208125
+            ],
+            [
+              145.70721527,
+              -38.632206961
+            ],
+            [
+              145.707215638,
+              -38.632204364
+            ],
+            [
+              145.707217007,
+              -38.632204484
+            ],
+            [
+              145.707226114,
+              -38.6321402
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "installed enclosed footprint"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707212645,
+              -38.632200206
+            ],
+            [
+              145.70722066,
+              -38.632143622
+            ],
+            [
+              145.707144183,
+              -38.632136957
+            ],
+            [
+              145.707141076,
+              -38.632158892
+            ],
+            [
+              145.707073045,
+              -38.632152963
+            ],
+            [
+              145.707070496,
+              -38.632170959
+            ],
+            [
+              145.706981235,
+              -38.63216318
+            ],
+            [
+              145.706968983,
+              -38.632249668
+            ],
+            [
+              145.707201382,
+              -38.632269922
+            ],
+            [
+              145.707211275,
+              -38.632200087
+            ],
+            [
+              145.707212645,
+              -38.632200206
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "private concrete approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707220051,
+              -38.632145472
+            ],
+            [
+              145.707264111,
+              -38.632150128
+            ],
+            [
+              145.707258417,
+              -38.632187065
+            ],
+            [
+              145.707214775,
+              -38.632182717
+            ],
+            [
+              145.707220051,
+              -38.632145472
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "observed own verge crossover"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707287169,
+              -38.632152137
+            ],
+            [
+              145.707380057,
+              -38.632159598
+            ],
+            [
+              145.70737345,
+              -38.63219564
+            ],
+            [
+              145.707281005,
+              -38.632189124
+            ],
+            [
+              145.707287169,
+              -38.632152137
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
