@@ -11599,6 +11599,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
+        if (inv && m.addParts) invSettlersLane12(T, m, BS.B.THREE);
         // Places to jump to: each as somewhere to stand (walking) and a view from above (flying). Where the model knows a
         // spot on the kerb of the nearest street (Moorooka's does), you stand there; otherwise a few steps back from the place.
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
@@ -28633,6 +28634,119 @@ const handle = async (m, post) => {
       for (let j = 0; j < segs; j++) { const k = (j + 1) % segs; ring.t(inner[j], outer[k], outer[j]); ring.t(inner[j], inner[k], outer[k]); } }
     return [m.part({ roughness: 0.5 }), f.part({ unlit: true }), b.part({ unlit: true }), st.part({ unlit: true, opacity: 0.92 }), cap.part({ unlit: true, opacity: 0.94 }), ring.part({ unlit: true, opacity: 0.6 })]; }
   // Deadlines use wall time so a long visit in another tab counts. Only exited vehicles enter this queue.
+  // 12 Settlers Lane preserves the recessed west arrival and open north veranda.
+  function invSettlersLane12(town, model, THREE) {
+    const [x0,z0] = [-3323.6509365066886,-1326.981508852914], [ux,uz] = [0.9952848657753766,0.09699503058657555], [vx,vz] = [-0.09699503058657555,0.9952848657753766];
+    const walls = [
+      [0.47,-0.43],
+      [0.47,-5.32],
+      [6.15,-5.32],
+      [6.15,-0.86],
+      [7.57,-0.86],
+      [7.57,-3.58],
+      [8.45,-3.58],
+      [8.45,-5.04],
+      [10.6,-5.04],
+      [10.6,-8.6],
+      [12.62,-8.6],
+      [12.62,-9.08],
+      [25.75,-9.08],
+      [25.75,-8.93],
+      [34.09,-8.93],
+      [34.1,-4.74],
+      [39.54,-4.74],
+      [39.5,-0.43]
+    ];
+    const eaves = [
+      [8.056865853102575,-5.6379544130525305],
+      [8.061343653536964,-11.425913118404486],
+      [29.97907808671701,-11.42591008946925],
+      [34.37294526652898,-10.175883955486073],
+      [34.50388767344073,-5.1899999999999995],
+      [39.88887852028701,-5.1899999999999995],
+      [39.851113989238186,-0.12011170669556545],
+      [0.1501160127491045,-0.14988745517793226],
+      [0.15436212809454758,-5.63795510038087]
+    ];
+    const toWorld = ([x,z]) => [x0+ux*x+vx*z,z0+uz*x+vz*z];
+    const ground = point => model.groundAt(...toWorld(point));
+    const at = ([x,z], y) => [x,y,z];
+    const [masonry, footing, steel, darkSteel, trim, glass, garageDoor] = [
+      0xb49a7d, 0x999284, 0xbabbb0, 0xa5a79d, 0xd9d3be, 0x657b81, 0xa99d87
+    ].map(rgb => new THREE.Color(rgb));
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => {
+      tri(a,b,c,tint);
+      tri(a,c,d,tint);
+    };
+    const ribbon = (ring,bottom,top,tint) => ring.forEach((a,i) => {
+      const b = ring[(i+1)%ring.length];
+      quad(at(a,bottom(a)),at(a,top(a)),at(b,top(b)),at(b,bottom(b)),tint);
+    });
+    const innerGrade = ground([17,-5.7]);
+    const entryGrade = ground([3.7,-3.6]);
+    const floor = Math.max(innerGrade,entryGrade)+.12;
+    const fascia = floor+2.77;
+    const plinth = point => Math.min(ground(point)+.19, floor+.13);
+    ribbon(walls,p=>ground(p)-.17,plinth,footing);
+    ribbon(walls,plinth,()=>fascia,masonry);
+    ribbon(eaves,()=>fascia-.13,()=>fascia,darkSteel);
+    for(const [a,b,c] of [
+      [[0.1501,-0.1499,0],[0.1544,-5.638,0],[3.25,-2.82,0.55]],
+      [[0.1501,-0.1499,0],[3.25,-2.82,0.55],[16.0,-5.85,0.98]],
+      [[0.1501,-0.1499,0],[16.0,-5.85,0.98],[23.8,-5.74,0.91]],
+      [[0.1501,-0.1499,0],[23.8,-5.74,0.91],[39.8511,-0.1201,0]],
+      [[39.8511,-0.1201,0],[23.8,-5.74,0.91],[31.2,-5.5,0.74]],
+      [[39.8511,-0.1201,0],[31.2,-5.5,0.74],[35.6,-4.5,0.63]],
+      [[39.8511,-0.1201,0],[35.6,-4.5,0.63],[39.8889,-5.19,0]],
+      [[34.3729,-10.1759,0],[34.5039,-5.19,0],[31.2,-5.5,0.74]],
+      [[34.3729,-10.1759,0],[31.2,-5.5,0.74],[29.9791,-11.4259,0]],
+      [[29.9791,-11.4259,0],[31.2,-5.5,0.74],[23.8,-5.74,0.91]],
+      [[29.9791,-11.4259,0],[23.8,-5.74,0.91],[16.0,-5.85,0.98]],
+      [[29.9791,-11.4259,0],[16.0,-5.85,0.98],[8.0613,-11.4259,0]],
+      [[8.0613,-11.4259,0],[16.0,-5.85,0.98],[9.64,-5.9,0.79]],
+      [[8.0613,-11.4259,0],[9.64,-5.9,0.79],[8.0569,-5.638,0]],
+      [[0.1544,-5.638,0],[8.0569,-5.638,0],[3.25,-2.82,0.55]],
+      [[3.25,-2.82,0.55],[8.0569,-5.638,0],[9.64,-5.9,0.79]],
+      [[3.25,-2.82,0.55],[9.64,-5.9,0.79],[16.0,-5.85,0.98]],
+      [[31.2,-5.5,0.74],[34.5039,-5.19,0],[35.6,-4.5,0.63]],
+      [[34.5039,-5.19,0],[39.8889,-5.19,0],[35.6,-4.5,0.63]]
+    ]) {
+      const incline = (b[1]-a[1])*(c[2]-a[2])-(c[1]-a[1])*(b[2]-a[2]);
+      tri(at(a,fascia+a[2]),at(c,fascia+c[2]),at(b,fascia+b[2]),incline>.08?darkSteel:steel);
+      tri(at(a,fascia-.105),at(b,fascia-.105),at(c,fascia-.105),trim);
+    }
+    const face = (x1,x2,z,bottom,top,depth,color) => {
+      quad([x1,bottom,z-depth],[x1,top,z-depth],
+        [x2,top,z-depth],[x2,bottom,z-depth],color);
+    };
+    // The garage threshold has its own arrival grade below the raised dwelling datum.
+    const garageFloor = ground([3.29,-5.42])+.065;
+    face(.74,5.83,-5.32,garageFloor-.02,garageFloor+2.25,.027,trim);
+    face(.89,5.68,-5.32,garageFloor,garageFloor+2.14,.041,garageDoor);
+    for(const y of [.36,.73,1.10,1.47,1.84]) {
+      face(.89,5.68,-5.32,garageFloor+y,garageFloor+y+.020,.052,masonry);
+    }
+    for(const x of [13.22,16.13,19.04,21.95]) {
+      face(x,x+2.33,-9.08,floor+.35,floor+2.33,.033,trim);
+      face(x+.10,x+2.23,-9.08,floor+.45,floor+2.24,.047,glass);
+      face(x+1.13,x+1.20,-9.08,floor+.42,floor+2.30,.056,trim);
+    }
+    // Slender supports leave the north covered strip and the west recessed arrival open.
+    for(const [x,z] of [[13.0,-11.05],[23.8,-11.03],[31.8,-10.71]]) {
+      const s=.056;
+      ribbon([[x-s,z-s],[x+s,z-s],[x+s,z+s],[x-s,z+s]],ground,()=>fascia-.12,trim);
+    }
+    const matrix = new THREE.Matrix4().set(ux,0,vx,x0,0,1,0,0,uz,0,vz,z0,0,0,0,1).elements;
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.9}]);
+    const collision = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    collision.polygon(walls.map(toWorld));
+  }
+
   // 25 Sandy Mount Avenue. The attached garage retains separation from 23A Sandy Mount.
   function invSandyMount25(T, model, THREE) {
     const [x0,z0,cos,sin] = [-483.07641941,-239.89906618,0.9924576,0.12258838];
