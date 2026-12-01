@@ -9834,7 +9834,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=824e008c", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=81", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
@@ -10837,6 +10837,84 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 38 John Flagg Rise. The pale garage is a separate volume above the lower coastal residence and its open veranda.
+  function invJohnFlaggRise38(T, model, THREE) {
+    const {origin:[x0,z0],u:[ux,uz]} = {"origin":[-3021.8,-853.7],"u":[0.996851195472807,0.07929498145806771]};
+    const plan = {"mainEaves":[[-7.6146,15.2518],[-1.1815,11.6303],[5.8282,11.474],[20.1024,11.8433],[20.8568,18.8054],[14.6752,21.805],[-8.343,21.2284]],"mainWalls":[[-6.9439,15.7005],[-0.9853,12.3461],[5.8269,12.1942],[19.4544,12.5467],[20.0864,18.3789],[14.5183,21.0808],[-7.5323,20.5285]],"garageEaves":[[0.0,0.0],[8.8278,-0.0],[8.7961,8.4291],[0.1677,8.4132]],"garageWalls":[[0.7345,0.72],[8.1051,0.72],[8.0788,7.7077],[0.8735,7.6945]],"centralGable":[[13.6,13.4],[13.6,21.27],[2.3,21.27],[2.3,13.4]],"southVeranda":[[-3.6,21.25],[14.2,21.33],[13.9,23.05],[-3.5,22.75]],"westVerandaCover":[[3.55,21.12],[3.55,22.85],[-3.25,22.85],[-3.25,21.12]]};
+    const rotate = ([u,v]) => [u*ux-v*uz,u*uz+v*ux];
+    const at = p => { const [x,z] = rotate(p); return [x+x0,z+z0]; };
+    const ground = p => model.groundAt(...at(p));
+    const floor = ground([5.2,16.4])+.31;
+    const garageFloor = ground([4.5,5])-floor+.07;
+    const point = (p,y) => { const [x,z] = rotate(p); return [x,y,z]; };
+    const color = [0xb8b1a0,0x998f7b,0xa3a399,0xcecdc1,0xd9d8cb,0xb1b6ad,0x52636a,0x77786e,0x78665a,0xa8a291,0xd0c9b7]
+      .map(value => new THREE.Color(value));
+    const positions = [], colors = [];
+    function tri(a,b,c,tint) {
+      positions.push(...a,...b,...c);
+      const {r,g,b:blue} = color[tint];
+      colors.push(r,g,blue,r,g,blue,r,g,blue);
+    }
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const level = height => () => height;
+    const wall = (a,b,lo,hi,tint) => quad(point(a,lo(a)),point(b,lo(b)),point(b,hi(b)),point(a,hi(a)),tint);
+    const shell = (ring,lo,hi,tint) => ring.forEach((a,i) => wall(a,ring[(i+1)%ring.length],lo,hi,tint));
+    const bottom = p => ground(p)-floor-.09;
+    const roof = (ring,y,tint) => {
+      const triangles = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(...p)),[]);
+      for (const [a,b,c] of triangles) tri(point(ring[a],y(ring[a])),point(ring[b],y(ring[b])),point(ring[c],y(ring[c])),tint);
+    };
+    function glazing(a,b,start,end,low,high,tint,lift) {
+      const u=b[0]-a[0], v=b[1]-a[1], length=Math.hypot(u,v);
+      const p=t=>[a[0]+u*t+v/length*lift,a[1]+v*t-u/length*lift];
+      wall(p(start),p(end),level(low),level(high),tint);
+    }
+
+    const mainEave = ([,v]) => 2.97+(v-15)*.041;
+    shell(plan.mainWalls,bottom,p => mainEave(p)-.034,0);
+    shell(plan.mainEaves,p => mainEave(p)-.14,mainEave,7);
+    roof(plan.mainEaves,mainEave,3);
+    for (let i=0;i<plan.mainWalls.length;i++) {
+      const a=plan.mainWalls[i], b=plan.mainWalls[(i+1)%plan.mainWalls.length];
+      if ((a[1]+b[1])/2 < 17 || Math.hypot(b[0]-a[0],b[1]-a[1]) < 3.6) continue;
+      glazing(a,b,.08,.92,.32,2.40,7,.027);
+      for (const col of [[.10,.35],[.37,.63],[.65,.90]]) glazing(a,b,col[0],col[1],.41,2.32,6,.039);
+    }
+    const [ge,gs,gw,gn] = plan.centralGable;
+    const ridgeA = [(gn[0]+ge[0])/2,gn[1]], ridgeB = [(gw[0]+gs[0])/2,gw[1]];
+    const eave = 3.53, crest = 4.27;
+    shell(plan.centralGable,mainEave,level(eave),1);
+    tri(point(gn,eave),point(ge,eave),point(ridgeA,crest),1);
+    tri(point(gs,eave),point(gw,eave),point(ridgeB,crest),1);
+    quad(point(gn,eave),point(ridgeA,crest),point(ridgeB,crest),point(gw,eave),4);
+    quad(point(ridgeA,crest),point(ge,eave),point(gs,eave),point(ridgeB,crest),5);
+    glazing(gs,gw,.17,.83,3.23,3.43,7,.022);
+    glazing(gs,gw,.19,.81,3.26,3.40,6,.031);
+
+    const garageEave = garageFloor+2.63;
+    shell(plan.garageWalls,bottom,level(garageEave),2);
+    shell(plan.garageEaves,level(garageEave-.14),level(garageEave),7);
+    const garageCentre = plan.garageEaves.reduce((p,q) => [p[0]+q[0]/4,p[1]+q[1]/4],[0,0]);
+    const garageRidge = point(garageCentre,garageFloor+3.56);
+    plan.garageEaves.forEach((a,i) => tri(point(a,garageEave),point(plan.garageEaves[(i+1)%4],garageEave),garageRidge,i%2 ? 3 : 4));
+
+    const deck = p => ground(p)-floor+.46;
+    roof(plan.southVeranda,deck,8);
+    shell(plan.southVeranda,p => deck(p)-.104,deck,8);
+    const canopy = level(2.67);
+    roof(plan.westVerandaCover,canopy,9);
+    shell(plan.westVerandaCover,level(2.53),canopy,10);
+    for (const [x,z] of [plan.westVerandaCover[1],plan.westVerandaCover[2]]) {
+      const post = [[x-.063,z-.063],[x+.063,z-.063],[x+.063,z+.063],[x-.063,z+.063]];
+      shell(post,deck,canopy,10);
+    }
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness:.88, doubleSide:true }]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z],() => false);
+    grid.polygon(plan.mainWalls.map(at));
+    grid.polygon(plan.garageWalls.map(at));
+  }
+
   // 69 Florida Avenue. The pale hipped roof and enclosed main house share one batch.
   function invFloridaAvenue69(T, model, THREE) {
     const walls = [[-1725.38,-107.66],[-1706.69,-102.46],[-1708.98,-93.81],[-1727.44,-98.92]];
@@ -11403,7 +11481,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
-        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
+        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=e0dc5751" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
@@ -11475,6 +11553,7 @@ const handle = async (m, post) => {
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
           const buildings = m.buildingBlockers?.();
+          if (m.addParts) invJohnFlaggRise38(T, m, BS.B.THREE);
           if (m.addParts) invTowerStreet13(T, m, BS.B.THREE);
           if (m.addParts) invStanleyCourt12(T, m, BS.B.THREE);
           if (m.addParts) invGlendaleHouse25(T, m, BS.B.THREE);

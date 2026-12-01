@@ -1,0 +1,859 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "38 John Flagg Rise, Inverloch VIC 3996",
+    "parcelPFI": "102472023",
+    "originalSide": "inverloch-road-332fb3f4dd3697134e5c-right",
+    "sourceId": "microsoft-311223133-f08a3ce3c70e4fac",
+    "sourceCapture": "2026-01-27",
+    "sourceProvider": "Vantor and Esri World Imagery",
+    "sourceSceneId": 6072300,
+    "sourceResolutionM": 0.34,
+    "sourceStatedHorizontalAccuracyM": 5,
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.695319,-38.629345&level=20",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "sellingAgent": "Alex Scott & Staff, historical 2017 exterior and property description, visual corroboration only",
+    "sellingAgentUrl": "https://www.realestate.com.au/sold/property-house-vic-inverloch-124010710",
+    "mainWallsAreaM2": 212.457,
+    "garageWallsAreaM2": 50.878,
+    "historicalM2": 384.538,
+    "datedModeledEavesM2": 335.585,
+    "historicOverlapWithDatedModeledEavesM2": 257.127,
+    "note": "Eastern deck and tank enclosure are unconfirmed. Gable, garage and viewer materials are approximate equivalents."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "historical compound outline",
+        "sourceId": "microsoft-311223133-f08a3ce3c70e4fac",
+        "licence": "CDLA-Permissive-2.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6951861855462,
+              -38.62949581727861
+            ],
+            [
+              145.6954014995827,
+              -38.6295048819776
+            ],
+            [
+              145.6954038086384,
+              -38.62947145375259
+            ],
+            [
+              145.6955174479431,
+              -38.6294762379575
+            ],
+            [
+              145.6955229248583,
+              -38.62939684556741
+            ],
+            [
+              145.6953451062867,
+              -38.62938935941256
+            ],
+            [
+              145.6953508061642,
+              -38.62930684206412
+            ],
+            [
+              145.695249178145,
+              -38.62930255796664
+            ],
+            [
+              145.6952436941583,
+              -38.62938194986356
+            ],
+            [
+              145.695271743228,
+              -38.62938313226206
+            ],
+            [
+              145.6952697977876,
+              -38.62941133303576
+            ],
+            [
+              145.6951922389787,
+              -38.6294080678137
+            ],
+            [
+              145.6951861855462,
+              -38.62949581727861
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "mainEaves",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695194322,
+              -38.629441119
+            ],
+            [
+              145.69527127,
+              -38.629413194
+            ],
+            [
+              145.695351663,
+              -38.629416797
+            ],
+            [
+              145.695514746,
+              -38.62943031
+            ],
+            [
+              145.695517043,
+              -38.629493368
+            ],
+            [
+              145.695443541,
+              -38.629515889
+            ],
+            [
+              145.69518054,
+              -38.629494268
+            ],
+            [
+              145.695194322,
+              -38.629441119
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "mainWalls",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695201592,
+              -38.629445628
+            ],
+            [
+              145.695272864,
+              -38.629419762
+            ],
+            [
+              145.695350992,
+              -38.629423264
+            ],
+            [
+              145.695506687,
+              -38.629436163
+            ],
+            [
+              145.695508611,
+              -38.629488988
+            ],
+            [
+              145.695442404,
+              -38.629509273
+            ],
+            [
+              145.695190459,
+              -38.629488562
+            ],
+            [
+              145.695201592,
+              -38.629445628
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageEaves",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695295388,
+              -38.629309598
+            ],
+            [
+              145.695396454,
+              -38.629315904
+            ],
+            [
+              145.695388414,
+              -38.629391574
+            ],
+            [
+              145.695289646,
+              -38.629385268
+            ],
+            [
+              145.695295388,
+              -38.629309598
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageWalls",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695303141,
+              -38.629316588
+            ],
+            [
+              145.695387524,
+              -38.629321853
+            ],
+            [
+              145.695380859,
+              -38.629384584
+            ],
+            [
+              145.695298381,
+              -38.629379318
+            ],
+            [
+              145.695303141,
+              -38.629316588
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "centralGable",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695438885,
+              -38.629439644
+            ],
+            [
+              145.695431718,
+              -38.629510316
+            ],
+            [
+              145.695302349,
+              -38.629502244
+            ],
+            [
+              145.695309516,
+              -38.629431572
+            ],
+            [
+              145.695438885,
+              -38.629439644
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southVeranda",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695234821,
+              -38.62949785
+            ],
+            [
+              145.695438533,
+              -38.629511284
+            ],
+            [
+              145.695433532,
+              -38.629526515
+            ],
+            [
+              145.6952346,
+              -38.629511392
+            ],
+            [
+              145.695234821,
+              -38.62949785
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "westVerandaCover",
+        "register": "Approximate modeled geometry from dated aerial and exterior evidence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.695316797,
+              -38.62950179
+            ],
+            [
+              145.695315221,
+              -38.629517326
+            ],
+            [
+              145.695237371,
+              -38.629512468
+            ],
+            [
+              145.695238946,
+              -38.629496933
+            ],
+            [
+              145.695316797,
+              -38.62950179
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageNW",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695295,
+          -38.62931
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageNE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695396,
+          -38.629316
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageSE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695388,
+          -38.629392
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageSW",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.69529,
+          -38.629385
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "courtyard",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695415,
+          -38.62937
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "connectN",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.69538,
+          -38.629397
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "connectE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695459,
+          -38.629402
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceNW",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695194,
+          -38.629441
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceWestCourtyard",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695271,
+          -38.629413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceOuterNW",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695352,
+          -38.629417
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceUpperNE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695515,
+          -38.62943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceNE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695564,
+          -38.629391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceOuterSE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695557,
+          -38.629472
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceDeepSE",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695517,
+          -38.629493
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceSECorner",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695444,
+          -38.629516
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "residenceSW",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.69518,
+          -38.629494
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "driveBefore",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695134,
+          -38.629253
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "gardenTurn",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695594,
+          -38.629373
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "gravelNorth",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695338,
+          -38.629277
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "gravelGarage",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695349,
+          -38.629298
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "tankCentre",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695722,
+          -38.629378
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "shadowWestThrough",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695102,
+          -38.629278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "canopyExit",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695201,
+          -38.629264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "visibleWideWest",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695259,
+          -38.629264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "visibleMid",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695351,
+          -38.629268
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "northTurn",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695456,
+          -38.629286
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eastTurn",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695535,
+          -38.629313
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "endGravel",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695587,
+          -38.629371
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageFrontGravel",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695331,
+          -38.629302
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "sourceOuterEastEave",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695563,
+          -38.629391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roofValley",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695416,
+          -38.629434
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eastDeckFace",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695548,
+          -38.629448
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southernDeckWitness",
+        "register": "Manual World Imagery Location observation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.695428,
+          -38.629519
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "same-title terminal private driveway replacement",
+        "nativeRoadRow": 782,
+        "sourceWay": 1147228297,
+        "licence": "ODbL, plus dated Esri observational amendments"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.694963479,
+            -38.629309598
+          ],
+          [
+            145.695102444,
+            -38.629278069
+          ],
+          [
+            145.695201213,
+            -38.629263655
+          ],
+          [
+            145.695350515,
+            -38.62926816
+          ],
+          [
+            145.695456174,
+            -38.629286176
+          ],
+          [
+            145.695535419,
+            -38.629313201
+          ],
+          [
+            145.6955871,
+            -38.629370854
+          ]
+        ]
+      }
+    }
+  ]
+}
