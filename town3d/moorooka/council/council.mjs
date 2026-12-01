@@ -17,6 +17,10 @@ const LAYERS = [
   { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5", files: ["overlays"] },
   { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area", files: ["overlays"] },
   { id: "storm", name: "Stormwater", colour: "#22b563", what: "Pipes, culverts, open drains, gullies, manholes and outlets", files: ["storm"] },
+  // water and sewer: Urban Utilities' GIS open data (Ash, 2 December 2026: "Add sewer pipes to moorooka", "Water and gas to moorooka"; there
+  // are no published gas mains). Ash's only, like Logan's Services, while Urban Utilities' terms of use are a placeholder
+  { id: "sewer", name: "Sewer", colour: "#d64545", what: "Urban Utilities: sewer mains (rising mains pink), manholes, pump stations and house connections", files: ["uu"], ash: true },
+  { id: "water", name: "Water", colour: "#2f7fd8", what: "Urban Utilities: water mains, hydrants, valves, house connections and reservoirs", files: ["uu"], ash: true },
   { id: "lots", name: "Lots", colour: "#ffd84a", what: "Property boundaries (orange: easements), with address, lot and plan", files: ["lots"] },
   { id: "zone", name: "Zoning", colour: "#ee8a8a", what: "City Plan 2014 zones", files: ["zones"] },
   { id: "char", name: "Heritage and character", colour: "#a0522d", what: "Heritage places, pre-1911 buildings, and the character overlays", files: ["overlays"] },
@@ -43,6 +47,7 @@ const CHAR_COLOUR = { "State heritage place": "#c0392b", "Local heritage area": 
 
 export async function create(ctx) {
   const { T, m, F, ground, base, list, card, toast, esc, flood } = ctx;
+  const shown = LAYERS.filter(L => !L.ash || ctx.ash?.());
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });
   const UNIT = 1 / index.scale;
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
@@ -65,6 +70,12 @@ export async function create(ctx) {
     zones: d => ({ codes: d.codes, zones: d.zones.map(r => { const ps = polys(r[1]), c = d.codes[r[0]]; return { k: r[0], name: c[2] || c[1], colour: zoneColour(c[0], c[2] || c[1]), ps, b: boxOf(ps.flat()) }; }) }),
     overlays: d => ({ polys: d.polys.map(r => { const ps = polys(r[1]), [group, what] = d.kinds[r[0]], lvl = (what.match(/area (\w+)$/) || [])[1];
       return { group, what, note: r[2], lvl, colour: group === "fpa" ? FPA_COLOUR[lvl] || "#3f7de0" : group === "over" ? "#18a8e0" : CHAR_COLOUR[what] || "#a0522d", ps, b: boxOf(ps.flat()) }; }) }),
+    uu: d => { const mats = d.materials, S = d.sewer, Wt = d.water;
+      return { mats, sewer: { mains: S.mains.map(r => { const p = line(r[6]); return { sub: r[0], dia: r[1], mat: mats[r[2]], us: r[3], ds: r[4], own: r[5], p, b: boxOf([p]) }; }),
+        rising: S.rising.map(r => { const p = line(r[2]); return { rising: true, dia: r[0], mat: mats[r[1]], p, b: boxOf([p]) }; }), holes: S.holes, pumps: S.pumps,
+        conn: S.conn.map(f => { const p = line(f); return { p, b: boxOf([p]) }; }) },
+        water: { mains: Wt.mains.map(r => { const p = line(r[5]); return { sub: r[0], rec: r[1], dia: r[2], mat: mats[r[3]], own: r[4], p, b: boxOf([p]) }; }), hydrants: Wt.hydrants, valves: Wt.valves,
+          conn: Wt.conn.map(f => { const p = line(f); return { p, b: boxOf([p]) }; }), places: Wt.places } }; },
     power: d => ({ lines: d.lines.map(f => { const p = line(f); return { p, b: boxOf([p]) }; }), subs: d.subs.map(r => { const ps = polys([r])[0]; return { ps, b: boxOf(ps) }; }),
       eas: d.eas.map(r => { const ps = polys([r])[0]; return { ps, b: boxOf(ps) }; }) }),
   };
@@ -101,7 +112,11 @@ export async function create(ctx) {
     if (ok.length) { u.parts = m.addParts(ok); u.n = n; stat.points += n; } stat.made++; };
   const flat = (hex, arr, more) => ({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more });
   const near = (q, W) => q.b[2] >= W.x0 && q.b[0] <= W.x1 && q.b[3] >= W.z0 && q.b[1] <= W.z1;
-  const CHUNK = { storm: 300, lots: 150 };
+  const CHUNK = { storm: 300, lots: 150, sewer: 300, water: 300 };
+  // water and sewer in the window, as [which, pipe]: mains, then (close up only) house connections. Made 300 at a time
+  const uuNear = (what, W, B) => { const key = "uu_" + what; if (W[key]?.k === B.k) return W[key].list; const U = data.uu[what], list = [];
+    for (const q of U.mains) if (near(q, W)) list.push([0, q]); if (what === "sewer") for (const q of U.rising) if (near(q, W)) list.push([1, q]);
+    if (B.points) for (const q of U.conn) if (near(q, W)) list.push([2, q]); W[key] = { k: B.k, list }; return list; };
   // the lots, units (close up only) and easements in the window, as [which, lot]: made 150 at a time
   const lotsNear = (W, B) => { if (W.lots?.k === B.k) return W.lots.list; const L = data.lots, list = [];
     for (const q of L.lots) if (near(q, W)) list.push([0, q]); if (B.points) for (const q of L.strata) if (near(q, W)) list.push([1, q]); for (const q of L.eas) if (near(q, W)) list.push([2, q]);
@@ -120,6 +135,21 @@ export async function create(ctx) {
     lots: (i, W, B) => { const k = B.k, up = 0.3 * k, piece = 8 * k, out = [[], [], []], hw = [0.09, 0.05, 0.08];
       for (const [t, q] of lotsNear(W, B).slice(i * CHUNK.lots, (i + 1) * CHUNK.lots)) for (const poly of q.ps) ring(out[t], poly[0], hw[t] * k, up + t * 0.01 * k, piece);
       return [flat("#ffd84a", out[0]), flat("#fff2b0", out[1]), flat("#ff8a1c", out[2])]; },
+    // sewer red (trunk sewers wider, rising mains pink, house connections thin), manholes pale discs, pump stations posts
+    sewer: (i, W, B) => { const S = data.uu.sewer, k = B.k, up = 0.38 * k, piece = 6 * k, out = [[], [], []], hw = q => (q.dia >= 450 ? 0.5 : q.dia >= 225 ? 0.36 : 0.26) * (q.sub === 1 ? 1.25 : 1);
+      for (const [t, q] of uuNear("sewer", W, B).slice(i * CHUNK.sewer, (i + 1) * CHUNK.sewer)) ribbon(out[t], q.p, (t === 2 ? 0.07 : hw(q)) * k, up + (t === 2 ? -0.02 : 0.02) * k, piece);
+      const P1 = [], P2 = [];
+      if (i === 0 && B.points) { const h = S.holes; for (let j = 0; j < h.length; j += 5) { const x = h[j] * UNIT, z = h[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) marker(P1, x, z, 0.5 * k, up + 0.08 * k, "disc"); }
+        for (let j = 0; j < S.pumps.length; j += 2) { const x = S.pumps[j] * UNIT, z = S.pumps[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) post(P2, x, z, 0.6, 7); } }
+      return [flat("#d64545", out[0]), flat("#ff7fb0", out[1]), flat("#a33a3a", out[2]), flat("#f6c3c3", P1), flat("#7a1f1f", P2, { doubleSide: true })]; },
+    // water blue (trunk mains wider, recycled purple, house connections thin), hydrants yellow, valves dark blue diamonds, reservoirs and pumps posts
+    water: (i, W, B) => { const Wt = data.uu.water, k = B.k, up = 0.42 * k, piece = 6 * k, out = [[], [], [], []], hw = q => (q.dia >= 300 ? 0.5 : q.dia >= 150 ? 0.34 : 0.24) * (q.sub === 1 ? 1.25 : 1);
+      for (const [t, q] of uuNear("water", W, B).slice(i * CHUNK.water, (i + 1) * CHUNK.water)) ribbon(out[t === 2 ? 2 : q.rec ? 3 : 0], q.p, (t === 2 ? 0.06 : hw(q)) * k, up + (t === 2 ? -0.02 : 0.02) * k, piece);
+      const P1 = [], P2 = [], P3 = [];
+      if (i === 0) { if (B.points) { const h = Wt.hydrants; for (let j = 0; j < h.length; j += 3) { const x = h[j] * UNIT, z = h[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) marker(P1, x, z, 0.45 * k, up + 0.1 * k, "disc"); }
+          const v = Wt.valves; for (let j = 0; j < v.length; j += 3) { const x = v[j] * UNIT, z = v[j + 1] * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) marker(P2, x, z, 0.4 * k, up + 0.09 * k, "square"); } }
+        for (const [x0, z0] of Wt.places) { const x = x0 * UNIT, z = z0 * UNIT; if (x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1) post(P3, x, z, 0.8, 9); } }
+      return [flat("#2f7fd8", out[0]), flat("#8b5cf6", out[3]), flat("#9cc7f5", out[2]), flat("#ffd23f", P1), flat("#123a7a", P2), flat("#123a7a", P3, { doubleSide: true })]; },
     power: (i, W, B) => { const k = B.k, A = [], Wr = []; for (const q of data.power.lines) if (near(q, W)) { ribbon(A, q.p, 0.8 * k, 0.36 * k, 10 * k); if (B.points) wire(Wr, q.p, 0.25, 24, 20); }
       for (const q of data.power.subs) if (near(q, W)) for (const r of q.ps) ring(A, r, 0.5 * k, 0.37 * k, 10 * k);
       return [flat("#ff9d1c", A), flat("#ffb347", Wr, { doubleSide: true })]; },
@@ -164,10 +194,11 @@ export async function create(ctx) {
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) return;  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
     if (now - stamp > 200) { stamp = now; const Wn = windowAt(B, V); if (!W || W.key !== Wn.key) W = Wn; wanted = new Map(); const sig = W.key + ":" + B.k;
-      for (const L of LAYERS) if (on.has(L.id)) for (const f of L.files) need(f);
+      for (const L of shown) if (on.has(L.id)) for (const f of L.files) need(f);
       if (on.has("storm") && data.storm) { const n = Math.max(1, Math.ceil(data.storm.pipes.filter(q => near(q, W)).length / CHUNK.storm)); for (let i = 0; i < n; i++) wanted.set("storm:" + i, sig); }
       if (on.has("lots") && data.lots) { const n = Math.max(1, Math.ceil(lotsNear(W, B).length / CHUNK.lots)); for (let i = 0; i < n; i++) wanted.set("lots:" + i, sig); }
       if (on.has("power") && data.power) wanted.set("power:0", sig);
+      for (const w of ["sewer", "water"]) if (on.has(w) && data.uu) { const n = Math.max(1, Math.ceil(uuNear(w, W, B).length / CHUNK[w])); for (let i = 0; i < n; i++) wanted.set(w + ":" + i, sig); }
       const fills = FILLS.filter(id => on.has(id)); if (fills.length) wanted.set("drape:0", sig + ":" + fills.join(",") + ":" + Object.keys(data).join(","));
       for (const [key, u] of units) if (!wanted.has(key)) { drop(u); units.delete(key); }
       if (info) for (const f of ["lots", "zones", "overlays"]) need(f); }
@@ -205,6 +236,16 @@ export async function create(ctx) {
       if (g) rows.push(li("#d9fbe4", [S.kinds.gully[g.k].replace(/^./, c => c.toUpperCase()), g.depth ? metres(g.depth) + " deep" : ""].filter(Boolean).join(", "), dist(g.d)));
       let h = null; const H = S.holes; for (let j = 0; j < H.length; j += 5) { const d = Math.hypot(H[j] * UNIT - x, H[j + 1] * UNIT - z); if (d <= R && (!h || d < h.d)) h = { d, depth: H[j + 2], il: H[j + 3] }; }
       if (h) rows.push(li("#0b6e37", ["Stormwater manhole", h.depth ? metres(h.depth) + " deep" : "", h.il != null ? "invert " + metres(h.il) : ""].filter(Boolean).join(", "), dist(h.d))); }
+    if (data.uu && (on.has("sewer") || on.has("water"))) { const R = V.foot ? 40 : Math.max(40, Math.min(200, V.h * 0.35)), near1 = items => { let best = null;
+        for (const q of items) { if (q.b[0] > x + R || q.b[2] < x - R || q.b[1] > z + R || q.b[3] < z - R) continue; const d = alongLine(q.p, x, z); if (d <= R && (!best || d < best.d)) best = { q, d }; } return best; };
+      const pt = (A, step) => { let best = null; for (let j = 0; j < A.length; j += step) { const d = Math.hypot(A[j] * UNIT - x, A[j + 1] * UNIT - z); if (d <= R && (!best || d < best.d)) best = { j, d }; } return best; };
+      if (on.has("sewer")) { const S = data.uu.sewer, s = near1([...S.mains, ...S.rising]);
+        if (s) { const q = s.q, inv = q.us != null && q.ds != null ? `invert ${metres(q.us)} to ${metres(q.ds)}` : "";
+          rows.push(li(q.rising ? "#ff7fb0" : "#d64545", [[q.dia ? q.dia + " mm" : "", q.mat, q.rising ? "sewer rising main" : q.sub === 1 ? "trunk sewer" : "sewer"].filter(Boolean).join(" "), q.own === 1 ? "private" : "", inv].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase()), dist(s.d))); }
+        const h = pt(S.holes, 5); if (h) { const H = S.holes, j = h.j; rows.push(li("#f6c3c3", [H[j + 4] ? "Sewer end" : "Sewer manhole", H[j + 2] ? metres(H[j + 2]) + " deep" : "", H[j + 3] != null ? "invert " + metres(H[j + 3]) : ""].filter(Boolean).join(", "), dist(h.d))); } }
+      if (on.has("water")) { const Wt = data.uu.water, w = near1(Wt.mains);
+        if (w) { const q = w.q; rows.push(li(q.rec ? "#8b5cf6" : "#2f7fd8", [[q.dia ? q.dia + " mm" : "", q.mat, q.rec ? "recycled water main" : q.sub === 1 ? "trunk water main" : "water main"].filter(Boolean).join(" "), q.own === 1 ? "private" : ""].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase()), dist(w.d))); }
+        const h = pt(Wt.hydrants, 3); if (h) rows.push(li("#ffd23f", Wt.hydrants[h.j + 2] ? "Pillar hydrant" : "Fire hydrant (in the ground)", dist(h.d))); } }
     if (data.power && on.has("power")) { let d = Infinity; for (const q of data.power.lines) d = Math.min(d, alongLine(q.p, x, z)); if (d < 300) rows.push(li("#ff9d1c", "High voltage power line", dist(d))); }
     const loadingNow = Object.values(loading).some(Boolean);
     const html = rows.length ? `<p class="bs-svc-h">At ${esc(where)}</p><ul>${rows.slice(0, ctx.touch ? 6 : 9).join("")}</ul>` : `<p class="bs-svc-h">${loadingNow ? "Loading…" : "Nothing recorded at " + esc(where) + "."}</p>`;
@@ -213,7 +254,7 @@ export async function create(ctx) {
 
   // ---- the list, and the card under the top buttons ----
   const date = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
-  const asAt = { fpa: "creek_flood", over: "overland", storm: "storm_pipes", lots: "lots", zone: "zones", char: "character_house", power: "hv_lines" };
+  const asAt = { fpa: "creek_flood", over: "overland", storm: "storm_pipes", sewer: "uu_sewer_gravity", water: "uu_water_mains", lots: "lots", zone: "zones", char: "character_house", power: "hv_lines" };
   const cross = document.createElement("i"); cross.className = "bs-svc-x"; cross.hidden = true; cross.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(cross);
   const note = card.querySelector(":scope > p"), oldNote = note?.textContent;
   if (note) note.textContent = "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.";
@@ -221,11 +262,14 @@ export async function create(ctx) {
   const legendDraw = () => { const rows = W?.legend || []; legendBox.hidden = !rows.length || info; const html = rows.map(([n, c]) => li(c, n)).join(""); if (legendBox.innerHTML !== html) legendBox.innerHTML = html; };
   const draw = () => { const fl = flood?.state?.() || "";
     list.innerHTML = `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation"}</small></button>`
-      + LAYERS.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
+      + shown.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`
       + `<p><b>Never dig or design from this.</b> A guide only, from Brisbane City Council's open data (CC BY 4.0), and not endorsed by the council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry, and check the <a href="https://cityplan.brisbane.qld.gov.au/" target="_blank" rel="noopener">City Plan</a>.</p>`
-      + `<p>Water and sewer belong to Urban Utilities and street power lines to Energex: neither is open data.</p>`; };
-  const showCard = () => { card.hidden = !on.size && !info; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
+      + (shown.some(L => L.ash) ? `<p>Water and sewer: Urban Utilities' GIS open data (© Urban Utilities), a guide only. Shown to you only, until Urban Utilities publish their terms of use.</p>` : "")
+      + `<p>Gas mains and street power lines (Energex) aren't published${shown.some(L => L.ash) ? "" : ", nor are water and sewer"}.</p>`; };
+  const showCard = () => { card.hidden = !on.size && !info;
+    if (note) note.textContent = on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
+      : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council."; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
     legendDraw(); ctx.btn.setAttribute("aria-pressed", String(on.size > 0 || info)); };
   list.onclick = e => { const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
