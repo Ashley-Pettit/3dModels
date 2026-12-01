@@ -228,8 +228,9 @@ export async function create(ctx) {
   const held = () => !!(F.joys?.some(j => j.held?.()) || F.touches?.size);  // a thumb on a stick or the view (a phone)
   const frame = () => { if (dead) return; const now = performance.now();
     if (!on.size) { if (tiles.size || units.size) clear(); return; }
-    if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) return;  // not while there's a fight or a race on
+    if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
+    if (now - lastTag > 250) { lastTag = now; ctx.tags?.set(tagsNow(V, B)); }
     if (now - stamp > 180) { stamp = now; const want = [], asked = [];
       // which tiles: those within reach of where you are (or look), nearest first
       if (!B.far) { const R0 = Math.max(B.near, Math.min(B.radius, V.h * REACH)), R = touch ? Math.min(R0, 1000) : R0, a = Math.floor((V.fx - R) / TILE), b = Math.floor((V.fx + R) / TILE), c = Math.floor((V.fz - R) / TILE), d = Math.floor((V.fz + R) / TILE);
@@ -273,7 +274,7 @@ export async function create(ctx) {
     if (info && now - lastInfo > 500) { lastInfo = now; describe(V); }
     if (!list.hidden !== wasOpen) { wasOpen = !list.hidden; if (wasOpen) fill(); }  // (the list has just been opened: the report as it now stands)
   };
-  const clear = () => { for (const u of units.values()) drop(u); units.clear(); tiles.clear(); wanted = new Map(); lot = null; busySince = 0; busy.hidden = true; };
+  const clear = () => { for (const u of units.values()) drop(u); units.clear(); tiles.clear(); wanted = new Map(); lot = null; busySince = 0; busy.hidden = true; ctx.tags?.set([]); };
 
   // ---- What's here: the nearest of each kind to where you stand, or to the middle of the screen when flying ----
   const words = (id, f, row) => { const L = index.layers[id], i = fieldAt[id][f]; if (i == null) return ""; const v = row[i]; return L.look[f] ? L.look[f][v] || "" : v; };
@@ -316,6 +317,26 @@ export async function create(ctx) {
   const along = (flat, x, z) => { const p = line(flat, 0, 0, UNIT); let best = Infinity;
     for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2)); best = Math.min(best, Math.hypot(x - p[i] - ux * k, z - p[i + 1] - uz * k)); }
     return best; };
+  // ---- the labels on the lines nearest you (Ash, 2 December 2026: "If I'm close to a red line. Put a marker on it saying gas, water etc"):
+  // the nearest of each kind turned on within 15 m of a spot just ahead of you on foot (more when flying low, none from high up), a dot on the line and its name ----
+  let lastTag = 0;
+  const TAGS = { wp: "Water main", sg: "Sewer", sr: "Sewer rising main", dp: "Stormwater", ds: "Open drain" };
+  const closest = (p, x, z) => { let best = { d: Infinity, x: 0, z: 0 };
+    for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2));
+      const qx = p[i] + ux * k, qz = p[i + 1] + uz * k, d = Math.hypot(x - qx, z - qz); if (d < best.d) best = { d, x: qx, z: qz }; }
+    return best; };
+  // (on foot, measured from a spot 8 m ahead of you, so the label lands on the part of the line you can see)
+  const tagsNow = (V0, B) => { const R = V0.foot ? 15 : V0.h < 150 ? Math.max(15, V0.h * 0.6) : 0, out = []; if (!R || B.far) return out;
+    const c = m.getCamera(), V = V0.foot ? { ...V0, fx: V0.fx - Math.sin(c.yaw) * 8, fz: V0.fz - Math.cos(c.yaw) * 8 } : V0, best = nearest(V, R);
+    for (const [id, name] of Object.entries(TAGS)) { const b = best[id]?.[0]; if (!b) continue; const r = f => words(id, f, b.row), dia = r("dia");
+      const what = id === "wp" && r("use") === "Trunk" ? "Trunk water main" : id === "sg" && r("use") === "Trunk" ? "Trunk sewer" : id === "dp" && /culvert/i.test(r("use")) ? "Culvert" : name;
+      out.push({ key: id, x: b.x, z: b.z, y: ground(b.x, b.z) + 0.5, text: what + (dia ? " " + dia + " mm" : ""), colour: LOOK[id].c }); }
+    if (energy && on.has("e")) { let ln = null, pp = null;
+      for (const l of energy.lines) { const c = closest(line(l.p, 0, 0, UNIT), V.fx, V.fz); if (c.d <= Math.max(R, 40) && (!ln || c.d < ln.d)) ln = { ...c, l }; }
+      for (const q of energy.pipes) { const c = closest(line(q.p, 0, 0, UNIT), V.fx, V.fz); if (c.d <= Math.max(R, 40) && (!pp || c.d < pp.d)) pp = { ...c, q }; }
+      if (ln) out.push({ key: "el", x: ln.x, z: ln.z, y: ground(ln.x, ln.z) + 0.5, text: `${ln.l.kv} kV power line`, colour: LOOK.el.c });
+      if (pp) out.push({ key: "ep", x: pp.x, z: pp.z, y: ground(pp.x, pp.z) + 0.5, text: /natural gas/i.test(pp.q.what) ? "Gas pipeline" : /^pipe$/i.test(pp.q.what) ? "Pipeline" : `${pp.q.what} pipeline`, colour: LOOK.gp.c }); }
+    return out; };
   // ---- What's here, the site check: the lot under you, its zone and overlays, the easements over the spot, the applications near.
   // The card on the map is kept short (it has the middle of the view under it on a phone); the whole of it is the Site report in
   // the list, which can be copied. `rep` is that report as it is put together: ["h", heading], ["p", line] or ["a", line, link]. ----
@@ -419,7 +440,7 @@ export async function create(ctx) {
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
     swapped: () => { for (const u of units.values()) u.sig = null; },
     active: () => on.size > 0,
-    dispose: () => { dead = true; clear(); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    dispose: () => { dead = true; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
     state: () => ({ on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, lot: lot?.id || "", ...stat, worst: Math.round(stat.worst) }),
   };
 }

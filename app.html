@@ -1467,7 +1467,7 @@ body.bsepi .bs-fly > :not(.bs-epi):not(.bs-joy) { visibility: hidden !important;
 body.bsepi .bs-peer, body.bsepi .bs-dino { visibility: hidden !important; }
 /* the nuke coming in: just the fight's bar and calls over the view (no buttons, help or names) */
 body.bscine .bs-fly > :not(.bs-boss):not(.bs-boss-call):not(.bs-epi):not(.bs-scare) { visibility: hidden !important; }
-body.bscine .bs-streets, body.bsepi .bs-streets, body.bscine .inv-label, body.bsepi .inv-label, body.bscine .lgn-label, body.bsepi .lgn-label { visibility: hidden !important; }
+body.bscine .bs-streets, body.bsepi .bs-streets, body.bscine .bs-tags, body.bsepi .bs-tags, body.bscine .inv-label, body.bsepi .inv-label, body.bscine .lgn-label, body.bsepi .lgn-label { visibility: hidden !important; }
 /* the test laser (Ash only): small, bottom left */
 .bs-fly-x.bs-laser { top: auto; right: auto; left: calc(max(10px, env(safe-area-inset-left)) + 4px); bottom: calc(8px + env(safe-area-inset-bottom)); height: 26px; padding: 0 9px; font-size: 0.68rem; background: #7a1010; color: #fff; z-index: 3; touch-action: none; opacity: 0.85; }
 .bs-fly-x.bs-laser[hidden] { display: none; }
@@ -2139,6 +2139,12 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 @media (min-width: 1000px) { .bs-admin { top: calc(60px + env(safe-area-inset-top)); left: auto; right: 16px; width: 400px; } }
 /* street names in the town models: drawn by the app over the model, along each street, never upside down */
 .bs-streets { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+/* the services' labels pinned on the map ("Sewer 150 mm" on the line nearest you): a dot on the line, the name above it. Nothing here takes a touch */
+.bs-tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.bs-tags > span { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.bs-tags > span > i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.bs-tags > span > b { position: absolute; left: 0; bottom: 9px; transform: translateX(-50%); padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.95); color: #1d2230;
+  font: 700 12px/1.2 var(--ui); white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); border-left: 4px solid var(--tag, #888); }
 .bs-streets span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1 var(--ui); letter-spacing: .01em; color: #23272f;
   text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 5px rgba(255,255,255,.85); opacity: 0; transition: opacity .2s ease-out; will-change: transform, opacity; }
 .bs-streets span.major { font-size: 13px; font-weight: 700; }
@@ -9920,7 +9926,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=4", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage and power (L)", floodInMenu: true,
+      services: "council/", svcMod: "council.mjs?v=5", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage and power (L)", floodInMenu: true,
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=47", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -11964,7 +11970,7 @@ const handle = async (m, post) => {
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
-          m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null); } catch (e) { console.warn("Town model: the services couldn't start", e); }
+          m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null, box); } catch (e) { console.warn("Town model: the services couldn't start", e); }
         setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
@@ -27222,15 +27228,34 @@ const handle = async (m, post) => {
   // one here is passive, and only closes the list). For Ash only for now, as Logan's floods are, until he says otherwise.
   // The site check is in the same list and the same file (Ash, 2 December 2026: "Add more that you recommend"): the lots with their
   // zone and planning overlays, the easements, and the development applications council is assessing. ----
-  function townServices(T, m, F, ground, cfg, closeOthers, flood) {
+  function townServices(T, m, F, ground, cfg, closeOthers, flood, box) {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     let lib = null, loading = null, dead = false;
     // (Moorooka's What's here menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
     const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
     if (cfg.svcText) { btn.textContent = cfg.svcText; btn.className = "bs-fly-x bs-town-flood"; btn.setAttribute("aria-label", cfg.svcLabel || cfg.svcText); btn.title = cfg.svcLabel || cfg.svcText; btn.dataset.key = "L"; }
     const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); try { lib?.redraw?.(); } catch {} (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
-    const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=3", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh }))
+    // labels pinned on the map: "Sewer 150 mm" on the line nearest you (Ash, 2 December 2026: "If I'm close to a red line. Put a marker on
+    // it saying gas, water etc"). The module says what and where (tags.set, a few times a second); this keeps each on its spot every frame
+    const tags = (() => { const THREE = BS.B.THREE, cam = new THREE.PerspectiveCamera(60, 1, 0.5, 1e7), v = new THREE.Vector3(), layer = document.createElement("div");
+      layer.className = "bs-tags"; layer.setAttribute("aria-hidden", "true"); box?.appendChild(layer);
+      const els = new Map(); let now = [];
+      return {
+        set(next) { const keep = new Set();
+          for (const t of next) { keep.add(t.key); let el = els.get(t.key);
+            if (!el) { el = document.createElement("span"); el.append(document.createElement("i"), document.createElement("b")); el.style.visibility = "hidden"; layer.appendChild(el); els.set(t.key, el); }
+            if (el._t !== t.text) { el._t = t.text; el.lastChild.textContent = t.text; }
+            if (el._c !== t.colour) { el._c = t.colour; el.firstChild.style.background = t.colour; el.lastChild.style.setProperty("--tag", t.colour); } }
+          for (const [k, el] of els) if (!keep.has(k)) { el.remove(); els.delete(k); }
+          now = next; },
+        update() { if (!now.length || !box) return; const c = m.getCamera?.(), w = box.clientWidth, h = box.clientHeight; if (!c || c.yaw == null || !w || !h) return;
+          cam.fov = m.fov ? m.fov() : 60; cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(c.x, c.y, c.z); cam.rotation.set(c.pitch, c.yaw, 0, "YXZ"); cam.updateMatrixWorld();
+          for (const t of now) { const el = els.get(t.key); if (!el) continue; v.set(t.x, t.y, t.z).project(cam);
+            const ok = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05; el.style.visibility = ok ? "" : "hidden";
+            if (ok) el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`; } },
+        dispose() { layer.remove(); els.clear(); now = []; } }; })();
+    const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -27241,11 +27266,11 @@ const handle = async (m, post) => {
         finally { btn.classList.remove("busy"); } }
       if (!dead && lib) open(true); };
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
-    const frame = () => { if (!lib) return; try { lib.frame(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null;
+    const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
       esc: () => { if (list.hidden) return false; open(false); btn.focus({ preventScroll: true }); return true; },
-      dispose: () => { dead = true; document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true;
+      dispose: () => { dead = true; document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
   }
