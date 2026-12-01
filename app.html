@@ -10547,6 +10547,81 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 9 and 11 Radiata Place share a misplaced seed, but keep separate houses and entrances.
+  function invRadiataPlaceNineAndEleven(T, model, THREE) {
+    const sites = [
+      {
+        wall: [[-2894.523,704.776],[-2902.668,686.604],[-2891.636,681.949],[-2884.064,699.23]],
+        upperWall: null,
+        baseTop: 2.76,
+        top: 2.76,
+        bands: [{"ring":[[-2903.333,686.342],[-2891.376,681.296],[-2882.837,700.783],[-2894.119,706.901]],"height":2.76,"soffit":[[[-2891.376,681.296],[-2902.668,686.604],[-2903.333,686.342]],[[-2894.523,704.776],[-2903.333,686.342],[-2902.668,686.604]],[[-2891.376,681.296],[-2891.636,681.949],[-2902.668,686.604]],[[-2894.523,704.776],[-2894.119,706.901],[-2903.333,686.342]],[[-2884.064,699.23],[-2891.636,681.949],[-2891.376,681.296]],[[-2882.837,700.783],[-2894.119,706.901],[-2894.523,704.776]],[[-2891.376,681.296],[-2882.837,700.783],[-2884.064,699.23]],[[-2894.523,704.776],[-2884.064,699.23],[-2882.837,700.783]]]}],
+        frontEdge: 1,
+        roof: [[[-2890.523,698.976,4.01],[-2903.333,686.342,2.76],[-2894.119,706.901,2.76]],[[-2894.119,706.901,2.76],[-2888.252,703.719,2.76],[-2890.523,698.976,4.01]],[[-2903.333,686.342,2.76],[-2895.796,687.964,4.01],[-2897.709,683.969,2.76]],[[-2903.333,686.342,2.76],[-2890.523,698.976,4.01],[-2895.796,687.964,4.01]],[[-2890.523,698.976,4.01],[-2891.376,681.296,2.76],[-2895.796,687.964,4.01]],[[-2891.376,681.296,2.76],[-2897.709,683.969,2.76],[-2895.796,687.964,4.01]],[[-2882.837,700.783,2.76],[-2890.523,698.976,4.01],[-2888.252,703.719,2.76]],[[-2891.376,681.296,2.76],[-2890.523,698.976,4.01],[-2882.837,700.783,2.76]]],
+        facades: [[false,1,0.55,0.975,0.09,2.24,"garage"],[false,1,0.31,0.47,0.06,2.26,"alcove"],[false,1,0.332,0.455,0.11,2.09,"glass"],[false,1,0.04,0.235,0.63,2.14,"frame"],[false,1,0.056,0.217,0.69,2.08,"glass"],[false,3,0.26,0.65,0.18,2.14,"frame"],[false,3,0.28,0.63,0.2,2.08,"glass"]],
+        palette: {"body":13158845,"base":10591885,"upper":13158845,"roof":13816260,"lowerRoof":13816260,"trim":10723987,"garage":13027000,"alcove":8486770,"frame":12895929,"glass":6121575}
+      },
+      {
+        wall: [[-2914.231,694.478],[-2907.904,692.34],[-2906.172,692.984],[-2901.273,696.901],[-2896.319,708.497],[-2907.935,713.765],[-2911.455,705.197]],
+        upperWall: [[-2911.455,705.197],[-2912.844,699.832],[-2903.682,694.975],[-2901.273,696.901],[-2896.319,708.497],[-2907.935,713.765]],
+        baseTop: 2.83,
+        top: 5.42,
+        bands: [{"ring":[[-2905.913,692.526],[-2903.225,694.675],[-2913.329,700.033],[-2914.855,694.14],[-2907.896,691.788]],"height":2.83,"soffit":[[[-2907.904,692.34],[-2907.896,691.788],[-2905.913,692.526]],[[-2914.231,694.478],[-2912.857,699.783],[-2913.329,700.033]],[[-2905.913,692.526],[-2903.225,694.675],[-2903.725,694.94]],[[-2913.329,700.033],[-2914.855,694.14],[-2914.231,694.478]],[[-2903.725,694.94],[-2906.172,692.984],[-2905.913,692.526]],[[-2907.896,691.788],[-2914.231,694.478],[-2914.855,694.14]],[[-2905.913,692.526],[-2906.172,692.984],[-2907.904,692.34]],[[-2907.896,691.788],[-2907.904,692.34],[-2914.231,694.478]]]},{"ring":[[-2911.95,705.361],[-2913.42,699.685],[-2903.523,694.437],[-2900.846,696.577],[-2895.641,708.761],[-2908.211,714.461]],"height":5.42,"soffit":[[[-2903.523,694.437],[-2912.844,699.832],[-2913.42,699.685]],[[-2911.95,705.361],[-2913.42,699.685],[-2912.844,699.832]],[[-2907.935,713.765],[-2908.211,714.461],[-2911.95,705.361]],[[-2903.523,694.437],[-2903.682,694.975],[-2912.844,699.832]],[[-2912.844,699.832],[-2911.455,705.197],[-2911.95,705.361]],[[-2900.846,696.577],[-2903.682,694.975],[-2903.523,694.437]],[[-2911.95,705.361],[-2911.455,705.197],[-2907.935,713.765]],[[-2900.846,696.577],[-2901.273,696.901],[-2903.682,694.975]],[[-2895.641,708.761],[-2908.211,714.461],[-2907.935,713.765]],[[-2896.319,708.497],[-2901.273,696.901],[-2900.846,696.577]],[[-2907.935,713.765],[-2896.319,708.497],[-2895.641,708.761]],[[-2900.846,696.577],[-2895.641,708.761],[-2896.319,708.497]]]}],
+        frontEdge: 0,
+        roof: [[[-2910.588,694.652,3.61],[-2907.896,691.788,2.83],[-2911.694,693.072,2.83]],[[-2908.583,697.517,2.83],[-2905.913,692.526,2.83],[-2909.421,696.32,3.61]],[[-2905.913,692.526,2.83],[-2908.583,697.517,2.83],[-2903.225,694.675,2.83]],[[-2909.421,696.32,3.61],[-2907.896,691.788,2.83],[-2910.588,694.652,3.61]],[[-2907.896,691.788,2.83],[-2909.421,696.32,3.61],[-2905.913,692.526,2.83]],[[-2910.588,694.652,3.61],[-2914.855,694.14,2.83],[-2913.329,700.033,2.83]],[[-2913.329,700.033,2.83],[-2908.583,697.517,2.83],[-2909.421,696.32,3.61]],[[-2914.855,694.14,2.83],[-2910.588,694.652,3.61],[-2911.694,693.072,2.83]],[[-2913.329,700.033,2.83],[-2909.421,696.32,3.61],[-2910.588,694.652,3.61]],[[-2903.245,707.646,6.9],[-2908.211,714.461,5.42],[-2901.295,711.325,5.42]],[[-2911.95,705.361,5.42],[-2907.087,700.402,6.9],[-2913.42,699.685,5.42]],[[-2907.087,700.402,6.9],[-2908.773,697.221,5.42],[-2913.42,699.685,5.42]],[[-2908.211,714.461,5.42],[-2903.245,707.646,6.9],[-2911.95,705.361,5.42]],[[-2907.087,700.402,6.9],[-2911.95,705.361,5.42],[-2903.245,707.646,6.9]],[[-2903.245,707.646,6.9],[-2895.641,708.761,5.42],[-2900.846,696.577,5.42]],[[-2907.087,700.402,6.9],[-2903.523,694.437,5.42],[-2908.773,697.221,5.42]],[[-2895.641,708.761,5.42],[-2903.245,707.646,6.9],[-2901.295,711.325,5.42]],[[-2903.523,694.437,5.42],[-2907.087,700.402,6.9],[-2900.846,696.577,5.42]],[[-2907.087,700.402,6.9],[-2903.245,707.646,6.9],[-2900.846,696.577,5.42]]],
+        facades: [[false,0,0.24,0.948,0.09,2.2,"garage"],[false,0,0.24,0.948,2.2,2.26,"alcove"],[false,0,0.035,0.21,0.045,2.57,"frame"],[false,0,0.048,0.183,0.09,2.29,"alcove"],[false,0,0.077,0.163,0.14,2.12,"glass"],[false,6,0.72,0.92,0.68,2.06,"frame"],[false,6,0.738,0.9,0.74,2.0,"glass"],[true,1,0.39,0.59,3.46,4.85,"frame"],[true,1,0.407,0.573,3.5,4.8,"glass"],[true,1,0.62,0.8,3.46,4.85,"frame"],[true,1,0.635,0.783,3.5,4.8,"glass"]],
+        palette: {"body":9140068,"base":7562068,"upper":9143411,"roof":4935249,"lowerRoof":4934989,"trim":6776676,"garage":4671818,"alcove":4932410,"frame":10787464,"glass":4212553}
+      }
+    ];
+    const x0 = -2900, z0 = 700;
+    const positions = [], colours = [];
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const point = ([x,z], height) => [x-x0,height,z-z0];
+    const tri = (a,b,c,colour) => {
+      positions.push(...a,...b,...c);
+      colours.push(...colour,...colour,...colour);
+    };
+    const face = (a,b,c,d,colour) => { tri(a,c,b,colour); tri(a,d,c,colour); };
+    for (const {wall,upperWall,baseTop,top,bands,frontEdge,roof,facades,palette} of sites) {
+      const colour = Object.fromEntries(Object.entries(palette).map(([name,hex]) => [name,new THREE.Color(hex).toArray()]));
+      const next = (ring,i) => ring[(i+1)%ring.length];
+      const floor = Math.max(model.groundAt(...wall[frontEdge]),model.groundAt(...next(wall,frontEdge)))+.06;
+      const plate = (ring,height,depth,tint) => {
+        ring.forEach((a,i) => {
+          const b = next(ring,i);
+          face(point(a,floor+depth),point(b,floor+depth),point(b,floor+height),point(a,floor+height),tint);
+        });
+      };
+      wall.forEach((a,i) => {
+        const b = next(wall,i);
+        const midpoint = [(a[0]+b[0])/2,(a[1]+b[1])/2];
+        const footing = Math.min(floor,model.groundAt(...a),model.groundAt(...b),model.groundAt(...midpoint))-.12;
+        face(point(a,footing),point(b,footing),point(b,floor+.14),point(a,floor+.14),colour.base);
+      });
+      plate(wall,baseTop,.14,colour.body);
+      if (upperWall) plate(upperWall,top,baseTop,colour.upper);
+      for (const {ring,height,soffit} of bands) {
+        plate(ring,height,height-.12,colour.trim);
+        for (const [a,b,c] of soffit) tri(point(a,floor+height-.12),point(b,floor+height-.12),point(c,floor+height-.12),colour.trim);
+      }
+      for (const [a,b,c] of roof) {
+        const tint = upperWall && a[2]<top ? colour.lowerRoof : colour.roof;
+        tri(point(a,floor+a[2]),point(b,floor+b[2]),point(c,floor+c[2]),tint);
+      }
+      const offset = {garage:.026,alcove:.031,frame:.023,glass:.042};
+      for (const [onUpper,side,from,to,low,high,role] of facades) {
+        const ring = onUpper ? upperWall : wall;
+        const [x,z] = ring[side], [u,v] = next(ring,side);
+        const dx = u-x, dz = v-z, len = Math.hypot(dx,dz), gap = offset[role];
+        const along = (s,h) => point([x+dx*s+gap*dz/len,z+dz*s-gap*dx/len],floor+h);
+        face(along(from,low),along(to,low),along(to,high),along(from,high),colour[role]);
+      }
+      grid.polygon(wall);
+    }
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),roughness:.88,
+      matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements}]);
+  }
+
   // 51 Sandy Mount Avenue. The recessed roof leaves the east driveway open.
   function invSandyMount51(T, model, THREE) {
     const [x0,z0,cos,sin] = [-436.60090405,-598.66668192,0.99073839,0.13578457];
@@ -11177,6 +11252,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
     // Keep the seeded tree indices stable. Clear only trunks enclosed by the two surveyed Bayview school roofs.
+    // 9 and 11 Radiata Place: retire the cross-title seed and trunk within No. 11.
+    if (inv) for (const [lat, lon] of [[-38.643211236077,145.696708585998],[-38.643362125423,145.696656904631]]) clearLatLon.push({ lat, lon, r: .16 });
     // 17 Queenscliff Drive. Clear the seeded trunk inside both the roof and main walls.
     if (inv) clearLatLon.push({ lat: -38.63368269, lon: 145.70566669, r: 0.16 }); // Seeded trunk 37546.
     if (inv) for (const [lat, lon] of [
@@ -11704,6 +11781,7 @@ const handle = async (m, post) => {
         const fovK = m.fov ? () => 2 * Math.tan(m.fov() * Math.PI / 360) : () => 1.1547;  // the model's own field of view where it gives one, so the ground stays under your finger
         const pan = (dx, dy) => { const k = fovK() * reach() / (box.clientHeight || 600), sy = Math.sin(F.yaw), cy = Math.cos(F.yaw), up = k / Math.max(0.35, Math.sin(-F.pitch));
           F.pos.x += -cy * dx * k - sy * dy * up; F.pos.z += sy * dx * k - cy * dy * up; keepIn(); };
+        if (inv && m.addParts) invRadiataPlaceNineAndEleven(T, m, BS.B.THREE);
         // Zooming comes right down to about 6 m from the ground you look at; squeezing on in there, under 6 m up and looking down,
         // puts you on foot (Ash, 15 November 2026: "If I'm on fly and I zoom in right into the ground auto switch to walk", then
         // "only go to walk when closer to ground", and, after it was taken out to rule it out, "Add back fly into walk, it wasn't that")
