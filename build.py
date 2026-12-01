@@ -308,6 +308,17 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                           .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{sub} 3D"')
                           .replace("<head>\n", f'<head>\n<meta name="an-explore" content="{slug}">\n', 1))
             assert "explore-share.jpg" in ehead and "an-explore" in ehead and '<base href="../../">' in ehead, "explore page head"
+            # straight to the loading screen from the first paint, not the app's own page showing until the script puts the loading
+            # screen up (Ash, 2 December 2026: "When the app first loads I see the news background, go straight to the spinner as it looks
+            # ugly"): the same blue, ring and words drawn by the page's style alone; the script's loading screen covers it the moment it
+            # runs, and takes this away when the town is up (exLoadDone)
+            boot = ('<style id="exBoot">html{background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d}'
+                    'body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
+                    'html::before{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-50px 0 0 -27px;border-radius:50%;'
+                    'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite}'
+                    f'html::after{{content:"Loading {sub} 3D model";position:fixed;left:0;right:0;top:50%;margin-top:22px;text-align:center;color:#fff;'
+                    'font:750 1.3rem/1.25 system-ui,-apple-system,sans-serif}@keyframes exboot{to{transform:rotate(360deg)}}</style>\n')
+            ehead = ehead.replace("<head>\n", "<head>\n" + boot, 1)
             if slug == "inv":
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
