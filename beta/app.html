@@ -10642,6 +10642,68 @@ const handle = async (m, post) => {
   }
 
   // 44 Ullathornes Road. The pale roof continues across its two mapped sections.
+  // 51 Ullathornes Road, with its garage facing Headland Way.
+  function invUllathornesRoad51(T, model, THREE) {
+    const [x0,z0,ux,uz,vx,vz] = [-1918.2658176,-561.5253964,0.9916549,0.1289204,-0.1289204,0.9916549];
+    const walls = [[5.4718459,7.2218458],[5.4689334,9.2933147],[25.8588794,9.2948426],[25.8718289,0.39],[0.3894282,0.39],[0.3794014,7.2234321]];
+    const eaves = [[5.081297,7.6119675],[5.0783847,9.6832855],[26.2483126,9.6848717],[26.2623964,0.0],[0.0,0.0],[-0.0111715,7.6135538]];
+    const roof = [[5.081297,7.6119675,2.91],[5.0783847,9.6832855,2.91],[26.2483126,9.6848717,2.91],[26.2623964,0.0,2.91],[0.0,0.0,2.91],[-0.0111715,7.6135538,2.91],[3.84,3.82,4.077],[8.96,4.58,4.313],[21.67,4.81,4.326]];
+    const roofFaces = [[0,1,7],[1,2,8],[1,8,7],[2,3,8],[3,4,6],[3,6,7],[3,7,8],[4,5,6],[5,0,7],[5,7,6]];
+    const windows = [[8.96,10.54,0.7,2.24],[17.12,18.63,0.7,2.24],[21.58,23.13,0.7,2.24]];
+    const drive = [[[-1911.883479,-560.2771661],[-1911.0231399,-565.0819218],[-1917.1557715,-565.8592016]],[[-1917.1557715,-565.8592016],[-1917.7540763,-561.040375],[-1911.883479,-560.2771661]]];
+    const offset = ([u,v]) => [ux*u+vx*v,uz*u+vz*v];
+    const world = p => { const [x,z] = offset(p); return [x0+x,z0+z]; };
+    const grade = p => model.groundAt(...world(p));
+    const floor = grade([3.44,.39])+.055;
+    const pos = [], rgb = [];
+    const [brick, roofTint, fascia, trim, glazing, garage, pier, pathTint] =
+      [0xc9b994,0x666c70,0x6f6d5e,0xc7c3ae,0x49575c,0x797a72,0x555556,0x9a9890].map(hex => new THREE.Color(hex).toArray());
+    const vertex = (p,y) => { const [x,z] = offset(p); return [x,y,z]; };
+    const tri = (a,b,c,t) => { pos.push(...a,...b,...c); rgb.push(...t,...t,...t); };
+    const quad = (a,b,c,d,t) => { tri(a,b,c,t); tri(a,c,d,t); };
+    const face = (a,b,loA,loB,hiA,hiB,t) =>
+      quad(vertex(a,loA),vertex(b,loB),vertex(b,hiB),vertex(a,hiA),t);
+    for (let i=0;i<walls.length;i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      face(a,b,Math.min(grade(a)-.06,floor-.10),Math.min(grade(b)-.06,floor-.10),floor+2.88,floor+2.88,brick);
+    }
+    for (let i=0;i<eaves.length;i++) {
+      const a=eaves[i], b=eaves[(i+1)%eaves.length];
+      face(a,b,floor+2.74,floor+2.74,floor+2.91,floor+2.91,fascia);
+    }
+    for (const [a,b,c] of roofFaces) {
+      const points=[a,b,c].map(i=>vertex(roof[i],floor+roof[i][2]));
+      tri(...points,roofTint);
+    }
+    const northFace = (lo,hi,base,top,t,v=.365) =>
+      face([lo,v],[hi,v],floor+base,floor+base,floor+top,floor+top,t);
+    northFace(.83,6.04,.035,2.22,garage);
+    for (const line of [.42,.78,1.14,1.50,1.86,2.20]) northFace(.83,6.04,line,line+.009,fascia,.359);
+    for (const [lo,hi,base,top] of windows) {
+      northFace(lo-.054,hi+.054,base-.057,top+.057,trim);
+      northFace(lo,hi,base,top,glazing,.358);
+    }
+    northFace(12.09,13.30,.07,2.31,trim,.356);
+    northFace(11.60,11.83,.04,2.78,pier,.339);
+    northFace(13.69,13.92,.04,2.78,pier,.339);
+
+    const paving = [], pavingRgb = [];
+    for (const face of drive) {
+      for (const [x,z] of face) {
+        paving.push(x,.028,z);
+        pavingRgb.push(...pathTint);
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(pos),colors:new Float32Array(rgb),
+       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.94,doubleSide:true},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingRgb),
+       matrix:new THREE.Matrix4().elements,roughness:.96,onGround:true}
+    ]);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls.map(world));
+  }
+
   function invUllathornes44(T, model, THREE) {
     const walls = [[-1816.6,-558.1],[-1816.8,-555.2],[-1794.8,-553.4],[-1794.5,-557.4],
       [-1797.0,-557.6],[-1796.5,-563.1],[-1812.0,-564.4],[-1812.4,-558.7],
@@ -11366,6 +11428,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63380430, lon: 145.70485127, r: 0.16 }); // 9 Dalmont Bay Court: seeded trunk 37687 beneath the main roof.
     if (inv) clearLatLon.push({ lat: -38.631378809, lon: 145.706080141, r: .16 }); // Superseded rear shed at 9 Albatross Drive.
     if (inv) clearLatLon.push({ lat: -38.63477720, lon: 145.72454187, r: 0.16 }); // 25 Sandy Mount Avenue: seeded trunk 38442 inside the surveyed roof.
+    if (inv) clearLatLon.push({ lat: -38.632011643, lon: 145.708067002, r: 0.16 }); // 51 Ullathornes Road: superseded house 4801.
+    if (inv) clearLatLon.push({ lat: -38.632074701, lon: 145.708230660, r: 0.16 }); // 51 Ullathornes Road: superseded house 5357.
     // Moorooka's bridges (town.json's roads marked as one): their decks, so a car drives over them, not down through them into the creek.
     // The deck is as the model draws it (moorooka-model.js ?v=79): straight from one end's ground to the other's, a metre's hump in the
     // middle, and 0.6 m up, coming up from the road over its first and last 8 m. Under a bridge (a road under an overpass) you stay down:
@@ -11861,6 +11925,7 @@ const handle = async (m, post) => {
         if (first) go(first, !!first.walk); else  /* (on foot is where every town opens now: Ash, 15 November 2026, "Make walk the default") */ { setMode(false); F.pos.set(cfg.air[0], cfg.air[1], cfg.air[2]); F.yaw = cfg.air[3]; F.pitch = cfg.air[4]; }
         F.start = { pos: F.pos.clone(), yaw: F.yaw, pitch: F.pitch }; const startWalk = T.walk;
         T.atStart = () => first?.walk && F.pos.distanceTo(F.start.pos) < 3;  // still where Explore opened
+        if (inv && m.addParts) invUllathornesRoad51(T, m, BS.B.THREE);
         // the keys (desktop): F walk or fly, J the places list, R back to the start
         T.first = first;
         // the one-row top on a wide screen needs the widths of Exit explore and Jump to (they change with the font and the words)
