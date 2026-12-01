@@ -10349,6 +10349,44 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // 37 Townsend Bluff Road. Fit the enclosed building beside its existing north driveway.
+  function invTownsendBluff37East(T, model, THREE) {
+    const built = {"origin":[2746.446,-578.294],"roof":[[2740.038,-558.324],[2753.017,-558.378],[2752.852,-598.264],[2739.876,-598.211]],"wall":[[2740.586,-558.877],[2752.465,-558.926],[2752.304,-597.712],[2740.428,-597.664]],"faces":[[[2740.038,-558.324,0],[2753.017,-558.378,0],[2746.501,-564.84,1.68]],[[2753.017,-558.378,0],[2752.852,-598.264,0],[2746.39,-591.749,1.68]],[[2753.017,-558.378,0],[2746.39,-591.749,1.68],[2746.501,-564.84,1.68]],[[2752.852,-598.264,0],[2739.876,-598.211,0],[2746.39,-591.749,1.68]],[[2739.876,-598.211,0],[2740.038,-558.324,0],[2746.501,-564.84,1.68]],[[2739.876,-598.211,0],[2746.501,-564.84,1.68],[2746.39,-591.749,1.68]]],"eave":2.58};
+    const [x0, z0] = built.origin;
+    const ground = ([x, z]) => model.groundAt(x, z);
+    const base = Math.max(...built.wall.map(ground)) + .06;
+    const eave = base + built.eave, underside = eave - .12;
+    const paint = Object.fromEntries(Object.entries({
+      wall: 0xb7a08b, skirt: 0x8c7664, shade: 0x9e7c68, roof: 0xa66c56, trim: 0x735d53,
+    }).map(([name, colour]) => [name, new THREE.Color(colour)]));
+    const positions = [], colors = [];
+    const point = ([x, z], y) => [x - x0, y, z - z0];
+    const tri = (a, b, c, fill) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(fill.r, fill.g, fill.b);
+    };
+    const band = (a, b, lowA, lowB, highA, highB, fill) => {
+      const p = point(a, lowA), q = point(b, lowB), r = point(b, highB), s = point(a, highA);
+      tri(p, q, r, fill); tri(p, r, s, fill);
+    };
+    const ring = (points, draw) => points.forEach((a, i) => draw(a, points[(i + 1) % points.length]));
+    ring(built.wall, (a, b) => {
+      band(a, b, ground(a) - .05, ground(b) - .05, base + .46, base + .46, paint.skirt);
+      band(a, b, base + .46, base + .46, underside, underside, paint.wall);
+    });
+    ring(built.roof, (a, b) => band(a, b, underside, underside, eave, eave, paint.trim));
+    for (const [a, b, c] of built.faces) {
+      tri(point(a, eave + a[2]), point(c, eave + c[2]), point(b, eave + b[2]), paint.roof);
+      tri(point(a, underside), point(b, underside), point(c, underside), paint.shade);
+    }
+
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(built.wall);
+    const matrix = new THREE.Matrix4().makeTranslation(x0, 0, z0).elements;
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix, roughness: .86, doubleSide: true }]);
+  }
+
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
   function invFloridaAvenue67(T, model, THREE) {
     const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
@@ -11103,6 +11141,9 @@ const handle = async (m, post) => {
       [-38.63495736, 145.70526185],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     // Retire the seeded trunk within the confirmed 10 The Mews roof.
+    if (inv) clearLatLon.push({ lat: -38.631682840, lon: 145.761499793, r: 0.16 }); // 37 Townsend Bluff Road east: houses slot 4540.
+    if (inv) clearLatLon.push({ lat: -38.631754906, lon: 145.761479695, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35637.
+    if (inv) clearLatLon.push({ lat: -38.631856250, lon: 145.761525634, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35638.
     if (inv) clearLatLon.push({ lat: -38.63443038, lon: 145.71003664, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63386285, lon: 145.70516710, r: 0.16 }); // 11 Dalmont Bay Court: seed 37688 under the witnessed upper house.
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
@@ -11709,6 +11750,7 @@ const handle = async (m, post) => {
         list.innerHTML = (goTo ? `<button type="button" role="menuitem" class="bs-town-flyto" data-town-fly><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5 21 4l-6.5 17-3-7.5z"/></svg>${esc(cfg.flyTo.label)}<small>Drawn in detail: houses, pools, yards and the park</small></button>` : "")
           + places.map((p, i) => p === goTo ? "" : (p.group && p.group !== places[i - 1]?.group ? `<p class="bs-town-group" role="presentation">${esc(p.group)}</p>` : "")
             + `<button type="button" role="menuitem" data-town-go="${i}"${p.what ? ` aria-label="${esc(p.name + ", " + p.what)}"` : ""}>${esc(p.name[0].toUpperCase() + p.name.slice(1))}${p.what ? `<small>${esc(p.what)}</small>` : ""}</button>`).join("");
+        if (inv && m.addParts) invTownsendBluff37East(T, m, BS.B.THREE);
         // other players in town, nearest first, at the top of the list each time it opens (Ash, 15 November 2026: "In go to I want a
         // thing that goes to another player near me"); one takes you to stand 6 m in front of them, looking at them
         const players = () => { list.querySelectorAll(".bs-town-players").forEach(el => el.remove());
