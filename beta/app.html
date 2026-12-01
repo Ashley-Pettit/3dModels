@@ -11148,9 +11148,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.6279016, lon: 145.71093819, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3659.
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
-    if (inv) clearLatLon.push({ lat: -38.629978015, lon: 145.760845163, r: .16 }); // 33 Estuary View: supersede v52 shell 4761.
-    if (inv) clearLatLon.push({ lat: -38.630045578, lon: 145.761000207, r: .16 }); // 33 Estuary View: supersede v52 shell 4764.
-    if (inv) clearLatLon.push({ lat: -38.629928469, lon: 145.761115054, r: .16 }); // 33 Estuary View: supersede v52 shell 4765.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
@@ -11366,6 +11363,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64537774, lon: 145.69622336, r: 0.16 }); // Seeded trunk 42486.
     if (inv) clearLatLon.push({ lat: -38.64540927, lon: 145.69623197, r: 0.16 }); // Seeded trunk 42531.
     if (inv) clearLatLon.push({ lat: -38.63374800, lon: 145.70467326, r: 0.16 }); // 7 Dalmont Bay Court: duplicate packed house 3769.
+    if (inv) clearLatLon.push({ lat: -38.629978015, lon: 145.760845163, r: .16 }); // 33 Estuary View: supersede v52 shell 4761.
+    if (inv) clearLatLon.push({ lat: -38.630045578, lon: 145.761000207, r: .16 }); // 33 Estuary View: supersede v52 shell 4764.
+    if (inv) clearLatLon.push({ lat: -38.629928469, lon: 145.761115054, r: .16 }); // 33 Estuary View: supersede v52 shell 4765.
     if (inv) clearLatLon.push({ lat: -38.63359035, lon: 145.70469910, r: 0.16 }); // 7 Dalmont Bay Court: synthetic rear shell 3770.
     if (inv) clearLatLon.push({ lat: -38.63363764, lon: 145.70479672, r: 0.16 }); // 7 Dalmont Bay Court: seeded trunk under the dated main roof 37398.
     if (cfg.place === "moo") townStreetData(cfg).then(d => { const L = [];
@@ -11502,6 +11502,7 @@ const handle = async (m, post) => {
           if (m.addParts) try { townSurfParadeBeachAccess(T, m); }
             catch (e) { console.warn("Inverloch: Surf Parade beach access couldn't be added", e); }
           if (m.addParts) invGlendalePlace26(T, m, BS.B.THREE);
+          if (m.addParts) invEstuaryView33(T, m, BS.B.THREE);
           if (m.addParts) invSomersetPlace8(T, m, BS.B.THREE);
         }
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
@@ -11538,7 +11539,6 @@ const handle = async (m, post) => {
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
-        if (inv && m.addParts) invEstuaryView33(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
         if (cfg.place === "moo" && m.addParts) try { townHouse24(T, m); } catch (e) { console.warn("Town model: 24 Beaudesert Road couldn't be added", e); }  // Pandy's house as it really is (a demo)
         if (inv && m.addParts) invHobsonPlace4(T, m, BS.B.THREE);
@@ -20470,209 +20470,6 @@ const handle = async (m, post) => {
 
 
   // 33 Estuary View. Registered main house and separate workshop, with the western approach kept open.
-  function invEstuaryView33(town, model, THREE) {
-    const [x0, z0] = [2696,-799];
-    const houseWalls = [
-      [-18.8657,15.7187],
-      [-14.5673,9.3881],
-      [-8.2878,12.6112],
-      [-7.2349,12.7319],
-      [-7.4034,14.2023],
-      [-0.8939,14.9482],
-      [-0.7253,13.4779],
-      [-0.0282,13.5577],
-      [3.7836,8.4821],
-      [9.496,11.3362],
-      [11.0696,15.0318],
-      [14.0272,20.0593],
-      [8.9998,28.9104],
-      [-0.1825,26.2865],
-      [0.0099,25.6134],
-      [-4.8525,24.224],
-      [-4.506,22.7515],
-      [-11.5338,19.8844]
-    ];
-    const workshopWalls = [
-      [6.3591,-39.3629],
-      [-2.4759,-24.2036],
-      [-11.5457,-29.4896],
-      [-2.7107,-44.6488]
-    ];
-    const positions = [], colors = [];
-    const at = ([x, z], y) => [x, y, z];
-    const world = ([x, z]) => [x0 + x, z0 + z];
-    const ground = point => model.groundAt(...world(point));
-    const shade = values => values.map(value => new THREE.Color(value));
-    const [brick, footing, trim, glass, shutter, charcoal, steel, lightSteel, apron, garageDoor] = shade([
-      0x84716a, 0x817268, 0x3d464c, 0x526a76, 0x42494f, 0x38424a, 0x4d5a64, 0x64717c, 0xa5a090, 0x59616a
-    ]);
-    const tri = (a, b, c, tint) => {
-      positions.push(...a, ...b, ...c);
-      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
-    };
-    const quad = (a, b, c, d, tint) => {
-      tri(a, b, c, tint);
-      tri(a, c, d, tint);
-    };
-    const span = ([a, b], t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
-    const edge = (ring, i) => [ring[i], ring[(i + 1) % ring.length]];
-    const face = (run, t, y, amount) => {
-      const [a, b] = run;
-      const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
-      const [x, z] = span(run, t);
-      return [x + dz * amount / length, y, z - dx * amount / length];
-    };
-    const panel = (run, left, right, sill, head, depth, tint) => {
-      quad(face(run, left, sill, depth), face(run, left, head, depth),
-        face(run, right, head, depth), face(run, right, sill, depth), tint);
-    };
-    const shell = (walls, eaves, facets, floor, height, wallTint) => {
-      const roofline = floor + height;
-      walls.forEach((a, i) => {
-        const b = walls[(i + 1) % walls.length];
-        quad(at(a, ground(a) - .14), at(a, floor + .10), at(b, floor + .10), at(b, ground(b) - .14), footing);
-        quad(at(a, floor + .10), at(a, roofline), at(b, roofline), at(b, floor + .10), wallTint);
-      });
-      eaves.forEach((a, i) => {
-        const b = eaves[(i + 1) % eaves.length];
-        quad(at(a, roofline - .14), at(a, roofline), at(b, roofline), at(b, roofline - .14), trim);
-      });
-      for (const [a, b, c] of facets) {
-        const direction = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]);
-        const tint = direction > 2.0 ? lightSteel : steel;
-        tri(at(a, roofline + a[2]), at(c, roofline + c[2]), at(b, roofline + b[2]), tint);
-        tri(at(a, roofline - .13), at(b, roofline - .13), at(c, roofline - .13), trim);
-      }
-    };
-    const garage = edge(houseWalls, 17);
-    const front = edge(houseWalls, 12);
-    const garageFloor = ground(span(garage, .43)) + .12;
-    shell(houseWalls, [
-      [-14.7192,8.7931],
-      [-8.1522,12.1637],
-      [-0.2377,13.0707],
-      [3.6461,7.8992],
-      [9.8529,11.0003],
-      [11.4811,14.8242],
-      [14.5585,20.0553],
-      [9.2212,29.452],
-      [-5.5613,25.2279],
-      [-5.0438,23.0289],
-      [-11.7352,20.2991],
-      [-19.5262,15.8725]
-    ], [
-      [[-19.5262,15.8725,0],[-14.7192,8.7931,0],[-12.528,14.7249,1.16]],
-      [[-19.5262,15.8725,0],[-12.528,14.7249,1.16],[-11.7352,20.2991,0]],
-      [[-5.5613,25.2279,0],[-5.0438,23.0289,0],[3.6674,21.4965,1.47]],
-      [[-5.5613,25.2279,0],[3.6674,21.4965,1.47],[9.2212,29.452,0]],
-      [[9.2212,29.452,0],[3.6674,21.4965,1.47],[9.327,22.2735,1.26]],
-      [[9.2212,29.452,0],[9.327,22.2735,1.26],[14.5585,20.0553,0]],
-      [[14.5585,20.0553,0],[9.327,22.2735,1.26],[11.4811,14.8242,0]],
-      [[9.8529,11.0003,0],[11.4811,14.8242,0],[7.8468,14.3919,1.3]],
-      [[9.8529,11.0003,0],[7.8468,14.3919,1.3],[3.6461,7.8992,0]],
-      [[3.6461,7.8992,0],[7.8468,14.3919,1.3],[-0.2377,13.0707,0]],
-      [[-14.7192,8.7931,0],[-8.1522,12.1637,0],[-12.528,14.7249,1.16]],
-      [[-12.528,14.7249,1.16],[-8.1522,12.1637,0],[-5.9106,19.2763,1.27]],
-      [[-12.528,14.7249,1.16],[-5.9106,19.2763,1.27],[-11.7352,20.2991,0]],
-      [[-11.7352,20.2991,0],[-5.9106,19.2763,1.27],[-5.0438,23.0289,0]],
-      [[-5.0438,23.0289,0],[-5.9106,19.2763,1.27],[3.6674,21.4965,1.47]],
-      [[3.6674,21.4965,1.47],[-5.9106,19.2763,1.27],[-0.2377,13.0707,0]],
-      [[3.6674,21.4965,1.47],[-0.2377,13.0707,0],[7.8468,14.3919,1.3]],
-      [[3.6674,21.4965,1.47],[7.8468,14.3919,1.3],[9.327,22.2735,1.26]],
-      [[9.327,22.2735,1.26],[7.8468,14.3919,1.3],[11.4811,14.8242,0]],
-      [[-0.2377,13.0707,0],[-5.9106,19.2763,1.27],[-8.1522,12.1637,0]]
-    ], garageFloor, 2.78, brick);
-    panel(garage, .12, .84, garageFloor, garageFloor + 2.44, .039, trim);
-    panel(garage, .145, .815, garageFloor + .028, garageFloor + 2.38, .052, garageDoor);
-    for (const y of [.41, .79, 1.17, 1.55, 1.93]) {
-      panel(garage, .146, .814, garageFloor + y, garageFloor + y + .018, .058, charcoal);
-    }
-    for (const [lo, hi] of [[.07,.27],[.36,.64],[.73,.92]]) {
-      panel(front, lo, hi, garageFloor + .39, garageFloor + 2.16, .036, trim);
-      panel(front, lo + .01, hi - .01, garageFloor + .47, garageFloor + 2.08, .048, glass);
-      const mullion = (lo + hi) / 2;
-      panel(front, mullion - .012, mullion + .012, garageFloor + .46, garageFloor + 2.10, .057, trim);
-    }
-    const yardOpening = edge(workshopWalls, 0);
-    const shedFloor = ground(span(yardOpening, .49)) + .09;
-    shell(workshopWalls, [
-      [6.6326,-39.435],
-      [-2.4038,-23.9301],
-      [-11.8192,-29.4175],
-      [-2.7828,-44.9223]
-    ], [
-      [[-11.8192,-29.4175,0],[-2.7828,-44.9223,0],[1.4279,-41.3259,0.92]],
-      [[-11.8192,-29.4175,0],[1.4279,-41.3259,0.92],[-6.6145,-27.5266,0.92]],
-      [[-11.8192,-29.4175,0],[-6.6145,-27.5266,0.92],[-2.4038,-23.9301,0]],
-      [[-2.4038,-23.9301,0],[-6.6145,-27.5266,0.92],[6.6326,-39.435,0]],
-      [[6.6326,-39.435,0],[-6.6145,-27.5266,0.92],[1.4279,-41.3259,0.92]],
-      [[6.6326,-39.435,0],[1.4279,-41.3259,0.92],[-2.7828,-44.9223,0]]
-    ], shedFloor, 4.06, charcoal);
-    for (const [lo, hi] of [[.12,.41],[.50,.81]]) {
-      panel(yardOpening, lo, hi, shedFloor, shedFloor + 3.78, .031, trim);
-      panel(yardOpening, lo + .013, hi - .013, shedFloor + .02, shedFloor + 3.70, .043, shutter);
-      for (const y of [.53,1.06,1.59,2.12,2.65,3.18]) {
-        panel(yardOpening, lo + .013, hi - .013, shedFloor + y, shedFloor + y + .021, .052, charcoal);
-      }
-    }
-
-    // Ground-projected pale concrete stops inside the title at the existing western access edge.
-    const paving = [], pavingColors = [];
-    for (const [a, b, c] of [
-      [[-28.2363,22.6733,0],[-26.6507,18.0176,0],[-24.3,18.9526,0]],
-      [[-28.2363,22.6733,0],[-24.3,18.9526,0],[-23.75,19.1,0]],
-      [[-28.2363,22.6733,0],[-23.75,19.1,0],[-22.4072,25.997,0]],
-      [[-22.4072,25.997,0],[-23.75,19.1,0],[-23.2,18.9526,0]],
-      [[-22.4072,25.997,0],[-23.2,18.9526,0],[-21.5835,26.0478,0]],
-      [[-13.8752,22.4841,0],[-15.2347,21.7117,0],[-12.9875,20.9217,0]],
-      [[-12.9875,20.9217,0],[-15.2347,21.7117,0],[-15.1952,20.5562,0]],
-      [[-12.9875,20.9217,0],[-15.1952,20.5562,0],[-15.1824,20.5337,0]],
-      [[-12.9875,20.9217,0],[-15.1824,20.5337,0],[-14.8134,19.8843,0]],
-      [[-12.9875,20.9217,0],[-14.8134,19.8843,0],[-12.7686,19.8385,0]],
-      [[-12.9875,20.9217,0],[-12.7686,19.8385,0],[-12.4688,20.0087,0]],
-      [[-12.5092,19.382,0],[-12.7686,19.8385,0],[-14.8134,19.8843,0]],
-      [[-12.5092,19.382,0],[-14.8134,19.8843,0],[-16.6151,17.0492,0]],
-      [[-16.6151,17.0492,0],[-14.8134,19.8843,0],[-17.3931,18.4186,0]],
-      [[-27.2107,15.2008,0],[-25.4463,16.1193,0],[-27.2233,15.225,0]],
-      [[-27.2233,15.225,0],[-25.4463,16.1193,0],[-27.4385,15.9853,0]],
-      [[-28.0999,17.2632,0],[-27.5602,16.2819,0],[-26.6507,18.0176,0]],
-      [[-26.6507,18.0176,0],[-27.5602,16.2819,0],[-25.8762,16.9451,0]],
-      [[-26.6507,18.0176,0],[-25.8762,16.9451,0],[-24.85,18.0,0]],
-      [[-26.6507,18.0176,0],[-24.85,18.0,0],[-24.7026,18.55,0]],
-      [[-26.6507,18.0176,0],[-24.7026,18.55,0],[-24.3,18.9526,0]],
-      [[-21.9318,16.9451,0],[-22.65,18.0,0],[-22.7974,17.45,0]],
-      [[-21.9318,16.9451,0],[-22.7974,17.45,0],[-23.2,17.0474,0]],
-      [[-21.9318,16.9451,0],[-23.2,17.0474,0],[-23.5816,16.9451,0]],
-      [[-25.4463,16.1193,0],[-25.8762,16.9451,0],[-27.4385,15.9853,0]],
-      [[-27.4385,15.9853,0],[-25.8762,16.9451,0],[-27.4387,15.9861,0]],
-      [[-27.5602,16.2819,0],[-27.5598,16.2812,0],[-25.8762,16.9451,0]],
-      [[-25.8762,16.9451,0],[-27.5598,16.2812,0],[-27.4912,16.1379,0]],
-      [[-25.8762,16.9451,0],[-27.4912,16.1379,0],[-27.4906,16.1363,0]],
-      [[-25.8762,16.9451,0],[-27.4906,16.1363,0],[-27.4387,15.9861,0]],
-      [[-25.8762,16.9451,0],[-24.7026,17.45,0],[-24.85,18.0,0]],
-      [[-25.8762,16.9451,0],[-23.9184,16.9451,0],[-24.3,17.0474,0]],
-      [[-25.8762,16.9451,0],[-24.3,17.0474,0],[-24.7026,17.45,0]],
-      [[-21.5835,26.0478,0],[-23.2,18.9526,0],[-22.7974,18.55,0]],
-      [[-21.5835,26.0478,0],[-22.7974,18.55,0],[-15.2347,21.7117,0]],
-      [[-15.2347,21.7117,0],[-22.7974,18.55,0],[-15.1952,20.5562,0]],
-      [[-15.1952,20.5562,0],[-22.7974,18.55,0],[-21.9318,16.9451,0]],
-      [[-21.9318,16.9451,0],[-22.7974,18.55,0],[-22.65,18.0,0]]
-    ]) {
-      for (const [x,z] of [a,c,b]) {
-        paving.push(x, .045, z);
-        pavingColors.push(apron.r, apron.g, apron.b);
-      }
-    }
-    const matrix = new THREE.Matrix4().makeTranslation(x0, 0, z0).elements;
-    model.addParts([
-      { positions: new Float32Array(positions), colors: new Float32Array(colors), matrix, roughness: .88 },
-      { positions: new Float32Array(paving), colors: new Float32Array(pavingColors), matrix, onGround: true, roughness: .98 }
-    ]);
-    const collision = town.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    collision.polygon(houseWalls.map(world));
-    collision.polygon(workshopWalls.map(world));
-  }
-
   function invIndustrialEstateSign(T, model, THREE) {
     const x = -867.06, z = -1067.02, angle = 104 * Math.PI / 180;
     const matrix = new THREE.Matrix4().makeRotationY(angle).setPosition(x, 0, z);
@@ -23306,6 +23103,209 @@ const handle = async (m, post) => {
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .88, matrix }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(world(wall));
+  }
+
+  function invEstuaryView33(town, model, THREE) {
+    const [x0, z0] = [2696,-799];
+    const houseWalls = [
+      [-18.8657,15.7187],
+      [-14.5673,9.3881],
+      [-8.2878,12.6112],
+      [-7.2349,12.7319],
+      [-7.4034,14.2023],
+      [-0.8939,14.9482],
+      [-0.7253,13.4779],
+      [-0.0282,13.5577],
+      [3.7836,8.4821],
+      [9.496,11.3362],
+      [11.0696,15.0318],
+      [14.0272,20.0593],
+      [8.9998,28.9104],
+      [-0.1825,26.2865],
+      [0.0099,25.6134],
+      [-4.8525,24.224],
+      [-4.506,22.7515],
+      [-11.5338,19.8844]
+    ];
+    const workshopWalls = [
+      [6.3591,-39.3629],
+      [-2.4759,-24.2036],
+      [-11.5457,-29.4896],
+      [-2.7107,-44.6488]
+    ];
+    const positions = [], colors = [];
+    const at = ([x, z], y) => [x, y, z];
+    const world = ([x, z]) => [x0 + x, z0 + z];
+    const ground = point => model.groundAt(...world(point));
+    const shade = values => values.map(value => new THREE.Color(value));
+    const [brick, footing, trim, glass, shutter, charcoal, steel, lightSteel, apron, garageDoor] = shade([
+      0x84716a, 0x817268, 0x3d464c, 0x526a76, 0x42494f, 0x38424a, 0x4d5a64, 0x64717c, 0xa5a090, 0x59616a
+    ]);
+    const tri = (a, b, c, tint) => {
+      positions.push(...a, ...b, ...c);
+      for (let i = 0; i < 3; i++) colors.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, tint) => {
+      tri(a, b, c, tint);
+      tri(a, c, d, tint);
+    };
+    const span = ([a, b], t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+    const edge = (ring, i) => [ring[i], ring[(i + 1) % ring.length]];
+    const face = (run, t, y, amount) => {
+      const [a, b] = run;
+      const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+      const [x, z] = span(run, t);
+      return [x + dz * amount / length, y, z - dx * amount / length];
+    };
+    const panel = (run, left, right, sill, head, depth, tint) => {
+      quad(face(run, left, sill, depth), face(run, left, head, depth),
+        face(run, right, head, depth), face(run, right, sill, depth), tint);
+    };
+    const shell = (walls, eaves, facets, floor, height, wallTint) => {
+      const roofline = floor + height;
+      walls.forEach((a, i) => {
+        const b = walls[(i + 1) % walls.length];
+        quad(at(a, ground(a) - .14), at(a, floor + .10), at(b, floor + .10), at(b, ground(b) - .14), footing);
+        quad(at(a, floor + .10), at(a, roofline), at(b, roofline), at(b, floor + .10), wallTint);
+      });
+      eaves.forEach((a, i) => {
+        const b = eaves[(i + 1) % eaves.length];
+        quad(at(a, roofline - .14), at(a, roofline), at(b, roofline), at(b, roofline - .14), trim);
+      });
+      for (const [a, b, c] of facets) {
+        const direction = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]);
+        const tint = direction > 2.0 ? lightSteel : steel;
+        tri(at(a, roofline + a[2]), at(c, roofline + c[2]), at(b, roofline + b[2]), tint);
+        tri(at(a, roofline - .13), at(b, roofline - .13), at(c, roofline - .13), trim);
+      }
+    };
+    const garage = edge(houseWalls, 17);
+    const front = edge(houseWalls, 12);
+    const garageFloor = ground(span(garage, .43)) + .12;
+    shell(houseWalls, [
+      [-14.7192,8.7931],
+      [-8.1522,12.1637],
+      [-0.2377,13.0707],
+      [3.6461,7.8992],
+      [9.8529,11.0003],
+      [11.4811,14.8242],
+      [14.5585,20.0553],
+      [9.2212,29.452],
+      [-5.5613,25.2279],
+      [-5.0438,23.0289],
+      [-11.7352,20.2991],
+      [-19.5262,15.8725]
+    ], [
+      [[-19.5262,15.8725,0],[-14.7192,8.7931,0],[-12.528,14.7249,1.16]],
+      [[-19.5262,15.8725,0],[-12.528,14.7249,1.16],[-11.7352,20.2991,0]],
+      [[-5.5613,25.2279,0],[-5.0438,23.0289,0],[3.6674,21.4965,1.47]],
+      [[-5.5613,25.2279,0],[3.6674,21.4965,1.47],[9.2212,29.452,0]],
+      [[9.2212,29.452,0],[3.6674,21.4965,1.47],[9.327,22.2735,1.26]],
+      [[9.2212,29.452,0],[9.327,22.2735,1.26],[14.5585,20.0553,0]],
+      [[14.5585,20.0553,0],[9.327,22.2735,1.26],[11.4811,14.8242,0]],
+      [[9.8529,11.0003,0],[11.4811,14.8242,0],[7.8468,14.3919,1.3]],
+      [[9.8529,11.0003,0],[7.8468,14.3919,1.3],[3.6461,7.8992,0]],
+      [[3.6461,7.8992,0],[7.8468,14.3919,1.3],[-0.2377,13.0707,0]],
+      [[-14.7192,8.7931,0],[-8.1522,12.1637,0],[-12.528,14.7249,1.16]],
+      [[-12.528,14.7249,1.16],[-8.1522,12.1637,0],[-5.9106,19.2763,1.27]],
+      [[-12.528,14.7249,1.16],[-5.9106,19.2763,1.27],[-11.7352,20.2991,0]],
+      [[-11.7352,20.2991,0],[-5.9106,19.2763,1.27],[-5.0438,23.0289,0]],
+      [[-5.0438,23.0289,0],[-5.9106,19.2763,1.27],[3.6674,21.4965,1.47]],
+      [[3.6674,21.4965,1.47],[-5.9106,19.2763,1.27],[-0.2377,13.0707,0]],
+      [[3.6674,21.4965,1.47],[-0.2377,13.0707,0],[7.8468,14.3919,1.3]],
+      [[3.6674,21.4965,1.47],[7.8468,14.3919,1.3],[9.327,22.2735,1.26]],
+      [[9.327,22.2735,1.26],[7.8468,14.3919,1.3],[11.4811,14.8242,0]],
+      [[-0.2377,13.0707,0],[-5.9106,19.2763,1.27],[-8.1522,12.1637,0]]
+    ], garageFloor, 2.78, brick);
+    panel(garage, .12, .84, garageFloor, garageFloor + 2.44, .039, trim);
+    panel(garage, .145, .815, garageFloor + .028, garageFloor + 2.38, .052, garageDoor);
+    for (const y of [.41, .79, 1.17, 1.55, 1.93]) {
+      panel(garage, .146, .814, garageFloor + y, garageFloor + y + .018, .058, charcoal);
+    }
+    for (const [lo, hi] of [[.07,.27],[.36,.64],[.73,.92]]) {
+      panel(front, lo, hi, garageFloor + .39, garageFloor + 2.16, .036, trim);
+      panel(front, lo + .01, hi - .01, garageFloor + .47, garageFloor + 2.08, .048, glass);
+      const mullion = (lo + hi) / 2;
+      panel(front, mullion - .012, mullion + .012, garageFloor + .46, garageFloor + 2.10, .057, trim);
+    }
+    const yardOpening = edge(workshopWalls, 0);
+    const shedFloor = ground(span(yardOpening, .49)) + .09;
+    shell(workshopWalls, [
+      [6.6326,-39.435],
+      [-2.4038,-23.9301],
+      [-11.8192,-29.4175],
+      [-2.7828,-44.9223]
+    ], [
+      [[-11.8192,-29.4175,0],[-2.7828,-44.9223,0],[1.4279,-41.3259,0.92]],
+      [[-11.8192,-29.4175,0],[1.4279,-41.3259,0.92],[-6.6145,-27.5266,0.92]],
+      [[-11.8192,-29.4175,0],[-6.6145,-27.5266,0.92],[-2.4038,-23.9301,0]],
+      [[-2.4038,-23.9301,0],[-6.6145,-27.5266,0.92],[6.6326,-39.435,0]],
+      [[6.6326,-39.435,0],[-6.6145,-27.5266,0.92],[1.4279,-41.3259,0.92]],
+      [[6.6326,-39.435,0],[1.4279,-41.3259,0.92],[-2.7828,-44.9223,0]]
+    ], shedFloor, 4.06, charcoal);
+    for (const [lo, hi] of [[.12,.41],[.50,.81]]) {
+      panel(yardOpening, lo, hi, shedFloor, shedFloor + 3.78, .031, trim);
+      panel(yardOpening, lo + .013, hi - .013, shedFloor + .02, shedFloor + 3.70, .043, shutter);
+      for (const y of [.53,1.06,1.59,2.12,2.65,3.18]) {
+        panel(yardOpening, lo + .013, hi - .013, shedFloor + y, shedFloor + y + .021, .052, charcoal);
+      }
+    }
+
+    // Ground-projected pale concrete stops inside the title at the existing western access edge.
+    const paving = [], pavingColors = [];
+    for (const [a, b, c] of [
+      [[-28.2363,22.6733,0],[-26.6507,18.0176,0],[-24.3,18.9526,0]],
+      [[-28.2363,22.6733,0],[-24.3,18.9526,0],[-23.75,19.1,0]],
+      [[-28.2363,22.6733,0],[-23.75,19.1,0],[-22.4072,25.997,0]],
+      [[-22.4072,25.997,0],[-23.75,19.1,0],[-23.2,18.9526,0]],
+      [[-22.4072,25.997,0],[-23.2,18.9526,0],[-21.5835,26.0478,0]],
+      [[-13.8752,22.4841,0],[-15.2347,21.7117,0],[-12.9875,20.9217,0]],
+      [[-12.9875,20.9217,0],[-15.2347,21.7117,0],[-15.1952,20.5562,0]],
+      [[-12.9875,20.9217,0],[-15.1952,20.5562,0],[-15.1824,20.5337,0]],
+      [[-12.9875,20.9217,0],[-15.1824,20.5337,0],[-14.8134,19.8843,0]],
+      [[-12.9875,20.9217,0],[-14.8134,19.8843,0],[-12.7686,19.8385,0]],
+      [[-12.9875,20.9217,0],[-12.7686,19.8385,0],[-12.4688,20.0087,0]],
+      [[-12.5092,19.382,0],[-12.7686,19.8385,0],[-14.8134,19.8843,0]],
+      [[-12.5092,19.382,0],[-14.8134,19.8843,0],[-16.6151,17.0492,0]],
+      [[-16.6151,17.0492,0],[-14.8134,19.8843,0],[-17.3931,18.4186,0]],
+      [[-27.2107,15.2008,0],[-25.4463,16.1193,0],[-27.2233,15.225,0]],
+      [[-27.2233,15.225,0],[-25.4463,16.1193,0],[-27.4385,15.9853,0]],
+      [[-28.0999,17.2632,0],[-27.5602,16.2819,0],[-26.6507,18.0176,0]],
+      [[-26.6507,18.0176,0],[-27.5602,16.2819,0],[-25.8762,16.9451,0]],
+      [[-26.6507,18.0176,0],[-25.8762,16.9451,0],[-24.85,18.0,0]],
+      [[-26.6507,18.0176,0],[-24.85,18.0,0],[-24.7026,18.55,0]],
+      [[-26.6507,18.0176,0],[-24.7026,18.55,0],[-24.3,18.9526,0]],
+      [[-21.9318,16.9451,0],[-22.65,18.0,0],[-22.7974,17.45,0]],
+      [[-21.9318,16.9451,0],[-22.7974,17.45,0],[-23.2,17.0474,0]],
+      [[-21.9318,16.9451,0],[-23.2,17.0474,0],[-23.5816,16.9451,0]],
+      [[-25.4463,16.1193,0],[-25.8762,16.9451,0],[-27.4385,15.9853,0]],
+      [[-27.4385,15.9853,0],[-25.8762,16.9451,0],[-27.4387,15.9861,0]],
+      [[-27.5602,16.2819,0],[-27.5598,16.2812,0],[-25.8762,16.9451,0]],
+      [[-25.8762,16.9451,0],[-27.5598,16.2812,0],[-27.4912,16.1379,0]],
+      [[-25.8762,16.9451,0],[-27.4912,16.1379,0],[-27.4906,16.1363,0]],
+      [[-25.8762,16.9451,0],[-27.4906,16.1363,0],[-27.4387,15.9861,0]],
+      [[-25.8762,16.9451,0],[-24.7026,17.45,0],[-24.85,18.0,0]],
+      [[-25.8762,16.9451,0],[-23.9184,16.9451,0],[-24.3,17.0474,0]],
+      [[-25.8762,16.9451,0],[-24.3,17.0474,0],[-24.7026,17.45,0]],
+      [[-21.5835,26.0478,0],[-23.2,18.9526,0],[-22.7974,18.55,0]],
+      [[-21.5835,26.0478,0],[-22.7974,18.55,0],[-15.2347,21.7117,0]],
+      [[-15.2347,21.7117,0],[-22.7974,18.55,0],[-15.1952,20.5562,0]],
+      [[-15.1952,20.5562,0],[-22.7974,18.55,0],[-21.9318,16.9451,0]],
+      [[-21.9318,16.9451,0],[-22.7974,18.55,0],[-22.65,18.0,0]]
+    ]) {
+      for (const [x,z] of [a,c,b]) {
+        paving.push(x, .045, z);
+        pavingColors.push(apron.r, apron.g, apron.b);
+      }
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(x0, 0, z0).elements;
+    model.addParts([
+      { positions: new Float32Array(positions), colors: new Float32Array(colors), matrix, roughness: .88 },
+      { positions: new Float32Array(paving), colors: new Float32Array(pavingColors), matrix, onGround: true, roughness: .98 }
+    ]);
+    const collision = town.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    collision.polygon(houseWalls.map(world));
+    collision.polygon(workshopWalls.map(world));
   }
 
   function invWestJettyParts(model, THREE) {
