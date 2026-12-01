@@ -21067,7 +21067,16 @@ const handle = async (m, post) => {
       if (y != null) moved.set(k,[...id,x,y,z,h,pitch,roll]);
       if (!wholeTown && !inPilot(x,z)) return;
       const [w,l] = dimensions.get(k) || [1.85,4.55];
-      const shape = worldBox(x,z,h,w,l); shape.hidden = hiddenCars.has(k); shape.key = k; parked.set(k,shape);
+      // The ute in this Reilly Street bay leans with the road. Its box catches passing cars
+      // in empty space beside the nose and misses part of its downhill flank. These world
+      // vertices enclose the close body, trim and glass across all presets with a 1 cm margin.
+      const reillyHome = k === "-599,-2011" && x === -149.75 && z === -502.75 && y == null
+        && Math.abs(h - 172.7 * Math.PI / 180) < 1e-6 && Math.abs(w-1.824) < .001 && Math.abs(l-4.624) < .001;
+      const shape = reillyHome ? polygon([
+        [-150.4249,-504.7217], [-150.2069,-505.0467], [-148.6942,-504.8529], [-148.5688,-504.4941],
+        [-149.0669,-500.6058], [-149.2725,-500.2995], [-150.7703,-500.4913], [-150.9141,-500.9029],
+      ]) : worldBox(x,z,h,w,l);
+      shape.hidden = hiddenCars.has(k); shape.key = k; parked.set(k,shape);
     }
     function addCars(cars) {
       for (const {x,z,heading} of cars) { const id=[x,z]; take(id); parked.set(carKey(x,z),null); park(id,x,z,heading); }
