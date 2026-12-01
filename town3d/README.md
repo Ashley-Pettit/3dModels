@@ -3644,3 +3644,10 @@ Street View in the same way (`svnear.py`, then a check of which building spans w
 
 Left grey: the two sheds at the end of Raynham Street (behind a construction fence, not clear which is which), and 114 Ellen Street
 (the camera stands right in front of it).
+
+## Moorooka: grey boxes, part 4 (1 December 2026)
+
+Fairfield Road's big buildings from Street View: Weston Milling's flour mill (859 Fairfield Road) in beige concrete with a flat top at
+about 26 m (the survey had its eaves at 17 m and the ridge at 31 m, so it stood as a low box under a tall gable), 909 Fairfield Road's
+warehouse, 715 (white render) and 772 (weathered white iron). Also 8 Fairy Street and 95 Gainsborough Street's units and 41 Unwin
+Street's charcoal workshop. The mill's silos are not drawn.
