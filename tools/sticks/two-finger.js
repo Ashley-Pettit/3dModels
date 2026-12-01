@@ -2,18 +2,22 @@
 // lifted on the view and then on the look stick; the move stick must hold throughout. Optionally after a long run (argv[4] minutes).
 // Usage: python3 build.py /tmp/site/3dModels, then expose BS for the test:
 //   sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/site/3dModels/*/explore/index.html
-//   (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1) and node tools/sticks/two-finger.js <moorooka|logan|inverloch> http://localhost:8765/3dModels [minutes to run first]
-const { chromium, devices } = require('playwright'); const town = process.argv[2] || 'moorooka', base = process.argv[3] || 'http://localhost:8765/3dModels', mins = +(process.argv[4] || 0);
+//   (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1) and node tools/sticks/two-finger.js <moorooka|logan|inverloch> http://localhost:8765/3dModels [minutes to run first] [services]
+//   (services: Logan only, as Ash, with every Services layer and What's here turned on before the fingers go down)
+const { chromium, devices } = require('playwright'); const town = process.argv[2] || 'moorooka', base = process.argv[3] || 'http://localhost:8765/3dModels', mins = +(process.argv[4] || 0), services = process.argv[5] === 'services';
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await b.newContext({ ...devices['iPhone 13'] });
   await c.route(/shiftr|emqx|ntfy|trystero/, r => r.abort());
-  await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', 'Mate'); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); } catch {} });
+  await c.addInitScript(player => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', player); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); } catch {} }, services ? 'Ash' : 'Mate');
   const p = await c.newPage(); p.setDefaultTimeout(120000); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(`${base}/${town}/explore/`, { waitUntil: 'domcontentloaded' });
   for (let i = 0, ok = 0; i < 400 && ok < 4; i++) { await p.waitForTimeout(500); ok = (!(await p.locator('.ex-load').count()) && await p.evaluate(() => !!(window.BS && BS.town?.model))) ? ok + 1 : 0; }
   for (let i = 0; i < 6; i++) { await p.evaluate(() => document.querySelector('.bs-askwrap .skip')?.click()); await p.waitForTimeout(300); }
   await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); }); await p.waitForTimeout(3000);
+  if (services) { await p.evaluate(() => document.getElementById('bsSvcBtn').click()); await p.waitForSelector('#bsSvcList:not([hidden])');
+    for (const id of ['w', 's', 'd', 'e', 'here']) await p.evaluate(id => document.querySelector(`#bsSvcList [data-svc="${id}"]`).click(), id);
+    await p.evaluate(() => BS.town.svc.close()); await p.waitForTimeout(6000); console.log(town, 'services on', JSON.stringify(await p.evaluate(() => { const s = BS.town.svc.state(); return { units: s.units, points: s.points, worst: s.worst }; }))); }
   if (mins) { console.log(town, 'running for', mins, 'min'); const t0 = Date.now(); while (Date.now() - t0 < mins * 60000) { await p.waitForTimeout(30000); } }
   const box = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).display]; }, sel);
   const mv = await box('.bs-joy[data-joy="move"]'), lk = await box('.bs-joy[data-joy="look"]'), vw = await p.evaluate(() => [innerWidth * 0.7, innerHeight * 0.35]);
