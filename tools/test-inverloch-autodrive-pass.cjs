@@ -56,7 +56,7 @@ const CRUISE = 50 / 3.6, HALF_WIDTH = .98, HALF_LENGTH = 2.22;
 const PARKED_WIDTH = .95, PARKED_LENGTH = 2.25;
 const GRAZE = .0019066, DEEP = .780184;
 
-function drive(hz, { intrusion = DEEP, centres = [40], seconds = 16, gap = false, closed = false, kerbBarrier = false, npc, traffic = npc ? [npc] : [], bus = false, hoon = false, roadWidth, streetEnd, parallelWall = false, bend = 0, smallBarrier = false, startSpeed, charged = false, carTop = 120 } = {}) {
+function drive(hz, { intrusion = DEEP, centres = [40], seconds = 16, gap = false, closed = false, kerbBarrier = false, npc, traffic = npc ? [npc] : [], bus = false, hoon = false, roadWidth, streetEnd, wall, bend = 0, smallBarrier = false, startSpeed, charged = false, carTop = 120 } = {}) {
   const car = { x: 0, z: 0, y: 0, h: 0, dir: 0, steer: 0, bus, v: startSpeed ?? (bus ? CRUISE / 1.3 : CRUISE) };
   const cars = traffic.map(start => ({ y: 0, ...start }));
   const T = { traffic: { cars } };
@@ -88,7 +88,7 @@ function drive(hz, { intrusion = DEEP, centres = [40], seconds = 16, gap = false
     id: [parkedX, z], x: parkedX, z, heading: 0, halfWidth: PARKED_WIDTH, halfLength: PARKED_LENGTH
   })));
   if (smallBarrier) T.invStatic.box(-1.8, 40, 0, .2, 2);
-  if (parallelWall) T.invStatic.box(1.6, 100, 0, .4, 300);
+  if (wall) T.invStatic.box(...wall);
   if (gap) T.invStatic.box(-3.1, 50, 0, .2, 180);
   if (closed) T.invStatic.box(0, 40, 0, 100, 2);
   if (kerbBarrier) T.invStatic.box(3.8, 50, 0, .2, 180);
@@ -181,9 +181,37 @@ for (const hz of [30, 60]) {
 
   test(`a parallel wall outside the home lane leaves a stopped car passable at ${hz} Hz`, () => {
     const npc = { x: 0, z: 40, h: 0, v: 0 };
-    const run = drive(hz, { centres: [], npc, parallelWall: true, roadWidth: 12 });
+    const run = drive(hz, { centres: [], npc, wall: [1.6, 100, 0, .4, 300], roadWidth: 12 });
     checkContinuousPass(run, 40, HALF_LENGTH);
     assert.ok(run.frames.some(f => f.target > 0), "pass on the open side");
+  });
+
+  test(`drive past a long wall when the route bends away at ${hz} Hz`, () => {
+    const { frames, hops } = drive(hz, { centres: [], bend: -1, wall: [1.3, 187, 0, 1, 300], roadWidth: 12 });
+    assert.deepEqual(hops, [], "the outgoing street clears the long wall");
+    assert.ok(frames.every(f => f.bump === 0), "drive around the wall without contact");
+    assert.ok(frames.some(f => f.target > 0 && f.z < 44), "start passing before the bend");
+    const end = frames.at(-1);
+    assert.ok(end.target === 0 && end.x < -20 && end.speed > .9 * CRUISE, "return to cruising on the outgoing street");
+  });
+
+  test(`stay behind the same long wall when the route continues beside it at ${hz} Hz`, () => {
+    const { frames, hops } = drive(hz, { centres: [], wall: [1.3, 187, 0, 1, 300], roadWidth: 12, seconds: 6 });
+    assert.deepEqual(hops, []);
+    assert.ok(frames.every(f => f.target === 0 && f.front < 37 && f.bump === 0), "no clear return in the planning horizon");
+    assert.ok(frames.at(-1).speed < .6, "stop before reaching the wall");
+  });
+
+  test(`wait for moving traffic before merging back from a parked-car pass at ${hz} Hz`, () => {
+    const npc = { x: 0, z: 60, h: 0, v: 1 };
+    const { frames, hops } = drive(hz, { centres: [40], roadWidth: 12, npc, seconds: 24 });
+    assert.deepEqual(hops, [], "waiting for a safe merge must not invoke Unstick");
+    assert.ok(frames.every(f => f.bump === 0), "keep both vehicles clear");
+    const waiting = frames.find(f => f.rear > 40 + PARKED_LENGTH && f.target !== 0 && f.speed < 1);
+    assert.ok(waiting, "yield on the passing side after clearing the parked car");
+    const end = frames.at(-1), gap = npc.z + npc.v * end.time - HALF_LENGTH - end.front;
+    assert.ok(end.z > waiting.z + 10 && end.target === 0 && Math.abs(end.x) < .25, "merge and continue in the home lane");
+    assert.ok(gap > 0 && gap < 10 && Math.abs(end.speed - npc.v) < .25, "follow the moving lead at a safe gap");
   });
 
   test(`pass a parked car immediately before a 45-degree bend without a rear-corner hit at ${hz} Hz`, () => {
@@ -312,6 +340,7 @@ for (const hz of [30, 60]) {
     assert.ok(beforeRecovery.every(f => f.bump === 0), "stop before hitting the wall");
     assert.ok(beforeRecovery.some(f => Math.abs(f.speed) < .6 && f.front < 39), "must stop short of the closure");
     assert.ok(beforeRecovery.every(f => f.front <= 39 && f.target === 0), "no pass through the sealed lane");
-    if (run.hops.length) assert.ok(run.hops[0].z - HALF_LENGTH >= 41, "Unstick must land clear of the wall");
+    assert.ok(run.hops.length > 0, "a persistent static obstruction still triggers recovery");
+    assert.ok(run.hops[0].z - HALF_LENGTH >= 41, "Unstick must land clear of the wall");
   });
 }
