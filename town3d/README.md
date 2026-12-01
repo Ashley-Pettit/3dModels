@@ -3651,3 +3651,11 @@ Fairfield Road's big buildings from Street View: Weston Milling's flour mill (85
 about 26 m (the survey had its eaves at 17 m and the ridge at 31 m, so it stood as a low box under a tall gable), 909 Fairfield Road's
 warehouse, 715 (white render) and 772 (weathered white iron). Also 8 Fairy Street and 95 Gainsborough Street's units and 41 Unwin
 Street's charcoal workshop. The mill's silos are not drawn.
+
+## Moorooka: grey boxes, part 5 (2 December 2026)
+
+Ash: "Keep improving". Ten more from Street View, in the industrial streets south of Moorooka (Salisbury) and at Yeerongpilly:
+50 Textile Crescent (the old textile mill: white iron sawtooth sheds, drawn as one white box), EGR's office at 50 Standish Street,
+41 Standish Street and the warehouse across Raynham Street, 495 Tarragindi Road (ochre), 15 Commerce Street (cream and sage green),
+22 Raynham Street (slate grey), and 8 Ethel Street (white, two buildings) and 12 Pulle Street (grey-blue) off Fairfield Road.
+Left grey: 32 Industries Road (behind trees in Street View).
