@@ -1,0 +1,11 @@
+# 1 Miller Terrace
+
+The October 2025 street panorama shows the low curved garage roof, taller shallow central barrel, pale walls, charcoal fascias, paired square upper openings, narrow front glazing and a curved entry awning. The lower south wing and the small rear connection follow the registered aerial silhouette. The March 2022 Vantor scene is an independent dated roof reference for this location. Heights, the hidden rear wall planes and the low screen ends are estimates from the available angles.
+
+The fitted eaves cover 320.53 m² within active parcel 52767297. They intersect 187.58 m² of the 348.06 m² historical outline `microsoft-311223133-f8dc67488219caf0`. The old outline is offset toward the street and omits some of the roof toward the shore. It is the sole original outline attached to `inverloch-road-eb073d1956a676f46663-right`. The four traced roof sections and their inset wall rings stay on the title.
+
+An approximately 39 m² private gravel apron leads toward the entry and garage. Its rendered faces and the two low brush-screen runs stop inside the title, leaving the native road and shore-side planting in place. Collision uses the fitted enclosed wall rings and the two narrow screen strips. The entry awning has no collision across the open approach. The witnessed frontage planting uses nine compact shrub forms. Plant shape and colour are approximate. The model uses one vertex-coloured batch and no external textures. The private apron uses the same terrain-aligned triangulation inside that batch.
+
+- [October 2025 street elevation and entry](https://www.google.com/maps/@?api=1&map_action=pano&pano=q9wGzkKIV15QkNW8ruWbPA&heading=142&pitch=0) and [public property history](https://www.domain.com.au/property-profile/1-miller-terrace-inverloch-vic-3996)
+- [Vicmap Property Parcel, CC BY 4.0](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon-with-parcel-detail), [Vicmap aerial layers](https://base.maps.vic.gov.au/service?SERVICE=WMTS&REQUEST=GetCapabilities) and [registered site fit](../tools/streetscapes/miller-terrace-1-fit.geojson)
+- [26 March 2022 Vantor scene 6072228](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?where=OBJECTID%3D6072228&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CNICE_DESC&returnGeometry=false&f=pjson)

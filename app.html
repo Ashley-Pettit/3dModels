@@ -19484,6 +19484,7 @@ const handle = async (m, post) => {
       } };
       if (W.invNormanSpot) stop("Norman Rd", W.invNormanSpot, place, [x, z]); }
     // Collision stays in the host. Each native world owns a mesh fitted to its terrain.
+    invMillerTerrace1(T, m, THREE);
     const museumGrid = T.invStatic ??= invCivicCollision((X,Z) => [X,Z], () => false);
     townMuseumFrontage(T.pair.cur, THREE, museumGrid);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
@@ -28037,6 +28038,155 @@ const handle = async (m, post) => {
     const collision=T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false);
     collision.polygon(house.map(world));
     collision.polygon(garage.map(world));
+  }
+
+  // 1 Miller Terrace. Site-only barrel roofs, low brush screens and private apron.
+  function invMillerTerrace1(T, model, THREE) {
+    const {origin, masses, joins, shrubs, apron, screens} = {
+      origin:[-415.46505409399106,146.17961768241184],
+      masses:{"garage":[[[-3.036,-18.373],[5.255,-12.559],[-0.234,-7.326],[-4.904,-12.675]],[[-2.755,-17.771],[4.554,-12.538],[-0.155,-7.882],[-4.564,-12.742]]],"rear-link":[[[5.372,-12.094],[12.495,-5.582],[6.656,0.93],[-1.401,-5.465]],[[5.287,-11.659],[12.075,-5.49],[6.681,0.503],[-0.922,-5.564]]],"main-barrel":[[[-1.635,-6.396],[6.422,0.93],[-1.518,9.419],[-8.524,2.326]],[[-1.557,-5.709],[5.736,0.949],[-1.51,8.751],[-7.925,2.288]]],"south-wing":[[[-8.641,4.419],[-2.686,9.652],[-7.24,15.815],[-12.378,13.373]],[[-8.444,5.198],[-3.298,9.629],[-7.349,15.339],[-11.854,13.093]]]},
+      joins:[[[[5.138,-12.21],[5.955,-11.396],[-1.168,-5.349],[-1.635,-6.047]],2.63],[[[-8.758,2.675],[-2.335,8.373],[-2.803,10.233],[-9.342,4.651]],2.46]],
+      shrubs:[[[-6.89,-10.815],1.38,2.24,0],[[-8.174,-8.605],0.79,1.01,2],[[-6.773,-13.722],0.93,1.16,1],[[-8.291,-6.861],0.67,0.82,1],[[-10.276,5.117],0.82,0.91,1],[[-11.677,6.396],0.72,0.69,2],[[-12.261,8.954],0.8,0.85,0],[[-8.408,4.07],0.58,0.61,1],[[-12.495,11.512],0.6,0.72,0]],
+      apron:[[[-9.1938,-2.4486],[-9.776,-4.905],[-11.2594,-0.391]],[[-8.641,-0.116],[-9.1938,-2.4486],[-11.2594,-0.391]],[[-8.641,-0.116],[-11.2594,-0.391],[-12.447,3.223]],[[-8.524,1.861],[-8.641,-0.116],[-12.447,3.223]],[[-9.692,3.489],[-8.524,1.861],[-12.447,3.223]],[[-3.97,-7.675],[-3.982,-7.6403],[-3.9586,-7.6636]],[[-3.982,-7.6403],[-5.255,-3.954],[-2.686,-6.396]],[[-3.982,-7.6403],[-2.686,-6.396],[-3.9586,-7.6636]],[[-7.24,-6.512],[-6.3134,-5.3179],[-3.982,-7.6403]],[[-7.24,-6.512],[-3.982,-7.6403],[-3.97,-7.675]],[[-6.3134,-5.3179],[-5.255,-3.954],[-3.982,-7.6403]],[[-9.225,-4.768],[-7.2682,-4.3668],[-6.3134,-5.3179]],[[-9.225,-4.768],[-6.3134,-5.3179],[-7.24,-6.512]],[[-7.2682,-4.3668],[-5.255,-3.954],[-6.3134,-5.3179]],[[-8.9627,-2.6788],[-9.225,-4.768],[-9.776,-4.905]],[[-8.9627,-2.6788],[-9.776,-4.905],[-9.1938,-2.4486]],[[-8.641,-0.116],[-8.9627,-2.6788],[-9.1938,-2.4486]],[[-8.1408,-3.4975],[-9.225,-4.768],[-8.9627,-2.6788]],[[-7.24,-2.442],[-8.1408,-3.4975],[-8.9627,-2.6788]],[[-7.24,-2.442],[-8.9627,-2.6788],[-8.641,-0.116]],[[-7.2682,-4.3668],[-9.225,-4.768],[-8.1408,-3.4975]],[[-5.255,-3.954],[-7.2682,-4.3668],[-8.1408,-3.4975]],[[-5.255,-3.954],[-8.1408,-3.4975],[-7.24,-2.442]]],
+      screens:[[[-6.306,-18.489],[-7.912,-12.089]],[[-12.261,4.768],[-13.896,12.094]]]
+    };
+    const world = ([x, z]) => [origin[0] + x, origin[1] + z];
+    const ground = point => model.groundAt(...world(point));
+    const datum = ground([0, 0]);
+    const positions = [], colors = [];
+    const paint = color => new THREE.Color(color).toArray();
+    const wall = paint(0xd7d3c1), frame = paint(0xede7d5), trim = paint(0x41484b);
+    const paleMetal = paint(0x8a9397), charcoal = paint(0x646b70), glass = paint(0x2d3b41);
+    const washedOak = paint(0x887562), brush = paint(0x5c5348), brushCap = paint(0x827668);
+    const gravel = paint(0xb9ac91);
+    const recipes = {
+      garage: [2.46, .72, paleMetal], 'rear-link': [2.77, .26, charcoal],
+      'main-barrel': [3.82, 1.00, paleMetal], 'south-wing': [2.54, .48, paleMetal],
+    };
+    const arc = [0, .43, .76, .94, 1, .94, .76, .43, 0];
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    const at = ([x, z], y) => [x, y, z];
+    const mix = ([x, z], [u, v], t) => [x + (u-x)*t, z + (v-z)*t];
+    const tri = (a, b, c, color) => {
+      positions.push(...a, ...b, ...c);
+      colors.push(...color, ...color, ...color);
+    };
+    const quad = (a, b, c, d, color) => {
+      tri(a, b, c, color);
+      tri(a, c, d, color);
+    };
+    const edge = (a, b, lowA, lowB, highA, highB, color) =>
+      quad(at(b, lowB), at(a, lowA), at(a, highA), at(b, highB), color);
+    const ring = (corners, draw) => corners.forEach((corner, i) => draw(corner, corners[(i + 1) % corners.length]));
+    const front = (a, b, push) => {
+      const dx = b[0]-a[0], dz = b[1]-a[1], width = Math.hypot(dx, dz);
+      return t => {
+        const [x,z] = mix(a,b,t);
+        return [x - dz*push/width, z + dx*push/width];
+      };
+    };
+    const panel = (point, start, end, low, high, color) =>
+      edge(point(end), point(start), datum+low, datum+low, datum+high, datum+high, color);
+    for (const [name, [roof, corners]] of Object.entries(masses)) {
+      const [eave, rise, color] = recipes[name];
+      const [nw, ne, se, sw] = roof;
+      const y = datum + eave;
+      ring(corners, (a, b) => edge(a, b, ground(a)-.055, ground(b)-.055, y, y, wall));
+      grid.polygon(corners.map(world));
+      const soffit = roof.map(p => at(p, y-.035));
+      quad(...soffit, frame);
+      for (let i = 0; i < arc.length - 1; i++) {
+        const s = i/(arc.length-1), t = (i+1)/(arc.length-1);
+        const west = mix(nw,sw,s), east = mix(ne,se,s), nextWest = mix(nw,sw,t), nextEast = mix(ne,se,t);
+        const h0 = y + arc[i]*rise, h1 = y + arc[i+1]*rise;
+        const colorAtEdge = name === 'main-barrel' || name === 'garage' ? trim : color;
+        quad(at(west,h0), at(nextWest,h1), at(nextEast,h1), at(east,h0), color);
+        edge(nextWest,west,h1-.078,h0-.078,h1,h0,colorAtEdge);
+        edge(east,nextEast,h0-.078,h1-.078,h0,h1,colorAtEdge);
+        if (h0 > y || h1 > y) {
+          const cap = h => Math.max(y-.036,h-.078);
+          edge(mix(nextWest,nextEast,.003),mix(west,east,.003),y-.037,y-.037,cap(h1),cap(h0),wall);
+          edge(mix(east,west,.003),mix(nextEast,nextWest,.003),y-.037,y-.037,cap(h0),cap(h1),wall);
+        }
+      }
+      edge(nw,ne,y-.078,y-.078,y,y,trim);
+      edge(se,sw,y-.078,y-.078,y,y,trim);
+    }
+
+    for (const [join, height] of joins) {
+      const y = datum + height;
+      quad(...join.slice().reverse().map(p => at(p,y)),charcoal);
+      ring(join,(a,b) => edge(a,b,y-.115,y-.115,y,y,trim));
+    }
+    const [garageA,,,garageB] = masses.garage[1];
+    panel(front(garageA,garageB,.018), .135,.922,.13,2.19,frame);
+    panel(front(garageA,garageB,.027), .153,.904,.18,2.04,paleMetal);
+    for (const height of [.55,.95,1.35,1.75]) {
+      panel(front(garageA,garageB,.036), .153,.904,height,height+.021,charcoal);
+    }
+    const [mainA,,,mainB] = masses['main-barrel'][1];
+    panel(front(mainA,mainB,.027),.025,.973,2.95,3.028,frame);
+    for (const start of [.17,.30,.43]) {
+      panel(front(mainA,mainB,.018),start,start+.095,.66,2.27,frame);
+      panel(front(mainA,mainB,.030),start+.011,start+.084,.75,2.19,glass);
+    }
+    const [gableA,,,gableB] = masses['main-barrel'][0];
+    for (const start of [.405,.533]) {
+      panel(front(gableA,gableB,.019),start,start+.075,4.14,4.58,frame);
+      panel(front(gableA,gableB,.031),start+.009,start+.066,4.19,4.53,glass);
+    }
+    panel(front(mainA,mainB,.020),.667,.869,.13,2.34,washedOak);
+    panel(front(mainA,mainB,.033),.709,.825,.33,2.19,glass);
+    // The sheltered entry curves toward the garden rather than running to the curb.
+    const wallLine = front(mainA,mainB,.016);
+    const entryEdge = [[.60,.12],[.67,.64],[.75,.93],[.84,.84],[.93,.42],[.96,.10]];
+    for (let i=1; i<entryEdge.length; i++) {
+      const [s,p] = entryEdge[i-1], [t,q] = entryEdge[i];
+      const a = wallLine(s), b = wallLine(t);
+      const outerA = front(mainA,mainB,p)(s), outerB = front(mainA,mainB,q)(t);
+      const y = datum + 2.72;
+      quad(at(a,y),at(b,y),at(outerB,y-.11),at(outerA,y-.11),paleMetal);
+      quad(at(outerA,y-.18),at(outerB,y-.18),at(b,y-.055),at(a,y-.055),frame);
+      edge(outerB,outerA,y-.18,y-.18,y-.11,y-.11,trim);
+    }
+    for (const [a,b] of screens) {
+      const outside = front(a,b,.053), inside = front(a,b,-.053);
+      for (let i=0; i<4; i++) {
+        const c = outside(i/4), d = outside((i+1)/4);
+        const e = inside(i/4), f = inside((i+1)/4);
+        const y0 = ground(c), y1 = ground(d);
+        edge(d,c,y1-.02,y0-.02,y1+.67,y0+.67,brush);
+        edge(e,f,y0-.02,y1-.02,y0+.67,y1+.67,brush);
+        quad(at(c,y0+.67),at(d,y1+.67),at(f,y1+.67),at(e,y0+.67),brushCap);
+      }
+      grid.polygon([inside(0),inside(1),outside(1),outside(0)].map(world));
+    }
+    const leaves = [
+      [paint(0x536637),paint(0x82884b)],
+      [paint(0x566850),paint(0x788570)],
+      [paint(0x67524b),paint(0x7d6054)],
+    ];
+    for (const [[x,z],radius,height,palette] of shrubs) {
+      const base = ground([x,z])-.045;
+      const lower = [], middle = [];
+      for (let i=0; i<7; i++) {
+        const angle = i*2*Math.PI/7 + z;
+        const offset = i%3 === 1 ? .83 : 1;
+        const u = Math.cos(angle)*radius*offset, v = Math.sin(angle)*radius*offset;
+        lower.push([x+.65*u,base+.08*height,z+.72*v]);
+        middle.push([x+u,base+height*(i%2 ? .50 : .61),z+v]);
+      }
+      for (let i=0; i<7; i++) {
+        const j=(i+1)%7;
+        const [shade, light] = leaves[palette];
+        quad(lower[j],lower[i],middle[i],middle[j],shade);
+        tri(middle[j],middle[i],[x+.18*radius,base+height,z-.09*radius],light);
+      }
+    }
+    // These are the fitted terrain triangles, sampled against the active ground at load.
+    for (const face of apron) tri(...face.map(p => at(p,ground(p)+.04)),gravel);
+    const matrix = new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.91}]);
   }
 
   function townCarPart(kind, hex) { const k = ((kind | 0) % 3 + 3) % 3;
