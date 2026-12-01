@@ -192,8 +192,9 @@ export async function create(ctx) {
     return { x0: cx - S / 2, x1: cx + S / 2, z0: cz - S / 2, z1: cz + S / 2, key: `${S}:${cx}:${cz}` }; };
   const frame = () => { if (dead) return; const now = performance.now();
     if (!on.size && !info) { if (units.size) clear(); return; }
-    if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) return;  // not while there's a fight or a race on
+    if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
+    if (now - lastTag > 250) { lastTag = now; ctx.tags?.set(tagsNow(V)); }
     if (now - stamp > 200) { stamp = now; const Wn = windowAt(B, V); if (!W || W.key !== Wn.key) W = Wn; wanted = new Map(); const sig = W.key + ":" + B.k;
       for (const L of shown) if (on.has(L.id)) for (const f of L.files) need(f);
       if (on.has("storm") && data.storm) { const n = Math.max(1, Math.ceil(data.storm.pipes.filter(q => near(q, W)).length / CHUNK.storm)); for (let i = 0; i < n; i++) wanted.set("storm:" + i, sig); }
@@ -207,7 +208,27 @@ export async function create(ctx) {
     for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { const [what, i] = key.split(":"); const t0 = performance.now(), made = makers[what](+i, W, B, sig);
       if (made) put(key, sig, made); const ms = performance.now() - t0; stat.worst = Math.max(stat.worst, ms); stat.by[what] = Math.max(stat.by[what] || 0, Math.round(ms)); if (what === "drape") legendDraw(); break; }
     if (info && now - lastInfo > 500) { lastInfo = now; describe(V); } };
-  const clear = () => { for (const u of units.values()) drop(u); units.clear(); wanted = new Map(); W = null; };
+  const clear = () => { for (const u of units.values()) drop(u); units.clear(); wanted = new Map(); W = null; ctx.tags?.set([]); };
+
+  // ---- the labels on the lines nearest you (Ash, 2 December 2026: "If I'm close to a red line. Put a marker on it saying gas, water etc"):
+  // the nearest of each kind turned on within 15 m of a spot just ahead of you on foot (more when flying low, none from high up), a dot on the line and its name ----
+  const closest = (p, x, z) => { let best = { d: Infinity, x: 0, z: 0 };
+    for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2));
+      const qx = p[i] + ux * k, qz = p[i + 1] + uz * k, d = Math.hypot(x - qx, z - qz); if (d < best.d) best = { d, x: qx, z: qz }; }
+    return best; };
+  let lastTag = 0;
+  // (on foot, measured from a spot 8 m ahead of you, so the label lands on the part of the line you can see)
+  const ahead = V => { if (!V.foot) return [V.fx, V.fz]; const c = m.getCamera(); return [V.fx - Math.sin(c.yaw) * 8, V.fz - Math.cos(c.yaw) * 8]; };
+  const tagsNow = V => { const R = V.foot ? 15 : V.h < 150 ? Math.max(15, V.h * 0.6) : 0, out = []; if (!R) return out; const [x, z] = ahead(V);
+    const pick = items => { let best = null; for (const q of items) { if (q.b[0] > x + R || q.b[2] < x - R || q.b[1] > z + R || q.b[3] < z - R) continue; const c = closest(q.p, x, z); if (c.d <= R && (!best || c.d < best.d)) best = { ...c, q }; } return best; };
+    const add = (key, hit, text, colour) => { if (hit) out.push({ key, x: hit.x, z: hit.z, y: ground(hit.x, hit.z) + 0.5, text, colour }); };
+    const mm = q => Math.max(q.dia || 0, q.w || 0) ? " " + Math.max(q.dia || 0, q.w || 0) + " mm" : "";
+    if (on.has("sewer") && data.uu) { const h = pick([...data.uu.sewer.mains, ...data.uu.sewer.rising]); add("sewer", h, h && (h.q.rising ? "Sewer rising main" : h.q.sub === 1 ? "Trunk sewer" : "Sewer") + mm(h.q), h?.q.rising ? "#ff7fb0" : "#d64545"); }
+    if (on.has("water") && data.uu) { const h = pick(data.uu.water.mains); add("water", h, h && (h.q.rec ? "Recycled water" : h.q.sub === 1 ? "Trunk water main" : "Water main") + mm(h.q), h?.q.rec ? "#8b5cf6" : "#2f7fd8"); }
+    if (on.has("storm") && data.storm) { const h = pick([...data.storm.pipes, ...data.storm.culverts]); add("storm", h, h && (h.q.box != null ? "Culvert" : h.q.kind === 0 ? "Stormwater" : "Stormwater connection") + mm(h.q), "#22b563");
+      const dr = pick(data.storm.drains); add("drain", dr, "Open drain", "#4fd1c5"); }
+    if (on.has("power") && data.power) { const h = pick(data.power.lines); add("power", h, "High voltage power line", "#ff9d1c"); }
+    return out; };
 
   // ---- What's here: the lot, its zone and overlays, and the nearest stormwater, at where you stand (or the middle of the screen) ----
   const dist = d => d < 10 ? d.toFixed(1) + " m" : Math.round(d) + " m";

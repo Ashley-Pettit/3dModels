@@ -3740,6 +3740,16 @@ planning areas, overland flow, stormwater, lots, zoning, heritage and character,
 its zone and overlays, and the nearest stormwater). It reuses Logan's Services button and card (`townServices`, with `svcMod`,
 `svcAll`, `svcText` and `floodInMenu` in Moorooka's settings). The data, its sources and limits: `moorooka/council/README.md`.
 
+## Services: labels on the lines near you (2 December 2026)
+
+Ash, 2 December 2026: "If I'm close to a red line. Put a marker on it saying gas, water etc". With a service turned on (Moorooka's
+What's here menu, Logan's Services), the nearest line of each kind within 15 m of a spot 8 m ahead of you (on foot; when flying
+low, round the middle of the view, none from above 150 m) gets a dot on the line and its name: "Sewer 150 mm", "Trunk water main
+375 mm", "Stormwater 375 mm", "Open drain", "High voltage power line"; in Logan also "110 kV power line" and "Gas pipeline". The
+modules work out what and where a few times a second (`tagsNow`, handed to `ctx.tags.set`), and `townServices` keeps each label on
+its spot every frame (`tags.update`, a camera matched to the model's). The labels can't be touched (`pointer-events: none`) and
+nothing listens for anything, so the sticks are untouched. There's no gas in Moorooka: its gas mains aren't published.
+
 ## Settings: Usage, who visited and for how long (2 December 2026)
 
 Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each Explore visit (any town) posts a small note to a
