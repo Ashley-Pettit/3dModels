@@ -13382,6 +13382,23 @@ const handle = async (m, post) => {
     { at: [-869.35, -430.53], kind: 2, wall: [196, 170, 128] },                             // 11 Dexter Street: a long tan weatherboard workshop (October 2024)
     { at: [-867.28, -481.40], kind: 2, wall: [128, 116, 100] },                             // 13 Ellen Street: old weathered timber sheds (October 2024)
     { at: [-790.35, -652.89], kind: 2, flat: true, wall: [222, 224, 222] },                 // 22 Kensal Street: a pale grey warehouse (June 2022)
+    // part 3 (Street View, 1 December 2026): more units and the workshops between Station Road, Baldock Street and Fairfield Road
+    { at: [-1245.83, -243.72], gone: true },                                                // 74 Chale Street: no shed here now; Clapham Yard's car park and ballast heap (Street View, September 2022, and the satellite)
+    { at: [-85.99, 726.08], kind: 2, flat: true, wall: [222, 224, 222] },                   // 18 Raynham Street: a big off-white iron warehouse (October 2024)
+    { at: [-961.98, 434.75], kind: 2, flat: true, wall: [222, 224, 222], eave: 32.2 },      // 32 Hamilton Road: three storeys of pale grey units (October 2024)
+    { at: [-1036.05, -679.38], kind: 2, wall: [222, 208, 160] },                            // 180 Station Road: a long cream iron factory on cream brick (September 2026)
+    { at: [-1116.15, -425.83], kind: 2, wall: [220, 212, 194] },                            // 44 Baldock Street: cream block workshops with maroon iron bays (October 2024)
+    { at: [-989.39, -866.77], kind: 2, flat: true, wall: [232, 222, 210], eave: 26.7, ridge: 27.3 },  // 10 Bow Street: white units with salmon balconies, three storeys over parking (September 2026)
+    { at: [-1034.70, -249.18], kind: 2, wall: [156, 104, 78] },                             // 11 Baldock Street, the Woodworkers Company: brown brick (October 2024)
+    { at: [-1000.54, 210.46], kind: 2, hip: true, wall: [226, 208, 170], roof: [176, 82, 58], eave: 23.3 },  // 30 Keats Street: two-storey townhouses in pale yellow render under terracotta tiles (May 2024)
+    { at: [-656.20, -452.07], kind: 2, hip: true, wall: [236, 234, 226], roof: [120, 124, 128] },  // 18 Lyon Street: a big white Queenslander under grey iron (May 2024)
+    { at: [-1079.67, -315.90], kind: 2, wall: [230, 232, 230] },                            // 41 Evesham Street: twin white iron gables (October 2024)
+    { at: [-1083.26, -293.10], kind: 2, flat: true, wall: [236, 236, 232], eave: 14.3 },    // beside it: a white two-storey building
+    { at: [-922.00, -530.77], kind: 2, wall: [166, 176, 166] },                             // 27 Ellen Street: an old sage grey iron shed with a stepped parapet (October 2024)
+    { at: [-908.73, -516.22], kind: 2, wall: [214, 206, 182] },                             // its neighbour: a cream iron shed
+    { at: [-438.43, -599.02], kind: 2, wall: [200, 190, 166] },                             // 27 Helles Street: units in khaki cladding (May 2024)
+    { at: [-941.46, -346.01], kind: 2, wall: [212, 194, 150] },                             // 15 Michlin Street: a tan iron workshop with an awning (October 2024)
+    { at: [-919.35, -342.38], kind: 2, wall: [104, 112, 124] },                             // beside it: a slate blue-grey shed
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
@@ -14608,6 +14625,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Grey boxes, part 3", "16 more plain grey buildings from Street View: units on Hamilton Road, Bow, Keats and Helles Streets, the big Queenslander on Lyon Street, the workshops of Baldock, Evesham, Ellen and Michlin Streets, the Woodworkers Company's brick building, 180 Station Road, and the shed that is no longer in Clapham Yard taken out", -1081.6, -395.6, 0.907, 0.05],
     ["Grey boxes, part 2", "19 more of the model's plain grey buildings in their real colours from Street View: unit blocks along Beaudesert Road (this white one is 216) and in Hansen, Wall, Gainsborough, Caskey, Dinmore, Kipling and Homestead Streets, the school hall on Brier Street, workshops on Baldock, Dexter, Ellen and Kensal Streets, and signs for the Queensland Ostomy Association and the Woodworkers Company's factory", -70.0, -95.5, -1.825, 0.15],
     ["Clapham Yard and Chale Street", "QR's yard at Yeerongpilly was grass: now the old slab where trucks park, the gravel yard to the tracks with its heap of ballast, the paddock, and Chale Street running on past the yard to Fairfield Road along the flour mill (the satellite)", -1275.0, -200.0, -2.214, -0.12],
     ["Narrow streets at their real width", "33 of Moorooka's half-chain streets and lanes (about 10 m from fence to fence) were drawn as wide as the whole reserve, up to the houses: now about 6 m of road with a verge each side, set in the middle of the reserve, the parked cars at the new kerb (Hansen Street here, from Street View and the satellite)", -668.0, -326.0, -1.739, -0.18],
