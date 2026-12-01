@@ -3678,3 +3678,36 @@ red umbrellas and a pergola. The model had a black box with two rows of house wi
   draws the name in script; `garden` is new, a fenced beer garden out the front (its floor, fence, gate, creepers, picnic tables under
   umbrellas, a pergola and a palm), drawn with the front's other shapes in the same draw call. Any front can use it.
 - `town.json`: the four parked cars in the yard taken out.
+
+## Explore: walk up to a car or person, WASD, your name, straight to the spinner (2 December 2026)
+
+Ash, 2 December 2026: "when I click move, if I click on a car or person move to then object rather than just the ground", "When I
+join on mobile it's not asking me for my name. On desktop combine name with the other initial stuff. Change gamer on all models to
+be like wasd", and "When the app first loads I see the news background, go straight to the spinner".
+
+- **Click (or tap) a car or a person to walk up to it** (`clickGo`, Moorooka only: the other towns' models have no `pickThing`). If
+  the car or person is nearer than the ground the click hit (or within 1.5 m of it), you walk to 2.6 m short of a car or 1.3 m short
+  of a person, on the line from you to it. Already that close, nothing happens.
+- **WASD in every town:** the start card's "Gamer" choice is now called "WASD", with "Walk the streets with the W, A, S and D keys",
+  and the toast says the same.
+- **Your name on the start card, phone and desktop:** a phone with no saved name gets the name box on the start card (it used to skip
+  it); a desktop always shows it, filled in with the saved name, so the name and the other first choices are on one card. A changed
+  name is saved and sent to the others.
+- **Straight to the spinner:** `build.py` puts a small style (`#exBoot`) at the top of each Explore page's head. It hides the page
+  and draws the loading spinner and "Loading <town> 3D model" on the Explore background, so the news app's background never shows
+  first. `exLoadDone` takes it away.
+
+## App icons (2 December 2026)
+
+Ash: "Can you improve the iOS app icons". The towns' icons were aerial screenshots of the models (a grey blur at icon size) and the
+site's was Awesome News's. Now each is a small isometric scene on a sky gradient, drawn by `tools/icons/make.js`:
+
+- the site: three little blocks of town (a red-roofed house, a blue-roofed one, a purple-topped office) round a crossroads;
+- Moorooka: a white Queenslander with a red tin hipped roof, a jacaranda in flower, the street out front;
+- Inverloch: sand and the blue inlet, a beach box with a red and white striped roof, a Norfolk pine;
+- Logan: a glass office block in the council's purple with a gum tree, on a lilac sky.
+
+`node tools/icons/make.js <dir>` writes `<name>-1024.png`; they are resized into `local/<town>/` (explore-icon 180/192/512 and
+icon-180/192/512) and `icons/` (apple-touch-icon 180, icon-192, icon-512, favicon-64, and maskable-512 with the scene at 78% for the
+safe zone). The links' `?v=` went up so phones fetch the new ones; an icon already on a home screen keeps the old picture until it is
+added again.
