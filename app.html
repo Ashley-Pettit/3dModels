@@ -11592,6 +11592,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBayviewAvenue109(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue69(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount45(T, m, BS.B.THREE);
+        if (inv && m.addParts) invSandyMount45OpenCarport(m, BS.B.THREE);
         if (inv && m.addParts) invGoodeniaPlace2(T, m, BS.B.THREE);
         if (inv && m.addParts) invIndustrialEstateSign(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
@@ -23171,6 +23172,52 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
+  // 45 Sandy Mount Avenue. The observed open carport retains its driveable floor.
+  function invSandyMount45OpenCarport(model, THREE) {
+    const roof = [[-451.68,-557.388],[-451.931,-549.757],[-447.489,-549.617],[-447.247,-557.247]];
+    const posts = [[-451.301,-556.684],[-451.506,-550.435],[-447.869,-550.321],[-447.671,-556.568]];
+    const originX = -450, originZ = -553;
+    const heights = [...roof, ...posts].map(([x,z]) => model.groundAt(x,z));
+    const eave = Math.max(...heights) + 2.52;
+    const ridge = eave + .46;
+    const west = [(roof[0][0]+roof[1][0])*.5,(roof[0][1]+roof[1][1])*.5];
+    const east = [(roof[2][0]+roof[3][0])*.5,(roof[2][1]+roof[3][1])*.5];
+    const positions = [], colors = [];
+    const sheet = new THREE.Color(0x797c7a);
+    const trim = new THREE.Color(0x6f5a50);
+    const point = ([x,z],y) => [x-originX,y,z-originZ];
+    const triangle = (a,b,c,color) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,color) => {
+      triangle(a,b,c,color);
+      triangle(a,c,d,color);
+    };
+    const [nw,sw,se,ne] = roof.map(corner => point(corner,eave));
+    const wr = point(west,ridge), er = point(east,ridge);
+    quad(nw,ne,er,wr,sheet);
+    quad(sw,wr,er,se,sheet);
+    const fasciaFloor = vertex => [vertex[0],vertex[1]-.105,vertex[2]];
+    for (const [a,b] of [[nw,wr],[wr,sw],[sw,se],[se,er],[er,ne],[ne,nw]]) {
+      quad(a,b,fasciaFloor(b),fasciaFloor(a),trim);
+    }
+    triangle(nw,sw,wr,trim);
+    triangle(ne,er,se,trim);
+    for (const [x,z] of posts) {
+      const corners = [[x-.05,z-.05],[x-.05,z+.05],[x+.05,z+.05],[x+.05,z-.05]];
+      const top = corners.map(corner => point(corner,eave));
+      const base = corners.map(corner => point(corner,model.groundAt(...corner)-.06));
+      for (let i=0; i<4; i++) {
+        const j = (i+1)%4;
+        quad(base[i],base[j],top[j],top[i],trim);
+      }
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(originX,0,originZ).elements,
+      roughness: .88, doubleSide: true }]);
   }
 
   // The late-2024 west boat-ramp jetty. The native pier across the slipway is the older east jetty.
