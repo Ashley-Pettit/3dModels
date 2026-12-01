@@ -11449,6 +11449,9 @@ const handle = async (m, post) => {
         return best; };
       T.decks = L; }).catch(() => {});
     if (inv) clearLatLon.push({ lat: -38.63166933, lon: 145.72236838, r: 0.16 }); // 6 Banksia Place: the roof contains seeded trunk 35390.
+    if (inv) clearLatLon.push({ lat: -38.634214177, lon: 145.704055954, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3776.
+    if (inv) clearLatLon.push({ lat: -38.634261471, lon: 145.704208127, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3777.
+    if (inv) clearLatLon.push({ lat: -38.634211925, lon: 145.703969818, r: .16 }); // 26 Albert Ruttle Drive: interior trunk 37941.
     const glade = inv ? import(new URL("glade-soundshell.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
@@ -11746,6 +11749,7 @@ const handle = async (m, post) => {
         // If capture was refused, the release can be delivered outside the town.
         const releaseOutside = e => { if (ptrs.has(e.pointerId) && !box.contains(e.target)) endMapPointer(e.pointerId); };
         window.addEventListener("blur", clearMapGesture);
+        if (inv && m.addParts) invAlbertRuttleDrive26(T, m, BS.B.THREE);
         document.addEventListener("visibilitychange", mapHidden);
         for (const event of ["pointerup", "pointercancel"]) document.addEventListener(event, releaseOutside, { capture: true, passive: true });
         Object.entries(gest).forEach(([k, f]) => box.addEventListener(k, f, { passive: k === "lostpointercapture" || (BS_PASSIVE && /^pointer/.test(k)) }));
@@ -20166,6 +20170,95 @@ const handle = async (m, post) => {
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors), roughness: .90, matrix }]);
     const grid = town.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(world);
+  }
+
+  // 26 Albert Ruttle Drive. One source-fitted home and a private apron.
+  function invAlbertRuttleDrive26(T, model, THREE) {
+    const [x0, z0] = [-2267.8686048,-312.0670952];
+    const [ux, uz] = [-0.09669184,0.99531437];
+    const [vx, vz] = [0.99537673,0.09604773];
+    const [width, length] = [14.58826708,20.68817502];
+    const walls = [[0.49,0.54],[0.49,20.16817502],[14.05826708,20.16817502],[14.05826708,0.72],[8.59,0.72],[8.59,1.98],[6.38,1.98],[6.38,0.54]];
+    const post = [[6.56,0.48],[6.84,0.48],[6.84,0.8],[6.56,0.8]];
+    const porch = [[6.4,0.47],[8.6,0.47],[8.6,2.0],[6.4,2.0]];
+    const apron = [[0.86,-2.76558517],[6.04,-2.76558517],[6.04,0.57],[0.86,0.57]];
+    const roofRing = [[0,0],[width,0],[width,length],[0,length]];
+    const positions = [], colors = [], groundPositions = [], groundColors = [];
+    const world = ([u,v]) => [x0 + ux*u + vx*v, z0 + uz*u + vz*v];
+    const local = ([u,v], y) => [ux*u + vx*v, y, uz*u + vz*v];
+    const grade = p => model.groundAt(...world(p));
+    const floor = grade([3.44,.54]) + .048;
+    const lining = 2.63, eave = 2.77, rise = 1.55, hipLength = 5.88;
+    const paint = hex => new THREE.Color(hex);
+    const brick = paint(0xa78059), warmBrick = paint(0x9b6b50), baseBrick = paint(0x8a745c);
+    const roofPaint = [0xbcbaae,0xc8c3b5,0xaaa89c].map(paint);
+    const fascia = paint(0xc2b7a1), underside = paint(0xa09380), aggregate = paint(0xa89d89);
+    const garage = paint(0x676961), garageRib = paint(0x585a55), frame = paint(0x454546);
+    const glazing = paint(0x354c53), deck = paint(0x865c42), door = paint(0x443c36);
+    const triangle = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => {
+      triangle(a,b,c,tint);
+      triangle(a,c,d,tint);
+    };
+    const surface = (a,b,y0,y1,tint) => quad(local(a,y0),local(a,y1),local(b,y1),local(b,y0),tint);
+    const roofPoint = (u,v,y=0) => local([u,v],eave+y);
+    const a=roofPoint(0,0), b=roofPoint(width,0), c=roofPoint(width,length), d=roofPoint(0,length);
+    const f=roofPoint(width/2,hipLength,rise), g=roofPoint(width/2,length-hipLength,rise);
+    triangle(a,b,f,roofPaint[1]);
+    quad(b,c,g,f,roofPaint[0]);
+    triangle(c,d,g,roofPaint[2]);
+    quad(d,a,f,g,roofPaint[0]);
+
+    function edges(points, fn) {
+      for (const [index, p] of points.entries()) fn(p,points[(index+1)%points.length],index);
+    }
+    edges(roofRing,(p,q)=>surface(p,q,lining,eave,fascia));
+    quad(...roofRing.map(p=>local(p,lining)),underside);
+    edges(walls,(p,q,index)=>{
+      const baseP=grade(p)-floor-.09, baseQ=grade(q)-floor-.09;
+      quad(local(p,0.16),local(p,lining),local(q,lining),local(q,0.16),index===4 ? warmBrick : brick);
+      quad(local(p,baseP),local(p,0.16),local(q,0.16),local(q,baseQ),baseBrick);
+    });
+    edges(post,(p,q)=>surface(p,q,Math.min(grade(p),grade(q))-floor-.055,lining,warmBrick));
+
+    function panel(left,right,depth,bottom,top,tint) {
+      surface([left,depth],[right,depth],bottom,top,tint);
+    }
+    panel(.94,6.06,.523,.03,2.30,frame);
+    panel(1.02,5.98,.514,.06,2.22,garage);
+    for (let y=.23; y<2.18; y+=.17) panel(1.02,5.98,.507,y,y+.013,garageRib);
+    panel(7.12,8.27,1.964,.07,2.35,door);
+    panel(7.28,7.65,1.956,.83,2.19,glazing);
+    panel(9.16,12.94,.702,.77,2.30,frame);
+    panel(9.25,12.85,.693,.86,2.21,glazing);
+    for (const x of [10.44,11.65]) panel(x,x+.055,.680,.86,2.21,frame);
+    quad(...porch.map(p=>local(p,.02)),deck);
+
+    function pavingVertex(p, h) {
+      const [x,z]=world(p);
+      groundPositions.push(x,h,z);
+      groundColors.push(aggregate.r,aggregate.g,aggregate.b);
+    }
+    const [p,q,s,t]=apron;
+    const p2=[p[0],p[1]+.31], q2=[q[0],q[1]+.31];
+    const drape = (a,b,c,d,y0,y1) => {
+      pavingVertex(a,y0); pavingVertex(c,y1); pavingVertex(b,y0);
+      pavingVertex(a,y0); pavingVertex(d,y1); pavingVertex(c,y1);
+    };
+    drape(p,q,q2,p2,.007,.027);
+    drape(p2,q2,s,t,.027,.027);
+    const matrix = new THREE.Matrix4().makeTranslation(x0,floor,z0).elements;
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.90,doubleSide:true},
+      {positions:new Float32Array(groundPositions),colors:new Float32Array(groundColors),
+        matrix:new THREE.Matrix4().elements,onGround:true,roughness:.96,doubleSide:true},
+    ]);
+    const collider = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    collider.polygon(walls.map(world));
+    collider.polygon(post.map(world));
   }
 
   // 16 Lavender Place. Only the main house and its attached garage use this wall ring.
