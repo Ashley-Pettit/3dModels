@@ -11866,6 +11866,68 @@ const handle = async (m, post) => {
         if (!OFF.has("me")) try { T.me = townMe(T, m, F, ground); } catch (e) { console.warn("Town model: the construction worker couldn't start", e); }
         try { T.here = townHere(T, m); } catch (e) { console.warn("Town model: You are here couldn't start", e); }
         if (!OFF.has("traffic")) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
+        if (inv && m.addParts) {
+          // Rotary Centenary Park amenities roof. Keep the path-side eave above the clear trail.
+          function invRotaryCentenaryAmenities(T, model, THREE) {
+            const [x0,z0]=[-632.1264848126583,223.7017702273493];
+            const roof=[[4.990405,-4.826311],[-5.954546,-3.583016],[-4.988046,4.831429],[5.956904,3.577033]];
+            const wall=[[2.670812,-4.079729],[-5.333494,-2.382481],[-4.565942,4.299909],[5.425181,3.154831],[4.568317,-4.295277]];
+            const [r0,r1]=[[-1.202765,0.137157],[1.205124,-0.137589]];
+            const front=[[2.670812,-4.079729],[-5.333494,-2.382481],[-0.20742994721497302,-0.978249874519999]];
+            const pathGradeProbes=[[-5.954546,-3.583016],[-5.887878,-3.002596],[-5.821209,-2.422177],[-1.948355,-3.642948],[-0.48207,-4.204663],[-0.409136,-3.569763],[4.990405,-4.826311],[4.996671,-4.77183],[5.002937,-4.71735]];
+            const positions=[], colors=[];
+            const highTrail=Math.max(...pathGradeProbes.map(([x,z])=>model.groundAt(x0+x,z0+z)));
+            const base=Math.max(model.groundAt(x0,z0)+.035,highTrail+.16);
+            const soffit=2.58, eave=2.72, ridge=3.56;
+            const masonry=new THREE.Color(0xa5a08d), plinth=new THREE.Color(0x8c8f83);
+            const dark=new THREE.Color(0x464c51), lighter=new THREE.Color(0x575958);
+            const fascia=new THREE.Color(0x6c7069), lining=new THREE.Color(0xb3ad98);
+            const frontShade=new THREE.Color(0x444e4b), trim=new THREE.Color(0x878d7e);
+            const vertex=([x,z],y)=>[x,y,z];
+            const grade=([x,z])=>model.groundAt(x0+x,z0+z)-base-.06;
+            function triangle(a,b,c,tint) {
+              positions.push(...a,...b,...c);
+              for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+            }
+            function quad(a,b,c,d,tint) {
+              triangle(a,b,c,tint);
+              triangle(a,c,d,tint);
+            }
+            const [a,b,c,d]=roof.map(p=>vertex(p,eave));
+            const west=vertex(r0,ridge),east=vertex(r1,ridge);
+            quad(a,b,west,east,lighter);
+            triangle(b,c,west,dark);
+            quad(c,d,east,west,dark);
+            triangle(d,a,east,lighter);
+            quad(...roof.map(p=>vertex(p,soffit)),lining);
+            for(const [i,p] of roof.entries()) {
+              const q=roof[(i+1)%roof.length];
+              quad(vertex(p,soffit),vertex(p,eave),vertex(q,eave),vertex(q,soffit),fascia);
+            }
+            for(const [i,p] of wall.entries()) {
+              const q=wall[(i+1)%wall.length];
+              quad(vertex(p,.19),vertex(p,soffit),vertex(q,soffit),vertex(q,.19),masonry);
+              quad(vertex(p,grade(p)),vertex(p,.19),vertex(q,.19),vertex(q,grade(q)),plinth);
+            }
+
+            const [left,right,outward]=front;
+            function panel(start,end,low,high,offset,tint) {
+              const point=t=>left.map((a,i)=>a+(right[i]-a)*t+outward[i]*offset);
+              const p=point(start),q=point(end);
+              quad(vertex(p,low),vertex(p,high),vertex(q,high),vertex(q,low),tint);
+            }
+            for(const [start,end] of [[.22,.37],[.56,.71]]) {
+              panel(start-.013,end+.013,.02,2.19,.015,trim);
+              panel(start,end,.045,2.13,.024,frontShade);
+            }
+            const matrix=new THREE.Matrix4().makeTranslation(x0,base,z0).elements;
+            model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+              matrix,roughness:.91,doubleSide:true}]);
+            const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+            grid.polygon(wall.map(([x,z])=>[x0+x,z0+z]));
+          }
+          invRotaryCentenaryAmenities(T, m, BS.B.THREE);
+        }
         if (cfg.place === "logan") try { T.mayor = townMayor(T, m); } catch (e) { console.warn("Town model: the Mayor couldn't start", e); }
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("home6")) try { T.home6 = townHome6(T, m); } catch (e) { console.warn("Town model: Ash and Arlo couldn't start", e); }
