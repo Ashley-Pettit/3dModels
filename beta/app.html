@@ -11162,6 +11162,9 @@ const handle = async (m, post) => {
       [-38.64381479, 145.69970611],
       [-38.64381705, 145.69974917],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.644326016, lon: 145.697946068, r: .16 }); // 4 and 6 Acacia Court: retire displaced shell 4094.
+    if (inv) clearLatLon.push({ lat: -38.644193143, lon: 145.697885773, r: .16 }); // 4 and 6 Acacia Court: retire displaced shell 4095.
+    if (inv) clearLatLon.push({ lat: -38.644262957, lon: 145.698106854, r: .16 }); // 4 and 6 Acacia Court: clear seeded tree within the registered roof 42153.
     if (inv) clearLatLon.push({ lat: -38.63718242, lon: 145.71780894, r: 0.16 }); // 8 Toorak Road: retire displaced slot 4047.
     // 1 Blue Wren Way replaces the seeded house and clears one tree from the verified garage apron.
     if (inv) for (const [lat, lon] of [
@@ -11561,6 +11564,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
         // the possum (Moorooka): on the footpath in Kingwell Street, a few steps from it
         if (rides?.possum) { const S = rides.possum; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.12 }, target: [S.x, S.z] }); }
+        if (inv && m.addParts) invAcaciaCourt4And6(T, m, BS.B.THREE);
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
@@ -21776,6 +21780,171 @@ const handle = async (m, post) => {
   // the front, towards the library (their pictures are the weather's own). Then tables and chairs outside the bakery and The
   // Larder, a sandwich board out the front of each named shop, and the signs either side of the zebra crossing.
   // 4 Western Street. The lower garage roof meets the pale raked living wing.
+  // 4 and 6 Acacia Court. Two surveyed roofs and enclosed footprints replace the shared stock shell.
+  function invAcaciaCourt4And6(town, model, THREE) {
+    const [x0, z0] = [-2803.72,818.47];
+    const [ux, uz] = [0.9990216308659099,-0.04422421352627777];
+    const [vx, vz] = [0.04422421352627777,0.9990216308659099];
+    const world = ([x,z]) => [x0 + ux*x + vx*z, z0 + uz*x + vz*z];
+    const ground = p => model.groundAt(...world(p));
+    const point = ([x,z],y) => [x,y,z];
+    const mid = ([a,b], t=.5) => [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
+    const edge = (ring, i) => [ring[i],ring[(i+1)%ring.length]];
+    const positions = [], colors = [];
+    const [light, trim, charcoal, metal, metalLight, concrete, garage, windows, silver, blush, stone] = [
+      0xe3dacc,0xc5c6c0,0x807b78,0x5e6670,0x76818a,0xa5a29a,0xab6950,0x567482,0x476169,0xb7b0a3,0x8d8990
+    ].map(hex => new THREE.Color(hex));
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const fold = (ring, bottom, top, tint) => ring.forEach((a,i) => {
+      const b=ring[(i+1)%ring.length], col=typeof tint==='function'?tint(a,b):tint;
+      quad(point(a,bottom(a)),point(a,top(a)),point(b,top(b)),point(b,bottom(b)),col);
+    });
+    const face = (run,t,y,amount) => {
+      const [a,b]=run, [x,z]=mid(run,t);
+      const dx=b[0]-a[0], dz=b[1]-a[1], d=Math.hypot(dx,dz);
+      return [x+dz*amount/d,y,z-dx*amount/d];
+    };
+    const panel = (run,left,right,sill,head,d,tint) => {
+      quad(face(run,left,sill,d),face(run,left,head,d),face(run,right,head,d),face(run,right,sill,d),tint);
+    };
+    const frame = (run,left,right,sill,head,tint) => {
+      panel(run,left,right,sill,head,.031,trim);
+      panel(run,left+.019,right-.019,sill+.067,head-.069,.044,tint);
+    };
+    const rect = (w,n,e,s) => [[w,n],[e,n],[e,s],[w,s]];
+    const slab = (r,above,below,tint) => {
+      fold(r,()=>below,()=>above,tint);
+      tri(point(r[0],above),point(r[2],above),point(r[1],above),tint);
+      tri(point(r[0],above),point(r[3],above),point(r[2],above),tint);
+    };
+    const roof = (triangles,height,tint) => {
+      for (const [a,b,c] of triangles) {
+        tri(point(a,height(a)+a[2]),point(c,height(c)+c[2]),point(b,height(b)+b[2]),tint);
+        tri(point(a,height(a)-.14),point(b,height(b)-.14),point(c,height(c)-.14),trim);
+      }
+    };
+    const six=[
+      [12.0012,-0.5643],
+      [6.6905,-0.5643],
+      [6.6905,-1.7843],
+      [0.6153,-1.7843],
+      [0.6656,-3.4689],
+      [2.3546,-17.6614],
+      [12.2716,-17.7601]
+    ], upper=[
+      [12.139,-0.4243],
+      [6.7405,-0.4243],
+      [6.7405,-2.7543],
+      [0.5042,-2.7543],
+      [0.5259,-3.4793],
+      [2.138,-17.0258],
+      [6.8205,-17.0258],
+      [6.8205,-17.8459],
+      [12.4138,-17.9016]
+    ];
+    const [west,north,east,south]=[0.001789901828942675,-18.325840947155484,12.840544693539414,-0.004254505344647441];
+    const spine=6.870523715394045;
+    const gar=edge(six,0), entry=edge(six,2);
+    const upperGarage=edge(upper,0), upperBalcony=edge(upper,2);
+    const floor=ground(mid(gar,.48))+.13;
+    const y0=floor+2.82;
+    const leftPitch=([x]) => floor+5.23+(x-west)/(spine-west)*1.22;
+    const rightPitch=([x]) => floor+6.18-(x-spine)/(east-spine)*1.21;
+    const high=p=>p[0]<spine?leftPitch(p):rightPitch(p);
+    const wallColor=(a,b)=>(a[0]+b[0])*.5<spine?light:charcoal;
+    fold(six,p=>ground(p)-.16,()=>floor+.12,concrete);
+    fold(six,()=>floor+.12,()=>y0,wallColor);
+    fold(upper,()=>y0,high,wallColor);
+    roof([
+      [[0.0018,-0.0043,0],[0.1066,-3.5104,0],[6.8705,-0.0043,0]],
+      [[6.8705,-0.0043,0],[0.1066,-3.5104,0],[6.8705,-18.2664,0]],
+      [[6.8705,-18.2664,0],[0.1066,-3.5104,0],[1.8567,-18.2164,0]]
+    ],leftPitch,metalLight);
+    roof([
+      [[6.8705,-0.0043,0],[6.8705,-18.2664,0],[12.5524,-0.0043,0]],
+      [[12.5524,-0.0043,0],[6.8705,-18.2664,0],[12.8405,-18.3258,0]]
+    ],rightPitch,metal);
+    fold([
+      [1.8567,-18.2164],
+      [0.1066,-3.5104],
+      [0.0018,-0.0043],
+      [6.8705,-0.0043],
+      [6.8705,-18.2664]
+    ],p=>leftPitch(p)-.16,leftPitch,metal);
+    fold([
+      [12.5524,-0.0043],
+      [12.8405,-18.3258],
+      [6.8705,-18.2664],
+      [6.8705,-0.0043]
+    ],p=>rightPitch(p)-.16,rightPitch,metal);
+    const step=[[spine,north+.17],[spine,south-.16]];
+    panel(step,0,1,floor+6.18,floor+6.45,.014,trim);
+
+    panel(gar,.061,.928,floor,floor+2.37,.026,charcoal);
+    panel(gar,.088,.908,floor+.027,floor+2.29,.045,garage);
+    for (let row=1;row<6;row++) panel(gar,.089,.907,floor+row*.36,floor+row*.36+.015,.057,charcoal);
+    for (const [lo,hi] of [[.25,.37],[.61,.74]]) frame(upperGarage,lo,hi,floor+3.46,floor+4.97,windows);
+    frame(entry,.095,.54,floor+.42,floor+2.36,windows);
+    frame(entry,.66,.83,floor+.01,floor+2.46,silver);
+    frame(upperBalcony,.13,.37,y0+.18,y0+2.06,windows);
+    frame(upperBalcony,.60,.82,y0+.18,y0+2.06,windows);
+
+    // Both balconies sit inside the witnessed eaves. Ground collision uses the enclosed porch wall.
+    const verandahWest=west+.44, verandahEast=spine-.26, verandahFront=south-.53, verandahBack=north+.36;
+    const forward=rect(verandahWest,verandahFront-2.09,verandahEast,verandahFront);
+    const rear=rect(verandahWest,verandahBack,verandahEast,verandahBack+1.30);
+    slab(forward,y0+.16,y0-.09,trim);
+    slab(rear,y0+.16,y0-.09,trim);
+    function rails([a,b,c,d], outward) {
+      for (const run of outward ? [[c,d],[d,a]] : [[a,b],[d,a]]) {
+        panel(run,0,1,y0+1.08,y0+1.14,.026,metal);
+        for (const t of [.012,.34,.66,.987]) panel(run,t-.012,t+.012,y0+.16,y0+1.11,.031,metal);
+        panel(run,.007,.992,y0+.46,y0+.482,.016,silver);
+        panel(run,.007,.992,y0+.73,y0+.752,.016,silver);
+      }
+    }
+    rails(forward,true);
+    rails(rear,false);
+    const post = rect(verandahWest-.061,verandahFront-.061,verandahWest+.061,verandahFront+.061);
+    fold(post,ground,leftPitch,charcoal);
+
+    const four=[
+      [16.6076,-17.9088],
+      [27.732,-18.5047],
+      [27.6349,-1.1728],
+      [16.8315,-0.7084]
+    ], neighborFace=edge(four,2);
+    const neighborFloor=ground(mid(neighborFace))+.12, neighborRoof=neighborFloor+2.76;
+    fold(four,p=>ground(p)-.11,()=>neighborFloor+.10,concrete);
+    fold(four,()=>neighborFloor+.10,()=>neighborRoof,blush);
+    fold([
+      [16.0508,-18.4297],
+      [28.2853,-19.0851],
+      [28.182,-0.6458],
+      [16.2889,-0.1345]
+    ],()=>neighborRoof-.13,()=>neighborRoof,stone);
+    roof([
+      [[16.2889,-0.1345,0],[16.0508,-18.4297,0],[22.2086,-7.9043,1.17]],
+      [[16.2889,-0.1345,0],[22.2086,-7.9043,1.17],[28.182,-0.6458,0]],
+      [[28.182,-0.6458,0],[22.2086,-7.9043,1.17],[28.2853,-19.0851,0]],
+      [[28.2853,-19.0851,0],[22.2086,-7.9043,1.17],[22.2086,-12.0734,1.17]],
+      [[28.2853,-19.0851,0],[22.2086,-12.0734,1.17],[16.0508,-18.4297,0]],
+      [[16.0508,-18.4297,0],[22.2086,-12.0734,1.17],[22.2086,-7.9043,1.17]]
+    ],()=>neighborRoof,stone);
+    panel(neighborFace,.49,.91,neighborFloor,neighborFloor+2.25,.027,metal);
+    frame(neighborFace,.09,.38,neighborFloor+.48,neighborFloor+1.99,windows);
+
+    const matrix = new THREE.Matrix4().set(ux,0,vx,x0, 0,1,0,0, uz,0,vz,z0, 0,0,0,1).elements;
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors), matrix, roughness:.89 }]);
+    const collision=town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    collision.polygon(six.map(world));
+    collision.polygon(four.map(world));
+  }
+
   function invWesternStreet4(T, model, THREE) {
     const origin = [-785,135], angle = 4.57462 * Math.PI / 180;
     const walls = [[16.13,-5.56],[-3.79,-5.56],[-3.79,-2.09],
