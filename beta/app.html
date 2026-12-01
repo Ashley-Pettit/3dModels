@@ -19258,6 +19258,7 @@ const handle = async (m, post) => {
       whole(W.invClock, place); if (W.invSpot) stop("the clock", W.invSpot, place, [x, z]); }
     // number 11 Norman Road: the house, garage, driveway, garden and everything in it
     const home = D.nr?.home;
+    invStreetonCourt4(T, m, THREE);
     if (home && W.invHouse) { const [hx, hz, nx, nz] = home, ry = Math.atan2(nx, nz), half = 16.5, zBack = -17, zFront = 15.4, zc = (zBack + zFront) / 2;
       const [x, z] = m.fromLatLon(...townLL(hx, hz));
       // The fitted slope still anchors the house and paving. The rendered lawn grades down around them.
@@ -25324,6 +25325,103 @@ const handle = async (m, post) => {
   // moorooka song on loop"), mono at 24 kHz so it decodes to about 10 MB
   // your height on foot (the eyes' height over the ground): Settings > Your height, 1 to 2.4 m, 2.2 to start (Ash, 29 November 2026)
   function townEyeHeight() { let v = NaN; try { v = parseFloat(localStorage.getItem("an3d-height")); } catch {} return Number.isFinite(v) ? Math.min(2.4, Math.max(1, v)) : 2.2; }
+  function invStreetonCourt4(town, model, THREE) {
+    const [x0,z0] = [-2281,851];
+    const walls = [[-6.94,-2.665],[2.298,-5.286],[5.667,6.489],[-3.57,9.109]];
+    const eaves = [[6.533,6.971],[2.779,-6.15],[-7.806,-3.147],[-5.582,4.625],[-3.594,9.844]];
+    const roofFaces = [[[-2.513,-4.649],[-7.806,-3.147],[-5.582,4.625],[-3.594,9.844],[1.241,8.472]],[[6.533,6.971],[2.779,-6.15],[-2.513,-4.649],[1.241,8.472]]];
+    const carriage = [[4.412,-3.763],[9.083,-3.88],[9.083,5.074],[6.281,5.888]];
+    const paved = [[4.85,-3.774],[4.412,-3.763],[6.281,5.888],[9.083,5.074],[9.083,-3.88],[8.747,-3.872],[8.383,-5.973],[6.865,-10.159],[5.632,-14.3],[3.095,-13.93],[3.478,-10.624],[4.529,-6.089]];
+    const [brick, glass, paleGlass, timber, roof, shaded, trim, solar, paving] =
+      [0xac8068,0x586a70,0x98a5a5,0x62554d,0xc3c4bc,0xadb2ac,0xddd8c5,0x3f535e,0x9d9990]
+        .map(hex => new THREE.Color(hex));
+    const position = [], colors = [];
+    const gPosition = [], gColors = [];
+    const world = ([x,z]) => [x+x0,z+z0];
+    const ground = p => model.groundAt(...world(p));
+    const p3 = ([x,z],y) => [x,y,z];
+    const mix = ([x,z],[u,v],f) => [x+(u-x)*f,z+(v-z)*f];
+    const tri = (a,b,c,color,vertices=position,values=colors) => {
+      vertices.push(...a,...b,...c);
+      for (let i=0;i<3;i++) values.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,color) => { tri(a,b,c,color); tri(a,c,d,color); };
+    const wall = (a,b,low,high,color) =>
+      quad(p3(a,low(a)),p3(b,low(b)),p3(b,high(b)),p3(a,high(a)),color);
+    const outline = (ring,low,high,color) =>
+      ring.forEach((a,i) => wall(a,ring[(i+1)%ring.length],low,high,color));
+    const triangulate = ring => THREE.ShapeUtils.triangulateShape(ring.map(([x,z]) => new THREE.Vector2(x,z)),[]);
+    const floor = Math.max(...walls.map(ground))+.10;
+    const spring = floor+2.48;
+    const [nw,ne,se,sw] = walls;
+    const [west,east] = [[-7.806,-3.147],[2.779,-6.15]];
+    const dx = east[0]-west[0], dz = east[1]-west[1];
+    const width2 = dx*dx+dz*dz;
+    const fraction = ([x,z]) => ((x-west[0])*dx+(z-west[1])*dz)/width2;
+    const gable = p => spring+1.78*Math.max(0,1-Math.abs(2*fraction(p)-1));
+    const low = p => ground(p)-.06;
+    outline(walls,low,() => spring,brick);
+    tri(p3(nw,spring),p3(ne,spring),p3(mix(nw,ne,.5),gable(mix(nw,ne,.5))),timber);
+    tri(p3(se,spring),p3(sw,spring),p3(mix(se,sw,.5),gable(mix(se,sw,.5))),brick);
+    roofFaces.forEach((face,i) => {
+      for (const [a,b,c] of triangulate(face))
+        tri(p3(face[a],gable(face[a])),p3(face[b],gable(face[b])),p3(face[c],gable(face[c])),i?roof:shaded);
+    });
+    outline(eaves,p => gable(p)-.08,gable,trim);
+
+    const north = (f,bias) => {
+      const [x,z] = mix(nw,ne,f);
+      const len = Math.sqrt(width2);
+      return [x+dz*bias/len,z-dx*bias/len];
+    };
+    const band = (a,b,low,high,color,bias) =>
+      wall(north(a,bias),north(b,bias),() => floor+low,() => floor+high,color);
+    for (const [a,b] of [[.065,.47],[.525,.935]]) {
+      band(a,b,.21,2.12,trim,.023);
+      band(a+.018,b-.018,.30,1.99,paleGlass,.047);
+      band(a+.022,b-.022,1.38,1.43,trim,.072);
+      for (const f of [.35,.68]) {
+        const strip = a+(b-a)*f;
+        band(strip-.007,strip+.007,.32,2.01,trim,.077);
+      }
+    }
+    for (const [a,b,tip] of [[.11,.47,.47],[.53,.89,.53]]) {
+      const t = north(tip,.047);
+      tri(p3(north(a,.047),spring+.065),p3(north(b,.047),spring+.065),p3(t,gable(t)-.24),glass);
+    }
+    band(.485,.515,.19,gable(mix(nw,ne,.5))-floor-.11,brick,.074);
+
+    // Historic and current views show dark solar modules on the south-facing part of the light roof.
+    const solarRows = [[[-4.24,5.913],[-3.129,5.598],[-2.453,7.96],[-3.565,8.275]],[[-2.97,5.553],[-1.859,5.238],[-1.183,7.599],[-2.294,7.915]],[[-1.7,5.193],[-0.589,4.877],[0.087,7.239],[-1.024,7.554]],[[0.629,4.532],[1.74,4.217],[2.416,6.578],[1.304,6.894]],[[1.899,4.172],[3.01,3.856],[3.686,6.218],[2.574,6.533]],[[3.169,3.811],[4.28,3.496],[4.956,5.858],[3.845,6.173]]];
+    for (const row of solarRows) quad(...row.map(p => p3(p,gable(p)+.026)),solar);
+
+    // The lean-to is a through-carport. Only the two narrow outer posts block movement.
+    const carportHigh = spring-.12;
+    const carportLow = spring-.55;
+    const cpTop = [carportHigh,carportLow,carportLow,carportHigh];
+    quad(...carriage.map((p,i) => p3(p,cpTop[i])),shaded);
+    for (let i=0;i<4;i++) {
+      const j = (i+1)%4;
+      const a=carriage[i], b=carriage[j];
+      quad(p3(a,cpTop[i]-.10),p3(b,cpTop[j]-.10),p3(b,cpTop[j]),p3(a,cpTop[i]),trim);
+    }
+    const collision = town.invStatic ??= invCivicCollision((x,z) => [x,z],() => false);
+    collision.polygon(walls.map(world));
+    for (const fraction of [.09,.91]) {
+      const [p,q] = mix(carriage[1],carriage[2],fraction);
+      const post = [[p-.06,q-.06],[p+.06,q-.06],[p+.06,q+.06],[p-.06,q+.06]];
+      outline(post,ground,() => carportLow,trim);
+      collision.polygon(post.map(world));
+    }
+    for (const [a,b,c] of triangulate(paved))
+      tri(p3(paved[a],.024),p3(paved[b],.024),p3(paved[c],.024),paving,gPosition,gColors);
+    const matrix = new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+    model.addParts([
+      {positions:new Float32Array(position),colors:new Float32Array(colors),matrix,roughness:.89,doubleSide:true},
+      {positions:new Float32Array(gPosition),colors:new Float32Array(gColors),matrix,onGround:true,roughness:.96,doubleSide:true},
+    ]);
+  }
+
   function townMusicDirector() {
     const tracks = {
       rex: "music/deckbuilder-boss-escalation-1.mp3",
