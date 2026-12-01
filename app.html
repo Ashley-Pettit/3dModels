@@ -11242,6 +11242,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63365791, lon: 145.70425694, r: 0.16 }); // 3 Dalmont Bay Court: seeded trunk under the dated main roof 37541.
     // Clinic roof and displaced structures at 77–79 Wonthaggi Road.
     if (inv) for (const [lat, lon] of [[-38.62710436,145.72267273], [-38.62721697,145.72273877], [-38.62714039,145.72283065], [-38.62715841,145.72285649]]) clearLatLon.push({ lat, lon, r: .16 });
+    if (inv) clearLatLon.push({ lat: -38.634027255, lon: 145.706286866, r: .16 }); // 13 Queenscliff Drive: the undersized procedural main shell.
     if (inv) clearLatLon.push({ lat: -38.63609241, lon: 145.71035534, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 222.
     if (inv) clearLatLon.push({ lat: -38.63611493, lon: 145.71016297, r: 0.16 }); // 69 Florida Avenue: retire overlapping stock 223.
     if (inv) clearLatLon.push({ lat: -38.6385134, lon: 145.72086963, r: 0.16 }); // 8 Western Street: retire overlapping stock 4058.
@@ -11517,7 +11518,9 @@ const handle = async (m, post) => {
             const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
             grid.addTown(buildings, m.parkedCarBlockers());
             // The odd parked car the model stood in a pole, a sign or a wall (8 of Inverloch's 1,593, round the town centre): moved
-            // to the nearest clear spot, along its bay first and then out a little sideways, so it can be driven away (Ash, 28 November
+            // after the authored house colliders have been registered.
+            if (m.addParts) invQueenscliffDrive13(T, m, BS.B.THREE);
+            // Search for the nearest clear spot, along the bay first and then sideways (Ash, 28 November
             // 2026: "Some of the Inverloch parked cars are locked inside poles and can't move when I get in to drive")
             try { for (const c of m.parkedCarBlockers() || []) { const B = grid.originalBay(c.id); if (!B) continue; grid.take(c.id);
               let to = null; if (grid.depth(B.x, B.z, B.h, B.l, B.w) > 0) { const fx = Math.sin(B.h), fz = Math.cos(B.h);
@@ -20934,6 +20937,78 @@ const handle = async (m, post) => {
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls.map(world));
   }
+
+  // One shallow tiled hip, enclosed main house and open entry at 13 Queenscliff Drive.
+  function invQueenscliffDrive13(T, model, THREE) {
+    const walls = [[-2071.939,-328.075],[-2073.215,-321.101],[-2063.643,-319.364],[-2061.336,-331.97],[-2057.719,-331.314],[-2056.566,-337.612],[-2062.111,-338.619],[-2062.376,-337.162],[-2064.954,-337.63],[-2064.689,-339.086],[-2067.641,-339.622],[-2069.824,-327.691]];
+    const eaves = [[-2068.011,-340.157],[-2070.194,-328.226],[-2072.309,-328.61],[-2073.936,-319.718],[-2063.458,-317.817],[-2060.966,-331.435],[-2057.349,-330.779],[-2056.031,-337.982]];
+    const roof = [[[-2072.309,-328.61,0.0],[-2071.701,-321.264,0.605],[-2070.766,-326.378,0.605]],[[-2070.194,-328.226,0.0],[-2068.651,-325.995,0.855],[-2066.467,-337.925,0.605]],[[-2071.701,-321.264,0.605],[-2072.309,-328.61,0.0],[-2073.936,-319.718,0.0]],[[-2070.194,-328.226,0.0],[-2072.309,-328.61,0.0],[-2070.766,-326.378,0.605]],[[-2063.458,-317.817,0.0],[-2071.701,-321.264,0.605],[-2073.936,-319.718,0.0]],[[-2068.651,-325.995,0.855],[-2070.194,-328.226,0.0],[-2070.766,-326.378,0.605]],[[-2071.701,-321.264,0.605],[-2063.458,-317.817,0.0],[-2065.002,-320.048,0.605]],[[-2068.011,-340.157,0.0],[-2070.194,-328.226,0.0],[-2066.467,-337.925,0.605]],[[-2060.966,-331.435,0.0],[-2065.002,-320.048,0.605],[-2063.458,-317.817,0.0]],[[-2058.266,-336.437,0.605],[-2068.011,-340.157,0.0],[-2066.467,-337.925,0.605]],[[-2065.002,-320.048,0.605],[-2060.966,-331.435,0.0],[-2062.509,-333.667,0.855]],[[-2068.011,-340.157,0.0],[-2058.266,-336.437,0.605],[-2056.031,-337.982,0.0]],[[-2058.893,-333.01,0.605],[-2062.509,-333.667,0.855],[-2060.966,-331.435,0.0]],[[-2057.349,-330.779,0.0],[-2056.031,-337.982,0.0],[-2058.266,-336.437,0.605]],[[-2058.893,-333.01,0.605],[-2060.966,-331.435,0.0],[-2057.349,-330.779,0.0]],[[-2057.349,-330.779,0.0],[-2058.266,-336.437,0.605],[-2058.893,-333.01,0.605]],[[-2070.766,-326.378,0.605],[-2069.688,-322.657,1.15],[-2069.375,-324.368,1.15]],[[-2069.688,-322.657,1.15],[-2070.766,-326.378,0.605],[-2071.701,-321.264,0.605]],[[-2068.651,-325.995,0.855],[-2070.766,-326.378,0.605],[-2069.375,-324.368,1.15]],[[-2065.002,-320.048,0.605],[-2069.688,-322.657,1.15],[-2071.701,-321.264,0.605]],[[-2068.651,-325.995,0.855],[-2069.375,-324.368,1.15],[-2067.26,-323.984,1.18]],[[-2069.688,-322.657,1.15],[-2065.002,-320.048,0.605],[-2066.392,-322.059,1.15]],[[-2065.077,-335.915,1.15],[-2068.651,-325.995,0.855],[-2067.26,-323.984,1.18]],[[-2062.509,-333.667,0.855],[-2066.392,-322.059,1.15],[-2065.002,-320.048,0.605]],[[-2068.651,-325.995,0.855],[-2065.077,-335.915,1.15],[-2066.467,-337.925,0.605]],[[-2066.392,-322.059,1.15],[-2062.509,-333.667,0.855],[-2063.9,-335.678,1.157]],[[-2060.279,-335.044,1.15],[-2066.467,-337.925,0.605],[-2065.077,-335.915,1.15]],[[-2060.283,-335.021,1.15],[-2063.9,-335.678,1.157],[-2062.509,-333.667,0.855]],[[-2066.467,-337.925,0.605],[-2060.279,-335.044,1.15],[-2058.266,-336.437,0.605]],[[-2060.283,-335.021,1.15],[-2062.509,-333.667,0.855],[-2058.893,-333.01,0.605]],[[-2058.893,-333.01,0.605],[-2058.266,-336.437,0.605],[-2060.279,-335.044,1.15]],[[-2060.279,-335.044,1.15],[-2060.283,-335.021,1.15],[-2058.893,-333.01,0.605]],[[-2067.26,-323.984,1.18],[-2069.688,-322.657,1.15],[-2066.392,-322.059,1.15]],[[-2063.9,-335.678,1.157],[-2060.283,-335.021,1.15],[-2060.279,-335.044,1.15]],[[-2069.688,-322.657,1.15],[-2067.26,-323.984,1.18],[-2069.375,-324.368,1.15]],[[-2063.9,-335.678,1.157],[-2060.279,-335.044,1.15],[-2065.077,-335.915,1.15]],[[-2063.9,-335.678,1.157],[-2067.26,-323.984,1.18],[-2066.392,-322.059,1.15]],[[-2067.26,-323.984,1.18],[-2063.9,-335.678,1.157],[-2065.077,-335.915,1.15]]];
+    const openings = [[[-2067.321,-339.594],[-2065.255,-339.218],0.79,2.08,"glass"],[[-2064.073,-337.5],[-2062.617,-337.235],0.04,2.13,"entry"],[[-2061.658,-338.565],[-2056.906,-337.703],0.035,2.24,"garage"]];
+    const piers = [[[-2064.264,-339.416],[-2064.31,-339.16],[-2064.566,-339.206],[-2064.52,-339.462]],[[-2062.138,-339.03],[-2062.185,-338.774],[-2062.441,-338.82],[-2062.394,-339.076]]];
+    const apron = [[[-2061.789,-338.573],[-2055.834,-344.357],[-2060.823,-344.96]],[[-2055.834,-344.357],[-2061.789,-338.573],[-2056.781,-337.664]],[[-2055.571,-346.219],[-2055.343,-347.835],[-2060.288,-348.495]],[[-2060.288,-348.495],[-2060.541,-346.82],[-2055.571,-346.219]]];
+    const [x0,z0] = walls[0];
+    const matrix = new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+    const positions = [], colours = [], paving = [], pavement = [];
+    const [cream, charcoal, fascia, brick, glass, entry, door, seams, concrete] =
+      [0xd2c3aa, 0x515453, 0x77736a, 0x92674d, 0x435155, 0x4f4841, 0xa7a390, 0x8d897e, 0xa4a19a].map(hex => new THREE.Color(hex));
+    const xy = ([x,z],y) => [x-x0,y,z-z0];
+    const survey = ([x,z]) => model.groundAt(x,z);
+    const grade = Math.max(...walls.map(survey)) + .04;
+    const top = grade + 2.68;
+    const add = (target, palette, a,b,c,tint) => {
+      target.push(...a,...b,...c);
+      for (let i=0;i<3;i++) palette.push(tint.r,tint.g,tint.b);
+    };
+    const face = (a,b,c,tint) => add(positions,colours,a,b,c,tint);
+    const panel = (a,b,la,lb,ha,hb,tint) => {
+      face(xy(a,la),xy(b,lb),xy(b,hb),tint);
+      face(xy(a,la),xy(b,hb),xy(a,ha),tint);
+    };
+    const topFace = (triangle, offset, tint, underside=false) => {
+      const [a,b,c] = triangle.map(([x,z,y=0]) => xy([x,z],offset+y));
+      const ccw = (b[0]-a[0])*(c[2]-a[2]) > (b[2]-a[2])*(c[0]-a[0]);
+      if (ccw!==underside) face(a,c,b,tint);
+      else face(a,b,c,tint);
+    };
+    for (let i=0;i<walls.length;i++) {
+      const a=walls[i], b=walls[(i+1)%walls.length];
+      panel(a,b,survey(a)-.13,survey(b)-.13,top,top,cream);
+    }
+    for (const triangle of roof) {
+      topFace(triangle,top+.10,charcoal);
+      topFace(triangle.map(([x,z])=>[x,z]),top-.07,fascia,true);
+    }
+    for (let i=0;i<eaves.length;i++) {
+      const a=eaves[i], b=eaves[(i+1)%eaves.length];
+      panel(a,b,top-.07,top-.07,top+.10,top+.10,fascia);
+    }
+    for (const [a,b,lo,hi,kind] of openings) {
+      const garage = kind==='garage';
+      panel(b,a,garage?survey(b)+lo:grade+lo,garage?survey(a)+lo:grade+lo,grade+hi,grade+hi,garage?door:kind==='entry'?entry:glass);
+      if (garage) for (const h of [.64,1.13,1.62,2.04]) {
+        const c=[a[0],a[1]-.008], d=[b[0],b[1]-.008];
+        panel(d,c,grade+h,grade+h,grade+h+.025,grade+h+.025,seams);
+      }
+    }
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls);
+    for (const post of piers) {
+      for (let i=0;i<post.length;i++) {
+        const a=post[i], b=post[(i+1)%post.length];
+        panel(a,b,survey(a)-.04,survey(b)-.04,top,top,brick);
+      }
+      grid.polygon(post);
+    }
+    for (const [a,b,c] of apron) {
+      const ccw = (b[0]-a[0])*(c[1]-a[1]) > (b[1]-a[1])*(c[0]-a[0]);
+      add(paving,pavement,xy(a,.029),xy(ccw?c:b,.029),xy(ccw?b:c,.029),concrete);
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colours),matrix,roughness:.92},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavement),matrix,onGround:true,roughness:.94},
+    ]);
+  }
+
 
   // BEGIN GENERATED src/explore/collision.mjs
   // Ground-level collision in model metres. Authored guest shapes use their local transform.
