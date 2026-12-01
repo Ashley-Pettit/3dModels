@@ -11149,17 +11149,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62783404, lon: 145.71072572, r: 0.16 }); // 9 Nesci Court: retire seeded slot 3663.
     if (inv) clearLatLon.push({ lat: -38.63524113, lon: 145.70486850, r: 0.16 }); // 16–18 Jazmine Court: retire the seeded house.
     if (inv) clearLatLon.push({ lat: -38.62734984, lon: 145.74548431, r: 0.16 }); // 4 Spinosa Drive: retire seeded slot 5303.
-    if (inv) clearLatLon.push({ lat: -38.631529698, lon: 145.707779883, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1872.
-    if (inv) clearLatLon.push({ lat: -38.631516186, lon: 145.707940670, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1873.
-    if (inv) clearLatLon.push({ lat: -38.631381061, lon: 145.707794239, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1875.
-    if (inv) clearLatLon.push({ lat: -38.631232424, lon: 145.707799982, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1878.
-    if (inv) clearLatLon.push({ lat: -38.631086038, lon: 145.707822951, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1881.
-    if (inv) clearLatLon.push({ lat: -38.631099551, lon: 145.708018192, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1882.
-    if (inv) clearLatLon.push({ lat: -38.630899116, lon: 145.707840178, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1883.
-    if (inv) clearLatLon.push({ lat: -38.630892360, lon: 145.708069873, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1884.
-    if (inv) clearLatLon.push({ lat: -38.631667075, lon: 145.707748300, r: 0.16 }); // 2–12 Oceanic Drive: clear trunk under confirmed enclosed roof 35350.
-    if (inv) clearLatLon.push({ lat: -38.631169365, lon: 145.707713846, r: 0.16 }); // 2–12 Oceanic Drive: clear trunk under confirmed enclosed roof 34927.
-    if (inv) clearLatLon.push({ lat: -38.631027484, lon: 145.707940670, r: 0.16 }); // 2–12 Oceanic Drive: clear trunk under confirmed enclosed roof 34791.
     if (inv) clearLatLon.push({ lat: -38.62829346, lon: 145.74930873, r: 0.16 }); // 2 Citadel Way: retire the seeded house.
     // The Tamara Crescent reconstruction replaces the two seeded shells and one overlapping trunk.
     if (inv) for (const [lat, lon] of [
@@ -11181,6 +11170,17 @@ const handle = async (m, post) => {
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     // 2 Hobson Place: clear the two seeded trunks within the observed house wings.
     if (inv) clearLatLon.push({ lat: -38.63495511, lon: 145.70650221, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.631529698, lon: 145.707779883, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1872.
+    if (inv) clearLatLon.push({ lat: -38.631516186, lon: 145.707940670, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1873.
+    if (inv) clearLatLon.push({ lat: -38.631381061, lon: 145.707794239, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1875.
+    if (inv) clearLatLon.push({ lat: -38.631232424, lon: 145.707799982, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1878.
+    if (inv) clearLatLon.push({ lat: -38.631086038, lon: 145.707822951, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1881.
+    if (inv) clearLatLon.push({ lat: -38.631099551, lon: 145.708018192, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1882.
+    if (inv) clearLatLon.push({ lat: -38.630899116, lon: 145.707840178, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1883.
+    if (inv) clearLatLon.push({ lat: -38.630892360, lon: 145.708069873, r: 0.16 }); // 2–12 Oceanic Drive: retire shared or displaced house 1884.
+    if (inv) clearLatLon.push({ lat: -38.631667075, lon: 145.707748300, r: 0.16 }); // 2–12 Oceanic Drive: clear trunk under confirmed enclosed roof 35350.
+    if (inv) clearLatLon.push({ lat: -38.631169365, lon: 145.707713846, r: 0.16 }); // 2–12 Oceanic Drive: clear trunk under confirmed enclosed roof 34927.
+    if (inv) clearLatLon.push({ lat: -38.631027484, lon: 145.707940670, r: 0.16 }); // 2–12 Oceanic Drive: clear trunk under confirmed enclosed roof 34791.
     if (inv) clearLatLon.push({ lat: -38.63495736, lon: 145.70659695, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.64453095, lon: 145.69902276, r: 0.16 }); // 29 Paperbark Place: retire seeded slot 2705.
     // 3 Miriam Court replaces the seeded tree that stood inside the main roof.
@@ -11467,6 +11467,7 @@ const handle = async (m, post) => {
           T.glade = layout;
           mine.push(...layout.jumps);
         } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
+        if (inv && m.addParts) invOceanicDrive2To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossShed9(T, m, BS.B.THREE);
         if (inv) {
@@ -11483,7 +11484,6 @@ const handle = async (m, post) => {
           if (m.addParts) invHobsonPlace20(T, m, BS.B.THREE);
           if (m.addParts) invGiardiniCourt1(T, m, BS.B.THREE);
           if (m.addParts) invAcaciaCourt15(T, m, BS.B.THREE);
-          if (m.addParts) invOceanicDrive2To12(T, m, BS.B.THREE);
           if (m.addParts) invTamaraCrescent56(T, m, BS.B.THREE);
           if (m.addParts) invVenusShed8(T, m, BS.B.THREE);
           const buildings = m.buildingBlockers?.();
