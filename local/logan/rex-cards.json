@@ -1,0 +1,51 @@
+{
+  "v": 2,
+  "main": {
+    "shot": "rex-shot-help.jpg",
+    "big": "Help!",
+    "line": "A T-rex is loose\nin Logan",
+    "sub": "Jump in and take it down together",
+    "alt": "A T-rex roaring on the lawn outside Logan City Council, a potato hotrod in front of it"
+  },
+  "cards": [
+    {
+      "key": "council",
+      "image": "rex-share-council.jpg",
+      "shot": "rex-shot-council.jpg",
+      "big": "Somebody call\nthe council!",
+      "size": 112,
+      "line": "A T-rex is on the lawn",
+      "lsize": 50,
+      "sub": "Grab the potato hotrod and help out",
+      "title": "🦖 Somebody call the council! A T-rex is loose in Logan",
+      "desc": "It's on the lawn outside Logan City Council. Tap to jump in: there's a potato hotrod with a spud gun waiting.",
+      "alt": "A T-rex roaring at the entry of Logan City Council, seen from above the car park"
+    },
+    {
+      "key": "spuds",
+      "image": "rex-share-spuds.jpg",
+      "shot": "rex-shot-spuds.jpg",
+      "big": "Spuds up!",
+      "size": 150,
+      "line": "Save Logan in style",
+      "lsize": 56,
+      "sub": "A potato hotrod with a spud gun. Yes, really",
+      "title": "🥔 Spuds up! Save Logan in style",
+      "desc": "A potato hotrod, a spud gun and a T-rex outside Logan City Council. Tap to jump straight into the fight.",
+      "alt": "A potato hotrod firing flaming spuds at a T-rex outside Logan City Council"
+    },
+    {
+      "key": "mumma",
+      "image": "rex-share-mumma.jpg",
+      "shot": "rex-shot-mumma.jpg",
+      "big": "Mumma's on\nthe roof",
+      "size": 122,
+      "line": "Can you save Logan?",
+      "lsize": 54,
+      "sub": "Bring a mate, she's twice the size",
+      "title": "🦖 Mumma's on the council roof. Can you save Logan?",
+      "desc": "Beat the T-rex and its mum turns up, twice the size. Tap to jump into the fight in Explore Logan.",
+      "alt": "A giant T-rex roaring on the roof of Logan City Council at sunset"
+    }
+  ]
+}

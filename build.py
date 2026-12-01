@@ -7,6 +7,7 @@ artifact). This adds the document head, home-screen icon and manifest.
 Usage: python3 build.py SITE_DIR
 """
 import hashlib
+import html
 import json
 import os
 import re
@@ -319,14 +320,69 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             if os.path.exists(os.path.join(here, "local", slug, "rex-share.jpg")):
                 rx = os.path.join(out, "rex"); os.makedirs(rx, exist_ok=True); shutil.copy(os.path.join(here, "local", slug, "rex-share.jpg"), rx)
                 rt, rdsc, ru = f"🦖 HELP! A T-rex is loose in {sub}", "Your mate needs backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", f"{url}rex/"
+                # A town's own pictures for these links (local/<slug>/rex-cards.json, made by tools/rex_cards.py): Logan's are taken in Explore
+                # at the council building (Ash, 1 December 2026: "Add nice share links with photos"). "v" is the picture's ?v=: a new picture
+                # needs a new number, or WhatsApp, Messages and Facebook go on showing the one they kept.
+                rcf = os.path.join(here, "local", slug, "rex-cards.json")
+                rcards = json.load(open(rcf, encoding="utf-8")) if os.path.exists(rcf) else {}
+                rv = rcards.get("v", 1)
+                ralt = rcards.get("main", {}).get("alt") or f"A T-rex towering over {sub}'s rooftops at sunset, a hotrod racing at it"
                 rhead = ehead.replace(f"<title>{t}</title>", f"<title>{rt}</title>", 1)
                 for prop in ("og:title", "twitter:title"):
                     rhead = rhead.replace(f'"{prop}" content="{t}"', f'"{prop}" content="{rt}"')
                 rhead = (rhead.replace(dsc, rdsc).replace(f'content="{eu}"', f'content="{ru}"').replace(f'href="{eu}"', f'href="{ru}"')
-                              .replace(f"{eu}explore-share.jpg?v=2", f"{ru}rex-share.jpg?v=1").replace(f"{t}, seen from the air", f"A T-rex towering over {sub}'s rooftops at sunset, a hotrod racing at it"))
+                              .replace(f"{eu}explore-share.jpg?v=2", f"{ru}rex-share.jpg?v={rv}").replace(f"{t}, seen from the air", html.escape(ralt, quote=True)))
                 assert "rex-share.jpg" in rhead and rt in rhead and "an-explore" in rhead, "rex page head"
                 with open(os.path.join(rx, "index.html"), "w", encoding="utf-8") as f:
                     f.write(stamped(rhead, lbody, rx) + lbody.strip() + "\n</body>\n</html>\n")
+                # More links to the same fight, each with its own picture and words (/<dir>/rex/<key>/), for posting: a small page that
+                # link previews read (they don't run scripts, so they stay on it) and that sends a person straight on to the fight
+                # (../?rex=1, keeping a ?from=). The same idea as the stories' share pages (share.py)
+                for c in rcards.get("cards", []):
+                    key = c["key"]; assert re.fullmatch(r"[a-z0-9-]{2,24}", key), key
+                    cd = os.path.join(rx, key); os.makedirs(cd, exist_ok=True); shutil.copy(os.path.join(here, "local", slug, c["image"]), rx)
+                    q = lambda x: html.escape(x or "", quote=True)
+                    cu, ci = f"{ru}{key}/", f"{ru}{c['image']}?v={c.get('v', 1)}"
+                    with open(os.path.join(cd, "index.html"), "w", encoding="utf-8") as f:
+                        f.write(f"""<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{q(c["title"])}</title>
+<meta name="description" content="{q(c["desc"])}">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{q(cu)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{q(nm)}">
+<meta property="og:title" content="{q(c["title"])}">
+<meta property="og:description" content="{q(c["desc"])}">
+<meta property="og:url" content="{q(cu)}">
+<meta property="og:image" content="{q(ci)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{q(c["alt"])}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{q(c["title"])}">
+<meta name="twitter:description" content="{q(c["desc"])}">
+<meta name="twitter:image" content="{q(ci)}">
+<meta name="theme-color" content="#0e0d16">
+<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=1">
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#0e0d16;color:#f5f3fb;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
+main{{width:100%;max-width:560px;background:#1a1826;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+img{{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#b4afc6}}
+a{{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:14px;background:#f0c140;color:#0d2f30;font-weight:800;text-decoration:none}}a:focus-visible{{outline:2px solid #fff;outline-offset:3px}}</style>
+</head>
+<body>
+<main><img src="../{q(c["image"])}?v={c.get("v", 1)}" alt="{q(c["alt"])}"><div><h1>{q(c["title"])}</h1><p>{q(c["desc"])}</p><a id="go" href="../?rex=1">Jump into the fight</a></div></main>
+<script>
+// on to the fight, keeping who invited you (?from=Ash)
+var f = new URLSearchParams(location.search).get("from"), go = "../?rex=1" + (f ? "&from=" + encodeURIComponent(f.slice(0, 16)) : "");
+document.getElementById("go").href = go; setTimeout(function () {{ location.replace(go); }}, 350);
+</script>
+</body>
+</html>
+""")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
