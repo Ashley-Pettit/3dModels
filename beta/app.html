@@ -11168,6 +11168,8 @@ const handle = async (m, post) => {
       [-38.63667345, 145.70790334],
       [-38.63668696, 145.70779998],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    if (inv) clearLatLon.push({ lat: -38.634524964, lon: 145.724561972, r: 0.16 }); // 27 Sandy Mount Avenue: retire house 388.
+    if (inv) clearLatLon.push({ lat: -38.634651081, lon: 145.724648107, r: 0.16 }); // 27 Sandy Mount Avenue: retire seeded tree 38338.
     if (inv) clearLatLon.push({ lat: -38.63284266, lon: 145.71346196, r: 0.16 }); // 8 Golders Green: clear the seeded trunk inside the roof.
     // 5 Wattle Court replaces these trees where their seeded trunks fall within the observed eaves.
     if (inv) for (const [lat, lon] of [
@@ -11514,6 +11516,7 @@ const handle = async (m, post) => {
           if (m.addParts) invSomersetPlace8(T, m, BS.B.THREE);
         }
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
+        if (inv && m.addParts) invSandyMount27(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt9(T, m, BS.B.THREE);
@@ -20120,6 +20123,55 @@ const handle = async (m, post) => {
   }
 
   // 109 Bayview Avenue: the confirmed low roof steps back in three connected sections.
+  function invSandyMount27(T, model, THREE) {
+    const [originX,originZ] = [-468,-272];
+    const walls = [[-471.401,-277.376],[-473.204,-263.113],[-469.436,-262.803],[-469.602,-260.787],[-465.764,-260.306],[-462.883,-283.051],[-470.016,-283.946],[-470.852,-277.309]];
+    const roofEaves = [[-471.765,-277.843,0.0024],[-473.676,-262.73,0.0003],[-469.889,-262.419,0.6217],[-470.054,-260.421,0.0008],[-465.4,-259.838,0.0019],[-462.413,-283.416,0.0],[-470.38,-284.415,0.0014],[-471.216,-277.777,0.1737]];
+    const roofFaces = [[[-470.45,-283.864,0.1736],[-470.38,-284.415,0.0014],[-467.211,-279.692,1.3314]],[[-467.211,-279.692,1.3314],[-470.38,-284.415,0.0014],[-462.413,-283.416,0.0]],[[-469.109,-264.627,1.3314],[-467.211,-279.692,1.3314],[-465.399,-259.848,0.005]],[[-465.399,-259.848,0.005],[-467.211,-279.692,1.3314],[-462.413,-283.416,0.0]],[[-471.757,-262.572,0.5966],[-469.109,-264.627,1.3314],[-469.889,-262.419,0.6217]],[[-470.054,-260.421,0.0008],[-469.889,-262.419,0.6217],[-465.399,-259.848,0.005]],[[-470.054,-260.421,0.0008],[-465.399,-259.848,0.005],[-465.4,-259.838,0.0019]],[[-469.109,-264.627,1.3314],[-465.399,-259.848,0.005],[-469.889,-262.419,0.6217]],[[-473.676,-262.73,0.0003],[-471.765,-277.843,0.0024],[-469.109,-264.627,1.3314]],[[-473.676,-262.73,0.0003],[-469.109,-264.627,1.3314],[-471.757,-262.572,0.5966]],[[-469.109,-264.627,1.3314],[-471.765,-277.843,0.0024],[-471.216,-277.777,0.1737]],[[-469.109,-264.627,1.3314],[-471.216,-277.777,0.1737],[-467.211,-279.692,1.3314]],[[-470.45,-283.864,0.1736],[-467.211,-279.692,1.3314],[-471.216,-277.777,0.1737]]];
+    const westEdge = 0;
+    const positions = [], colors = [];
+    const brick = new THREE.Color(0x96745d);
+    const roof = new THREE.Color(0x655853);
+    const trim = new THREE.Color(0x978171);
+    const glass = new THREE.Color(0x425151);
+    const ground = ([x,z]) => model.groundAt(x,z);
+    const eave = Math.max(...walls.map(ground)) + 2.58;
+    const local = ([x,z],y) => [x-originX,y,z-originZ];
+    const tri = (a,b,c,palette) => {
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(palette.r,palette.g,palette.b);
+    };
+    const quad = (a,b,c,d,palette) => {
+      tri(a,b,c,palette);
+      tri(a,c,d,palette);
+    };
+    walls.forEach((a,i) => {
+      const b = walls[(i+1)%walls.length];
+      quad(local(a,ground(a)-.08),local(b,ground(b)-.08),local(b,eave),local(a,eave),brick);
+    });
+    roofFaces.forEach(face => tri(...face.map(p => local(p,eave+p[2])),roof));
+    roofEaves.forEach((a,i) => {
+      const b = roofEaves[(i+1)%roofEaves.length];
+      quad(local(a,eave+a[2]-.13),local(b,eave+b[2]-.13),local(b,eave+b[2]),local(a,eave+a[2]),trim);
+      // Close the wall-to-roof gap at the conservative boundary of the cut.
+      const wa=walls[i], wb=walls[(i+1)%walls.length];
+      quad(local(wa,eave),local(wb,eave),local(wb,eave+b[2]-.09),local(wa,eave+a[2]-.09),brick);
+    });
+    const a = walls[westEdge], b = walls[westEdge+1];
+    const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+    const at = u => [a[0]+u*dx-dz*.022/length,a[1]+u*dz+dx*.022/length];
+    for (const [from,to] of [[.18,.34],[.60,.78]]) {
+      const left=at(from), right=at(to);
+      quad(local(left,eave-1.12),local(right,eave-1.12),local(right,eave-.38),local(left,eave-.38),trim);
+      const innerLeft=at(from+.012), innerRight=at(to-.012);
+      quad(local([innerLeft[0]-.004,innerLeft[1]],eave-1.055),local([innerRight[0]-.004,innerRight[1]],eave-1.055),
+           local([innerRight[0]-.004,innerRight[1]],eave-.442),local([innerLeft[0]-.004,innerLeft[1]],eave-.442),glass);
+    }
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(originX,0,originZ).elements, roughness:.91, doubleSide:true }]);
+    (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls);
+  }
+
   function invBayviewAvenue109(T, model, THREE) {
     const x0 = 765.29897328, z0 = -552.3502281, cosine = 0.99767001, sine = 0.06822424;
     const walls = [[0.48,0.48],[0.48,5.84],[-2.31,5.84],[-2.31,13.19],[3.99,13.19],[3.99,25.06],[6.53,25.06],[6.53,0.48]];
