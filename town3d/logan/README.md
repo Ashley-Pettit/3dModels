@@ -102,7 +102,7 @@ surveyed: nothing here says a particular house has solar panels.
 | `ground.webp`, `lights.webp`, `cover.png` | Ground colour, the city's lights at night, and where the bushland is |
 | `roads.bin`, `buildings.bin` | Streets and surveyed building outlines |
 | `map.json` | Suburbs, council divisions, the railway, street names, and the council precinct: its buildings, houses, trees, and the shapes of its ground |
-| `services/` | The Services layers: pipes, power lines and pipelines from open data, and the code that draws them ([notes](services/README.md)) |
+| `services/` | The Services and site check layers: pipes, power lines and pipelines, lots with their zone and overlays, easements and development applications, and the code that draws them ([notes](services/README.md)) |
 | `flood.json`, `flood-1974.png`, `flood-2017.png`, `flood-2022.png`, `flood-aep1.png`, `flood-aep2.png`, `flood-aep5.png`, `flood-creek1.png`, `flood-all1.png`, `flood-tide.png` | The floods: what they were, and each one's water levels |
 
 Nothing here is downloaded until someone opens the map (about 9 MB the first time), and nothing in `services/` until
@@ -155,6 +155,10 @@ data, and **What's here** lists the nearest pipes' size, material, age and level
 in `services/`, with its own [notes](services/README.md): where each layer comes from, what is left out and why,
 and how to update it. Nothing of it is fetched until the button is pressed.
 
+The same list holds the **site check** (2 December 2026): lot boundaries with each lot's zone and planning overlays,
+easements, and the development applications council is assessing. What's here names the lot under you, and the
+list carries a full Site report for it that can be copied. The same notes cover it.
+
 ## The floods
 
 - 2017: the Queensland Government mapped this flood from the air. Where that outline meets the terrain gives the
@@ -199,5 +203,7 @@ Map and flood data © State of Queensland, CC BY 4.0.
 Elevation © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Rainfall, design rainfall and river
 heights © Commonwealth of Australia (Bureau of Meteorology), CC BY 4.0. The Services layers: Logan City Council open
 data (water, sewer, stormwater), Geoscience Australia's National Electricity Infrastructure (CC BY 4.0) and the
-State of Queensland's petroleum pipeline licences (CC BY 4.0). The app shows these credits in Settings, under About (the map's own credit line is hidden,
+State of Queensland's petroleum pipeline licences (CC BY 4.0). The site check: Logan City Council's published
+property report and easement map layers (no licence stated on them) and its Undecided Development Applications open
+data (CC BY 3.0 AU). The app shows these credits in Settings, under About (the map's own credit line is hidden,
 as Inverloch's is).

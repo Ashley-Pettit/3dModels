@@ -3,6 +3,11 @@
 // The app (app.html, townServices) loads this file the first time the Services button is pressed, and not before: nothing here is
 // fetched or made until someone asks for it. Everything drawn is real, published data; nothing is generated or guessed.
 //
+// The site check (Ash, 2 December 2026: "Add more that you recommend") is here too: the lots with their zone and planning overlays,
+// the easements, and the development applications council is assessing, from council's published map data (site.json, l/ and da.json, made
+// by tools/services/site.py). Lots are white outlines, easements violet, applications magenta posts; What's here names the lot
+// under you (or under the cross), its zone, its overlays and any applications on it. No applicant's name is kept or shown.
+//
 // How it draws: pipes and lines are flat ribbons laid just over the ground (model.addParts), in tiles of 1024 m read as you move.
 // From higher up the ribbons are made wider (in steps), and from high over the city only the trunk mains show (overview.json).
 // Nothing here listens for touches or the mouse: it reads where you are and where you look once a frame, so the sticks are untouched.
@@ -28,6 +33,13 @@ const LOOK = {
   el: { c: "#ff9d1c", up: 0.18 }, gp: { c: "#ffd84a", up: 0.21 },
   wr: { c: "#2f8fff" }, wf: { c: "#2f8fff" }, sf: { c: "#f0483e" }, dg: { c: "#22b563" }, dw: { c: "#22b563" }, es: { c: "#ff9d1c" }, ep: { c: "#ffd08a" },
 };
+// the site check's layers: the lots (with the easements), and the development applications
+const SITE = {
+  l: { colour: "#ffffff", name: "Lots, zoning and easements", ease: "#c9a0ff", pick: "#fff36b" },
+  a: { colour: "#ff4fd8", name: "Development applications" },
+};
+// a chip for the zone in What's here (the lots themselves are drawn white): the kinds of zone, by the words in their names
+const ZONE_CHIP = [[/residential/i, "#ff9ec4"], [/centre|mixed/i, "#7fb7ff"], [/industry/i, "#b08cff"], [/recreation|environment/i, "#4fd07a"], [/rural/i, "#d9c08a"], [/emerging|priority/i, "#ffb347"]];
 const FAC_THEME = { wr: "w", wf: "w", sf: "s", dg: "d", dw: "d" };
 const FAC_NAME = { wr: "Reservoir", wf: "Water pump station", sf: "Sewage pump station", dg: "Stormwater device", dw: "Stormwater treatment" };
 // half the ribbon's width in metres, close up, from the pipe's diameter in millimetres
@@ -53,6 +65,7 @@ const LIFT = 0.7;  // metres over the ground, close up (the model draws its road
 const REACH = 5.5;  // how far out the pipes are drawn, as a multiple of your height (between its width step's `near` and `radius`)
 const KEEP = 6000;  // the longest something no longer asked for is left on the map while what replaces it is still coming (ms)
 const SPARE = 3;    // after a frame's first piece, more are laid only while the frame has spent less than this on them (ms)
+const LOTS_K = 4;   // the lots are drawn up to this width step (under about 320 m up): above it there are too many to read
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 export async function create(ctx) {
@@ -60,11 +73,14 @@ export async function create(ctx) {
   const get = async name => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(name + " " + r.status); return r.json(); };
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });  // (always the latest: it names the build the rest belong to)
   const TILE = index.tile, UNIT = 1 / index.scale;
-  const has = Object.fromEntries(TILED.map(t => [t, new Set(index.tiles[t] || [])]));
+  // (the site check's own list: if it can't be read, the pipes still work and its two layers aren't offered)
+  const site = await fetch(new URL("site.json", base), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const has = Object.fromEntries(TILED.map(t => [t, new Set(index.tiles[t] || [])])); has.l = new Set(site?.tile === TILE ? site.tiles : []);
   const fieldAt = {}; for (const [id, L] of Object.entries(index.layers)) fieldAt[id] = Object.fromEntries(L.fields.map((f, i) => [f, i]));
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0;
   const tiles = new Map();     // "w/3_-12" -> { data, want, loading, failed }: the tiles' data (what's drawn of them is in `units`)
   let overview = null, facs = null, energy = null, loadingOver = null, loadingFacs = null, loadingEnergy = null, inflight = 0, warned = false;
+  let das = null, loadingDas = null, lot = null;  // the applications; the lot What's here is on (drawn bold)
 
   // ---- shapes ----
   // a ribbon along a line: `pts` is x, z, x, z…; long runs are cut into pieces so the ribbon follows the ground
@@ -122,12 +138,12 @@ export async function create(ctx) {
   // the trunk mains, a theme's facilities, or the power and gas. `sig` says what it was made for (the width step, and for power
   // and gas close up, whereabouts): when that changes, it is made again. ----
   const units = new Map();    // key -> { parts, n, sig, k, out }: `k` is the width step it was made at, `out` when it stopped being asked for
-  const stat = { points: 0, worst: 0, made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms); how many made
+  const stat = { points: 0, worst: 0, slowest: "", made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms) and which; how many made
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, groups, k) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; u.k = k; u.out = 0; const parts = []; let n = 0;
     for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more }); n += arr.length / 3; }
     if (parts.length) { u.parts = m.addParts(parts); u.n = n; stat.points += n; } stat.made++; };
-  const CHUNK = { line: 240, point: 1200, over: 900 };
+  const CHUNK = { line: 240, point: 1200, over: 900, lot: 120, da: 120 };
   const makers = {
     // t:<theme>/<tx>_<tz>:<layer>:<slice> — some rows of one layer of one tile
     t: (key, B) => { const [, at, id, slice] = key.split(":"), rec = tiles.get(at), rows = rec.data[id], L = index.layers[id], look = LOOK[id], [tx, tz] = at.split("/")[1].split("_").map(Number), ox = tx * TILE, oz = tz * TILE, out = [], up = (LIFT + look.up) * B.k;
@@ -151,7 +167,48 @@ export async function create(ctx) {
       for (const l of energy.lines) { const hw = (l.kv >= 200 ? 1.2 : 0.8) * B.k; for (const run of near(line(l.p, 0, 0, UNIT))) { ribbon(lines, run, hw, (LIFT + LOOK.el.up) * B.k, piece);
         if (!B.far && /overhead/i.test(l.c)) wire(wires, run, hw * 0.5, l.kv >= 200 ? 32 : 24, piece); } }
       return [[LOOK.el.c, lines], [LOOK.el.c, wires, { doubleSide: true }]]; },
+    // p:l/<tx>_<tz>:<chunk> — the outlines of some of a tile's lots (neighbours share a side: it is laid once)
+    p: (key, B) => { const [, at, ci] = key.split(":"), G = tiles.get(at).geo, c = G.chunks[ci], out = [], seen = new Set(), hw = 0.16 * B.k, up = (LIFT - 0.06) * B.k;
+      for (let i = c.i, end = Math.min(G.lots.length, c.i + CHUNK.lot); i < end; i++) for (const r of G.lots[i].rings) sides(out, r, hw, up, B.piece, seen);
+      return [[SITE.l.colour, out]]; },
+    // q:l/<tx>_<tz> — a tile's easements, and the stretches in it of lots bigger than a tile
+    q: (key, B) => { const [, at] = key.split(":"), G = tiles.get(at).geo, lots = [], ease = [];
+      for (const pts of G.out) ribbon(lots, pts, 0.16 * B.k, (LIFT - 0.06) * B.k, B.piece);
+      for (const e of G.ease) if (e.home) for (const r of e.rings) ribbon(ease, [...r, r[0], r[1]], 0.13 * B.k, (LIFT - 0.03) * B.k, B.piece);
+      return [[SITE.l.colour, lots], [SITE.l.ease, ease]]; },
+    // x:lot — the lot What's here is on, bold
+    x: (key, B) => { const out = []; if (lot) for (const r of lot.L.rings) ribbon(out, [...r, r[0], r[1]], 0.42 * B.k, (LIFT + 0.3) * B.k, B.piece); return [[SITE.l.pick, out]]; },
+    // a:<slice> — some of the development applications, as posts you can find from a distance
+    a: (key, B) => { const [, slice] = key.split(":"), out = [], s = Math.sqrt(Math.max(1, Math.min(B.k, 24))); for (const q of das.slice(slice * CHUNK.da, (+slice + 1) * CHUNK.da)) post(out, q.x, q.z, 0.5 * s, 7 * s);
+      return [[SITE.a.colour, out, { doubleSide: true }]]; },
   };
+
+  // ---- the lots ----
+  // an outline's sides as ribbons, each side once (`seen`: the sides already laid in this piece, by their two ends)
+  const sides = (out, r, hw, up, piece, seen) => { const n = r.length >> 1;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, ax = r[i * 2], az = r[i * 2 + 1], bx = r[j * 2], bz = r[j * 2 + 1];
+      const a = Math.round(ax * 10) + "," + Math.round(az * 10), b = Math.round(bx * 10) + "," + Math.round(bz * 10), k = a < b ? a + "|" + b : b + "|" + a;
+      if (seen.has(k)) continue; seen.add(k); ribbon(out, [ax, az, bx, bz], hw, up, piece); } };
+  // a lots tile, read once: each lot's outlines in metres with the box around them, and the lots in chunks to draw
+  const shape = (row, from, ox, oz) => { const rings = row.slice(from).map(flat => line(flat, ox, oz, UNIT)); let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const r of rings) for (let i = 0; i < r.length; i += 2) { if (r[i] < x0) x0 = r[i]; if (r[i] > x1) x1 = r[i]; if (r[i + 1] < z0) z0 = r[i + 1]; if (r[i + 1] > z1) z1 = r[i + 1]; }
+    return { row, rings, x0, z0, x1, z1 }; };
+  const prep = (rec, key) => { if (rec.geo) return rec.geo; const [tx, tz] = key.split("/")[1].split("_").map(Number), ox = tx * TILE, oz = tz * TILE, d = rec.data;
+    const lots = (d.lots || []).map(r => shape(r, 5, ox, oz)), vis = (d.vis || []).map(r => shape(r, 5, ox, oz)), ease = (d.ease || []).map(r => ({ ...shape(r, 3, ox, oz), home: r[2] })), chunks = [];
+    for (let i = 0; i < lots.length; i += CHUNK.lot) { const c = { i, x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity };
+      for (let j = i; j < Math.min(lots.length, i + CHUNK.lot); j++) { const L = lots[j]; c.x0 = Math.min(c.x0, L.x0); c.z0 = Math.min(c.z0, L.z0); c.x1 = Math.max(c.x1, L.x1); c.z1 = Math.max(c.z1, L.z1); } chunks.push(c); }
+    return rec.geo = { lots, vis, ease, chunks, out: (d.out || []).map(flat => line(flat, ox, oz, UNIT)) }; };
+  const inRings = (x, z, rings) => { let hit = false;  // (even-odd: a hole in a lot is out of it)
+    for (const r of rings) for (let i = 0, n = r.length >> 1, j = n - 1; i < n; j = i++) { const xi = r[i * 2], zi = r[i * 2 + 1], xj = r[j * 2], zj = r[j * 2 + 1];
+      if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) hit = !hit; }
+    return hit; };
+  const lotsOn = B => !!site && on.has("l") && !B.far && B.k <= LOTS_K;
+  // the lot a spot is in (the smallest, where one sits inside another), and the easements over it. `wait`: its tile is still coming
+  const lotAt = (x, z) => { const at = Math.floor(x / TILE) + "_" + Math.floor(z / TILE), key = "l/" + at, rec = tiles.get(key);
+    if (!rec?.data) return { wait: has.l.has(at) }; const G = prep(rec, key); let best = null;
+    for (const set of [G.lots, G.vis]) for (let i = 0; i < set.length; i++) { const L = set[i]; if (x < L.x0 || x > L.x1 || z < L.z0 || z > L.z1 || !inRings(x, z, L.rings)) continue;
+      const size = L.row[2] || (L.x1 - L.x0) * (L.z1 - L.z0); if (!best || size < best.size) best = { L, size, data: rec.data, id: L.row[0] + "/" + rec.data.plans[L.row[1]] + "/" + Math.round(L.x0) + "/" + Math.round(L.z0) }; }
+    return { lot: best, ease: G.ease.filter(e => x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1 && inRings(x, z, e.rings)) }; };
 
   // ---- where you are, and what that asks for ----
   const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
@@ -176,39 +233,47 @@ export async function create(ctx) {
     if (now - stamp > 180) { stamp = now; const want = [], asked = [];
       // which tiles: those within reach of where you are (or look), nearest first
       if (!B.far) { const R0 = Math.max(B.near, Math.min(B.radius, V.h * REACH)), R = touch ? Math.min(R0, 1000) : R0, a = Math.floor((V.fx - R) / TILE), b = Math.floor((V.fx + R) / TILE), c = Math.floor((V.fz - R) / TILE), d = Math.floor((V.fz + R) / TILE);
-        for (const t of TILED) if (on.has(t)) for (let tx = a; tx <= b; tx++) for (let tz = c; tz <= d; tz++) { const at = tx + "_" + tz;
+        for (const t of [...TILED.filter(t => on.has(t)), ...(lotsOn(B) ? ["l"] : [])]) for (let tx = a; tx <= b; tx++) for (let tz = c; tz <= d; tz++) { const at = tx + "_" + tz;
           if (!has[t].has(at)) continue; const nx = Math.max(tx * TILE, Math.min(V.fx, (tx + 1) * TILE)), nz = Math.max(tz * TILE, Math.min(V.fz, (tz + 1) * TILE)), far = Math.hypot(nx - V.fx, nz - V.fz);
-          if (far <= R) want.push([far, t + "/" + at]); } }
+          if (far <= R) want.push([far, t + "/" + at, R]); } }
       want.sort((p, q) => p[0] - q[0]); const wantSet = new Set(want.map(w => w[1])); let coming = false;
       for (const [key, rec] of tiles) { rec.want = wantSet.has(key); if (rec.want) continue;  // its data is kept while you're near, for coming back
         const [tx, tz] = key.split("/")[1].split("_").map(Number); if (!on.has(key[0]) || Math.hypot((tx + 0.5) * TILE - V.fx, (tz + 0.5) * TILE - V.fz) > 4 * TILE) tiles.delete(key); }
-      for (const [far, key] of want) { let rec = tiles.get(key); if (!rec) tiles.set(key, rec = { want: true });
+      for (const [far, key, R] of want) { let rec = tiles.get(key); if (!rec) tiles.set(key, rec = { want: true });
         if (!rec.data && !rec.loading && inflight < 3 && !(rec.failed && now - rec.failed < 8000)) loadTile(key, rec);
         if (!rec.data) { if (!rec.failed) coming = true; continue; }
+        if (key[0] === "l") { const G = prep(rec, key);  // the lots: only the chunks of them within reach
+          G.chunks.forEach((c, i) => { const d = Math.hypot(Math.max(c.x0, Math.min(V.fx, c.x1)) - V.fx, Math.max(c.z0, Math.min(V.fz, c.z1)) - V.fz); if (d <= R) asked.push([d, `p:${key}:${i}`, B.k]); });
+          if (G.ease.length || G.out.length) asked.push([far, `q:${key}`, B.k]); continue; }
         for (const [id, rows] of Object.entries(rec.data)) { const L = index.layers[id]; if (!L || !LOOK[id]) continue;
           const n = L.kind === "line" ? slices(rows.length, CHUNK.line) : slices(rows.length / (2 + L.fields.length), CHUNK.point); for (let i = 0; i < n; i++) asked.push([far, `t:${key}:${id}:${i}`, B.k]); } }
-      const piped = [...on].some(t => t !== "e");
+      const piped = TILED.some(t => on.has(t));
       if (piped && !facs && !loadingFacs) loadingFacs = get("facilities.json?v=" + index.built).then(d => { facs = d.fac; }, fail).finally(() => { loadingFacs = null; });
       if (piped && B.far && !overview && !loadingOver) loadingOver = get("overview.json?v=" + index.built).then(d => { overview = d; }, fail).finally(() => { loadingOver = null; });
       if (on.has("e") && !energy && !loadingEnergy) loadingEnergy = get("energy.json?v=" + index.built).then(d => { energy = d; }, fail).finally(() => { loadingEnergy = null; });
       for (const t of TILED) if (on.has(t)) { if (facs) asked.push([200, "f:" + t, B.k]);
         if (B.far && overview) for (const [id, rows] of Object.entries(overview.lines)) if (index.layers[id].theme === t) for (let i = 0, n = slices(rows.length, CHUNK.over); i < n; i++) asked.push([0, `o:${id}:${i}`, B.k]); }
       if (energy && on.has("e")) { const where = B.far ? "" : `:${Math.round(V.fx / 1000)}:${Math.round(V.fz / 1000)}`; asked.push([250, "e:lines", B.k + where], [250, "e:pipes", B.k + where], [260, "e:posts", B.k]); }
+      if (site && on.has("a") && !das && !loadingDas) loadingDas = get("da.json?v=" + site.built).then(d => { das = d.da; }, fail).finally(() => { loadingDas = null; });
+      if (das && on.has("a")) for (let i = 0, n = slices(das.length, CHUNK.da); i < n; i++) asked.push([150, "a:" + i, B.k]);
+      if (lot && lotsOn(B)) asked.push([-1, "x:lot", lot.id + ":" + B.k]);
       asked.sort((p, q) => p[0] - q[0]); wanted = new Map(asked.map(q => [q[1], q[2]]));
       // What's no longer asked for stays on the map until what replaces it is there (or `KEEP` is up), so a zoom never empties the
       // view. Not what's far too wide for where you now are (the city-wide ribbons, seen from close), nor a layer just turned off.
-      let more = coming || !!loadingOver || (B.far && piped && !overview); if (!more) for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { more = true; break; }
+      let more = coming || !!loadingOver || !!loadingDas || (B.far && piped && !overview); if (!more) for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { more = true; break; }
       for (const [key, u] of units) { if (wanted.has(key)) { u.out = 0; continue; } u.out ||= now;
         if (flush || !more || now - u.out > KEEP || u.k > B.k * 5 || stat.points > 800000) { drop(u); units.delete(key); } }
       flush = false; busySince = more ? busySince || now : 0; busy.hidden = info || !busySince || now - busySince < 700; }
     // lay what's asked for and isn't there yet, nearest first. One piece a frame, and more in the same frame only while they come
     // cheap (and never more than one while a thumb is down on a phone): never a long stall.
     const spare = touch && held() ? 0 : SPARE; let spent = 0;
-    for (const [key, sig] of wanted) { if (units.get(key)?.sig === sig) continue; if (key[0] === "t" && !tiles.get(key.split(":")[1])?.data) continue;
-      const t0 = performance.now(); put(key, sig, makers[key[0]](key, B, V), B.k); const took = performance.now() - t0; stat.worst = Math.max(stat.worst, took); spent += took; if (spent >= spare) break; }
+    for (const [key, sig] of wanted) { if (units.get(key)?.sig === sig) continue;
+      if (key[0] === "t" && !tiles.get(key.split(":")[1])?.data) continue; if ((key[0] === "p" || key[0] === "q") && !tiles.get(key.split(":")[1])?.geo) continue;
+      const t0 = performance.now(); put(key, sig, makers[key[0]](key, B, V), B.k); const took = performance.now() - t0; if (took > stat.worst) { stat.worst = took; stat.slowest = key; } spent += took; if (spent >= spare) break; }
     if (info && now - lastInfo > 500) { lastInfo = now; describe(V); }
+    if (!list.hidden !== wasOpen) { wasOpen = !list.hidden; if (wasOpen) fill(); }  // (the list has just been opened: the report as it now stands)
   };
-  const clear = () => { for (const u of units.values()) drop(u); units.clear(); tiles.clear(); wanted = new Map(); busySince = 0; busy.hidden = true; };
+  const clear = () => { for (const u of units.values()) drop(u); units.clear(); tiles.clear(); wanted = new Map(); lot = null; busySince = 0; busy.hidden = true; };
 
   // ---- What's here: the nearest of each kind to where you stand, or to the middle of the screen when flying ----
   const words = (id, f, row) => { const L = index.layers[id], i = fieldAt[id][f]; if (i == null) return ""; const v = row[i]; return L.look[f] ? L.look[f][v] || "" : v; };
@@ -251,8 +316,50 @@ export async function create(ctx) {
   const along = (flat, x, z) => { const p = line(flat, 0, 0, UNIT); let best = Infinity;
     for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2)); best = Math.min(best, Math.hypot(x - p[i] - ux * k, z - p[i + 1] - uz * k)); }
     return best; };
-  const describe = V => { const far = !band || band.far, reach = V.foot ? 40 : Math.max(40, Math.min(250, V.h * 0.35)), best = far ? {} : nearest(V, reach), pipes = [], more = [], others = [], points = [];
-    const item = (into, theme, text, d) => into.push([d, `<li><i style="background:${THEME[theme].colour}"></i><span>${esc(text.replace(/^./, c => c.toUpperCase()))}</span><b>${esc(dist(d))}</b></li>`]);
+  // ---- What's here, the site check: the lot under you, its zone and overlays, the easements over the spot, the applications near.
+  // The card on the map is kept short (it has the middle of the view under it on a phone); the whole of it is the Site report in
+  // the list, which can be copied. `rep` is that report as it is put together: ["h", heading], ["p", line] or ["a", line, link]. ----
+  const clamp = n => ` style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${n};overflow:hidden"`;
+  const li = (colour, text, right, lines) => `<li><i${colour ? ` style="background:${colour}"` : ""}></i><span${lines ? clamp(lines) : ""}>${esc(text)}</span><b>${esc(right || "")}</b></li>`;
+  const hd = t => `<p class="bs-svc-h">${esc(t)}</p>`;
+  const area = m2 => !m2 ? "" : m2 >= 10000 ? (m2 / 10000).toLocaleString("en-AU", { maximumFractionDigits: 2 }) + " ha" : m2.toLocaleString("en-AU") + " m²";
+  const lotName = (no, plan) => (/^(Pt|Bal) /.test(no) ? no : "Lot " + no) + (plan ? " " + plan : "");
+  const cut = (t, n) => t.length > n ? t.slice(0, n - 2).trimEnd() + "…" : t;
+  const pick = found => { if ((found?.id || "") !== (lot?.id || "")) { lot = found; stamp = 0; } };
+  const lotHtml = (V, rep) => { const B = band;
+    if (!B || !lotsOn(B)) { pick(null); return hd("Fly lower to see the lots here."); }
+    const hit = lotAt(V.fx, V.fz); if (!hit.lot && hit.wait) return hd("Loading the lots…");
+    const over = hit.ease || [], ease = over.slice(0, 1).map(e => li(SITE.l.ease, "Easement " + e.row[0] + (over.length > 1 ? ` (and ${over.length - 1} more)` : ""), area(e.row[1]))).join("");
+    const easeRep = () => { if (over.length) { rep.push(["h", "Easements over this spot"]); for (const e of over) rep.push(["p", "Easement " + e.row[0] + (e.row[1] ? ", " + area(e.row[1]) : "")]); } };
+    if (!hit.lot) { pick(null); const none = `No lot ${V.foot ? "where you are" : V.aimed ? "under the +" : "below you"}: a road, a waterway, or outside council's data.`; rep.push(["h", "Site report"], ["p", none]); easeRep();
+      return hd(none) + (ease ? `<ul>${ease}</ul>` : ""); }
+    pick(hit.lot); const { L, data } = hit.lot, [no, plan, m2, combo, adr] = L.row, [div, zi, ...flags] = data.combos[combo], [zone, prec, lp, lpp] = site.zonings[zi];
+    const adrs = []; for (let i = 1; i + 2 < adr.length; i += 3) adrs.push([adr[i], data.streets[adr[i + 1]]].filter(Boolean).join(" ") + (site.suburbs[adr[i + 2]] ? ", " + site.suburbs[adr[i + 2]] : ""));
+    const extra = adr[0] - adrs.length, zname = site.zones[zone], chip = (ZONE_CHIP.find(([re]) => re.test(zname)) || [0, "#cfd3dc"])[1], name = lotName(no, data.plans[plan]);
+    const zoning = zname + (site.precincts[prec] ? ` (${site.precincts[prec]})` : "") + (site.localPlans[lp] ? `, ${site.localPlans[lp]} local plan` + (site.localPrecincts[lpp] ? ` (${site.localPrecincts[lpp]})` : "") : "");
+    const of = k => flags.map(i => site.overlays[i]).filter(o => o && o.k === k), om = of("om"), lgip = of("lgip"), all = [...om, ...lgip];
+    rep.push(["h", "Site report: " + name]); if (adrs.length) rep.push(["p", `Address${adr[0] > 1 ? "es" : ""}: ${adrs.join("; ")}${extra > 0 ? ` (and ${extra} more)` : ""}`]);
+    if (m2) rep.push(["p", "Area: " + area(m2)]); rep.push(["p", "Zone: " + zoning]); if (div) rep.push(["p", "Council division: " + div]);
+    rep.push(["h", `Planning scheme overlays (${om.length})`]); for (const o of om) rep.push(["p", (o.code ? o.code + " " : "") + o.name]); if (!om.length) rep.push(["p", "None recorded"]);
+    if (lgip.length) { rep.push(["h", `Local Government Infrastructure Plan (${lgip.length})`]); for (const o of lgip) rep.push(["p", (o.code ? o.code + " " : "") + o.name]); }
+    easeRep();
+    return hd((V.foot ? "The lot you are on" : V.aimed ? "The lot under the +" : "The lot below you") + " (full report in the list)") + "<ul>"
+      + li(SITE.l.colour, [name, adrs[0] ? adrs[0] + (adr[0] > 1 ? ` (and ${adr[0] - 1} more)` : "") : ""].filter(Boolean).join(", "), area(m2))
+      + li(chip, "Zone: " + zoning, div ? "Division " + div : "")
+      + li("", !all.length ? "No overlays recorded" : touch ? `${om.length} overlay${om.length === 1 ? "" : "s"}${lgip.length ? ` + ${lgip.length} infrastructure` : ""}: see the report`  // (a phone: one line)
+        : `${om.length} overlay${om.length === 1 ? "" : "s"}${lgip.length ? ` and ${lgip.length} infrastructure plan item${lgip.length === 1 ? "" : "s"}` : ""}: ${all.map(o => o.name).join("; ")}`, "", touch ? 1 : 2) + ease + "</ul>"; };
+  const daHtml = (V, reach, rep) => { if (!das) return hd("Loading the applications…");
+    const R = Math.max(reach, 80), mine = lot ? lotName(lot.L.row[0], lot.data.plans[lot.L.row[1]]) : "", near = [];
+    for (const q of das) { const d = Math.hypot(q.x - V.fx, q.z - V.fz), here = !!mine && q.lp.includes(mine); if (here || d <= R) near.push([here ? -1 : d, q]); }
+    near.sort((a, b) => a[0] - b[0]); const far = d => d < 0 ? "this lot" : dist(d);
+    rep.push(["h", `Applications council is assessing (${near.length} on this lot or within ${Math.round(R)} m)`]);
+    for (const [d, q] of near.slice(0, 8)) rep.push(["a", `${q.n} ${q.t}: ${q.d}. Status: ${q.s}.${q.l ? " Lodged " + date(q.l) + "." : ""}${q.due ? " Decision due " + date(q.due) + "." : ""}${q.a ? " At " + q.a + "." : ""} (${far(d)})`, q.u]);
+    if (!near.length) rep.push(["p", "None"]);
+    const rows = near.slice(0, touch ? 1 : 2).map(([d, q]) => li(SITE.a.colour, `${q.n} ${q.t} (${low(q.s)}): ${cut(q.d, 90)}`, far(d), 2));
+    return hd(rows.length ? `Applications council is assessing${near.length > rows.length ? ` (${rows.length} of ${near.length} here)` : ""}` : `No application being assessed within ${Math.round(R)} m.`) + (rows.length ? `<ul>${rows.join("")}</ul>` : ""); };
+
+  const describe = V => { const far = !band || band.far, reach = V.foot ? 40 : Math.max(40, Math.min(250, V.h * 0.35)), best = far ? {} : nearest(V, reach), pipes = [], more = [], others = [], points = [], rep = [];
+    const item = (into, theme, text, d) => { const t = text.replace(/^./, c => c.toUpperCase()); into.push([d, `<li><i style="background:${THEME[theme].colour}"></i><span>${esc(t)}</span><b>${esc(dist(d))}</b></li>`, t]); };
     for (const id of Object.keys(say)) (best[id] || []).forEach((b, i) => { const L = index.layers[id];
       item(L.kind !== "line" ? points : i ? more : pipes, L.theme, say[id](f => words(id, f, b.row), m.groundAt(b.x, b.z)).filter(Boolean).join(", "), b.d); });
     if (facs) for (const f of facs) { const t = FAC_THEME[f.k]; if (!on.has(t)) continue; const d = Math.hypot(f.x - V.fx, f.z - V.fz); if (d <= Math.max(reach, 120)) item(others, t, [f.n || FAC_NAME[f.k], ...f.d].join(", "), d); }
@@ -263,27 +370,47 @@ export async function create(ctx) {
       for (const q of energy.subs) { const d = Math.hypot(q.x - V.fx, q.z - V.fz); if (d <= Math.max(R, 300)) item(others, "e", `${q.n} substation, ${q.kv} kV`, d); }
       for (const q of energy.plants) { const d = Math.hypot(q.x - V.fx, q.z - V.fz); if (d <= Math.max(R, 300)) item(others, "e", `${q.n} power station${q.fuel ? ", " + q.fuel.toLowerCase() : ""}${q.mw ? ", " + q.mw + " MW" : ""}${/operational/i.test(q.s) ? "" : ", " + q.s.toLowerCase()}`, d); } }
     // the pipes first (the nearest of each kind, then a second where there is one), then what else is close, then the fittings, nearest first
-    const byDistance = (a, b) => a[0] - b[0], rows = [...pipes, ...more.sort(byDistance), ...others.sort(byDistance), ...points.sort(byDistance)].slice(0, touch ? 4 : 8).map(r => r[1]);
+    const sited = !!site && (on.has("l") || on.has("a")), piped = TILED.some(t => on.has(t)) || on.has("e");
+    const byDistance = (a, b) => a[0] - b[0], found = [...pipes, ...more.sort(byDistance), ...others.sort(byDistance), ...points.sort(byDistance)];
+    const rows = found.slice(0, touch ? (sited ? 0 : 4) : (sited ? 3 : 8)).map(r => r[1]);  // (with the site check on, on a phone: in the report, not the card)
     const where = V.foot ? "you" : V.aimed ? "the +" : "the ground below you";
-    const none = far && on.size && !rows.length ? "Fly lower to read the pipes here." : [...tiles.values()].some(r => r.want && !r.data) ? "Loading…" : `Nothing recorded within ${Math.round(reach)} m of ${where}.`;
-    const html = rows.length ? `<p class="bs-svc-h">Nearest to ${esc(where)}${far ? " (fly lower for the pipes)" : ""}</p><ul>${rows.join("")}</ul>` : `<p class="bs-svc-h">${esc(none)}</p>`;
+    const none = far && on.size && !found.length ? "Fly lower to read the pipes here." : [...tiles.values()].some(r => r.want && !r.data) ? "Loading…" : `Nothing recorded within ${Math.round(reach)} m of ${where}.`;
+    const html = (site && on.has("l") ? lotHtml(V, rep) : "") + (site && on.has("a") ? daHtml(V, reach, rep) : "")
+      + (!piped ? "" : rows.length ? hd(`${sited ? "Services nearest" : "Nearest"} to ${where}${far ? " (fly lower for the pipes)" : ""}`) + `<ul>${rows.join("")}</ul>` : sited && touch && found.length ? "" : hd(none));
+    if (piped) { rep.push(["h", `Services nearest to ${where}`]); for (const r of found.slice(0, 12)) rep.push(["p", `${r[2]} (${dist(r[0])})`]); if (!found.length) rep.push(["p", none]); }
     if (html !== describe.last) { describe.last = html; card.querySelector("[data-svc-here]").innerHTML = html; }
+    report = sited ? rep : []; if (!list.hidden) fill();
     cross.hidden = !(info && !V.foot && V.aimed); };
 
   // ---- the list, and the card under the top buttons ----
+  let report = [], filled = "", wasOpen = false;  // the Site report's lines; what the list is showing of it
+  const dates = () => `Sources: Logan City Council's published map data (property report as at ${date(site.asAt.lots)}, easements as at ${date(site.asAt.ease)}, applications as at ${date(site.asAt.da)}${index.themes.filter(t => on.has(t.id) && t.id !== "e").map(t => `, ${t.name.toLowerCase()} as at ${date(t.asAt)}`).join("")}).${on.has("e") ? " Power and gas: Geoscience Australia and the Queensland Government." : ""} A guide only, not endorsed by Logan City Council. Never dig or design from it.`;
+  const fill = () => { const box = list.querySelector("[data-svc-report]"); if (!box) return;
+    const html = !report.length ? "" : report.map(r => r[0] === "h" ? `<p class="bs-town-group">${esc(r[1])}</p>` : `<p>${esc(r[1])}${r[0] === "a" && r[2] ? ` <a href="${esc(r[2])}" target="_blank" rel="noopener">Open on council's site</a>` : ""}</p>`).join("")
+      + `<p>${esc(dates())}</p><button type="button" data-svc-copy>Copy this report</button>`;
+    if (html !== filled) { filled = html; box.innerHTML = html; } };
+  const copy = () => { const text = report.map(r => r[0] === "h" ? "\n" + r[1] : "- " + r[1] + (r[0] === "a" && r[2] ? " " + r[2] : "")).join("\n").trim() + "\n\n" + dates();
+    const done = ok => toast(ok ? "Site report copied." : "The report couldn't be copied.");
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); } };
   const date = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
   const cross = document.createElement("i"); cross.className = "bs-svc-x"; cross.hidden = true; cross.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(cross);
   // a line in the card while the layers for where you now are are still coming (when What's here is on, it says so itself)
   const busy = document.createElement("p"); busy.className = "bs-svc-h"; busy.hidden = true; busy.textContent = "Loading the layers here…"; card.insertBefore(busy, card.firstChild);
   const draw = () => { list.innerHTML = index.themes.map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
+      + (!site ? "" : `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
+        + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`)
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>${site ? "The lot, and the nearest pipes, where you stand or look" : "The nearest pipes to where you stand or look: size, material, age and levels"}</small></button>`
+      + `<div data-svc-report></div>`
       + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by Logan City Council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
-      + `<p>Street power lines and telecommunications aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`; };
+      + `<p>Street power lines and telecommunications aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`
+      + (!site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`);
+    filled = ""; fill(); };
   const showCard = () => { card.hidden = !on.size; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
     ctx.btn.setAttribute("aria-pressed", String(on.size > 0)); };
-  list.onclick = e => { const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
+  list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "here") { info = !info; if (info && !on.size) for (const t of TILED) on.add(t); }
-    else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else on.add(id);
+    else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else { on.add(id); if (id === "l" || id === "a") info = true; }  // (the site check is read in What's here)
+    if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   draw(); showCard();
 
@@ -293,6 +420,6 @@ export async function create(ctx) {
     swapped: () => { for (const u of units.values()) u.sig = null; },
     active: () => on.size > 0,
     dispose: () => { dead = true; clear(); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
-    state: () => ({ on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, ...stat, worst: Math.round(stat.worst) }),
+    state: () => ({ on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, lot: lot?.id || "", ...stat, worst: Math.round(stat.worst) }),
   };
 }

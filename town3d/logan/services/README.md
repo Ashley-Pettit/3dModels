@@ -1,8 +1,12 @@
-# Logan's Services layers
+# Logan's Services and site check layers
 
 What is under and over the city, laid over the Logan 3D model from published open data: water, sewer and stormwater
 drainage, the transmission lines and substations, and the petroleum pipeline licences. Ash asked for it on
 1 December 2026: "I want you to include all the things developers would want like pipes, electricity etc".
+
+On 2 December 2026 he asked for more of what was recommended ("Add more that you recommend"), so the same list now
+holds a **site check**: lot boundaries with each lot's zone and planning overlays, easements, and the development
+applications council is assessing. See [The site check](#the-site-check) below.
 
 Everything here is real, published data moved into the model's coordinates. Nothing is generated, guessed or filled
 in, unlike the model's parked cars and street lights. Where a source leaves something blank, or holds a placeholder,
@@ -46,6 +50,35 @@ view sat empty of pipes for about 160 frames.
 flying: size, material, the year laid, and a sewer's invert levels. It gives the nearest of each kind, a second
 where two different pipes are close (a trunk main beside a street main), then anything else nearby.
 
+## The site check
+
+Two more layers in the same list, read through What's here:
+
+| Layer | What is in it | Source, and its date |
+| --- | --- | --- |
+| Lots, zoning and easements (white; easements violet) | 147,024 lots (from 167,182 records: the source repeats a lot for each of its addresses), each with its lot and plan, up to two addresses, area, zone, precinct, local plan, council division and which of 85 overlays apply. 19,211 easements with their plan and area | Logan City Council, Property Report (LPS2015 v9.2), as at 3 September 2026, and Easements, as at 1 December 2026 |
+| Development applications (magenta posts) | The 1,022 applications council is assessing that have a place on the map (38 have none, or sit outside it): number, type, description, status, assessment category, lodged and decision-due dates, address, lot and plan, and the link to council's own page for it | Logan City Council open data, Undecided Development Applications, as at 30 November 2026 |
+
+- **The overlays** are council's own flags on each lot: 64 Logan Planning Scheme 2015 overlay map items (flood risk
+  areas, bushfire hazard, landslide, acid sulphate soils, vegetation and biodiversity, waterways and wetlands,
+  heritage, powerline and pipeline corridors, airport surfaces, transport noise, and so on), 19 Local Government
+  Infrastructure Plan items (existing and proposed trunk water, sewer, stormwater, roads, parks and community
+  facilities) and the two notes council keeps about linear environmental features. Their names are council's own
+  words, with the "OM - 05.04 - " prefix moved to the front as a code.
+- **What's here** names the lot under you (or under the cross when flying), drawn bold in yellow: lot and plan,
+  address, area, zone and division, how many overlays, any easement over the spot, and the applications on the lot
+  or close by. It is kept short because the middle of the view sits under it on a phone.
+- **The Site report**, in the list under What's here, is the whole of it: every overlay by name and code, every
+  easement over the spot, up to eight applications each with a link to council's page, the nearest services, and
+  the dates of the data. **Copy this report** puts it on the clipboard as plain text.
+- **No applicant's name is kept or shown.** The source has one. `tools/services/fetch.py` never asks for that
+  field, so it is not in the downloaded data either.
+- Lots are drawn up to about 320 m above the ground. Higher than that there are too many to read, and the card
+  says to fly lower. Applications show from any height.
+- Checked against council's live service on 2 December 2026: 36 lots picked at random matched exactly (lot and plan,
+  area, zone, precinct, division and every overlay flag), and so did three spots read in the app (a house lot in
+  Logan Central, a centre lot with an application on it, and a 2 ha lot under an easement).
+
 ## What is left out, and why
 
 - **Street-level power lines.** Energex publishes its poles, pillars, low voltage, 11 kV and 33 kV network, but under
@@ -62,8 +95,12 @@ where two different pipes are close (a trunk main beside a street main), then an
   level is shown only when it also sits within reach of the model's ground at that spot (no more than 4 m above it
   or 40 m below).
 - **Removed and retired sewers** (1,041 gravity, 311 rising). Only existing and newly constructed ones are kept.
-- **Lot boundaries, zoning, easements and development applications.** Council publishes all four as open data.
-  They are not in this first version.
+- **Decided development applications** (about 30,000). Only those council is still assessing are here.
+- **Zoning as coloured areas.** The zone is given in words for the lot under you, with a coloured chip. The lots
+  themselves are white outlines, so they read over the map and under the pipes.
+- **A lot's third and later addresses.** A lot with many (a unit block has one for each unit) keeps its first two
+  and a count of the rest.
+- **Lots outside the model's box**, and the 38 applications with no place given.
 
 ## Licences
 
@@ -72,11 +109,14 @@ where two different pipes are close (a trunk main beside a street main), then an
   portal (council's own page on water and sewerage development sends people there to download them) but do not
   state a licence on the items themselves. Worth confirming with Logan Water's asset team before this is opened
   to everyone.
+- The site check: Undecided Development Applications states Creative Commons Attribution 3.0 Australia. Property
+  Report (LPS2015 v9.2) and Easements are public map layers of council's with **no licence stated** on them, and they
+  are not tagged as open data. Confirm with council (Ash can, from the inside) before this is opened to everyone.
 - Geoscience Australia, National Electricity Infrastructure: © Commonwealth of Australia (Geoscience Australia),
   Creative Commons Attribution 4.0.
 - Petroleum pipeline licences: © State of Queensland, Creative Commons Attribution 4.0.
 
-The app credits all three in Settings, under About.
+The app credits all of them in Settings, under About.
 
 ## Who can see it
 
@@ -93,10 +133,21 @@ Ash only, for now, the same as Logan's floods: the button is hidden unless the p
 | `overview.json` | The trunk mains, thinned, for the view from high up. Read only from 900 m up |
 | `facilities.json` | Reservoirs, pump stations and stormwater devices |
 | `energy.json` | Transmission lines, substations, power stations and pipeline licences |
+| `site.json` | The site check's look-up lists (zones, precincts, local plans, overlays, suburbs), which lot tiles exist, the dates. Read when the Services button is first pressed |
+| `l/` | Lots and easements in the same 1024 m tiles. 1,032 files, 19 MB |
+| `da.json` | The development applications. Read when that layer is turned on |
 
 A tile holds each layer's rows. A line's row is its fields, then its points as whole decimetres from the tile's
 corner: the first point, then steps from one to the next. A point layer is one flat list: x, z, then its fields.
 Words (materials, uses, owners) are numbers into the look-up lists in `index.json`; 0 is "not recorded".
+
+A lots tile (`l/TX_TZ.json`) holds `lots` (the lots whose middle is in the tile, in an order that keeps neighbours
+together), `vis` (copies of lots that only reach into it, or are bigger than a tile, kept to answer "which lot is
+this?"), `out` (the stretch in this tile of the outline of each lot bigger than a tile, to draw), `ease` (easements)
+and three look-up lists of its own: `plans`, `streets` and `combos`. A lot's row is its lot number, plan, area in
+square metres, combo, addresses (how many, then number, street and suburb for the first two) and then its outlines
+as whole decimetres from the tile's corner. A combo is the council division, the zoning (a number into `zonings` in
+`site.json`) and the overlays that apply (numbers into `overlays` there).
 
 ## How the app uses it
 
@@ -105,8 +156,11 @@ Explore opens exactly as it did and nothing here is fetched until someone asks.
 
 - It draws with `model.addParts`, as the GPS line does, 0.7 m over the ground. The model draws its roads and
   driveways a little over the terrain: at 0.3 m the ribbons were hidden under the driveways.
-- It makes one small piece a frame (350 pipes, 1,200 fittings or 900 trunk mains at most), so nothing stalls. The
-  slowest piece took 17 ms in testing on a software renderer.
+- It makes small pieces (240 pipes, 1,200 fittings, 900 trunk mains, 120 lots or 120 applications at most): one a
+  frame, and more in the same frame only while they come cheap, and never more than one while a thumb is down on a
+  phone. So nothing stalls. The slowest piece took 14 ms in testing on a software renderer.
+- A lot is found by its tile, then its box, then a point-in-outline test, twice a second while What's here is on.
+  Only the chunks of lots within reach of where you are (or look) are drawn, not whole tiles.
 - It adds no touch or pointer listener to the view or the sticks. It reads where you are once a frame. The only
   listener is a passive one on the page that closes the list.
 - It rests during a boss fight or a race.
@@ -119,9 +173,14 @@ fingers go down.
 ## Updating the data
 
 ```
-python3 tools/services/fetch.py /tmp/logan-services-raw     # about 2 minutes, 125 MB, not committed
-python3 tools/services/build.py /tmp/logan-services-raw     # writes this folder
+python3 tools/services/fetch.py /tmp/logan-services-raw     # about 4 minutes, 410 MB, not committed
+python3 tools/services/build.py /tmp/logan-services-raw     # writes the pipes, power and gas into this folder
+python3 tools/services/site.py /tmp/logan-services-raw      # writes the site check: site.json, l/ and da.json
 ```
+
+The two are separate, so the applications (which change daily) can be made again without touching the pipes:
+delete `da_undecided.json` from the cache folder, run `fetch.py`, then `site.py`. The lots are about 285 MB of the
+cache folder.
 
 `fetch.py` leaves a layer it already has alone, so delete the folder to fetch everything again. Tiles and the
 other data files are fetched with the build date on their address, so new and old never mix. If `services.mjs`
