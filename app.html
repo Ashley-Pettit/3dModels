@@ -13407,6 +13407,17 @@ const handle = async (m, post) => {
     { at: [-647.55, -192.60], kind: 2, flat: true, wall: [228, 228, 224] },                 // 8 Fairy Street: new white units framed in charcoal (May 2024)
     { at: [-1133.08, -177.35], kind: 2, wall: [92, 96, 102] },                              // 41 Unwin Street: a charcoal workshop with an orange roller door (June 2022)
     { at: [-852.54, 39.67], kind: 2, flat: true, wall: [226, 226, 222] },                   // 95 Gainsborough Street: white units (May 2024)
+    // part 5 (Street View, 2 December 2026): the Salisbury industrial streets south of Moorooka, and Yeerongpilly's off Fairfield Road
+    { at: [414.62, 849.44], kind: 2, wall: [226, 226, 222] },                               // 50 Textile Crescent: the old textile mill's white iron sawtooth sheds (May 2024)
+    { at: [21.62, 892.44], kind: 2, flat: true, wall: [222, 216, 200] },                    // 50 Standish Street: EGR's low cream office (May 2024)
+    { at: [104.98, 894.89], kind: 2, wall: [232, 232, 228] },                               // 41 Standish Street: a white painted block factory with blue trim (May 2024)
+    { at: [12.28, 925.23], kind: 2, wall: [206, 208, 210] },                                // its neighbour across Raynham Street: a pale grey iron warehouse with blue roller doors
+    { at: [478.62, 752.64], kind: 2, flat: true, wall: [210, 166, 80] },                    // 495 Tarragindi Road: a long ochre factory with navy awnings (May 2024)
+    { at: [287.62, 855.67], kind: 2, wall: [222, 212, 180], roof: [150, 164, 146] },        // 15 Commerce Street: cream block below, sage green iron above (October 2024)
+    { at: [-1371.70, -724.25], kind: 2, flat: true, wall: [236, 236, 234] },                // 8 Ethel Street: white warehouse offices with royal blue piers (September 2022)
+    { at: [-1330.75, -722.50], kind: 2, flat: true, wall: [236, 236, 234] },                // the rest of it, behind
+    { at: [-1386.27, -616.67], kind: 2, wall: [150, 160, 172] },                            // 12 Pulle Street: a grey-blue iron warehouse (September 2022)
+    { at: [-57.98, 802.89], kind: 2, wall: [116, 122, 130] },                               // 22 Raynham Street: a slate grey iron shed (October 2024)
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
@@ -14633,6 +14644,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Salisbury's factories", "Ten more grey buildings in their real colours from Street View: the old textile mill's white sawtooth sheds on Textile Crescent, this ochre factory on Tarragindi Road, EGR's office and its neighbours on Standish Street, Commerce and Raynham Streets, and the warehouses on Ethel and Pulle Streets at Yeerongpilly", 523.6, 727.9, 2.074, 0.05],
     ["Weston Milling and Fairfield Road", "The flour mill at Yeerongpilly at its real height in its beige concrete, and Fairfield Road's big warehouses in their real colours, plus units on Fairy and Gainsborough Streets and a workshop on Unwin Street (Street View)", -1387.9, -131.2, -2.163, 0.2],
     ["Grey boxes, part 3", "16 more plain grey buildings from Street View: units on Hamilton Road, Bow, Keats and Helles Streets, the big Queenslander on Lyon Street, the workshops of Baldock, Evesham, Ellen and Michlin Streets, the Woodworkers Company's brick building, 180 Station Road, and the shed that is no longer in Clapham Yard taken out", -1081.6, -395.6, 0.907, 0.05],
     ["Grey boxes, part 2", "19 more of the model's plain grey buildings in their real colours from Street View: unit blocks along Beaudesert Road (this white one is 216) and in Hansen, Wall, Gainsborough, Caskey, Dinmore, Kipling and Homestead Streets, the school hall on Brier Street, workshops on Baldock, Dexter, Ellen and Kensal Streets, and signs for the Queensland Ostomy Association and the Woodworkers Company's factory", -70.0, -95.5, -1.825, 0.15],
