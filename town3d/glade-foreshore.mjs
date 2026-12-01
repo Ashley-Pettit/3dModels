@@ -1,9 +1,14 @@
-export { clearings, loadGlade } from "./glade-soundshell.mjs";
-import { installGlade as installSoundshell } from "./glade-soundshell.mjs";
+export { loadGlade } from "./glade-soundshell.mjs";
+import { clearings as shellClearings, installGlade as installSoundshell } from "./glade-soundshell.mjs";
 import { gladeWalkingRoute, installGladeWalking } from "./glade-walking.mjs";
+import { gladeDetails } from "./glade-details.mjs";
+
+// V52's packed house 5921 is centred inside the handoff's stone shelter.
+export const clearings = [...shellClearings, { lat: -38.63525689, lon: 145.72968417, r: .16 }];
 
 export function installGlade(THREE, kit, collision) {
-  const soundshell = installSoundshell(THREE, kit, collision);
+  const details = gladeDetails(THREE, collision);
+  const soundshell = installSoundshell(THREE, kit, collision, details);
   const fitted = new WeakMap();
   return {
     ...soundshell,
@@ -16,6 +21,7 @@ export function installGlade(THREE, kit, collision) {
     install(model) {
       if (fitted.has(model)) return;
       soundshell.install(model);
+      details.install(model);
       fitted.set(model, installGladeWalking(THREE, model));
     },
   };

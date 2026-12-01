@@ -19,3 +19,7 @@ The runtime imports the shell and shelters. Stairs, apron and paths are fitted l
 The beta route uses the authored Esplanade stairway and lawn approach, adds a short gravel link east of the Soundshell, and follows the mapped park trail to the foreshore. It adds directional posts at the two turns and a **The Glade · Foreshore path** Jump to entry. The connector sits over the active terrain, aligns to both adjoining paths, and supplies the same raised surface to the walking controller.
 
 The route uses stairs. The [Bass Coast Shire Pathways Register](https://www.basscoast.vic.gov.au/assets/general-downloads/Communications/Publications/Pathways-Register-June-2024.pdf#page=38) records connections within The Glade. A separate step-free alignment and its gradients remain unverified.
+
+## Ground-level detail
+
+The beta removes v52's overlapping packed building 5921 at the stone shelter. Its exposed foundation now has masonry courses and a cap. The shelter floor and walking collision use the same horizontal footprint. An apron mask blends the stage approach into the lawn. The benches, red and yellow lid bins, and low scrub follow the editable handoff details. Their dimensions and placement are approximate.
