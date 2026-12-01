@@ -9,12 +9,12 @@ export function readiness() {
   };
 }
 
-export async function occupyUte({first, physical}) {
+export async function occupyUte({first, physical, frameTarget = 60}) {
   if (!window.__playtestStable?.direct) throw Error('The fixture requires a direct Medium startup');
   const {town, fly} = window.__playtestHost;
   const model = town.pair.cur.__playtestScene;
-  if (model.quality !== 'medium' || model.pacing?.targetFps !== 60) {
-    throw Error(`Expected Medium/60, got ${model.quality}/${model.pacing?.targetFps}`);
+  if (model.quality !== 'medium' || model.pacing?.targetFps !== frameTarget) {
+    throw Error(`Expected Medium/${frameTarget}, got ${model.quality}/${model.pacing?.targetFps}`);
   }
   const dialog = document.querySelector('.bs-welcome');
   dialog?.querySelectorAll('input[type=checkbox]').forEach(input => { input.checked = false; });
