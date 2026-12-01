@@ -11326,6 +11326,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.62745118, lon: 145.74191830, r: 0.16 }); // 15–17 Stanley Court: seeded trunk under the No. 15 roof 31878.
     // Displaced cottage shells and the seeded roof-interior trunk at 83 Toorak Road.
     if (inv) for (const [lat, lon] of [[-38.636608138, 145.708451741], [-38.636747767, 145.708356992], [-38.636668944, 145.708420158]]) clearLatLon.push({ lat, lon, r: .16 });
+    if (inv) clearLatLon.push({ lat: -38.644958850, lon: 145.703622404, r: .16 }); // 83 Lohr Avenue: the main roof encloses seeded trunk 42424.
     if (inv) clearLatLon.push({ lat: -38.630838310, lon: 145.719557493, r: 0.16 }); // 2 Goodenia Place stock 1898.
     if (inv) clearLatLon.push({ lat: -38.630795520, lon: 145.719425418, r: 0.16 }); // 2 Goodenia Place stock 34532.
     // Building centres on the verified vacant parcels at 1, 12, 16 and 17 Mountain Ash Close.
@@ -11931,6 +11932,56 @@ const handle = async (m, post) => {
         if (!OFF.has("admin")) try { T.admin = townAdmin(T, cfg, box, m, { ptrs }); } catch (e) { console.warn("Town model: admin mode couldn't start", e); }
         // driving: Enter, or the Get in button, when a parked car is close (townCar)
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
+        function invLohrAvenue83(town, model, THREE) {
+          const origin = [-2294,878];
+          const walls = [[7.464,5.202],[-5.935,6.131],[-6.002,-1.588],[-5.397,-6.216],[0.591,-6.55],[1.18,-1.8],[5.879,-1.744]];
+          const eaves = [[7.933,5.55],[-6.312,6.538],[-6.382,-1.611],[-5.733,-6.578],[0.924,-6.95],[1.516,-2.176],[6.183,-2.121]];
+          const roof = [[false,[-6.312,6.538,0],[-2.3,2.49,1.32],[-6.382,-1.611,0]],[false,[3.24,2.1,0.98],[-2.3,2.49,1.32],[-6.312,6.538,0]],[false,[3.24,2.1,0.98],[-6.312,6.538,0],[7.933,5.55,0]],[true,[3.24,2.1,0.98],[7.933,5.55,0],[6.183,-2.121,0]],[true,[3.24,2.1,0.98],[6.183,-2.121,0],[1.516,-2.176,0]],[true,[0.924,-6.95,0],[-2.85,-2.49,1.04],[1.516,-2.176,0]],[true,[-2.85,-2.49,1.04],[0.924,-6.95,0],[-5.733,-6.578,0]],[true,[-2.85,-2.49,1.04],[-5.733,-6.578,0],[-6.382,-1.611,0]],[true,[-2.3,2.49,1.32],[-2.85,-2.49,1.04],[-6.382,-1.611,0]],[true,[-2.85,-2.49,1.04],[-2.3,2.49,1.32],[1.516,-2.176,0]],[true,[-2.3,2.49,1.32],[3.24,2.1,0.98],[1.516,-2.176,0]]];
+          const [cladding, siding, footing, fascia, steel, shadow, trim, glass] =
+            [0xd2cbbb,0xb7b2a5,0x898778,0xc5c8bc,0xa9b0a5,0x929d92,0xdad4c4,0x69777a]
+              .map(hex => new THREE.Color(hex));
+          const positions = [], colors = [];
+          const point = ([x,z],y) => [x,y,z];
+          const world = ([x,z]) => [x+origin[0],z+origin[1]];
+          const grade = p => model.groundAt(...world(p));
+          const tri = (a,b,c,tint) => {
+            positions.push(...a,...b,...c);
+            for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+          };
+          const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+          const face = (a,b,low,high,tint) =>
+            quad(point(a,low(a)),point(b,low(b)),point(b,high),point(a,high),tint);
+          const floor = Math.max(...walls.map(grade))+.115;
+          const plate = floor+2.52;
+          walls.forEach((a,i) => {
+            const b=walls[(i+1)%walls.length];
+            face(a,b,p=>grade(p)-.06,floor,footing);
+            face(a,b,()=>floor,plate,i===0?cladding:siding);
+          });
+          for (const [tint,...triangle] of roof)
+            tri(...triangle.map(([x,z,h])=>point([x,z],plate+h)),tint?steel:shadow);
+          eaves.forEach((a,i)=>face(a,eaves[(i+1)%eaves.length],()=>plate-.10,plate,fascia));
+
+          // The seller's earlier exterior shows pale boards and broad pale-trimmed glazing.
+          const [a,b] = walls;
+          const dx=b[0]-a[0], dz=b[1]-a[1], width=Math.hypot(dx,dz);
+          const at=(f,offset)=>[a[0]+dx*f+dz*offset/width,a[1]+dz*f-dx*offset/width];
+          const strip=(l,r,low,high,off,tint)=>
+            face(at(l,off),at(r,off),()=>floor+low,floor+high,tint);
+          for (const height of [.28,.62,.96,1.30,1.64,1.98,2.32])
+            strip(.011,.989,height,height+.022,.014,siding);
+          for (const [l,r,sill] of [[.16,.35,.81],[.44,.65,.13],[.72,.87,.80]]) {
+            strip(l,r,sill,2.08,.026,trim);
+            strip(l+.007,r-.007,sill+.064,2.015,.044,glass);
+            const mid=(l+r)/2;
+            strip(mid-.004,mid+.004,sill+.02,2.051,.055,trim);
+          }
+          const collision=town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+          collision.polygon(walls.map(world));
+          const matrix = new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+          model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.89,doubleSide:true}]);
+        }
+        if (inv && m.addParts) invLohrAvenue83(T, m, BS.B.THREE);
         if (TOWN_TOGETHER.includes(cfg.place) && !OFF.has("players")) try { T.peers = townPeers(T, m, F, ground, cfg.place, box); } catch (e) { console.warn("Town model: other players couldn't start", e); }
         if (!OFF.has("me")) try { T.me = townMe(T, m, F, ground); } catch (e) { console.warn("Town model: the construction worker couldn't start", e); }
         try { T.here = townHere(T, m); } catch (e) { console.warn("Town model: You are here couldn't start", e); }
