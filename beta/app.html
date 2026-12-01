@@ -11435,6 +11435,7 @@ const handle = async (m, post) => {
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
           if (T.glade) g = T.glade.heightAt(T.pair.cur, x, z, g);
           if (T.bal6) g = T.bal6.top(x, z, g);  // number 6's floor, decks and stairs, where you can step up onto them
+          if (T.walk && T.cuttrissCabinTop) g = Math.max(g, T.cuttrissCabinTop(x, z) ?? g);
           return g; };
         ground.bed = bed;
         const { ceil = 4000, fast = 30, far = 7000, out = 9000, stride = 0, pad = 0, stand = [1, 30] } = cfg;  // a town's limits, unless the model is bigger (Logan)
@@ -11580,6 +11581,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBanksiaPlace6(T, m, BS.B.THREE);
         // ---- Walk or Fly ----
         const tideBox = $("bsTownTide"), tideIn = $("bsTownTideIn"), tideOut = $("bsTownTideOut"), tidal = m.tide.max > m.tide.min, tideBtn = $("bsTideBtn");
+        if (inv && m.addParts) invCuttrissEcoCabin(T, m, BS.B.THREE);
         tideBtn.setAttribute("aria-expanded", "false"); tideBtn.onclick = () => { tideBox.hidden = !tideBox.hidden; tideBtn.setAttribute("aria-expanded", String(!tideBox.hidden)); };  // Moorooka has no tide to move
         if (inv && m.addParts) invWesternStreet4(T, m, BS.B.THREE);
         const ptrs = new Map(); let pinch = null;
@@ -22620,6 +22622,103 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
+  // Eco Deluxe Cabin ED1 at the Cuttriss Street holiday park entrance.
+  function invCuttrissEcoCabin(T, model, THREE) {
+    const fit = {"origin":[944.0605,-369.042],"direction":[0.999,0.0436],"roof":[[944.294,-372.066],[960.175,-371.484],[959.942,-365.204],[943.827,-366.018]],"walls":[[959.672,-365.498],[946.2077,-366.178],[946.4489,-371.7066],[959.885,-371.215]]};
+    const [x0, z0] = fit.origin;
+    const directionLength = Math.hypot(...fit.direction);
+    const [c, s] = fit.direction.map(value => value / directionLength);
+    const world = (u, v) => [x0 + u * c - v * s, z0 + u * s + v * c];
+    const point = ([x, z], y) => [x - x0, y, z - z0];
+    const vertex = (u, v, y) => point(world(u, v), y);
+    const ground = location => model.groundAt(...location);
+    const groundY = ground(world(-1.41, .77));
+    const deckY = groundY + .76;
+    const lateral = ([x, z]) => (z - z0) * c - (x - x0) * s;
+    const roofY = location => deckY + 2.58 - lateral(location) * .082;
+    const positions = [], colours = [];
+    const colour = value => new THREE.Color(value).toArray();
+    const offWhite = colour(0xd2d4cc), bright = colour(0xe5e3d9), shaded = colour(0xaaa999);
+    const metal = colour(0xaab1af), plaster = colour(0xd3cec1), timber = colour(0xa98c68);
+    const skirt = colour(0x555650), steel = colour(0x444c4b), glass = colour(0x475d64);
+    const stepU = -1.4, stepDepth = .30, stepCount = 5, stepV0 = .19, stepV1 = 1.34;
+    const innerDeck = 2.29, deckV0 = -2.55, deckV1 = 2.53;
+    const triangle = (a,b,c,ink) => {
+      positions.push(...a,...b,...c);
+      colours.push(...ink,...ink,...ink);
+    };
+    const quad = (a,b,c,d,ink) => {
+      triangle(a,b,c,ink);
+      triangle(a,c,d,ink);
+    };
+    const eachEdge = (ring, render) => ring.forEach((a,i) => render(a, ring[(i+1) % ring.length]));
+    const face = (a,b,lowA,lowB,highA,highB,ink) =>
+      quad(point(a,lowA),point(b,lowB),point(b,highB),point(a,highA),ink);
+    const panel = (u,v0,v1,y0,y1,ink) => face(world(u,v0),world(u,v1),y0,y0,y1,y1,ink);
+    const surface = (a,b,v0,v1,y,ink) => quad(vertex(a,v0,y),vertex(b,v0,y),vertex(b,v1,y),vertex(a,v1,y),ink);
+    const pole = (u,v,bottom,top,width,ink) => {
+      const d = width / 2;
+      const ring = [world(u-d,v-d),world(u+d,v-d),world(u+d,v+d),world(u-d,v+d)];
+      eachEdge(ring,(a,b) => face(a,b,bottom,bottom,top,top,ink));
+    };
+    eachEdge(fit.walls,(a,b) => {
+      face(a,b,ground(a)-.09,ground(b)-.09,deckY,deckY,skirt);
+      const along = ([x, z]) => (x - x0) * c + (z - z0) * s;
+      const front = Math.abs(along(a)-innerDeck) < .04 && Math.abs(along(b)-innerDeck) < .04;
+      face(a,b,deckY,deckY,roofY(a)-.11,roofY(b)-.11,front ? timber : offWhite);
+    });
+    const roof = fit.roof.map(q => point(q,roofY(q)));
+    quad(...roof,metal);
+    quad(...fit.roof.map(q => point(q,roofY(q)-.15)).reverse(),shaded);
+    eachEdge(fit.roof,(a,b) => face(a,b,roofY(a)-.16,roofY(b)-.16,roofY(a),roofY(b),bright));
+    const glazing = 2.244;
+    panel(glazing+.012,-1.90,1.71,deckY+.04,deckY+2.23,steel);
+    panel(glazing,-1.84,1.65,deckY+.10,deckY+1.82,glass);
+    panel(glazing,-1.84,1.65,deckY+1.91,deckY+2.16,glass);
+    for (const split of [-.70,.52]) panel(glazing-.008,split,split+.042,deckY+.10,deckY+1.82,steel);
+    const longSide = [world(5.18,-2.75),world(8.77,-2.60)];
+    face(...longSide,deckY+1.03,deckY+1.03,deckY+1.89,deckY+1.89,steel);
+    quad(vertex(5.22,-2.76,deckY+1.93),vertex(8.78,-2.62,deckY+1.93),
+         vertex(8.75,-3.02,deckY+1.56),vertex(5.22,-3.17,deckY+1.56),steel);
+    surface(.10,innerDeck,deckV0,deckV1,deckY,timber);
+    const deckRing=[world(.10,deckV0),world(innerDeck,deckV0),world(innerDeck,deckV1),world(.10,deckV1)];
+    eachEdge(deckRing,(a,b) => face(a,b,ground(a)-.06,ground(b)-.06,deckY-.07,deckY-.07,skirt));
+    pole(.17,2.40,deckY,roofY(world(.17,2.40))-.13,.18,bright);
+    quad(vertex(.16,-2.38,deckY+.01),vertex(.16,-2.25,deckY+.01),
+         vertex(.16,-1.78,roofY(world(.16,-1.78))-.13),vertex(.16,-1.92,roofY(world(.16,-1.92))-.13),steel);
+    const block= T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const rail = (a,b,v0,v1,y0,y1) => {
+      const x = world(a,v0), z = world(b,v1);
+      for (const height of [.91,.45]) face(x,z,y0+height-.032,y1+height-.032,y0+height+.017,y1+height+.017,steel);
+      pole(a,v0,y0,y0+.94,.065,steel);
+      pole(b,v1,y1,y1+.94,.065,steel);
+      const dx = z[0]-x[0], dz = z[1]-x[1], len=Math.hypot(dx,dz), r=.048;
+      const ex=dz/len*r, ez=-dx/len*r;
+      block.polygon([[x[0]+ex,x[1]+ez],[z[0]+ex,z[1]+ez],[z[0]-ex,z[1]-ez],[x[0]-ex,x[1]-ez]]);
+    };
+    rail(.12,innerDeck,deckV0,deckV0,deckY,deckY);
+    rail(.12,innerDeck,deckV1,deckV1,deckY,deckY);
+    rail(.12,.12,deckV0,stepV0,deckY,deckY);
+    rail(.12,.12,stepV1,deckV1,deckY,deckY);
+    for (const v of [stepV0,stepV1]) rail(stepU,.10,v,v,groundY,deckY);
+    for (let i=0; i<stepCount; i++) {
+      const a=stepU+i*stepDepth, b=a+stepDepth, low=groundY+.76*i/stepCount, high=groundY+.76*(i+1)/stepCount;
+      surface(a,b,stepV0,stepV1,high,steel);
+      panel(a,stepV0,stepV1,low,high,skirt);
+    }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours), roughness: .90,
+      doubleSide: true, matrix: new THREE.Matrix4().makeTranslation(x0,0,z0).elements }]);
+    block.polygon(fit.walls);
+    T.cuttrissCabinTop = (x,z) => {
+      if (Math.abs(x-x0)>3.6 || Math.abs(z-z0)>3.0) return null;
+      const u=(x-x0)*c+(z-z0)*s, v=(z-z0)*c-(x-x0)*s;
+      if (u>=stepU && u<.10 && v>=stepV0 && v<=stepV1) {
+        return groundY+.76*(1+Math.min(stepCount-1,Math.floor((u-stepU)/stepDepth)))/stepCount;
+      }
+      return u>=.10 && u<=innerDeck && v>=deckV0 && v<=deckV1 ? deckY : null;
+    };
   }
 
   // The late-2024 west boat-ramp jetty. The native pier across the slipway is the older east jetty.
