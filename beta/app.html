@@ -11199,6 +11199,9 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [
       [-38.63488304, 145.70569253],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
+    // 17 Henderson Court: two generated shells on the confirmed lawn and gravel drive.
+    if (inv) clearLatLon.push({ lat: -38.632601688, lon: 145.760480522, r: 0.16 }); // pond-side lawn, generated house 5056.
+    if (inv) clearLatLon.push({ lat: -38.632831400, lon: 145.760581013, r: 0.16 }); // private gravel approach, generated house 5058.
     if (inv) clearLatLon.push({ lat: -38.62745343, lon: 145.74275956, r: 0.16 }); // 21 Stanley Court: retire overlapping seeded trunk 31881.
     if (inv) clearLatLon.push({ lat: -38.63631086, lon: 145.71511577, r: 0.16 }); // 1 Giardini Court: keep the new house clear of seeded trunk 39258.
     if (inv) clearLatLon.push({ lat: -38.64309188, lon: 145.69809824, r: 0.16 }); // 1 Tea Tree Court: superseded generated house slot 2696.
