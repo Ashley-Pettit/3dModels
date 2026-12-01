@@ -11260,6 +11260,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.630838310, lon: 145.719557493, r: 0.16 }); // 2 Goodenia Place stock 1898.
     if (inv) clearLatLon.push({ lat: -38.630795520, lon: 145.719425418, r: 0.16 }); // 2 Goodenia Place stock 34532.
     // Building centres on the verified vacant parcels at 1, 12, 16 and 17 Mountain Ash Close.
+    if (inv) clearLatLon.push({ lat: -38.638290442, lon: 145.723083310, r: 0.16 }); // 8 Ocean View Court: seeded scrub on the verified concrete.
     // Centre masks remove these legacy shells and their blockers without changing their packed slots.
     if (inv) for (const [lat, lon] of [
       [-38.628973588, 145.744513851],
@@ -11598,6 +11599,7 @@ const handle = async (m, post) => {
           else bsTip(!walk && T.car && document.body.classList.contains("bsgmap") ? "Click a car to get in it. ? hides the buttons" : "? hides the buttons");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
+        if (inv && m.addParts) invOceanViewCourt8(T, m, BS.B.THREE);
         // Fly: up and back from where you're standing, so the same spot stays in view. Walk: down to the ground you're looking at.
         const walkFromHere = () => { const cp = Math.cos(F.pitch), d = [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp]; let x = F.pos.x, z = F.pos.z;
           if (d[1] < -0.05) for (let t = 0; t < far; t += Math.max(5, t * stride)) { const px = F.pos.x + d[0] * t, pz = F.pos.z + d[2] * t; if (F.pos.y + d[1] * t <= ground(px, pz) + 1) { x = px; z = pz; break; } }
@@ -27737,6 +27739,81 @@ const handle = async (m, post) => {
       out.push({ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), color: [1, 1, 1], roughness: 0.4, emissive: [0.08, 0.08, 0.08], doubleSide: true }); }
     return townWheelCache[key] = out; }
   const TOWN_WHEEL_FAR = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1e5, 0, 1];
+  // 8 Ocean View Court. Fit the two-storey house behind the open east balcony.
+  function invOceanViewCourt8(T, model, THREE) {
+    const { origin:[ox,oz],ux,uz } = {"origin":[-623.254971,142.487183],"ux":0.953351184,"uz":0.301863414};
+    const { walls,balcony,posts,roofBoxes,apronTriangles } = {"walls":[[0.71,0.66],[10.72,0.66],[10.72,6.14],[11.78,6.14],[11.78,17.91],[6.69,17.91],[6.69,11.76],[0.71,11.76]],"balcony":[[11.78,6.5],[13.84,6.5],[13.84,17.35],[11.78,17.35]],"posts":[[[13.384,6.724],[13.596,6.724],[13.596,6.936],[13.384,6.936]],[[13.384,11.814],[13.596,11.814],[13.596,12.026],[13.384,12.026]],[[13.384,16.834],[13.596,16.834],[13.596,17.046000000000003],[13.384,17.046000000000003]]],"roofBoxes":[[0.05,0.055,11.31,12.36],[6.11,5.61,14.43,18.55]],"apronTriangles":[[[-604.4032,146.76105],[-601.48389,147.45876],[-605.57093,143.97018]],[[-601.48389,147.45876],[-604.05289,139.78389],[-605.57093,143.97018]],[[-601.48389,147.45876],[-597.04653,139.78389],[-604.05289,139.78389]],[[-601.48389,147.45876],[-595.66301,142.68719],[-597.04653,139.78389]],[[-601.48389,147.45876],[-596.46266,146.52848],[-595.66301,142.68719]],[[-596.46266,146.52848],[-593.89367,144.31904],[-595.66301,142.68719]],[[-593.89367,144.31904],[-594.6391,142.27766],[-595.66301,142.68719]],[[-599.60424,132.83342],[-601.13357,132.92301],[-597.04653,139.22816]],[[-601.13357,132.92301],[-604.05289,136.06273],[-597.04653,139.22816]],[[-604.05289,136.06273],[-604.05289,139.78389],[-597.04653,139.22816]],[[-604.05289,139.78389],[-597.04653,139.78389],[-597.04653,139.22816]]]};
+    const rotate = ([u,v]) => [u*ux+v*uz,u*uz-v*ux];
+    const world = p => { const [x,z] = rotate(p); return [ox+x,oz+z]; };
+    const floor = model.groundAt(...world([8.3,9.3]));
+    const P = (p,y) => { const [x,z] = rotate(p); return [x,y,z]; };
+    const positions=[], shades=[], approach=[], approachShades=[];
+    function tri(out,colors,a,b,c,tint) {
+      out.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    }
+    const face=(a,b,c,tint)=>tri(positions,shades,a,b,c,tint);
+    function quad(a,b,c,d,tint) { face(a,b,c,tint); face(a,c,d,tint); }
+    const base = p => Math.min(-.035,model.groundAt(...world(p))-floor-.07);
+    function wall(a,b,bottom,top,tint) {
+      quad(P(a,bottom),P(b,bottom),P(b,top),P(a,top),tint);
+    }
+    const underside=new THREE.Color(0xb5a88a), cream=new THREE.Color(0xd8c7a3), trim=new THREE.Color(0xf1e5c5);
+    const steel=new THREE.Color(0x898a79), glass=new THREE.Color(0x577176), rail=new THREE.Color(0x89a3a4);
+    const concrete=new THREE.Color(0xb0a99b), eave=5.35, deck=2.72;
+
+
+    for(let i=0;i<walls.length;i++) {
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      quad(P(a,base(a)),P(b,base(b)),P(b,.36),P(a,.36),underside);
+      wall(a,b,.36,deck,underside);
+      wall(a,b,deck,eave,cream);
+    }
+    for(const post of posts) for(let i=0;i<post.length;i++) {
+      const a=post[i],b=post[(i+1)%post.length];
+      quad(P(a,base(a)),P(b,base(b)),P(b,deck),P(a,deck),cream);
+    }
+    quad(...balcony.map(p=>P(p,deck)),cream);
+    for(let i=0;i<balcony.length;i++) wall(balcony[i],balcony[(i+1)%balcony.length],deck-.19,deck,trim);
+    for(const z of [6.5,8.63,10.8,12.97,15.16,17.35]) wall([13.84,z-.025],[13.84,z+.025],deck,deck+.91,trim);
+    for(let i=0;i<5;i++) {
+      const z=6.5+i*2.17;
+      wall([13.83,z+.037],[13.83,z+2.132],deck+.10,deck+.82,rail);
+      wall([13.85,z],[13.85,z+2.17],deck+.82,deck+.88,trim);
+    }
+    for(const [a,b] of [[6.85,9.3],[9.59,11.78],[12.2,14.14],[14.36,16.91]]) {
+      wall([11.784,a],[11.784,b],deck+.10,deck+2.05,trim);
+      wall([11.792,a+.085],[11.792,b-.085],deck+.18,deck+1.96,glass);
+      const mid=(a+b)/2;
+      wall([11.804,mid-.021],[11.804,mid+.021],deck+.18,deck+1.96,trim);
+    }
+
+    for(let i=0;i<roofBoxes.length;i++) {
+      const [u,v,U,V]=roofBoxes[i], y=eave+i*.105;
+      const a=P([u,v],y), b=P([U,v],y), c=P([U,V],y), d=P([u,V],y);
+      const span=(U-u)/2, z=y+(i===0?1.22:1.06);
+      const n=P([(u+U)/2,v+span],z), s=P([(u+U)/2,V-span],z);
+      quad(b,c,s,n,steel); quad(d,a,n,s,steel);
+      face(a,b,n,steel); face(c,d,s,steel);
+      const corners=[[u,v],[U,v],[U,V],[u,V]];
+      for(let k=0;k<4;k++) wall(corners[k],corners[(k+1)%4],y-.115,y,trim);
+    }
+
+    for(const abc of apronTriangles) {
+      const [a,b,c]=abc.map(([x,z])=>[x,.043,z]);
+      tri(approach,approachShades,a,b,c,concrete);
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(shades),
+        matrix:new THREE.Matrix4().makeTranslation(ox,floor,oz).elements, roughness:.93,doubleSide:true},
+      {positions:new Float32Array(approach),colors:new Float32Array(approachShades),
+        matrix:new THREE.Matrix4().elements,onGround:true,roughness:.97,lambertNoCast:true},
+    ]);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(walls.map(world));
+    for(const post of posts) grid.polygon(post.map(world));
+  }
+
   // one car's hubcaps: at(the car's matrix elements, metres it has rolled forward since last time), hide(), remove()
   function townSpinner(m, lay, lift = 0) { if (!m?.addParts) return null; let parts = null; try { parts = m.addParts(townWheelParts(lay, lift).map(q => ({ ...q, matrix: TOWN_WHEEL_FAR.slice() }))); } catch { return null; }
     const K = 5, gap = Math.PI * 2 / 5, r = TOWN_WHEELS[lay].r; let ang = 0, shown = -1;

@@ -1,0 +1,329 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "8 Ocean View Court, Inverloch VIC 3996",
+    "parcelPFI": "5284105",
+    "addressPFI": "53199489",
+    "originalObservation": "microsoft-311223133-a60cd9c3506ce996",
+    "originalSide": "inverloch-road-f461f450c219920afcd1-right",
+    "microsoftLicence": "CDLA-Permissive-2.0",
+    "registeredOffsetMetres": [
+      6.9,
+      1.9
+    ],
+    "aerialCaptureDate": "2022-03-26",
+    "aerialScene": 6072228,
+    "aerialNativeResolutionM": 0.5,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72287564,-38.6382117&level=20",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false&geometry=145.72287564%2C-38.6382117",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BEgebVQ_MbXWO9tlnbDobQ&heading=289",
+    "streetViewDate": "2025-10",
+    "councilWitness": "https://www.basscoast.vic.gov.au/assets/agendas-minutes/minutes/Open-Minutes-20-April-2022_2022-04-22-062803_iihz.pdf#page=37",
+    "vicmapParcelLicence": "CC BY 4.0",
+    "retainedNeighborStock": [
+      3823,
+      3786
+    ],
+    "excludedSeedTree": {
+      "slot": 40244,
+      "row": [
+        -2409,
+        573,
+        53
+      ],
+      "worldXZ": [
+        -602.25,
+        143.25
+      ],
+      "latLon": [
+        -38.63829044172293,
+        145.72308331036385
+      ],
+      "soleAffectedActor": {
+        "trees": [
+          40244
+        ],
+        "houses": [],
+        "cars": [],
+        "cabins": []
+      },
+      "heightM": 5.3,
+      "insideApronByM": 2.8764944747207792,
+      "insideTitleByM": 7.422902149153805,
+      "crownModel": 0,
+      "nearestOtherTreeM": 13.894693231590253
+    },
+    "fitMetrics": {
+      "translatedLicensedAreaM2": 214.77880444563368,
+      "sourceOffsetXZMetres": [
+        6.9,
+        1.9
+      ],
+      "historicWitnessReferenceIoU": 0.7306359050133002,
+      "licensedEaveTitleMarginM": 1.2287904258746702,
+      "wallApproxAreaM2": 148.37171727395025,
+      "legacyRoofClearanceM": 0.8050345755327981,
+      "legacyWallClearanceM": 1.6139466698046059,
+      "apronAreaM2": 103.63320802053035,
+      "apronToRoadM": 9.291465929528966,
+      "apronToNeighborStock3786M": 0.9199999999999464,
+      "minEavesToExistingTreesM": 3.574704224629493
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "licensed input eaves",
+        "source": "microsoft-311223133-a60cd9c3506ce996",
+        "license": "CDLA-Permissive-2.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7227628287924,
+              -38.63826645421574
+            ],
+            [
+              145.7228870617481,
+              -38.63829730858501
+            ],
+            [
+              145.7229064249844,
+              -38.63824974054464
+            ],
+            [
+              145.7229405281487,
+              -38.63825821037477
+            ],
+            [
+              145.7229862253864,
+              -38.63814594968767
+            ],
+            [
+              145.7228936596547,
+              -38.63812296011037
+            ],
+            [
+              145.72287197283,
+              -38.63817623640767
+            ],
+            [
+              145.7228062024417,
+              -38.63815990171568
+            ],
+            [
+              145.7227628287924,
+              -38.63826645421574
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "registered_eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.722842074,
+              -38.63828357
+            ],
+            [
+              145.722966307,
+              -38.638314424
+            ],
+            [
+              145.72298567,
+              -38.638266856
+            ],
+            [
+              145.723019773,
+              -38.638275326
+            ],
+            [
+              145.72306547,
+              -38.638163066
+            ],
+            [
+              145.722972904,
+              -38.638140076
+            ],
+            [
+              145.722951218,
+              -38.638193352
+            ],
+            [
+              145.722885447,
+              -38.638177018
+            ],
+            [
+              145.722842074,
+              -38.63828357
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "wall"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.722852135,
+              -38.638279833
+            ],
+            [
+              145.722961735,
+              -38.638307053
+            ],
+            [
+              145.722980733,
+              -38.63825999
+            ],
+            [
+              145.722992339,
+              -38.638262872
+            ],
+            [
+              145.723033144,
+              -38.63816179
+            ],
+            [
+              145.722977413,
+              -38.638147949
+            ],
+            [
+              145.722956092,
+              -38.638200766
+            ],
+            [
+              145.722890617,
+              -38.638184505
+            ],
+            [
+              145.722852135,
+              -38.638279833
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "open_balcony"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.722993587,
+              -38.638259781
+            ],
+            [
+              145.723016142,
+              -38.638265382
+            ],
+            [
+              145.723053757,
+              -38.638172201
+            ],
+            [
+              145.723031202,
+              -38.6381666
+            ],
+            [
+              145.722993587,
+              -38.638259781
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "concrete_approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.723092109,
+              -38.638328356
+            ],
+            [
+              145.723149777,
+              -38.638319975
+            ],
+            [
+              145.723179281,
+              -38.638300072
+            ],
+            [
+              145.72317072,
+              -38.638281683
+            ],
+            [
+              145.72315896,
+              -38.638285372
+            ],
+            [
+              145.723143071,
+              -38.638259218
+            ],
+            [
+              145.723143071,
+              -38.638254212
+            ],
+            [
+              145.723113696,
+              -38.638196606
+            ],
+            [
+              145.723096132,
+              -38.638197413
+            ],
+            [
+              145.723062605,
+              -38.638225697
+            ],
+            [
+              145.723062605,
+              -38.638259218
+            ],
+            [
+              145.72304517,
+              -38.638296929
+            ],
+            [
+              145.723058581,
+              -38.63832207
+            ],
+            [
+              145.723092109,
+              -38.638328356
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
