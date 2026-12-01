@@ -11330,6 +11330,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63190805, lon: 145.73943759, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2998.
     if (inv) clearLatLon.push({ lat: -38.63188327, lon: 145.73958976, r: 0.16 }); // 113–115 Bayview Avenue: retire false shell 2999.
     if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
+    // 5 Radiata Place: retire the misplaced house and one seed tree inside the measured roof.
+    if (inv) for (const [lat, lon] of [[-38.643040078012,145.697113423374],[-38.643123404964,145.697219657295]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearPolygons.push({ latLon: invScrewCreekMask(), roads: true });
     // Hide only the two seeded trunks within the mapped dwelling off Ullathornes Road.
     if (inv) for (const [lat, lon] of [[-38.62886999, 145.71068840], [-38.62885648, 145.71075156]]) clearLatLon.push({ lat, lon, r: 0.16 });
@@ -11622,6 +11624,7 @@ const handle = async (m, post) => {
         // mode, with its drag, pinch and twist), in map colours; your player waits where you were, under the You are here pin
         // (a phone is always Simple, which keeps the quick tap to walk there: Ash, 25 November 2026, "On mobile remove gamer and simple control
         // toggle. On mobile just use simple so it keeps the quick tap auto move". Its sticks stay as they are)
+        if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
         BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true; try { localStorage.setItem("an3d-style", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on);
           // (Simple no longer goes up to Free view by itself: Ash, 25 November 2026, "Google map style controls don't go to free view
           // automatically". It drops the mouse look: Simple has no lock or unlock)
@@ -20795,6 +20798,68 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness: .86 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls.map(world));
+  }
+
+  // 5 Radiata Place. The covered rear passage stays outside the occupied walls.
+  function invRadiataPlace5(T, model, THREE) {
+    const walls = [[-2869.32,668.15],[-2858.247,662.216],[-2849.346,680.319],[-2861.434,686.796]];
+    const eaves = [[-2870.016,667.91],[-2858.0,661.472],[-2848.022,681.765],[-2861.176,688.813]];
+    const ridge = [[-2862.354,668.576,1.29],[-2854.605,683.007,1.29]];
+    const solar = [[[-2865.5,667.022,0.441],[-2861.057,665.787,0.7508],[-2861.534,664.897,0.441]],[[-2861.057,665.787,0.7508],[-2865.5,667.022,0.441],[-2865.023,667.912,0.7508]],[[-2854.206,673.279,0.3877],[-2856.52,668.96,0.4219],[-2856.796,669.108,0.4844]],[[-2856.796,669.108,0.4844],[-2855.988,674.234,0.7915],[-2854.206,673.279,0.3877]],[[-2858.592,670.07,0.8495],[-2856.277,674.389,0.8503],[-2855.988,674.234,0.7915]],[[-2855.988,674.234,0.7915],[-2856.796,669.108,0.4844],[-2858.592,670.07,0.8495]]];
+    const x0 = -2860, z0 = 676;
+    const grades = walls.map(p => model.groundAt(...p));
+    const floor = Math.max(...grades) + .06, top = floor + 2.82;
+    const positions = [], colours = [];
+    const toColour = hex => new THREE.Color(hex).toArray();
+    const plaster = toColour(0xc4c1b6), plinth = toColour(0x9b978b), concrete = toColour(0xb3afa3);
+    const roof = toColour(0x575b5c), trim = toColour(0x787b78), panels = toColour(0x263d54);
+    const door = toColour(0x64483f), reveal = toColour(0x383a38), frame = toColour(0xc9c7b8), glass = toColour(0x5d6869);
+    const point = ([x,z], y) => [x-x0,y,z-z0];
+    const tri = (a,b,c,colour) => {
+      positions.push(...a,...b,...c);
+      colours.push(...colour,...colour,...colour);
+    };
+    const face = (a,b,c,d,colour) => { tri(a,c,b,colour); tri(a,d,c,colour); };
+    for (let i = 0; i < walls.length; i++) {
+      const j = (i+1) % walls.length, a = walls[i], b = walls[j], c = eaves[i], d = eaves[j];
+      const base = Math.min(grades[i],grades[j],model.groundAt((a[0]+b[0])/2,(a[1]+b[1])/2))-.13;
+      face(point(a,base),point(b,base),point(b,floor+.12),point(a,floor+.12),plinth);
+      face(point(a,floor+.12),point(b,floor+.12),point(b,top),point(a,top),plaster);
+      face(point(c,top-.12),point(d,top-.12),point(d,top),point(c,top),trim);
+      face(point(c,top-.12),point(a,top-.12),point(b,top-.12),point(d,top-.12),plaster);
+    }
+    const front = (from,to,low,high,tint,offset=.025) => {
+      const [x,z] = walls[0], [u,v] = walls[1];
+      const dx = u-x, dz = v-z, length = Math.hypot(dx,dz);
+      const at = (s,h) => point([x+dx*s+offset*dz/length,z+dz*s-offset*dx/length],floor+h);
+      face(at(from,low),at(to,low),at(to,high),at(from,high),tint);
+    };
+    // Two garage bays, a shaded entry and a light masonry face identify the street elevation.
+    for (const s of [.51,.75]) {
+      front(s,.21+s,.04,2.22,reveal);
+      front(s+.011,.197+s,.07,2.15,door,.041);
+    }
+    front(.294,.49,.04,2.71,concrete);
+    front(.383,.493,.04,2.22,reveal,.041);
+    front(.403,.475,.06,2.16,glass,.052);
+    front(.06,.252,.58,2.12,frame);
+    front(.07,.240,.63,2.06,glass,.042);
+    front(.150,.160,.63,2.06,frame,.056);
+    const triangles = [[0,1,4],[0,4,5],[0,5,3],[1,2,5],[1,5,4],[3,5,2]];
+    const roofPoints = [...eaves.map(p=>point(p,top)),...ridge.map(([x,z,h])=>point([x,z],top+h))];
+    for (const [i,j,k] of triangles) tri(roofPoints[i],roofPoints[k],roofPoints[j],roof);
+    for (const facet of solar) {
+      const [a,b,c] = facet.map(([x,z,h])=>point([x,z],top+h));
+      tri(a,b,c,panels);
+    }
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(walls);
+    const apron = new Float32Array([-2865.296,0.042,662.305,-2858.642,0.042,662.474,-2859.799,0.042,659.391,-2858.642,0.042,662.474,-2865.296,0.042,662.305,-2864.221,0.042,665.463]);
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colours),roughness:.84,
+        matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements},
+      {positions:apron,onGround:true,color:toColour(0xada496),roughness:.97,matrix:new THREE.Matrix4().elements}
+    ]);
   }
 
   // BEGIN GENERATED src/explore/collision.mjs
