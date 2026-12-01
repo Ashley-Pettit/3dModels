@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "built": "2026-12-02",
+ "scale": 10,
+ "council": "Brisbane City Council",
+ "sources": {
+  "storm_pipes": {
+   "dataset": "stormwater-pipe-existing",
+   "asAt": "2026-10-20",
+   "licence": "CC BY 4.0"
+  },
+  "storm_gullies": {
+   "dataset": "stormwater-gully-existing",
+   "asAt": "2026-10-20",
+   "licence": "CC BY 4.0"
+  },
+  "storm_manholes": {
+   "dataset": "stormwater-manhole-existing",
+   "asAt": "2026-10-20",
+   "licence": "CC BY 4.0"
+  },
+  "storm_ends": {
+   "dataset": "stormwater-end-structures-existing",
+   "asAt": "2026-10-20",
+   "licence": "CC BY 4.0"
+  },
+  "storm_drains": {
+   "dataset": "stormwater-surface-drain-existing",
+   "asAt": "2026-10-20",
+   "licence": "CC BY 4.0"
+  },
+  "culverts": {
+   "dataset": "structures-culvert",
+   "asAt": "2026-07-10",
+   "licence": "CC BY 4.0"
+  },
+  "storm_devices": {
+   "dataset": "stormwater-quality-improvement-device-existing",
+   "asAt": "2026-10-20",
+   "licence": "CC BY 4.0"
+  },
+  "lots": {
+   "dataset": "property-boundaries-parcel",
+   "asAt": "2026-11-11",
+   "licence": "CC BY 4.0"
+  },
+  "zones": {
+   "dataset": "cp14-zoning-overlay",
+   "asAt": "2026-09-18",
+   "licence": "CC BY 4.0"
+  },
+  "river_flood": {
+   "dataset": "cp14-flood-overlay-brisbane-river-flood-planning-area",
+   "asAt": "2025-11-11",
+   "licence": "CC BY 4.0"
+  },
+  "creek_flood": {
+   "dataset": "cp14-flood-overlay-creek-waterway-flood-planning-area",
+   "asAt": "2025-09-23",
+   "licence": "CC BY 4.0"
+  },
+  "overland": {
+   "dataset": "cp14-flood-overlay-overland-flow",
+   "asAt": "2025-11-11",
+   "licence": "CC BY 4.0"
+  },
+  "heritage_state": {
+   "dataset": "cp14-heritage-overlay-state-heritage-area",
+   "asAt": "2025-09-23",
+   "licence": "CC BY 4.0"
+  },
+  "heritage_local": {
+   "dataset": "cp14-heritage-overlay-local-heritage-area",
+   "asAt": "2026-09-18",
+   "licence": "CC BY 4.0"
+  },
+  "pre1911": {
+   "dataset": "cp14-pre-1911-building-overlay",
+   "asAt": "2025-07-14",
+   "licence": "CC BY 4.0"
+  },
+  "character_traditional": {
+   "dataset": "cp14-traditional-building-character-overlay",
+   "asAt": "2026-09-18",
+   "licence": "CC BY 4.0"
+  },
+  "character_house": {
+   "dataset": "cp14-dwelling-house-character-overlay",
+   "asAt": "2026-09-18",
+   "licence": "CC BY 4.0"
+  },
+  "hv_lines": {
+   "dataset": "cp14-regional-infrastructure-corridors-substations-high-voltage-powerline",
+   "asAt": "2024-05-29",
+   "licence": "CC BY 4.0"
+  },
+  "hv_substations": {
+   "dataset": "cp14-regional-infrastructure-corridors-substations-high-voltage-substations",
+   "asAt": "2025-09-23",
+   "licence": "CC BY 4.0"
+  },
+  "hv_easements": {
+   "dataset": "cp14-regional-infrastructure-corridors-substations-high-voltage-easements",
+   "asAt": "2025-09-23",
+   "licence": "CC BY 4.0"
+  }
+ }
+}

@@ -3666,3 +3666,76 @@ New three-storey unit blocks at Yeerongpilly (80 Wilkie Street, 7 Stamford Stree
 were two storeys in the survey: raised to three from Street View against the model's ground, and coloured white. Also 24 Keats Street's
 units and the red shed at 37 Davey Street, Salisbury. Looked at and left grey (blocked in Street View): 24 Anson Street, 809 Fairfield
 Road (a parked truck), 42 Raynham Street.
+
+## Moorooka: Slipstream Brewing Co (2 December 2026)
+
+Ash: "Make slipstream more recognisable". From Street View (September 2026) of 94 Wilkie Street, Yeerongpilly: a black iron building
+with its name in red script high on the front and no windows to the street, and in front of it, filling the yard to the footpath, the
+beer garden behind a low block wall with a dark steel lattice fence (crossed braces) covered in creepers, a black gate at the north end,
+red umbrellas and a pergola. The model had a black box with two rows of house windows, a small white sign and a car park out the front.
+
+- `MOO_FRONTS` (its sign front): `face` paints the wall's own colour over the model's windows; `sy` sets the sign high and big; `script`
+  draws the name in script; `garden` is new, a fenced beer garden out the front (its floor, fence, gate, creepers, picnic tables under
+  umbrellas, a pergola and a palm), drawn with the front's other shapes in the same draw call. Any front can use it.
+- `town.json`: the four parked cars in the yard taken out.
+
+## Explore: walk up to a car or person, WASD, your name, straight to the spinner (2 December 2026)
+
+Ash, 2 December 2026: "when I click move, if I click on a car or person move to then object rather than just the ground", "When I
+join on mobile it's not asking me for my name. On desktop combine name with the other initial stuff. Change gamer on all models to
+be like wasd", and "When the app first loads I see the news background, go straight to the spinner".
+
+- **Click (or tap) a car or a person to walk up to it** (`clickGo`, Moorooka only: the other towns' models have no `pickThing`). If
+  the car or person is nearer than the ground the click hit (or within 1.5 m of it), you walk to 2.6 m short of a car or 1.3 m short
+  of a person, on the line from you to it. Already that close, nothing happens.
+- **WASD in every town:** the start card's "Gamer" choice is now called "WASD", with "Walk the streets with the W, A, S and D keys",
+  and the toast says the same.
+- **Your name on the start card, phone and desktop:** a phone with no saved name gets the name box on the start card (it used to skip
+  it); a desktop always shows it, filled in with the saved name, so the name and the other first choices are on one card. A changed
+  name is saved and sent to the others.
+- **Straight to the spinner:** `build.py` puts a small style (`#exBoot`) at the top of each Explore page's head. It hides the page
+  and draws the loading spinner and "Loading <town> 3D model" on the Explore background, so the news app's background never shows
+  first. `exLoadDone` takes it away.
+
+## App icons (2 December 2026)
+
+Ash: "Can you improve the iOS app icons". The towns' icons were aerial screenshots of the models (a grey blur at icon size) and the
+site's was Awesome News's. Now each is a small isometric scene on a sky gradient, drawn by `tools/icons/make.js`:
+
+- the site: three little blocks of town (a red-roofed house, a blue-roofed one, a purple-topped office) round a crossroads;
+- Moorooka: a white Queenslander with a red tin hipped roof, a jacaranda in flower, the street out front;
+- Inverloch: sand and the blue inlet, a beach box with a red and white striped roof, a Norfolk pine;
+- Logan: a glass office block in the council's purple with a gum tree, on a lilac sky.
+
+`node tools/icons/make.js <dir>` writes `<name>-1024.png`; they are resized into `local/<town>/` (explore-icon 180/192/512 and
+icon-180/192/512) and `icons/` (apple-touch-icon 180, icon-192, icon-512, favicon-64, and maskable-512 with the scene at 78% for the
+safe zone). The links' `?v=` went up so phones fetch the new ones; an icon already on a home screen keeps the old picture until it is
+added again.
+
+## Moorooka: the roundabouts as they're built (2 December 2026)
+
+Ash, 2 December 2026: "Improve the roundabouts". The model drew each of Moorooka's 13 roundabouts as a green drum 0.4 m tall
+with a blob on top. Now (`townRoundabouts` and `MOO_RINGS` in app.html; `moorooka-model.js` ?v=82 leaves the old island out when
+`window.anRings` is set), from the satellite and Street View (Mayfield and Tarragindi Roads, Koala Road and Weir Street, Goodwin
+Terrace with Homestead Street and with Pampas Street, May 2024):
+
+- **The island:** a white mountable kerb, a terracotta apron for trucks' back wheels, a second kerb, and a mounded garden of low
+  shrubs, with a tree in the middle of the bigger ones.
+- **A black board with a white chevron** on the island facing each street, pointing left, the way you go round.
+- **A splitter island** down the middle of each street 7.5 m or wider (not a divided one): white kerbs, mulch and a plant or two,
+  and a Keep Left sign. The two big roundabouts (Mayfield and Tarragindi Roads, Cracknell Road) have painted lines leading in.
+- **A Give Way sign over the roundabout sign** on the left of each street coming in.
+- Goodwin Terrace and Pampas Street's ring is drawn tight (4.9 m to its middle), so its island is as big as the cars going round
+  allow (3.5 m), not the model's 1.6 m.
+
+`MOO_RINGS` is each ring's centre and radius fitted to the street list (`town.json`, the roundabout flag), and each street's
+bearing and width where it joins. The cars and the race still drive the rings as before.
+
+## Moorooka: the Council menu (2 December 2026)
+
+Ash, 2 December 2026: "Onto the moorooka model add useful developer and council features. Similar to Logan. Merge this with
+flood. Make it a menu and I press flood or (storm) or pipes etc". Moorooka's Flood button is now **Council** (key L), for
+everyone: Flood first (the same floods and notice as before), then Brisbane City Council's open data over the map: flood
+planning areas, overland flow, stormwater, lots, zoning, heritage and character, power, and What's here (the lot you stand on,
+its zone and overlays, and the nearest stormwater). It reuses Logan's Services button and card (`townServices`, with `svcMod`,
+`svcAll`, `svcText` and `floodInMenu` in Moorooka's settings). The data, its sources and limits: `moorooka/council/README.md`.

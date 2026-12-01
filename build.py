@@ -117,8 +117,8 @@ head = f"""<!doctype html>
 <meta name="apple-mobile-web-app-title" content="{title}">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/favicon-64.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <style>
 :root{{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
 body{{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
@@ -275,8 +275,8 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                      .replace(f"{site_url}icons/share-card.png?v=3", f"{url}share.png?v=2")
                      .replace("Awesome News app icon and name", f"{nm} app icon and name")
                      .replace('href="manifest.webmanifest"', f'href="{d}/manifest.webmanifest"')
-                     .replace('href="icons/favicon-64.png?v=2"', f'href="{d}/icon-192.png?v=1"')
-                     .replace('href="icons/apple-touch-icon.png?v=2"', f'href="{d}/icon-180.png?v=1"'))
+                     .replace('href="icons/favicon-64.png?v=3"', f'href="{d}/icon-192.png?v=3"')
+                     .replace('href="icons/apple-touch-icon.png?v=3"', f'href="{d}/icon-180.png?v=3"'))
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(stamped(lhead, lbody, out) + lbody.strip() + "\n</body>\n</html>\n")
         for fn in ("icon-180.png", "icon-192.png", "icon-512.png", "share.png"):
@@ -302,12 +302,23 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                           .replace(f'content="{url}"', f'content="{eu}"').replace(f'href="{url}"', f'href="{eu}"')
                           .replace(f"{url}share.png?v=2", f"{eu}explore-share.jpg?v=2")
                           .replace(f"{nm} app icon and name", f"{t}, seen from the air")
-                          .replace(f'href="{d}/icon-192.png?v=1"', f'href="{d}/explore/explore-icon.png?v=1"')
-                          .replace(f'href="{d}/icon-180.png?v=1"', f'href="{d}/explore/explore-icon.png?v=1"')
+                          .replace(f'href="{d}/icon-192.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
+                          .replace(f'href="{d}/icon-180.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
                           .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"')
                           .replace(f'name="apple-mobile-web-app-title" content="{nm}"', f'name="apple-mobile-web-app-title" content="{sub} 3D"')
                           .replace("<head>\n", f'<head>\n<meta name="an-explore" content="{slug}">\n', 1))
             assert "explore-share.jpg" in ehead and "an-explore" in ehead and '<base href="../../">' in ehead, "explore page head"
+            # straight to the loading screen from the first paint, not the app's own page showing until the script puts the loading
+            # screen up (Ash, 2 December 2026: "When the app first loads I see the news background, go straight to the spinner as it looks
+            # ugly"): the same blue, ring and words drawn by the page's style alone; the script's loading screen covers it the moment it
+            # runs, and takes this away when the town is up (exLoadDone)
+            boot = ('<style id="exBoot">html{background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d}'
+                    'body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
+                    'html::before{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-50px 0 0 -27px;border-radius:50%;'
+                    'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite}'
+                    f'html::after{{content:"Loading {sub} 3D model";position:fixed;left:0;right:0;top:50%;margin-top:22px;text-align:center;color:#fff;'
+                    'font:750 1.3rem/1.25 system-ui,-apple-system,sans-serif}@keyframes exboot{to{transform:rotate(360deg)}}</style>\n')
+            ehead = ehead.replace("<head>\n", "<head>\n" + boot, 1)
             if slug == "inv":
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
@@ -367,7 +378,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
 <meta name="twitter:description" content="{q(c["desc"])}">
 <meta name="twitter:image" content="{q(ci)}">
 <meta name="theme-color" content="#0e0d16">
-<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=1">
+<link rel="icon" type="image/png" href="../../explore/explore-icon.png?v=3">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#0e0d16;color:#f5f3fb;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
 main{{width:100%;max-width:560px;background:#1a1826;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
 img{{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#b4afc6}}

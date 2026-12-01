@@ -2719,7 +2719,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free view</button></div>
     <div class="bs-town-list" id="bsTownList" role="menu" aria-label="Places to jump to" hidden></div>
     <div class="bs-town-list bs-town-floods" id="bsTownFloods" role="menu" aria-label="Floods to show on the map" hidden></div>
-    <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Services and site check layers to show on the map" hidden></div>
+    <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Layers to show on the map" hidden></div>
     <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Services and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
@@ -3026,7 +3026,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     d.innerHTML = `<i aria-hidden="true"></i><b>Loading ${where} 3D model</b><small>This takes a few seconds</small>`; document.body.appendChild(d);
     // still waiting after 5 seconds: say so kindly (Ash, 15 November 2026: "after the person has waited 5 secs, change this to show good things take time")
     setTimeout(() => { if (exLoad === d && !/^Nearly/.test(d.querySelector("small").textContent)) d.querySelector("small").textContent = "Good things take time"; }, 5000); };
-  const exLoadDone = () => { const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };
+  const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
   // script finds out what it wants (three.js, then the model's script, then its data: each used to wait for the one before)
@@ -9319,7 +9319,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyV" && !e.ctrlKey && !e.metaKey && BS.town?.car?.powerKey?.("V")) { e.preventDefault(); return; }  // a passenger's Jump or Spin
         if (e.code === "KeyB" && !e.ctrlKey && !e.metaKey && !e.repeat) BS.town?.car?.powerKey?.("B");  // a passenger's Boost: held, like Boost (so on into the held keys)  // a passenger's Power up and Jump or Spin
         if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && BS.town?.car?.grip?.()) { e.preventDefault(); return; }  // the possum's Grip
-        if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: "bsTownFlood" }[e.code]);
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: $("bsTownFlood").hidden && $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
         F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
@@ -9462,6 +9462,14 @@ const handle = async (m, post) => {
       for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
         if (y <= (m.groundAt?.(x, z) ?? 0)) { hit = { x, z }; break; } px = x; pz = z; }
+      // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
+      // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
+      // ray found; it stops short of it, a car's length or an arm's length, on your side
+      const th = m.pickThing?.(sx, sy);
+      if (th && (th.type === "car" || th.type === "person") && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
+        const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
+        if (od < stop + 0.6) return;
+        hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
@@ -9525,7 +9533,7 @@ const handle = async (m, post) => {
       // "When the game starts on desktop I can't use the menu as mouse moves the camera. Lock it until I press play")
       if (!BS.welcomed) { BS.welcomed = true; F.waitPlay = true; setTimeout(() => { F.waitPlay = false; }, 125000);
         const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
-        const needName = !(ls("an-player") || ls("an-player-asked")), needTut = !ls("an-tut") || !!F.rod?.offer, fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        const saved = (ls("an-player") || "").trim(), needName = !saved, needTut = !ls("an-tut") || !!F.rod?.offer, fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
         let onAt = 0; const t0 = performance.now(), wait = setInterval(() => { const T = BS.town, now = performance.now();
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
@@ -9535,12 +9543,16 @@ const handle = async (m, post) => {
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
           card.append(el("h2", "", `Welcome to ${place}`));
-          let inp = null; if (needName) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
+          // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
+          // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
+          // asking me for my name. On desktop combine name with the other initial stuff")
+          let inp = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
             inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp); }
           let gm = false; const seg = el("div", "bs-wel-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Controls style");
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
-          // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)")
-          const std = opt(false, exSay("Gamer", "WASD"), touch ? "Walk the streets with the sticks" : exSay("Walk the streets, game controls", "Walk the streets with the W, A, S and D keys")), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
+          // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
+          // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
           seg.append(std, gmb); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick(exSay("Play full screen (O switches it any time)", "Full screen (O switches it any time)"), true) : [null, null];
@@ -9561,7 +9573,7 @@ const handle = async (m, post) => {
           const poke = e => { if (!card.contains(e.target)) nudge(); };  // (passive, and only while the card's up: it never holds up a finger on the sticks)
           ["pointerdown", "wheel"].forEach(t => document.addEventListener(t, poke, { capture: true, passive: true }));
           const play = () => { if (!wrap.isConnected) return; ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
-            if (needName) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} BS.town?.peers?.tellName?.(); }
+            if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
             if (needTut) try { if (!ls("an-tut")) localStorage.setItem("an-tut", "offered"); } catch {}
             BS.mapStyle?.(gm, true); F.waitPlay = false;
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
@@ -9572,9 +9584,9 @@ const handle = async (m, post) => {
             const tut = tutC?.checked && !tutL.hidden;
             if (F.rod?.offer) { F.rod.offer = false; if (tut) setTimeout(() => F.rod?.setup?.(), 500); }
             else if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
-            if (needName) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
+            if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.onsubmit = e => { e.preventDefault(); play(); };
-          wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { (inp || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
+          wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
     F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap")) return;
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
     F.on.lockChange = () => { const on = document.pointerLockElement === canvas; document.body.classList.toggle("bslocked", on); $("bsLockTip").hidden = true;
@@ -9900,11 +9912,14 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v52-462c7944.js?v=52", assets: TOWN3D, place: "inv", pre: ["town.json?v=95eb43ae", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=81", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=82", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
       // before the list opens, and a banner says the same while a flood is showing (Ash asked for both).
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
+      // the Council menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"): the
+      // services button, called Council and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
+      services: "council/", svcMod: "council.mjs?v=1", svcAll: true, svcText: "Council", svcLabel: "Council: flood, stormwater, lots, zoning, heritage and power (L)", floodInMenu: true,
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=47", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -11587,6 +11602,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
+        if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace6(T, m, BS.B.THREE);
         if (inv && m.addParts) invHeadlandWay11(T, m, BS.B.THREE);
@@ -11891,7 +11907,7 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          fb.hidden = cfg.place === "logan" && !isAsh(); fb.setAttribute("aria-pressed", "false"); openFloods(false);
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu; fb.setAttribute("aria-pressed", "false"); openFloods(false);  // (Moorooka: Flood is in the Council menu)
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = () => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -11946,7 +11962,8 @@ const handle = async (m, post) => {
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
-        if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); }); } catch (e) { console.warn("Town model: the services couldn't start", e); }
+        if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
+          m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null); } catch (e) { console.warn("Town model: the services couldn't start", e); }
         setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
@@ -12372,8 +12389,12 @@ const handle = async (m, post) => {
     // Slipstream Brewing Company's black front and beer garden on Wilkie Street (Street View, September 2026), Urban Saigon round the corner
     // of the Yeronga shops on Park Road, Goodyear's blue and yellow on Sherwood Road (Street View, September 2026), and a sign at 210 Evans
     // Road's gate for Greg's Office Furniture at the back of the complex (Google Maps)
-    { kind: "sign", addr: "94 Wilkie Street, Yeerongpilly", a: [-1155.0, -870.2], b: [-1158.8, -845.3], n: [-0.9886, -0.1509], kerb: 23.45, across: 33.35, eave: 19.5, wall: "#2e3034", high: true, bx: 12.6, bw: 12,
-      shops: [{ n: "Slipstream", sub: "BREWING CO", w: 12, c: ["#141414", "#ffffff"], what: "Brewery, bar and pizza", jump: true }] },
+    // (more like it: the red script name high on the black iron, no windows, and the beer garden filling the front yard to the footpath
+    // behind its creeper-covered lattice fence, rather than a car park: Ash, 2 December 2026, "Make slipstream more recognisable")
+    { kind: "sign", addr: "94 Wilkie Street, Yeerongpilly", a: [-1155.0, -870.2], b: [-1158.8, -845.3], n: [-0.9886, -0.1509], kerb: 23.45, across: 33.35, eave: 19.5, wall: "#2e3034", face: "#1e1f22", sy: [3.7, 6.3], bx: 12.6, bw: 10.5,
+      garden: { x: [-0.4, 25.6], o: [0.4, 19.1], gates: [[0.2, 3.4]], floor: "#8f8a80", base: "#6f7173", fence: "#1f2622", brolly: "#c8342c", pergola: [15.5, 24.5, 3.5, 12.0, 3.3], palm: [21.5, 16.8],
+        spots: [[5.5, 8.5, true], [9.5, 8.5], [5.5, 12.5], [9.5, 12.5, true], [13.0, 15.5, true], [6.5, 16.0], [18.0, 6.0], [22.0, 6.0], [18.0, 9.5], [22.0, 9.5]] },
+      shops: [{ n: "Slipstream", sub: "BREWING COMPANY", script: true, w: 12, c: ["#141414", "#d8262e"], what: "Brewery, bar and pizza, with a beer garden out the front", jump: true }] },
     { kind: "sign", addr: "100 Park Road, Yeronga", a: [-639.2, -1485.0], b: [-641.6, -1470.9], n: [-0.9858, -0.1678], kerb: 14.51, across: 25.11, eave: 32.3, wall: "#ece8df", bx: 7.15, bw: 7,
       shops: [{ n: "Urban Saigon", w: 7, c: ["#1d1d1d", "#e8c26a"], what: "Vietnamese", jump: true }] },
     { kind: "sign", addr: "21 Sherwood Road, Rocklea", a: [-1500.0, 686.4], b: [-1485.8, 691.0], n: [-0.3082, 0.9513], kerb: 22.24, across: 28.24, eave: 12.1, wall: "#dfe1e3", band: true,
@@ -13530,6 +13551,137 @@ const handle = async (m, post) => {
     grid.polygon(walls);
   }
 
+  // Moorooka's 13 roundabouts as they are built (Ash, 2 December 2026: "Improve the roundabouts"). The model drew each island as a
+  // green drum 0.4 m tall with a blob on top; moorooka-model.js ?v=82 leaves that out when window.anRings is set, and this draws
+  // them instead. From the satellite and Street View (Mayfield and Tarragindi Roads, Koala Road and Weir Street, Goodwin Terrace and
+  // Homestead Street, May 2024): a white mountable kerb, a terracotta apron, a second kerb round a mounded garden of low shrubs (a
+  // tree in the bigger ones), a black board with a white chevron facing each street, a kerbed splitter island with a Keep Left sign
+  // down the middle of each wider street (painted lines leading in on the widest), and a Give Way sign over a roundabout sign on the
+  // left as you come in.
+  // Each: [x, z, the ring's radius to its centre line (the ring is 6 m wide), [[a street's bearing from the middle (atan2(dx, dz)),
+  // its width, 1 if it is divided]]], fitted to the street list (town.json) by circle fit.
+  const MOO_RINGS = [
+    [327.95, -232.78, 12.39, [[-1.7, 9.6, 0], [-0.187, 8.1, 0], [1.347, 9.9, 0], [2.976, 8.1, 0]]],  // Goodwin Terrace / Homestead Street
+    [-100.34, -460.7, 4.94, [[-2.952, 10.3, 0], [-1.388, 9.0, 0], [0.203, 9.8, 0], [1.765, 10.2, 0]]],  // Goodwin Terrace / Pampas Street
+    [889.62, -1616.29, 13.6, [[-1.914, 9.4, 0], [0.101, 10.4, 0], [1.438, 10.6, 0], [2.268, 9.4, 0]]],  // Cracknell Road / Ekibin Road East / Tarragindi Road
+    [288.02, 677.97, 12.39, [[-1.773, 10.6, 0], [-0.286, 10.6, 0], [1.14, 10.6, 0], [2.167, 10.6, 0], [3.112, 8.6, 0]]],  // Davey Street / Fegen Drive / Industries Road / Whittle Street
+    [-28.64, -647.31, 11.66, [[-1.983, 13.2, 0], [-0.023, 10.4, 0], [1.3, 11.5, 0]]],  // Koala Road / Vendale Avenue
+    [117.65, -366.41, 8.97, [[-2.967, 9.4, 0], [-1.781, 7.4, 0], [0.004, 9.4, 0], [1.411, 9.6, 0]]],  // Koala Road / Weir Street
+    [675.39, -69.89, 15.51, [[-1.757, 9.4, 0], [-0.174, 9.4, 0], [1.376, 10.1, 0], [2.585, 9.4, 0]]],  // Mayfield Road / Tarragindi Road
+    [-729.31, 1440.37, 7.7, [[-1.809, 8.1, 0], [0.527, 12.0, 1], [2.895, 9.4, 0]]],  // Railway Parade / Railway Terrace
+    [515.16, -1506.89, 10.88, [[-2.226, 10.6, 0], [-0.426, 10.6, 0], [2.661, 10.6, 0]]],  // Sarah Street / Taylor Street
+    [-1090.36, 1491.91, 12.39, [[-1.746, 10.6, 0], [-0.152, 7.9, 0], [1.36, 10.6, 0], [2.964, 8.3, 0]]],  // Boobook Street / Goburra Street
+    [-738.21, -990.44, 7.34, [[-1.754, 10.6, 0], [-0.168, 9.6, 0], [1.356, 10.6, 0], [2.988, 10.6, 0]]],  // Gow Street / Green Street / Park Road
+    [103.19, -268.33, 10.65, [[-1.783, 10.6, 0], [-0.175, 9.4, 0], [1.413, 9.6, 0], [2.958, 9.4, 0]]],  // Goodwin Terrace / Weir Street
+    [238.55, -1346.98, 10.88, [[-2.118, 7.2, 0], [-0.585, 6.2, 0], [0.804, 7.2, 0], [2.443, 5.8, 0]]],  // Aubigny Street / Horatio Street
+  ];
+  window.anRings = true;  // (read by moorooka-model.js as it builds the streets: leave the old islands out)
+  function townRoundabouts(T, m) {
+    const THREE = BS.B.THREE, P = [], C = [], SP = [], SU = [];
+    const lin = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
+    const tone = (c, k) => c.map(v => Math.min(1, v * k));
+    const tri = (a, b, c, col) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (let i = 0; i < 3; i++) C.push(col[0], col[1], col[2]); };
+    const quad = (a, b, c, d, col) => { tri(a, b, c, col); tri(a, c, d, col); };
+    const gy = (x, z) => m.groundAt(x, z);
+    let seed = 20261202; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const KERB = lin("#e7e4dc"), APRON = lin("#b5785b"), KERB2 = lin("#cdc8bd"), MULCH = lin("#5d4734"), SPLIT = lin("#5f5145"),
+      POST = lin("#a2a5a7"), BACK = lin("#8d9195"), LINE = lin("#eeece4"), BARK = lin("#6f604f");
+    const GREENS = ["#4d7a38", "#6a8f44", "#7f9c50", "#3e6a3c", "#86a35a", "#5b8a3f", "#8a8f4e"].map(lin), LEAVES = ["#4a7a37", "#5a8a40", "#41693a"].map(lin);
+    // rings of points round (x, z) at radius r, each at its own ground plus h (or h(x, z))
+    const ring = (x, z, r, n, h) => { const o = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; o.push([px, gy(px, pz) + (typeof h === "function" ? h(px, pz) : h), pz]); } return o; };
+    const band = (A, B, col, vary = 0) => { for (let i = 0; i + 1 < A.length; i++) quad(A[i], A[i + 1], B[i + 1], B[i], vary ? tone(col, 1 - vary / 2 + rnd() * vary) : col); };
+    // a post: a square tube (x, z) from y0 to y1
+    const post = (x, z, y0, y1, r = 0.032) => { const c = [[-r, -r], [r, -r], [r, r], [-r, r]]; for (let i = 0; i < 4; i++) { const [a, b] = c[i], [d, e] = c[(i + 1) % 4]; quad([x + a, y0, z + b], [x + d, y0, z + e], [x + d, y1, z + e], [x + a, y1, z + b], POST); } };
+    // a low shrub (a lomandra, a grevillea): six sides, rounded over the top
+    const shrub = (x, z, y, r, h, col) => { const a0 = rnd() * 6.3, lo = [], mid = [], up = [];
+      for (let i = 0; i <= 6; i++) { const a = a0 + i / 6 * Math.PI * 2, s = 0.85 + rnd() * 0.3, sx = Math.sin(a), sz = Math.cos(a); lo.push([x + sx * r * 0.75, y, z + sz * r * 0.75]); mid.push([x + sx * r * s, y + h * 0.45, z + sz * r * s]); up.push([x + sx * r * 0.62, y + h * 0.85, z + sz * r * 0.62]); }
+      lo[6] = lo[0]; mid[6] = mid[0]; up[6] = up[0]; band(lo, mid, col); band(mid, up, tone(col, 1.08)); const top = [x, y + h, z], hi = tone(col, 1.16); for (let i = 0; i < 6; i++) tri(up[i], up[i + 1], top, hi); };
+    // a round canopy: three tiers of eight
+    const blob = (x, y, z, r, h, col) => { const t = [[0, -0.5], [0.85, -0.25], [1, 0.12], [0.7, 0.42]], R = t.map(([s, v]) => { const o = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; o.push([x + Math.sin(a) * r * s, y + v * h, z + Math.cos(a) * r * s]); } return o; });
+      for (let k = 0; k + 1 < R.length; k++) band(R[k], R[k + 1], tone(col, 0.9 + k * 0.07), 0.12); const top = [x, y + h * 0.55, z]; for (let i = 0; i < 8; i++) tri(R[3][i], R[3][i + 1], top, tone(col, 1.18)); };
+    // the signs' faces, from one picture: Give Way, the roundabout sign, Keep Left, the chevron
+    const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d");
+    g.fillStyle = "#c8102e"; g.beginPath(); g.moveTo(8, 24); g.lineTo(248, 24); g.lineTo(128, 232); g.closePath(); g.fill();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(42, 44); g.lineTo(214, 44); g.lineTo(128, 193); g.closePath(); g.fill();
+    g.fillStyle = "#111111"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '800 31px system-ui, "Segoe UI", sans-serif'; g.fillText("GIVE", 128, 76); g.fillText("WAY", 128, 108);
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(384, 128, 120, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#111111"; g.lineWidth = 9; g.beginPath(); g.arc(384, 128, 114, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#111111"; g.lineWidth = 20; for (let k = 0; k < 3; k++) { const a0 = k * 2.0944 - 1.2, a1 = a0 + 1.35; g.beginPath(); g.arc(384, 128, 60, a0, a1); g.stroke();
+      const px = 384 + Math.cos(a1) * 60, py = 128 + Math.sin(a1) * 60, tx = -Math.sin(a1), ty = Math.cos(a1); g.beginPath(); g.moveTo(px + tx * 24, py + ty * 24); g.lineTo(px + Math.cos(a1) * 22, py + Math.sin(a1) * 22); g.lineTo(px - Math.cos(a1) * 22, py - Math.sin(a1) * 22); g.closePath(); g.fill(); }
+    g.fillStyle = "#ffffff"; g.fillRect(32, 264, 192, 240); g.strokeStyle = "#111111"; g.lineWidth = 8; g.strokeRect(38, 270, 180, 228);
+    g.lineWidth = 24; g.lineCap = "butt"; g.beginPath(); g.moveTo(176, 330); g.lineTo(92, 414); g.stroke(); g.fillStyle = "#111111"; g.beginPath(); g.moveTo(62, 444); g.lineTo(115, 433); g.lineTo(73, 391); g.closePath(); g.fill();
+    g.fillStyle = "#121212"; g.fillRect(288, 264, 192, 240); g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(324, 384); g.lineTo(424, 294); g.lineTo(462, 294); g.lineTo(368, 384); g.lineTo(462, 474); g.lineTo(424, 474); g.closePath(); g.fill();
+    // a sign facing (nx, nz), its middle at (x, y, z): pts are [right, up] in metres with their place in the picture; its back is grey
+    const face = (x, y, z, nx, nz, pts) => { const rx = nz, rz = -nx, f = pts.map(([a, b]) => [x + rx * a + nx * 0.012, y + b, z + rz * a + nz * 0.012]), bk = pts.map(([a, b]) => [x + rx * a, y + b, z + rz * a]);
+      for (let i = 1; i + 1 < pts.length; i++) { SP.push(...f[0], ...f[i], ...f[i + 1]); for (const k of [0, i, i + 1]) SU.push(pts[k][2] / 512, 1 - pts[k][3] / 512); tri(bk[0], bk[i + 1], bk[i], BACK); } };
+    const giveWay = [[-0.375, 0.325, 8, 24], [0.375, 0.325, 248, 24], [0, -0.325, 128, 232]];
+    const disc = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; disc.push([Math.cos(a) * 0.25, Math.sin(a) * 0.25, 384 + Math.cos(a) * 120, 128 - Math.sin(a) * 120]); }
+    const board = ox => [[-0.225, 0.28, 32 + ox, 264], [0.225, 0.28, 224 + ox, 264], [0.225, -0.28, 224 + ox, 504], [-0.225, -0.28, 32 + ox, 504]];
+    // a painted line on the road from (x0, z0) to (x1, z1), w wide, a metre at a time over the ground
+    const paint = (x0, z0, x1, z1, w) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L)), ox = -(z1 - z0) / L * w / 2, oz = (x1 - x0) / L * w / 2;
+      for (let i = 0; i < n; i++) { const a = [x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n], b = [x0 + (x1 - x0) * (i + 1) / n, z0 + (z1 - z0) * (i + 1) / n];
+        quad([a[0] - ox, gy(a[0] - ox, a[1] - oz) + 0.05, a[1] - oz], [b[0] - ox, gy(b[0] - ox, b[1] - oz) + 0.05, b[1] - oz], [b[0] + ox, gy(b[0] + ox, b[1] + oz) + 0.05, b[1] + oz], [a[0] + ox, gy(a[0] + ox, a[1] + oz) + 0.05, a[1] + oz], LINE); } };
+    for (const [cx, cz, R, streets] of MOO_RINGS) {
+      // (Goodwin Terrace and Pampas Street's ring is drawn tight, 4.9 m to its middle: its island is as big as the cars going round allow)
+      const Ri = R - 3.3 < 2.5 ? Math.min(R - 1.4, 3.6) : R - 3.3, n = Math.max(24, Math.round(Math.PI * 2 * Ri / 1.1));
+      if (Ri < 2) continue;
+      // the outer kerb: white, its face from below the road to 0.15 m, a little round on top
+      const k0 = ring(cx, cz, Ri, n, -0.08), k1 = ring(cx, cz, Ri, n, 0.11), k2 = ring(cx, cz, Ri - 0.05, n, 0.15), k3 = ring(cx, cz, Ri - 0.2, n, 0.15);
+      band(k0, k1, KERB); band(k1, k2, KERB); band(k2, k3, KERB);
+      {
+        // the terracotta apron, for a truck's back wheels, then the second kerb and the garden on its mound
+        const aw = Ri > 6 ? 1.5 : 1.0, Ra = Ri - 0.2 - aw, Rg = Ra - 0.13, mound = Math.min(0.55, Rg * 0.07), gh = (x, z) => 0.31 + mound * (1 - Math.min(1, ((x - cx) ** 2 + (z - cz) ** 2) / (Rg * Rg)));
+        const a1 = ring(cx, cz, Ra, n, 0.17), b0 = ring(cx, cz, Ra, n, 0.33), b1 = ring(cx, cz, Rg, n, 0.33);
+        band(k3, a1, APRON, 0.1); band(a1, b0, KERB2); band(b0, b1, KERB2);
+        let prev = ring(cx, cz, Rg, n, 0.31); band(b1, prev, KERB2); for (const f of [0.72, 0.45, 0.2]) { const nx = ring(cx, cz, Rg * f, n, gh); band(prev, nx, MULCH, 0.08); prev = nx; }
+        const mid = [cx, gy(cx, cz) + gh(cx, cz), cz]; for (let i = 0; i < n; i++) tri(prev[i], prev[i + 1], mid, MULCH);
+        const tree = Rg >= 4.5, at = (r, a) => { const x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; return [x, gy(x, z) + gh(x, z) - 0.03, z]; };
+        // shrubs: a row of small ones inside the kerb, bigger ones further in, the middle too where there's no tree
+        for (const [f, gap, r0, h0] of [[1, 1.0, 0.38, 0.45], [0.62, 1.3, 0.5, 0.7], [0.3, 1.5, 0.55, 0.85]]) {
+          const rr = f === 1 ? Rg - 0.55 : Rg * f; if (rr < 0.6 || (tree && f < 0.5)) continue;
+          const k = Math.max(3, Math.round(Math.PI * 2 * rr / gap)), a0 = rnd() * 6.3;
+          for (let i = 0; i < k; i++) { const a = a0 + i / k * Math.PI * 2 + (rnd() - 0.5) * 0.15, p = at(rr + (rnd() - 0.5) * 0.25, a); shrub(p[0], p[2], p[1], r0 * (0.8 + rnd() * 0.4), h0 * (0.8 + rnd() * 0.45), GREENS[Math.floor(rnd() * GREENS.length)]); }
+        }
+        if (!tree && Rg < 1.5) { const p = at(0, 0); shrub(p[0], p[2], p[1], 0.6, 0.8, GREENS[1]); }
+        if (tree) {  // a tree in the middle: a trunk and a round crown
+          const p = at(0, 0), th = 2.2 + Rg * 0.15, cr = Math.min(3.6, 1.5 + Rg * 0.2), t0 = [], t1 = [];
+          for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2; t0.push([p[0] + Math.sin(a) * 0.22, p[1], p[2] + Math.cos(a) * 0.22]); t1.push([p[0] + Math.sin(a) * 0.14, p[1] + th + 0.4, p[2] + Math.cos(a) * 0.14]); }
+          band(t0, t1, BARK);
+          blob(p[0], p[1] + th + cr * 0.55, p[2], cr, cr * 1.5, LEAVES[0]);
+          for (let j = 0; j < 3; j++) { const a = j * 2.1 + rnd(); blob(p[0] + Math.sin(a) * cr * 0.5, p[1] + th + cr * (0.35 + rnd() * 0.3), p[2] + Math.cos(a) * cr * 0.5, cr * 0.6, cr * 0.9, LEAVES[1 + (j % 2)]); }
+        }
+        // a chevron board facing each street, on the garden just inside the kerb
+        for (const [a] of streets) { const ux = Math.sin(a), uz = Math.cos(a), x = cx + ux * (Ra - 0.35), z = cz + uz * (Ra - 0.35), y = gy(x, z) + 0.31;
+          post(x - ux * 0.03, z - uz * 0.03, y, y + 1.2); face(x, y + 0.95, z, ux, uz, board(256)); }
+      }
+      // each street coming in: a splitter island with a Keep Left sign down its middle (not a divided one, not a narrow one), and a
+      // Give Way sign with the roundabout sign under it on the left
+      for (const [a, w, div] of streets) {
+        const ux = Math.sin(a), uz = Math.cos(a), lx = -uz, lz = ux, W = (s, o, h = 0) => { const x = cx + ux * s + lx * o, z = cz + uz * s + lz * o; return [x, gy(x, z) + h, z]; };
+        if (!div && w >= 7.5) {
+          const s0 = R + 3.5, L = Math.max(3, Math.min(5.5, R * 0.35)), s1 = s0 + L, hn = Math.max(0.45, Math.min(0.8, w * 0.075)), hf = 0.3, out = [];
+          for (let k = 0; k <= 6; k++) { const t = Math.PI / 2 + k / 6 * Math.PI; out.push([s0 + hn + Math.cos(t) * hn, Math.sin(t) * hn]); }
+          for (let k = 0; k <= 6; k++) { const t = -Math.PI / 2 + k / 6 * Math.PI; out.push([s1 - hf + Math.cos(t) * hf, Math.sin(t) * hf]); }
+          const lo = out.map(([s, o]) => W(s, o, -0.08)), hi = out.map(([s, o]) => W(s, o, 0.15)), cs = out.reduce((t, q) => t + q[0], 0) / out.length, top = W(cs, 0, 0.15);
+          const rim = out.map(([s, o]) => W(cs + (s - cs) * 0.8, o * 0.62, 0.16));  // white-painted kerbs, mulch and a few plants inside
+          for (let i = 0; i < out.length; i++) { const j = (i + 1) % out.length; quad(lo[i], lo[j], hi[j], hi[i], LINE); quad(hi[i], hi[j], rim[j], rim[i], LINE); tri(rim[i], rim[j], top, SPLIT); }
+          for (let k = 0, nk = Math.floor(L / 1.6); k < nk; k++) { const p = W(s0 + hn + 0.5 + k * 1.5, (rnd() - 0.5) * 0.2, 0.16); if (k * 1.5 + hn + 0.5 < L - 0.8) shrub(p[0], p[2], p[1], 0.3, 0.42, GREENS[Math.floor(rnd() * GREENS.length)]); }
+          const sx = s1 - hf - 0.1, sp = W(sx, 0, 0.15); post(sp[0], sp[2], sp[1], sp[1] + 1.65); face(sp[0] + ux * 0.04, sp[1] + 1.32, sp[2] + uz * 0.04, ux, uz, board(0));
+          if (R >= 13 && w >= 9) {  // painted lines leading in to it, with three bars across (on the two big roundabouts' main roads)
+            const e = s1 + 9, XZ = (s, o) => { const q = W(s, o); return [q[0], q[2]]; };
+            paint(...XZ(s1 - 0.3, 0.6), ...XZ(e, 0), 0.11); paint(...XZ(s1 - 0.3, -0.6), ...XZ(e, 0), 0.11);
+            for (let k = 1; k <= 3; k++) { const s = s1 + k * 1.9, o = 0.6 * (1 - (s - s1 + 0.3) / 9.3) * 0.85; paint(...XZ(s - 0.5, o), ...XZ(s + 0.5, -o), 0.28); }
+          }
+        }
+        const gp = W(R + 6.5, w / 2 + 0.9); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);
+        face(gp[0] + ux * 0.04, gp[1] + 2.24, gp[2] + uz * 0.04, ux, uz, giveWay); face(gp[0] + ux * 0.04, gp[1] + 1.55, gp[2] + uz * 0.04, ux, uz, disc);
+      }
+    }
+    const I = new THREE.Matrix4().elements;
+    T.rings = m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), roughness: 0.88, doubleSide: true, matrix: I },
+      { positions: new Float32Array(SP), uvs: new Float32Array(SU), map: cv, color: [1, 1, 1], roughness: 0.5, doubleSide: true, matrix: I }]);
+    return P.length / 9;
+  }
+
   function townShops(T, m) {
     const THREE = BS.B.THREE, out = [], parts = [], I = new THREE.Matrix4().elements; T.shopTags = [];  // (each shop's name and where its sign is, for the little name tags)
     const P = [], Nn = [], Cc = [];  // everything plain, in one piece: positions, normals, colours
@@ -14616,6 +14768,49 @@ const handle = async (m, post) => {
         if (Dn.heater && n > 1) { const hx = x0 + 0.9 + 0.875, y = fy(hx, o); box(hx - 0.2, hx + 0.2, y, y + 0.06, o - 0.2, o + 0.2, "#55585c"); box(hx - 0.04, hx + 0.04, y, y + 2.0, o - 0.04, o + 0.04, "#8a8d90");
           box(hx - 0.38, hx + 0.38, y + 2.0, y + 2.08, o - 0.38, o + 0.38, "#9a9da1"); box(hx - 0.09, hx + 0.09, y + 1.7, y + 2.0, o - 0.09, o + 0.09, "#c4572e"); }  // the patio heater between the first two tables, its glowing head
         if (Dn.bowl) { const bx = door + 0.75, y = fy(bx, 0.45); box(bx - 0.13, bx + 0.13, y, y + 0.08, 0.32, 0.58, "#2f6db5"); box(bx - 0.09, bx + 0.09, y + 0.06, y + 0.085, 0.36, 0.54, "#9fc7e0"); } });  // a dog's water bowl by the door
+      // a wall's own colour over the model's windows, where the real wall has none (Slipstream's black iron front: Street View)
+      if (f.face) box(0, len, -0.4, wallH, 0.02, 0.1, f.face);
+      // a beer garden out the front, fenced off from the street (Slipstream Brewing Company: Street View, September 2026; Ash, 2 December
+      // 2026, "Make slipstream more recognisable"): its paved floor, a low block wall carrying a dark steel lattice fence (posts, rails and
+      // crossed braces) along the street side and both ends, a gate with no wall under it, creepers on the fence, timber picnic tables (red
+      // umbrellas over some), a pergola and a palm. garden: { x: [x0, x1] along the front, o: [o0, o1] out from the wall, gates: [[x0, x1]]
+      // on the street side, floor, base, fence, spots: [[x, o, brolly?]], brolly, pergola: [x0, x1, o0, o1, height], palm: [x, o] }
+      if (f.garden) { const G = f.garden, [gx0, gx1] = G.x, [go0, go1] = G.o, gy = (x, o) => { const q = at(x, 0, o); return m.groundAt(q[0], q[2]) + 0.03 - q[1]; };
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const fc = rgb(G.floor || "#9a958c"), nx = Math.max(1, Math.ceil((gx1 - gx0) / 3)), no = Math.max(1, Math.ceil((go1 - go0) / 3));
+        for (let i = 0; i < nx; i++) for (let j = 0; j < no; j++) { const xa = gx0 + (gx1 - gx0) * i / nx, xb = gx0 + (gx1 - gx0) * (i + 1) / nx, oa = go0 + (go1 - go0) * j / no, ob = go0 + (go1 - go0) * (j + 1) / no;
+          quad(at(xa, gy(xa, oa) + 0.02, oa), at(xa, gy(xa, ob) + 0.02, ob), at(xb, gy(xb, ob) + 0.02, ob), at(xb, gy(xb, oa) + 0.02, oa), fc); }
+        const fcol = G.fence || "#1f2622", bcol = G.base || "#6f7173", fr = rgb(fcol), greens = ["#3a5f2f", "#44693a", "#2f4f28", "#4e7038", "#5c5a34"];
+        // one run of fence from (xa, oa) to (xb, ob), straight along x or along o, in bays of up to 2.4 m
+        const run = (xa, oa, xb, ob, street) => { const L = Math.hypot(xb - xa, ob - oa), n = Math.max(1, Math.ceil(L / 2.4));
+          for (let k = 0; k < n; k++) { const x0 = xa + (xb - xa) * k / n, x1 = xa + (xb - xa) * (k + 1) / n, o0 = oa + (ob - oa) * k / n, o1 = oa + (ob - oa) * (k + 1) / n, mx = (x0 + x1) / 2;
+            const gate = street && (G.gates || []).some(([g0, g1]) => mx > g0 && mx < g1), y0 = gy(x0, o0), y1 = gy(x1, o1), lo = Math.min(y0, y1), w = gate ? 0 : 0.5;
+            const along = Math.abs(x1 - x0) > Math.abs(o1 - o0), bx = (xa0, xa1, ya, yb, oo0, oo1, c) => along ? box(xa0, xa1, ya, yb, oo0, oo1, c) : box(oo0, oo1, ya, yb, xa0, xa1, c);
+            const A = along ? [x0, x1] : [o0, o1], C = along ? (o0 + o1) / 2 : (x0 + x1) / 2;  // along the run, and where across it
+            const P3 = (s, y) => along ? at(s, y, C) : at(C, y, s);
+            if (!gate) bx(A[0], A[1], lo - 0.4, lo + w, C - 0.12, C + 0.12, bcol);  // the block wall
+            bx(A[0] - 0.05, A[0] + 0.05, lo + w, lo + 2.1, C - 0.05, C + 0.05, fcol);  // a post
+            if (k === n - 1) bx(A[1] - 0.05, A[1] + 0.05, lo + w, lo + 2.1, C - 0.05, C + 0.05, fcol);
+            for (const yy of [lo + w, lo + 2.05]) bx(A[0], A[1], yy, yy + 0.06, C - 0.03, C + 0.03, fcol);  // the rails
+            const yb = lo + w + 0.06, yt = lo + 2.05;
+            quad(P3(A[0], yb), P3(A[0] + 0.07, yb), P3(A[1], yt), P3(A[1] - 0.07, yt), fr); quad(P3(A[0], yt), P3(A[0] + 0.07, yt), P3(A[1], yb), P3(A[1] - 0.07, yb), fr);  // the braces
+            if (!gate) for (let c = 0; c < 4; c++) if (rnd() < 0.9) { const s0 = A[0] + (A[1] - A[0]) * (c / 4) + rnd() * 0.15, s1 = s0 + (A[1] - A[0]) / 4 * (0.9 + rnd() * 0.6), h = lo + w + 0.9 + rnd() * 1.0, inn = street ? -1 : (along ? (C > (go0 + go1) / 2 ? -1 : 1) : (C > (gx0 + gx1) / 2 ? -1 : 1));
+              const d = 0.25 + rnd() * 0.3, oo = inn < 0 ? [C - d, C - 0.04] : [C + 0.04, C + d]; bx(s0, Math.min(A[1], s1), lo + w, h, oo[0], oo[1], greens[Math.floor(rnd() * greens.length)]); } } };  // creepers, mostly up the inside
+        run(gx0, go1, gx1, go1, true); run(gx0, go0 + 0.6, gx0, go1, false); run(gx1, go0 + 0.6, gx1, go1, false);
+        // picnic tables, timber, some under a red umbrella
+        for (const [tx, to, br] of G.spots || []) { const y = gy(tx, to), tc = "#8a6a4a", lc = "#5b4632";
+          box(tx - 0.9, tx + 0.9, y + 0.72, y + 0.77, to - 0.38, to + 0.38, tc); for (const sx of [-0.75, 0.75]) box(tx + sx - 0.04, tx + sx + 0.04, y, y + 0.72, to - 0.3, to + 0.3, lc);
+          for (const so of [-0.68, 0.68]) box(tx - 0.9, tx + 0.9, y + 0.43, y + 0.47, to + so - 0.14, to + so + 0.14, tc);
+          if (br && G.brolly) { box(tx - 0.025, tx + 0.025, y + 0.77, y + 2.35, to - 0.025, to + 0.025, "#8a8d90"); const c = rgb(G.brolly), d = rgb(shade(G.brolly, 0.8)), top = at(tx, y + 2.6, to);
+            for (let k = 0; k < 8; k++) { const a0 = k * Math.PI / 4, a1 = a0 + Math.PI / 4, r = 1.35; tri(top, at(tx + Math.cos(a1) * r, y + 2.1, to + Math.sin(a1) * r), at(tx + Math.cos(a0) * r, y + 2.1, to + Math.sin(a0) * r), k % 2 ? c : d); } } }
+        if (G.pergola) { const [px0, px1, po0, po1, ph] = G.pergola, y = Math.min(gy(px0, po0), gy(px1, po1), gy(px0, po1), gy(px1, po0));
+          for (const px of [px0, (px0 + px1) / 2, px1]) for (const po of [po0, po1]) box(px - 0.08, px + 0.08, y, y + ph, po - 0.08, po + 0.08, "#2a2c2f");
+          box(px0 - 0.3, px1 + 0.3, y + ph, y + ph + 0.12, po0 - 0.3, po1 + 0.3, "#9a9ea2"); }
+        if (G.palm) { const [hx, ho] = G.palm, y = gy(hx, ho), ht = 7.5, top = at(hx, y + ht, ho);
+          for (let k = 0; k < 6; k++) { const s = 0.17 - k * 0.012; box(hx - s, hx + s, y + k * ht / 6, y + (k + 1) * ht / 6 + 0.05, ho - s, ho + s, k % 2 ? "#8b7f6c" : "#7d7262"); }
+          for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = 2.8, c = rgb(k % 2 ? "#4f7a34" : "#5f8a3c");
+            tri(top, at(hx + Math.cos(a - 0.22) * r * 0.55, y + ht + 0.35, ho + Math.sin(a - 0.22) * r * 0.55), at(hx + Math.cos(a) * r, y + ht - 1.2, ho + Math.sin(a) * r), c);
+            tri(top, at(hx + Math.cos(a) * r, y + ht - 1.2, ho + Math.sin(a) * r), at(hx + Math.cos(a + 0.22) * r * 0.55, y + ht + 0.35, ho + Math.sin(a + 0.22) * r * 0.55), c); } } }
       // in Jump to: across the street (or on the near footpath, when the shop stands well back), looking at the shop's sign
       // (a shop on a post out the front: its tag over the post, not over the wall behind it)
       shops.forEach((s, i) => { if (s.n && where[i]) { const pk = f.pole?.big || 1, q = f.pole && f.noBoard ? at(f.pole.x ?? -1.6, 1.15 + 1.45 * pk + 0.15 + 0.8 * pk + 0.35, f.pole.o ?? bsClamp(f.kerb - (f.pole.back ?? 1.6), 2, 9)) : at(f.kind === "sign" && f.bx != null && shops.length === 1 ? f.bx : (where[i][0] + where[i][1]) / 2, signY + signH + 0.35, 0.3); T.shopTags.push({ n: s.n === "POST OFFICE" ? "Post Office" : s.n, x: q[0], y: q[1], z: q[2] }); }
@@ -14650,6 +14845,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Slipstream Brewing Co", "More like the real thing: the red Slipstream script high on its black iron front, no windows, and its beer garden filling the front yard behind the creeper-covered steel fence, with picnic tables, red umbrellas, a pergola and a palm (the car park that was there is gone)", -1185.6, -858.2, -1.587, 0.1],
     ["New units at their real height", "Unit blocks on Wilkie, Stamford and Livingstone Streets at Yeerongpilly now stand three storeys tall in white, as in Street View, with Keats Street's units and a red shed on Davey Street, Salisbury", -1166.9, -954.1, -2.185, 0.12],
     ["Salisbury's factories", "Ten more grey buildings in their real colours from Street View: the old textile mill's white sawtooth sheds on Textile Crescent, this ochre factory on Tarragindi Road, EGR's office and its neighbours on Standish Street, Commerce and Raynham Streets, and the warehouses on Ethel and Pulle Streets at Yeerongpilly", 523.6, 727.9, 2.074, 0.05],
     ["Weston Milling and Fairfield Road", "The flour mill at Yeerongpilly at its real height in its beige concrete, and Fairfield Road's big warehouses in their real colours, plus units on Fairy and Gainsborough Streets and a workshop on Unwin Street (Street View)", -1387.9, -131.2, -2.163, 0.2],
@@ -25389,8 +25585,8 @@ const handle = async (m, post) => {
       const st = el("div", "bs-me-sec");
       if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const gmNow = (() => { try { return localStorage.getItem("an3d-style") === "gmaps"; } catch { return false; } })();
-        for (const [v, label] of [[false, exSay("Gamer", "WASD")], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
-          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : exSay("Gamer controls: on foot, with the game controls.", "WASD controls: walk with the W, A, S and D keys."), 2800); }; sr.append(bn); }
+        for (const [v, label] of [[false, "WASD"], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
+          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : "WASD controls: walk with the W, A, S and D keys.", 2800); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr);
       } else if (place === "inv") {
         const label = el("label", "bs-wel-tick"), slow = el("input");
@@ -27025,19 +27221,22 @@ const handle = async (m, post) => {
   // one here is passive, and only closes the list). For Ash only for now, as Logan's floods are, until he says otherwise.
   // The site check is in the same list and the same file (Ash, 2 December 2026: "Add more that you recommend"): the lots with their
   // zone and planning overlays, the easements, and the development applications council is assessing. ----
-  function townServices(T, m, F, ground, cfg, closeOthers) {
+  function townServices(T, m, F, ground, cfg, closeOthers, flood) {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     let lib = null, loading = null, dead = false;
-    const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
-    const start = () => loading ||= import(new URL("services.mjs?v=3", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches }))
+    // (Moorooka's Council menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
+    const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
+    if (cfg.svcText) { btn.textContent = cfg.svcText; btn.className = "bs-fly-x bs-town-flood"; btn.setAttribute("aria-label", cfg.svcLabel || cfg.svcText); btn.title = cfg.svcLabel || cfg.svcText; btn.dataset.key = "L"; }
+    const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); try { lib?.redraw?.(); } catch {} (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
+    const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=3", base))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
-    btn.hidden = !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
+    btn.hidden = !cfg.svcAll && !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
     btn.onclick = async () => { if (!list.hidden) { open(false); return; }
       if (!lib) { btn.classList.add("busy");
-        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast("The services couldn't load. Check your connection and try again."); return; }
+        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast(cfg.svcText ? "The council's maps couldn't load. Check your connection and try again." : "The services couldn't load. Check your connection and try again."); return; }
         finally { btn.classList.remove("busy"); } }
       if (!dead && lib) open(true); };
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
@@ -27046,6 +27245,7 @@ const handle = async (m, post) => {
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
       esc: () => { if (list.hidden) return false; open(false); btn.focus({ preventScroll: true }); return true; },
       dispose: () => { dead = true; document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true;
+        if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
   }
 
@@ -31075,6 +31275,13 @@ const handle = async (m, post) => {
     C.held = () => !!held;
     C.drop = () => { if (held) leave(false); };  // (a jump to a place from Explore mode: you get out of what you were in, where it stands)
     let camOff = null, camBack = 0;  // where the view is from what you're in (camBack: the race's start, metres further back)
+    // the hotrod's view (Ash, 2 December 2026: "In the spud mobile, zoom the camera out a bit so I can see the Dino's head"): the usual view from
+    // behind, but further back (rodBack: 2.5 m, and more the narrower the town's lens, 5.5 m in Logan on a phone held sideways) and ROD_FLAT
+    // (radians) less from above, then tipped up (rodUp) until a T-rex ROD_FIT metres ahead fits under the top of the screen, as far as the car's
+    // wheels stay on the bottom of it. Logan's lens is narrower than Inverloch's and Moorooka's (38 degrees top to bottom on a phone held
+    // sideways, against 60): with the usual view only the T-rex's legs were in the picture there, even from 40 m. Nothing swings or follows
+    // the dinosaur: it's the same view whether or not there's a fight on
+    const ROD_FLAT = 0.125, ROD_FIT = 12, rodLens = () => (m.fov ? m.fov() : 60) * Math.PI / 360, rodBack = () => 2.5 + 15.6 * Math.max(0, 0.5236 - rodLens()); let rodUp = 0;  // (rodLens: half the view's height, in radians)
     // (up in a plane, Moorooka's model stops fetching its sharpest ground and building backyards: window.anFast, moorooka-model.js patched.
     // Not a helicopter: it flies low and slow, and the ground going soft the moment it lifted off was the change Ash saw. Ash, 25 November
     // 2026, two pictures at the chemist on Pampas Street, landed and 2 m up: "In helicopter why is the graphics changing like this")
@@ -31249,7 +31456,7 @@ const handle = async (m, post) => {
         snd.set(0.18 + 0.82 * bsClamp((a - G[g]) / (top - G[g]), 0, 1), Math.abs(thr) > 0.05 && !brake ? 0.35 + 0.65 * Math.abs(thr) : 0.08, a, boosting || teamOn, slide ? 1 : Math.min(1, Math.abs(wrap(car.h - car.dir)) * 2.5));
         showRing(boosting || charge < 0.999, boosting);
         if (camBack && a > 2) camBack = Math.max(0, camBack - dt * 2.6);  // (off the line, it glides in to the usual view in a couple of seconds)
-        o = car; D = (car.bus ? 15 : 7.5) + Math.min(5, a / 9) + camBack;  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
+        o = car; D = (car.bus ? 15 : car.hotrod ? 7.5 + rodBack() : 7.5) + Math.min(5, a / 9) + camBack;  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
         // The model faces south at zero yaw. Compass bearings start at north and run clockwise.
         const bearing = place === "inv" ? " \u00b7 " + compass(180 - car.h * 180 / Math.PI) : "";
         text = Math.round(a * 3.6) + " km/h" + bearing + autoText();
@@ -31545,8 +31752,10 @@ const handle = async (m, post) => {
         rexCam.yaw = (rexCam.yaw || 0) + (want - (rexCam.yaw || 0)) * Math.min(1, dt * 1.6); }
       camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
       const critter = veh === "possum" || veh === "pigeon" || (veh === "ride" && ride.k === "possum"), high = critter && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
-      const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
+      const rod = veh === "car" && !!car.hotrod;  // (the hotrod's own view: ROD_FLAT, above)
+      const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : rod ? ROD_FLAT - 0.2 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
       if (!o.air && !high) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
+      if (rod && D < 2.5) D = 2.5;  // (the hotrod's longer view steps in past 2.5 m, where a car's stops: no nearer than a car's, or it's in among the blower)
       const room = veh === "drone" && R6()?.floorAt(o.x, o.z, o.y) != null ? R6() : null;  // flying the drone indoors: the view stays in the room with it
       if (room) { D = Math.min(D, room.near(o.x, o.z)); while (D > 0.6 && room.floorAt(o.x + sx * D, o.z + sz * D, o.y) == null) D -= 0.3; }
       else if (veh === "drone" && R6() && o.y < R6().ceil + 1) while (D > 0.6 && R6().inHouse(o.x + sx * D, o.z + sz * D)) D -= 0.3;  // (just out of the door: the view comes out with it, not left behind the wall)
@@ -31564,6 +31773,12 @@ const handle = async (m, post) => {
           if (seen) { const me0 = ang(o.x, o.y + 0.8, o.z), lo = Math.max(me0 - hv, ang(aim[0], aim[1], aim[2]) - hv), hi = Math.min(me0 + hv, ang(aim[0], aim[3], aim[2]) + hv);
             const v = lo <= hi ? bsClamp(v0, lo, hi) : bsClamp(v0, me0 - hv, me0 + hv); tilt = v - pitch; } }
         rexCam.tilt = (rexCam.tilt || 0) + (tilt - (rexCam.tilt || 0)) * Math.min(1, dt * 2.5); F.pitch = pitch + (veh === "car" || veh === "plane" ? rexCam.tilt : 0); }
+      // (the hotrod: tipped up to fit in a T-rex's head, 6 of its own units up when it rears to roar or stomp. Worked out from where the view
+      // sits before you look round yourself, ch up and cd back, so it adds to your own looking up and down and doesn't undo it; nothing when
+      // the view is pushed in close by a wall behind)
+      { let up = 0; if (rod) { const half = rodLens(), base = ROD_FLAT - 0.2, ch = 1.5 - Math.sin(base) * D, cd = Math.cos(base) * D;
+          up = Math.max(0, Math.min(Math.atan2(6 * REX_S * REX_K - ch, cd + ROD_FIT) + 0.02 - half, half - 0.03 - Math.atan2(ch, Math.max(1, cd - 1.6))) - base); }
+        rodUp += (up - rodUp) * Math.min(1, dt * 4); F.pitch += rodUp; }
       if (rexCam.shake > 0.01 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const k = Math.min(1.2, rexCam.shake) * 0.45; F.pos.x += (Math.random() - 0.5) * k; F.pos.y += (Math.random() - 0.5) * k; F.pos.z += (Math.random() - 0.5) * k; }  // the T-rex's footsteps and hits
       last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch]; };
     // what is in reach of where you stand: a plane within 11 m, a parked car within 8 m, whichever is nearer
@@ -32278,7 +32493,7 @@ const handle = async (m, post) => {
         if (!matchMedia("(pointer: coarse)").matches) { const sb = $("bsMeBtn"); if (sb) { sb.classList.remove("bsteal"); void sb.offsetWidth; sb.classList.add("bsteal"); setTimeout(() => sb.classList.remove("bsteal"), 2600); } } }
       if (veh === "car" && gmDesk() && !BS.gmDriveTip) { BS.gmDriveTip = true; setTimeout(() => { if (veh === "car" && !auto) toast("Hold the left mouse button to drive, and move the mouse left or right to steer. Hold the right button to brake and reverse. Or click the road and the car drives you there.", 8000); }, 700); }
       if (place === "inv") { trail.length = 0; unReset(); }
-      C.in = true; camOff = null; camBack = 0; off = [wrap(F.yaw - camYaw), bsClamp(F.pitch + 0.2, -1, 0.55)]; idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
+      C.in = true; camOff = null; camBack = 0; rodUp = 0; off = [wrap(F.yaw - camYaw), bsClamp(F.pitch + 0.2, -1, 0.55)]; idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
       btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : veh === "ride" && ride?.local ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
