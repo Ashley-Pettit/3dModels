@@ -11402,6 +11402,7 @@ const handle = async (m, post) => {
       ]) clearLatLon.push({ lat, lon, r: 0.16 });
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       if (inv) clearLatLon.push({ lat: -38.63180445, lon: 145.74134980, r: 0.16 }); // 5 Scott Place: seeded trunk 35583 in the confirmed main roof.
+      if (inv) clearLatLon.push({ lat: -38.631707612, lon: 145.725098884, r: .16 }); // 49 Sandy Mount Avenue: retire generated house 4005.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=896128bc" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
@@ -11867,6 +11868,7 @@ const handle = async (m, post) => {
         try { T.here = townHere(T, m); } catch (e) { console.warn("Town model: You are here couldn't start", e); }
         if (!OFF.has("traffic")) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
         if (cfg.place === "logan") try { T.mayor = townMayor(T, m); } catch (e) { console.warn("Town model: the Mayor couldn't start", e); }
+        if (inv && m.addParts) invSandyMount49(T, m, BS.B.THREE);
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("home6")) try { T.home6 = townHome6(T, m); } catch (e) { console.warn("Town model: Ash and Arlo couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("locals")) try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the locals couldn't start", e); }
@@ -22632,6 +22634,119 @@ const handle = async (m, post) => {
   }
 
   // 45 Sandy Mount Avenue. Two north-facing bays overlook the open driveway.
+  // 49 Sandy Mount Avenue. Low weatherboard home and walkable timber landing.
+  function invSandyMount49(T, model, THREE) {
+    const [x0,z0] = [-428.48131200298667,-591.2090693004429];
+    const [ux,uz] = [-0.10116998165179009,0.9948691546191271], [vx,vz] = [-0.9949787449675598,-0.1000864479476596];
+    const width = 11.702, length = 14.964;
+    const point = ([u,v]) => [x0+u*ux+v*vx,z0+u*uz+v*vz];
+    const vertex = ([u,v],y) => [u*ux+v*vx,y,u*uz+v*vz];
+    const grade = p => model.groundAt(...point(p));
+    const deckDepth = 1.66, deckStart = .21, deckLeft = 3.05, deckRight = 8.64;
+    const stairLeft = 5.11, stairRight = 6.58;
+    const floor = grade([5.85,deckStart]) + .49;
+    const wallTop = 2.45, eave = 2.57, ridge = 3.27;
+    const wall = [[.42,deckDepth],[width-.43,deckDepth],[width-.43,length-.46],[.42,length-.46]];
+    const roof = [[0,0],[width,0],[width,length],[0,length]];
+    const posts = [deckLeft+.06,stairLeft-.065,stairRight+.065,deckRight-.06];
+    const rails = [[posts[0],posts[1]],[posts[2],posts[3]]];
+    const wood = new THREE.Color(0x6e4933), woodEdge = new THREE.Color(0x594333);
+    const siding = new THREE.Color(0xa9aba3), course = new THREE.Color(0x90948e), trim = new THREE.Color(0xd2d0bb);
+    const roofLight = new THREE.Color(0xb9bcba), roofDark = new THREE.Color(0xa3abae), windowTint = new THREE.Color(0x3c545d);
+    const positions=[], colors=[];
+    const triangle=(a,b,c,color)=>{
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad=(a,b,c,d,color)=>{ triangle(a,b,c,color); triangle(a,c,d,color); };
+    function face(a,b,low,high,color) {
+      quad(vertex(a,low),vertex(a,high),vertex(b,high),vertex(b,low),color);
+    }
+    function horizontal(bounds,y,color) {
+      const [l,r,f,b]=bounds;
+      quad(vertex([l,f],y),vertex([l,b],y),vertex([r,b],y),vertex([r,f],y),color);
+    }
+    function box(bounds,low,high,color) {
+      const [l,r,f,b]=bounds;
+      const points=[[l,f],[r,f],[r,b],[l,b]];
+      points.forEach((p,i)=>face(p,points[(i+1)%points.length],low,high,color));
+      horizontal(bounds,high,color);
+    }
+
+    const hip=(u,v,y)=>vertex([u,v],y);
+    const peakFront=hip(width/2,0,ridge),peakRear=hip(width/2,length,ridge);
+    const a=hip(0,0,eave),b=hip(width,0,eave),c=hip(width,length,eave),d=hip(0,length,eave);
+    quad(a,d,peakRear,peakFront,roofLight);
+    quad(peakFront,peakRear,c,b,roofDark);
+    for(const v of [0,length]) {
+      const low=v===0?trim:siding;
+      triangle(hip(0,v,eave),hip(width,v,eave),hip(width/2,v,ridge),low);
+    }
+    roof.forEach((p,i)=>face(p,roof[(i+1)%4],wallTop,eave,trim));
+    horizontal([0,width,0,length],wallTop,trim);
+    for(const [i,p] of wall.entries()) {
+      const q=wall[(i+1)%wall.length];
+      const bottomP=grade(p)-floor-.07,bottomQ=grade(q)-floor-.07;
+      quad(vertex(p,bottomP),vertex(p,.12),vertex(q,.12),vertex(q,bottomQ),woodEdge);
+      face(p,q,.12,wallTop,siding);
+    }
+    const panel=(l,r,v,y1,y2,tone)=>face([l,v],[r,v],y1,y2,tone);
+    for(let y=.19;y<2.40;y+=.24) panel(.43,width-.44,deckDepth-.006,y,y+.016,course);
+    for(const [l,r] of [[1.0,2.79],[3.52,4.83],[6.92,8.18],[8.95,10.58]]) {
+      panel(l,r,deckDepth-.016,.87,2.29,trim);
+      panel(l+.07,r-.07,deckDepth-.022,.94,2.21,windowTint);
+    }
+    panel(5.20,6.40,deckDepth-.019,.025,2.24,trim);
+    panel(5.27,6.33,deckDepth-.026,.031,2.17,wood);
+
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(wall.map(point));
+    const solidRect = ([l,r,f,b]) => grid.polygon([[l,f],[r,f],[r,b],[l,b]].map(point));
+    const deck=[deckLeft,deckRight,deckStart,deckDepth];
+    box(deck,-.15,0,wood);
+    for(const u of posts) {
+      const post=[u-.046,u+.046,deckStart+.075,deckStart+.174];
+      box(post,0,wallTop,trim);
+      solidRect(post);
+    }
+    for(const [l,r] of rails) {
+      const rail=[l,r,deckStart+.081,deckStart+.156];
+      box(rail,.57,.64,trim);
+      solidRect(rail);
+      for(let u=l+.16;u<r-.12;u+=.17) {
+        const baluster=[u-.016,u+.016,deckStart+.093,deckStart+.132];
+        box(baluster,.047,.58,trim);
+      }
+    }
+    const step=[]
+    const base = grade([5.85,deckStart-.96]) - floor;
+    for (let i=0;i<3;i++) {
+      const from = deckStart-.93+i*.31;
+      const surface = base*(3-i)/4;
+      const tread=[stairLeft,stairRight,from,from+.31];
+      box(tread,base-.025,surface,wood);
+      step.push([tread,surface]);
+    }
+    const matrix=new THREE.Matrix4().makeTranslation(x0,floor,z0).elements;
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.92,doubleSide:true}]);
+
+    const previousDeck = T.deckAt;
+    T.deckAt = (x,z) => {
+      const inherited=previousDeck?.(x,z);
+      if (Math.abs(x-x0)>14 || Math.abs(z-z0)>14) return inherited;
+      const dx=x-x0,dz=z-z0,det=ux*vz-uz*vx;
+      const u=(dx*vz-dz*vx)/det,v=(ux*dz-uz*dx)/det;
+      if (u>=deckLeft && u<=deckRight && v>=deckStart && v<=deckDepth)
+        return inherited==null ? floor : Math.max(inherited,floor);
+      if (u>=stairLeft && u<=stairRight && v>=deckStart-.93 && v<deckStart) {
+        const index=Math.min(step.length-1,Math.floor((v-deckStart+.93)/.31));
+        const rise=step[index][1];
+        return inherited==null ? floor+rise : Math.max(inherited,floor+rise);
+      }
+      return inherited;
+    };
+  }
+
   function invSandyMount45(T, model, THREE) {
     const [x0,z0,cos,sin] = [-454.6978784,-539.67845859,0.99703629,0.07693263];
     const walls = [[14.82,-11.35],
