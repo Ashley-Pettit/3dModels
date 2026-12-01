@@ -11295,6 +11295,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63693244, lon: 145.71681264, r: 0.16 }); // 18 Toorak Road: displaced house 4032.
     if (inv) clearLatLon.push({ lat: -38.63155898, lon: 145.72515344, r: 0.16 }); // 51 Sandy Mount Avenue: packed house 4006.
     if (inv && home && BS.W.invHouse) { const [lat, lon] = townLL(home[0], home[1]); clearLatLon.push({ lat, lon, r: 24 }); detailLatLon.push({ lat, lon, r: 170 }); }
+    if (inv) clearLatLon.push({ lat: -38.643783264, lon: 145.698520305, r: 0.16 }); // 34 Paperbark Place: replace only generated house 2698.
     if (inv) clearLatLon.push({ lat: -38.62834075, lon: 145.75833862, r: 0.16 }); // 1 Estuary View: superseded house slot 4702.
     if (inv) clearLatLon.push({ lat: -38.62849840, lon: 145.75828981, r: 0.16 }); // 1 Estuary View: superseded house slot 4703.
     if (inv) clearLatLon.push({ lat: -38.62860425, lon: 145.75843911, r: 0.16 }); // 1 Estuary View: seeded trunk 32853.
@@ -11606,6 +11607,7 @@ const handle = async (m, post) => {
         // Explore mode (Ash, 16 November 2026: "Instead of walk/fly call this explore mode. Typically the person is walking and can turn on
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
         // player stays where they stood (and others see them there); off, the view comes back down to your player
+        if (inv && m.addParts) invPaperbarkPlace34(T, m, BS.B.THREE);
         const toMode = walk => { if (walk === T.walk) return;
           if (!walk) { const inIt = T.car?.hold?.(); F.home = { x: F.pos.x, z: F.pos.z, yaw: F.yaw, pitch: F.pitch, veh: !!inIt }; setMode(false, above(F.pos.x, F.pos.z, F.yaw)); return; }
           if (F.home?.veh && T.car?.held?.()) { F.home = null; setMode(true, null); T.car.unhold(); return; }  // (back in what you were in, as you left it)
@@ -21406,6 +21408,74 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.89,doubleSide:true}]);
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
+  // 34 Paperbark Place. The main hip and attached west garage meet the two driveway sections.
+  function invPaperbarkPlace34(T, model, THREE) {
+    const {origin:[ox,oz],ux,uz} = {"origin":[-2752.67,738.867],"ux":0.999988541,"uz":0.004787242};
+    const {roofBoxes,walls,apronTriangles} = {"roofBoxes":[[3.24,0.49,24.03,15.81],[0.28,0.17,6.12,10.74],[2.87,8.35,16.51,15.8]],"walls":[[5.64,0.65],[0.76,0.65],[0.76,10.26],[3.72,10.26],[3.72,15.33],[23.55,15.33],[23.55,0.97],[5.64,0.97]],"apronTriangles":[[[-2755.7058,757.7039],[-2760.3664,753.4441],[-2758.0665,758.127]],[[-2756.7567,751.5412],[-2760.3664,753.4441],[-2755.7058,757.7039]],[[-2756.1712,751.4536],[-2756.7567,751.5412],[-2755.7058,757.7039]],[[-2753.6344,756.786],[-2756.1712,751.4536],[-2755.7058,757.7039]],[[-2751.4955,755.0033],[-2754.1035,751.1445],[-2751.8053,755.9754]],[[-2751.1631,755.6909],[-2751.4955,755.0033],[-2751.8053,755.9754]],[[-2748.9829,754.1748],[-2749.7438,755.062],[-2748.9096,754.6923]],[[-2748.918,754.1751],[-2748.9829,754.1748],[-2748.9096,754.6923]],[[-2754.1035,751.1445],[-2748.9681,751.0879],[-2748.9797,750.3784]],[[-2751.4955,755.0033],[-2748.9681,751.0879],[-2754.1035,751.1445]],[[-2748.9829,754.1748],[-2748.9681,751.0879],[-2751.4955,755.0033]],[[-2749.7438,755.062],[-2748.9829,754.1748],[-2751.4955,755.0033]]]};
+    const local = ([u,v]) => [u*ux-v*uz,u*uz+v*ux];
+    const world = p => { const [x,z]=local(p); return [x+ox,z+oz]; };
+    const ground = model.groundAt(...world([11,8]));
+    const vertex = (p,y) => { const [x,z]=local(p); return [x,y,z]; };
+    function tri(out,color,a,b,c,tint) {
+      out.push(...a,...b,...c);
+      for (let i=0;i<3;i++) color.push(tint.r,tint.g,tint.b);
+    }
+    const positions=[], colors=[], drive=[], driveColors=[];
+    function face(a,b,c,tint) { tri(positions,colors,a,b,c,tint); }
+    function quad(a,b,c,d,tint) { face(a,b,c,tint); face(a,c,d,tint); }
+    const pale=new THREE.Color(0xc2bcae), stone=new THREE.Color(0xa48f76);
+    const roof=new THREE.Color(0x60676b), rim=new THREE.Color(0x535858), trim=new THREE.Color(0xb4aca0);
+    const glass=new THREE.Color(0x456269), door=new THREE.Color(0xa3a19a), panel=new THREE.Color(0x344b53);
+    const concrete=new THREE.Color(0xaaa59b), eave=2.77;
+    const floorAt = p => Math.min(-.06,model.groundAt(...world(p))-ground-.07);
+    const surface = (a,b,y0,y1,tint) => quad(vertex(a,y0),vertex(b,y0),vertex(b,y1),vertex(a,y1),tint);
+    for(let i=0;i<walls.length;i++) {
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      quad(vertex(a,floorAt(a)),vertex(b,floorAt(b)),vertex(b,.43),vertex(a,.43),stone);
+      surface(a,b,.43,eave,pale);
+    }
+    const pitches=[[.27,0],[.32,.022],[.31,-.018]];
+    for(let i=0;i<roofBoxes.length;i++) {
+      const [u,v,U,V]=roofBoxes[i], [pitch,offset]=pitches[i], y=eave+offset;
+      const a=vertex([u,v],y),b=vertex([U,v],y),c=vertex([U,V],y),d=vertex([u,V],y);
+      const span=Math.min(U-u,V-v)/2,z=y+span*pitch;
+      if(U-u>=V-v) {
+        const w=vertex([u+span,(v+V)/2],z),e=vertex([U-span,(v+V)/2],z);
+        quad(a,b,e,w,roof); face(b,c,e,roof); quad(c,d,w,e,roof); face(d,a,w,roof);
+      } else {
+        const n=vertex([(u+U)/2,v+span],z),s=vertex([(u+U)/2,V-span],z);
+        face(a,b,n,roof); quad(b,c,s,n,roof); face(c,d,s,roof); quad(d,a,n,s,roof);
+      }
+      const corners=[[u,v],[U,v],[U,V],[u,V]];
+      for(let k=0;k<4;k++) surface(corners[k],corners[(k+1)%4],y-.105,y,rim);
+    }
+    surface([3.703,10.95],[3.703,15.14],.05,2.27,trim);
+    surface([3.691,11.07],[3.691,15.01],.08,2.16,door);
+    for(const y of [.49,.89,1.29,1.69]) surface([3.683,11.08],[3.683,15.00],y,y+.024,trim);
+    surface([.746,6.28],[.746,7.62],.07,2.36,rim);
+    surface([.742,7.94],[.742,9.77],.71,2.18,glass);
+    surface([.742,2.11],[.742,4.92],.79,2.17,glass);
+    for(const [a,b] of [[8.3,11.75],[18.07,21.20]])
+      surface([a,15.345],[b,15.345],.84,2.14,glass);
+    const [u,v,U,V]=roofBoxes[0];
+    const pv=(x,z)=>vertex([x,z],eave+.041+pitches[0][0]*Math.min(x-u,U-x,z-v,V-z));
+    for(const z of [1.53,2.83]) for(let i=0;i<6;i++) {
+      const x=7.3+.99*i;
+      quad(pv(x,z),pv(x+.90,z),pv(x+.90,z+1.16),pv(x,z+1.16),panel);
+    }
+    for(const polygon of apronTriangles) {
+      const [a,b,c]=polygon.map(([x,z])=>[x,.044,z]);
+      tri(drive,driveColors,a,b,c,concrete);
+    }
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),
+        matrix:new THREE.Matrix4().makeTranslation(ox,ground,oz).elements,roughness:.93,doubleSide:true},
+      {positions:new Float32Array(drive),colors:new Float32Array(driveColors),
+        matrix:new THREE.Matrix4().elements,onGround:true,roughness:.97,lambertNoCast:true},
+    ]);
+    (T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
   }
 
   // 6 Western Street. The two-storey pale gable, open entry cover and inner approach share one batch.
