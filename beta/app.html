@@ -11307,6 +11307,11 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.63536274, lon: 145.70583896, r: 0.16 }); // 14 Hobson Place: superseded generated house slot 3731.
+    // 1 Nautilus Road. The measured residence replaces one seeded house and the trunk inside its walls.
+    if (inv) for (const [lat, lon] of [
+      [-38.63316020, 145.73732153], // Stock house 3047.
+      [-38.63322551, 145.73742202], // Seeded trunk 37174.
+    ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63525013, lon: 145.70581025, r: 0.16 }); // 14 Hobson Place: seeded trunk 38685 inside the traced house.
     // Seeded tree 38484 stands inside 16 Lavender Place's measured wall ring.
     if (inv) clearLatLon.push({ lat: -38.63492809, lon: 145.70552887, r: 0.16 });
@@ -19311,6 +19316,7 @@ const handle = async (m, post) => {
       if (W.invNormanSpot) stop("Norman Rd", W.invNormanSpot, place, [x, z]); }
     // Collision stays in the host. Each native world owns a mesh fitted to its terrain.
     const museumGrid = T.invStatic ??= invCivicCollision((X,Z) => [X,Z], () => false);
+    invNautilusRoad1(T, m, THREE);
     townMuseumFrontage(T.pair.cur, THREE, museumGrid);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
     return jumps;
@@ -21671,6 +21677,93 @@ const handle = async (m, post) => {
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     for (const ring of solids) grid.polygon(ring);
     for (const [x,z] of palms) grid.post(x,z,0.13);
+  }
+
+  // 1 Nautilus Road. The main house and detached garage frame an open pedestrian entry.
+  function invNautilusRoad1(T, model, THREE) {
+    const origin = [629.36,-420.474], angle = -.21185;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const [x0,z0] = origin;
+    const world = ([u,v]) => [x0+u*c-v*s,z0+u*s+v*c];
+    const point = ([u,v],y) => [u*c-v*s,y,u*s+v*c];
+    const rect = (u0,v0,u1,v1) => [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+    const ground = p => model.groundAt(...world(p));
+    const west = rect(2.4,1.15,12.2,6.05);
+    const east = rect(12.2,1.9,18.41,5.77);
+    const stairs = rect(12.18,5.66,13.89,7.66);
+    const garage = [[12.75,-8.12],[18.94,-7.76],[18.61,-1.64],[12.40,-2.06]];
+    const roofWest = rect(1.96,.64,12.11,6.52);
+    const roofEast = [[13.27,1.36],[18.72,1.37],[18.94,5.73],[13.91,6.49]];
+    const roofLink = [[11.84,.82],[13.3,.86],[14.06,7.98],[12.36,8.09]];
+    const garageRoof = [[12.41,-8.57],[19.43,-8.14],[19.05,-1.35],[12.02,-1.74]];
+    const balcony = rect(4.97,-2.75,11.94,1.14);
+    const apron = [[18.92,-7.25],[21.15,-6.96],[24.71,-6.40],[24.69,-2.68],[21.39,-3.12],[18.67,-2.12]];
+    const deckY = ground([12.0,1.04])+2.91, garageY = ground([18.78,-4.70])+.065;
+    const westernTop = ([,v]) => deckY+2.63+(v-.64)*.087;
+    const easternTop = ([,v]) => deckY+2.71-(v-1.37)*.10;
+    const linkTop = ([,v]) => deckY+2.44+(v-.86)*.025;
+    const garageTop = ([,v]) => garageY+2.82+(v+4.7)*.103;
+    const base = p => ground(p)-.08;
+    const positions = [], colors = [];
+    const [siding, dark, fascia, zinc, glass, frame, timber, door] =
+      [0x62656a,0x51545a,0x45484c,0xb5b8b5,0x465c6b,0xcad0ca,0x715849,0xc9c9c3].map(hex => new THREE.Color(hex));
+    const quad = (a,b,c,d,tint) => {
+      positions.push(...a,...b,...c,...a,...c,...d);
+      for (let i=0; i<6; i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const wall = (a,b,low,high,tint) =>
+      quad(point(a,low(a)),point(b,low(b)),point(b,high(b)),point(a,high(a)),tint);
+    const shell = (ring,low,high,tint) => ring.forEach((a,i) => wall(a,ring[(i+1)%ring.length],low,high,tint));
+    const roof = (ring,y,tint) => {
+      shell(ring,p => y(p)-.12,y,fascia);
+      quad(...ring.map(p => point(p,y(p))),tint);
+    };
+    const flat = (ring,y,tint) => quad(...ring.map(p => point(p,y)),tint);
+    const strip = (a,b,from,to,tint) => wall(a,b,() => from,() => to,tint);
+    shell(west,base,westernTop,dark);
+    shell(east,base,easternTop,siding);
+    shell(stairs,base,linkTop,dark);
+    shell(garage,base,garageTop,dark);
+    roof(roofWest,westernTop,zinc);
+    roof(roofEast,easternTop,zinc);
+    roof(roofLink,linkTop,frame);
+    roof(garageRoof,garageTop,zinc);
+    const shutter = (k, offset=.025) => [18.94-.33*k+offset,-7.76+6.12*k];
+    strip(shutter(.06),shutter(.94),garageY+.06,garageY+2.13,fascia);
+    strip(shutter(.085,.047),shutter(.915,.047),
+      garageY+.085,garageY+2.065,door);
+    for (let i=1; i<4; i++) {
+      const t = .09+.205*i;
+      strip(shutter(t,.052),shutter(t+.009,.052),garageY+.085,garageY+2.065,zinc);
+    }
+    strip([18.43,2.37],[18.43,4.94],deckY+.68,deckY+2.09,frame);
+    strip([18.446,2.67],[18.446,4.70],deckY+.88,deckY+1.95,glass);
+    strip([16.12,1.88],[17.7,1.88],deckY+.62,deckY+2.16,glass);
+    strip([5.50,1.134],[10.97,1.134],deckY+.18,deckY+2.04,glass);
+    strip([13.2,1.88],[14.56,1.88],deckY-2.51,deckY-.45,timber);
+    flat(balcony,deckY,timber);
+    shell(balcony,() => deckY-.21,() => deckY,timber);
+    strip([5.05,-2.72],[11.84,-2.72],deckY+.02,deckY+1.05,timber);
+    for (const u of [5.1,6.15,7.2,8.25,9.3,10.35,11.4,11.83])
+      flat(rect(u-.04,-2.68,u+.04,1.1),deckY+2.28,fascia);
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const ring of [west,east,stairs,garage]) grid.polygon(ring.map(world));
+    for (const u of [5.08,11.83]) {
+      const post = rect(u-.06,-2.72,u+.06,-2.60);
+      shell(post,base,() => deckY+2.27,timber);
+      grid.polygon(post.map(world));
+    }
+    for (const inner of [rect(4.53,2.45,5.31,3.56),rect(5.45,2.45,6.22,3.56)])
+      quad(...inner.map(p => point(p,westernTop(p)+.028)),glass);
+    const asphalt = [], tint=new THREE.Color(0x5d5e58);
+    for (const face of THREE.ShapeUtils.triangulateShape(apron.map(([u,v]) => new THREE.Vector2(u,v)),[]))
+      for (const i of face) asphalt.push(...point(apron[i],.024));
+    const matrix = new THREE.Matrix4().makeTranslation(x0,0,z0).elements;
+    model.addParts([
+      { positions:new Float32Array(positions), colors:new Float32Array(colors), matrix, roughness:.90, doubleSide:true },
+      { positions:new Float32Array(asphalt), color:[tint.r,tint.g,tint.b], matrix, onGround:true,
+        opacity:.999, roughness:.98, doubleSide:true },
+    ]);
   }
 
   // 13 Tower Street. The shallow metal roof and pale cladding share one vertex-coloured batch.
