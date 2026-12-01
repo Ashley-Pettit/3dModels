@@ -11602,6 +11602,7 @@ const handle = async (m, post) => {
         // Places to jump to: each as somewhere to stand (walking) and a view from above (flying). Where the model knows a
         // spot on the kerb of the nearest street (Moorooka's does), you stand there; otherwise a few steps back from the place.
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
+        if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -23459,6 +23460,89 @@ const handle = async (m, post) => {
   // how far left of a street's line a car keeps (the traffic's rule, below; the GPS draws its line down the same lane)
   const townLaneOf = r => { const w = r.wd || 0; if (!(w > 3)) return r.one ? 1.2 : 1.9;
     return r.one ? 1.7 * (Math.max(1, Math.min(w < 13 ? 2 : 3, Math.round((w - 2.4) / 3.4))) - 1) : Math.min(1.75, w / 4); };
+  // 109 Cashin Street. Only the independently registered part of the upper roof and enclosed core.
+  function invCashinStreet109Upper(town, model, THREE) {
+    const [x0,z0] = [-1217.3419619138012,-903.3020144386778], [ux,uz] = [0.9989876708478425,0.044984814037660234], [vx,vz] = [-0.044984814037660234,0.9989876708478425];
+    const walls = [
+      [16.4578700912175,-3.778022879950072],
+      [16.60435398758341,-1.3548836359344705],
+      [4.871205506379965,-2.8000420005581645],
+      [4.584430230591579,-0.4717318485862734],
+      [3.456119311766315,-0.5048798733050717],
+      [2.6357707149295493,4.399224435829069],
+      [-2.318447015874426,4.124914259709385],
+      [-2.585748240617022,2.1106429067101544],
+      [-16.815125379283245,1.7689075330875994],
+      [-16.360556055509278,-1.632542135259314],
+      [-6.052411270945186,-1.2636601308439595],
+      [0.6489974455928404,-3.7933465409712426]
+    ];
+    const eaves = [
+      [17.04155581228838,-4.397457400184408],
+      [17.26819219566528,-0.6484342767799944],
+      [5.410763527090467,-2.108900088729115],
+      [5.130740940122678,0.1645854139039784],
+      [3.9784100444637716,0.1307317195220321],
+      [3.1556984880287473,5.048961975105158],
+      [-2.8654996325958564,4.715574141411253],
+      [-3.1306201179768323,2.7177359373030185],
+      [-17.521251649333408,2.372127848128912],
+      [-16.900575700901072,-2.27226386184725],
+      [-6.154780221742385,-1.8877203132035447],
+      [0.5361631467130792,-4.41345620338177]
+    ];
+    const toWorld = ([x,z]) => [x0+ux*x+vx*z,z0+uz*x+vz*z];
+    const ground = p => model.groundAt(...toWorld(p));
+    const at = ([x,z],y) => [x,y,z];
+    const [wallTint, footing, roofBright, roofShade, trim] = [
+      0xa49c87, 0x858173, 0x77787b, 0x636568, 0xa69f91
+    ].map(rgb => new THREE.Color(rgb));
+    const positions = [], colors = [];
+    const tri = (a,b,c,tint) => {
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    };
+    const quad = (a,b,c,d,tint) => {
+      tri(a,b,c,tint);
+      tri(a,c,d,tint);
+    };
+    const ribbon = (ring,bottom,top,tint) => ring.forEach((a,i) => {
+      const b = ring[(i+1)%ring.length];
+      quad(at(a,bottom(a)),at(a,top(a)),at(b,top(b)),at(b,bottom(b)),tint);
+    });
+    const fascia = ground([0,0])+2.68;
+    const plinth = p => Math.min(ground(p)+.20,fascia-.42);
+    ribbon(walls,p=>ground(p)-.13,plinth,footing);
+    ribbon(walls,plinth,()=>fascia,wallTint);
+    ribbon(eaves,()=>fascia-.14,()=>fascia,roofShade);
+    for(const [a,b,c] of [
+      [[-17.5213,2.3721,0],[-16.9006,-2.2723,0],[-11.8,0.15,0.57]],
+      [[-2.8655,4.7156,0],[-3.1306,2.7177,0],[3.1557,5.049,0]],
+      [[3.1557,5.049,0],[-3.1306,2.7177,0],[2.1,-0.24,0.88]],
+      [[3.1557,5.049,0],[2.1,-0.24,0.88],[3.9784,0.1307,0]],
+      [[17.2682,-0.6484,0],[5.4108,-2.1089,0],[17.0416,-4.3975,0]],
+      [[17.0416,-4.3975,0],[5.4108,-2.1089,0],[0.5362,-4.4135,0]],
+      [[0.5362,-4.4135,0],[5.4108,-2.1089,0],[2.1,-0.24,0.88]],
+      [[0.5362,-4.4135,0],[2.1,-0.24,0.88],[-4.2,0.05,0.72]],
+      [[0.5362,-4.4135,0],[-4.2,0.05,0.72],[-6.1548,-1.8877,0]],
+      [[-16.9006,-2.2723,0],[-6.1548,-1.8877,0],[-11.8,0.15,0.57]],
+      [[-11.8,0.15,0.57],[-6.1548,-1.8877,0],[-4.2,0.05,0.72]],
+      [[-11.8,0.15,0.57],[-4.2,0.05,0.72],[-3.1306,2.7177,0]],
+      [[-3.1306,2.7177,0],[-4.2,0.05,0.72],[2.1,-0.24,0.88]],
+      [[2.1,-0.24,0.88],[5.4108,-2.1089,0],[3.9784,0.1307,0]],
+      [[3.9784,0.1307,0],[5.4108,-2.1089,0],[5.1307,0.1646,0]],
+      [[-17.5213,2.3721,0],[-11.8,0.15,0.57],[-3.1306,2.7177,0]]
+    ]) {
+      const slope = (b[1]-a[1])*(c[2]-a[2])-(c[1]-a[1])*(b[2]-a[2]);
+      tri(at(a,fascia+a[2]),at(c,fascia+c[2]),at(b,fascia+b[2]),slope>.12?roofShade:roofBright);
+      tri(at(a,fascia-.12),at(b,fascia-.12),at(c,fascia-.12),trim);
+    }
+    const matrix = new THREE.Matrix4().set(ux,0,vx,x0,0,1,0,0,uz,0,vz,z0,0,0,0,1).elements;
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.9}]);
+    const collision = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    collision.polygon(walls.map(toWorld));
+  }
+
   // 7 Dalmont Bay Court. Hipped roof and two-tone court facade in one untextured guest.
   function invDalmontBayCourt7(T, model, THREE) {
     const [x0,z0,cos,sin] = [-2207.68368606,-354.9718796,0.99381588,0.1110405];
