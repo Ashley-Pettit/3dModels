@@ -1328,6 +1328,8 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
   body.bstown .bs-hires { top: calc(62px + env(safe-area-inset-top)); }
   body.bstown .bs-town-list.bs-town-floods { top: calc(60px + env(safe-area-inset-top)); right: calc(24px + var(--bs-jumpw, 104px)); }
   body.bstown .bs-flood-banner { top: calc(62px + env(safe-area-inset-top)); }
+  body.bstown .bs-svc-card { top: calc(62px + env(safe-area-inset-top)); }
+  body.bstown .bs-flood-banner:not([hidden]) ~ .bs-svc-card { top: calc(104px + env(safe-area-inset-top)); }
 }
 /* Driving and flying in a town model: Get in the car (or the plane) shows above Up and Down while one is within reach, and is Get
    out while you are in it (in the car, Up and Down are away: your eyes are the car's). */
@@ -1393,7 +1395,7 @@ body.bsfly.bsboss .bs-gps { top: var(--bs-gps-t, calc(150px + env(safe-area-inse
    flood during boss fight. Move things around to fit"): no upgrade chip, street names, GPS or Flood while it's on; how it's going
    (angry, the car hits, how many of you) on a line of its own under the name, so the name never wraps; and on a phone the bars go up into
    the row the speed and GPS had, the speed moving into your own bar's row */
-body.bsboss .bs-upchip, body.bsboss #bsGpsBtn, body.bsboss .bs-slides, body.bsboss #bsTownFloods { display: none !important; }
+body.bsboss .bs-upchip, body.bsboss #bsGpsBtn, body.bsboss .bs-slides, body.bsboss #bsTownFloods, body.bsboss #bsSvcList, body.bsboss #bsSvcCard, body.bsboss .bs-svc-x { display: none !important; }
 .bs-boss-name { flex-wrap: wrap; row-gap: 3px; }
 .bs-boss-name .bs-boss-inv { margin-left: auto; }
 .bs-boss-name span { order: 3; flex-basis: 100%; margin-left: 0; font-size: 0.68rem; }
@@ -1692,7 +1694,7 @@ body.bstown.bsracing .bs-race b { font-size: 1.02rem; } body.bstown.bsracing .bs
 @media (prefers-reduced-motion: reduce) { .bs-race-n.cd { animation: none; } }
 .bs-race-dir .vv { margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: #2f9e4f; color: #fff; font: 800 0.95rem/1.3 var(--ui); white-space: nowrap; }
 .bs-race-dir .vv.dn { background: #e0662b; } .bs-race-dir .vv.tn { background: #ffc93c; color: #1b1830; } .bs-race-dir .vv[hidden] { display: none; }
-body.bsracing .bs-upchip, body.bsracing:not(.bsraceout) #bsCarBtn, body.bsracing #bsFlyJump, body.bsracing #bsTownMode, body.bsracing #bsGpsBtn, body.bsracing .bs-slides, body.bsracing #bsTownFloods { display: none !important; }  /* (and the street names and flood: Ash, 23 November 2026, "Hide street signs and flood during race") */
+body.bsracing .bs-upchip, body.bsracing:not(.bsraceout) #bsCarBtn, body.bsracing #bsFlyJump, body.bsracing #bsTownMode, body.bsracing #bsGpsBtn, body.bsracing .bs-slides, body.bsracing #bsTownFloods, body.bsracing #bsSvcList, body.bsracing #bsSvcCard, body.bsracing .bs-svc-x { display: none !important; }  /* (and the street names and flood: Ash, 23 November 2026, "Hide street signs and flood during race") */
 .bs-race-ask .lab { margin: 6px 0 4px; font-weight: 700; opacity: 0.92; }
 .bs-race-prac { pointer-events: auto; position: absolute; z-index: 4; top: calc(108px + env(safe-area-inset-top)); left: 16px; padding: 8px 14px; border: 2px solid #ffc93c; border-radius: 999px; background: rgba(27, 24, 48, 0.86); color: #fff; font: 700 0.86rem var(--ui); cursor: pointer; }
 .bs-race-prac[hidden], body.bsheld .bs-race-prac { display: none; }
@@ -2152,6 +2154,32 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-town-list p { margin: 4px 12px 6px; font: 500 0.72rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.78); }
 .bs-town-list p.bs-town-group { margin: 10px 12px 2px; font: 700 0.72rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.9); }
 .bs-town-rise output { min-width: 88px; }
+/* Logan's Services (pipes, power lines and pipelines from open data): its list, and a card under the top buttons with the standing
+   notice and, when What's here is on, the nearest of each. The card takes no touches: it is only read. */
+.bs-svc-list button { display: grid; grid-template-columns: 14px 1fr; column-gap: 9px; align-items: center; }
+.bs-svc-list button > i { width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); font: 800 10px/12px var(--ui); text-align: center; }
+.bs-svc-list button > i.q { border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
+.bs-svc-list button small { grid-column: 2; }
+.bs-svc-list button[aria-checked="true"] { background: rgba(255, 255, 255, 0.2); box-shadow: inset 3px 0 0 #fff; }
+.bs-svc-list a { color: #fff; }
+.bs-town-list.bs-svc-list { z-index: 3; }  /* over Get in the car, which sits where its last lines come to on a phone */
+#bsSvcBtn.busy { opacity: 0.6; }
+.bs-svc-card { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; box-sizing: border-box; width: min(430px, calc(100% - 32px)); padding: 6px 10px; border-radius: 10px;
+  pointer-events: none; background: rgba(16, 18, 34, 0.86); color: #fff; font: 500 0.72rem/1.35 var(--ui); }
+.bs-svc-card[hidden], .bs-svc-card [hidden], .bs-svc-x[hidden] { display: none; }
+.bs-svc-card p { margin: 0; }
+.bs-svc-card > p { color: #ffd36b; font-weight: 650; font-size: 0.66rem; text-align: center; }
+.bs-svc-card ul { list-style: none; margin: 3px 0 5px; padding: 0; display: grid; gap: 2px; }
+.bs-svc-card li { display: grid; grid-template-columns: 9px 1fr auto; column-gap: 7px; align-items: baseline; }
+.bs-svc-card li i { width: 9px; height: 9px; border-radius: 2px; align-self: center; }
+.bs-svc-card li b { font-weight: 700; white-space: nowrap; }
+.bs-svc-card .bs-svc-h { margin-bottom: 2px; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.bs-svc-card [data-svc-here] { margin-bottom: 4px; }
+.bs-flood-banner:not([hidden]) ~ .bs-svc-card { top: calc(150px + env(safe-area-inset-top)); }
+@media (max-width: 999px) { body:not(.bswalk) .bs-svc-card { left: 16px; transform: none; width: min(430px, calc(100% - 92px)); } }  /* flying, on a phone: clear of Find me, top right */
+/* the middle of the screen, while What's here is reading the ground there (flying) */
+.bs-svc-x { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85));
+  background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; }
 /* Moorooka's flood simulation: a notice that must be accepted before it shows, and a banner for as long as it does */
 .bs-flood-warn { pointer-events: auto; position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 16px; background: rgba(8, 10, 22, 0.72); }
 .bs-flood-warn[hidden], .bs-flood-banner[hidden] { display: none; }
@@ -2691,7 +2719,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free view</button></div>
     <div class="bs-town-list" id="bsTownList" role="menu" aria-label="Places to jump to" hidden></div>
     <div class="bs-town-list bs-town-floods" id="bsTownFloods" role="menu" aria-label="Floods to show on the map" hidden></div>
-    <div class="bs-slides" role="group" aria-label="Street names, tide, time and flood"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button></div>
+    <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Services to show on the map" hidden></div>
+    <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services: pipes, power and gas" title="Services: water, sewer, stormwater, power and gas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Delete</span></button></div>
@@ -2700,6 +2729,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     </div>
     <p class="bs-town-note" id="bsTownNote" hidden></p>
     <p class="bs-flood-banner" id="bsFloodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by <span data-fw="council">Brisbane City Council</span>.</p>
+    <div class="bs-svc-card" id="bsSvcCard" role="group" aria-label="Services on the map" hidden><div data-svc-here hidden></div><p>A guide only, from open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by Logan City Council.</p></div>
     <div class="bs-flood-warn" id="bsFloodWarn" role="alertdialog" aria-modal="true" aria-labelledby="bsFloodWarnH" aria-describedby="bsFloodWarnD" hidden><div>
       <h2 id="bsFloodWarnH">This is not official flood information</h2>
       <div id="bsFloodWarnD"><p><b>Do not rely on this model.</b></p>
@@ -4839,7 +4869,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
         <button class="field danger" type="button" id="clearSaved">Clear saved stories <span class="sub" style="color:var(--muted)">${state.saved.length} saved</span></button>
       </div><p class="hint">Everything you set here stays on this device.</p></div>
       ${commuteOK() ? commuteHTML() : ""}
-      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
+      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. Its Services layers are open data from Logan City Council (water, sewer and stormwater), Geoscience Australia (National Electricity Infrastructure, CC BY 4.0) and the Queensland Government (petroleum pipeline licences, CC BY 4.0): a guide only, never for digging. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
 `,
     };
     $("sBody").innerHTML = `
@@ -9306,7 +9336,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyE" && !e.ctrlKey && !e.metaKey && !e.altKey && F.hot?.enter?.()) { e.preventDefault(); document.activeElement?.blur?.(); return; }
         if ((e.code === "Enter" || e.code === "NumpadEnter") && BS.town?.on) { const el = document.activeElement;
           const inMenu = el && el !== document.body && !!el.closest?.("#bsTownList, #bsShareBox, #bsEmotes, .bs-me, .bs-askwrap, .bs-review, [role=menu], [role=dialog], .bs-town-mode-menu, .bs-keys");
-          if (!inMenu) { e.preventDefault(); if (el && el !== document.body) el.blur?.(); if (F.hot?.chat?.()) F.on.freeFor?.(); else toast("Chat opens when another player is here.", 1800); return; } }
+          if (!inMenu) { e.preventDefault(); if (el && el !== document.body) el.blur?.(); if (F.hot?.chat?.()) F.on.freeFor?.(); else toast(exSay("Chat opens when another player is here.", "Chat opens when someone else is here."), 1800); return; } }
         if (e.code === "KeyF" && F.hot?.f) { F.hot.f(); return; }  // walk or fly (the town models)
         if (e.code === "KeyJ") { F.on.freeFor?.(); if (F.hot?.j) F.hot.j(); else if (!$("bsFlyJump").hidden) $("bsFlyJump").click(); return; }  // jump to a place
         if (e.code === "KeyN" && F.hot?.n) { F.hot.n(); return; }
@@ -9505,18 +9535,18 @@ const handle = async (m, post) => {
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
           card.append(el("h2", "", `Welcome to ${place}`));
-          let inp = null; if (needName) { const lab = el("label", "bs-wel-lbl", "Your player name"); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = "So other players know you"; inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
+          let inp = null; if (needName) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
             inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp); }
           let gm = false; const seg = el("div", "bs-wel-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Controls style");
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)")
-          const std = opt(false, "Gamer", touch ? "Walk the streets with the sticks" : "Walk the streets, game controls"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
+          const std = opt(false, exSay("Gamer", "WASD"), touch ? "Walk the streets with the sticks" : exSay("Walk the streets, game controls", "Walk the streets with the W, A, S and D keys")), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
           seg.append(std, gmb); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
-          const [fsL, fsC] = needFs ? tick("Play full screen (O switches it any time)", true) : [null, null];
+          const [fsL, fsC] = needFs ? tick(exSay("Play full screen (O switches it any time)", "Full screen (O switches it any time)"), true) : [null, null];
           const [tutL, tutC] = needTut ? tick(F.rod?.offer ? "Set up my keys first" : "Show me the controls (under a minute)", true) : [null, null];
           if (fsL) card.append(fsL); if (tutL) card.append(tutL);
-          const go = el("button", "bs-wel-go", "Play"); go.type = "submit"; card.append(go);
+          const go = el("button", "bs-wel-go", exSay("Play", "Start")); go.type = "submit"; card.append(go);
           const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm && !F.rod?.offer; };
           draw();
           // anything else pressed while the card's up (a key, a click or tap on the view, a scroll) flashes Play, so it's plain what starts
@@ -9878,7 +9908,7 @@ const handle = async (m, post) => {
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=47", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -10027,6 +10057,9 @@ const handle = async (m, post) => {
             if (!saved) { saved = [a[0], new Float64Array(16)]; h.calls.set(key, saved); }
             saved[1].set(a[1]);
           } else h.calls.set(key, a);
+          // taken out again: forgotten, so it isn't made again (and taken out again) in a model swapped in later, and what it was made from
+          // isn't kept for as long as Explore is open (Logan's Services lay and lift tiles of pipes as you move)
+          if (k === "remove") { const i = handles.indexOf(h), j = log.findIndex(entry => entry[2] === h); if (i >= 0) handles.splice(i, 1); if (j >= 0) log.splice(j, 1); }
           return h.real[k](...a);
         }; } });
       return H; };
@@ -10100,6 +10133,7 @@ const handle = async (m, post) => {
       hiBox.hidden = true;
       try { T.bowls?.swapped?.(); } catch {}  // what was shaped to the old model's ground is made again on this one's (Moorooka's road medians)
       try { T.gps?.swapped?.(); } catch {}  // older models need the line re-laid over their new ground
+      try { T.svc?.swapped?.(); } catch {}  // (and Logan's Services)
     };
     let activeQuality = first, pendingQuality = null;
     const currentTown = () => !dead && BS.town === T;
@@ -11338,7 +11372,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63836026, lon: 145.72087250, r: 0.16 }); // 6 Western Street: displaced shell 4062.
     if (inv) clearLatLon.push({ lat: -38.63833999, lon: 145.72104764, r: 0.16 }); // 6 Western Street: displaced shell 4063.
     if (inv) clearLatLon.push({ lat: -38.63206795, lon: 145.72494384, r: 0.16 }); // 45 Sandy Mount Avenue: packed house 958.
-    if (inv) clearLatLon.push({ lat: -38.644535459, lon: 145.705184330, r: 0.16 }); // 34 Ripple Drive: superseded stock house 2242.
+    if (inv) clearLatLon.push({ lat: -38.644535459, lon: 145.705184330, r: .16 }); // 34 Ripple Drive: displaced house slot 2242.
+    if (inv) clearLatLon.push({ lat: -38.644663827, lon: 145.705224527, r: .16 }); // 34 Ripple Drive: displaced house slot 2243.
     // Retire the two displaced structures belonging to 25 Glendale Court.
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
@@ -11536,7 +11571,6 @@ const handle = async (m, post) => {
             catch (e) { console.warn("Inverloch: Surf Parade beach access couldn't be added", e); }
           if (m.addParts) invGlendalePlace26(T, m, BS.B.THREE);
           if (m.addParts) invSomersetPlace8(T, m, BS.B.THREE);
-          if (m.addParts) invRippleDrive34(T, m, BS.B.THREE);
         }
         if (inv && m.addParts) invAcaciaCourt23(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
@@ -11631,7 +11665,7 @@ const handle = async (m, post) => {
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
-          if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : "Free view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.";
+          if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Free view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Free view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.");
           else bsTip(!walk && T.car && document.body.classList.contains("bsgmap") ? "Click a car to get in it. ? hides the buttons" : "? hides the buttons");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
@@ -11736,6 +11770,7 @@ const handle = async (m, post) => {
         const go = (p, walk) => { T.tween = null; if (walk !== T.walk) setMode(walk);
           if (walk) { F.pos.set(p.walk.x, ground(p.walk.x, p.walk.z) + F.eye, p.walk.z); F.yaw = p.walk.yaw; F.pitch = p.walk.pitch; }
           else { const v = typeof p.fly === "function" ? p.fly() : p.fly; F.pos.set(v.x, v.y, v.z); F.yaw = v.yaw; F.pitch = v.pitch; } };
+        if (inv && m.addParts) invRippleDrive34(T, m, BS.B.THREE);
         const goTo = cfg.flyTo && places.find(p => p.id === cfg.flyTo.id);
         const clock = cfg.place === "inv" && mine.find(p => p.name === "the clock")?.target;
         const clockDistance = () => clock && T.walk && !T.tween && !F.drive ? Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]) : Infinity;
@@ -11760,7 +11795,7 @@ const handle = async (m, post) => {
           if (T.car?.canUnstickWalk?.()) top.push(item({ townUnstick: "1" }, "Unstick on foot", "Move to a clear spot nearby (U)"));
           const who = T.peers?.list?.() || []; if (!who.length) { list.prepend(...top); return; }
           const near = who.map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
-          const head = document.createElement("p"); head.className = "bs-town-group bs-town-players"; head.setAttribute("role", "presentation"); head.textContent = "Players in town";
+          const head = document.createElement("p"); head.className = "bs-town-group bs-town-players"; head.setAttribute("role", "presentation"); head.textContent = exSay("Players in town", "People in town");
           const btns = near.map(q => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.className = "bs-town-players"; b.dataset.townPlayer = q.id;
             const sm = document.createElement("small"); sm.textContent = (q.high ? "Flying, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`); b.append(q.name, sm); return b; });
           list.prepend(...top, head, ...btns); };
@@ -11781,7 +11816,7 @@ const handle = async (m, post) => {
           if (!T.walk) setMode(true); const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6;
           if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
           F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; toast(`You're with ${q.name}.`, 2000); };
-        const openList = on => { if (on) players(); list.hidden = !on; jump.setAttribute("aria-expanded", String(on)); if (on) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); list.querySelector("button")?.focus({ preventScroll: true }); } };
+        const openList = on => { if (on) players(); list.hidden = !on; jump.setAttribute("aria-expanded", String(on)); if (on) { T.svc?.close(); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); list.querySelector("button")?.focus({ preventScroll: true }); } };
         jump.hidden = !places.length; jump.textContent = "Jump to…"; jump.setAttribute("aria-haspopup", "menu"); openList(false);
         jump.onclick = () => openList(list.hidden);
         // a tap anywhere else closes it (Ash, 22 November 2026: "If I tap out of the jump to menu, close the menu"). Passive, and it never
@@ -11833,7 +11868,7 @@ const handle = async (m, post) => {
           const setRise = v => { riseIn.value = v; riseOut.textContent = riseName(+v); };
           T.onFlood = setRise;  // the water rises to its peak by itself when a flood is first shown
           riseIn.oninput = () => { m.setFloodLevel(+riseIn.value); riseOut.textContent = riseName(+riseIn.value); };
-          const openFloods = on => { fl.hidden = !on; fb.setAttribute("aria-expanded", String(on)); if (on) { openList(false); (fl.querySelector('[aria-checked="true"]') || fl.querySelector("button"))?.focus({ preventScroll: true }); } };
+          const openFloods = on => { fl.hidden = !on; fb.setAttribute("aria-expanded", String(on)); if (on) { openList(false); T.svc?.close(); (fl.querySelector('[aria-checked="true"]') || fl.querySelector("button"))?.focus({ preventScroll: true }); } };
           const draw = () => { fl.innerHTML = `<button type="button" role="menuitemradio" aria-checked="${!now}" data-town-flood="">No flood</button>`
             + events.map(e => `<button type="button" role="menuitemradio" aria-checked="${e.id === now}" data-town-flood="${esc(e.id)}">${esc(e.name)}<small>${esc(e.note)} About ${km2(e.areaKm2)} km² of ${esc(cfg.floodOf || "Logan")} under water.</small></button>`).join("")
             + `<p>${esc(cfg.floodNote || "A guide only: the 2017 flood as mapped, the others worked out from river gauge heights and rainfall. For property, insurance or planning decisions, use Logan City Council's flood maps.")}</p>`; };
@@ -11913,6 +11948,8 @@ const handle = async (m, post) => {
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
+        // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
+        if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); }); } catch (e) { console.warn("Town model: the services couldn't start", e); }
         setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
@@ -11930,7 +11967,7 @@ const handle = async (m, post) => {
           enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !!T.car?.toGold?.(),
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
-          esc: () => { if (!ask.hidden) { closeAsk(); return true; } if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
+          esc: () => { if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
           r: () => { T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
@@ -12966,6 +13003,14 @@ const handle = async (m, post) => {
       shops: [{ n: "YG Bakehouse", w: 7.3, c: ["#f3e6c8", "#5a3a1e"], what: "Bakery" }] },  // (next to Fresh N Local, where Google Maps has it)
     { kind: "sign", addr: "1 Sherley Street", a: [-189.6, 135.3], b: [-208.0, 132.2], n: [0.1661, -0.9861], kerb: 23.11, across: 33.71, eave: 40.5, wall: "#e9dcc4", shops: [{ n: "Moorooka State School", w: 18.7, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },
     { kind: "sign", addr: "17 Hawtree Street", a: [-654.6, 331.9], b: [-647.5, 301.6], n: [0.9736, 0.2281], kerb: 10.82, across: 21.42, eave: 41.7, wall: "#e4d6c2", shops: [{ n: "St Brendan's School", w: 31.1, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },
+    // Two signs off the shopping strip (Street View, 1 December 2026): the Queensland Ostomy Association's board on its fence at 22 Beaudesert
+    // Road (a white board, blue letters, its hours on an orange band), and the Woodworkers Company's name on the containers at its factory
+    // on Baldock Street (its shop is on Ipswich Road)
+    { kind: "sign", addr: "22 Beaudesert Road", a: [-274.2, -931.4], b: [-276.0, -918.9], n: [-0.9898, -0.1425], kerb: 13.8, across: 23.4, eave: 25.2, wall: "#c4c8d2",
+      pole: { n: "Queensland Ostomy Association", sub: "OPEN MON, TUE, THU", c: ["#ffffff", "#1d2f5a"], x: 8.4, o: 9.2 }, noBoard: true,
+      shops: [{ n: "Queensland Ostomy Association", w: 12.6, c: ["#ffffff", "#1d2f5a"], what: "Support and supplies for people with a stoma", jump: true }] },
+    { kind: "sign", addr: "11 Baldock Street", a: [-1016.5, -230.8], b: [-1016.8, -236.3], n: [0.9985, -0.0545], kerb: 7.4, across: 13.5, eave: 13.1, wall: "#4a6254",
+      shops: [{ n: "The Woodworkers Company", t: "THE WOODWORKERS", w: 5.5, c: ["#1f3a2c", "#ead9a0"], what: "The Woodworkers Company's factory (its shop is on Ipswich Road)" }] },
   ];
   // Moorooka's cafes and restaurants, a little more of each (Ash, 25 November 2026: "Add a bit more detail to the cafes and restaurants
   // in moorooka. Lowish res based off google maps"), by the shop's name in MOO_FRONTS. What Google Maps shows of each: out, table sets on
@@ -13319,6 +13364,69 @@ const handle = async (m, post) => {
     { at: [-86.45, 1120.16], kind: 2, flat: true, wall: [222, 226, 230] },     // 121 Evans Road: white corrugated cladding (August 2024)
     { at: [-10.50, 1007.54], kind: 2, flat: true, wall: [70, 74, 80] },        // EGR, 86 Evans Road: charcoal (September 2026)
     { at: [446.27, 1180.72], kind: 2, flat: true, wall: [168, 128, 100] },     // 201 Evans Road's units: brown brick (October 2024)
+    // Moorooka's next grey boxes from Street View (1 December 2026): unit blocks off Beaudesert Road and in the streets behind it, and the
+    // workshops of the Baldock Street end (noShop: the model's own shopfronts go on any wall facing Beaudesert Road, and these are homes)
+    { at: [-269.12, -606.86], kind: 2, flat: true, noShop: true, wall: [214, 200, 178], eave: 43.8, ridge: 44.4 },   // 91 Beaudesert Road: three storeys of units in beige render (May 2024; the survey had two)
+    { at: [-23.95, -85.67], kind: 2, flat: true, noShop: true, wall: [236, 233, 225], eave: 61.0, ridge: 61.6 },     // 216 Beaudesert Road: four storeys of white units, grey balconies (September 2026; the survey had two)
+    { at: [-331.88, 167.28], kind: 2, noShop: true, wall: [214, 180, 108], eave: 41.8, ridge: 43.6 },  // 279 Beaudesert Road: units in mustard and dusty pink render, behind big trees (May 2024)
+    { at: [-248.08, -921.12], kind: 2, noShop: true, wall: [196, 200, 210] },               // 22 Beaudesert Road (Queensland Ostomy Association): pale grey-blue (September 2026); its sign is in MOO_FRONTS
+    { at: [-186.30, -92.16], kind: 2, flat: true, wall: [230, 229, 224] },                  // 128 Hansen Street: white units, a charcoal stair tower (May 2024)
+    { at: [-58.22, -281.22], kind: 2, wall: [184, 146, 108] },                              // 27 Wall Street: low tan brick units (May 2024)
+    { at: [-392.33, 62.00], kind: 2, flat: true, wall: [218, 218, 212] },                   // 20 Gainsborough Street: pale grey units (May 2024)
+    { at: [-285.04, 85.45], kind: 2, flat: true, wall: [236, 235, 230], eave: 45.6, ridge: 46.2 },   // 3 Gainsborough Street: three storeys of white units (May 2024; the survey had two)
+    { at: [-424.45, 316.40], kind: 2, wall: [224, 216, 198], roof: [72, 74, 78] },          // 19 Caskey Street: cream townhouses under dark roofs (May 2024)
+    { at: [-589.36, 411.52], kind: 2, wall: [228, 220, 196], roof: [118, 138, 112] },       // 43 Dinmore Street: cream townhouses under sage green roofs (May 2024)
+    { at: [-716.52, 372.15], kind: 2, wall: [196, 200, 202], roof: [188, 192, 194] },       // 22 Brier Street, Moorooka State School's hall: pale grey iron over red-brown brick (May 2024)
+    { at: [73.33, -86.45], kind: 2, flat: true, wall: [238, 236, 230] },                    // 8 Kipling Street: white units (May 2024)
+    { at: [142.55, -15.05], kind: 2, flat: true, wall: [234, 232, 224], eave: 60.6, ridge: 61.2 },   // 15 Kipling Street: two storeys of white units (May 2024; the survey had one)
+    { at: [322.90, -309.19], kind: 2, wall: [226, 210, 172] },                              // 35 Homestead Street: pale yellow units (May 2024)
+    { at: [-982.56, -309.82], kind: 2, flat: true, wall: [228, 229, 226] },                 // 28 Baldock Street: white warehouse units with grey roller doors (October 2024)
+    { at: [-1032.56, -222.57], kind: 2, wall: [88, 116, 98] },                               // 11 Baldock Street, the Woodworkers Company's factory: dark green iron and containers (October 2024)
+    { at: [-869.35, -430.53], kind: 2, wall: [196, 170, 128] },                             // 11 Dexter Street: a long tan weatherboard workshop (October 2024)
+    { at: [-867.28, -481.40], kind: 2, wall: [128, 116, 100] },                             // 13 Ellen Street: old weathered timber sheds (October 2024)
+    { at: [-790.35, -652.89], kind: 2, flat: true, wall: [222, 224, 222] },                 // 22 Kensal Street: a pale grey warehouse (June 2022)
+    // part 3 (Street View, 1 December 2026): more units and the workshops between Station Road, Baldock Street and Fairfield Road
+    { at: [-1245.83, -243.72], gone: true },                                                // 74 Chale Street: no shed here now; Clapham Yard's car park and ballast heap (Street View, September 2022, and the satellite)
+    { at: [-85.99, 726.08], kind: 2, flat: true, wall: [222, 224, 222] },                   // 18 Raynham Street: a big off-white iron warehouse (October 2024)
+    { at: [-961.98, 434.75], kind: 2, flat: true, wall: [222, 224, 222], eave: 32.2 },      // 32 Hamilton Road: three storeys of pale grey units (October 2024)
+    { at: [-1036.05, -679.38], kind: 2, wall: [222, 208, 160] },                            // 180 Station Road: a long cream iron factory on cream brick (September 2026)
+    { at: [-1116.15, -425.83], kind: 2, wall: [220, 212, 194] },                            // 44 Baldock Street: cream block workshops with maroon iron bays (October 2024)
+    { at: [-989.39, -866.77], kind: 2, flat: true, wall: [232, 222, 210], eave: 26.7, ridge: 27.3 },  // 10 Bow Street: white units with salmon balconies, three storeys over parking (September 2026)
+    { at: [-1034.70, -249.18], kind: 2, wall: [156, 104, 78] },                             // 11 Baldock Street, the Woodworkers Company: brown brick (October 2024)
+    { at: [-1000.54, 210.46], kind: 2, hip: true, wall: [226, 208, 170], roof: [176, 82, 58], eave: 23.3 },  // 30 Keats Street: two-storey townhouses in pale yellow render under terracotta tiles (May 2024)
+    { at: [-656.20, -452.07], kind: 2, hip: true, wall: [236, 234, 226], roof: [120, 124, 128] },  // 18 Lyon Street: a big white Queenslander under grey iron (May 2024)
+    { at: [-1079.67, -315.90], kind: 2, wall: [230, 232, 230] },                            // 41 Evesham Street: twin white iron gables (October 2024)
+    { at: [-1083.26, -293.10], kind: 2, flat: true, wall: [236, 236, 232], eave: 14.3 },    // beside it: a white two-storey building
+    { at: [-922.00, -530.77], kind: 2, wall: [166, 176, 166] },                             // 27 Ellen Street: an old sage grey iron shed with a stepped parapet (October 2024)
+    { at: [-908.73, -516.22], kind: 2, wall: [214, 206, 182] },                             // its neighbour: a cream iron shed
+    { at: [-438.43, -599.02], kind: 2, wall: [200, 190, 166] },                             // 27 Helles Street: units in khaki cladding (May 2024)
+    { at: [-941.46, -346.01], kind: 2, wall: [212, 194, 150] },                             // 15 Michlin Street: a tan iron workshop with an awning (October 2024)
+    { at: [-919.35, -342.38], kind: 2, wall: [104, 112, 124] },                             // beside it: a slate blue-grey shed
+    // part 4 (Street View, 1 December 2026): Fairfield Road's big buildings, and three more
+    { at: [-1326.12, -89.65], kind: 2, flat: true, wall: [198, 186, 160], eave: 33.5, ridge: 34.0 },  // Weston Milling's flour mill (859 Fairfield Road): a tall beige concrete block, rows of small windows (September 2026; its eaves were half its height)
+    { at: [-1353.90, -3.18], kind: 2, wall: [214, 214, 206] },                              // 909 Fairfield Road: a big pale grey and cream warehouse with a deep truck canopy (September 2026)
+    { at: [-1319.19, -817.65], kind: 2, flat: true, wall: [232, 232, 228] },                // 715 Fairfield Road: white render with a grey band (February 2021)
+    { at: [-1336.51, -282.91], kind: 2, wall: [222, 222, 216] },                            // 772 Fairfield Road: a long weathered white iron warehouse (September 2026)
+    { at: [-647.55, -192.60], kind: 2, flat: true, wall: [228, 228, 224] },                 // 8 Fairy Street: new white units framed in charcoal (May 2024)
+    { at: [-1133.08, -177.35], kind: 2, wall: [92, 96, 102] },                              // 41 Unwin Street: a charcoal workshop with an orange roller door (June 2022)
+    { at: [-852.54, 39.67], kind: 2, flat: true, wall: [226, 226, 222] },                   // 95 Gainsborough Street: white units (May 2024)
+    // part 5 (Street View, 2 December 2026): the Salisbury industrial streets south of Moorooka, and Yeerongpilly's off Fairfield Road
+    { at: [414.62, 849.44], kind: 2, wall: [226, 226, 222] },                               // 50 Textile Crescent: the old textile mill's white iron sawtooth sheds (May 2024)
+    { at: [21.62, 892.44], kind: 2, flat: true, wall: [222, 216, 200] },                    // 50 Standish Street: EGR's low cream office (May 2024)
+    { at: [104.98, 894.89], kind: 2, wall: [232, 232, 228] },                               // 41 Standish Street: a white painted block factory with blue trim (May 2024)
+    { at: [12.28, 925.23], kind: 2, wall: [206, 208, 210] },                                // its neighbour across Raynham Street: a pale grey iron warehouse with blue roller doors
+    { at: [478.62, 752.64], kind: 2, flat: true, wall: [210, 166, 80] },                    // 495 Tarragindi Road: a long ochre factory with navy awnings (May 2024)
+    { at: [287.62, 855.67], kind: 2, wall: [222, 212, 180], roof: [150, 164, 146] },        // 15 Commerce Street: cream block below, sage green iron above (October 2024)
+    { at: [-1371.70, -724.25], kind: 2, flat: true, wall: [236, 236, 234] },                // 8 Ethel Street: white warehouse offices with royal blue piers (September 2022)
+    { at: [-1330.75, -722.50], kind: 2, flat: true, wall: [236, 236, 234] },                // the rest of it, behind
+    { at: [-1386.27, -616.67], kind: 2, wall: [150, 160, 172] },                            // 12 Pulle Street: a grey-blue iron warehouse (September 2022)
+    { at: [-57.98, 802.89], kind: 2, wall: [116, 122, 130] },                               // 22 Raynham Street: a slate grey iron shed (October 2024)
+    // part 6 (Street View, 2 December 2026): new unit blocks at Yeerongpilly and Moorooka, at their real storeys, and a red shed in Salisbury
+    { at: [-1144.05, -938.02], kind: 2, flat: true, wall: [236, 236, 232], eave: 22.5, ridge: 23.1 },   // 80 Wilkie Street: three storeys of white units (September 2026)
+    { at: [-1040.12, -1110.54], kind: 2, hip: true, wall: [234, 232, 226], roof: [120, 124, 128], eave: 29.0 },  // 7 Stamford Street: three storeys of white units under a grey hipped roof (September 2026)
+    { at: [-1089.81, -935.41], kind: 2, flat: true, wall: [226, 226, 222], eave: 24.6, ridge: 25.2 },   // 8 Livingstone Street: three storeys of units in white and charcoal (September 2026)
+    { at: [-1013.93, 149.29], kind: 2, flat: true, wall: [232, 230, 224] },                 // 24 Keats Street: two-storey white units (May 2024)
+    { at: [436.37, 749.53], kind: 2, wall: [160, 62, 56] },                                 // 37 Davey Street, Salisbury: a long red iron shed (May 2024)
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
@@ -14545,6 +14653,13 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["New units at their real height", "Unit blocks on Wilkie, Stamford and Livingstone Streets at Yeerongpilly now stand three storeys tall in white, as in Street View, with Keats Street's units and a red shed on Davey Street, Salisbury", -1166.9, -954.1, -2.185, 0.12],
+    ["Salisbury's factories", "Ten more grey buildings in their real colours from Street View: the old textile mill's white sawtooth sheds on Textile Crescent, this ochre factory on Tarragindi Road, EGR's office and its neighbours on Standish Street, Commerce and Raynham Streets, and the warehouses on Ethel and Pulle Streets at Yeerongpilly", 523.6, 727.9, 2.074, 0.05],
+    ["Weston Milling and Fairfield Road", "The flour mill at Yeerongpilly at its real height in its beige concrete, and Fairfield Road's big warehouses in their real colours, plus units on Fairy and Gainsborough Streets and a workshop on Unwin Street (Street View)", -1387.9, -131.2, -2.163, 0.2],
+    ["Grey boxes, part 3", "16 more plain grey buildings from Street View: units on Hamilton Road, Bow, Keats and Helles Streets, the big Queenslander on Lyon Street, the workshops of Baldock, Evesham, Ellen and Michlin Streets, the Woodworkers Company's brick building, 180 Station Road, and the shed that is no longer in Clapham Yard taken out", -1081.6, -395.6, 0.907, 0.05],
+    ["Grey boxes, part 2", "19 more of the model's plain grey buildings in their real colours from Street View: unit blocks along Beaudesert Road (this white one is 216) and in Hansen, Wall, Gainsborough, Caskey, Dinmore, Kipling and Homestead Streets, the school hall on Brier Street, workshops on Baldock, Dexter, Ellen and Kensal Streets, and signs for the Queensland Ostomy Association and the Woodworkers Company's factory", -70.0, -95.5, -1.825, 0.15],
+    ["Clapham Yard and Chale Street", "QR's yard at Yeerongpilly was grass: now the old slab where trucks park, the gravel yard to the tracks with its heap of ballast, the paddock, and Chale Street running on past the yard to Fairfield Road along the flour mill (the satellite)", -1275.0, -200.0, -2.214, -0.12],
+    ["Narrow streets at their real width", "33 of Moorooka's half-chain streets and lanes (about 10 m from fence to fence) were drawn as wide as the whole reserve, up to the houses: now about 6 m of road with a verge each side, set in the middle of the reserve, the parked cars at the new kerb (Hansen Street here, from Street View and the satellite)", -668.0, -326.0, -1.739, -0.18],
     ["Fences off the roads", "53 front fences that stood on the asphalt or right at its edge are back on their lots behind a strip of verge (Hansen Street here: Street View has a 3 m verge and footpath), 9 cut short at side streets, and 115 trees moved off streets and bush tracks", -583.0, -307.0, 0.32, 0.0],
     ["Bush along Moolabin Creek", "The Lions park is bush along the creek now, with its playground clearing, and Stimpson Park has its row of big trees along Ipswich Road (the satellite)", -430.0, -860.0, 0.733, -0.1],
     ["Main roads' big buildings", "ABSOE's cream block on Station Road with its sign; EGR, the 201 Evans Road units (Wall and Floor, COMTEL, PHILCOMM) and Ampac on Evans Road; warehouses in their real colours (Street View)", -1044.6, -696.1, 0.15, 0.05],
@@ -18443,47 +18558,101 @@ const handle = async (m, post) => {
     park: { x: -294.8, z: -995, k: -0.18, back: 3.9, from: -998, to: -925, gap: [-967, -954] },  // Stimpson Park's kerb: x = park.x + k (z - park.z); the bollards stand back from it, with a gap at the bus stop
     centre: [-262, -990],
   };
-  // 34 Ripple Drive. The fitted house leaves the rear volume and Wave Street path clear.
+  // 34 Ripple Drive. Keep the covered garden wing open below the roof.
   function invRippleDrive34(T, model, THREE) {
-    const houses = [{"origin":[-2160.082,839.369],"wall":[[-2153.235,841.937,0],[-2158.154,843.918,0],[-2158.53,847.0,0],[-2159.565,847.045,0],[-2159.726,847.101,0],[-2159.885,847.257,0],[-2159.94,847.47,0],[-2159.877,848.957,0],[-2165.158,849.438,0],[-2165.45,846.001,0],[-2165.043,831.92,0],[-2154.572,830.861,0]],"roof":[[-2152.942,842.11,0.13],[-2157.905,844.109,0.13],[-2158.29,847.26,0.13],[-2159.514,847.313,0.13],[-2159.58,847.336,0.13],[-2159.642,847.397,0.13],[-2159.668,847.498,0.13],[-2159.597,849.203,0.13],[-2165.404,849.731,0.13],[-2165.72,846.009,0.13],[-2165.306,831.676,0.13],[-2154.335,830.566,0.13]],"threshold":[-2157.419,830.948],"height":2.55,"palette":["#948b73","#41464a","#555957","#313231","#8c5240","#674032","#556260","#8b8982"],"planes":[[1,[-2162.136,844.871,1.4],[-2165.72,846.009,0.13],[-2165.404,849.731,0.13]],[1,[-2165.404,849.731,0.13],[-2159.597,849.203,0.13],[-2159.668,847.498,0.13]],[1,[-2159.514,847.313,0.13],[-2158.29,847.26,0.13],[-2158.242,846.866,0.13]],[1,[-2161.498,844.246,1.4],[-2158.869,840.67,1.4],[-2161.175,841.598,1.4]],[1,[-2161.498,844.246,1.4],[-2161.504,844.248,1.4],[-2162.136,844.871,1.4]],[1,[-2161.848,834.894,1.4],[-2159.477,834.654,1.4],[-2159.835,831.122,0.13]],[1,[-2162.136,844.871,1.4],[-2159.668,847.498,0.13],[-2159.642,847.397,0.13]],[1,[-2161.498,844.246,1.4],[-2159.514,847.313,0.13],[-2158.242,846.866,0.13]],[1,[-2158.869,840.67,1.4],[-2161.498,844.246,1.4],[-2158.242,846.866,0.13]],[1,[-2161.848,834.894,1.4],[-2159.835,831.122,0.13],[-2165.306,831.676,0.13]],[1,[-2162.136,844.871,1.4],[-2159.58,847.336,0.13],[-2161.498,844.246,1.4]],[1,[-2159.514,847.313,0.13],[-2161.498,844.246,1.4],[-2159.58,847.336,0.13]],[1,[-2165.72,846.009,0.13],[-2161.848,834.894,1.4],[-2165.306,831.676,0.13]],[1,[-2159.58,847.336,0.13],[-2162.136,844.871,1.4],[-2159.642,847.397,0.13]],[1,[-2161.848,834.894,1.4],[-2165.72,846.009,0.13],[-2162.136,844.871,1.4]],[1,[-2159.668,847.498,0.13],[-2162.136,844.871,1.4],[-2165.404,849.731,0.13]],[2,[-2159.835,831.122,0.13],[-2159.477,834.654,1.4],[-2157.443,834.448,1.4]],[2,[-2158.869,840.67,1.4],[-2158.242,846.866,0.13],[-2157.905,844.109,0.13]],[2,[-2157.443,834.448,1.4],[-2152.942,842.11,0.13],[-2154.335,830.566,0.13]],[2,[-2154.335,830.566,0.13],[-2159.835,831.122,0.13],[-2157.443,834.448,1.4]],[2,[-2156.793,839.834,1.4],[-2158.869,840.67,1.4],[-2157.905,844.109,0.13]],[2,[-2152.942,842.11,0.13],[-2157.443,834.448,1.4],[-2156.793,839.834,1.4]],[2,[-2152.942,842.11,0.13],[-2156.793,839.834,1.4],[-2157.905,844.109,0.13]],[1,[-2161.848,834.894,1.4],[-2158.869,840.67,1.4],[-2159.477,834.654,1.4]],[1,[-2161.175,841.598,1.4],[-2161.848,834.894,1.4],[-2162.136,844.871,1.4]],[1,[-2161.504,844.248,1.4],[-2161.498,844.246,1.4],[-2161.175,841.598,1.4]],[1,[-2158.869,840.67,1.4],[-2161.848,834.894,1.4],[-2161.175,841.598,1.4]],[1,[-2162.136,844.871,1.4],[-2161.504,844.248,1.4],[-2161.175,841.598,1.4]],[2,[-2156.793,839.834,1.4],[-2157.443,834.448,1.4],[-2159.477,834.654,1.4]],[2,[-2159.477,834.654,1.4],[-2158.869,840.67,1.4],[-2156.793,839.834,1.4]]],"panels":[[[-2160.061,831.395],[-2157.475,831.133],0.015,2.12,3],[[-2159.968,831.377],[-2157.57,831.134],0.018,2.08,4],[[-2159.582,831.333],[-2159.555,831.33],0.035,2.065,5],[[-2159.182,831.292],[-2159.155,831.289],0.035,2.065,5],[[-2158.783,831.252],[-2158.756,831.249],0.035,2.065,5],[[-2158.383,831.211],[-2158.356,831.209],0.035,2.065,5],[[-2157.983,831.171],[-2157.956,831.168],0.035,2.065,5],[[-2157.317,831.118],[-2154.731,830.856],0.015,2.12,3],[[-2157.224,831.099],[-2154.826,830.856],0.018,2.08,4],[[-2156.839,831.055],[-2156.811,831.052],0.035,2.065,5],[[-2156.439,831.015],[-2156.412,831.012],0.035,2.065,5],[[-2156.039,830.974],[-2156.012,830.971],0.035,2.065,5],[[-2155.64,830.934],[-2155.612,830.931],0.035,2.065,5],[[-2155.24,830.893],[-2155.213,830.891],0.035,2.065,5]],"apron":[[-2154.42,825.193],[-2155.538,824.25],[-2155.73,825.045],[-2155.73,825.045],[-2155.538,824.25],[-2157.039,824.897],[-2157.039,824.897],[-2157.598,824.425],[-2158.349,824.748],[-2158.349,824.748],[-2157.598,824.425],[-2159.658,824.6],[-2157.598,824.425],[-2157.039,824.897],[-2155.538,824.25],[-2159.934,827.998],[-2158.689,829.557],[-2158.551,827.858],[-2157.169,827.718],[-2158.551,827.858],[-2157.929,828.638],[-2157.929,828.638],[-2158.551,827.858],[-2158.689,829.557],[-2158.689,829.557],[-2160.071,829.697],[-2159.449,830.477],[-2159.449,830.477],[-2160.071,829.697],[-2160.209,831.396],[-2160.071,829.697],[-2158.689,829.557],[-2159.934,827.998],[-2158.414,826.159],[-2159.796,826.299],[-2159.174,827.078],[-2159.174,827.078],[-2159.796,826.299],[-2159.934,827.998],[-2159.796,826.299],[-2158.414,826.159],[-2159.658,824.6],[-2157.169,827.718],[-2158.414,826.159],[-2158.551,827.858],[-2159.934,827.998],[-2158.551,827.858],[-2159.174,827.078],[-2159.174,827.078],[-2158.551,827.858],[-2158.414,826.159],[-2155.925,829.277],[-2157.307,829.417],[-2156.685,830.197],[-2156.685,830.197],[-2157.307,829.417],[-2157.445,831.116],[-2157.307,829.417],[-2155.925,829.277],[-2157.169,827.718],[-2154.68,830.837],[-2155.925,829.277],[-2156.062,830.977],[-2157.445,831.116],[-2156.062,830.977],[-2156.685,830.197],[-2156.685,830.197],[-2156.062,830.977],[-2155.925,829.277],[-2157.445,831.116],[-2158.689,829.557],[-2158.827,831.256],[-2160.209,831.396],[-2158.827,831.256],[-2159.449,830.477],[-2159.449,830.477],[-2158.827,831.256],[-2158.689,829.557],[-2158.689,829.557],[-2157.307,829.417],[-2157.929,828.638],[-2157.929,828.638],[-2157.307,829.417],[-2157.169,827.718],[-2157.307,829.417],[-2158.689,829.557],[-2157.445,831.116],[-2154.55,828.015],[-2155.795,826.456],[-2155.86,827.867],[-2155.86,827.867],[-2155.795,826.456],[-2157.169,827.718],[-2154.42,825.193],[-2155.795,826.456],[-2154.485,826.604],[-2154.485,826.604],[-2155.795,826.456],[-2154.55,828.015],[-2154.55,828.015],[-2155.925,829.277],[-2154.615,829.426],[-2154.615,829.426],[-2155.925,829.277],[-2154.68,830.837],[-2157.169,827.718],[-2155.925,829.277],[-2155.86,827.867],[-2155.86,827.867],[-2155.925,829.277],[-2154.55,828.015],[-2157.039,824.897],[-2158.414,826.159],[-2157.104,826.307],[-2157.104,826.307],[-2158.414,826.159],[-2157.169,827.718],[-2159.658,824.6],[-2158.414,826.159],[-2158.349,824.748],[-2158.349,824.748],[-2158.414,826.159],[-2157.039,824.897],[-2157.039,824.897],[-2155.795,826.456],[-2155.73,825.045],[-2155.73,825.045],[-2155.795,826.456],[-2154.42,825.193],[-2157.169,827.718],[-2155.795,826.456],[-2157.104,826.307],[-2157.104,826.307],[-2155.795,826.456],[-2157.039,824.897]]}];
-    const [x0, z0] = houses[0].origin;
-    const positions = [], colors = [], groundPositions = [], groundColors = [];
-    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    const ground = ([x, z]) => model.groundAt(x, z);
-    const vertex = ([x, z], y) => [x - x0, y, z - z0];
-    const triangle = (a, b, c, color) => {
-      positions.push(...a, ...b, ...c);
-      colors.push(...color, ...color, ...color);
-    };
-    const wall = (a, b, loA, loB, hiA, hiB, color) => {
-      const p = vertex(a, loA), q = vertex(b, loB), r = vertex(b, hiB), s = vertex(a, hiA);
-      triangle(p, q, r, color);
-      triangle(p, r, s, color);
-    };
-    const edges = (ring, fn) => ring.forEach((point, i) => fn(point, ring[(i + 1) % ring.length]));
-    for (const house of houses) {
-      const shades = house.palette.map(color => new THREE.Color(color).toArray());
-      const floor = ground(house.threshold) + .14;
-      const top = floor + house.height;
-      edges(house.wall, (a, b) => wall(a, b, ground(a) - .12, ground(b) - .12, top + a[2], top + b[2], shades[0]));
-      edges(house.roof, (a, b) => wall(a, b, top + a[2] - .14, top + b[2] - .14, top + a[2], top + b[2], shades[3]));
-      for (const [shade, a, b, c] of house.planes) {
-        triangle(vertex(a, top + a[2]), vertex(b, top + b[2]), vertex(c, top + c[2]), shades[shade]);
-      }
-      for (const [a, b, bottom, upper, shade] of house.panels) {
-        wall(a, b, floor + bottom, floor + bottom, floor + upper, floor + upper, shades[shade]);
-      }
-      for (const [x, z] of house.apron) {
-        groundPositions.push(x, .04, z);
-        groundColors.push(...shades[7]);
-      }
-      grid.polygon(house.wall.map(([x, z]) => [x, z]));
+    const [x0,z0] = [-2164.366118401289,830.0105544999242];
+    const [ux,uz] = [0.9991616917480338,-0.04093792548734274], [vx,vz] = [0.04093792548734274,0.9991616917480338];
+    const wall = [[0.4301,0.43],[11.2303,0.43],[11.235,8.36],[6.3437,8.36],[6.3437,18.8571],[0.4327,18.8573]], apron = [[9.715244,0.407],[9.056037,-5.394129],[4.925542,-5.213505],[4.925542,-5.213505],[4.237382,0.407],[9.715244,0.407],[9.056037,-5.394129],[9.715244,0.407],[10.134755,-4.406012]];
+    const westRoof = [[0,0],[6.774,0],[6.774,19.287],[0,19.287]];
+    const eastRoof = [[6.774,0],[11.664,0],[11.664,8.72],[6.774,8.72]];
+    const cover = [[6.774,8.72],[11.664,8.72],[11.664,14.876],[6.774,14.876]];
+    const world = ([u,v]) => [x0+u*ux+v*vx,z0+u*uz+v*vz];
+    const local = ([u,v],y) => [u*ux+v*vx,y,u*uz+v*vz];
+    const grade = p => model.groundAt(...world(p));
+    const floor = grade([3.25,.43])+.07;
+    const positions = [], colors = [];
+    const paint = hex => new THREE.Color(hex);
+    const render = paint(0xa59b8e), base = paint(0x766e61), trim = paint(0xb9ad99);
+    const glazing = paint(0x354544), frame = paint(0x343936);
+    const door = paint(0x8c5240), shadow = paint(0x674032);
+    const roof = [0xb2b6b5,0xa6acae,0xbec1bb].map(paint);
+    const lining=paint(0xb3a99a);
+    function triangle(a,b,c,tint) {
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
+    }
+    function quad(a,b,c,d,tint) {
+      triangle(a,b,c,tint);
+      triangle(a,c,d,tint);
+    }
+    function panel(p,q,d0,d1,tint) {
+      quad(local(p,d0),local(p,d1),local(q,d1),local(q,d0),tint);
+    }
+    function edges(points,draw) {
+      for (const [i,p] of points.entries()) draw(p,points[(i+1)%points.length]);
+    }
+    function gable(rect,ridgeU,eave,rise) {
+      const [p,q,r,s]=rect;
+      const [a,b,c,d]=rect.map(point=>local(point,eave));
+      const near=local([ridgeU,p[1]],eave+rise), far=local([ridgeU,r[1]],eave+rise);
+      quad(a,near,far,d,roof[0]);
+      quad(near,b,c,far,roof[1]);
+      triangle(a,b,near,roof[2]);
+      triangle(d,far,c,roof[2]);
+      edges([p,q,r,s],(start,end)=>panel(start,end,eave-.105,eave,trim));
+      quad(...rect.map(point=>local(point,eave-.105)),lining);
+    }
+    gable(westRoof,3.32,2.92,1.02);
+    gable(eastRoof,8.92,2.91,.64);
+    const shadeProbes=[...cover,[8.7,9.3],[8.7,11.7],[8.7,14.4],[11.19,14.49]];
+    const shadeCeiling=Math.max(2.46,...shadeProbes.map(p=>grade(p)-floor+2.26));
+    const nearEave=shadeCeiling+.18, farEave=shadeCeiling+.10;
+    const [a,b,c,d]=cover.map(point=>local(point,shadeCeiling));
+    quad(local(cover[0],nearEave),local(cover[1],nearEave),
+      local(cover[2],farEave),local(cover[3],farEave),roof[0]);
+    quad(a,b,c,d,lining);
+    panel(cover[2],cover[3],shadeCeiling,farEave,trim);
+    panel([6.774,8.72],[11.664,8.72],2.813,nearEave,render);
+    edges(wall,(p,q)=>{
+      panel(p,q,.17,2.815,render);
+      quad(local(p,grade(p)-floor-.04),local(p,.17),
+        local(q,.17),local(q,grade(q)-floor-.04),base);
+    });
+
+    function frontage(left,right,depth,bottom,top,tint) {
+      panel([left,depth],[right,depth],bottom,top,tint);
+    }
+    frontage(.43,11.23,.385,2.31,2.83,render);
+    for (const [left,right] of [[4.25,6.88],[7.06,9.68]]) {
+      frontage(left-.05,right+.05,.369,.06,2.29,frame);
+      frontage(left,right,.343,.09,2.24,door);
+      for (let x=left+.28;x<right-.09;x+=.34) frontage(x,x+.019,.336,.095,2.21,shadow);
+    }
+    frontage(1.09,3.96,.357,.78,2.29,frame);
+    frontage(1.18,3.87,.337,.86,2.20,glazing);
+    frontage(2.50,2.554,.325,.86,2.20,frame);
+    frontage(1.0,4.05,.328,.73,.80,trim);
+
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(wall.map(world));
+    for (const v of [9.24,14.42]) {
+      const post=[[11.12,v],[11.26,v],[11.26,v+.14],[11.12,v+.14]];
+      edges(post,(p,q)=>panel(p,q,Math.min(grade(p),grade(q))-floor-.022,shadeCeiling,trim));
+      grid.polygon(post.map(world));
+    }
+    const matrix=new THREE.Matrix4().makeTranslation(x0,floor,z0).elements;
+    const pavingColor=paint(0x8b8982).toArray();
+    const pavingPositions=[], pavingColors=[];
+    for (const p of apron) {
+      const [x,z]=world(p);
+      pavingPositions.push(x,.04,z);
+      pavingColors.push(...pavingColor);
     }
     model.addParts([
-      { positions: new Float32Array(positions), colors: new Float32Array(colors),
-        matrix: new THREE.Matrix4().makeTranslation(x0, 0, z0).elements, roughness: .9, doubleSide: true },
-      { positions: new Float32Array(groundPositions), colors: new Float32Array(groundColors),
-        matrix: new THREE.Matrix4().elements, onGround: true, roughness: .97 },
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,
+        roughness:.89,doubleSide:true},
+      {positions:new Float32Array(pavingPositions),colors:new Float32Array(pavingColors),
+        matrix:new THREE.Matrix4().elements,onGround:true,roughness:.97,doubleSide:true},
     ]);
   }
 
@@ -19952,6 +20121,36 @@ const handle = async (m, post) => {
           if (sp >= 0) out.push(p);
           if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq), r = new Array(11); for (let k = 0; k < 11; k++) r[k] = p[k] + (q[k] - p[k]) * t; out.push(r); } }
         poly = out; } return poly; };
+    const layFlat = (bk, poly) => {
+      for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); }
+    };
+    // The authored bitumen and the native road use different cross-sections at two block edges.
+    // Sample across each driving lane and tie the final four metres to the adjoining pavement.
+    const joinAsphalt = (bk, poly) => {
+      const ends = bk.mat.userData.asphaltEnds;
+      if (!ends || !m.roadSurfaceAt) { layFlat(bk, poly); return; }
+      const [east, centreZ] = ends.points[1], northZ = TOWN_BLOCK[0][0][1];
+      // Reilly's 10 m carriageway crosses the north edge at local x=45.93; A'Beckett crosses the east edge.
+      const north = poly.some(p => p[2] < northZ + 4 && Math.abs(p[0] - 45.93) < 6);
+      if (!north && !poly.some(p => p[0] > east - 4 && Math.abs(p[2] - centreZ) < ends.halfWidth)) { layFlat(bk, poly); return; }
+      const edge = north ? -northZ : east, inner = edge - 4;
+      const along = p => north ? -p[2] : p[0], across = p => north ? p[0] : p[2];
+      const point = (u, v) => north ? [v, -u] : [u, v];
+      const rect = (u0, u1, v0, v1) => [point(u0,v0),point(u1,v0),point(u1,v1),point(u0,v1)];
+      const u0 = Math.min(...poly.map(along)), vs = poly.map(across);
+      const v0 = Math.floor(Math.min(...vs) * 2) / 2, v1 = Math.ceil(Math.max(...vs) * 2) / 2;
+      if (u0 < inner) layFlat(bk, trim(poly, rect(u0 - 1, inner, v0 - 1, v1 + 1)));
+      for (let v = v0; v < v1; v += 0.5) {
+        const strip = trim(poly, rect(inner, edge, v, v + 0.5)).map(p => {
+          const [x,z] = at(...point(edge + 0.003, across(p))), deck = m.roadSurfaceAt(x,z);
+          if (deck == null) return p;
+          const q = p.slice(), weight = (along(p) - inner) / (edge - inner);
+          q[1] += weight * (deck - m.groundAt(x,z) - (p[1] - G0 + LIFT));
+          return q;
+        });
+        layFlat(bk, strip);
+      }
+    };
     const zx0 = Math.min(...TOWN_BLOCK.flat().map(p => p[0])), zx1 = Math.max(...TOWN_BLOCK.flat().map(p => p[0])), zz0 = Math.min(...TOWN_BLOCK.flat().map(p => p[1])), zz1 = Math.max(...TOWN_BLOCK.flat().map(p => p[1]));
 
     const rel = new THREE.Matrix4(), nm = new THREE.Matrix3(), q = new THREE.Vector3(), R2 = REACH * REACH;
@@ -20011,7 +20210,7 @@ const handle = async (m, post) => {
           if (mat.name === "Inverloch bitumen") {
             for (const p of tri) { p[6] += .091; p[7] += .091; p[8] += .083; }
           }
-          for (const piece of TOWN_BLOCK) { const poly = trim(tri, piece); for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); } }
+          for (const piece of TOWN_BLOCK) joinAsphalt(bk, trim(tri, piece));
           continue; }
         if (drop?.(mx, mz, false, 0)) continue;  // (a piece of something the model builds afresh, joined to something it keeps)
         // part of a building: inside its outline, a little behind the face
@@ -21034,7 +21233,7 @@ const handle = async (m, post) => {
         for (const B of bucket) {
           if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1) continue;
           B.stamp = id;
-          let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0;
+          let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0, rimX = 0, rimZ = 0;
           for (const e of B.edges) {
             const dx = x-e.x, dz = z-e.z;
             if ((e.z > z) !== (e.bz > z) && dx < e.dx * dz / e.dz) inside = !inside;
@@ -21044,13 +21243,23 @@ const handle = async (m, post) => {
             if (!hl) continue;
             const ax = -dx*c+dz*s, az = -dx*s-dz*c, bx = ax+e.dx*c-e.dz*s, bz = az+e.dx*s+e.dz*c;
             const support = hw*Math.abs(c*e.nx-s*e.nz) + hl*Math.abs(s*e.nx+c*e.nz);
-            rim = Math.max(rim, Math.min(hw-Math.min(ax,bx), hw+Math.max(ax,bx), hl-Math.min(az,bz), hl+Math.max(az,bz), support-Math.abs(dx*e.nx+dz*e.nz)));
+            const side = Math.min(hw-Math.min(ax,bx), hw+Math.max(ax,bx));
+            const end = Math.min(hl-Math.min(az,bz), hl+Math.max(az,bz));
+            const distance = dx*e.nx + dz*e.nz, overlap = Math.min(side, end, support-Math.abs(distance));
+            if (overlap <= rim) continue;
+            rim = overlap;
+            if (normal) {
+              // The first separating axis may be a face of the car, e.g. the tip of a fence.
+              if (overlap === side) { const sign = ax+bx > 0 ? -1 : 1; rimX = sign*c; rimZ = -sign*s; }
+              else if (overlap === end) { const sign = az+bz > 0 ? -1 : 1; rimX = sign*s; rimZ = sign*c; }
+              else { const sign = distance < 0 ? -1 : 1; rimX = sign*e.nx; rimZ = sign*e.nz; }
+            }
           }
           const d = Math.sqrt(distance2);
           const push = hl ? Math.max(rim, inside ? d + Math.min(hl,hw) : 0) : hw + (inside ? d : -d);
           if (push <= deepest) continue;
           deepest = push;
-          if (normal) { const sign = (inside ? -1 : 1) / (d || 1); normal.x = vx*sign; normal.z = vz*sign; normal.shape = B; }
+          if (normal) { const sign = (inside ? -1 : 1) / (d || 1); normal.x = hl && !inside ? rimX : vx*sign; normal.z = hl && !inside ? rimZ : vz*sign; normal.shape = B; }
         }
       });
       return deepest;
@@ -21060,23 +21269,72 @@ const handle = async (m, post) => {
       const hit = {};
       return contact(x,z,h,hl,hw,hit) > 0 ? hit.shape : null;
     };
+    // A box translating alongside a wall can stay exactly tangent for many frames.
+    // Sweep the box against the individual boundary segments, including concave corners.
+    function straightDrive(x,z,h,dx,dz,hl,hw,hit) {
+      const c = Math.cos(h), s = Math.sin(h);
+      const ex = hw*Math.abs(c) + hl*Math.abs(s), ez = hw*Math.abs(s) + hl*Math.abs(c);
+      const x0 = Math.min(x,x+dx)-ex, x1 = Math.max(x,x+dx)+ex;
+      const z0 = Math.min(z,z+dz)-ez, z1 = Math.max(z,z+dz)+ez;
+      let earliest = 1, enter, leave, nx, nz;
+      const clip = (ax,az,offset,speed,edgeSpan,radius) => {
+        const low = Math.min(0,edgeSpan)-radius, high = Math.max(0,edgeSpan)+radius;
+        if (Math.abs(speed) < 1e-10) return offset > low+1e-9 && offset < high-1e-9;
+        const a = (low-offset)/speed, b = (high-offset)/speed, first = Math.min(a,b);
+        if (first >= enter) { enter = first; nx = -Math.sign(speed)*ax; nz = -Math.sign(speed)*az; }
+        leave = Math.min(leave,Math.max(a,b));
+        return enter < leave;
+      };
+      const id = ++stamp;
+      eachCell(x0,z0,x1,z1,k => {
+        for (const shape of cells.get(k) || []) {
+          if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1) continue;
+          shape.stamp = id;
+          for (const e of shape.edges) {
+            const ox = x-e.x, oz = z-e.z;
+            enter = -Infinity; leave = earliest;
+            if (!clip(c,-s,ox*c-oz*s,dx*c-dz*s,e.dx*c-e.dz*s,hw) ||
+                !clip(s,c,ox*s+oz*c,dx*s+dz*c,e.dx*s+e.dz*c,hl) ||
+                !clip(e.nx,e.nz,ox*e.nx+oz*e.nz,dx*e.nx+dz*e.nz,0,
+                  hw*Math.abs(c*e.nx-s*e.nz) + hl*Math.abs(s*e.nx+c*e.nz))) continue;
+            if (leave <= 0 || enter < -1e-8 || enter >= earliest) continue;
+            earliest = Math.max(0,enter);
+            hit.x = nx; hit.z = nz; hit.shape = shape;
+          }
+        }
+      });
+      if (earliest === 1) return true;
+      hit.t = Math.max(0,earliest-1e-5);
+      return false;
+    }
     // Bound the entire rotating body during a step. Only subdivide when its conservative
     // midpoint box touches something; centimetre-scale uncertainty stops the step.
-    function canDrive(x,z,h,tx,tz,th,hl,hw) {
+    function canDrive(x,z,h,tx,tz,th,hl,hw,hit) {
       if (!nearby(x,z,hl+hw+Math.abs(tx-x)+Math.abs(tz-z))) return true;
       const dh = Math.atan2(Math.sin(th-h),Math.cos(th-h)), dx = tx-x, dz = tz-z;
-      const old = depth(x,z,h,hl,hw), next = depth(tx,tz,h+dh,hl,hw);
-      if (next > 0 && (!old || next >= old - 1e-7)) return false;
+      const old = depth(x,z,h,hl,hw);
+      if (hit && !old && Math.abs(dh) < 1e-10) return straightDrive(x,z,h,dx,dz,hl,hw,hit);
+      const next = depth(tx,tz,h+dh,hl,hw);
+      if (next > 0 && (!old || next >= old - 1e-7)) {
+        if (!hit) return false;
+        if (old && next >= old - 1e-7) { contact(x,z,h,hl,hw,hit); hit.t = 0; return false; }
+      }
       function clear(t0,t1,start,end) {
         const t = (t0+t1)/2, span = (t1-t0)/2, a = h+dh*t, c = Math.cos(a), s = Math.sin(a);
         const rot = 2*Math.hypot(hl,hw)*Math.sin(Math.abs(dh)*span/2);
         const side = Math.abs(dx*c-dz*s)*span + rot, along = Math.abs(dx*s+dz*c)*span + rot;
         if (!depth(x+dx*t,z+dz*t,a,hl+along,hw+side)) return true;
         const mid = depth(x+dx*t,z+dz*t,a,hl,hw);
-        if (start > 0) {
-          if (mid > start + 1e-7 || end > mid + 1e-7) return false;
-        } else if (mid || end) return false;
-        if (Math.max(side,along) < 0.01) return start > 0;
+        const blocked = start > 0 ? mid > start + 1e-7 || end > mid + 1e-7 : mid > 0 || end > 0;
+        if (!hit && blocked) return false;
+        if (Math.max(side,along) < 0.01) {
+          if (start > 0 && !blocked) return true;
+          if (hit) {
+            contact(x+dx*t,z+dz*t,a,hl+along,hw+side,hit);
+            hit.t = t0;
+          }
+          return false;
+        }
         return clear(t0,t,start,mid) && clear(t,t1,mid,end);
       }
       return clear(0,1,old,next);
@@ -21113,7 +21371,16 @@ const handle = async (m, post) => {
       if (y != null) moved.set(k,[...id,x,y,z,h,pitch,roll]);
       if (!wholeTown && !inPilot(x,z)) return;
       const [w,l] = dimensions.get(k) || [1.85,4.55];
-      const shape = worldBox(x,z,h,w,l); shape.hidden = hiddenCars.has(k); shape.key = k; parked.set(k,shape);
+      // The ute in this Reilly Street bay leans with the road. Its box catches passing cars
+      // in empty space beside the nose and misses part of its downhill flank. These world
+      // vertices enclose the close body, trim and glass across all presets with a 1 cm margin.
+      const reillyHome = k === "-599,-2011" && x === -149.75 && z === -502.75 && y == null
+        && Math.abs(h - 172.7 * Math.PI / 180) < 1e-6 && Math.abs(w-1.824) < .001 && Math.abs(l-4.624) < .001;
+      const shape = reillyHome ? polygon([
+        [-150.4249,-504.7217], [-150.2069,-505.0467], [-148.6942,-504.8529], [-148.5688,-504.4941],
+        [-149.0669,-500.6058], [-149.2725,-500.2995], [-150.7703,-500.4913], [-150.9141,-500.9029],
+      ]) : worldBox(x,z,h,w,l);
+      shape.hidden = hiddenCars.has(k); shape.key = k; parked.set(k,shape);
     }
     function addCars(cars) {
       for (const {x,z,heading} of cars) { const id=[x,z]; take(id); parked.set(carKey(x,z),null); park(id,x,z,heading); }
@@ -21176,7 +21443,7 @@ const handle = async (m, post) => {
   // First contact in [0,1] for two moving footprints. Straight travel is a swept
   // separating-axis test. On turns, enclose the turning corners and refine only
   // intervals that can touch, to a centimetre. Headings use +Z for the nose.
-  function townTrafficSweep(a, endA, bodyA, b, endB, bodyB) {
+  function townTrafficSweep(a, endA, bodyA, b, endB, bodyB, hit) {
     const x = a.x - b.x, z = a.z - b.z, ex = endA.x - endB.x, ez = endA.z - endB.z;
     const reach = bodyA[0] + bodyA[1] + bodyB[0] + bodyB[1];
     if (Math.min(x, ex) > reach || Math.max(x, ex) < -reach || Math.min(z, ez) > reach || Math.max(z, ez) < -reach) return 1;
@@ -21191,7 +21458,7 @@ const handle = async (m, post) => {
       const sa = Math.sin(a.h + da * mid), ca = Math.cos(a.h + da * mid);
       const sb = Math.sin(b.h + db * mid), cb = Math.cos(b.h + db * mid);
       const pad = (ra * Math.abs(da) + rb * Math.abs(db)) * len / 2;  // maximum travel of a corner from the midpoint orientation
-      let enter = 0, leave = 1, shallowest = -Infinity, outward = 0;
+      let enter = 0, leave = 1, shallowest = -Infinity, outward = 0, nearX = 0, nearZ = 0, entryX = 0, entryZ = 0;
       const axes = [ca, -sa, sa, ca, cb, -sb, sb, cb];
       for (let i = 0; i < axes.length; i += 2) {
         const ax = axes[i], az = axes[i + 1];
@@ -21199,10 +21466,18 @@ const handle = async (m, post) => {
                    + bodyB[0] * Math.abs(ax * cb - az * sb) + bodyB[1] * Math.abs(ax * sb + az * cb) + pad;
         const offset = (x + dx * lo) * ax + (z + dz * lo) * az, speed = (dx * ax + dz * az) * len;
         const gap = Math.abs(offset) - span;
-        if (gap > shallowest) { shallowest = gap; outward = Math.sign(offset) * speed; }
+        if (gap > shallowest) {
+          shallowest = gap; const sign = Math.sign(offset); outward = sign * speed;
+          if (hit) { nearX = ax*sign; nearZ = az*sign; }
+        }
         if (Math.abs(speed) < 1e-10) { if (gap >= 0) return 1; continue; }
         const t0 = (-span - offset) / speed, t1 = (span - offset) / speed;
-        enter = Math.max(enter, Math.min(t0, t1)); leave = Math.min(leave, Math.max(t0, t1));
+        const first = Math.min(t0, t1);
+        if (first > enter) {
+          enter = first;
+          if (hit) { const sign = -Math.sign(speed); entryX = ax*sign; entryZ = az*sign; }
+        }
+        leave = Math.min(leave, Math.max(t0, t1));
         if (enter >= leave) return 1;
       }
       if (pad > 0.01) { const left = at(lo, mid); return left < 1 ? left : at(mid, hi); }
@@ -21210,6 +21485,7 @@ const handle = async (m, post) => {
       // centres, or sliding along that face, the centres must also move apart.
       if (shallowest < 0 && (outward > 2 * pad + 1e-8 ||
           (!pad && outward >= 0 && (dx || dz) && (x + dx * lo) * dx + (z + dz * lo) * dz >= 0))) return 1;
+      if (hit) { hit.x = enter > 0 ? entryX : nearX; hit.z = enter > 0 ? entryZ : nearZ; }
       return Math.max(0, lo + enter * len - 1e-5);
     };
     return at(0, 1);
@@ -24552,8 +24828,14 @@ const handle = async (m, post) => {
     return P;
   }
   const TOWN_PLANS = "https://ntfy.sh/awesome-news-town-plans-r8k3", TOWN_PLANS_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/plans.json";
+  // Logan is a serious place, not a game (Ash, 1 December 2026: "On logan rename gamer to wasd. Remove references to play. Logan is meant to
+  // be serious (other than the dino)"). There, Explore's own words don't say play, player, game or Gamer: Gamer is WASD, Play is Start,
+  // a player is a person, someone with no name is a visitor. The T-rex fight keeps its words, and so do Moorooka and Inverloch.
+  // exSay(the usual words, Logan's) picks. (The town that's open, or before one is, the town this page is for.)
+  function exSerious() { return (BS.town?.cfg?.place || document.querySelector('meta[name="an-explore"]')?.content) === "logan"; }
+  function exSay(usual, serious) { return exSerious() ? serious : usual; }
   const playerName = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim().slice(0, 16); } catch {}
-    if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = "Player " + id; } return n; };
+    if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = exSay("Player ", "Visitor ") + id; } return n; };
   // Yourself, seen from behind, while you walk as a construction worker: your figure (hi-vis and a hard hat) stands where you
   // are, arms swinging as you go, and the view sits about 5 m behind and just over head height, looking the same way (pulled
   // in closer when a building is behind you). Driving, flying the camera or exploring puts the view back in your eyes.
@@ -24683,11 +24965,15 @@ const handle = async (m, post) => {
     let playerStart = null, cabinCheck = 0, closeCabin = null;
     if (contact) {
       // Only live traffic owns these footprints. take() removes its car before the player can drive it.
-      const limit = (kind, from, to) => {
-        let t = 1;
+      const limit = (kind, from, to, hit) => {
+        let t = 1; const face = hit && {};
         for (const npc of P.cars) {
           if (npc.away || npc.h == null || npc.y == null) continue;
-          t = Math.min(t, townTrafficSweep(from, to, townTrafficBodies[kind], npc, npc, townTrafficBodies[npc.bus ? "bus" : "car"]));
+          const fraction = townTrafficSweep(from, to, townTrafficBodies[kind], npc, npc, townTrafficBodies[npc.bus ? "bus" : "car"], face);
+          if (fraction < t) {
+            t = fraction;
+            if (hit) { hit.x = face.x; hit.z = face.z; hit.vx = (npc.v || 0)*Math.sin(npc.h); hit.vz = (npc.v || 0)*Math.cos(npc.h); }
+          }
           if (!t) break;
         }
         return t;
@@ -24696,11 +24982,11 @@ const handle = async (m, post) => {
         const pose = { x, z, h, y };
         return limit(kind, pose, pose) < 1;
       };
-      P.travel = (kind, x, z, h, nx, nz, nh, y) => {
+      P.travel = (kind, x, z, h, nx, nz, nh, y, hit) => {
         if (!P.cars.length || (x === nx && z === nz && h === nh)) return 1;
         const from = { x, z, h, y }, to = { x: nx, z: nz, h: nh, y };
         if (!playerStart || playerStart.kind !== kind) playerStart = { ...from, kind };
-        return limit(kind, from, to);
+        return limit(kind, from, to, hit);
       };
     }
     const key = (x, z) => Math.round(x / 2) + "," + Math.round(z / 2);
@@ -24960,7 +25246,7 @@ const handle = async (m, post) => {
     chatIn.onblur = () => setTimeout(() => { if (document.activeElement !== chatIn) chatBar.hidden = true; }, 150);
     chatBar.onsubmit = e => { e.preventDefault(); chatSend(); };
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
-      if (off) return toast("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", 3500);
+      if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, 3500, true); };  // (what someone says: always shown)
     // a label: the name, or a speech bubble while they've said something in the last 30 s
@@ -24971,7 +25257,7 @@ const handle = async (m, post) => {
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
-      return { id, name: q.name || "A player", k: q.b.k, high: q.b.k === "none", x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
+      return { id, name: q.name || exSay("A player", "A visitor"), k: q.b.k, high: q.b.k === "none", x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
@@ -25027,7 +25313,7 @@ const handle = async (m, post) => {
       askWrap = document.createElement("div"); askWrap.className = "bs-askwrap"; askWrap.append(askBox);
       ["keydown", "keyup"].forEach(t => window.addEventListener(t, askKeys, true));
       const q = document.createElement("p"), inp = document.createElement("input"), go = document.createElement("button"), skip = document.createElement("button");
-      q.textContent = "What should other players call you?"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = "Your player name"; inp.setAttribute("aria-label", "Your player name");
+      q.textContent = exSay("What should other players call you?", "What should other people call you?"); inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = exSay("Your player name", "Your name"); inp.setAttribute("aria-label", exSay("Your player name", "Your name"));
       go.type = "submit"; go.textContent = "Join"; skip.type = "button"; skip.className = "skip"; skip.textContent = "Skip";
       const done = name => { try { if (name) localStorage.setItem("an-player", name); localStorage.setItem("an-player-asked", "1"); } catch {} askWrap.remove(); askBox = askWrap = null;
         ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); tell(); toast(`You're ${playerName()}. Change it any time in Settings.`, 2800); };
@@ -25047,7 +25333,7 @@ const handle = async (m, post) => {
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now };
       q.a = q.b && now - q.b.t < 1500 ? (q.shown || q.b) : s; q.b = s; q.from = now; };
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
-      const q = peers.get(id), name = String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || "Player"; if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
+      const q = peers.get(id), name = String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor"); if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
     // ---- My player (Ash, 15 November 2026: "In multiplayer I want a settings btn where the person can control their player"):
     // a button on the right edge opens the player's name, the colour of their top, and whether others see them. A change goes
     // to everyone at once. Hidden, this device says nothing of where it is (and does not join at all if it opens that way).
@@ -25149,9 +25435,9 @@ const handle = async (m, post) => {
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
       // your player: the name over you and the colour of your top
-      const you = el("div", "bs-me-sec"), lab = el("label", "bs-me-lbl", "Player name"), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
+      const you = el("div", "bs-me-sec"), lab = el("label", "bs-me-lbl", exSay("Player name", "Your name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
       inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); }; inp.onkeyup = e => e.stopPropagation();
-      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(`Your player name is ${playerName()}.`, 2200);
+      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(exSay(`Your player name is ${playerName()}.`, `Your name is ${playerName()}.`), 2200);
         // (Rod: his keys start now, not at the next game; Ash, 18 November 2026, "I'm in as rod, I don't see it in settings and I don't see the guide through")
         const Fy = BS.fly; if (Fy && townIsRod() !== !!Fy.rod?.live) { Fy.rod?.off(); Fy.rod = bsRodKeys(Fy, true); meDraw(); if (Fy.rod.live && Fy.rod.offer) { Fy.rod.offer = false; meClose(); setTimeout(() => Fy.rod.setup(), 600); } } };
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
@@ -25204,8 +25490,8 @@ const handle = async (m, post) => {
       const st = el("div", "bs-me-sec");
       if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const gmNow = (() => { try { return localStorage.getItem("an3d-style") === "gmaps"; } catch { return false; } })();
-        for (const [v, label] of [[false, "Gamer"], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
-          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : "Gamer controls: on foot, with the game controls.", 2800); }; sr.append(bn); }
+        for (const [v, label] of [[false, exSay("Gamer", "WASD")], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
+          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : exSay("Gamer controls: on foot, with the game controls.", "WASD controls: walk with the W, A, S and D keys."), 2800); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr);
       } else if (place === "inv") {
         const label = el("label", "bs-wel-tick"), slow = el("input");
@@ -25222,19 +25508,20 @@ const handle = async (m, post) => {
       htIn.type = "range"; htIn.min = "1"; htIn.max = "2.4"; htIn.step = "0.1"; htIn.value = String(townEyeHeight()); htIn.id = "bsMeHeight"; htLbl.htmlFor = "bsMeHeight"; htOut.htmlFor = "bsMeHeight";
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 2.2)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
       const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow, el("p", "", "How tall you stand when you walk. Up and Down still change it as you go."));
-      const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", "Play as");
+      const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
       for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v === "builder") localStorage.setItem("an-player-role", "builder"); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           toast(v === "builder" ? (isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
-      as.append(el("span", "bs-me-lbl", "Play as"), rl, el("p", "", townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
+      as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
         : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model."));
       // whether other players see you
-      const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", "Other players can see me"), el("i"));
-      const here = el("p", "", peers.size ? `${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.` : room ? "No other players in town right now." : "Looking for other players\u2026");
-      sw.onclick = () => { off = !off; try { if (off) localStorage.setItem("an-player-off", "1"); else localStorage.removeItem("an-player-off"); } catch {} if (!off) tell(); lastSent = null; meDraw(); meBox.querySelector(".bs-me-show")?.focus(); toast(off ? "Other players can't see you now." : "Other players can see you.", 2500); };
+      const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", exSay("Other players can see me", "Other people can see me")), el("i"));
+      const here = el("p", "", peers.size ? exSay(`${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.`, `${peers.size} other ${peers.size === 1 ? "person is" : "people are"} in town now.`)
+        : room ? exSay("No other players in town right now.", "No one else is in town right now.") : exSay("Looking for other players\u2026", "Looking for other people\u2026"));
+      sw.onclick = () => { off = !off; try { if (off) localStorage.setItem("an-player-off", "1"); else localStorage.removeItem("an-player-off"); } catch {} if (!off) tell(); lastSent = null; meDraw(); meBox.querySelector(".bs-me-show")?.focus(); toast(off ? exSay("Other players can't see you now.", "Other people can't see you now.") : exSay("Other players can see you.", "Other people can see you."), 2500); };
       // the time of day (it was a button on the top bar)
       const tm = el("div", "bs-me-sec"), th = el("div", "bs-me-time"), tl = el("label", "bs-me-lbl", "Time of day"), tout = el("output", "", BS.exTimeSet ? $("bsFlyTimeOut")?.textContent || "" : "12:00 pm"), tr = el("input");
       tr.type = "range"; tr.id = "bsMeTime"; tl.htmlFor = "bsMeTime"; tr.min = "0"; tr.max = "1439"; tr.step = "5"; tr.value = BS.exTimeSet ? $("bsFlyTime")?.value || "720" : "720";
@@ -25291,7 +25578,7 @@ const handle = async (m, post) => {
       // the controls tutorial, again
       const keysB = BS.fly && townIsRod() ? el("button", "bs-me-go", "Keys (your own layout)") : null;
       if (keysB) { keysB.type = "button"; keysB.onclick = () => { meClose(); const Fy = BS.fly; if (!Fy.rod?.live) { Fy.rod?.off(); Fy.rod = bsRodKeys(Fy, true); } Fy.rod.panel(); }; }
-      const tut = el("button", "bs-me-go", "Play the controls tutorial"); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
+      const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
       // the other towns, plain links (Ash, 15 November 2026: "In settings I want to be able to change from Logan to Inverloch and
       // moorooka. Nothing fancy. Just a hyperlink"): each opens that town's Explore page
       const towns = el("div", "bs-me-sec bs-me-towns"); towns.append(el("span", "bs-me-lbl", "Other 3D models"));
@@ -25339,7 +25626,7 @@ const handle = async (m, post) => {
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
         const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
-        const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2) T.car?.power?.(a[0], !!a[1], q?.name || "A player", !!a[2]); });
+        const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
         const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(raw, id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
         const [sr, gr] = room.makeAction("ride"); sendRide = sr; gr((raw, id) => { const q = peers.get(id), on = Array.isArray(raw) ? raw[0] : raw, at = Array.isArray(raw) && raw.slice(1, 4).every(Number.isFinite) ? { along: raw[1], side: raw[2], dh: raw[3] } : null;
@@ -25396,14 +25683,14 @@ const handle = async (m, post) => {
       if (T.car?.in && riders.size) { const v0 = T.car.pose?.(); for (const [id, r] of riders) { const q = peers.get(id), b = q?.b; if (!q) { riders.delete(id); continue; }
           if (r.possum && b && v0 && (!/possum/.test(b.k) || Math.hypot(b.x - v0.x, b.z - v0.z) > 15)) riders.delete(id); } }  // (a possum that's let go, or gone back to a person)
       const withMe = T.car?.in ? [...riders].map(([id, r]) => ({ q: peers.get(id), r })).filter(o => o.q) : [];
-      { const txt = withMe.length ? withMe.map(o => o.q.name || "A player").join(" and ") + (withMe.length > 1 ? " are" : " is") + (withMe.every(o => o.r.possum) ? " holding on to you" : " riding with you") : "";
+      { const txt = withMe.length ? withMe.map(o => o.q.name || exSay("A player", "A visitor")).join(" and ") + (withMe.length > 1 ? " are" : " is") + (withMe.every(o => o.r.possum) ? " holding on to you" : " riding with you") : "";
         if (rideCard.dataset.t !== txt) { rideCard.dataset.t = txt; rideCard.textContent = txt; rideCard.hidden = !txt; }
         if (!txt) rideTag.hidden = true; }
       if (!peers.size && !mine3) return;
       const cam = m.getCamera(), w = box.clientWidth, h = box.clientHeight, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360);
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;  // up = right × forward (uy had its sign the wrong way round, so names sat mirrored above or below the player)
       if (withMe.length) { const v = T.car.pose?.(); if (v) { const dx = v.x - cam.x, dy = v.y + (CLING_TOP[v.k] ?? 1.6) + 0.35 - cam.y,  /* (down close to the car: Ash, 16 November 2026) */ dz = v.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
-          if (depth > 1) { const t2 = withMe.map(o => o.q.name || "A player").join(", "); if (rideTag.textContent !== t2) rideTag.textContent = t2; rideTag.hidden = false;
+          if (depth > 1) { const t2 = withMe.map(o => o.q.name || exSay("A player", "A visitor")).join(", "); if (rideTag.textContent !== t2) rideTag.textContent = t2; rideTag.hidden = false;
             rideTag.style.transform = `translate(${Math.round(w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2))}px, ${Math.round(h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2))}px) translate(-50%, -100%)`; } else rideTag.hidden = true; } }
       // what you just said, over you when you can see yourself (as a construction worker, from behind)
       if (mine3) { const dx = F.pos.x - cam.x, dy = ground(F.pos.x, F.pos.z) + 2.35 - cam.y, dz = F.pos.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
@@ -25457,7 +25744,7 @@ const handle = async (m, post) => {
         // off the screen (or too far to name): pinned to the left or right edge, whichever way they are, with how far
         if (edge) { if (onScreen && depth <= 1500 || mine) edge.hidden = true;
           else { const side = dx * rx + dz * rz, right = depth < 1 ? side >= 0 : sx > w / 2, dist = Math.hypot(s.x - cam.x, s.z - cam.z),
-              t2 = (right ? "" : "\u25c0 ") + (q.name || "A player") + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "");
+              t2 = (right ? "" : "\u25c0 ") + (q.name || exSay("A player", "A visitor")) + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "");
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
             edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } } };
@@ -26017,7 +26304,7 @@ const handle = async (m, post) => {
     // [0] the halo, [1] the cone ahead, [2] the white rim, [3] the blue dot (each a little above the last, so they don't flicker)
     const parts = m.addParts([{ ...disc(1, 0, "#4285f4"), opacity: 0.22 }, { ...disc(3.2, 0.01, "#4285f4", 10, -0.5, 0.5, 0.9), opacity: 0.35 }, disc(1, 0.02, "#ffffff"), disc(0.78, 0.03, "#1a73e8")]);
     // Find me: in Explore mode, above Flood; the view glides back over your player
-    const box = $("bsTown") || document.body, btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-findme"; btn.hidden = true; btn.title = "Back to where your player is";
+    const box = $("bsTown") || document.body, btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-findme"; btn.hidden = true; btn.title = exSay("Back to where your player is", "Back to where you are");
     btn.setAttribute("aria-label", "Find me"); btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
     ($("bsTownMode")?.parentElement || box).append(btn);  // (not in the view's own box: its drag takes every press in Explore mode)
     btn.onclick = () => { const F = BS.fly, H = F?.home; if (!H || T.walk) return; const cp = Math.cos(F.pitch), d = [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp], gy = m.groundAt(H.x, H.z);
@@ -26364,7 +26651,7 @@ const handle = async (m, post) => {
       legBox.hidden = false; legBox.classList.remove("in"); void legBox.offsetWidth; legBox.classList.add("in"); clearTimeout(legT); legT = setTimeout(() => { legBox.hidden = true; }, ms); };
     const fanfare = big2 => { const N = big2 ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047]; N.forEach((f, i) => setTimeout(() => T.snd?.tone?.(f, f, i === N.length - 1 ? 0.55 : 0.16, 0.1, "square"), i * 120)); };
     const say = (t, ms = 900, sub, cd) => { big.classList.toggle("msg", t.length > 4 && !cd); big.classList.remove("cd", "go"); if (cd) { void big.offsetWidth; big.classList.add("cd"); if (t === "Go!") big.classList.add("go"); } big.replaceChildren(t); if (sub) { const sm = document.createElement("small"); sm.textContent = sub; big.append(sm); } big.hidden = false; bigT = performance.now() + ms; };
-    const nameOf = id => id === me() ? "You" : race?.others.get(id)?.name || T.peers?.nameOf?.(id) || "A player";
+    const nameOf = id => id === me() ? "You" : race?.others.get(id)?.name || T.peers?.nameOf?.(id) || exSay("A player", "A visitor");
     // ---- the line of news under the card: one at a time for 3.2 s; at most three waiting (the oldest unimportant one goes)
     const NEWS = []; let newsT = 0;
     const tell = (t, hi) => { if (!race) return; NEWS.push({ t, hi }); while (NEWS.length > 3) { const i = NEWS.findIndex(q => !q.hi); NEWS.splice(i < 0 ? 0 : i, 1); } };
@@ -26377,7 +26664,7 @@ const handle = async (m, post) => {
     const standings = () => { const all = [{ id: me(), name: "You", m: race.m, fin: race.fin, leg: race.leg, you: true }, ...[...race.others].map(([id, o]) => ({ id, ...o }))];
       return all.sort((a, b) => (a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.m - a.m)); };
     const results = () => { const rows = standings(), ol = document.createElement("ol");
-      rows.forEach((r, i) => { const li = document.createElement("li"), sm = document.createElement("small"); li.append(r.fin && i < 3 ? ["🥇 ", "🥈 ", "🥉 "][i] : "", r.you ? "You" : r.name || "A player", " "); if (r.you) li.className = "you";
+      rows.forEach((r, i) => { const li = document.createElement("li"), sm = document.createElement("small"); li.append(r.fin && i < 3 ? ["🥇 ", "🥈 ", "🥉 "][i] : "", r.you ? "You" : r.name || exSay("A player", "A visitor"), " "); if (r.you) li.className = "you";
         sm.textContent = r.fin ? fmtT(r.fin) : `still racing, ${fmtD(TOT - r.m)} to go`; li.append(sm); ol.append(li); });
       const h = document.createElement("h3"); h.textContent = rows.every(r => r.fin) ? "Results" : "Results so far";
       let pbEl = null; if (race?.fin) { const pb = pbEl = document.createElement("p"); pb.className = "small"; pb.textContent = race.pb ? (race.best ? `A new personal best! (It was ${fmtT(race.best)})` : "Your first time on this course: that's your best to beat.") : `Your best on this course: ${fmtT(race.best)}`; }
@@ -26397,7 +26684,7 @@ const handle = async (m, post) => {
     const hcRows = ids => { const wrap = document.createElement("div"); wrap.className = "hc";
       const lab = document.createElement("p"); lab.className = "small lab hch"; lab.innerHTML = `<span>Racers · ${ids.length === 1 ? "just you" : `${ids.length} here`}</span><span>Handicap</span>`; wrap.append(lab);
       for (const id of ids) { const r = document.createElement("div"), nm = document.createElement("span"), mi = document.createElement("button"), n = document.createElement("b"), pl = document.createElement("button");
-        r.className = "hcr"; nm.textContent = id === me() ? "You" : T.peers?.nameOf?.(id) || "A player"; mi.type = pl.type = "button"; mi.textContent = "−"; pl.textContent = "+";
+        r.className = "hcr"; nm.textContent = id === me() ? "You" : T.peers?.nameOf?.(id) || exSay("A player", "A visitor"); mi.type = pl.type = "button"; mi.textContent = "−"; pl.textContent = "+";
         mi.setAttribute("aria-label", `Less handicap for ${nm.textContent}`); pl.setAttribute("aria-label", `More handicap for ${nm.textContent}`);
         const show = () => { n.textContent = String(HC.get(id) || 0); }; mi.onclick = () => { HC.set(id, Math.max(0, (HC.get(id) || 0) - 1)); show(); }; pl.onclick = () => { HC.set(id, Math.min(8, (HC.get(id) || 0) + 1)); show(); };
         show(); r.append(nm, mi, n, pl); wrap.append(r); }
@@ -26458,7 +26745,7 @@ const handle = async (m, post) => {
       end(); T.gps?.stop?.(); const now = performance.now(), myHc = Math.max(0, Math.min(8, Math.round(+(hc && hc[me()]) || 0)));
       race = { id: rid, i, t0: now + wait, state: "grid", ti: 0, leg: 0, m: 0, fin: 0, pen: 0, others: new Map, seated: false, tries: 0, tryAt: 0, sentAt: 0, car: raceCarPick(), hc: myHc, item: null, place: 0, placeAt: 0, gapAt: now + 25000, rolled: 0, peels: new Map, noPlane: false, noPossum: false, free: false, bonus: 0, leaves: 0, streak: 0, leafAt: 0 };
       for (const q of LEAF) { q.got = 0; q.gone = 0; } for (const r of BOX) r.back = 0;
-      ids.forEach(id => { if (id !== me()) race.others.set(id, { name: T.peers?.nameOf?.(id) || "A player", m: 0, fin: 0, last: 0, leg: 0, hc: Math.max(0, Math.min(8, Math.round(+(hc && hc[id]) || 0))) }); });
+      ids.forEach(id => { if (id !== me()) race.others.set(id, { name: T.peers?.nameOf?.(id) || exSay("A player", "A visitor"), m: 0, fin: 0, last: 0, leg: 0, hc: Math.max(0, Math.min(8, Math.round(+(hc && hc[id]) || 0))) }); });
       race.names = $("bsNamesBtn")?.getAttribute("aria-pressed") === "true"; if (race.names) T.streets?.set?.(false);  // (street names off mid-race, back after)
       draw(); badgeMake(race.car); card.hidden = false; document.body.classList.add("bsracing"); if (T.car) T.car.wait = true; seat(); T.car?.raceRide?.({ car: race.car, hc: myHc }); T.car?.racePrep?.();
       const hcT = myHc ? ` You've a handicap of ${myHc}.` : "";
@@ -26516,7 +26803,7 @@ const handle = async (m, post) => {
       // (the host's way round: made here first if it's not the one this race has)
       if (k === "go" && K.lapNo !== undefined && Number.isInteger(raw[6]) && raw[6] !== K.lapNo && T.raceLap?.(raw[6], false) && T.race !== R) return T.race.got(raw, id);
       if (k === "go") { const ids = Array.isArray(raw[3]) ? raw[3].filter(v => typeof v === "string").slice(0, 32) : [], wait = Math.max(3000, Math.min(15000, +raw[2] || 0));
-        hostSeen = null; invitedBy = ""; begin(String(rid), ids, wait, esc(raw[4] || T.peers?.nameOf?.(id) || "A player"), raw[5] && typeof raw[5] === "object" ? raw[5] : null); return; }
+        hostSeen = null; invitedBy = ""; begin(String(rid), ids, wait, esc(raw[4] || T.peers?.nameOf?.(id) || exSay("A player", "A visitor")), raw[5] && typeof raw[5] === "object" ? raw[5] : null); return; }
       if (!race || String(rid) !== race.id) return; const o = race.others.get(id); if (!o) return; o.last = performance.now(); o.name = T.peers?.nameOf?.(id) || o.name;
       if (k === "at") { const m0 = o.m, leg0 = o.leg, fin0 = o.fin; o.m = Math.max(0, Math.min(TOT, +raw[2] || 0)); o.fin = Math.max(0, +raw[3] || 0); o.leg = Math.max(0, Math.min(2, +raw[4] || 0)); o.leaves = Math.max(0, Math.min(99, Math.round(+raw[5] || 0)));
         if (o.fin && !fin0) { const pl = standings().findIndex(r => r.id === id) + 1; tell(`${o.name} finished ${ord(pl)} in ${fmtT(o.fin)}`, true); }
@@ -26830,6 +27117,37 @@ const handle = async (m, post) => {
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
   }
 
+  // ---- Services (Logan): what's under and over the city, from open data. Council's water, sewer and stormwater networks, the
+  // transmission lines and substations (Geoscience Australia) and the petroleum pipeline licences (Queensland Government), drawn
+  // over the map, with What's here for the nearest pipes' size, material, age and levels (Ash, 1 December 2026: "I want you to
+  // include all the things developers would want like pipes, electricity etc"). All of it is in town3d/logan/services/ (its README
+  // says where each layer comes from): this is only the button. services.mjs there is fetched the first time the button is pressed
+  // and nothing before then, so Explore opens exactly as it did. It adds no touch or pointer listener to the view or the sticks (the
+  // one here is passive, and only closes the list). For Ash only for now, as Logan's floods are, until he says otherwise. ----
+  function townServices(T, m, F, ground, cfg, closeOthers) {
+    const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
+    let lib = null, loading = null, dead = false;
+    const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { closeOthers(); (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
+    const start = () => loading ||= import(new URL("services.mjs?v=1", base))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches }))
+      .then(made => { if (dead) made.dispose(); else lib = made; });
+    const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target)) open(false); };
+    document.addEventListener("pointerdown", out, { capture: true, passive: true });
+    btn.hidden = !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
+    btn.onclick = async () => { if (!list.hidden) { open(false); return; }
+      if (!lib) { btn.classList.add("busy");
+        try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast("The services couldn't load. Check your connection and try again."); return; }
+        finally { btn.classList.remove("busy"); } }
+      if (!dead && lib) open(true); };
+    // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
+    const frame = () => { if (!lib) return; try { lib.frame(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null;
+      btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
+    return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
+      esc: () => { if (list.hidden) return false; open(false); btn.focus({ preventScroll: true }); return true; },
+      dispose: () => { dead = true; document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true;
+        btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
+  }
+
   function townGpsRibbon(pts, heightAt) {
     const pos = [], halfWidth = 0.8;
     let ax = pts[0], az = pts[1], prev;
@@ -27073,7 +27391,7 @@ const handle = async (m, post) => {
         start(lastPick); }
       catch { say("Couldn't look that up just now. Check you're online and try again."); } };
     // where you are: your car, or you
-    const here = () => { const w = T.car?.in ? T.car.where?.() : null; return w && w.x != null ? [w.x, w.z] : [F.pos.x, F.pos.z]; };
+    const here = (ride = T.car?.in ? T.car.where?.() : null) => ride?.x != null ? [ride.x, ride.z] : [F.pos.x, F.pos.z];
     const clearParts = () => { try { parts?.remove(); } catch {} parts = null; pinAt = null; };
     const draw = (pts, pin) => { clearParts();
       // Older models only expose terrain height. Logan lifts its road shader higher than Moorooka.
@@ -27146,7 +27464,7 @@ const handle = async (m, post) => {
     G.stop = () => { if (route?.dest?.auto) T.car?.autoStop?.(); route = null; clearParts(); card.hidden = true; document.getElementById("bsGpsBtn")?.setAttribute("aria-pressed", "false"); };
     G.active = () => !!route;
     G.frame = force => { if (!route || dead) return; pinTick(); const now = performance.now(); if (!force && now - hudT < 250) return; hudT = now;
-      const R = route, [x, z] = here(), n = R.at.length; let bi = R.i, bd = Infinity, bt = 0;
+      const ride = T.car?.in ? T.car.where?.() : null, R = route, [x, z] = here(ride), n = R.at.length; let bi = R.i, bd = Infinity, bt = 0;
       for (let i = Math.max(0, R.i - 15); i < Math.min(n - 1, R.i + 80); i++) { const ax = R.pts[i * 2], az = R.pts[i * 2 + 1], dx = R.pts[i * 2 + 2] - ax, dz = R.pts[i * 2 + 3] - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
         if (d < bd) { bd = d; bi = i; bt = t; } }
       R.i = bi; const along = R.at[bi] + (R.at[Math.min(n - 1, bi + 1)] - R.at[bi]) * bt, left = R.at[n - 1] - along, toDest = Math.hypot(R.dest.x - x, R.dest.z - z);
@@ -27163,6 +27481,23 @@ const handle = async (m, post) => {
       if (R.car !== !!T.car?.in && now - rerouteT > 1500) { rerouteT = now; start(R.dest); return; }  // got in or out of a car: driving keeps to the one-ways
       if (bd < 35) R.on = true;  // (off the route only counts once you've been on it: you may start off in a park)
       if (R.on && bd > 35) { if (!offT) offT = now; if (now - offT > 1500 && now - rerouteT > 3000) { rerouteT = now; offT = 0; start(R.dest); return; } } else offT = 0;
+      // Hint ground imagery along the actual driving lane through the bend. The renderer expires stale hints.
+      const renderer = T.pair?.cur;
+      if (cfg.place === "inv" && renderer?.setDrivingRouteHint && R.car && bd < 20 && ride?.kind === "car" && ride.speed > 0) {
+        const dir = ride.dir ?? ride.heading, fx = Math.sin(dir), fz = Math.cos(dir);
+        let ahead = Math.min(450, ride.speed * 1.8), hx, hz;
+        for (let j = bi; j + 1 < n; j++) {
+          const ax = R.pts[2 * j], az = R.pts[2 * j + 1], dx = R.pts[2 * j + 2] - ax, dz = R.pts[2 * j + 3] - az;
+          const length = Math.hypot(dx, dz), t = j === bi ? bt : 0, remaining = length * (1 - t);
+          if (remaining < 1e-5) continue;
+          if (hx === undefined && !(fx * dx + fz * dz >= 0.5 * length)) break;
+          const target = t + Math.min(ahead, remaining) / length;
+          hx = ax + dx * target; hz = az + dz * target;
+          ahead -= remaining;
+          if (ahead <= 0) break;
+        }
+        if (hx !== undefined) renderer.setDrivingRouteHint(hx, hz);
+      }
       const nx = R.turns.find(q => q.at > along + 3);
       cb.textContent = nx ? `${nx.text}` : `Arrive at ${to}`; cs.textContent = nx ? `in ${fmt(nx.at - along)} · ${fmt(left)} to ${to}` : `in ${fmt(left)}`;
       // the arrow: towards the line 25 m ahead, turned to how you're facing
@@ -29288,7 +29623,7 @@ const handle = async (m, post) => {
     KEYS.heli = [[["W", "S"], "Forward, back"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["\u2193"], "Up (Space too)"], [["\u2191"], "Down (C too)"], [["Drag"], "Look around"], [["E"], "Get out, once you have landed"]];
     // on foot, on a computer: the buttons for getting in, Boost and getting out are not shown there, so the keys are listed instead
     // (Ash, 15 November 2026: "On computer hide emote and get in the car, instead show as controls")
-    KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around (K locks the mouse for the menus, and unlocks it)"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], "Free view on or off (your player stays put)"], [["Enter"], "Chat"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
+    KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around (K locks the mouse for the menus, and unlocks it)"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Free view on or off (your player stays put)", "Free view on or off (you stay put)")], [["Enter"], "Chat"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
     // a few keys back, bottom left: only the ones without a button on the screen (Ash, 17 November 2026: "Add back here a few key
     // controls, don't include those that are already on the screen"); none for the possum
     const KEYS_FEW = { walk: [[["W", "A", "S", "D"], "Walk"], [["Right click"], "Walk forwards"], [["Scroll"], "Forwards and back"], [["Shift"], "Run"], [["Space"], "Jump"], [["Mouse"], "Look around"]],
@@ -29332,7 +29667,7 @@ const handle = async (m, post) => {
       // in a car, in teal: M for Settings, to change the controls style (Ash, 25 November 2026: "In the controls panel show in teal the user
       // can click m to change to a different driving style")
       if (kind === "car" && inHotrod()) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
-      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Gamer or Simple"; keysList.append(dt, dd); }
+      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = exSay("Controls style: Gamer or Simple", "Controls style: WASD or Simple"); keysList.append(dt, dd); }
       // the stick and the Up and Down buttons say what they do in it
       if (joyName) joyName.textContent = kind === "plane" ? "Fly: up, down, turn" : kind === "heli" ? "Go and turn" : kind === "car" ? "Drive" : kind === "possum" ? "Run and turn" : "Move";
       // (the plane's are Faster and Slower, its power: Ash, 24 November 2026, "I now can't adjust throttle". The helicopter's stay Up and Down)
@@ -29362,7 +29697,7 @@ const handle = async (m, post) => {
       const arc = (a0, a1, r0, r1, col, opacity, lean = 0) => { const P = [], N = [], K = [], n = Math.max(1, Math.round((a1 - a0) / 0.14));
         for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n, q = (t, r) => [Math.sin(t + (r === r1 ? lean : 0)) * r, 0.22, Math.cos(t + (r === r1 ? lean : 0)) * r];
           for (const v of [q(a, r0), q(b, r0), q(b, r1), q(a, r0), q(b, r1), q(a, r1)]) { P.push(...v); N.push(0, 1, 0); K.push(...col); } }
-        return { positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], unlit: true, opacity, doubleSide: true, matrix: new THREE.Matrix4().makeScale(0, 0, 0).elements }; };
+        return { positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], unlit: true, opacity, doubleSide: true, forceSinglePass: true, matrix: new THREE.Matrix4().makeScale(0, 0, 0).elements }; };
       const hair = [arc(0, Math.PI * 2, 2.9, 2.93, lin("#ffffff"), 0.34), arc(0, Math.PI * 2, 3.27, 3.3, lin("#ffffff"), 0.34)];
       const two = { ...hair[0], positions: new Float32Array([...hair[0].positions, ...hair[1].positions]), normals: new Float32Array([...hair[0].normals, ...hair[1].normals]), colors: new Float32Array([...hair[0].colors, ...hair[1].colors]) };
       const STOPS = [[0, "#ff4326"], [0.22, "#ff8a1c"], [0.55, "#ffd04a"], [1, "#fff4c2"]].map(([t, c]) => [t, lin(c)]);
@@ -30921,9 +31256,12 @@ const handle = async (m, post) => {
         v = bsClamp(v, -vboost, vboost);
         car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K)) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes
         car.v = v; let bump = 0;
-        const trafficTravel = (x, z, h) => T.traffic?.travel?.(car.bus ? "bus" : "car", car.x, car.z, car.h, x, z, h, car.y) ?? 1;
+        const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
+        const manualContact = T.cfg?.place === "inv" && !auto;
+        const trafficFace = manualContact ? {} : null, staticFace = manualContact ? {} : null;
         const [width,length] = townTrafficBodies[car.bus ? "bus" : "car"];
-        const civicStep = (x,z,h) => !T.invStatic || T.invStatic.canDrive(car.x,car.z,car.h,x,z,h,length,width);
+        const civicStep = (x,z,h,hit) => !T.invStatic || T.invStatic.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
+        const roadFit = (x,z,h) => inside(x,z) && (fits(SHAPE,x,z,h) || !fits(SHAPE,car.x,car.z,car.h));
         // the end of Autodrive: once it has stopped, round on the spot to face the place (Ash, 23 November 2026: "At the end of autodrive,
         // face my destination even if it means rotating the car in an abnormal way"). A driving key or the stick calls it off
         if (car.face) { if (mine) car.face = null; else if (Math.abs(v) < 0.8) {
@@ -30945,10 +31283,44 @@ const handle = async (m, post) => {
           let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026)
           const d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
-          const t = trafficTravel(x, z, h);
+          const t = trafficTravel(x, z, h, trafficFace);
+          if (manualContact) {
+            const staticClear = civicStep(x,z,h,staticFace);
+            if (staticClear && t === 1 && roadFit(x,z,h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
+            const solid = !staticClear && staticFace.t <= t, face = solid ? staticFace : t < 1 ? trafficFace : null;
+            if (face) {
+              const fraction = solid ? staticFace.t : t, angle = wrap(h-car.h);
+              const cx = car.x + (x-car.x)*fraction, cz = car.z + (z-car.z)*fraction, ch = car.h + angle*fraction;
+              if (roadFit(cx,cz,ch)) {
+                car.x = cx; car.z = cz; car.h = ch;
+                const vx = car.v*Math.sin(d), vz = car.v*Math.cos(d);
+                const rx = vx-(face.vx || 0), rz = vz-(face.vz || 0);
+                const inward = Math.min(0, rx*face.x + rz*face.z);
+                // Cancel closing velocity across the contacted face. A head-on strike stops;
+                // scraping a moving car or wall keeps the player's own along-face motion.
+                const tx = vx - inward*face.x, tz = vz - inward*face.z, speed = Math.hypot(tx,tz);
+                if (!(speed > 0.05) || !(face.x || face.z) || -inward > 0.9*Math.hypot(rx,rz) || tx*vx+tz*vz <= 0) {
+                  bump = Math.abs(car.v); car.v = 0; car.dir = car.h; break;
+                }
+                const sign = Math.sign(car.v), retained = Math.min(Math.abs(car.v),speed);
+                const scale = retained/speed, remaining = st*(1-fraction);
+                // A car can start slightly inside a wall. Ease its existing overlap out along
+                // the contact normal, bounded by this substep's travel, before testing the slide.
+                const push = solid && fraction === 0 ? Math.min(T.invStatic.depth(cx,cz,ch,length,width), retained*remaining) : 0;
+                const sx = cx + tx*scale*remaining + push*face.x, sz = cz + tz*scale*remaining + push*face.z;
+                const direction = Math.atan2(tx*sign,tz*sign);
+                // Recheck one remaining slide at the contact heading. A second obstacle ends
+                // this substep, so a wall corner or a neighbouring car cannot be crossed.
+                if (!roadFit(sx,sz,ch) || !civicStep(sx,sz,ch,staticFace) || trafficTravel(sx,sz,ch) < 1) {
+                  bump = Math.abs(car.v); car.v = 0; car.dir = car.h; break;
+                }
+                car.x = sx; car.z = sz; car.v = sign*retained; car.dir = direction; continue;
+              }
+            }
+          }
           if (t < 1) { x = car.x + (x - car.x) * t; z = car.z + (z - car.z) * t; h = car.h + wrap(h - car.h) * t;
             bump = Math.abs(car.v); car.v = 0; }
-          const free = (x, z, h) => civicStep(x, z, h) && inside(x, z) && (fits(SHAPE, x, z, h) || !fits(SHAPE, car.x, car.z, car.h));  // (a car parked inside a building's outline can still drive out)
+          const free = (x, z, h) => civicStep(x,z,h) && roadFit(x,z,h);  // (a car parked inside a building's outline can still drive out)
           if (free(x, z, h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
           // Glancing off something, not stopping dead: the same step turned 15 to 45 degrees either way, a little shorter, and the car
           // scrapes along the wall, pole or kerb, losing speed, with only a slight turn of the nose. Steeper than that, it stops.
@@ -31587,7 +31959,8 @@ const handle = async (m, post) => {
     const autoIndexedPass = (A, at, rem, v, cars, homeTraffic, oncoming, latCar, path, passHorizon, motion) => {
       const grid = T.invStatic, shape = townTrafficBodies[car.bus ? "bus" : "car"], [width, length] = shape;
       const margin = 0.55, transition = offset => 8 + 4 * Math.abs(offset);
-      const blockers = [], seen = new Set();
+      const blockers = [];
+      let previousHit = null, obstruction;
       // Look beyond the first blocker for a place to merge back. Testing the home lane alongside the car
       // keeps the target until its rear clears, including after braking, reversing or a route-buffer trim.
       for (const [d,x,z,ux,uz] of path) {
@@ -31596,15 +31969,33 @@ const handle = async (m, post) => {
         // Only an obstruction of the actual home lane needs to be overtaken. The candidate
         // sweep below still checks nearby walls and parked vehicles throughout the return.
         const hit = grid.obstacle(x,z,Math.atan2(ux,uz),length,width);
-        if (!hit || seen.has(hit)) continue;
-        seen.add(hit);
-        let near = Infinity, far = -Infinity, left = Infinity, right = -Infinity;
-        for (const e of hit.edges) {
-          const dx = e.x-x, dz = e.z-z, along = d + dx*ux + dz*uz, across = dz*ux - dx*uz;
-          near = Math.min(near,along); far = Math.max(far,along);
-          left = Math.min(left,across); right = Math.max(right,across);
+        if (!hit) { previousHit = null; continue; }
+        if (hit !== previousHit) {
+          obstruction = {near:Infinity, far:-Infinity, left:Infinity, right:-Infinity, key:hit.key, wall:true, still:true};
+          blockers.push(obstruction);
+          previousHit = hit;
         }
-        blockers.push({near,far,left,right,key:hit.key,wall:true,still:true});
+        // The body overlaps the home lane here. Keep the straight-line extents within
+        // that stretch of route, even when the wall continues past a bend.
+        let near = Infinity, far = -Infinity;
+        for (const e of hit.edges) {
+          const along = (e.x-x)*ux + (e.z-z)*uz;
+          near = Math.min(near,along); far = Math.max(far,along);
+        }
+        obstruction.near = Math.min(obstruction.near,d+Math.max(near,-length-2));
+        obstruction.far = Math.max(obstruction.far,d+Math.min(far,length+2));
+        // Size the offset from the polygon's cross-section nearest this route sample.
+        // Remote vertices around a corner need not be passed laterally at this point.
+        const section = bsClamp(0,near,far);
+        for (const e of hit.edges) {
+          const dx = e.x-x, dz = e.z-z, along = dx*ux + dz*uz, across = dz*ux - dx*uz;
+          const da = e.dx*ux + e.dz*uz, dl = e.dz*ux - e.dx*uz;
+          if (section < Math.min(along,along+da)-1e-7 || section > Math.max(along,along+da)+1e-7) continue;
+          let side0 = across, side1 = across+dl;
+          if (Math.abs(da) >= 1e-7) side0 = side1 = across + dl*bsClamp((section-along)/da,0,1);
+          obstruction.left = Math.min(obstruction.left,side0,side1);
+          obstruction.right = Math.max(obstruction.right,side0,side1);
+        }
       }
       for (const lead of homeTraffic) blockers.push({
         near:lead.al-lead.ext, far:lead.al+lead.ext, left:lead.lat-lead.across, right:lead.lat+lead.across, ...lead
@@ -31669,7 +32060,7 @@ const handle = async (m, post) => {
       if (!passing) {
         if (A.dTgt || Math.abs(latCar) > 0.15) {
           const cap = check(0, transition(latCar)+length+1, transition(latCar));
-          if (cap == null) { A.cap = 0; A.blk = {still:true, wall:true, free:0}; return; }
+          if (cap == null) { A.cap = 0; A.blk = {still:true, wall:!trafficConflict, waitForTraffic, free:0}; return; }
           A.passCap = cap;
         }
         A.dTgt = 0; return;
@@ -32412,7 +32803,7 @@ const handle = async (m, post) => {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -32438,7 +32829,7 @@ const handle = async (m, post) => {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}

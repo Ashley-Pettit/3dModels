@@ -21,9 +21,9 @@ function replaceOnce(source, anchor, replacement) {
   return source.replace(anchor, () => replacement);
 }
 
-function setPreferences() {
+function setPreferences(frameTarget) {
   localStorage.setItem('an3d-inv', JSON.stringify({q: 'medium', ms: 800}));
-  localStorage.setItem('an3d-inv-graphics', JSON.stringify({preset: 'medium', frameTarget: 60}));
+  localStorage.setItem('an3d-inv-graphics', JSON.stringify({preset: 'medium', frameTarget}));
   localStorage.setItem('an3d-off-reset-1', '1');
   localStorage.setItem('an3d-off', '["players"]');
   localStorage.setItem('an-player-asked', '1');
@@ -64,11 +64,16 @@ export async function serveSite({site, three, channel = "production", ...options
 
   let html = originals[0].toString('utf8').replaceAll(threeUrl, threeRoute)
     .replaceAll('https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js', threeRoute);
-  html = replaceOnce(html, '<head>', `<head><script>(${setPreferences})();</script>`);
+  html = replaceOnce(html, '<head>', `<head><script>(${setPreferences})(${Number(options.frameTarget ?? 60)});</script>`);
   html = replaceOnce(html, 'function townModelOn(T) {', 'function townModelOn(T) { window.__playtestHost = BS;');
   html = replaceOnce(html, 'mm.t0 = t0; return mm;', 'mm.__playtestScene = window.__playtestConstructed; mm.t0 = t0; return mm;');
   html = replaceOnce(html, 'const ready = cur.ready.then(() => {',
     'const ready = cur.ready.then(() => { window.__playtestStable = {first, best, direct};');
+  if (options.workload === 'controls') {
+    // The controls fixture removes all traffic between encounters. Keep its native frame clock current.
+    html = replaceOnce(html, 'P.frame = () => { if (!P.cars.length) return;',
+      'P.frame = () => { if (!P.cars.length) { last = performance.now(); return; }');
+  }
   html = replaceOnce(html, 'C.enterCar = c =>', `C.playtestPose = (x,z,h,v) => {
     if (!car || veh !== "car") return false;
     Object.assign(car, {x,z,h,dir:h,v,steer:0}); sit(0); return true; }; C.enterCar = c =>`);

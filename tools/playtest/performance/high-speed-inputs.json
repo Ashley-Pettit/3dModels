@@ -1,0 +1,7 @@
+[
+  {"name":"Cuttriss bend","ms":3400,"start":{"x":885.45,"z":-596.4,"heading":-0.1237,"speed":33.33},"keys":[[0,"KeyW",1],[940,"KeyA",1],[1780,"KeyA",0],[2820,"KeyW",0],[2860,"Space",1],[3200,"Space",0]]},
+  {"name":"Cuttriss boosted bend","ms":3200,"start":{"x":885.45,"z":-596.4,"heading":-0.1237,"speed":33.33},"keys":[[0,"KeyW",1],[0,"ShiftLeft",1],[650,"KeyA",1],[1650,"KeyA",0],[2100,"ShiftLeft",0],[2450,"KeyW",0],[2490,"Space",1],[2900,"Space",0]]},
+  {"name":"A'Beckett fence scrape","ms":2100,"start":{"x":-249,"z":-361.5,"heading":1.45435,"speed":30},"angle":0.115,"target":{"kind":"barrier","forward":32,"side":3.4,"width":0.35,"length":40},"keys":[[0,"KeyW",1],[1800,"KeyW",0]]},
+  {"name":"Cuttriss passing traffic","ms":2000,"start":{"x":957.105,"z":-1140.906,"heading":-0.138243,"speed":32},"angle":0.105,"target":{"kind":"traffic","forward":10,"side":3.4,"width":1.96,"length":4.44,"speed":10},"keys":[[0,"KeyW",1],[1650,"KeyW",0]]},
+  {"name":"A'Beckett square impact","ms":1900,"start":{"x":-249,"z":-361.5,"heading":1.45435,"speed":32},"target":{"kind":"barrier","forward":27,"side":0,"width":10,"length":0.35},"keys":[[0,"KeyW",1],[1480,"KeyW",0]]}
+]

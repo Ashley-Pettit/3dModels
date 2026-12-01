@@ -3554,3 +3554,115 @@ side, which matches the ground plan's asphalt: checked across Hansen Street, whe
 
 Not done: about 30 buildings stand partly in a carriageway, mostly where a street is drawn wider than its reserve (Hansen, Vale and
 Carson Streets) or at a dead end's turning head. The right fix is the streets' widths and the ground plan, not moving the houses.
+
+## Moorooka: the half-chain streets at their real width (1 December 2026)
+
+Ash: "Keep adding detail to moorooka following prev rules" (fences and buildings too close to roads, from 1 December). The
+buildings left standing in a carriageway last time were mostly on streets drawn as wide as their whole road reserve.
+
+Many of Moorooka's older streets sit in a half-chain reserve, about 10 m from property line to property line. `suburb_streets.py`
+never drew a local street narrower than 7.2 m and the designed square measured some at 10 m, so on those streets the asphalt took
+the whole reserve (Hansen Street at 9.8 m in a 10.1 m reserve) or, where the centre line sits off the reserve's middle (Carson
+Street, 3.5 m), ran into the lots. The satellite view (Hansen, Percy, Carson Streets) and Street View (17 Vale Street, 33 Hansen
+Street) show about 6 m of road, a verge of about 2 m each side, no centre line, and a footpath on some.
+
+`tools/ground/narrow_streets.py <repo> parcels.geojson --write` (about a minute; run once, a second run finds nothing) measures the
+lots each side every 4 m along every local street and fits 33 of them (Albemarle Street, Baldock Street, Biarra Street, Cam Lane, Carson Street, Caskey Street, Coin Street, Ellen Street, Engineering Street, Forest Street, Giardini Lane, Hansen Street, Horatio Street, Kiltie Street, Percy Street, Pitt Street, Radburn Lane, Tiverton Street, Vale Street, Wall Street, Wharton Street, and two unnamed lanes):
+
+- the road is the reserve less 4 m (a 2 m verge each side), a lane the reserve less 1 m, never wider than it was;
+- on half-chain streets and lanes whose centre line is more than 0.5 m off the reserve's middle, the line moves there, gently
+  (taken over 60 m, smoothed over 40 m) and tapering to where it was over 12 m at a junction: Albemarle Street, Cam Lane, Carson Street, Caskey Street, Coin Street, Ellen Street, Engineering Street, Hansen Street, Horatio Street, Kiltie Street, Percy Street, Radburn Lane, Tiverton Street, Vale Street;
+- the ground plan: asphalt left outside the new road becomes lawn, or concrete where a driveway, a yard or an apron is just
+  past the old kerb or where the street has a footpath on that side (the footpath brought in to fit the verge), and the corners
+  where it meets another street keep a 3 m curve of asphalt; 9567 m2 changed, 783 m2 laid;
+- 40 parked cars moved to the new kerb, and 11 taken off a street under 7 m where both sides had them (the side with more keeps its cars);
+- not counted: a side whose nearest lot is over 4000 m2 (a railway corridor, a park, a school) or that faces another street first
+  (a service road beside a main road), so Fairlie Terrace under the railway, Tennessee Avenue by the park and Unwin Street beside
+  Ipswich Road are left as they were.
+
+At their new width these streets are drawn without a centre line, as Street View shows them. `tools/ground/off_roads.py`
+afterwards found no tree or fence the moved streets reach. Buildings standing in a carriageway went from 46 to 38: what is left
+is mostly a footprint that pokes into its street's reserve (an awning, a lean-to), not a street that is too wide.
+
+## Moorooka: Clapham Yard and Chale Street (1 December 2026)
+
+Ash: "Keep adding detail to moorooka following prev rules". The yard was on the 30 November list as not done: grass in the model, a
+gravel yard in the satellite.
+
+`tools/ground/clapham_yard.py <repo> --write` (run once): shapes taken off a 19z satellite view of QR's Clapham Yard at Yeerongpilly,
+located by a pin dropped at a model point (-1290, -180), at 0.345 m a pixel (the view is kept with the Street View photos on Ash's
+PC as `clapham-yard-19z.jpg`):
+
+- concrete: the old building's slab where trucks and caravans park, the yard east of Chale Street, and the yard south of the T past
+  the flour mill, each stopping 2.5 m short of the westmost track (about 27,000 m2);
+- asphalt: the heap of dark ballast, the yard's drive from the slab down to Chale Street, and Chale Street itself;
+- left as grass: the fenced paddock south of the slab and the trees by the ballast heap;
+- `town.json`: Chale Street, which stopped north of the yard, runs on south past it to a T; a new street (also Chale Street, 6.5 m,
+  no footpath) runs west from the T along the mill's north wall to Fairfield Road's median break, where it joins the model's own
+  crossover. One boundary fence that stood on the new street was trimmed off it (`off_roads.py`).
+
+Checked: the satellite and the model side by side at the same scale (the drive, the heap, the slab and the mill line up), and a
+walk down Chale Street. Not done: the yard's extra sidings (the model has the four running lines, the satellite about eight tracks)
+and the stacks of sleepers south of the T.
+
+## Moorooka: grey boxes, part 2 (1 December 2026)
+
+Ash: "Keep adding detail to moorooka following prev rules". The 30 November list left about 450 big buildings (kind 2) with no
+style, drawn as plain grey boxes. This batch takes the biggest of those near Moorooka's centre (within 900 m of the shops, with no
+business front of their own), each looked at in Street View from the nearest point on its street (`svnear.py <building>...` in the
+session's scratchpad prints that point and heading for any building), and coloured in `MOO_STYLE`:
+
+- unit blocks on Beaudesert Road: 91 (beige), 216 (white), 279 (mustard and dusty pink), with `noShop`, since the
+  model puts its own shopfronts on any wall facing Beaudesert Road;
+- storeys as in Street View where the survey's eaves were a floor or two short (checked against the model's ground): 91 and 279
+  Beaudesert Road and 3 Gainsborough Street three, 216 Beaudesert Road four, 15 Kipling Street two;
+- unit blocks and townhouses behind it: 128 Hansen Street, 27 Wall Street (tan brick), 3 and 20 Gainsborough Street, 19 Caskey Street
+  (dark roofs), 43 Dinmore Street (sage green roofs), 8 and 15 Kipling Street, 35 Homestead Street (pale yellow);
+- Moorooka State School's hall on Brier Street (pale grey iron; its lower red-brown brick is not drawn, one colour a wall);
+- the Baldock Street end's workshops: 28 Baldock Street's white units, 11 Baldock Street (the Woodworkers Company's factory, dark green),
+  11 Dexter Street's tan weatherboard workshop, 13 Ellen Street's weathered timber sheds, 22 Kensal Street's pale grey warehouse.
+
+Two signs in `MOO_FRONTS`: the Queensland Ostomy Association's board on a pole by its fence at 22 Beaudesert Road (it is on the fence
+itself), and THE WOODWORKERS on the factory's containers at 11 Baldock Street (no Jump to: its shop on Ipswich Road has that).
+
+Looked at and left grey: 21 Ellen Street (hidden by bush in Street View), and two big buildings inside the school grounds (60 m from
+the street). The photos are with the others on Ash's PC (`Downloads\Moorooka Street View`).
+
+## Moorooka: grey boxes, part 3 (1 December 2026)
+
+Ash: "Keep improving model". The next 16 unstyled big buildings (kind 2) within 1.1 km of the shops and within 20 m of a street, from
+Street View in the same way (`svnear.py`, then a check of which building spans which part of the photo, from the camera's position):
+
+- units: 32 Hamilton Road (three storeys), 10 Bow Street (three over parking), 30 Keats Street (townhouses under terracotta, hipped),
+  27 Helles Street;
+- 18 Lyon Street: a big white Queenslander under a grey hipped roof (left a big building, kind 2, with `hip`);
+- workshops: 180 Station Road (cream iron), 44 Baldock Street, 41 Evesham Street (twin white gables and the white building beside),
+  27 Ellen Street (a sage grey shed with a stepped parapet, and the cream one next door), 15 Michlin Street (tan) and its slate blue
+  neighbour, 18 Raynham Street's big warehouse, and the Woodworkers Company's brown brick building at 11 Baldock Street;
+- taken out (`gone`): the 1,784 m2 shed at 74 Chale Street. Street View (September 2022) and the satellite show Clapham Yard's car park
+  and ballast heap there, so the model had a big grey box standing on the yard painted in part 1 of the yard work.
+
+Left grey: the two sheds at the end of Raynham Street (behind a construction fence, not clear which is which), and 114 Ellen Street
+(the camera stands right in front of it).
+
+## Moorooka: grey boxes, part 4 (1 December 2026)
+
+Fairfield Road's big buildings from Street View: Weston Milling's flour mill (859 Fairfield Road) in beige concrete with a flat top at
+about 26 m (the survey had its eaves at 17 m and the ridge at 31 m, so it stood as a low box under a tall gable), 909 Fairfield Road's
+warehouse, 715 (white render) and 772 (weathered white iron). Also 8 Fairy Street and 95 Gainsborough Street's units and 41 Unwin
+Street's charcoal workshop. The mill's silos are not drawn.
+
+## Moorooka: grey boxes, part 5 (2 December 2026)
+
+Ash: "Keep improving". Ten more from Street View, in the industrial streets south of Moorooka (Salisbury) and at Yeerongpilly:
+50 Textile Crescent (the old textile mill: white iron sawtooth sheds, drawn as one white box), EGR's office at 50 Standish Street,
+41 Standish Street and the warehouse across Raynham Street, 495 Tarragindi Road (ochre), 15 Commerce Street (cream and sage green),
+22 Raynham Street (slate grey), and 8 Ethel Street (white, two buildings) and 12 Pulle Street (grey-blue) off Fairfield Road.
+Left grey: 32 Industries Road (behind trees in Street View).
+
+## Moorooka: grey boxes, part 6 (2 December 2026)
+
+New three-storey unit blocks at Yeerongpilly (80 Wilkie Street, 7 Stamford Street with its grey hipped roof, 8 Livingstone Street)
+were two storeys in the survey: raised to three from Street View against the model's ground, and coloured white. Also 24 Keats Street's
+units and the red shed at 37 Davey Street, Salisbury. Looked at and left grey (blocked in Street View): 24 Anson Street, 809 Fairfield
+Road (a parked truck), 42 Raynham Street.

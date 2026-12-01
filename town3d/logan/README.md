@@ -102,9 +102,11 @@ surveyed: nothing here says a particular house has solar panels.
 | `ground.webp`, `lights.webp`, `cover.png` | Ground colour, the city's lights at night, and where the bushland is |
 | `roads.bin`, `buildings.bin` | Streets and surveyed building outlines |
 | `map.json` | Suburbs, council divisions, the railway, street names, and the council precinct: its buildings, houses, trees, and the shapes of its ground |
+| `services/` | The Services layers: pipes, power lines and pipelines from open data, and the code that draws them ([notes](services/README.md)) |
 | `flood.json`, `flood-1974.png`, `flood-2017.png`, `flood-2022.png`, `flood-aep1.png`, `flood-aep2.png`, `flood-aep5.png`, `flood-creek1.png`, `flood-all1.png`, `flood-tide.png` | The floods: what they were, and each one's water levels |
 
-Nothing here is downloaded until someone opens the map (about 9 MB the first time). `build.py` copies `town3d/`,
+Nothing here is downloaded until someone opens the map (about 9 MB the first time), and nothing in `services/` until
+someone presses Services. `build.py` copies `town3d/`,
 this folder included, into the site.
 
 ## Links that open it directly
@@ -144,6 +146,14 @@ Every frame the app passes the camera Explore is moving to `model.setCamera(...)
   Logan River, where the floods are widest (switching to Fly if you were on foot); No leaves you where you are.
   The **Water** slider lowers the water from its peak by up to 8 m (`model.setFloodLevel(...)`). On foot, you
   stand on the water's surface.
+
+## Services
+
+**Services** (the pipe icon in the top row, for Ash only for now) lays council's water, sewer and stormwater networks,
+the transmission lines and substations, and the petroleum pipeline licences over the map, all from published open
+data, and **What's here** lists the nearest pipes' size, material, age and levels. None of it is generated. It is
+in `services/`, with its own [notes](services/README.md): where each layer comes from, what is left out and why,
+and how to update it. Nothing of it is fetched until the button is pressed.
 
 ## The floods
 
@@ -187,5 +197,7 @@ script puts its own version on the data files' addresses (`DATA_VERSION` in `emb
 
 Map and flood data © State of Queensland, CC BY 4.0.
 Elevation © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Rainfall, design rainfall and river
-heights © Commonwealth of Australia (Bureau of Meteorology), CC BY 4.0. The app shows these credits in Settings, under About (the map's own credit line is hidden,
+heights © Commonwealth of Australia (Bureau of Meteorology), CC BY 4.0. The Services layers: Logan City Council open
+data (water, sewer, stormwater), Geoscience Australia's National Electricity Infrastructure (CC BY 4.0) and the
+State of Queensland's petroleum pipeline licences (CC BY 4.0). The app shows these credits in Settings, under About (the map's own credit line is hidden,
 as Inverloch's is).
