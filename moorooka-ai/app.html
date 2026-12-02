@@ -316,6 +316,17 @@ svg{flex:none}
 .meet-lead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 18px}
 .meet-lead .btn{flex:none}
 .meet-safe{margin:0;flex:1;min-width:230px;font-size:13px;color:var(--ink-3);line-height:1.5}
+.pitch{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px 14px;color:var(--ink);box-shadow:var(--sh-sm);transition:border-color var(--t),background var(--t),transform var(--t)}
+.pitch:hover{border-color:var(--line-2);background:var(--surface)}
+.pitch:active{transform:scale(.99)}
+.pitch .px{flex:1;min-width:0}
+.pitch b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.pitch .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.45;margin-top:2px}
+.pitch .go{flex:none;width:16px;height:16px;color:var(--ink-3)}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.starters button{border:1px dashed var(--line-2);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;color:var(--ink-2)}
+.starters button:hover{border-style:solid;background:var(--surface)}
+.field .lab-hint{margin-top:3px;display:block;font-size:12.5px;font-weight:400;color:var(--ink-3);line-height:1.45}
 .people{display:grid;gap:12px;grid-template-columns:1fr}
 .person{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh-sm);padding:15px 16px;display:flex;flex-direction:column}
 .person.mine{border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card))}
@@ -640,6 +651,7 @@ svg{flex:none}
   <section class="page" id="p-community" hidden>
     <div class="col">
       <div class="page-head"><h2>Community</h2><p>Who represents you, groups to join and where to get help.</p></div>
+      <button class="pitch" data-page="meet" id="comMeet" style="margin:0 0 20px"></button>
       <div id="comGroups"></div>
     </div>
   </section>
@@ -652,7 +664,11 @@ svg{flex:none}
         <button class="btn primary" id="meetAdd"></button>
         <p class="meet-safe">Nobody's phone number, email or address goes on here. You pick a public place from the list and meet there.</p>
       </div>
+      <div class="filters" id="meetFilters" hidden>
+        <label class="sel"><span class="sr">Suburb</span><select id="meetSubSel"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></label>
+      </div>
       <div class="chips" id="meetTags" role="group" aria-label="Filter by interest"></div>
+      <p class="count" id="meetCount" hidden></p>
       <div id="meetList"></div>
       <p class="note">Moorooka AI doesn't check who anyone is. Meet in the daytime in a public place, tell someone where you're going, and report anything that feels off. For people 18 and over.</p>
     </div>
@@ -796,6 +812,7 @@ $("#nav-3d").innerHTML = `${ico("cube",1.9)}<span>Moorooka in 3D</span>${ico("ex
 $("#nav-install").innerHTML = `${ico("install",1.9)}<span>Get the app</span>`;
 $("#nav-local").insertAdjacentHTML("beforeend", `<span class="badge-n">${BIZ.length}</span>`);
 $("#meetAdd").onclick = openMeetForm;
+$("#meetSubSel").addEventListener("change", e => { meetSub = e.target.value; renderMeet(); });
 let page = "chat";
 function showPage(p){
   page = p;
@@ -929,15 +946,16 @@ function sugList(){
     : h >= 15 && h < 22 ? {i:"bowl", t:"Dinner tonight", q:"Where's good for dinner in Moorooka tonight? Say what's open."}
     : {i:"clock", t:"What's open late?", q:"What's open late in or near Moorooka right now?"};
   return [now,
+    {i:"hands", t:"Meet other locals", p:"meet"},   // second, so it is on screen before anyone scrolls the row
     {i:"calendar", t:"What's on this weekend?", q:"What's on in Moorooka and nearby this weekend?"},
     {i:"scissors", t:"Best haircut nearby", q:"Where can I get a good haircut in Moorooka? Include hours if you can."},
     {i:"person", t:"Contact my councillor", q:"How do I contact our local councillor in Moorooka?"},
     {i:"pizza", t:"Cheap eats on Beaudesert Rd", q:"What are the best cheap eats on Beaudesert Road in Moorooka?"},
     {i:"paw", t:"Dog parks near me", q:"Where are the dog parks and off-leash areas near Moorooka?"},
-    {i:"hands", t:"Meet locals and volunteer", q:"How can I meet people and volunteer in Moorooka?"},
+    {i:"people", t:"Volunteer near me", q:"How can I volunteer in Moorooka?"},
     {i:"briefcase", t:"Find someone for a job", q:"I need someone local to help with a small job. How does Local jobs work?"}];
 }
-function renderSugs(){ $("#sugs").innerHTML = sugList().map(s=>`<button class="sug" data-q="${esc(s.q)}">${ico(s.i,1.9)}<span>${esc(s.t)}</span></button>`).join(""); }
+function renderSugs(){ $("#sugs").innerHTML = sugList().map(s=>`<button class="sug" ${s.p?`data-page="${esc(s.p)}"`:`data-q="${esc(s.q)}"`}>${ico(s.i,1.9)}<span>${esc(s.t)}</span></button>`).join(""); }
 function renderBento(){
   const total = DATA.todo.length, n = Object.keys(done).filter(id=>DATA.todo.some(t=>t.id===id)).length, next = DATA.todo.find(t=>!(t.id in done));
   const count = c => BIZ.filter(b=>b.c===c).length;
@@ -948,7 +966,7 @@ function renderBento(){
     card(`data-page="local"`, "store", "shop", "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
     card(`data-page="todo"`, "tree", "nature", "Things to do", n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
     card(`data-page="community"`, "people", "civic", "Community", "Your councillor, local groups and where to get help", ""),
-    card(`data-page="meet"`, "hands", "music", "Meet locals", "Neighbours keen to meet other locals, at a public place near you", ""),
+    card(`data-page="meet"`, "hands", "music", "Meet locals", meetBlurb(), people && people.length ? String(people.length) : ""),
     card(`data-page="jobs"`, "briefcase", "car", "Local jobs", "Get a hand with a job, or offer your skills nearby", ""),
     standalone ? card(`data-plan`, "spark", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
                : card(`data-install`, "install", "venue", "Get the app", "Put Moorooka AI on your home screen", "")
@@ -1370,7 +1388,7 @@ document.addEventListener("click", e=>{
   if(t){ e.preventDefault(); e.stopPropagation(); tick(t.dataset.tick); if(t.hasAttribute("data-closeafter")) closeSheet(); return; }
 }, true);
 document.addEventListener("click", e=>{
-  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload]");
+  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload]");
   if(!el) return;
   if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")) return newChat();
   if(el.dataset.page) return showPage(el.dataset.page);
@@ -1381,6 +1399,7 @@ document.addEventListener("click", e=>{
   if(el.dataset.bcat){ bizCat = el.dataset.bcat; return renderBiz(); }
   if(el.dataset.tfil){ todoFilter = el.dataset.tfil; return renderTodo(); }
   if(el.dataset.mtag){ meetTag = el.dataset.mtag; return renderMeet(); }
+  if(el.hasAttribute("data-mclear")){ meetTag = "All"; meetSub = "All"; return renderMeet(); }
   if(el.dataset.mrep) return reportPerson(el.dataset.mrep);
   if(el.dataset.mdel) return openMineSheet();
   if(el.dataset.madmin){ const id = el.dataset.madmin; return confirmSheet("Remove this profile?", "It comes off the noticeboard for everyone, straight away.", "Remove it", async () => {
@@ -1410,7 +1429,23 @@ not on this device. Nobody signs in, so the safety of it rests on what a profile
 short line about yourself, interests and public meeting places, all from fixed lists. No phone number, email, address
 or social handle is accepted, here or on the server. Two reports hide a profile and every profile expires. */
 const spotOf = id => MEET.spots.find(s => s.id === id);
-let people = null, meetMsg = "", meetOff = false, meetBusy = false, meetTag = "All";
+/* The home card, the menu badge and the Community banner all say how many neighbours are up there,
+   so the noticeboard looks worth a tap instead of being one more name in a list. */
+function meetBlurb(){
+  const k = people ? people.length : 0;
+  return !k ? "Neighbours keen to meet other locals, at a public place near you"
+    : k === 1 ? "One neighbour is keen to meet other locals. Say hello, or put yours up"
+    : `${k} neighbours keen to meet other locals, at a public place near you`;
+}
+function syncMeetCues(){
+  const k = people ? people.length : 0, nav = $("#nav-meet");
+  let b = nav.querySelector(".badge-n");
+  if(k && !b){ b = document.createElement("span"); b.className = "badge-n"; nav.appendChild(b); }
+  if(b){ b.textContent = k || ""; b.hidden = !k; }
+  $("#comMeet").innerHTML = `<span class="tile" style="--tl:#AD3866;--td:#F09AB9">${ico("hands",1.8)}</span>
+    <span class="px"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.2,"go")}`;
+}
+let people = null, meetMsg = "", meetOff = false, meetBusy = false, meetTag = "All", meetSub = "All";
 let mine = (()=>{ const v = store.get("mine", null); return (v && v.id && v.token) ? v : null; })();   // the profile this device put up
 const adminKey = () => store.get("adminKey", "");
 
@@ -1435,27 +1470,40 @@ async function loadMeet(force){
   meetBusy = false; renderMeet();
 }
 function renderMeet(){
+  syncMeetCues(); renderBento();   // putting one up, taking one down or reporting one all come through here
   const add = $("#meetAdd");
   add.innerHTML = `${ico(mine ? "person" : "plus", 2)}${mine ? "Your profile" : "Put your profile up"}`;
   add.hidden = meetOff;
   const list = $("#meetList"), tags = $("#meetTags");
-  if(meetBusy && !people){ tags.innerHTML = ""; list.innerHTML = `<div class="empty-list"><p style="margin:0">Loading the noticeboard…</p></div>`; return; }
+  const filters = $("#meetFilters"), cnt = $("#meetCount");
+  const bare = () => { tags.innerHTML = ""; filters.hidden = true; cnt.hidden = true; };
+  if(meetBusy && !people){ bare(); list.innerHTML = `<div class="empty-list"><p style="margin:0">Loading the noticeboard…</p></div>`; return; }
   if(meetOff || (meetMsg && !people.length)){
-    tags.innerHTML = "";
+    bare();
     list.innerHTML = `<div class="empty-list"><p style="margin:0 0 4px"><b>${esc(meetOff ? "Meet locals isn't switched on yet" : "The noticeboard couldn't be loaded")}</b></p>
       <p style="margin:0;font-size:14px">${esc(meetOff ? "It needs its server set up first. Everything else in the app works as usual." : meetMsg)}</p>
       ${meetOff ? "" : `<button class="btn soft" style="margin-top:14px" data-mreload>${ico("redo",1.9)}Try again</button>`}</div>`;
     return;
   }
-  const used = MEET.tags.filter(t => people.some(p => (p.t||[]).includes(t)));
-  tags.innerHTML = people.length ? ["All", ...used].map(t => `<button class="chip" aria-pressed="${t===meetTag}" data-mtag="${esc(t)}">${esc(t)}</button>`).join("") : "";
-  const shown = people.filter(p => meetTag === "All" || (p.t||[]).includes(meetTag));
   if(!people.length){
+    bare();
     list.innerHTML = `<div class="empty-list"><p style="margin:0 0 4px"><b>Nobody's up here yet</b></p>
       <p style="margin:0;font-size:14px">Be the first. Put up a profile and say what you'd be up for.</p></div>`;
     return;
   }
-  if(!shown.length){ list.innerHTML = `<div class="empty-list"><p style="margin:0">Nobody has listed ${esc(meetTag)} yet. <button class="linkbtn" data-mtag="All" style="color:var(--accent-text);font-size:inherit">Show everyone</button></p></div>`; return; }
+  const subs = MEET.suburbs.filter(x => people.some(p => p.s === x));
+  if(meetSub !== "All" && !subs.includes(meetSub)) meetSub = "All";
+  $("#meetSubSel").innerHTML = [["All", "Every suburb"], ...subs.map(x => [x, x])]
+    .map(([v, t]) => `<option value="${esc(v)}"${v===meetSub?" selected":""}>${esc(t)}</option>`).join("");
+  filters.hidden = subs.length < 2;
+  const used = MEET.tags.filter(t => people.some(p => (p.t||[]).includes(t)));
+  tags.innerHTML = ["All", ...used].map(t => `<button class="chip" aria-pressed="${t===meetTag}" data-mtag="${esc(t)}">${esc(t)}</button>`).join("");
+  const shown = people.filter(p => (meetTag === "All" || (p.t||[]).includes(meetTag)) && (meetSub === "All" || p.s === meetSub));
+  cnt.hidden = !shown.length;
+  cnt.textContent = shown.length === people.length
+    ? (people.length === 1 ? "1 neighbour, newest first" : `${people.length} neighbours, newest first`)
+    : `${shown.length} of ${people.length} neighbours`;
+  if(!shown.length){ list.innerHTML = `<div class="empty-list"><p style="margin:0">Nobody matches that yet. <button class="linkbtn" data-mclear style="color:var(--accent-text);font-size:inherit">Show everyone</button></p></div>`; return; }
   list.innerHTML = `<div class="people">` + shown.map(p => {
     const isMine = !!(mine && mine.id === p.id), places = (p.p||[]).map(spotOf).filter(Boolean);
     return `<div class="person${isMine?" mine":""}">
@@ -1475,13 +1523,24 @@ function renderMeet(){
 }
 const since = ms => { const d = Math.floor((Date.now()-ms)/86400000); return d<1 ? "put up today" : d===1 ? "put up yesterday" : d<7 ? `put up ${d} days ago` : d<14 ? "put up a week ago" : `put up ${Math.floor(d/7)} weeks ago`; };
 
+/* Lines someone can tap and then change. The one line about yourself is the hardest part of the form,
+   and a blank box is what stops people finishing it. */
+const STARTERS = [
+  {t:"New here", s:"Just moved to the area and keen to meet a few neighbours. Happy with a coffee or a walk."},
+  {t:"Parents", s:"At home with little ones and would love to meet other parents for a catch-up at the park."},
+  {t:"Walking", s:"After a walking buddy most mornings, somewhere around 6 to 7am. Any pace is fine by me."},
+  {t:"Over 50s", s:"Retired, been around here a while, and happy to sit down for a coffee and a chat with someone new."},
+  {t:"Practising English", s:"Learning English and would love someone patient to practise speaking with over a coffee."},
+  {t:"Dogs", s:"At the off-leash park most afternoons with my dog. Say hello if yours is after a mate."},
+];
+
 /* the form. Everything but the name and the one line about you is picked from a list. */
 let draft = {name:"", about:"", suburb:"Moorooka", tags:[], spots:[], over18:false};
 function openMeetForm(){
   setDrawer(false);
   if(mine){ return openMineSheet(); }
   const d = draft;
-  const picks = (kind, items, label) => `<div class="field"><span>${label}</span><div class="pick" data-pick="${kind}">${items.map(it=>{
+  const picks = (kind, items, label, hint) => `<div class="field"><span>${label}<small class="lab-hint">${hint}</small></span><div class="pick" data-pick="${kind}">${items.map(it=>{
     const id = it.id || it, on = d[kind].includes(id);
     return `<button type="button" data-v="${esc(id)}" aria-pressed="${on}">${esc(it.n || it)}${it.w?`<small>${esc(it.w)}</small>`:""}</button>`;
   }).join("")}</div></div>`;
@@ -1491,14 +1550,22 @@ function openMeetForm(){
     <div id="meetErr"></div>
     <label class="field"><span>First name</span><input id="mName" type="text" maxlength="24" autocomplete="given-name" placeholder="Sam" value="${esc(d.name)}"><small>First name only. It shows on the noticeboard.</small></label>
     <label class="field"><span>Your suburb</span><select id="mSub">${MEET.suburbs.map(x=>`<option${x===d.suburb?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
-    <label class="field"><span>What you're up for <span class="cnt" id="mCnt"></span></span><textarea id="mAbout" maxlength="240" placeholder="New to Moorooka and keen to find people to walk with on weekend mornings. Happy for a coffee after.">${esc(d.about)}</textarea></label>
-    ${picks("tags", MEET.tags, "What you're into")}
-    ${picks("spots", MEET.spots, "Public places you'd be happy to meet at")}
+    <label class="field"><span>What you're up for <span class="cnt" id="mCnt"></span></span><textarea id="mAbout" maxlength="240" placeholder="New to Moorooka and keen to find people to walk with on weekend mornings. Happy for a coffee after.">${esc(d.about)}</textarea><small>A line or two in your own words, so people know what they'd be saying yes to.</small></label>
+    <div class="field"><span>Not sure what to write?<small class="lab-hint">Tap one of these and change it to suit you.</small></span>
+      <div class="starters" id="mStart">${STARTERS.map((x,i)=>`<button type="button" data-st="${i}">${esc(x.t)}</button>`).join("")}</div></div>
+    ${picks("tags", MEET.tags, "What you're into", "Pick up to 6. These are what people filter the noticeboard by.")}
+    ${picks("spots", MEET.spots, "Public places you'd be happy to meet at", "Pick up to 3, at least one. This is where you'd meet: no addresses go on the board.")}
     <label class="check-row"><input type="checkbox" id="mAge"${d.over18?" checked":""}><span>I'm 18 or over, and I understand my first name, suburb and words here will be public to anyone who opens the app.</span></label>
     <div class="actions"><button class="btn primary wide" id="mSave">Put my profile up</button></div>
     <p class="fine">You can take it down from this device at any time, and it comes down by itself after 60 days.</p></div>`);
   const count = () => { const v = $("#mAbout").value; $("#mCnt").textContent = `${v.length}/240`; };
   $("#mAbout").addEventListener("input", count); count();
+  $("#mStart").onclick = e => {
+    const b = e.target.closest("button[data-st]"); if(!b) return;
+    const t = $("#mAbout");
+    t.value = STARTERS[+b.dataset.st].s; count(); t.focus();
+    try{ t.setSelectionRange(t.value.length, t.value.length); }catch(err){}
+  };
   sheet.querySelectorAll("[data-pick]").forEach(box => box.addEventListener("click", e => {
     const b = e.target.closest("button[data-v]"); if(!b) return;
     const kind = box.dataset.pick, v = b.dataset.v, has = d[kind].includes(v), cap = kind==="tags" ? 6 : 3;
@@ -1506,9 +1573,22 @@ function openMeetForm(){
     d[kind] = has ? d[kind].filter(x=>x!==v) : [...d[kind], v];
     b.setAttribute("aria-pressed", String(!has));
   }));
+  /* The same words the server would send back, said straight away instead of after a round trip. */
+  const show = msg => {
+    $("#meetErr").innerHTML = `<p class="err-line">${esc(msg)}</p>`;
+    $("#meetErr").scrollIntoView({block:"nearest", behavior:"smooth"});
+  };
+  const missing = () =>
+    d.name.length < 2 || d.name.length > 24 ? ["Please give a first name between 2 and 24 letters.", "#mName"]
+    : d.about.length < 15 ? ["Please say a little more about what you're up for, so people know what they'd be saying yes to.", "#mAbout"]
+    : !d.spots.length ? ["Please pick at least one public place you'd be happy to meet at.", ""]
+    : !d.over18 ? ["Meet locals is for people aged 18 and over.", "#mAge"]
+    : null;
   $("#mSave").onclick = async () => {
     d.name = $("#mName").value.trim(); d.about = $("#mAbout").value.trim();
     d.suburb = $("#mSub").value; d.over18 = $("#mAge").checked;
+    const gap = missing();
+    if(gap){ show(gap[0]); if(gap[1]) $(gap[1]).focus({preventScroll:true}); return; }
     const btn = $("#mSave"); btn.disabled = true; btn.textContent = "Putting it up…";
     try{
       const r = await meetApi("", {name:d.name, about:d.about, suburb:d.suburb, tags:d.tags, spots:d.spots, over18:d.over18});
@@ -1517,8 +1597,7 @@ function openMeetForm(){
       draft = {name:"", about:"", suburb:"Moorooka", tags:[], spots:[], over18:false};
       closeSheet(); renderMeet(); toast("Your profile is up");
     }catch(e){
-      $("#meetErr").innerHTML = `<p class="err-line">${esc(e.message)}</p>`;
-      $("#meetErr").scrollIntoView({block:"nearest", behavior:"smooth"});
+      show(e.message);
       btn.disabled = false; btn.textContent = "Put my profile up";
     }
   };
@@ -1927,7 +2006,10 @@ if("serviceWorker" in navigator && !inFrame && location.protocol==="https:"){ na
 buildSkyline(); renderSky(); renderSugs();
 setInterval(() => { renderSky(); if(new Date().getMinutes() === 0) renderSugs(); }, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ renderSky(); renderSugs(); } });
-renderBiz(); renderCom(); renderTodo(); renderRecent(); updateSend(); setDrawer(false); renderBento();
+renderBiz(); renderCom(); renderTodo(); renderRecent(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();
+/* Read the noticeboard once the app has settled, so the home card, the menu and Community can say how many
+   neighbours are up there without anyone having to open the page first. */
+if(meetBase()) setTimeout(() => loadMeet(), 1500);
 const startHash = (location.hash||"").slice(1);
 const startJob = (startHash.match(/^job=([a-f0-9]{6,40})$/)||[])[1];
 if(startJob) jobOpenId = startJob;
