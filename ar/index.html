@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>See the pipes: __NAME__ 3D</title>
+<meta name="description" content="Point your phone at the ground in __NAME__ and see the pipes under it, from council open data. A guide only.">
+<meta name="theme-color" content="#0e0d16">
+<link rel="canonical" href="__URL__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="__NAME__ 3D">
+<meta property="og:title" content="See the pipes under __NAME__">
+<meta property="og:description" content="Point your phone at the ground and the pipes under it show up on the camera. From __NAME__ 3D.">
+<meta property="og:url" content="__URL__">
+<meta property="og:image" content="__URL__share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See the pipes under __NAME__">
+<meta name="twitter:description" content="Point your phone at the ground and the pipes under it show up on the camera.">
+<meta name="twitter:image" content="__URL__share.png">
+<link rel="icon" type="image/png" href="../explore/explore-icon.png?v=3">
+<link rel="apple-touch-icon" href="../explore/explore-icon.png?v=3">
+<!--
+  The pipes of Moorooka 3D and Logan 3D through the phone's camera (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature
+  where I can use my camera to see where pipes are in the real world", then "Add this to Logan"). Served at /moorooka/ar/ and
+  /logan/ar/: build.py copies this one file to both and fills in the town (its name, its model's map settings), the commit and the
+  address. Opened from Explore Moorooka's What's here list and Explore Logan's Services list, or straight from the link.
+
+  How it works: the back camera fills the screen and a canvas over it draws the pipes as paint on the ground. Where you are comes
+  from the GPS (smoothed), which way the phone faces from its motion sensors and compass (true north: the town's magnetic
+  declination is added), and the ground's shape from the 3D model's terrain (the town's height.png), so pipes on a slope sit on
+  the slope. GPS and compass can be out by metres and degrees, so Line it up lets you stand on a lid you can see and turn the lines
+  until they match the real ones.
+
+  The data is the 3D models' own. Moorooka: the What's here menu's files (town3d/moorooka/council/, see its README): Brisbane City
+  Council's stormwater for everyone, Urban Utilities' water and sewer for Ash only (the same rule as the menu), and the City Plan's
+  high voltage lines. Logan: the Services layers (town3d/logan/services/, see its README), read a 1024 m tile at a time round where
+  you are, and Ash's only, as the Services button is. Nothing is generated or guessed. Without a camera, motion sensors or a fix in
+  the town it runs as a Preview you can drag around.
+
+  Everything here is one page: no libraries, nothing sent anywhere. The camera picture never leaves the phone.
+-->
+<style>
+:root { --bg: #0e0d16; --panel: rgba(14, 13, 22, 0.88); --line: rgba(255, 255, 255, 0.14); --text: #f4f3f8; --dim: #b9b6c8; --ok: #3ddc84; --warn: #ffb020; --bad: #ff5a5a; --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.4 var(--ui); overflow: hidden; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior: none; }
+button, a.btn { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#cam, #ov { position: fixed; inset: 0; width: 100%; height: 100%; }
+#cam { object-fit: cover; background: #000; }
+#ov { touch-action: none; }
+[hidden] { display: none !important; }
+
+/* the top: back to the 3D model, what's showing, and the GPS and compass */
+#top { position: fixed; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 8px) 10px 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#top > * { pointer-events: auto; }
+.row { display: flex; align-items: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.chip i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+#back { padding-left: 10px; }
+#back svg { width: 18px; height: 18px; }
+#status { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+#status b { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+#layers { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+#layers::-webkit-scrollbar { display: none; }
+#layers button[aria-pressed="false"] { opacity: 0.55; }
+#layers button[aria-pressed="false"] i { background: transparent !important; box-shadow: inset 0 0 0 1.5px currentColor; }
+#banner { align-self: stretch; padding: 10px 12px; border-radius: 12px; background: rgba(60, 38, 0, 0.92); border: 1px solid rgba(255, 176, 32, 0.6); font-weight: 600; }
+#banner.info { background: var(--panel); border-color: var(--line); font-weight: 500; }
+
+/* the + in the middle: what the card describes */
+#aim { position: fixed; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; }
+#aim::before, #aim::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+#aim::before { left: 16px; top: 0; width: 2px; height: 34px; }
+#aim::after { top: 16px; left: 0; height: 2px; width: 34px; }
+
+/* the bottom: what's at the +, and the buttons */
+#foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 10px calc(env(safe-area-inset-bottom) + 10px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#foot > * { pointer-events: auto; }
+#card { padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); max-width: 560px; width: 100%; align-self: center; }
+#card .t { display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-size: 16px; }
+#card .t i { width: 11px; height: 11px; border-radius: 3px; flex: none; transform: translateY(1px); }
+#card .t b { margin-left: auto; font-weight: 600; color: var(--dim); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#card .d { color: var(--dim); margin-top: 2px; }
+#card .n { color: var(--dim); margin-top: 6px; font-size: 13px; }
+#card .n a { color: var(--text); }
+#bar { display: flex; gap: 8px; justify-content: center; }
+#bar .chip { min-height: 44px; padding: 0 16px; font-size: 15px; }
+#bar svg { width: 18px; height: 18px; }
+#card .v { float: right; font: 600 11px/18px ui-monospace, monospace; color: rgba(255, 255, 255, 0.5); }  /* the version, for Ash */
+
+/* sheets: the start, Line it up, and About */
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px); background: #16141f; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5); }
+.sheet .in { max-width: 560px; margin: 0 auto; }
+.sheet h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
+.sheet h2 { margin: 0 0 6px; font-size: 19px; }
+.sheet p { margin: 8px 0; color: var(--dim); }
+.sheet p strong { color: var(--text); }
+.sheet a { color: #fff; }
+.warn { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: rgba(255, 176, 32, 0.1); border: 1px solid rgba(255, 176, 32, 0.45); }
+.warn p { margin: 4px 0; }
+.big { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; border: 0; border-radius: 14px; background: #fff; color: #111; font-weight: 700; font-size: 17px; margin-top: 10px; }
+.big.alt { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 600; font-size: 15px; min-height: 46px; }
+.small { font-size: 13px; color: var(--dim); }
+#intro .hero { width: 100%; aspect-ratio: 2 / 1; border-radius: 14px; margin-bottom: 14px; background: #0b0a12; display: block; }
+#err { color: #ffb3b3 !important; }
+/* Line it up stays low, so the camera and the + stay in sight above it */
+#cal { padding-top: 12px; max-height: 50%; background: rgba(22, 20, 31, 0.96); }
+#cal h2 { margin: 0; }
+#cal p.small { margin: 4px 0 8px; }
+#cal .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+#cal .grid button, #calNear button, .two button { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); font-weight: 600; font-size: 14px; }
+#cal .chip.go, .two button.go { background: #fff; color: #111; border-color: #fff; }
+#calNear { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+#calNear::-webkit-scrollbar { display: none; }
+#calNear button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 4px 12px; text-align: left; flex: none; }
+#calNear button span { display: flex; align-items: center; gap: 6px; }
+#calNear button i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+#calNear button b { color: var(--dim); font-weight: 600; font-size: 12px; white-space: nowrap; }
+#calNear p { margin: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+#about ul { padding-left: 18px; color: var(--dim); margin: 6px 0; }
+#about li { margin: 4px 0; }
+#toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 112px); transform: translateX(-50%); max-width: 86%; padding: 10px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.85); font-weight: 600; text-align: center; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: up 180ms ease-out; } @keyframes up { from { transform: translateY(24px); opacity: 0; } } }
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay hidden></video>
+<canvas id="ov" aria-label="The camera view with the pipes drawn on the ground"></canvas>
+<div id="aim" hidden></div>
+
+<header id="top" hidden>
+  <div class="row">
+    <a class="chip" id="back" href="../explore/" aria-label="Back to __NAME__ 3D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>3D</a>
+    <span class="chip" id="status" role="status"><b></b><span>Starting…</span></span>
+  </div>
+  <div id="layers" role="group" aria-label="What to show"></div>
+  <div id="banner" role="alert" hidden></div>
+</header>
+
+<footer id="foot" hidden>
+  <section id="card" aria-live="polite"><div class="t"><span>Point the camera at the ground</span></div></section>
+  <div id="bar">
+    <button type="button" class="chip" id="calBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Line it up</button>
+    <button type="button" class="chip" id="shareBtn" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg>Share</button>
+    <button type="button" class="chip" id="aboutBtn" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+  </div>
+</footer>
+
+<section class="sheet" id="intro" aria-labelledby="introH">
+  <div class="in">
+    <canvas class="hero" id="hero" aria-hidden="true"></canvas>
+    <h1 id="introH">See the pipes under __NAME__</h1>
+    <p>Stand in a __NAME__ street, point your phone at the ground, and the pipes under it show up on the camera. It uses the same open data as __NAME__ 3D's __MENU__ menu.</p>
+    <div class="warn">
+      <p><strong>A guide only. Never dig from this.</strong></p>
+      <p>The pipes are placed using your phone's GPS and compass, which can be out by 5 m or more, and the records aren't surveyed. Before any digging, lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>
+    </div>
+    <p id="err" role="alert" hidden></p>
+    <p id="closed" hidden><strong>Not open yet.</strong> __NAME__'s pipes aren't open to everyone yet. <a href="../explore/">Back to __NAME__ 3D</a></p>
+    <button type="button" class="big" id="go">I understand, start the camera</button>
+    <button type="button" class="big alt" id="prev">Preview without the camera</button>
+    <p class="small">Your phone asks for the camera, your location and motion. The camera picture stays on your phone: nothing is recorded or sent.</p>
+  </div>
+</section>
+
+<section class="sheet" id="cal" aria-labelledby="calH" hidden>
+  <div class="in">
+    <div class="row"><h2 id="calH">Line it up</h2><button type="button" class="chip go" data-cal="done" style="margin-left:auto">Done</button></div>
+    <p class="small">Stand on a lid you can see and tap it below. Then turn and move the lines to match the real ones, or drag across the camera.</p>
+    <div id="calNear" role="group" aria-label="Lids near you"></div>
+    <div class="grid">
+      <button type="button" data-cal="left" aria-label="Turn the lines left">↺ Turn</button>
+      <button type="button" data-cal="far" aria-label="Move the lines further away">↑ Away</button>
+      <button type="button" data-cal="right" aria-label="Turn the lines right">Turn ↻</button>
+      <button type="button" data-cal="west" aria-label="Move the lines left">← Left</button>
+      <button type="button" data-cal="near" aria-label="Move the lines closer">↓ Closer</button>
+      <button type="button" data-cal="east" aria-label="Move the lines right">Right →</button>
+    </div>
+    <div class="row"><span class="small" id="calState" aria-live="polite"></span><button type="button" class="chip" data-cal="reset" style="margin-left:auto">Reset</button></div>
+  </div>
+</section>
+
+<section class="sheet" id="about" aria-labelledby="aboutH" hidden>
+  <div class="in">
+    <h2 id="aboutH">About See the pipes</h2>
+    <p>The pipes are drawn like paint on the ground, where the records say they run. Tap a colour at the top to show or hide it. The card at the bottom says what's under the +.</p>
+    <div class="warn"><p><strong>Never dig or design from this.</strong> GPS and compass can be out by metres, records can be wrong or missing, and depths are only what the records say. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry first. Not endorsed by the council or the utilities whose data it uses.</p></div>
+    <p><strong>Getting it to line up</strong></p>
+    <ul>
+      <li>Stand still in the open for a few seconds so the GPS settles.</li>
+      <li>If the lines swing about, wave the phone in a figure 8 to settle the compass, away from cars and metal.</li>
+      <li>Use Line it up: stand on a lid you can see, pick it, then turn the lines to match a second lid or grate.</li>
+    </ul>
+    <p><strong>Where the data comes from</strong></p>
+    <ul id="srcs"></ul>
+    <p class="small">Gas mains, street power lines and telecommunications aren't open data, so they aren't shown. <span id="verLine"></span></p>
+    <div class="two"><a class="chip" href="../explore/" style="justify-content:center">__NAME__ 3D</a><button type="button" class="go" id="aboutDone">Done</button></div>
+  </div>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+(() => {
+  // ---- settings ----
+  // the town, put in by build.py: its id ("moo" or "logan"), name, model's map settings (town.json or map.json meta), magnetic
+  // declination (degrees east, World Magnetic Model 2025 for late 2026: 11.1 in Moorooka, 11.2 in Logan) and where the preview starts
+  const TOWN = __TOWN__, META = TOWN.meta, LOGAN = TOWN.id === "logan";
+  const COMMIT = "__COMMIT__";          // the version, put in by build.py
+  const DATA = LOGAN ? "../../town3d/logan/" : "../../town3d/moorooka/";
+  const DECL = TOWN.decl;
+  const EYE = 1.4;                      // how high the phone is held over the ground, metres
+  const FOV_LONG = 64;                  // what the back camera sees across the picture's long side, degrees (a phone's main camera)
+  const R_LINES = 60, R_POINTS = 35, R_LABEL = 25, NEAR = 0.25, GRID = 40, MIN_PX = 1.4;
+  const $ = id => document.getElementById(id);
+  const cv = $("ov"), ctx = cv.getContext("2d"), video = $("cam");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI, wrap = d => ((d % 360) + 540) % 360 - 180;
+  const dist = d => d < 10 ? d.toFixed(1) + " m" : Math.round(d) + " m";
+  const metres = cm => (cm / 100).toFixed(2) + " m";
+
+  // Ash sees water and sewer (Urban Utilities' terms of use are still a placeholder), as in the What's here menu: the player name
+  // typed in Explore, or the news app's name
+  const isAsh = (() => { const re = /^ash(ley)?$/i; try { const p = (localStorage.getItem("an-player") || "").trim(); if (p) return re.test(p);
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/brief\.settings$/.test(k || "")) continue;
+      const n = (JSON.parse(localStorage.getItem(k) || "{}") || {}).name; if (n && re.test(String(n).trim())) return true; } } catch {} return false; })();
+
+  const toXZ = (lat, lon) => [(lon - META.origin[0]) * META.metresPerDegree[0], -(lat - META.origin[1]) * META.metresPerDegree[1]];
+  const fromXZ = (x, z) => [META.origin[1] - z / META.metresPerDegree[1], META.origin[0] + x / META.metresPerDegree[0]];
+  const inBox = (x, z, pad = 0) => Math.abs(x) <= META.size[0] / 2 + pad && Math.abs(z) <= META.size[1] / 2 + pad;
+  const compass = (dx, dz) => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(((deg(Math.atan2(dx, -dz)) + 360) % 360) / 45) % 8];
+
+  // ---- the ground: the 3D model's terrain, so pipes on a slope sit on the slope (height.png: (red << 8 | green) / scale - offset) ----
+  const terrain = { ok: false }; let terrainDone = false;
+  async function loadTerrain() {
+    try {
+      if (!("DecompressionStream" in window)) return;
+      const buf = new Uint8Array(await fetch(DATA + "height.png").then(r => { if (!r.ok) throw new Error("height " + r.status); return r.arrayBuffer(); }));
+      const dv = new DataView(buf.buffer); let p = 8, w = 0, h = 0, ct = 0, bits = 0; const idat = [];
+      while (p + 8 <= buf.length) { const len = dv.getUint32(p), type = String.fromCharCode(buf[p + 4], buf[p + 5], buf[p + 6], buf[p + 7]);
+        if (type === "IHDR") { w = dv.getUint32(p + 8); h = dv.getUint32(p + 12); bits = buf[p + 16]; ct = buf[p + 17]; if (buf[p + 20]) throw new Error("interlaced"); }
+        else if (type === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + len)); else if (type === "IEND") break;
+        p += 12 + len; }
+      if (bits !== 8 || (ct !== 2 && ct !== 6)) throw new Error("height.png format");
+      const raw = new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+      const bpp = ct === 2 ? 3 : 4, stride = w * bpp, out = new Uint8Array(h * stride);
+      for (let y = 0; y < h; y++) { const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, row = y * stride, up = row - stride;
+        for (let i = 0; i < stride; i++) { const x = raw[src + i], a = i >= bpp ? out[row + i - bpp] : 0, b = y ? out[up + i] : 0, c = i >= bpp && y ? out[up + i - bpp] : 0; let v;
+          if (f === 0) v = x; else if (f === 1) v = x + a; else if (f === 2) v = x + b; else if (f === 3) v = x + ((a + b) >> 1);
+          else if (f === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); } else throw new Error("filter");
+          out[row + i] = v & 255; } }
+      const Y = new Float32Array(w * h); for (let i = 0; i < w * h; i++) Y[i] = (out[i * bpp] << 8 | out[i * bpp + 1]) / META.heightScale - META.heightOffset;
+      Object.assign(terrain, { ok: true, w, h, Y, cx: META.size[0] / w, cz: META.size[1] / h });
+    } catch (e) { console.warn("See the pipes: no terrain, so the ground is taken as flat", e); }
+  }
+  // the model's own sampling: a value at each cell's middle, blended between the four round a spot
+  const groundAt = (x, z) => { if (!terrain.ok) return 0; const W = terrain.w, Y = terrain.Y;
+    let u = (x + META.size[0] / 2) / terrain.cx - 0.5, v = (z + META.size[1] / 2) / terrain.cz - 0.5;
+    u = u < 0 ? 0 : u > W - 1.001 ? W - 1.001 : u; v = v < 0 ? 0 : v > terrain.h - 1.001 ? terrain.h - 1.001 : v;
+    const i = u | 0, j = v | 0, fu = u - i, fv = v - j, k = j * W + i;
+    return (Y[k] * (1 - fu) + Y[k + 1] * fu) * (1 - fv) + (Y[k + W] * (1 - fu) + Y[k + W + 1] * fu) * fv; };
+
+  // ---- the data ----
+  // Moorooka: What's here's own files (town3d/moorooka/council/README.md says what each holds), all read at the start.
+  // Logan: the Services layers (town3d/logan/services/README.md), read a 1024 m tile at a time round where you are, Ash's only.
+  const LAYERS = (LOGAN ? [
+    { id: "storm", name: "Stormwater", colour: "#2fe07a", ash: true },
+    { id: "sewer", name: "Sewer", colour: "#ff4f4f", ash: true },
+    { id: "water", name: "Water", colour: "#3d8bff", ash: true },
+    { id: "power", name: "Power and gas", colour: "#ff9d1c", ash: true },
+  ] : [
+    { id: "storm", name: "Stormwater", colour: "#2fe07a", files: ["storm"] },
+    { id: "sewer", name: "Sewer", colour: "#ff4f4f", files: ["uu"], ash: true },
+    { id: "water", name: "Water", colour: "#3d8bff", files: ["uu"], ash: true },
+    { id: "power", name: "Power", colour: "#ff9d1c", files: ["power"] },
+  ]).filter(L => !L.ash || isAsh);
+  const C = { storm: "#2fe07a", stormConn: "#a8f5c6", culvert: "#19b85c", drain: "#4fd1c5", gully: "#d4ffe3", stormHole: "#2fe07a", outlet: "#1fa85a",
+    sewer: "#ff4f4f", rising: "#ff7fb0", sewerConn: "#ffb0b0", sewerHole: "#ffc2c2", water: "#3d8bff", recycled: "#a580ff", waterConn: "#a9c9ff",
+    hydrant: "#ffd23f", valve: "#3d8bff", power: "#ff9d1c", gas: "#ffd84a", place: "#ffffff" };
+  const on = new Set(LAYERS.map(L => L.id));
+  let index = null; const lines = [], points = [], cells = new Map(), loaded = new Set();
+  const cellKey = (i, j) => (i + 2048) * 4096 + (j + 2048);
+  const toCell = (it, i, j) => { const k = cellKey(i, j); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(it); };
+  // a line goes in each cell it passes through (walked along, so a power line tens of kilometres long takes only the cells it crosses)
+  const addLine = (L, p, colour, half, name, detail, rank) => { if (p.length < 4) return;
+    const it = { line: true, L, p, colour, half, name, detail: detail.filter(Boolean).join(" · "), rank, seen: 0 }, got = new Set();
+    for (let i = 0; i + 3 < p.length; i += 2) { const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.max(1, Math.ceil(len / (GRID / 2)));
+      for (let s = 0; s <= n; s++) { const ci = Math.floor((p[i] + (p[i + 2] - p[i]) * s / n) / GRID), cj = Math.floor((p[i + 1] + (p[i + 3] - p[i + 1]) * s / n) / GRID), k = cellKey(ci, cj);
+        if (!got.has(k)) { got.add(k); toCell(it, ci, cj); } } }
+    lines.push(it); };
+  const addPoint = (L, x, z, shape, colour, r, name, detail, rank = 1) => { const it = { line: false, L, x, z, shape, colour, r, name, detail: detail.filter(Boolean).join(" · "), rank, seen: 0 };
+    points.push(it); toCell(it, Math.floor(x / GRID), Math.floor(z / GRID)); };
+  const size = (dia, w, n) => w && dia ? `${n > 1 ? n + " x " : ""}${w} x ${dia} mm` : dia ? `${n > 1 ? n + " x " : ""}${dia} mm` : "";
+  const invert = (us, ds) => us != null && ds != null ? `invert ${metres(us)} to ${metres(ds)}` : us != null || ds != null ? `invert ${metres(us ?? ds)}` : "";
+  const prep = {
+    storm(d, U, line) { const K = d.kinds;
+      for (const r of d.pipes) { const [kind, dia, w, n, own, us, ds, depth, mat] = r, main = kind === 0;
+        addLine("storm", line(r[9]), main ? C.storm : C.stormConn, main ? Math.min(0.9, Math.max(0.16, (w || dia || 300) / 2000)) : 0.07, cap(K.pipe[kind]) + (size(dia, w, n) ? ", " + size(dia, w, n) : ""),
+          [cap(mat), own === 2 && "private", depth != null && `about ${metres(depth)} deep`, invert(us, ds)], main ? 3 : 1); }
+      for (const r of d.culverts) addLine("storm", line(r[4]), C.culvert, Math.min(1, Math.max(0.25, (r[2] || r[1] || 600) / 2000)), (r[0] ? "Box culvert" : "Culvert") + (size(r[1], r[2], r[3]) ? ", " + size(r[1], r[2], r[3]) : ""), [], 3);
+      for (const r of d.drains) addLine("storm", line(r[1]), C.drain, 0.45, cap(K.drain[r[0]]), ["on the surface"], 2);
+      for (let j = 0; j < d.gullies.length; j += 4) addPoint("storm", d.gullies[j] * U, d.gullies[j + 1] * U, "square", C.gully, 0.3, cap(K.gully[d.gullies[j + 2]] || "gully"), [d.gullies[j + 3] ? metres(d.gullies[j + 3]) + " deep" : ""], 2);
+      for (let j = 0; j < d.holes.length; j += 5) addPoint("storm", d.holes[j] * U, d.holes[j + 1] * U, "disc", C.stormHole, 0.35, "Stormwater manhole", [d.holes[j + 2] ? metres(d.holes[j + 2]) + " deep" : "", d.holes[j + 3] != null ? "invert " + metres(d.holes[j + 3]) : ""], 3);
+      for (let j = 0; j < d.ends.length; j += 3) addPoint("storm", d.ends[j] * U, d.ends[j + 1] * U, "tri", C.outlet, 0.4, d.ends[j + 2] ? "Stormwater pipe end cap" : "Stormwater outlet", [], 1);
+      for (const r of d.devices) addPoint("storm", r[0] * U, r[1] * U, "square", C.outlet, 0.6, "Stormwater treatment device", [r[2] !== "Other" ? r[2] : ""], 1); },
+    uu(d, U, line) { const M = d.materials, S = d.sewer, Wt = d.water;
+      for (const r of S.mains) addLine("sewer", line(r[6]), C.sewer, Math.min(0.6, Math.max(0.14, r[1] / 2000)), (r[0] === 1 ? "Trunk sewer" : "Sewer main") + (r[1] ? ", " + r[1] + " mm" : ""), [cap(M[r[2]]), r[5] === 1 && "private", invert(r[3], r[4])], 3);
+      for (const r of S.rising) addLine("sewer", line(r[2]), C.rising, Math.max(0.14, r[0] / 2000), "Sewer rising main" + (r[0] ? ", " + r[0] + " mm" : ""), [cap(M[r[1]]), "under pressure"], 3);
+      for (const f of S.conn) addLine("sewer", line(f), C.sewerConn, 0.05, "Sewer house connection", [], 1);
+      for (let j = 0; j < S.holes.length; j += 5) addPoint("sewer", S.holes[j] * U, S.holes[j + 1] * U, "disc", C.sewerHole, 0.35, S.holes[j + 4] ? "Sewer end" : "Sewer manhole", [S.holes[j + 2] ? metres(S.holes[j + 2]) + " deep" : "", S.holes[j + 3] != null ? "invert " + metres(S.holes[j + 3]) : ""], 3);
+      for (let j = 0; j < S.pumps.length; j += 2) addPoint("sewer", S.pumps[j] * U, S.pumps[j + 1] * U, "square", C.sewer, 1.2, "Sewer pump station", [], 2);
+      for (const r of Wt.mains) addLine("water", line(r[5]), r[1] ? C.recycled : C.water, Math.min(0.6, Math.max(0.12, r[2] / 2000)), (r[1] ? "Recycled water main" : r[0] === 1 ? "Trunk water main" : "Water main") + (r[2] ? ", " + r[2] + " mm" : ""), [cap(M[r[3]]), r[4] === 1 && "private"], 3);
+      for (const f of Wt.conn) addLine("water", line(f), C.waterConn, 0.05, "Water house connection", [], 1);
+      for (let j = 0; j < Wt.hydrants.length; j += 3) addPoint("water", Wt.hydrants[j] * U, Wt.hydrants[j + 1] * U, "disc", C.hydrant, 0.25, Wt.hydrants[j + 2] ? "Pillar hydrant" : "Fire hydrant", [Wt.hydrants[j + 2] ? "" : "in the ground"], 3);
+      for (let j = 0; j < Wt.valves.length; j += 3) addPoint("water", Wt.valves[j] * U, Wt.valves[j + 1] * U, "diamond", C.valve, 0.2, "Water valve", [Wt.valves[j + 2] ? Wt.valves[j + 2] + " mm" : ""], 2);
+      for (const r of Wt.places) addPoint("water", r[0] * U, r[1] * U, "square", C.place, 1.5, r[2], [], 2); },
+    power(d, U, line) { for (const f of d.lines) addLine("power", line(f), C.power, 0.3, "High voltage power line", ["City Plan corridor"], 2); },
+  };
+  async function loadData() {
+    if (LOGAN) return loganStart();
+    index = await fetch(DATA + "council/index.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index " + r.status); return r.json(); });
+    const U = 1 / index.scale, line = flat => { const p = new Float64Array(flat.length); let x = 0, z = 0; for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; p[i] = x * U; p[i + 1] = z * U; } return p; };
+    const files = [...new Set(LAYERS.flatMap(L => L.files))];
+    await Promise.all(files.map(f => fetch(DATA + `council/${f}.json?v=${index.built}`).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); })
+      .then(d => { prep[f](d, U, line); loaded.add(f); })));
+    aboutSources();
+  }
+
+  // Logan: index.json says which tiles there are and what each layer's fields and words are. A line's row is its fields, then its
+  // points in decimetres from the tile's corner (the first, then steps); a point layer is one flat list of x, z and its fields.
+  const THEME_OF = { w: "water", s: "sewer", d: "storm" };
+  const LG = { tiles: new Map(), has: {}, fails: 0 };
+  const MATERIAL = { DI: "ductile iron", AC: "asbestos cement", MS: "mild steel", VC: "vitrified clay", RCP: "reinforced concrete", RCBC: "reinforced concrete box",
+    FRC: "fibre reinforced concrete", GRP: "glass reinforced plastic", "Ductile Iron": "ductile iron", "Polyvinyl Chloride Modified": "PVC-M" };  // (as services.mjs says them)
+  const low = t => String(t || "").replace(/\b[A-Z][a-z]+\b/g, w => w.toLowerCase());
+  async function loganStart() {
+    index = await fetch(DATA + "services/index.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index " + r.status); return r.json(); });
+    for (const t of ["w", "s", "d"]) LG.has[t] = new Set(index.tiles[t] || []);
+    aboutSources();
+    if (!LAYERS.length) return;
+    const U = 1 / index.scale, line = flat => { const p = new Float64Array(flat.length); let x = 0, z = 0; for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; p[i] = x * U; p[i + 1] = z * U; } return p; };
+    const [en, fa] = await Promise.all([fetch(DATA + `services/energy.json?v=${index.built}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(DATA + `services/facilities.json?v=${index.built}`).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    if (en) { for (const q of en.lines || []) addLine("power", line(q.p), C.power, 0.3, `${q.c === "Underground" ? "Underground" : "Overhead"} power line, ${q.kv} kV`, [q.n, q.s && q.s !== "Operational" ? low(q.s) : ""], 2);
+      for (const q of en.pipes || []) addLine("power", line(q.p), C.gas, 0.3, `${q.what || "Petroleum"} pipeline`, [q.n, q.id, q.own, "licence " + low(q.s)], 3);
+      for (const q of en.subs || []) addPoint("power", q.x, q.z, "square", C.power, 3, `${q.n} substation`, [q.kv ? q.kv + " kV" : ""], 1);
+      for (const q of en.plants || []) addPoint("power", q.x, q.z, "square", C.power, 3, `${q.n} power station`, [q.fuel, q.mw ? q.mw + " MW" : ""], 1); }
+    if (fa) for (const q of fa.fac || []) { const L = { wr: "water", wf: "water", sf: "sewer", dg: "storm", dw: "storm" }[q.k]; if (!L) continue;
+      addPoint(L, q.x, q.z, "square", C[L], 1.5, q.n || { wr: "Reservoir", wf: "Water pump station", sf: "Sewer pump station", dg: "Gross pollutant trap", dw: "Stormwater treatment" }[q.k], q.d || [], 1); }
+    loaded.add("services");
+  }
+  // the tiles round a spot, for the layers that are on (called each frame: it only asks for what it hasn't got)
+  function loganNeed(x, z) {
+    if (!LOGAN || !index || !LG.has.w || !terrainDone) return; const T = index.tile, R = R_LINES + 30;
+    for (const t of ["w", "s", "d"]) { if (!on.has(THEME_OF[t])) continue;
+      for (let tx = Math.floor((x - R) / T); tx <= Math.floor((x + R) / T); tx++) for (let tz = Math.floor((z - R) / T); tz <= Math.floor((z + R) / T); tz++) {
+        const at = tx + "_" + tz, key = t + "/" + at; if (!LG.has[t].has(at) || LG.tiles.has(key)) continue; LG.tiles.set(key, "loading");
+        fetch(DATA + `services/${key}.json?v=${index.built}`).then(r => { if (!r.ok) throw new Error(key + " " + r.status); return r.json(); })
+          .then(d => { loganTile(t, tx, tz, d); LG.tiles.set(key, "done"); cardAt = 0; cardLast = ""; },
+            () => { LG.tiles.delete(key); if (++LG.fails === 3) toast("Some of the pipes couldn't load. Check your connection.", 5000); }); } }
+  }
+  function loganTile(t, tx, tz, d) {
+    const U = 1 / index.scale, ox = tx * index.tile, oz = tz * index.tile, L = THEME_OF[t];
+    const line = flat => { const p = new Float64Array(flat.length); let x = flat[0], z = flat[1]; p[0] = ox + x * U; p[1] = oz + z * U; for (let i = 2; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; p[i] = ox + x * U; p[i + 1] = oz + z * U; } return p; };
+    for (const [id, rows] of Object.entries(d)) { const lay = index.layers[id]; if (!lay) continue; const F = lay.fields;
+      const word = (vals, f) => { const i = F.indexOf(f); if (i < 0) return null; const v = vals[i]; return lay.look?.[f] ? (lay.look[f][v] || "") : v; };
+      const mat = v => { const m = word(v, "mat"); return m ? MATERIAL[m] || m : ""; }, laid = v => word(v, "year") ? "laid " + word(v, "year") : "";
+      const whose = v => { const o = word(v, "own"); return o && o !== "Logan City Council" ? (o === "Private" ? "private" : o) : ""; };
+      // a level is only given where it could be one: within reach of the model's ground there (a few records hold something else)
+      const level = (cm, x, z) => { if (cm == null || cm === "") return null; const g = groundAt(x, z); return cm / 100 < g + 4 && cm / 100 > g - 40 ? cm : null; };
+      if (lay.kind === "line") for (const r of rows) { const v = r.slice(0, -1), p = line(r[r.length - 1]), dia = word(v, "dia") || 0, use = word(v, "use") || "";
+        if (id === "wp") addLine(L, p, C.water, Math.min(0.6, Math.max(0.12, dia / 2000)), (use === "Trunk" ? "Trunk water main" : "Water main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), use && !/^(Reticulation|Trunk)$/.test(use) ? low(use) : "", laid(v), whose(v)], 3);
+        else if (id === "sg") { const us = level(word(v, "us"), p[0], p[1]), ds = level(word(v, "ds"), p[p.length - 2], p[p.length - 1]);
+          addLine(L, p, C.sewer, Math.min(0.6, Math.max(0.14, dia / 2000)), (use === "Trunk" ? "Trunk sewer" : "Sewer main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), laid(v), invert(us, ds), whose(v)], 3); }
+        else if (id === "sr") addLine(L, p, C.rising, Math.max(0.14, dia / 2000), (use === "Scour" ? "Sewer scour line" : "Sewer rising main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), "under pressure", laid(v), whose(v)], 3);
+        else if (id === "dp") { const w = word(v, "w"), h = word(v, "h"), n = word(v, "cells"), sz = dia ? `${dia} mm` : w && h ? `${n > 1 ? n + " x " : ""}${w} x ${h} mm` : "";
+          addLine(L, p, C.storm, Math.min(1, Math.max(0.16, (dia || w || 300) / 2000)), (/culvert/i.test(use) ? "Stormwater culvert" : "Stormwater pipe") + (sz ? ", " + sz : ""), [cap(mat(v)), laid(v), whose(v)], 3); }
+        else if (id === "ds") addLine(L, p, C.drain, Math.min(2, Math.max(0.4, (word(v, "w") || 0) / 2000)), cap(low(use || "Open drain")), [mat(v) ? (/ed$/.test(mat(v)) ? low(mat(v)) : low(mat(v)) + " lined") : "", "on the surface", whose(v)], 2); }
+      else { const st = 2 + F.length;
+        for (let j = 0; j + st <= rows.length; j += st) { const x = ox + rows[j] * U, z = oz + rows[j + 1] * U, v = rows.slice(j + 2, j + st), use = word(v, "use") || "";
+          if (id === "wh") addPoint(L, x, z, "disc", C.hydrant, 0.25, use || "Hydrant", [word(v, "dia") ? word(v, "dia") + " mm" : ""], 3);
+          else if (id === "wv") { const ty = word(v, "type") || ""; addPoint(L, x, z, "diamond", C.valve, 0.2, cap(/valve/i.test(ty) ? low(ty) : ty ? low(ty) + " valve" : "water valve"), [use && use !== "Other" ? low(use) : "", word(v, "dia") ? word(v, "dia") + " mm" : ""], 2); }
+          else if (id === "sm") { const inv = level(word(v, "inv"), x, z); addPoint(L, x, z, "disc", C.sewerHole, 0.35, cap("sewer " + low(use || "maintenance hole")), [inv != null ? "invert " + metres(inv) : ""], 3); }
+          else if (id === "di") { const inl = word(v, "inlet") || ""; addPoint(L, x, z, "square", C.gully, 0.3, cap("stormwater " + low(use || "pit")), [inl ? low(inl.replace(/^(OTHER|IPWEA) - /, "")) : "", word(v, "depth") ? metres(word(v, "depth")) + " deep" : "", whose(v)], 3); }
+          else if (id === "dh") addPoint(L, x, z, "tri", C.outlet, 0.4, "Stormwater headwall", [whose(v)], 1); } } }
+    loaded.add("tiles");
+  }
+
+  // ---- where you are, and which way the phone faces ----
+  const gps = { est: null, v: 0, acc: 0, t: 0, raw: null, far: 0 };
+  const ori = { a: null, b: 0, g: 0, ox: 1, oy: 0, off: 0, abs: false, acc: -1, t: 0, n: 0 };
+  let cal = { x: 0, z: 0, yaw: 0 };
+  try { const c = JSON.parse(sessionStorage.getItem("ar-cal") || "null"); if (c && isFinite(c.x) && isFinite(c.z) && isFinite(c.yaw)) cal = c; } catch {}
+  const saveCal = () => { try { sessionStorage.setItem("ar-cal", JSON.stringify(cal)); } catch {} };
+  // the view: the camera's place (model metres: x east, z south, y up) and its directions as east, north, up
+  const cam = { x: 0, y: 0, z: 0, r: [1, 0, 0], u: [0, 0, 1], f: [0, 1, 0], fl: 500, w: 1, h: 1, ready: false };
+  // Preview: where it starts (Explore passes where you were: #x=…&z=…&h=…, h the compass heading), dragged to look round
+  const pv = { x: TOWN.start[0], z: TOWN.start[1], h: TOWN.start[2], p: -28 };
+  { const q = new URLSearchParams(location.hash.slice(1)); const x = +q.get("x"), z = +q.get("z"), h = +q.get("h");
+    if (q.has("x") && q.has("z") && isFinite(x) && isFinite(z) && inBox(x, z)) { pv.x = x; pv.z = z; } if (q.has("h") && isFinite(h)) pv.h = (h % 360 + 360) % 360;
+    const tilt = +q.get("p"); if (q.has("p") && isFinite(tilt)) pv.p = Math.max(-89, Math.min(25, tilt)); }
+  let mode = "intro", stream = null, watchId = null, startAt = 0, noMotionTimer = 0;
+
+  function onFix(p) {
+    const [x, z] = toXZ(p.coords.latitude, p.coords.longitude), acc = Math.max(1, p.coords.accuracy || 50), t = performance.now();
+    gps.acc = acc; gps.raw = [x, z];
+    if (!inBox(x, z, 250)) { if (acc < 500 && mode === "ar") { gps.far = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - META.size[0] / 2), Math.max(0, Math.abs(z) - META.size[1] / 2)) / 1000);
+      toPreview(`You're about ${gps.far < 10 ? gps.far.toFixed(1) : Math.round(gps.far)} km outside ${TOWN.name}, and the pipes only cover ${TOWN.area}. Here's a preview instead.`); } return; }
+    // a small Kalman filter each way: trust a fix by how accurate it says it is, and allow for walking (1.6 m/s) since the last one
+    if (!gps.est || acc * acc < gps.v * 0.2 && t - gps.t > 15000) { gps.est = [x, z]; gps.v = acc * acc; }
+    else { const dt = Math.min(30, (t - gps.t) / 1000); gps.v += (1.6 * dt) ** 2; const K = gps.v / (gps.v + acc * acc); gps.est[0] += K * (x - gps.est[0]); gps.est[1] += K * (z - gps.est[1]); gps.v *= 1 - K; }
+    gps.t = t;
+  }
+  function onGpsErr(e) {
+    if (mode !== "ar") return;
+    if (e.code === 1) toPreview("Location is turned off for this page, so the pipes can't be placed. Allow location for this site in your phone's settings, or look round the preview.");
+    else banner("Waiting for GPS. Stand still in the open.");
+  }
+  function onOri(e) {
+    if (e.alpha == null && e.beta == null) return;
+    ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = performance.now(); ori.n++;
+    const a = e.alpha || 0;
+    if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) {
+      // iPhone: alpha starts wherever the phone pointed, and webkitCompassHeading says which way the camera faces from magnetic north
+      // (the top of the phone when it's lying flat). Keep the gap between what the gyro makes of that and what the compass says,
+      // smoothed, so the view turns as smoothly as the gyro but points where the compass says
+      const sa = Math.sin(rad(a)), ca = Math.cos(rad(a)), sb = Math.sin(rad(ori.b)), sg = Math.sin(rad(ori.g)), cg = Math.cos(rad(ori.g));
+      const vx = -ca * sg - sa * sb * cg, vy = -sa * sg + ca * sb * cg;  // the camera's direction, flattened (east, north)
+      const hg = Math.hypot(vx, vy) > 0.5 ? deg(Math.atan2(vx, vy)) : -a;
+      const d = rad(wrap(hg - e.webkitCompassHeading));
+      if (!ori.abs) { ori.ox = Math.cos(d); ori.oy = Math.sin(d); } else { ori.ox = ori.ox * 0.97 + Math.cos(d) * 0.03; ori.oy = ori.oy * 0.97 + Math.sin(d) * 0.03; }
+      ori.off = deg(Math.atan2(ori.oy, ori.ox)); ori.abs = true; ori.acc = e.webkitCompassAccuracy ?? -1;
+    } else if (e.absolute || e.type === "deviceorientationabsolute") { ori.off = 0; ori.abs = true; }
+    ori.a = a;
+  }
+
+  // ---- the camera's directions ----
+  function basisFromPhone() {
+    // the W3C device orientation: R = Rz(alpha) Rx(beta) Ry(gamma) takes the phone's axes (x right, y up the screen, z out of it) to
+    // east, north, up. Magnetic north to true north: the heading grows by the declination, so alpha shrinks by it. Then Line it up's turn.
+    const al = rad(ori.a + ori.off - DECL - cal.yaw), be = rad(ori.b), ga = rad(ori.g);
+    const ca = Math.cos(al), sa = Math.sin(al), cb = Math.cos(be), sb = Math.sin(be), cg = Math.cos(ga), sg = Math.sin(ga);
+    const M = [[cg, 0, sg], [sb * sg, cb, -sb * cg], [-cb * sg, sb, cb * cg]];
+    const col = j => [ca * M[0][j] - sa * M[1][j], sa * M[0][j] + ca * M[1][j], M[2][j]];
+    const X = col(0), Y = col(1), Z = col(2);
+    // the screen turned sideways: its right and up are the phone's turned back by the screen's angle
+    const th = rad((screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : +window.orientation || 0)), ct = Math.cos(th), st = Math.sin(th);
+    cam.r = [ct * X[0] - st * Y[0], ct * X[1] - st * Y[1], ct * X[2] - st * Y[2]];
+    cam.u = [st * X[0] + ct * Y[0], st * X[1] + ct * Y[1], st * X[2] + ct * Y[2]];
+    cam.f = [-Z[0], -Z[1], -Z[2]];
+  }
+  function basisFromPreview() {
+    const h = rad(pv.h + cal.yaw), p = rad(pv.p), ch = Math.cos(h), sh = Math.sin(h), cp = Math.cos(p), sp = Math.sin(p);
+    cam.f = [sh * cp, ch * cp, sp]; cam.r = [ch, -sh, 0]; cam.u = [-sh * sp, -ch * sp, cp];
+  }
+  const heading = () => (deg(Math.atan2(cam.f[0], cam.f[1])) + 360) % 360;
+
+  // ---- drawing ----
+  let dpr = 1, frameNo = 0, lastT = 0, disp = null;
+  const resize = () => { dpr = Math.min(2, window.devicePixelRatio || 1); const w = innerWidth, h = innerHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } cam.w = w; cam.h = h; };
+  // the focal length in screen pixels: the camera's view across the picture's long side, scaled as the picture is to cover the screen
+  const focal = () => { const vw = video.videoWidth, vh = video.videoHeight, t = Math.tan(rad(FOV_LONG / 2));
+    if (mode === "ar" && vw && vh) { const s = Math.max(cam.w / vw, cam.h / vh); return Math.max(vw, vh) / 2 / t * s; }
+    return Math.max(cam.w, cam.h) / 2 / t; };
+  const T = [0, 0, 0];
+  const toCam = (x, y, z) => { const e = x - cam.x, n = cam.z - z, u = y - cam.y; T[0] = e * cam.r[0] + n * cam.r[1] + u * cam.r[2]; T[1] = e * cam.u[0] + n * cam.u[1] + u * cam.u[2]; T[2] = e * cam.f[0] + n * cam.f[1] + u * cam.f[2]; return T; };
+  const clipNear = P => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ai = a[2] >= NEAR, bi = b[2] >= NEAR; if (ai) out.push(a);
+    if (ai !== bi) { const t = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]); } } return out; };
+  const project = P => { const s = new Array(P.length * 2), cx = cam.w / 2, cy = cam.h / 2; for (let i = 0; i < P.length; i++) { s[i * 2] = cx + cam.fl * P[i][0] / P[i][2]; s[i * 2 + 1] = cy - cam.fl * P[i][1] / P[i][2]; } return s; };
+  // a flat shape on the ground (corners as x, z), lifted a little so it sits on the surface, into a polygon on the screen
+  const groundPoly = (XZ, lift) => { const P = []; let behind = 0; for (let i = 0; i < XZ.length; i += 2) { const c = toCam(XZ[i], groundAt(XZ[i], XZ[i + 1]) + lift, XZ[i + 1]); if (c[2] < NEAR) behind++; P.push([c[0], c[1], c[2]]); }
+    if (behind === P.length) return null; const Q = behind ? clipNear(P) : P; if (Q.length < 3) return null;
+    // off the screen to one side altogether
+    let L = 0, Rr = 0, Up = 0, Dn = 0; const kx = cam.w / 2 / cam.fl + 0.05, ky = cam.h / 2 / cam.fl + 0.05;
+    for (const q of Q) { if (q[0] < -kx * q[2]) L++; if (q[0] > kx * q[2]) Rr++; if (q[1] > ky * q[2]) Up++; if (q[1] < -ky * q[2]) Dn++; }
+    if (L === Q.length || Rr === Q.length || Up === Q.length || Dn === Q.length) return null; return project(Q); };
+  const alpha = d => d < R_LINES * 0.55 ? 1 : Math.max(0, (R_LINES - d) / (R_LINES * 0.45));
+  const near = (x, z, R, fn) => { const st = ++frameNo; for (let i = Math.floor((x - R) / GRID); i <= Math.floor((x + R) / GRID); i++) for (let j = Math.floor((z - R) / GRID); j <= Math.floor((z + R) / GRID); j++) {
+    const c = cells.get(cellKey(i, j)); if (c) for (const it of c) { if (it.seen === st || !on.has(it.L)) continue; it.seen = st; fn(it); } } };
+  // how far a spot is from a line, and the closest point on it
+  const onLine = (p, x, z) => { let best = Infinity, bx = 0, bz = 0; for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1;
+    const k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2)), qx = p[i] + ux * k, qz = p[i + 1] + uz * k, d = Math.hypot(x - qx, z - qz); if (d < best) { best = d; bx = qx; bz = qz; } } return [best, bx, bz]; };
+
+  function draw() {
+    resize(); const W = cam.w, H = cam.h; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    cam.fl = focal();
+    if (mode === "preview") drawPreviewGround();
+    const list = [], gx = cam.x, gz = cam.z;
+    near(gx, gz, R_LINES, it => {
+      if (it.line) { const p = it.p;
+        for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.01) continue;
+          // the segment's nearest point to you, to skip what's out of reach
+          const k = Math.max(0, Math.min(1, ((gx - ax) * (bx - ax) + (gz - az) * (bz - az)) / (len * len))); if (Math.hypot(gx - ax - (bx - ax) * k, gz - az - (bz - az) * k) > R_LINES) continue;
+          const n = Math.max(1, Math.ceil(len / 3)), nx = -(bz - az) / len, nz = (bx - ax) / len;
+          for (let s = 0; s < n; s++) { const x0 = ax + (bx - ax) * s / n, z0 = az + (bz - az) * s / n, x1 = ax + (bx - ax) * (s + 1) / n, z1 = az + (bz - az) * (s + 1) / n;
+            const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, d = Math.hypot(mx - gx, mz - gz); if (d > R_LINES) continue;
+            const hw = Math.max(it.half, MIN_PX * Math.hypot(d, EYE) / cam.fl);
+            const pts = groundPoly([x0 + nx * hw, z0 + nz * hw, x1 + nx * hw, z1 + nz * hw, x1 - nx * hw, z1 - nz * hw, x0 - nx * hw, z0 - nz * hw], 0.03 + it.rank * 0.004);
+            if (pts) list.push({ d, pts, c: it.colour, a: alpha(d), rank: it.rank, edge: false }); } } }
+      else { const d = Math.hypot(it.x - gx, it.z - gz); if (d > R_POINTS) return;
+        const r = Math.max(it.r, MIN_PX * 2.5 * Math.hypot(d, EYE) / cam.fl), XZ = [];
+        if (it.shape === "disc") for (let k = 0; k < 14; k++) XZ.push(it.x + Math.cos(k / 14 * 2 * Math.PI) * r, it.z + Math.sin(k / 14 * 2 * Math.PI) * r);
+        else if (it.shape === "square") XZ.push(it.x - r, it.z - r, it.x + r, it.z - r, it.x + r, it.z + r, it.x - r, it.z + r);
+        else if (it.shape === "diamond") XZ.push(it.x, it.z - r * 1.3, it.x + r * 1.3, it.z, it.x, it.z + r * 1.3, it.x - r * 1.3, it.z);
+        else XZ.push(it.x, it.z - r * 1.2, it.x + r * 1.1, it.z + r * 0.8, it.x - r * 1.1, it.z + r * 0.8);
+        const pts = groundPoly(XZ, 0.06); if (pts) list.push({ d: d - 0.5, pts, c: it.colour, a: Math.min(1, (R_POINTS - d) / 8), rank: 9, edge: true }); } });
+    // everything lies on the ground, so nothing hides anything: lids and pits go on top, then mains over connections, far before near
+    list.sort((a, b) => a.rank - b.rank || b.d - a.d);
+    ctx.lineJoin = "round";
+    for (const q of list) { const s = q.pts; ctx.beginPath(); ctx.moveTo(s[0], s[1]); for (let i = 2; i < s.length; i += 2) ctx.lineTo(s[i], s[i + 1]); ctx.closePath();
+      ctx.globalAlpha = q.a * 0.92; ctx.fillStyle = q.c; ctx.fill(); ctx.lineWidth = q.edge ? 2 : 1; ctx.strokeStyle = q.edge ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.55)"; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    drawLabels();
+  }
+
+  // the floor of the preview: a sky, the ground, and a 5 m grid round you so the lines have something to sit on
+  function drawPreviewGround() {
+    const W = cam.w, H = cam.h, g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1d2740"); g.addColorStop(1, "#0d0f17"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const far = [[cam.r[0] * -3000 + cam.f[0] * 6000, cam.r[1] * -3000 + cam.f[1] * 6000], [cam.r[0] * 3000 + cam.f[0] * 6000, cam.r[1] * 3000 + cam.f[1] * 6000]];
+    const hz = far.map(([e, n]) => { const c = toCam(cam.x + e, cam.y - EYE, cam.z - n); return c[2] > 0 ? [W / 2 + cam.fl * c[0] / c[2], H / 2 - cam.fl * c[1] / c[2]] : null; });
+    ctx.fillStyle = "#1a1c16"; ctx.beginPath();
+    if (hz[0] && hz[1]) { const k = (hz[1][1] - hz[0][1]) / (hz[1][0] - hz[0][0] || 1e-6), y0 = hz[0][1] - k * hz[0][0], y1 = y0 + k * W; ctx.moveTo(0, y0); ctx.lineTo(W, y1); ctx.lineTo(W, H + 10); ctx.lineTo(0, H + 10); }
+    else if (cam.f[2] < 0) ctx.rect(0, 0, W, H); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 1; const R = 60, s0x = Math.round(cam.x / 5) * 5, s0z = Math.round(cam.z / 5) * 5;
+    for (let k = -R; k <= R; k += 5) for (const [ax, az, bx, bz] of [[s0x + k, s0z - R, s0x + k, s0z + R], [s0x - R, s0z + k, s0x + R, s0z + k]]) {
+      ctx.beginPath(); let pen = false; for (let t = 0; t <= 24; t++) { const x = ax + (bx - ax) * t / 24, z = az + (bz - az) * t / 24, c = toCam(x, groundAt(x, z) + 0.01, z);
+        if (c[2] < NEAR || Math.hypot(x - cam.x, z - cam.z) > R) { pen = false; continue; } const sx = W / 2 + cam.fl * c[0] / c[2], sy = H / 2 - cam.fl * c[1] / c[2]; if (pen) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy); pen = true; }
+      ctx.stroke(); }
+  }
+
+  // names on the nearest few pipes, where they cross the view
+  function drawLabels() {
+    const cands = [], W = cam.w, H = cam.h, gx = cam.x, gz = cam.z;
+    near(gx, gz, R_LABEL, it => { if (!it.line || it.rank < 2) return; let best = null; const p = it.p;
+      for (let i = 0; i + 3 < p.length; i += 2) { const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.max(1, Math.ceil(len / 2));
+        for (let s = 0; s <= n; s++) { const x = p[i] + (p[i + 2] - p[i]) * s / n, z = p[i + 1] + (p[i + 3] - p[i + 1]) * s / n, d = Math.hypot(x - gx, z - gz); if (d > R_LABEL || (best && d >= best.d)) continue;
+          const c = toCam(x, groundAt(x, z) + 0.05, z); if (c[2] < 1) continue; const sx = W / 2 + cam.fl * c[0] / c[2], sy = H / 2 - cam.fl * c[1] / c[2];
+          if (sx < 50 || sx > W - 50 || sy < H * 0.2 || sy > H * 0.72) continue; best = { d, sx, sy }; } }
+      if (best) cands.push({ ...best, it }); });
+    cands.sort((a, b) => a.d - b.d); const boxes = []; let n = 0;
+    ctx.font = "600 13px system-ui, -apple-system, sans-serif"; ctx.textBaseline = "middle";
+    for (const c of cands) { if (n >= 4) break; const text = c.it.name, w = ctx.measureText(text).width + 22, h = 26, x = Math.min(W - w - 6, Math.max(6, c.sx - w / 2)), y = c.sy - 34;
+      if (boxes.some(b => x < b[0] + b[2] + 4 && x + w + 4 > b[0] && y < b[1] + b[3] + 4 && y + h + 4 > b[1])) continue; boxes.push([x, y, w, h]); n++;
+      ctx.globalAlpha = 0.92; ctx.fillStyle = "rgba(14,13,22,0.88)"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 8); else ctx.rect(x, y, w, h); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(c.sx, y + h); ctx.lineTo(c.sx, c.sy); ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = c.it.colour; ctx.beginPath(); ctx.arc(x + 10, y + h / 2, 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillText(text, x + 18, y + h / 2 + 0.5); }
+  }
+
+  // ---- what's at the + ----
+  let cardAt = 0, cardLast = "";
+  function aimAt() {
+    const f = cam.f; if (f[2] > -0.04) return null;
+    let t = EYE / -f[2]; for (let k = 0; k < 4; k++) { const x = cam.x + f[0] * t, z = cam.z - f[1] * t; t = Math.min(120, Math.max(0.3, (cam.y - groundAt(x, z)) / -f[2])); }
+    return { x: cam.x + f[0] * t, z: cam.z - f[1] * t, t: t * Math.hypot(f[0], f[1]) };
+  }
+  function card(now) {
+    if (now - cardAt < 200) return; cardAt = now; let html;
+    const hit = aimAt();
+    if (!loaded.size) html = `<div class="t"><span>Loading the pipes…</span></div>`;
+    else if (!hit) html = `<div class="t"><span>Point the camera at the ground</span></div><div class="d">The pipes are drawn where they run under it.</div>`;
+    else { let best = null; const R = Math.max(2.5, hit.t * 0.12);
+      near(hit.x, hit.z, R + 1, it => { const d = it.line ? onLine(it.p, hit.x, hit.z)[0] : Math.hypot(it.x - hit.x, it.z - hit.z) - (it.line ? 0 : 0.6);
+        if (d <= R && (!best || d - it.rank * 0.15 < best.d - best.it.rank * 0.15)) best = { d, it }; });
+      if (best) { const it = best.it, you = it.line ? onLine(it.p, cam.x, cam.z)[0] : Math.hypot(it.x - cam.x, it.z - cam.z);
+        html = `<div class="t"><i style="background:${it.colour}"></i><span>${esc(it.name)}</span><b>${you < 0.5 ? "under you" : esc(dist(you)) + " from you"}</b></div>` + (it.detail ? `<div class="d">${esc(it.detail)}</div>` : ""); }
+      else { let nb = null; near(cam.x, cam.z, 30, it => { if (it.rank < 2) return; const d = it.line ? onLine(it.p, cam.x, cam.z) : [Math.hypot(it.x - cam.x, it.z - cam.z), it.x, it.z]; if (d[0] <= 30 && (!nb || d[0] < nb.d[0])) nb = { d, it }; });
+        html = `<div class="t"><span>Nothing recorded at the +</span><b>${esc(dist(hit.t))} away</b></div>`
+          + (nb ? `<div class="d">Nearest: ${esc(nb.it.name.toLowerCase())} (${nb.d[0] > 1 ? esc(dist(nb.d[0])) + " " + esc(compass(nb.d[1] - cam.x, nb.d[2] - cam.z)) : "under you"})</div>` : `<div class="d">No pipes recorded within 30 m of you.</div>`); } }
+    html += `<div class="n">A guide only. Never dig from this: <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig</a>.${isAsh ? ` <span class="v">${esc(COMMIT)}</span>` : ""}</div>`;
+    if (html !== cardLast) { cardLast = html; $("card").innerHTML = html; }
+  }
+
+  // ---- the status chip and banners ----
+  let bannerMsg = "", bannerUntil = 0;
+  const banner = (msg, ms = 0, info = false) => { bannerMsg = msg; bannerUntil = ms ? performance.now() + ms : 0; const b = $("banner"); b.textContent = msg; b.hidden = !msg; b.classList.toggle("info", info); };
+  let statusLast = "";
+  function status(now) {
+    let txt, col;
+    if (mode === "preview") { txt = "Preview"; col = "var(--dim)"; }
+    else if (!gps.est) { txt = "Finding you…"; col = "var(--warn)"; }
+    else { txt = `GPS ±${Math.round(gps.acc)} m`; col = gps.acc <= 5 ? "var(--ok)" : gps.acc <= 10 ? "var(--warn)" : "var(--bad)";
+      if (ori.acc > 25) txt += " · compass ±" + Math.round(ori.acc) + "°"; else if (!ori.abs && ori.n) txt += " · no compass"; }
+    const key = txt + col; if (key !== statusLast) { statusLast = key; $("status").lastElementChild.textContent = txt; $("status").firstElementChild.style.background = col; }
+    if (mode !== "ar") return;
+    if (bannerUntil && now > bannerUntil) banner("");
+    if (bannerUntil) return;
+    // Ash's rule from the market app: when the GPS is out by more than 10 m, ask the person to stand still in the open
+    const want = !gps.est ? (now - startAt > 4000 ? "Please stand still in the open for GPS to connect." : "")
+      : gps.acc > 10 ? "Please stand still in the open for GPS to connect." : ori.acc > 30 ? "The compass is unsure. Wave your phone in a figure 8, away from cars and metal." : "";
+    if (want !== bannerMsg) banner(want);
+  }
+
+  // ---- the loop ----
+  let raf = 0;
+  function loop(now) {
+    raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now;
+    if (mode === "ar") {
+      if (ori.a == null) return;
+      basisFromPhone();
+      if (gps.est) { const tx = gps.est[0] + cal.x, tz = gps.est[1] + cal.z;
+        if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * 4); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
+      if (!disp) { resize(); ctx.clearRect(0, 0, cv.width, cv.height); status(now); return; }
+      cam.x = disp[0]; cam.z = disp[1];
+    } else if (mode === "preview") { basisFromPreview(); cam.x = pv.x + cal.x; cam.z = pv.z + cal.z; }
+    else return;
+    cam.y = groundAt(cam.x, cam.z) + EYE;
+    loganNeed(cam.x, cam.z); draw(); card(now); status(now);
+  }
+
+  // ---- starting ----
+  function showApp() { $("intro").hidden = true; for (const id of ["top", "foot", "aim"]) $(id).hidden = false; renderLayers(); }
+  function stopCamera() { if (stream) for (const t of stream.getTracks()) t.stop(); stream = null; video.srcObject = null; video.hidden = true; }
+  function toPreview(why) {
+    mode = "preview"; stopCamera(); if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } clearTimeout(noMotionTimer);
+    if (gps.est && inBox(gps.est[0], gps.est[1])) { pv.x = gps.est[0]; pv.z = gps.est[1]; }
+    showApp(); banner(why || "Preview: drag to look round. On a computer, the arrow keys walk.", why ? 0 : 6000, !why); cardLast = "";
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  async function startAR() {
+    const err = $("err"); err.hidden = true; $("go").disabled = true;
+    // motion first: an iPhone only asks while the tap that started this is still fresh
+    let motion = true;
+    try { if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") motion = (await DeviceOrientationEvent.requestPermission()) === "granted"; } catch { motion = false; }
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera"), { name: "NotFoundError" });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    } catch (e) { $("go").disabled = false; err.hidden = false;
+      err.textContent = e && e.name === "NotAllowedError" ? "The camera is blocked for this page. Allow it in your browser's settings and try again, or use the preview." : "This device has no camera this page can use. Try the preview instead."; return; }
+    video.srcObject = stream; video.hidden = false; try { await video.play(); } catch {}
+    mode = "ar"; startAt = performance.now(); showApp(); banner("");
+    if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onOri, { passive: true });
+    addEventListener("deviceorientation", e => { if (!("ondeviceorientationabsolute" in window) || e.webkitCompassHeading != null) onOri(e); }, { passive: true });
+    if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    else toPreview("This browser can't give your location, so here's a preview instead.");
+    // a laptop's camera: no motion sensors, so nothing would follow it
+    // (or motion was turned down: carry on anyway, as some browsers say no and send the events regardless)
+    noMotionTimer = setTimeout(() => { if (mode === "ar" && !ori.n) toPreview(motion ? "This device has no motion sensors, so the camera view can't follow it. Here's a preview you can drag round instead."
+      : "Motion access was turned down, so the view can't follow your phone. Close this tab, open the page again and choose Allow. Here's a preview meanwhile."); }, 2500);
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  $("go").onclick = startAR;
+  if (!LAYERS.length) { $("closed").hidden = false; $("go").hidden = true; $("prev").hidden = true; }
+  $("prev").onclick = () => toPreview("");
+
+  // ---- the layer buttons ----
+  function renderLayers() {
+    $("layers").innerHTML = LAYERS.map(L => `<button type="button" class="chip" data-l="${L.id}" aria-pressed="${on.has(L.id)}" style="color:${L.colour}"><i style="background:${L.colour}"></i><span style="color:var(--text)">${esc(L.name)}</span></button>`).join("");
+  }
+  $("layers").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; const id = b.dataset.l; if (on.has(id)) on.delete(id); else on.add(id); b.setAttribute("aria-pressed", String(on.has(id))); cardLast = ""; cardAt = 0; };
+
+  // ---- Line it up ----
+  const fwdH = () => { const l = Math.hypot(cam.f[0], cam.f[1]) || 1; return [cam.f[0] / l, cam.f[1] / l]; };  // east, north
+  const calText = () => { const m = Math.hypot(cal.x, cal.z), t = wrap(cal.yaw);
+    $("calState").textContent = m < 0.05 && Math.abs(t) < 0.05 ? "Not moved yet." : `Moved ${m.toFixed(1)} m ${m >= 0.05 ? compass(-cal.x, -cal.z) : ""}, turned ${Math.abs(t).toFixed(1)}° ${t > 0.05 ? "left" : t < -0.05 ? "right" : ""}. Kept until you close this page.`.replace(/\s+/g, " "); };
+  function calNear() {
+    const here = mode === "ar" && gps.est ? gps.est : [pv.x, pv.z], out = [];
+    near(here[0], here[1], 30, it => { if (it.line || it.rank < 2 || it.r > 1) return; const d = Math.hypot(it.x - here[0], it.z - here[1]); if (d <= 30) out.push({ it, d }); });
+    out.sort((a, b) => a.d - b.d);
+    $("calNear").innerHTML = out.length ? out.slice(0, 6).map(({ it, d }, k) => `<button type="button" data-near="${k}" aria-label="I'm standing on the ${esc(it.name.toLowerCase())} ${esc(dist(d))} ${d > 1 ? esc(compass(it.x - here[0], it.z - here[1])) : ""}"><span><i style="background:${it.colour}"></i>${esc(it.name)}</span><b>${esc(dist(d))} ${d > 1 ? esc(compass(it.x - here[0], it.z - here[1])) : ""}</b></button>`).join("")
+      : `<p class="small">No lids or grates recorded within 30 m. Use the buttons instead.</p>`;
+    calNear.list = out;
+  }
+  $("calNear").onclick = e => { const b = e.target.closest("[data-near]"); if (!b) return; const q = calNear.list?.[+b.dataset.near]; if (!q) return;
+    const here = mode === "ar" && gps.est ? gps.est : [pv.x, pv.z]; cal.x = q.it.x - here[0]; cal.z = q.it.z - here[1]; disp = null; saveCal(); calText();
+    toast(`On the ${q.it.name.toLowerCase()}. Now turn the lines to match another lid or grate.`); };
+  const nudge = (k) => { const [fe, fn] = fwdH(), step = 0.25;
+    if (k === "left") cal.yaw += 1; else if (k === "right") cal.yaw -= 1;
+    // moving the lines away from you is moving you back (x east, z south)
+    else if (k === "far") { cal.x -= fe * step; cal.z += fn * step; } else if (k === "near") { cal.x += fe * step; cal.z -= fn * step; }
+    else if (k === "west") { cal.x += fn * step; cal.z += fe * step; } else if (k === "east") { cal.x -= fn * step; cal.z -= fe * step; }
+    if (mode === "ar") disp = null; saveCal(); calText(); };
+  $("cal").onclick = e => { const b = e.target.closest("[data-cal]"); if (!b) return; const k = b.dataset.cal;
+    if (k === "done") { $("cal").hidden = true; $("foot").hidden = false; return; }
+    if (k === "reset") { cal = { x: 0, z: 0, yaw: 0 }; disp = null; saveCal(); calText(); return; } nudge(k); };
+  $("calBtn").onclick = () => { calNear(); calText(); $("cal").hidden = false; $("foot").hidden = true; };
+
+  // dragging: in the preview it looks round; in Line it up it turns (sideways) and moves (up and down) the lines
+  let drag = null;
+  cv.addEventListener("pointerdown", e => { if (mode === "intro") return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; }, { passive: true });
+  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (!$("cal").hidden) { cal.yaw -= deg(dx / cam.fl); const hit = aimAt(), D = hit ? Math.min(40, hit.t) : 8, m = Math.max(-1.5, Math.min(1.5, (dy / cam.fl) * (D * D + EYE * EYE) / EYE)), [fe, fn] = fwdH();
+      cal.x += fe * m; cal.z -= fn * m; if (mode === "ar" && disp) { disp[0] += fe * m; disp[1] -= fn * m; } saveCal(); calText(); }
+    else if (mode === "preview") { pv.h = (pv.h - deg(dx / cam.fl) + 360) % 360; pv.p = Math.max(-89, Math.min(25, pv.p + deg(dy / cam.fl))); } }, { passive: true });
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, e => { if (drag && e.pointerId === drag.id) drag = null; }, { passive: true });
+  addEventListener("keydown", e => { if (mode !== "preview" || e.target.closest?.("input,textarea")) return; const s = e.shiftKey ? 5 : 1, [fe, fn] = fwdH(), k = e.key.toLowerCase();
+    if (k === "arrowup" || k === "w") { pv.x += fe * s; pv.z -= fn * s; } else if (k === "arrowdown" || k === "s") { pv.x -= fe * s; pv.z += fn * s; }
+    else if (k === "a") { pv.x -= fn * s; pv.z -= fe * s; } else if (k === "d") { pv.x += fn * s; pv.z += fe * s; }
+    else if (k === "arrowleft" || k === "q") pv.h = (pv.h - 5 + 360) % 360; else if (k === "arrowright" || k === "e") pv.h = (pv.h + 5) % 360; else return;
+    pv.x = Math.max(-META.size[0] / 2, Math.min(META.size[0] / 2, pv.x)); pv.z = Math.max(-META.size[1] / 2, Math.min(META.size[1] / 2, pv.z)); e.preventDefault(); });
+
+  // ---- About, Share, toasts ----
+  function aboutSources() {
+    const fmt = iso => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "";
+    let rows;
+    if (LOGAN) { const T = Object.fromEntries((index?.themes || []).map(t => [t.id, t]));
+      rows = [`Water, sewer and stormwater: Logan City Council open data (Water Information, Sewerage Information, LCC Stormwater Infrastructure)${T.w?.asAt ? ", as at " + fmt(T.w.asAt) : ""}.`,
+        `Transmission lines, substations and power stations: Geoscience Australia, National Electricity Infrastructure. Pipeline licences: Queensland Government.`,
+        `Shown to you only for now, as Logan 3D's Services are.`, `The ground's shape: Logan 3D's terrain.`]; }
+    else { const S = index?.sources || {}, d = k => fmt(S[k]?.asAt);
+      rows = [`Stormwater: Brisbane City Council open data (CC BY 4.0): pipes, culverts, open drains, gullies, manholes and outlets${d("storm_pipes") ? ", as at " + d("storm_pipes") : ""}.`];
+      if (isAsh) rows.push(`Water and sewer: Urban Utilities' GIS open data (© Urban Utilities)${d("uu_sewer_gravity") ? ", as at " + d("uu_sewer_gravity") : ""}. Shown to you only, until Urban Utilities publish their terms of use.`);
+      rows.push(`High voltage power lines: Brisbane City Plan 2014 (CC BY 4.0).`, `The ground's shape: Moorooka 3D's terrain, from the Queensland Government's elevation data (CC BY 4.0).`); }
+    $("srcs").innerHTML = rows.map(r => `<li>${esc(r)}</li>`).join("");
+  }
+  $("verLine").textContent = `Version ${COMMIT}.`;
+  $("aboutBtn").onclick = () => { $("about").hidden = false; $("foot").hidden = true; };
+  $("aboutDone").onclick = () => { $("about").hidden = true; $("foot").hidden = false; };
+  let toastT = 0; const toast = (msg, ms = 3200) => { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); };
+  $("shareBtn").onclick = async () => { const url = location.href.split("#")[0], data = { title: `See the pipes under ${TOWN.name}`, text: `Point your phone at the ground in ${TOWN.name} and see the pipes under it.`, url };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { toast(url, 6000); } };
+
+  // ---- a phone going to sleep or another app: stop drawing; the camera comes back with the page ----
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; return; }
+    lastT = 0; if (mode === "ar" && (!stream || stream.getVideoTracks().every(t => t.readyState === "ended"))) {
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); video.srcObject = stream; video.hidden = false; await video.play(); } catch {} }
+    if (mode !== "intro" && !raf) raf = requestAnimationFrame(loop); });
+
+  // ---- the picture on the start sheet: pipes in perspective, drawn the same way ----
+  function hero() { const c = $("hero"), r = c.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); c.width = r.width * k; c.height = r.height * k; const g = c.getContext("2d"); g.scale(k, k);
+    const W = r.width, H = r.height, sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#1d2740"); sky.addColorStop(0.42, "#2a3350"); sky.addColorStop(0.42, "#2b2a26"); sky.addColorStop(1, "#17160f"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    const hy = H * 0.42, P = (x, d) => [W / 2 + x * H * 0.9 / d, hy + 1.4 * H * 0.9 / d];
+    const strip = (x0, x1, col, w) => { g.beginPath(); for (const [x, d] of [[x0 - w, 2], [x1 - w, 60], [x1 + w, 60], [x0 + w, 2]]) { const [sx, sy] = P(x, d); g.lineTo(sx, sy); } g.closePath(); g.fillStyle = col; g.fill(); };
+    g.fillStyle = "#3a3a3a"; g.beginPath(); for (const [x, d] of [[-3.5, 1.2], [-3.5, 80], [3.5, 80], [3.5, 1.2]]) { const [sx, sy] = P(x, d); g.lineTo(sx, sy); } g.fill();
+    strip(-2.2, -2.2, "#2fe07a", 0.22); strip(1.6, 1.6, "#a8f5c6", 0.07); strip(2.6, 2.6, "#ff9d1c", 0.15);
+    for (const d of [5, 14, 30]) { const [sx, sy] = P(-2.2, d); g.fillStyle = "#2fe07a"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.ellipse(sx, sy, 0.45 * H * 0.9 / d, 0.45 * H * 0.9 / d * 1.4 / d * 1.2, 0, 0, 7); g.fill(); g.stroke(); }
+    g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2 - 12, H / 2 + 12); g.lineTo(W / 2 + 12, H / 2 + 12); g.moveTo(W / 2, H / 2); g.lineTo(W / 2, H / 2 + 24); g.stroke(); }
+  try { hero(); } catch {}
+
+  // ---- off we go: the data and the ground load while the start sheet is read ----
+  Promise.all([loadData().catch(e => { console.warn("See the pipes: data", e); toast("The pipes couldn't load. Check your connection and reload.", 8000); }), loadTerrain().finally(() => { terrainDone = true; })]).then(() => { cardLast = ""; cardAt = 0; });
+  addEventListener("resize", () => { cardAt = 0; }, { passive: true });
+  // for checking from a test or the console
+  window.seePipes = { state: () => ({ mode, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ };
+})();
+</script>
+</body>
+</html>

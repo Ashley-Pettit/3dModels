@@ -1,4 +1,4 @@
-// Checks See the pipes (/moorooka/ar/, ar/index.html) in a browser at phone size, with a fake camera, a fixed GPS fix and made-up
+// Checks See the pipes (/moorooka/ar/ and /logan/ar/, ar/index.html) in a browser at phone size, with a fake camera, a fixed GPS fix and made-up
 // motion events, and saves screenshots to OUT.
 // Usage: python3 build.py /tmp/site/3dModels, (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1), then
 //   node tools/ar/check.cjs [http://localhost:8765/3dModels] [OUT]
@@ -7,7 +7,9 @@
 //   - an Android phone (deviceorientationabsolute) and an iPhone (deviceorientation with webkitCompassHeading, alpha anywhere) both
 //     face the heading they're given, with Moorooka's declination added;
 //   - the card names what's under the +, and Line it up's "I'm standing on it" moves you onto the lid;
-//   - a laptop (no motion events) drops back to the preview, and a fix far from Moorooka does too.
+//   - a laptop (no motion events) drops back to the preview, and a fix far from Moorooka does too;
+//   - Logan: closed to everyone but Ash (as its Services are); for Ash its tiles load round where you are, the card names the
+//     water main under you, and the camera view faces the heading it's given there too.
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const base = process.argv[2] || 'http://localhost:8765/3dModels', out = process.argv[3] || '/tmp/ar-check';
@@ -92,8 +94,29 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     await p.evaluate(() => { window.__t = setInterval(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { alpha: 0, beta: 60, gamma: 0, absolute: true })), 30); });
     await p.waitForTimeout(3000);
     const s = await p.evaluate(() => seePipes.state()); const msg = await p.textContent('#banner');
-    ok(s.mode === 'preview' && /km from Moorooka/.test(msg), `far away: "${msg.trim().slice(0, 70)}…"`);
+    ok(s.mode === 'preview' && /km outside Moorooka/.test(msg), `far away: "${msg.trim().slice(0, 70)}…"`);
     await p.screenshot({ path: `${out}/5-far.png` }); await c.close(); }
+
+  // 6. Logan: Ash only, read a tile at a time
+  const LM = { origin: [153.04500000000002, -27.7625], mpd: [98576.65, 110815.62] };
+  const lll = (x, z) => ({ latitude: LM.origin[1] - z / LM.mpd[1], longitude: LM.origin[0] + x / LM.mpd[0], accuracy: 4 });
+  const LX = 5430, LZ = -13110;  // on a 150 mm water main near the council's offices, running south
+  { const c = await ctx(lll(LX, LZ)), p = await c.newPage();
+    await p.goto(`${base}/logan/ar/`); await p.waitForTimeout(1500);
+    ok(await p.isVisible('#closed') && !(await p.isVisible('#go')), 'logan, not Ash: "Not open yet", no start button'); await c.close(); }
+  { const c = await ctx(lll(LX, LZ)); await c.addInitScript(() => localStorage.setItem('an-player', 'Ash')); const p = await c.newPage(), e = errs(p);
+    await p.goto(`${base}/logan/ar/#x=${LX}&z=${LZ}&h=188&p=-45`); await p.waitForFunction(() => window.seePipes && seePipes.state().terrain && seePipes.state().on.length === 4, null, { timeout: 60000 });
+    await p.click('#prev'); await p.waitForFunction(() => seePipes.state().lines > 200, null, { timeout: 30000 }); await p.waitForTimeout(1500);
+    const s = await p.evaluate(() => seePipes.state()), card = (await p.textContent('#card')).trim();
+    ok(/Water main, 150 mm|hydrant/i.test(card), `logan preview card (the main under you, or the hydrant beside it): ${card.slice(0, 90)}`);
+    await p.screenshot({ path: `${out}/6-logan-preview.png` });
+    await p.reload(); await p.waitForFunction(() => window.seePipes && seePipes.state().terrain, null, { timeout: 60000 }); await p.click('#go');
+    await p.evaluate(o => { window.__t = setInterval(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { ...o, absolute: true })), 30); }, { alpha: ((360 - 188 + 11.2) % 360 + 360) % 360, beta: 60, gamma: 0 });
+    await p.waitForTimeout(3500);
+    const t = await p.evaluate(() => seePipes.state());
+    ok(t.mode === 'ar' && near(t.cam.heading, 188, 0.5) && Math.hypot(t.cam.x - LX, t.cam.z - LZ) < 0.5, `logan camera view: faces ${t.cam.heading.toFixed(1)}°, at (${t.cam.x.toFixed(1)}, ${t.cam.z.toFixed(1)})`);
+    await p.screenshot({ path: `${out}/7-logan-ar.png` });
+    ok(!e.length, 'logan: no errors ' + e.join(' | ')); await c.close(); }
 
   await b.close();
   console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

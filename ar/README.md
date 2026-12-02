@@ -1,17 +1,23 @@
-# See the pipes (Moorooka AR)
+# See the pipes (Moorooka and Logan AR)
 
-Moorooka 3D's pipes through the phone's camera. Ash asked for it on 2 December 2026: "For moorooka 3d I want to add an ar feature
-where I can use my camera to see where pipes are in the real world".
+The pipes of Moorooka 3D and Logan 3D through the phone's camera. Ash asked for it on 2 December 2026: "For moorooka 3d I want to
+add an ar feature where I can use my camera to see where pipes are in the real world", then "Add this to Logan".
 
-- **Where it lives:** <https://ashley-pettit.github.io/3dModels/moorooka/ar/>. `build.py` copies `index.html` there and fills in
-  the Moorooka model's map settings (`town3d/moorooka/town.json` `meta`), the commit and the page's address. `share.png` is the
-  link preview picture (`node tools/ar/share-image.cjs` makes it again).
-- **How you get there:** Explore Moorooka's What's here menu, second item ("See the pipes through your camera"). It passes where
-  you are in the 3D model (`#x=…&z=…&h=…`, model metres and compass heading; `p=` sets the tilt) so the preview starts there.
-- **The data:** What's here's own files in `town3d/moorooka/council/` (its README says where each comes from). Stormwater and the
-  high voltage lines for everyone; Urban Utilities' water and sewer for Ash only (player name Ash), the same rule as the menu.
+- **Where it lives:** <https://ashley-pettit.github.io/3dModels/moorooka/ar/> and <https://ashley-pettit.github.io/3dModels/logan/ar/>.
+  One file, `index.html`: `build.py` copies it to both and fills in the town (`__TOWN__`: its name, its model's map settings from
+  `town.json` or `map.json`, its magnetic declination and where the preview starts), the commit and the page's address.
+  `share-moorooka.png` and `share-logan.png` are the link preview pictures (`node tools/ar/share-image.cjs Logan` makes one again).
+- **How you get there:** Explore Moorooka's What's here menu (second item) and Explore Logan's Services menu (first item), "See the
+  pipes through your camera". It passes where you are in the 3D model (`#x=…&z=…&h=…`, model metres and compass heading; `p=` sets
+  the tilt) so the preview starts there.
+- **The data, Moorooka:** What's here's own files in `town3d/moorooka/council/` (its README says where each comes from), all read at
+  the start. Stormwater and the high voltage lines for everyone; Urban Utilities' water and sewer for Ash only (player name Ash),
+  the same rule as the menu.
+- **The data, Logan:** the Services layers in `town3d/logan/services/` (its README): water, sewer and stormwater read a 1024 m tile
+  at a time round where you are, plus the transmission lines, pipeline licences and facilities. Ash's only, as the Services button
+  is: anyone else gets "Not open yet". Levels are only given where they're within reach of the ground, as Services does.
 - **How it places things:** GPS (a small Kalman filter, allowing for walking), the phone's motion sensors and compass (true
-  north: Moorooka's magnetic declination, 11.1° east, is added) and the 3D model's terrain (`height.png`, decoded in the page),
+  north: the magnetic declination, 11.1° east in Moorooka and 11.2° in Logan, is added) and the 3D model's terrain (`height.png`, decoded in the page),
   with the phone 1.4 m off the ground. On an iPhone the gyro's alpha is pinned to `webkitCompassHeading` (the camera's heading);
   on Android `deviceorientationabsolute` is used.
 - **Line it up:** stand on a lid you can see and pick it (the GPS offset is set so you're on it), then turn and move the lines
@@ -31,6 +37,6 @@ python3 build.py /tmp/site/3dModels
 node tools/ar/check.cjs http://localhost:8765/3dModels /tmp/ar-check
 ```
 
-`tools/ar/check.cjs` runs it at iPhone size with a fake camera, a fixed GPS fix and made-up motion events (Android and iPhone
+`tools/ar/check.cjs` runs both towns at iPhone size with a fake camera, a fixed GPS fix and made-up motion events (Android and iPhone
 styles), and checks the heading, the position, Line it up and the fallbacks to the preview. It can't tell how well a real phone's
 compass and GPS line up with the street: that needs Ash on his iPhone in Moorooka.
