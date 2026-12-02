@@ -46,7 +46,7 @@ grows with your height (5.5 times it, between each step's limits) instead of jum
 city-wide view took the trunk mains off at once and laid the street pipes one piece a frame in file order: the
 view sat empty of pipes for about 160 frames.
 
-**See the pipes through your camera**, first in the list, opens [See the pipes](../../../ar/README.md) (`/logan/ar/`): the same
+**See the pipes through your camera**, first in the list, opens [See the pipes](../../../ar/README.md) over the model: the same
 water, sewer, stormwater, power and pipelines drawn over the phone's camera, at where you are (Ash, 2 December 2026: "Add this to
 Logan"). Ash's only, like the rest of Services.
 

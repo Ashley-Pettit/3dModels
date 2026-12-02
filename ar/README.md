@@ -7,9 +7,12 @@ add an ar feature where I can use my camera to see where pipes are in the real w
   One file, `index.html`: `build.py` copies it to both and fills in the town (`__TOWN__`: its name, its model's map settings from
   `town.json` or `map.json`, its magnetic declination and where the preview starts), the commit and the page's address.
   `share-moorooka.png` and `share-logan.png` are the link preview pictures (`node tools/ar/share-image.cjs Logan` makes one again).
-- **How you get there:** Explore Moorooka's What's here menu (second item) and Explore Logan's Services menu (first item), "See the
-  pipes through your camera". It passes where you are in the 3D model (`#x=…&z=…&h=…`, model metres and compass heading; `p=` sets
-  the tilt) so the preview starts there.
+- **How you get there:** inside the 3D model (Ash, 2 December 2026: "i want this inside the 3d models, not a seperate app, under whats
+  here"): Explore Moorooka's What's here menu (second item) and Explore Logan's Services menu (first item), "See the pipes through your
+  camera". It opens over the model in a full-screen frame (`townServices`' `ar` in `app.html`), at where you are in the 3D model
+  (`#x=…&z=…&h=…`, model metres and compass heading; `p=` sets the tilt). While it's open Explore's frame rests and the model is hidden,
+  looking at the sky (it has no pause of its own); its 3D button (or Escape) closes it and the view comes back. The page also works
+  on its own at its address.
 - **The data, Moorooka:** What's here's own files in `town3d/moorooka/council/` (its README says where each comes from), all read at
   the start. Stormwater and the high voltage lines for everyone; Urban Utilities' water and sewer for Ash only (player name Ash),
   the same rule as the menu.
@@ -37,6 +40,7 @@ python3 build.py /tmp/site/3dModels
 node tools/ar/check.cjs http://localhost:8765/3dModels /tmp/ar-check
 ```
 
-`tools/ar/check.cjs` runs both towns at iPhone size with a fake camera, a fixed GPS fix and made-up motion events (Android and iPhone
+`tools/ar/inside.cjs <moorooka|logan>` checks it opens over the model from the menu, rests the model and closes back to it (it needs
+`BS` exposed, as the stick tests do). `tools/ar/check.cjs` runs both towns' pages at iPhone size with a fake camera, a fixed GPS fix and made-up motion events (Android and iPhone
 styles), and checks the heading, the position, Line it up and the fallbacks to the preview. It can't tell how well a real phone's
 compass and GPS line up with the street: that needs Ash on his iPhone in Moorooka.

@@ -434,7 +434,8 @@ export async function create(ctx) {
     ctx.btn.setAttribute("aria-pressed", String(on.size > 0)); };
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
-      location.href = new URL("../../../logan/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`; return; }
+      const url = new URL("../../../logan/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
+      if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
     if (id === "here") { info = !info; if (info && !on.size) for (const t of TILED) on.add(t); }
     else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else { on.add(id); if (id === "l" || id === "a") info = true; }  // (the site check is read in What's here)
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
