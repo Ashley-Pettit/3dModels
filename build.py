@@ -401,6 +401,36 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                            "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
         print(f"Built {out}/index.html")
+# See the pipes (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature where I can use my camera to see where pipes are in
+# the real world", then "Add this to Logan"): ar/index.html at /moorooka/ar/ and /logan/ar/, opened from Explore Moorooka's What's here
+# list and Explore Logan's Services list. It reads those menus' own data; this fills in the town (its name, its model's map settings so
+# it places things exactly as the model does, its magnetic declination and where the preview starts), the commit and the page's address.
+if os.path.exists(os.path.join(here, "ar", "index.html")):
+    _ar_src = open(os.path.join(here, "ar", "index.html"), encoding="utf-8").read()
+    for _k in ("__TOWN__", "__NAME__", "__MENU__", "__COMMIT__", "__URL__"):
+        assert _k in _ar_src, f"ar/index.html has no {_k}"
+    _ar_towns = (
+        ("moorooka", "moo", "Moorooka", "What's here", "Moorooka and its edges", 11.1, [-269.8, -991.4, 93], ("moorooka", "town.json"), False),
+        ("logan", "logan", "Logan", "Services", "the City of Logan", 11.2, [5430, -13110, 90], ("logan", "map.json"), True))  # (Logan's: Ash's only)
+    _ar_meta = {t[0]: json.load(open(os.path.join(here, "town3d", *t[7]), encoding="utf-8"))["meta"] for t in _ar_towns}
+    for _dir, _id, _name, _menu, _area, _decl, _start, _meta_file, _ash in _ar_towns:
+        _meta = _ar_meta[_dir]
+        # each town is its own model with its own page; the others' boxes let one page send you to the right one
+        _others = [{"name": o[2], "dir": o[0], "ash": o[8], **{k: _ar_meta[o[0]][k] for k in ("origin", "metresPerDegree", "size")}} for o in _ar_towns if o[0] != _dir]
+        _town = {"id": _id, "name": _name, "area": _area, "decl": _decl, "start": _start, "others": _others,
+                 "meta": {k: _meta[k] for k in ("origin", "metresPerDegree", "size", "heightScale", "heightOffset")}}
+        _ar_out = os.path.join(site, _dir, "ar")
+        os.makedirs(_ar_out, exist_ok=True)
+        _ar = (_ar_src.replace("__TOWN__", json.dumps(_town, separators=(",", ":")))
+                      .replace("__NAME__", _name).replace("__MENU__", _menu)
+                      .replace("__COMMIT__", (revision or "dev")[:7])
+                      .replace("__URL__", f"{site_url}{_dir}/ar/"))
+        with open(os.path.join(_ar_out, "index.html"), "w", encoding="utf-8") as f:
+            f.write(_ar)
+        _share = os.path.join(here, "ar", f"share-{_dir}.png")
+        if os.path.exists(_share):
+            shutil.copy(_share, os.path.join(_ar_out, "share.png"))
+        print(f"Built {_ar_out}/index.html")
 # Moorooka AI (Ash, 20 November 2026): the chat guide to Moorooka at /moorooka-ai/, built by its own script from its folder.
 # Its Local directory reads this app.html (the 3D model's shop signs and MOO_FOOD), so it grows as Explore does.
 if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):

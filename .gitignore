@@ -12,3 +12,4 @@ ratings/scores.tsv
 balcony/node_modules/
 !balcony/index.html
 !balcony/explore/index.html
+!ar/index.html

@@ -32,6 +32,7 @@ from it.
 | Zoning | City Plan 2014 zones, coloured roughly as the City Plan colours them, with a key for what's in view | `cp14-zoning-overlay` |
 | Heritage and character | State heritage places, local heritage areas, pre-1911 buildings, and the traditional building (neighbourhood) and dwelling house character overlays | `cp14-heritage-overlay-state-heritage-area`, `cp14-heritage-overlay-local-heritage-area`, `cp14-pre-1911-building-overlay`, `cp14-traditional-building-character-overlay`, `cp14-dwelling-house-character-overlay` |
 | Power | High voltage lines (on the ground, and in the air close up, 24 m up only so they read as overhead), substations, and their easements | `cp14-regional-infrastructure-corridors-substations-high-voltage-*` |
+| See the pipes through your camera | Opens [See the pipes](../../../ar/README.md) (`/moorooka/ar/`), the AR view of the same stormwater, water, sewer and power, at where you are | the above |
 | This spot | Where you stand (or the + in the middle of the screen when flying): the lot's address, lot and plan and area (on a road or footpath, the nearest lot), units, easements, the zone, every overlay there, and the nearest stormwater pipe, gully and manhole with their size, depth and invert levels | the above |
 
 Lines are flat ribbons laid just over the ground, and areas one picture laid over the ground round where you are (520 m
