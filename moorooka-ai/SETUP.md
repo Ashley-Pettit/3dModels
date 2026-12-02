@@ -74,6 +74,24 @@ Nobody checks a profile before it appears, so the rest of the safety is:
 Nobody signs in. A profile belongs to the phone that put it up, by a secret kept in that browser, and only its hash is
 stored. If someone clears their browser they can't take their own profile down: they report it, or you remove it.
 
+## Local jobs (an Airtasker-style board)
+
+People post a job they want done or a service they offer, with an optional budget or rate. It uses the same KV
+namespace as Meet locals (`LOCALS`, keys starting `j:`), so there's nothing new to set up: just paste the new
+`worker.js` into the Worker and Deploy after each publish that changes it. Until then the page says Local jobs needs its
+server updated, and everything else carries on.
+
+- **No contact details on a post.** The same check as Meet locals refuses phone numbers, emails, addresses and handles.
+- **Replies are private.** Replying sends a first name, a message, an optional price and a mobile or email to the
+  poster only. When the poster says yes they can send their own contact back. The replier sees it under My jobs.
+- **A job goes to one person.** Saying yes to a reply on a wanted job marks it Taken (the poster can reopen it). A
+  service can say yes to as many people as it likes.
+- **Tidy it up with AI.** One Haiku call turns a rough description into a title, details and a category. It counts as
+  one question against the visitor's limits and the daily US$ cap.
+- **Safety.** Two reports from two visitors hide a post; posts expire after 30 days; one visitor can put up 5 posts and
+  send 15 replies a day; a post takes up to 25 replies. The admin key removes any post. Moorooka AI never handles money.
+- Hidden posts: `https://your-worker/jobs?hidden=1&admin=YOUR_ADMIN_KEY`.
+
 ## Premium (coming soon)
 
 The app shows a small "Get Premium" button. For now it only says "Premium is coming soon". The plan: Haiku stays free
