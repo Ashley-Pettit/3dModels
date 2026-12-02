@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-1eb938209b16ccf9",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7340943926503,
+              -38.627702159629
+            ],
+            [
+              145.7342043259724,
+              -38.62770374046315
+            ],
+            [
+              145.7342082250052,
+              -38.62753826038005
+            ],
+            [
+              145.7340982916832,
+              -38.62753667954226
+            ],
+            [
+              145.7340943926503,
+              -38.627702159629
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "22 Tower Street, Inverloch",
+        "role": "Main roof eave approximation",
+        "vicmapParcelPfi": "5282760",
+        "vicmapAddressPfi": "53198598",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "sourcePage": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+        "originalCoverageSide": "inverloch-road-376519498f524b042842-right",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.73415131,-38.62762021&level=20",
+        "aerialCaptureDate": "2025-02-23",
+        "aerialSceneId": 6072276,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.31,
+        "aerialReportedPositionAccuracyM": 5,
+        "method": "Licensed polygon corroborated against dated aerial and separately checked against Vicmap Parcel. Street View independently corroborates the visible gable and grassy approach.",
+        "streetViewReference": "https://www.google.com/maps/@?api=1&map_action=pano&pano=pEDHcNw5nZQFr56wrQ-WyA&heading=188&pitch=0",
+        "streetViewCapture": "2025-10",
+        "limits": "The footprint approximates eaves. Wall inset, cladding and ridge height are modeled approximations. Approach dimensions, openings and rear elevation are unverified."
+      }
+    }
+  ]
+}

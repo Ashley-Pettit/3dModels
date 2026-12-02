@@ -1,0 +1,112 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "activeParcelPFI": "5282781",
+    "activeAddressPFI": "53198608",
+    "source": "Vantor / Esri World Imagery",
+    "sourceScene": "6072276",
+    "sourceCaptureDate": "2025-02-23",
+    "visualReference": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.732377,-38.627667&level=20",
+    "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Ep-qoT2MR43Cj_9I9kswiQ&heading=108&pitch=2",
+    "streetViewDate": "2025-10",
+    "propertyPhotoReference": "https://www.property.com.au/vic/inverloch-3996/phillip-st/10-pid-4455012/",
+    "licensedCrosscheck": "microsoft-311223133-823cab5740a9f0e9",
+    "originalRoadSide": "inverloch-road-7a4dbf9c2d51cbd7cdbb-left",
+    "scope": "Rear house only. Front legacy shell and access are unresolved."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "one-storey rear roof visible in dated imagery"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.732502,
+              -38.627617
+            ],
+            [
+              145.732496,
+              -38.627656
+            ],
+            [
+              145.732417,
+              -38.627652
+            ],
+            [
+              145.732415,
+              -38.627696
+            ],
+            [
+              145.732592,
+              -38.627707
+            ],
+            [
+              145.7326,
+              -38.627621
+            ],
+            [
+              145.732502,
+              -38.627617
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "visible rooftop solar group"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.73246,
+          -38.627681
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "clear rear yard"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.732394,
+          -38.627635
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "screened shelter extent unresolved"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.732432,
+          -38.627591
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "front access under trees"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.732074,
+          -38.627672
+        ]
+      }
+    }
+  ]
+}

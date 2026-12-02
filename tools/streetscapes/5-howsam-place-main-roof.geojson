@@ -1,0 +1,106 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-e7d40691f72609db",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7223980790267,
+              -38.63383984461311
+            ],
+            [
+              145.7225585305463,
+              -38.63389639887836
+            ],
+            [
+              145.7226007630527,
+              -38.6338232856468
+            ],
+            [
+              145.7224403115331,
+              -38.63376673132385
+            ],
+            [
+              145.7223980790267,
+              -38.63383984461311
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Howsam Place, Inverloch",
+        "vicmapParcelPfi": "422772386",
+        "vicmapAddressPfi": "422772366",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72249942,-38.63383157&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "propertyPfi": "422772395",
+        "agentReference": "https://www.realestate.com.au/property/5-howsam-pl-inverloch-vic-3996/",
+        "agentCampaignDate": "2025-11-11",
+        "frontageWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gq5teL4iRyHarFrqRZx-0A&heading=226.65&pitch=0",
+        "frontageWitnessCapture": "2018-10",
+        "role": "Licensed main-roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-dc1cf8672438d8cdb47b-left"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "howsam-5-modeled-eaves",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7226339155,
+              -38.633825987
+            ],
+            [
+              145.7225918313,
+              -38.6338994455
+            ],
+            [
+              145.7224270489,
+              -38.6338413647
+            ],
+            [
+              145.7224691331,
+              -38.6337679062
+            ],
+            [
+              145.7226339155,
+              -38.633825987
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Howsam Place, Inverloch",
+        "vicmapParcelPfi": "422772386",
+        "vicmapAddressPfi": "422772366",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72249942,-38.63383157&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "propertyPfi": "422772395",
+        "agentReference": "https://www.realestate.com.au/property/5-howsam-pl-inverloch-vic-3996/",
+        "agentCampaignDate": "2025-11-11",
+        "frontageWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gq5teL4iRyHarFrqRZx-0A&heading=226.65&pitch=0",
+        "frontageWitnessCapture": "2018-10",
+        "role": "Modeled eaves of the enclosed main residence",
+        "areaM2": 140.63,
+        "method": "Registered licensed outline with March 2022 aerial and November 2025 exact-address rental photo corroboration. Approximate eaves only."
+      }
+    }
+  ]
+}

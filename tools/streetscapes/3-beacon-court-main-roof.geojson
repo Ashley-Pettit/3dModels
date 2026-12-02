@@ -1,0 +1,148 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-a832116b044155ae",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7150051633997,
+              -38.63893642954142
+            ],
+            [
+              145.7150115416336,
+              -38.63879204190954
+            ],
+            [
+              145.7149177759516,
+              -38.63878951479529
+            ],
+            [
+              145.7149113977177,
+              -38.63893390243229
+            ],
+            [
+              145.7150051633997,
+              -38.63893642954142
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "3 Beacon Court, Inverloch",
+        "vicmapParcelPfi": "5284014",
+        "vicmapAddressPfi": "53199436",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.71496147,-38.63886297&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RKTa8l-PRxFN3nGIH1rdTw&heading=345&pitch=0",
+        "streetViewCapture": "2025-10",
+        "siteProfile": "https://www.property.com.au/vic/inverloch-3996/beacon-ct/3-pid-14545883/",
+        "role": "Licensed main-roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-40ac7a2dd4d8dcc07b5b-left"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "beacon-3-main-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7149274623,
+              -38.6388405751
+            ],
+            [
+              145.7150337473,
+              -38.6388434636
+            ],
+            [
+              145.715029659,
+              -38.6389360136
+            ],
+            [
+              145.714923374,
+              -38.638933125
+            ],
+            [
+              145.7149274623,
+              -38.6388405751
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "3 Beacon Court, Inverloch",
+        "vicmapParcelPfi": "5284014",
+        "vicmapAddressPfi": "53199436",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.71496147,-38.63886297&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RKTa8l-PRxFN3nGIH1rdTw&heading=345&pitch=0",
+        "streetViewCapture": "2025-10",
+        "siteProfile": "https://www.property.com.au/vic/inverloch-3996/beacon-ct/3-pid-14545883/",
+        "role": "Pale gabled main eaves",
+        "method": "Registered roof geometry with dated aerial corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "beacon-3-open-return",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7149470438,
+              -38.6387953175
+            ],
+            [
+              145.7150075321,
+              -38.6387969615
+            ],
+            [
+              145.715005472,
+              -38.6388435966
+            ],
+            [
+              145.7149449837,
+              -38.6388419526
+            ],
+            [
+              145.7149470438,
+              -38.6387953175
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "3 Beacon Court, Inverloch",
+        "vicmapParcelPfi": "5284014",
+        "vicmapAddressPfi": "53199436",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.71496147,-38.63886297&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=RKTa8l-PRxFN3nGIH1rdTw&heading=345&pitch=0",
+        "streetViewCapture": "2025-10",
+        "siteProfile": "https://www.property.com.au/vic/inverloch-3996/beacon-ct/3-pid-14545883/",
+        "role": "Rear roof with enclosure held open because no walls could be confirmed",
+        "method": "Registered roof geometry with dated aerial corroboration. Approximate model geometry."
+      }
+    }
+  ]
+}
