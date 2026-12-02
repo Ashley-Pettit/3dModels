@@ -15523,7 +15523,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634214177, lon: 145.704055954, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3776.
     if (inv) clearLatLon.push({ lat: -38.634261471, lon: 145.704208127, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3777.
     if (inv) clearLatLon.push({ lat: -38.634211925, lon: 145.703969818, r: .16 }); // 26 Albert Ruttle Drive: interior trunk 37941.
-    const glade = inv ? import(new URL("glade-soundshell.mjs", new URL(cfg.assets, document.baseURI)))
+    const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
@@ -43751,6 +43751,22 @@ const handle = async (m, post) => {
       section.append(el("p", "", "A new detail preset takes effect when you reopen Inverloch."), restart);
       return section;
     };
+    const gladeMarketSection = () => {
+      const market = T.glade.market, section = el("div", "bs-me-sec");
+      const toggle = el("button", "bs-me-show");
+      toggle.type = "button"; toggle.setAttribute("role", "switch");
+      const sync = () => toggle.setAttribute("aria-checked", String(market.enabled));
+      toggle.append(el("span", "", "Market day"), el("i"));
+      toggle.onclick = () => {
+        const enabled = !market.enabled;
+        if (enabled && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to set up the market.");
+        if (!market.setEnabled(T.pair.cur, enabled, F.pos)) return toast("Move clear of the stall sites and try again.");
+        sync();
+      };
+      sync();
+      section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Illustrative stalls from the August 2026 site plan."));
+      return section;
+    };
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
       // your player: the name over you and the colour of your top
@@ -43957,7 +43973,7 @@ const handle = async (m, post) => {
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
         }).catch(() => body.replaceChildren(el("p", "bs-me-mem", "Couldn't load the visits. Check your connection, then open Settings again.")));
         return sec; };
-      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), you, st, ht, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? [usageSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? [usageSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
