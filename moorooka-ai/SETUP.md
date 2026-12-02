@@ -30,10 +30,13 @@ The API key must never go in the public page, or anyone could copy it. A small f
 
 The Worker counts questions per visitor (by IP address) and turns away anyone over the limit with a polite message:
 
-- 20 questions in any 10 minutes ("Wait a few minutes, then try again")
+- 20 questions in any hour
 - 100 questions in any 24 hours ("Ask again tomorrow")
 
-To change either, add a Worker variable `LIMIT_PER_10_MIN` or `LIMIT_PER_DAY` with the new number (Worker > Settings >
+On top of that, all visitors together are capped at about US$10 of AI use per Brisbane day (needs the KV namespace
+`moorooka-ai-limits` bound to the Worker as `LOCALS`). After that the AI rests until midnight.
+
+To change any of these, add a Worker variable `LIMIT_PER_HOUR`, `LIMIT_PER_DAY` or `DAILY_CAP_USD` with the new number (Worker > Settings >
 Variables and Secrets). No code change or new publish is needed. Each question also allows at most 3 web searches.
 
 The counts are kept in the Worker's memory, so they are best effort: Cloudflare can restart a Worker, which starts the

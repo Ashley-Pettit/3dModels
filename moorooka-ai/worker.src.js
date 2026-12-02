@@ -1,6 +1,7 @@
 // Moorooka AI server (Cloudflare Worker). Keeps the Anthropic API key secret.
 // Setup: add a secret named ANTHROPIC_API_KEY. Optional variable ALLOWED_ORIGIN (e.g. https://ashley-pettit.github.io).
-// Optional variables LIMIT_PER_10_MIN and LIMIT_PER_DAY change the throttle below without touching this code.
+// Optional variables LIMIT_PER_HOUR, LIMIT_PER_DAY and DAILY_CAP_USD change the limits below without touching this code.
+// The overall daily spend cap needs the KV namespace bound as LOCALS (the same one Meet locals uses).
 // Build BUILD_ID
 
 const KNOWLEDGE = /*KNOWLEDGE*/;
@@ -8,11 +9,14 @@ const MODEL = "claude-haiku-5-5";     // free for everyone. Premium (a stronger 
                                       // when it is, choose the model here on the server after checking the payment, never from the page.
 const MAX_MSGS = 10, MAX_CHARS = 1500;
 // The throttle: how many questions one visitor (by IP address) may ask.
-const LIMIT_PER_10_MIN = 20;          // in any 10 minutes
+const LIMIT_PER_HOUR = 20;            // in any hour
 const LIMIT_PER_DAY = 100;            // in any 24 hours
 const hits = new Map();               // kept in this server instance's memory (best effort: it starts again when Cloudflare restarts
                                       // the instance, so the monthly spend limit on the key is the hard stop)
-const MIN10 = 10 * 60 * 1000, DAY = 24 * 60 * 60 * 1000;
+const DAILY_CAP_USD = 10;             // all visitors together, per Brisbane day (US$)
+// Rough Haiku prices in US$ per million tokens, and per web search. Change with PRICE_IN / PRICE_OUT variables.
+const PRICE_IN = 1, PRICE_OUT = 5, PRICE_SEARCH = 0.01;
+const HOUR = 60 * 60 * 1000, DAY = 24 * 60 * 60 * 1000;
 const num = (v, d) => { const n = parseInt(v, 10); return n > 0 ? n : d; };
 
 /* ================= Meet locals: a noticeboard of people keen to meet other locals =================
@@ -152,7 +156,7 @@ function cors(origin, env){
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), {status, headers: {...headers, "content-type": "application/json"}});
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
     const h = cors(origin, env);
     if (req.method === "OPTIONS") return new Response(null, {headers: h});
@@ -173,12 +177,23 @@ export default {
     // Throttle: one visitor can't flood the AI. The page shows these messages as they are (type "visitor_limit").
     const now = Date.now();
     const list = (hits.get(ip) || []).filter(t => now - t < DAY);
-    const recent = list.filter(t => now - t < MIN10);
+    const recent = list.filter(t => now - t < HOUR);
     const limited = (message, until) => json({error: {type: "visitor_limit", message}}, 429, {...h, "retry-after": String(Math.max(1, Math.ceil((until - now) / 1000)))});
-    if (recent.length >= num(env.LIMIT_PER_10_MIN, LIMIT_PER_10_MIN))
-      return limited("Moorooka AI limits how many questions can be asked in a short time. Wait a few minutes, then try again.", recent[0] + MIN10);
+    if (recent.length >= num(env.LIMIT_PER_HOUR, LIMIT_PER_HOUR))
+      return limited("You've asked 20 questions in the last hour. Have a break and try again a bit later.", recent[0] + HOUR);
     if (list.length >= num(env.LIMIT_PER_DAY, LIMIT_PER_DAY))
       return limited("Today's free question limit has been reached. Ask again tomorrow.", list[0] + DAY);
+    // Overall cap: once today's spend across everyone reaches the cap, the AI rests until midnight Brisbane time.
+    const day = new Date(now + 10 * HOUR).toISOString().slice(0, 10);
+    const spendKey = "spend:" + day;
+    const cap = parseFloat(env.DAILY_CAP_USD) > 0 ? parseFloat(env.DAILY_CAP_USD) : DAILY_CAP_USD;
+    if (env.LOCALS) {
+      const spent = parseFloat(await env.LOCALS.get(spendKey)) || 0;
+      if (spent >= cap) {
+        const midnight = Date.parse(day + "T00:00:00+10:00") + DAY;
+        return limited("Moorooka AI has answered all it can for today. It'll be back after midnight.", midnight);
+      }
+    }
     list.push(now); hits.set(ip, list);
     if (hits.size > 5000) hits.clear();
 
@@ -212,6 +227,28 @@ export default {
       else return new Response(t, {status: 400, headers: {...h, "content-type": "application/json"}});
     }
     if (!res.ok) return new Response(await res.text(), {status: res.status, headers: {...h, "content-type": "application/json"}});
-    return new Response(res.body, {headers: {...h, "content-type": "text/event-stream", "cache-control": "no-cache"}});
+    if (!env.LOCALS) return new Response(res.body, {headers: {...h, "content-type": "text/event-stream", "cache-control": "no-cache"}});
+    // Send the answer on as it streams, and read the token counts from it to add to today's spend.
+    const [toPage, toMeter] = res.body.tee();
+    const pIn = parseFloat(env.PRICE_IN) || PRICE_IN, pOut = parseFloat(env.PRICE_OUT) || PRICE_OUT;
+    ctx.waitUntil((async () => {
+      const text = await new Response(toMeter).text();
+      let inTok = 0, cacheW = 0, cacheR = 0, outTok = 0, searches = 0;
+      for (const line of text.split("\n")) {
+        if (!line.startsWith("data:")) continue;
+        let ev; try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+        const u = ev.message?.usage || ev.usage;
+        if (!u) continue;
+        inTok = Math.max(inTok, u.input_tokens || 0);
+        cacheW = Math.max(cacheW, u.cache_creation_input_tokens || 0);
+        cacheR = Math.max(cacheR, u.cache_read_input_tokens || 0);
+        outTok = Math.max(outTok, u.output_tokens || 0);
+        searches = Math.max(searches, u.server_tool_use?.web_search_requests || 0);
+      }
+      const cost = (inTok * pIn + cacheW * pIn * 1.25 + cacheR * pIn * 0.1 + outTok * pOut) / 1e6 + searches * PRICE_SEARCH;
+      const before = parseFloat(await env.LOCALS.get(spendKey)) || 0;
+      await env.LOCALS.put(spendKey, String(before + cost), {expirationTtl: 3 * 86400});
+    })());
+    return new Response(toPage, {headers: {...h, "content-type": "text/event-stream", "cache-control": "no-cache"}});
   }
 };
