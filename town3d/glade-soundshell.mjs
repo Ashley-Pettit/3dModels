@@ -163,8 +163,8 @@ function rigidParts(kit, shape, floor) {
   return kit.map(pr => ({ ...pr, matrix: m }));
 }
 
-function apron(model, top, heights) {
-  const vertices = [], quad = panels(vertices, heights), rows = 12, cols = 24;
+function apron(model, top, heights, feather) {
+  const vertices = [], uvs = [], quad = panels(vertices, heights), rows = 12, cols = 24;
   const edge = (i, j) => {
     const t = i / rows, s = j * 2 / cols - 1, [x, z] = frontEdge(s);
     const p = planar(shellShape, s * 8.4 * (1 - t) + x * t, -9.355 * (1 - t) + z * t);
@@ -172,8 +172,16 @@ function apron(model, top, heights) {
     const blend = t * t * (3 - 2 * t);
     return [p[0], y + (top - .012 - y) * blend, p[1]];
   };
-  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) quad(edge(i, j), edge(i + 1, j), edge(i + 1, j + 1), edge(i, j + 1));
-  return { ...part(vertices, [.134, .236, .070]), opacity: .65 };
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+    quad(edge(i, j), edge(i + 1, j), edge(i + 1, j + 1), edge(i, j + 1));
+    if (feather) {
+      const u = n => (n * 63 + .5) / 64;
+      const a = u(j / cols), b = u((j + 1) / cols), c = u(i / rows), d = u((i + 1) / rows);
+      uvs.push(a, c, a, d, b, d, a, c, b, d, b, c);
+    }
+  }
+  return { ...part(vertices, [.134, .236, .070]), opacity: .65,
+    ...(feather ? { map: feather, uvs: Float32Array.from(uvs) } : {}) };
 }
 
 // Use a shorter connector where the handoff leaves the existing mapped gravel spine.
@@ -263,7 +271,7 @@ function shelterEntry(model, heights, shape, floor, edge, z) {
   return [part(mesh, [.365, .355, .308]), part(sides, [.249, .254, .199])];
 }
 
-export function installGlade(THREE, kit, collision) {
+export function installGlade(THREE, kit, collision, details) {
   const levels = new WeakMap();
   const solid = (shape, x, z, w, d) => collision.polygon(rectangle(shape, x, z, w, d));
   solid(shellShape, 0, 4.68, 9.05, .34);
@@ -304,7 +312,7 @@ export function installGlade(THREE, kit, collision) {
     const deck = highestGround(model, shellOutline, WORLD_SHELL) + .10;
     skirt(model, shellOutline, deck - .012, bases);
     solids.push({ outline: shellOutline, y: deck });
-    const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights),
+    const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights, details?.apronMask),
       ...stairs(model, heights, THREE), pathParts(model, access, 1.35, heights, [.344, .30, .224]),
       pathParts(model, lowerTrail, 1.6, heights, [.391, .363, .292]),
       pathParts(model, apronLink, 1.36, heights, [.344, .30, .224])];
@@ -315,7 +323,8 @@ export function installGlade(THREE, kit, collision) {
       const approach = planar(shape, edge + shelterWalk * edgeSide, entryZ);
       parts.push(...rigidParts(geometry, shape, floor), ...shelterEntry(model, heights, shape, floor, edge, entryZ),
         pathParts(model, [approach, tie], 1.4, heights, [.344, .30, .224]));
-      skirt(model, outline, floor - .03, bases);
+      if (shape === stone && details) parts.push(details.stoneFacing(model, outline, floor - .03));
+      else skirt(model, outline, floor - .03, bases);
       solids.push({ outline, y: floor });
     }
     parts.push(part(bases, [.335, .354, .317]));
