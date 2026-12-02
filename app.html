@@ -1843,6 +1843,14 @@ body:has(.bs-review.bs-offer:not([hidden])) .bs-upchip { display: none; }
 .bs-mail p { margin: 0; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); font-size: 0.84rem; } .bs-mail p.new { background: rgba(255, 209, 102, 0.22); }
 .bs-mail label { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: #c9cfe0; }
 .bs-mail input, .bs-mail textarea { font: 16px var(--ui); padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff; resize: vertical; }
+/* the Mayor's council requests (a prototype: nothing goes to council) */
+.bs-mail select { font: 16px var(--ui); padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25); background: #2a2d3b; color: #fff; }
+.bs-mail .bs-proto { margin: 0; padding: 7px 9px; border-radius: 9px; border-left: 3px solid #ffd166; background: rgba(255, 209, 102, 0.14); color: #ffe7b0; font-size: 0.78rem; line-height: 1.35; }
+.bs-mail .bs-proto a { color: #ffd166; }
+.bs-review.bs-council.tall { max-height: calc(100% - 124px - env(safe-area-inset-top) - 200px - env(safe-area-inset-bottom)); background: #181a24; }  /* writing or reading your requests: down to just above the sticks (they draw over the card), as the mechanic's list does */
+@media (hover: hover) and (pointer: fine) { .bs-review.bs-council.tall { max-height: calc(100% - 124px - 16px); } }  /* (no sticks on a computer) */
+@media (max-height: 520px) { .bs-review.bs-council.tall { max-height: calc(100% - 136px); } }
+.bs-mail .bs-req b { display: block; font-size: 0.82rem; } .bs-mail .bs-req span { display: block; color: #c9cfe0; font-size: 0.76rem; }
 /* Sprint on foot (Pandy's lime cordial), on a phone: held, where Boost goes when you drive */
 .bs-fly-x.bs-sprint { top: auto; left: auto; right: 34px; bottom: calc(192px + env(safe-area-inset-bottom)); min-width: 84px; background: #b9e65a; color: #17240a; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* the pointer to the doctor while you're drunk */
@@ -44541,9 +44549,14 @@ const handle = async (m, post) => {
     const me = { x: s.tx + dx * 2.7 + dz * 1.4, z: s.tz + dz * 2.7 - dx * 1.4 }; me.yaw = me.look = Math.atan2(dx, dz);
     const parts = m.addParts(townPlaneParts("#1f2a44", "person").map(q => ({ ...q, matrix: FAR.slice() }))), n = townPlaneParts("#1f2a44", "person").length;
     const tag = document.createElement("div"); tag.className = "bs-peer bs-mayor"; tag.textContent = "Mayor Jon Raven"; tag.hidden = true; ($("bsTown") || document.body).appendChild(tag);
+    const R = townMayorRequests(); let near = false;
     let last = performance.now(), shown = false;
     P.frame = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const F = BS.fly; if (!F) return;
       const ddx = F.pos.x - me.x, ddz = F.pos.z - me.z, d = Math.hypot(ddx, ddz);
+      // walk up to him and he asks what's on your mind, once a visit; step back and he will again
+      if (T.walk && !T.car?.in && d < 2.9) { if (!near && !R.isOpen()) { near = true; R.hello(); } }
+      else if (d > 4.4 && !R.isOpen()) near = false;
+      if (d > 30 && R.isOpen() && !R.busy()) R.shut();
       if (d > 300) { if (shown) { for (let i = 0; i < n; i++) parts.setMatrix(i, FAR.slice()); shown = false; } tag.hidden = true; return; }
       const want = d < 14 && T.walk ? Math.atan2(ddx, ddz) : me.yaw, turn = wrap(want - me.look); me.look += turn * Math.min(1, dt * 3);
       const y = m.groundAt(me.x, me.z); M.compose(V.set(me.x, y, me.z), Q.setFromEuler(E.set(0, me.look, 0, "YXZ")), ONE);
@@ -44555,8 +44568,64 @@ const handle = async (m, post) => {
       const ax = me.x - cam.x, ay = y + 2.15 - cam.y, az = me.z - cam.z, depth = ax * fx + ay * fy + az * fz;
       if (depth < 1) { tag.hidden = true; return; } tag.hidden = false;
       tag.style.transform = `translate(${Math.round(w / 2 + (ax * rx + az * rz) / depth * f * (h / 2))}px, ${Math.round(h / 2 - (ax * ux + ay * uy + az * uz) / depth * f * (h / 2))}px) translate(-50%, -100%)`; };
-    P.dispose = () => { try { parts.remove(); } catch {} tag.remove(); };
+    P.at = me; P.requests = R;  // (where he stands, and his requests card, for checking it)
+    P.dispose = () => { try { parts.remove(); } catch {} tag.remove(); R.dispose(); };
     return P;
+  }
+  // ---- raise a concern with the Mayor (Ash, 2 December 2026: "I want players to be able to speak to Mayer Raven about their concerns
+  // they want to raise with council. In theory this should raise a ticket with logan city council in real life. Simulate this but make
+  // it clear the ticket won't really go anywhere as prototype app"). Walk up to Jon Raven and he offers to lodge it:
+  // what it's about, where, and what's wrong. You get a made-up DEMO- reference and it's kept on this device only (localStorage
+  // an3d-council-requests, the last 20) under My requests, with a simulated status. Nothing is sent anywhere: every step says so, and
+  // points to council's real Report it page and 07 3412 3412. A real version would post the same fields to council's customer request
+  // system in place of R.lodge's localStorage write.
+  const COUNCIL_REPORT = "https://www.logan.qld.gov.au/onlineservices", COUNCIL_PHONE = "07 3412 3412";
+  const COUNCIL_TOPICS = [["roads", "Roads, footpaths and traffic", "Roads and Traffic"], ["waste", "Rubbish, recycling or dumping", "Waste Services"],
+    ["parks", "Parks, trees and mowing", "Parks"], ["water", "Water, sewerage or drainage", "Logan Water"], ["animals", "Animals", "Animal Management"],
+    ["nuisance", "Noise or nuisance", "Local Laws"], ["graffiti", "Graffiti", "City Maintenance"], ["other", "Something else", "Customer Service"]];
+  function townMayorRequests() {
+    const box = $("bsTown") || document.body, KEY = "an3d-council-requests", NAME = "Mayor Jon Raven";
+    const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const save = L => { try { localStorage.setItem(KEY, JSON.stringify(L.slice(0, 20))); } catch {} };
+    const topic = id => COUNCIL_TOPICS.find(t => t[0] === id) || COUNCIL_TOPICS[COUNCIL_TOPICS.length - 1];
+    const card = document.createElement("div"); card.className = "bs-review bs-offer bs-council"; card.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Raise a concern with the Mayor"); box.appendChild(card);
+    let writing = false;
+    const shut = () => { card.hidden = true; writing = false; };
+    const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+    // the prototype notice, on every step
+    const proto = more => { const p = el("p", { className: "bs-proto" }); p.append("⚠️ Prototype only: requests made here are not sent to Logan City Council and won't be followed up. ");
+      if (more) p.append("For a real issue, use ", el("a", { href: COUNCIL_REPORT, target: "_blank", rel: "noopener", textContent: "council's Report it page" }), ` or call ${COUNCIL_PHONE} (24 hours for urgent issues).`); return p; };
+    const show = (html, buttons, extra, tall) => { card.classList.toggle("tall", !!tall); card.replaceChildren(); const x = el("button", { type: "button", className: "x", textContent: "×" }); x.setAttribute("aria-label", "Close"); x.onclick = shut;
+      const p = document.createElement("p"); p.innerHTML = `<b>${NAME}</b>: ${html}`; card.append(x, p); if (extra) card.append(extra);
+      const row = document.createElement("div"); for (const [label, fn, cls] of buttons) { const b = el("button", { type: "button", textContent: label }); if (cls) b.className = cls; b.onclick = () => { if (fn() !== "keep") shut(); }; row.append(b); }
+      card.append(row); card.hidden = false; card.scrollTop = 0; };
+    // a simulated status: lodged, then with the team after five minutes, then an officer assigned after a day
+    const status = r => { const age = Date.now() - r.t, team = topic(r.topic)[2]; return age < 300000 ? "Lodged" : age < 86400000 ? `With the ${team} team` : "Officer assigned"; };
+    const when = t => new Date(t).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    const mine = () => { const L = load(), b = el("div", { className: "bs-mail" }); if (!L.length) b.append(el("small", { textContent: "No requests yet." }));
+      for (const r of L.slice(0, 8)) b.append(el("p", { className: "bs-req" }, el("b", { textContent: `${r.ref} · ${topic(r.topic)[1]}` }), el("span", { textContent: `${when(r.t)}${r.where ? ` · ${r.where}` : ""}` }),
+        el("span", { textContent: `“${r.text.length > 90 ? r.text.slice(0, 88) + "…" : r.text}”` }), el("span", { textContent: `Status: ${status(r)} (simulated)` })));
+      b.append(proto(true)); return b; };
+    const list = () => show(load().length ? "Here's what you've raised with me." : "You haven't raised anything with me yet.", [["Raise a concern", () => { form(); return "keep"; }, "ok"], ["Close", () => {}]], mine(), true);
+    const form = () => { writing = true; const b = el("div", { className: "bs-mail" });
+      const what = el("select"); for (const [id, label] of COUNCIL_TOPICS) what.append(new Option(label, id));
+      const where = el("input", { placeholder: "Street and suburb", maxLength: 80, autocomplete: "off" }), text = el("textarea", { placeholder: "What's the problem, and what would you like council to do?", maxLength: 500, rows: 3 });
+      b.append(el("label", {}, "What's it about", what), el("label", {}, "Where", where), el("label", {}, "Your concern", text), proto(false));
+      show("Righto, tell me what's going on and I'll lodge it with council.", [["Lodge request", () => { const s = text.value.trim();
+        if (s.length < 10) { toast("Tell the Mayor a bit more first (a sentence or so).", 2600); text.focus(); return "keep"; }
+        const r = { ref: `DEMO-${String(Math.floor(100000 + Math.random() * 900000))}`, topic: what.value, where: where.value.trim().slice(0, 80), text: s.slice(0, 500), t: Date.now() };
+        save([r, ...load()]); writing = false; done(r); return "keep"; }, "ok"], ["Cancel", () => {}]], b, true);
+      setTimeout(() => { if (matchMedia("(hover: hover) and (pointer: fine)").matches) what.focus(); }, 0); };
+    const done = r => { const t = topic(r.topic), b = el("div", { className: "bs-mail" });
+      b.append(el("p", { className: "bs-req" }, el("b", { textContent: `Reference ${r.ref}` }), el("span", { textContent: `${t[1]}${r.where ? ` · ${r.where}` : ""}` }), el("span", { textContent: "Status: Lodged (simulated)" })), proto(true));
+      show(`Thanks for raising that. I've logged it as <b>${r.ref}</b>. In the real service it would go to council's ${t[2]} team and you'd get updates as it's worked on. You can check on it here any time under My requests.`,
+        [["My requests", () => { list(); return "keep"; }, "ok"], ["Done", () => { toast(`📋 ${r.ref} logged (simulated: not sent to council).`, 3200); }]], b); };
+    const hello = () => { const n = load().length;
+      show("G'day, welcome to the City of Logan! Is there something you'd like to raise with council? I'll lodge it for you.",
+        [["Raise a concern", () => { form(); return "keep"; }, "ok"], ...(n ? [[`My requests (${n})`, () => { list(); return "keep"; }]] : []), ["Not today", () => {}]], el("div", { className: "bs-mail" }, proto(false))); };
+    const keys = e => { if (card.hidden || e.code !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); shut(); };
+    addEventListener("keydown", keys, true);
+    return { hello, shut, isOpen: () => !card.hidden, busy: () => writing, dispose() { removeEventListener("keydown", keys, true); card.remove(); } };
   }
   // ---- number 6's front room, for the drone (Ash, 22 November 2026: "move the drone into inside my house in moorooka"). The model's
   // house is a solid box with a painted front door, so the page draws a room inside it (one small unlit part, its shading painted on:
