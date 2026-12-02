@@ -1,0 +1,289 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "34 Paperbark Place, Inverloch VIC 3996",
+    "parcelPFI": "126544564",
+    "addressPFI": "126544568",
+    "originalObservation": "microsoft-311223133-a9d8e1840d4fa656",
+    "originalSide": "inverloch-road-4dae511b078b7f55b4de-left",
+    "microsoftLicence": "CDLA-Permissive-2.0",
+    "recentStreetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Cedd938baCHZu12kLQODJA&heading=79",
+    "aerialCaptureDate": "2025-05-13",
+    "aerialScene": 6072283,
+    "aerialNativeResolutionM": 0.34,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69852874,-38.6437247&level=20",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false&geometry=145.69852874%2C-38.6437247",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "vicmapParcelLicence": "Creative Commons Attribution 4.0 International",
+    "removedLiveHouseSlot": 2698,
+    "removedOriginalHouseSlot": 2699,
+    "retainedHouseSlots": [
+      2700,
+      2701
+    ],
+    "retainedTrees": [
+      41936,
+      41937
+    ],
+    "fitMetrics": {
+      "eavesM2": 352.58380000000045,
+      "wallsM2": 313.81879999999967,
+      "observedMainOverlapM2": 345.0232326691152,
+      "microsoftHistoricalM2": 375.56005172965854,
+      "microsoftOverlapM2": 341.5132482659316,
+      "walkToPavementGap": 0.09999999999993595,
+      "curbToPavementGap": 0.11000000000012024,
+      "neighborDistanceM": 6.10710856208778,
+      "formerOffTitleIntrusionM2": 33.926,
+      "apronM2": [
+        26.673661362156253,
+        18.85489748553713
+      ]
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-a9d8e1840d4fa656",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 3.8804049491882324,
+        "confidence": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6983992242456,
+              -38.64380061608315
+            ],
+            [
+              145.698661979461,
+              -38.64379659435173
+            ],
+            [
+              145.6986582572042,
+              -38.6436487696383
+            ],
+            [
+              145.6983955023504,
+              -38.64365280573577
+            ],
+            [
+              145.6983992242456,
+              -38.64380061608315
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "model eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698456558,
+              -38.643657745
+            ],
+            [
+              145.698389488,
+              -38.643657493
+            ],
+            [
+              145.698388907,
+              -38.64375271
+            ],
+            [
+              145.698418652,
+              -38.643752822
+            ],
+            [
+              145.698418374,
+              -38.643798403
+            ],
+            [
+              145.698422623,
+              -38.643798419
+            ],
+            [
+              145.698422623,
+              -38.643798509
+            ],
+            [
+              145.698661388,
+              -38.643799406
+            ],
+            [
+              145.69866223,
+              -38.6436614
+            ],
+            [
+              145.698456541,
+              -38.643660627
+            ],
+            [
+              145.698456558,
+              -38.643657745
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "model wall core"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698451019,
+              -38.643662048
+            ],
+            [
+              145.698394974,
+              -38.643661838
+            ],
+            [
+              145.698394446,
+              -38.643748407
+            ],
+            [
+              145.69842844,
+              -38.643748534
+            ],
+            [
+              145.698428162,
+              -38.643794206
+            ],
+            [
+              145.698655902,
+              -38.643795061
+            ],
+            [
+              145.698656691,
+              -38.643665703
+            ],
+            [
+              145.698451002,
+              -38.643664931
+            ],
+            [
+              145.698451019,
+              -38.643662048
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "public reserve crossover"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698339343,
+              -38.643770123
+            ],
+            [
+              145.698297887,
+              -38.643787265
+            ],
+            [
+              145.6983243,
+              -38.64382945
+            ],
+            [
+              145.698351413,
+              -38.643825638
+            ],
+            [
+              145.698375202,
+              -38.64381737
+            ],
+            [
+              145.698346068,
+              -38.643769334
+            ],
+            [
+              145.698339343,
+              -38.643770123
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garage-side driveway"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698428661,
+              -38.643759648
+            ],
+            [
+              145.698369815,
+              -38.643766549
+            ],
+            [
+              145.698396209,
+              -38.643810068
+            ],
+            [
+              145.698403585,
+              -38.643807505
+            ],
+            [
+              145.698399767,
+              -38.643801311
+            ],
+            [
+              145.698419884,
+              -38.643801839
+            ],
+            [
+              145.698429465,
+              -38.643798509
+            ],
+            [
+              145.698429369,
+              -38.64379385
+            ],
+            [
+              145.698428623,
+              -38.643793847
+            ],
+            [
+              145.698428793,
+              -38.643766039
+            ],
+            [
+              145.698428661,
+              -38.643759648
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

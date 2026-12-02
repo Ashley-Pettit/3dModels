@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-6cc3540a425c7cdf",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 4.206398963928223,
+        "confidence": null,
+        "license": "CDLA-Permissive-2.0",
+        "release": "2026-11-12",
+        "rights": "https://cdla.dev/permissive-2-0/",
+        "sourceUrl": "https://bfppub.z5.web.core.windows.net/2026-11-12/global-buildings.geojsonl/RegionName=Australia/quadkey=311223133/part-00193-4b4e6876-7466-49a9-940f-834dab87ccde.c000.csv.gz",
+        "attribution": "Microsoft Global ML Building Footprints",
+        "parcelPFI": "5285281",
+        "originalOutlineSide": "inverloch-road-e0bdcd70230ec23a19e4-left",
+        "corroborationScene": 6072300,
+        "corroborationDate": "2026-01-27",
+        "modelWallInsetM": 0.55
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6863862610446,
+              -38.6478623826811
+            ],
+            [
+              145.686262497626,
+              -38.64783618838194
+            ],
+            [
+              145.6862390946772,
+              -38.64790361711181
+            ],
+            [
+              145.6863628615383,
+              -38.6479298188801
+            ],
+            [
+              145.6863862610446,
+              -38.6478623826811
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

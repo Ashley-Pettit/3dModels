@@ -1,0 +1,194 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-1531c4a06a35158f",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 3.696751594543457,
+        "confidence": null,
+        "license": "CDLA-Permissive-2.0",
+        "rights": "https://cdla.dev/permissive-2-0/",
+        "release": "2026-11-12",
+        "sourceUrl": "https://bfppub.z5.web.core.windows.net/2026-11-12/global-buildings.geojsonl/RegionName=Australia/quadkey=311223133/part-00193-4b4e6876-7466-49a9-940f-834dab87ccde.c000.csv.gz",
+        "attribution": "Microsoft Global ML Building Footprints",
+        "parcelPFI": "124897896",
+        "originalOutlineSide": "inverloch-road-bd67645c4f615df907ab-left",
+        "corroborationDate": "2025-05-13",
+        "corroborationScene": 6072283
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7038803303519,
+              -38.63578468096372
+            ],
+            [
+              145.703886302537,
+              -38.63566753792699
+            ],
+            [
+              145.7039345058526,
+              -38.63566903741204
+            ],
+            [
+              145.703940051453,
+              -38.63556026156593
+            ],
+            [
+              145.7037874076203,
+              -38.63555551318939
+            ],
+            [
+              145.7037758898348,
+              -38.63578143208474
+            ],
+            [
+              145.7038803303519,
+              -38.63578468096372
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7038863025,
+              -38.6356675379
+            ],
+            [
+              145.7038833164,
+              -38.6357261095
+            ],
+            [
+              145.7038803303,
+              -38.635784681
+            ],
+            [
+              145.7037758898,
+              -38.635781432
+            ],
+            [
+              145.7037873772,
+              -38.6355561098
+            ],
+            [
+              145.7038914355,
+              -38.6355668554
+            ],
+            [
+              145.7038863025,
+              -38.6356675379
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "main roof",
+        "sourceOutline": "microsoft-311223133-1531c4a06a35158f",
+        "sourceLicense": "CDLA-Permissive-2.0",
+        "sourceRights": "https://cdla.dev/permissive-2-0/",
+        "parcelPFI": "124897896"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7038822263,
+              -38.6356640754
+            ],
+            [
+              145.7038790705,
+              -38.6357259763
+            ],
+            [
+              145.7038762541,
+              -38.6357812184
+            ],
+            [
+              145.7037866173,
+              -38.63577843
+            ],
+            [
+              145.7037977258,
+              -38.6355605404
+            ],
+            [
+              145.7038870346,
+              -38.6355697628
+            ],
+            [
+              145.7038822263,
+              -38.6356640754
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "occupied main shell",
+        "sourceOutline": "microsoft-311223133-1531c4a06a35158f",
+        "sourceLicense": "CDLA-Permissive-2.0",
+        "sourceRights": "https://cdla.dev/permissive-2-0/",
+        "parcelPFI": "124897896"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7039345059,
+              -38.6356690374
+            ],
+            [
+              145.7038863025,
+              -38.6356675379
+            ],
+            [
+              145.7038914355,
+              -38.6355668554
+            ],
+            [
+              145.7039261735,
+              -38.6355704426
+            ],
+            [
+              145.7039279455,
+              -38.635559885
+            ],
+            [
+              145.7039400515,
+              -38.6355602616
+            ],
+            [
+              145.7039345059,
+              -38.6356690374
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "open rear cover",
+        "sourceOutline": "microsoft-311223133-1531c4a06a35158f",
+        "sourceLicense": "CDLA-Permissive-2.0",
+        "sourceRights": "https://cdla.dev/permissive-2-0/",
+        "parcelPFI": "124897896"
+      }
+    }
+  ]
+}

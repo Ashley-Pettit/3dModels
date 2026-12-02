@@ -1,0 +1,82 @@
+{
+  "type": "FeatureCollection",
+  "name": "LA6 conservative Cuttriss Street fit",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "LA6",
+        "source": "microsoft-311223133-25a3e999a7b5fcec",
+        "frozen_side": "inverloch-road-5b9a21787b3e98e4b0b2-right",
+        "type": "fitted eave",
+        "pfi": "135716645",
+        "registration": "Vicmap AERIAL_WM_256; 23 February 2025 Vantor 6072276 corroboration"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7421914508,
+              -38.6329066017
+            ],
+            [
+              145.7423255582,
+              -38.6329045118
+            ],
+            [
+              145.7423295778,
+              -38.6329579402
+            ],
+            [
+              145.7421941267,
+              -38.6329610841
+            ],
+            [
+              145.7421914508,
+              -38.6329066017
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "LA6",
+        "source": "microsoft-311223133-25a3e999a7b5fcec",
+        "frozen_side": "inverloch-road-5b9a21787b3e98e4b0b2-right",
+        "type": "enclosed walls",
+        "pfi": "135716645",
+        "registration": "Vicmap AERIAL_WM_256; 23 February 2025 Vantor 6072276 corroboration"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7421994901,
+              -38.6329118446
+            ],
+            [
+              145.7423188511,
+              -38.6329097457
+            ],
+            [
+              145.7423228822,
+              -38.6329516524
+            ],
+            [
+              145.7422035212,
+              -38.6329547963
+            ],
+            [
+              145.7421994901,
+              -38.6329118446
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

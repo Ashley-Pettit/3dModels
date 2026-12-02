@@ -1,0 +1,11 @@
+# 9 Cliffy Place
+
+The single-storey house at No. 9 has a charcoal hip roof, an enclosed double garage and a recessed front porch carried by timber posts. The garage sits at the east end of the street facade, reached by a concrete driveway. The agent's floor plan shows that the rear patio and front porch are open. The October 2025 panorama corroborates the house and driveway. [Selling agent’s archive and floor plan](https://www.homely.com.au/homes/9-cliffy-place-inverloch-vic-3996/12329955) · [October 2025 Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=EazTF96AaOFzYiS2e_sW5g&heading=190)
+
+The fitted rings were manually registered in ArcGIS Online Map Viewer using World Imagery item `10df2279f9684e4a9f6a7f08febac2a9` and the 23 February 2025 Vantor scene 6072276. Esri’s permitted uses cover manual tracing and open publication of the resulting vectors. The openly shared GeoJSON records the rings that define the procedural mesh. Imagery attribution is Esri, Vantor, Earthstar Geographics, and the GIS User Community. [Exact World Imagery view](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.75093382,-38.62923933&level=20) · [Esri World Imagery Uses Permitted](https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data) · [Open vector data](../tools/streetscapes/9-cliffy-place-fit.geojson)
+
+The imagery metadata gives 0.31 m ground resolution and 5 m horizontal accuracy. The generalized 206.22 m² wall ring and 256.61 m² eave ring have at least 0.99 m and 0.27 m in-title clearance respectively. The Vicmap parcel supplies the alignment and title edge used to clip the private apron. [Vicmap Parcel, State of Victoria, CC BY 4.0](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-parcel)
+
+Vicmap parcel PFI 427527771 contains the residence, hip roof and a clipped 26.97 m² private garage apron. The apron stops 0.20 m inside the title boundary. The intervening verge still reads as grass at street level. The rear patio stays open beneath its low cover. The garage door and the two front porch posts carry collision.
+
+The scoped placement retires packed house 5329 (frozen slot 5331) on `inverloch-road-a005acc60d687ef05e65-right`. The nearest retained house is 1.91 m from the new eave.

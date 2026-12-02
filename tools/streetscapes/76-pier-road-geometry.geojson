@@ -1,0 +1,220 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "76 Pier Road, Inverloch VIC 3996",
+    "parcelPFI": "5282880",
+    "addressPFI": "53198679",
+    "originalObservation": "microsoft-311223133-f6ff04bfa1af5f21",
+    "directionalSide": "inverloch-road-398331a68b9b49ec3b3f-left",
+    "microsoftLicence": "CDLA-Permissive-2.0",
+    "historicalSaleWitness": "https://www.realestate.com.au/sold/property-house-vic-inverloch-114884491",
+    "recentStreetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zpu2zlRj4xjAuchm_6kTSQ&heading=89.37",
+    "aerialCaptureDate": "2025-02-23",
+    "aerialScene": 6072276,
+    "aerialNativeResolutionM": 0.31,
+    "aerialStatedAccuracyM": 5,
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.735107,-38.62649847&level=20",
+    "aerialMetadata": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false&geometry=145.73507347%2C-38.62649847",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "historicalReferenceCatalogue": "https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/ArcGIS/rest/services/Aerial_Imagery_viewable/FeatureServer/0/query?f=json&where=1%3D1&geometry=145.73507347%2C-38.62649847&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CWMS_NAME%2CYEAR%2CBEGIN_DATE&returnGeometry=false",
+    "retiredHouseSlot": 1608,
+    "originalHouseSlot": 1608,
+    "fitMetrics": {
+      "currentReadAreaM2": 121.853,
+      "modeledRoofAreaM2": 121.884,
+      "upperEnclosureAreaM2": 101.634,
+      "openDeckAreaM2": 25.817,
+      "titleRoofClearanceM": 0.718,
+      "historicalIndependentOverlapM2": 115.517,
+      "historicMicrosoftRepresentedOverlapM2": 67.471,
+      "microsoftAreaM2": 70.998,
+      "roofToNeighborSlot1606M": 6.568,
+      "nearestRetainedTreeM": 0.369,
+      "oldHouseAreaInTitleM2": 115.499,
+      "oldHouseAreaInNeighborM2": 18.971,
+      "structureFromNativeRoad48M": 22.301,
+      "structureFromNativeRoad642M": 7.413,
+      "structureFromNativeRoad643M": 5.627
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "licensed western section of roof",
+        "licence": "CDLA-Permissive-2.0",
+        "source": "microsoft-311223133-f6ff04bfa1af5f21"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7351177220449,
+              -38.62653944018368
+            ],
+            [
+              145.7351282600387,
+              -38.62646619758323
+            ],
+            [
+              145.7350292230124,
+              -38.62645750093597
+            ],
+            [
+              145.7350186793088,
+              -38.62653073762849
+            ],
+            [
+              145.7351177220449,
+              -38.62653944018368
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "full roof, manual Vantor viewer observation",
+        "date": "2025-02-23",
+        "scene": 6072276
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.735033914,
+              -38.62645551
+            ],
+            [
+              145.735192163,
+              -38.626468086
+            ],
+            [
+              145.735184112,
+              -38.62654771
+            ],
+            [
+              145.73502452,
+              -38.626533045
+            ],
+            [
+              145.735033914,
+              -38.62645551
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.735033914,
+              -38.62645551
+            ],
+            [
+              145.735192968,
+              -38.62646815
+            ],
+            [
+              145.735182832,
+              -38.626546625
+            ],
+            [
+              145.735023778,
+              -38.626533985
+            ],
+            [
+              145.735033914,
+              -38.62645551
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "enclosed upper body"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.735038535,
+              -38.626459952
+            ],
+            [
+              145.735187305,
+              -38.626471774
+            ],
+            [
+              145.735178269,
+              -38.626541735
+            ],
+            [
+              145.735029499,
+              -38.626529913
+            ],
+            [
+              145.735038535,
+              -38.626459952
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "open balcony"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.735076685,
+              -38.626450579
+            ],
+            [
+              145.735204088,
+              -38.626460703
+            ],
+            [
+              145.735193327,
+              -38.626544018
+            ],
+            [
+              145.73517813,
+              -38.626542811
+            ],
+            [
+              145.735187305,
+              -38.626471774
+            ],
+            [
+              145.735075099,
+              -38.626462858
+            ],
+            [
+              145.735076685,
+              -38.626450579
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

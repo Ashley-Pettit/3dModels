@@ -1,0 +1,289 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.696757132,
+              -38.6433488472
+            ],
+            [
+              145.6966635888,
+              -38.643185148
+            ],
+            [
+              145.6967902885,
+              -38.6431432143
+            ],
+            [
+              145.696877251,
+              -38.643298887
+            ],
+            [
+              145.696757132,
+              -38.6433488472
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Radiata Place, Inverloch",
+        "role": "approximate-enclosed-wall-envelope",
+        "parcel_pfi": 131700381,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY witnesses, registered to both active titles and fitted to clear the verified approach corridors."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6966559514,
+              -38.6431827878
+            ],
+            [
+              145.6967932745,
+              -38.6431373318
+            ],
+            [
+              145.6968913428,
+              -38.6433128769
+            ],
+            [
+              145.6967617719,
+              -38.6433679898
+            ],
+            [
+              145.6966559514,
+              -38.6431827878
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Radiata Place, Inverloch",
+        "role": "bounded-model-eave-outline",
+        "parcel_pfi": 131700381,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY witnesses, registered to both active titles and fitted to clear the verified approach corridors."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.6967712709,
+            -38.6431043722
+          ],
+          [
+            145.6967772257,
+            -38.643129527
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Radiata Place, Inverloch",
+        "role": "garage-clearance-approximate-axis",
+        "parcel_pfi": 131700381,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6965307906,
+              -38.6432560795
+            ],
+            [
+              145.6966034546,
+              -38.6432368197
+            ],
+            [
+              145.6966233462,
+              -38.6432426211
+            ],
+            [
+              145.69667961,
+              -38.6432779066
+            ],
+            [
+              145.6967365054,
+              -38.6433823671
+            ],
+            [
+              145.6966030986,
+              -38.6434298229
+            ],
+            [
+              145.6965626723,
+              -38.6433526397
+            ],
+            [
+              145.6965307906,
+              -38.6432560795
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "11 Radiata Place, Inverloch",
+        "role": "approximate-enclosed-wall-envelope",
+        "parcel_pfi": 131700373,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY witnesses, registered to both active titles and fitted to clear the verified approach corridors."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6965236241,
+              -38.6432530347
+            ],
+            [
+              145.6966035465,
+              -38.6432318471
+            ],
+            [
+              145.6966263207,
+              -38.6432384953
+            ],
+            [
+              145.696684514,
+              -38.643274988
+            ],
+            [
+              145.6967442921,
+              -38.6433847453
+            ],
+            [
+              145.6965999288,
+              -38.6434360927
+            ],
+            [
+              145.6965569873,
+              -38.643354117
+            ],
+            [
+              145.6965236241,
+              -38.6432530347
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "11 Radiata Place, Inverloch",
+        "role": "bounded-model-eave-outline",
+        "parcel_pfi": 131700373,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY witnesses, registered to both active titles and fitted to clear the verified approach corridors."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.6965683239,
+            -38.6431887774
+          ],
+          [
+            145.6965783179,
+            -38.6432250999
+          ]
+        ]
+      },
+      "properties": {
+        "site": "11 Radiata Place, Inverloch",
+        "role": "garage-clearance-approximate-axis",
+        "parcel_pfi": 131700373,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.6966129686,
+            -38.6431702104
+          ],
+          [
+            145.6966362137,
+            -38.6432232496
+          ]
+        ]
+      },
+      "properties": {
+        "site": "11 Radiata Place, Inverloch",
+        "role": "sideLane-clearance-approximate-axis",
+        "parcel_pfi": 131700373,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.6967228,-38.6433125&level=20"
+      }
+    }
+  ]
+}

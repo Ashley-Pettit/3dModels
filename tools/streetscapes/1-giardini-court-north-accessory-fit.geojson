@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "Licensed hipped eaves",
+        "source": "5b901544-334a-4679-82cb-9a5ca575616b",
+        "address": "1 Giardini Court",
+        "parcel_pfi": "128909696"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7151207,
+              -38.6360331
+            ],
+            [
+              145.7151967,
+              -38.6360148
+            ],
+            [
+              145.7152291,
+              -38.6360972
+            ],
+            [
+              145.7151531,
+              -38.6361154
+            ],
+            [
+              145.7151207,
+              -38.6360331
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "Approximate enclosed wall inset",
+        "source": "microsoft-311223133-5da061089be00976",
+        "address": "1 Giardini Court",
+        "parcel_pfi": "128909696"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.715125585,
+              -38.636035128
+            ],
+            [
+              145.715155683,
+              -38.636111579
+            ],
+            [
+              145.715224215,
+              -38.636095168
+            ],
+            [
+              145.715194118,
+              -38.636018626
+            ],
+            [
+              145.715125585,
+              -38.636035128
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

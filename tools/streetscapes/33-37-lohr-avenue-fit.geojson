@@ -1,0 +1,161 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "lohr-avenue-33",
+      "properties": {
+        "address": "33 Lohr Avenue, Inverloch VIC 3996",
+        "parcel_pfi": "5283334",
+        "source_observation": "microsoft-311223133-2ed68aa10c9a6d4b",
+        "source_dataset": "Microsoft Global ML Building Footprints",
+        "source_license": "CDLA-Permissive-2.0",
+        "title_dataset": "Vicmap Property, CC BY 4.0",
+        "scope": "wall inset from licensed roof; observed current roof agreed by dated independent references"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698969649,
+              -38.644950941
+            ],
+            [
+              145.699014994,
+              -38.644951811
+            ],
+            [
+              145.699012274,
+              -38.645038285
+            ],
+            [
+              145.698906448,
+              -38.64503626
+            ],
+            [
+              145.698908372,
+              -38.644974904
+            ],
+            [
+              145.698968858,
+              -38.644976065
+            ],
+            [
+              145.698969649,
+              -38.644950941
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lohr-avenue-35",
+      "properties": {
+        "address": "35 Lohr Avenue, Inverloch VIC 3996",
+        "parcel_pfi": "5283335",
+        "source_observation": "microsoft-311223133-f35152b196276665",
+        "source_dataset": "Microsoft Global ML Building Footprints",
+        "source_license": "CDLA-Permissive-2.0",
+        "title_dataset": "Vicmap Property, CC BY 4.0",
+        "scope": "wall inset from licensed roof; observed current roof agreed by dated independent references"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.699197281,
+              -38.644986553
+            ],
+            [
+              145.699197333,
+              -38.644986552
+            ],
+            [
+              145.699198678,
+              -38.645033968
+            ],
+            [
+              145.69908155,
+              -38.645035959
+            ],
+            [
+              145.699077208,
+              -38.644976259
+            ],
+            [
+              145.699076712,
+              -38.644958439
+            ],
+            [
+              145.699121122,
+              -38.644957687
+            ],
+            [
+              145.69911961,
+              -38.644903245
+            ],
+            [
+              145.699152029,
+              -38.644902696
+            ],
+            [
+              145.699153429,
+              -38.644952949
+            ],
+            [
+              145.699196324,
+              -38.644952222
+            ],
+            [
+              145.699197281,
+              -38.644986553
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lohr-avenue-37",
+      "properties": {
+        "address": "37 Lohr Avenue, Inverloch VIC 3996",
+        "parcel_pfi": "5283336",
+        "source_observation": "microsoft-311223133-74eab0b4cec8add9",
+        "source_dataset": "Microsoft Global ML Building Footprints",
+        "source_license": "CDLA-Permissive-2.0",
+        "title_dataset": "Vicmap Property, CC BY 4.0",
+        "scope": "wall inset from licensed roof; observed current roof agreed by dated independent references"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.699264104,
+              -38.644952364
+            ],
+            [
+              145.699396396,
+              -38.644948401
+            ],
+            [
+              145.699400376,
+              -38.645029596
+            ],
+            [
+              145.699268092,
+              -38.645033559
+            ],
+            [
+              145.699264104,
+              -38.644952364
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

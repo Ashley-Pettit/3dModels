@@ -1,0 +1,13 @@
+# 5975 Bass Highway
+
+Vicmap PFI 5287608 contains the primary house represented by Microsoft Global ML Building Footprints observation `microsoft-311223133-c57982f7813507e4`. The historical 10 cm Vicmap mosaic and 13 May 2025 Vantor scene 6072283 show the same pale multihip roof, stepped main plan and separate western outbuilding. The registered main eave is approximately 487 m², including overhangs, and the solid walls cover about 403 m². Eaves, wall heights, materials and concealed detailing are approximations. The separate native building in slot 6129 remains in its existing position. Garden and pool details are outside the modeled building scope.
+
+The packed private driveway row 700 follows OpenStreetMap way 1115945489. Its last point was about 4.07 m under the corroborated main roof. The original mapped lane also lay several metres off the visible drive along the same upper lot. The first six vertices and the actual shared title approach stay exactly on the original line. The add-on vertex is collinear with that preserved segment, inside the title. The remaining vertices use a manual centreline through the photographed paved approach and the western arrival court, keeping the existing 2.8 m model lane width. The house and outbuilding clear the corrected lane and its extra 0.30 m margin by 11.57 m and 17.75 m respectively. No public road or neighboring access changes.
+
+The local ground patch replays this private way’s existing albedo-painter input and feathers the obsolete stroke. The existing same-title arrival court is represented with a shallow weathered aggregate tint, leaving the island and the outbuilding-side boundary as existing. Its alpha footprint is confined to this title and stays clear of the shared connection. The court paint extends under its own raised terminal to keep the paved approach continuous. Recovery of the obsolete line stays clear of the live route. The generated colour correction is inline with no new URL or externally sourced imagery. The full terrain and the detail manifest are unchanged.
+
+- [Vicmap Property](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property)
+- [Vicmap historical aerial imagery tile service](https://base.maps.vic.gov.au/service?SERVICE=WMTS&REQUEST=GetCapabilities)
+- [13 May 2025 World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.712407,-38.624151&level=19)
+- [OpenStreetMap private driveway way 1115945489](https://www.openstreetmap.org/way/1115945489), © OpenStreetMap contributors, licensed under the ODbL
+- [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints)

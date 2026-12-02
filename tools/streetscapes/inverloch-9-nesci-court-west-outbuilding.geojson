@@ -1,0 +1,237 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.710622,
+              -38.627803
+            ],
+            [
+              145.71071,
+              -38.627808
+            ],
+            [
+              145.710685,
+              -38.627983
+            ],
+            [
+              145.710596,
+              -38.627975
+            ],
+            [
+              145.710622,
+              -38.627803
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Nesci Court, Inverloch",
+        "parcel_pfi": "103205761",
+        "date": "2025-05-13",
+        "sceneId": 6072283,
+        "source": "Esri World Imagery / Vantor",
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.710646,-38.627893&level=20",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "roleWitness": "https://view.com.au/viewstatic/images/listing/9-nesci-court-inverloch-vic-3996/1200-w/16379688-14-FBA475D.jpg",
+        "historicalSource": "microsoft-311223133-76b8b82d04984428",
+        "historicalLicense": "CDLA-Permissive-2.0",
+        "role": "observed-continuous-eaves",
+        "method": "Manual XY coordinate witnesses read in approved ArcGIS Map Viewer."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7106241961,
+              -38.6278028124
+            ],
+            [
+              145.7107074835,
+              -38.6278103434
+            ],
+            [
+              145.7106822974,
+              -38.6279816906
+            ],
+            [
+              145.71059901,
+              -38.6279741596
+            ],
+            [
+              145.7106241961,
+              -38.6278028124
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Nesci Court, Inverloch",
+        "parcel_pfi": "103205761",
+        "date": "2025-05-13",
+        "sceneId": 6072283,
+        "source": "Esri World Imagery / Vantor",
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.710646,-38.627893&level=20",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "roleWitness": "https://view.com.au/viewstatic/images/listing/9-nesci-court-inverloch-vic-3996/1200-w/16379688-14-FBA475D.jpg",
+        "historicalSource": "microsoft-311223133-76b8b82d04984428",
+        "historicalLicense": "CDLA-Permissive-2.0",
+        "role": "bounded-roof-fit",
+        "method": "Fit inside registered western roof, holding distinct southern annex."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7106182814,
+              -38.6278587631
+            ],
+            [
+              145.7106970094,
+              -38.6278658886
+            ],
+            [
+              145.7106812293,
+              -38.6279732768
+            ],
+            [
+              145.7106025014,
+              -38.6279661602
+            ],
+            [
+              145.7106182814,
+              -38.6278587631
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Nesci Court, Inverloch",
+        "parcel_pfi": "103205761",
+        "date": "2025-05-13",
+        "sceneId": 6072283,
+        "source": "Esri World Imagery / Vantor",
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.710646,-38.627893&level=20",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "roleWitness": "https://view.com.au/viewstatic/images/listing/9-nesci-court-inverloch-vic-3996/1200-w/16379688-14-FBA475D.jpg",
+        "historicalSource": "microsoft-311223133-76b8b82d04984428",
+        "historicalLicense": "CDLA-Permissive-2.0",
+        "role": "workshop-outer-walls",
+        "method": "Registered approximation of the closed workshop, after the photographed open carport."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7106256546,
+              -38.6278054789
+            ],
+            [
+              145.7107052899,
+              -38.6278126765
+            ],
+            [
+              145.7106974688,
+              -38.6278659247
+            ],
+            [
+              145.7106178335,
+              -38.627858727
+            ],
+            [
+              145.7106256546,
+              -38.6278054789
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Nesci Court, Inverloch",
+        "parcel_pfi": "103205761",
+        "date": "2025-05-13",
+        "sceneId": 6072283,
+        "source": "Esri World Imagery / Vantor",
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.710646,-38.627893&level=20",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "roleWitness": "https://view.com.au/viewstatic/images/listing/9-nesci-court-inverloch-vic-3996/1200-w/16379688-14-FBA475D.jpg",
+        "historicalSource": "microsoft-311223133-76b8b82d04984428",
+        "historicalLicense": "CDLA-Permissive-2.0",
+        "role": "carport-slab",
+        "method": "Approximate same-title slab inside the front eave, using seller dimensions and the observed open bays."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            145.7106267687,
+            -38.6278057581
+          ],
+          [
+            145.710622772,
+            -38.6278329632
+          ],
+          [
+            145.710618982,
+            -38.627858736
+          ],
+          [
+            145.7107041299,
+            -38.6278127576
+          ],
+          [
+            145.7107001217,
+            -38.6278399627
+          ],
+          [
+            145.7106963433,
+            -38.6278657355
+          ]
+        ]
+      },
+      "properties": {
+        "site": "9 Nesci Court, Inverloch",
+        "parcel_pfi": "103205761",
+        "date": "2025-05-13",
+        "sceneId": 6072283,
+        "source": "Esri World Imagery / Vantor",
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.710646,-38.627893&level=20",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "roleWitness": "https://view.com.au/viewstatic/images/listing/9-nesci-court-inverloch-vic-3996/1200-w/16379688-14-FBA475D.jpg",
+        "historicalSource": "microsoft-311223133-76b8b82d04984428",
+        "historicalLicense": "CDLA-Permissive-2.0",
+        "role": "open-carport-posts",
+        "method": "North-facing open bay supported by six individually approximated posts."
+      }
+    }
+  ]
+}

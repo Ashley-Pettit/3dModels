@@ -1,0 +1,132 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "licensed roof",
+        "address": "2 Belinda Street",
+        "pfi": "52905530",
+        "footprint_source": "microsoft-311223133-e9e8ff6feafb24b0",
+        "area_m2": 231.841
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.708848182,
+              -38.632926421
+            ],
+            [
+              145.708879698,
+              -38.632746306
+            ],
+            [
+              145.708717505,
+              -38.632728988
+            ],
+            [
+              145.708708143,
+              -38.632782465
+            ],
+            [
+              145.708752904,
+              -38.632787244
+            ],
+            [
+              145.708730735,
+              -38.632913874
+            ],
+            [
+              145.708848182,
+              -38.632926421
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "estimated inset walls",
+        "address": "2 Belinda Street",
+        "pfi": "52905530",
+        "footprint_source": "microsoft-311223133-e9e8ff6feafb24b0",
+        "area_m2": 206.248
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.708844451,
+              -38.632922568
+            ],
+            [
+              145.70887478,
+              -38.632749236
+            ],
+            [
+              145.708721236,
+              -38.632732841
+            ],
+            [
+              145.708713061,
+              -38.632779535
+            ],
+            [
+              145.708757822,
+              -38.632784315
+            ],
+            [
+              145.708735653,
+              -38.632910945
+            ],
+            [
+              145.708844451,
+              -38.632922568
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "estimated private driveway pad",
+        "address": "2 Belinda Street",
+        "pfi": "52905530",
+        "footprint_source": "microsoft-311223133-e9e8ff6feafb24b0",
+        "area_m2": 16.186
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.708731313,
+              -38.632733517
+            ],
+            [
+              145.708769094,
+              -38.632737551
+            ],
+            [
+              145.708777553,
+              -38.63269549
+            ],
+            [
+              145.708737382,
+              -38.632691201
+            ],
+            [
+              145.708731313,
+              -38.632733517
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

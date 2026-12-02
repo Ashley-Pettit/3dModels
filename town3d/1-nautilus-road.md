@@ -1,0 +1,13 @@
+# 1 Nautilus Road
+
+Vicmap Property identifies the house and detached garage/workshop as one active parcel, `5283251`. They are the two original Microsoft Global ML Building Footprints `microsoft-311223133-909d0d4c5c706f40` and `microsoft-311223133-91cd0bb9cf1b3ccd` on `inverloch-road-df3df459c20365b003d5-left`. Their historical outlines cover 95.96 m² and 54.23 m². The registered eaves differ slightly from those observations. The modeled roof areas total approximately 143.39 m². House, staircase and garage ground enclosures occupy approximately 113.17 m². The raised garden deck and the pedestrian entry between the main house and the garage stay open. The two slim deck supports have their own small collision footprints.
+
+The 18 April 2019 Alex Scott sale gallery distinguishes a detached double garage and storage, two main house roof wings, a glazed link and an open slatted rear deck. The official Vicmap Basemaps mosaic corroborates the separate attached roof wings and unwalled deck. The local catalogue intersects the December 2021 and January 2023 flights and leaves the individual mosaic tile capture date unknown. The World Imagery catalogue records a separate 23 February 2025 Vantor acquisition here. An October 2025 Google Street View view from the Beilby Avenue intersection confirms the charcoal two-storey entry volume, low garage skillion and pale door, and their separate pedestrian and vehicle approaches. Heights, finishes and small roof details are approximate. The original Explore geometry uses the dated imagery and seller evidence for factual reference.
+
+The two centre masks retire packed house `3047` across the measured masses and seeded trunk `37174` inside the east main wall. Neighboring stock `3045` and `3048`, the retained yard vegetation, public road and verge keep their existing model data. The 24.01 m² garage apron drapes onto the existing modeled terrain inside the title. It ends at least 0.76 m from the native road edge. The frontage uses the town’s existing vegetation and boundary treatment.
+
+- [Alex Scott & Staff Inverloch archived sale gallery and plan](https://www.homely.com.au/homes/1-nautilus-road-inverloch-vic-3996/4274134)
+- [Vicmap Property, CC BY 4.0](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property)
+- [Vicmap Basemaps](https://www.land.vic.gov.au/maps-and-spatial/data-services/vicmap-basemaps)
+- [October 2025 Street View reference](https://www.google.com/maps/@?api=1&map_action=pano&pano=S5gBVun5ZwjQt1j0GE-6aw&heading=259&pitch=1)
+- [Microsoft Global ML Building Footprints, CDLA-Permissive-2.0](https://github.com/microsoft/GlobalMLBuildingFootprints)

@@ -1,0 +1,11 @@
+# 7 Holt Court north garage
+
+Fit the graphite-parapet double garage and the title-contained part of its paved approach on active Vicmap parcel 5284087. The garage faces east towards the turning bowl. Its enclosed door and approximate parapet are corroborated by December 29, 2020 KartaView images and the roof and access relationship in January 2023 aerial coverage.
+
+The 61.78 mÂ² fitted eaves represent most of the 63.28 mÂ² north roof shown in original observation microsoft-311223133-f8ef3f502cb46b64, on Holt Court right inverloch-road-08ad313594d7cab304f5-right. The active title clip leaves 1.50 mÂ² of released eaves outside the fit. Single generated stock row 3824, frozen slot 3826, stood wholly on this title and overran the actual garage position. Its house-sized rear fringe has no independent solid role. The more southerly dwelling and the roof transition between the two volumes remain unresolved. Its larger Microsoft outline projects beyond the western title boundary and stays outside this fit. The represented driveway stops inside the title. The asphalt bowl and footway retain their existing profiles and materials.
+
+- [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints). Overture 2026-11-18.0 supplies ODbL 1.0 feature ccb91eb0-f769-4274-804d-244bc762e1ae.
+- [Vicmap Property](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property). Active parcel geometry used under CC BY 4.0.
+- [KartaView December 29, 2020 garage view](https://api.kartaview.org/2.0/photo/1211723309) and [approach view](https://api.kartaview.org/2.0/photo/1211723297). The light roof, grey upper trim and timber-tone double door are visible in the vehicle's westward turn.
+- [Dated World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7220354,-38.6383500&level=18). March 26, 2022 scene 6072228 corroborates the roof location. Vicmap imagery coverage records list January 8, 2023 as the more detailed aerial capture for the site.
+- [Council application 210336 minutes](https://www.basscoast.vic.gov.au/assets/agendas-minutes/minutes/Open-Minutes-20-April-2022_2022-04-22-062803_iihz.pdf#page=28). The proposed detached garage in that application belongs to 7 Ocean View Court.

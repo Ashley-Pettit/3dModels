@@ -1,0 +1,193 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6970465821,
+              -38.6430189085
+            ],
+            [
+              145.6971737528,
+              -38.6429654531
+            ],
+            [
+              145.6972759785,
+              -38.6431285307
+            ],
+            [
+              145.6971371509,
+              -38.6431868776
+            ],
+            [
+              145.6970465821,
+              -38.6430189085
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "5 Radiata Place, Inverloch",
+        "role": "approximate-enclosed-wall-envelope",
+        "parcel_pfi": 131700400,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69716,-38.643115&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY observations of eaves, ridge and private apron edges in Map Viewer, with a bounded rear envelope."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6970385888,
+              -38.6430167465
+            ],
+            [
+              145.6971765895,
+              -38.6429587509
+            ],
+            [
+              145.6972911843,
+              -38.6431415567
+            ],
+            [
+              145.6971401139,
+              -38.6432050474
+            ],
+            [
+              145.6970385888,
+              -38.6430167465
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "5 Radiata Place, Inverloch",
+        "role": "bounded-model-eave-outline",
+        "parcel_pfi": 131700400,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69716,-38.643115&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY observations of eaves, ridge and private apron edges in Map Viewer, with a bounded rear envelope."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6971662647,
+              -38.6431807699
+            ],
+            [
+              145.6972543412,
+              -38.6431437548
+            ],
+            [
+              145.6972603018,
+              -38.6431524928
+            ],
+            [
+              145.6971722368,
+              -38.643189508
+            ],
+            [
+              145.6971662647,
+              -38.6431807699
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "5 Radiata Place, Inverloch",
+        "role": "minimum-open-rear-clearance-probe",
+        "parcel_pfi": 131700400,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69716,-38.643115&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY observations of eaves, ridge and private apron edges in Map Viewer, with a bounded rear envelope."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6971051429,
+              -38.6429947031
+            ],
+            [
+              145.6971692163,
+              -38.6429677772
+            ],
+            [
+              145.6971559284,
+              -38.6429400046
+            ],
+            [
+              145.6970927968,
+              -38.6429662548
+            ],
+            [
+              145.6971051429,
+              -38.6429947031
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "site": "5 Radiata Place, Inverloch",
+        "role": "witnessed-private-garage-apron",
+        "parcel_pfi": 131700400,
+        "captureDate": "2026-01-27",
+        "sourceSceneObjectId": 6072300,
+        "sourceResolutionM": 0.34,
+        "statedSourceAccuracyM": 5,
+        "source": "Esri World Imagery / Vantor",
+        "mapViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69716,-38.643115&level=20",
+        "sourceTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "registrationXZMetres": [
+          -2.3,
+          -0.25
+        ],
+        "method": "Manual XY observations of eaves, ridge and private apron edges in Map Viewer, with a bounded rear envelope."
+      }
+    }
+  ]
+}

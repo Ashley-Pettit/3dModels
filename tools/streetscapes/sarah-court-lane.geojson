@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "official centreline",
+        "road_pfi": 21905370,
+        "source": "https://discover.data.vic.gov.au/en_AU/dataset/vicmap-transport-road-line",
+        "license": "CC BY 4.0, State of Victoria"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.708705,
+            -38.632648
+          ],
+          [
+            145.708671,
+            -38.632966
+          ],
+          [
+            145.709079,
+            -38.633009
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "model centreline",
+        "width_m_estimated": 3.0,
+        "source_road_pfi": 21905370,
+        "junction_snap_m": 1.062
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.708702683,
+            -38.632657089
+          ],
+          [
+            145.708670526,
+            -38.632966075
+          ],
+          [
+            145.709079383,
+            -38.633009315
+          ]
+        ]
+      }
+    }
+  ]
+}

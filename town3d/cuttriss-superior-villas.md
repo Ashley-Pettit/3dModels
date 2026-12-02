@@ -1,0 +1,12 @@
+# Superior Villas SV1–SV6 at Cuttriss Street
+
+The November 2026 operator map identifies the six Superior Villas opposite the park’s car park and play area. The 23 February 2025 Vantor scene shows all six roofs in place. The registered public Vicmap aerial resolves the roof edges and gaps. The operator’s exterior and deck photos show the pale cladding, long shallow gables, raised timber decks, privacy screens and short east-side steps. The photo is representative of the villa type. Exact stair widths, windows and railing details vary by unit.
+
+The six fitted envelopes span active park parcels 135716628 and 135716645. The documented SV1 envelope overlaps 85.74 m² of the licensed older observation `microsoft-311223133-8ac1555108d65748`. The smaller current eaves cover 90.84 m² and follow the dated roof. The other five use the layout confirmed by both aerial views. The assigned source side is `inverloch-road-e81570a7ea6b041c0adc-right`.
+
+Six exact 0.16 m center masks retire generic cabin stock 164, 166, 182, 184, 186 and 188. Each obscured one or two verified villas. The masks also clear the false colliders. Seeded cabins south of the lane, neighboring properties, trees, park roads and terrain remain in their current positions. The six replacements share a vertex-coloured mesh. A separate small ground batch draws the six concrete forecourts within the photographed bounds. The east stair and open deck use the same height for both the visible model and walking. The fascia, private deck screen and wall colours come from the operator gallery without using its pixels.
+
+- [November 2026 park map](https://cdn.sanity.io/files/06scyj92/production/5c4e72ee117cdbda3ed2bef6424a52634ede85ca.pdf)
+- [BIG4 Superior Villa gallery and deck description](https://www.big4.com.au/caravan-parks/vic/gippsland/ingenia-holidays-inverloch/accommodation/superior-villa-3-bedroom-unit)
+- [23 February 2025 World Imagery, Vantor scene 6072276](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74146,-38.63386&level=18) · [Esri feature digitising terms](https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data)
+- [Vicmap Property Parcel](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon-with-parcel-detail) · [Licensed Microsoft footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) · [Site fit](../tools/streetscapes/cuttriss-sv1-6-fit.geojson)

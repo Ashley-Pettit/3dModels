@@ -1,0 +1,237 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "open source roof fit",
+        "address": 98,
+        "pfi": "5283498",
+        "source": "ee2d84b7-1fc1-4d09-843d-1b42e72acec9"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7054992,
+              -38.6454112
+            ],
+            [
+              145.7055918,
+              -38.6454088
+            ],
+            [
+              145.705586,
+              -38.6452727
+            ],
+            [
+              145.7054935,
+              -38.6452751
+            ],
+            [
+              145.7054992,
+              -38.6454112
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "approximate enclosed wall",
+        "address": 98,
+        "pfi": "5283498",
+        "source": "Inset within the attributed open eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7055044177,
+              -38.6454068285
+            ],
+            [
+              145.7055862248,
+              -38.6454047083
+            ],
+            [
+              145.7055807855,
+              -38.6452770715
+            ],
+            [
+              145.7054990721,
+              -38.6452791917
+            ],
+            [
+              145.7055044177,
+              -38.6454068285
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "open source roof fit",
+        "address": 100,
+        "pfi": "5283496",
+        "source": "39d97cff-0cad-4891-b51d-97cf3518a569"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.705747,
+              -38.645316
+            ],
+            [
+              145.7056694,
+              -38.6453188
+            ],
+            [
+              145.7056682,
+              -38.6452979
+            ],
+            [
+              145.7056089006,
+              -38.6453000599
+            ],
+            [
+              145.7056204809,
+              -38.6454074724
+            ],
+            [
+              145.7057522,
+              -38.6454027
+            ],
+            [
+              145.705747,
+              -38.645316
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "approximate enclosed wall",
+        "address": 100,
+        "pfi": "5283496",
+        "source": "Inset within the attributed open eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7056286251,
+              -38.6454027586
+            ],
+            [
+              145.7057464479,
+              -38.6453984896
+            ],
+            [
+              145.7057429768,
+              -38.645339548
+            ],
+            [
+              145.7056595716,
+              -38.6453425699
+            ],
+            [
+              145.7056575154,
+              -38.6453076549
+            ],
+            [
+              145.7056230979,
+              -38.6453089019
+            ],
+            [
+              145.7056286251,
+              -38.6454027586
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "estimated raised frontage deck",
+        "address": 100,
+        "pfi": "5283496",
+        "source": "Approximate title-contained ramp and deck based on selling description and photos"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7056737949,
+              -38.6453420095
+            ],
+            [
+              145.7057425152,
+              -38.6453395196
+            ],
+            [
+              145.7057412195,
+              -38.6453175177
+            ],
+            [
+              145.7056724991,
+              -38.6453200076
+            ],
+            [
+              145.7056737949,
+              -38.6453420095
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "estimated private pedestrian ramp",
+        "address": 100,
+        "pfi": "5283496",
+        "source": "Approximate title-contained ramp and deck based on selling description and photos"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7057274525,
+              -38.6453180165
+            ],
+            [
+              145.7057405312,
+              -38.6453175427
+            ],
+            [
+              145.7057359154,
+              -38.6452391638
+            ],
+            [
+              145.7057228367,
+              -38.6452396377
+            ],
+            [
+              145.7057274525,
+              -38.6453180165
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
