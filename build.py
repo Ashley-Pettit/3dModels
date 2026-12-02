@@ -401,6 +401,25 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                            "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
         print(f"Built {out}/index.html")
+# See the pipes (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature where I can use my camera to see where pipes are in
+# the real world"): ar/index.html at /moorooka/ar/, opened from Explore Moorooka's What's here list. It reads What's here's own data in
+# town3d/moorooka/council/; this fills in the model's map settings (so it places things exactly as the model does), the commit and its address.
+if os.path.exists(os.path.join(here, "ar", "index.html")):
+    _meta = json.load(open(os.path.join(here, "town3d", "moorooka", "town.json"), encoding="utf-8"))["meta"]
+    _ar_meta = {k: _meta[k] for k in ("origin", "metresPerDegree", "size", "heightScale", "heightOffset")}
+    _ar_out = os.path.join(site, "moorooka", "ar")
+    os.makedirs(_ar_out, exist_ok=True)
+    _ar = open(os.path.join(here, "ar", "index.html"), encoding="utf-8").read()
+    for _k in ("__META__", "__COMMIT__", "__URL__"):
+        assert _k in _ar, f"ar/index.html has no {_k}"
+    _ar = (_ar.replace("__META__", json.dumps(_ar_meta, separators=(",", ":")))
+              .replace("__COMMIT__", (revision or "dev")[:7])
+              .replace("__URL__", f"{site_url}moorooka/ar/"))
+    with open(os.path.join(_ar_out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(_ar)
+    if os.path.exists(os.path.join(here, "ar", "share.png")):
+        shutil.copy(os.path.join(here, "ar", "share.png"), _ar_out)
+    print(f"Built {_ar_out}/index.html")
 # Moorooka AI (Ash, 20 November 2026): the chat guide to Moorooka at /moorooka-ai/, built by its own script from its folder.
 # Its Local directory reads this app.html (the 3D model's shop signs and MOO_FOOD), so it grows as Explore does.
 if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):

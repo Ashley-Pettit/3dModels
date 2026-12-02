@@ -19,6 +19,7 @@ Open [production](http://127.0.0.1:8000/inverloch/explore/) or [beta](http://127
 | --- | --- |
 | Controls, driving, traffic, HUD or town selection | `app.html` for production, `beta/app.html` for the beta host. Each has its own `TOWNS` entry specifying the renderer and data URLs. |
 | Inverloch geometry, materials, terrain or renderer | The `ai-forge` repository, branch `claude/inverloch-combined`. The entry is `src/features/inverloch3d/embed.ts`. Run `npm run build:inverloch-embed` there to produce `dist-embed/inverloch-model.js`. |
+| Moorooka's pipes through the camera (AR) | `ar/index.html`, served at `/moorooka/ar/`. See [its README](ar/README.md). |
 | Assets served to players | The host's `town3d/` directory. Check the channel's configured filename before copying an export. Beta can serve its own versioned file alongside production. |
 
 See [model sources and data](town3d/README.md#where-they-come-from) and [the release and review instructions](CLAUDE.md).
