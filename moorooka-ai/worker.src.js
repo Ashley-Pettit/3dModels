@@ -143,6 +143,245 @@ async function meetLocals(req, env, h, what, ip) {
   return bad("Method not allowed", 405);
 }
 
+
+/* ================= Local jobs: an Airtasker-style board of jobs people want done and services people offer =================
+Posts live in the same KV namespace as Meet locals (LOCALS), under "j:". The public post carries no contact details
+(checkText again). Someone who wants to help, or wants a service, sends a reply that only the poster's phone can read,
+with their own phone number or email in it. The poster accepts or declines, and can send their own contact back with
+an acceptance. Nobody signs in: a post belongs to the phone that put it up, and a reply to the phone that sent it, by
+secrets kept in each browser (only hashes are stored). Moorooka AI never takes payment: people pay each other. */
+const JOBS = /*JOBS*/;
+const JOB_DAYS = 30, JOB_NEW_PER_DAY = 5, REPLIES_PER_DAY = 15, REPLIES_PER_JOB = 25;
+const TITLE_MIN = 6, TITLE_MAX = 70, DETAILS_MIN = 20, DETAILS_MAX = 400, MSG_MIN = 10, MSG_MAX = 400, NOTE_MAX = 200;
+
+const META_MAX = 1000;                    // KV metadata tops out at 1024 bytes
+const jobShown = j => {
+  const m = {id: j.id, k: j.kind, t: j.title, d: j.details, c: j.cat, s: j.suburb, n: j.name, pr: j.price, per: j.per, at: j.at, st: j.status, o: (j.offers || []).length};
+  const size = o => new TextEncoder().encode(JSON.stringify(o)).length;
+  while (size(m) > META_MAX && m.d.length > 40) { m.d = m.d.slice(0, Math.floor(m.d.length * 0.8)).trim() + "…"; m.more = 1; }
+  return m;
+};
+const fullShown = j => ({...jobShown(j), d: j.details, more: 0});
+// A private contact: a phone number or an email address, nothing else.
+function cleanContact(v){
+  const c = String(v || "").trim().slice(0, 80);
+  if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c)) return c;
+  const d = c.replace(/[\s()\-.]/g, "");
+  if (/^\+?\d{8,12}$/.test(d)) return c;
+  return "";
+}
+const cleanPrice = v => { const n = Math.round(Number(v)); return n > 0 && n <= 100000 ? n : null; };
+const jobLeft = j => Math.max(60, Math.round((j.at + JOB_DAYS * 86400000 - Date.now()) / 1000));
+const saveJob = (kv, j) => kv.put("j:" + j.id, JSON.stringify(j), {expirationTtl: jobLeft(j), metadata: {...jobShown(j), hidden: !!j.hidden}});
+
+async function localJobs(req, env, h, what, ip, ctx) {
+  const bad = (message, status = 400, type = "jobs") => json({error: {type, message}}, status, h);
+  const kv = env.LOCALS;
+  if (!kv) return bad("Local jobs isn't switched on yet.", 503, "jobs_off");
+  const url = new URL(req.url);
+  const body = req.method === "POST" ? await req.json().catch(() => null) : {};
+  if (!body) return bad("Bad request");
+  const isAdmin = !!(env.ADMIN_KEY && body.admin && body.admin === env.ADMIN_KEY);
+  const getJob = async id => { const raw = await kv.get("j:" + String(id || "").slice(0, 40)); return raw ? JSON.parse(raw) : null; };
+  const owns = async (j, token) => !!token && await sha(String(token)) === j.hash;
+
+  if (what === "" && req.method === "GET") {
+    const all = url.searchParams.get("hidden") === "1" && env.ADMIN_KEY && url.searchParams.get("admin") === env.ADMIN_KEY;
+    const keys = (await kv.list({prefix: "j:", limit: 1000})).keys;
+    const jobs = keys.map(k => k.metadata).filter(m => m && m.id && (all || !m.hidden)).sort((a, b) => b.at - a.at);
+    return json({jobs, days: JOB_DAYS}, 200, h);
+  }
+  if (what === "one" && req.method === "GET") {
+    const j = await getJob(url.searchParams.get("id"));
+    if (!j || j.hidden) return bad("That post has gone.", 404);
+    return json({job: fullShown(j)}, 200, h);
+  }
+
+  if (what === "" && req.method === "POST") {
+    if (overUsed("jtry:" + ip, TRIES_PER_DAY)) return bad("That's a lot of tries in one day. Have a break and come back tomorrow.", 429, "visitor_limit");
+    const kind = body.kind === "offer" ? "offer" : "want";
+    const name = String(body.name || "").replace(/\s+/g, " ").trim();
+    const title = String(body.title || "").replace(/\s+/g, " ").trim();
+    const details = String(body.details || "").replace(/[^\S\n]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    if (body.over18 !== true) return bad("Local jobs is for people aged 18 and over.");
+    if (name.length < 2 || name.length > NAME_MAX) return bad(`Please give a first name between 2 and ${NAME_MAX} letters.`);
+    if (!/^[\p{L}][\p{L}\p{M}'’. -]*$/u.test(name) || name.split(" ").length > 2) return bad("Please use a first name only, with no numbers.");
+    if (title.length < TITLE_MIN || title.length > TITLE_MAX) return bad(`Please give a short title, between ${TITLE_MIN} and ${TITLE_MAX} characters.`);
+    if (details.length < DETAILS_MIN) return bad(kind === "want" ? "Please say a bit more about the job, so people know what they'd be quoting on." : "Please say a bit more about what you offer.");
+    if (details.length > DETAILS_MAX) return bad(`Please keep the details under ${DETAILS_MAX} characters.`);
+    if (!JOBS.cats.includes(body.cat)) return bad("Please choose a category from the list.");
+    if (!MEET.suburbs.includes(body.suburb)) return bad("Please choose a suburb from the list.");
+    for (const [text, where] of [[name, "name"], [title, "title"], [details, "details"]]) {
+      const why = checkText(text, where);
+      if (why) return bad(why.replace("The noticeboard never shows contact details: you arrange to meet at one of the public places instead.", "Contact details are swapped privately, once someone replies."), 400, "jobs_rules");
+    }
+    if (overUsed("jnew:" + ip, JOB_NEW_PER_DAY)) return bad("You've put up a few posts today already. Try again tomorrow.", 429, "visitor_limit");
+    const id = rand(8), token = rand(16);
+    const j = {id, kind, name, title, details, cat: body.cat, suburb: body.suburb, price: cleanPrice(body.price), per: body.per === "hour" ? "hour" : "job",
+      at: Date.now(), status: "open", reports: 0, by: [], hidden: false, offers: [], hash: await sha(token)};
+    await saveJob(kv, j);
+    return json({job: jobShown(j), id, token}, 200, h);
+  }
+
+  if (what === "reply" && req.method === "POST") {
+    if (overUsed("jrtry:" + ip, TRIES_PER_DAY)) return bad("That's a lot of tries in one day. Have a break and come back tomorrow.", 429, "visitor_limit");
+    const j = await getJob(body.id);
+    if (!j || j.hidden) return bad("That post has gone.", 404);
+    if (j.status !== "open") return bad("This one has been taken, so it isn't taking replies.");
+    if (body.over18 !== true) return bad("Local jobs is for people aged 18 and over.");
+    const name = String(body.name || "").replace(/\s+/g, " ").trim();
+    const msg = String(body.msg || "").replace(/[^\S\n]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    const contact = cleanContact(body.contact);
+    if (name.length < 2 || name.length > NAME_MAX || !/^[\p{L}][\p{L}\p{M}'’. -]*$/u.test(name)) return bad("Please give your first name.");
+    if (msg.length < MSG_MIN) return bad("Please write a short message, so they know what you're offering.");
+    if (msg.length > MSG_MAX) return bad(`Please keep your message under ${MSG_MAX} characters.`);
+    if (!contact) return bad("Please give a mobile number or an email address, so they can get back to you. Only they will see it.");
+    if (SLURS.test(name + " " + msg)) return bad("That wording isn't something we'll pass on. Please rewrite it.");
+    const who = await sha(ip + "|j|" + j.id);
+    j.offers = Array.isArray(j.offers) ? j.offers : [];
+    if (j.offers.some(o => o.who === who)) return bad("You've already replied to this one. You'll see their answer under My jobs.");
+    if (j.offers.length >= REPLIES_PER_JOB) return bad("This one has plenty of replies already.");
+    if (overUsed("jrep:" + ip, REPLIES_PER_DAY)) return bad("You've sent a lot of replies today. Try again tomorrow.", 429, "visitor_limit");
+    const oid = rand(6), token = rand(16);
+    j.offers.push({id: oid, name, msg, contact, price: cleanPrice(body.price), at: Date.now(), state: "new", who, hash: await sha(token)});
+    await saveJob(kv, j);
+    return json({ok: true, offer: oid, token, job: jobShown(j)}, 200, h);
+  }
+
+  // The poster's view: every reply, with the contact each person chose to share.
+  if (what === "inbox" && req.method === "POST") {
+    const j = await getJob(body.id);
+    if (!j) return bad("That post has gone.", 404);
+    if (!await owns(j, body.token)) return bad("Only the phone that put this post up can see its replies.", 403);
+    const offers = (j.offers || []).map(o => ({id: o.id, name: o.name, msg: o.msg, contact: o.contact, price: o.price, at: o.at, state: o.state}));
+    return json({job: {...fullShown(j), hidden: !!j.hidden}, offers}, 200, h);
+  }
+
+  if (what === "answer" && req.method === "POST") {
+    const j = await getJob(body.id);
+    if (!j) return bad("That post has gone.", 404);
+    if (!await owns(j, body.token)) return bad("Only the phone that put this post up can answer its replies.", 403);
+    const o = (j.offers || []).find(x => x.id === body.offer);
+    if (!o) return bad("That reply has gone.", 404);
+    if (body.accept) {
+      const contact = body.contact ? cleanContact(body.contact) : "";
+      if (body.contact && !contact) return bad("That doesn't look like a mobile number or an email address.");
+      const note = String(body.note || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
+      if (SLURS.test(note)) return bad("That wording isn't something we'll pass on. Please rewrite it.");
+      o.state = "accepted"; o.reply = note; o.replyContact = contact;
+      if (j.kind === "want") j.status = "taken";       // a job goes to one person; a service can say yes to many
+    } else {
+      o.state = "declined";
+    }
+    await saveJob(kv, j);
+    return json({ok: true, job: jobShown(j)}, 200, h);
+  }
+
+  if (what === "status" && req.method === "POST") {
+    const j = await getJob(body.id);
+    if (!j) return bad("That post has gone.", 404);
+    if (!await owns(j, body.token)) return bad("Only the phone that put this post up can change it.", 403);
+    j.status = body.status === "taken" ? "taken" : "open";
+    await saveJob(kv, j);
+    return json({ok: true, job: jobShown(j)}, 200, h);
+  }
+
+  // The replier's view: how each of their replies went, and the poster's contact once accepted.
+  if (what === "sent" && req.method === "POST") {
+    const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40);
+    const out = [];
+    for (const it of items) {
+      const j = await getJob(it.id);
+      const o = j && (j.offers || []).find(x => x.id === it.offer);
+      if (!o || !it.token || await sha(String(it.token)) !== o.hash) { out.push({id: it.id, offer: it.offer, gone: true}); continue; }
+      out.push({id: j.id, offer: o.id, title: j.title, kind: j.kind, poster: j.name, state: o.state,
+        reply: o.state === "accepted" ? (o.reply || "") : "", contact: o.state === "accepted" ? (o.replyContact || "") : "", taken: j.status !== "open"});
+    }
+    return json({sent: out}, 200, h);
+  }
+
+  if (what === "report" && req.method === "POST") {
+    if (overUsed("rep:" + ip, REPORTS_PER_DAY)) return bad("You've reported a few posts today already. Try again tomorrow.", 429, "visitor_limit");
+    const j = await getJob(body.id);
+    if (!j) return bad("That post has already gone.", 404);
+    const who = await sha(ip + "|" + j.id);
+    j.by = Array.isArray(j.by) ? j.by : [];
+    if (!j.by.includes(who)) j.by.push(who);
+    j.reports = j.by.length;
+    j.hidden = j.hidden || j.reports >= HIDE_AT;
+    await saveJob(kv, j);
+    return json({ok: true, hidden: j.hidden}, 200, h);
+  }
+
+  if (what === "delete" && req.method === "POST") {
+    const j = await getJob(body.id);
+    if (!j) return json({ok: true}, 200, h);
+    if (!isAdmin && !await owns(j, body.token)) return bad("Only the phone that put this post up can take it down.", 403);
+    await kv.delete("j:" + j.id);
+    return json({ok: true}, 200, h);
+  }
+
+  // Moorooka AI tidies a rough description into a title, details and a category. Counts as one question.
+  if (what === "draft" && req.method === "POST") {
+    if (!env.ANTHROPIC_API_KEY) return bad("The AI isn't switched on yet.", 503);
+    const stop = await throttle(env, ip, h);
+    if (stop) return stop;
+    const rough = String(body.text || "").trim().slice(0, 600);
+    if (rough.length < 8) return bad("Write a few words about it first, then tap the button.");
+    const kind = body.kind === "offer" ? "a service they offer" : "a job they want done";
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01"},
+      body: JSON.stringify({model: env.MODEL || MODEL, max_tokens: 400,
+        system: `You tidy up posts for a local jobs board in Moorooka, Brisbane. A resident has described ${kind}. Reply with JSON only: {"title": "...", "details": "...", "cat": "...", "price": number or null, "per": "job" or "hour"}. Title: plain, specific, under ${TITLE_MAX} characters, no emoji. Details: ${DETAILS_MIN} to ${DETAILS_MAX - 40} characters, Australian English, friendly and plain, say what, roughly when and anything a helper should know. Never include names, phone numbers, emails, street addresses or social handles, even if given. cat must be one of: ${JOBS.cats.join(", ")}. price only if the resident named one, in whole Australian dollars.`,
+        messages: [{role: "user", content: rough}]})
+    });
+    if (!res.ok) return bad("The AI couldn't help just now. Try again in a moment.", 502);
+    const out = await res.json();
+    ctx.waitUntil(addSpend(env, out.usage || {}, 0));
+    const txt = (out.content || []).map(c => c.text || "").join("");
+    let d; try { d = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch { return bad("The AI couldn't help just now. Try again in a moment.", 502); }
+    const strip = t => String(t || "").replace(/\s+\n/g, "\n").trim();
+    return json({title: strip(d.title).slice(0, TITLE_MAX), details: strip(d.details).slice(0, DETAILS_MAX), cat: JOBS.cats.includes(d.cat) ? d.cat : "Other",
+      price: cleanPrice(d.price), per: d.per === "hour" ? "hour" : "job"}, 200, h);
+  }
+
+  return bad("Method not allowed", 405);
+}
+
+// Throttle: one visitor can't flood the AI. The page shows these messages as they are (type "visitor_limit").
+// Returns a refusal to send, or null when the question may go ahead (and counts it).
+const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
+async function throttle(env, ip, h){
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter(t => now - t < DAY);
+  const recent = list.filter(t => now - t < HOUR);
+  const limited = (message, until) => json({error: {type: "visitor_limit", message}}, 429, {...h, "retry-after": String(Math.max(1, Math.ceil((until - now) / 1000)))});
+  if (recent.length >= num(env.LIMIT_PER_HOUR, LIMIT_PER_HOUR))
+    return limited("You've asked 20 questions in the last hour. Have a break and try again a bit later.", recent[0] + HOUR);
+  if (list.length >= num(env.LIMIT_PER_DAY, LIMIT_PER_DAY))
+    return limited("Today's free question limit has been reached. Ask again tomorrow.", list[0] + DAY);
+  // Overall cap: once today's spend across everyone reaches the cap, the AI rests until midnight Brisbane time.
+  const day = brisDay(now);
+  const cap = parseFloat(env.DAILY_CAP_USD) > 0 ? parseFloat(env.DAILY_CAP_USD) : DAILY_CAP_USD;
+  if (env.LOCALS) {
+    const spent = parseFloat(await env.LOCALS.get("spend:" + day)) || 0;
+    if (spent >= cap) return limited("Moorooka AI has answered all it can for today. It'll be back after midnight.", Date.parse(day + "T00:00:00+10:00") + DAY);
+  }
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return null;
+}
+// Adds one answer's cost to today's spend (needs LOCALS).
+async function addSpend(env, u, searches){
+  if (!env.LOCALS) return;
+  const pIn = parseFloat(env.PRICE_IN) || PRICE_IN, pOut = parseFloat(env.PRICE_OUT) || PRICE_OUT;
+  const cost = ((u.input_tokens || 0) * pIn + (u.cache_creation_input_tokens || 0) * pIn * 1.25 + (u.cache_read_input_tokens || 0) * pIn * 0.1 + (u.output_tokens || 0) * pOut) / 1e6 + searches * PRICE_SEARCH;
+  const key = "spend:" + brisDay(Date.now());
+  const before = parseFloat(await env.LOCALS.get(key)) || 0;
+  await env.LOCALS.put(key, String(before + cost), {expirationTtl: 3 * 86400});
+}
+
 function cors(origin, env){
   const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim());
   const ok = allowed.includes("*") || allowed.includes(origin);
@@ -161,41 +400,23 @@ export default {
     const h = cors(origin, env);
     if (req.method === "OPTIONS") return new Response(null, {headers: h});
 
-    // Meet locals lives under /locals; the AI answers on the address itself.
-    const meet = new URL(req.url).pathname.match(/\/locals(?:\/([a-z]+))?\/?$/);
+    // Meet locals lives under /locals and Local jobs under /jobs; the AI answers on the address itself.
+    const path = new URL(req.url).pathname;
+    const meet = path.match(/\/locals(?:\/([a-z]+))?\/?$/), jobs = path.match(/\/jobs(?:\/([a-z]+))?\/?$/);
     // The health check answers anyone, so opening the Worker's address in a browser shows that it is up (SETUP.md).
-    if (!meet && req.method === "GET") return json({ok: true, app: "Moorooka AI", build: "BUILD_ID", meet: !!env.LOCALS}, 200, h);
+    if (!meet && !jobs && req.method === "GET") return json({ok: true, app: "Moorooka AI", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS}, 200, h);
 
     const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim());
     if (!allowed.includes("*") && !allowed.includes(origin)) return json({error: {message: "Not allowed"}}, 403, h);
     const ip = req.headers.get("CF-Connecting-IP") || "anon";
 
     if (meet) return meetLocals(req, env, h, meet[1] || "", ip);
+    if (jobs) return localJobs(req, env, h, jobs[1] || "", ip, ctx);
     if (req.method !== "POST") return json({error: {message: "Method not allowed"}}, 405, h);
     if (!env.ANTHROPIC_API_KEY) return json({error: {message: "Server is missing its API key (setup needed)."}}, 500, h);
 
-    // Throttle: one visitor can't flood the AI. The page shows these messages as they are (type "visitor_limit").
-    const now = Date.now();
-    const list = (hits.get(ip) || []).filter(t => now - t < DAY);
-    const recent = list.filter(t => now - t < HOUR);
-    const limited = (message, until) => json({error: {type: "visitor_limit", message}}, 429, {...h, "retry-after": String(Math.max(1, Math.ceil((until - now) / 1000)))});
-    if (recent.length >= num(env.LIMIT_PER_HOUR, LIMIT_PER_HOUR))
-      return limited("You've asked 20 questions in the last hour. Have a break and try again a bit later.", recent[0] + HOUR);
-    if (list.length >= num(env.LIMIT_PER_DAY, LIMIT_PER_DAY))
-      return limited("Today's free question limit has been reached. Ask again tomorrow.", list[0] + DAY);
-    // Overall cap: once today's spend across everyone reaches the cap, the AI rests until midnight Brisbane time.
-    const day = new Date(now + 10 * HOUR).toISOString().slice(0, 10);
-    const spendKey = "spend:" + day;
-    const cap = parseFloat(env.DAILY_CAP_USD) > 0 ? parseFloat(env.DAILY_CAP_USD) : DAILY_CAP_USD;
-    if (env.LOCALS) {
-      const spent = parseFloat(await env.LOCALS.get(spendKey)) || 0;
-      if (spent >= cap) {
-        const midnight = Date.parse(day + "T00:00:00+10:00") + DAY;
-        return limited("Moorooka AI has answered all it can for today. It'll be back after midnight.", midnight);
-      }
-    }
-    list.push(now); hits.set(ip, list);
-    if (hits.size > 5000) hits.clear();
+    const stop = await throttle(env, ip, h);
+    if (stop) return stop;
 
     // Validate input: only plain text turns, trimmed
     let body; try { body = await req.json(); } catch { return json({error: {message: "Bad request"}}, 400, h); }
@@ -230,7 +451,6 @@ export default {
     if (!env.LOCALS) return new Response(res.body, {headers: {...h, "content-type": "text/event-stream", "cache-control": "no-cache"}});
     // Send the answer on as it streams, and read the token counts from it to add to today's spend.
     const [toPage, toMeter] = res.body.tee();
-    const pIn = parseFloat(env.PRICE_IN) || PRICE_IN, pOut = parseFloat(env.PRICE_OUT) || PRICE_OUT;
     ctx.waitUntil((async () => {
       const text = await new Response(toMeter).text();
       let inTok = 0, cacheW = 0, cacheR = 0, outTok = 0, searches = 0;
@@ -245,9 +465,7 @@ export default {
         outTok = Math.max(outTok, u.output_tokens || 0);
         searches = Math.max(searches, u.server_tool_use?.web_search_requests || 0);
       }
-      const cost = (inTok * pIn + cacheW * pIn * 1.25 + cacheR * pIn * 0.1 + outTok * pOut) / 1e6 + searches * PRICE_SEARCH;
-      const before = parseFloat(await env.LOCALS.get(spendKey)) || 0;
-      await env.LOCALS.put(spendKey, String(before + cost), {expirationTtl: 3 * 86400});
+      await addSpend(env, {input_tokens: inTok, cache_creation_input_tokens: cacheW, cache_read_input_tokens: cacheR, output_tokens: outTok}, searches);
     })());
     return new Response(toPage, {headers: {...h, "content-type": "text/event-stream", "cache-control": "no-cache"}});
   }

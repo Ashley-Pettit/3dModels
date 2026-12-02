@@ -37,6 +37,12 @@ MEET = {
         {"id": "toohey", "n": "Toohey Forest trails", "w": "Tarragindi / Nathan"},
     ],
 }
+# Local jobs: the categories a job or service may use. Shared by the page and the Worker, like MEET above.
+JOBS = {
+    "cats": ["Cleaning", "Garden and yard", "Handyman", "Moving and removals", "Furniture assembly", "Pet care",
+             "Tutoring and lessons", "Tech help", "Errands and deliveries", "Painting", "Car help", "Events and catering",
+             "Other"],
+}
 APP_URL = "https://ashley-pettit.github.io/3dModels/moorooka-ai/"
 
 SUBURBS = ["Moorooka", "Salisbury", "Rocklea", "Annerley", "Tarragindi", "Yeronga", "Yeerongpilly", "Coopers Plains",
@@ -268,8 +274,9 @@ def main():
     knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D).replace("{{DIRECTORY}}", directory or "(not available)")
     kjson = json.dumps(knowledge)
     mjson = json.dumps(MEET, ensure_ascii=False, separators=(",", ":"))
+    jjson = json.dumps(JOBS, ensure_ascii=False, separators=(",", ":"))
     html = (html.replace("/*DATA*/", data).replace("/*BIZ*/", "const BIZ = " + json.dumps(biz, ensure_ascii=False, separators=(",", ":")) + ";")
-                .replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*ENDPOINT*/", a.endpoint).replace("BUILD_ID", build)
+                .replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("/*ENDPOINT*/", a.endpoint).replace("BUILD_ID", build)
                 .replace("EXPLORE_3D_URL", EXPLORE_3D).replace("APP_URL", APP_URL))
     import base64
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
@@ -279,7 +286,7 @@ def main():
                     .replace("IMG_ICON", uri("icons/icon-180.png", "image/png")))
     else:            # the site: separate files the browser can cache
         html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_3D", "moorooka-3d.jpg").replace("IMG_HERO", "moorooka-hero.jpg").replace("IMG_ICON", "icon-180.png")
-    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("BUILD_ID", build)
+    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("BUILD_ID", build)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
