@@ -89,6 +89,18 @@ body.calibrating #aim.ok::before, body.calibrating #aim.ok::after { background: 
 body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220, 132, 0.25); }
 #badges button { position: fixed; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #111; background: #ffd84a; color: #111; font: 800 20px/1 system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); will-change: transform; }
 
+/* GPS not good enough (more than 5 m out): no pipes, just this in the middle of the camera */
+#gate { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(84vw, 360px); padding: 18px 18px 16px; border-radius: 18px; background: rgba(10, 9, 16, 0.86); border: 1px solid var(--line); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#gate[hidden] { display: none; }
+#gate svg { width: 34px; height: 34px; color: #ffd84a; }
+#gate b { font-size: 19px; line-height: 1.25; }
+#gate span { color: var(--dim); font-size: 14px; }
+body.gated #aim, body.gated #card { display: none !important; }
+/* iPhones only ask for motion inside a tap: one button over the camera when it couldn't ask by itself */
+#tapStart { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 120px); transform: translateX(-50%); width: min(84vw, 360px); text-align: center; }
+#tapStart[hidden] { display: none; }
+#tapStart p { margin: 6px 0 0; color: #fff; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+
 /* the bottom: what's at the +, and the buttons */
 #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 10px calc(env(safe-area-inset-bottom) + 10px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 #foot > * { pointer-events: auto; }
@@ -164,6 +176,8 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
 <canvas id="ov" aria-label="The camera view with the pipes drawn on the ground"></canvas>
 <div id="aim" hidden><i class="ring"></i><span class="cap">Put this on a real lid</span></div>
 <div id="badges" role="group" aria-label="Which lid it is"></div>
+<div id="gate" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><b>Stand in the open to get better GPS reception</b><span id="gateSub"></span></div>
+<div id="tapStart" hidden><button type="button" class="big" id="tapGo">Tap to start</button><p>So the pipes can follow your phone as you turn.</p></div>
 
 <header id="top" hidden>
   <div class="row">
@@ -183,7 +197,7 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
   </div>
 </footer>
 
-<section class="sheet" id="intro" aria-labelledby="introH">
+<section class="sheet" id="intro" aria-labelledby="introH" hidden>
   <div class="in">
     <canvas class="hero" id="hero" aria-hidden="true"></canvas>
     <h1 id="introH">See the pipes under __NAME__</h1>
@@ -673,11 +687,9 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
     if (bannerUntil && (now > bannerUntil || isOpen())) banner("");  // (a passing tip goes when Calibrate opens)
     if (bannerUntil) return;
     // once, after a few seconds with a fair GPS: if it looks off, line it up on things you can see
-    if (!tipped && !hold.lined && !isOpen() && gps.est && gps.acc <= 10 && now - startAt > 8000) { tipped = true; banner("Lines look off? Calibrate on 2 lids you can see.", 9000, true, { text: "Calibrate", onclick: () => { banner(""); openCal(); } }); return; }
+    if (!tipped && !hold.lined && !isOpen() && !gated && gps.est && gps.acc <= 10 && now - startAt > 8000) { tipped = true; banner("Lines look off? Calibrate on 2 lids you can see.", 9000, true, { text: "Calibrate", onclick: () => { banner(""); openCal(); } }); return; }
     // Ash's rule from the market app: when the GPS is out by more than 10 m, ask the person to stand still in the open
-    const want = hold.lined ? "" : !gps.est ? (now - startAt > 4000 ? "Please stand still in the open for GPS to connect." : "")
-      : gps.acc > 150 ? "Your phone is only giving a rough location. Turn on Precise Location: Settings, Privacy & Security, Location Services, Safari Websites, Precise Location."
-      : gps.acc > 10 ? "Please stand still in the open for GPS to connect." : ori.acc > 30 ? "The compass is unsure. Wave your phone in a figure 8, away from cars and metal." : "";
+    const want = gated ? "" : ori.acc > 30 ? "The compass is unsure. Wave your phone in a figure 8, away from cars and metal." : "";
     if (want !== bannerMsg) banner(want);
   }
 
@@ -690,8 +702,8 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
       basisFromPhone();
       if (hold.on || gps.est) { const tx = hold.on ? hold.x : gps.est[0] + cal.x, tz = hold.on ? hold.z : gps.est[1] + cal.z;
         if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * 4); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
-      if (!disp) { resize(); ctx.clearRect(0, 0, cv.width, cv.height); status(now); return; }
-      cam.x = disp[0]; cam.z = disp[1];
+      if (!disp || !gpsGood(now)) { resize(); ctx.clearRect(0, 0, cv.width, cv.height); drawn = []; setGate(true); status(now); return; }
+      setGate(false); cam.x = disp[0]; cam.z = disp[1];
     } else if (mode === "preview") { basisFromPreview(); cam.x = pv.x + cal.x; cam.z = pv.z + cal.z; }
     else return;
     cam.y = groundAt(cam.x, cam.z) + cal.eye;
@@ -700,34 +712,50 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
 
   // ---- starting ----
   function showApp() { $("intro").hidden = true; for (const id of ["top", "foot", "aim"]) $(id).hidden = false; renderLayers(); }
+  // The pipes only show when the GPS is within 5 m (Ash, 3 December 2026: "If the gps is more than 5m off don't show the ar and just
+  // show stand in the open to get better gps reception"), or once calibrated on lids (then the lids place you, not the GPS). They go
+  // as soon as it's worse, and come back once it has been within 5 m for a second, so they don't flicker at the edge.
+  const GPS_OK = 5; let goodSince = 0, gated = false;
+  const gpsGood = now => { if (hold.lined) { goodSince = now; return true; } if (!gps.est || !(gps.acc <= GPS_OK)) { goodSince = 0; return false; }
+    if (!goodSince) goodSince = now; return !gated || now - goodSince > 1000; };
+  const setGate = on => { if (on === gated && (!on || performance.now() - (setGate.t || 0) < 500)) return; setGate.t = performance.now(); gated = on;
+    document.body.classList.toggle("gated", on); $("gate").hidden = !on;
+    if (on) $("gateSub").textContent = !gps.est ? "Finding you…" : gps.acc > 150 ? `Your phone is only giving a rough location (±${dist(gps.acc)}). Turn on Precise Location: Settings, Privacy & Security, Location Services, Safari Websites.`
+      : `GPS is within ±${Math.round(gps.acc)} m. The pipes show once it's within ${GPS_OK} m.`; };
   function stopCamera() { if (stream) for (const t of stream.getTracks()) t.stop(); stream = null; video.srcObject = null; video.hidden = true; }
   function toPreview(why, link) {
-    mode = "preview"; stopCamera(); if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } clearTimeout(noMotionTimer);
+    mode = "preview"; stopCamera(); if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } clearTimeout(noMotionTimer); $("tapStart").hidden = true; setGate(false);
     if (gps.est && inBox(gps.est[0], gps.est[1])) { pv.x = gps.est[0]; pv.z = gps.est[1]; }
     showApp(); banner(why || "Preview: drag to look round. On a computer, the arrow keys walk.", why ? 0 : 6000, !why, link); cardLast = "";
     if (!raf) raf = requestAnimationFrame(loop);
   }
+  // No start page (Ash, 3 December 2026: "I think the first page is unnecessary when opening ar"): it goes straight to the camera.
+  // An iPhone only asks for motion inside a tap, so Explore asks just before it opens this page (its menu tap) and this page asks
+  // again by itself; only when that can't work (opened from a link) is there one button, Tap to start. The warning stays on the card.
+  const ask = C => { try { if (C && typeof C.requestPermission === "function") return C.requestPermission().then(r => r === "granted", () => false); } catch { return Promise.resolve(false); } return Promise.resolve(true); };
+  const needsAsk = typeof window.DeviceOrientationEvent?.requestPermission === "function";
+  const armNoMotion = motion => { clearTimeout(noMotionTimer);
+    // a laptop's camera: no motion sensors, so nothing would follow it
+    // (or motion was turned down: carry on anyway, as some browsers say no and send the events regardless)
+    noMotionTimer = setTimeout(() => { if (mode === "ar" && !ori.n) toPreview(motion ? "This device has no motion sensors, so the camera view can't follow it. Here's a preview you can drag round instead."
+      : "Motion access was turned down, so the view can't follow your phone. Close this page, open it again and choose Allow. Here's a preview meanwhile."); }, 2500); };
+  $("tapGo").onclick = async () => { const [motion] = await Promise.all([ask(window.DeviceOrientationEvent), ask(window.DeviceMotionEvent)]); $("tapStart").hidden = true; armNoMotion(motion); };
   async function startAR() {
-    const err = $("err"); err.hidden = true; $("go").disabled = true;
-    // motion first: an iPhone only asks while the tap that started this is still fresh
-    const ask = C => { try { if (C && typeof C.requestPermission === "function") return C.requestPermission().then(r => r === "granted", () => false); } catch { return Promise.resolve(false); } return Promise.resolve(true); };
-    const [motion] = await Promise.all([ask(window.DeviceOrientationEvent), ask(window.DeviceMotionEvent)]);  // (both asked in the same tap)
+    // motion first: an iPhone only asks while a tap is still fresh (here, Explore's; without one it says no, and Tap to start asks)
+    const [motion] = await Promise.all([ask(window.DeviceOrientationEvent), ask(window.DeviceMotionEvent)]);  // (both asked together)
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera"), { name: "NotFoundError" });
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-    } catch (e) { $("go").disabled = false; err.hidden = false;
-      err.textContent = e && e.name === "NotAllowedError" ? "The camera is blocked for this page. Allow it in your browser's settings and try again, or use the preview." : "This device has no camera this page can use. Try the preview instead."; return; }
+    } catch (e) { toPreview(e && e.name === "NotAllowedError" ? "The camera is blocked for this page. Allow it in your browser's settings and open it again. Here's a preview meanwhile."
+      : "This device has no camera this page can use, so here's a preview instead."); return; }
     video.srcObject = stream; video.hidden = false; try { await video.play(); } catch {}
     mode = "ar"; startAt = performance.now(); showApp(); banner("");
     if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onAbs, { passive: true });
     addEventListener("deviceorientation", onRel, { passive: true });
     addEventListener("devicemotion", onMotion, { passive: true });
     if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
-    else toPreview("This browser can't give your location, so here's a preview instead.");
-    // a laptop's camera: no motion sensors, so nothing would follow it
-    // (or motion was turned down: carry on anyway, as some browsers say no and send the events regardless)
-    noMotionTimer = setTimeout(() => { if (mode === "ar" && !ori.n) toPreview(motion ? "This device has no motion sensors, so the camera view can't follow it. Here's a preview you can drag round instead."
-      : "Motion access was turned down, so the view can't follow your phone. Close this tab, open the page again and choose Allow. Here's a preview meanwhile."); }, 2500);
+    else { toPreview("This browser can't give your location, so here's a preview instead."); return; }
+    if (needsAsk && !motion) $("tapStart").hidden = false; else armNoMotion(motion);
     if (!raf) raf = requestAnimationFrame(loop);
   }
   // Opened inside the 3D model (Explore's menu puts it in a frame over the model): going back to 3D closes the frame instead of
@@ -737,8 +765,11 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
   for (const a of document.querySelectorAll('a[href="../explore/"]')) a.addEventListener("click", leave);
   addEventListener("keydown", e => { if (EMBED && e.key === "Escape" && $("cal").hidden && $("about").hidden) leave(e); });
   $("go").onclick = startAR;
-  if (!LAYERS.length) { $("closed").hidden = false; $("go").hidden = true; $("prev").hidden = true; }
   $("prev").onclick = () => toPreview("");
+  // not open to everyone yet: the page says so; #preview opens the preview (no camera); otherwise straight into the camera
+  if (!LAYERS.length) { $("intro").hidden = false; $("closed").hidden = false; $("go").hidden = true; $("prev").hidden = true; }
+  else if (new URLSearchParams(location.hash.slice(1)).has("preview")) setTimeout(() => toPreview(""));
+  else setTimeout(startAR);  // (once the rest of this script has run)
 
   // ---- the layer buttons ----
   function renderLayers() {
@@ -757,14 +788,13 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
     if (pending) { h = "Which lid is it?"; p = "A few are drawn near there. Tap its number on the camera, or here."; }
     else if (calNote) ({ h, p, warn = false } = calNote);
     else if (hold.lined) { h = "Calibrated ✓"; p = "The lines stay put while you stand still. To redo it, point the + at a lid and tap Mark."; }
-    else if (marks.length === 1) { h = "Now a second lid"; p = "At least 3 m from the first one."; }
     else { h = "Point the + at a lid"; p = "Any lid, grate or hydrant you can see. Stand still while you mark."; }
     $("calH").textContent = h; const sub = $("calSub"); sub.textContent = p; sub.classList.toggle("bad", warn);
-    const n = hold.lined && !marks.length && !pending ? Math.max(2, calDone) : marks.length;
+    const n = hold.lined && !marks.length && !pending ? calDone || 1 : marks.length;
     $("calDots").innerHTML = [0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}${i === 2 ? " opt" : ""}"></i>`).join("");
-    $("calDots").setAttribute("aria-label", `${Math.min(n, 3)} of 2 lids marked${n > 2 ? ", and a third" : ""}`);
+    $("calDots").setAttribute("aria-label", `${Math.min(n, 3)} lid${n === 1 ? "" : "s"} marked`);
     const lined = hold.lined && !pending;
-    $("markBtn").hidden = !!pending; $("markBtn").classList.toggle("alt", lined); $("markBtn").textContent = lined && marks.length === 2 ? "Mark a 3rd lid" : "Mark this lid";
+    $("markBtn").hidden = !!pending; $("markBtn").classList.toggle("alt", lined); $("markBtn").textContent = lined && marks.length === 1 ? "Mark a 2nd lid" : lined && marks.length === 2 ? "Mark a 3rd lid" : "Mark this lid";
     $("calFinish").hidden = !lined; $("calClose").hidden = lined;
     const m = Math.hypot(cal.x, cal.z), t = wrap(cal.yaw);
     $("calNudge").textContent = m < 0.05 && Math.abs(t) < 0.05 ? "" : `Moved ${m.toFixed(1)} m ${m >= 0.05 ? compass(-cal.x, -cal.z) : ""}, turned ${Math.abs(t).toFixed(1)}° ${t > 0.05 ? "left" : t < -0.05 ? "right" : ""}.`.replace(/\s+/g, " ");
@@ -842,8 +872,11 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
       flash = { at: performance.now(), items: [standingOn, it] }; marks = []; standingOn = null; before = null; return; }
     marks.push({ x: o.x, z: o.z, it });
     if (marks.length === 1) {  // one lid: just move, so it sits where you marked it (you're where the lid says)
-      const dx = it.x - o.x, dz = it.z - o.z; apply({ th: 0, sc: 1, x: C[0] + dx, z: C[1] + dz }, { h: "Now a second lid", p: `Got the ${it.name.toLowerCase()}. Now one at least 3 m away.` });
-      hold.lined = false; marks[0].x = it.x; marks[0].z = it.z; flash = { at: performance.now(), items: [it] }; calText(); return; }
+      // (one lid already helps: it fixes where you are, so it counts as calibrated; a second, ideally, also fixes which way you face.
+      // Ash, 3 December 2026: "even one point should be able to slightly improve the gps with at least one more being ideal")
+      const dx = it.x - o.x, dz = it.z - o.z; calDone = 1;
+      apply({ th: 0, sc: 1, x: C[0] + dx, z: C[1] + dz }, { h: "Calibrated on one ✓", p: `Got the ${it.name.toLowerCase()}, so it knows where you are. A second lid, 3 m or more away, also sets which way you face. Or tap Done.` });
+      marks[0].x = it.x; marks[0].z = it.z; flash = { at: performance.now(), items: [it] }; calText(); return; }
     const last = marks[marks.length - 1], near2 = marks.slice(0, -1).reduce((d, m) => Math.min(d, Math.hypot(m.x - last.x, m.z - last.z)), Infinity);
     if (near2 < 2.5) { marks.pop(); calNote = { h: "Too close to the last one", p: "Pick a lid at least 3 m from the one you marked.", warn: true }; calText(); return; }
     const f = fitN(marks.map(m => ({ o: [m.x, m.z], t: [m.it.x, m.it.z] })), [cam.x, cam.z]);
@@ -946,7 +979,7 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
   Promise.all([loadData().catch(e => { console.warn("See the pipes: data", e); toast("The pipes couldn't load. Check your connection and reload.", 8000); }), loadTerrain().finally(() => { terrainDone = true; })]).then(() => { cardLast = ""; cardAt = 0; });
   addEventListener("resize", () => { cardAt = 0; }, { passive: true });
   // for checking from a test or the console
-  window.seePipes = { state: () => ({ mode, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, hold: { ...hold }, note: `${$("calH").textContent} ${$("calSub").textContent}`, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ,
+  window.seePipes = { state: () => ({ mode, gated, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, hold: { ...hold }, note: `${$("calH").textContent} ${$("calSub").textContent}`, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ,
     lids: (x, z, R) => lidsNear(x, z, R).map(q => ({ x: q.it.x, z: q.it.z, name: q.it.name })),
     // as if the + had been on (x, z) when Mark was tapped
     markSeen: (x, z, tx, tz) => { const keep = aimAt; aimAt = () => ({ x, z, t: Math.hypot(x - cam.x, z - cam.z) }); try { mark(); } finally { aimAt = keep; }
