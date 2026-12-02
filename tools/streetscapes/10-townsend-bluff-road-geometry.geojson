@@ -1,0 +1,522 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "captureDate": "2025-02-23",
+    "provider": "Vantor via Esri World Imagery",
+    "scene": 6072276,
+    "pixelSizeMetres": 0.31,
+    "horizontalAccuracyMetres": 5,
+    "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.76444,-38.63119&level=20",
+    "digitizingTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "agentSale": "https://www.domain.com.au/10-townsend-bluff-road-inverloch-vic-3996-2017069007",
+    "method": "Manually picked from Esri Map Viewer Location XY and corroborated by the 2021 agent plan and drone photograph. Ground colour distinguishes driveway forks and the yard. Eaves and recesses are approximate within the image registration limits.",
+    "address": "10 Townsend Bluff Road, Inverloch VIC 3996",
+    "parcelPFI": "128205365",
+    "originalSide": "inverloch-road-5560ea2e538ac0eacf07-right",
+    "historicSectionM2": 64.49671031460005,
+    "observedFullWingM2": 122.95294531710417
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7646097319186,
+              -38.63124059308794
+            ],
+            [
+              145.7646152176924,
+              -38.63116034471125
+            ],
+            [
+              145.7645323056545,
+              -38.63115688593555
+            ],
+            [
+              145.7645268195717,
+              -38.63123713883635
+            ],
+            [
+              145.7646097319186,
+              -38.63124059308794
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "historical mapped south roof section",
+        "sourceId": "microsoft-311223133-a0aafaccdb8e1738",
+        "licence": "CDLA-Permissive-2.0"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eaves",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764562235,
+              -38.631068734
+            ],
+            [
+              145.764637292,
+              -38.631072684
+            ],
+            [
+              145.76461257,
+              -38.631235848
+            ],
+            [
+              145.764537514,
+              -38.631231897
+            ],
+            [
+              145.764562235,
+              -38.631068734
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "studio",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764565449,
+              -38.631071157
+            ],
+            [
+              145.76463363,
+              -38.631074745
+            ],
+            [
+              145.764624996,
+              -38.631131727
+            ],
+            [
+              145.764556815,
+              -38.631128139
+            ],
+            [
+              145.764565449,
+              -38.631071157
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "shed",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764553562,
+              -38.631149608
+            ],
+            [
+              145.764621743,
+              -38.631153196
+            ],
+            [
+              145.764609653,
+              -38.631232989
+            ],
+            [
+              145.764541472,
+              -38.631229401
+            ],
+            [
+              145.764553562,
+              -38.631149608
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "openCoveredGap",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764556815,
+              -38.631128139
+            ],
+            [
+              145.764623163,
+              -38.631131631
+            ],
+            [
+              145.76461991,
+              -38.6311531
+            ],
+            [
+              145.764553562,
+              -38.631149608
+            ],
+            [
+              145.764556815,
+              -38.631128139
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eastLinkWall",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764623392,
+              -38.631131643
+            ],
+            [
+              145.764624996,
+              -38.631131727
+            ],
+            [
+              145.764621743,
+              -38.631153196
+            ],
+            [
+              145.764620139,
+              -38.631153112
+            ],
+            [
+              145.764623392,
+              -38.631131643
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "northDeck",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764569241,
+              -38.631049176
+            ],
+            [
+              145.764635818,
+              -38.63105268
+            ],
+            [
+              145.76463247,
+              -38.631074775
+            ],
+            [
+              145.764565894,
+              -38.631071271
+            ],
+            [
+              145.764569241,
+              -38.631049176
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "westThreshold",
+        "observation": "exterior model approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.764496573,
+              -38.631160584
+            ],
+            [
+              145.764551443,
+              -38.631161308
+            ],
+            [
+              145.764547309,
+              -38.631188592
+            ],
+            [
+              145.76449981,
+              -38.631192584
+            ],
+            [
+              145.76449042,
+              -38.63117604
+            ],
+            [
+              145.764496573,
+              -38.631160584
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "shedNW",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764562,
+          -38.631068
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "shedNE",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764638,
+          -38.631072
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "shedSE",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764614,
+          -38.631237
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "shedSW",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764537,
+          -38.631233
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "ridgeNorth",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764601,
+          -38.631074
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "ridgeSouth",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764575,
+          -38.631237
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roofSectionJoint",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764583,
+          -38.631163
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "deckN",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764594,
+          -38.631049
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageFace",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.76455,
+          -38.631153
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "driveNorthTurn",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.76453,
+          -38.631095
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "driveJunction",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764476,
+          -38.631166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "driveWestEdge",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764409,
+          -38.631266
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "driveEastEdge",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764476,
+          -38.631264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roadMouth",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764423,
+          -38.631359
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "mainRearCorner",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764142,
+          -38.631172
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "mainNose",
+        "observation": "approximate manual aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.764398,
+          -38.631125
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-adf698c72ffc1ea6",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7243294649473,
+              -38.63462844367919
+            ],
+            [
+              145.724344670558,
+              -38.63452802382125
+            ],
+            [
+              145.7243648449597,
+              -38.6345298889299
+            ],
+            [
+              145.7243846933452,
+              -38.63439888488389
+            ],
+            [
+              145.7243212090262,
+              -38.63439301926513
+            ],
+            [
+              145.7243158870086,
+              -38.63442814586872
+            ],
+            [
+              145.7242418219698,
+              -38.6344213026496
+            ],
+            [
+              145.7242323056424,
+              -38.63448411267456
+            ],
+            [
+              145.7241750946764,
+              -38.63447882355933
+            ],
+            [
+              145.7241682114324,
+              -38.63452428145919
+            ],
+            [
+              145.724106386256,
+              -38.63451856576646
+            ],
+            [
+              145.7240930481848,
+              -38.63460660007544
+            ],
+            [
+              145.7243294649473,
+              -38.63462844367919
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Clerk Crescent, Inverloch",
+        "vicmapParcelPfi": "5287639",
+        "vicmapAddressPfi": "53200941",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72425449,-38.63452651&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rWhbG8_Nhv-3avui4yFhHg&heading=110&pitch=0",
+        "streetViewCapture": "2025-10",
+        "archivedSale": "https://www.realestate.com.au/sold/property-house-vic-inverloch-110093865",
+        "role": "Licensed compound-roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-0574704ed56da9215f13-right"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clerk-1-lower-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7242047291,
+              -38.6344860103
+            ],
+            [
+              145.7241979565,
+              -38.6345307376
+            ],
+            [
+              145.7241424161,
+              -38.6345255634
+            ],
+            [
+              145.724130564,
+              -38.6346038361
+            ],
+            [
+              145.7243762189,
+              -38.6346267213
+            ],
+            [
+              145.7243870958,
+              -38.6345548893
+            ],
+            [
+              145.7243874379,
+              -38.6345549212
+            ],
+            [
+              145.7243901469,
+              -38.6345370303
+            ],
+            [
+              145.7243314133,
+              -38.6345315587
+            ],
+            [
+              145.7243343932,
+              -38.6345118787
+            ],
+            [
+              145.7243928988,
+              -38.6345173291
+            ],
+            [
+              145.7244050218,
+              -38.6344372673
+            ],
+            [
+              145.7242728426,
+              -38.6344249535
+            ],
+            [
+              145.7242627785,
+              -38.6344914182
+            ],
+            [
+              145.7242047291,
+              -38.6344860103
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Clerk Crescent, Inverloch",
+        "vicmapParcelPfi": "5287639",
+        "vicmapAddressPfi": "53200941",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72425449,-38.63452651&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rWhbG8_Nhv-3avui4yFhHg&heading=110&pitch=0",
+        "streetViewCapture": "2025-10",
+        "archivedSale": "https://www.realestate.com.au/sold/property-house-vic-inverloch-110093865",
+        "role": "Compound lower eaves for main house and garage",
+        "method": "Registered outline with dated roof and frontage corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clerk-1-upper-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7243021543,
+              -38.6344643336
+            ],
+            [
+              145.7242958693,
+              -38.6345058405
+            ],
+            [
+              145.7243810616,
+              -38.634513777
+            ],
+            [
+              145.7243873466,
+              -38.6344722701
+            ],
+            [
+              145.7243021543,
+              -38.6344643336
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Clerk Crescent, Inverloch",
+        "vicmapParcelPfi": "5287639",
+        "vicmapAddressPfi": "53200941",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72425449,-38.63452651&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rWhbG8_Nhv-3avui4yFhHg&heading=110&pitch=0",
+        "streetViewCapture": "2025-10",
+        "archivedSale": "https://www.realestate.com.au/sold/property-house-vic-inverloch-110093865",
+        "role": "Approximate eaves of the smaller upper suite",
+        "method": "Registered outline with dated roof and frontage corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clerk-1-enclosed-walls",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7243237578,
+              -38.6345362885
+            ],
+            [
+              145.7243282007,
+              -38.6345069474
+            ],
+            [
+              145.7243880748,
+              -38.6345125253
+            ],
+            [
+              145.7243988974,
+              -38.6344410512
+            ],
+            [
+              145.7242776666,
+              -38.6344297573
+            ],
+            [
+              145.7242674399,
+              -38.6344972955
+            ],
+            [
+              145.7242107591,
+              -38.6344920151
+            ],
+            [
+              145.7242039865,
+              -38.6345367423
+            ],
+            [
+              145.7241484461,
+              -38.6345315682
+            ],
+            [
+              145.7241472,
+              -38.634539798
+            ],
+            [
+              145.7241581484,
+              -38.6345408179
+            ],
+            [
+              145.724150834,
+              -38.6345891234
+            ],
+            [
+              145.7241398856,
+              -38.6345881034
+            ],
+            [
+              145.7241382195,
+              -38.6345991063
+            ],
+            [
+              145.7243701889,
+              -38.6346207165
+            ],
+            [
+              145.7243810657,
+              -38.6345488846
+            ],
+            [
+              145.7243814078,
+              -38.6345489165
+            ],
+            [
+              145.7243824915,
+              -38.6345417601
+            ],
+            [
+              145.7243237578,
+              -38.6345362885
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Clerk Crescent, Inverloch",
+        "vicmapParcelPfi": "5287639",
+        "vicmapAddressPfi": "53200941",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72425449,-38.63452651&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rWhbG8_Nhv-3avui4yFhHg&heading=110&pitch=0",
+        "streetViewCapture": "2025-10",
+        "archivedSale": "https://www.realestate.com.au/sold/property-house-vic-inverloch-110093865",
+        "role": "Enclosed ground floor with an open courtyard and verandah",
+        "method": "Registered outline with dated roof and frontage corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clerk-1-garage-apron",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7243175384,
+              -38.6344077991
+            ],
+            [
+              145.7243172608,
+              -38.6344333099
+            ],
+            [
+              145.7243721169,
+              -38.6344384202
+            ],
+            [
+              145.7243728507,
+              -38.634412952
+            ],
+            [
+              145.7243781831,
+              -38.6343807908
+            ],
+            [
+              145.7243826838,
+              -38.6343593149
+            ],
+            [
+              145.7243673929,
+              -38.6343582493
+            ],
+            [
+              145.7243235505,
+              -38.6343625036
+            ],
+            [
+              145.7243212742,
+              -38.6343754892
+            ],
+            [
+              145.7243175384,
+              -38.6344077991
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "1 Clerk Crescent, Inverloch",
+        "vicmapParcelPfi": "5287639",
+        "vicmapAddressPfi": "53200941",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.72425449,-38.63452651&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=rWhbG8_Nhv-3avui4yFhHg&heading=110&pitch=0",
+        "streetViewCapture": "2025-10",
+        "archivedSale": "https://www.realestate.com.au/sold/property-house-vic-inverloch-110093865",
+        "role": "Approximate ground-following concrete garage approach",
+        "areaM2": 41.55,
+        "method": "The separately corroborated apron fits the confirmed approach and ends at the current asphalt edge."
+      }
+    }
+  ]
+}

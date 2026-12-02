@@ -1,0 +1,260 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-8efd8e9db91b607c",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7044007647602,
+              -38.63360047415711
+            ],
+            [
+              145.7043942207668,
+              -38.63378261456054
+            ],
+            [
+              145.7045255455675,
+              -38.6337854936522
+            ],
+            [
+              145.7045276516804,
+              -38.63372687380513
+            ],
+            [
+              145.7044981706026,
+              -38.63372622747792
+            ],
+            [
+              145.7045026084833,
+              -38.6336027069278
+            ],
+            [
+              145.7044007647602,
+              -38.63360047415711
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Dalmont Bay Court, Inverloch",
+        "vicmapParcelPfi": "103199735",
+        "vicmapAddressPfi": "103199739",
+        "vicmapTitle": "Lot 3 PS524423",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70445382,-38.63369805&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2uih-6RK_HYE03SfEQx9xA&heading=10&pitch=0",
+        "streetViewCapture": "2025-10",
+        "propertyProfile": "https://www.property.com.au/vic/inverloch-3996/dalmont-bay-ct/5-pid-9886621/",
+        "role": "Original cross-title outline retained as a reference. Partial match only; the area on No. 3 is unresolved.",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-3cccca808febd0a0a7ff-right"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dalmont-5-main-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7044124007,
+              -38.6337666099
+            ],
+            [
+              145.7045483006,
+              -38.6337816324
+            ],
+            [
+              145.7045713476,
+              -38.6336197911
+            ],
+            [
+              145.7044413453,
+              -38.6336055116
+            ],
+            [
+              145.7044124007,
+              -38.6337666099
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Dalmont Bay Court, Inverloch",
+        "vicmapParcelPfi": "103199735",
+        "vicmapAddressPfi": "103199739",
+        "vicmapTitle": "Lot 3 PS524423",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70445382,-38.63369805&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2uih-6RK_HYE03SfEQx9xA&heading=10&pitch=0",
+        "streetViewCapture": "2025-10",
+        "propertyProfile": "https://www.property.com.au/vic/inverloch-3996/dalmont-bay-ct/5-pid-9886621/",
+        "role": "Independently identified main hipped roof",
+        "method": "Manually registered eave, with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dalmont-5-garage",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7044572935,
+              -38.6337801239
+            ],
+            [
+              145.7045488411,
+              -38.6337902436
+            ],
+            [
+              145.7045569186,
+              -38.6337452859
+            ],
+            [
+              145.704465371,
+              -38.6337351662
+            ],
+            [
+              145.7044572935,
+              -38.6337801239
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Dalmont Bay Court, Inverloch",
+        "vicmapParcelPfi": "103199735",
+        "vicmapAddressPfi": "103199739",
+        "vicmapTitle": "Lot 3 PS524423",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70445382,-38.63369805&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2uih-6RK_HYE03SfEQx9xA&heading=10&pitch=0",
+        "streetViewCapture": "2025-10",
+        "propertyProfile": "https://www.property.com.au/vic/inverloch-3996/dalmont-bay-ct/5-pid-9886621/",
+        "role": "Low squared garage projection",
+        "method": "Manually registered eave, with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dalmont-5-rear",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7045077556,
+              -38.6336244972
+            ],
+            [
+              145.7045696213,
+              -38.6336313359
+            ],
+            [
+              145.7045746331,
+              -38.6336015048
+            ],
+            [
+              145.7045116341,
+              -38.6336029104
+            ],
+            [
+              145.7045077556,
+              -38.6336244972
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Dalmont Bay Court, Inverloch",
+        "vicmapParcelPfi": "103199735",
+        "vicmapAddressPfi": "103199739",
+        "vicmapTitle": "Lot 3 PS524423",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70445382,-38.63369805&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2uih-6RK_HYE03SfEQx9xA&heading=10&pitch=0",
+        "streetViewCapture": "2025-10",
+        "propertyProfile": "https://www.property.com.au/vic/inverloch-3996/dalmont-bay-ct/5-pid-9886621/",
+        "role": "Attached rear roof area",
+        "method": "Manually registered eave, with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dalmont-5-entrance",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7044161163,
+              -38.6337717513
+            ],
+            [
+              145.7044591038,
+              -38.6337765031
+            ],
+            [
+              145.7044635112,
+              -38.6337519727
+            ],
+            [
+              145.7044205237,
+              -38.6337472208
+            ],
+            [
+              145.7044161163,
+              -38.6337717513
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Dalmont Bay Court, Inverloch",
+        "vicmapParcelPfi": "103199735",
+        "vicmapAddressPfi": "103199739",
+        "vicmapTitle": "Lot 3 PS524423",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70445382,-38.63369805&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2uih-6RK_HYE03SfEQx9xA&heading=10&pitch=0",
+        "streetViewCapture": "2025-10",
+        "propertyProfile": "https://www.property.com.au/vic/inverloch-3996/dalmont-bay-ct/5-pid-9886621/",
+        "role": "Recessed graphite entrance cover",
+        "method": "Manually registered eave, with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-c3565e8185eab47d",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7226344360395,
+              -38.6380754825563
+            ],
+            [
+              145.7226920596065,
+              -38.63805727438208
+            ],
+            [
+              145.7226435648257,
+              -38.63796365329557
+            ],
+            [
+              145.7225110553988,
+              -38.63800552431485
+            ],
+            [
+              145.7225710670545,
+              -38.63812139914089
+            ],
+            [
+              145.7226459600142,
+              -38.63809773002015
+            ],
+            [
+              145.7226344360395,
+              -38.6380754825563
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "2 Holt Court, Inverloch",
+        "vicmapParcelPfi": "5284093",
+        "vicmapAddressPfi": "53199483",
+        "vicmapTitle": "Lot 9 LP113237",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7226017,-38.63803934&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=b-MVKU1c_QOz-XplJ6vntQ&heading=97&pitch=0",
+        "streetViewCapture": "2025-10",
+        "agentArchive": "https://www.ratemyagent.com.au/real-estate-agency/barry-plant-inverloch/leasing/property-listings/-inverloch-aitsjt",
+        "role": "Licensed main-roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-08ad313594d7cab304f5-left"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "holt-2-raised-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7225422524,
+              -38.6379512425
+            ],
+            [
+              145.722622726,
+              -38.6379627641
+            ],
+            [
+              145.7226347965,
+              -38.6379805736
+            ],
+            [
+              145.7226321091,
+              -38.6379910502
+            ],
+            [
+              145.7226119993,
+              -38.637997329
+            ],
+            [
+              145.7226200386,
+              -38.6380140935
+            ],
+            [
+              145.7225261623,
+              -38.6380476135
+            ],
+            [
+              145.7225422524,
+              -38.6379512425
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "2 Holt Court, Inverloch",
+        "vicmapParcelPfi": "5284093",
+        "vicmapAddressPfi": "53199483",
+        "vicmapTitle": "Lot 9 LP113237",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7226017,-38.63803934&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=b-MVKU1c_QOz-XplJ6vntQ&heading=97&pitch=0",
+        "streetViewCapture": "2025-10",
+        "agentArchive": "https://www.ratemyagent.com.au/real-estate-agency/barry-plant-inverloch/leasing/property-listings/-inverloch-aitsjt",
+        "role": "Raised garage and living bay eaves",
+        "method": "Manually registered shape with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "holt-2-recessed-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7225663933,
+              -38.6380277141
+            ],
+            [
+              145.7226079681,
+              -38.6380109496
+            ],
+            [
+              145.7226052922,
+              -38.637998383
+            ],
+            [
+              145.7226361287,
+              -38.6379899963
+            ],
+            [
+              145.72265625,
+              -38.6379805736
+            ],
+            [
+              145.7226924614,
+              -38.6379920952
+            ],
+            [
+              145.7227313488,
+              -38.638063324
+            ],
+            [
+              145.7226803909,
+              -38.6380790435
+            ],
+            [
+              145.7226951374,
+              -38.6381031317
+            ],
+            [
+              145.7226240583,
+              -38.638127229
+            ],
+            [
+              145.7225663933,
+              -38.6380277141
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "2 Holt Court, Inverloch",
+        "vicmapParcelPfi": "5284093",
+        "vicmapAddressPfi": "53199483",
+        "vicmapTitle": "Lot 9 LP113237",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7226017,-38.63803934&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=b-MVKU1c_QOz-XplJ6vntQ&heading=97&pitch=0",
+        "streetViewCapture": "2025-10",
+        "agentArchive": "https://www.ratemyagent.com.au/real-estate-agency/barry-plant-inverloch/leasing/property-listings/-inverloch-aitsjt",
+        "role": "Lower attached wing eaves",
+        "method": "Manually registered shape with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "holt-2-private-apron",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7225366938,
+              -38.6380108866
+            ],
+            [
+              145.7225449398,
+              -38.63796153
+            ],
+            [
+              145.7224897326,
+              -38.6379576023
+            ],
+            [
+              145.7224806482,
+              -38.6380121838
+            ],
+            [
+              145.7225181114,
+              -38.6380172374
+            ],
+            [
+              145.7225366938,
+              -38.6380108866
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "2 Holt Court, Inverloch",
+        "vicmapParcelPfi": "5284093",
+        "vicmapAddressPfi": "53199483",
+        "vicmapTitle": "Lot 9 LP113237",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7226017,-38.63803934&level=20",
+        "aerialCaptureDate": "2022-03-26",
+        "aerialSceneId": 6072228,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.5,
+        "aerialReportedPositionAccuracyM": 5,
+        "historicOrthophoto": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "streetViewWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=b-MVKU1c_QOz-XplJ6vntQ&heading=97&pitch=0",
+        "streetViewCapture": "2025-10",
+        "agentArchive": "https://www.ratemyagent.com.au/real-estate-agency/barry-plant-inverloch/leasing/property-listings/-inverloch-aitsjt",
+        "role": "In-title apron to the existing garage frontage",
+        "method": "Manually registered shape with dated aerial and street-level corroboration. Approximate model geometry."
+      }
+    }
+  ]
+}

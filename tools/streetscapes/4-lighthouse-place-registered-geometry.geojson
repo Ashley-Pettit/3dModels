@@ -1,0 +1,238 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "lighthouse-4-main",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7517519701,
+              -38.6301466616
+            ],
+            [
+              145.7518918662,
+              -38.6301626716
+            ],
+            [
+              145.7518620369,
+              -38.6303230334
+            ],
+            [
+              145.7517221409,
+              -38.6303070234
+            ],
+            [
+              145.7517519701,
+              -38.6301466616
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "4 Lighthouse Place, Inverloch",
+        "vicmapParcelPfi": "432024999",
+        "vicmapAddressPfi": "432024971",
+        "vicmapTitle": "Lot 92 PS838435",
+        "authoringReference": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "method": "Manual fit to registered historical Vicmap orthophotography and active parcel. Roof planes are generalized. Google views corroborate presence and frontage only.",
+        "vicmapCredit": "State of Victoria, CC BY 4.0",
+        "datedAerialWitness": "https://earth.google.com/web/@-38.630242,145.751905,16a,215d,35y,0h,0t,0r",
+        "datedAerialWitnessDate": "2026-01-24",
+        "streetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qOCRuDOX6vctjlsfzuTtzQ&heading=302&pitch=0",
+        "streetWitnessDate": "2025-10",
+        "role": "Main hip"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lighthouse-4-garage",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7518525594,
+              -38.6301587194
+            ],
+            [
+              145.7519591577,
+              -38.6301709188
+            ],
+            [
+              145.7519490433,
+              -38.6302252938
+            ],
+            [
+              145.751842445,
+              -38.6302130945
+            ],
+            [
+              145.7518525594,
+              -38.6301587194
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "4 Lighthouse Place, Inverloch",
+        "vicmapParcelPfi": "432024999",
+        "vicmapAddressPfi": "432024971",
+        "vicmapTitle": "Lot 92 PS838435",
+        "authoringReference": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "method": "Manual fit to registered historical Vicmap orthophotography and active parcel. Roof planes are generalized. Google views corroborate presence and frontage only.",
+        "vicmapCredit": "State of Victoria, CC BY 4.0",
+        "datedAerialWitness": "https://earth.google.com/web/@-38.630242,145.751905,16a,215d,35y,0h,0t,0r",
+        "datedAerialWitnessDate": "2026-01-24",
+        "streetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qOCRuDOX6vctjlsfzuTtzQ&heading=302&pitch=0",
+        "streetWitnessDate": "2025-10",
+        "role": "Garage wing gable"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lighthouse-4-bay",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7518628047,
+              -38.6302065939
+            ],
+            [
+              145.7519005346,
+              -38.6302109118
+            ],
+            [
+              145.751887734,
+              -38.6302797274
+            ],
+            [
+              145.7518500041,
+              -38.6302754095
+            ],
+            [
+              145.7518628047,
+              -38.6302065939
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "4 Lighthouse Place, Inverloch",
+        "vicmapParcelPfi": "432024999",
+        "vicmapAddressPfi": "432024971",
+        "vicmapTitle": "Lot 92 PS838435",
+        "authoringReference": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "method": "Manual fit to registered historical Vicmap orthophotography and active parcel. Roof planes are generalized. Google views corroborate presence and frontage only.",
+        "vicmapCredit": "State of Victoria, CC BY 4.0",
+        "datedAerialWitness": "https://earth.google.com/web/@-38.630242,145.751905,16a,215d,35y,0h,0t,0r",
+        "datedAerialWitnessDate": "2026-01-24",
+        "streetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qOCRuDOX6vctjlsfzuTtzQ&heading=302&pitch=0",
+        "streetWitnessDate": "2025-10",
+        "role": "Front living gable"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lighthouse-4-side",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7518435838,
+              -38.6302681201
+            ],
+            [
+              145.751871313,
+              -38.6302712935
+            ],
+            [
+              145.7518668693,
+              -38.6302951829
+            ],
+            [
+              145.7518391401,
+              -38.6302920095
+            ],
+            [
+              145.7518435838,
+              -38.6302681201
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "4 Lighthouse Place, Inverloch",
+        "vicmapParcelPfi": "432024999",
+        "vicmapAddressPfi": "432024971",
+        "vicmapTitle": "Lot 92 PS838435",
+        "authoringReference": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "method": "Manual fit to registered historical Vicmap orthophotography and active parcel. Roof planes are generalized. Google views corroborate presence and frontage only.",
+        "vicmapCredit": "State of Victoria, CC BY 4.0",
+        "datedAerialWitness": "https://earth.google.com/web/@-38.630242,145.751905,16a,215d,35y,0h,0t,0r",
+        "datedAerialWitnessDate": "2026-01-24",
+        "streetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qOCRuDOX6vctjlsfzuTtzQ&heading=302&pitch=0",
+        "streetWitnessDate": "2025-10",
+        "role": "Small wall return cap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lighthouse-4-privateDrive",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7520063216,
+              -38.6302146939
+            ],
+            [
+              145.7520331441,
+              -38.630184312
+            ],
+            [
+              145.7519607242,
+              -38.630185359
+            ],
+            [
+              145.751952678,
+              -38.6302125986
+            ],
+            [
+              145.7519406081,
+              -38.6302304088
+            ],
+            [
+              145.7519647482,
+              -38.6302304085
+            ],
+            [
+              145.7520063216,
+              -38.6302146939
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "4 Lighthouse Place, Inverloch",
+        "vicmapParcelPfi": "432024999",
+        "vicmapAddressPfi": "432024971",
+        "vicmapTitle": "Lot 92 PS838435",
+        "authoringReference": "https://discover.data.vic.gov.au/dataset/vicmap-basemaps",
+        "method": "Manual fit to registered historical Vicmap orthophotography and active parcel. Roof planes are generalized. Google views corroborate presence and frontage only.",
+        "vicmapCredit": "State of Victoria, CC BY 4.0",
+        "datedAerialWitness": "https://earth.google.com/web/@-38.630242,145.751905,16a,215d,35y,0h,0t,0r",
+        "datedAerialWitnessDate": "2026-01-24",
+        "streetWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=qOCRuDOX6vctjlsfzuTtzQ&heading=302&pitch=0",
+        "streetWitnessDate": "2025-10",
+        "role": "Private portion of observed garage apron"
+      }
+    }
+  ]
+}

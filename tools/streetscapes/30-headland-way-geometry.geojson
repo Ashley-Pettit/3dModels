@@ -1,0 +1,571 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7047778849688,
+              -38.63284392186184
+            ],
+            [
+              145.7048527655274,
+              -38.632853650846556
+            ],
+            [
+              145.7048231348769,
+              -38.63304570821153
+            ],
+            [
+              145.70477099411983,
+              -38.633038951972146
+            ],
+            [
+              145.7047737504594,
+              -38.633025979992524
+            ],
+            [
+              145.7047587054392,
+              -38.6330239981623
+            ],
+            [
+              145.70475686787947,
+              -38.63303264614872
+            ],
+            [
+              145.7046889930173,
+              -38.63302372791273
+            ],
+            [
+              145.7047002480706,
+              -38.63297048874636
+            ],
+            [
+              145.70471414461596,
+              -38.632972290410194
+            ],
+            [
+              145.7047349320103,
+              -38.632873919564716
+            ],
+            [
+              145.7047705347299,
+              -38.632878513807505
+            ],
+            [
+              145.7047778849688,
+              -38.63284392186184
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "fitted walls",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.704723906652,
+              -38.632833021795626
+            ],
+            [
+              145.70485724457922,
+              -38.63285031776846
+            ],
+            [
+              145.70483002572584,
+              -38.633021836165696
+            ],
+            [
+              145.70470174108786,
+              -38.63300517077521
+            ],
+            [
+              145.70471104373394,
+              -38.6329612101776
+            ],
+            [
+              145.70469714718854,
+              -38.63295940851376
+            ],
+            [
+              145.704723906652,
+              -38.632833021795626
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "rear hip and open patio cover",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70469588386624,
+              -38.63296625483634
+            ],
+            [
+              145.7047730613745,
+              -38.632976254070634
+            ],
+            [
+              145.70476019845646,
+              -38.63303688005873
+            ],
+            [
+              145.7046830209482,
+              -38.63302688082444
+            ],
+            [
+              145.70469588386624,
+              -38.63296625483634
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "garage roof",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7047627251011,
+              -38.633005801357555
+            ],
+            [
+              145.70483507901508,
+              -38.63301517000951
+            ],
+            [
+              145.70482761392873,
+              -38.633050392537506
+            ],
+            [
+              145.7047552600147,
+              -38.63304102388556
+            ],
+            [
+              145.7047627251011,
+              -38.633005801357555
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "front gables and porch roof",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70474216740172,
+              -38.63283986811821
+            ],
+            [
+              145.7047777701213,
+              -38.63284446236099
+            ],
+            [
+              145.7047705347299,
+              -38.632878513807505
+            ],
+            [
+              145.7047349320103,
+              -38.632873919564716
+            ],
+            [
+              145.70474216740172,
+              -38.63283986811821
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "open rear patio",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70475893513415,
+              -38.6330239981623
+            ],
+            [
+              145.7047737504594,
+              -38.633025979992524
+            ],
+            [
+              145.70477030503494,
+              -38.633041834634284
+            ],
+            [
+              145.70475560455716,
+              -38.63303994288726
+            ],
+            [
+              145.70475893513415,
+              -38.6330239981623
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "open porch",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70469060088206,
+              -38.6330239981623
+            ],
+            [
+              145.70475457092982,
+              -38.63303228581595
+            ],
+            [
+              145.70472930448366,
+              -38.633066067012884
+            ],
+            [
+              145.70468187247337,
+              -38.63306120252053
+            ],
+            [
+              145.70469060088206,
+              -38.6330239981623
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "private drive apron",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "interpretation": "Bounded manual fit; approximate wall and cover separation independently corroborated by the selling agent.",
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704717,
+          -38.63283
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "northwest",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704863,
+          -38.632849
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "northeast",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704829,
+          -38.633051
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "southEastRoof",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704824,
+          -38.633081
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "southEastShadow",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704768,
+          -38.633044
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "southFrontReturn",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704685,
+          -38.633035
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "garageNose",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704685,
+          -38.632957
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "westReturn",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704726,
+          -38.632978
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "garageBreak",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704655,
+          -38.633055
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "driveGarageWest",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704717,
+          -38.63306
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "driveGarageEast",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704636,
+          -38.633081
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "drivePathWest",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704705,
+          -38.633089
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "drivePathEast",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.704659,
+          -38.633147
+        ]
+      },
+      "properties": {
+        "role": "Manual aerial witness",
+        "name": "roadCentre",
+        "date": "2025-05-13",
+        "scene": "Esri World Imagery / Vantor 6072283",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7047623,-38.6329688&level=20",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34,
+        "esriTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data"
+      }
+    }
+  ]
+}

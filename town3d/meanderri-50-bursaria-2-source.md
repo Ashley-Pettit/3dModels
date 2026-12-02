@@ -1,0 +1,9 @@
+# 50 Meanderri Drive and 2 Bursaria Grove
+
+This corner pair occupies the active [Vicmap Property](https://discover.data.vic.gov.au/dataset/vicmap-property) parcels 425293560 and 425293561. Vicmap Property © State of Victoria, CC BY 4.0. [Esri World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74420,-38.62964&level=20), Vantor scene 6072276 captured 23 February 2025 at 0.31 m, establishes both main eaves and the separate driveway entries from Bursaria Grove. The outlines were interpreted in the ArcGIS viewer and checked against the active parcels and historical Vicmap aerial.
+
+The [October 2025 frontage](https://www.google.com/maps/@?api=1&map_action=pano&pano=IGiuRyn2adbFz9krPFSjiA&heading=170&pitch=0) corroborates the finishes and entry order. No. 50 has a low, pale roof with solar panels, a charcoal garage and a timber entry accent. [Alex Scott & Staff’s December 2025 sale listing](https://www.domain.com.au/50-meanderri-drive-inverloch-vic-3996-2020233978) confirms its single-storey blockwork, double garage and solar installation. No. 2 has a dark hip, grey brick and a reddish garage door. Roof heights, facade details and small roof transitions are representative. Independent outbuildings, landscaping and fences are outside this fit.
+
+The old shells at live indices 4932 and 4934, frozen slots 4934 and 4936, crossed title boundaries. Both new solids stay within their respective titles, use the existing collision grid and share one vertex-colour batch. Seeded tree 33575 stood under the current No. 2 roof and is removed. Southern stock 4933 remains independently owned.
+
+A sparse colour patch repairs the obsolete pads and driveway spurs and distinguishes No. 50’s pale apron from No. 2’s darker apron. It leaves the public road, footway and adjoining yards outside its support. No source photographs ship with the model.

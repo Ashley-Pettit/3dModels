@@ -1,0 +1,190 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-5f9cac0002757b2d",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7068265721562,
+              -38.63427361964975
+            ],
+            [
+              145.7066242726313,
+              -38.63425979461218
+            ],
+            [
+              145.7066098344819,
+              -38.63438871021916
+            ],
+            [
+              145.7068121340068,
+              -38.63440253523189
+            ],
+            [
+              145.7068265721562,
+              -38.63427361964975
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Queenscliff Drive, Inverloch",
+        "vicmapParcelPfi": "123730016",
+        "vicmapAddressPfi": "123730020",
+        "vicmapPropertyPfi": "123730019",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7067182,-38.63433116&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "frontageWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xAS3F-23cF0nDaPq3YIpXQ&heading=274&pitch=0",
+        "frontageWitnessDate": "2025-10",
+        "role": "Licensed main-roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-73efda832cbb91c35576-right"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "queenscliff-5-modeled-eaves",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7068529516,
+              -38.634274699
+            ],
+            [
+              145.7066367091,
+              -38.6342599211
+            ],
+            [
+              145.7066232317,
+              -38.6343812539
+            ],
+            [
+              145.7067513755,
+              -38.6343900112
+            ],
+            [
+              145.7067498204,
+              -38.6344040112
+            ],
+            [
+              145.7068422669,
+              -38.6344103289
+            ],
+            [
+              145.7068514379,
+              -38.6343277651
+            ],
+            [
+              145.7068470902,
+              -38.634327468
+            ],
+            [
+              145.7068529516,
+              -38.634274699
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Queenscliff Drive, Inverloch",
+        "vicmapParcelPfi": "123730016",
+        "vicmapAddressPfi": "123730020",
+        "vicmapPropertyPfi": "123730019",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7067182,-38.63433116&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "frontageWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xAS3F-23cF0nDaPq3YIpXQ&heading=274&pitch=0",
+        "frontageWitnessDate": "2025-10",
+        "role": "Modeled eaves of the main residence and integrated garage",
+        "areaM2": 271.04,
+        "method": "Registered licensed outline with dated aerial and historical Vicmap roof corroboration. Approximate eaves only."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "queenscliff-5-driveway-apron",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7068735573136,
+              -38.63436318594456
+            ],
+            [
+              145.70684280089085,
+              -38.63435466684822
+            ],
+            [
+              145.7068379057814,
+              -38.634398736084094
+            ],
+            [
+              145.7068541768457,
+              -38.63440689287303
+            ],
+            [
+              145.70689508231774,
+              -38.63443301783991
+            ],
+            [
+              145.70694038670607,
+              -38.63445275201658
+            ],
+            [
+              145.70697159406467,
+              -38.634463270852685
+            ],
+            [
+              145.70697794841527,
+              -38.634418615819385
+            ],
+            [
+              145.70695347916234,
+              -38.634409610037885
+            ],
+            [
+              145.7069173174825,
+              -38.63439267085579
+            ],
+            [
+              145.7068735573136,
+              -38.63436318594456
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "5 Queenscliff Drive, Inverloch",
+        "vicmapParcelPfi": "123730016",
+        "vicmapAddressPfi": "123730020",
+        "vicmapPropertyPfi": "123730019",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7067182,-38.63433116&level=20",
+        "aerialCaptureDate": "2025-05-13",
+        "aerialSceneId": 6072283,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.34,
+        "aerialReportedPositionAccuracyM": 5,
+        "frontageWitness": "https://www.google.com/maps/@?api=1&map_action=pano&pano=xAS3F-23cF0nDaPq3YIpXQ&heading=274&pitch=0",
+        "frontageWitnessDate": "2025-10",
+        "role": "Approximate grade-following concrete apron to the confirmed southeast garage",
+        "areaM2": 66.04,
+        "method": "Approximate observed approach fit, clipped to the project road and footpath with separate neighboring access preserved."
+      }
+    }
+  ]
+}

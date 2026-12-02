@@ -1,0 +1,9 @@
+# 6 Queenscliff Drive
+
+A pale brick house with a recessed porch, a charcoal double garage, a low hipped roof and paired pale gables replaces two shifted generated houses. The main model covers approximately 220 m² of roof and 185 m² of walls. Roof pitch, wall insets and joinery dimensions are approximate. A grade-following driveway follows the photographically confirmed north side of the frontage and preserves the existing path and asphalt surfaces where they cross.
+
+- [Microsoft Global Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) observation 'microsoft-311223133-fb3678dbc67938c5' provides the main roof plan. The fit lies inside active [Vicmap Property](https://discover.data.vic.gov.au/dataset/vicmap-property) parcel PFI 123730000.
+- [ArcGIS World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70726948,-38.63451792&level=20) corroborates the main eaves and approach. [Scene metadata](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?where=OBJECTID%3D6072283&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CNICE_DESC&returnGeometry=false&f=pjson) dates the aerial to 13 May 2025.
+- The [October 2025 street panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=bgKQl2vb5E_2EZjs05i_Xg&heading=86&pitch=0) and [2020 agent photographs](https://www.realestate.com.au/sold/property-house-vic-inverloch-133149542) both show pale masonry, the west-facing dark double garage left of the porch, and the straight approach from the road. Imagery only supplies visual evidence and the concrete uses original geometry and colour.
+
+Masks supersede the two generated v52 slots 4816 and 4817, matching frozen slots 4818 and 4819. The separate covered rear deck, exact joinery and ancillary structures remain unresolved.

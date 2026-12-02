@@ -1,0 +1,93 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "east roof witness",
+        "scene": 6072283,
+        "date": "2025-05-13",
+        "url": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.7155700,-38.6354603&level=20",
+        "parcel": "128909643",
+        "registration": "Six manual XY clicks. Nominal 0.34 m imagery samples and 5 m absolute accuracy."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.715572,
+              -38.63543
+            ],
+            [
+              145.715724,
+              -38.635447
+            ],
+            [
+              145.715694,
+              -38.635573
+            ],
+            [
+              145.715752,
+              -38.635583
+            ],
+            [
+              145.715738,
+              -38.635655
+            ],
+            [
+              145.715538,
+              -38.63564
+            ],
+            [
+              145.715572,
+              -38.63543
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "east fitted eaves",
+        "parcel": "128909643"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.715738,
+              -38.635655
+            ],
+            [
+              145.715752,
+              -38.635583
+            ],
+            [
+              145.715694,
+              -38.635573
+            ],
+            [
+              145.715724,
+              -38.635447
+            ],
+            [
+              145.7155783,
+              -38.635430705
+            ],
+            [
+              145.715543193,
+              -38.635640389
+            ],
+            [
+              145.715738,
+              -38.635655
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

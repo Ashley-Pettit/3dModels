@@ -1,0 +1,107 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-c194dc4fe6377412",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7337973758412,
+              -38.62691647986304
+            ],
+            [
+              145.7339751008321,
+              -38.62692297115157
+            ],
+            [
+              145.7339786043748,
+              -38.62686442748023
+            ],
+            [
+              145.7338206991918,
+              -38.62685866009252
+            ],
+            [
+              145.7338228263428,
+              -38.62682311569444
+            ],
+            [
+              145.7337682223919,
+              -38.62682112131827
+            ],
+            [
+              145.7337647136158,
+              -38.62687966483384
+            ],
+            [
+              145.7337995061696,
+              -38.62688093560971
+            ],
+            [
+              145.7337973758412,
+              -38.62691647986304
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "4 Roberts Court, Inverloch",
+        "role": "Full source roof outline, including unresolved northwest return",
+        "vicmapParcelPfi": "5282849",
+        "vicmapAddressPfi": "53198654",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "sourcePage": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+        "originalCoverageSide": "inverloch-road-027e4f1e24f40026867e-right",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.73386778,-38.62688167&level=20",
+        "aerialCaptureDate": "2025-02-23",
+        "aerialSceneId": 6072276,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.31,
+        "aerialReportedPositionAccuracyM": 5,
+        "streetViewReference": "https://www.google.com/maps/@?api=1&map_action=pano&pano=9v80XxuNH5RwR_1HhTUaLQ&heading=97&pitch=0",
+        "streetViewCapture": "2025-10",
+        "constraints": "The eastern roof and solar bank are clear. Northwest roof enclosure and attachment, ancillary roof, exact driveway dimensions and elevations remain unresolved."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "roberts-4-modeled-east-roof",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7337985765,
+              -38.6269156219
+            ],
+            [
+              145.7339735293,
+              -38.6269220119
+            ],
+            [
+              145.7339768788,
+              -38.6268655909
+            ],
+            [
+              145.733801926,
+              -38.6268592009
+            ],
+            [
+              145.7337985765,
+              -38.6269156219
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "Modeled main east roof derived from licensed polygon",
+        "coverageFraction": 0.751,
+        "areaM2": 95.62
+      }
+    }
+  ]
+}

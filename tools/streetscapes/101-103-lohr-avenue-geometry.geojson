@@ -1,0 +1,309 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.705385,
+              -38.644833
+            ],
+            [
+              145.705517,
+              -38.644817
+            ],
+            [
+              145.705546,
+              -38.644999
+            ],
+            [
+              145.7054,
+              -38.645016
+            ],
+            [
+              145.705385,
+              -38.644833
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 101 main house eaves",
+        "parcelPFI": "5283500",
+        "source": "Vantor 13 May 2025 Esri World Imagery scene 6072283, ArcGIS Online Map Viewer",
+        "manualMethod": "ArcGIS Online Map Viewer XY coordinates",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.705538,
+              -38.644727
+            ],
+            [
+              145.705589,
+              -38.644723
+            ],
+            [
+              145.705599,
+              -38.644763
+            ],
+            [
+              145.705544,
+              -38.644767
+            ],
+            [
+              145.705538,
+              -38.644727
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 103 independent rear roof observation; enclosure unverified",
+        "parcelPFI": "5283502",
+        "source": "Vantor 13 May 2025 Esri World Imagery scene 6072283, ArcGIS Online Map Viewer",
+        "manualMethod": "ArcGIS Online Map Viewer XY coordinates",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-fc195e35d2d9b05e",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 4.264492988586426,
+        "confidence": null,
+        "role": "No. 101 original Wave-side observation",
+        "parcelPFI": "5283500",
+        "license": "CDLA-Permissive-2.0",
+        "release": "2026-11-12"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7053999371468,
+              -38.64497840141186
+            ],
+            [
+              145.7055272678506,
+              -38.6449740164054
+            ],
+            [
+              145.7055238502003,
+              -38.64491338235058
+            ],
+            [
+              145.7053965140736,
+              -38.6449177675475
+            ],
+            [
+              145.7053999371468,
+              -38.64497840141186
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-e5cbfaee8ba92775",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 4.694526195526123,
+        "confidence": null,
+        "role": "No. 103 original Wave-side observation",
+        "parcelPFI": "5283502",
+        "license": "CDLA-Permissive-2.0",
+        "release": "2026-11-12"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70555800996,
+              -38.64478819833542
+            ],
+            [
+              145.7055652932272,
+              -38.64494301119808
+            ],
+            [
+              145.7056885084852,
+              -38.64493947513046
+            ],
+            [
+              145.7056812252181,
+              -38.64478466226018
+            ],
+            [
+              145.70555800996,
+              -38.64478819833542
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70539530503493,
+              -38.6448394897688
+            ],
+            [
+              145.70540908673283,
+              -38.645007224671986
+            ],
+            [
+              145.7055350744212,
+              -38.64499254111172
+            ],
+            [
+              145.70550854465273,
+              -38.644825797123644
+            ],
+            [
+              145.70539530503493,
+              -38.6448394897688
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 101 fitted walls",
+        "parcelPFI": "5283500",
+        "boundarySource": "Vantor 13 May 2025 Esri World Imagery scene 6072283, ArcGIS Online Map Viewer",
+        "licensedFitInsetM": 0.85
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7053902517457,
+              -38.6448362467739
+            ],
+            [
+              145.705404607681,
+              -38.645011548665195
+            ],
+            [
+              145.70554047225286,
+              -38.64499569402343
+            ],
+            [
+              145.7055126791621,
+              -38.644821473130435
+            ],
+            [
+              145.7053902517457,
+              -38.6448362467739
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 101 fitted eaves",
+        "parcelPFI": "5283500",
+        "boundarySource": "Vantor 13 May 2025 Esri World Imagery scene 6072283, ArcGIS Online Map Viewer",
+        "licensedFitInsetM": 0.43
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70556677232636,
+              -38.64479462833927
+            ],
+            [
+              145.70557343348037,
+              -38.64493614903363
+            ],
+            [
+              145.7056796674017,
+              -38.644933086205114
+            ],
+            [
+              145.7056730062477,
+              -38.64479156551075
+            ],
+            [
+              145.70556677232636,
+              -38.64479462833927
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 103 fitted walls",
+        "parcelPFI": "5283502",
+        "boundarySource": "microsoft-311223133-e5cbfaee8ba92775",
+        "licensedFitInsetM": 0.74
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.70556240812203,
+              -38.64479138534437
+            ],
+            [
+              145.70556941381847,
+              -38.64493957219492
+            ],
+            [
+              145.70568414645354,
+              -38.644936239116824
+            ],
+            [
+              145.7056771407571,
+              -38.64478814234946
+            ],
+            [
+              145.70556240812203,
+              -38.64479138534437
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "No. 103 fitted eaves",
+        "parcelPFI": "5283502",
+        "boundarySource": "microsoft-311223133-e5cbfaee8ba92775",
+        "licensedFitInsetM": 0.37
+      }
+    }
+  ]
+}
