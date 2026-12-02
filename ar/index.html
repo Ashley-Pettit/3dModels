@@ -30,7 +30,7 @@
   How it works: the back camera fills the screen and a canvas over it draws the pipes as paint on the ground. Where you are comes
   from the GPS (smoothed), which way the phone faces from its motion sensors and compass (true north: the town's magnetic
   declination is added), and the ground's shape from the 3D model's terrain (the town's height.png), so pipes on a slope sit on
-  the slope. GPS and compass can be out by metres and degrees, so Line it up lets you stand on a lid you can see and turn the lines
+  the slope. GPS and compass can be out by metres and degrees, so Calibrate lets you stand on a lid you can see and turn the lines
   until they match the real ones.
 
   The data is the 3D models' own. Moorooka: the What's here menu's files (town3d/moorooka/council/, see its README): Brisbane City
@@ -93,7 +93,7 @@ button { cursor: pointer; }
 #bar svg { width: 18px; height: 18px; }
 #card .v { float: right; font: 600 11px/18px ui-monospace, monospace; color: rgba(255, 255, 255, 0.5); }  /* the version, for Ash */
 
-/* sheets: the start, Line it up, and About */
+/* sheets: the start, Calibrate, and About */
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px); background: #16141f; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5); }
 .sheet .in { max-width: 560px; margin: 0 auto; }
 .sheet h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
@@ -108,7 +108,7 @@ button { cursor: pointer; }
 .small { font-size: 13px; color: var(--dim); }
 #intro .hero { width: 100%; aspect-ratio: 2 / 1; border-radius: 14px; margin-bottom: 14px; background: #0b0a12; display: block; }
 #err { color: #ffb3b3 !important; }
-/* Line it up stays low, so the camera and the + stay in sight above it */
+/* Calibrate stays low, so the camera and the + stay in sight above it */
 #cal { padding-top: 12px; max-height: 46%; background: rgba(22, 20, 31, 0.96); }
 #cal h2 { margin: 0; }
 #cal p.small { margin: 4px 0 8px; }
@@ -153,7 +153,7 @@ button { cursor: pointer; }
 <footer id="foot" hidden>
   <section id="card" aria-live="polite"><div class="t"><span>Point the camera at the ground</span></div></section>
   <div id="bar">
-    <button type="button" class="chip" id="calBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Line it up</button>
+    <button type="button" class="chip" id="calBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Calibrate</button>
     <button type="button" class="chip" id="shareBtn" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6"/></svg>Share</button>
     <button type="button" class="chip" id="aboutBtn" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
   </div>
@@ -167,7 +167,7 @@ button { cursor: pointer; }
     <div class="warn">
       <p><strong>A guide only. Never dig from this.</strong></p>
       <p>The pipes are placed using your phone's GPS and compass, which can be out by 5 m or more, and the records aren't surveyed. Before any digging, lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>
-      <p><strong>If it looks off,</strong> tap Line it up and mark 2 or 3 lids or grates you can see. That sets it from things on the ground.</p>
+      <p><strong>If it looks off,</strong> tap Calibrate and mark 2 or 3 lids or grates you can see. That sets it from things on the ground.</p>
     </div>
     <p id="err" role="alert" hidden></p>
     <p id="closed" hidden><strong>Not open yet.</strong> __NAME__'s pipes aren't open to everyone yet. <a href="../explore/">Back to __NAME__ 3D</a></p>
@@ -179,12 +179,12 @@ button { cursor: pointer; }
 
 <section class="sheet" id="cal" aria-labelledby="calH" hidden>
   <div class="in">
-    <div class="row"><h2 id="calH">Line it up</h2><button type="button" class="chip go" data-cal="done" style="margin-left:auto">Done</button></div>
+    <div class="row"><h2 id="calH">Calibrate</h2><button type="button" class="chip go" data-cal="done" style="margin-left:auto">Done</button></div>
     <p class="small">Stay where you are. Aim the + at the middle of a lid, grate or hydrant and tap Mark. Do 2 or 3 of them, at least 3 m apart.</p>
     <button type="button" class="big" data-cal="mark" id="markBtn">Mark the lid at the +</button>
     <p class="small" id="calState" aria-live="polite"></p>
     <div id="calPick" role="group" aria-label="Which lid it is" hidden></div>
-    <details id="calMore"><summary class="small">Other ways to line it up</summary>
+    <details id="calMore"><summary class="small">Other ways to calibrate</summary>
       <p class="small">Stand on a lid and tap it:</p>
       <div id="calNear" role="group" aria-label="Lids near you"></div>
       <p class="small">Or turn and move the lines yourself (or drag across the camera):</p>
@@ -210,7 +210,7 @@ button { cursor: pointer; }
     <ul>
       <li>Stand still in the open for a few seconds so the GPS settles.</li>
       <li>If the lines swing about, wave the phone in a figure 8 to settle the compass, away from cars and metal.</li>
-      <li>If it feels off, line it up first: tap Line it up and mark 2 or 3 lids, grates or hydrants you can see, spread out. Your phone's GPS and compass are then set from those, and the lines stay put.</li>
+      <li>If it feels off, calibrate first: tap Calibrate and mark 2 or 3 lids, grates or hydrants you can see, spread out. Your phone's GPS and compass are then set from those, and the lines stay put.</li>
     </ul>
     <p><strong>Where the data comes from</strong></p>
     <ul id="srcs"></ul>
@@ -446,7 +446,7 @@ button { cursor: pointer; }
     gps.t = t;
     // held, but the GPS has been well away from where the steps say for a while: let go, and say so
     if (hold.on && mode === "ar") { const d = Math.hypot(hold.x - gps.est[0], hold.z - gps.est[1]);
-      if (d > Math.max(20, 3 * acc)) { if (!hold.far) hold.far = t; else if (t - hold.far > 10000) { unhold(); banner("You've moved a fair way from where you lined up. Line it up again.", 8000); } } else hold.far = 0; }
+      if (d > Math.max(20, 3 * acc)) { if (!hold.far) hold.far = t; else if (t - hold.far > 10000) { unhold(); banner("You've moved a fair way from where you calibrated. Calibrate again.", 8000); } } else hold.far = 0; }
   }
   const unhold = () => { if (!hold.on) return; if (gps.est) { cal.x = hold.x - gps.est[0]; cal.z = hold.z - gps.est[1]; saveCal(); } hold.on = false; hold.lined = false; hold.far = 0; ori.locked = false; };
   function onGpsErr(e) {
@@ -639,7 +639,7 @@ button { cursor: pointer; }
     let txt, col;
     if (mode === "preview") { txt = "Preview"; col = "var(--dim)"; }
     else if (!gps.est) { txt = "Finding you…"; col = "var(--warn)"; }
-    else if (hold.lined) { txt = "Lined up"; col = "var(--ok)"; }
+    else if (hold.lined) { txt = "Calibrated"; col = "var(--ok)"; }
     else { txt = `GPS ±${Math.round(gps.acc)} m`; col = gps.acc <= 5 ? "var(--ok)" : gps.acc <= 10 ? "var(--warn)" : "var(--bad)";
       if (ori.acc > 25) txt += " · compass ±" + Math.round(ori.acc) + "°"; else if (!ori.abs && ori.n) txt += " · no compass"; }
     const key = txt + col; if (key !== statusLast) { statusLast = key; $("status").lastElementChild.textContent = txt; $("status").firstElementChild.style.background = col; }
@@ -647,7 +647,7 @@ button { cursor: pointer; }
     if (bannerUntil && now > bannerUntil) banner("");
     if (bannerUntil) return;
     // once, after a few seconds with a fair GPS: if it looks off, line it up on things you can see
-    if (!tipped && !hold.lined && gps.est && gps.acc <= 10 && now - startAt > 8000) { tipped = true; banner("Lines look off? Tap Line it up and mark 2 or 3 lids, grates or hydrants you can see.", 9000, true); return; }
+    if (!tipped && !hold.lined && gps.est && gps.acc <= 10 && now - startAt > 8000) { tipped = true; banner("Lines look off? Tap Calibrate and mark 2 or 3 lids, grates or hydrants you can see.", 9000, true); return; }
     // Ash's rule from the market app: when the GPS is out by more than 10 m, ask the person to stand still in the open
     const want = hold.lined ? "" : !gps.est ? (now - startAt > 4000 ? "Please stand still in the open for GPS to connect." : "")
       : gps.acc > 150 ? "Your phone is only giving a rough location. Turn on Precise Location: Settings, Privacy & Security, Location Services, Safari Websites, Precise Location."
@@ -724,7 +724,7 @@ button { cursor: pointer; }
   const fwdH = () => { const l = Math.hypot(cam.f[0], cam.f[1]) || 1; return [cam.f[0] / l, cam.f[1] / l]; };  // east, north
   let calNote = "";
   const calText = () => { const m = Math.hypot(cal.x, cal.z), t = wrap(cal.yaw);
-    $("calState").textContent = calNote || (hold.lined ? "Lined up. The lines stay put while you stand still, and move with your steps."
+    $("calState").textContent = calNote || (hold.lined ? "Calibrated. The lines stay put while you stand still, and move with your steps."
       : m < 0.05 && Math.abs(t) < 0.05 ? "" : `Moved ${m.toFixed(1)} m ${m >= 0.05 ? compass(-cal.x, -cal.z) : ""}, turned ${Math.abs(t).toFixed(1)}° ${t > 0.05 ? "left" : t < -0.05 ? "right" : ""}.`.replace(/\s+/g, " ")); };
   // where you are now, for lining up: held, or the GPS (and the preview's spot)
   const here = () => hold.on ? [hold.x, hold.z] : mode === "ar" && gps.est ? [gps.est[0] + cal.x, gps.est[1] + cal.z] : [pv.x + cal.x, pv.z + cal.z];
@@ -790,7 +790,7 @@ button { cursor: pointer; }
     pending = null; pickList(); const C = [cam.x, cam.z];
     if (standingOn) { const f = fit([{ o: [o.x, o.z], t: [it.x, it.z] }], C, true);
       if (Math.abs(deg(f.th)) > 40) { refuse("That one doesn't fit where you're standing. Try another lid."); return; }
-      apply(f, `Lined up: standing on the ${standingOn.name.toLowerCase()}, facing the ${it.name.toLowerCase()}. Turned ${Math.abs(deg(f.th)).toFixed(1)}°${Math.abs(f.sc - 1) > 0.03 ? `, phone height ${cal.eye.toFixed(2)} m` : ""}. The lines stay put now, and move with your steps.`);
+      apply(f, `Calibrated: standing on the ${standingOn.name.toLowerCase()}, facing the ${it.name.toLowerCase()}. Turned ${Math.abs(deg(f.th)).toFixed(1)}°${Math.abs(f.sc - 1) > 0.03 ? `, phone height ${cal.eye.toFixed(2)} m` : ""}. The lines stay put now, and move with your steps.`);
       flash = { at: performance.now(), items: [standingOn, it] }; marks = []; standingOn = null; before = null; return; }
     marks.push({ x: o.x, z: o.z, it });
     if (marks.length === 1) {  // one lid: just move, so it sits where you marked it (you're where the lid says)
@@ -804,9 +804,9 @@ button { cursor: pointer; }
     // the marks, moved with you, so a third lid refines the fit rather than starting over
     for (const m of marks) [m.x, m.z] = f.to(m.x, m.z);
     const names = marks.map(m => m.it.name.toLowerCase()), how = `Turned ${Math.abs(deg(f.th)).toFixed(1)}°${Math.abs(f.sc - 1) > 0.03 ? `, phone height ${(cal.eye * f.sc).toFixed(2)} m` : ""}.`;
-    if (marks.length === 2) apply(f, `Lined up on the ${names[0]} and the ${names[1]}. ${how} For an even closer fit, mark a third lid or grate, away from the other two. Or tap Done.`);
-    else apply(f, f.err > 1.5 ? `Lined up on ${marks.length} lids, but they disagree by up to ${dist(f.err)}: one may be on record in the wrong spot. Start again with others if the lines look off.`
-      : `Lined up on ${marks.length} lids, agreeing to within ${dist(f.err)}. ${how} The lines stay put now, and move with your steps.`);
+    if (marks.length === 2) apply(f, `Calibrated on the ${names[0]} and the ${names[1]}. ${how} For an even closer fit, mark a third lid or grate, away from the other two. Or tap Done.`);
+    else apply(f, f.err > 1.5 ? `Calibrated on ${marks.length} lids, but they disagree by up to ${dist(f.err)}: one may be on record in the wrong spot. Start again with others if the lines look off.`
+      : `Calibrated on ${marks.length} lids, agreeing to within ${dist(f.err)}. ${how} The lines stay put now, and move with your steps.`);
     flash = { at: performance.now(), items: marks.map(m => m.it) }; if (marks.length >= 3) marks = []; before = null; }
   $("calPick").onclick = e => { const b = e.target.closest("[data-pick]"); if (!b || !pending) return; const q = pending.cands[+b.dataset.pick]; if (q) pair(pending, q.it); };
   // a tap on the camera while it's asking: the drawn lid nearest the tap
