@@ -23,10 +23,23 @@ add an ar feature where I can use my camera to see where pipes are in the real w
   north: the magnetic declination, 11.1° east in Moorooka and 11.2° in Logan, is added) and the 3D model's terrain (`height.png`, decoded in the page),
   with the phone 1.4 m off the ground. On an iPhone the gyro's alpha is pinned to `webkitCompassHeading` (the camera's heading);
   on Android `deviceorientationabsolute` is used.
-- **Line it up:** stand on a lid you can see and pick it (the GPS offset is set so you're on it), then turn and move the lines
-  with the buttons or by dragging. Kept for the session (`sessionStorage` `ar-cal`).
+- **Line it up** (Ash, 2 December 2026: "Can we get the ar more accurate?", then "mention that if they feel its off to first calibrate
+  their phone with 2-3 known points of reference"): stay put, aim the + at a lid, grate or hydrant you can see and tap **Mark**; do 2
+  or 3 of them, 3 m or more apart. If more than one lid on record could be the one marked, it rings them in yellow and you tap the
+  drawn one (or pick it from a list): guessing from where it was seen picked the wrong one too often, as lids come in look-alike pairs
+  a few metres apart. The first lid moves you so it sits where you marked it; two or more give a least-squares fit (turn, shift and
+  stretch about where you stand) that also sets which way you face and how high you hold the phone (`cal.eye`), and with three it
+  says how well they agree. Then you're **held** there: the GPS no longer moves you (it wanders a few metres even standing still),
+  steps the phone feels (`devicemotion`) move you 0.7 m at a time the way you face, the compass is ignored (the gyro holds the
+  heading the lids gave), and if the GPS stays more than about 20 m away for 10 seconds it lets go and asks you to line it up again.
+  The older ways are under "Other ways": stand on a lid and tap it, or turn and move the lines with buttons or by dragging. Kept for
+  the session (`sessionStorage` `ar-cal`). A tip after 8 seconds, the start sheet and About all say: if it looks off, line it up first.
+  In testing, from 6 m and 10° out, two lids aimed at to within about 0.4 m brought it to 0.7 m and 1° on average; three, 0.4 m and 0.5°.
+- **The compass**: smoothed hard (it nudges the gyro's heading rather than driving it), so jitter near cars and metal doesn't wobble
+  the lines. The camera's view is taken as 68° across the long side (a 26 mm main camera); 64° was too narrow.
 - **Preview:** with no camera, no motion sensors, location turned off or a fix more than 250 m outside the model, it shows the
   same drawing over a plain ground grid that you drag round (arrow keys or WASD walk on a computer).
+- **Precise Location off** (iPhone): a fix worse than 150 m says how to turn it on for Safari.
 - **Safety:** a guide only. The start sheet, the card and About all say never to dig from it and point to Before You Dig Australia.
   When the GPS is out by more than 10 m it asks you to stand still in the open (Ash's rule from the market app).
 

@@ -51,7 +51,7 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     ok(Math.hypot(s.cam.x - X, s.cam.z - Z) < 0.5, `android: stands where the GPS says (${s.cam.x.toFixed(1)}, ${s.cam.z.toFixed(1)})`);
     await p.screenshot({ path: `${out}/2-android.png` });
     // Line it up: stand on the nearest lid
-    await p.click('#calBtn'); await p.waitForTimeout(300);
+    await p.click('#calBtn'); await p.waitForTimeout(300); await p.click('#calMore summary'); await p.waitForTimeout(200);
     const first = await p.$('#calNear [data-near="0"]');
     if (first) { const label = await first.textContent(); await first.click(); await p.waitForTimeout(600);
       const t = await p.evaluate(() => seePipes.state()); ok(Math.hypot(t.cal.x, t.cal.z) > 0.1, `line it up: stood on "${label.trim()}", moved ${Math.hypot(t.cal.x, t.cal.z).toFixed(1)} m`);
@@ -60,6 +60,35 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
       await p.click('[data-cal="reset"]'); await p.click('[data-cal="done"]'); }
     else ok(false, 'line it up: no lids listed');
     ok(!e.length, 'android: no errors ' + e.join(' | ')); await c.close(); }
+
+  // 2b. Mark two lids: the GPS 3.6 m out and the compass 7° out; marking two lids puts both right, and holds you there
+  { const err = [3, -2], bad = 7, c = await ctx(ll(X + err[0], Z + err[1])), p = await c.newPage(), e = errs(p);
+    await p.goto(`${base}/moorooka/ar/`); await ready(p); await p.click('#go');
+    await p.evaluate(o => { window.__t = setInterval(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { ...o, absolute: true })), 30); }, alphaFor(HEAD + bad, 90 + PITCH));
+    await p.waitForTimeout(3000);
+    const lids = await p.evaluate(([x, z]) => seePipes.lids(x, z, 25), [X, Z]);
+    let pair = null; for (const a of lids) for (const b of lids) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 5 && d < 25 && (!pair || d > pair.d)) pair = { a, b, d }; }
+    const third = pair && lids.filter(q => q !== pair.a && q !== pair.b && Math.hypot(q.x - pair.a.x, q.z - pair.a.z) > 4 && Math.hypot(q.x - pair.b.x, q.z - pair.b.z) > 4)[0];
+    if (!pair) ok(false, 'mark: no two lids near the test spot');
+    else { // what the phone would make of each lid: seen from where it now thinks it is
+      // (turned by however far its heading is out at the time: the compass's 7° at first, none once lined up)
+      const seen = async q => { const s = await p.evaluate(() => seePipes.state()), r = (s.cam.heading - HEAD) * Math.PI / 180, dx = q.x - X, dz = q.z - Z;
+        return [s.cam.x + dx * Math.cos(r) - dz * Math.sin(r), s.cam.z + dx * Math.sin(r) + dz * Math.cos(r)]; };
+      await p.click('#calBtn'); await p.waitForTimeout(200);
+      // (where the + was, and the drawn lid tapped when it asks which one)
+      await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(pair.a), pair.a.x, pair.a.z]); await p.waitForTimeout(300);
+      await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(pair.b), pair.b.x, pair.b.z]); await p.waitForTimeout(1200);
+      const s = await p.evaluate(() => seePipes.state());
+      ok(s.hold.lined && Math.hypot(s.cam.x - X, s.cam.z - Z) < 0.3 && near(s.cam.heading, HEAD, 0.4), `mark two lids (${pair.a.name}, ${pair.b.name}, ${pair.d.toFixed(1)} m apart): at (${s.cam.x.toFixed(2)}, ${s.cam.z.toFixed(2)}), facing ${s.cam.heading.toFixed(2)}°; "${s.note.slice(0, 70)}…"`);
+      await p.screenshot({ path: `${out}/2b-marked.png` });
+      // a third lid tightens it (a least-squares fit over all three), and it says how well they agree
+      if (third) { await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(third), third.x, third.z]); await p.waitForTimeout(800);
+        const s3 = await p.evaluate(() => seePipes.state());
+        ok(s3.hold.lined && Math.hypot(s3.cam.x - X, s3.cam.z - Z) < 0.3 && near(s3.cam.heading, HEAD, 0.4) && /agreeing/.test(s3.note), `mark a third lid: "${s3.note.slice(0, 60)}…"`); }
+      // standing still with the GPS jumping 4 m: held, the lines don't move
+      await c.setGeolocation(ll(X + 4, Z + 4)); await p.waitForTimeout(2500);
+      const t = await p.evaluate(() => seePipes.state()); ok(Math.hypot(t.cam.x - X, t.cam.z - Z) < 0.3, `held: the GPS jumped 4 m and the view stayed (${Math.hypot(t.cam.x - X, t.cam.z - Z).toFixed(2)} m)`); }
+    ok(!e.length, 'mark: no errors ' + e.join(' | ')); await c.close(); }
 
   // 3. an iPhone: alpha starts anywhere, webkitCompassHeading is the camera's magnetic heading
   { const c = await ctx(), p = await c.newPage(), e = errs(p);
