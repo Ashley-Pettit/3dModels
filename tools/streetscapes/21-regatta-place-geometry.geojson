@@ -1,0 +1,400 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "21 Regatta Place, Inverloch VIC 3996",
+    "parcelPFI": "100571813",
+    "observation": "microsoft-311223133-addee09d1aa17a29",
+    "directionalSide": "inverloch-road-ee0311ec49af6dfaaa6f-right",
+    "aerialScene": 6072283,
+    "captureDate": "2025-05-13",
+    "aerialProvider": "Vantor and Esri World Imagery",
+    "aerialNativeResolutionM": 0.34,
+    "aerialStatedAccuracyM": 5,
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.706641,-38.640327&level=20",
+    "aerialTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "corroboration": {
+      "month": "2025-10",
+      "pano": "XYLzzCauCGhNUmKTf1V0cA",
+      "heading": 278,
+      "observedRoles": "Low red-brick main with multiple dark hips, broad timber double garage to the north of the pedestrian doorway and a sealed drive in front. Tree canopy at both sides. Separate driveway and pale house to its south.",
+      "usage": "Visual confirmation only. No pixels, derived coordinates or source texture used. Geometry uses the Microsoft ring, licensed aerial observations and active cadastre."
+    },
+    "oldPackedSlot": 2232,
+    "frozenPackedSlot": 2232
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "licensed main roof",
+        "source": "microsoft-311223133-addee09d1aa17a29",
+        "licence": "CDLA-Permissive-2.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7066828849857,
+              -38.64039340724008
+            ],
+            [
+              145.7066836748343,
+              -38.64037457225609
+            ],
+            [
+              145.7067238648507,
+              -38.64037560048183
+            ],
+            [
+              145.7067284284203,
+              -38.64026677603454
+            ],
+            [
+              145.7066668037285,
+              -38.64026519941933
+            ],
+            [
+              145.7066665854478,
+              -38.64027040461909
+            ],
+            [
+              145.7064885828162,
+              -38.64026586030454
+            ],
+            [
+              145.7064834590462,
+              -38.64038830510634
+            ],
+            [
+              145.7066828849857,
+              -38.64039340724008
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "modeled roof"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.706682885,
+              -38.640393407
+            ],
+            [
+              145.706483459,
+              -38.640388305
+            ],
+            [
+              145.706488583,
+              -38.64026586
+            ],
+            [
+              145.706666585,
+              -38.640270405
+            ],
+            [
+              145.706666804,
+              -38.640265199
+            ],
+            [
+              145.706728428,
+              -38.640266776
+            ],
+            [
+              145.706723865,
+              -38.6403756
+            ],
+            [
+              145.706683675,
+              -38.640374572
+            ],
+            [
+              145.706682885,
+              -38.640393407
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "modeled walls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.706678001,
+              -38.640389317
+            ],
+            [
+              145.706488675,
+              -38.640384473
+            ],
+            [
+              145.706493468,
+              -38.640269951
+            ],
+            [
+              145.70667147,
+              -38.640274495
+            ],
+            [
+              145.706671688,
+              -38.64026929
+            ],
+            [
+              145.706723212,
+              -38.640270608
+            ],
+            [
+              145.70671898,
+              -38.64037151
+            ],
+            [
+              145.70667879,
+              -38.640370482
+            ],
+            [
+              145.706678001,
+              -38.640389317
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "darkRoofNW",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706496,
+          -38.640264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "darkRoofNE",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706755,
+          -38.640275
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "upperNEEdge",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706754,
+          -38.640309
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eastEave",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.70676,
+          -38.640354
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "darkRoofSEShadow",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706723,
+          -38.640433
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "darkRoofSWShadow",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706445,
+          -38.64042
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "westReturn",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706453,
+          -38.640351
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "northWestKnee",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706475,
+          -38.640339
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southTileRidge",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706598,
+          -38.64038
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "northRidge",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706598,
+          -38.640312
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "separateSouthDrive",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706618,
+          -38.64047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "separateSouthDriveWest",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706558,
+          -38.640472
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "eastCanopy",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706823,
+          -38.640376
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "northOrangeRoof",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706653,
+          -38.640209
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "smallWestBright",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706453,
+          -38.640378
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "rearBoundaryGrass",
+        "source": "manual coordinate witness from Vantor World Imagery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.706456,
+          -38.640249
+        ]
+      }
+    }
+  ]
+}

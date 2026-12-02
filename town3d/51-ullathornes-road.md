@@ -1,0 +1,10 @@
+# 51 Ullathornes Road corner house
+
+The cream-brick corner dwelling stands on active Lot 415 PS520105, Vicmap parcel 123729877 and address property 123729880. Its charcoal hips, dark-brick entry and double garage are corroborated by the seller's 2016 gallery, November 2020 street photography and dated aerial coverage. The approach from Headland Way is a 29.44 m² approximation inside the title. The corner footway, roundabout and separate side access from Ullathornes Road retain their existing geometry.
+
+The active-title 243.78 m² ODbL roof perimeter corresponds to original Microsoft observation microsoft-311223133-ff17642a953b5cc0 on inverloch-road-5fbfe7219afad9be8627-right. The enclosed wall ring is 216.35 m². Internal ridge and opening details are approximate. Generated live rows 4801 and 5357, frozen 4803 and 5359, overlap 97.94 m² and 22.66 m² of the house roof, respectively. The latter also extends 31.03 m² across the title boundary onto No.49's observed open lawn. That fringe has no separate roof in the January 2023 and May 2025 images. Separate row 4802 on No.49 and row 1679 to the west remain in the model.
+
+- [Overture November 18, 2026 Buildings release](https://docs.overturemaps.org/blog/2026/11/18/release-notes/) supplies Microsoft ML Buildings feature 9795e3b2-4e39-4777-a7dc-d4e5eca149c0 under ODbL 1.0.
+- [Vicmap Property parcel polygons](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon) supply active title CC BY 4.0 records.
+- [2016 Barry Plant listing](https://www.realestate.com.au/sold/property-house-vic-inverloch-107506900) and [2020 KartaView corner frame](https://api.kartaview.org/2.0/photo/1173842801) corroborate street appearance and use.
+- [Dated World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.70811697,-38.63199916&level=18) scene 6072283 shows the house and adjacent lawn on May 13, 2025. January 8, 2023 Vicmap imagery corroborates the garage access and side path. Imagery and the seller photographs were used for visual corroboration.

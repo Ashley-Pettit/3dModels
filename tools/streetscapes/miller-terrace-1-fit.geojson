@@ -1,0 +1,419 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "site": "1 Miller Terrace",
+    "parcel_pfi": "52767297",
+    "original_outlines": [
+      "microsoft-311223133-f8dc67488219caf0"
+    ],
+    "baseline": "0ae7158959eec1023e0c32d96df24a2f18b4abc4",
+    "original_overlap_m2": 187.58,
+    "original_outline_m2": 348.06,
+    "eave_union_m2": 320.53,
+    "private_apron_m2": 39.17,
+    "source_roles": [
+      "georeferenced Vicmap aerial mosaic",
+      "October 2025 public streetside witness"
+    ],
+    "native_structure_or_tree_masks": []
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "garage",
+        "role": "eave",
+        "area_m2": 55.95
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.72519362, -38.638151321],
+            [145.725288838, -38.638203698],
+            [145.725225806, -38.638250838],
+            [145.725172162, -38.638202651],
+            [145.72519362, -38.638151321]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "garage",
+        "role": "wall",
+        "area_m2": 44.81
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725196853, -38.638156749],
+            [145.725280789, -38.638203882],
+            [145.72522671, -38.638245826],
+            [145.725176074, -38.638202049],
+            [145.725196853, -38.638156749]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "rear-link",
+        "role": "eave",
+        "area_m2": 90.57
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725290179, -38.638207888],
+            [145.725371987, -38.638266551],
+            [145.725304931, -38.638325213],
+            [145.725212395, -38.638267598],
+            [145.725290179, -38.638207888]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "rear-link",
+        "role": "wall",
+        "area_m2": 78.99
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725289206, -38.638211801],
+            [145.725367166, -38.638267373],
+            [145.725305219, -38.638321367],
+            [145.725217901, -38.638266709],
+            [145.725289206, -38.638211801]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "main-barrel",
+        "role": "eave",
+        "area_m2": 118.27
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725209713, -38.638259218],
+            [145.725302249, -38.638325213],
+            [145.725211054, -38.638401683],
+            [145.725130588, -38.638337783],
+            [145.725209713, -38.638259218]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "main-barrel",
+        "role": "wall",
+        "area_m2": 98.8
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725210611, -38.638265405],
+            [145.725294368, -38.638325382],
+            [145.72521115, -38.638395669],
+            [145.725137475, -38.638337442],
+            [145.725210611, -38.638265405]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "south-wing",
+        "role": "eave",
+        "area_m2": 57.83
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725129247, -38.638356639],
+            [145.725197643, -38.638403778],
+            [145.72514534, -38.638459298],
+            [145.725086331, -38.6384373],
+            [145.725129247, -38.638356639]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "south-wing",
+        "role": "wall",
+        "area_m2": 45.28
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725131516, -38.638363655],
+            [145.725190613, -38.638403572],
+            [145.725144089, -38.63845501],
+            [145.725092343, -38.638434778],
+            [145.725131516, -38.638363655]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "private-gravel-apron",
+        "role": "on-ground",
+        "area_m2": 39.17
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725130588, -38.638333593],
+            [145.725117177, -38.638348259],
+            [145.725085538, -38.638345867],
+            [145.725116217, -38.638272648],
+            [145.725122541, -38.638273883],
+            [145.72514534, -38.63825817],
+            [145.725182891, -38.638247695],
+            [145.725197643, -38.638259218],
+            [145.725168139, -38.638281216],
+            [145.72514534, -38.638294834],
+            [145.725129247, -38.638315785],
+            [145.725130588, -38.638333593]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "street-brush-screen",
+        "role": "low-screen"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [145.725156069, -38.638150273],
+          [145.725137616, -38.638207929]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "street-brush-screen",
+        "role": "low-screen"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [145.725087672, -38.638359782],
+          [145.725068897, -38.638425777]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "shallow-roof-connection-1",
+        "role": "eave"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725287497, -38.638206841],
+            [145.725296885, -38.638214174],
+            [145.725215077, -38.638268646],
+            [145.725209713, -38.638262361],
+            [145.725287497, -38.638206841]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "shallow-roof-connection-2",
+        "role": "eave"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [145.725127906, -38.638340926],
+            [145.725201666, -38.638392256],
+            [145.725196302, -38.638409016],
+            [145.7251212, -38.638358734],
+            [145.725127906, -38.638340926]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 1.38,
+        "height_m": 2.24
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725149363,
+          -38.638219411
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.79,
+        "height_m": 1.01
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725134611,
+          -38.638239315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.93,
+        "height_m": 1.16
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725150704,
+          -38.638193223
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.67,
+        "height_m": 0.82
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.72513327,
+          -38.638255028
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.82,
+        "height_m": 0.91
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725110471,
+          -38.638362924
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.72,
+        "height_m": 0.69
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725094378,
+          -38.638374447
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.8,
+        "height_m": 0.85
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725087672,
+          -38.638397493
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.58,
+        "height_m": 0.61
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.725131929,
+          -38.638353497
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "part": "front-garden-shrub",
+        "role": "planting",
+        "radius_m": 0.6,
+        "height_m": 0.72
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.72508499,
+          -38.638420539
+        ]
+      }
+    }
+  ]
+}

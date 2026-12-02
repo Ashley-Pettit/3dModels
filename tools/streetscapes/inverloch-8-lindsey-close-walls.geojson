@@ -1,0 +1,105 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7431684123,
+              -38.6323850381
+            ],
+            [
+              145.7433728409,
+              -38.6324309805
+            ],
+            [
+              145.7433969588,
+              -38.6323670214
+            ],
+            [
+              145.7431913818,
+              -38.632321079
+            ],
+            [
+              145.7431684123,
+              -38.6323850381
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "main",
+        "address": "8 Lindsey Close, Inverloch",
+        "parcel_pfi": "50009305",
+        "observation": "microsoft-311223133-68bd6d9e937f5594",
+        "licence": "CDLA-Permissive-2.0",
+        "source": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+        "adjustmentXZMetres": [
+          1.2,
+          0.2
+        ],
+        "wallInsetMetres": 0.65,
+        "sourceImageryAcquisition": "unknown (Microsoft observation)",
+        "visualCorroboration": {
+          "source": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74329381,-38.63238464&level=20",
+          "scene": 6072276,
+          "date": "2025-02-23"
+        },
+        "wallAreaSquareMetres": 137.19
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.743208609,
+              -38.6325012454
+            ],
+            [
+              145.7432625873,
+              -38.6324751213
+            ],
+            [
+              145.74323043,
+              -38.6324327822
+            ],
+            [
+              145.7431753032,
+              -38.6324589063
+            ],
+            [
+              145.743208609,
+              -38.6325012454
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "garage",
+        "address": "8 Lindsey Close, Inverloch",
+        "parcel_pfi": "50009305",
+        "observation": "microsoft-311223133-5a71ceb5105474c5",
+        "licence": "CDLA-Permissive-2.0",
+        "source": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+        "adjustmentXZMetres": [
+          1.778,
+          0.335
+        ],
+        "wallInsetMetres": 0.25,
+        "sourceImageryAcquisition": "unknown (Microsoft observation)",
+        "visualCorroboration": {
+          "source": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74329381,-38.63238464&level=20",
+          "scene": 6072276,
+          "date": "2025-02-23"
+        },
+        "wallAreaSquareMetres": 30.59
+      }
+    }
+  ]
+}

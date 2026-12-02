@@ -1,0 +1,7 @@
+# 10 Mangrove Drive vacancy
+
+October 2025 Street View shows the grass lot at 10 Mangrove Drive, with a street tree and existing concrete crossings in the foreground. The east-facing camera was at 145.7044912, −38.6322511 and its 90° sightline crossed 35.495 m of the active Vicmap title, including 8.093 m of the old generated shell. October 2025 is the latest direct observation verified for No. 10. Stockdale & Leggo marketed the property as vacant land in June 2025. The address corresponds to Vicmap parcel PFI 429177191, Lot 907 PS821924. [October 2025 Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=gKkoiK49ZqeUWj32ohZfOQ&heading=90&pitch=0) · [Property sale and lot record](https://www.property.com.au/vic/inverloch-3996/mangrove-dr/10-pid-19734022/) · [Vicmap Parcel, State of Victoria, CC BY 4.0](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-parcel)
+
+The 0.16 m mask in both Inverloch host wrappers suppresses that one generated house, live slot 5581 and frozen slot 5585. Its 108.000 m² wall footprint is entirely inside the title, with a minimum 0.545 m edge clearance. The closest other packed house centre is 16.280 m away and the nearest packed tree centre is 15.183 m away. The real crossings and street tree retain their existing resources.
+
+The No. 8 Mangrove detail tile already covers this title and retains its exact bytes. The wider procedural right side, `inverloch-road-deb29d8859b892a6dded-right`, remains partial because frozen slot 5577 (live 5573) on No. 4 is a separate unresolved actor.

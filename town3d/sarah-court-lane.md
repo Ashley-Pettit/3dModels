@@ -1,0 +1,7 @@
+# Sarah Court at Sunny Sand Residential Village
+
+Sarah Court enters the village from Belinda Street, turns east around 2 Belinda Street and continues along the rear garden. The previous asphalt ribbon used a 6.5 m default width and ended partway along the east leg. Its assumed width crossed 17.08 m² of the licensed outline at 2 Belinda Street.
+
+The centreline uses the State of Victoria's Vicmap Transport Road Line feature PFI 21905370, CC BY 4.0. Its entrance is snapped 1.06 m to join the existing Belinda Street centreline. July 2026 OpenStreetMap way 1540994894 is the earlier route used in the native town map. The Vicmap aerial view shows the light concrete and the continuous east leg. The width of 3 m is a conservative estimate for the narrow single-lane section. Vicmap supplies no width for this record, and the curb radii and individual parking aprons are outside this survey. [Vicmap Road Line](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-transport-road-line) · [Earlier OpenStreetMap centreline](https://www.openstreetmap.org/way/1540994894) · [Licensed and fitted centrelines](../tools/streetscapes/sarah-court-lane.geojson)
+
+The same data row feeds the renderer and navigation on Explore and beta. The change moves only the Sarah Court surface and its path, with no edits to the terrain assets, tree seeds, buildings or parking seeds. Browser validation measures the public road as a control.

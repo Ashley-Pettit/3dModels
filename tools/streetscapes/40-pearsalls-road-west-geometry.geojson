@@ -1,0 +1,407 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "site": "40 Pearsalls Road western metal outbuilding",
+    "parcelPFI": "5287899",
+    "evidence": {
+      "source": "Esri World Imagery / Vantor LG04",
+      "scene": 6072283,
+      "date": "2025-05-13",
+      "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+      "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.69860,-38.61858&level=21",
+      "method": "Anonymous Location Capture, WGS84, approximate published coordinates; source stated accuracy 5 m and sampling 0.34 m. Ordered observations, no images exported. Tracking updates by one capture frame and values reconciled against final coordinate."
+    },
+    "creditOriginalOutline": "microsoft-311223133-b0cf4008b99b1f24",
+    "originalSide": "inverloch-road-1309501141328fc8004b-right",
+    "microsoftLicence": "CDLA-Permissive-2.0",
+    "osmWay": 1115945494,
+    "osmLicence": "ODbL",
+    "vicmapPropertyLicence": "CC BY 4.0",
+    "historicVicmap": "https://discover.data.vic.gov.au/dataset/vicmap-imagery",
+    "newDrivewayLowerConfidenceSection": "Short under-canopy connection interpolated between visible mouths.",
+    "outbuildingHeightBasis": "Generalized one-storey shed massing. Attached eastern cover remains unresolved.",
+    "oldRoadRow": 704,
+    "preservedPublicRoadRow": 386,
+    "preservedNativeMainBuildingRow": 337,
+    "painter": {
+      "scope": {
+        "name": "40 Pearsalls Road western approach",
+        "x": -2777.119238,
+        "z": -2103.864284,
+        "size": 80,
+        "file": "detail-pearsalls-road-40-west-v1.webp",
+        "lo": "detail-pearsalls-road-40-west-v1-lo.webp"
+      },
+      "nearestExistingDetailM": 1366.4229211691897,
+      "variants": {
+        "file": {
+          "bytes": 1396,
+          "sha256": "1a7315598874f3f3b817bfa3ce034ce4292f13bfa5add0c2a0db40b37e020bac",
+          "texels": 207,
+          "pixelDimensions": [
+            40,
+            40
+          ],
+          "originalFullAtlasChangedPixels": 126,
+          "unclippedMaxDeltaDistanceM": 2.4002304090032984,
+          "maxRGBDelta": [
+            51,
+            23,
+            88
+          ]
+        },
+        "lo": {
+          "bytes": 550,
+          "sha256": "cddeff57eccffe1378bfa95bec7a76482480d7b728774c40874b460fb180f258",
+          "texels": 128,
+          "pixelDimensions": [
+            20,
+            20
+          ],
+          "originalFullAtlasChangedPixels": 145,
+          "unclippedMaxDeltaDistanceM": 15.779208703491713,
+          "maxRGBDelta": [
+            39,
+            17,
+            69
+          ]
+        }
+      }
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-b0cf4008b99b1f24",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 3.1227729320526123,
+        "confidence": null
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.6986679461183,
+              -38.61856702913866
+            ],
+            [
+              145.6985125697958,
+              -38.61856276388269
+            ],
+            [
+              145.6985085225687,
+              -38.61865276606241
+            ],
+            [
+              145.6986022841426,
+              -38.61865533992056
+            ],
+            [
+              145.698599836982,
+              -38.61870975978647
+            ],
+            [
+              145.6986614517306,
+              -38.61871145117763
+            ],
+            [
+              145.6986679461183,
+              -38.61856702913866
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "western roof northwest eave"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698524,
+          -38.618574
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "western roof northeast eave"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698678,
+          -38.618584
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "south eave of western roof wing"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698669,
+          -38.61871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "southwest canopy edge approximate only"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.69852,
+          -38.618654
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "attached cover junction west"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698681,
+          -38.618636
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "attached cover visible east edge"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698796,
+          -38.618645
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "west approach first visible section"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698404,
+          -38.618526
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "private track north of outbuilding"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.6985,
+          -38.618524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "curve toward house"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698581,
+          -38.618502
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "main access curve"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698621,
+          -38.618453
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "witness": "main approach visible axis"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.698654,
+          -38.61837
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "fitted western eaves"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698667946,
+              -38.618569732
+            ],
+            [
+              145.69851257,
+              -38.618565466
+            ],
+            [
+              145.698508523,
+              -38.618655469
+            ],
+            [
+              145.698602284,
+              -38.618658042
+            ],
+            [
+              145.698599837,
+              -38.618712462
+            ],
+            [
+              145.698661452,
+              -38.618714154
+            ],
+            [
+              145.698667946,
+              -38.618569732
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "estimated enclosed walls"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.698662718,
+              -38.618573554
+            ],
+            [
+              145.698517442,
+              -38.618569566
+            ],
+            [
+              145.698513751,
+              -38.618651646
+            ],
+            [
+              145.698607512,
+              -38.61865422
+            ],
+            [
+              145.698605065,
+              -38.61870864
+            ],
+            [
+              145.69865658,
+              -38.618710054
+            ],
+            [
+              145.698662718,
+              -38.618573554
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "registered shared driveway to gravel forecourt"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.698321619,
+            -38.618486102
+          ],
+          [
+            145.698369855,
+            -38.618489706
+          ],
+          [
+            145.698400864,
+            -38.618493309
+          ],
+          [
+            145.698434169,
+            -38.618500516
+          ],
+          [
+            145.698472069,
+            -38.618509524
+          ],
+          [
+            145.698506523,
+            -38.618506822
+          ],
+          [
+            145.69854672,
+            -38.618492408
+          ],
+          [
+            145.698577729,
+            -38.618465383
+          ],
+          [
+            145.698600698,
+            -38.618414036
+          ],
+          [
+            145.698624816,
+            -38.618361788
+          ],
+          [
+            145.69864434,
+            -38.618309539
+          ],
+          [
+            145.698653528,
+            -38.618260894
+          ],
+          [
+            145.698656974,
+            -38.618221258
+          ]
+        ]
+      }
+    }
+  ]
+}

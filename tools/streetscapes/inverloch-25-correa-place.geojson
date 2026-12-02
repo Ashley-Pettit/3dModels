@@ -1,0 +1,187 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "title": "25 Correa Place, Inverloch",
+    "vicmapParcelPFI": "131790573",
+    "scene": 6072283,
+    "aerialDate": "2025-05-13",
+    "sourceProvider": "Esri World Imagery and Vantor",
+    "sourceLinks": {
+      "aerial": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.71537523,-38.63068342&level=20",
+      "datedScene": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/0/query?f=geojson&inSR=4326&geometryType=esriGeometryPoint&geometry=145.71537522703198%2C-38.630683417450854&where=MinMapLevel%3D12+AND+SRC_DATE%3E0&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CNICE_DESC%2CDrawOrder&returnGeometry=false",
+      "gallery": "https://www.realestate.com.au/sold/property-house-vic-inverloch-146662676",
+      "imageryTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+      "parcel": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aaddress&outputFormat=application%2Fjson&srsName=urn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84&CQL_FILTER=ezi_address%3D%2725+CORREA+PLACE+INVERLOCH+3996%27+AND+property_status%3D%27A%27&propertyName=pfi%2Cproperty_pfi%2Cezi_address%2Cproperty_status%2Cgeom",
+      "microsoft": "https://github.com/microsoft/GlobalMLBuildingFootprints"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-e6277b128cced973",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7154551893456,
+              -38.63062507197853
+            ],
+            [
+              145.7153012712944,
+              -38.63062041828042
+            ],
+            [
+              145.7152952700772,
+              -38.63074176451775
+            ],
+            [
+              145.7154491772729,
+              -38.63074641787978
+            ],
+            [
+              145.7154551893456,
+              -38.63062507197853
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "historical Microsoft outline",
+        "license": "CDLA-Permissive-2.0",
+        "source": "https://github.com/microsoft/GlobalMLBuildingFootprints"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.71533844134865,
+              -38.63061691981706
+            ],
+            [
+              145.71546542974284,
+              -38.63062985640211
+            ],
+            [
+              145.71544381884996,
+              -38.6307603717742
+            ],
+            [
+              145.71536261461222,
+              -38.63075209932116
+            ],
+            [
+              145.71536332462102,
+              -38.630747811341784
+            ],
+            [
+              145.71530694860746,
+              -38.63074206819416
+            ],
+            [
+              145.71532064586057,
+              -38.63065934592547
+            ],
+            [
+              145.71533123771766,
+              -38.63066042494109
+            ],
+            [
+              145.71533844134865,
+              -38.63061691981706
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "registered approximated visible eaves"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.71534210801485,
+              -38.63062065442027
+            ],
+            [
+              145.71546009902505,
+              -38.630632674422166
+            ],
+            [
+              145.71543968627202,
+              -38.630755953829066
+            ],
+            [
+              145.71536804887296,
+              -38.63074865597078
+            ],
+            [
+              145.7153687145062,
+              -38.63074463599011
+            ],
+            [
+              145.71531211071076,
+              -38.63073886963785
+            ],
+            [
+              145.71532463940773,
+              -38.630663204668544
+            ],
+            [
+              145.71533488959201,
+              -38.6306642488772
+            ],
+            [
+              145.71534210801485,
+              -38.63062065442027
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "proposed enclosed wall footprint"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7153683728334,
+              -38.63074460118316
+            ],
+            [
+              145.71530983289205,
+              -38.630738637591485
+            ],
+            [
+              145.71530373049927,
+              -38.630775491971654
+            ],
+            [
+              145.71536227446882,
+              -38.63078143123578
+            ],
+            [
+              145.7153683728334,
+              -38.63074460118316
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "verified private garage apron"
+      }
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "site": "9 and 11 Tamara Crescent",
+    "basis": "Overture Maps Foundation November 2026 Buildings release 2026-11-18.0. ODbL-1.0, original upstream Microsoft ML Buildings.",
+    "dataRelease": "https://stac.overturemaps.org/2026-11-18.0/buildings/building/00328/00328.json",
+    "licence": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "inputGersIds": {
+      "9": "f3a4d00c-1c72-404a-8bae-32580f47f544",
+      "11": "0158b6b5-3790-4d85-b8e7-c1f38f203042"
+    },
+    "activeVicmapParcelPfi": {
+      "9": "100055037",
+      "11": "100055045"
+    },
+    "historicSide": "inverloch-road-bb4f3538fc2cc28727b0-left",
+    "historicObservation": "microsoft-311223133-86e777421a9b675b",
+    "geometryMethod": "No. 9 uses the exact source outline partitioned by two existing source vertices. No. 11 clips the source outline to the active title inset. Wall setbacks and an approach orthogonal to the licensed garage facing are authored approximations tied to the existing road.",
+    "referenceOnlyStreetView": [
+      "9oK7Pa6HOPqYjgoMal_6eQ",
+      "rAI8PtJRgjqPFNGNk35hOg"
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7032274,
+              -38.638902
+            ],
+            [
+              145.7032569,
+              -38.6387078
+            ],
+            [
+              145.7033046,
+              -38.6387123
+            ],
+            [
+              145.7032995,
+              -38.6387453
+            ],
+            [
+              145.7033485,
+              -38.6387499
+            ],
+            [
+              145.7033047,
+              -38.638923
+            ],
+            [
+              145.7033067,
+              -38.6389094
+            ],
+            [
+              145.7032274,
+              -38.638902
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "9-house-roof",
+        "area_m2": 155.586
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7032328881,
+              -38.6388986112
+            ],
+            [
+              145.7032612188,
+              -38.6387121089
+            ],
+            [
+              145.7032991026,
+              -38.6387156829
+            ],
+            [
+              145.7032940023,
+              -38.6387486851
+            ],
+            [
+              145.7033426178,
+              -38.638753249
+            ],
+            [
+              145.7033041537,
+              -38.6389052615
+            ],
+            [
+              145.7032328881,
+              -38.6388986112
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "9-house-walls",
+        "area_m2": 130.853
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7033047,
+              -38.638923
+            ],
+            [
+              145.7033485,
+              -38.6387499
+            ],
+            [
+              145.7033307,
+              -38.6388667
+            ],
+            [
+              145.7034272,
+              -38.6388757
+            ],
+            [
+              145.7034184,
+              -38.6389335
+            ],
+            [
+              145.7033047,
+              -38.638923
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "9-garage-roof",
+        "area_m2": 69.428
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7033100368,
+              -38.6389199553
+            ],
+            [
+              145.7033302428,
+              -38.6388401002
+            ],
+            [
+              145.7033257207,
+              -38.6388697736
+            ],
+            [
+              145.7034222212,
+              -38.6388787736
+            ],
+            [
+              145.7034144828,
+              -38.6389296007
+            ],
+            [
+              145.7033100368,
+              -38.6389199553
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "9-garage-walls",
+        "area_m2": 51.255
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7034334,
+              -38.6389722
+            ],
+            [
+              145.7034334503,
+              -38.6389708182
+            ],
+            [
+              145.7034465077,
+              -38.6388928291
+            ],
+            [
+              145.7036279,
+              -38.6388969
+            ],
+            [
+              145.703625,
+              -38.6389764
+            ],
+            [
+              145.7034334,
+              -38.6389722
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "11-house-roof",
+        "area_m2": 143.58
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7034388287,
+              -38.6389684439
+            ],
+            [
+              145.7034508235,
+              -38.6388968011
+            ],
+            [
+              145.7036228223,
+              -38.6389006612
+            ],
+            [
+              145.7036202047,
+              -38.6389724198
+            ],
+            [
+              145.7034388287,
+              -38.6389684439
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "11-house-walls",
+        "area_m2": 122.728
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7033189335,
+              -38.6390824542
+            ],
+            [
+              145.7033577138,
+              -38.6390860355
+            ],
+            [
+              145.7033816499,
+              -38.6389265687
+            ],
+            [
+              145.7033428697,
+              -38.6389229874
+            ],
+            [
+              145.7033189335,
+              -38.6390824542
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "9-concrete-drive",
+        "area_m2": 60.603
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7033161269,
+              -38.6391011525
+            ],
+            [
+              145.7033549071,
+              -38.6391047338
+            ],
+            [
+              145.7033577541,
+              -38.6390857671
+            ],
+            [
+              145.7033189738,
+              -38.6390821858
+            ],
+            [
+              145.7033161269,
+              -38.6391011525
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "9-asphalt-curb-tie",
+        "area_m2": 7.208
+      }
+    }
+  ]
+}
