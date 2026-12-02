@@ -73,12 +73,12 @@
       "lo": "detail-bennison-way-vacant-lot-v1-lo.webp"
     },
     {
-      "name": "detail-mangrove-drive-vacant-lot-v1",
+      "name": "detail-mangrove-drive-vacant-lots-v2",
       "x": -2252.986875,
       "z": -555.29503409,
       "size": 105.60875977,
-      "file": "detail-mangrove-drive-vacant-lot-v1.webp",
-      "lo": "detail-mangrove-drive-vacant-lot-v1-lo.webp"
+      "file": "detail-mangrove-drive-vacant-lots-v2.webp",
+      "lo": "detail-mangrove-drive-vacant-lots-v2-lo.webp"
     },
     {
       "name": "detail-radiata-place-3-v1",
@@ -100,9 +100,9 @@
       "name": "detail-estuary-view-27-v1",
       "x": 2577.63602539,
       "z": -887.68994886,
-      "size": 148.63455078,
-      "file": "detail-estuary-view-27-v1.webp",
-      "lo": "detail-estuary-view-27-v1-lo.webp"
+      "size": 164.28029297,
+      "file": "detail-estuary-view-27-33-v2.webp",
+      "lo": "detail-estuary-view-27-33-v2-lo.webp"
     },
     {
       "name": "detail-albatross-drive-16-v1",
@@ -129,20 +129,20 @@
       "lo": "detail-jazmine-court-16-18-v1-lo.webp"
     },
     {
-      "name": "detail-mountain-ash-vacant-lots-v2",
+      "name": "detail-mountain-ash-spinosa-v3",
       "x": 1181.25353516,
       "z": -1102.77354705,
       "size": 265.97761718,
-      "file": "detail-mountain-ash-vacant-lots-v2.webp",
-      "lo": "detail-mountain-ash-vacant-lots-v2-lo.webp"
+      "file": "detail-mountain-ash-spinosa-v3.webp",
+      "lo": "detail-mountain-ash-spinosa-v3-lo.webp"
     },
     {
-      "name": "detail-mountain-ash-bursaria-v1",
+      "name": "detail-mountain-ash-bursaria-spinosa-v2",
       "x": 1181.25353516,
       "z": -1083.21636932,
       "size": 246.42043945,
-      "file": "detail-mountain-ash-bursaria-v1.webp",
-      "lo": "detail-mountain-ash-bursaria-v1-lo.webp"
+      "file": "detail-mountain-ash-bursaria-spinosa-v2.webp",
+      "lo": "detail-mountain-ash-bursaria-spinosa-v2-lo.webp"
     },
     {
       "name": "detail-tamara-crescent-81-83-v1",
@@ -223,6 +223,14 @@
       "size": 86.05158203,
       "file": "detail-boobialla-terrace-13-v1.webp",
       "lo": "detail-boobialla-terrace-13-v1-lo.webp"
+    },
+    {
+      "name": "detail-lomandra-lane-38-v1",
+      "x": 1533.28273438,
+      "z": -380.56668457,
+      "size": 78.22871094,
+      "file": "detail-lomandra-lane-38-v1.webp",
+      "lo": "detail-lomandra-lane-38-v1-lo.webp"
     },
     {
       "name": "detail-beachcomber-drive-2-v2",

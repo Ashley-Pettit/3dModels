@@ -33,7 +33,34 @@ Wembley Road is in detail:
   Generated, not surveyed.
 - **Houses across the whole city:** each keeps its surveyed size and heights; close up it also has overhanging
   eaves, a hipped or gabled roof in tiles or ribbed sheet metal, window frames, a front door, a garage door and,
-  on about a quarter, solar panels. Those additions are generated, not surveyed.
+  on about four in ten, solar panels. Those additions are generated, not surveyed.
+- **Buildings from the air** (2 December 2026, `logan-model.js?v=48`; Ash: "Keep the app small but make the buildings
+  at least from high level look realistic"). No new data and nothing more to download but about 6 KB of script:
+  - *L-shaped houses.* A building's box is the smallest rectangle round its surveyed outline, which most houses do not
+    fill. So most houses from 110 m² up (about 55% of all the city's buildings) are drawn as a main body along the back
+    and a wing across one end, each under its own hipped roof, the two meeting in a valley. The wing faces the street
+    with the garage in it, and the front door is in the corner beside it. Which houses, and how deep the corner is,
+    are generated.
+  - *Roof colours by suburb.* Older suburbs (Woodridge, Kingston, Slacks Creek) get more terracotta and brown tiles and
+    more bare, cream and green iron; newer estates (Yarrabilba, Flagstone, Park Ridge) are mostly grey, charcoal and
+    off-white. The age of each suburb is a rough guess from when it was mostly built, not from any data set (`lgEras` in
+    `tools/logan/buildings-section.js`), with pockets of older and newer streets. No roof's colour is surveyed.
+  - *Solar panels seen from any height* (they used to fade out 330 m off), on the side of the roof that faces north
+    where one does, clear of the hips and the wing.
+  - *Sheds and shops* (boxes of 650 m² and up): most have a low gable, in bare metal, off-white, light grey and pale
+    blue, green and cream, about a third with clear sheets let into the roof. Garden sheds, garages and carports
+    (under 60 m²) mostly take the same colours.
+  - *The big buildings* (the 2,934 kept as outlines: shopping centres, factories, schools, blocks of units) had a flat
+    lid in one of four pale colours. Their roofs are now a mesh of their own, drawn as what each would be: sheds as
+    sheet metal in spans of about 22 m, each lit as if it fell both ways from its ridge, with ridge and gutter lines
+    and clear sheets on some; shops and offices (everything from 9,000 m², and about three in ten from 1,100 m²) as a flat
+    roof behind a 0.7 m parapet, in sheets a little apart in tone, with air conditioning plant; houses and units
+    (under 900 m² with a roof that rises) as a pitched roof in 9 m spans in the suburb's roof colours. The roof itself
+    is still flat: the pitch is in the light, not the shape, which reads from above and not from the street.
+  - *Clean roofs from far off.* Roofs speckled themselves with their own shadow from a height (the meshes have no
+    normals, so three.js gave the shadow lookup no offset). They now say their normal is straight up.
+  - To change any of it: edit `tools/logan/buildings-section.js` and run `python3 tools/logan/splice.py`
+    ([notes](../../tools/logan/README.md)). ai-forge's `src/features/logan3d/buildings.ts` should get the same change.
 - **Cars:** round wheels under wheel arches, bumpers, number plates, door seams and handles, wing mirrors.
 - **Roads:** real street surfaces with sharp-edged lane lines, stop lines, arrows and crossings, footpaths and
   grassed verges, street lights, power poles and wires along the local streets, give-way, street name and bus
@@ -97,7 +124,7 @@ surveyed: nothing here says a particular house has solar panels.
 
 | File | What it is |
 | --- | --- |
-| `logan-model.js` | The map as one script (`window.LoganModel`), with its own copy of three.js |
+| `logan-model.js` | The map as one script (`window.LoganModel`), with its own copy of three.js. The part that draws the city's buildings is kept as `tools/logan/buildings-section.js` |
 | `height.png`, `relief.webp` | Terrain heights, and the terrain's shading and water |
 | `ground.webp`, `lights.webp`, `cover.png` | Ground colour, the city's lights at night, and where the bushland is |
 | `roads.bin`, `buildings.bin` | Streets and surveyed building outlines |
@@ -193,8 +220,10 @@ These files are built, not written by hand. The source is the `ai-forge` reposit
 - map code: `src/features/logan3d/` (entry point `embed.ts`)
 - data pipeline: `scripts/logan/`
 
-To update, run `npm run build:logan-embed` there and copy everything in `dist-embed-logan/` into this folder. If the
-script changes, bump the `?v=` on `logan-model.js` in `app.html` (in `TOWNS`) so phones fetch the new one. The
+To update, run `npm run build:logan-embed` there and copy everything in `dist-embed-logan/` into this folder. The
+script here has been patched since it was last built (`?v=39` on): a rebuild loses those patches, so put them back,
+the buildings with `python3 tools/logan/splice.py`. If the
+script changes, bump the `?v=` on `logan-model.js` in `app.html` and `beta/app.html` (in `TOWNS`) so phones fetch the new one. The
 script puts its own version on the data files' addresses (`DATA_VERSION` in `embed.ts`), so new and old never mix.
 
 ## Credits

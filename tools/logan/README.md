@@ -1,0 +1,36 @@
+# Logan's buildings
+
+`town3d/logan/logan-model.js` is built from the `ai-forge` repository (`src/features/logan3d/`) and has been patched in
+place since. The part of it that draws the city's buildings is kept here so it can be read and changed.
+
+| File | What it is |
+| --- | --- |
+| `buildings-section.js` | The bundle from `const Yi=2e3,Ta=` up to `const yr=1;class Vg{`: the roof and wall colours, the box each building is drawn from, its shaders, how the buildings are laid out in 2 km tiles (`Gg`), and the big buildings kept as outlines (`Hg`) |
+| `splice.py` | Puts that file into the bundle. `--check` says whether the bundle already holds it |
+
+## Changing the buildings
+
+1. Edit `buildings-section.js`. The shaders are written out in full; the JavaScript round them uses the bundle's own short
+   names (`qt` a buffer attribute, `ni` an instanced one, `fa` an instanced geometry, `Qt` a mesh, `on` the standard
+   material, `Gn` the random numbers, `N` a colour as three numbers). New names start with `lg`.
+2. `python3 tools/logan/splice.py`, then `node --check town3d/logan/logan-model.js`.
+3. Raise `?v=` on `logan-model.js` in `app.html` and `beta/app.html` (`TOWNS`).
+4. Look at it: `python3 build.py _site`, serve `_site`, open `/logan/explore/`, and fly over a suburb, a factory estate
+   and a shopping centre, high and low.
+
+## How a building is drawn
+
+- **Boxes** (about 170,000, from `buildings.bin`): each is the smallest rectangle round a surveyed outline, with its eave
+  and roof heights. One instanced mesh for each 2 km tile draws walls and a hipped or gabled roof from 22 vertices.
+  `aLay` says which wall faces the street, how many window bays the wing of an L-shaped house takes (0: a plain
+  rectangle) and how new the suburb is. The L-shaped houses come first in each tile, and a second mesh (`wings`) draws
+  the wing for that many instances from the same buffers.
+- **Shaders:** the vertex shader places each part and picks the colours; the fragment shader draws windows, doors and
+  garage doors close up, roof courses and ribs, solar panels and the clear sheets in shed roofs. It works out which way
+  a wall or a roof face runs from how its place in the building's own frame changes across the screen, since an L has
+  faces inside its box.
+- **Outlines** (2,934 in `map.json`, `blocks`): walls as before, and the roofs as a mesh of their own (`lgBlockRoofs`)
+  that knows where each point is in the building's own frame (`aBlk`, `aBlkAxis`).
+
+Everything beyond a building's outline and heights is generated to look right, not surveyed: see
+[`town3d/logan/README.md`](../../town3d/logan/README.md).
