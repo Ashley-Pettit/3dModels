@@ -529,7 +529,7 @@ svg{flex:none}
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
     <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.1 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v3.2 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1514,8 +1514,23 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 if(!standalone){ $("#promo").hidden = false; }
 $("#promo").onclick = openInstall;
 document.addEventListener("click", e => { if(e.target.closest("[data-install]")) openInstall(); });
-/* Premium (a stronger AI model for signed-in, paying people) isn't built yet. The free guide stays free for everyone. */
-document.addEventListener("click", e => { if(e.target.closest("[data-premium]")) toast("Premium is coming soon"); });
+/* Premium (a stronger AI model for signed-in, paying people) isn't built yet. The free guide stays free for everyone.
+   The sheet makes it clear Premium is cost recovery only: a chargeback for AI costs, not a way to make money. */
+document.addEventListener("click", e => { if(e.target.closest("[data-premium]")) openPremium(); });
+function openPremium(){
+  setDrawer(false);
+  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
+    <div class="sh-top"><span class="tile" style="--tl:#1F7A55;--td:#6FD3A2">${ico("spark",1.8)}</span><div><h3 id="sheetTitle">Premium</h3><span class="sub">Not for profit, just covering AI costs</span></div></div>
+    <div class="prose">
+      <p>Moorooka AI is a free community guide, and the free version stays free for everyone.</p>
+      <h4>What Premium would be</h4>
+      <p>A smarter AI model for longer, more detailed answers. Every question to that model costs real money to run.</p>
+      <h4>Why it would cost anything</h4>
+      <ul><li>It isn't designed to make a profit</li><li>The price would only be a chargeback for what the AI costs to run, with nothing added on top</li><li>Premium isn't available yet, so nothing is charged today</li></ul>
+    </div>
+    <div class="actions"><button class="btn primary wide" id="premiumOk">Keep using the free guide</button></div></div>`);
+  $("#premiumOk").onclick = closeSheet;
+}
 $("#aboutBtn").onclick = openAbout;
 function openAbout(){
   setDrawer(false);
