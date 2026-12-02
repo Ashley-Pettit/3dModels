@@ -34,6 +34,7 @@
   --ink:#1C1917; --ink-2:#44403C; --ink-3:#716B66;
   --accent:#0F7A4D; --accent-2:#13915C; --accent-ink:#FFFFFF; --accent-tint:#E8F3EC; --accent-text:#0D6B44;
   --bubble:#F3F3F1; --scrim:rgba(20,18,16,.38); --bad:#A3301F; --bad-tint:#FBEBE7;
+  --meet-grad:linear-gradient(135deg,#0F7A4D,#0A6742);
   --sh-sm:0 1px 2px rgba(28,25,23,.05); --sh-md:0 1px 2px rgba(28,25,23,.04),0 8px 24px rgba(28,25,23,.07); --sh-lg:0 2px 6px rgba(28,25,23,.04),0 16px 40px rgba(28,25,23,.10);
   --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --display:"Bricolage Grotesque","Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -45,6 +46,7 @@
     --ink:#F2F1EF; --ink-2:#CFCDC9; --ink-3:#A29F9A;
     --accent:#2FA872; --accent-2:#3DBE84; --accent-ink:#06150E; --accent-tint:#173527; --accent-text:#6FD6A6;
     --bubble:#2A2A28; --scrim:rgba(0,0,0,.6); --bad:#FF9D89; --bad-tint:#3B1F18;
+    --meet-grad:linear-gradient(135deg,#2FA872,#3DBE84);
     --sh-sm:0 1px 2px rgba(0,0,0,.4); --sh-md:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.45); --sh-lg:0 2px 8px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.55);
   }
 }
@@ -323,6 +325,15 @@ svg{flex:none}
 .pitch b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .pitch .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.45;margin-top:2px}
 .pitch .go{flex:none;width:16px;height:16px;color:var(--ink-3)}
+.home-meet{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;border-radius:18px;padding:15px 16px;margin:20px 0 0;color:var(--accent-ink);background:var(--meet-grad);box-shadow:var(--sh-sm);transition:transform var(--t),filter var(--t)}
+.home-meet:hover{filter:brightness(1.05)}
+.home-meet:active{transform:scale(.99)}
+.home-meet .hm-i{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.2)}
+.home-meet .hm-i svg{width:22px;height:22px}
+.home-meet .hm-t{flex:1;min-width:0}
+.home-meet b{display:block;font-size:16px;font-weight:650;letter-spacing:-.012em}
+.home-meet .d{display:block;font-size:13.5px;line-height:1.4;margin-top:2px;opacity:.93}
+.home-meet .go{flex:none;width:18px;height:18px;opacity:.85}
 .starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .starters button{border:1px dashed var(--line-2);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;color:var(--ink-2)}
 .starters button:hover{border-style:solid;background:var(--surface)}
@@ -563,9 +574,9 @@ svg{flex:none}
   <button class="side-item new" data-newchat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat</button>
   <div class="side-scroll">
     <div class="side-label">Explore Moorooka</div>
+    <button class="side-item" data-page="meet" id="nav-meet"></button>
     <button class="side-item" data-page="local" id="nav-local"></button>
     <button class="side-item" data-page="community" id="nav-community"></button>
-    <button class="side-item" data-page="meet" id="nav-meet"></button>
     <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="todo" id="nav-todo"></button>
     <a class="side-item" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"></a>
@@ -622,6 +633,7 @@ svg{flex:none}
         <p class="hint">AI can make mistakes. Emergency? Call 000.</p>
       </div>
       <div id="emptyMore">
+        <button class="home-meet" data-page="meet" id="homeMeet"></button>
         <div class="sugs" id="sugs"></div>
         <section class="discover">
           <div class="discover-h"><h3>Around Moorooka</h3><span id="discoverNote"></span></div>
@@ -806,7 +818,7 @@ const tile = kind => { const [l,d] = TINT[ART_CAT[kind]] || TINT.civic; return `
 
 /* ================= navigation ================= */
 const PAGES = { chat:"Moorooka AI", local:"Local businesses", community:"Community", meet:"Meet locals", jobs:"Local jobs", todo:"Things to do" };
-const NAV = { local:["store","Local businesses"], community:["people","Community"], meet:["hands","Meet locals"], jobs:["briefcase","Local jobs"], todo:["list","Things to do"] };
+const NAV = { meet:["hands","Meet locals"], local:["store","Local businesses"], community:["people","Community"], jobs:["briefcase","Local jobs"], todo:["list","Things to do"] };
 Object.entries(NAV).forEach(([k,[i,l]]) => { $("#nav-"+k).innerHTML = `${ico(i,1.9)}<span>${l}</span>`; });
 $("#nav-3d").innerHTML = `${ico("cube",1.9)}<span>Moorooka in 3D</span>${ico("ext",2,"ext")}`;
 $("#nav-install").innerHTML = `${ico("install",1.9)}<span>Get the app</span>`;
@@ -946,7 +958,6 @@ function sugList(){
     : h >= 15 && h < 22 ? {i:"bowl", t:"Dinner tonight", q:"Where's good for dinner in Moorooka tonight? Say what's open."}
     : {i:"clock", t:"What's open late?", q:"What's open late in or near Moorooka right now?"};
   return [now,
-    {i:"hands", t:"Meet other locals", p:"meet"},   // second, so it is on screen before anyone scrolls the row
     {i:"calendar", t:"What's on this weekend?", q:"What's on in Moorooka and nearby this weekend?"},
     {i:"scissors", t:"Best haircut nearby", q:"Where can I get a good haircut in Moorooka? Include hours if you can."},
     {i:"person", t:"Contact my councillor", q:"How do I contact our local councillor in Moorooka?"},
@@ -1444,6 +1455,8 @@ function syncMeetCues(){
   if(b){ b.textContent = k || ""; b.hidden = !k; }
   $("#comMeet").innerHTML = `<span class="tile" style="--tl:#AD3866;--td:#F09AB9">${ico("hands",1.8)}</span>
     <span class="px"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.2,"go")}`;
+  $("#homeMeet").innerHTML = `<span class="hm-i">${ico("hands",1.8)}</span>
+    <span class="hm-t"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.4,"go")}`;
 }
 let people = null, meetMsg = "", meetOff = false, meetBusy = false, meetTag = "All", meetSub = "All";
 let mine = (()=>{ const v = store.get("mine", null); return (v && v.id && v.token) ? v : null; })();   // the profile this device put up

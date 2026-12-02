@@ -7,6 +7,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | --- | --- |
 | `buildings-section.js` | The bundle from `const Yi=2e3,Ta=` up to `const yr=1;class Vg{`: the roof and wall colours, the box each building is drawn from, its shaders, how the buildings are laid out in 2 km tiles (`Gg`), and the big buildings kept as outlines (`Hg`) |
 | `splice.py` | Puts that file into the bundle. `--check` says whether the bundle already holds it |
+| `canopy.py` | Puts the bush canopy into the ground's shader (not part of the buildings section): where the ground picture is the dark green of bush, the tops of trees are drawn from the air. `--check` likewise |
 
 ## Changing the buildings
 
@@ -34,3 +35,11 @@ place since. The part of it that draws the city's buildings is kept here so it c
 
 Everything beyond a building's outline and heights is generated to look right, not surveyed: see
 [`town3d/logan/README.md`](../../town3d/logan/README.md).
+
+## The bush canopy
+
+`canopy.py` holds a block of the ground's fragment shader and puts it into the bundle after the line that gives the
+ground its broad light and dark. It reads the ground picture's own colour (dark and green means bush), so it needs no
+data. To change how the crowns look, edit `CANOPY` in `canopy.py`, run it (it replaces the block it put in before),
+`node --check town3d/logan/logan-model.js`, raise `?v=`, and look at it over Yarrabilba's bush or Daisy Hill from 100 m,
+500 m and 2 km up, and from the ground inside the bush (nothing should be painted on the ground near you).

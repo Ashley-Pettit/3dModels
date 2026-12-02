@@ -61,6 +61,14 @@ Wembley Road is in detail:
     normals, so three.js gave the shadow lookup no offset). They now say their normal is straight up.
   - To change any of it: edit `tools/logan/buildings-section.js` and run `python3 tools/logan/splice.py`
     ([notes](../../tools/logan/README.md)). ai-forge's `src/features/logan3d/buildings.ts` should get the same change.
+- **Bushland from the air** (3 December 2026, `logan-model.js?v=49`; Ash, of the Explore Logan video: "look at the parts of
+  the video that are low res in the model, improve them"). The ground is one picture, about 13 m to the pixel, and from the
+  air its bush was a smooth dark-green smear between the grass and grit you get close up and the picture's own colours far
+  off. Where the picture is that dark green, the ground's shader now draws the tops of trees: crowns about 9 m across, each
+  its own green or the grey-green of gums, lit from the north-east, with shade between them, thinning out at the bush's
+  edge. It fades in from 70 m to 260 m away (closer than that the tree cover's own trees stand) and out once a crown is
+  smaller than a pixel or two. Texture, not survey: no tree in it is a real tree. No new data; the script is about 2 KB
+  bigger. The patch is `tools/logan/canopy.py` (`--check` says whether the bundle holds it).
 - **Cars:** round wheels under wheel arches, bumpers, number plates, door seams and handles, wing mirrors.
 - **Roads:** real street surfaces with sharp-edged lane lines, stop lines, arrows and crossings, footpaths and
   grassed verges, street lights, power poles and wires along the local streets, give-way, street name and bus

@@ -4743,6 +4743,34 @@ ${A_}`).replace("#include <map_fragment>",`
           vec3 lawn = mix(vec3(0.16, 0.33, 0.08), vec3(0.34, 0.4, 0.15), lgNoise(lgP * 0.02 + 9.0));
           c = mix(c, lawn, (1.0 - green) * patchy * 0.62 * close);
           c *= mix(1.0, 0.8 + 0.4 * (lgNoise(lgP * 0.031) * 0.45 + lgNoise(lgP * 0.16) * 0.55), nearFade);
+          { // lgCanopy: bushland from the air
+            // Where the picture is the dark green of bush, draw the tops of its trees: crowns about 9 m across,
+            // each its own green, lit from the north-east, with shade between them. Fewer at the bush's edge.
+            // Not up close (the tree cover's own trees stand there) and not once a crown is smaller than a pixel.
+            float lgLum = dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+            float lgBush = smoothstep(0.36, 0.25, lgLum) * smoothstep(0.25, 0.5, green) * (1.0 - lgWater);
+            float lgTops = lgBush * smoothstep(70.0, 260.0, lgCamDist) * LG_SHOWS(0.2);
+            if (lgTops > 0.01) {
+              vec2 lgQ = lgP / 9.0 + (vec2(lgNoise(lgP * 0.07), lgNoise(lgP * 0.07 + 7.7)) - 0.5) * 0.9;
+              vec2 lgCell0 = floor(lgQ - 0.5);
+              float lgBest = 9.0, lgSeed = 0.0;
+              vec2 lgAway = vec2(0.0);
+              for (int lgJ = 0; lgJ < 2; lgJ++) for (int lgI = 0; lgI < 2; lgI++) {
+                vec2 lgCell = lgCell0 + vec2(float(lgI), float(lgJ));
+                float lgH = lgHash(lgCell + 3.1);
+                vec2 lgAt = lgCell + 0.5 + (vec2(lgH, lgHash(lgCell + 11.7)) - 0.5) * 0.8;
+                float lgD = length(lgQ - lgAt) / (0.42 + 0.3 * lgHash(lgCell + 5.3));
+                if (lgD < lgBest) { lgBest = lgD; lgSeed = lgH; lgAway = lgQ - lgAt; }
+              }
+              float lgThin = smoothstep(lgSeed * 0.7, lgSeed * 0.7 + 0.25, lgBush);
+              float lgCrown = (1.0 - smoothstep(0.6, 1.0, lgBest)) * lgThin;
+              float lgDome = sqrt(max(1.0 - lgBest * lgBest, 0.0));
+              float lgSunny = 0.5 + 0.5 * dot(normalize(lgAway + 1e-4), vec2(0.64, -0.77)) * smoothstep(0.1, 0.9, lgBest);
+              vec3 lgLeaf = mix(vec3(0.085, 0.19, 0.06), vec3(0.2, 0.3, 0.11), fract(lgSeed * 7.3)) * (0.75 + 0.5 * lgNoise(lgP * 0.012 + 4.0));
+              lgLeaf = mix(lgLeaf, vec3(0.16, 0.22, 0.13), 0.5 * step(0.6, fract(lgSeed * 3.1))); // the grey-green of gums
+              c = mix(c, mix(c * 0.5, lgLeaf * (0.55 + 0.35 * lgDome + 0.45 * lgSunny), lgCrown), lgTops);
+            }
+          } // lgCanopy end
           float grassy = mix(0.45, 1.0, max(green, patchy));
           c *= 1.0 + close * ((lgNoise(lgP * 1.3) - 0.5) * 0.26 * LG_SHOWS(1.3)
             + (lgNoise(lgP * vec2(7.0, 2.6)) - 0.5) * 0.34 * grassy * LG_SHOWS(7.0)
