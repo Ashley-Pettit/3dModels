@@ -3762,3 +3762,26 @@ is hidden or closed and every five minutes while it's open (`townUsage` in app.h
 each visit once with its longest time, kept 400 days. Settings, Usage (Ash only) reads that file and the last 12 hours from ntfy:
 today, the last 7 days and all time (people, visits, time, by town), who visited in the last 7 days, and the latest visits.
 Anyone who knows the topic could read the notes, so nothing private goes in them.
+
+## Logan: buildings that look real from the air (2 December 2026)
+
+Ash, 2 December 2026: "improve logan 3d. Keep the app small but make the buildings at least from high level look realistic."
+From a plane Logan was rows of single pyramids in six flat colours, and its shopping centres and factories were pale slabs.
+`logan/logan-model.js` (`?v=48`, patched in the bundle; about 18 KB bigger, 6 KB as it's downloaded) and no new data:
+
+- **L-shaped houses:** about 55% of the city's buildings are now a main body and a wing under two hipped roofs that meet in a
+  valley, in place of one rectangle. The wing is a second instanced mesh over the first so many buildings of each 2 km tile,
+  sharing the tile's buffers, so plain buildings cost no more to draw and nothing more is held in memory.
+- **Roof colours by suburb:** two sets of sixteen (established and newer), mixed by a rough guess at each suburb's age.
+- **Solar panels from any height,** on the north side of the roof; sheds with low gables and clear sheets.
+- **The big buildings' roofs** (shopping centres, factories, schools, units) are a mesh of their own (`block roofs`, a child of
+  `blocks`), drawn as spans of sheet metal, as a flat roof with plant behind a parapet, or as a pitched roof. It carries two
+  attributes in place of the normals and the night glow it doesn't need, so it is about 1 MB more on the graphics card.
+- **No more speckled roofs from a height:** the building meshes now tell three.js they have a normal (straight up), so the
+  shadow lookup is lifted clear of the roof.
+
+What is generated and what is surveyed is in [`logan/README.md`](logan/README.md). The source of the patch is
+`tools/logan/buildings-section.js`, put into the bundle by `tools/logan/splice.py`. Explore's input and loading order are not
+touched. Checked in headless Chrome (software graphics) at 1280 x 800 and at phone size, on the high, medium and low settings,
+by day and at night, over Woodridge, Marsden, Crestmead's factories, the Hyperdome and Yarrabilba; the two-finger test in
+Logan held at the start and after 30 seconds. Not yet seen on an iPhone.
