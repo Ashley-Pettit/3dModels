@@ -20,7 +20,8 @@ The API key must never go in the public page, or anyone could copy it. A small f
    - Variable `ALLOWED_ORIGIN` = `https://ashley-pettit.github.io`
 3. Open the Worker's address (like `https://moorooka-ai.<you>.workers.dev`) in a browser. It should show
    `{"ok":true,"app":"Moorooka AI",...}`.
-4. Tell the site where the Worker is. On GitHub: this repo > Settings > Secrets and variables > Actions > Variables >
+4. The Worker lives at https://moorooka-ai.ashley-98e.workers.dev (the default in build.py). To move it, set the
+   repository variable
    New repository variable, named `MOOROOKA_AI_ENDPOINT`, with the Worker's address as its value. It isn't a secret.
    Then Actions > Publish > Run workflow (or wait for the next merge). Every visitor's app uses it from then on.
 5. In the Claude Console (https://platform.claude.com) set a monthly spend limit on the key. This is the hard stop on

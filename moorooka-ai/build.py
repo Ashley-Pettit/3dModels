@@ -246,7 +246,7 @@ def png_icons(out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "dist"))
-    ap.add_argument("--endpoint", default=os.environ.get("MOOROOKA_AI_ENDPOINT", ""))
+    ap.add_argument("--endpoint", default=os.environ.get("MOOROOKA_AI_ENDPOINT") or "https://moorooka-ai.ashley-98e.workers.dev")
     ap.add_argument("--app", default=REPO_APP, help="the repo's app.html, for the 3D model's businesses and MOO_FOOD")
     ap.add_argument("--artifact", action="store_true", help="single page for a Claude artifact (no service worker)")
     a = ap.parse_args()
