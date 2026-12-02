@@ -285,7 +285,7 @@ def main():
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
     if not a.artifact:
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
-        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg"): shutil.copy(os.path.join(HERE, "assets", f), a.out)
+        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg"): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
         json.dump({"id": "./", "name": "Moorooka AI", "short_name": "Moorooka AI",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
