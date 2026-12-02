@@ -288,10 +288,10 @@ export async function create(ctx) {
       // world"): its own page, /moorooka/ar/ (ar/index.html), from the same data. It opens where you are here, for its preview. Second in the list, after Flood, so it's seen without scrolling
       + `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`
       + shown.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`
-      + `<p><b>Never dig or design from this.</b> A guide only, from Brisbane City Council's open data (CC BY 4.0), and not endorsed by the council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry, and check the <a href="https://cityplan.brisbane.qld.gov.au/" target="_blank" rel="noopener">City Plan</a>.</p>`
-      + (shown.some(L => L.ash) ? `<p>Water and sewer: Urban Utilities' GIS open data (© Urban Utilities), a guide only. Shown to you only, until Urban Utilities publish their terms of use.</p>` : "")
-      + `<p>Gas mains and street power lines (Energex) aren't published${shown.some(L => L.ash) ? "" : ", nor are water and sewer"}.</p>`; };
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`; };
+  // (the three notes that ended the list, "Never dig or design from this", the Urban Utilities note and what isn't published, are gone:
+  // Ash, 2 December 2026, "remove the bottom 3 disclaimers from whats here as it's already a disclaimer anyway when being used". The card
+  // under the buttons still says it for as long as a layer is showing, and See the pipes says it before the camera starts)
   const showCard = () => { card.hidden = !on.size && !info;
     if (note) note.textContent = on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
       : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council."; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
@@ -299,7 +299,8 @@ export async function create(ctx) {
   list.onclick = e => { const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
-      location.href = new URL("../../../moorooka/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`; return; }
+      const url = new URL("../../../moorooka/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
+      if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
     if (id === "here") { info = !info; if (info) for (const f of ["lots", "zones", "overlays", "storm"]) need(f); }
     else if (on.has(id)) on.delete(id); else on.add(id);
     stamp = 0; lastInfo = 0; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };

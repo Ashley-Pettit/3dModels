@@ -651,6 +651,12 @@ button { cursor: pointer; }
       : "Motion access was turned down, so the view can't follow your phone. Close this tab, open the page again and choose Allow. Here's a preview meanwhile."); }, 2500);
     if (!raf) raf = requestAnimationFrame(loop);
   }
+  // Opened inside the 3D model (Explore's menu puts it in a frame over the model): going back to 3D closes the frame instead of
+  // loading the model's page again
+  const EMBED = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
+  const leave = e => { if (!EMBED) return; e?.preventDefault?.(); stopCamera(); try { parent.postMessage({ seePipes: "close" }, location.origin); } catch {} };
+  for (const a of document.querySelectorAll('a[href="../explore/"]')) a.addEventListener("click", leave);
+  addEventListener("keydown", e => { if (EMBED && e.key === "Escape" && $("cal").hidden && $("about").hidden) leave(e); });
   $("go").onclick = startAR;
   if (!LAYERS.length) { $("closed").hidden = false; $("go").hidden = true; $("prev").hidden = true; }
   $("prev").onclick = () => toPreview("");

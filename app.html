@@ -2173,6 +2173,9 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-svc-list button small { grid-column: 2; }
 .bs-svc-list button[aria-checked="true"] { background: rgba(255, 255, 255, 0.2); box-shadow: inset 3px 0 0 #fff; }
 .bs-svc-list a { color: #fff; }
+/* See the pipes, open over the 3D model (townServices' ar) */
+.bs-ar { position: fixed; inset: 0; z-index: 2147483000; background: #000; }
+.bs-ar iframe { display: block; width: 100%; height: 100%; border: 0; }
 .bs-town-list.bs-svc-list { z-index: 3; }  /* over Get in the car, which sits where its last lines come to on a phone */
 #bsSvcBtn.busy { opacity: 0.6; }
 .bs-svc-card { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; box-sizing: border-box; width: min(430px, calc(100% - 32px)); padding: 6px 10px; border-radius: 10px;
@@ -9758,7 +9761,7 @@ const handle = async (m, post) => {
   function bsLoop() {
     if ($("weather").hidden || !BS.D) { cancelAnimationFrame(BS.raf); BS.raf = 0; return; }
     BS.raf = requestAnimationFrame(bsLoop);
-    if (document.hidden) return;
+    if (document.hidden || BS.arOpen) return;  // (or See the pipes is open over it: townServices)
     const t = performance.now() / 1000, real = bsClamp(t - BS.lastT, 0, 1), dt = Math.min(real, 0.1); BS.lastT = t;
     // Play through the forecast, 30 minutes a second, then round again from now.
     const v = BS.view;
@@ -9943,11 +9946,11 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=6", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage and power (L)", floodInMenu: true,
+      services: "council/", svcMod: "council.mjs?v=7", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage and power (L)", floodInMenu: true,
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=48", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=5", flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=6", flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -36656,8 +36659,22 @@ const handle = async (m, post) => {
             const ok = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05; el.style.visibility = ok ? "" : "hidden";
             if (ok) el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`; } },
         dispose() { layer.remove(); els.clear(); now = []; } }; })();
+    // See the pipes, inside the 3D model (Ash, 2 December 2026: "i want this inside the 3d models, not a seperate app, under whats here"):
+    // the AR page (/moorooka/ar/ or /logan/ar/, from ar/index.html) in a frame over the whole screen, opened from the menu. While it's open
+    // Explore's frame rests, and the model (which has no pause of its own) is hidden and left looking at the sky, where it has next to
+    // nothing to draw: the camera and the page's own drawing are plenty for a phone. Its 3D button sends "close", which takes the frame
+    // away, camera and all; Explore's next frame puts the view back. No touch or pointer listener is added: only the frame's message.
+    const ar = href => { if (BS.arShut) return; open(false);
+      const wrap = document.createElement("div"), f = document.createElement("iframe"); wrap.className = "bs-ar";
+      f.src = href; f.title = "See the pipes"; f.allow = "camera; geolocation; accelerometer; gyroscope; magnetometer; web-share; clipboard-write; fullscreen";
+      wrap.appendChild(f); document.body.appendChild(wrap); BS.arOpen = true;
+      try { const c = m.getCamera?.(); if (c) m.setCamera(c.x, c.y, c.z, c.yaw, 1.55); } catch {} if (box) box.style.visibility = "hidden";
+      const msg = e => { if (e.source === f.contentWindow && e.data && e.data.seePipes === "close") BS.arShut?.(); };
+      BS.arShut = () => { removeEventListener("message", msg); wrap.remove(); BS.arShut = null; BS.arOpen = false; BS.lastT = performance.now() / 1000;
+        if (box) box.style.visibility = ""; };
+      addEventListener("message", msg); f.focus?.(); };
     const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags }))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -36672,7 +36689,7 @@ const handle = async (m, post) => {
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
       esc: () => { if (list.hidden) return false; open(false); btn.focus({ preventScroll: true }); return true; },
-      dispose: () => { dead = true; document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
+      dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
   }
