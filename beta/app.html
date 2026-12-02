@@ -9437,15 +9437,15 @@ const handle = async (m, post) => {
     // (never with Google Maps controls: you drag to look, and the mouse stays free for the menus. Ash, 21 November 2026, "the mouse unlock
     // kicks in so i cant use the menu easily")
     F.on.lock = e => { const T = BS.town; if (!desk || F.simple || F.waitPlay || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || e.pointerType !== "mouse" || e.button !== 0 || document.pointerLockElement) return;
-      if (e.target.closest?.("button, a, input, select, textarea, label, [role=menu], [role=dialog], [role=toolbar], .bs-me, .bs-review, .bs-chatbar, .bs-keys, #bsTownList, #bsShareBox")) return;
+      if (e.target.closest?.("button, a, input, select, textarea, label, [role=menu], [role=dialog], [role=toolbar], .bs-me, .bs-review, .bs-chatbar, .bs-keys, #bsTownList, #bsShareBox") || F.menuOpen()) return;
       try { const r = canvas.requestPointerLock?.({ unadjustedMovement: true }); r?.catch?.(() => { try { canvas.requestPointerLock(); } catch {} }); } catch {} };
     // Lock and unlock, Ash's way round (16 November 2026: "Where the person can look around I consider that unlocked. They lock it to use
     // the menus if they want"): the mouse looking around is unlocked; locked, the pointer is yours for the menus. K or the button swaps
     // them, and once you've locked it, nothing but K or the button unlocks it again ("If I lock the mouse, check it doesn't Auto Unlock
-    // when I move"). A menu opened by its key (M, P, L, J, Enter) frees the pointer for itself without locking, so walking on looks around again
+    // when I move"). A menu opened by its key (M, P, L, J, Enter) frees the pointer for itself without locking, and shutting it looks around again
     const grab = () => { try { const r = canvas.requestPointerLock?.({ unadjustedMovement: true }); r?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} }); } catch {} };
     F.userLocked = false; F.codeFree = false;
-    F.on.freeFor = () => { if (document.pointerLockElement) { F.codeFree = true; document.exitPointerLock?.(); } };
+    F.on.freeFor = () => { if (document.pointerLockElement) { F.codeFree = true; F.freedAt = performance.now(); document.exitPointerLock?.(); } };
     F.on.swapLock = () => { if (!BS.town?.on || !desk || F.simple) return; if (document.pointerLockElement) { F.userLocked = true; document.exitPointerLock?.(); } else { F.userLocked = false; grab(); } };
     const lockLabel = () => { const b = $("bsLockBtn"); if (!b) return; const looking = document.pointerLockElement === canvas, t = looking ? "Lock mouse" : "Unlock mouse";
       if (b.textContent !== t) b.textContent = t; b.title = looking ? "Lock the mouse to use the menus (K)" : "Unlock the mouse to look around (K)"; };
@@ -9522,11 +9522,22 @@ const handle = async (m, post) => {
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.onsubmit = e => { e.preventDefault(); play(); };
           wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
-    F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap")) return;
+    F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap") || F.menuOpen()) return;
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
     F.on.lockChange = () => { const on = document.pointerLockElement === canvas; document.body.classList.toggle("bslocked", on); $("bsLockTip").hidden = true;
       if (on) F.userLocked = false; else if (F.codeFree || !document.hasFocus()) F.codeFree = false; else F.userLocked = true;  // (Esc counts as locking it; leaving the window doesn't)
       lockLabel(); };  // (no strip of keys along the bottom: the buttons have their keys on them. Ash, 16 November 2026: "there is no need for the keys at the bottom as they are already on screen")
+    // A menu that's open keeps the camera still, so the mouse can click it (Ash, 2 December 2026: "If I open a menu on the apps like gps,
+    // lock my camera so my mouse can click things"). However it opens (its key, its button, or the game), the mouse stops looking around
+    // and comes back as a pointer; clicking the view or walking doesn't take it back while the menu is open; and when the last one shuts,
+    // the mouse looks around again, if a menu was what stopped it. Watched only on a computer, and only the menus' hidden switches
+    const MENUS = "#bsTownList, #bsTownFloods, #bsSvcList, #bsMe, #bsShareBox, #bsEmotes, #bsFloodWarn, #bsTownAsk, .bs-gps-box, .bs-plantmenu, .bs-race-ask";
+    F.menuOpen = () => { for (const el of document.querySelectorAll(MENUS)) if (!el.hidden && el.getClientRects().length) return el; return null; };
+    F.menuFreed = false;
+    F.menuWatch = desk ? new MutationObserver(rs => { if (!BS.town?.on || !rs.some(r => r.target.matches?.(MENUS))) return;
+      if (F.menuOpen()) { if (document.pointerLockElement === canvas) { F.menuFreed = true; F.on.freeFor(); } else if (performance.now() - (F.freedAt || -1e9) < 1500) F.menuFreed = true; }  // (its key let the mouse go just before)
+      else if (F.menuFreed) { F.menuFreed = false; F.on.autoLock(); } }) : null;
+    F.menuWatch?.observe($("bsFly"), { subtree: true, attributes: true, attributeFilter: ["hidden"] });
     document.addEventListener("pointerdown", F.on.lock, { capture: true, passive: true }); document.addEventListener("pointerlockchange", F.on.lockChange);
     addEventListener("keydown", F.on.keydown); addEventListener("keyup", F.on.keyup); addEventListener("blur", F.on.blur); addEventListener("keydown", F.on.heldDown, true); addEventListener("keyup", F.on.heldUp, true);
     document.addEventListener("mousemove", F.on.mousemove);
@@ -9547,6 +9558,7 @@ const handle = async (m, post) => {
     document.body.classList.remove("flypeek");
     const canvas = $("bsGl");
     removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); F.on.tutEnd?.(); F.rod?.off(); F.rod = null;
+    F.menuWatch?.disconnect(); F.menuWatch = null; F.menuFreed = false;
     document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
     document.body.classList.remove("bslocked"); $("bsLockTip").hidden = true;
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
