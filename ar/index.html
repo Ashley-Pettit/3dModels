@@ -34,7 +34,7 @@
   until they match the real ones.
 
   The data is the 3D models' own. Moorooka: the What's here menu's files (town3d/moorooka/council/, see its README): Brisbane City
-  Council's stormwater for everyone, Urban Utilities' water and sewer for Ash only (the same rule as the menu), and the City Plan's
+  Council's stormwater, Urban Utilities' water and sewer (for everyone, as in the menu), and the City Plan's
   high voltage lines. Logan: the Services layers (town3d/logan/services/, see its README), read a 1024 m tile at a time round where
   you are, and Ash's only, as the Services button is. Nothing is generated or guessed. Without a camera, motion sensors or a fix in
   the town it runs as a Preview you can drag around.
@@ -294,8 +294,8 @@ button { cursor: pointer; }
     { id: "power", name: "Power and gas", colour: "#ff9d1c", ash: true },
   ] : [
     { id: "storm", name: "Stormwater", colour: "#2fe07a", files: ["storm"] },
-    { id: "sewer", name: "Sewer", colour: "#ff4f4f", files: ["uu"], ash: true },
-    { id: "water", name: "Water", colour: "#3d8bff", files: ["uu"], ash: true },
+    { id: "sewer", name: "Sewer", colour: "#ff4f4f", files: ["uu"] },
+    { id: "water", name: "Water", colour: "#3d8bff", files: ["uu"] },
     { id: "power", name: "Power", colour: "#ff9d1c", files: ["power"] },
   ]).filter(L => !L.ash || isAsh);
   const C = { storm: "#2fe07a", stormConn: "#a8f5c6", culvert: "#19b85c", drain: "#4fd1c5", gully: "#d4ffe3", stormHole: "#2fe07a", outlet: "#1fa85a",
