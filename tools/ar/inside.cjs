@@ -22,11 +22,12 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   const st = await p.evaluate(() => ({ open: !!BS.arOpen, pitch: BS.town.model.getCamera().pitch, hid: document.getElementById('bsTown').style.visibility || getComputedStyle(document.querySelector('.bs-ar').previousElementSibling || document.body).visibility, list: document.getElementById('bsSvcList').hidden }));
   ok(p.url() === url0 && st.open && st.pitch > 1.5 && st.list, `opens over the model (same page; Explore resting, the model looking at the sky: pitch ${st.pitch.toFixed(2)}; list closed: ${st.list})`);
   const fr = p.frameLocator('.bs-ar iframe');
-  await fr.locator('#go').waitFor(); const src = await p.getAttribute('.bs-ar iframe', 'src'); ok(new RegExp(`/${town}/ar/#x=`).test(src), 'the frame is ' + src.replace(/^.*\/3dModels/, ''));
-  await fr.locator('#go').click();
+  const src = await p.getAttribute('.bs-ar iframe', 'src'); ok(new RegExp(`/${town}/ar/#x=`).test(src), 'the frame is ' + src.replace(/^.*\/3dModels/, ''));
+  // no start page: the camera starts by itself (the phone's motion is sent from the frame's first moment)
   const fh = await (await p.$('.bs-ar iframe')).contentFrame();
-  await fh.evaluate(() => { window.__t = setInterval(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { alpha: 300, beta: 70, gamma: 0, absolute: true })), 30); });
-  await p.waitForTimeout(3500); const s = await fh.evaluate(() => seePipes.state()); ok(['ar', 'preview'].includes(s.mode), `inside: the camera started (${s.mode}${s.mode === 'preview' ? ': ' + (await fh.textContent('#banner')).slice(0, 60) : ''})`);
+  await fh.waitForFunction(() => window.seePipes && seePipes.state().mode !== 'intro', null, { timeout: 60000 });
+  const s = await fh.evaluate(() => seePipes.state()), intro = await fh.isVisible('#intro');
+  ok(['ar', 'preview'].includes(s.mode) && !intro, `inside: the camera started by itself, no start page (${s.mode}${s.mode === 'preview' ? ': ' + (await fh.textContent('#banner')).slice(0, 60) : ''})`);
   await p.screenshot({ path: shot });
   await fr.locator('#back').click(); await p.waitForTimeout(800);
   const after = await p.evaluate(() => ({ gone: !document.querySelector('.bs-ar'), open: !!BS.arOpen, pitch: BS.town.model.getCamera().pitch, F: BS.fly?.pitch }));
