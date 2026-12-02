@@ -109,12 +109,16 @@ button { cursor: pointer; }
 #intro .hero { width: 100%; aspect-ratio: 2 / 1; border-radius: 14px; margin-bottom: 14px; background: #0b0a12; display: block; }
 #err { color: #ffb3b3 !important; }
 /* Line it up stays low, so the camera and the + stay in sight above it */
-#cal { padding-top: 12px; max-height: 50%; background: rgba(22, 20, 31, 0.96); }
+#cal { padding-top: 12px; max-height: 46%; background: rgba(22, 20, 31, 0.96); }
 #cal h2 { margin: 0; }
 #cal p.small { margin: 4px 0 8px; }
 #cal .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
 #cal .grid button, #calNear button, .two button { min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); font-weight: 600; font-size: 14px; }
 #cal .chip.go, .two button.go { background: #fff; color: #111; border-color: #fff; }
+#calPick { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+#calPick button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 4px 12px; border-radius: 12px; border: 1px solid #ffd84a; background: rgba(255, 216, 74, 0.08); font-weight: 600; font-size: 14px; text-align: left; }
+#calPick button span { display: flex; align-items: center; gap: 6px; } #calPick button i { width: 9px; height: 9px; border-radius: 50%; }
+#calPick button b { color: var(--dim); font-weight: 600; font-size: 12px; white-space: nowrap; }
 #calNear { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 #calNear::-webkit-scrollbar { display: none; }
 #calNear button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 4px 12px; text-align: left; flex: none; }
@@ -122,6 +126,9 @@ button { cursor: pointer; }
 #calNear button i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 #calNear button b { color: var(--dim); font-weight: 600; font-size: 12px; white-space: nowrap; }
 #calNear p { margin: 0; }
+#cal .big { margin-top: 4px; }
+#calMore summary { cursor: pointer; padding: 6px 0; color: var(--text); font-weight: 600; }
+#calMore[open] summary { margin-bottom: 4px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 #about ul { padding-left: 18px; color: var(--dim); margin: 6px 0; }
 #about li { margin: 4px 0; }
@@ -160,6 +167,7 @@ button { cursor: pointer; }
     <div class="warn">
       <p><strong>A guide only. Never dig from this.</strong></p>
       <p>The pipes are placed using your phone's GPS and compass, which can be out by 5 m or more, and the records aren't surveyed. Before any digging, lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>
+      <p><strong>If it looks off,</strong> tap Line it up and mark 2 or 3 lids or grates you can see. That sets it from things on the ground.</p>
     </div>
     <p id="err" role="alert" hidden></p>
     <p id="closed" hidden><strong>Not open yet.</strong> __NAME__'s pipes aren't open to everyone yet. <a href="../explore/">Back to __NAME__ 3D</a></p>
@@ -172,17 +180,24 @@ button { cursor: pointer; }
 <section class="sheet" id="cal" aria-labelledby="calH" hidden>
   <div class="in">
     <div class="row"><h2 id="calH">Line it up</h2><button type="button" class="chip go" data-cal="done" style="margin-left:auto">Done</button></div>
-    <p class="small">Stand on a lid you can see and tap it below. Then turn and move the lines to match the real ones, or drag across the camera.</p>
-    <div id="calNear" role="group" aria-label="Lids near you"></div>
-    <div class="grid">
-      <button type="button" data-cal="left" aria-label="Turn the lines left">↺ Turn</button>
-      <button type="button" data-cal="far" aria-label="Move the lines further away">↑ Away</button>
-      <button type="button" data-cal="right" aria-label="Turn the lines right">Turn ↻</button>
-      <button type="button" data-cal="west" aria-label="Move the lines left">← Left</button>
-      <button type="button" data-cal="near" aria-label="Move the lines closer">↓ Closer</button>
-      <button type="button" data-cal="east" aria-label="Move the lines right">Right →</button>
-    </div>
-    <div class="row"><span class="small" id="calState" aria-live="polite"></span><button type="button" class="chip" data-cal="reset" style="margin-left:auto">Reset</button></div>
+    <p class="small">Stay where you are. Aim the + at the middle of a lid, grate or hydrant and tap Mark. Do 2 or 3 of them, at least 3 m apart.</p>
+    <button type="button" class="big" data-cal="mark" id="markBtn">Mark the lid at the +</button>
+    <p class="small" id="calState" aria-live="polite"></p>
+    <div id="calPick" role="group" aria-label="Which lid it is" hidden></div>
+    <details id="calMore"><summary class="small">Other ways to line it up</summary>
+      <p class="small">Stand on a lid and tap it:</p>
+      <div id="calNear" role="group" aria-label="Lids near you"></div>
+      <p class="small">Or turn and move the lines yourself (or drag across the camera):</p>
+      <div class="grid">
+        <button type="button" data-cal="left" aria-label="Turn the lines left">↺ Turn</button>
+        <button type="button" data-cal="far" aria-label="Move the lines further away">↑ Away</button>
+        <button type="button" data-cal="right" aria-label="Turn the lines right">Turn ↻</button>
+        <button type="button" data-cal="west" aria-label="Move the lines left">← Left</button>
+        <button type="button" data-cal="near" aria-label="Move the lines closer">↓ Closer</button>
+        <button type="button" data-cal="east" aria-label="Move the lines right">Right →</button>
+      </div>
+    </details>
+    <div class="row" style="margin-top:8px"><button type="button" class="chip" data-cal="reset" style="margin-left:auto">Start again</button></div>
   </div>
 </section>
 
@@ -195,7 +210,7 @@ button { cursor: pointer; }
     <ul>
       <li>Stand still in the open for a few seconds so the GPS settles.</li>
       <li>If the lines swing about, wave the phone in a figure 8 to settle the compass, away from cars and metal.</li>
-      <li>Use Line it up: stand on a lid you can see, pick it, then turn the lines to match a second lid or grate.</li>
+      <li>If it feels off, line it up first: tap Line it up and mark 2 or 3 lids, grates or hydrants you can see, spread out. Your phone's GPS and compass are then set from those, and the lines stay put.</li>
     </ul>
     <p><strong>Where the data comes from</strong></p>
     <ul id="srcs"></ul>
@@ -215,8 +230,10 @@ button { cursor: pointer; }
   const COMMIT = "__COMMIT__";          // the version, put in by build.py
   const DATA = LOGAN ? "../../town3d/logan/" : "../../town3d/moorooka/";
   const DECL = TOWN.decl;
-  const EYE = 1.4;                      // how high the phone is held over the ground, metres
-  const FOV_LONG = 64;                  // what the back camera sees across the picture's long side, degrees (a phone's main camera)
+  const EYE = 1.4;                      // how high the phone is held over the ground, metres (until two marked lids say otherwise: eye)
+  // what the back camera sees across the picture's long side, degrees: a phone's main camera is about 26 mm (full-frame equivalent),
+  // which on its 4:3 sensor is 67 degrees across (24 mm, as on the newer Pro iPhones, is 72); 64 was too narrow, so lines slid as you turned
+  const FOV_LONG = 68;
   const R_LINES = 60, R_POINTS = 35, R_LABEL = 25, NEAR = 0.25, GRID = 40, MIN_PX = 1.4;
   const $ = id => document.getElementById(id);
   const cv = $("ov"), ctx = cv.getContext("2d"), video = $("cam");
@@ -395,9 +412,15 @@ button { cursor: pointer; }
 
   // ---- where you are, and which way the phone faces ----
   const gps = { est: null, v: 0, acc: 0, t: 0, raw: null, far: 0 };
-  const ori = { a: null, b: 0, g: 0, ox: 1, oy: 0, off: 0, abs: false, acc: -1, t: 0, n: 0 };
-  let cal = { x: 0, z: 0, yaw: 0 };
-  try { const c = JSON.parse(sessionStorage.getItem("ar-cal") || "null"); if (c && isFinite(c.x) && isFinite(c.z) && isFinite(c.yaw)) cal = c; } catch {}
+  // rel: the gyro's own alpha (smooth, but it starts anywhere); off: what to add to it to point at magnetic north, kept from the compass
+  // (an iPhone's webkitCompassHeading, Android's absolute events) and smoothed hard, so compass jitter near cars and metal doesn't wobble
+  // the lines. Once lined up on lids the compass is ignored (locked): the gyro alone holds the heading the lids gave.
+  const ori = { rel: null, b: 0, g: 0, ox: 1, oy: 0, off: 0, abs: false, acc: -1, t: 0, n: 0, samples: 0, locked: false };
+  let cal = { x: 0, z: 0, yaw: 0, eye: EYE };
+  try { const c = JSON.parse(sessionStorage.getItem("ar-cal") || "null"); if (c && isFinite(c.x) && isFinite(c.z) && isFinite(c.yaw)) cal = { eye: EYE, ...c }; } catch {}
+  // held: once lined up, you stay exactly where the lids put you instead of following the GPS (which wanders a few metres even when you
+  // stand still); steps the phone feels move you on, the way you're facing. If the GPS ends up well away for a while, it lets go.
+  const hold = { on: false, x: 0, z: 0, far: 0, lined: false };
   const saveCal = () => { try { sessionStorage.setItem("ar-cal", JSON.stringify(cal)); } catch {} };
   // the view: the camera's place (model metres: x east, z south, y up) and its directions as east, north, up
   const cam = { x: 0, y: 0, z: 0, r: [1, 0, 0], u: [0, 0, 1], f: [0, 1, 0], fl: 500, w: 1, h: 1, ready: false };
@@ -421,35 +444,54 @@ button { cursor: pointer; }
     if (!gps.est || acc * acc < gps.v * 0.2 && t - gps.t > 15000) { gps.est = [x, z]; gps.v = acc * acc; }
     else { const dt = Math.min(30, (t - gps.t) / 1000); gps.v += (1.6 * dt) ** 2; const K = gps.v / (gps.v + acc * acc); gps.est[0] += K * (x - gps.est[0]); gps.est[1] += K * (z - gps.est[1]); gps.v *= 1 - K; }
     gps.t = t;
+    // held, but the GPS has been well away from where the steps say for a while: let go, and say so
+    if (hold.on && mode === "ar") { const d = Math.hypot(hold.x - gps.est[0], hold.z - gps.est[1]);
+      if (d > Math.max(20, 3 * acc)) { if (!hold.far) hold.far = t; else if (t - hold.far > 10000) { unhold(); banner("You've moved a fair way from where you lined up. Line it up again.", 8000); } } else hold.far = 0; }
   }
+  const unhold = () => { if (!hold.on) return; if (gps.est) { cal.x = hold.x - gps.est[0]; cal.z = hold.z - gps.est[1]; saveCal(); } hold.on = false; hold.lined = false; hold.far = 0; ori.locked = false; };
   function onGpsErr(e) {
     if (mode !== "ar") return;
     if (e.code === 1) toPreview("Location is turned off for this page, so the pipes can't be placed. Allow location for this site in your phone's settings, or look round the preview.");
     else banner("Waiting for GPS. Stand still in the open.");
   }
-  function onOri(e) {
-    if (e.alpha == null && e.beta == null) return;
-    ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = performance.now(); ori.n++;
-    const a = e.alpha || 0;
+  // the compass's say on where north is, as an offset to the gyro: quick to settle at first, then slow, so jitter doesn't show
+  const offSample = d => { if (ori.locked) return; const r = rad(d), k = ori.samples < 60 ? 0.85 : 0.992;
+    if (!ori.samples) { ori.ox = Math.cos(r); ori.oy = Math.sin(r); } else { ori.ox = ori.ox * k + Math.cos(r) * (1 - k); ori.oy = ori.oy * k + Math.sin(r) * (1 - k); }
+    ori.samples++; ori.off = deg(Math.atan2(ori.oy, ori.ox)); ori.abs = true; };
+  // the gyro (deviceorientation): an iPhone's comes with webkitCompassHeading, which says which way the camera faces from magnetic north
+  // (the top of the phone when it's lying flat); the gap between that and what the gyro makes of it is the offset
+  function onRel(e) {
+    if (e.alpha == null) return;
+    ori.rel = e.alpha; ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = ori.relT = performance.now(); ori.n++;
     if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) {
-      // iPhone: alpha starts wherever the phone pointed, and webkitCompassHeading says which way the camera faces from magnetic north
-      // (the top of the phone when it's lying flat). Keep the gap between what the gyro makes of that and what the compass says,
-      // smoothed, so the view turns as smoothly as the gyro but points where the compass says
-      const sa = Math.sin(rad(a)), ca = Math.cos(rad(a)), sb = Math.sin(rad(ori.b)), sg = Math.sin(rad(ori.g)), cg = Math.cos(rad(ori.g));
+      const sa = Math.sin(rad(ori.rel)), ca = Math.cos(rad(ori.rel)), sb = Math.sin(rad(ori.b)), sg = Math.sin(rad(ori.g)), cg = Math.cos(rad(ori.g));
       const vx = -ca * sg - sa * sb * cg, vy = -sa * sg + ca * sb * cg;  // the camera's direction, flattened (east, north)
-      const hg = Math.hypot(vx, vy) > 0.5 ? deg(Math.atan2(vx, vy)) : -a;
-      const d = rad(wrap(hg - e.webkitCompassHeading));
-      if (!ori.abs) { ori.ox = Math.cos(d); ori.oy = Math.sin(d); } else { ori.ox = ori.ox * 0.97 + Math.cos(d) * 0.03; ori.oy = ori.oy * 0.97 + Math.sin(d) * 0.03; }
-      ori.off = deg(Math.atan2(ori.oy, ori.ox)); ori.abs = true; ori.acc = e.webkitCompassAccuracy ?? -1;
-    } else if (e.absolute || e.type === "deviceorientationabsolute") { ori.off = 0; ori.abs = true; }
-    ori.a = a;
+      const hg = Math.hypot(vx, vy) > 0.5 ? deg(Math.atan2(vx, vy)) : -ori.rel;
+      offSample(wrap(hg - e.webkitCompassHeading)); ori.acc = e.webkitCompassAccuracy ?? -1;
+    } else if (e.absolute === true && !("ondeviceorientationabsolute" in window)) offSample(0);  // (a browser whose only events are absolute)
+  }
+  // Android's absolute alpha (magnetic north): the gap to the gyro's alpha is the offset; with no gyro events of their own, used as they are
+  function onAbs(e) {
+    if (e.alpha == null) return; const now = performance.now();
+    if (now - (ori.relT || -1e9) > 400) { ori.rel = e.alpha; ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = now; ori.n++; offSample(0); }
+    else offSample(wrap(e.alpha - ori.rel));
+  }
+  // steps, from the phone's motion: each one moves you on 0.7 m the way you're facing, while you're held (lined up)
+  const step = { lp: 0, up: false, last: 0 };
+  function onMotion(e) {
+    const a = e.acceleration; let m;
+    if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z); else { const g = e.accelerationIncludingGravity; if (!g || g.x == null) return; m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81); }
+    step.lp = step.lp * 0.75 + m * 0.25; const now = performance.now();
+    if (!step.up && step.lp > 1.2 && now - step.last > 330) { step.up = true; step.last = now;
+      if (hold.on && mode === "ar") { const [fe, fn] = fwdH(); hold.x += fe * 0.7; hold.z -= fn * 0.7; } }
+    else if (step.up && step.lp < 0.5) step.up = false;
   }
 
   // ---- the camera's directions ----
   function basisFromPhone() {
     // the W3C device orientation: R = Rz(alpha) Rx(beta) Ry(gamma) takes the phone's axes (x right, y up the screen, z out of it) to
     // east, north, up. Magnetic north to true north: the heading grows by the declination, so alpha shrinks by it. Then Line it up's turn.
-    const al = rad(ori.a + ori.off - DECL - cal.yaw), be = rad(ori.b), ga = rad(ori.g);
+    const al = rad(ori.rel + ori.off - DECL - cal.yaw), be = rad(ori.b), ga = rad(ori.g);
     const ca = Math.cos(al), sa = Math.sin(al), cb = Math.cos(be), sb = Math.sin(be), cg = Math.cos(ga), sg = Math.sin(ga);
     const M = [[cg, 0, sg], [sb * sg, cb, -sb * cg], [-cb * sg, sb, cb * cg]];
     const col = j => [ca * M[0][j] - sa * M[1][j], sa * M[0][j] + ca * M[1][j], M[2][j]];
@@ -497,7 +539,7 @@ button { cursor: pointer; }
     resize(); const W = cam.w, H = cam.h; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     cam.fl = focal();
     if (mode === "preview") drawPreviewGround();
-    const list = [], gx = cam.x, gz = cam.z;
+    const list = [], gx = cam.x, gz = cam.z; drawn = [];
     near(gx, gz, R_LINES, it => {
       if (it.line) { const p = it.p;
         for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], len = Math.hypot(bx - ax, bz - az); if (len < 0.01) continue;
@@ -506,22 +548,28 @@ button { cursor: pointer; }
           const n = Math.max(1, Math.ceil(len / 3)), nx = -(bz - az) / len, nz = (bx - ax) / len;
           for (let s = 0; s < n; s++) { const x0 = ax + (bx - ax) * s / n, z0 = az + (bz - az) * s / n, x1 = ax + (bx - ax) * (s + 1) / n, z1 = az + (bz - az) * (s + 1) / n;
             const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, d = Math.hypot(mx - gx, mz - gz); if (d > R_LINES) continue;
-            const hw = Math.max(it.half, MIN_PX * Math.hypot(d, EYE) / cam.fl);
+            const hw = Math.max(it.half, MIN_PX * Math.hypot(d, cal.eye) / cam.fl);
             const pts = groundPoly([x0 + nx * hw, z0 + nz * hw, x1 + nx * hw, z1 + nz * hw, x1 - nx * hw, z1 - nz * hw, x0 - nx * hw, z0 - nz * hw], 0.03 + it.rank * 0.004);
             if (pts) list.push({ d, pts, c: it.colour, a: alpha(d), rank: it.rank, edge: false }); } } }
       else { const d = Math.hypot(it.x - gx, it.z - gz); if (d > R_POINTS) return;
-        const r = Math.max(it.r, MIN_PX * 2.5 * Math.hypot(d, EYE) / cam.fl), XZ = [];
+        const r = Math.max(it.r, MIN_PX * 2.5 * Math.hypot(d, cal.eye) / cam.fl), XZ = [];
         if (it.shape === "disc") for (let k = 0; k < 14; k++) XZ.push(it.x + Math.cos(k / 14 * 2 * Math.PI) * r, it.z + Math.sin(k / 14 * 2 * Math.PI) * r);
         else if (it.shape === "square") XZ.push(it.x - r, it.z - r, it.x + r, it.z - r, it.x + r, it.z + r, it.x - r, it.z + r);
         else if (it.shape === "diamond") XZ.push(it.x, it.z - r * 1.3, it.x + r * 1.3, it.z, it.x, it.z + r * 1.3, it.x - r * 1.3, it.z);
         else XZ.push(it.x, it.z - r * 1.2, it.x + r * 1.1, it.z + r * 0.8, it.x - r * 1.1, it.z + r * 0.8);
-        const pts = groundPoly(XZ, 0.06); if (pts) list.push({ d: d - 0.5, pts, c: it.colour, a: Math.min(1, (R_POINTS - d) / 8), rank: 9, edge: true }); } });
+        const pts = groundPoly(XZ, 0.06); if (pts) { list.push({ d: d - 0.5, pts, c: it.colour, a: Math.min(1, (R_POINTS - d) / 8), rank: 9, edge: true });
+          let sx = 0, sy = 0; for (let i = 0; i < pts.length; i += 2) { sx += pts[i]; sy += pts[i + 1]; } drawn.push({ it, sx: sx / (pts.length / 2), sy: sy / (pts.length / 2) }); } } });
     // everything lies on the ground, so nothing hides anything: lids and pits go on top, then mains over connections, far before near
     list.sort((a, b) => a.rank - b.rank || b.d - a.d);
     ctx.lineJoin = "round";
     for (const q of list) { const s = q.pts; ctx.beginPath(); ctx.moveTo(s[0], s[1]); for (let i = 2; i < s.length; i += 2) ctx.lineTo(s[i], s[i + 1]); ctx.closePath();
       ctx.globalAlpha = q.a * 0.92; ctx.fillStyle = q.c; ctx.fill(); ctx.lineWidth = q.edge ? 2 : 1; ctx.strokeStyle = q.edge ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.55)"; ctx.stroke(); }
     ctx.globalAlpha = 1;
+    const ring = (x, z, r, colour, w) => { const XZ = []; for (let k = 0; k < 20; k++) XZ.push(x + Math.cos(k / 20 * 2 * Math.PI) * r, z + Math.sin(k / 20 * 2 * Math.PI) * r);
+      const pts = groundPoly(XZ, 0.08); if (!pts) return; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.lineWidth = w; ctx.strokeStyle = colour; ctx.stroke(); };
+    for (const m of marks) ring(m.x, m.z, 0.5, "#ffffff", 3);
+    if (pending) { ring(pending.x, pending.z, 0.5, "#ffffff", 3); for (const q of pending.cands) ring(q.it.x, q.it.z, 0.75, "#ffd84a", 3); }
+    if (flash) { const t = (performance.now() - flash.at) / 1000; if (t > 4) flash = null; else for (const it of flash.items) ring(it.x, it.z, 0.6 + 0.25 * Math.sin(t * 6), "#ffd84a", 4); }
     drawLabels();
   }
 
@@ -529,7 +577,7 @@ button { cursor: pointer; }
   function drawPreviewGround() {
     const W = cam.w, H = cam.h, g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1d2740"); g.addColorStop(1, "#0d0f17"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const far = [[cam.r[0] * -3000 + cam.f[0] * 6000, cam.r[1] * -3000 + cam.f[1] * 6000], [cam.r[0] * 3000 + cam.f[0] * 6000, cam.r[1] * 3000 + cam.f[1] * 6000]];
-    const hz = far.map(([e, n]) => { const c = toCam(cam.x + e, cam.y - EYE, cam.z - n); return c[2] > 0 ? [W / 2 + cam.fl * c[0] / c[2], H / 2 - cam.fl * c[1] / c[2]] : null; });
+    const hz = far.map(([e, n]) => { const c = toCam(cam.x + e, cam.y - cal.eye, cam.z - n); return c[2] > 0 ? [W / 2 + cam.fl * c[0] / c[2], H / 2 - cam.fl * c[1] / c[2]] : null; });
     ctx.fillStyle = "#1a1c16"; ctx.beginPath();
     if (hz[0] && hz[1]) { const k = (hz[1][1] - hz[0][1]) / (hz[1][0] - hz[0][0] || 1e-6), y0 = hz[0][1] - k * hz[0][0], y1 = y0 + k * W; ctx.moveTo(0, y0); ctx.lineTo(W, y1); ctx.lineTo(W, H + 10); ctx.lineTo(0, H + 10); }
     else if (cam.f[2] < 0) ctx.rect(0, 0, W, H); ctx.fill();
@@ -562,7 +610,7 @@ button { cursor: pointer; }
   let cardAt = 0, cardLast = "";
   function aimAt() {
     const f = cam.f; if (f[2] > -0.04) return null;
-    let t = EYE / -f[2]; for (let k = 0; k < 4; k++) { const x = cam.x + f[0] * t, z = cam.z - f[1] * t; t = Math.min(120, Math.max(0.3, (cam.y - groundAt(x, z)) / -f[2])); }
+    let t = cal.eye / -f[2]; for (let k = 0; k < 4; k++) { const x = cam.x + f[0] * t, z = cam.z - f[1] * t; t = Math.min(120, Math.max(0.3, (cam.y - groundAt(x, z)) / -f[2])); }
     return { x: cam.x + f[0] * t, z: cam.z - f[1] * t, t: t * Math.hypot(f[0], f[1]) };
   }
   function card(now) {
@@ -586,19 +634,23 @@ button { cursor: pointer; }
   let bannerMsg = "", bannerUntil = 0;
   const banner = (msg, ms = 0, info = false, link = null) => { bannerMsg = msg; bannerUntil = ms ? performance.now() + ms : 0; const b = $("banner"); b.textContent = msg; b.hidden = !msg; b.classList.toggle("info", info);
     if (link) { const a = document.createElement("a"); a.href = link.href; a.textContent = link.text; a.className = "go"; b.append(" ", a); } };
-  let statusLast = "";
+  let statusLast = "", tipped = false;
   function status(now) {
     let txt, col;
     if (mode === "preview") { txt = "Preview"; col = "var(--dim)"; }
     else if (!gps.est) { txt = "Finding you…"; col = "var(--warn)"; }
+    else if (hold.lined) { txt = "Lined up"; col = "var(--ok)"; }
     else { txt = `GPS ±${Math.round(gps.acc)} m`; col = gps.acc <= 5 ? "var(--ok)" : gps.acc <= 10 ? "var(--warn)" : "var(--bad)";
       if (ori.acc > 25) txt += " · compass ±" + Math.round(ori.acc) + "°"; else if (!ori.abs && ori.n) txt += " · no compass"; }
     const key = txt + col; if (key !== statusLast) { statusLast = key; $("status").lastElementChild.textContent = txt; $("status").firstElementChild.style.background = col; }
     if (mode !== "ar") return;
     if (bannerUntil && now > bannerUntil) banner("");
     if (bannerUntil) return;
+    // once, after a few seconds with a fair GPS: if it looks off, line it up on things you can see
+    if (!tipped && !hold.lined && gps.est && gps.acc <= 10 && now - startAt > 8000) { tipped = true; banner("Lines look off? Tap Line it up and mark 2 or 3 lids, grates or hydrants you can see.", 9000, true); return; }
     // Ash's rule from the market app: when the GPS is out by more than 10 m, ask the person to stand still in the open
-    const want = !gps.est ? (now - startAt > 4000 ? "Please stand still in the open for GPS to connect." : "")
+    const want = hold.lined ? "" : !gps.est ? (now - startAt > 4000 ? "Please stand still in the open for GPS to connect." : "")
+      : gps.acc > 150 ? "Your phone is only giving a rough location. Turn on Precise Location: Settings, Privacy & Security, Location Services, Safari Websites, Precise Location."
       : gps.acc > 10 ? "Please stand still in the open for GPS to connect." : ori.acc > 30 ? "The compass is unsure. Wave your phone in a figure 8, away from cars and metal." : "";
     if (want !== bannerMsg) banner(want);
   }
@@ -608,15 +660,15 @@ button { cursor: pointer; }
   function loop(now) {
     raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now;
     if (mode === "ar") {
-      if (ori.a == null) return;
+      if (ori.rel == null) return;
       basisFromPhone();
-      if (gps.est) { const tx = gps.est[0] + cal.x, tz = gps.est[1] + cal.z;
+      if (hold.on || gps.est) { const tx = hold.on ? hold.x : gps.est[0] + cal.x, tz = hold.on ? hold.z : gps.est[1] + cal.z;
         if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * 4); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
       if (!disp) { resize(); ctx.clearRect(0, 0, cv.width, cv.height); status(now); return; }
       cam.x = disp[0]; cam.z = disp[1];
     } else if (mode === "preview") { basisFromPreview(); cam.x = pv.x + cal.x; cam.z = pv.z + cal.z; }
     else return;
-    cam.y = groundAt(cam.x, cam.z) + EYE;
+    cam.y = groundAt(cam.x, cam.z) + cal.eye;
     loganNeed(cam.x, cam.z); draw(); card(now); status(now);
   }
 
@@ -632,8 +684,8 @@ button { cursor: pointer; }
   async function startAR() {
     const err = $("err"); err.hidden = true; $("go").disabled = true;
     // motion first: an iPhone only asks while the tap that started this is still fresh
-    let motion = true;
-    try { if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") motion = (await DeviceOrientationEvent.requestPermission()) === "granted"; } catch { motion = false; }
+    const ask = C => { try { if (C && typeof C.requestPermission === "function") return C.requestPermission().then(r => r === "granted", () => false); } catch { return Promise.resolve(false); } return Promise.resolve(true); };
+    const [motion] = await Promise.all([ask(window.DeviceOrientationEvent), ask(window.DeviceMotionEvent)]);  // (both asked in the same tap)
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera"), { name: "NotFoundError" });
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
@@ -641,8 +693,9 @@ button { cursor: pointer; }
       err.textContent = e && e.name === "NotAllowedError" ? "The camera is blocked for this page. Allow it in your browser's settings and try again, or use the preview." : "This device has no camera this page can use. Try the preview instead."; return; }
     video.srcObject = stream; video.hidden = false; try { await video.play(); } catch {}
     mode = "ar"; startAt = performance.now(); showApp(); banner("");
-    if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onOri, { passive: true });
-    addEventListener("deviceorientation", e => { if (!("ondeviceorientationabsolute" in window) || e.webkitCompassHeading != null) onOri(e); }, { passive: true });
+    if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onAbs, { passive: true });
+    addEventListener("deviceorientation", onRel, { passive: true });
+    addEventListener("devicemotion", onMotion, { passive: true });
     if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
     else toPreview("This browser can't give your location, so here's a preview instead.");
     // a laptop's camera: no motion sensors, so nothing would follow it
@@ -669,38 +722,119 @@ button { cursor: pointer; }
 
   // ---- Line it up ----
   const fwdH = () => { const l = Math.hypot(cam.f[0], cam.f[1]) || 1; return [cam.f[0] / l, cam.f[1] / l]; };  // east, north
+  let calNote = "";
   const calText = () => { const m = Math.hypot(cal.x, cal.z), t = wrap(cal.yaw);
-    $("calState").textContent = m < 0.05 && Math.abs(t) < 0.05 ? "Not moved yet." : `Moved ${m.toFixed(1)} m ${m >= 0.05 ? compass(-cal.x, -cal.z) : ""}, turned ${Math.abs(t).toFixed(1)}° ${t > 0.05 ? "left" : t < -0.05 ? "right" : ""}. Kept until you close this page.`.replace(/\s+/g, " "); };
+    $("calState").textContent = calNote || (hold.lined ? "Lined up. The lines stay put while you stand still, and move with your steps."
+      : m < 0.05 && Math.abs(t) < 0.05 ? "" : `Moved ${m.toFixed(1)} m ${m >= 0.05 ? compass(-cal.x, -cal.z) : ""}, turned ${Math.abs(t).toFixed(1)}° ${t > 0.05 ? "left" : t < -0.05 ? "right" : ""}.`.replace(/\s+/g, " ")); };
+  // where you are now, for lining up: held, or the GPS (and the preview's spot)
+  const here = () => hold.on ? [hold.x, hold.z] : mode === "ar" && gps.est ? [gps.est[0] + cal.x, gps.est[1] + cal.z] : [pv.x + cal.x, pv.z + cal.z];
+  const pin = (x, z) => { if (mode === "ar") { hold.on = true; hold.x = x; hold.z = z; hold.far = 0; disp = [x, z]; if (gps.est) { cal.x = x - gps.est[0]; cal.z = z - gps.est[1]; } }
+    else { cal.x = x - pv.x; cal.z = z - pv.z; } saveCal(); };
+  // the lids, grates, hydrants and valves on record (whatever's showing or not: you may see a lid of a layer that's off)
+  const lidsNear = (x, z, R) => { const out = []; for (const it of points) { if (it.rank < 2 || it.r > 1) continue; const d = Math.hypot(it.x - x, it.z - z); if (d <= R) out.push({ it, d }); } return out; };
   function calNear() {
-    const here = mode === "ar" && gps.est ? gps.est : [pv.x, pv.z], out = [];
-    near(here[0], here[1], 30, it => { if (it.line || it.rank < 2 || it.r > 1) return; const d = Math.hypot(it.x - here[0], it.z - here[1]); if (d <= 30) out.push({ it, d }); });
-    out.sort((a, b) => a.d - b.d);
-    $("calNear").innerHTML = out.length ? out.slice(0, 6).map(({ it, d }, k) => `<button type="button" data-near="${k}" aria-label="I'm standing on the ${esc(it.name.toLowerCase())} ${esc(dist(d))} ${d > 1 ? esc(compass(it.x - here[0], it.z - here[1])) : ""}"><span><i style="background:${it.colour}"></i>${esc(it.name)}</span><b>${esc(dist(d))} ${d > 1 ? esc(compass(it.x - here[0], it.z - here[1])) : ""}</b></button>`).join("")
-      : `<p class="small">No lids or grates recorded within 30 m. Use the buttons instead.</p>`;
+    const [hx, hz] = here(), out = lidsNear(hx, hz, 30).sort((a, b) => a.d - b.d);
+    $("calNear").innerHTML = out.length ? out.slice(0, 6).map(({ it, d }, k) => `<button type="button" data-near="${k}" aria-label="I'm standing on the ${esc(it.name.toLowerCase())} ${esc(dist(d))} ${d > 1 ? esc(compass(it.x - hx, it.z - hz)) : ""}"><span><i style="background:${it.colour}"></i>${esc(it.name)}</span><b>${esc(dist(d))} ${d > 1 ? esc(compass(it.x - hx, it.z - hz)) : ""}</b></button>`).join("")
+      : `<p class="small">No lids or grates recorded within 30 m.</p>`;
     calNear.list = out;
   }
+  let standingOn = null;
   $("calNear").onclick = e => { const b = e.target.closest("[data-near]"); if (!b) return; const q = calNear.list?.[+b.dataset.near]; if (!q) return;
-    const here = mode === "ar" && gps.est ? gps.est : [pv.x, pv.z]; cal.x = q.it.x - here[0]; cal.z = q.it.z - here[1]; disp = null; saveCal(); calText();
-    toast(`On the ${q.it.name.toLowerCase()}. Now turn the lines to match another lid or grate.`); };
-  const nudge = (k) => { const [fe, fn] = fwdH(), step = 0.25;
-    if (k === "left") cal.yaw += 1; else if (k === "right") cal.yaw -= 1;
+    pin(q.it.x, q.it.z); hold.lined = true; standingOn = q.it; marks = []; pending = null; pickList(); calNote = `On the ${q.it.name.toLowerCase()}. Now aim the + at another lid or grate and tap Mark, to set which way you're facing.`; calText(); calNear(); };
+
+  // Mark: the + on a real lid or grate you can see, matched to the drawn one it belongs to. Guessing which lid on record it is from where
+  // it was seen went wrong too often (lids come in look-alike pairs a few metres apart, about as far as the GPS is out), so when more than
+  // one could be it, you tap the drawn one. Then it's exact: one lid moves you so it sits where you marked it (where you are); a second
+  // also turns you (which way you face) and, from how far apart the two looked, sets how high you hold the phone. You stay put meanwhile.
+  let marks = [], flash = null, before = null, pending = null, drawn = [];
+  const fit = (pairs, C, scaleOk) => {
+    // pairs: [{ o: [x, z] seen, t: [x, z] on record }], C: where the phone thinks it is. The turn (radians, from east towards south in the
+    // model), the stretch (from how far apart the two looked) and where you really are
+    let th = 0, sc = 1;
+    if (pairs.length === 2) { const vo = [pairs[1].o[0] - pairs[0].o[0], pairs[1].o[1] - pairs[0].o[1]], vt = [pairs[1].t[0] - pairs[0].t[0], pairs[1].t[1] - pairs[0].t[1]];
+      th = Math.atan2(vt[1], vt[0]) - Math.atan2(vo[1], vo[0]); th = Math.atan2(Math.sin(th), Math.cos(th)); const r = Math.hypot(...vt) / Math.hypot(...vo); if (scaleOk && r > 0.75 && r < 1.35) sc = r; }
+    else if (pairs.length === 1 && scaleOk) {  // standing on a lid (C is on it): the one mark turns you
+      const o = [pairs[0].o[0] - C[0], pairs[0].o[1] - C[1]], t = [pairs[0].t[0] - C[0], pairs[0].t[1] - C[1]];
+      th = Math.atan2(t[1], t[0]) - Math.atan2(o[1], o[0]); th = Math.atan2(Math.sin(th), Math.cos(th)); const r = Math.hypot(...t) / Math.hypot(...o); if (r > 0.75 && r < 1.35) sc = r; }
+    const c = Math.cos(th), sn = Math.sin(th), at = [0, 0];
+    for (const p of pairs) { const ox = p.o[0] - C[0], oz = p.o[1] - C[1]; at[0] += p.t[0] - sc * (ox * c - oz * sn); at[1] += p.t[1] - sc * (ox * sn + oz * c); }
+    return { th, sc, x: standingOn ? C[0] : at[0] / pairs.length, z: standingOn ? C[1] : at[1] / pairs.length }; };
+  // the best turn, stretch and shift for any number of lids (two is exact; three or more is a least-squares fit, which also says how well
+  // they agree). th: radians from east towards south in the model. Where the camera really is: C carried along with them.
+  const fitN = (pairs, C) => { const n = pairs.length; let ox = 0, oz = 0, tx = 0, tz = 0;
+    for (const p of pairs) { ox += p.o[0] / n; oz += p.o[1] / n; tx += p.t[0] / n; tz += p.t[1] / n; }
+    let a = 0, b = 0, q = 0; for (const p of pairs) { const u0 = p.o[0] - ox, u1 = p.o[1] - oz, v0 = p.t[0] - tx, v1 = p.t[1] - tz; a += u0 * v0 + u1 * v1; b += u0 * v1 - u1 * v0; q += u0 * u0 + u1 * u1; }
+    const th = Math.atan2(b, a); let sc = q ? Math.hypot(a, b) / q : 1; if (!(sc > 0.75 && sc < 1.35)) sc = 1;
+    const c = Math.cos(th), sn = Math.sin(th), to = (x, z) => [tx + sc * ((x - ox) * c - (z - oz) * sn), tz + sc * ((x - ox) * sn + (z - oz) * c)];
+    const [x, z] = to(C[0], C[1]); let err = 0; for (const p of pairs) { const [px, pz] = to(p.o[0], p.o[1]); err = Math.max(err, Math.hypot(px - p.t[0], pz - p.t[1])); }
+    return { th, sc, x, z, err, to }; };
+  const apply = (f, note) => { cal.yaw = wrap(cal.yaw + deg(f.th)); cal.eye = Math.max(0.9, Math.min(2, cal.eye * f.sc)); pin(f.x, f.z); hold.lined = true; disp = [f.x, f.z];
+    if (f.th) ori.locked = true; calNote = note; saveCal(); calText(); };
+  // a fit that didn't take: let go of the hold that marking put on, back to how it was before the first mark
+  const refuse = note => { marks = []; pending = null; calNote = note; if (before) { cal = before.cal; hold.on = before.on; hold.lined = before.lined; hold.x = before.x; hold.z = before.z; before = null; disp = null; saveCal(); } pickList(); calText(); };
+  const side = (o, it) => { const [fe, fn] = fwdH(), e = it.x - o.x, n = -(it.z - o.z), r = e * fn - n * fe, f = e * fe + n * fn, d = Math.hypot(e, n);
+    return d < 0.5 ? "right there" : `${dist(d)} ${Math.abs(r) >= Math.abs(f) ? (r > 0 ? "right" : "left") : f > 0 ? "beyond it" : "nearer you"}`; };
+  const pickList = () => { const el = $("calPick"); el.hidden = !pending;
+    el.innerHTML = pending ? pending.cands.map((q, k) => `<button type="button" data-pick="${k}"><span><i style="background:${q.it.colour}"></i>${esc(q.it.name)}</span><b>${esc(side(pending, q.it))} of your mark</b></button>`).join("") : ""; };
+  function mark() {
+    const hit = aimAt(); if (!hit) { toast("Aim the + at the ground, on the middle of a lid or grate."); return; }
+    if (!marks.length && !before && !standingOn) before = { cal: { ...cal }, on: hold.on, lined: hold.lined, x: hold.x, z: hold.z };
+    if (mode === "ar" && !hold.on) pin(cam.x, cam.z);  // stay put while marking: the GPS stops moving you
+    const R = Math.max(8, Math.min(30, (gps.acc || 5) * 2)), c = lidsNear(hit.x, hit.z, R).filter(q => q.it !== standingOn && !marks.some(m => m.it === q.it)).sort((a, b) => a.d - b.d);
+    if (!c.length) { calNote = `No lid or grate on record within ${Math.round(R)} m of that spot. Try another one.`; calText(); return; }
+    // only one lid on record near there: that's it. Otherwise tap the drawn one (they're ringed in yellow), or pick it below: a guess from
+    // where it was seen picked the wrong one too often
+    if (c.length === 1) { pair(hit, c[0].it); return; }
+    pending = { x: hit.x, z: hit.z, cands: c.slice(0, 6) }; calNote = "Which drawn lid is that one? Tap it on the screen (they're ringed in yellow), or pick it here."; pickList(); calText(); }
+  function pair(o, it) {
+    pending = null; pickList(); const C = [cam.x, cam.z];
+    if (standingOn) { const f = fit([{ o: [o.x, o.z], t: [it.x, it.z] }], C, true);
+      if (Math.abs(deg(f.th)) > 40) { refuse("That one doesn't fit where you're standing. Try another lid."); return; }
+      apply(f, `Lined up: standing on the ${standingOn.name.toLowerCase()}, facing the ${it.name.toLowerCase()}. Turned ${Math.abs(deg(f.th)).toFixed(1)}°${Math.abs(f.sc - 1) > 0.03 ? `, phone height ${cal.eye.toFixed(2)} m` : ""}. The lines stay put now, and move with your steps.`);
+      flash = { at: performance.now(), items: [standingOn, it] }; marks = []; standingOn = null; before = null; return; }
+    marks.push({ x: o.x, z: o.z, it });
+    if (marks.length === 1) {  // one lid: just move, so it sits where you marked it (you're where the lid says)
+      const dx = it.x - o.x, dz = it.z - o.z; apply({ th: 0, sc: 1, x: C[0] + dx, z: C[1] + dz },
+        `Moved ${dist(Math.hypot(dx, dz))} to the ${it.name.toLowerCase()}. Now mark a second lid or grate, at least 3 m from it, to set which way you're facing.`);
+      marks[0].x = it.x; marks[0].z = it.z; flash = { at: performance.now(), items: [it] }; return; }
+    const last = marks[marks.length - 1], near2 = marks.slice(0, -1).reduce((d, m) => Math.min(d, Math.hypot(m.x - last.x, m.z - last.z)), Infinity);
+    if (near2 < 2.5) { marks.pop(); calNote = "That's too close to one you've marked. Mark one at least 3 m away."; calText(); return; }
+    const f = fitN(marks.map(m => ({ o: [m.x, m.z], t: [m.it.x, m.it.z] })), [cam.x, cam.z]);
+    if (Math.abs(deg(f.th)) > 40) { refuse("Those don't fit together. Start again with other lids."); return; }
+    // the marks, moved with you, so a third lid refines the fit rather than starting over
+    for (const m of marks) [m.x, m.z] = f.to(m.x, m.z);
+    const names = marks.map(m => m.it.name.toLowerCase()), how = `Turned ${Math.abs(deg(f.th)).toFixed(1)}°${Math.abs(f.sc - 1) > 0.03 ? `, phone height ${(cal.eye * f.sc).toFixed(2)} m` : ""}.`;
+    if (marks.length === 2) apply(f, `Lined up on the ${names[0]} and the ${names[1]}. ${how} For an even closer fit, mark a third lid or grate, away from the other two. Or tap Done.`);
+    else apply(f, f.err > 1.5 ? `Lined up on ${marks.length} lids, but they disagree by up to ${dist(f.err)}: one may be on record in the wrong spot. Start again with others if the lines look off.`
+      : `Lined up on ${marks.length} lids, agreeing to within ${dist(f.err)}. ${how} The lines stay put now, and move with your steps.`);
+    flash = { at: performance.now(), items: marks.map(m => m.it) }; if (marks.length >= 3) marks = []; before = null; }
+  $("calPick").onclick = e => { const b = e.target.closest("[data-pick]"); if (!b || !pending) return; const q = pending.cands[+b.dataset.pick]; if (q) pair(pending, q.it); };
+  // a tap on the camera while it's asking: the drawn lid nearest the tap
+  const tapLid = (sx, sy) => { if (!pending) return false; let best = null;
+    for (const d of drawn) { if (!pending.cands.some(q => q.it === d.it)) continue; const g = Math.hypot(d.sx - sx, d.sy - sy); if (g < 48 && (!best || g < best.g)) best = { g, it: d.it }; }
+    if (best) pair(pending, best.it); else toast("Tap one of the drawn lids ringed in yellow."); return true; };
+  const nudge = (k) => { const [fe, fn] = fwdH(), step = 0.25; let dx = 0, dz = 0;
+    if (k === "left") { cal.yaw += 1; ori.locked = true; } else if (k === "right") { cal.yaw -= 1; ori.locked = true; }
     // moving the lines away from you is moving you back (x east, z south)
-    else if (k === "far") { cal.x -= fe * step; cal.z += fn * step; } else if (k === "near") { cal.x += fe * step; cal.z -= fn * step; }
-    else if (k === "west") { cal.x += fn * step; cal.z += fe * step; } else if (k === "east") { cal.x -= fn * step; cal.z -= fe * step; }
-    if (mode === "ar") disp = null; saveCal(); calText(); };
+    else if (k === "far") { dx = -fe * step; dz = fn * step; } else if (k === "near") { dx = fe * step; dz = -fn * step; }
+    else if (k === "west") { dx = fn * step; dz = fe * step; } else if (k === "east") { dx = -fn * step; dz = -fe * step; }
+    cal.x += dx; cal.z += dz; if (hold.on) { hold.x += dx; hold.z += dz; } if (mode === "ar") disp = null; calNote = ""; saveCal(); calText(); };
   $("cal").onclick = e => { const b = e.target.closest("[data-cal]"); if (!b) return; const k = b.dataset.cal;
     if (k === "done") { $("cal").hidden = true; $("foot").hidden = false; return; }
-    if (k === "reset") { cal = { x: 0, z: 0, yaw: 0 }; disp = null; saveCal(); calText(); return; } nudge(k); };
-  $("calBtn").onclick = () => { calNear(); calText(); $("cal").hidden = false; $("foot").hidden = true; };
+    if (k === "mark") { mark(); return; }
+    if (k === "reset") { cal = { x: 0, z: 0, yaw: 0, eye: EYE }; hold.on = false; hold.lined = false; before = null; pending = null; ori.locked = false; marks = []; standingOn = null; disp = null; calNote = ""; saveCal(); pickList(); calText(); calNear(); return; } nudge(k); };
+  $("calBtn").onclick = () => { calNote = ""; marks = []; pending = null; pickList(); calNear(); calText(); $("cal").hidden = false; $("foot").hidden = true; };
 
   // dragging: in the preview it looks round; in Line it up it turns (sideways) and moves (up and down) the lines
   let drag = null;
-  cv.addEventListener("pointerdown", e => { if (mode === "intro") return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; }, { passive: true });
-  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-    if (!$("cal").hidden) { cal.yaw -= deg(dx / cam.fl); const hit = aimAt(), D = hit ? Math.min(40, hit.t) : 8, m = Math.max(-1.5, Math.min(1.5, (dy / cam.fl) * (D * D + EYE * EYE) / EYE)), [fe, fn] = fwdH();
-      cal.x += fe * m; cal.z -= fn * m; if (mode === "ar" && disp) { disp[0] += fe * m; disp[1] -= fn * m; } saveCal(); calText(); }
+  cv.addEventListener("pointerdown", e => { if (mode === "intro") return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false }; }, { passive: true });
+  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.moved = true;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (!$("cal").hidden) { cal.yaw -= deg(dx / cam.fl); const hit = aimAt(), D = hit ? Math.min(40, hit.t) : 8, m = Math.max(-1.5, Math.min(1.5, (dy / cam.fl) * (D * D + cal.eye * cal.eye) / cal.eye)), [fe, fn] = fwdH();
+      cal.x += fe * m; cal.z -= fn * m; if (hold.on) { hold.x += fe * m; hold.z -= fn * m; } if (mode === "ar" && disp) { disp[0] += fe * m; disp[1] -= fn * m; } if (dx) ori.locked = true; saveCal(); calText(); }
     else if (mode === "preview") { pv.h = (pv.h - deg(dx / cam.fl) + 360) % 360; pv.p = Math.max(-89, Math.min(25, pv.p + deg(dy / cam.fl))); } }, { passive: true });
-  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, e => { if (drag && e.pointerId === drag.id) drag = null; }, { passive: true });
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, e => { if (!drag || e.pointerId !== drag.id) return;
+    if (k === "pointerup" && !drag.moved && performance.now() - drag.t0 < 600) tapLid(e.clientX, e.clientY); drag = null; }, { passive: true });
   addEventListener("keydown", e => { if (mode !== "preview" || e.target.closest?.("input,textarea")) return; const s = e.shiftKey ? 5 : 1, [fe, fn] = fwdH(), k = e.key.toLowerCase();
     if (k === "arrowup" || k === "w") { pv.x += fe * s; pv.z -= fn * s; } else if (k === "arrowdown" || k === "s") { pv.x -= fe * s; pv.z += fn * s; }
     else if (k === "a") { pv.x -= fn * s; pv.z -= fe * s; } else if (k === "d") { pv.x += fn * s; pv.z += fe * s; }
@@ -751,7 +885,12 @@ button { cursor: pointer; }
   Promise.all([loadData().catch(e => { console.warn("See the pipes: data", e); toast("The pipes couldn't load. Check your connection and reload.", 8000); }), loadTerrain().finally(() => { terrainDone = true; })]).then(() => { cardLast = ""; cardAt = 0; });
   addEventListener("resize", () => { cardAt = 0; }, { passive: true });
   // for checking from a test or the console
-  window.seePipes = { state: () => ({ mode, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ };
+  window.seePipes = { state: () => ({ mode, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, hold: { ...hold }, note: calNote, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ,
+    lids: (x, z, R) => lidsNear(x, z, R).map(q => ({ x: q.it.x, z: q.it.z, name: q.it.name })),
+    // as if the + had been on (x, z) when Mark was tapped
+    markSeen: (x, z, tx, tz) => { const keep = aimAt; aimAt = () => ({ x, z, t: Math.hypot(x - cam.x, z - cam.z) }); try { mark(); } finally { aimAt = keep; }
+      if (pending && tx != null) { const q = pending.cands.slice().sort((a, b) => Math.hypot(a.it.x - tx, a.it.z - tz) - Math.hypot(b.it.x - tx, b.it.z - tz))[0]; pair(pending, q.it); } },
+    asking: () => !!pending };
 })();
 </script>
 </body>
