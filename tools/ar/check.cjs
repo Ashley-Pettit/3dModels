@@ -51,7 +51,7 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     ok(Math.hypot(s.cam.x - X, s.cam.z - Z) < 0.5, `android: stands where the GPS says (${s.cam.x.toFixed(1)}, ${s.cam.z.toFixed(1)})`);
     await p.screenshot({ path: `${out}/2-android.png` });
     // Line it up: stand on the nearest lid
-    await p.click('#calBtn'); await p.waitForTimeout(300); await p.click('#calMore summary'); await p.waitForTimeout(200);
+    await p.click('#calBtn'); await p.waitForTimeout(300); await p.click('[data-cal="more"]'); await p.waitForTimeout(200);
     const first = await p.$('#calNear [data-near="0"]');
     if (first) { const label = await first.textContent(); await first.click(); await p.waitForTimeout(600);
       const t = await p.evaluate(() => seePipes.state()); ok(Math.hypot(t.cal.x, t.cal.z) > 0.1, `line it up: stood on "${label.trim()}", moved ${Math.hypot(t.cal.x, t.cal.z).toFixed(1)} m`);
@@ -74,7 +74,35 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
       // (turned by however far its heading is out at the time: the compass's 7° at first, none once lined up)
       const seen = async q => { const s = await p.evaluate(() => seePipes.state()), r = (s.cam.heading - HEAD) * Math.PI / 180, dx = q.x - X, dz = q.z - Z;
         return [s.cam.x + dx * Math.cos(r) - dz * Math.sin(r), s.cam.z + dx * Math.sin(r) + dz * Math.cos(r)]; };
-      await p.click('#calBtn'); await p.waitForTimeout(200);
+      await p.click('#calBtn'); await p.waitForTimeout(400);
+      // the sheet: one step at a time, the + moved up into the camera you can see, with its yellow ring
+      const ui = await p.evaluate(() => { const a = document.getElementById('aim').getBoundingClientRect(), c = document.getElementById('cal').getBoundingClientRect(), t = document.getElementById('top').getBoundingClientRect();
+        return { h: document.getElementById('calH').textContent, aimY: a.top + a.height / 2, sheetTop: c.top, topBottom: t.bottom, ring: getComputedStyle(document.querySelector('#aim .ring')).display, mark: document.getElementById('markBtn').textContent }; });
+      ok(ui.h === 'Point the + at a lid' && ui.ring === 'block' && ui.aimY > ui.topBottom + 30 && ui.aimY < ui.sheetTop - 40 && ui.mark === 'Mark this lid', `calibrate opens on step 1 with the + clear of the sheet (+ at ${ui.aimY.toFixed(0)}, sheet at ${ui.sheetTop.toFixed(0)})`);
+      await p.screenshot({ path: `${out}/2b-open.png` });
+      // the real Mark button: where several lids could be it, numbers sit on the drawn ones and tapping one marks it
+      await p.click('#markBtn'); await p.waitForTimeout(400);
+      const asked = await p.evaluate(() => ({ asking: seePipes.asking(), n: document.querySelectorAll('#badges button').length, h: document.getElementById('calH').textContent, shown: [...document.querySelectorAll('#badges button')].filter(b => b.style.display !== 'none').length }));
+      if (asked.asking) { ok(asked.n >= 2 && asked.shown >= 1 && asked.h === 'Which lid is it?', `several lids near the +: asks which, with ${asked.n} numbers (${asked.shown} on screen)`);
+        await p.screenshot({ path: `${out}/2b-which.png` });
+        const b = await p.$$('#badges button'); let tapped = false; for (const x of b) if (await x.isVisible()) { await x.click(); tapped = true; break; }
+        await p.waitForTimeout(400); const t1 = await p.evaluate(() => ({ asking: seePipes.asking(), h: document.getElementById('calH').textContent, dots: document.querySelectorAll('#calDots i.on').length }));
+        ok(tapped && !t1.asking && t1.h === 'Now a second lid' && t1.dots === 1, `tapping a number (${tapped}) marks it: "${t1.h}", ${t1.dots} dot`); }
+      else { const t1 = await p.evaluate(() => ({ h: document.getElementById('calH').textContent })); ok(/second|Point|No lid/.test(t1.h), `mark at the +: "${t1.h}"`); }
+      await p.click('[data-cal="reset"]'); await p.waitForTimeout(1500);
+      // a mark that could be one of several lids: numbers sit on the drawn ones, and tapping one marks it
+      { const many = lids.map(q => ({ q, n: lids.filter(r => Math.hypot(r.x - q.x, r.z - q.z) <= 8).length })).sort((a, b) => b.n - a.n)[0];
+        if (many && many.n >= 2) { await p.evaluate(([x, z]) => seePipes.markSeen(x, z), await seen(many.q)); await p.waitForTimeout(500);
+          const w = await p.evaluate(() => ({ asking: seePipes.asking(), h: document.getElementById('calH').textContent, n: document.querySelectorAll('#badges button').length, list: document.querySelectorAll('#calPick button').length, shown: [...document.querySelectorAll('#badges button')].filter(b => b.style.display !== 'none').length }));
+          ok(w.asking && w.h === 'Which lid is it?' && w.n === w.list, `which lid: ${w.n} numbers on the camera (${w.shown} in view) and in the list`);
+          await p.screenshot({ path: `${out}/2b-which.png` });
+          // a number on the camera if one's in view, otherwise the list
+          let tapped = false; for (const x of await p.$$('#badges button')) if (await x.evaluate(b => b.style.display !== 'none')) { await x.click(); tapped = 'camera'; break; }
+          if (!tapped) { await p.click('#calPick button'); tapped = 'list'; }
+          await p.waitForTimeout(400); const t1 = await p.evaluate(() => ({ asking: seePipes.asking(), h: document.getElementById('calH').textContent, dots: document.querySelectorAll('#calDots i.on').length }));
+          ok(tapped && !t1.asking && t1.h === 'Now a second lid' && t1.dots === 1, `tapping a number (${tapped}) marks it: "${t1.h}", ${t1.dots} dot`);
+          await p.screenshot({ path: `${out}/2b-second.png` });
+          await p.click('[data-cal="reset"]'); await p.waitForTimeout(1500); } }
       // (where the + was, and the drawn lid tapped when it asks which one)
       await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(pair.a), pair.a.x, pair.a.z]); await p.waitForTimeout(300);
       await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(pair.b), pair.b.x, pair.b.z]); await p.waitForTimeout(1200);
@@ -84,7 +112,7 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
       // a third lid tightens it (a least-squares fit over all three), and it says how well they agree
       if (third) { await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(third), third.x, third.z]); await p.waitForTimeout(800);
         const s3 = await p.evaluate(() => seePipes.state());
-        ok(s3.hold.lined && Math.hypot(s3.cam.x - X, s3.cam.z - Z) < 0.3 && near(s3.cam.heading, HEAD, 0.4) && /agreeing/.test(s3.note), `mark a third lid: "${s3.note.slice(0, 60)}…"`); }
+        ok(s3.hold.lined && Math.hypot(s3.cam.x - X, s3.cam.z - Z) < 0.3 && near(s3.cam.heading, HEAD, 0.4) && /agree/.test(s3.note), `mark a third lid: "${s3.note.slice(0, 60)}…"`); }
       // standing still with the GPS jumping 4 m: held, the lines don't move
       await c.setGeolocation(ll(X + 4, Z + 4)); await p.waitForTimeout(2500);
       const t = await p.evaluate(() => seePipes.state()); ok(Math.hypot(t.cam.x - X, t.cam.z - Z) < 0.3, `held: the GPS jumped 4 m and the view stayed (${Math.hypot(t.cam.x - X, t.cam.z - Z).toFixed(2)} m)`); }

@@ -32,6 +32,12 @@ add an ar feature where I can use my camera to see where pipes are in the real w
   says how well they agree. Then you're **held** there: the GPS no longer moves you (it wanders a few metres even standing still),
   steps the phone feels (`devicemotion`) move you 0.7 m at a time the way you face, the compass is ignored (the gyro holds the
   heading the lids gave), and if the GPS stays more than about 20 m away for 10 seconds it lets go and asks you to calibrate again.
+  The sheet (polished after Ash, 3 December 2026: "I don't like the calibrate function ... not intuative for user", then "Just ui polish so
+  its easier to use") takes one step at a time: a heading for what to do next ("Point the + at a lid", "Now a second lid", "Calibrated ✓"),
+  one short line, dots for lids done (two, and a hollow third for extra), and one main button. While it's open the + is bigger and yellow,
+  sits in the middle of the camera you can see above the sheet, says "Put this on a real lid", and flashes green when a lid is marked. When
+  several drawn lids could be the one, each gets a number on the camera and the same number in a two-column list ("Which lid is it?").
+  The tip after 8 seconds has a Calibrate button of its own.
   The older ways are under "Other ways": stand on a lid and tap it, or turn and move the lines with buttons or by dragging. Kept for
   the session (`sessionStorage` `ar-cal`). A tip after 8 seconds, the start sheet and About all say: if it looks off, calibrate first.
   In testing, from 6 m and 10° out, two lids aimed at to within about 0.4 m brought it to 0.7 m and 1° on average; three, 0.4 m and 0.5°.
