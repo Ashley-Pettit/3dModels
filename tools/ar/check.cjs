@@ -117,6 +117,14 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     ok(t.mode === 'ar' && near(t.cam.heading, 188, 0.5) && Math.hypot(t.cam.x - LX, t.cam.z - LZ) < 0.5, `logan camera view: faces ${t.cam.heading.toFixed(1)}°, at (${t.cam.x.toFixed(1)}, ${t.cam.z.toFixed(1)})`);
     await p.screenshot({ path: `${out}/7-logan-ar.png` });
     ok(!e.length, 'logan: no errors ' + e.join(' | ')); await c.close(); }
+  // Logan's page opened at home in Moorooka: each town is its own model, so it hands over to Moorooka's page
+  { const c = await ctx(ll(X, Z)); await c.addInitScript(() => localStorage.setItem('an-player', 'Ash')); const p = await c.newPage();
+    await p.goto(`${base}/logan/ar/`); await p.waitForFunction(() => window.seePipes && seePipes.state().terrain, null, { timeout: 60000 }); await p.click('#go');
+    await p.evaluate(() => { window.__t = setInterval(() => dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { alpha: 0, beta: 60, gamma: 0, absolute: true })), 30); });
+    await p.waitForTimeout(3000); const msg = (await p.textContent('#banner')).trim(), href = await p.getAttribute('#banner a.go', 'href').catch(() => null);
+    ok(/You're in Moorooka/.test(msg) && href === '../../moorooka/ar/', `logan page in Moorooka: "${msg}" -> ${href}`);
+    await p.screenshot({ path: `${out}/8-handover.png` });
+    await Promise.all([p.waitForURL(/moorooka\/ar\//), p.click('#banner a.go')]); ok(/moorooka\/ar\/$/.test(p.url()), 'the button opens ' + p.url()); await c.close(); }
 
   await b.close();
   console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

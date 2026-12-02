@@ -409,11 +409,15 @@ if os.path.exists(os.path.join(here, "ar", "index.html")):
     _ar_src = open(os.path.join(here, "ar", "index.html"), encoding="utf-8").read()
     for _k in ("__TOWN__", "__NAME__", "__MENU__", "__COMMIT__", "__URL__"):
         assert _k in _ar_src, f"ar/index.html has no {_k}"
-    for _dir, _id, _name, _menu, _area, _decl, _start, _meta_file in (
-            ("moorooka", "moo", "Moorooka", "What's here", "Moorooka and its edges", 11.1, [-269.8, -991.4, 93], ("moorooka", "town.json")),
-            ("logan", "logan", "Logan", "Services", "the City of Logan", 11.2, [5430, -13110, 90], ("logan", "map.json"))):
-        _meta = json.load(open(os.path.join(here, "town3d", *_meta_file), encoding="utf-8"))["meta"]
-        _town = {"id": _id, "name": _name, "area": _area, "decl": _decl, "start": _start,
+    _ar_towns = (
+        ("moorooka", "moo", "Moorooka", "What's here", "Moorooka and its edges", 11.1, [-269.8, -991.4, 93], ("moorooka", "town.json"), False),
+        ("logan", "logan", "Logan", "Services", "the City of Logan", 11.2, [5430, -13110, 90], ("logan", "map.json"), True))  # (Logan's: Ash's only)
+    _ar_meta = {t[0]: json.load(open(os.path.join(here, "town3d", *t[7]), encoding="utf-8"))["meta"] for t in _ar_towns}
+    for _dir, _id, _name, _menu, _area, _decl, _start, _meta_file, _ash in _ar_towns:
+        _meta = _ar_meta[_dir]
+        # each town is its own model with its own page; the others' boxes let one page send you to the right one
+        _others = [{"name": o[2], "dir": o[0], "ash": o[8], **{k: _ar_meta[o[0]][k] for k in ("origin", "metresPerDegree", "size")}} for o in _ar_towns if o[0] != _dir]
+        _town = {"id": _id, "name": _name, "area": _area, "decl": _decl, "start": _start, "others": _others,
                  "meta": {k: _meta[k] for k in ("origin", "metresPerDegree", "size", "heightScale", "heightOffset")}}
         _ar_out = os.path.join(site, _dir, "ar")
         os.makedirs(_ar_out, exist_ok=True)

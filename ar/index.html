@@ -70,6 +70,7 @@ button { cursor: pointer; }
 #layers button[aria-pressed="false"] i { background: transparent !important; box-shadow: inset 0 0 0 1.5px currentColor; }
 #banner { align-self: stretch; padding: 10px 12px; border-radius: 12px; background: rgba(60, 38, 0, 0.92); border: 1px solid rgba(255, 176, 32, 0.6); font-weight: 600; }
 #banner.info { background: var(--panel); border-color: var(--line); font-weight: 500; }
+#banner a.go { display: inline-block; margin-top: 6px; padding: 6px 12px; border-radius: 10px; background: #fff; color: #111; text-decoration: none; font-weight: 700; }
 
 /* the + in the middle: what the card describes */
 #aim { position: fixed; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; }
@@ -410,7 +411,11 @@ button { cursor: pointer; }
   function onFix(p) {
     const [x, z] = toXZ(p.coords.latitude, p.coords.longitude), acc = Math.max(1, p.coords.accuracy || 50), t = performance.now();
     gps.acc = acc; gps.raw = [x, z];
-    if (!inBox(x, z, 250)) { if (acc < 500 && mode === "ar") { gps.far = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - META.size[0] / 2), Math.max(0, Math.abs(z) - META.size[1] / 2)) / 1000);
+    if (!inBox(x, z, 250)) { const other = acc < 500 && mode === "ar" && (TOWN.others || []).filter(o => !o.ash || isAsh).find(o => { const ox = (p.coords.longitude - o.origin[0]) * o.metresPerDegree[0], oz = -(p.coords.latitude - o.origin[1]) * o.metresPerDegree[1];
+        return Math.abs(ox) <= o.size[0] / 2 && Math.abs(oz) <= o.size[1] / 2; });
+      // (each town is its own model with its own page: Moorooka is just north of Logan's edge, so from there, hand over to Moorooka's)
+      if (other) { toPreview(`You're in ${other.name}, not ${TOWN.name}. ${other.name} has its own pipes page.`, { href: `../../${other.dir}/ar/`, text: `Open ${other.name}'s pipes` }); return; }
+      if (acc < 500 && mode === "ar") { gps.far = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - META.size[0] / 2), Math.max(0, Math.abs(z) - META.size[1] / 2)) / 1000);
       toPreview(`You're about ${gps.far < 10 ? gps.far.toFixed(1) : Math.round(gps.far)} km outside ${TOWN.name}, and the pipes only cover ${TOWN.area}. Here's a preview instead.`); } return; }
     // a small Kalman filter each way: trust a fix by how accurate it says it is, and allow for walking (1.6 m/s) since the last one
     if (!gps.est || acc * acc < gps.v * 0.2 && t - gps.t > 15000) { gps.est = [x, z]; gps.v = acc * acc; }
@@ -579,7 +584,8 @@ button { cursor: pointer; }
 
   // ---- the status chip and banners ----
   let bannerMsg = "", bannerUntil = 0;
-  const banner = (msg, ms = 0, info = false) => { bannerMsg = msg; bannerUntil = ms ? performance.now() + ms : 0; const b = $("banner"); b.textContent = msg; b.hidden = !msg; b.classList.toggle("info", info); };
+  const banner = (msg, ms = 0, info = false, link = null) => { bannerMsg = msg; bannerUntil = ms ? performance.now() + ms : 0; const b = $("banner"); b.textContent = msg; b.hidden = !msg; b.classList.toggle("info", info);
+    if (link) { const a = document.createElement("a"); a.href = link.href; a.textContent = link.text; a.className = "go"; b.append(" ", a); } };
   let statusLast = "";
   function status(now) {
     let txt, col;
@@ -617,10 +623,10 @@ button { cursor: pointer; }
   // ---- starting ----
   function showApp() { $("intro").hidden = true; for (const id of ["top", "foot", "aim"]) $(id).hidden = false; renderLayers(); }
   function stopCamera() { if (stream) for (const t of stream.getTracks()) t.stop(); stream = null; video.srcObject = null; video.hidden = true; }
-  function toPreview(why) {
+  function toPreview(why, link) {
     mode = "preview"; stopCamera(); if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } clearTimeout(noMotionTimer);
     if (gps.est && inBox(gps.est[0], gps.est[1])) { pv.x = gps.est[0]; pv.z = gps.est[1]; }
-    showApp(); banner(why || "Preview: drag to look round. On a computer, the arrow keys walk.", why ? 0 : 6000, !why); cardLast = "";
+    showApp(); banner(why || "Preview: drag to look round. On a computer, the arrow keys walk.", why ? 0 : 6000, !why, link); cardLast = "";
     if (!raf) raf = requestAnimationFrame(loop);
   }
   async function startAR() {
