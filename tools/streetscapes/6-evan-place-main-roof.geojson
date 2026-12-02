@@ -1,0 +1,146 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-c02d1f435b8a1642",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7420876346089,
+              -38.63262846585147
+            ],
+            [
+              145.7418972196569,
+              -38.63259312212779
+            ],
+            [
+              145.7418676596725,
+              -38.63269030250825
+            ],
+            [
+              145.741918436993,
+              -38.63269972749018
+            ],
+            [
+              145.7419051651633,
+              -38.63274335944914
+            ],
+            [
+              145.7419991032062,
+              -38.63276079565173
+            ],
+            [
+              145.742012375036,
+              -38.6327171637034
+            ],
+            [
+              145.7420580746244,
+              -38.63272564618401
+            ],
+            [
+              145.7420876346089,
+              -38.63262846585147
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "6 Evan Place, Inverloch",
+        "vicmapParcelPfi": "50009411",
+        "vicmapAddressPfi": "50009647",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74197422,-38.63267224&level=20",
+        "aerialCaptureDate": "2025-02-23",
+        "aerialSceneId": 6072276,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.31,
+        "aerialReportedPositionAccuracyM": 5,
+        "agentReference": "https://raywhiteinverloch.com.au/properties/sold-residential/vic/inverloch-3996/house/3350804",
+        "role": "Licensed main-roof observation",
+        "source": "Microsoft Global ML Building Footprints",
+        "sourceLicense": "https://cdla.dev/permissive-2-0/",
+        "coverageSide": "inverloch-road-119e206477a85d6ef785-right"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evan-6-modeled-eaves",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7420553596,
+              -38.6326154397
+            ],
+            [
+              145.7419701978,
+              -38.6325996325
+            ],
+            [
+              145.7419644852,
+              -38.6326185675
+            ],
+            [
+              145.7419231337,
+              -38.6326108921
+            ],
+            [
+              145.7418961576,
+              -38.6327003075
+            ],
+            [
+              145.7419367268,
+              -38.6327078377
+            ],
+            [
+              145.7419265975,
+              -38.6327414123
+            ],
+            [
+              145.7420169003,
+              -38.6327581738
+            ],
+            [
+              145.7420270296,
+              -38.6327245992
+            ],
+            [
+              145.7420736339,
+              -38.6327332496
+            ],
+            [
+              145.74210061,
+              -38.6326438342
+            ],
+            [
+              145.742049647,
+              -38.6326343748
+            ],
+            [
+              145.7420553596,
+              -38.6326154397
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "address": "6 Evan Place, Inverloch",
+        "vicmapParcelPfi": "50009411",
+        "vicmapAddressPfi": "50009647",
+        "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.74197422,-38.63267224&level=20",
+        "aerialCaptureDate": "2025-02-23",
+        "aerialSceneId": 6072276,
+        "aerialProvider": "Vantor via Esri World Imagery",
+        "aerialGroundSampleDistanceM": 0.31,
+        "aerialReportedPositionAccuracyM": 5,
+        "agentReference": "https://raywhiteinverloch.com.au/properties/sold-residential/vic/inverloch-3996/house/3350804",
+        "role": "Modeled eaves of the enclosed main residence and sunroom",
+        "areaM2": 209.38,
+        "method": "Registered licensed observation with February 2025 aerial evidence and selling-agent floor plan. Approximate eaves only."
+      }
+    }
+  ]
+}

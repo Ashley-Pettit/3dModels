@@ -1,0 +1,192 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7050432,
+              -38.6448871
+            ],
+            [
+              145.7050526,
+              -38.6449688
+            ],
+            [
+              145.7051853,
+              -38.6449599
+            ],
+            [
+              145.7051779,
+              -38.644875
+            ],
+            [
+              145.7050432,
+              -38.6448871
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "Manual roof eaves observation",
+        "parcelPFI": "5283458",
+        "provider": "Esri World Imagery / Vantor scene 6072283, 13 May 2025",
+        "viewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.705072,-38.644924&level=21",
+        "terms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+        "sceneReportedAccuracyM": 5,
+        "nativeResolutionM": 0.34
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7050521407571,
+              -38.64489281901837
+            ],
+            [
+              145.7050600652334,
+              -38.644961822743305
+            ],
+            [
+              145.7051765205807,
+              -38.644953985505616
+            ],
+            [
+              145.70517020396915,
+              -38.64488218920173
+            ],
+            [
+              145.7050521407571,
+              -38.64489281901837
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "Fitted two-storey walls",
+        "parcelPFI": "5283458",
+        "insetM": 0.72
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7050460538405,
+              -38.64488894544112
+            ],
+            [
+              145.70505501194415,
+              -38.64496659715247
+            ],
+            [
+              145.70518249264978,
+              -38.644958039249246
+            ],
+            [
+              145.70517548695335,
+              -38.64487732470937
+            ],
+            [
+              145.7050460538405,
+              -38.64488894544112
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "Fitted low-pitch roof eaves",
+        "parcelPFI": "5283458",
+        "insetM": 0.23
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7050535189269,
+              -38.64489299918475
+            ],
+            [
+              145.70504972895995,
+              -38.644867325475076
+            ],
+            [
+              145.7051653803749,
+              -38.64485696590802
+            ],
+            [
+              145.7051690554943,
+              -38.644882639617684
+            ],
+            [
+              145.7050535189269,
+              -38.64489299918475
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "role": "Fitted raised open north deck",
+        "parcelPFI": "5283458",
+        "deckDepthM": 2.8327667058736146,
+        "sources": [
+          "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.705072,-38.644924&level=21",
+          "https://inverlochaccommodation.com.au/accommodation/classic-70s-beach-house-outside-97-99-lohr-avenue/"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "microsoft-311223133-a0b0c8c7567eb0a0",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": 4.8684000968933105,
+        "confidence": null,
+        "role": "Original road-side mapped observation, partial main roof",
+        "license": "CDLA-Permissive-2.0"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7050403544389,
+              -38.64496562887115
+            ],
+            [
+              145.7051233584912,
+              -38.64496292465017
+            ],
+            [
+              145.705118779221,
+              -38.64487718340416
+            ],
+            [
+              145.7050357751687,
+              -38.64487988762835
+            ],
+            [
+              145.7050403544389,
+              -38.64496562887115
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

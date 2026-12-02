@@ -1,0 +1,712 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "address": "13 Oceanic Drive, Inverloch VIC 3996",
+    "vicmapParcelPFI": "124533579",
+    "captureDate": "2025-05-13",
+    "contributors": "Vantor via Esri World Imagery",
+    "sceneObjectId": 6072283,
+    "nativePixelMetres": 0.34,
+    "statedHorizontalAccuracyMetres": 5,
+    "digitizingTerms": "https://www.arcgis.com/sharing/rest/content/items/8e90a00a0a6845a49262e0b756f57a10/data",
+    "aerialViewer": "https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.707336,-38.63064&level=20",
+    "propertyPlan": "https://www.domain.com.au/13-oceanic-drive-inverloch-vic-3996-2020084036",
+    "methods": "Manual vector witnesses in Esri Map Viewer. Fit is an approximation using the published September 2025 agent site plan, front/rear views and aerial witnesses, adjusted against the active parcel and existing model road geometry."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "houseWalls",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707304888,
+              -38.630614919
+            ],
+            [
+              145.707434969,
+              -38.630628062
+            ],
+            [
+              145.707438695,
+              -38.630605369
+            ],
+            [
+              145.707512735,
+              -38.63061285
+            ],
+            [
+              145.707502992,
+              -38.630672175
+            ],
+            [
+              145.707474629,
+              -38.630669309
+            ],
+            [
+              145.707473367,
+              -38.630676993
+            ],
+            [
+              145.707478379,
+              -38.630677499
+            ],
+            [
+              145.707474109,
+              -38.630703498
+            ],
+            [
+              145.70729334,
+              -38.630685234
+            ],
+            [
+              145.707304888,
+              -38.630614919
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "upperWalls",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707341837,
+              -38.63061838
+            ],
+            [
+              145.707485245,
+              -38.63063287
+            ],
+            [
+              145.707473698,
+              -38.630703184
+            ],
+            [
+              145.70733029,
+              -38.630688695
+            ],
+            [
+              145.707341837,
+              -38.63061838
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "mainEaves",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707336732,
+              -38.630613505
+            ],
+            [
+              145.707492442,
+              -38.630629237
+            ],
+            [
+              145.707479501,
+              -38.63070804
+            ],
+            [
+              145.707323791,
+              -38.630692307
+            ],
+            [
+              145.707336732,
+              -38.630613505
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageEaves",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707435229,
+              -38.630600386
+            ],
+            [
+              145.707519976,
+              -38.630608949
+            ],
+            [
+              145.707508751,
+              -38.630677298
+            ],
+            [
+              145.707424005,
+              -38.630668735
+            ],
+            [
+              145.707435229,
+              -38.630600386
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "westDeck",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707304038,
+              -38.630613744
+            ],
+            [
+              145.707343336,
+              -38.630617714
+            ],
+            [
+              145.707331451,
+              -38.630690084
+            ],
+            [
+              145.707292154,
+              -38.630686113
+            ],
+            [
+              145.707304038,
+              -38.630613744
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "openStair",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707289575,
+              -38.630623545
+            ],
+            [
+              145.707302219,
+              -38.630624822
+            ],
+            [
+              145.707293239,
+              -38.630679502
+            ],
+            [
+              145.707280596,
+              -38.630678224
+            ],
+            [
+              145.707289575,
+              -38.630623545
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southernShed",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707422834,
+              -38.630701951
+            ],
+            [
+              145.70744721,
+              -38.630704414
+            ],
+            [
+              145.70744454,
+              -38.630720674
+            ],
+            [
+              145.707420164,
+              -38.630718212
+            ],
+            [
+              145.707422834,
+              -38.630701951
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southernShedEaves",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707421827,
+              -38.630701032
+            ],
+            [
+              145.707449393,
+              -38.630703817
+            ],
+            [
+              145.707446414,
+              -38.630721954
+            ],
+            [
+              145.707418849,
+              -38.630719169
+            ],
+            [
+              145.707421827,
+              -38.630701032
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "frontPorch",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707475853,
+              -38.630669614
+            ],
+            [
+              145.707494989,
+              -38.630671548
+            ],
+            [
+              145.707493581,
+              -38.630680125
+            ],
+            [
+              145.707474444,
+              -38.630678191
+            ],
+            [
+              145.707475853,
+              -38.630669614
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageApron",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707502736,
+              -38.630671967
+            ],
+            [
+              145.707530916,
+              -38.630671363
+            ],
+            [
+              145.707556304,
+              -38.630664845
+            ],
+            [
+              145.707568776,
+              -38.630588902
+            ],
+            [
+              145.707514215,
+              -38.630583389
+            ],
+            [
+              145.707509373,
+              -38.630612873
+            ],
+            [
+              145.707512391,
+              -38.630613178
+            ],
+            [
+              145.707502736,
+              -38.630671967
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "northDrive",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707278586,
+              -38.630586104
+            ],
+            [
+              145.707343018,
+              -38.630594975
+            ],
+            [
+              145.707429756,
+              -38.630604102
+            ],
+            [
+              145.707509942,
+              -38.630612931
+            ],
+            [
+              145.707514784,
+              -38.630583447
+            ],
+            [
+              145.707365795,
+              -38.630568393
+            ],
+            [
+              145.707282533,
+              -38.63056207
+            ],
+            [
+              145.707278586,
+              -38.630586104
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "poolWater",
+        "observation": "site approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.707230569,
+              -38.630621125
+            ],
+            [
+              145.707264513,
+              -38.630624555
+            ],
+            [
+              145.707275107,
+              -38.630560048
+            ],
+            [
+              145.707241163,
+              -38.630556618
+            ],
+            [
+              145.707230569,
+              -38.630621125
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roofNW",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707285,
+          -38.630585
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roofNE",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707492,
+          -38.630604
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roofSE",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707478,
+          -38.63073
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "roofSW",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.70728,
+          -38.630712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "ridge",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707383,
+          -38.630639
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageApronFront",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707532,
+          -38.630638
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageApronNorthEdge",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707532,
+          -38.630605
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageApronSouthEdge",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707532,
+          -38.630657
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "garageNearRoad",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.70758,
+          -38.630644
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "poolNW",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707218,
+          -38.630566
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "poolSE",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707262,
+          -38.630632
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southGateCandidate",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707352,
+          -38.630729
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southVerge",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707351,
+          -38.630744
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "yardSouthwest",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707225,
+          -38.630679
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "westDeckNorth",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707286,
+          -38.630603
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "westDeckSouth",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707285,
+          -38.630695
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "southFence",
+        "observation": "approximate dated aerial witness"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.707249,
+          -38.630712
+        ]
+      }
+    }
+  ]
+}
