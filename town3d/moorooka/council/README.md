@@ -38,6 +38,33 @@ disclaimer anyway when being used"): the card says it while a layer is on, and S
 | See the pipes through your camera | Opens [See the pipes](../../../ar/README.md) over the model: the AR view of the same stormwater, water, sewer and power, at where you are | the above |
 | This spot | Where you stand (or the + in the middle of the screen when flying): the lot's address, lot and plan and area (on a road or footpath, the nearest lot), units, easements, the zone, every overlay there, and the nearest stormwater pipe, gully and manhole with their size, depth and invert levels | the above |
 
+## The site check
+
+Ash, 3 December 2026: "Can you check if all these same features can be added to moorooka?" (Logan's Services, with its lot
+overlays and Site report), then "Yes". **This spot** now also gives, for the lot you stand on or look at:
+
+- **Ward** (Brisbane's wards, as Logan gives its council division) and the **neighbourhood plan**, with its precinct and
+  sub-precinct where there is one.
+- **Every City Plan overlay over the lot**: 39 overlay layers (airport environs, biodiversity, bushfire, coastal hazard, character,
+  critical infrastructure, flood, heritage, industrial amenity, landslide, acid sulfate soils, regional infrastructure, road and
+  streetscape hierarchy, significant landscape trees, transport air quality and noise, waterway corridors, wetlands) and the Local
+  Government Infrastructure Plan's trunk parks, channels and planned road, bikeway and park projects. On the card it's a count (a
+  phone) or the overlays' names (a computer).
+- **The Site report**, under This spot in the list: the whole of it (address, lot and plan, area, zone, neighbourhood plan, ward,
+  every overlay by group, infrastructure plan items, easements, the nearest stormwater), links to Development.i for the lot's
+  development applications and to City Plan online for council's own property report, the data's dates, and **Copy this report**.
+
+Brisbane publishes the overlays as map layers, not as a list for each lot (Logan's property report data has the list), so
+`tools/council/planning.py` works it out: an overlay counts for a lot when it covers at least 1% of it (or 10 m², if that is
+less), so a sliver where two boundaries were drawn a little apart doesn't count. The road layers are lines down the middle of the
+road, so they count for the lots within 12 m: the ones on that road. The ward and neighbourhood plan are the ones covering most of
+the lot. It writes `planning.json`: each lot's row (ward, plan, precinct, sub-precinct, then its overlay items), stored once per
+different row and looked up by the lot's place in `lots.json` (so it must be made again whenever `lots.json` is). The source
+layers' dates are in `index.json` (`planning`).
+
+**Development applications** aren't in Brisbane's open data, so the report links to Development.i, council's own search, with
+the lot to look up. It is not council's property report: City Plan online has that, and the report says so.
+
 Lines are flat ribbons laid just over the ground, and areas one picture laid over the ground round where you are (520 m
 across on foot, up to 3.6 km from high up). Both are made again, a piece a frame, when you've gone a quarter of the way to
 the edge.
@@ -52,7 +79,7 @@ the edge.
   either is on. Putting `ash: true` back on a layer in `LAYERS` makes it Ash's only again.
 - **Street power lines.** Energex's network isn't open data (see Logan's Services README). Only the City Plan's high voltage
   lines are shown.
-- **Development applications.** Not in Brisbane's open data portal as a map layer.
+- **Development applications.** Not in Brisbane's open data portal as a map layer: the Site report links to Development.i instead.
 - **Some stormwater pipe materials.** Half the pipes have none recorded, and three codes (S, CSC, SUPVC) aren't explained with
   the data, so those are left out.
 
@@ -74,12 +101,14 @@ sewer: © Urban Utilities, from its GIS Open Data map (terms of use not yet publ
 | `overlays.json` | Flood planning, overland flow, heritage and character areas |
 | `power.json` | High voltage lines, substations, easements |
 | `uu.json` | Urban Utilities' sewer and water: mains, rising mains, manholes, pump stations, hydrants, valves, house connections, reservoirs |
+| `planning.json` | The site check: each lot's ward, neighbourhood plan and City Plan overlays (`tools/council/planning.py`) |
 
 Points are in the model's metres (x east, z south from `town.json`'s `meta.origin`) as decimetres: a line or ring is its
 first point, then each step from the one before.
 
 To build them again: `python3 tools/council/fetch.py RAW` (downloads to RAW, not committed), then
-`python3 tools/council/build.py RAW town3d/moorooka/council`, and bump `?v=` in `svcMod` in `app.html` if `council.mjs`
+`python3 tools/council/build.py RAW town3d/moorooka/council`, then `python3 tools/council/planning.py RAW2` (the site check: it reads
+the new `lots.json` and adds its dates to the new `index.json`, so it always comes after), and bump `?v=` in `svcMod` in `app.html` if `council.mjs`
 changed (the data files are fetched with `?v=` the build date).
 
 ## Who can see it
