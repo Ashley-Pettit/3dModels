@@ -53055,8 +53055,32 @@ const handle = async (m, post) => {
     const autoBegin = (cx, cz, cl, more) => { auto = { cx, cz, cl, i: 0, t: 0, slow: 0, rev: 0, revE: 0, tries: 0, odo: 0, triedAt: 0, done: false, turn: 0, dTgt: 0, dCur: 0, dTil: 0, dAt: 0, cap: Infinity, blk: null, waitT: 0, lookT: 0, hops: 0, ...more }; autoShape(auto); auto.join = auto.s[1] || 0; ezShow(); };
     // start driving to a spot: by the streets where they go there, or straight at it when it is close with nothing in the way (or
     // there are no streets to follow)
+    // ---- the boat's way across the water (Ash, 3 December 2026: "Improve boat autodrive, it drives onto land and then back to water"):
+    // afloat, a click or Autodrive keeps to water deep enough to float in, found on a 5 m grid round the boat and the place, then
+    // straightened wherever the water runs clear between the turns. For a place on land, it goes by water to the nearest it can get, then
+    // straight up onto the land if nothing's in the way (and it's the car again). Null if the water doesn't reach
+    const deepAt = (x, z) => { const w = m.waterAt ? m.waterAt(x, z) : m.waterLevel?.(); if (!(w > -1e4)) return false; const dk = T.deckAt?.(x, z); return !(dk != null && dk > w) && w - ground.bed(x, z) > 0.6; };
+    const wetWay = (ax, az, bx, bz) => { const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 2.5)); for (let i = 1; i < n; i++) if (!deepAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; return true; };
+    const waterRoute = (ax, az, bx, bz) => { const S = 5, pad = 140, x0 = Math.min(ax, bx) - pad, z0 = Math.min(az, bz) - pad;
+      const nx = Math.min(260, Math.ceil((Math.max(ax, bx) + pad - x0) / S) + 1), nz = Math.min(260, Math.ceil((Math.max(az, bz) + pad - z0) / S) + 1), N = nx * nz;
+      const cl = (v, k) => bsClamp(Math.round(v), 0, k - 1), si = cl((ax - x0) / S, nx), sj = cl((az - z0) / S, nz), gi = (bx - x0) / S, gj = (bz - z0) / S;
+      const ok = new Uint8Array(N); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) ok[j * nx + i] = deepAt(x0 + i * S, z0 + j * S) ? 1 : 0;
+      const prev = new Int32Array(N).fill(-1), q = new Int32Array(N), s0 = sj * nx + si; ok[s0] = 1; prev[s0] = s0; let h = 0, t = 0, best = s0, bestD = Infinity; q[t++] = s0;
+      while (h < t) { const c = q[h++], i = c % nx, j = (c - i) / nx, dd = Math.hypot(i - gi, j - gj); if (dd < bestD) { bestD = dd; best = c; } if (dd < 0.75) break;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const k = b * nx + a;
+          if (!ok[k] || prev[k] >= 0 || (di && dj && !(ok[j * nx + a] && ok[b * nx + i]))) continue; prev[k] = c; q[t++] = k; } }
+      if (best === s0 && bestD * S > 8) return null;
+      const P = []; for (let c = best; ; c = prev[c]) { P.push([x0 + (c % nx) * S, z0 + Math.floor(c / nx) * S]); if (c === s0) break; } P.reverse(); P[0] = [ax, az];
+      const end = bestD * S < 6 && deepAt(bx, bz) ? [bx, bz] : P[P.length - 1]; P[P.length - 1] = end;
+      const out = [P[0]]; for (let k = 0; k < P.length - 1;) { let far = k + 1; for (let k2 = P.length - 1; k2 > k + 1; k2--) if (wetWay(P[k][0], P[k][1], P[k2][0], P[k2][1])) { far = k2; break; } out.push(P[far]); k = far; }
+      return { cx: out.slice(1).map(p => p[0]), cz: out.slice(1).map(p => p[1]), reach: bestD * S };  /* (reach: how far short of the place the water stops) */ };
+    const boatTo = (gx, gz, o = {}) => { const W = waterRoute(car.x, car.z, gx, gz); if (!W || !W.cx.length) return false;
+      const cx = [car.x, ...W.cx], cz = [car.z, ...W.cz], n = cx.length;
+      if (W.reach > 6 && !deepAt(gx, gz) && Math.hypot(gx - cx[n - 1], gz - cz[n - 1]) < 60 && clearWay(cx[n - 1], cz[n - 1], gx, gz)) { cx.push(gx); cz.push(gz); }  // (on up onto the land)
+      autoBegin(cx, cz, new Array(cx.length - 1).fill(0), { click: true, goal: [gx, gz], boat: true, ...o }); autoPin(cx[cx.length - 1], cz[cz.length - 1]); return true; };
     C.driveTo = (gx, gz) => { if (veh !== "car" || !car || held) return false;
       const d = Math.hypot(gx - car.x, gz - car.z); if (d < 3) return false;
+      if (car.boat && boatTo(gx, gz)) return true;  // (afloat: by water)
       const cx = [car.x], cz = [car.z], cl = [0];
       let R = null; if (!(d < 28 && clearWay(car.x, car.z, gx, gz))) try { R = autoRoute(car.x, car.z, car.h, gx, gz); } catch (e) { console.warn("Click to drive: no way found", e); }
       // a spot off the street (a car park, a yard): the last bit straight to it, where nothing stands in the way; else it stops in the street beside it
@@ -53066,6 +53090,7 @@ const handle = async (m, post) => {
     // Autodrive (the GPS): along the GPS's own line (already in the left lane), from its point nearest the car, like a hoon if asked
     C.flyTo = (x, z, label) => { if (veh !== "plane" || !plane || held) return false; plane.ap = { x, z, label: label || "there", t0: performance.now() }; return true; };  // (Autodrive in the air: above)
     C.drivePath = (pts, o = {}) => { if (veh !== "car" || !car || held || !pts || pts.length < 4) return false; const n = pts.length / 2; let k0 = 0, bd = Infinity;
+      if (car.boat && boatTo(pts[n * 2 - 2], pts[n * 2 - 1], { hoon: !!o.hoon })) return true;  // (afloat: by water to where it ends, not up the streets)
       for (let i = 0; i < Math.min(n, 60); i++) { const d = Math.hypot(pts[i * 2] - car.x, pts[i * 2 + 1] - car.z); if (d < bd) { bd = d; k0 = i; } }
       const cx = [car.x], cz = [car.z]; for (let i = k0 + (bd < 2 ? 1 : 0); i < n; i++) { const x = pts[i * 2], z = pts[i * 2 + 1]; if (Math.hypot(x - cx[cx.length - 1], z - cz[cz.length - 1]) < 0.4) continue; cx.push(x); cz.push(z); }
       if (cx.length < 3) return false; autoBegin(cx, cz, new Array(cx.length - 1).fill(0), { hoon: !!o.hoon }); autoPin(null); return true; };
@@ -53516,7 +53541,7 @@ const handle = async (m, post) => {
       if (A.odo - A.triedAt > 25) A.tries = 0; if (A.hops && A.odo - (A.hopAt || 0) > 60) A.hops = 0;
       // the bend coming: how far round the way 10 and 24 m on is from the way the car points
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
-      let vt = Math.max(4.2, AUTO_V / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1), hoonB = false, hoonH = false;
+      let vt = Math.max(4.2, AUTO_V / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1) * (car.boat ? 1.3 : 1), hoonB = false, hoonH = false;  // (a boat 30% quicker: Ash, 3 December 2026, "speed up the boats autodrive by 30%")
       if (H) { // flat out, but slow enough at each corner coming to get round it: looked for up to 90 m ahead, braking at HOON_A
         const top = (A.hoon ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
         for (const d of [8, 20, 34, 50, 70, 90]) { if (d > rem - 6) break; const [px, pz] = pt(d), [qx, qz] = pt(d + 12), b = Math.abs(wrap(Math.atan2(qx - px, qz - pz) - car.h)); if (d <= 20) worst = Math.max(worst, b);
