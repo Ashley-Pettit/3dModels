@@ -2422,6 +2422,8 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
   width: max-content; max-width: min(92vw, 420px); padding: 11px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 0.85rem; font-weight: 550; box-shadow: 0 8px 24px var(--shade); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* the town's notice that a new version has come and the page is about to reload (Ash, 3 December 2026) */
+.an-updating { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translateX(-50%); z-index: 100000; max-width: min(92vw, 440px); padding: 12px 18px; border-radius: 12px; background: #1b1830; color: #fff; font: 600 0.95rem/1.35 var(--ui, system-ui); text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); pointer-events: none; }
 /* Explore fills the bottom of the screen with its sticks, sliders and buttons: there, a message shows under the top buttons instead */
 body.bsfly .toast { top: calc(env(safe-area-inset-top, 0px) + 112px); bottom: auto !important; transform: translate(-50%, -12px); }
 body.bsfly .toast.show { transform: translate(-50%, 0); }
@@ -9979,7 +9981,7 @@ const handle = async (m, post) => {
     const mwGo = D => { D.on = true; F.mdOn = true; F.rmb = false; F.goTo = null; canvas.style.cursor = "crosshair"; mwSteer(D); };
     // a short tutorial (Ash, 17 November 2026: "At the start offer players a short tutorial to learn the controls"): a card at the top, one
     // thing at a time, each step ticked off by doing it (or Next); Skip ends it. Finished once, it isn't offered again
-    F.on.tutorial = () => { F.on.tutEnd?.(); const T = BS.town; if (!T?.on) return;
+    F.on.tutorial = () => { F.on.tutEnd?.(); const T = BS.town; if (!T?.on) return; if (!T.walk) T.toMode?.(true);  // (Moorooka opens in Free view: the tutorial starts on foot)
       const STEPS = desk ? [
         ["Look around", "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
         ["Walk", "Hold W, or hold the right mouse button. A S D step left, back and right.", () => F.tutWalk > 8],
@@ -10578,7 +10580,11 @@ const handle = async (m, post) => {
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v55-d6c06eea.js?v=55", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=82", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
-      walkStart: { x: -269.8, z: -991.4, yaw: -1.623 },  // Ash's pick for where Moorooka starts: the Beaudesert Road footpath, looking at the house he chose
+      // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
+      // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
+      // the corner of Beaudesert Road (Moorooka Square, the vet), looking west; and your player across the road from Greencross Vets, 14 m in
+      // front of its sign, looking up at it a little. (It was the Beaudesert Road footpath by number 6, looking at the house)
+      walkStart: { x: -209.6, z: -459.4, yaw: 1.401, pitch: 0.07 }, freeStart: { at: [-200, -450], back: 90, up: 75, yaw: 1.401 },
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
       // before the list opens, and a banner says the same while a flood is showing (Ash asked for both).
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
@@ -16720,12 +16726,28 @@ const handle = async (m, post) => {
         // model picks the spot (the place's `stand`). Moorooka: at Ash's pick (walkStart).
         // The others open flying, over that spot; Walk (or F) from there takes you down onto it at 3 m
         if (inv && m.addParts) invCuttrissActionCourtLA6(T, m, BS.B.THREE);
-        const first = cfg.walkStart ? { walk: { ...cfg.walkStart, pitch: 0.02 }, fly: above(cfg.walkStart.x, cfg.walkStart.z, cfg.walkStart.yaw) }
+        const freeAt = S => { const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw); return { x: S.at[0] - fx * S.back, y: ground(S.at[0], S.at[1]) + S.up, z: S.at[1] - fz * S.back, yaw: S.yaw, pitch: -Math.atan2(S.up, S.back) }; };
+        const first = cfg.walkStart ? { walk: { pitch: 0.02, ...cfg.walkStart }, fly: cfg.freeStart ? freeAt(cfg.freeStart) : above(cfg.walkStart.x, cfg.walkStart.z, cfg.walkStart.yaw) }
           : cfg.start ? places.find(p => p.id === cfg.start) || places[0] : places[0] && (mine.length || !inv) ? places[0] : null;
         T.spawn = first?.walk ? [first.walk.x, first.walk.z] : first?.target ? [first.target[0], first.target[1]] : [cfg.air[0], cfg.air[2]];  // where the traffic keeps to
-        if (first) go(first, !!first.walk); else  /* (on foot is where every town opens now: Ash, 15 November 2026, "Make walk the default") */ { setMode(false); F.pos.set(cfg.air[0], cfg.air[1], cfg.air[2]); F.yaw = cfg.air[3]; F.pitch = cfg.air[4]; }
+        if (first) go(first, !!first.walk && !cfg.freeStart); else  /* (on foot is where every town opens now: Ash, 15 November 2026, "Make walk the default") */ { setMode(false); F.pos.set(cfg.air[0], cfg.air[1], cfg.air[2]); F.yaw = cfg.air[3]; F.pitch = cfg.air[4]; }
         if (inv && m.addParts) invLohrAvenue98And100(T, m, BS.B.THREE);
+        // (opening in Free view, your player is already standing at the start: others see you there, and Explore takes you down to it)
+        if (cfg.freeStart && first?.walk) F.home = { x: first.walk.x, z: first.walk.z, yaw: first.walk.yaw, pitch: first.walk.pitch, veh: false };
         F.start = { pos: F.pos.clone(), yaw: F.yaw, pitch: F.pitch }; const startWalk = T.walk;
+        // ---- back where you were after the page has reloaded (Ash, 3 December 2026: "If the app is updating, can you show a player. Sorry the map
+        // just updated, one second whilst we reload. And spawn them back where they were"): where you are is kept every 2 s for this tab (on foot,
+        // or beside what you're in); after an update, or the phone reloading the page, within half an hour, you're put back there
+        { let back = null; try { const upd = sessionStorage.getItem("an3d-updated"); sessionStorage.removeItem("an3d-updated"); const nav = performance.getEntriesByType?.("navigation")?.[0]?.type;
+            const sv = JSON.parse(sessionStorage.getItem("an3d-here") || "null"); if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload") && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd }; } catch {}
+          if (back) { T.tween = null; if (!!back.walk !== T.walk) setMode(!!back.walk); F.pos.set(back.x, back.walk ? ground(back.x, back.z) + F.eye : back.y, back.z); F.yaw = back.yaw; F.pitch = back.pitch;
+            F.home = !back.walk && back.home && [back.home.x, back.home.z].every(Number.isFinite) ? { x: back.home.x, z: back.home.z, yaw: back.home.yaw || 0, pitch: back.home.pitch || 0, veh: false } : back.walk ? null : F.home;
+            if (back.upd) setTimeout(() => toast("Updated. You're back where you were.", 2600, true), 1500); } }
+        const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
+          const W = T.car?.in ? T.car.where?.() : null, r2 = v => Math.round(v * 100) / 100;
+          const here = W && Number.isFinite(W.x) ? { x: r2(W.x + Math.cos(W.heading || 0) * 2.6), y: 0, z: r2(W.z - Math.sin(W.heading || 0) * 2.6), yaw: r2((W.heading || 0) + Math.PI), pitch: -0.04, walk: true }
+            : { x: r2(F.pos.x), y: r2(F.pos.y), z: r2(F.pos.z), yaw: r2(F.yaw), pitch: r2(F.pitch), walk: !!T.walk, home: F.home ? { x: r2(F.home.x), z: r2(F.home.z), yaw: r2(F.home.yaw || 0), pitch: r2(F.home.pitch || 0) } : null };
+          try { sessionStorage.setItem("an3d-here", JSON.stringify({ p: cfg.place, ...here, t: Date.now() })); } catch {} }, 2000);
         if (inv && m.addParts) {
           function invLohrAvenue33To37(town, model, THREE) {
             const sites = [{"origin":[-2703,887],"wall":[[1.1252,-4.3779],[5.0735,-4.2814],[4.8367,5.3179],[-4.3778,5.0932],[-4.2102,-1.7179],[1.0564,-1.589]],"surfaces":[{"paint":"slate","edge":[[0.7742,-4.7466,5.0323],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871],[0.7054,-1.9577,4.9849]],"faces":[[[0.7054,-1.9577,4.9849],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871]],[[0.7054,-1.9577,4.9849],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549]],[[5.4423,-4.6324,5.0304],[0.7054,-1.9577,4.9849],[0.7742,-4.7466,5.0323]],[[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[0.7054,-1.9577,4.9849]]]}],"style":"timber","solar":[[[-3.1,-0.76,5.1245],[4.3,-0.76,5.1245],[4.3,-1.38,5.0351],[-3.1,-1.38,5.0351]],[[-3.1,1.12,5.0926],[4.3,1.12,5.0926],[4.3,0.5,5.0031],[-3.1,0.5,5.0031]],[[-3.1,3.04,5.0599],[4.3,3.04,5.0599],[4.3,2.42,4.9705],[-3.1,2.42,4.9705]],[[-3.1,4.46,5.0358],[4.3,4.46,5.0358],[4.3,3.84,4.9463],[-3.1,3.84,4.9463]]]},{"origin":[-2686,886],"wall":[[3.9456,0.5752],[3.9502,0.5751],[4.0673,5.8387],[-6.1313,6.0598],[-6.5093,-0.5675],[-6.5526,-2.5456],[-2.6857,-2.6292],[-2.8174,-8.6726],[0.0054,-8.7336],[0.1274,-3.155],[3.8623,-3.2357]],"surfaces":[{"paint":"silver","edge":[[4.2437,-3.6341,3.0688],[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282],[0.5088,-3.5534,3.0664]],"faces":[[[0.5088,-3.5534,3.0664],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282]],[[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507]],[[-2.9993,1.0,2.9344],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794]],[[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.5088,-3.5534,3.0664],[4.2437,-3.6341,3.0688]],[[0.5088,-3.5534,3.0664],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282]],[[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[-6.8991,-0.5521,2.9794]],[[0.6074,1.0,2.9344],[4.327,0.1769,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.6074,1.0,2.9344],[0.5088,-3.5534,3.0664]],[[0.6074,1.0,2.9344],[-6.4992,6.4578,2.7761],[-2.9993,1.0,2.9344]],[[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[0.6074,1.0,2.9344]]]},{"paint":"silverRidge","edge":[[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],"faces":[[[-3.0841,-3.0106,3.4594],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],[[-3.0841,-3.0106,3.4594],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25]],[[-1.3479,-9.0945,4.25],[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595]],[[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0841,-3.0106,3.4594]]]},{"paint":"silverRidge","edge":[[0.6074,1.0,3.5162],[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],"faces":[[[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],[[0.386,-9.1319,3.5162],[0.6074,1.0,3.5162],[-1.1273,1.0,4.25]]]},{"paint":"silver","edge":[[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],"faces":[[[4.4659,6.2202,2.5316],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],[[7.396,1.68,2.3968],[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362]]]}],"style":"weatherboard","carport":[[7.17,5.73],[7.15,1.96]],"gableClose":[[-2.9993,1,3.4582],[-1.1273,1,4.25],[0.6074,1,3.5162]]},{"origin":[-2670,887],"wall":[[-6.2359,-4.22],[5.283,-4.6599],[5.6296,4.3535],[-5.8887,4.7933]],"surfaces":[{"paint":"silver","edge":[[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],"faces":[[[-6.4324,0.2924,3.98],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],[[5.6385,-5.0437,2.7164],[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173]]]},{"paint":"silver","edge":[[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164],[6.0135,4.7091,2.7139]],"faces":[[[6.0135,4.7091,2.7139],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164]],[[5.8258,-0.1722,3.98],[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98]],[[-6.2442,5.1772,2.713],[5.8258,-0.1722,3.98],[6.0135,4.7091,2.7139]]]}],"style":"cottage"}];
@@ -54967,7 +54989,12 @@ const handle = async (m, post) => {
     let tried = ""; try { tried = sessionStorage.getItem(KEY_PREFIX + "an.reloadFor") || ""; } catch {}
     if (tried === newBuild) return;
     try { sessionStorage.setItem(KEY_PREFIX + "an.reloadFor", newBuild); } catch {}
-    location.replace(location.pathname + "?b=" + newBuild);
+    // said first, for a moment, in a town (Ash, 3 December 2026: "If the app is updating, can you show a player. Sorry the map just updated, one
+    // second whilst we reload"), and noted so the town puts you back where you were (an3d-here)
+    const go = () => location.replace(location.pathname + "?b=" + newBuild + location.hash);
+    if (BS.town || document.querySelector(".ex-load")) { try { sessionStorage.setItem("an3d-updated", "1"); } catch {}
+      const n = document.createElement("div"); n.className = "an-updating"; n.setAttribute("role", "status"); n.textContent = "Sorry, the map just updated. One second while we reload."; document.body.appendChild(n); setTimeout(go, 1600); }
+    else go();
   }
   // ---- Static files (GitHub Pages) ----
   // A local app's Local feed: the area's own stories first (and local stories found by search), then the wider city's,
