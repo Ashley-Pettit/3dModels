@@ -1341,10 +1341,12 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 .bs-fly-x.bs-pw.on { background: linear-gradient(90deg, #ff9f1c var(--charge, 100%), #8d8676 var(--charge, 100%)); }
 .bs-fly-x.bs-tk { bottom: calc(192px + env(safe-area-inset-bottom)); background: #d8d6d0; } .bs-fly-x.bs-tk.ready { background: #fff; }
 .bs-fly-x.bs-pw[hidden], .bs-fly-x.bs-tk[hidden] { display: none; }
+.bs-fly-x.bs-tk.bs-tk360 { bottom: calc(316px + env(safe-area-inset-bottom)); }  /* (the 360, over Boost them) */
 body.bspowers.bspossum .bs-fly-x.bs-boost, body.bspowers.bspossum .bs-fly-x.bs-hand { display: none !important; }  /* (a possum holding on is carried: Jump and Boost make way) */
-@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-tk.bs-tk360 { left: 50%; transform: translateX(-50%); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   body.bstown .bs-fly-x.bs-tk { right: calc(max(18px, env(safe-area-inset-right)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); }
+  body.bstown .bs-fly-x.bs-tk.bs-tk360 { bottom: calc(134px + env(safe-area-inset-bottom)); }
   body.bstown .bs-fly-x.bs-pw { right: calc(max(18px, env(safe-area-inset-right)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); } }
 /* Arlo, come! / Arlo, home: by Arlo at 6 Beaudesert Road, and while he's with you (Ash, 16 November 2026) */
 /* (in the row of buttons at the top right, styled as the others there: Ash, 16 November 2026, "move go home arlo to sit nicely nxt to
@@ -9867,6 +9869,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyX" && !e.ctrlKey && !e.metaKey && !e.repeat && BS.town?.race?.useItem?.()) { e.preventDefault(); return; }  // the race's power-up
         if (e.code === "KeyX" && !e.ctrlKey && !e.metaKey && !e.repeat && BS.town?.car?.coo?.()) { e.preventDefault(); return; }  // the pigeon's Coo  // the pigeon's chick, come (or home)
         if (e.code === "KeyV" && !e.ctrlKey && !e.metaKey && BS.town?.car?.powerKey?.("V")) { e.preventDefault(); return; }  // a passenger's Jump or Spin
+        if (e.code === "KeyX" && !e.ctrlKey && !e.metaKey && !e.repeat && BS.town?.car?.powerKey?.("X")) { e.preventDefault(); return; }  // and their 360
         if (e.code === "KeyB" && !e.ctrlKey && !e.metaKey && !e.repeat) BS.town?.car?.powerKey?.("B");  // a passenger's Boost: held, like Boost (so on into the held keys)  // a passenger's Power up and Jump or Spin
         if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && BS.town?.car?.grip?.()) { e.preventDefault(); return; }  // the possum's Grip
         if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: $("bsTownFlood").hidden && $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
@@ -43656,7 +43659,10 @@ const handle = async (m, post) => {
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
-      return { id, name: q.name || exSay("A player", "A visitor"), k: q.b.k, high: q.b.k === "none", x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
+      // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
+      // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
+      // 2026: "I couldn't get into his car", "When grippy was on on the possum, it wouldn't stick to his car". kind: the whole of it)
+      return { id, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, high: q.b.k === "none", x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
@@ -44069,7 +44075,7 @@ const handle = async (m, post) => {
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
         const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
-        const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
+        const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
         const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(raw, id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
         const [sr, gr] = room.makeAction("ride"); sendRide = sr; gr((raw, id) => { const q = peers.get(id), on = Array.isArray(raw) ? raw[0] : raw, at = Array.isArray(raw) && raw.slice(1, 4).every(Number.isFinite) ? { along: raw[1], side: raw[2], dh: raw[3] } : null;
@@ -44152,7 +44158,7 @@ const handle = async (m, post) => {
         if (now - q.b.t > 12000) { drop(id); continue; }  // not heard from: gone
         { const quiet = !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
         const kind = q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
-        if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, q.shown || q.a || q.b); if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z); } catch {}
+        if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, q.shown || q.a || q.b); if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc); } catch {}
           try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.kind = kind; if (SHAPES[base]) q.parts = m.addParts(SHAPES[base](q.colour, lc).map(part => ({ ...part, matrix: NONE.slice() }))); q.a = q.b; }
         if (!q.parts) { q.el.hidden = true; continue; }
         // a fifth of a second behind, gliding from where they were shown to the newest word of them
@@ -44209,7 +44215,7 @@ const handle = async (m, post) => {
     // a passenger's boost, held like the driver's own, with its own settings (Ash, 16 November 2026: "I want the boost from the passenger
     // to work like the cars normal boost just different settings"; "Jump cd to 10 from 15")
     teamBoostSecs: [3, "Passenger boost lasts", "seconds", 1, 60], teamBoostBack: [8, "Passenger boost refills in", "seconds", 1, 120], teamBoostShare: [100, "Passenger boost is this much of a boost", "%", 0, 200],  /* (was 50: Ash, 18 November 2026, "Increase the boost that another player gives the driver") */
-    teamBoostExtra: [6, "Passenger boost adds on top", "km/h", 0, 50], trickBack: [10, "Passenger jump or spin comes back in", "seconds", 2, 120],
+    teamBoostExtra: [6, "Passenger boost adds on top", "km/h", 0, 50], trickBack: [5, "Passenger jump, spin or 360 comes back in", "seconds", 2, 120],
     // the possum (Ash, 15 November 2026: "Add into settings the ability to customise the possum. Slow it down by 25% but add back
     // boost"): 71 km/h is a quarter under the 95 it was
     possumTop: [71, "Possum top speed", "km/h", 10, 300], possumBoost: [60, "Possum boost adds", "%", 0, 400], possumJump: [11.1, "Possum jump", "m/s upwards", 2, 40], possumClimb: [12, "Possum climbing speed", "m/s", 2, 60], volume: [100, "Engine volume", "%", 0, 300] };
@@ -50475,12 +50481,19 @@ const handle = async (m, post) => {
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
     // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
     // pigeon and the drone are one of a kind), never the one you're in
-    C.peerTook = (id, k, x, z) => { let obj = null;
+    C.peerTook = (id, k, x, z, lc) => { let obj = null;
+      // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
+      // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
+      // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
+      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && G !== car?.own);
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
+      if (obj.model) { if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000 && !(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) {
+          const h = at.h ?? obj.h, y = ground(at.x, at.z) + 0.05; try { if (m.driveCar?.(obj.model[0], obj.model[1], at.x, y, at.z, h, 0, 0)) T.invStatic?.park?.(obj.model, at.x, at.z, h, y, 0, 0); } catch {} }
+        return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
         if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
         else if (planes.includes(obj)) { obj.air = false; obj.v = 0; const [y, p, r] = lie(obj, 2, 1.2); obj.y = y; obj.p = p; obj.r = r; }
@@ -51987,7 +52000,7 @@ const handle = async (m, post) => {
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome) { const G = car.own; car = null; ownHome(G); }
       if (plane) plane.ap = null; veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
-      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
+      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
     // back in it, the view where it was, when Explore mode goes off (Ash, 17 November 2026: "If I'm in a helicopter and I go to explore
     // mode, when I end explore mode go back in my helicopter")
@@ -53505,17 +53518,25 @@ const handle = async (m, post) => {
     // (now held like the driver's Boost, on a charge that runs down and fills again: Settings > Admin > Cars and planes, "Passenger boost")
     const pwBtn = document.createElement("button"); pwBtn.type = "button"; pwBtn.className = "bs-fly-x bs-pw"; pwBtn.dataset.key = "B"; pwBtn.hidden = true; pwBtn.textContent = "Boost them";
     const tkBtn = document.createElement("button"); tkBtn.type = "button"; tkBtn.className = "bs-fly-x bs-tk"; tkBtn.dataset.key = "V"; tkBtn.hidden = true; tkBtn.textContent = "Jump";
-    let pwCharge = 1, pwSpent = false, pwHeld = false, pwOn = false, pwSend = 0, tkWait = 0, pwLook = 0;
+    // and a 360 for the car you're holding on to or riding in (Ash, 3 December 2026: "When I'm gripped onto someone's car I want to be able
+    // to make them jump or do a 360 spin that both players can see. Cd 5 secs on both"): Jump (V) hops it up, 360 (X) spins it right round
+    // on a little hop; each comes back in 5 seconds (Settings > Cars and planes). Everyone sees it: it's their car doing it
+    const spBtn = document.createElement("button"); spBtn.type = "button"; spBtn.className = "bs-fly-x bs-tk bs-tk360"; spBtn.dataset.key = "X"; spBtn.hidden = true; spBtn.textContent = "360";
+    let pwCharge = 1, pwSpent = false, pwHeld = false, pwOn = false, pwSend = 0, tkWait = 0, spWait = 0, pwLook = 0;
     const powerTo = () => veh === "ride" && ride?.id ? { id: ride.id, k: ride.k, possum: false } : veh === "possum" && pos?.cling ? { id: pos.cling.id, k: (T.peers?.list?.() || []).find(v => v.id === pos.cling.id)?.k, possum: true, gold: !!pos.gold } : null;
     const boostPressed = () => pwHeld || F.keys.has("KeyB");
     C.passengerBoostHeld = () => boostPressed() && !!powerTo();
     const usePower = () => { const to = powerTo(); if (!to) return false; if (pwSpent) toast("Still charging.", 900); return true; };
     const useTrick = () => { const to = powerTo(); if (!to) return false; if (tkWait > 0) return true; const air = /plane|heli/.test(to.k || ""), boss = !!(rexRole && rex?.live && veh === "ride");
-      if (T.peers?.power?.(to.id, 2, to.possum && !air, to.gold)) { tkWait = boss ? 10 : R.trickBack; snd.boing(); if (boss) rexSay("BARREL ROLL!", 1100); else toast(air ? "Spin!" : to.possum ? "Jump and roll!" : "Jump!", 1200); } return true; };
+      if (T.peers?.power?.(to.id, 2, false, to.gold)) { tkWait = boss ? 10 : R.trickBack; snd.boing(); if (boss) rexSay("BARREL ROLL!", 1100); else toast(air ? "Spin!" : "Jump!", 1200); } return true; };
+    const useSpin = () => { const to = powerTo(); if (!to || /plane|heli/.test(to.k || "") || (rexRole && rex?.live)) return false; if (spWait > 0) return true;
+      if (T.peers?.power?.(to.id, 3, true, to.gold)) { spWait = R.trickBack; snd.whoosh(); toast("360!", 1200); } return true; };
     pwBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); pwHeld = true; usePower(); }, { passive: BS_PASSIVE });
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) pwBtn.addEventListener(ev, () => { pwHeld = false; }, { passive: BS_PASSIVE }); tkBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); useTrick(); }, { passive: BS_PASSIVE });
-    $("bsFly")?.append(pwBtn, tkBtn); C.powerKey = k => (k === "B" ? usePower : useTrick)();
-    const powersTick = dt => { const to = powerTo(); tkWait = Math.max(0, tkWait - dt);
+    spBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); useSpin(); }, { passive: BS_PASSIVE });
+    $("bsFly")?.append(pwBtn, tkBtn, spBtn); C.powerKey = k => (k === "B" ? usePower : k === "X" ? useSpin : useTrick)();
+    const powersTick = dt => { const to = powerTo(); tkWait = Math.max(0, tkWait - dt); spWait = Math.max(0, spWait - dt);
+      { const sp = !!to && !/plane|heli/.test(to.k || "") && !(rexRole && rex?.live); if (spBtn.hidden === sp) spBtn.hidden = !sp; }
       const on = !!to && boostPressed() && pwCharge > 0 && !pwSpent;
       if (on) { pwCharge = Math.max(0, pwCharge - dt / R.teamBoostSecs); if (!pwCharge) pwSpent = true; if (!pwOn) { snd.whoosh(); pwSend = 0; } if ((pwSend -= dt) <= 0) { pwSend = 0.25; T.peers?.power?.(to.id, 1, false, to.gold); } }
       else { pwCharge = Math.min(1, pwCharge + dt / R.teamBoostBack); if (pwCharge >= 0.2) pwSpent = false; if (!to) pwHeld = false; }
@@ -53523,7 +53544,8 @@ const handle = async (m, post) => {
       document.body.classList.toggle("bspowers", !!to); if (pwBtn.hidden === !!to) { pwBtn.hidden = tkBtn.hidden = !to; }
       if (!to || (pwLook -= dt) > 0) return; pwLook = 0.1;
       pwBtn.style.setProperty("--charge", Math.round(pwCharge * 100) + "%"); pwBtn.classList.toggle("ready", !pwSpent);
-      const air = /plane|heli/.test(to.k || ""), name = rexRole && rex?.live && veh === "ride" ? "Roll" : air ? "Spin" : to.possum ? "Jump 360" : "Jump", tx = tkWait > 0 ? `${name} ${Math.ceil(tkWait)}` : name; if (tkBtn.textContent !== tx) tkBtn.textContent = tx; tkBtn.classList.toggle("ready", tkWait <= 0); };
+      const air = /plane|heli/.test(to.k || ""), name = rexRole && rex?.live && veh === "ride" ? "Roll" : air ? "Spin" : "Jump", tx = tkWait > 0 ? `${name} ${Math.ceil(tkWait)}` : name; if (tkBtn.textContent !== tx) tkBtn.textContent = tx; tkBtn.classList.toggle("ready", tkWait <= 0);
+      if (!spBtn.hidden) { const sx = spWait > 0 ? `360 ${Math.ceil(spWait)}` : "360"; if (spBtn.textContent !== sx) spBtn.textContent = sx; spBtn.classList.toggle("ready", spWait <= 0); } };
     const gripBtn = document.createElement("button"); gripBtn.type = "button"; gripBtn.className = "bs-fly-x bs-grip"; gripBtn.textContent = grippy ? "Grippy: on" : "Grippy: off"; gripBtn.dataset.key = "Q"; gripBtn.hidden = true;
     gripBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (veh === "possum") gripAsk = true; else if (veh === "pigeon" || veh === "drone") nestAsk = true; }, { passive: BS_PASSIVE }); $("bsFly")?.append(gripBtn);
     // the pigeon's Coo (X): everyone near hears it
@@ -53542,6 +53564,9 @@ const handle = async (m, post) => {
     C.power = (kind, spin, from, gold) => { const now = performance.now(), V2 = veh === "car" ? car : veh === "plane" ? plane : null; if (!V2) return false;
       // (in the T-rex fight, from your passenger: a roll. Nothing hurts you for 2 s; in a helicopter, a dash to the side as well. Ash, 27
       // November 2026: "If riding I want to be able to shoot, roll (like heli) or boost my teammate")
+      if (kind === 3 && rex && rex.live && rexRole) kind = 2;  // (in the fight a 360 is the roll too)
+      if (kind === 3) { if (veh === "car" && !car.trick && !car.flip) { car.trick = { t: 0, spin: true, gold, len: gold ? 2 : 1.3, high: gold ? 2.6 : 1.4 }; snd.boing(); snd.whoosh(); if (gold) gBurst(car, 4, 8, 0.2); toast(`${from} spun you right round!`, 1600); return true; }
+        kind = 2; spin = true; }  // (a plane or helicopter: its roll, as for Spin)
       if (kind === 2 && rex && rex.live && rexRole) { rollAt = rexMs(); if (veh === "plane" && plane.heli && plane.air) { plane.rollFx = { at: rexMs() + 100, side: Math.random() < 0.5 ? -1 : 1, sm: 0 }; snd.whoosh(); }
         else if (veh === "car" && !car.trick && !car.flip) { car.trick = { t: 0, spin: true, len: 1.4, high: 3.5 }; snd.boing(); snd.whoosh(); } rexSay(`${String(from || "YOUR PASSENGER").toUpperCase().slice(0, 16)}: BARREL ROLL!`, 1300); return true; }
       if (kind === 1 && rex && rex.live && rexRole) { if (!(V2.teamTil > now - 600)) { snd.whoosh(); rexSay(`⚡ ${String(from || "YOUR PASSENGER").toUpperCase().slice(0, 16)} IS BOOSTING YOU!`, 1300); } V2.teamTil = now + 450; V2.teamK = gold ? 2 : 1; return true; }
@@ -53614,7 +53639,7 @@ const handle = async (m, post) => {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { clearInterval(tidyT); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { clearInterval(tidyT); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); } catch {} };
     return C;
   }
