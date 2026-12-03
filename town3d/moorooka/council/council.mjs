@@ -19,9 +19,10 @@ const LAYERS = [
   { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area", files: ["overlays"] },
   { id: "storm", name: "Stormwater", colour: "#22b563", what: "Pipes, culverts, open drains, gullies, manholes and outlets", files: ["storm"] },
   // water and sewer: Urban Utilities' GIS open data (Ash, 2 December 2026: "Add sewer pipes to moorooka", "Water and gas to moorooka"; there
-  // are no published gas mains). Ash's only, like Logan's Services, while Urban Utilities' terms of use are a placeholder
-  { id: "sewer", name: "Sewer", colour: "#d64545", what: "Urban Utilities: sewer mains (rising mains pink), manholes, pump stations and house connections", files: ["uu"], ash: true },
-  { id: "water", name: "Water", colour: "#2f7fd8", what: "Urban Utilities: water mains, hydrants, valves, house connections and reservoirs", files: ["uu"], ash: true },
+  // are no published gas mains). For everyone since 3 December 2026 (Ash: "Water and sewer ... add to all"); Ash's only before that,
+  // while Urban Utilities' terms of use are a placeholder. (`ash: true` on a layer still makes it Ash's only.)
+  { id: "sewer", name: "Sewer", colour: "#d64545", what: "Urban Utilities: sewer mains (rising mains pink), manholes, pump stations and house connections", files: ["uu"] },
+  { id: "water", name: "Water", colour: "#2f7fd8", what: "Urban Utilities: water mains, hydrants, valves, house connections and reservoirs", files: ["uu"] },
   { id: "lots", name: "Lots", colour: "#ffd84a", what: "Property boundaries (orange: easements), with address, lot and plan", files: ["lots"] },
   { id: "zone", name: "Zoning", colour: "#ee8a8a", what: "City Plan 2014 zones", files: ["zones"] },
   { id: "char", name: "Heritage and character", colour: "#a0522d", what: "Heritage places, pre-1911 buildings, and the character overlays", files: ["overlays"] },

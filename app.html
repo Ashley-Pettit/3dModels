@@ -46021,7 +46021,12 @@ const handle = async (m, post) => {
     // Explore's frame rests, and the model (which has no pause of its own) is hidden and left looking at the sky, where it has next to
     // nothing to draw: the camera and the page's own drawing are plenty for a phone. Its 3D button sends "close", which takes the frame
     // away, camera and all; Explore's next frame puts the view back. No touch or pointer listener is added: only the frame's message.
+    // The page has no start page now (Ash, 3 December 2026), so an iPhone's motion is asked for here, in the menu tap (it only asks
+    // inside a tap); the page, the same site, then has it. Anywhere without the question it opens straight away.
     const ar = href => { if (BS.arShut) return; open(false);
+      const asks = [window.DeviceOrientationEvent, window.DeviceMotionEvent].filter(C => typeof C?.requestPermission === "function").map(C => { try { return C.requestPermission().catch(() => "denied"); } catch { return "denied"; } });
+      if (asks.length) Promise.all(asks).then(() => arOpen(href)); else arOpen(href); };
+    const arOpen = href => { if (BS.arShut) return;
       const wrap = document.createElement("div"), f = document.createElement("iframe"); wrap.className = "bs-ar";
       f.src = href; f.title = "See the pipes"; f.allow = "camera; geolocation; accelerometer; gyroscope; magnetometer; web-share; clipboard-write; fullscreen";
       wrap.appendChild(f); document.body.appendChild(wrap); BS.arOpen = true;
