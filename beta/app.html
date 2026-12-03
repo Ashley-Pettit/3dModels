@@ -11090,7 +11090,17 @@ const handle = async (m, post) => {
         await changeQuality("low", initialLoadMs);
       }
     };
-    T.pair = { initialPreset, presets, get cur() { return cur; }, get next() { return next; },
+    // Smoother graphics, from Settings (Moorooka and Logan; Inverloch has its own Graphics): the light model (no shadows, fewer trees, the
+    // screen's own resolution) now and from now on, or back to this device's best. (Ash, 3 December 2026: "Moorooka is a tiny bit laggy,
+    // anything we can do about that?") And a watch for a device the sharp model is too much for: a 2 s look at how smoothly it runs every
+    // 30 s; slow twice running (under 35 frames a second), it says so once, and the next visit starts light
+    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low" }); return changeQuality(q, 0); };
+    if (!graphics) (async () => { let low = 0, told = false;
+      for (;;) { await new Promise(ok => setTimeout(ok, 30000)); if (!currentTown()) return;
+        if (document.hidden || !T.on || activeQuality === "low" || pendingQuality || seen.slow) { low = 0; continue; }
+        const f = await fps(2000); if (!currentTown()) return; low = f && f < 35 ? low + 1 : 0;
+        if (low >= 2 && !told) { told = true; save({ slow: true }); toast("This device is finding the sharp model hard going. Settings > Smoother graphics makes it run better (and the next visit starts that way).", 6000, true); } } })().catch(() => {});
+    T.pair = { initialPreset, presets, setQuality, best, get cur() { return cur; }, get next() { return next; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0);
@@ -43724,7 +43734,11 @@ const handle = async (m, post) => {
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
         if (A.news.length) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `New to check (${A.news.length})`)); for (const q of A.news) { const b = btn(q, "bs-me-newi"); b.append(el("small", "", q.what)); d.append(b); } sec.append(d); }
         return sec; };
-      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, rv, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      // smoother graphics (not Inverloch, which has its own Graphics)
+      const sg = place !== "inv" && T.pair?.setQuality && T.pair.best !== "low" ? el("button", "bs-me-show bs-me-smooth") : null;
+      if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
+        sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
+      meBox.append(head, patchNotes(), ...(sg ? [sg] : []), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, rv, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
