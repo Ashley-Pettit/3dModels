@@ -54988,7 +54988,7 @@ const handle = async (m, post) => {
       const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
-    if (!newBuild || L.on || openSheet || (BS.fly && !townQuiet())) return;
+    if (!newBuild || L.on || (openSheet && !BS.fly) || (BS.fly && !townQuiet())) return;  // (a town is in the weather's sheet)
     // Once per new version (so a stale copy somewhere can't loop), with the build in the address so it's fetched fresh.
     let tried = ""; try { tried = sessionStorage.getItem(KEY_PREFIX + "an.reloadFor") || ""; } catch {}
     if (tried === newBuild) return;
