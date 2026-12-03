@@ -6653,6 +6653,9 @@ const handle = async (m, post) => {
   // stick springs back to the middle. touch-action: none does the job preventDefault did (Ash, 21 November 2026: "Joystick broken.
   // You've done this before", when walking with both sticks; #130, brought in 27 November 2026: "Remember you did a pr for this that we never merged")
   const BS_PASSIVE = matchMedia("(pointer: coarse)").matches;
+  // Simple controls unless you've picked WASD (Ash, 3 December 2026: "Make the simple controls default"). Kept under a new name, so the
+  // WASD everyone was given before it (an3d-style) doesn't count as a choice
+  const bsSimpleCtl = () => { try { return localStorage.getItem("an3d-ctl") !== "std"; } catch { return true; } };
   // the town that's open, for the Lighter Moorooka code at the end of the page, which is outside this scope: it asked for BS itself and threw
   // "BS is not defined" four times a second, so it never ran (Ash, 27 November 2026, passing on what was seen while filming)
   window.anTownNow = () => BS.town;
@@ -9871,6 +9874,8 @@ const handle = async (m, post) => {
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
         F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
         if (e.ctrlKey || e.metaKey || e.altKey) return;
+        // + and - zoom, on foot and in Free view (F.zoom). With Ctrl they're the browser's own zoom, as ever
+        if (BS.town?.on && /^(Equal|NumpadAdd|Minus|NumpadSubtract)$/.test(e.code)) { F.zoom?.(/^(Equal|NumpadAdd)$/.test(e.code) ? 1 : -1); e.preventDefault(); return; }
         // the simple driving keys, in a car (Ash, 22 November 2026): G is Drive for me (and Stop), < and > ask for the next left and right
         if ((e.code === "KeyG" || e.code === "Comma" || e.code === "Period") && BS.town?.on && BS.town.car?.in) { const Cc = BS.town.car; if (e.repeat || (e.code === "KeyG" ? Cc.autoGo?.() : Cc.autoTurn?.(e.code === "Comma" ? 1 : -1))) { e.preventDefault(); return; } }
         // in a town, ? hides every button for a clean view (camera mode), and ? brings them back (Ash, 15 November 2026: "? Doesn't
@@ -10023,13 +10028,30 @@ const handle = async (m, post) => {
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
     F.on.heldDown = e => F.held.add(e.code); F.on.heldUp = e => F.held.delete(e.code);
-    F.on.wheel = e => { const T = BS.town; if (!desk || !T?.on || !T.walk || e.ctrlKey) return; e.preventDefault(); F.wheelN++;
+    F.on.wheel = e => { const T = BS.town; if (!desk || !T?.on || !T.walk) return; e.preventDefault();
+      // Ctrl and the wheel zooms (F.zoom), a step for each notch (a trackpad's pinch, which comes as lots of small ones, adds up to a step)
+      if (e.ctrlKey) { F.zoomAcc = (F.zoomAcc || 0) + e.deltaY * (e.deltaMode === 1 ? 33 : 1); if (Math.abs(F.zoomAcc) >= 60) { F.zoom(F.zoomAcc < 0 ? 1 : -1); F.zoomAcc = 0; } return; }
+      F.wheelN++;
       const code = e.deltaY < 0 ? "KeyW" : "KeyS", other = code === "KeyW" ? "KeyS" : "KeyW";
       if (!F.held.has(other)) F.keys.delete(other); F.keys.add(code); clearTimeout(F.wheelT);
-      // with simple (or mixed) controls the wheel sprints you along, as the lime cordial's sprint does (Ash, 23 November 2026: "On pc with
-      // simple controls if I use the scroll wheel I want it to auto sprint to move faster as if I was using shift")
-      F.wheelRun = !!(F.simple || F.mix);
-      F.wheelT = setTimeout(() => { if (!F.held.has(code)) F.keys.delete(code); F.wheelRun = false; }, 300); };
+      // one notch is a little step, and the more you scroll the further and faster you go, up to running flat out (Ash, 3 December 2026:
+      // "With the scroll wheel make it such a one click scroll steps just a little bit, and scrolling a lot moves full speed"). How much
+      // you've scrolled lately (about 100 a notch) fades over 0.4 s; turning the wheel the other way starts again
+      // (the run was every notch before: Ash, 23 November 2026, "On pc with simple controls if I use the scroll wheel I want it to auto
+      // sprint to move faster as if I was using shift")
+      const now = performance.now(), d = Math.min(300, Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1));
+      if (code !== F.wheelDir) F.wheelAmt = 0; F.wheelDir = code;
+      F.wheelAmt = (F.wheelAmt || 0) * Math.exp(-(now - (F.wheelAt || 0)) / 400) + d; F.wheelAt = now;
+      const lots = F.wheelAmt > 330; F.wheelRun = lots;
+      F.wheelT = setTimeout(() => { if (!F.held.has(code)) F.keys.delete(code); F.wheelRun = false; }, lots ? 340 : F.wheelAmt > 170 ? 200 : 60); };
+    // zooming (Ash, 3 December 2026: "If the user holds crnt and uses scroll wheel, zoom in or out", and "Allow the player to zoom in or
+    // out with plus or minus on both explore or the other one"): Ctrl and the wheel, or + and -. In Free view the view comes in towards
+    // the ground or goes out, as the wheel does there; on foot, zooming out takes the view back behind you, a step at a time, so you see
+    // yourself and the street round you, and zooming in brings it back to your own eyes. Not in anything you drive or fly
+    F.camOut = 0; const CAM_OUT = [0, 3, 5, 8, 12, 18];
+    F.zoom = dir => { const T = BS.town; if (!T?.on || T.tween) return; if (!T.walk) { T.zoomBy?.(dir > 0 ? 0.8 : 1.25); return; } if (T.car?.in || F.drive) return;
+      let i = CAM_OUT.findIndex(v => v >= F.camOut - 0.01); if (i < 0) i = CAM_OUT.length - 1;
+      F.camOut = CAM_OUT[bsClamp(i + (dir > 0 ? -1 : 1), 0, CAM_OUT.length - 1)]; };
     // the mouse looks around on a computer (Ash, 15 November 2026: "On pc make the game feel more natural when walking. Mouse able to
     // control viewpoint"): walking or driving in a town, a click on the view hands the mouse to the view; Esc gives it back, and
     // M, P and L still open Settings, Share and Flood. Not with a map-editing tool in hand, and never on a phone
@@ -10085,7 +10107,7 @@ const handle = async (m, post) => {
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
           const needFs = fsOk && !fsEl();
-          if (!needName && !needTut && !needFs) { F.waitPlay = false; BS.mapStyle?.(ls("an3d-style") === "gmaps", true); return; }  // nothing to ask: straight in, in your style
+          if (!needName && !needTut && !needFs) { F.waitPlay = false; BS.mapStyle?.(bsSimpleCtl(), true); return; }  // nothing to ask: straight in, in your style
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
@@ -10095,7 +10117,7 @@ const handle = async (m, post) => {
           // asking me for my name. On desktop combine name with the other initial stuff")
           let inp = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
             inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp); }
-          let gm = false; const seg = el("div", "bs-wel-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Controls style");
+          let gm = bsSimpleCtl(); const seg = el("div", "bs-wel-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Controls style");
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
@@ -16055,6 +16077,7 @@ const handle = async (m, post) => {
           if (F.home?.veh && T.car?.held?.()) { F.home = null; setMode(true, null); T.car.unhold(); return; }  // (back in what you were in, as you left it)
           const H = F.home; F.home = null; const w = H ? { x: H.x, y: ground(H.x, H.z) + F.eye, z: H.z, yaw: H.yaw, pitch: H.pitch } : T.atStart?.() ? T.firstWalk() : null;
           setMode(true, w || walkFromHere()); };
+        T.toMode = toMode;  // (Settings' tutorial, and the GPS: back to Explore from Free view)
         if (inv && m.addParts) invWonthaggiRoad7173(T, m, BS.B.THREE);
         // a race's grid (townRace): out of anything, on your feet beside your place (out of Explore mode), then into a standard car on it
         T.toStart = (x, z, h) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true);
@@ -16072,13 +16095,13 @@ const handle = async (m, post) => {
         // (a phone is always Simple, which keeps the quick tap to walk there: Ash, 25 November 2026, "On mobile remove gamer and simple control
         // toggle. On mobile just use simple so it keeps the quick tap auto move". Its sticks stay as they are)
         if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
-        BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true; try { localStorage.setItem("an3d-style", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on);
+        BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true; try { localStorage.setItem("an3d-ctl", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on);
           // (Simple no longer goes up to Free view by itself: Ash, 25 November 2026, "Google map style controls don't go to free view
           // automatically". It drops the mouse look: Simple has no lock or unlock)
           if (on && document.pointerLockElement) { try { document.exitPointerLock?.(); } catch {} }
           if (!T.on || BS.town !== T) return; if (!on && !T.walk && !start) toMode(true); };
         if (inv && m.addParts) invTheCove9(T, m, BS.B.THREE);
-        try { document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || localStorage.getItem("an3d-style") === "gmaps"); } catch {}
+        document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || bsSimpleCtl());
 
         if (inv && m.addParts) invHoneyeaterCircuit4(T, m, BS.B.THREE);
         // ---- flying: drag the view to move, pinch (or scroll) to zoom, two fingers (or right-drag) to turn ----
@@ -16105,6 +16128,7 @@ const handle = async (m, post) => {
           const stuck = F.pos.distanceTo(was) < 0.3 && look3()[1] < -0.15 && F.pos.y - ground() < 6;
           if (!T.walk && !F.home && !T.tween && scale < 1 && stuck) { const now = performance.now(); if (now - squeezeAt > 700) squeeze = 1; squeezeAt = now;
             squeeze *= scale; if (squeeze < 0.5) { squeeze = 1; toMode(true); } } else if (scale >= 1 || !stuck) squeeze = 1; };
+        T.zoomBy = scale => { T.tween = null; zoomTurn(scale, 0); };  // (+ and -, and Ctrl and the wheel: F.zoom)
         if (inv && m.addParts) invNesciCourt9WestOutbuilding(T, m, BS.B.THREE);
         // Google Maps controls on a computer (Ash, 22 November 2026): in the map view a click (not a drag) on a car gets you into it, seen
         // from behind, and the mouse turns to a hand over one. A click anywhere else while your car waits for you sends it driving there.
@@ -43046,7 +43070,7 @@ const handle = async (m, post) => {
     let lc = "", lc0 = null, showUntil = 0, showFrom = 0, showYaw = 0;
     // new clothes or a new hairdo: 7 seconds in third person with the view going round you, to show it off (Ash, 18 November 2026: "When
     // I buy new clothes go 3rd person and spin the camera around me for 7 seconds and show new outfit!")
-    P.third = () => ((townRole() === "builder" || (lc && townLookOf(lc).giant)) || performance.now() < showUntil) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
+    P.third = () => ((townRole() === "builder" || (lc && townLookOf(lc).giant)) || performance.now() < showUntil || F.camOut > 0.05) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
     P.frame = () => { const t0 = performance.now(); if (t0 - perkAt > 500) { perkAt = t0; chef = !!townPerks().chef; lc = townLookCode(); const lk = JSON.stringify(townPerks().look || {}); if (lc0 !== null && lk !== lc0) { showFrom = t0; showUntil = t0 + 7000; showYaw = F.yaw; } lc0 = lk; }
       if (!P.third()) { if (shown) { for (let i = 0; i < 3; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
       const role = townRole() === "builder" ? "builder" : chef ? "chef" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
@@ -43061,11 +43085,11 @@ const handle = async (m, post) => {
       parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R.makeRotationZ(em.armL)).multiply(new THREE.Matrix4().makeRotationX(-a - em.fwdL)).elements); shown = true;
       if (now < showUntil && townRole() !== "builder") { const k = (now - showFrom) / 7000, ang = showYaw + k * Math.PI * 4, r0 = 3.4 * big, ccx = x - Math.sin(ang) * r0, ccz = z - Math.cos(ang) * r0;  // (the show: round you twice, from in front: "Make the hair thing spin faster", Ash, 18 November 2026)
         const cy0 = y + 1.7 * big; m.setCamera(ccx, Math.max(cy0, ground(ccx, ccz) + 1), ccz, Math.atan2(-(x - ccx), -(z - ccz)), -0.16); return; }
-      const fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw); let d = 4.8 * big;
+      const out = F.camOut > 0.05 ? F.camOut : 4.8, fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw); let d = out * big;  // (zoomed out: F.zoom)
       if (m.solidAt) for (; d > 1.2; d -= 0.4) if (!m.solidAt(x - fx * d, z - fz * d) && !T.solid?.(x - fx * d, z - fz * d)) break;
       dist += (d - dist) * Math.min(1, dt * 6 || 1);
       // a little over head height (higher if Up has raised your eyes), so you show in the middle of the screen, clear of the buttons
-      const cx = x - fx * dist, cz = z - fz * dist; m.setCamera(cx, Math.max(y + Math.max(2.4 * big, (F.pos.y - y) * 0.8), ground(cx, cz) + 1.3), cz, F.yaw, F.pitch - 0.1); };
+      const cx = x - fx * dist, cz = z - fz * dist; m.setCamera(cx, Math.max(y + Math.max(2.4 * big + Math.max(0, dist - 5) * 0.3, (F.pos.y - y) * 0.8), ground(cx, cz) + 1.3), cz, F.yaw, F.pitch - 0.1 - Math.max(0, dist - 5) * 0.012); };
     P.dispose = () => { try { parts?.remove(); } catch {} parts = null; };
     return P;
   }
@@ -43832,7 +43856,7 @@ const handle = async (m, post) => {
       // now (Ash, 24 November 2026: "Make play as explorer - relabel standard. This should be the default"), and the welcome card starts on it
       const st = el("div", "bs-me-sec");
       if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
-        const gmNow = (() => { try { return localStorage.getItem("an3d-style") === "gmaps"; } catch { return false; } })();
+        const gmNow = bsSimpleCtl();
         for (const [v, label] of [[false, "WASD"], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
           bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : "WASD controls: walk with the W, A, S and D keys.", 2800); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr);
@@ -46266,7 +46290,9 @@ const handle = async (m, post) => {
     boxEl.innerHTML = `<form><input type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="Address or place, e.g. 12 Mayfield Road" aria-label="Address or place to go to"><button type="button" class="x">Cancel</button></form><div class="how" role="radiogroup" aria-label="How to get there"><button type="button" role="radio" data-how="you">You drive</button><button type="button" role="radio" data-how="auto">Autodrive</button></div><ul role="listbox"></ul><p hidden></p>`;
     const inp = boxEl.querySelector("input"), ul = boxEl.querySelector("ul"), note = boxEl.querySelector("p");
     // You drive (the line shows the way) or Autodrive (the car takes you there, like a hoon): remembered for next time
-    const HOW_KEY = "an3d-gps-how"; let how = "you"; try { if (localStorage.getItem(HOW_KEY) === "auto") how = "auto"; } catch {}
+    // (Autodrive unless you pick You drive: Ash, 3 December 2026, "In gps make autodrive the default". A new name, so You drive, which was
+    // the default before, isn't taken for a choice)
+    const HOW_KEY = "an3d-gps-how2"; let how = "auto"; try { if (localStorage.getItem(HOW_KEY) === "you") how = "you"; } catch {}
     const howShow = () => { for (const b of boxEl.querySelectorAll("[data-how]")) b.setAttribute("aria-checked", String(b.dataset.how === how)); }; howShow();
     boxEl.querySelector(".how").onclick = e => { const b = e.target.closest("[data-how]"); if (!b) return; how = b.dataset.how; howShow(); try { localStorage.setItem(HOW_KEY, how); } catch {} inp.focus(); };
     const card = document.createElement("div"); card.className = "bs-gps"; card.hidden = true; card.setAttribute("role", "status");
@@ -46361,6 +46387,9 @@ const handle = async (m, post) => {
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
+        // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
+        // view and I use gps, automatically go back to explore")
+        if (!T.walk) T.toMode?.(true);
         // Autodrive: into the nearest car first (within 300 m) if you're on foot
         if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(F.pos.x, F.pos.z, 300);
           if (!c || !C.enterCar(c)) { lastPick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
@@ -47355,7 +47384,7 @@ const handle = async (m, post) => {
     P.frame = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt; const F = BS.fly; if (!F) return;
       const walking = !!T.walk && !T.car?.in, pose = T.car?.in ? T.car.pose?.() : null, me = pose || { k: walking ? "walk" : "fly", x: F.pos.x, z: F.pos.z }, up = F.pos.y - g(F.pos.x, F.pos.z);
       if (now - cordialAt > 1000) { cordialAt = now; const on = cordialLeft() > 0; if (F.cordial && !on && !cordialSaid) { cordialSaid = true; toast("Pandy's lime cordial has worn off. She'll top you up.", 3200); } F.cordial = on; }
-      sprint.hidden = !(touch && walking && F.cordial); jumpB.hidden = !(touch && walking && F.canJump);
+      sprint.hidden = !(touch && walking && F.cordial); jumpB.hidden = true;  // (no Jump button on a phone: Ash, 3 December 2026, "Remove the jump btn from mobile")
       // tipsy: you sway as you walk, and it wears off
       if (now > newsAt) { newsAt = now + 300000; newsRoll(); }
       nestFrame(now, dt, me, up, F);
@@ -50329,18 +50358,23 @@ const handle = async (m, post) => {
     const udBox = document.querySelector("#bsFly .bs-ud"); let powShown = null;  // (the plane's power, a bar beside Faster and Slower on a phone)
     const KEYS = { plane: [[["W", "S"], "Power up, power down (S backs up on the ground)"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["\u2193"], "Nose up, to climb"], [["\u2191"], "Nose down, to come down"], [["Shift"], "Boost"], [["Drag"], "Look around"], [["E"], "Get out, once you have landed"]],
       car: [[["W", "S"], "Go, and brake or reverse (\u2191 and \u2193 too)"], [["A", "D"], "Steer (\u2190 and \u2192 too)"], [["Mouse"], "Look around"]] };  // (Handbrake, Boost and Get out: buttons in the middle, with their keys)
-    KEYS.heli = [[["W", "S"], "Forward, back"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["\u2193"], "Up (Space too)"], [["\u2191"], "Down (C too)"], [["Drag"], "Look around"], [["E"], "Get out, once you have landed"]];
+    KEYS.heli = [[["W", "S"], "Forward, back"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["\u2191"], "Up (Space too)"], [["\u2193"], "Down (C too)"], [["Drag"], "Look around"], [["E"], "Get out, once you have landed"]];
     // on foot, on a computer: the buttons for getting in, Boost and getting out are not shown there, so the keys are listed instead
     // (Ash, 15 November 2026: "On computer hide emote and get in the car, instead show as controls")
     KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around (K locks the mouse for the menus, and unlocks it)"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Free view on or off (your player stays put)", "Free view on or off (you stay put)")], [["Enter"], "Chat"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
     // a few keys back, bottom left: only the ones without a button on the screen (Ash, 17 November 2026: "Add back here a few key
     // controls, don't include those that are already on the screen"); none for the possum
-    const KEYS_FEW = { walk: [[["W", "A", "S", "D"], "Walk"], [["Right click"], "Walk forwards"], [["Scroll"], "Forwards and back"], [["Shift"], "Run"], [["Space"], "Jump"], [["Mouse"], "Look around"]],
+    const KEYS_FEW = { walk: [[["W", "A", "S", "D"], "Walk"], [["Right click"], "Walk forwards"], [["Scroll"], "Forwards and back"], [["Shift"], "Run"], [["Space"], "Jump"], [["Mouse"], "Look around"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]],
       car: [[["W", "S"], "Go, brake or reverse (scroll too)"], [["A", "D"], "Steer"]],
       // (the plane's and the helicopter's in full, keys on one side and what they do on the other: Ash, 27 November 2026, "Polish up the
       // computer key layout. Show the keys bottom left when in helicopter or plane")
       plane: [[["W", "S"], "More power, less power (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["\u2193"], "Nose up: climb"], [["\u2191"], "Nose down: dive"], [["Mouse"], "Look around"]],
-      heli: [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["Space", "\u2193"], "Up"], [["C", "\u2191"], "Down"], [["Mouse"], "Look around"]] };
+      heli: [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["Space", "\u2191"], "Up"], [["C", "\u2193"], "Down"], [["Mouse"], "Look around"]],
+      // (and in Free view, the possum and the pigeon too, so there's always a list bottom left: Ash, 3 December 2026, "Keep the controls
+      // bottom left all the time on pc")
+      free: [[["Drag"], "Move over the town"], [["Right drag"], "Turn and tilt"], [["Scroll", "+", "-"], "Zoom in and out"], [["F"], "Back to Explore"]],
+      possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy on or off"], [["E"], "Get out"]],
+      pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     KEYS.bus = KEYS.car; KEYS.gold = [...KEYS.car.slice(0, 4), [["X"], "180: hop and spin round, still going"], ...KEYS.car.slice(4)];
     KEYS.possum = [[["W", "A", "S", "D"], "Run that way, from where you're looking (the arrows too)"], [["W"], "Into a street light or a wall: climb it"], [["S"], "Walk backwards (on a wall: let go)"], [["Space"], "Jump (off a wall too)"], [["Shift"], "Boost"], [["Q"], "Grippy on or off: holds on to cars, planes and tree tops (on or against a car you hold on; only Grippy off lets go)"], [["Drag"], "Look around"], [["E"], "Human again"]];
@@ -50352,12 +50386,13 @@ const handle = async (m, post) => {
     // (closed in one thing, it stays closed only in that kind of thing: closing it in the car or on foot no longer hides it in the plane and
     // the helicopter, where it opens until closed there. Ash, 27 November 2026, "Show the keys bottom left when in helicopter or plane")
     const keysH = $("bsKeysH"), keysGroup = k => /^(car|bus|gold)$/.test(k || "") ? "car" : k || "walk"; let keysKind = null;
-    const keysX = $("bsKeysX"), keysHid = () => { try { const g = keysGroup(keysKind), own = localStorage.getItem("an-keyshide-" + g); if (own != null) return own === "1";
-      return g === "plane" || g === "heli" ? false : localStorage.getItem("an-keyshide") === "1"; } catch { return false; } };
-    const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone" };
+    // (open every time now, whatever was closed before: closing it only tucks it down to its Controls tab, bottom left, until you're in
+    // something else. Ash, 3 December 2026, "Keep the controls bottom left all the time on pc")
+    const keysShut = new Set(), keysX = $("bsKeysX"), keysHid = () => keysShut.has(keysGroup(keysKind));
+    const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Free view", possum: "The possum", pigeon: "The pigeon" };
     const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.textContent = "? hides the buttons"; keysX.textContent = off ? "Controls" : "\u00d7";
       keysX.setAttribute("aria-label", off ? "Show the controls" : "Hide the controls"); };
-    keysX.onclick = e => { e.stopPropagation(); const off = !keysBox.classList.contains("off"); try { localStorage.setItem("an-keyshide-" + keysGroup(keysKind), off ? "1" : "0"); } catch {} keysOff(off); keysX.blur(); };
+    keysX.onclick = e => { e.stopPropagation(); const off = !keysBox.classList.contains("off"); keysShut.clear(); if (off) keysShut.add(keysGroup(keysKind)); keysOff(off); keysX.blur(); };
     // the boss fight's keys on a computer: Gamer is Z and the mouse (looking round), Simple the mouse on the dinosaur. Gone once it's over
     // (bossNow: what they were last drawn for, so they're redrawn when that changes)
     let bossNow = ""; const bossKeys = () => { const k = C.bossKind?.() || "", simple = !!k && gmDesk(); bossNow = k + (simple ? "+" : ""); if (!k) return [];
@@ -50365,10 +50400,10 @@ const handle = async (m, post) => {
       const shot = k === "heli" ? "Fire rockets (hold)" : "Fire spuds (hold)";
       return [...(simple ? [[["Click the dino"], shot + (k === "heli" ? "" : ". You still drive")], [["Z"], shot]] : [[["Z", "Click"], shot]]),
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
-    const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch || kind === "possum" || kind === "pigeon";  // (no list for the possum: Ash, 16 November 2026, "I don't think any are needed")  // (on a phone it shows once there is something to say)
+    const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const RODMAP = (() => { if (!townIsRod()) return null; const L = rodLayout(), cx = kind === "walk" ? "walk" : /^(car|bus|gold)$/.test(kind) ? "car" : null; if (!cx) return null;
         const by = { W: "KeyW", A: "KeyA", S: "KeyS", D: "KeyD", Shift: "ShiftLeft", Space: "Space" }, m = {}; for (const [id, def] of ROD_ACTIONS[cx]) { const lab = Object.keys(by).find(k => by[k] === def); if (lab && L[cx]?.[id]) m[lab] = keyName(L[cx][id]); } return m; })();
-      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"]] : KEYS_FEW[kind] || []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : KEYS_FEW[kind] || []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
@@ -50397,7 +50432,7 @@ const handle = async (m, post) => {
       if (owns.includes(obj)) returns?.leave({own:obj}); redraw(obj); };
     const redraw = obj => { if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (obj === dr) showDrone(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
     C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net });  // (for checking the possum's footing in tests)
-    C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : null); }; if (T.walk) showKeys("walk");
+    C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : "free"); }; showKeys(T.walk ? "walk" : "free");
     C.keys = () => { if (!veh) return false; keysOff(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
     // ---- the boost's charge: a fine ring of 48 slanted ticks on the ground round the car, lit as far round as there is charge
     // left, running from red-orange (nearly out) through gold to pale (full), between two hairlines. It shows while the boost is
@@ -51870,7 +51905,7 @@ const handle = async (m, post) => {
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome) { const G = car.own; car = null; ownHome(G); }
-      veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : null); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
+      veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
       document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
     // back in it, the view where it was, when Explore mode goes off (Ash, 17 November 2026: "If I'm in a helicopter and I go to explore
@@ -52278,7 +52313,9 @@ const handle = async (m, post) => {
         // the nose: the down arrow lifts it and the up arrow lowers it, as pulling back and pushing on a plane's stick does
         // (Ash, 14 November 2026: "if i press down my plane shifts upwards and vica versa"). Space and C, and Climb and Dive, too.
         const pTouch = touch && !P.heli, ud = pTouch ? F.vert || 0 : 0;
-        let climb = bsClamp((has("ArrowDown", "Space") ? 1 : 0) - (has("ArrowUp", "KeyC") ? 1 : 0) + (pTouch ? 0 : F.vert), -1, 1);
+        // (the helicopter the other way round: the up arrow takes it up and the down arrow down. Ash, 3 December 2026, "For a helicopter on
+        // pc reverse the down and up")
+        let climb = bsClamp((has(P.heli ? "ArrowUp" : "ArrowDown", "Space") ? 1 : 0) - (has(P.heli ? "ArrowDown" : "ArrowUp", "KeyC") ? 1 : 0) + (pTouch ? 0 : F.vert), -1, 1);
         // (on a phone, the plane's left stick: up and down climb and dive in the air; on the ground, up is power and it lifts off once it's
         // fast. Ash, 23 November 2026: "Find another way to do up and down in a plane")
         // The two buttons are Faster and Slower (Ash, 24 November 2026: "I now have no real way to slow down on phone ... I now can't
