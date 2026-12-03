@@ -172,6 +172,15 @@ svg{flex:none}
 .hero h2{margin:10px 0 0;font-family:var(--display);font-size:clamp(44px,13vw,56px);line-height:.95;font-weight:680;letter-spacing:-.04em;font-variation-settings:"opsz" 96}
 .hero .lede{margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
 .hero-gap{display:none}
+/* bubbles in the sky: jobs and profiles, seen without scrolling */
+.bubbles{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;text-shadow:none}
+.bub{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px 8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background var(--t),transform var(--t)}
+.bub svg{width:16px;height:16px;flex:none}
+.bub:hover{background:rgba(255,255,255,.26)}
+.bub:active{transform:scale(.97)}
+.bub.hot{background:#fff;border-color:#fff;color:#0F6B44;box-shadow:0 6px 18px -6px rgba(4,8,30,.45)}
+.bub.hot:hover{background:#F1F7F3}
+.bub .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.28);font-size:12px;font-weight:700}
 .skyline{display:block;width:100%;height:150px;margin-top:6px}
 .skyline .far{fill:var(--far)}
 .skyline .back{fill:var(--back)}
@@ -325,15 +334,6 @@ svg{flex:none}
 .pitch b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .pitch .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.45;margin-top:2px}
 .pitch .go{flex:none;width:16px;height:16px;color:var(--ink-3)}
-.home-meet{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;border-radius:18px;padding:15px 16px;margin:20px 0 0;color:var(--accent-ink);background:var(--meet-grad);box-shadow:var(--sh-sm);transition:transform var(--t),filter var(--t)}
-.home-meet:hover{filter:brightness(1.05)}
-.home-meet:active{transform:scale(.99)}
-.home-meet .hm-i{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.2)}
-.home-meet .hm-i svg{width:22px;height:22px}
-.home-meet .hm-t{flex:1;min-width:0}
-.home-meet b{display:block;font-size:16px;font-weight:650;letter-spacing:-.012em}
-.home-meet .d{display:block;font-size:13.5px;line-height:1.4;margin-top:2px;opacity:.93}
-.home-meet .go{flex:none;width:18px;height:18px;opacity:.85}
 .starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .starters button{border:1px dashed var(--line-2);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;color:var(--ink-2)}
 .starters button:hover{border-style:solid;background:var(--surface)}
@@ -487,6 +487,7 @@ svg{flex:none}
   .hero-in{max-width:1000px}
   .hero h2{font-size:76px}
   .hero .lede{font-size:17.5px}
+  .bubbles{margin-top:22px}
   .hero-gap{display:block;height:156px}
   .skyline{height:210px;margin-top:0}
   .hero[data-sky=day] .orb{top:64px;right:12%;width:64px;height:64px}
@@ -550,6 +551,8 @@ svg{flex:none}
   .hero{padding-top:calc(var(--top-h) + env(safe-area-inset-top) + 10px)}
   .hero h2{font-size:40px;margin-top:6px}
   .hero .lede{margin-top:10px;font-size:15px}
+  .bubbles{margin-top:12px;gap:6px}
+  .bub{min-height:36px;padding:6px 13px 6px 10px;font-size:14px}
   .hero .lede span{display:none}
   .skyline{height:112px;margin-top:4px}
   .hero[data-sky=dawn] .orb,.hero[data-sky=dusk] .orb{width:66px;height:66px;bottom:30px}
@@ -574,10 +577,10 @@ svg{flex:none}
   <button class="side-item new" data-newchat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat</button>
   <div class="side-scroll">
     <div class="side-label">Explore Moorooka</div>
+    <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="meet" id="nav-meet"></button>
     <button class="side-item" data-page="local" id="nav-local"></button>
     <button class="side-item" data-page="community" id="nav-community"></button>
-    <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="todo" id="nav-todo"></button>
     <a class="side-item" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"></a>
     <button class="side-item" id="nav-install" hidden></button>
@@ -588,7 +591,7 @@ svg{flex:none}
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
     <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.3 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v3.5 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -613,6 +616,7 @@ svg{flex:none}
         <span class="when" id="when"></span>
         <h2 id="greet">G'day,<br>Moorooka.</h2>
         <p class="lede">Ask about what's on, where to eat or who to call. <span>Answers come from a live web search and link to their sources.</span></p>
+        <nav class="bubbles" id="acts" aria-label="Jobs and neighbours"></nav>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
       <svg class="skyline" id="skyline" viewBox="0 0 2400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -633,7 +637,6 @@ svg{flex:none}
         <p class="hint">AI can make mistakes. Emergency? Call 000.</p>
       </div>
       <div id="emptyMore">
-        <button class="home-meet" data-page="meet" id="homeMeet"></button>
         <div class="sugs" id="sugs"></div>
         <section class="discover">
           <div class="discover-h"><h3>Around Moorooka</h3><span id="discoverNote"></span></div>
@@ -977,11 +980,24 @@ function renderBento(){
     card(`data-page="local"`, "store", "shop", "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
     card(`data-page="todo"`, "tree", "nature", "Things to do", n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
     card(`data-page="community"`, "people", "civic", "Community", "Your councillor, local groups and where to get help", ""),
-    card(`data-page="meet"`, "hands", "music", "Meet locals", meetBlurb(), people && people.length ? String(people.length) : ""),
-    card(`data-page="jobs"`, "briefcase", "car", "Local jobs", "Get a hand with a job, or offer your skills nearby", ""),
     standalone ? card(`data-plan`, "spark", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
                : card(`data-install`, "install", "venue", "Get the app", "Put Moorooka AI on your home screen", "")
   ].join("");
+}
+function renderActs(){
+  const open = jobs ? jobs.filter(j => j.st === "open" && j.k === "want").length : 0;
+  const b = (act, cls, icon, label, extra="") => `<button class="bub${cls}" data-act="${act}">${ico(icon,2.1)}<span>${label}</span>${extra}</button>`;
+  $("#acts").innerHTML = [
+    b("post", " hot", "plus", "Post a job"),
+    b("find", "", "search", "Find a job", open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""),
+    b("offer", "", "wrench", "Offer your skills"),
+    mine ? b("profile", "", "person", "Your profile") : b("profile", "", "hands", "Create a profile")
+  ].join("");
+}
+function runAct(act){
+  if(act === "post" || act === "offer"){ showPage("jobs"); return openJobForm(act === "post" ? "want" : "offer"); }
+  if(act === "find"){ jobSeg = "want"; jobCat = "All"; showPage("jobs"); return renderJobs(); }
+  if(act === "profile"){ showPage("meet"); return openMeetForm(); }
 }
 function setEmpty(on){
   $("#main").classList.toggle("is-empty", on);
@@ -1399,9 +1415,10 @@ document.addEventListener("click", e=>{
   if(t){ e.preventDefault(); e.stopPropagation(); tick(t.dataset.tick); if(t.hasAttribute("data-closeafter")) closeSheet(); return; }
 }, true);
 document.addEventListener("click", e=>{
-  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload]");
+  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-act]");
   if(!el) return;
   if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")) return newChat();
+  if(el.dataset.act) return runAct(el.dataset.act);
   if(el.dataset.page) return showPage(el.dataset.page);
   if(el.dataset.chat) return openChat(el.dataset.chat);
   if(el.dataset.q) return ask(el.dataset.q);
@@ -1455,8 +1472,7 @@ function syncMeetCues(){
   if(b){ b.textContent = k || ""; b.hidden = !k; }
   $("#comMeet").innerHTML = `<span class="tile" style="--tl:#AD3866;--td:#F09AB9">${ico("hands",1.8)}</span>
     <span class="px"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.2,"go")}`;
-  $("#homeMeet").innerHTML = `<span class="hm-i">${ico("hands",1.8)}</span>
-    <span class="hm-t"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.4,"go")}`;
+  renderActs();
 }
 let people = null, meetMsg = "", meetOff = false, meetBusy = false, meetTag = "All", meetSub = "All";
 let mine = (()=>{ const v = store.get("mine", null); return (v && v.id && v.token) ? v : null; })();   // the profile this device put up
@@ -1702,6 +1718,7 @@ function jobCard(j){
   </div>`;
 }
 function renderJobs(){
+  renderActs();
   $("#jobPost").innerHTML = `${ico("plus",2)}Post a job`;
   $("#jobOffer").innerHTML = `${ico("briefcase",2)}Offer a service`;
   const nMine = jobsMine().length + jobsSent().length;
@@ -2026,7 +2043,8 @@ if(meetBase()) setTimeout(() => loadMeet(), 1500);
 const startHash = (location.hash||"").slice(1);
 const startJob = (startHash.match(/^job=([a-f0-9]{6,40})$/)||[])[1];
 if(startJob) jobOpenId = startJob;
-showPage(startJob ? "jobs" : PAGES[startHash] ? startHash : "chat");
+const START_ACT = {"post-job":"post", "find-job":"find", "offer-skills":"offer", "profile":"profile"}[startHash];
+if(START_ACT) runAct(START_ACT); else showPage(startJob ? "jobs" : PAGES[startHash] ? startHash : "chat");
 if(new URLSearchParams(location.search).has("admin")) openSettings();
 const preset = new URLSearchParams(location.search).get("q"); if(preset) ask(preset);
 </script>
