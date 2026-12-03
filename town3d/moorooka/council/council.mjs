@@ -27,7 +27,14 @@ const LAYERS = [
   { id: "zone", name: "Zoning", colour: "#ee8a8a", what: "City Plan 2014 zones", files: ["zones"] },
   { id: "char", name: "Heritage and character", colour: "#a0522d", what: "Heritage places, pre-1911 buildings, and the character overlays", files: ["overlays"] },
   { id: "power", name: "Power", colour: "#ff9d1c", what: "High voltage lines, substations and their easements", files: ["power"] },
+  // Street, Parks and paths, and Phone towers (Ash, 3 December 2026: "Can you shown nbn lines, telephone lines or anything else?", then
+  // "Do what you reckon"): phone and nbn cables aren't published, so these are what is (tools/council/street.py, tools/towers/build.py)
+  { id: "street", name: "Street", colour: "#ffca28", what: "Bus stops, traffic signals and cameras, parking signs (with their times) and clearways", files: ["street"] },
+  { id: "parks", name: "Parks and paths", colour: "#9ccc65", what: "Public toilets (with their hours), drinking fountains, bike racks, bikeways and dog off-leash areas", files: ["parks"] },
+  { id: "towers", name: "Phone towers", colour: "#22d3ee", what: "Mobile phone towers, and which networks are on each. Based on Australian Communications and Media Authority information", files: ["towers"] },
 ];
+// parking signs by what they say: no stopping or parking (red), parking (green), a zone for buses, taxis, loading or mail (blue)
+const SIGN_COLOUR = ["#ff5252", "#66bb6a", "#42a5f5"], SIGN_NAME = ["No stopping or parking", "Parking", "Bus, taxi, loading or mail zone"];
 const FILLS = ["zone", "fpa", "over", "char", "power"];
 // how wide, how high up and how far round things are drawn, by how high the camera is over the ground (metres)
 const BANDS = [
@@ -80,6 +87,9 @@ export async function create(ctx) {
           conn: Wt.conn.map(f => { const p = line(f); return { p, b: boxOf([p]) }; }), places: Wt.places } }; },
     power: d => ({ lines: d.lines.map(f => { const p = line(f); return { p, b: boxOf([p]) }; }), subs: d.subs.map(r => { const ps = polys([r])[0]; return { ps, b: boxOf(ps) }; }),
       eas: d.eas.map(r => { const ps = polys([r])[0]; return { ps, b: boxOf(ps) }; }) }),
+    street: d => ({ ...d, clearways: d.clearways.map(r => { const p = line(r[1]); return { time: r[0], p, b: boxOf([p]) }; }) }),
+    parks: d => ({ ...d, bikeways: d.bikeways.map(r => { const p = line(r[4]); return { kind: r[0], side: r[1], w: r[2], name: r[3], p, b: boxOf([p]) }; }),
+      dogs: d.dogs.map(r => { const ps = polys(r[6]); return { name: r[0], park: r[1], fenced: r[2], light: r[3], small: r[4], agility: r[5], ps, b: boxOf(ps.flat()) }; }) }),
   };
   // a grid of 64 m squares over the lots, for finding the one you stand on
   const gridOf = items => { const G = new Map(); items.forEach((q, i) => { for (let a = Math.floor(q.b[0] / 64); a <= Math.floor(q.b[2] / 64); a++) for (let c = Math.floor(q.b[1] / 64); c <= Math.floor(q.b[3] / 64); c++) { const k = a * 4096 + c; let l = G.get(k); if (!l) G.set(k, l = []); l.push(i); } }); return G; };
@@ -155,6 +165,28 @@ export async function create(ctx) {
     power: (i, W, B) => { const k = B.k, A = [], Wr = []; for (const q of data.power.lines) if (near(q, W)) { ribbon(A, q.p, 0.8 * k, 0.36 * k, 10 * k); if (B.points) wire(Wr, q.p, 0.25, 24, 20); }
       for (const q of data.power.subs) if (near(q, W)) for (const r of q.ps) ring(A, r, 0.5 * k, 0.37 * k, 10 * k);
       return [flat("#ff9d1c", A), flat("#ffb347", Wr, { doubleSide: true })]; },
+    // the street: bus stops amber squares, signals orange triangles, cameras grey discs, parking signs small squares by what they say
+    // (close up only); clearways pink ribbons along the road
+    street: (i, W, B) => { const S = data.street, k = B.k, up = 0.5 * k, inW = (x, z) => x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1, A = [], G = [], C = [], Sg = [[], [], []], Cw = [];
+      for (const q of S.clearways) if (near(q, W)) ribbon(Cw, q.p, 0.35 * k, 0.46 * k, 6 * k);
+      if (B.points) { for (const r of S.stops) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) marker(A, x, z, 0.9 * k, up, "square"); }
+        for (const r of S.signals) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) marker(G, x, z, 1 * k, up + 0.02 * k, "tri"); }
+        for (const r of S.cameras) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) marker(C, x, z, 0.7 * k, up + 0.02 * k, "disc"); }
+        for (const r of S.signs) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) marker(Sg[r[4]], x, z, 0.35 * k, up - 0.02 * k, "square"); } }
+      return [flat("#ff4fa3", Cw), flat("#ffca28", A), flat("#ff6e40", G), flat("#b0bec5", C), ...Sg.map((a, j) => flat(SIGN_COLOUR[j], a))]; },
+    // parks and paths: bikeways lime ribbons as wide as the path, dog off-leash areas orange outlines; toilets short lilac posts,
+    // drinking fountains cyan discs and bike racks green squares (close up only)
+    parks: (i, W, B) => { const P = data.parks, k = B.k, up = 0.44 * k, inW = (x, z) => x >= W.x0 && x <= W.x1 && z >= W.z0 && z <= W.z1, Bw = [], D = [], T = [], Fo = [], R = [];
+      for (const q of P.bikeways) if (near(q, W)) ribbon(Bw, q.p, Math.max(0.3, Math.min(1.5, (q.w || 20) / 20)) * k, up, 6 * k);
+      for (const q of P.dogs) if (near(q, W)) for (const poly of q.ps) ring(D, poly[0], 0.3 * k, up + 0.02 * k, 6 * k);
+      for (const r of P.toilets) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) post(T, x, z, 0.6 * Math.sqrt(k), 3 * Math.sqrt(k)); }
+      if (B.points) { for (const r of P.fountains) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) marker(Fo, x, z, 0.5 * k, up + 0.04 * k, "disc"); }
+        for (const r of P.racks) { const x = r[0] * UNIT, z = r[1] * UNIT; if (inW(x, z)) marker(R, x, z, 0.5 * k, up + 0.04 * k, "square"); } }
+      return [flat("#c6ff00", Bw), flat("#ffab40", D), flat("#ce93d8", T, { doubleSide: true }), flat("#4dd0e1", Fo), flat("#9ccc65", R)]; },
+    // the phone towers: tall posts, as tall as their highest antenna (10 m at least), seen from anywhere over the model
+    towers: (i, W, B) => { const out = [], s = Math.sqrt(Math.max(1, Math.min(B.k, 11)));
+      for (const q of data.towers.sites) post(out, q[0] * UNIT, q[1] * UNIT, 0.45 * s, Math.max(10, q[2] || 0) * s);
+      return [flat("#22d3ee", out, { doubleSide: true })]; },
     // the areas: painted in one frame, laid over the ground in the next (undefined: not done yet, come back next frame)
     drape: (i, W, B, sig) => { if (W.painted === sig) return lay(W, B);
       const legend = new Map();
@@ -201,6 +233,8 @@ export async function create(ctx) {
       if (on.has("storm") && data.storm) { const n = Math.max(1, Math.ceil(data.storm.pipes.filter(q => near(q, W)).length / CHUNK.storm)); for (let i = 0; i < n; i++) wanted.set("storm:" + i, sig); }
       if (on.has("lots") && data.lots) { const n = Math.max(1, Math.ceil(lotsNear(W, B).length / CHUNK.lots)); for (let i = 0; i < n; i++) wanted.set("lots:" + i, sig); }
       if (on.has("power") && data.power) wanted.set("power:0", sig);
+      for (const w of ["street", "parks"]) if (on.has(w) && data[w]) wanted.set(w + ":0", sig);
+      if (on.has("towers") && data.towers) wanted.set("towers:0", String(B.k));
       for (const w of ["sewer", "water"]) if (on.has(w) && data.uu) { const n = Math.max(1, Math.ceil(uuNear(w, W, B).length / CHUNK[w])); for (let i = 0; i < n; i++) wanted.set(w + ":" + i, sig); }
       const fills = FILLS.filter(id => on.has(id)); if (fills.length) wanted.set("drape:0", sig + ":" + fills.join(",") + ":" + Object.keys(data).join(","));
       for (const [key, u] of units) if (!wanted.has(key)) { drop(u); units.delete(key); }
@@ -297,13 +331,41 @@ export async function create(ctx) {
         if (w) { const q = w.q; rows.push(li(q.rec ? "#8b5cf6" : "#2f7fd8", [[q.dia ? q.dia + " mm" : "", q.mat, q.rec ? "recycled water main" : q.sub === 1 ? "trunk water main" : "water main"].filter(Boolean).join(" "), q.own === 1 ? "private" : ""].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase()), dist(w.d))); }
         const h = pt(Wt.hydrants, 3); if (h) rows.push(li("#ffd23f", Wt.hydrants[h.j + 2] ? "Pillar hydrant" : "Fire hydrant (in the ground)", dist(h.d))); } }
     if (data.power && on.has("power")) { let d = Infinity; for (const q of data.power.lines) d = Math.min(d, alongLine(q.p, x, z)); if (d < 300) rows.push(li("#ff9d1c", "High voltage power line", dist(d))); }
+    // the street, the parks and the phone towers: the nearest of each kind. Each has its own rows (G), so the card can give each a turn
+    const G = { street: [], parks: [], towers: [] }, R2 = V.foot ? 60 : Math.max(60, Math.min(250, V.h * 0.35));
+    const nearPt = (list, r) => { let best = null; for (const q of list) { const d = Math.hypot(q[0] * UNIT - x, q[1] * UNIT - z); if (d <= r && (!best || d < best.d)) best = { q, d }; } return best; };
+    const nearLn = (list, r) => { let best = null; for (const q of list) { if (q.b[0] > x + r || q.b[2] < x - r || q.b[1] > z + r || q.b[3] < z - r) continue; const d = alongLine(q.p, x, z); if (d <= r && (!best || d < best.d)) best = { q, d }; } return best; };
+    if (data.street && on.has("street")) { const S = data.street;
+      const st = nearPt(S.stops, Math.max(R2, 300)); if (st) { const [, , name, street, cross, type] = st.q; G.street.push(li("#ffca28", `Bus stop: ${name}${street ? ", " + street : ""}${cross && cross !== street ? " near " + cross : ""}${type ? ` (${type.toLowerCase()})` : ""}`, dist(st.d))); }
+      const sg = nearPt(S.signs, Math.min(R2, 60)); if (sg) { const t = S.signTimes[sg.q[3]]; G.street.push(li(SIGN_COLOUR[sg.q[4]], `Parking sign: ${S.signKinds[sg.q[2]]}${t ? ", " + t : ""}`, dist(sg.d))); }
+      const cw = nearLn(S.clearways, Math.min(R2, 60)); if (cw) G.street.push(li("#ff4fa3", `Clearway ${cw.q.time}`, dist(cw.d)));
+      const ts = nearPt(S.signals, Math.max(R2, 150)); if (ts) G.street.push(li("#ff6e40", `Traffic signals${ts.q[2] ? " (signal controller " + ts.q[2] + ")" : ""}`, dist(ts.d)));
+      const cm = nearPt(S.cameras, Math.max(R2, 150)); if (cm) G.street.push(li("#b0bec5", `Traffic camera: ${cm.q[2]}`, dist(cm.d))); }
+    if (data.parks && on.has("parks")) { const P = data.parks;
+      const dog = P.dogs.find(q => x >= q.b[0] && x <= q.b[2] && z >= q.b[1] && z <= q.b[3] && inPolys(x, z, q.ps));
+      const dogWords = q => `Dog off-leash area: ${q.name}, ${q.park}${q.fenced ? ", " + q.fenced : ""}${q.small ? ", small dog area" : ""}${q.agility ? ", agility gear" : ""}${q.light ? ", lit" : ""}`;
+      if (dog) G.parks.push(li("#ffab40", dogWords(dog), "here"));
+      const tl = nearPt(P.toilets, Math.max(R2, 500)); if (tl) { const [, , name, hours, acc, baby] = tl.q; G.parks.push(li("#ce93d8", `Public toilet: ${name}${hours ? ", " + hours : ""}${acc ? ", accessible" : ""}${baby ? ", baby change" : ""}`, dist(tl.d))); }
+      const fo = nearPt(P.fountains, Math.max(R2, 200)); if (fo) G.parks.push(li("#4dd0e1", `Drinking fountain${fo.q[2] && fo.q[2] !== "drinking fountain" ? ` (${fo.q[2]})` : ""}${fo.q[3] ? ", " + fo.q[3] : ""}`, dist(fo.d)));
+      const rk = nearPt(P.racks, Math.max(R2, 200)); if (rk) G.parks.push(li("#9ccc65", `Bike rack${rk.q[2] ? " for " + rk.q[2] + " bikes" : ""}${rk.q[4] ? ": " + rk.q[4] : ""}`, dist(rk.d)));
+      const bw = nearLn(P.bikeways, R2); if (bw) { const q = bw.q; G.parks.push(li("#c6ff00", [q.name || q.kind.replace(/^./, c => c.toUpperCase()), q.name ? q.kind : "", q.side, q.w ? (q.w / 10).toFixed(1) + " m wide" : ""].filter(Boolean).join(", "), dist(bw.d))); }
+      if (!dog) { let nd = null; for (const q of P.dogs) for (const poly of q.ps) { const r = poly[0], d = alongLine(Float64Array.from([...r, r[0], r[1]]), x, z); if (d <= 600 && (!nd || d < nd.d)) nd = { q, d }; }
+        if (nd) G.parks.push(li("#ffab40", dogWords(nd.q), dist(nd.d))); } }
+    if (data.towers && on.has("towers")) { const T = data.towers, near = [];
+      for (const q of T.sites) { const d = Math.hypot(q[0] * UNIT - x, q[1] * UNIT - z); if (d <= 2000) near.push([d, q]); }
+      near.sort((a, b) => a[0] - b[0]);
+      for (const [d, q] of near.slice(0, 2)) G.towers.push(li("#22d3ee", `Phone tower: ${T.nets.map((n, i) => q[3] >> i & 1 ? n + (q[4] >> i & 1 ? " 5G" : "") : "").filter(Boolean).join(", ")}${q[2] ? `; antennas up to ${q[2]} m` : ""}${ctx.touch ? "" : "; " + q[5]}`, dist(d))); }  // (the register's name for the site: not on a phone, where the card has to stay short)
     if (rep.length) { rep.push(...easeRep); if (svc.length) { rep.push(["h", "Nearest stormwater"]); for (const t of svc) rep.push(["p", t]); }
       const q = rep[0][1].replace(/^Site report: /, "");
       rep.push(["h", "Check with council"], ["a", `Development applications: search ${q} on Development.i`, "https://developmenti.brisbane.qld.gov.au/"],
         ["a", "The City Plan's own property report: City Plan online", "https://cityplan.brisbane.qld.gov.au/eplan/"]); }
     report = info ? rep : []; if (!list.hidden) fill();
     const loadingNow = Object.values(loading).some(Boolean);
-    const html = rows.length ? `<p class="bs-svc-h">At ${esc(where)}${site ? " (Site report in the list)" : ""}</p><ul>${rows.slice(0, ctx.touch ? 6 : 9).join("")}</ul>` : `<p class="bs-svc-h">${loadingNow ? "Loading…" : "Nothing recorded at " + esc(where) + "."}</p>`;
+    // (what's shown: the lot and its services first, then a turn each for the street, the parks and the towers, nearest first, to the
+    // card's limit: on a phone the middle of the view is under it)
+    const cap = ctx.touch ? 6 : 9, groups = Object.values(G).filter(g => g.length), shownRows = rows.slice(0, groups.length ? (ctx.touch ? 3 : 5) : cap);
+    for (let k = 0; shownRows.length < cap && groups.some(g => g.length > k); k++) for (const g of groups) if (g[k] && shownRows.length < cap) shownRows.push(g[k]);
+    const html = shownRows.length ? `<p class="bs-svc-h">At ${esc(where)}${site ? " (Site report in the list)" : ""}</p><ul>${shownRows.join("")}</ul>` : `<p class="bs-svc-h">${loadingNow ? "Loading…" : "Nothing recorded at " + esc(where) + "."}</p>`;
     if (html !== describe.last) { describe.last = html; card.querySelector("[data-svc-here]").innerHTML = html; }
     cross.hidden = !(info && !V.foot && V.aimed); };
 
@@ -320,7 +382,8 @@ export async function create(ctx) {
   const copy = () => { const text = report.map(r => r[0] === "h" ? "\n" + r[1] : "- " + r[1] + (r[0] === "a" ? " " + r[2] : "")).join("\n").trim() + "\n\n" + dates();
     const done = ok => toast(ok ? "Site report copied." : "The report couldn't be copied.");
     try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); } };
-  const asAt = { fpa: "creek_flood", over: "overland", storm: "storm_pipes", sewer: "uu_sewer_gravity", water: "uu_water_mains", lots: "lots", zone: "zones", char: "character_house", power: "hv_lines" };
+  const asAt = { fpa: "creek_flood", over: "overland", storm: "storm_pipes", sewer: "uu_sewer_gravity", water: "uu_water_mains", lots: "lots", zone: "zones", char: "character_house", power: "hv_lines",
+    street: "street", parks: "parks", towers: "towers" };
   const cross = document.createElement("i"); cross.className = "bs-svc-x"; cross.hidden = true; cross.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(cross);
   const note = card.querySelector(":scope > p"), oldNote = note?.textContent;
   if (note) note.textContent = "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.";
@@ -339,8 +402,9 @@ export async function create(ctx) {
   // Ash, 2 December 2026, "remove the bottom 3 disclaimers from whats here as it's already a disclaimer anyway when being used". The card
   // under the buttons still says it for as long as a layer is showing, and See the pipes says it before the camera starts)
   const showCard = () => { card.hidden = !on.size && !info;
-    if (note) note.textContent = on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
-      : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council."; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
+    if (note) note.textContent = (on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
+      : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.")
+      + (on.has("towers") ? " Phone towers: based on Australian Communications and Media Authority information." : ""); card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
     legendDraw(); ctx.btn.setAttribute("aria-pressed", String(on.size > 0 || info)); };
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
