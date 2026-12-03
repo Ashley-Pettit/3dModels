@@ -52624,7 +52624,11 @@ const handle = async (m, post) => {
       if (db < 9) seen.push({ r: { bus: B, distance: db }, x: B.x, z: B.z });
       let look = null, la = 0.7; for (const e of seen) { const a = off(e.x, e.z); if (a < la) { la = a; look = e.r; } }
       return look || res; };
-    const RIDE_REACH = { car: 5.6, gold: 5.6, hotrod: 5.6, bus: 15, plane: 11, goldplane: 11, heli: 11, goldheli: 11, possum: 6 }, RIDE_BACK = { car: 7, gold: 7, hotrod: 7.5, bus: 13, plane: 15, goldplane: 15, heli: 14, goldheli: 14, possum: 3.6 },
+    // how near another player's ride has to be, on your screen, for Get in (E, the button, or a click on it) to put you in it with them, where
+    // your screen has it. Further than for an empty one: what you see of theirs is a moment behind, and it's usually moving (Ash, 3 December
+    // 2026: "with multiplayer I struggle to get in the car of another player due to the delay. If on the local PC I hit get in, teleport me
+    // into the vehicle with the player respecting the local clients position of vehicle". It was 5.6 m for a car, 11 for a plane)
+    const RIDE_REACH = { car: 9, gold: 9, hotrod: 9, bus: 18, plane: 15, goldplane: 15, heli: 14, goldheli: 14, possum: 7 }, RIDE_BACK = { car: 7, gold: 7, hotrod: 7.5, bus: 13, plane: 15, goldplane: 15, heli: 14, goldheli: 14, possum: 3.6 },
       RIDE_UP = { car: 1.5, gold: 1.5, hotrod: 1.8, bus: 3.4, plane: 2.4, goldplane: 2.4, heli: 2.4, goldheli: 2.4, possum: 0.9 };
     let ride = null, shownRide = null;  // the player you're riding with: { id, name, k, at: [x, y, z, t] }; who the button last offered
     const CLING = { plane: 1.95, goldplane: 1.95, heli: 2.05, goldheli: 2.05, car: 1.45, gold: 1.45, bus: 3.3 };  // (cars too: Ash, 15 November 2026, "let the possum also get ontop of cars")  // what the possum can hold on to, and how high its top is
