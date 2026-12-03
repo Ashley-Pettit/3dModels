@@ -52423,7 +52423,8 @@ const handle = async (m, post) => {
           else A.t += dt;
           if (P.stuckAt?.t > 1.5) { P.stuckAt = null;
             find: for (const r of [2, 3.5, 5, 7, 9.5, 12, 16]) for (let k = 0; k < 16; k++) { const a = P.h + Math.PI + k / 16 * Math.PI * 2, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r;
-              for (const dh of [0, 0.5, -0.5, 1.1, -1.1, Math.PI]) if (ok(x, z, P.h + dh)) { P.x = x; P.z = z; P.h += dh; P.v = 0; break find; } } }
+              // (facing somewhere it can go: clear 8 m ahead too, so it isn't straight back into the same wall)
+              for (const dh of [0, 0.5, -0.5, 1.1, -1.1, 1.6, -1.6, Math.PI]) { const h = P.h + dh; if (ok(x, z, h) && ok(x + Math.sin(h) * 8, z + Math.cos(h) * 8, h)) { P.x = x; P.z = z; P.h = h; P.v = 0; break find; } } } }
           const [y, p, r] = lie(P, 2, 1.2), e = Math.min(1, dt * 10); P.y += (y - P.y) * e; P.p += (p - P.p) * e; P.r += (r - P.r) * e;
           if (P.v > LIFT && (climb > 0.05 || P.v > LIFT * 1.3)) P.air = true;
         } else {  // banked, it turns. More nimble (Ash, 3 December 2026: "also make it Manuver better"): it banks further (54 degrees, from
