@@ -24623,6 +24623,7 @@ const handle = async (m, post) => {
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.toggle(); });
     ($("bsFly") || document.body).append(btn);
     P.key = () => (at || truck() || (ses() && T.walk && !T.car?.in)) ? P.toggle() : false;
+    P.where = () => at && { ...at };  // (for checking in the console)
     P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const inT = !!truck(), show = inT || (ses() && T.walk && !T.car?.in && !F.drive); if (btn.hidden === show) btn.hidden = !show; if (btn.classList.contains("veh") !== inT) btn.classList.toggle("veh", inT); const pr = String(!!at || (inT && !!T.car?.sesLadderUp?.())); if (btn.getAttribute("aria-pressed") !== pr) btn.setAttribute("aria-pressed", pr);
       if (at && !ses() && !inT && !T.car?.where?.()?.ses) { at = null; draw(mine, null); T.peers?.ladder?.(0); }  // (not the SES any more: it's put away)
       const now = performance.now(); if (at && now - sent > 2000) { sent = now; T.peers?.ladder?.([at.x, at.z, at.h, at.k, at.y].map(v => Math.round(v * 100) / 100)); }
