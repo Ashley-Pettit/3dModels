@@ -29,16 +29,15 @@ Where this comes from: on 12 November 2026 Ash said Claude Code was "not followi
 numbers with hyperlinks" and asked for it to be remembered. The bullet points are Claude's reading of that
 instruction; if Ash words it differently, their wording wins.
 
-## Pull requests only: the Awesome News chat brings the work in
+## Pull requests, merged by the agent that made them
 
-Several agents work on this repository at once, and their pushes into `main` collide. So:
+Several agents work on this repository at once, and their pushes into `main` collide. So work still comes in by pull
+request, never a push to `main`, but any agent may merge its own pull request (Ash, 3 December 2026, about the Awesome
+News chat being the only one: "Delete the rule that only this that can merge").
 
-- **Send a pull request and stop there.** Push to your own branch and open a pull request. Do not merge it and do
-  not push to `main`, even when asked to "make it live": say that the Awesome News chat does that.
-- **Each time you push, remind Ash** to get the Awesome News chat to pull. Give the linked pull request and the
-  linked commit so they can pass them on.
-- **The Awesome News chat** is the one agent that merges into `main`. If you are that chat, this section's first
-  point is not about you.
+- **Push to your own branch, open a pull request, then merge it yourself** when its checks pass (see "Merging" below).
+  Don't push to `main`.
+- **When it's live,** tell Ash with the linked pull request, the linked commit and the page to open.
 
 ### How to send a pull request
 
@@ -48,8 +47,8 @@ Several agents work on this repository at once, and their pushes into `main` col
   `gh api -X POST repos/Ashley-Pettit/3dModels/pulls -f title="..." -f head=<branch> -f base=main -f body="..."`.
 - In the description say what changed and why, which files, how you tested it (which towns or pages, phone and
   desktop sizes) and anything unfinished or risky.
-- If the Awesome News chat asks you to bring your branch up to date with `main`, merge `main` into your branch and
-  push again. Don't open a second pull request for the same work.
+- If your branch falls behind `main` or clashes with it, merge `main` into your branch and push again. Don't open a
+  second pull request for the same work.
 
 ### What can still go straight to `main`
 
@@ -58,9 +57,9 @@ and the GitHub Actions workflows (news data, the `chat` branch, and what an admi
 key: kept views, food edits and, since 14 November 2026, map edits to `town3d/<town>/edits.json`). Everything else
 comes in by pull request.
 
-### For the Awesome News chat (the one that merges)
+### Merging
 
-Process ready pull requests oldest first. Skip drafts and any PR with an explicit hold in its description, reviews or comments.
+Any agent can merge. When you merge others' pull requests too, take ready ones oldest first. Skip drafts and any PR with an explicit hold in its description, reviews or comments.
 Resume when the PR is ready and the person responsible for the hold records its clearance on the PR.
 This applies to Inverloch contributions from Bangerz too. Record device acceptance separately from browser checks.
 Wait for the Explore PR check to pass on the current revision, then read the diff and merge. Only when it clashes with `main`: bring it up
@@ -71,11 +70,10 @@ Ash what went live with the linked pull request, the linked commit and the page 
 breaks something, don't merge it: say what's wrong on the pull request and tell Ash.
 
 Where this comes from: on 12 November 2026 Ash said "There are issues with multiple agents pushing. What I'll do is
-you just send PRs and another agent will push in. Remind me to get that agent to pull when you push. That agent is
-the awesome news chat", and in the Awesome News chat: "I want this chat to be the source of truth ... I'm going to
-get the other ones to send you push requests. I want you to be the one that merges them in." The bullet points are
-Claude's reading of that instruction (including that "pull" covers
-merging the pull request); if Ash words it differently, their wording wins.
+you just send PRs and another agent will push in", and made the Awesome News chat the only one that merged. On 3
+December 2026, in that chat, he said "Delete the rule that only this that can merge", so every agent merges its own
+pull requests now. The bullet points are Claude's reading of those instructions; if Ash words it differently, their
+wording wins.
 
 ### Bangerz's pull requests
 
