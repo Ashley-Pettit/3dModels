@@ -415,6 +415,16 @@ def main():
         "layers": layers, "stats": stats, "tiles": dict(listing),
         "energy": {k: len(v) for k, v in energy.items()}, "facilities": dict(collections.Counter(f["k"] for f in fac)),
     }
+    # (the themes other scripts add to index.json are kept: street.py's Street and Parks and paths, tools/towers' Phone towers)
+    try:
+        old = json.load(open(os.path.join(out, "index.json")))
+    except (OSError, ValueError):
+        old = {}
+    ours = {t for t, _, _ in THEMES}
+    index["themes"] += [t for t in old.get("themes", []) if t["id"] not in ours]
+    index["layers"] |= {k: v for k, v in old.get("layers", {}).items() if v.get("theme") not in ours}
+    index["stats"] |= {k: v for k, v in old.get("stats", {}).items() if k in index["layers"] and k not in index["stats"]}
+    index["tiles"] |= {k: v for k, v in old.get("tiles", {}).items() if k not in ours}
     open(os.path.join(out, "index.json"), "w").write(json.dumps(index, separators=(",", ":")))
     print(f"tiles: {sum(len(v) for v in listing.values())} files, {size / 1e6:.1f} MB; " + ", ".join(f"{t} {len(v)}" for t, v in listing.items()))
     print(f"overview.json {len(ov) / 1e3:.0f} kB ({ {k: len(v) for k, v in overview.items()} }, {len(fac)} facilities); energy.json {len(en) / 1e3:.0f} kB {index['energy']}")

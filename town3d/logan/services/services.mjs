@@ -12,19 +12,29 @@
 // From higher up the ribbons are made wider (in steps), and from high over the city only the trunk mains show (overview.json).
 // Nothing here listens for touches or the mouse: it reads where you are and where you look once a frame, so the sticks are untouched.
 //
+// Street, Parks and paths, and Phone towers (Ash, 3 December 2026: "Can you shown nbn lines, telephone lines or anything else?", then
+// "Do what you reckon"): phone and nbn cables aren't published, so these are what is. Streetlights (Energex's, with the pole number to
+// give when one is out, and council's own), council's bus stops, traffic signals and footpaths; public toilets and the bike and walking
+// trails; and the phone towers, with which networks are on each, from the ACMA's register (towers.json, tools/towers/build.py). The
+// street and park layers are tiles like the pipes' (k/ and p/, made by tools/services/street.py) and read the same way.
+//
 // Zooming in and out (Ash, 2 December 2026: "When I zoom in close the pipe lines disappear"): what was on the map used to be taken off
 // the moment a different width step or the tiles took over, and what replaced it was laid one piece a frame in file order, so the
 // middle of the view could sit empty for seconds. Now what's drawn stays until what replaces it is laid, the pieces nearest the
 // middle of the view are laid first, and how far out the pipes are drawn grows with your height rather than jumping at a step.
 
-const TILED = ["w", "s", "d"];
+const TILED = ["w", "s", "d", "k", "p"], PIPES = ["w", "s", "d"];  // (the tiled themes; the pipes among them, which have facilities and a view from high up)
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
 const THEME = {
   w: { colour: "#2f8fff", what: "Mains, hydrants, valves, reservoirs, pump stations" },
   s: { colour: "#f0483e", what: "Sewers, rising mains, maintenance holes, pump stations" },
   d: { colour: "#22b563", what: "Pipes, culverts, open drains, pits, treatment devices" },
   e: { colour: "#ff9d1c", what: "Transmission lines, substations, pipeline licences" },
+  k: { colour: "#ffca28", what: "Streetlights (Energex's and council's), bus stops, traffic signals (2018) and footpaths" },
+  p: { colour: "#9ccc65", what: "Public toilets, and the bike and walking trails council manages" },
+  m: { colour: "#22d3ee", what: "Mobile and nbn towers, and which networks are on each. Based on Australian Communications and Media Authority information" },
 };
+const ORDER = ["w", "s", "d", "e", "k", "p", "m"];  // (the list's order)
 // each layer's look: its colour, and how far above its theme's ribbons it sits (so two never lie in the same plane)
 const LOOK = {
   wp: { c: "#2f8fff", up: 0 }, wh: { c: "#b9e0ff", up: 0.3, shape: "disc", r: 0.55 }, wv: { c: "#0a3f9c", up: 0.25, shape: "diamond", r: 0.5 },
@@ -32,6 +42,11 @@ const LOOK = {
   dp: { c: "#22b563", up: 0.12 }, ds: { c: "#8fe3ae", up: 0.15 }, di: { c: "#d9fbe4", up: 0.42, shape: "square", r: 0.5 }, dh: { c: "#0b6e37", up: 0.4, shape: "tri", r: 0.7 },
   el: { c: "#ff9d1c", up: 0.18 }, gp: { c: "#ffd84a", up: 0.21 },
   wr: { c: "#2f8fff" }, wf: { c: "#2f8fff" }, sf: { c: "#f0483e" }, dg: { c: "#22b563" }, dw: { c: "#22b563" }, es: { c: "#ff9d1c" }, ep: { c: "#ffd08a" },
+  // the street and park layers: footpaths a ribbon as wide as the path (`wf`, its width in cm), trails brown; lights thin posts, bus
+  // stops amber squares, signals orange triangles, toilets short lilac posts
+  kf: { c: "#cfd8dc", up: 0.24, hw: 0.4, wf: "w" }, pr: { c: "#c8a27a", up: 0.27, hw: 0.5 },
+  kl: { c: "#ffe680", up: 0, shape: "post", r: 0.09, h: 7 }, kc: { c: "#fff6c8", up: 0, shape: "post", r: 0.1, h: 6 },
+  kb: { c: "#ffca28", up: 0.45, shape: "square", r: 0.9 }, kg: { c: "#ff6e40", up: 0.45, shape: "tri", r: 1 }, pt: { c: "#ce93d8", up: 0, shape: "post", r: 0.6, h: 3 },
 };
 // the site check's layers: the lots (with the easements), and the development applications
 const SITE = {
@@ -81,6 +96,8 @@ export async function create(ctx) {
   const tiles = new Map();     // "w/3_-12" -> { data, want, loading, failed }: the tiles' data (what's drawn of them is in `units`)
   let overview = null, facs = null, energy = null, loadingOver = null, loadingFacs = null, loadingEnergy = null, inflight = 0, warned = false;
   let das = null, loadingDas = null, lot = null;  // the applications; the lot What's here is on (drawn bold)
+  let towers = null, loadingTowers = null;  // the phone towers (towers.json): { nets, sites: [[x, z (decimetres), height, networks, 5G networks, name]] }
+  const themeOf = Object.fromEntries(index.themes.map(t => [t.id, t])), ver = t => themeOf[t]?.built || index.built;  // (each theme's tiles carry their own build date)
 
   // ---- shapes ----
   // a ribbon along a line: `pts` is x, z, x, z…; long runs are cut into pieces so the ribbon follows the ground
@@ -141,15 +158,19 @@ export async function create(ctx) {
   const stat = { points: 0, worst: 0, slowest: "", made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms) and which; how many made
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, groups, k) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; u.k = k; u.out = 0; const parts = []; let n = 0;
-    for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more }); n += arr.length / 3; }
+    for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...(more || {}) }); n += arr.length / 3; }
     if (parts.length) { u.parts = m.addParts(parts); u.n = n; stat.points += n; } stat.made++; };
   const CHUNK = { line: 240, point: 1200, over: 900, lot: 120, da: 120 };
   const makers = {
     // t:<theme>/<tx>_<tz>:<layer>:<slice> — some rows of one layer of one tile
     t: (key, B) => { const [, at, id, slice] = key.split(":"), rec = tiles.get(at), rows = rec.data[id], L = index.layers[id], look = LOOK[id], [tx, tz] = at.split("/")[1].split("_").map(Number), ox = tx * TILE, oz = tz * TILE, out = [], up = (LIFT + look.up) * B.k;
-      if (L.kind === "line") { const di = fieldAt[id].dia; for (const row of rows.slice(slice * CHUNK.line, (+slice + 1) * CHUNK.line)) ribbon(out, line(row[row.length - 1], ox, oz, UNIT), halfWidth(di == null ? 300 : row[di]) * B.k, up, B.piece); }
-      else if (B.points) { const step = 2 + L.fields.length; for (let i = slice * CHUNK.point * step, end = Math.min(rows.length, (+slice + 1) * CHUNK.point * step); i < end; i += step) marker(out, ox + rows[i] * UNIT, oz + rows[i + 1] * UNIT, look.r * B.k, up, look.shape); }
-      return [[look.c, out]]; },
+      if (L.kind === "line") { const di = fieldAt[id].dia, wi = look.wf ? fieldAt[id][look.wf] : null;
+        const hw = row => look.hw ? (wi != null && row[wi] ? Math.max(0.3, Math.min(1.25, row[wi] / 200)) : look.hw) : halfWidth(di == null ? 300 : row[di]);
+        for (const row of rows.slice(slice * CHUNK.line, (+slice + 1) * CHUNK.line)) ribbon(out, line(row[row.length - 1], ox, oz, UNIT), hw(row) * B.k, up, B.piece); }
+      else if (B.points) { const step = 2 + L.fields.length, s = Math.sqrt(B.k);
+        for (let i = slice * CHUNK.point * step, end = Math.min(rows.length, (+slice + 1) * CHUNK.point * step); i < end; i += step) { const x = ox + rows[i] * UNIT, z = oz + rows[i + 1] * UNIT;
+          if (look.shape === "post") post(out, x, z, look.r * B.k, look.h * s); else marker(out, x, z, look.r * B.k, up, look.shape); } }
+      return [[look.c, out, look.shape === "post" ? { doubleSide: true } : null]]; },
     // o:<layer>:<slice> — a slice of the trunk mains, for the view from high up
     o: (key, B) => { const [, id, slice] = key.split(":"), out = [], look = LOOK[id], up = (LIFT + look.up) * B.k;
       for (const [dia, flat] of overview.lines[id].slice(slice * CHUNK.over, (+slice + 1) * CHUNK.over)) { if (B.min && id !== "ds" && dia < (id === "dp" ? 1200 : 375)) continue; ribbon(out, line(flat, 0, 0, 1), halfWidth(dia || 300) * B.k, up, B.piece); }
@@ -167,6 +188,10 @@ export async function create(ctx) {
       for (const l of energy.lines) { const hw = (l.kv >= 200 ? 1.2 : 0.8) * B.k; for (const run of near(line(l.p, 0, 0, UNIT))) { ribbon(lines, run, hw, (LIFT + LOOK.el.up) * B.k, piece);
         if (!B.far && /overhead/i.test(l.c)) wire(wires, run, hw * 0.5, l.kv >= 200 ? 32 : 24, piece); } }
       return [[LOOK.el.c, lines], [LOOK.el.c, wires, { doubleSide: true }]]; },
+    // m:posts — the phone towers, as tall posts you can find from a distance, as tall as their highest antenna (10 m at least)
+    m: (key, B) => { const out = [], s = Math.sqrt(Math.max(1, Math.min(B.k, 24)));
+      for (const q of towers.sites) post(out, q[0] * UNIT, q[1] * UNIT, 0.45 * s, Math.max(10, q[2] || 0) * s);
+      return [[THEME.m.colour, out, { doubleSide: true }]]; },
     // p:l/<tx>_<tz>:<chunk> — the outlines of some of a tile's lots (neighbours share a side: it is laid once)
     p: (key, B) => { const [, at, ci] = key.split(":"), G = tiles.get(at).geo, c = G.chunks[ci], out = [], seen = new Set(), hw = 0.16 * B.k, up = (LIFT - 0.06) * B.k;
       for (let i = c.i, end = Math.min(G.lots.length, c.i + CHUNK.lot); i < end; i++) for (const r of G.lots[i].rings) sides(out, r, hw, up, B.piece, seen);
@@ -220,7 +245,7 @@ export async function create(ctx) {
   const pickBand = h => { if (band) { const i = BANDS.indexOf(band), lo = i ? BANDS[i - 1].below * 0.88 : -1, hi = band.below * 1.12; if (h >= lo && h < hi) return band; } return BANDS.find(b => h < b.below); };
   const fail = () => { if (!warned) { warned = true; toast("Some of the services couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
   const loadTile = (key, rec) => { rec.loading = true; inflight++;
-    get(key + ".json?v=" + index.built).then(d => { rec.data = d; }, () => { rec.failed = performance.now(); fail(); }).finally(() => { rec.loading = false; inflight--; }); };
+    get(key + ".json?v=" + ver(key[0])).then(d => { rec.data = d; }, () => { rec.failed = performance.now(); fail(); }).finally(() => { rec.loading = false; inflight--; }); };
   const slices = (n, size) => Math.max(1, Math.ceil(n / size));
 
   let wanted = new Map();     // unit key -> sig, as of the last look round, nearest the middle of the view first
@@ -248,20 +273,22 @@ export async function create(ctx) {
           if (G.ease.length || G.out.length) asked.push([far, `q:${key}`, B.k]); continue; }
         for (const [id, rows] of Object.entries(rec.data)) { const L = index.layers[id]; if (!L || !LOOK[id]) continue;
           const n = L.kind === "line" ? slices(rows.length, CHUNK.line) : slices(rows.length / (2 + L.fields.length), CHUNK.point); for (let i = 0; i < n; i++) asked.push([far, `t:${key}:${id}:${i}`, B.k]); } }
-      const piped = TILED.some(t => on.has(t));
+      const piped = PIPES.some(t => on.has(t));
       if (piped && !facs && !loadingFacs) loadingFacs = get("facilities.json?v=" + index.built).then(d => { facs = d.fac; }, fail).finally(() => { loadingFacs = null; });
       if (piped && B.far && !overview && !loadingOver) loadingOver = get("overview.json?v=" + index.built).then(d => { overview = d; }, fail).finally(() => { loadingOver = null; });
       if (on.has("e") && !energy && !loadingEnergy) loadingEnergy = get("energy.json?v=" + index.built).then(d => { energy = d; }, fail).finally(() => { loadingEnergy = null; });
-      for (const t of TILED) if (on.has(t)) { if (facs) asked.push([200, "f:" + t, B.k]);
+      for (const t of PIPES) if (on.has(t)) { if (facs) asked.push([200, "f:" + t, B.k]);
         if (B.far && overview) for (const [id, rows] of Object.entries(overview.lines)) if (index.layers[id].theme === t) for (let i = 0, n = slices(rows.length, CHUNK.over); i < n; i++) asked.push([0, `o:${id}:${i}`, B.k]); }
       if (energy && on.has("e")) { const where = B.far ? "" : `:${Math.round(V.fx / 1000)}:${Math.round(V.fz / 1000)}`; asked.push([250, "e:lines", B.k + where], [250, "e:pipes", B.k + where], [260, "e:posts", B.k]); }
+      if (on.has("m") && !towers && !loadingTowers) loadingTowers = get("towers.json?v=" + ver("m")).then(d => { towers = d; }, fail).finally(() => { loadingTowers = null; });
+      if (towers && on.has("m")) asked.push([260, "m:posts", String(B.k)]);
       if (site && on.has("a") && !das && !loadingDas) loadingDas = get("da.json?v=" + site.built).then(d => { das = d.da; }, fail).finally(() => { loadingDas = null; });
       if (das && on.has("a")) for (let i = 0, n = slices(das.length, CHUNK.da); i < n; i++) asked.push([150, "a:" + i, B.k]);
       if (lot && lotsOn(B)) asked.push([-1, "x:lot", lot.id + ":" + B.k]);
       asked.sort((p, q) => p[0] - q[0]); wanted = new Map(asked.map(q => [q[1], q[2]]));
       // What's no longer asked for stays on the map until what replaces it is there (or `KEEP` is up), so a zoom never empties the
       // view. Not what's far too wide for where you now are (the city-wide ribbons, seen from close), nor a layer just turned off.
-      let more = coming || !!loadingOver || !!loadingDas || (B.far && piped && !overview); if (!more) for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { more = true; break; }
+      let more = coming || !!loadingOver || !!loadingDas || !!loadingTowers || (B.far && piped && !overview); if (!more) for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { more = true; break; }
       for (const [key, u] of units) { if (wanted.has(key)) { u.out = 0; continue; } u.out ||= now;
         if (flush || !more || now - u.out > KEEP || u.k > B.k * 5 || stat.points > 800000) { drop(u); units.delete(key); } }
       flush = false; busySince = more ? busySince || now : 0; busy.hidden = info || !busySince || now - busySince < 700; }
@@ -300,7 +327,17 @@ export async function create(ctx) {
     sm: (r, g) => ["sewer " + low(r("use") || "maintenance hole"), fits(r("inv"), g) ? "invert " + metres(r("inv")) : ""],
     di: r => ["stormwater " + low(r("use") || "pit") + (r("inlet") ? ` (${low(r("inlet").replace(/^OTHER - /, ""))})` : ""), r("depth") ? metres(r("depth")) + " deep" : "", whose(r)],
     dh: r => ["stormwater headwall", whose(r)],
+    kf: r => [head(r("mat"), low(r("sub") || "Footpath")), r("w") ? (r("w") / 100).toLocaleString("en-AU", { maximumFractionDigits: 1 }) + " m wide" : "", laid(r)],
+    pr: r => [(r("name") ? r("name") + " trail" : "trail") + (r("park") ? ", " + r("park") : ""), TRAIL_USE[r("use")] || r("use"), DIFFICULTY[r("diff")] || r("diff"), r("open") === "Closed" ? "closed" : "",
+      r("len") ? (r("len") >= 1000 ? (r("len") / 1000).toFixed(1) + " km" : r("len") + " m") + " long" : ""],
+    kl: r => ["streetlight (Energex)", r("pole") ? "pole " + r("pp") + r("pole") + (r("ps") ? "-" + r("ps") : "") : ""],
+    kc: r => [head(r("lamp") === "LED" ? "LED" : low(r("lamp")), r("watt") ? r("watt") + " W" : "", "council light"), low(r("use")), r("ht") ? (r("ht") / 10).toFixed(1) + " m pole" : ""],
+    kb: r => ["bus stop: " + (r("name") || "council's"), r("st")],
+    kg: r => ["traffic signals: " + (r("loc") || "council's"), r("ctl") ? "controller " + r("ctl") : ""],
+    pt: r => ["public toilet" + (r("kind") ? ` (${low(r("kind"))})` : ""), r("adr")],
   };
+  const TRAIL_USE = { "MTB Walk": "mountain biking and walking", MTB: "mountain biking", Walk: "walking", Multi: "shared use" };
+  const DIFFICULTY = { Green: "green (easy)", Blue: "blue (intermediate)", Black: "black (hard)" };
   const nearest = (V, reach) => { const best = {};
     const tx0 = Math.floor((V.fx - reach) / TILE), tx1 = Math.floor((V.fx + reach) / TILE), tz0 = Math.floor((V.fz - reach) / TILE), tz1 = Math.floor((V.fz + reach) / TILE);
     for (const t of TILED) if (on.has(t)) for (let tx = tx0; tx <= tx1; tx++) for (let tz = tz0; tz <= tz1; tz++) { const rec = tiles.get(`${t}/${tx}_${tz}`); if (!rec?.data) continue; const ox = tx * TILE, oz = tz * TILE;
@@ -320,7 +357,7 @@ export async function create(ctx) {
   // ---- the labels on the lines nearest you (Ash, 2 December 2026: "If I'm close to a red line. Put a marker on it saying gas, water etc"):
   // the nearest of each kind turned on within 15 m of a spot just ahead of you on foot (more when flying low, none from high up), a dot on the line and its name ----
   let lastTag = 0;
-  const TAGS = { wp: "Water main", sg: "Sewer", sr: "Sewer rising main", dp: "Stormwater", ds: "Open drain" };
+  const TAGS = { wp: "Water main", sg: "Sewer", sr: "Sewer rising main", dp: "Stormwater", ds: "Open drain", pr: "Trail" };
   const closest = (p, x, z) => { let best = { d: Infinity, x: 0, z: 0 };
     for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2));
       const qx = p[i] + ux * k, qz = p[i + 1] + uz * k, d = Math.hypot(x - qx, z - qz); if (d < best.d) best = { d, x: qx, z: qz }; }
@@ -329,6 +366,7 @@ export async function create(ctx) {
   const tagsNow = (V0, B) => { const R = V0.foot ? 15 : V0.h < 150 ? Math.max(15, V0.h * 0.6) : 0, out = []; if (!R || B.far) return out;
     const c = m.getCamera(), V = V0.foot ? { ...V0, fx: V0.fx - Math.sin(c.yaw) * 8, fz: V0.fz - Math.cos(c.yaw) * 8 } : V0, best = nearest(V, R);
     for (const [id, name] of Object.entries(TAGS)) { const b = best[id]?.[0]; if (!b) continue; const r = f => words(id, f, b.row), dia = r("dia");
+      if (id === "pr") { out.push({ key: id, x: b.x, z: b.z, y: ground(b.x, b.z) + 0.5, text: r("name") ? r("name") + " trail" : name, colour: LOOK[id].c }); continue; }
       const what = id === "wp" && r("use") === "Trunk" ? "Trunk water main" : id === "sg" && r("use") === "Trunk" ? "Trunk sewer" : id === "dp" && /culvert/i.test(r("use")) ? "Culvert" : name;
       out.push({ key: id, x: b.x, z: b.z, y: ground(b.x, b.z) + 0.5, text: what + (dia ? " " + dia + " mm" : ""), colour: LOOK[id].c }); }
     if (energy && on.has("e")) { let ln = null, pp = null;
@@ -380,9 +418,14 @@ export async function create(ctx) {
     return hd(rows.length ? `Applications council is assessing${near.length > rows.length ? ` (${rows.length} of ${near.length} here)` : ""}` : `No application being assessed within ${Math.round(R)} m.`) + (rows.length ? `<ul>${rows.join("")}</ul>` : ""); };
 
   const describe = V => { const far = !band || band.far, reach = V.foot ? 40 : Math.max(40, Math.min(250, V.h * 0.35)), best = far ? {} : nearest(V, reach), pipes = [], more = [], others = [], points = [], rep = [];
-    const item = (into, theme, text, d) => { const t = text.replace(/^./, c => c.toUpperCase()); into.push([d, `<li><i style="background:${THEME[theme].colour}"></i><span>${esc(t)}</span><b>${esc(dist(d))}</b></li>`, t]); };
-    for (const id of Object.keys(say)) (best[id] || []).forEach((b, i) => { const L = index.layers[id];
-      item(L.kind !== "line" ? points : i ? more : pipes, L.theme, say[id](f => words(id, f, b.row), m.groundAt(b.x, b.z)).filter(Boolean).join(", "), b.d); });
+    const item = (into, theme, text, d, colour) => { const t = text.replace(/^./, c => c.toUpperCase()); into.push([d, `<li><i style="background:${colour || THEME[theme].colour}"></i><span>${esc(t)}</span><b>${esc(dist(d))}</b></li>`, t]); };
+    for (const id of Object.keys(say)) (best[id] || []).forEach((b, i) => { const L = index.layers[id]; if (!L) return;
+      item(L.kind !== "line" ? points : i ? more : pipes, L.theme, say[id](f => words(id, f, b.row), m.groundAt(b.x, b.z)).filter(Boolean).join(", "), b.d, PIPES.includes(L.theme) ? null : LOOK[id].c); });
+    // the phone towers: the nearest two within 2 km, the networks on each (5G where it has it), its highest antenna, and the register's name for the site
+    if (towers && on.has("m")) { const near = []; for (const q of towers.sites) { const d = Math.hypot(q[0] * UNIT - V.fx, q[1] * UNIT - V.fz); if (d <= 2000) near.push([d, q]); }
+      near.sort((a, b) => a[0] - b[0]);
+      for (const [d, q] of near.slice(0, touch ? 1 : 2)) { const nets = towers.nets.map((n, i) => q[3] >> i & 1 ? n + (q[4] >> i & 1 ? " 5G" : "") : "").filter(Boolean).join(", ");
+        item(others, "m", `Phone tower: ${nets}${q[2] ? `; antennas up to ${q[2]} m` : ""}${touch ? "" : "; " + q[5]}`, d); } }  // (the site's name: not on a phone, where the card stays short)
     if (facs) for (const f of facs) { const t = FAC_THEME[f.k]; if (!on.has(t)) continue; const d = Math.hypot(f.x - V.fx, f.z - V.fz); if (d <= Math.max(reach, 120)) item(others, t, [f.n || FAC_NAME[f.k], ...f.d].join(", "), d); }
     if (energy && on.has("e")) { const R = Math.max(reach, 150), seen = new Set(), lines = [];
       for (const l of energy.lines) { const d = along(l.p, V.fx, V.fz); if (d <= R && !seen.has(l.n)) { seen.add(l.n); item(lines, "e", `${l.n}: ${l.kv} kV ${l.c.toLowerCase()} transmission line${/operational/i.test(l.s) ? "" : ", " + l.s.toLowerCase()}`, d); } }
@@ -391,7 +434,7 @@ export async function create(ctx) {
       for (const q of energy.subs) { const d = Math.hypot(q.x - V.fx, q.z - V.fz); if (d <= Math.max(R, 300)) item(others, "e", `${q.n} substation, ${q.kv} kV`, d); }
       for (const q of energy.plants) { const d = Math.hypot(q.x - V.fx, q.z - V.fz); if (d <= Math.max(R, 300)) item(others, "e", `${q.n} power station${q.fuel ? ", " + q.fuel.toLowerCase() : ""}${q.mw ? ", " + q.mw + " MW" : ""}${/operational/i.test(q.s) ? "" : ", " + q.s.toLowerCase()}`, d); } }
     // the pipes first (the nearest of each kind, then a second where there is one), then what else is close, then the fittings, nearest first
-    const sited = !!site && (on.has("l") || on.has("a")), piped = TILED.some(t => on.has(t)) || on.has("e");
+    const sited = !!site && (on.has("l") || on.has("a")), piped = TILED.some(t => on.has(t)) || on.has("e") || on.has("m");
     const byDistance = (a, b) => a[0] - b[0], found = [...pipes, ...more.sort(byDistance), ...others.sort(byDistance), ...points.sort(byDistance)];
     const rows = found.slice(0, touch ? (sited ? 0 : 4) : (sited ? 3 : 8)).map(r => r[1]);  // (with the site check on, on a phone: in the report, not the card)
     const where = V.foot ? "you" : V.aimed ? "the +" : "the ground below you";
@@ -405,7 +448,7 @@ export async function create(ctx) {
 
   // ---- the list, and the card under the top buttons ----
   let report = [], filled = "", wasOpen = false;  // the Site report's lines; what the list is showing of it
-  const dates = () => `Sources: Logan City Council's published map data (property report as at ${date(site.asAt.lots)}, easements as at ${date(site.asAt.ease)}, applications as at ${date(site.asAt.da)}${index.themes.filter(t => on.has(t.id) && t.id !== "e").map(t => `, ${t.name.toLowerCase()} as at ${date(t.asAt)}`).join("")}).${on.has("e") ? " Power and gas: Geoscience Australia and the Queensland Government." : ""} A guide only, not endorsed by Logan City Council. Never dig or design from it.`;
+  const dates = () => `Sources: Logan City Council's published map data (property report as at ${date(site.asAt.lots)}, easements as at ${date(site.asAt.ease)}, applications as at ${date(site.asAt.da)}${index.themes.filter(t => on.has(t.id) && t.id !== "e" && t.id !== "m").map(t => `, ${t.name.toLowerCase()} as at ${date(t.asAt)}`).join("")}).${on.has("e") ? " Power and gas: Geoscience Australia and the Queensland Government." : ""}${on.has("m") ? ` Phone towers: based on Australian Communications and Media Authority information (as at ${date(themeOf.m.asAt)}).` : ""} A guide only, not endorsed by Logan City Council. Never dig or design from it.`;
   const fill = () => { const box = list.querySelector("[data-svc-report]"); if (!box) return;
     const html = !report.length ? "" : report.map(r => r[0] === "h" ? `<p class="bs-town-group">${esc(r[1])}</p>` : `<p>${esc(r[1])}${r[0] === "a" && r[2] ? ` <a href="${esc(r[2])}" target="_blank" rel="noopener">Open on council's site</a>` : ""}</p>`).join("")
       + `<p>${esc(dates())}</p><button type="button" data-svc-copy>Copy this report</button>`;
@@ -421,13 +464,13 @@ export async function create(ctx) {
   // see where pipes are in the real world"): its own page, /logan/ar/ (ar/index.html), from these same tiles. It opens where you are
   // here, for its preview. First in the list, so it's seen without scrolling
   const arItem = `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Logan street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`;
-  const draw = () => { list.innerHTML = arItem + index.themes.map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
+  const draw = () => { list.innerHTML = arItem + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
       + (!site ? "" : `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`)
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>${site ? "The lot, and the nearest pipes, where you stand or look" : "The nearest pipes to where you stand or look: size, material, age and levels"}</small></button>`
       + `<div data-svc-report></div>`
       + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by Logan City Council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
-      + `<p>Street power lines and telecommunications aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`
+      + `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`
       + (!site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`);
     filled = ""; fill(); };
   const showCard = () => { card.hidden = !on.size; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
@@ -436,7 +479,7 @@ export async function create(ctx) {
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
       const url = new URL("../../../logan/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
-    if (id === "here") { info = !info; if (info && !on.size) for (const t of TILED) on.add(t); }
+    if (id === "here") { info = !info; if (info && !on.size) for (const t of PIPES) on.add(t); }
     else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else { on.add(id); if (id === "l" || id === "a") info = true; }  // (the site check is read in What's here)
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
