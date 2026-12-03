@@ -1828,9 +1828,13 @@ body.bsheld .bs-fly-x.bs-plant, body.bsheld .bs-fly-x.bs-pw, body.bsheld .bs-fly
 .bs-news.mail { width: 26px; height: 26px; } .bs-news.mail::after { content: "\2709\FE0E"; font: 700 15px/26px var(--ui); }  /* mail waiting: an envelope */
 .bs-mail p { text-transform: none; letter-spacing: normal; font-weight: 500; }
 .bs-news::after { content: "!"; display: block; color: #fff; font: 800 12px/18px var(--ui); text-align: center; } .bs-news[hidden] { display: none; } .bs-ptr-a { display: inline-block; font-size: 1.15rem; line-height: 1; }
-.bs-fly-x.bs-ladderb { top: auto; left: auto; right: 34px; bottom: calc(254px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
+/* the Ladder button in the middle column with Emote and Get in, not up by the Look stick: the next one up, or in Get in's place when
+   that's not showing (Ash, 4 December 2026: "move ladder btn") */
+.bs-fly-x.bs-ladderb { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(216px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
+body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(166px + env(safe-area-inset-bottom)); }
+@media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-ladderb { bottom: calc(20px + env(safe-area-inset-bottom)) !important; } }  /* (a computer: bottom middle, where nothing else sits) */
 .bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
-@media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
+@media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
 .bs-fly-x.bs-sprint.on { background: #8fd12e; } .bs-fly-x.bs-jumpb { bottom: calc(254px + env(safe-area-inset-bottom)); background: #fff; color: #1b1830; } .bs-fly-x.bs-sprint[hidden] { display: none; }
 /* (only on foot as yourself: not in a car, a plane, or as the possum or the pigeon. Ash, 18 November 2026) */
 body.bsdrive .bs-fly-x.bs-sprint, body.bsdrive .bs-fly-x.bs-jumpb { display: none !important; }
@@ -2198,6 +2202,8 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   body.bstown .bs-fly-x.bs-chat, body.bstown.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(10px + env(safe-area-inset-bottom)); }
   body.bstown .bs-fly-x.bs-emote { bottom: calc(56px + env(safe-area-inset-bottom)); }
   body.bstown:not(.bsdrive) .bs-fly-x.bs-car { bottom: calc(102px + env(safe-area-inset-bottom)); }
+  body.bstown .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(148px + env(safe-area-inset-bottom)); }  /* (Ladder: next up the middle column) */
+  body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(102px + env(safe-area-inset-bottom)); }
 }
 /* Desktop: the keys and the mouse move you, so no sticks or Up and Down buttons; the controls are listed bottom left instead */
 @media (hover: hover) and (pointer: fine) {
