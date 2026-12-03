@@ -43665,7 +43665,8 @@ const handle = async (m, post) => {
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
       if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
-    const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, 3500, true);  // (what someone says: always shown)
+    const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
+      q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, 3500, true);  // (what someone says: always shown)
       // and read out, in Emma's voice, when they're within 40 m of you (Settings: Read out what people near me say)
       const s = q.shown || q.b, me = F.home || F.pos; if (readOut && s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
     let readOut = true; try { readOut = localStorage.getItem("an3d-readout") !== "0"; } catch {}
