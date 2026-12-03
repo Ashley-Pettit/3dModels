@@ -1375,7 +1375,8 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-
 .bs-fly-x.bs-flip.rod.wait { color: rgba(255, 255, 255, 0.85); }
 /* the SES boat's and truck's Lights and Siren (Ash, 3 December 2026): where the golden car's 180 goes, and above it; lit up while on */
 .bs-fly-x.bs-ladderb { top: auto; left: auto; right: 34px; bottom: calc(254px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
-.bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb { display: none !important; }
+.bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
+@media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
 .bs-fly-x.bs-flip.bs-seslt { background: #5a2226; color: #fff; }
 .bs-fly-x.bs-flip.bs-sessn { bottom: calc(378px + env(safe-area-inset-bottom)); background: #1c2f5c; color: #fff; }
 .bs-fly-x.bs-flip.bs-seslt[aria-pressed="true"] { background: #e0242c; box-shadow: 0 0 14px #ff3b3b; }
@@ -24556,10 +24557,19 @@ const handle = async (m, post) => {
     const mine = m.addParts(PARTS.map(q => ({ ...q, matrix: FAR.slice() }))), others = new Map();
     const M = new THREE.Matrix4(), R = new THREE.Matrix4(), mat = (x, y, z, h) => M.makeTranslation(x, y, z).multiply(R.makeRotationY(h)).elements.slice();
     let at = null, sent = 0;
+    const truck = () => { const w = T.car?.in ? T.car.where?.() : null; return w?.kind === "car" && w.ses && !w.boat ? w : null; };  // (in the SES truck, on land)
     const ses = () => townRole() === "ses", gy = (x, z) => m.groundAt?.(x, z) ?? 0, solid = (x, z) => !!(m.solidAt?.(x, z) || T.solid?.(x, z));
     const draw = (h, A) => { for (let i = 0; i < 2; i++) h.setMatrix(i, A && A.k === i + 1 ? mat(A.x, A.y, A.z, A.h) : FAR.slice()); };
     P.toggle = () => { const F = BS.fly; if (!F || P.dead) return false;
       if (at) { at = null; draw(mine, null); T.peers?.ladder?.(0); toast("Ladder down.", 1600, true); return true; }
+      // from the SES truck, stopped (Ash, 3 December 2026: "Make the ses vehicle also deploy a ladder"): off the truck onto the nearest wall
+      // within 8 m of its sides or back, else a stepladder at its tail
+      const W = truck(); if (W) { if (Math.abs(W.speed || 0) > 1) { toast("Stop the truck first.", 1600, true); return true; }
+        const sh = Math.sin(W.heading), ch = Math.cos(W.heading); let best = null;
+        for (const [dx, dz, t0] of [[ch, -sh, 1.4], [-ch, sh, 1.4], [-sh, -ch, 3.6]]) for (let t = t0; t <= 8; t += 0.2) if (solid(W.x + dx * t, W.z + dz * t)) { if (!best || t - t0 < best.t - best.t0) best = { dx, dz, t, t0 }; break; }
+        if (best) { const d = Math.max(best.t0 + 0.3, best.t - 1.05), x = W.x + best.dx * d, z = W.z + best.dz * d; at = { x, z, y: gy(x, z), h: Math.atan2(best.dx, best.dz), k: 1 }; }
+        else { const x = W.x - sh * 4.8, z = W.z - ch * 4.8; at = { x, z, y: gy(x, z), h: W.heading, k: 2 }; }
+        draw(mine, at); sent = 0; toast(best ? "Ladder off the truck and up against the wall. 9 or Ladder takes it down." : "Stepladder off the truck. 9 or Ladder takes it down.", 2400, true); return true; }
       if (!ses() || !T.walk || T.car?.in || F.drive) return false;
       const fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw); let wall = 0; for (let t = 0.6; t <= 3.2; t += 0.1) if (solid(F.pos.x + fx * t, F.pos.z + fz * t)) { wall = t; break; }
       const d = wall ? Math.max(0.6, wall - 1.05) : 1.3, x = F.pos.x + fx * d, z = F.pos.z + fz * d;
@@ -24568,9 +24578,9 @@ const handle = async (m, post) => {
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-ladderb"; btn.textContent = "Ladder"; btn.dataset.key = "9"; btn.hidden = true; btn.setAttribute("aria-label", "Put a ladder up, or take it down (9)"); btn.setAttribute("aria-pressed", "false");
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.toggle(); });
     ($("bsFly") || document.body).append(btn);
-    P.key = () => (at || (ses() && T.walk && !T.car?.in)) ? P.toggle() : false;
-    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const show = ses() && T.walk && !T.car?.in && !F.drive; if (btn.hidden === show) btn.hidden = !show; if (btn.getAttribute("aria-pressed") !== String(!!at)) btn.setAttribute("aria-pressed", String(!!at));
-      if (at && !ses()) { at = null; draw(mine, null); T.peers?.ladder?.(0); }  // (not the SES any more: it's put away)
+    P.key = () => (at || truck() || (ses() && T.walk && !T.car?.in)) ? P.toggle() : false;
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const inT = !!truck(), show = inT || (ses() && T.walk && !T.car?.in && !F.drive); if (btn.hidden === show) btn.hidden = !show; if (btn.classList.contains("veh") !== inT) btn.classList.toggle("veh", inT); if (btn.getAttribute("aria-pressed") !== String(!!at)) btn.setAttribute("aria-pressed", String(!!at));
+      if (at && !ses() && !inT && !T.car?.where?.()?.ses) { at = null; draw(mine, null); T.peers?.ladder?.(0); }  // (not the SES any more: it's put away)
       const now = performance.now(); if (at && now - sent > 2000) { sent = now; T.peers?.ladder?.([at.x, at.z, at.h, at.k, at.y].map(v => Math.round(v * 100) / 100)); }
       const list = T.peers?.ladders?.() || [], seen = new Set();
       for (const A of list) { seen.add(A.id); let o = others.get(A.id); if (!o) { if (others.size >= 8) continue; o = { h: m.addParts(PARTS.map(q => ({ ...q, matrix: FAR.slice() }))), k: "" }; others.set(A.id, o); }
@@ -44414,7 +44424,7 @@ const handle = async (m, post) => {
           if (et > secs) q.emote = null; else { sign = sg; ({ up, turn, lean, armR, armL, fwdR, fwdL } = townEmotePose(name, et, secs)); } }
         M.compose(V.set(s.x, s.y + up * big, s.z), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r, "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, M.elements.slice());
         if (base === "car" && lc !== "o") q.parts.setMatrix(1, M.elements.slice());  // (a new car's glass)
-        if (base === "ses") { const lit = /l/.test(lc || ""), ph = Math.floor(now / 230) % 2; for (const i of [1, 2]) q.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : NONE.slice()); }  // (its lights flashing, if they're on)
+        if (base === "ses") { const lit = /l/.test(lc || ""), ph = Math.floor(now / 230) % 2; for (const i of [1, 2]) q.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : NONE.slice()); for (let i = 3; i < 7; i++) q.parts.setMatrix(i, M.elements.slice()); }  // (and its crew)  // (its lights flashing, if they're on)
         if (base === "car" || base === "gold") { if (!q.spin) q.spin = townSpinner(m, base === "gold" || lc === "o" ? "old" : "new", lc === "mu" ? 0.25 : 0); const ps = q.spinAt; q.spinAt = [s.x, s.z]; q.spin?.at(M.elements.slice(), ps ? ((s.x - ps[0]) * Math.sin(s.h) + (s.z - ps[1]) * Math.cos(s.h)) : 0); }  // (another player's car: its hubcaps turning as it goes)
         if (fig) { q.parts.setMatrix(1, M.clone().multiply(SH[0]).multiply(R1.makeRotationZ(-armR)).multiply(R2.makeRotationX(-fwdR)).elements); q.parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R1.makeRotationZ(armL)).multiply(R2.makeRotationX(-fwdL)).elements); }
         sayIn(q.el, q.name, q.chat, now, sign);
@@ -49638,6 +49648,19 @@ const handle = async (m, post) => {
       box(m, x1 + 0.03, y0 - 0.02, y1 + 0.04, z0 - 0.03, z1 + 0.03, lin("#2a6bff")); return [A, take({ unlit: true, roughness: 1 })]; };
     const wheel = (x, y, z, r, w, hub) => { const T = lin("#17181a"); for (let i = 0; i < 10; i++) { const a0 = i / 10 * Math.PI * 2, a1 = (i + 1) / 10 * Math.PI * 2, p = (a, s, k = 1) => [x + s * w / 2, y + Math.cos(a) * r * k, z + Math.sin(a) * r * k];
         quad(p(a0, -1), p(a1, -1), p(a1, 1), p(a0, 1), T); for (const s of [-1, 1]) { tri([x + s * w / 2, y, z], p(s > 0 ? a0 : a1, s), p(s > 0 ? a1 : a0, s), T); tri([x + s * (w / 2 + 0.01), y, z], p(s > 0 ? a0 : a1, s, 0.55), p(s > 0 ? a1 : a0, s, 0.55), hub); } } };
+    // the SES crew (each a part of their own, so townCar can turn and lean them a little): [x, z, turn, arms, sunnies], standing on y = Y
+    const SKIN = lin("#e2b08e"), NAVY = lin("#1b2747"), VEST = lin("#e2462a"), SILV = lin("#d9dde2"), ORSH = lin("#f2832a"), DARKG = lin("#1a1d22"), GREYH = lin("#c9c6c0");
+    const crewOf = (list, Y) => { const parts = list.map(([x, z, turn, arms, specs]) => {
+          const s = Math.sin(turn), c = Math.cos(turn), at = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+          const pb = (x0, x1, y0, y1, z0, z1, col) => { const [ax, az] = at((x0 + x1) / 2, (z0 + z1) / 2); box(ax - (x1 - x0) / 2, ax + (x1 - x0) / 2, Y + y0, Y + y1, az - (z1 - z0) / 2, az + (z1 - z0) / 2, col); };  // (each box turned with them only where it sits: low res)
+          for (const sx of [-0.1, 0.1]) { pb(sx - 0.07, sx + 0.07, 0, 0.82, -0.07, 0.07, NAVY); pb(sx - 0.075, sx + 0.075, 0, 0.09, -0.08, 0.12, DARKG); }  // legs, shoes
+          pb(-0.23, 0.23, 0.8, 1.42, -0.13, 0.13, VEST); pb(-0.235, 0.235, 0.98, 1.03, -0.135, 0.135, SILV); pb(-0.235, 0.235, 1.16, 1.21, -0.135, 0.135, SILV);  // the life jacket and its stripes
+          pb(-0.05, 0.05, 1.25, 1.42, 0.12, 0.14, arms);  // the shirt showing at the collar
+          for (const sx of [-0.29, 0.29]) { pb(sx - 0.06, sx + 0.06, 0.82, 1.38, -0.06, 0.06, arms); pb(sx - 0.05, sx + 0.05, 0.74, 0.82, -0.05, 0.05, SKIN); }  // arms, hands
+          pb(-0.1, 0.1, 1.42, 1.66, -0.1, 0.1, SKIN); pb(-0.105, 0.105, 1.42, 1.56, -0.1, -0.06, GREYH);  // head, grey hair at the back
+          pb(-0.115, 0.115, 1.63, 1.71, -0.11, 0.11, NAVY); pb(-0.1, 0.1, 1.63, 1.66, 0.1, 0.2, NAVY);  // cap and peak
+          if (specs) pb(-0.09, 0.09, 1.55, 1.59, 0.1, 0.115, DARKG);  // sunnies
+        return take({ roughness: 0.6 }); }); parts.at3 = list.map(([x, z]) => [x, Y, z]); return parts; };
     if (kind === "boat") {
       const YEL = lin("#f5c400"), BLK = lin("#1b1c1e"), GREYB = lin("#5d6166"), BLUE = lin("#1747b5"), WHT = lin("#f2f2ee"), DECK = lin("#b9bcbf"), GLS = lin("#24323e"), ENG = lin("#4a4e54"), RED = lin("#c8202a");
       // the hull: a deep V, grey under the water, yellow above, the bow rising to a point. Sections are [z, half width, bottom, top]
@@ -49679,19 +49702,9 @@ const handle = async (m, post) => {
       for (const x of [-0.5, 0.5]) { box(x - 0.26, x + 0.26, 0.55, 1.35, -4.75, -4.25, ENG); box(x - 0.24, x + 0.24, 1.35, 1.42, -4.72, -4.28, lin("#2a2c30")); box(x - 0.1, x + 0.1, -0.45, 0.55, -4.6, -4.35, ENG); box(x - 0.2, x + 0.2, -0.48, -0.4, -4.75, -4.25, ENG); }
       // the crew on the back deck (Ash, 3 December 2026: "add some people on the back of the boat. Low res but based on these guys"): four
       // older volunteers in orange-red life jackets with silver stripes over navy, navy caps, one in the SES orange shirt, two in sunnies
-      const SKIN = lin("#e2b08e"), NAVY = lin("#1b2747"), VEST = lin("#e2462a"), SILV = lin("#d9dde2"), ORSH = lin("#f2832a"), DARKG = lin("#1a1d22"), GREYH = lin("#c9c6c0");
-      for (const [x, z, turn, arms, specs] of [[-0.55, -1.5, 0.3, NAVY, true], [0.5, -1.7, -0.25, ORSH, false], [-0.35, -2.85, 0.6, NAVY, false], [0.55, -3.2, -0.5, NAVY, true]]) {
-        const s = Math.sin(turn), c = Math.cos(turn), Y = 0.95, at = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
-        const pb = (x0, x1, y0, y1, z0, z1, col) => { const [ax, az] = at((x0 + x1) / 2, (z0 + z1) / 2); box(ax - (x1 - x0) / 2, ax + (x1 - x0) / 2, Y + y0, Y + y1, az - (z1 - z0) / 2, az + (z1 - z0) / 2, col); };  // (each box turned with them only where it sits: low res)
-        for (const sx of [-0.1, 0.1]) { pb(sx - 0.07, sx + 0.07, 0, 0.82, -0.07, 0.07, NAVY); pb(sx - 0.075, sx + 0.075, 0, 0.09, -0.08, 0.12, DARKG); }  // legs, shoes
-        pb(-0.23, 0.23, 0.8, 1.42, -0.13, 0.13, VEST); pb(-0.235, 0.235, 0.98, 1.03, -0.135, 0.135, SILV); pb(-0.235, 0.235, 1.16, 1.21, -0.135, 0.135, SILV);  // the life jacket and its stripes
-        pb(-0.05, 0.05, 1.25, 1.42, 0.12, 0.14, arms);  // the shirt showing at the collar
-        for (const sx of [-0.29, 0.29]) { pb(sx - 0.06, sx + 0.06, 0.82, 1.38, -0.06, 0.06, arms); pb(sx - 0.05, sx + 0.05, 0.74, 0.82, -0.05, 0.05, SKIN); }  // arms, hands
-        pb(-0.1, 0.1, 1.42, 1.66, -0.1, 0.1, SKIN); pb(-0.105, 0.105, 1.42, 1.56, -0.1, -0.06, GREYH);  // head, grey hair at the back
-        pb(-0.115, 0.115, 1.63, 1.71, -0.11, 0.11, NAVY); pb(-0.1, 0.1, 1.63, 1.66, 0.1, 0.2, NAVY);  // cap and peak
-        if (specs) pb(-0.09, 0.09, 1.55, 1.59, 0.1, 0.115, DARKG); }  // sunnies
-      const body = take({ roughness: 0.5 });
-      return townSesBoatOne = [body, ...flash(-0.42, 0.42, 2.56, 2.7, 0.3, 0.8)];
+      const CN = lin("#1b2747"), CO = lin("#f2832a"), crewList = [[-0.55, -1.5, 0.3, CN, true], [0.5, -1.7, -0.25, CO, false], [-0.35, -2.85, 0.6, CN, false], [0.55, -3.2, -0.5, CN, true]];
+      const body = take({ roughness: 0.5 }), fl = flash(-0.42, 0.42, 2.56, 2.7, 0.3, 0.8), crew = crewOf(crewList, 0.95);
+      const out = [body, ...fl, ...crew]; out.crewAt = crew.at3; return townSesBoatOne = out;
     }
     // the truck: an Isuzu 4x4 dual cab, white, a steel tray behind with white sides, the orange chequers along it all, SES on the doors
     const WH = lin("#f4f4f1"), OR = lin("#f26a1b"), BLUE = lin("#1f4fb4"), GLS = lin("#1f2a33"), BLK = lin("#1d1e20"), CHR = lin("#c3c7cc"), GRY = lin("#8d9196"), YEL = lin("#f2c21a"), RED = lin("#d1202a"), LAMP = lin("#fff4d0");
@@ -49725,8 +49738,10 @@ const handle = async (m, post) => {
     box(-HW, HW, 1.25, 2.3, CB - 0.55, CB - 0.12, WH); for (let k = 0; k < 8; k++) if (k % 2 === 0) { const x0 = -HW + k * (2 * HW / 8); box(x0, x0 + 2 * HW / 8, 1.95, 2.17, CB - 0.57, CB - 0.55, OR); }
     for (const sx of [-1, 1]) { box(sx * 1.0 - 0.04, sx * 1.0 + 0.04, 1.25, 3.0, CB - 0.62, CB - 0.56, CHR); } box(-1.04, 1.04, 2.96, 3.02, CB - 0.62, CB - 0.56, CHR);
     box(-HW - 0.02, HW + 0.02, 1.25, 1.7, -3.4, -3.35, WH); for (const x of [-0.85, 0.85]) box(x - 0.12, x + 0.12, 1.3, 1.42, -3.42, -3.4, RED);
-    const body = take();
-    return townSesTruckOne = [body, ...flash(-0.85, 0.85, 2.95, 3.08, CF - 0.75, CF - 0.35)];
+    const body = take(), fl = flash(-0.85, 0.85, 2.95, 3.08, CF - 0.75, CF - 0.35);
+    // the crew on the tray too (Ash, 3 December 2026: "Also put them on the back of the truck"), the same four, standing on its deck
+    const crew = crewOf([[-0.5, -0.55, 0.35, lin("#1b2747"), true], [0.48, -1.15, -0.3, lin("#f2832a"), false], [-0.42, -2.25, 0.5, lin("#1b2747"), false], [0.5, -2.75, -0.45, lin("#1b2747"), true]], 1.25);
+    const out = [body, ...fl, ...crew]; out.crewAt = crew.at3; return townSesTruckOne = out;
   }
   let townHotrodOne = null;  // (another player's hotrod, made once)
   function townHotrodParts(merged = false) {
@@ -50527,11 +50542,18 @@ const handle = async (m, post) => {
       if (G.ses) { const mine = car?.own === G, wet = mine ? !!car.boat : sesWet(G), now = performance.now(), lit = mine && sesLit, ph = Math.floor(now / 230) % 2; G.wet = wet; let W = M.elements;
         if (wet) { const t = now / 1000, bob = Math.sin(t * 2.1 + G.x) * 0.05 - 0.04, rl = Math.sin(t * 1.6 + G.z) * 0.025 + (mine ? bsClamp((car.yr || 0) * 0.08, -0.12, 0.12) : 0);
           M2.compose(V.set(G.x, G.y + bob, G.z), Q.setFromEuler(E.set(-(G.p || 0) * 0.3 - (mine ? bsClamp((car.v || 0) / 60, -0.05, 0.12) : 0), G.h, (G.r || 0) * 0.3 + rl, "YXZ")), ONE); W = M2.elements; }
-        for (let i = 0; i < 6; i++) { const k = i % 3, show = (i >= 3) === wet && (k === 0 || (lit && k === ph + 1)); G.parts.setMatrix(i, show ? W.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]); } }
+        // (each is 7 parts: the body, its two flashes, then the four crew; the truck's, then the boat's. The crew shift about a little: a slow
+        // turn of the shoulders, a lean, a small bob. Ash, 3 December 2026, "Add slight animations to the guys on the sea boat")
+        const t = now / 1000, Z16 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+        for (let i = 0; i < 14; i++) { const k = i % 7, on = (i >= 7) === wet;
+          if (k < 3) { G.parts.setMatrix(i, on && (k === 0 || (lit && k === ph + 1)) ? W.slice() : Z16.slice()); continue; }
+          const at = (i >= 7 ? townSesBoatOne : townSesTruckOne)?.crewAt?.[k - 3]; if (!on || !at) { G.parts.setMatrix(i, Z16.slice()); continue; }
+          const j = k - 3 + (i >= 7 ? 4 : 0), turn = Math.sin(t * 0.7 + j * 1.9) * 0.22, lean = Math.sin(t * 1.1 + j * 2.3) * 0.035, bob = Math.max(0, Math.sin(t * 1.4 + j)) * 0.018;
+          SC.fromArray(W).multiply(ST.makeTranslation(at[0], at[1], at[2])).multiply(SR.makeRotationFromEuler(SE.set(lean, turn, 0, "YXZ"))).multiply(ST.makeTranslation(-at[0], -at[1] + bob, -at[2])); G.parts.setMatrix(i, SC.elements.slice()); } }
       // the hotrod: its chrome, glass and lamps with it, and its four wheels each where it goes, turning as it rolls (the front two steering)
       if (G.hotrod) { for (let i = 1; i < 4; i++) G.parts.setMatrix(i, M.elements.slice());
         G.wheels.forEach((w, i) => { M2.copy(M).multiply(WT.makeTranslation(w[0], w[1], w[2])); if (i >= 2) M2.multiply(WT.makeRotationY(-G.steer)); G.parts.setMatrix(4 + i, M2.multiply(WT.makeRotationX(G.spin[i >= 2 ? 1 : 0])).elements.slice()); }); } };
-    const WT = new THREE.Matrix4();
+    const WT = new THREE.Matrix4(), SC = new THREE.Matrix4(), ST = new THREE.Matrix4(), SR = new THREE.Matrix4(), SE = new THREE.Euler();  // (SC..SE: the SES crew)
     // the SES one is on water deep enough for the boat (as boatCheck: half a metre), and not on a deck over it
     let sesLit = false, sesWail = 0;  // (the SES lights and siren: sesSet. sesWail: 0 off, 1 the wail, 2 the yelp)
     const sesWet = G => { const w = m.waterAt ? m.waterAt(G.x, G.z) : m.waterLevel?.(); if (!(w > -1e4)) return false; const dk = T.deckAt?.(G.x, G.z); return !(dk != null && dk > w) && w - ground.bed(G.x, G.z) > 0.3; };
@@ -54018,7 +54040,7 @@ const handle = async (m, post) => {
     let peerShown = false;
     C.pose = () => veh === "ride" ? null : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.ses ? ((car.boat || sesLit) ? "ses~" + (car.boat ? "b" : "") + (sesLit ? "l" : "") : "ses") : car.gold ? "gold" : car.hotrod ? "hotrod" : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), x: car.x, y: car.y, z: car.z, h: car.h + (car.spinY || 0), p: car.p, r: car.r + (car.roll || 0) }
       : veh ? { k: plane.heli ? (plane.gold ? "goldheli" : "heli") : plane.gold ? "goldplane" : "plane", x: plane.x, y: plane.y, z: plane.z, h: plane.h, p: plane.p, r: plane.r + (plane.roll || 0) } : null;
-    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
+    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;

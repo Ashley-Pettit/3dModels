@@ -1827,7 +1827,8 @@ body.bsheld .bs-fly-x.bs-plant, body.bsheld .bs-fly-x.bs-pw, body.bsheld .bs-fly
 .bs-mail p { text-transform: none; letter-spacing: normal; font-weight: 500; }
 .bs-news::after { content: "!"; display: block; color: #fff; font: 800 12px/18px var(--ui); text-align: center; } .bs-news[hidden] { display: none; } .bs-ptr-a { display: inline-block; font-size: 1.15rem; line-height: 1; }
 .bs-fly-x.bs-ladderb { top: auto; left: auto; right: 34px; bottom: calc(254px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
-.bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb { display: none !important; }
+.bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
+@media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
 .bs-fly-x.bs-sprint.on { background: #8fd12e; } .bs-fly-x.bs-jumpb { bottom: calc(254px + env(safe-area-inset-bottom)); background: #fff; color: #1b1830; } .bs-fly-x.bs-sprint[hidden] { display: none; }
 /* (only on foot as yourself: not in a car, a plane, or as the possum or the pigeon. Ash, 18 November 2026) */
 body.bsdrive .bs-fly-x.bs-sprint, body.bsdrive .bs-fly-x.bs-jumpb { display: none !important; }
@@ -24174,10 +24175,19 @@ const handle = async (m, post) => {
     const mine = m.addParts(PARTS.map(q => ({ ...q, matrix: FAR.slice() }))), others = new Map();
     const M = new THREE.Matrix4(), R = new THREE.Matrix4(), mat = (x, y, z, h) => M.makeTranslation(x, y, z).multiply(R.makeRotationY(h)).elements.slice();
     let at = null, sent = 0;
+    const truck = () => { const w = T.car?.in ? T.car.where?.() : null; return w?.kind === "car" && w.ses && !w.boat ? w : null; };  // (in the SES truck, on land)
     const ses = () => townRole() === "ses", gy = (x, z) => m.groundAt?.(x, z) ?? 0, solid = (x, z) => !!(m.solidAt?.(x, z) || T.solid?.(x, z));
     const draw = (h, A) => { for (let i = 0; i < 2; i++) h.setMatrix(i, A && A.k === i + 1 ? mat(A.x, A.y, A.z, A.h) : FAR.slice()); };
     P.toggle = () => { const F = BS.fly; if (!F || P.dead) return false;
       if (at) { at = null; draw(mine, null); T.peers?.ladder?.(0); toast("Ladder down.", 1600, true); return true; }
+      // from the SES truck, stopped (Ash, 3 December 2026: "Make the ses vehicle also deploy a ladder"): off the truck onto the nearest wall
+      // within 8 m of its sides or back, else a stepladder at its tail
+      const W = truck(); if (W) { if (Math.abs(W.speed || 0) > 1) { toast("Stop the truck first.", 1600, true); return true; }
+        const sh = Math.sin(W.heading), ch = Math.cos(W.heading); let best = null;
+        for (const [dx, dz, t0] of [[ch, -sh, 1.4], [-ch, sh, 1.4], [-sh, -ch, 3.6]]) for (let t = t0; t <= 8; t += 0.2) if (solid(W.x + dx * t, W.z + dz * t)) { if (!best || t - t0 < best.t - best.t0) best = { dx, dz, t, t0 }; break; }
+        if (best) { const d = Math.max(best.t0 + 0.3, best.t - 1.05), x = W.x + best.dx * d, z = W.z + best.dz * d; at = { x, z, y: gy(x, z), h: Math.atan2(best.dx, best.dz), k: 1 }; }
+        else { const x = W.x - sh * 4.8, z = W.z - ch * 4.8; at = { x, z, y: gy(x, z), h: W.heading, k: 2 }; }
+        draw(mine, at); sent = 0; toast(best ? "Ladder off the truck and up against the wall. 9 or Ladder takes it down." : "Stepladder off the truck. 9 or Ladder takes it down.", 2400, true); return true; }
       if (!ses() || !T.walk || T.car?.in || F.drive) return false;
       const fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw); let wall = 0; for (let t = 0.6; t <= 3.2; t += 0.1) if (solid(F.pos.x + fx * t, F.pos.z + fz * t)) { wall = t; break; }
       const d = wall ? Math.max(0.6, wall - 1.05) : 1.3, x = F.pos.x + fx * d, z = F.pos.z + fz * d;
@@ -24186,9 +24196,9 @@ const handle = async (m, post) => {
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-ladderb"; btn.textContent = "Ladder"; btn.dataset.key = "9"; btn.hidden = true; btn.setAttribute("aria-label", "Put a ladder up, or take it down (9)"); btn.setAttribute("aria-pressed", "false");
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.toggle(); });
     ($("bsFly") || document.body).append(btn);
-    P.key = () => (at || (ses() && T.walk && !T.car?.in)) ? P.toggle() : false;
-    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const show = ses() && T.walk && !T.car?.in && !F.drive; if (btn.hidden === show) btn.hidden = !show; if (btn.getAttribute("aria-pressed") !== String(!!at)) btn.setAttribute("aria-pressed", String(!!at));
-      if (at && !ses()) { at = null; draw(mine, null); T.peers?.ladder?.(0); }  // (not the SES any more: it's put away)
+    P.key = () => (at || truck() || (ses() && T.walk && !T.car?.in)) ? P.toggle() : false;
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const inT = !!truck(), show = inT || (ses() && T.walk && !T.car?.in && !F.drive); if (btn.hidden === show) btn.hidden = !show; if (btn.classList.contains("veh") !== inT) btn.classList.toggle("veh", inT); if (btn.getAttribute("aria-pressed") !== String(!!at)) btn.setAttribute("aria-pressed", String(!!at));
+      if (at && !ses() && !inT && !T.car?.where?.()?.ses) { at = null; draw(mine, null); T.peers?.ladder?.(0); }  // (not the SES any more: it's put away)
       const now = performance.now(); if (at && now - sent > 2000) { sent = now; T.peers?.ladder?.([at.x, at.z, at.h, at.k, at.y].map(v => Math.round(v * 100) / 100)); }
       const list = T.peers?.ladders?.() || [], seen = new Set();
       for (const A of list) { seen.add(A.id); let o = others.get(A.id); if (!o) { if (others.size >= 8) continue; o = { h: m.addParts(PARTS.map(q => ({ ...q, matrix: FAR.slice() }))), k: "" }; others.set(A.id, o); }
@@ -53132,7 +53142,7 @@ const handle = async (m, post) => {
     let peerShown = false;
     C.pose = () => veh === "ride" ? null : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.gold ? "gold" : car.hotrod ? "hotrod" : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), x: car.x, y: car.y, z: car.z, h: car.h + (car.spinY || 0), p: car.p, r: car.r + (car.roll || 0) }
       : veh ? { k: plane.heli ? (plane.gold ? "goldheli" : "heli") : plane.gold ? "goldplane" : "plane", x: plane.x, y: plane.y, z: plane.z, h: plane.h, p: plane.p, r: plane.r + (plane.roll || 0) } : null;
-    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
+    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;
