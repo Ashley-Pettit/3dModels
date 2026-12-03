@@ -1828,6 +1828,9 @@ body.bsheld .bs-fly-x.bs-plant, body.bsheld .bs-fly-x.bs-pw, body.bsheld .bs-fly
 .bs-news.mail { width: 26px; height: 26px; } .bs-news.mail::after { content: "\2709\FE0E"; font: 700 15px/26px var(--ui); }  /* mail waiting: an envelope */
 .bs-mail p { text-transform: none; letter-spacing: normal; font-weight: 500; }
 .bs-news::after { content: "!"; display: block; color: #fff; font: 800 12px/18px var(--ui); text-align: center; } .bs-news[hidden] { display: none; } .bs-ptr-a { display: inline-block; font-size: 1.15rem; line-height: 1; }
+.bs-fly-x.bs-ladderb { top: auto; left: auto; right: 34px; bottom: calc(254px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
+.bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
+@media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
 .bs-fly-x.bs-sprint.on { background: #8fd12e; } .bs-fly-x.bs-jumpb { bottom: calc(254px + env(safe-area-inset-bottom)); background: #fff; color: #1b1830; } .bs-fly-x.bs-sprint[hidden] { display: none; }
 /* (only on foot as yourself: not in a car, a plane, or as the possum or the pigeon. Ash, 18 November 2026) */
 body.bsdrive .bs-fly-x.bs-sprint, body.bsdrive .bs-fly-x.bs-jumpb { display: none !important; }
@@ -9813,7 +9816,7 @@ const handle = async (m, post) => {
         if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
-        F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
+        F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code) || (e.code === "Tab" && BS.town?.car?.in)) e.preventDefault();
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         // the simple driving keys, in a car (Ash, 22 November 2026): G is Drive for me (and Stop), < and > ask for the next left and right
         if ((e.code === "KeyG" || e.code === "Comma" || e.code === "Period") && BS.town?.on && BS.town.car?.in) { const Cc = BS.town.car; if (e.repeat || (e.code === "KeyG" ? Cc.autoGo?.() : Cc.autoTurn?.(e.code === "Comma" ? 1 : -1))) { e.preventDefault(); return; } }
@@ -9833,6 +9836,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyN" && F.hot?.n) { F.hot.n(); return; }
         if (e.code === "KeyI" && BS.town?.gps) { BS.town.gps.open(); return; }  // the GPS
         if (e.code === "KeyT" && F.hot?.emotes?.()) return;  // say something to the other players  // the things to do to other players, when there is one about
+        if (e.code === "Digit9" && !e.repeat && !e.ctrlKey && !e.metaKey && BS.town?.ladder?.key?.()) { e.preventDefault(); return; }  // the SES ladder up or down
         if (/^Digit[1-7]$/.test(e.code) && F.hot?.emote?.(+e.code.slice(5) - 1)) return;  // street names on or off (the town models)
         if (e.code === "KeyR") { if (F.hot?.r) F.hot.r(); else { F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } }
       },
@@ -9958,8 +9962,9 @@ const handle = async (m, post) => {
         if (y <= (m.groundAt?.(x, z) ?? 0)) { hit = { x, z }; break; } px = x; pz = z; }
       // number 6's yellow balcony button under the click (further off than its own round button shows): pressed, and you walk up to it.
       // (Whatever the ray met first: the front fence counts as a wall, and the button stands up over it)
-      const bb = T.bal6?.clickAt?.(sx, sy);
-      if (bb) { T.bal6.press?.();
+      // (and the Glade's market day button, the same: Ash, 3 December 2026, "a button that turns on market day. Like the balcony button")
+      const gb = T.gladeBtn?.clickAt?.(sx, sy), bb = gb || T.bal6?.clickAt?.(sx, sy);
+      if (bb) { (gb ? T.gladeBtn : T.bal6).press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
         if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
@@ -15634,6 +15639,7 @@ const handle = async (m, post) => {
           const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
           layout.install(T.pair.cur);
           T.glade = layout;
+          try { T.gladeBtn = invGladeMarketButton(T, m); } catch (e) { T.gladeBtn = null; console.warn("Inverloch: the Glade's market day button couldn't be put up", e); }
           mine.push(...layout.jumps);
         } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
         if (inv && m.addParts) invOceanicDrive2To12(T, m, BS.B.THREE);
@@ -15912,6 +15918,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
+        if (m.addParts) try { T.ladder = townLadder(T, m); } catch (e) { T.ladder = null; console.warn("Town model: the SES ladder couldn't be made", e); }  // (Ash, 3 December 2026: "deploy a ladder")
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
         if (inv && m.addParts) invPierRoad66To70(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt3(T, m, BS.B.THREE);
@@ -24101,6 +24108,125 @@ const handle = async (m, post) => {
   }
 
 
+  // ---- the Glade's market day button (Ash, 3 December 2026: "In the glade I want a button that turns on market day. Like the balcony button"):
+  // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
+  // Soundshell. Press it (the round spot over it, there within 30 m on foot, or a click on it with click to move) and the stalls go up;
+  // press it again and they're packed away. Settings > The Glade > Market day does the same
+  function invGladeMarketButton(T, m) {
+    const G = T.glade, MK = G?.market, J = G?.jumps?.[0]?.walk; if (!MK || !J || !m.addParts || !m.getCamera) return null;
+    const P = { dead: false }, stalls = (MK.stalls || []).filter(q => q.occupied), gy = (x, z) => m.groundAt?.(x, z) ?? 0;
+    // the spot: a few metres to one side of the stand point, clear of every stall, wall and the path's edge
+    const rx = Math.cos(J.yaw), rz = -Math.sin(J.yaw), fx = -Math.sin(J.yaw), fz = -Math.cos(J.yaw);
+    let at = null; for (const [a, b] of [[2.6, 0.6], [-2.6, 0.6], [3.4, -1], [-3.4, -1], [2, 2.4], [-2, 2.4], [4.5, 0], [-4.5, 0]]) { const x = J.x + rx * a + fx * b, z = J.z + rz * a + fz * b;
+      if (m.solidAt?.(x, z) || T.solid?.(x, z) || stalls.some(q => Math.hypot(q.x - x, q.z - z) < Math.max(q.width || 3, q.depth || 3) / 2 + 1.6)) continue; at = [x, z]; break; }
+    if (!at) at = [J.x + rx * 2.6, J.z + rz * 2.6];
+    const [X, Z] = at, Y = gy(X, Z), H = Y + 1.0, face = Math.atan2(J.x - X, J.z - Z);  // (the button's head tipped towards the stand point)
+    const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
+    const Pp = [], Nn = [], Cc = [], s = Math.sin(face), c = Math.cos(face), tilt = -0.35;
+    const put = (lx, ly, lz) => { const y2 = ly * Math.cos(tilt) - lz * Math.sin(tilt), z2 = ly * Math.sin(tilt) + lz * Math.cos(tilt); return [X + lx * c + z2 * s, H + y2, Z - lx * s + z2 * c]; };  // (the head's own frame: tipped, then turned)
+    const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+      for (const q of [a, b, d]) { Pp.push(...q); Nn.push(nx / l, ny / l, nz / l); Cc.push(...col); } };
+    const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
+    const box = (p, x0, x1, y0, y1, z0, z1, col) => { const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(q => p(...q));
+      quad(v[0], v[3], v[2], v[1], col); quad(v[4], v[5], v[6], v[7], col); quad(v[0], v[1], v[5], v[4], col); quad(v[3], v[7], v[6], v[2], col); quad(v[0], v[4], v[7], v[3], col); quad(v[1], v[2], v[6], v[5], col); };
+    const upright = (lx, ly, lz) => [X + lx * c + lz * s, Y + ly, Z - lx * s + lz * c];
+    box(upright, -0.045, 0.045, 0, 0.98, -0.045, 0.045, lin("#5b6068"));  // the post
+    box(put, -0.2, 0.2, -0.04, 0.04, -0.15, 0.15, lin("#1b1c1e"));  // the head
+    { const YEL = lin("#ffc93c"), WH = lin("#f2f2ee"), ring = (r, y0, y1, col) => { for (let i = 0; i < 16; i++) { const a0 = i / 16 * Math.PI * 2, a1 = (i + 1) / 16 * Math.PI * 2, p = (a, y) => put(Math.cos(a) * r, y, Math.sin(a) * r);
+        quad(p(a0, y0), p(a0, y1), p(a1, y1), p(a1, y0), col); tri(put(0, y1, 0), p(a1, y1), p(a0, y1), col); } };
+      ring(0.125, 0.04, 0.07, WH); ring(0.1, 0.07, 0.11, YEL); }  // the white rim and the big yellow button
+    const parts = m.addParts([{ positions: new Float32Array(Pp), normals: new Float32Array(Nn), colors: new Float32Array(Cc), color: [1, 1, 1], roughness: 0.45, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]);
+    const PIN = [X, Z], PINY = H + 0.1;
+    P.press = () => { const F = BS.fly, on = !MK.enabled;
+      if (on && (!T.walk || T.car?.in)) { toast("Get out and walk to set up the market.", 2400, true); return; }
+      if (!MK.setEnabled(T.pair?.cur || m, on, F?.pos)) { toast("Move clear of the stall sites and try again.", 2400, true); return; }
+      toast(on ? "Market day! The stalls are up round the Glade." : "The market's packed away.", 2400, true); label(); };
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-bal6"; btn.hidden = true;
+    const label = () => { btn.setAttribute("aria-label", MK.enabled ? "Pack the market away" : "Market day: put the stalls up"); btn.setAttribute("aria-pressed", String(!!MK.enabled)); }; label();
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.press(); });
+    ($("bsFly") || document.body).append(btn);
+    const onScreen = (cam, w, h) => { const f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360), cp = Math.cos(cam.pitch), fx2 = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz2 = -Math.cos(cam.yaw) * cp, rx2 = Math.cos(cam.yaw), rz2 = -Math.sin(cam.yaw), ux = -fy * rz2, uy = rz2 * fx2 - rx2 * fz2, uz = fy * rx2;
+      const ax = PIN[0] - cam.x, ay = PINY - cam.y, az = PIN[1] - cam.z, dep = ax * fx2 + ay * fy + az * fz2; if (dep < 1) return null;
+      return { sx: w / 2 + (ax * rx2 + az * rz2) / dep * f * (h / 2), sy: h / 2 - (ax * ux + ay * uy + az * uz) / dep * f * (h / 2), dep, head: 0.5 / dep * f * h }; };
+    let last = "";
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const cam = m.getCamera?.(), box2 = $("bsTown");
+      if (!cam || !box2 || !T.walk || F.drive || Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) > 30) { if (!btn.hidden) btn.hidden = true; return; }
+      const w = box2.clientWidth, h = box2.clientHeight, sc = onScreen(cam, w, h); if (!sc) { if (!btn.hidden) btn.hidden = true; return; }
+      const sx = Math.round(sc.sx), sy = Math.round(sc.sy); if (sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60) { if (!btn.hidden) btn.hidden = true; return; }
+      const size = Math.round(Math.max(48, Math.min(140, sc.head))), k = sx + "," + sy + "," + size + MK.enabled; if (btn.hidden) btn.hidden = false;
+      if (k !== last) { last = k; label(); btn.style.width = btn.style.height = size + "px"; btn.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%)`; } };
+    // a click on it from further off, with click to move: pressed all the same, and you walk up to it (F.on.clickGo)
+    P.clickAt = (cx, cy) => { const F = BS.fly, cam = m.getCamera?.(), box2 = $("bsTown"); if (!F || P.dead || !cam || !box2 || F.drive) return null;
+      const sc = onScreen(cam, box2.clientWidth, box2.clientHeight); if (!sc || sc.dep > 160) return null;
+      const r = box2.getBoundingClientRect(); if (Math.hypot(cx - r.left - sc.sx, cy - r.top - sc.sy) > Math.max(22, sc.head / 2)) return null;
+      return { x: PIN[0], z: PIN[1], d: Math.hypot(PIN[0] - cam.x, PIN[1] - cam.z) }; };
+    P.at = { x: X, z: Z, y: H };  // (for checking in the console)
+    P.dispose = () => { P.dead = true; btn.remove(); try { parts?.remove(); } catch {} };
+    return P;
+  }
+  // ---- the SES ladder (Ash, 3 December 2026: "I want the ses guy to be able to deploy a ladder", and "No climb needed"): playing as the SES,
+  // on foot, the Ladder button (9 on a keyboard) puts one up in front of you and takes it down again. With a wall or a fence just ahead,
+  // it's the 4.2 m extension ladder leaning on it; in the open, a stepladder. Other players see it (it's sent every 2 s while it's up)
+  function townLadder(T, m) {
+    const THREE = BS.B.THREE, P = { dead: false }, FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
+    const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
+    const ALU = lin("#c3c8cf"), FOOT = lin("#1d1f22"), TOPC = lin("#f26a1b");
+    // a part: square bars between points (rails, rungs and legs), foot at the origin, leaning on towards +z
+    const part = bars => { const Pp = [], Nn = [], Cc = [];
+      const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+        for (const q of [a, b, d]) { Pp.push(...q); Nn.push(nx / l, ny / l, nz / l); Cc.push(...col); } };
+      const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
+      for (const [a, b, r, col] of bars) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, u = d.map(v => v / l), t = Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        let p = [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]]; const pl = Math.hypot(...p); p = p.map(v => v / pl * r); const q = [u[1] * p[2] - u[2] * p[1], u[2] * p[0] - u[0] * p[2], u[0] * p[1] - u[1] * p[0]];
+        const at = (o, sp, sq) => [o[0] + p[0] * sp + q[0] * sq, o[1] + p[1] * sp + q[1] * sq, o[2] + p[2] * sp + q[2] * sq], cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        for (let i = 0; i < 4; i++) { const [s0, t0] = cs[i], [s1, t1] = cs[(i + 1) % 4]; quad(at(a, s0, t0), at(a, s1, t1), at(b, s1, t1), at(b, s0, t0), col); }
+        quad(at(a, -1, -1), at(a, -1, 1), at(a, 1, 1), at(a, 1, -1), col); quad(at(b, -1, -1), at(b, 1, -1), at(b, 1, 1), at(b, -1, 1), col); }
+      return { positions: new Float32Array(Pp), normals: new Float32Array(Nn), colors: new Float32Array(Cc), color: [1, 1, 1], roughness: 0.45, doubleSide: true, matrix: FAR.slice() }; };
+    // the extension ladder: 4.2 m, its top a metre out from its foot
+    const L = 4.2, lean = Math.asin(1.0 / L), up = [0, Math.cos(lean), Math.sin(lean)], ext = [];
+    for (const x of [-0.22, 0.22]) { ext.push([[x, 0, 0], [x, up[1] * L, up[2] * L], 0.03, ALU], [[x, 0, -0.03], [x, 0.06, -0.03], 0.045, FOOT]); }
+    for (let s = 0.3; s < L - 0.1; s += 0.3) ext.push([[-0.22, up[1] * s, up[2] * s], [0.22, up[1] * s, up[2] * s], 0.016, ALU]);
+    // the stepladder: 2.1 m, front legs with treads, back legs, an orange top
+    const H = 2.1, step = [];
+    for (const x of [-0.24, 0.24]) step.push([[x, 0, -0.42], [x * 0.8, H, 0], 0.025, ALU], [[x, 0, 0.42], [x * 0.8, H, 0], 0.022, ALU]);
+    for (let s = 0.32; s < H - 0.2; s += 0.32) { const k = s / H; step.push([[-0.24 + 0.05 * k, s, -0.42 + 0.42 * k], [0.24 - 0.05 * k, s, -0.42 + 0.42 * k], 0.04, ALU]); }
+    step.push([[-0.23, H + 0.03, -0.06], [0.23, H + 0.03, -0.06], 0.07, TOPC]);
+    const PARTS = [part(ext), part(step)];
+    const mine = m.addParts(PARTS.map(q => ({ ...q, matrix: FAR.slice() }))), others = new Map();
+    const M = new THREE.Matrix4(), R = new THREE.Matrix4(), mat = (x, y, z, h) => M.makeTranslation(x, y, z).multiply(R.makeRotationY(h)).elements.slice();
+    let at = null, sent = 0;
+    const truck = () => { const w = T.car?.in ? T.car.where?.() : null; return w?.kind === "car" && w.ses && !w.boat ? w : null; };  // (in the SES truck, on land)
+    const ses = () => townRole() === "ses", gy = (x, z) => m.groundAt?.(x, z) ?? 0, solid = (x, z) => !!(m.solidAt?.(x, z) || T.solid?.(x, z));
+    const draw = (h, A) => { for (let i = 0; i < 2; i++) h.setMatrix(i, A && A.k === i + 1 ? mat(A.x, A.y, A.z, A.h) : FAR.slice()); };
+    P.toggle = () => { const F = BS.fly; if (!F || P.dead) return false;
+      if (at) { at = null; draw(mine, null); T.peers?.ladder?.(0); toast("Ladder down.", 1600, true); return true; }
+      // from the SES truck, stopped (Ash, 3 December 2026: "Make the ses vehicle also deploy a ladder"): off the truck onto the nearest wall
+      // within 8 m of its sides or back, else a stepladder at its tail
+      const W = truck(); if (W) { if (Math.abs(W.speed || 0) > 1) { toast("Stop the truck first.", 1600, true); return true; }
+        const sh = Math.sin(W.heading), ch = Math.cos(W.heading); let best = null;
+        for (const [dx, dz, t0] of [[ch, -sh, 1.4], [-ch, sh, 1.4], [-sh, -ch, 3.6]]) for (let t = t0; t <= 8; t += 0.2) if (solid(W.x + dx * t, W.z + dz * t)) { if (!best || t - t0 < best.t - best.t0) best = { dx, dz, t, t0 }; break; }
+        if (best) { const d = Math.max(best.t0 + 0.3, best.t - 1.05), x = W.x + best.dx * d, z = W.z + best.dz * d; at = { x, z, y: gy(x, z), h: Math.atan2(best.dx, best.dz), k: 1 }; }
+        else { const x = W.x - sh * 4.8, z = W.z - ch * 4.8; at = { x, z, y: gy(x, z), h: W.heading, k: 2 }; }
+        draw(mine, at); sent = 0; toast(best ? "Ladder off the truck and up against the wall. 9 or Ladder takes it down." : "Stepladder off the truck. 9 or Ladder takes it down.", 2400, true); return true; }
+      if (!ses() || !T.walk || T.car?.in || F.drive) return false;
+      const fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw); let wall = 0; for (let t = 0.6; t <= 3.2; t += 0.1) if (solid(F.pos.x + fx * t, F.pos.z + fz * t)) { wall = t; break; }
+      const d = wall ? Math.max(0.6, wall - 1.05) : 1.3, x = F.pos.x + fx * d, z = F.pos.z + fz * d;
+      at = { x, z, y: Math.max(gy(x, z), F.pos.y - (F.eye || 1.7) - (F.jumpH || 0)), h: F.yaw + Math.PI, k: wall ? 1 : 2 };  // (on your feet's level: a jetty or a deck too) draw(mine, at); sent = 0;
+      toast(wall ? "Ladder up against the wall. 9 or Ladder takes it down." : "Stepladder up. 9 or Ladder takes it down.", 2200, true); return true; };
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-ladderb"; btn.textContent = "Ladder"; btn.dataset.key = "9"; btn.hidden = true; btn.setAttribute("aria-label", "Put a ladder up, or take it down (9)"); btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.toggle(); });
+    ($("bsFly") || document.body).append(btn);
+    P.key = () => (at || truck() || (ses() && T.walk && !T.car?.in)) ? P.toggle() : false;
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const inT = !!truck(), show = inT || (ses() && T.walk && !T.car?.in && !F.drive); if (btn.hidden === show) btn.hidden = !show; if (btn.classList.contains("veh") !== inT) btn.classList.toggle("veh", inT); if (btn.getAttribute("aria-pressed") !== String(!!at)) btn.setAttribute("aria-pressed", String(!!at));
+      if (at && !ses() && !inT && !T.car?.where?.()?.ses) { at = null; draw(mine, null); T.peers?.ladder?.(0); }  // (not the SES any more: it's put away)
+      const now = performance.now(); if (at && now - sent > 2000) { sent = now; T.peers?.ladder?.([at.x, at.z, at.h, at.k, at.y].map(v => Math.round(v * 100) / 100)); }
+      const list = T.peers?.ladders?.() || [], seen = new Set();
+      for (const A of list) { seen.add(A.id); let o = others.get(A.id); if (!o) { if (others.size >= 8) continue; o = { h: m.addParts(PARTS.map(q => ({ ...q, matrix: FAR.slice() }))), k: "" }; others.set(A.id, o); }
+        const key = [A.x, A.z, A.h, A.k, A.y].join(); if (o.k !== key) { o.k = key; draw(o.h, A); } }
+      for (const [id, o] of others) if (!seen.has(id)) { try { o.h.remove(); } catch {} others.delete(id); } };
+    P.dispose = () => { P.dead = true; if (at) T.peers?.ladder?.(0); btn.remove(); try { mine.remove(); } catch {} for (const o of others.values()) try { o.h.remove(); } catch {} others.clear(); };
+    return P;
+  }
   function townBalcony6(T, m) {
     const THREE = BS.B.THREE, B = MOO_BAL6, V = THREE.Vector3;
     // ---- the frame: the survey's outline gives the house's centre, its depth (dB, to the back) and width (dS, to the south). Here, as in
@@ -43389,6 +43515,8 @@ const handle = async (m, post) => {
     // each player's Arlo, while he's out with them (Ash, 3 December 2026: "I want to see multiple arlos where each player can have one and
     // I can see them following them"): where yours is, four times a second while he's following you (nothing when he's home); and where
     // theirs are, gone after 4 s without a word
+    let sendLadder = null; P.ladder = at => { if (off && at) return; try { sendLadder?.(at); } catch {} };  // (the SES ladder: [x, z, h, kind, y], or 0 when it's down)
+    P.ladders = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.ladder && now - q.ladder.t < 6000 && q.b && q.b.k !== "none") L.push({ id, ...q.ladder }); return L; };
     let sendArlo = null; P.arlo = at => { if (off && at) return; try { sendArlo?.(at); } catch {} };  // (not while you've hidden yourself)
     P.arlos = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.arlo && now - q.arlo.t < 4000 && q.b && q.b.k !== "none") L.push({ id, x: q.arlo.x, z: q.arlo.z, h: q.arlo.h }); return L; };
     let sendPower = null; P.power = (id, kind, spin, gold) => { try { sendPower?.([kind, spin ? 1 : 0, gold ? 1 : 0], id); return !!sendPower; } catch { return false; } };
@@ -43795,6 +43923,7 @@ const handle = async (m, post) => {
           if (on) riders.set(id, { possum: on === 2, at }); else riders.delete(id);
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
         room.onPeerJoin(id => { try { tell(id); if (lastSent) sendPose(lastSent, id); } catch {} }); room.onPeerLeave(drop);
+        { const [sl, gl] = room.makeAction("ladder"); sendLadder = sl; gl((raw, id) => { const q = peers.get(id); if (!q) return; q.ladder = Array.isArray(raw) && raw.length >= 5 && raw.slice(0, 5).every(Number.isFinite) && (raw[3] === 1 || raw[3] === 2) ? { x: raw[0], z: raw[1], h: raw[2], k: raw[3], y: raw[4], t: performance.now() } : null; }); }
         const [sd, gd] = room.makeAction("arlo"); sendArlo = sd; gd((raw, id) => { const q = peers.get(id); if (!q) return; q.arlo = Array.isArray(raw) && raw.length >= 3 && raw.slice(0, 3).every(Number.isFinite) ? { x: raw[0], z: raw[1], h: raw[2], t: performance.now() } : null; });
       } catch (e) { console.warn("Town model: other players couldn't connect", e); } }, wait); };
     // always in the room, so you see the others even while they can't see you (Ash, 15 November 2026: "I can't see the person
@@ -50055,7 +50184,7 @@ const handle = async (m, post) => {
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch || kind === "possum" || kind === "pigeon";  // (no list for the possum: Ash, 16 November 2026, "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const RODMAP = (() => { if (!townIsRod()) return null; const L = rodLayout(), cx = kind === "walk" ? "walk" : /^(car|bus|gold)$/.test(kind) ? "car" : null; if (!cx) return null;
         const by = { W: "KeyW", A: "KeyA", S: "KeyS", D: "KeyD", Shift: "ShiftLeft", Space: "Space" }, m = {}; for (const [id, def] of ROD_ACTIONS[cx]) { const lab = Object.keys(by).find(k => by[k] === def); if (lab && L[cx]?.[id]) m[lab] = keyName(L[cx][id]); } return m; })();
-      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"]] : KEYS_FEW[kind] || []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"]] : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
@@ -53068,7 +53197,7 @@ const handle = async (m, post) => {
     let peerShown = false;
     C.pose = () => veh === "ride" ? null : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.gold ? "gold" : car.hotrod ? "hotrod" : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), x: car.x, y: car.y, z: car.z, h: car.h + (car.spinY || 0), p: car.p, r: car.r + (car.roll || 0) }
       : veh ? { k: plane.heli ? (plane.gold ? "goldheli" : "heli") : plane.gold ? "goldplane" : "plane", x: plane.x, y: plane.y, z: plane.z, h: plane.h, p: plane.p, r: plane.r + (plane.roll || 0) } : null;
-    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
+    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;
@@ -53499,7 +53628,7 @@ const handle = async (m, post) => {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -53671,7 +53800,7 @@ const handle = async (m, post) => {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
