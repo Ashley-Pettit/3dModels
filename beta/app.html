@@ -44042,8 +44042,12 @@ const handle = async (m, post) => {
       boom() { hit(0.5, 3000, 0.7, 90); setTimeout(() => hit(3.6, 220, 0.9, 40), 120); setTimeout(() => this.roar(0.6), 300); },
       // the pigeon's coo-roo-coo (Ash, 18 November 2026: "Make a noise on request that other players can hear. Like a pigeon sound")
       // (louder and longer: Ash, 18 November 2026, "Make coo a bit louder and longer")
-      coo(k = 1) { this.tone(360, 430, 0.3, 0.22 * k, "sine"); setTimeout(() => this.tone(450, 300, 0.5, 0.26 * k, "sine"), 300); setTimeout(() => this.tone(390, 350, 0.34, 0.2 * k, "sine"), 860);
+      // (louder again, by about half: Ash, 3 December 2026, "Make coo louder")
+      coo(k = 1) { k *= 1.6; this.tone(360, 430, 0.3, 0.22 * k, "sine"); setTimeout(() => this.tone(450, 300, 0.5, 0.26 * k, "sine"), 300); setTimeout(() => this.tone(390, 350, 0.34, 0.2 * k, "sine"), 860);
         setTimeout(() => this.tone(420, 300, 0.55, 0.22 * k, "sine"), 1260); },
+      // a wing beat: a soft, low rush of air, and a lighter one just after (Ash, 3 December 2026: "add subtle sounds to flap"; the loud
+      // one before came out on 18 November 2026, "Remove flap noise")
+      flap(k = 1) { hit(0.09, 620, 0.06 * k, 0); setTimeout(() => hit(0.06, 950, 0.035 * k, 0), 50); },
       woof() { hit(0.11, 900, 0.32, 230); setTimeout(() => hit(0.13, 800, 0.36, 200), 170); },
       pop() { this.tone(900, 1300, 0.08, 0.06, "sine"); },
       click() { hit(0.02, 4000, 0.12, 0); },
@@ -51634,6 +51638,7 @@ const handle = async (m, post) => {
           if (P.mode === "ground" && s < P.y - 0.6) { P.mode = "air"; P.vy = 0; } }  // walked off the edge of a roof: it glides
         { const s = surf(P.x, P.z); if (P.mode === "air" && P.y <= s && P.vy <= 0.5) { P.y = s; P.vy = 0; P.mode = "ground"; P.v = Math.min(P.v, 3); } else if (P.mode === "ground") P.y += (s - P.y) * Math.min(1, dt * 20); if (P.y < s) P.y = s; }
         P.flapped = flapK; P.air = P.mode === "air"; P.flap = flapK && P.air ? 1 : 0;
+        if (P.flap) { P.beatT = (P.beatT || 0) - dt; if (P.beatT <= 0) { P.beatT = 0.26; snd.flap?.(P.gold ? 1.2 : 1); } } else P.beatT = 0;  // (a wing beat every quarter second as it flaps)
         const tp = P.air ? bsClamp(P.vy * 0.05, -0.5, 0.35) : 0, tr = P.air && mag > 0.15 ? bsClamp(turn * 0.8, -0.7, 0.7) : 0; P.p += (tp - P.p) * Math.min(1, dt * 6); if (P.rollT == null) P.r += (tr - P.r) * Math.min(1, dt * 5);
         showPigeon(); hint("");
         if ((P.qAt = (P.qAt ?? 0) - dt) <= 0) { P.qAt = 1; const k = townPerks(); if (!!k.goldPigeon !== !!P.gold) { P.gold = !!k.goldPigeon; pigeonLook(P.gold); } }
