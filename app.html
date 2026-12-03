@@ -10015,9 +10015,9 @@ const handle = async (m, post) => {
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
         if (y <= (m.groundAt?.(x, z) ?? 0)) { hit = { x, z }; break; } px = x; pz = z; }
       // number 6's yellow balcony button under the click (further off than its own round button shows): pressed, and you walk up to it.
-      // Not through a wall: only if the ground or wall the ray found isn't well in front of it
+      // (Whatever the ray met first: the front fence counts as a wall, and the button stands up over it)
       const bb = T.bal6?.clickAt?.(sx, sy);
-      if (bb && (!hit || Math.hypot(hit.x - cam.x, hit.z - cam.z) > bb.d - 3)) { T.bal6.press?.();
+      if (bb) { T.bal6.press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
         if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
