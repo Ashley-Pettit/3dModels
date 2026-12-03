@@ -14,8 +14,8 @@ add an ar feature where I can use my camera to see where pipes are in the real w
   looking at the sky (it has no pause of its own); its 3D button (or Escape) closes it and the view comes back. The page also works
   on its own at its address.
 - **The data, Moorooka:** What's here's own files in `town3d/moorooka/council/` (its README says where each comes from), all read at
-  the start. Stormwater and the high voltage lines for everyone; Urban Utilities' water and sewer for Ash only (player name Ash),
-  the same rule as the menu.
+  the start, for everyone: stormwater, the high voltage lines, and Urban Utilities' water and sewer (for everyone since 3 December
+  2026, as in the menu).
 - **The data, Logan:** the Services layers in `town3d/logan/services/` (its README): water, sewer and stormwater read a 1024 m tile
   at a time round where you are, plus the transmission lines, pipeline licences and facilities. Ash's only, as the Services button
   is: anyone else gets "Not open yet". Levels are only given where they're within reach of the ground, as Services does.
