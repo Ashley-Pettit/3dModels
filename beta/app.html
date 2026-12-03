@@ -15643,6 +15643,10 @@ const handle = async (m, post) => {
         // the town centre round the Rotary clock and number 11 Norman Road, stood in the model where they really are
         let mine = []; if (inv) try { mine = townModelGuests(T, m); } catch (e) { console.warn("Town model: the town centre and Norman Road couldn't be added", e); }
         if (inv && m.addParts) invHeadlandWay30(T, m, BS.B.THREE);
+        // the parked cars of Inverloch's model that sit in the middle of a street, across it or in a junction: taken out (Ash, 3 December 2026:
+        // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
+        // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
+        if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
         if (gladeAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
@@ -24117,6 +24121,7 @@ const handle = async (m, post) => {
   }
 
 
+  const INV_CAR_TIDY = [[-1336.6,-539.52],[-236.18,-837.34],[-2646.91,808.34],[-2991.95,1042.74],[-1725.75,174.88],[-2012.7,357.3],[-480.09,-23.67],[227.61,-1283.7],[1364.62,-2490.03],[995.97,-714.6],[1083.21,-627.87],[-212.44,-113.48],[639.39,-530.18],[-1761.84,-794.44],[-1166.26,-622.1],[-926.98,-422.33],[-582.83,-1141.21],[-809.67,-1082.26],[-1785.9,624.17],[-1607.2,232.63],[-1505.76,750.11],[-439.83,-262.07],[62.15,-1041.2],[134.59,-749.82],[1193.84,-2328.75],[-239.55,-80.07],[187.03,-419.33],[-1178.95,-509.18],[-669.11,-1028.27],[-749.9,-872.08],[-2093.48,85.69],[-2289.33,287.27],[-942.97,-293.28],[-660.91,77.07],[266.8,-1339.69],[2606.86,-795.37],[-200.11,-361.46]];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
   // ---- the Glade's market day button (Ash, 3 December 2026: "In the glade I want a button that turns on market day. Like the balcony button"):
   // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
   // Soundshell. Press it (the round spot over it, there within 30 m on foot, or a click on it with click to move) and the stalls go up;
@@ -24564,7 +24569,7 @@ const handle = async (m, post) => {
     const label = () => { btn.setAttribute("aria-label", P.mode === "bal" ? "Show number 6 as it is" : "Show the balcony concept"); btn.setAttribute("aria-pressed", String(P.mode === "bal")); };
     // the model's tree on the north side (a palm) stood up through the balcony and the hexagon's roof: it goes while the concept shows (Ash,
     // 23 November 2026: "Remove the tree that goes through my balcony concept"), and is back for the house as it is
-    const trees = () => { T.hideTrees = P.mode === "bal" ? B.balTrees : []; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: T.hideCars || [], trees: T.hideTrees, people: [] }); };
+    const trees = () => { T.hideTrees = P.mode === "bal" ? B.balTrees : []; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...(T.hideCars || []), ...(T.tidyCars || [])], trees: T.hideTrees, people: [] }); };
     P.set = mode => { P.mode = mode; label(); trees(); if (P.near) { show("now", mode === "now"); show("bal", mode === "bal"); } };
     P.press = () => { P.set(P.mode === "bal" ? "now" : "bal"); try { localStorage.setItem("an3d-bal6", P.mode); } catch {}
       toast(P.mode === "bal" ? "The balcony concept: walk up the new stairs down the side" : "Number 6 as it is now", 2400); };
@@ -42048,7 +42053,7 @@ const handle = async (m, post) => {
       // (front fences: the app's own houses; the model's fences and street lights: the model, setMore, moorooka-model.js ?v=47)
       if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: L.flatMap(e => e.gone.fences), lights: L.flatMap(e => e.gone.lights) }); }
       m.setGroundEdits([...L.flatMap(e => e.paint), ...(draft ? [draft] : [])]);
-      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
+      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
     fetch(cfg.assets + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
@@ -49859,7 +49864,7 @@ const handle = async (m, post) => {
     const parkAt = home => { if (!home.park || !m.nearestCar || !m.spots) return home; const spots = m.spots().filter(s => s.kind !== "water" && Math.hypot(s.tx - home.x, s.tz - home.z) < 1200);  // (near its usual place: Logan's places run out to Jimboomba)
       for (let t = 0; t < 24 && spots.length; t++) { const s = spots[Math.floor(Math.random() * spots.length)], c = m.nearestCar(s.tx, s.tz, 120);
         if (!c || RIDES.cars.some(o => o !== home && Math.hypot(o.x - c.x, o.z - c.z) < 30)) continue;
-        T.hideCars = [c.id]; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: T.hideCars, trees: [], people: [] });
+        T.hideCars = [c.id]; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: [], people: [] });
         return { ...home, x: c.x, z: c.z, h: c.heading }; }
       T.hideCars = [[home.x, home.z]]; return home; };  // (where it stands then is a parked car of the model's: that one goes)
     const owns = RIDES.cars.filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, home0: [home.x, home.z, home.h] };
@@ -49869,7 +49874,7 @@ const handle = async (m, post) => {
     const gold = owns.find(G => G.gold) || owns[0];
     // a parked car of the model's that stands where one of ours is put goes (Inverloch's bus: see TOWN_RIDES)
     { const hid = owns.length ? RIDES.cars.flatMap(h => h.hide || []) : []; if (hid.length) { T.hideCars = [...(T.hideCars || []), ...hid];
-      if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: T.hideCars, trees: T.hideTrees || [], people: [] }); } }
+      if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: T.hideTrees || [], people: [] }); } }
     // where a plane or helicopter (one at random), or a golden one, is now: for the locals' news (townLocals)
     C.rideSpot = heli => { const L = planes.filter(P => !P.gold && !!P.heli === heli); const P = L[Math.floor(Math.random() * L.length)]; return P ? { x: P.x, z: P.z, name: P.home.name } : null; };
     C.goldSpot = k => { if (k === "car") return gold?.gold ? { x: gold.x, z: gold.z } : null; const P = planes.find(P => P.gold && !!P.heli === (k === "heli")); return P ? { x: P.x, z: P.z } : null; };
