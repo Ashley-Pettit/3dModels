@@ -9922,13 +9922,27 @@ const handle = async (m, post) => {
       for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
         if (y <= (m.groundAt?.(x, z) ?? 0)) { hit = { x, z }; break; } px = x; pz = z; }
+      // number 6's yellow balcony button under the click (further off than its own round button shows): pressed, and you walk up to it.
+      // (Whatever the ray met first: the front fence counts as a wall, and the button stands up over it)
+      const bb = T.bal6?.clickAt?.(sx, sy);
+      if (bb) { T.bal6.press?.();
+        const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
+        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
+        return; }
       // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
       // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
       // ray found; it stops short of it, a car's length or an arm's length, on your side
+      // A plane, a helicopter, the possum, the pigeon or a ride of yours or another player's under the click: the same, stopping as near
+      // as E can get you in; and once you're that near, a click on it gets you in (Ash, 3 December 2026)
+      const vh = T.car?.pickRay?.(cam, [dx / dl, dy / dl, dz / dl]);
+      if (vh && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
+        const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
+        if (od < vh.reach - 0.4) { T.car.getIn?.(vh.want); return; }
+        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
       if (th && (th.type === "car" || th.type === "person") && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
-        if (od < stop + 0.6) return;
+        if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") T.car?.getIn?.(null, th.x, th.z); return; }  // (a car near enough to get into, as for E: in you get)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
@@ -24325,8 +24339,9 @@ const handle = async (m, post) => {
     // 23 November 2026: "Remove the tree that goes through my balcony concept"), and is back for the house as it is
     const trees = () => { T.hideTrees = P.mode === "bal" ? B.balTrees : []; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: T.hideCars || [], trees: T.hideTrees, people: [] }); };
     P.set = mode => { P.mode = mode; label(); trees(); if (P.near) { show("now", mode === "now"); show("bal", mode === "bal"); } };
-    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.set(P.mode === "bal" ? "now" : "bal"); try { localStorage.setItem("an3d-bal6", P.mode); } catch {}
-      toast(P.mode === "bal" ? "The balcony concept: walk up the new stairs down the side" : "Number 6 as it is now", 2400); });
+    P.press = () => { P.set(P.mode === "bal" ? "now" : "bal"); try { localStorage.setItem("an3d-bal6", P.mode); } catch {}
+      toast(P.mode === "bal" ? "The balcony concept: walk up the new stairs down the side" : "Number 6 as it is now", 2400); };
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.press(); });
     ($("bsFly") || document.body).append(btn);
     try { P.mode = localStorage.getItem("an3d-bal6") === "bal" ? "bal" : "now"; } catch {} label(); T.hideTrees = P.mode === "bal" ? B.balTrees : [];
     const PIN = toModel(BTN.x, BTN.z), PINY = y0 + BTN.y + 0.03;  // the button's middle
@@ -24337,13 +24352,24 @@ const handle = async (m, post) => {
       const cam = m.getCamera?.(), box = $("bsTown"), up = F.pos.y - m.groundAt(F.pos.x, F.pos.z);
       const db = Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]);
       if (!cam || !box || db > 30 || up > 15 || F.drive) { if (!btn.hidden) btn.hidden = true; return; }
-      const w = box.clientWidth, h = box.clientHeight, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360), cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
-      const ax = PIN[0] - cam.x, ay = PINY - cam.y, az = PIN[1] - cam.z, dep = ax * fx + ay * fy + az * fz;
-      if (dep < 1) { if (!btn.hidden) btn.hidden = true; return; }
-      const sx = Math.round(w / 2 + (ax * rx + az * rz) / dep * f * (h / 2)), sy = Math.round(h / 2 - (ax * ux + ay * uy + az * uz) / dep * f * (h / 2));
+      const s = onScreen(cam, box.clientWidth, box.clientHeight), w = box.clientWidth, h = box.clientHeight;
+      if (!s) { if (!btn.hidden) btn.hidden = true; return; }
+      const sx = Math.round(s.sx), sy = Math.round(s.sy);
       if (sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60) { if (!btn.hidden) btn.hidden = true; return; }
-      const size = Math.round(Math.max(48, Math.min(140, 0.5 / dep * f * h)));  // the head (0.4 m across) and a little round it, never under 48 px
+      const size = Math.round(Math.max(48, Math.min(140, s.head)));  // the head (0.4 m across) and a little round it, never under 48 px
       const k = sx + "," + sy + "," + size; if (btn.hidden) btn.hidden = false; if (k !== last) { last = k; btn.style.width = btn.style.height = size + "px"; btn.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%)`; } };
+    // where the button's head is on the view (w by h px), how far in front, and how wide it and a little round it look; null behind you
+    function onScreen(cam, w, h) { const f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360), cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
+      const ax = PIN[0] - cam.x, ay = PINY - cam.y, az = PIN[1] - cam.z, dep = ax * fx + ay * fy + az * fz;
+      if (dep < 1) return null;
+      return { sx: w / 2 + (ax * rx + az * rz) / dep * f * (h / 2), sy: h / 2 - (ax * ux + ay * uy + az * uz) / dep * f * (h / 2), dep, head: 0.5 / dep * f * h }; }
+    // a click (or a tap) on the yellow button from further off than the round button over it shows, with click to move: it's pressed
+    // all the same, and you walk up to it (Ash, 3 December 2026: "If the player is using click to move and they press button for balcony.
+    // Make balcony go on"). Explore's click to move asks (F.on.clickGo); where the button is, and how far, or null if the click missed it
+    P.clickAt = (cx, cy) => { const F = BS.fly, cam = m.getCamera?.(), box = $("bsTown"); if (!F || P.dead || !cam || !box || F.drive) return null;
+      const s = onScreen(cam, box.clientWidth, box.clientHeight); if (!s || s.dep > 160) return null;
+      const r = box.getBoundingClientRect(); if (Math.hypot(cx - r.left - s.sx, cy - r.top - s.sy) > Math.max(22, s.head / 2)) return null;
+      return { x: PIN[0], z: PIN[1], d: Math.hypot(PIN[0] - cam.x, PIN[1] - cam.z) }; };
     P.toModel = toModel; P.toLocal = toLocal; P.levels = { y0, FL, E };
     P.roofTop = TOPS.top; P.roofY = (X, Z) => { if (!P.near) return null; const [x, z] = toLocal(X, Z), y = TOPS.at(12 - HS - x, -z - HD); return y == null ? null : y0 + y; }; P.button = { x: PIN[0], y: PINY - 0.03, z: PIN[1], local: BTN };  // (for checking in the console)
     P.dispose = () => { P.dead = true; P.near = false; btn.remove(); for (const k in handles) try { handles[k].remove(); } catch {} };
@@ -43775,7 +43801,7 @@ const handle = async (m, post) => {
   const RIDE_DEF = { carTop: [120, "Car top speed", "km/h", 20, 500], carAccel: [5, "Car acceleration", "m/s\u00b2", 1, 40], carBoostTop: [210, "Car top speed on boost", "km/h", 40, 900],
     boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [140, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
     planeTop: [223, "Plane top speed", "km/h", 120, 1500], planeBoostTop: [540, "Plane top speed on boost", "km/h", 150, 3000], planeAccel: [9, "Plane acceleration", "m/s\u00b2", 2, 80], planeLift: [94, "Plane take-off speed", "km/h", 30, 300],
-    gold: [20, "Golden car and plane are better by", "%", 0, 400],
+    gold: [20, "Golden car, plane and helicopter are better by", "%", 0, 400],
     goldTurn: [125, "Golden car turning", "%", 20, 400], goldSlideTurn: [240, "Golden car handbrake spin", "degrees a second", 20, 1440], goldSlideSlow: [5, "Golden car handbrake slows it by", "km/h a second", 0, 100],
     goldBoostSecs: [5, "Golden car boost lasts", "seconds", 1, 60], goldBoostBack: [5, "Golden car boost refills in", "seconds", 0.5, 120], planeBoost: [0, "Standard plane has a boost", "0 for no, 1 for yes", 0, 1],
     // a passenger's boost, held like the driver's own, with its own settings (Ash, 16 November 2026: "I want the boost from the passenger
@@ -50468,7 +50494,10 @@ const handle = async (m, post) => {
       const sx = side || F.stick?.x || ((F.keys.has("KeyD") || F.keys.has("ArrowRight") ? 1 : 0) - (F.keys.has("KeyA") || F.keys.has("ArrowLeft") ? 1 : 0));
       const away = rex ? (rexWrap(Math.atan2(rex.x - P.x, rex.z - P.z) - P.h) > 0 ? 1 : -1) : 1;  // (her to the left: off to the right)
       P.rollFx = { at: rexMs() + 100, side: Math.abs(sx) > 0.2 ? Math.sign(sx) : away, sm: 0 }; snd.whoosh(); hudK = ""; };
-    const doBoost = () => { const P = meNow(); if (!heliFight() || !P || rexMs() - boostAt < BOOST_CD) return; boostAt = rexMs(); P.boostTil = performance.now() + BOOST_MS; snd.whoosh(); };
+    // the golden helicopter's own power, anywhere: Gold rush, the same Boost (Ash, 3 December 2026: "make golden helicopter another 10%
+    // faster and give it a special ability"), with a gold trail behind it. In the air, not in the fight (which has its own)
+    const goldRush = () => veh === "plane" && !!plane?.heli && !!plane.gold && !!plane.air && !heliFight();
+    const doBoost = () => { const P = heliFight() ? meNow() : goldRush() ? plane : null; if (!P || rexMs() - boostAt < BOOST_CD) return; boostAt = rexMs(); P.boostTil = performance.now() + BOOST_MS; snd.whoosh(); if (!heliFight()) gBurst?.(P, 8, 10, 0.8); };
     const rollBtn = heliBtn("bs-roll", "Roll", "Q", "Barrel roll (Q, or the right mouse button)", () => doRoll()), hBoostBtn = heliBtn("bs-hboost", "Boost", "Shift", "Boost (Shift or B)", doBoost);
     // the fight on a computer (Ash, 27 November 2026: "Try to make the boss fight controls easy on computer. On gamer use buttons close to
     // wasd, on standard try to use the mouse as much as possible. Avoiding using already used keys"). Gamer: Z fires (spuds, rockets, and
@@ -50496,12 +50525,13 @@ const handle = async (m, post) => {
     // the right button in the choppa against Mumma: a barrel roll, to the side of the screen it was clicked on (or the stick's, caught)
     C.rexRoll = sx => { if (!heliFight()) return false; doRoll(sx == null ? 0 : sx < innerWidth / 2 ? -1 : 1); return true; };
     // (each frame, from the helicopter's own flying: the dash and the roll; and the boost's trail)
-    const heliPow = (P, dt) => { const R0 = P.rollFx; if (P.boostTil > performance.now() && Math.random() < dt * 40) fxAdd(P.x - Math.sin(P.h) * 4, P.y + 1, P.z - Math.cos(P.h) * 4, (Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2, 0.5);
+    const heliPow = (P, dt) => { const R0 = P.rollFx; if (P.boostTil > performance.now() && Math.random() < dt * 40) (P.gold && !heliFight() ? gAdd : fxAdd)(P.x - Math.sin(P.h) * 4, P.y + 1, P.z - Math.cos(P.h) * 4, (Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2, 0.5);
       if (!R0) return; const u = (rexMs() - R0.at) / 1000; if (u < 0) return; const f = Math.min(1, u / 0.55), sm = f * f * (3 - 2 * f), step = (sm - R0.sm) * 30; R0.sm = sm;
       P.x = bsClamp(P.x - Math.cos(P.h) * R0.side * step, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.sin(P.h) * R0.side * step, F.lim[2], F.lim[3]); P.roll = R0.side * Math.PI * 2 * sm; if (f >= 1) { P.rollFx = null; P.roll = 0; } };
-    const heliPowShow = () => { const on = heliFight(); for (const [b, at, cd] of [[rollBtn, rollAt, ROLL_CD], [hBoostBtn, boostAt, BOOST_CD]]) { if (b.hidden === on) b.hidden = !on; if (!on) continue;
+    const heliPowShow = () => { const on = heliFight(), gr = !on && goldRush(); for (const [b, at, cd, show] of [[rollBtn, rollAt, ROLL_CD, on], [hBoostBtn, boostAt, BOOST_CD, on || gr]]) { if (b.hidden === show) b.hidden = !show; if (!show) continue;
+        if (b === hBoostBtn) { const t = gr ? "Gold rush" : "Boost"; if (b.textContent !== t) b.textContent = t; }
         const k = Math.min(1, (rexMs() - at) / cd), pc = Math.round(k * 50) * 2 + "%"; if (b.dataset.pc !== pc) { b.dataset.pc = pc; b.style.setProperty("--charge", pc); b.classList.toggle("wait", k < 1); } }
-      if (on) { const q = F.keys.has("KeyQ"), bb = F.keys.has("KeyB") || F.keys.has("ShiftLeft") || F.keys.has("ShiftRight"); if (q && !keyQ) doRoll(); if (bb && !keyB) doBoost(); keyQ = q; keyB = bb; } else keyQ = keyB = false;
+      if (on || gr) { const q = F.keys.has("KeyQ"), bb = F.keys.has("KeyB") || F.keys.has("ShiftLeft") || F.keys.has("ShiftRight"); if (q && !keyQ && on) doRoll(); if (bb && !keyB) doBoost(); keyQ = q; keyB = bb; } else keyQ = keyB = false;
       if (rexHud) rexHud.classList.toggle("safe", rollSafe()); };
     // (her wings come off, and she's furious: Ash, 27 November 2026, "Getting her to 0% takes off her wings but she gets super mad and jumps
     // lots swiping")
@@ -51274,7 +51304,7 @@ const handle = async (m, post) => {
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome) { const G = car.own; car = null; ownHome(G); }
       veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : null); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
-      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
+      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
     // back in it, the view where it was, when Explore mode goes off (Ash, 17 November 2026: "If I'm in a helicopter and I go to explore
     // mode, when I end explore mode go back in my helicopter")
@@ -51683,7 +51713,10 @@ const handle = async (m, post) => {
           else { P.pow = 1; P.powHeld = false; if (F.stick.y > 0.3) climb = Math.max(climb, F.stick.y); if (ud) thr = bsClamp(thr + ud, -1, 1); } }
         if (P.heli) {  // the helicopter: the rotor spins up, then it lifts straight off. W and S go forward and back, A and D turn it on the spot, and it sets down wherever it meets open ground
           P.spin += (1 - P.spin) * Math.min(1, dt * 0.9); const up = P.spin > 0.8, e = Math.min(1, dt * 3);
-          const HK = P.gold ? 1.4 : 1, boostOn = P.air && P.boostTil > performance.now();  // the golden helicopter: 40% faster, forward and up. (Boost, against Mumma: flat out at 1.9 times)
+          // the golden helicopter: faster, forward and up, by twice the golden rides' setting (Settings > Admin; 20% makes it 40%, as it
+          // was) and then 10% more (Ash, 3 December 2026: "Make the setting for golden also effect helicopter, make golden helicopter another
+          // 10% faster"). (Boost, against Mumma, and its Gold rush: flat out at 1.9 times)
+          const HK = P.gold ? (1 + 2 * R.gold / 100) * 1.1 : 1, boostOn = P.air && P.boostTil > performance.now();
           P.v += ((P.air ? (boostOn ? 95 * HK : thr >= 0 ? thr * 50 * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? 0.9 : 4));
           P.turn += (str - P.turn) * Math.min(1, dt * 5); P.h -= P.turn * 1.25 * dt;
           P.vy = (P.vy || 0) + ((up ? climb * 11 * HK : -3) - (P.vy || 0)) * Math.min(1, dt * 2.2);
@@ -51694,7 +51727,7 @@ const handle = async (m, post) => {
             // A helicopter can come down on one and sit there; a plane bounces up off it)
             const rY = roofAt(P.x, P.z), roof = rY != null || solid(P.x, P.z), floor = rY != null ? rY + 0.15 : ground(P.x, P.z) + (roof ? (roofs ? 6.5 : 12) : 0);
             if (P.y <= floor) { P.y = floor; if (!roof && climb <= 0.05) { P.air = false; if (P.vy < -4) snd.thud(Math.min(1.4, -P.vy / 8)); P.v *= 0.3; } P.vy = Math.max(0, P.vy); } }
-          heliPow(P, dt); P.ang = (P.ang || 0) + P.spin * 30 * dt; showPlane(P);
+          heliPow(P, dt); if (P.gold && !rexRaf) heliPowShow(); /* (Gold rush's button; the fight's loop does it in a fight) */ P.ang = (P.ang || 0) + P.spin * 30 * dt; showPlane(P);
           const alt = Math.max(0, P.y - ground(P.x, P.z));
           hint(!P.air ? (!up ? "The rotor is spinning up" : touch ? "Hold Up to lift off" : "Hold \u2193 (or Space) to lift off") : "");  // in the air it is plain what to do (Ash, 15 November 2026)
           snd.set(0.3 + 0.6 * P.spin, 0.45 + 0.4 * Math.abs(climb), Math.abs(P.v), false, 0);
@@ -51708,13 +51741,34 @@ const handle = async (m, post) => {
         if (P.v > top) P.v = Math.max(top, P.v - 25 * dt); P.v = Math.max(P.air ? 16 : -6, P.v);  // in the air it keeps some way on, and glides down
         P.turn += (str - P.turn) * Math.min(1, dt * 5 * K); let thud = 0;
         if (!P.air) {  // on its wheels: it steers like a car, and leaves the ground at speed with the nose up (or, faster still, by itself)
-          for (let n = Math.max(1, Math.ceil(Math.abs(P.v) * dt / 1.2)), i = 0, st = dt / n; i < n; i++) { const h = P.h - P.turn * 0.9 * bsClamp(P.v / 5, -1, 1) / (1 + Math.abs(P.v) / 30) * st, x = P.x + Math.sin(h) * P.v * st, z = P.z + Math.cos(h) * P.v * st;
-            if (inside(x, z) && (fits(PLANE, x, z, h) || !fits(PLANE, P.x, P.z, P.h))) { P.x = x; P.z = z; P.h = h; } else { thud = Math.abs(P.v); P.v = 0; break; } }
+          // Less sticky (Ash, 3 December 2026: "The plane needs better antistick"): stopped or slow it turns on the spot, as a plane taxiing
+          // can; against a wall or a tree it slides along it rather than stopping dead, or just turns if it can only do that; and if it's
+          // stuck all the same for a second and a half with you trying to move it, it's nudged to the nearest clear spot
+          const ok = (x, z, h) => inside(x, z) && fits(PLANE, x, z, h), free0 = !fits(PLANE, P.x, P.z, P.h);
+          for (let n = Math.max(1, Math.ceil(Math.abs(P.v) * dt / 1.2)), i = 0, st = dt / n; i < n; i++) {
+            const piv = Math.abs(P.v) < 3 ? 0.6 * (1 - Math.abs(P.v) / 3) : 0;  // (turning on the spot, when slow)
+            const h = P.h - P.turn * (0.9 * bsClamp(P.v / 5, -1, 1) / (1 + Math.abs(P.v) / 30) + piv) * st, x = P.x + Math.sin(h) * P.v * st, z = P.z + Math.cos(h) * P.v * st;
+            if (free0 ? inside(x, z) : ok(x, z, h)) { P.x = x; P.z = z; P.h = h; continue; }
+            if (ok(x, P.z, h)) { P.x = x; P.h = h; P.v *= 0.97; continue; }  // (sliding along what it met)
+            if (ok(P.x, z, h)) { P.z = z; P.h = h; P.v *= 0.97; continue; }
+            if (ok(P.x, P.z, h)) P.h = h;  // (only turning)
+            thud = Math.abs(P.v); P.v = 0; break; }
+          // (stuck: under a metre, and a third of a radian of turning, in a second and a half of trying; it can edge forward a few
+          // centimetres at a time against a wall, so it's how far it gets that counts, not whether it moves at all)
+          const trying = Math.abs(thr) > 0.3 || Math.abs(str) > 0.3, A = P.stuckAt;
+          if (!trying || !A || Math.hypot(P.x - A.x, P.z - A.z) > 1 || Math.abs(wrap(P.h - A.h)) > 0.35) P.stuckAt = trying ? { x: P.x, z: P.z, h: P.h, t: 0 } : null;
+          else A.t += dt;
+          if (P.stuckAt?.t > 1.5) { P.stuckAt = null;
+            find: for (const r of [2, 3.5, 5, 7, 9.5, 12, 16]) for (let k = 0; k < 16; k++) { const a = P.h + Math.PI + k / 16 * Math.PI * 2, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r;
+              // (facing somewhere it can go: clear 8 m ahead too, so it isn't straight back into the same wall)
+              for (const dh of [0, 0.5, -0.5, 1.1, -1.1, 1.6, -1.6, Math.PI]) { const h = P.h + dh; if (ok(x, z, h) && ok(x + Math.sin(h) * 8, z + Math.cos(h) * 8, h)) { P.x = x; P.z = z; P.h = h; P.v = 0; break find; } } } }
           const [y, p, r] = lie(P, 2, 1.2), e = Math.min(1, dt * 10); P.y += (y - P.y) * e; P.p += (p - P.p) * e; P.r += (r - P.r) * e;
           if (P.v > LIFT && (climb > 0.05 || P.v > LIFT * 1.3)) P.air = true;
-        } else { P.r += (P.turn * 0.78 - P.r) * Math.min(1, dt * 2.4 * K); P.h -= (Math.sin(P.r) * 0.95 + P.turn * 0.08) * K * dt;  // banked, it turns
+        } else {  // banked, it turns. More nimble (Ash, 3 December 2026: "also make it Manuver better"): it banks further (54 degrees, from
+          // 45) and quicker, turns more for the bank, and the nose comes up and down sooner and a little further
+          P.r += (P.turn * 0.95 - P.r) * Math.min(1, dt * 3.4 * K); P.h -= (Math.sin(P.r) * 1.15 + P.turn * 0.12) * K * dt;
           const slow = bsClamp((LIFT * 0.92 - P.v) / (LIFT * 0.92), 0, 1);  // too slow to stay up: the nose drops and it sinks
-          P.p += ((climb > 0 ? 0.42 : 0.5) * climb * K - slow * 0.45 - P.p) * Math.min(1, dt * 1.8 * K);
+          P.p += ((climb > 0 ? 0.48 : 0.55) * climb * K - slow * 0.45 - P.p) * Math.min(1, dt * 2.6 * K);
           P.x = bsClamp(P.x + Math.sin(P.h) * P.v * Math.cos(P.p) * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(P.h) * P.v * Math.cos(P.p) * dt, F.lim[2], F.lim[3]);
           // (off the power it comes down faster: up to 6 m a second more with the throttle right off. Ash, 25 November 2026, "At low throttle the
           // plane should fall faster")
@@ -52437,6 +52491,25 @@ const handle = async (m, post) => {
     C.grid = (x, z, h) => { if (veh) leave(false); if (!m.nearestCar || !m.driveCar) return false;
       for (const [ox, oz] of [[0, 0], [150, 0], [-150, 0], [0, 150], [0, -150], [300, 300]]) { const c = parked(x + ox, z + oz, 2500); if (c && !c.bus) return C.enterCar({ ...c, x, z, heading: h, distance: 0 }); }
       return false; };
+    // ---- click on a plane, helicopter, the possum or another ride to walk up to it, and click on it again once you're there to get in
+    // (Ash, 3 December 2026: "If the player clicks on something like a plane or car move close to it rather than on the terrain, if they
+    // left click again on the plane when close get in the plane"). Explore's click to move asks with the ray from the eye through the
+    // mouse (cam, and d, of length 1): the nearest of them the ray passes through, how far along it, where it is, how close you must be
+    // to get in (as for E), where to stop walking short of it, and what to get into. Parked cars are the model's own (pickThing)
+    C.pickRay = (cam, d) => { if (veh || !T.walk) return null; let best = null;
+      const test = (x, y, z, r, reach, stop, w) => { const vx = x - cam.x, vy = y - cam.y, vz = z - cam.z, t = vx * d[0] + vy * d[1] + vz * d[2]; if (t < 0.5 || t > 300) return;
+        if (Math.hypot(vx - d[0] * t, vy - d[1] * t, vz - d[2] * t) > r || (best && best.t < t)) return; best = { t, x, z, reach, stop, want: w }; };
+      for (const P of planes) if (!P.takenBy) test(P.x, P.y + 1.1, P.z, P.heli ? 3.6 : 4.6, 11, P.heli ? 5.5 : 7, { plane: P });
+      if (possumMesh && pos && !pos.takenBy) test(pos.x, pos.y + 0.25, pos.z, 0.75, 6, 2, { possum: pos });
+      if (pigeonMesh && pg && !pg.takenBy && pg.y - ground(pg.x, pg.z) < 8) test(pg.x, pg.y + 0.2, pg.z, 0.6, 4.5, 2, { pigeon: pg });
+      if (remoteMesh && remoteAt && !dr?.takenBy) test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
+      for (const G of owns) if (G && G.x != null) test(G.x, (G.y ?? ground(G.x, G.z)) + 0.8, G.z, G.bus ? 4 : 2.4, G.bus ? 15 : 5.6, G.bus ? 5 : 2.6, { own: G, gold: G.gold });
+      for (const q of T.peers?.list?.() || []) if (RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
+      const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
+      return best; };
+    // get into the one a click picked (C.pickRay's want, or a parked car of the model's under the mouse at x, z)
+    C.getIn = (w, x, z) => { if (veh || !T.walk) return false; if (!w && x != null) { const q = parked(x, z, 2.5); if (!q) return false; w = { ...q, distance: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) }; }
+      if (!w) return false; want = { distance: 0, ...w }; try { return C.enter(); } finally { want = null; } };
     C.enter = () => { if (!veh && dizzyTil > rexMs()) { rexSay("💫 TOO DIZZY…", 1200); return true; } if (!veh && rexGhost) { rexSay("👻 GHOSTS CAN'T DRIVE", 1600); return true; }  // (the T-rex fight: no toasts in it, Ash, 27 November 2026)
       if (!veh && F.drunk) { toast("You've had a few at the Willow. No driving till the doctor at the Moorooka Medical Hub (by Woolworths) has checked you.", 3800); return true; }  // (Ash, 16 November 2026: "you can get drunk")
       if (veh === "ride" && ride?.local && ride.local.v > 1.5) { toast("Wait for the next stop: the bus stops every few hundred metres.", 2600); return true; }
