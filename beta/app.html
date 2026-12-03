@@ -54242,17 +54242,21 @@ const handle = async (m, post) => {
   }
   // The page's build (stamped by build.py) against the latest on the site. Never mid-listen: it waits until you stop.
   let newBuild = false;
+  const townQuiet = () => { const T = BS.town, F = BS.fly; if (!T || !F) return true;
+    return !T.car?.in && !T.car?.bossKind?.() && !T.race?.active?.() && !(F.touches?.size) && !F.joys?.some(j => j.held?.()) && !F.keys?.size; };
   async function checkBuild() {
     const mine = document.querySelector('meta[name="an-build"]')?.content;
     if (!mine || state.mode !== "static") return;
-    // never while Explore is open: coming back to the app (a notification, the control centre) reloaded it to a new version in the
-    // middle of a fight (Ash, 1 December 2026: "The game refreshed in the middle of a fight"). The next check after you leave picks it up
-    if (BS.fly) return;
-    try {
+    // In a town, only at a quiet moment: on foot or in Free view, not in anything, not in a fight or a race, no finger on the screen; and
+    // you're put back where you were (an3d-here). (It reloaded in the middle of a fight once: Ash, 1 December 2026, "The game refreshed in
+    // the middle of a fight", so it then waited for you to leave the town, which on this site you never do. Ash, 3 December 2026: "If the
+    // app is updating, can you show a player. Sorry the map just updated, one second whilst we reload. And spawn them back where they were")
+    if (BS.fly && !townQuiet()) return;
+    if (!newBuild) try {
       const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
-    if (!newBuild || L.on || openSheet) return;
+    if (!newBuild || L.on || openSheet || (BS.fly && !townQuiet())) return;
     // Once per new version (so a stale copy somewhere can't loop), with the build in the address so it's fetched fresh.
     let tried = ""; try { tried = sessionStorage.getItem(KEY_PREFIX + "an.reloadFor") || ""; } catch {}
     if (tried === newBuild) return;
@@ -54433,6 +54437,9 @@ const handle = async (m, post) => {
     // 29 November 2026: "You keep loading the news app in the background which I think causes issues", with the stick dropping. They
     // catch up when you leave Explore, or the next time round)
     setInterval(() => { if (!document.hidden && !BS.fly) checkBuild(); }, 10 * 60000);
+    // (in a town: a look every 2 minutes, a few bytes; once there's a new one, a look every 15 s for a quiet moment to reload)
+    setInterval(() => { if (!document.hidden && BS.fly && !newBuild) checkBuild(); }, 2 * 60000);
+    setInterval(() => { if (!document.hidden && BS.fly && newBuild) checkBuild(); }, 15000);
     setInterval(() => { if (!document.hidden && !BS.fly) loadWeather(); }, 15 * 60000);
     // Pick up new stories while the app stays open.
     setInterval(() => { if (!document.hidden && !BS.fly) loadStatic(false); }, 10 * 60000);
