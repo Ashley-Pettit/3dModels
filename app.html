@@ -42531,11 +42531,13 @@ const handle = async (m, post) => {
   // another plane and two more helicopters (Ash, 16 November 2026: "Add another planes and 2 helicopters to moorooka at random spots"):
   // on the sports ovals, a different three each day and the same for everyone that day. The plane sits at one end of a long oval,
   // pointing down it, with room to take off
-  const MOO_OVALS = [[-675.3, 790.2, -3.09, 269], [-543.8, 1169.6, -1.75, 402], [603.3, -989.9, 1.23, 126], [515.8, -1061.5, 2.73, 121], [442.6, -1136.8, 1.19, 123], [-658.8, 512.1, 3.03, 90], [690, -933.3, 1.19, 111], [-1776.6, 812.9, -0.2, 102]];
+  // (each with the street it's off, the nearest named one in the town's map, so Jump to can say where it is: Ash, 3 December 2026, "Don't
+  // call them the other plan in go to, say where it is". It was "The other plane", "The second helicopter" and "The third helicopter")
+  const MOO_OVALS = [[-675.3, 790.2, -3.09, 269, "Beckford Street"], [-543.8, 1169.6, -1.75, 402, "Beaudesert Road"], [603.3, -989.9, 1.23, 126, "Northview Outlook"], [515.8, -1061.5, 2.73, 121, "Tennessee Avenue"], [442.6, -1136.8, 1.19, 123, "Beverley Hill Street"], [-658.8, 512.1, 3.03, 90, "Tonks Street"], [690, -933.3, 1.19, 111, "Bellhurst Outlook"], [-1776.6, 812.9, -0.2, 102, "Sperling Street"]];
   const mooDayRides = () => { let sd = (Math.floor(Date.now() / 864e5) * 7919) % 233280; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
     const pool = MOO_OVALS.slice(), take = ok => { const c = pool.filter(ok); if (!c.length) return null; const o = c[Math.floor(rnd() * c.length)]; pool.splice(pool.indexOf(o), 1); return o; }, out = [];
-    const pl = take(o => o[3] >= 120); if (pl) { const back = pl[3] / 2 - 30; out.push({ x: +(pl[0] - Math.sin(pl[2]) * back).toFixed(1), z: +(pl[1] - Math.cos(pl[2]) * back).toFixed(1), h: pl[2], name: "The other plane", at: "on a sports oval", what: "At the end of a sports oval, pointing down it, with room to take off. On a different oval each day" }); }
-    for (const nm of ["The second helicopter", "The third helicopter"]) { const o = take(() => true); if (o) out.push({ x: o[0], z: o[1], h: o[2] + 0.6, heli: true, name: nm, at: "on a sports oval", what: "On a sports oval. On a different one each day" }); }
+    const pl = take(o => o[3] >= 120); if (pl) { const back = pl[3] / 2 - 30; out.push({ x: +(pl[0] - Math.sin(pl[2]) * back).toFixed(1), z: +(pl[1] - Math.cos(pl[2]) * back).toFixed(1), h: pl[2], name: `The plane on the oval off ${pl[4]}`, at: `on the oval off ${pl[4]}`, what: `At the end of the sports oval off ${pl[4]}, pointing down it, with room to take off. On a different oval each day` }); }
+    for (let k = 0; k < 2; k++) { const o = take(() => true); if (o) out.push({ x: o[0], z: o[1], h: o[2] + 0.6, heli: true, name: `The helicopter on the oval off ${o[4]}`, at: `on the oval off ${o[4]}`, what: `On the sports oval off ${o[4]}. On a different oval each day` }); }
     // and the mega mysterious Moorooka golden helicopter, which only the locals know about (not in Jump to, as the golden plane isn't)
     { const o = take(() => true); if (o) out.push({ x: +(o[0] + 18).toFixed(1), z: o[1], h: o[2] - 0.9, heli: true, gold: true, name: "The golden helicopter", at: "", what: "" }); }
     return out; };
@@ -46391,7 +46393,8 @@ const handle = async (m, post) => {
         // view and I use gps, automatically go back to explore")
         if (!T.walk) T.toMode?.(true);
         // Autodrive: into the nearest car first (within 300 m) if you're on foot
-        if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(F.pos.x, F.pos.z, 300);
+        if (lastPick.auto && T.car?.in && T.car.flyTo?.(x, z, lastPick.label)) { lastPick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
+        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(F.pos.x, F.pos.z, 300);
           if (!c || !C.enterCar(c)) { lastPick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
         start(lastPick); }
       catch { say("Couldn't look that up just now. Check you're online and try again."); } };
@@ -51905,7 +51908,7 @@ const handle = async (m, post) => {
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome) { const G = car.own; car = null; ownHome(G); }
-      veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
+      if (plane) plane.ap = null; veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
       document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
     // back in it, the view where it was, when Explore mode goes off (Ash, 17 November 2026: "If I'm in a helicopter and I go to explore
@@ -51979,7 +51982,7 @@ const handle = async (m, post) => {
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
-        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.hotrod ? 1.1 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.hotrod ? 1.1 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
@@ -52325,6 +52328,21 @@ const handle = async (m, post) => {
         if (pTouch) { if (P.air) { if (P.pow == null) P.pow = 1; if (ud && !P.powHeld) P.pow += ud * 0.1; P.pow = bsClamp(P.pow + ud * 0.6 * dt, 0, 1); P.powHeld = !!ud;
             climb = bsClamp(climb + F.stick.y, -1, 1); const vT = 16 + (top - 16) * P.pow; thr = P.pow > 0.995 ? 1 : bsClamp((vT - P.v) / 3, -1, 1); }
           else { P.pow = 1; P.powHeld = false; if (F.stick.y > 0.3) climb = Math.max(climb, F.stick.y); if (ud) thr = bsClamp(thr + ud, -1, 1); } }
+        // Autodrive in the air (Ash, 3 December 2026: "Add autodrive to the helicopter and plane"): the GPS's Autodrive, picked while
+        // you're in the helicopter or the plane, flies you there (C.flyTo). The helicopter climbs to 60 m over the ground, heads there,
+        // slows as it comes and sets down on it. The plane takes off, climbs to 120 m, flies there and circles over it for you to land.
+        // Any flying key, or the sticks, takes it back
+        if (P.ap) { const A = P.ap, user = has("KeyW", "KeyS", "KeyA", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyC") || Math.abs(F.stick.x) > 0.2 || Math.abs(F.stick.y) > 0.2 || (F.vert || 0) !== 0;
+          if (user || A.t0 + 600000 < performance.now()) { P.ap = null; toast(user ? "Autodrive off: you're flying." : "Autodrive off.", 2200); }
+          else { const dx = A.x - P.x, dz = A.z - P.z, dist = Math.hypot(dx, dz), err = wrap(Math.atan2(dx, dz) - P.h), gnd = ground(P.x, P.z);
+            const ahead = Math.max(gnd, ground(P.x + Math.sin(P.h) * 80, P.z + Math.cos(P.h) * 80), ground(P.x + Math.sin(P.h) * 160, P.z + Math.cos(P.h) * 160));  // (the hills coming, too)
+            if (P.heli) { const near = dist < 30, tY = near ? gnd - 5 : ahead + 60; climb = bsClamp((tY - P.y) / 8, -1, 1); if (near && P.air && P.y - gnd > 12) climb = -1;
+              str = bsClamp(-err * 2.2, -1, 1); thr = near ? 0 : Math.abs(err) > 0.6 ? 0.1 : bsClamp(dist / 120, 0.25, 1) * (P.y - gnd > 25 ? 1 : 0.3);
+              if (!P.air && P.spin > 0.8 && (near || A.down)) { P.ap = null; toast(`You're there: ${A.label}.`, 2600); } else if (near) A.down = true; }
+            else { const tY = ahead + 120; thr = 1;
+              if (!P.air) { str = bsClamp(-err * 1.2, -1, 1) * (P.v < 6 ? 1 : 0.25); climb = P.v > LIFT ? 1 : 0; }
+              else if (dist < 220) { if (!A.over) { A.over = true; toast(`Over ${A.label}. Autodrive circles here: land it yourself, or pick somewhere else.`, 4500); } str = 0.55; climb = bsClamp((tY - P.y) / 30, -0.6, 0.8); }
+              else { str = bsClamp(-err * 1.6, -1, 1); climb = bsClamp((tY - P.y) / 30, -0.6, 0.8); } } } }
         if (P.heli) {  // the helicopter: the rotor spins up, then it lifts straight off. W and S go forward and back, A and D turn it on the spot, and it sets down wherever it meets open ground
           P.spin += (1 - P.spin) * Math.min(1, dt * 0.9); const up = P.spin > 0.8, e = Math.min(1, dt * 3);
           const HK = P.gold ? 1.4 : 1, boostOn = P.air && P.boostTil > performance.now();  // the golden helicopter: 40% faster, forward and up. (Boost, against Mumma: flat out at 1.9 times)
@@ -52587,6 +52605,7 @@ const handle = async (m, post) => {
       else { cx.push(gx); cz.push(gz); }
       autoBegin(cx, cz, cl, { click: true, goal: [gx, gz] }); autoPin(auto.x[auto.x.length - 1], auto.z[auto.z.length - 1]); return true; };
     // Autodrive (the GPS): along the GPS's own line (already in the left lane), from its point nearest the car, like a hoon if asked
+    C.flyTo = (x, z, label) => { if (veh !== "plane" || !plane || held) return false; plane.ap = { x, z, label: label || "there", t0: performance.now() }; return true; };  // (Autodrive in the air: above)
     C.drivePath = (pts, o = {}) => { if (veh !== "car" || !car || held || !pts || pts.length < 4) return false; const n = pts.length / 2; let k0 = 0, bd = Infinity;
       for (let i = 0; i < Math.min(n, 60); i++) { const d = Math.hypot(pts[i * 2] - car.x, pts[i * 2 + 1] - car.z); if (d < bd) { bd = d; k0 = i; } }
       const cx = [car.x], cz = [car.z]; for (let i = k0 + (bd < 2 ? 1 : 0); i < n; i++) { const x = pts[i * 2], z = pts[i * 2 + 1]; if (Math.hypot(x - cx[cx.length - 1], z - cz[cz.length - 1]) < 0.4) continue; cx.push(x); cz.push(z); }
@@ -52668,7 +52687,10 @@ const handle = async (m, post) => {
     // Autodrive from the GPS drives like a hoon (Ash, 23 November 2026: "When I type in the address allow standard or autodrive to drive
     // me there automatically. Drive like a hoon to get there"): flat out to the car's own top speed, boost down the straights, braking
     // late and hard for the corners, a flick of the handbrake to swing round the sharp ones, and a skid to a stop at the door
-    const HOON_A = 8.5;  // how hard it brakes for a corner, m/s every second (the car can do 11)
+    // (a bit quicker, round corners and past other cars: Ash, 3 December 2026, "Make autodrive a bit faster. Dodge around other cars
+    // faster". It was 8.5, with corners taken at the top speed over 1 + 2.6 times the bend, at least 6.5 m/s, and passing at 9 m/s)
+    const HOON_A = 9.5;  // how hard it brakes for a corner, m/s every second (the car can do 11)
+    const AUTO_HOON_K = 1.12;  // the GPS's Autodrive drives the car 12% faster than its own top speed
     // ---- what's in its way (Ash, 27 November 2026: "With autodrive, there is collision now so we need to avoid things like other cars.
     // If you get stuck auto use unstuck"): the traffic (it bumps now, in Inverloch) and whatever the car can't fit past (in Inverloch the
     // parked cars, posts, seats and walls too). It follows a car going its way, stops short of one that's stopped, then goes round it:
@@ -52887,7 +52909,7 @@ const handle = async (m, post) => {
       // a car of the traffic in the way: the nearest one ahead (or alongside) within the car's width of where it's going
       const observe = D => {
         const [al, lat, p] = proj(D.x,D.z), B = body(D,p), forwardSpeed = (D.v || 0)*B.c;
-        const still = (D.v || 0) < 0.6, slow = !still && B.c > 0.6 && forwardSpeed < (H ? 12 : 4);
+        const still = (D.v || 0) < 0.6, slow = !still && B.c > 0.6 && forwardSpeed < (H ? 14 : 4);  // (driving like a hoon, anything under 50 km/h is passed)
         return {D, al, lat, across:B.across, ext:B.along, forwardSpeed, still, slow, opposing:!still && B.c < -0.5};
       };
       const homeLane = (b, range) => indexed && (b.still || (H && b.slow)) && b.al+b.ext+hlS >= -1 &&
@@ -53018,7 +53040,7 @@ const handle = async (m, post) => {
       const big = car.bus ? 1.6 : 1, look = bsClamp(4.5 + Math.abs(v) * 0.75, 5, H ? 26 : 15) * big;
       // what's in the way, ten times a second; and over across the road (to go round something) a little at a time, as it goes along
       if ((A.lookT -= dt) <= 0) { A.lookT = 0.1; try { autoLook(A, at, rem, v, H); } catch (e) { A.cap = place === "inv" && T.invStatic?.wholeTown ? 0 : Infinity; A.blk = null; } }
-      { const dd = A.dTgt - A.dCur; A.dCur += Math.sign(dd) * Math.min(Math.abs(dd), bsClamp(Math.abs(v) * 0.45, 0.6, 3) * dt); }
+      { const dd = A.dTgt - A.dCur; A.dCur += Math.sign(dd) * Math.min(Math.abs(dd), bsClamp(Math.abs(v) * (H ? 0.75 : 0.45), H ? 1 : 0.6, H ? 5 : 3) * dt); }  // (over and back quicker, driving like a hoon)
       // (aimed a little further over while the car is short of it, so it gets there, not just near)
       // On a pass keep the steering point close enough to follow the checked line around a bend.
       const aim = A.passCap != null && (A.dTgt || Math.abs(A.dCur) > 0.1) ? Math.min(look, (2.2 + Math.abs(v)*0.38)*big) : look;
@@ -53037,9 +53059,9 @@ const handle = async (m, post) => {
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
       let vt = Math.max(4.2, AUTO_V / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1), hoonB = false, hoonH = false;
       if (H) { // flat out, but slow enough at each corner coming to get round it: looked for up to 90 m ahead, braking at HOON_A
-        const top = (A.hoon ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
+        const top = (A.hoon ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
         for (const d of [8, 20, 34, 50, 70, 90]) { if (d > rem - 6) break; const [px, pz] = pt(d), [qx, qz] = pt(d + 12), b = Math.abs(wrap(Math.atan2(qx - px, qz - pz) - car.h)); if (d <= 20) worst = Math.max(worst, b);
-          vt = Math.min(vt, Math.sqrt((Math.max(6.5, top / (1 + 2.6 * b))) ** 2 + 2 * HOON_A * Math.max(0, d - 6))); }
+          vt = Math.min(vt, Math.sqrt((Math.max(7.5, top / (1 + 2.1 * b))) ** 2 + 2 * HOON_A * Math.max(0, d - 6))); }
         vt = Math.min(vt, Math.sqrt(2 * HOON_A * Math.max(0, rem - 3)) + 1.2); if (Math.abs(e) > 0.8) vt = Math.min(vt, 6.5);
         // the boost down a clear straight; the handbrake flicked on (a third of a second, then not again for a while) going into a
         // sharp corner quick, so the back swings round
@@ -53048,7 +53070,7 @@ const handle = async (m, post) => {
         if (A.hoon && !A.ht && !A.hc && v > 9 && worst > 0.9 && Math.abs(e) > 0.35 && rem > 25) { A.ht = 0.32; A.hc = 1.8; }
         hoonH = A.ht > 0; }
       else { vt = Math.min(vt, Math.sqrt(2 * 2.4 * Math.max(0, rem - 1.2)) + 0.9); if (Math.abs(e) > 0.7) vt = Math.min(vt, 3.8); }
-      vt = Math.min(vt, A.cap); if (A.dTgt || Math.abs(A.dCur) > (A.passCap != null ? 0.1 : 0.4)) vt = Math.min(vt, A.passCap ?? (H ? 9 : 7));
+      vt = Math.min(vt, A.cap); if (A.dTgt || Math.abs(A.dCur) > (A.passCap != null ? 0.1 : 0.4)) vt = Math.min(vt, A.passCap ?? (H ? 13 : 7));
       if (A.cap < 0.3) hoonB = hoonH = false;
       let go = bsClamp((vt - v) * (H ? 1.4 : 0.6), -1, 1); if (go < 0 && v < 0.8) go = 0;
       // stopped behind something that isn't going anywhere, with no way round it, for 4 seconds: Unstick, done for it (three goes,
