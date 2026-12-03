@@ -43704,6 +43704,9 @@ const handle = async (m, post) => {
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= 12) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
+      // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
+      // counted as stopping)
+      if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
       const pv = q.b && now - q.b.t < 1500 && q.b.k === s.k ? q.b : null;
