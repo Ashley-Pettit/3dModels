@@ -5301,6 +5301,7 @@ const handle = async (m, post) => {
     return {
       get loaded() { return loaded; },
       say: (text, sid) => ask({ text, voice: aiVoice(), sid }).then(d => wavURL(d.audio, d.sr)),
+      sayAs: (text, voice) => ask({ text, voice }).then(d => wavURL(d.audio, d.sr)),  // (in a voice of its own, whichever is picked for Listen)
       skip: sid => { start(); send({ live: sid }); },
     };
   })();
@@ -5312,6 +5313,23 @@ const handle = async (m, post) => {
     for (let k = 0; k < n; k++) { const x = Math.max(-1, Math.min(1, f32[k])); v.setInt16(44 + k * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
     return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
   }
+  // A nearby player's chat in Explore, read out in Emma's voice (Ash, 3 December 2026: "If I chat to someone near me, can you read it using
+  // Emma?"). On a computer, Emma herself: the voice that runs on the device, downloaded once (about 90 MB) the first time someone near you says
+  // something. On a phone, the phone's own voice, an English woman's where it has one: Emma runs out of memory on phones, and downloading
+  // her in the middle of a game would make it lag. One line at a time; up to three wait their turn. Settings in Explore turns it off
+  const chatVoice = (() => { const q = [], el = new Audio(); let busy = false, emmaBad = false, primed = false;
+    const phone = () => isIOS || matchMedia("(pointer: coarse)").matches;
+    const device = (text, done) => { if (!canSpeak) return done(); try { const vs = tts.getVoices().filter(v => /^en/i.test(v.lang)), u = new SpeechSynthesisUtterance(text);
+        const v = vs.find(v => /GB|AU/i.test(v.lang) && /emma|serena|kate|karen|catherine|libby|sonia|natasha|female/i.test(v.name)) || vs.find(v => /GB|AU/i.test(v.lang)) || vs[0];
+        if (v) { u.voice = v; u.lang = v.lang; } let over = false; const end = () => { if (!over) { over = true; done(); } }; u.onend = u.onerror = end; tts.speak(u); setTimeout(end, 4000 + text.length * 120); } catch { done(); } };
+    const next = () => { if (busy || !q.length) return; busy = true; const text = q.shift(); let over = false; const done = () => { if (over) return; over = true; busy = false; setTimeout(next, 250); };
+      if (!phone() && aiOK && !aiBroken && !emmaBad) { AI.sayAs(text, "bf_emma").then(url => { el.onended = el.onerror = () => { URL.revokeObjectURL(url); done(); }; el.src = url; el.play().catch(done); setTimeout(done, 30000); })
+        .catch(() => { emmaBad = true; device(text, done); }); return; }
+      device(text, done); };
+    // (a phone speaks only after a touch: the first one in the game says nothing, quietly, so later lines can be heard)
+    const prime = () => { if (primed || !canSpeak) return; primed = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; tts.speak(u); } catch {} };
+    document.addEventListener("pointerdown", prime, { once: true, passive: true, capture: true });
+    return text => { if (q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
   aud.preload = "auto";
@@ -43652,7 +43670,11 @@ const handle = async (m, post) => {
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
       if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
-    const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, 3500, true); };  // (what someone says: always shown)
+    const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
+      q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, 3500, true);  // (what someone says: always shown)
+      // and read out, in Emma's voice, when they're within 40 m of you (Settings: Read out what people near me say)
+      const s = q.shown || q.b, me = F.home || F.pos; if (readOut && s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
+    let readOut = true; try { readOut = localStorage.getItem("an3d-readout") !== "0"; } catch {}
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
@@ -43955,6 +43977,8 @@ const handle = async (m, post) => {
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model."));
       // whether other players see you
       const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", exSay("Other players can see me", "Other people can see me")), el("i"));
+      const rv = el("button", "bs-me-show bs-me-readout"); rv.type = "button"; rv.setAttribute("role", "switch"); rv.setAttribute("aria-checked", String(readOut)); rv.append(el("span", "", "Read out what people near me say"), el("i"));
+      rv.onclick = () => { readOut = !readOut; try { localStorage.setItem("an3d-readout", readOut ? "1" : "0"); } catch {} meDraw(); meBox.querySelector(".bs-me-readout")?.focus(); };
       const here = el("p", "", peers.size ? exSay(`${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.`, `${peers.size} other ${peers.size === 1 ? "person is" : "people are"} in town now.`)
         : room ? exSay("No other players in town right now.", "No one else is in town right now.") : exSay("Looking for other players\u2026", "Looking for other people\u2026"));
       sw.onclick = () => { off = !off; try { if (off) localStorage.setItem("an-player-off", "1"); else localStorage.removeItem("an-player-off"); } catch {} if (!off) tell(); lastSent = null; meDraw(); meBox.querySelector(".bs-me-show")?.focus(); toast(off ? exSay("Other players can't see you now.", "Other people can't see you now.") : exSay("Other players can see you.", "Other people can see you."), 2500); };
@@ -44077,7 +44101,7 @@ const handle = async (m, post) => {
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
         }).catch(() => body.replaceChildren(el("p", "bs-me-mem", "Couldn't load the visits. Check your connection, then open Settings again.")));
         return sec; };
-      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? [usageSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      meBox.append(head, patchNotes(), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, rv, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? [usageSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
