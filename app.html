@@ -1286,7 +1286,7 @@ body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(
 @keyframes bsTealFlash { 50% { background: #14b8a6; color: #fff; box-shadow: 0 0 12px #14b8a6; } }
 .bs-keys dt.bs-key-teal kbd { background: #14b8a6; color: #fff; border-color: #0f9488; } .bs-keys dd.bs-key-teal { color: #5eead4; font-weight: 700; }
 .bs-keys dt.bs-key-boss kbd { background: #f97316; color: #fff; border-color: #c2410c; } .bs-keys dd.bs-key-boss { color: #fdba74; font-weight: 700; }
-body.bsgmap #bsLockBtn { display: none !important; }  /* Simple controls: no locking or unlocking the mouse */
+/* (Simple has Lock mouse too now, as WASD does: Ash, 3 December 2026, "on simple in explore mode, change it so the mouse does lock like the wasd mode does") */
 #bsBoostBtn.bsmega { background: #ff5fb4; color: #2a0618; box-shadow: 0 0 0 3px rgba(255, 95, 180, .45), 0 0 18px 4px rgba(255, 95, 180, .75); }
     #bsGpsBtn.bsflash { animation: bsGpsFlash 0.6s ease-in-out 3; }  /* getting into a car: the GPS flashes green three times (Ash, 25 November 2026: twice, then "one additional time") */
 @keyframes bsGpsFlash { 50% { background: #2fb34a; color: #fff; box-shadow: 0 0 12px #2fb34a; } }
@@ -1727,7 +1727,7 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* always there now, with their keys (Ash, 16 November 2026: "Always show the btn o for full screen on or off. Lock or unlock mouse on
    desktop should always be shown") */
 @media (hover: hover) and (pointer: fine) { body.bstown .bs-deskbtns { display: flex; } }
-/* the controls question: two big choices, each with a line on what it means; Simple has no Lock mouse */
+/* the controls question: two big choices, each with a line on what it means */
 .bs-askwrap .bs-askctl { max-width: 440px; }
 .bs-askwrap .bs-askname.bs-askctl button { display: grid; gap: 3px; flex: 1 0 100%; height: auto; min-height: 0; white-space: normal; text-align: left; padding: 12px 16px; }
 .bs-askwrap .bs-askname.bs-askctl button b { font-size: 1rem; } .bs-askwrap .bs-askname.bs-askctl button span { font-weight: 500; font-size: 0.82rem; opacity: 0.85; }
@@ -9935,7 +9935,7 @@ const handle = async (m, post) => {
           // driving a car with only the mouse (Google Maps style on a computer; Ash, 23 November 2026: "I want a person on desktop to be able
           // to control a car using only the mouse"): hold the left button to go, the mouse left or right of where you pressed steers; hold
           // the right button to brake, then reverse. A quick click still drives you to the spot (clickDrive)
-          { const k = F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D) mdGo(D); }, 180); else mdGo(D); }
+          if (F.lockClickAt !== e.timeStamp) { const k = F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D) mdGo(D); }, 180); else mdGo(D); }
             // (and on foot the same: held, you walk, the mouse left or right of the middle turning you; the right button walks you back; a
             // quick click walks you to the spot)
             // (Simple on foot now: the mouse looks round only while a button is held and dragged, and a quick left click walks you to the
@@ -9992,11 +9992,11 @@ const handle = async (m, post) => {
     const mdAim = (x, y, k) => { F.stick.x = mdAxis(x - innerWidth / 2, innerWidth * 0.25); if (k === "plane") F.vert = -mdAxis(y - innerHeight * 0.45, innerHeight * 0.3); };
     const mdGo = D => { D.on = true; F.mdOn = true; canvas.style.cursor = "crosshair"; if (D.car === "possum" && D.b === 2) F.boost = true; mdSteer(D); };
     const mdSteer = D => { mdAim(D.x ?? D.sx, D.y ?? D.sy, D.car); F.stick.y = D.car === "possum" ? (D.b === 2 ? 0 : 1) : D.b === 2 ? -1 : 1; };
-    F.mouseRide = () => { if (!desk || !BS.town?.car?.in || !document.body.classList.contains("bsgmap") || !document.body.classList.contains("bsdrive") || /\bbs(ride|held)\b/.test(document.body.className) || BS.town?.admin?.tool) return null;
+    F.mouseRide = () => { if (!desk || document.pointerLockElement === canvas || !BS.town?.car?.in || !document.body.classList.contains("bsgmap") || !document.body.classList.contains("bsdrive") || /\bbs(ride|held)\b/.test(document.body.className) || BS.town?.admin?.tool) return null;
       let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return null; return k === "car" || k === "plane" || k === "possum" ? k : null; };
     F.mouseCar = () => F.mouseRide() === "car";
     // on foot in Google Maps style on a computer: the mouse walks you as it drives the car (mwGo, mwSteer: F.mw is 1 ahead, -1 back)
-    F.mouseWalk = () => desk && document.body.classList.contains("bsgmap") && !!BS.town?.walk && !BS.town?.car?.in && !BS.town?.admin?.tool && !/\bbsheld\b/.test(document.body.className);
+    F.mouseWalk = () => desk && document.pointerLockElement !== canvas && document.body.classList.contains("bsgmap") && !!BS.town?.walk && !BS.town?.car?.in && !BS.town?.admin?.tool && !/\bbsheld\b/.test(document.body.className);
     const mwSteer = D => { F.lookStick.x = mdAxis((D.x ?? D.sx) - innerWidth / 2, innerWidth * 0.25) * 0.75; F.mw = D.b === 2 ? -1 : 1; };
     const mwGo = D => { D.on = true; F.mdOn = true; F.rmb = false; F.goTo = null; canvas.style.cursor = "crosshair"; mwSteer(D); };
     // a short tutorial (Ash, 17 November 2026: "At the start offer players a short tutorial to learn the controls"): a card at the top, one
@@ -10109,8 +10109,10 @@ const handle = async (m, post) => {
     F.goTo = null;
     // (never with Google Maps controls: you drag to look, and the mouse stays free for the menus. Ash, 21 November 2026, "the mouse unlock
     // kicks in so i cant use the menu easily")
-    F.on.lock = e => { const T = BS.town; if (!desk || F.simple || F.waitPlay || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || e.pointerType !== "mouse" || e.button !== 0 || document.pointerLockElement) return;
-      if (e.target.closest?.("button, a, input, select, textarea, label, [role=menu], [role=dialog], [role=toolbar], .bs-me, .bs-review, .bs-chatbar, .bs-keys, #bsTownList, #bsShareBox") || F.menuOpen()) return;
+    F.on.lock = e => { const T = BS.town; if (!desk || F.simple || F.waitPlay || !T?.on || T.admin?.tool || F.userLocked || e.pointerType !== "mouse" || e.button !== 0 || document.pointerLockElement) return;
+      // (the view itself always counts: it sits inside the weather sheet, a dialog, so a click on it was taken for a menu and never looked round)
+      if (e.target !== canvas && e.target.closest?.("button, a, input, select, textarea, label, [role=menu], [role=dialog], [role=toolbar], .bs-me, .bs-review, .bs-chatbar, .bs-keys, #bsTownList, #bsShareBox") || F.menuOpen()) return;
+      F.lockClickAt = e.timeStamp;  // (the click that hands the mouse over doesn't also walk or drive you somewhere in Simple)
       try { const r = canvas.requestPointerLock?.({ unadjustedMovement: true }); r?.catch?.(() => { try { canvas.requestPointerLock(); } catch {} }); } catch {} };
     // Lock and unlock, Ash's way round (16 November 2026: "Where the person can look around I consider that unlocked. They lock it to use
     // the menus if they want"): the mouse looking around is unlocked; locked, the pointer is yours for the menus. K or the button swaps
@@ -10127,7 +10129,7 @@ const handle = async (m, post) => {
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       fb.onclick = () => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} fb.blur(); };
-      F.on.fsChange = () => { fb.textContent = fsEl() ? "Exit full screen" : "Full screen"; if (F.lookAfterFs) { F.lookAfterFs = false; if (fsEl() && !document.pointerLockElement && !F.userLocked && !document.body.classList.contains("bsgmap")) grab(); } if (fsEl()) document.querySelector(".bs-askfull")?.parentElement?.remove(); };
+      F.on.fsChange = () => { fb.textContent = fsEl() ? "Exit full screen" : "Full screen"; if (F.lookAfterFs) { F.lookAfterFs = false; if (fsEl() && !document.pointerLockElement && !F.userLocked) grab(); } if (fsEl()) document.querySelector(".bs-askfull")?.parentElement?.remove(); };
       // asked once at the start of a game on a computer (Ash, 16 November 2026: "On pc at the start of the game ask the player if they
       // want to go full screen"), after the name question if there is one
       // a short tutorial, offered at the start (after the name and full screen questions) until it's done or turned down for good
@@ -10160,7 +10162,7 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: click to walk there, hold and drag to look. Mouse stays free");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: the mouse looks round, scroll to walk. Press K to free the mouse, then click to walk there");
           seg.append(std, gmb); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick(exSay("Play full screen (O switches it any time)", "Full screen (O switches it any time)"), true) : [null, null];
@@ -10187,7 +10189,7 @@ const handle = async (m, post) => {
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
             // press play unlock the mouse if I'm on standard controls"). Asked before full screen, which uses up the click (and again once
             // full screen is on, in case going full screen let it go)
-            F.lookAfterFs = !gm && desk && !F.userLocked; if (F.lookAfterFs) grab();
+            F.lookAfterFs = desk && !F.userLocked; if (F.lookAfterFs) grab();  // (Simple too now: Ash, 3 December 2026)
             if (fsC?.checked && !fsEl()) fb.click(); else F.lookAfterFs = false;
             const tut = tutC?.checked && !tutL.hidden;
             if (F.rod?.offer) { F.rod.offer = false; if (tut) setTimeout(() => F.rod?.setup?.(), 500); }
@@ -10195,7 +10197,7 @@ const handle = async (m, post) => {
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.onsubmit = e => { e.preventDefault(); play(); };
           wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
-    F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.body.classList.contains("bsgmap") || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap") || F.menuOpen()) return;
+    F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap") || F.menuOpen()) return;
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
     F.on.lockChange = () => { const on = document.pointerLockElement === canvas; document.body.classList.toggle("bslocked", on); $("bsLockTip").hidden = true;
       if (on) F.userLocked = false; else if (F.codeFree || !document.hasFocus()) F.codeFree = false; else F.userLocked = true;  // (Esc counts as locking it; leaving the window doesn't)
@@ -16170,8 +16172,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
         BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true; try { localStorage.setItem("an3d-ctl", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on);
           // (Simple no longer goes up to Free view by itself: Ash, 25 November 2026, "Google map style controls don't go to free view
-          // automatically". It drops the mouse look: Simple has no lock or unlock)
-          if (on && document.pointerLockElement) { try { document.exitPointerLock?.(); } catch {} }
+          // automatically". It used to drop the mouse look; since 3 December 2026 Simple locks the mouse as WASD does)
           if (!T.on || BS.town !== T) return; if (!on && !T.walk && !start) toMode(true); };
         if (inv && m.addParts) invTheCove9(T, m, BS.B.THREE);
         document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || bsSimpleCtl());
@@ -44304,6 +44305,9 @@ const handle = async (m, post) => {
     // boost"): 71 km/h is a quarter under the 95 it was
     possumTop: [71, "Possum top speed", "km/h", 10, 300], possumBoost: [60, "Possum boost adds", "%", 0, 400], possumJump: [11.1, "Possum jump", "m/s upwards", 2, 40], possumClimb: [12, "Possum climbing speed", "m/s", 2, 60], volume: [100, "Engine volume", "%", 0, 300] };
   function rideSettings() { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rides") || "{}") || {}; } catch {}
+    // (car turning at least 140 on every device, once: a number saved under it before goes up to it. Ash, 3 December 2026, "Increase def
+    // car turn to 140")
+    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 2) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 140) { o.carTurn = 140; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "2"); } } catch {}
     const r = {}; for (const k in RIDE_DEF) { const [d, , , lo, hi] = RIDE_DEF[k], v = o[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // The boss fight's numbers (the T-rex and Mumma), which Ash can change in Explore's Settings (Ash, 27 November 2026: "Give me an admin
   // panel where I can modify all the boss fight settings"). Each is [usual, name, unit, least, most], kept on that device ("an3d-rex").
@@ -50568,7 +50572,7 @@ const handle = async (m, post) => {
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const RODMAP = (() => { if (!townIsRod()) return null; const L = rodLayout(), cx = kind === "walk" ? "walk" : /^(car|bus|gold)$/.test(kind) ? "car" : null; if (!cx) return null;
         const by = { W: "KeyW", A: "KeyA", S: "KeyS", D: "KeyD", Shift: "ShiftLeft", Space: "Space" }, m = {}; for (const [id, def] of ROD_ACTIONS[cx]) { const lab = Object.keys(by).find(k => by[k] === def); if (lab && L[cx]?.[id]) m[lab] = keyName(L[cx][id]); } return m; })();
-      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : KEYS_FEW[kind] || []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["K"], "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : KEYS_FEW[kind] || []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
