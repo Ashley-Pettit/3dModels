@@ -19,9 +19,10 @@ const LAYERS = [
   { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area", files: ["overlays"] },
   { id: "storm", name: "Stormwater", colour: "#22b563", what: "Pipes, culverts, open drains, gullies, manholes and outlets", files: ["storm"] },
   // water and sewer: Urban Utilities' GIS open data (Ash, 2 December 2026: "Add sewer pipes to moorooka", "Water and gas to moorooka"; there
-  // are no published gas mains). Ash's only, like Logan's Services, while Urban Utilities' terms of use are a placeholder
-  { id: "sewer", name: "Sewer", colour: "#d64545", what: "Urban Utilities: sewer mains (rising mains pink), manholes, pump stations and house connections", files: ["uu"], ash: true },
-  { id: "water", name: "Water", colour: "#2f7fd8", what: "Urban Utilities: water mains, hydrants, valves, house connections and reservoirs", files: ["uu"], ash: true },
+  // are no published gas mains). For everyone since 3 December 2026 (Ash: "Water and sewer ... add to all"); Ash's only before that,
+  // while Urban Utilities' terms of use are a placeholder. (`ash: true` on a layer still makes it Ash's only.)
+  { id: "sewer", name: "Sewer", colour: "#d64545", what: "Urban Utilities: sewer mains (rising mains pink), manholes, pump stations and house connections", files: ["uu"] },
+  { id: "water", name: "Water", colour: "#2f7fd8", what: "Urban Utilities: water mains, hydrants, valves, house connections and reservoirs", files: ["uu"] },
   { id: "lots", name: "Lots", colour: "#ffd84a", what: "Property boundaries (orange: easements), with address, lot and plan", files: ["lots"] },
   { id: "zone", name: "Zoning", colour: "#ee8a8a", what: "City Plan 2014 zones", files: ["zones"] },
   { id: "char", name: "Heritage and character", colour: "#a0522d", what: "Heritage places, pre-1911 buildings, and the character overlays", files: ["overlays"] },
@@ -66,8 +67,8 @@ export async function create(ctx) {
       drains: d.drains.map(r => { const p = line(r[1]); return { kind: r[0], p, b: boxOf([p]) }; }),
       culverts: d.culverts.map(r => { const p = line(r[4]); return { box: r[0], dia: r[1], w: r[2], n: r[3], p, b: boxOf([p]) }; }),
       gullies: d.gullies, holes: d.holes, ends: d.ends, devices: d.devices, kinds: d.kinds }),
-    lots: d => { const mk = (r, strata) => { const ps = polys(r[5]); return { addr: r[0], lot: r[1], plan: r[2], area: r[3], ten: d.tenure[r[4]], ps, b: boxOf(ps.flat()), strata }; };
-      return { lots: d.lots.map(r => mk(r, false)), strata: d.strata.map(r => mk(r, true)), eas: d.eas.map(r => { const ps = polys(r[1]); return { lp: r[0], ps, b: boxOf(ps.flat()) }; }) }; },
+    lots: d => { const mk = (r, strata, i) => { const ps = polys(r[5]); return { addr: r[0], lot: r[1], plan: r[2], area: r[3], ten: d.tenure[r[4]], ps, b: boxOf(ps.flat()), strata, i }; };
+      return { lots: d.lots.map((r, i) => mk(r, false, i)), strata: d.strata.map((r, i) => mk(r, true, i)), eas: d.eas.map(r => { const ps = polys(r[1]); return { lp: r[0], ps, b: boxOf(ps.flat()) }; }) }; },
     zones: d => ({ codes: d.codes, zones: d.zones.map(r => { const ps = polys(r[1]), c = d.codes[r[0]]; return { k: r[0], name: c[2] || c[1], colour: zoneColour(c[0], c[2] || c[1]), ps, b: boxOf(ps.flat()) }; }) }),
     overlays: d => ({ polys: d.polys.map(r => { const ps = polys(r[1]), [group, what] = d.kinds[r[0]], lvl = (what.match(/area (\w+)$/) || [])[1];
       return { group, what, note: r[2], lvl, colour: group === "fpa" ? FPA_COLOUR[lvl] || "#3f7de0" : group === "over" ? "#18a8e0" : CHAR_COLOUR[what] || "#a0522d", ps, b: boxOf(ps.flat()) }; }) }),
@@ -238,22 +239,49 @@ export async function create(ctx) {
   const pipeWords = q => { const S = data.storm, size = q.w && q.dia ? `${q.n > 1 ? q.n + " x " : ""}${q.w} x ${q.dia} mm` : q.dia ? `${q.n > 1 ? q.n + " x " : ""}${q.dia} mm` : "";
     const inv = q.us != null && q.ds != null ? `invert ${metres(q.us)} to ${metres(q.ds)}` : q.us != null ? `invert ${metres(q.us)}` : q.ds != null ? `invert ${metres(q.ds)}` : "";
     return [[size, q.mat, S.kinds.pipe[q.kind]].filter(Boolean).join(" "), q.own === 2 ? "private" : "", q.depth != null ? `about ${metres(q.depth)} deep` : "", inv].filter(Boolean).join(", "); };
-  const describe = V => { const x = V.fx, z = V.fz, rows = [];
+  // The site check (Ash, 3 December 2026: "Can you check if all these same features can be added to moorooka?", then "Yes"): for the
+  // lot, the City Plan overlays and infrastructure plan items over it, its ward and neighbourhood plan. The card on the map stays short
+  // (the middle of the view is under it on a phone); the whole of it is the Site report in the list, which can be copied. `rep` is that
+  // report as it is put together: ["h", heading], ["p", line] or ["a", line, link].
+  const area = m2 => !m2 ? "" : m2 >= 10000 ? (m2 / 10000).toLocaleString("en-AU", { maximumFractionDigits: 2 }) + " ha" : m2.toLocaleString("en-AU") + " m²";
+  const siteOf = q => { const P = data.planning; if (!P || !q) return null; const c = P.combos[(q.strata ? P.strata : P.lots)[q.i]]; if (!c) return null;
+    const [w, pl, pr, sp, ...ks] = c, items = ks.map(k => ({ g: P.groups[P.kinds[k][0]], n: P.kinds[k][1] }));
+    return { ward: P.wards[w - 1] || "", plan: P.plans[pl - 1] || "", prec: P.precincts[pr - 1] || "", sub: P.subPrecincts[sp - 1] || "",
+      ov: items.filter(o => o.g !== "Local Government Infrastructure Plan"), lgip: items.filter(o => o.g === "Local Government Infrastructure Plan") }; };
+  const byGroup = list => { const m = new Map(); for (const o of list) { if (!m.has(o.g)) m.set(o.g, []); m.get(o.g).push(o.n); } return [...m]; };
+  const describe = V => { const x = V.fx, z = V.fz, rows = [], rep = [], svc = [];
     const where = V.foot ? "you" : V.aimed ? "the +" : "the ground below you";
+    let site = null, zoneName = "", easeRep = [];
     if (data.lots) { grids.lots ||= gridOf(data.lots.lots); grids.strata ||= gridOf(data.lots.strata); grids.eas ||= gridOf(data.lots.eas);
       const lot = hits(x, z, data.lots.lots, grids.lots)[0], st = hits(x, z, data.lots.strata, grids.strata), ea = hits(x, z, data.lots.eas, grids.eas);
       if (lot) rows.push(li("#ffd84a", `${lot.addr ? lot.addr + ": " : ""}Lot ${lot.lot} on ${lot.plan}`, lot.area ? lot.area.toLocaleString("en-AU") + " m²" : ""));
+      const q = lot || st[0]; site = siteOf(q);
+      if (q) { rep.push(["h", "Site report: " + (q.addr ? q.addr + ", " : "") + `Lot ${q.lot} on ${q.plan}`]);
+        if (q.addr) rep.push(["p", "Address: " + q.addr]); rep.push(["p", `Lot and plan: ${q.lot} ${q.plan}${q.strata ? " (a unit)" : ""}`]);
+        if (q.area) rep.push(["p", "Area: " + area(q.area)]); if (q.ten && q.ten !== "Freehold") rep.push(["p", "Tenure: " + q.ten]);
+        if (lot && st.length) rep.push(["p", st.length > 1 ? `Units: ${st.length} (${st[0].plan})` : `Unit: Lot ${st[0].lot} on ${st[0].plan}`]); }
       if (st.length) { const s = st[0]; rows.push(li("#fff2b0", st.length > 1 ? `${st.length} units here (${s.plan})` : `${s.addr ? s.addr + ": " : ""}Lot ${s.lot} on ${s.plan} (a unit)`, s.area ? s.area.toLocaleString("en-AU") + " m²" : "")); }
       if (!lot && !st.length) { let nb = null; for (const q of data.lots.lots) { if (q.b[0] > x + 25 || q.b[2] < x - 25 || q.b[1] > z + 25 || q.b[3] < z - 25) continue; for (const poly of q.ps) { const r = poly[0], d = alongLine(Float64Array.from([...r, r[0], r[1]]), x, z); if (d <= 25 && (!nb || d < nb.d)) nb = { q, d }; } }
         rows.push(li("#888888", "Road or footpath: no lot here"));
         if (nb) rows.push(li("#ffd84a", `Nearest: ${nb.q.addr ? nb.q.addr + ", " : ""}Lot ${nb.q.lot} on ${nb.q.plan}${nb.q.area ? ", " + nb.q.area.toLocaleString("en-AU") + " m²" : ""}`, dist(nb.d))); }
-      for (const e of ea.slice(0, 2)) rows.push(li("#ff8a1c", `Easement ${e.lp}`)); }
-    if (data.zones) { const zn = hits(x, z, data.zones.zones)[0]; if (zn) rows.push(li(zn.colour, `Zone: ${zn.name}`)); }
-    if (data.overlays) for (const o of hits(x, z, data.overlays.polys).sort((a, b) => a.group.localeCompare(b.group))) rows.push(li(o.colour, o.what.replace("Creek/waterway", "Creek") + (o.note ? ` (${o.note})` : "")));
+      for (const e of ea.slice(0, 2)) rows.push(li("#ff8a1c", `Easement ${e.lp}`));
+      if (ea.length) easeRep = [["h", "Easements over this spot"], ...ea.map(e => ["p", "Easement " + e.lp])]; }
+    if (data.zones) { const zn = hits(x, z, data.zones.zones)[0]; if (zn) { zoneName = zn.name; rows.push(li(zn.colour, `Zone: ${zn.name}`, site?.ward ? site.ward + " ward" : "")); } }
+    if (site) { const np = [site.plan, site.prec, site.sub].filter(Boolean).join(", "), all = [...site.ov, ...site.lgip];
+      if (zoneName) rep.push(["p", "Zone: " + zoneName]);
+      if (np) rep.push(["p", "Neighbourhood plan: " + np]); if (site.ward) rep.push(["p", "Ward: " + site.ward]);
+      rep.push(["h", `City Plan overlays (${site.ov.length})`]); for (const [g, names] of byGroup(site.ov)) rep.push(["p", `${g}: ${names.join("; ")}`]); if (!site.ov.length) rep.push(["p", "None recorded"]);
+      if (site.lgip.length) { rep.push(["h", `Local Government Infrastructure Plan (${site.lgip.length})`]); for (const o of site.lgip) rep.push(["p", o.n]); }
+      if (np) rows.push(li("#c9a0ff", np.replace(" neighbourhood plan", " NP")));
+      rows.push(`<li><i></i><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${ctx.touch ? 1 : 2};overflow:hidden">${esc(!all.length ? "No overlays recorded"
+        : ctx.touch ? `${site.ov.length} overlay${site.ov.length === 1 ? "" : "s"}${site.lgip.length ? ` + ${site.lgip.length} infrastructure` : ""}: see the Site report in the list`
+        : `${site.ov.length} overlay${site.ov.length === 1 ? "" : "s"}: ${byGroup(site.ov).map(([g]) => g.replace(/ overlay$/, "")).join(", ")}${site.lgip.length ? `; ${site.lgip.length} infrastructure plan item${site.lgip.length === 1 ? "" : "s"}` : ""}`)}</span><b></b></li>`); }
+    // (no lot here, a road or a creek, or the site check still loading: the overlays at the spot itself)
+    else if (data.overlays) for (const o of hits(x, z, data.overlays.polys).sort((a, b) => a.group.localeCompare(b.group))) rows.push(li(o.colour, o.what.replace("Creek/waterway", "Creek") + (o.note ? ` (${o.note})` : "")));
     if (data.storm && (on.has("storm") || info)) { const S = data.storm, R = V.foot ? 40 : Math.max(40, Math.min(200, V.h * 0.35)); let best = null, bestC = null;
       for (const q of S.pipes) { if (q.b[0] > x + R || q.b[2] < x - R || q.b[1] > z + R || q.b[3] < z - R) continue; const d = alongLine(q.p, x, z); if (d > R) continue;
         if (!best || d < best.d) best = { q, d }; if (q.kind === 0 && q.own !== 2 && (!bestC || d < bestC.d)) bestC = { q, d }; }
-      for (const b of [bestC, best !== bestC && best?.q !== bestC?.q ? best : null]) if (b) rows.push(li(b.q.kind === 0 ? "#22b563" : "#9be7b5", pipeWords(b.q).replace(/^./, c => c.toUpperCase()), dist(b.d)));
+      for (const b of [bestC, best !== bestC && best?.q !== bestC?.q ? best : null]) if (b) { const t = pipeWords(b.q).replace(/^./, c => c.toUpperCase()); rows.push(li(b.q.kind === 0 ? "#22b563" : "#9be7b5", t, dist(b.d))); svc.push(`Stormwater: ${t} (${dist(b.d)})`); }
       let g = null; const G = S.gullies; for (let j = 0; j < G.length; j += 4) { const d = Math.hypot(G[j] * UNIT - x, G[j + 1] * UNIT - z); if (d <= R && (!g || d < g.d)) g = { d, k: G[j + 2], depth: G[j + 3] }; }
       if (g) rows.push(li("#d9fbe4", [S.kinds.gully[g.k].replace(/^./, c => c.toUpperCase()), g.depth ? metres(g.depth) + " deep" : ""].filter(Boolean).join(", "), dist(g.d)));
       let h = null; const H = S.holes; for (let j = 0; j < H.length; j += 5) { const d = Math.hypot(H[j] * UNIT - x, H[j + 1] * UNIT - z); if (d <= R && (!h || d < h.d)) h = { d, depth: H[j + 2], il: H[j + 3] }; }
@@ -269,13 +297,29 @@ export async function create(ctx) {
         if (w) { const q = w.q; rows.push(li(q.rec ? "#8b5cf6" : "#2f7fd8", [[q.dia ? q.dia + " mm" : "", q.mat, q.rec ? "recycled water main" : q.sub === 1 ? "trunk water main" : "water main"].filter(Boolean).join(" "), q.own === 1 ? "private" : ""].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase()), dist(w.d))); }
         const h = pt(Wt.hydrants, 3); if (h) rows.push(li("#ffd23f", Wt.hydrants[h.j + 2] ? "Pillar hydrant" : "Fire hydrant (in the ground)", dist(h.d))); } }
     if (data.power && on.has("power")) { let d = Infinity; for (const q of data.power.lines) d = Math.min(d, alongLine(q.p, x, z)); if (d < 300) rows.push(li("#ff9d1c", "High voltage power line", dist(d))); }
+    if (rep.length) { rep.push(...easeRep); if (svc.length) { rep.push(["h", "Nearest stormwater"]); for (const t of svc) rep.push(["p", t]); }
+      const q = rep[0][1].replace(/^Site report: /, "");
+      rep.push(["h", "Check with council"], ["a", `Development applications: search ${q} on Development.i`, "https://developmenti.brisbane.qld.gov.au/"],
+        ["a", "The City Plan's own property report: City Plan online", "https://cityplan.brisbane.qld.gov.au/eplan/"]); }
+    report = info ? rep : []; if (!list.hidden) fill();
     const loadingNow = Object.values(loading).some(Boolean);
-    const html = rows.length ? `<p class="bs-svc-h">At ${esc(where)}</p><ul>${rows.slice(0, ctx.touch ? 6 : 9).join("")}</ul>` : `<p class="bs-svc-h">${loadingNow ? "Loading…" : "Nothing recorded at " + esc(where) + "."}</p>`;
+    const html = rows.length ? `<p class="bs-svc-h">At ${esc(where)}${site ? " (Site report in the list)" : ""}</p><ul>${rows.slice(0, ctx.touch ? 6 : 9).join("")}</ul>` : `<p class="bs-svc-h">${loadingNow ? "Loading…" : "Nothing recorded at " + esc(where) + "."}</p>`;
     if (html !== describe.last) { describe.last = html; card.querySelector("[data-svc-here]").innerHTML = html; }
     cross.hidden = !(info && !V.foot && V.aimed); };
 
   // ---- the list, and the card under the top buttons ----
   const date = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
+  let report = [], filled = "";  // the Site report's lines; what the list is showing of it
+  const dates = () => { const S = index.sources, d = k => S[k]?.asAt ? date(S[k].asAt) : "";
+    return "Sources: Brisbane City Council open data, CC BY 4.0 (" + [["lots", "lots"], ["zoning", "zones"], ["City Plan overlays and infrastructure plan", "planning"], ["wards", "wards"], ["stormwater", "storm_pipes"]]
+      .filter(([, k]) => d(k)).map(([n, k]) => `${n} as at ${d(k)}`).join(", ") + "). A guide only: not Brisbane City Council's property report. Check with council before relying on any of it."; };
+  const fill = () => { const box = list.querySelector("[data-svc-report]"); if (!box) return;
+    const html = !report.length ? "" : report.map(r => r[0] === "h" ? `<p class="bs-town-group">${esc(r[1])}</p>` : `<p>${r[0] === "a" ? `<a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</p>`).join("")
+      + `<p>${esc(dates())}</p><button type="button" data-svc-copy>Copy this report</button>`;
+    if (html !== filled) { filled = html; box.innerHTML = html; } };
+  const copy = () => { const text = report.map(r => r[0] === "h" ? "\n" + r[1] : "- " + r[1] + (r[0] === "a" ? " " + r[2] : "")).join("\n").trim() + "\n\n" + dates();
+    const done = ok => toast(ok ? "Site report copied." : "The report couldn't be copied.");
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); } };
   const asAt = { fpa: "creek_flood", over: "overland", storm: "storm_pipes", sewer: "uu_sewer_gravity", water: "uu_water_mains", lots: "lots", zone: "zones", char: "character_house", power: "hv_lines" };
   const cross = document.createElement("i"); cross.className = "bs-svc-x"; cross.hidden = true; cross.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(cross);
   const note = card.querySelector(":scope > p"), oldNote = note?.textContent;
@@ -288,7 +332,9 @@ export async function create(ctx) {
       // world"): its own page, /moorooka/ar/ (ar/index.html), from the same data. It opens where you are here, for its preview. Second in the list, after Flood, so it's seen without scrolling
       + `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`
       + shown.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, overlays, and the nearest stormwater pipe</small></button>`; };
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button>`
+      + `<div data-svc-report></div>`;
+    filled = ""; fill(); };
   // (the three notes that ended the list, "Never dig or design from this", the Urban Utilities note and what isn't published, are gone:
   // Ash, 2 December 2026, "remove the bottom 3 disclaimers from whats here as it's already a disclaimer anyway when being used". The card
   // under the buttons still says it for as long as a layer is showing, and See the pipes says it before the camera starts)
@@ -296,12 +342,12 @@ export async function create(ctx) {
     if (note) note.textContent = on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
       : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council."; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
     legendDraw(); ctx.btn.setAttribute("aria-pressed", String(on.size > 0 || info)); };
-  list.onclick = e => { const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
+  list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
       const url = new URL("../../../moorooka/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
-    if (id === "here") { info = !info; if (info) for (const f of ["lots", "zones", "overlays", "storm"]) need(f); }
+    if (id === "here") { info = !info; if (info) for (const f of ["lots", "zones", "overlays", "storm", "planning"]) need(f); else report = []; }
     else if (on.has(id)) on.delete(id); else on.add(id);
     stamp = 0; lastInfo = 0; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   draw(); showCard();
