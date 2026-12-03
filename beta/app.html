@@ -51249,7 +51249,7 @@ const handle = async (m, post) => {
     // out of the traffic goes back into it), the parked cars people have driven off in, the planes and helicopters, the possum and the
     // pigeon. One you're in, or one another player has, stays put. (Each visit starts with them all at home anyway: this is for a town
     // left open overnight, as a computer can be. Settings > Admin can do it straight away too.) How many it moved
-    const moved = new Map();  // the model's parked cars driven and left somewhere else: "suburb,n" -> the car's id
+    const moved = new Map();  // the model's parked cars that have been driven: their id -> { id, and where they were parked: x, z, h }
     C.tidy = () => { let n = 0;
       for (const G of owns.slice()) { if (!G || G.takenBy || car?.own === G) continue;
         if (G.trafficCar) { if (T.traffic?.rejoin?.(G)) { T.invStatic?.own?.(G, true); const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); n++; } continue; }
@@ -51258,8 +51258,10 @@ const handle = async (m, post) => {
         P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; P.v = 0; P.vy = 0; P.spin = 0; P.ap = null; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r; showPlane(P); n++; }
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
       if (pg && pigeonMesh && veh !== "pigeon" && !pg.takenBy && Math.hypot(pg.x - PG.x, pg.z - PG.z) > 1) { pigeonHome(); n++; }
-      for (const [k, id] of moved) { if (car?.id && car.id.join(",") === k) continue; moved.delete(k);
-        if (m.resetCar?.(...id)) { const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); returns?.take({ id }); n++; } }
+      // (Inverloch's model puts one back itself; the others are driven back to where they were parked)
+      for (const [k, M0] of moved) { if (car?.id && car.id.join(",") === k) continue; moved.delete(k); const id = M0.id; let ok = false;
+        try { ok = m.resetCar ? m.resetCar(...id) : m.driveCar?.(id[0], id[1], M0.x, ground(M0.x, M0.z) + 0.05, M0.z, M0.h, 0, 0); } catch {}
+        if (ok) { const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); returns?.take({ id }); n++; } }
       return n; };
     const tidyDay = () => { const d = new Date(Date.now() - 4 * 3600e3); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };  // (the day, turning over at 4 am)
     let tidyOn = tidyDay(); const tidyT = setInterval(() => { const k = tidyDay(); if (k === tidyOn) return; tidyOn = k; try { C.tidy(); } catch (e) { console.warn("Explore: the daily tidy-up", e); } }, 60000);
@@ -51292,7 +51294,6 @@ const handle = async (m, post) => {
         plane = null; showPlane(P); }
       if (was === "car") selectCabin(null);
       if (was === "car" && car.id) T.invStatic?.park(car.id,car.x,car.z,car.h,car.y,car.p,car.r);
-      if (was === "car" && car.id) moved.set(car.id.join(","), car.id.slice());  // (for the daily tidy-up)
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome) { const G = car.own; car = null; ownHome(G); }
@@ -52495,6 +52496,7 @@ const handle = async (m, post) => {
       else { if (c.own && !owns.includes(c.own)) { const G = T.traffic?.take?.(c.own); if (!G) return true; owns.push(G); c.own = G; }
         car = c.own ? { own: c.own, gold: c.own.gold, bus: c.own.bus, hotrod: !!c.own.hotrod, x: c.own.x, z: c.own.z, h: c.own.h, dir: c.own.h, y: c.own.y, p: c.own.p, r: c.own.r, v: 0, steer: 0 } : { id: c.id, bus: !!c.bus, x: c.x, z: c.z, h: c.heading, dir: c.heading, y: ground(c.x, c.z) + 0.05, p: 0, r: 0, v: 0, steer: 0 };
         if (!car.own && !m.driveCar(c.id[0], c.id[1], car.x, car.y, car.z, car.h, 0, 0)) { car = null; toast("That car won't start. Try another one."); return true; }
+        if (car.id && !moved.has(car.id.join(","))) moved.set(car.id.join(","), { id: car.id.slice(), x: car.x, z: car.z, h: car.h });  // (where it was parked, for the daily tidy-up)
         selectCabin(car.id,car.own?.trafficCar ? car.own.parts : null);
         returns?.take(car);
         if (car.id) T.invStatic?.take(car.id); else if (car.own) T.invStatic?.own(car.own,true);
