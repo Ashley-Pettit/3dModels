@@ -10473,9 +10473,10 @@ const handle = async (m, post) => {
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=82", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
-      // the corner of Beaudesert Road (Moorooka Square, the vet), looking west; and your player across the road from Greencross Vets, 14 m in
+      // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
+      // 2026, with a screenshot of the view: "Start the game roughly here"); and your player across the road from Greencross Vets, 14 m in
       // front of its sign, looking up at it a little. (It was the Beaudesert Road footpath by number 6, looking at the house)
-      walkStart: { x: -209.6, z: -459.4, yaw: 1.401, pitch: 0.07 }, freeStart: { at: [-200, -450], back: 90, up: 75, yaw: 1.401 },
+      walkStart: { x: -209.6, z: -459.4, yaw: 1.401, pitch: 0.07 }, freeStart: { at: [-200, -436], back: 120, up: 124, yaw: Math.PI },
       // its floods: widest over the Oxley Creek flats along the model's western edge, seen from the east. floodWarn: the not-official notice has to be accepted
       // before the list opens, and a banner says the same while a flood is showing (Ash asked for both).
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
