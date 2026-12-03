@@ -9800,6 +9800,21 @@ const handle = async (m, post) => {
         : `Saved on this device. To make it everyone's, save the GitHub key in Admin, then keep the view again.`, 8000); };
     // The on-screen sticks: drag the knob; it springs back when you let go. Touch events (each finger tracked by its own id)
     // so both sticks and Up/Down work at the same time on a phone; the mouse uses pointer events.
+    // ---- what changed on the page lately, for the stick's toast (Ash's phone only; BS.pageClues(ms) says what happened in the last ms):
+    // the page or the screen scrolling or resizing, an element appearing, going or being shown or hidden (writes that change nothing are
+    // left out, as are the name tags' moves), the focus moving, and the main thread stalling for more than a tenth of a second
+    if (!BS.pageClues && matchMedia("(pointer: coarse)").matches) try { if (isAsh()) { const L = [], add = w => { L.push([performance.now(), w]); if (L.length > 60) L.shift(); };
+      const nm = n => n?.nodeType === 1 ? (n.id ? "#" + n.id : (n.tagName || "").toLowerCase() + (n.classList?.length ? "." + [...n.classList].slice(0, 2).join(".") : "")) : "text";
+      new MutationObserver(M => { for (const m of M) { if (m.type === "attributes") { const now = m.target.getAttribute(m.attributeName); if (now === m.oldValue) continue;
+            if (m.attributeName === "class" && m.target.classList?.contains("bs-peer")) continue; add(`${nm(m.target)} ${m.attributeName === "hidden" ? (now === null ? "shown" : "hidden") : "class " + (m.oldValue || "") + " > " + (now || "")}`); }
+          else { const a = [...m.addedNodes].filter(n => n.nodeType === 1), r = [...m.removedNodes].filter(n => n.nodeType === 1); if (a.length) add("+" + a.map(nm).join(",") + " in " + nm(m.target)); if (r.length) add("-" + r.map(nm).join(",") + " from " + nm(m.target)); } } })
+        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ["hidden", "class"] });
+      addEventListener("scroll", e => add("scroll " + nm(e.target === document ? document.documentElement : e.target)), { capture: true, passive: true }); addEventListener("resize", () => add(`resize ${innerWidth}x${innerHeight}`), { passive: true });
+      visualViewport?.addEventListener("resize", () => add(`screen ${Math.round(visualViewport.width)}x${Math.round(visualViewport.height)} zoom ${visualViewport.scale.toFixed(2)}`), { passive: true });
+      visualViewport?.addEventListener("scroll", () => add(`screen moved ${Math.round(visualViewport.offsetLeft)},${Math.round(visualViewport.offsetTop)}`), { passive: true });
+      addEventListener("focusin", e => add("focus " + nm(e.target)), { capture: true, passive: true });
+      let last = 0; const beat = t => { if (last && t - last > 100) add(`stall ${Math.round(t - last)} ms`); last = t; requestAnimationFrame(beat); }; requestAnimationFrame(beat);
+      BS.pageClues = ms => { const t0 = performance.now() - ms, seen = new Set(), out = []; for (const [t, w] of L) if (t >= t0 && !seen.has(w)) { seen.add(w); out.push(w); } return out.slice(-6).join("; "); }; } } catch {}
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
       const knob = el.querySelector("i"), v = el.dataset.joy === "move" ? F.stick : F.lookStick; let id = null;
       const set = p => { const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
@@ -9810,8 +9825,11 @@ const handle = async (m, post) => {
         // Why the Move stick let go, when it wasn't a thumb lifting (Ash, 29 November 2026, "Still bugged, fix the joystick"): a desktop
         // test can't show what an iPhone does, so the phone says. Kept in BS.stickLog; shown to Ash as a toast
         if (was === null || !why || why === "lifted" || v !== F.stick) return; const held = ((performance.now() - heldAt) / 1000).toFixed(1);
-        (BS.stickLog ||= []).push({ why, held, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s");
-        try { if (isAsh()) toast(`Move stick let go: ${why} (held ${held} s)`, 4000, true); } catch {} };
+        // (and, for Ash, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
+        // (held 0.3 s)" with nothing found on a desktop. bsPageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
+        const clue = BS.pageClues ? BS.pageClues(1000) : "";
+        (BS.stickLog ||= []).push({ why, held, clue, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
+        try { if (isAsh()) toast(`Move stick let go: ${why} (held ${held} s)${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
       const mine = e => [...e.changedTouches].find(t => t.identifier === id);
       const h = {
         // two fingers down at once can come in one event: take the one on this stick, not just the first
