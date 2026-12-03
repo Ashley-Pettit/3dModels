@@ -325,15 +325,18 @@ svg{flex:none}
 .pitch b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .pitch .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.45;margin-top:2px}
 .pitch .go{flex:none;width:16px;height:16px;color:var(--ink-3)}
-.home-meet{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;border-radius:18px;padding:15px 16px;margin:20px 0 0;color:var(--accent-ink);background:var(--meet-grad);box-shadow:var(--sh-sm);transition:transform var(--t),filter var(--t)}
-.home-meet:hover{filter:brightness(1.05)}
-.home-meet:active{transform:scale(.99)}
-.home-meet .hm-i{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.2)}
-.home-meet .hm-i svg{width:22px;height:22px}
-.home-meet .hm-t{flex:1;min-width:0}
-.home-meet b{display:block;font-size:16px;font-weight:650;letter-spacing:-.012em}
-.home-meet .d{display:block;font-size:13.5px;line-height:1.4;margin-top:2px;opacity:.93}
-.home-meet .go{flex:none;width:18px;height:18px;opacity:.85}
+/* quick actions: jobs and profiles, straight under the composer */
+.qa-h{margin:22px 2px 10px;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa-b{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:13px;color:var(--ink);min-height:112px;box-shadow:var(--sh-sm);transition:border-color var(--t),background var(--t),transform var(--t),filter var(--t)}
+.qa-b:hover{border-color:var(--line-2);background:var(--surface)}
+.qa-b:active{transform:scale(.98)}
+.qa-b b{display:block;font-size:15.5px;font-weight:650;letter-spacing:-.012em;line-height:1.25}
+.qa-b .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.4;margin-top:2px}
+.qa-b.hot{border:0;color:var(--accent-ink);background:var(--meet-grad)}
+.qa-b.hot:hover{background:var(--meet-grad);filter:brightness(1.05)}
+.qa-b.hot .d{color:inherit;opacity:.9}
+.qa-b.hot .tile{color:inherit;background:rgba(255,255,255,.2)}
 .starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .starters button{border:1px dashed var(--line-2);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;color:var(--ink-2)}
 .starters button:hover{border-style:solid;background:var(--surface)}
@@ -496,6 +499,8 @@ svg{flex:none}
   .main.is-empty .cbox{box-shadow:0 2px 6px rgba(4,8,30,.10),0 24px 48px -12px rgba(4,8,30,.42);border-color:transparent;padding:8px 8px 8px 18px}
   .main.is-empty .hint{display:none}
   .bento{grid-template-columns:repeat(4,1fr);gap:12px}
+  .qa{grid-template-columns:repeat(4,1fr);gap:12px}
+  .qa-h{margin-top:28px}
   .d-feature{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:300px}
   .d-cap{left:20px;bottom:18px}
   .d-cap b{font-size:26px}
@@ -539,6 +544,7 @@ svg{flex:none}
   .pro{width:32px;padding:0;justify-content:center}
   .pro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .bento{grid-template-columns:1fr}
+  .qa-b{min-height:0}
   .d-card{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px}
   .d-card .d-top{order:0;gap:0}
   .d-card > span:last-child{flex:1;min-width:0;order:1}
@@ -574,10 +580,10 @@ svg{flex:none}
   <button class="side-item new" data-newchat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat</button>
   <div class="side-scroll">
     <div class="side-label">Explore Moorooka</div>
+    <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="meet" id="nav-meet"></button>
     <button class="side-item" data-page="local" id="nav-local"></button>
     <button class="side-item" data-page="community" id="nav-community"></button>
-    <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="todo" id="nav-todo"></button>
     <a class="side-item" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"></a>
     <button class="side-item" id="nav-install" hidden></button>
@@ -588,7 +594,7 @@ svg{flex:none}
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
     <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.3 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v3.4 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -633,7 +639,7 @@ svg{flex:none}
         <p class="hint">AI can make mistakes. Emergency? Call 000.</p>
       </div>
       <div id="emptyMore">
-        <button class="home-meet" data-page="meet" id="homeMeet"></button>
+        <section aria-labelledby="actsH"><h3 class="qa-h" id="actsH">Jobs and neighbours</h3><div class="qa" id="acts"></div></section>
         <div class="sugs" id="sugs"></div>
         <section class="discover">
           <div class="discover-h"><h3>Around Moorooka</h3><span id="discoverNote"></span></div>
@@ -977,11 +983,26 @@ function renderBento(){
     card(`data-page="local"`, "store", "shop", "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
     card(`data-page="todo"`, "tree", "nature", "Things to do", n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
     card(`data-page="community"`, "people", "civic", "Community", "Your councillor, local groups and where to get help", ""),
-    card(`data-page="meet"`, "hands", "music", "Meet locals", meetBlurb(), people && people.length ? String(people.length) : ""),
-    card(`data-page="jobs"`, "briefcase", "car", "Local jobs", "Get a hand with a job, or offer your skills nearby", ""),
     standalone ? card(`data-plan`, "spark", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
                : card(`data-install`, "install", "venue", "Get the app", "Put Moorooka AI on your home screen", "")
   ].join("");
+}
+function renderActs(){
+  const open = jobs ? jobs.filter(j => j.st === "open" && j.k === "want").length : 0;
+  const t = (icon, key) => { const [l,d] = TINT[key]; return `<span class="tile" style="--tl:${l};--td:${d}">${ico(icon,1.8)}</span>`; };
+  const a = (act, cls, icon, key, title, desc) => `<button class="qa-b${cls}" data-act="${act}">${t(icon,key)}<span><b>${title}</b><span class="d">${esc(desc)}</span></span></button>`;
+  $("#acts").innerHTML = [
+    a("post", " hot", "plus", "venue", "Post a job", "Get a hand from someone nearby"),
+    a("find", "", "search", "car", "Find a local job", open ? `${open} ${open===1?"job":"jobs"} wanting a hand now` : "See what neighbours need done"),
+    a("offer", "", "wrench", "trade", "Offer your skills", "Let locals know what you can do"),
+    mine ? a("profile", "", "person", "music", "Your profile", "See it, or take it down")
+         : a("profile", "", "hands", "music", "Create a profile", "Meet neighbours at a public spot")
+  ].join("");
+}
+function runAct(act){
+  if(act === "post" || act === "offer"){ showPage("jobs"); return openJobForm(act === "post" ? "want" : "offer"); }
+  if(act === "find"){ jobSeg = "want"; jobCat = "All"; showPage("jobs"); return renderJobs(); }
+  if(act === "profile"){ showPage("meet"); return openMeetForm(); }
 }
 function setEmpty(on){
   $("#main").classList.toggle("is-empty", on);
@@ -1399,9 +1420,10 @@ document.addEventListener("click", e=>{
   if(t){ e.preventDefault(); e.stopPropagation(); tick(t.dataset.tick); if(t.hasAttribute("data-closeafter")) closeSheet(); return; }
 }, true);
 document.addEventListener("click", e=>{
-  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload]");
+  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-act]");
   if(!el) return;
   if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")) return newChat();
+  if(el.dataset.act) return runAct(el.dataset.act);
   if(el.dataset.page) return showPage(el.dataset.page);
   if(el.dataset.chat) return openChat(el.dataset.chat);
   if(el.dataset.q) return ask(el.dataset.q);
@@ -1455,8 +1477,7 @@ function syncMeetCues(){
   if(b){ b.textContent = k || ""; b.hidden = !k; }
   $("#comMeet").innerHTML = `<span class="tile" style="--tl:#AD3866;--td:#F09AB9">${ico("hands",1.8)}</span>
     <span class="px"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.2,"go")}`;
-  $("#homeMeet").innerHTML = `<span class="hm-i">${ico("hands",1.8)}</span>
-    <span class="hm-t"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.4,"go")}`;
+  renderActs();
 }
 let people = null, meetMsg = "", meetOff = false, meetBusy = false, meetTag = "All", meetSub = "All";
 let mine = (()=>{ const v = store.get("mine", null); return (v && v.id && v.token) ? v : null; })();   // the profile this device put up
@@ -1702,6 +1723,7 @@ function jobCard(j){
   </div>`;
 }
 function renderJobs(){
+  renderActs();
   $("#jobPost").innerHTML = `${ico("plus",2)}Post a job`;
   $("#jobOffer").innerHTML = `${ico("briefcase",2)}Offer a service`;
   const nMine = jobsMine().length + jobsSent().length;
@@ -2026,7 +2048,8 @@ if(meetBase()) setTimeout(() => loadMeet(), 1500);
 const startHash = (location.hash||"").slice(1);
 const startJob = (startHash.match(/^job=([a-f0-9]{6,40})$/)||[])[1];
 if(startJob) jobOpenId = startJob;
-showPage(startJob ? "jobs" : PAGES[startHash] ? startHash : "chat");
+const START_ACT = {"post-job":"post", "find-job":"find", "offer-skills":"offer", "profile":"profile"}[startHash];
+if(START_ACT) runAct(START_ACT); else showPage(startJob ? "jobs" : PAGES[startHash] ? startHash : "chat");
 if(new URLSearchParams(location.search).has("admin")) openSettings();
 const preset = new URLSearchParams(location.search).get("q"); if(preset) ask(preset);
 </script>
