@@ -9816,7 +9816,7 @@ const handle = async (m, post) => {
         if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
-        F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
+        F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code) || (e.code === "Tab" && BS.town?.car?.in)) e.preventDefault();
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         // the simple driving keys, in a car (Ash, 22 November 2026): G is Drive for me (and Stop), < and > ask for the next left and right
         if ((e.code === "KeyG" || e.code === "Comma" || e.code === "Period") && BS.town?.on && BS.town.car?.in) { const Cc = BS.town.car; if (e.repeat || (e.code === "KeyG" ? Cc.autoGo?.() : Cc.autoTurn?.(e.code === "Comma" ? 1 : -1))) { e.preventDefault(); return; } }
