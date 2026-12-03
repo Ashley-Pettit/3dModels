@@ -168,6 +168,21 @@
    "dataset": "ward-boundaries",
    "asAt": "2025-08-04",
    "licence": "CC BY 4.0"
+  },
+  "towers": {
+   "dataset": "ACMA, Register of Radiocommunications Licences",
+   "asAt": "2026-12-03",
+   "licence": "Based on Australian Communications and Media Authority information"
+  },
+  "street": {
+   "dataset": "brisbane-bus-stops, traffic-management-signal-locations, traffic-cctv-cameras, parking-sign-locations, parking-clearways",
+   "asAt": "2026-12-02",
+   "licence": "CC BY 4.0"
+  },
+  "parks": {
+   "dataset": "public-toilets-in-brisbane, park-drinking-fountain-tap-locations, bicycle-racks, bikeway-sections, park-dog-off-leash-areas",
+   "asAt": "2026-11-30",
+   "licence": "CC BY 4.0"
   }
  },
  "planning": {

@@ -3,7 +3,7 @@
 // Usage: python3 build.py /tmp/site/3dModels, then expose BS for the test:
 //   sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/site/3dModels/*/explore/index.html
 //   (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1) and node tools/sticks/two-finger.js <moorooka|logan|inverloch> http://localhost:8765/3dModels [minutes to run first] [services]
-//   (services: Logan only, as Ash, with every Services and site check layer and What's here turned on before the fingers go down)
+//   (services: as Ash, with every Services and site check layer (Logan) or the main What's here layers (Moorooka), and What's here, turned on before the fingers go down)
 const { chromium, devices } = require('playwright'); const town = process.argv[2] || 'moorooka', base = process.argv[3] || 'http://localhost:8765/3dModels', mins = +(process.argv[4] || 0), services = process.argv[5] === 'services';
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -16,7 +16,8 @@ const { chromium, devices } = require('playwright'); const town = process.argv[2
   for (let i = 0; i < 6; i++) { await p.evaluate(() => document.querySelector('.bs-askwrap .skip')?.click()); await p.waitForTimeout(300); }
   await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); }); await p.waitForTimeout(3000);
   if (services) { await p.evaluate(() => document.getElementById('bsSvcBtn').click()); await p.waitForSelector('#bsSvcList:not([hidden])');
-    for (const id of ['w', 's', 'd', 'e', 'l', 'a', 'here']) await p.evaluate(id => document.querySelector(`#bsSvcList [data-svc="${id}"]`).click(), id);
+    for (const id of town === 'moorooka' ? ['storm', 'sewer', 'water', 'lots', 'street', 'parks', 'towers', 'here'] : ['w', 's', 'd', 'e', 'k', 'p', 'm', 'l', 'a', 'here'])
+      await p.evaluate(id => document.querySelector(`#bsSvcList [data-svc="${id}"]`)?.click(), id);
     await p.evaluate(() => BS.town.svc.close()); await p.waitForTimeout(6000); console.log(town, 'services on', JSON.stringify(await p.evaluate(() => { const s = BS.town.svc.state(); return { units: s.units, points: s.points, worst: s.worst }; }))); }
   if (mins) { console.log(town, 'running for', mins, 'min'); const t0 = Date.now(); while (Date.now() - t0 < mins * 60000) { await p.waitForTimeout(30000); } }
   const box = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).display]; }, sel);

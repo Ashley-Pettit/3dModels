@@ -54,6 +54,24 @@ Logan"). Ash's only, like the rest of Services.
 flying: size, material, the year laid, and a sewer's invert levels. It gives the nearest of each kind, a second
 where two different pipes are close (a trunk main beside a street main), then anything else nearby.
 
+## Street, Parks and paths, and Phone towers
+
+Ash, 3 December 2026: "Can you shown nbn lines, telephone lines or anything else?", then "Do what you reckon". Phone and nbn cables
+aren't published (below), so these three layers are what is:
+
+| Layer | What is in it | Source, and its date |
+| --- | --- | --- |
+| Street (amber) | 42,391 Energex streetlights (thin yellow posts) with Energex's pole number, the one to give when a light is out; 2,429 of council's own lights (paler posts) with their use, lamp, wattage and pole height; council's 471 bus stops (amber squares; Translink has many more); 122 traffic signals (orange triangles) with where they are; 12,588 stretches of footpath (1,512 km, grey, as wide as the path) with their surface, width and year | Logan City Council's map layers Energex LCC Street Lights and LCC Lighting (3 December 2025), Bus Shelters (13 February 2025), LCC owned Traffic Signals (August 2018), Footpath RIP as owner (6 June 2024) |
+| Parks and paths (green) | 155 public toilets (short lilac posts) with what kind of place and the address; 123 bike and walking trails (88 km, brown) with their name, park, use, difficulty and length | LCC_Toilets (20 June 2023), Map of bike trails managed by LCC (22 November 2023) |
+| Phone towers (cyan) | 492 sites where a mobile network has equipment (tall posts, as tall as the highest antenna): Telstra on 262, Optus on 280, TPG on 232, nbn on 26; which of them have 5G there (a device in the 3.4 GHz or 26 GHz band); the highest antenna; and the register's name for the site | The ACMA's Register of Radiocommunications Licences, as at 3 December 2026 (`tools/towers/build.py`) |
+
+- **What's here** gives the nearest of each (the nearest two towers within 2 km; one on a phone, without the site's name, to keep the
+  card short). A trail you're close to gets a label with its name on the map, as the pipes do.
+- Streetlights, bus stops, signals and toilets show close up (under about 320 m), like the pipes' fittings; footpaths and trails up to
+  about 900 m; the towers from anywhere.
+- The street and park layers are tiles like the pipes' (`k/` and `p/`), made by `tools/services/street.py`, which fetches its own
+  layers. They carry their own build date in `index.json` (`themes[].built`), so the pipes' tiles aren't fetched again when they change.
+
 ## The site check
 
 Two more layers in the same list, read through What's here:
@@ -89,7 +107,13 @@ Two more layers in the same list, read through What's here:
   terms that allow internal, non-commercial use only and forbid redistributing it or building products from it. So
   it is not here. The list links to the Look up and Live map instead (lookupandlive.com.au, which shows the Energex
   network). Energex can license the data (gisdata@energyq.com.au).
-- **Telecommunications and the gas distribution network.** Not published as open data.
+- **Telecommunications cables and the gas distribution network.** Not published as open data: Telstra's and nbn's cables, pits and
+  ducts are only available through a Before You Dig Australia enquiry, and nbn publishes only its coverage areas. The phone towers
+  are shown instead.
+- **Energex's 33 kV and up network** (its Distribution Annual Planning Report map). Energex allows its planning material to be
+  reproduced for personal, in-house or non-commercial use only, so it isn't copied here.
+- **Street furniture's names and numbers beyond these.** A footpath's surface code STCO isn't explained with the data, so it is shown
+  as STCO; a trail's access code F isn't either, so it is left blank. Trails' use FAL is shown as council has it.
 - **Stormwater invert levels.** In council's data they are a mix of levels and depths (thousands are between 1.0 and
   1.4), with nothing to say which is which.
 - **Reservoir volumes.** The source holds a placeholder (999) for all but one.
@@ -119,6 +143,11 @@ Two more layers in the same list, read through What's here:
 - Geoscience Australia, National Electricity Infrastructure: © Commonwealth of Australia (Geoscience Australia),
   Creative Commons Attribution 4.0.
 - Petroleum pipeline licences: © State of Queensland, Creative Commons Attribution 4.0.
+- Street, and Parks and paths: Logan City Council's public map layers, with **no licence stated** on them (the streetlights are
+  Energex's assets, mapped by council). Ash's only, like the rest of Services; confirm with council before opening them to everyone.
+- Phone towers: the ACMA's licence to use its register allows using, adapting and distributing what is made from it, with the words
+  "Based on Australian Communications and Media Authority information". The list says so, and so does the Site report when the
+  towers are on.
 
 The app credits all of them in Settings, under About.
 
@@ -140,6 +169,8 @@ Ash only, for now, the same as Logan's floods: the button is hidden unless the p
 | `site.json` | The site check's look-up lists (zones, precincts, local plans, overlays, suburbs), which lot tiles exist, the dates. Read when the Services button is first pressed |
 | `l/` | Lots and easements in the same 1024 m tiles. 1,032 files, 19 MB |
 | `da.json` | The development applications. Read when that layer is turned on |
+| `k/`, `p/` | Street, and Parks and paths, in the same 1024 m tiles (`tools/services/street.py`). 724 files, 2 MB |
+| `towers.json` | The phone towers: x, z (decimetres), highest antenna (m), networks and 5G networks (bits in the order of `nets`), the register's name for the site (`tools/towers/build.py`). Read when that layer is turned on |
 
 A tile holds each layer's rows. A line's row is its fields, then its points as whole decimetres from the tile's
 corner: the first point, then steps from one to the next. A point layer is one flat list: x, z, then its fields.
@@ -172,7 +203,8 @@ Explore opens exactly as it did and nothing here is fetched until someone asks.
   not kept, or made again when the sharper model swaps in.
 
 Test it with `node tools/sticks/two-finger.js logan <site> 0.5 services`, which turns every layer on before the
-fingers go down.
+fingers go down. `node tools/towers/check.cjs` checks what
+What's here says for Street, Parks and paths and Phone towers in both towns, at phone and desktop sizes.
 
 ## Updating the data
 
@@ -180,7 +212,13 @@ fingers go down.
 python3 tools/services/fetch.py /tmp/logan-services-raw     # about 4 minutes, 410 MB, not committed
 python3 tools/services/build.py /tmp/logan-services-raw     # writes the pipes, power and gas into this folder
 python3 tools/services/site.py /tmp/logan-services-raw      # writes the site check: site.json, l/ and da.json
+python3 tools/services/street.py /tmp/logan-street-raw      # fetches and writes Street, and Parks and paths: k/, p/ (about 20 seconds)
+python3 tools/towers/build.py spectra_rrl.zip               # the phone towers, for Logan and Moorooka
 ```
+
+`build.py` keeps the themes `street.py` and `tools/towers/build.py` add to `index.json`, so they can be run in any order. The ACMA's
+own download addresses may refuse a server; the copy at https://cdn.acma.gov.au/rrl/spectra_rrl.zip (about 70 MB, updated daily)
+works.
 
 The two are separate, so the applications (which change daily) can be made again without touching the pipes:
 delete `da_undecided.json` from the cache folder, run `fetch.py`, then `site.py`. The lots are about 285 MB of the
