@@ -9868,7 +9868,12 @@ const handle = async (m, post) => {
         // Only one view touch can steer, so another finger can't overwrite or release its input.
         const move = e.clientX < innerWidth / 2 && !F.joys?.some(j => j.move && j.held())
           && ![...F.touches.values()].some(t => t.move);
-        F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), move }); tip.classList.add("dim"); },
+        F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), move }); tip.classList.add("dim");
+        // two fingers put down on the view together (not a thumb on a stick): a pinch, which zooms the view in or out a little, a step each
+        // time they spread or close by a third (Ash, 3 December 2026: "On mobile, I want to be able to use two fingers to zoom out even when in
+        // explore. Just in or out a little bit"). Those two fingers don't look round or walk while they pinch
+        if (F.touches.size === 2 && BS.town?.on && BS.town.walk) { const [a, b] = [...F.touches.values()];
+          if (Math.abs(a.t0 - b.t0) < 350 && !F.joys?.some(j => j.held())) { a.pinch = b.pinch = true; if (a.move || b.move) { F.stick.x = 0; F.stick.y = 0; } F.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; } } },
       pointermove: e => {
         if (e.pointerType === "mouse") { const D = F.drag;
           // (both buttons held: the view pivots round what you're in, and the pedals let go. Ash, 3 December 2026, "allow me to hold both mouse keys to pivot my camera just like on wasd")
@@ -9879,6 +9884,9 @@ const handle = async (m, post) => {
           if (!D && F.mouseRide?.() === "plane") { mdAim(e.clientX, e.clientY, "plane"); return; }  // (flying: the mouse aims it even with no button down)
           if (D && document.pointerLockElement !== canvas && (e.buttons & 3)) { look(e.clientX - D.x, e.clientY - D.y, 0.005); D.x = e.clientX; D.y = e.clientY; } return; }
         const t = F.touches.get(e.pointerId); if (!t) return;
+        if (t.pinch) { t.x = e.clientX; t.y = e.clientY; const P = F.pinch, L = [...F.touches.values()].filter(q => q.pinch); if (!P || L.length < 2) return;
+          const d = Math.hypot(L[0].x - L[1].x, L[0].y - L[1].y), r = d / P.d0;  // (in a little: back to your own eyes; out a little: up to 5 m behind you)
+          if (r > 1.35) { F.zoom?.(1); P.d0 = d; } else if (r < 0.74) { if (BS.town?.car?.in || F.drive || (F.camOut || 0) < 5) F.zoom?.(-1); P.d0 = d; } return; }
         // a finger on the view's left half steers only while the move stick isn't held: a second finger landing there sent the
         // stick back to the middle (Ash, 16 November 2026: "when I put two fingers on at once. The left joystick bounces back to centre")
         const stickHeld = () => F.joys?.some(j => j.move && j.held());
@@ -9896,9 +9904,10 @@ const handle = async (m, post) => {
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) BS.town?.car?.clickDrive?.(e.clientX, e.clientY);
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
-        if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        if (t && !t.pinch && !t.was && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
+        if (t?.pinch) { for (const q of F.touches.values()) if (q.pinch) { q.pinch = false; q.was = true; q.sx = q.x; q.sy = q.y; } F.pinch = null; }  // (one finger up: the pinch is over, and the other is just a finger again)
         F.touches.delete(e.pointerId); },
     };
     F.on.pointercancel = e => F.on.pointerup(e);
