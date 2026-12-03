@@ -1776,6 +1776,8 @@ body.bscam #bsTown .bs-review, body.bscam #bsTown .bs-ridecard { visibility: hid
 .bs-review button.x { position: absolute; top: 4px; right: 4px; min-height: 40px; width: 40px; padding: 0; background: none; font-size: 1.3rem; }
 .bs-review button:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
 /* Moorooka's locals: what each offers (the mechanic's and the vet's five upgrades as a list), and the post office's letters */
+.bs-drive-me { pointer-events: auto; position: absolute; z-index: 6; transform: translate(-50%, calc(-100% - 14px)); padding: 10px 16px; border: 0; border-radius: 999px; background: #ffd36b; color: #12324d; font: 700 0.95rem var(--ui); white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.bs-drive-me:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .bs-offer { max-height: calc(100% - 124px - env(safe-area-inset-top) - 300px); overflow-y: auto; overscroll-behavior: contain; }
 /* (it ends above the Boost and Handbrake buttons and the sticks, which drew over it and hid Not today: it was 300 px short of the whole
    screen, but it starts 124 px down. Ash, 25 November 2026, the mechanic's list: "Polish this, off screen, check the vet and flick for similar") */
@@ -2089,6 +2091,8 @@ body.bstown.bsadmin-tool #bsTown { pointer-events: auto; touch-action: none; cur
    the look. Ash, 21 November 2026, "this was more about controls rather than google maps, basically google maps like controls") */
 body.bstown.bsgmap:not(.bswalk):not(.bsheld) .bs-joy, body.bstown.bsgmap:not(.bswalk):not(.bsheld) .bs-ud { display: none; }
 body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: none; }
+/* Free view on a phone: Up and Down, to take the view up over the town or down nearer the ground (Ash, 3 December 2026: "On Freeview on mobile add an up down btn") */
+@media (pointer: coarse) { body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool) .bs-ud, body.bstown.bsgmap.bsheld:not(.bswalk):not(.bsadmin-tool) .bs-ud { display: flex; } }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
   display: grid; gap: 10px; padding: 18px 18px 16px; border-radius: 18px; background: rgba(22, 24, 38, 0.95); color: #fff; font: 500 0.9rem/1.35 var(--ui); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
@@ -9845,7 +9849,7 @@ const handle = async (m, post) => {
           // driving a car with only the mouse (Google Maps style on a computer; Ash, 23 November 2026: "I want a person on desktop to be able
           // to control a car using only the mouse"): hold the left button to go, the mouse left or right of where you pressed steers; hold
           // the right button to brake, then reverse. A quick click still drives you to the spot (clickDrive)
-          { const k = F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D) mdGo(D); }, 180); else mdGo(D); }
+          { const k = F.mouseRide?.(); if (k && (e.button === 0 || e.button === 2)) { const D = F.drag; D.car = k; clearTimeout(F.mdT); if (k === "car") F.mdT = setTimeout(() => { if (F.drag === D && !D.both) mdGo(D); }, 180); else mdGo(D); }
             // (and on foot the same: held, you walk, the mouse left or right of the middle turning you; the right button walks you back; a
             // quick click walks you to the spot)
             // (Simple on foot now: the mouse looks round only while a button is held and dragged, and a quick left click walks you to the
@@ -9863,6 +9867,9 @@ const handle = async (m, post) => {
         F.touches.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), move }); tip.classList.add("dim"); },
       pointermove: e => {
         if (e.pointerType === "mouse") { const D = F.drag;
+          // (both buttons held: the view pivots round what you're in, and the pedals let go. Ash, 3 December 2026, "allow me to hold both mouse keys to pivot my camera just like on wasd")
+          if (D?.car && ((e.buttons & 3) === 3 || D.both)) { if (!D.both) { D.both = true; clearTimeout(F.mdT); if (D.on) { D.on = false; F.stick.x = 0; F.stick.y = 0; F.mdOn = false; F.boost = false; } }
+            if (e.buttons & 3) look(e.clientX - (D.x ?? D.sx), e.clientY - (D.y ?? D.sy), 0.005); D.x = e.clientX; D.y = e.clientY; return; }
           if (D?.car) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mdGo(D); if (D.on) mdSteer(D); return; }  // (driving with the mouse: no looking round)
           if (D?.walk) { D.x = e.clientX; D.y = e.clientY; if (!D.on && Math.hypot(D.x - D.sx, D.y - D.sy) > 6) mwGo(D); if (D.on) mwSteer(D); return; }  // (and walking)
           if (!D && F.mouseRide?.() === "plane") { mdAim(e.clientX, e.clientY, "plane"); return; }  // (flying: the mouse aims it even with no button down)
@@ -9883,7 +9890,7 @@ const handle = async (m, post) => {
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         if (D && !D.fire && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY);
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
-        else if (D && !D.fire && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) BS.town?.car?.clickDrive?.(e.clientX, e.clientY);
+        else if (D && !D.fire && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) BS.town?.car?.clickDrive?.(e.clientX, e.clientY);
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
         if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
@@ -9977,7 +9984,8 @@ const handle = async (m, post) => {
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
     F.on.heldDown = e => F.held.add(e.code); F.on.heldUp = e => F.held.delete(e.code);
-    F.on.wheel = e => { const T = BS.town; if (!desk || !T?.on || !T.walk || e.ctrlKey) return; e.preventDefault(); F.wheelN++;
+    F.on.wheel = e => { const T = BS.town; if (desk && T?.on && !T.walk && T.freeWheel) { T.freeWheel(e); return; }  // (Free view with the mouse held by the view: the wheel zooms there too. Ash, 3 December 2026)
+      if (!desk || !T?.on || !T.walk || e.ctrlKey) return; e.preventDefault(); F.wheelN++;
       const code = e.deltaY < 0 ? "KeyW" : "KeyS", other = code === "KeyW" ? "KeyS" : "KeyW";
       if (!F.held.has(other)) F.keys.delete(other); F.keys.add(code); clearTimeout(F.wheelT);
       // with simple (or mixed) controls the wheel sprints you along, as the lime cordial's sprint does (Ash, 23 November 2026: "On pc with
@@ -10243,7 +10251,8 @@ const handle = async (m, post) => {
       else if (now - F.stk.t > 350) { if (Math.hypot(F.pos.x - F.stk.x, F.pos.z - F.stk.z) < 0.15) bsUnstick(F, go ? go[0] : -sy * f + cy * r, go ? go[1] : -cy * f - sy * r); F.stk = { t: now, x: F.pos.x, z: F.pos.z }; } }
     // Sue's bread: on foot, Space (or Jump) jumps, rather than raising your eyes (Ash, 16 November 2026: "Make sues bread give me the
     // ability to jump rather than be big"); C and Down still lower them
-    if (F.walk && (F.canJump || has("Space") || F.jumpH > 0)) { const want = has("Space") || F.jumpBtn; if (want && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = 7.2; F.jumpH = 0.001; } F.jumpWas = want;
+    // (kept every frame on foot: holding Space until you landed left it "down" for good. Ash, 3 December 2026, "Jump doesn't fire sometimes")
+    if (F.walk) { const want = has("Space") || F.jumpBtn; if (want && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = 7.2; F.jumpH = 0.001; } F.jumpWas = want;
       if (F.jumpH > 0) { F.jumpH = Math.max(0, F.jumpH + F.jumpV * lk); F.jumpV -= 22 * lk; if (!F.jumpH) F.jumpV = 0; } }
     if (F.walk) { const u2 = F.canJump ? Math.min(0, u) : u; if (u2) F.eye = bsClamp((F.eye || 2.6) + u2 * 3 * lk, 1.5, 30);  // Up and Down: eyes higher or lower above the ground
       const bob = 0;  // (no bob of the head: Ash, 16 November 2026, "remove head bob")
@@ -16024,7 +16033,7 @@ const handle = async (m, post) => {
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
         // player stays where they stood (and others see them there); off, the view comes back down to your player
         if (inv && m.addParts) invPaperbarkPlace34(T, m, BS.B.THREE);
-        const toMode = walk => { if (walk === T.walk) return;
+        const toMode = walk => { T.driveHide?.(); if (walk === T.walk) return;
           if (!walk) { const inIt = T.car?.hold?.(); F.home = { x: F.pos.x, z: F.pos.z, yaw: F.yaw, pitch: F.pitch, veh: !!inIt }; setMode(false, above(F.pos.x, F.pos.z, F.yaw)); return; }
           if (F.home?.veh && T.car?.held?.()) { F.home = null; setMode(true, null); T.car.unhold(); return; }  // (back in what you were in, as you left it)
           const H = F.home; F.home = null; const w = H ? { x: H.x, y: ground(H.x, H.z) + F.eye, z: H.z, yaw: H.yaw, pitch: H.pitch } : T.atStart?.() ? T.firstWalk() : null;
@@ -16046,7 +16055,7 @@ const handle = async (m, post) => {
         // (a phone is always Simple, which keeps the quick tap to walk there: Ash, 25 November 2026, "On mobile remove gamer and simple control
         // toggle. On mobile just use simple so it keeps the quick tap auto move". Its sticks stay as they are)
         if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
-        BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true; try { localStorage.setItem("an3d-style", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on);
+        BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true; try { localStorage.setItem("an3d-style", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on); T.car?.keysRedraw?.();  // (the controls list follows: Ash, 3 December 2026, "update this based on the controls selected")
           // (Simple no longer goes up to Free view by itself: Ash, 25 November 2026, "Google map style controls don't go to free view
           // automatically". It drops the mouse look: Simple has no lock or unlock)
           if (on && document.pointerLockElement) { try { document.exitPointerLock?.(); } catch {} }
@@ -16092,16 +16101,27 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
         if (inv && m.addParts) invMangroveDrive4Ground(T, m, BS.B.THREE);
         const mapHover = e => { const now = performance.now(); if (now - hoverAt < 120) return; hoverAt = now; const c = gmDesk() && !T.tween && T.car ? mapCar(e.clientX, e.clientY)[1] : null;
-          const cur = c ? "pointer" : ""; if (box.style.cursor !== cur) { box.style.cursor = cur; box.title = c ? "Click to get in" : ""; } };
+          const cur = c ? "pointer" : ""; if (box.style.cursor !== cur) { box.style.cursor = cur; box.title = c ? "Click, then Drive this car" : ""; } };
         if (inv && m.addParts) invCuttrissActionCourtVillas(T, m, BS.B.THREE);
-        const mapClick = (sx, sy) => { if (!gmDesk() || T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return;
+        // a click in Free view no longer gets you into the car under it: it puts up Drive me there by the click, and that does it (Ash, 3 December
+        // 2026: "When i left click from free view don't jump me into cars. but i like the idea, add a btn in free view called drive me there").
+        // On a car: in you get. On the road: you're driven there, in what you had (if it's a car), else in the nearest car to you (within 300 m)
+        const driveBtn = document.createElement("button"); driveBtn.type = "button"; driveBtn.className = "bs-drive-me"; driveBtn.textContent = "Drive me there"; driveBtn.hidden = true; box.append(driveBtn);
+        let driveAt = null, driveT = 0; const driveHide = () => { driveAt = null; driveBtn.hidden = true; clearTimeout(driveT); }; T.driveHide = driveHide;
+        driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
+        driveBtn.onclick = e => { e.stopPropagation(); const A = driveAt; driveHide(); if (!A || T.walk || !T.car) return; const { hit, c } = A;
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
           if (c && !(own && Math.hypot(mine.x - c.x, mine.z - c.z) < 1.5)) { const h = c.heading ?? 0, bx = c.x - Math.sin(h) * 7, bz = c.z - Math.cos(h) * 7;
-            T.tween = null; setMode(true); F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; T.car.enterCar?.(c); }
-          else if (own) { toMode(true); T.car.driveTo?.(hit.x, hit.z); } };
+            T.tween = null; setMode(true); F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; T.car.enterCar?.(c); return; }
+          toMode(true); if (own) { T.car.driveTo?.(hit.x, hit.z); return; }
+          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300); if (!n || !T.car.enterCar?.(n)) { toast("There's no car near you to drive. Click a car, then Drive me there.", 3200, true); return; } }
+          if (!T.car.driveTo?.(hit.x, hit.z)) toast("Couldn't find a way there. Try a spot on a road.", 2600, true); };
+        const mapClick = (sx, sy) => { if (T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return driveHide();
+          const r = box.getBoundingClientRect(); driveAt = { hit, c }; driveBtn.textContent = c ? "Drive this car" : "Drive me there";
+          driveBtn.style.left = (sx - r.left) + "px"; driveBtn.style.top = (sy - r.top) + "px"; driveBtn.hidden = false; clearTimeout(driveT); driveT = setTimeout(driveHide, 8000); };
         if (inv && m.addParts) invTamaraCrescent95(T, m, BS.B.THREE);
         const gest = {
-          pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
+          pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
             ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim"); e.preventDefault(); },
           pointermove: e => { if (T.admin?.move(e)) return; const p = ptrs.get(e.pointerId); if (!p && !T.walk && e.pointerType === "mouse") mapHover(e); if (!p || T.walk) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
             if (ptrs.size === 1) { if (e.pointerType === "mouse" && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
@@ -16114,7 +16134,7 @@ const handle = async (m, post) => {
           wheel: e => { if (T.walk) return; T.tween = null; zoomTurn(Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015), 0); e.preventDefault(); },
           contextmenu: e => e.preventDefault(),
         };
-        gest.pointercancel = gest.pointerup;
+        gest.pointercancel = gest.pointerup; T.freeWheel = gest.wheel;  // (the view's wheel in Free view, with the mouse held: F.on.wheel)
         gest.lostpointercapture = e => { if (e.target === box) endMapPointer(e.pointerId); };
         if (inv && m.addParts) invOutriggerDrive1719(T, m, BS.B.THREE);
         const mapHidden = () => { if (document.hidden) clearMapGesture(); };
@@ -42835,7 +42855,7 @@ const handle = async (m, post) => {
       if (m.solidAt) for (; d > 1.2; d -= 0.4) if (!m.solidAt(x - fx * d, z - fz * d) && !T.solid?.(x - fx * d, z - fz * d)) break;
       dist += (d - dist) * Math.min(1, dt * 6 || 1);
       // a little over head height (higher if Up has raised your eyes), so you show in the middle of the screen, clear of the buttons
-      const cx = x - fx * dist, cz = z - fz * dist; m.setCamera(cx, Math.max(y + Math.max(2.4 * big, (F.pos.y - y) * 0.8), ground(cx, cz) + 1.3), cz, F.yaw, F.pitch - 0.1); };
+      const cx = x - fx * dist, cz = z - fz * dist; m.setCamera(cx, Math.max(y + Math.max(2.9 * big, (F.pos.y - y) * 0.8), ground(cx, cz) + 1.3), cz, F.yaw, F.pitch - 0.17); };  // (higher, and a touch further down: Ash, 3 December 2026)
     P.dispose = () => { try { parts?.remove(); } catch {} parts = null; };
     return P;
   }
@@ -45198,7 +45218,14 @@ const handle = async (m, post) => {
       p.innerHTML = `<b>${HO.name}</b>: ${w ? `G'day! ${esc(w)}'s getting a race together. Want in? Pick your car and you'll be on the grid when they start.`
         : `G'day! Fancy a race round ${K.name}? One lap in a standard car, ${fmtD(TOT)}: west along Norman Road and round the backstreets, Toorak Road and Surf Parade, then back past me. Go through every gate. Boxes on the road give power-ups.`}`;
       for (const [label, fn, cls] of [[w ? "Count me in" : "Let's race", () => R.open(), "ok"], ...(w ? [] : [["Invite someone", () => { invite(); R.open(); }]]), ["Not now", () => {}]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls; b.onclick = () => { hostDone = true; hostShut(); fn(); }; row.append(b); }
+      // (number keys for the choices, shown on them on a computer, and Esc closes: Ash, 3 December 2026, "these need keys")
+      if (hostDesk) [...row.children].forEach((b, i) => { const k = document.createElement("kbd"); k.textContent = i + 1; b.prepend(k); });
       hostCard.replaceChildren(x, p, row); hostCard.hidden = false; };
+    const hostDesk = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const hostKeys = e => { if (!hostCard || hostCard.hidden || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) return;
+      if (e.code === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); hostDone = true; hostShut(); return; }
+      const k = /^(?:Digit|Numpad)([1-9])$/.exec(e.code), b = k && hostCard.querySelectorAll("div > button")[+k[1] - 1]; if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } };
+    if (HO) addEventListener("keydown", hostKeys, true);
     // to him from Jump to: on your feet, 3 m in front of him, facing him (mid-race, the race panel as before)
     R.fromJump = () => { if (!HO || race) return R.open(); hostDone = false; hostNear = false; T.standAt?.(HO.x + Math.sin(HO.yaw) * 3, HO.z + Math.cos(HO.yaw) * 3, HO.yaw, 0.05); };
     const HM = new BS.B.THREE.Matrix4(), HE = new BS.B.THREE.Euler(), HQ = new BS.B.THREE.Quaternion(), HV = new BS.B.THREE.Vector3(), H1 = new BS.B.THREE.Vector3(1, 1, 1), HFAR = new BS.B.THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
@@ -45411,7 +45438,7 @@ const handle = async (m, post) => {
         dirD.textContent = fmtD(dist); const vt = tg.kind === "land" && kind === "plane" && dist < 600 ? (where()?.air ? "\u25BC Land on the finish line" : "Stop on the finish line") : dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ly > 1.2 ? (tg.jump && ly < 4.5 ? `\u25B2 Up ${Math.round(ly)} m: jump for it` : `\u25B2 Up ${Math.round(ly)} m: climb`) : ly < -1.5 ? `\u25BC Down ${Math.round(-ly)} m` : "";  // (no turn words under the arrow: the arrow itself shows the turn. Ash, 25 November 2026: "Remove the 2nd turn indicator during a race")
         if (dirV.textContent !== vt) dirV.textContent = vt; dirV.hidden = !vt; dirV.classList.toggle("dn", dy < -5 || ly < -1.5); dirV.classList.toggle("tn", Math.abs(dy) <= 5 && !!road?.turn); void el; } };
     pracBtn.onclick = e => { R.open(); e.currentTarget.blur(); };
-    R.dispose = () => { partyEnd(); leaveRace(); dead = true; card.remove(); big.remove(); autoHud(0); autoEl.remove(); panel.remove(); itemBtn.remove(); dir.remove(); legBox.remove(); pracBtn.remove(); hostCard?.remove(); hostTag?.remove(); try { hostP?.remove(); } catch {} };
+    R.dispose = () => { partyEnd(); leaveRace(); dead = true; card.remove(); big.remove(); autoHud(0); autoEl.remove(); panel.remove(); itemBtn.remove(); dir.remove(); legBox.remove(); pracBtn.remove(); hostCard?.remove(); hostTag?.remove(); removeEventListener("keydown", hostKeys, true); try { hostP?.remove(); } catch {} };
     R.partyHold = ms => { if (party) party.hold = ms; };  // (for tests: stop the party's clock)
     R.partyState = () => party && { sparks: party.sparks.length, live: party.sparks.filter(q => !q.gone).length, t: Math.round(performance.now() - party.t0) };  // (for tests)
     R.lap = { L, sH, TOT, NT, NR, TG, RINGS, BOX, LEAF, DOOR, PLN, PLH, PW, AW, slot, at, headAt };  // (for tests)
@@ -47062,7 +47089,8 @@ const handle = async (m, post) => {
           const s = (q.news || (q.id === "flick" && d < 60 && flickOffers()) || ml) && d < 220 && up < 150 ? onScreen(q.x, g(q.x, q.z) + (q.markY ?? (d < 60 && q.id !== "pandy" ? 3.1 : 2.4)), q.z) : null; if (q.dot.hidden === !!s) q.dot.hidden = !s; if (s) q.dot.style.transform = `translate(${s[0]}px, ${s[1]}px) translate(-50%, -100%)`; }
         // walk up (or drive up to the mechanic, or run up as the possum to the vet) and they talk to you, once a visit
         // (all 15% closer than they were: Ash, 25 November 2026, "Decrease vendor talk radius slightly". On foot that's 2.9 m, not 3.4)
-        const r = 0.85 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus)$/.test(me.k) ? q.car : 0);
+        // (and 30% nearer again: Ash, 3 December 2026, "make the speak to vendor about 30% less radius")
+        const r = 0.6 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus)$/.test(me.k) ? q.car : 0);
         if (r && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
         // (step back a metre and a half and they'll talk again, not eight: Ash, 18 November 2026, "When I leave a vendor and try and come
         // back, show the chat a bit faster or lower radius". The card still only shuts once you're well away)
@@ -50063,6 +50091,7 @@ const handle = async (m, post) => {
     const redraw = obj => { if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (obj === dr) showDrone(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
     C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net });  // (for checking the possum's footing in tests)
     C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : null); }; if (T.walk) showKeys("walk");
+    C.keysRedraw = () => { if (keysKind) showKeys(keysKind); };  // (a new controls style: the list redrawn for it)
     C.keys = () => { if (!veh) return false; keysOff(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
     // ---- the boost's charge: a fine ring of 48 slanted ticks on the ground round the car, lit as far round as there is charge
     // left, running from red-orange (nearly out) through gold to pale (full), between two hairlines. It shows while the boost is
@@ -51467,9 +51496,10 @@ const handle = async (m, post) => {
     // mode, when I end explore mode go back in my helicopter")
     let held = null;
     C.hold = () => { if (!veh || veh === "ride" || held) return false; const cls = ["bsdrive", "bsplane", "bspossum", "bspowers"].filter(c => document.body.classList.contains(c));
-      held = { cam: [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch], cls }; F.drive = null; snd.stop(); document.body.classList.remove(...cls); document.body.classList.add("bsheld"); hint(""); return true; };
+      held = { cam: [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch], cls }; F.drive = null; snd.stop(); document.body.classList.remove(...cls); document.body.classList.add("bsheld"); hint(""); showKeys(null); return true; };  // (not the helicopter's keys in Free view: Ash, 3 December 2026)
     C.unhold = () => { if (!held) return false; const H = held; held = null; F.pos.set(H.cam[0], H.cam[1], H.cam[2]); F.yaw = H.cam[3]; F.pitch = H.cam[4]; last = H.cam.slice();
-      document.body.classList.remove("bsheld"); document.body.classList.add(...H.cls); F.keys.clear(); F.drive = tick; snd.start(veh === "plane" && plane?.heli ? "heli" : veh); return true; };
+      document.body.classList.remove("bsheld"); document.body.classList.add(...H.cls); F.keys.clear(); F.drive = tick; snd.start(veh === "plane" && plane?.heli ? "heli" : veh);
+      showKeys(veh === "plane" && plane?.heli ? "heli" : veh === "car" && car?.gold ? "gold" : veh); return true; };
     C.held = () => !!held;
     C.drop = () => { if (held) leave(false); };  // (a jump to a place from Explore mode: you get out of what you were in, where it stands)
     let camOff = null, camBack = 0;  // where the view is from what you're in (camBack: the race's start, metres further back)
