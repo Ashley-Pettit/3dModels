@@ -1545,6 +1545,8 @@ body.bspossum .bs-fly-x.bs-boost.on { background: #ffd166; }
 .bs-peer { position: absolute; left: 0; top: 0; z-index: 1; padding: 3px 10px; border-radius: 999px; background: rgba(20, 22, 34, 0.82); color: #fff; font: 700 0.8rem/1.4 var(--ui); white-space: nowrap; pointer-events: none; will-change: transform; }
 .bs-peer.bs-tap { pointer-events: auto; cursor: pointer; width: 33px; height: 33px; padding: 0; display: grid; place-items: center; font-size: 18px; line-height: 1; background: rgba(20, 22, 34, 0.78); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7); }  /* a small icon you tap to open (the letterbox; Ash, 23 November 2026: "Make your letterbox way smaller"; 25 November 2026: "slightly bigger", 28 to 33 px) */
 .bs-peer.bs-tap[hidden] { display: none; }
+.bs-peer.bs-arlo-tag { pointer-events: auto; cursor: pointer; border: 0; min-height: 32px; padding: 4px 12px; background: #ffd166; color: #1b1830; touch-action: manipulation; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }  /* over Arlo: Follow me (Ash, 3 December 2026) */
+.bs-peer.bs-arlo-tag[hidden] { display: none; }
 .bs-peer.bs-player { box-shadow: 0 0 0 2px #ffd166; }  /* real players only, not the town's people (Ash, 16 November 2026) */
 /* a player off the side of the screen or behind you: their name pinned to that edge, pointing their way, with how far (Ash, 16
    November 2026: "Make the players a bit easier to locate") */
@@ -43661,6 +43663,11 @@ const handle = async (m, post) => {
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
     // a passenger's (or a possum holding on's) power for the driver: 1, a boost; 2, a jump, or for a plane a spin; spin, with a 360 as well
+    // each player's Arlo, while he's out with them (Ash, 3 December 2026: "I want to see multiple arlos where each player can have one and
+    // I can see them following them"): where yours is, four times a second while he's following you (nothing when he's home); and where
+    // theirs are, gone after 4 s without a word
+    let sendArlo = null; P.arlo = at => { if (off && at) return; try { sendArlo?.(at); } catch {} };  // (not while you've hidden yourself)
+    P.arlos = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.arlo && now - q.arlo.t < 4000 && q.b && q.b.k !== "none") L.push({ id, x: q.arlo.x, z: q.arlo.z, h: q.arlo.h }); return L; };
     let sendPower = null; P.power = (id, kind, spin, gold) => { try { sendPower?.([kind, spin ? 1 : 0, gold ? 1 : 0], id); return !!sendPower; } catch { return false; } };
     // who is riding with you or holding on to you: a card at the top and their names over what you're in, while you drive or fly
     // (Ash, 15 November 2026: "Make it more obvious when a player is riding with you")
@@ -44076,6 +44083,7 @@ const handle = async (m, post) => {
           if (on) riders.set(id, { possum: on === 2, at }); else riders.delete(id);
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
         room.onPeerJoin(id => { try { tell(id); if (lastSent) sendPose(lastSent, id); } catch {} }); room.onPeerLeave(drop);
+        const [sd, gd] = room.makeAction("arlo"); sendArlo = sd; gd((raw, id) => { const q = peers.get(id); if (!q) return; q.arlo = Array.isArray(raw) && raw.length >= 3 && raw.slice(0, 3).every(Number.isFinite) ? { x: raw[0], z: raw[1], h: raw[2], t: performance.now() } : null; });
       } catch (e) { console.warn("Town model: other players couldn't connect", e); } }, wait); };
     // always in the room, so you see the others even while they can't see you (Ash, 15 November 2026: "I can't see the person
     // I'm next to": with "Other players can see me" off you used to see no one either); hidden, you send no name and no place
@@ -44799,7 +44807,8 @@ const handle = async (m, post) => {
       const w = box.clientWidth, h = box.clientHeight, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360), cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const ax = q.x - cam.x, ay = g(q.x, q.z) + up - cam.y, az = q.z - cam.z, depth = ax * fx + ay * fy + az * fz; if (depth < 1) return el.hidden = true;
       el.hidden = false; el.style.transform = `translate(${Math.round(w / 2 + (ax * rx + az * rz) / depth * f * (h / 2))}px, ${Math.round(h / 2 - (ax * ux + ay * uy + az * uz) / depth * f * (h / 2))}px) translate(-50%, -100%)`; };
-    const dog = { x: LAWN.x + LAWN.r, z: LAWN.z, h: 0, to: null, rest: 1.5, wag: 0, follow: false, off: [-3, 1], offT: 0, bob: 0 };
+    const dog = { x: LAWN.x + LAWN.r, z: LAWN.z, h: 0, to: null, rest: 1.5, wag: 0, follow: false, off: [-3, 1], offT: 0, bob: 0, sendT: 0, quiet: 0, sent: null };
+    const others = new Map();  // other players' Arlos: their id -> { x, z, h, parts }
     // Arlo comes with you (Ash, 16 November 2026: "I want to be able to press a btn to get arlo the dog to follow me. He should often run
     // ahead or behind but always catch up"): a button by him calls him; every few seconds he picks somewhere to be, a few metres
     // ahead of you or behind, a bit to one side, and runs there, faster the further he's got to go; left 50 m behind (a car, a jump),
@@ -44811,6 +44820,10 @@ const handle = async (m, post) => {
     arloBtn.addEventListener("click", e => { e.stopPropagation(); dog.follow = !dog.follow; dog.offT = 0; dog.to = null; arloBtn.blur();
       if (!dog.follow) { if (Math.hypot(dog.x - LAWN.x, dog.z - LAWN.z) > 40) { dog.x = LAWN.x; dog.z = LAWN.z; } dog.to = [LAWN.x, LAWN.z]; }
       if (dog.follow) T.snd?.woof?.(); toast(dog.follow ? "Arlo's coming with you!" : "Arlo's gone home to his lawn.", 2200); }); (document.querySelector("#bsFly .bs-slides") || $("bsFly"))?.prepend(arloBtn);
+    // and a Follow me button over Arlo himself, when you're near him and he isn't with you (Ash, 3 December 2026: "With Arlo, if I'm near him
+    // I want a button in addition to the existing one to make him follow")
+    const tagA = document.createElement("button"); tagA.type = "button"; tagA.className = "bs-peer bs-arlo-tag"; tagA.textContent = "\ud83d\udc3e Follow me"; tagA.hidden = true; ($("bsTown") || document.body).appendChild(tagA);
+    tagA.addEventListener("click", e => { e.stopPropagation(); tagA.blur(); if (!dog.follow) arloBtn.click(); });
     const draw = (q, arm) => { M.compose(V.set(q.x, g(q.x, q.z), q.z), Q.setFromEuler(E.set(0, q.look, 0, "YXZ")), ONE); q.parts.setMatrix(0, M.elements.slice());
       q.parts.setMatrix(1, M.clone().multiply(SH[0]).multiply(R.makeRotationZ(-arm)).elements); q.parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R.makeRotationZ(0.06)).elements); };
     const DOGS = new THREE.Vector3(1.2, 1.2, 1.2);  // a little bigger (Ash, 16 November 2026: "Make Arlo a tiny bit bigger")
@@ -44834,6 +44847,20 @@ const handle = async (m, post) => {
       let d = Math.hypot(ME.x - dog.x, ME.z - dog.z);
       if (dog.follow && d > 50) { const fx = -Math.sin(ME.yaw), fz = -Math.cos(ME.yaw); dog.x = ME.x + fx * 8; dog.z = ME.z + fz * 8; dog.h = ME.yaw + Math.PI; d = 8; T.snd?.woof?.(); }  // always catches up
       { const show = dog.follow || (d < 12 && !!T.walk && !T.car?.in);  /* (only by his lawn again: Ash, 16 November 2026, "Arlo only available from my house plz") */ if (arloBtn.hidden === show) arloBtn.hidden = !show; const tx = dog.follow ? "Arlo, home" : "Arlo, come!"; if (arloBtn.textContent !== tx) arloBtn.textContent = tx; }
+      { const near = !dog.follow && d < 12 && !!T.walk && !T.car?.in && !F.home; if (near) sayAt(dog, tagA, 0.95); else if (!tagA.hidden) tagA.hidden = true; }
+      // where he is, for the other players, while he's with you: four times a second as he moves, every 2 s as he sits; once when he goes home
+      if (dog.follow) { if ((dog.sendT -= dt) <= 0) { dog.sendT = 0.25; const k = [Math.round(dog.x * 10) / 10, Math.round(dog.z * 10) / 10, Math.round(dog.h * 100) / 100], same = !!dog.sent && k.every((v, i) => v === dog.sent[i]);
+          dog.quiet = same ? dog.quiet + 0.25 : 0; if (!same || dog.quiet >= 2) { dog.quiet = 0; dog.sent = k; T.peers?.arlo?.(k); } } }
+      else if (dog.sent) { dog.sent = null; T.peers?.arlo?.(0); }
+      // the other players' Arlos, with them: each glides to the newest word of where it is, trotting while it moves
+      { const L = T.peers?.arlos?.() || [], seen = new Set(), e = 1 - Math.exp(-dt * 8);
+        for (const a of L.slice(0, 8)) { seen.add(a.id); let o = others.get(a.id);
+          if (!o) { o = { x: a.x, z: a.z, h: a.h, far: false, parts: m.addParts(townPlaneParts("#e2b47c", "arlo").map(q => ({ ...q, matrix: FAR.slice() }))) }; others.set(a.id, o); }
+          const dx = a.x - o.x, dz = a.z - o.z, gap = Math.hypot(dx, dz); if (gap > 30) { o.x = a.x; o.z = a.z; } else { o.x += dx * e; o.z += dz * e; } o.h += wrap(a.h - o.h) * e;
+          if (Math.hypot(o.x - F.pos.x, o.z - F.pos.z) > 260 || up > 220) { if (!o.far) { o.far = true; o.parts.setMatrix(0, FAR.slice()); o.parts.setMatrix(1, FAR.slice()); } continue; } o.far = false;
+          M.compose(V.set(o.x, g(o.x, o.z) + (gap > 0.2 ? 0.05 * Math.abs(Math.sin(t * 17)) : 0), o.z), Q.setFromEuler(E.set(0, o.h, 0, "YXZ")), DOGS); o.parts.setMatrix(0, M.elements.slice());
+          o.parts.setMatrix(1, M.clone().multiply(TAIL).multiply(R.makeRotationX(-0.5)).multiply(new THREE.Matrix4().makeRotationZ(0.4 * Math.sin(t * 14))).elements); }
+        for (const [id, o] of others) if (!seen.has(id)) { try { o.parts.remove(); } catch {} others.delete(id); } }
       if (d > 260 || up > 220) { if (dogShown) { for (let i = 0; i < 2; i++) ap.setMatrix(i, FAR.slice()); dogShown = false; } return; }
       let pet = !dogShown; dogShown = true;
       if (dog.follow) { const fx = -Math.sin(ME.yaw), fz = -Math.cos(ME.yaw), rx = Math.cos(ME.yaw), rz = -Math.sin(ME.yaw);
@@ -44854,7 +44881,7 @@ const handle = async (m, post) => {
       else if (d < 7 && T.walk) { const hw = wrap(Math.atan2(F.pos.x - dog.x, F.pos.z - dog.z) - dog.h); if (Math.abs(hw) > 0.02) { dog.h += hw * Math.min(1, dt * 4); pet = true; } }
       const wag = d < 9 ? 0.5 * Math.sin(t * 16) : 0; if (wag || dog.wag) pet = true; dog.wag = wag;
       if (pet) drawDog(wag); };
-    P.dispose = () => { T.arlo = null; arloBtn.remove(); say.remove(); tagP.remove(); for (const q of folk) try { q.parts.remove(); } catch {} try { ap.remove(); } catch {} };
+    P.dispose = () => { T.arlo = null; arloBtn.remove(); tagA.remove(); for (const o of others.values()) try { o.parts.remove(); } catch {} others.clear(); if (dog.sent) T.peers?.arlo?.(0); say.remove(); tagP.remove(); for (const q of folk) try { q.parts.remove(); } catch {} try { ap.remove(); } catch {} };
     return P;
   }
   // ---- Moorooka's locals (Ash, 16 November 2026): people at the shops who do something for you when you walk up to them. Each has
