@@ -16134,6 +16134,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invSurfsideArrival(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
@@ -27148,6 +27149,91 @@ const handle = async (m, post) => {
       { positions: new Float32Array(paving), colors: new Float32Array(pavingColour), roughness: .98,
         matrix: new THREE.Matrix4().elements, onGround: true },
     ]);
+  }
+
+  // Public approach to Surfside. This pass ends at the entrance and keeps both drive lanes open.
+  function invSurfsideArrival(T, model, THREE) {
+    const origin=[-2414.1,679.4];
+    const grade=(u,v)=>model.groundAt(origin[0]+u,origin[1]+v);
+    const p=(u,v,y)=>[u,y,v];
+    const positions=[],colors=[],paint=new THREE.Color();
+    const tri=(a,b,c,tone)=>{
+      positions.push(...a,...b,...c);
+      paint.setHex(tone);
+      for(let j=0;j<3;j++) colors.push(paint.r,paint.g,paint.b);
+    };
+    const quad=(a,b,c,d,tone)=>{tri(a,b,c,tone);tri(a,c,d,tone);};
+    const ground=(u,v,lift)=>p(u,v,grade(u,v)+lift);
+    const facade=(a,b,h0,h1,tone)=>{
+      quad(ground(...a,h0),ground(...b,h0),ground(...b,h1),ground(...a,h1),tone);
+    };
+    const rect=(u,v,l,w)=>[[u,v],[u+l,v],[u+l,v+w],[u,v+w]];
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const collider=ring=>grid.polygon(ring.map(([u,v])=>[origin[0]+u,origin[1]+v]));
+    const asphalt=0x505356, concrete=0xc4c0b1, wall=0xc6b58b, sandstone=0xba9f75;
+    const rust=0x7e5040, recess=0x623f33, orange=0xe98c3d, white=0xdbdbd4;
+    const solid=(u,v,l,w,h,tone)=>{
+      const ring=rect(u,v,l,w);
+      ring.forEach((q,i)=>facade(q,ring[(i+1)%4],-.045,h,tone));
+      quad(...ring.map(q=>ground(...q,h)),tone);
+      return ring;
+    };
+    const apron=[[.12,-5.9,5.65],[-1.85,-5.06,5.05],[-4.75,-4.19,4.29],[-9.1,-3.77,3.97],[-15.8,-3.87,3.93],[-18.4,-3.87,3.93]];
+    for(let i=0;i<apron.length-1;i++){
+      const [a,l,r]=apron[i], [b,m,n]=apron[i+1];
+      quad(ground(a,l,.044),ground(b,m,.044),ground(b,n,.044),ground(a,r,.044),asphalt);
+      for(const [edge,finish,dir] of [[l,m,-1],[r,n,1]]){
+        quad(ground(a,edge,.047),ground(b,finish,.047),ground(b,finish+dir*.16,.075),ground(a,edge+dir*.16,.075),concrete);
+      }
+    }
+    const along=v=>-5.98-.129*v;
+    for(const [a,b] of [[-18.2,-8.4],[8.25,17.25]]){
+      const u=along(a), end=along(b), bounds=[[u,a],[end,b],[end-.20,b],[u-.20,a]];
+      facade(bounds[0],bounds[1],0,.82,wall);
+      facade(bounds[3],bounds[2],0,.82,0xbba87b);
+      quad(...bounds.map(q=>ground(...q,.82)),0xd1c3a0);
+      collider(bounds);
+      const v=b>0?b-.48:a;
+      collider(solid(along(v)-.32,v,.56,.48,1.04,sandstone));
+      for(let row=1;row<=4;row++){
+        const x=along(v)+.249;
+        facade([x,v],[x-.061,v+.48],row*.20,row*.20+.019,0xd2b88c);
+      }
+    }
+    // The older geotagged ground views show splayed wood screens at both sides of the entrance.
+    for(const [near,far] of [[-4.5,-8.65],[4.55,8.63]]){
+      const a=[along(near)-.33,near],b=[along(far)-.48,far];
+      const topA=2.27,topB=1.64;
+      const ring=[a,b,[b[0]-.27,b[1]-.17],[a[0]-.27,a[1]+.17]];
+      quad(ground(...a,.065),ground(...b,.065),ground(...b,topB),ground(...a,topA),rust);
+      quad(ground(...ring[3],.065),ground(...ring[2],.065),ground(...ring[2],topB),ground(...ring[3],topA),recess);
+      collider(ring);
+      for(let row=1;row<=11;row++){
+        const lift=row*.135;
+        quad(ground(a[0]+.013,a[1],lift),ground(b[0]+.013,b[1],lift*.89),
+          ground(b[0]+.013,b[1],lift*.89+.029),ground(a[0]+.013,a[1],lift+.029),recess);
+      }
+      const t=.24,k=.76;
+      const sign=q=>[a[0]+(b[0]-a[0])*q+.029,a[1]+(b[1]-a[1])*q];
+      facade(sign(t),sign(k),.78,1.43,0xd5d4ce);
+    }
+    for(const [a,b] of [[-15,-5.9],[5.65,16.5]]){
+      quad(ground(-2.0,a,.057),ground(-3.53,a,.065),ground(-3.53,b,.065),ground(-2,b,.057),concrete);
+    }
+    // Existing gated function is visible. An open arm pose keeps Explore's two lanes available.
+    collider(solid(-13.8,-.39,3.16,.78,.11,0xd3ba98));
+    for(const [u,v] of [[-11.54,-.29],[-13.38,.02]]){
+      collider(solid(u,v,.37,.27,.72,orange));
+      const y=grade(u,v);
+      for(let n=0;n<8;n++){
+        const a=n/8,b=(n+1)/8;
+        quad(p(u+.14-.66*a,v,y+.68+3.3*a),p(u+.14-.66*b,v,y+.68+3.3*b),
+          p(u+.25-.66*b,v,y+.74+3.3*b),p(u+.25-.66*a,v,y+.74+3.3*a),n%2?0xb85043:white);
+      }
+    }
+    const matrix=new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:matrix.elements,roughness:.91,doubleSide:true}]);
   }
 
   function townModelGuests(T, m) {
