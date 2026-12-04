@@ -7,3 +7,5 @@ Vicmap Property PFIs 5283350, 5283351 and 5283352 register independent Microsoft
 - [October 2025 No. 61 and view toward No. 63](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-38.64512,145.70146&heading=2&pitch=0)
 - [October 2025 No. 65 and corner return](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-38.64510,145.70179&heading=6&pitch=0)
 - [Vicmap Property, CC BY 4.0](https://discover.data.vic.gov.au/en_AU/dataset/vicmap-property-parcel-polygon-with-parcel-detail) · [Microsoft Global ML Building Footprints, CDLA-Permissive-2.0](https://github.com/microsoft/GlobalMLBuildingFootprints)
+
+The driveway joins Lohr Avenue. Its authored outer approach aligns west of the Goroke pavement fan so the two rendered road surfaces keep their original geometry. The exact crossover is approximate and checked as a driveable surface.
