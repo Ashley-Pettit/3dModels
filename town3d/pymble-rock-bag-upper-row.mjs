@@ -53,5 +53,5 @@ export function installPymbleWall(THREE){
   fitted.set(model,{length,count,estimatedHalfWidth:halfWidth,estimatedCrownAboveTerrain:.62,triangles:positions.length/9,bases,collision:'none; uncertain lower structure is not a playable barrier'});
  }
  return {install,profile:model=>fitted.get(model),route:ROUTE,
-  jumps:[{name:'Pymble Â· rock-bag seawall',target:[494.19,-296.42],walk:{x:449,z:-309.85,yaw:-1.9,pitch:-.04}}]};
+  jumps:[{name:'Pymble · rock-bag seawall',target:[494.19,-296.42],walk:{x:449,z:-309.85,yaw:-1.9,pitch:-.04}}]};
 }
