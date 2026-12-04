@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.73532164096832,
+            -38.63429206769565
+          ],
+          [
+            145.73542892932892,
+            -38.63430463889064
+          ],
+          [
+            145.73554158210754,
+            -38.63432140048055
+          ],
+          [
+            145.7356756925583,
+            -38.634329781274026
+          ],
+          [
+            145.73581516742706,
+            -38.634333971670394
+          ],
+          [
+            145.7359492778778,
+            -38.634333971670394
+          ],
+          [
+            145.73605120182037,
+            -38.6343255908774
+          ],
+          [
+            145.73611557483673,
+            -38.634308829288486
+          ]
+        ]
+      },
+      "properties": {
+        "role": "approximate visible upper-row visual alignment; not collision or construction geometry",
+        "source": "Independent 2025-02-23 aerial check against 2025-12-07 CC BY Commons form",
+        "source_image_epoch": "2025-02-23",
+        "aerial_service": "Esri World Imagery; Vantor 6072276; 0.31 m source, 5 m stated absolute accuracy",
+        "pixel_picks": [
+          [
+            313,
+            317
+          ],
+          [
+            333,
+            320
+          ],
+          [
+            354,
+            324
+          ],
+          [
+            379,
+            326
+          ],
+          [
+            405,
+            327
+          ],
+          [
+            430,
+            327
+          ],
+          [
+            449,
+            325
+          ],
+          [
+            461,
+            321
+          ]
+        ],
+        "local_grid": "Esri level 18 Web Mercator grid, aerial-level18.json",
+        "approximate_trace_length_m": 69.8032928820687,
+        "uncertainty": "about 1-2 m local picking/relative visual allowance; 5 m provider absolute accuracy remains; no lower-row, footing, tide-level or shore-access inference",
+        "attribution": "BobTanGo / Wikimedia Commons, CC BY 4.0; geographic context OpenStreetMap contributors ODbL; independent Esri/Vantor imagery used for placement check, no raster pixels shipped"
+      }
+    }
+  ]
+}
