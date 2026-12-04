@@ -16296,6 +16296,7 @@ const handle = async (m, post) => {
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
         if (inv && m.addParts) invMangroveDrive4Ground(T, m, BS.B.THREE);
+        if (inv && m.addParts) invC441WestVerge(m, BS.B.THREE);
         const mapHover = e => { const now = performance.now(); if (now - hoverAt < 120) return; hoverAt = now; const c = gmDesk() && !T.tween && T.car ? mapCar(e.clientX, e.clientY)[1] : null;
           const cur = c ? "pointer" : ""; if (box.style.cursor !== cur) { box.style.cursor = cur; box.title = c ? "Click, then Drive this car" : ""; } };
         if (inv && m.addParts) invCuttrissActionCourtVillas(T, m, BS.B.THREE);
@@ -54282,6 +54283,79 @@ const handle = async (m, post) => {
   }
 
   // Restore only the obsolete No.4 stock pad and its private spur.
+  function invC441WestVerge(model, THREE) {
+    if (!model.roadSurfaceAt) return;
+    // The 218 m route follows native rows 24 and 241. See town3d/c441-west-verge.md.
+    const axis = [[-741.5,-1126.5],[-738,-1135.3],[-736.3,-1140.8],[-733.4,-1152.1],[-732.6,-1157.6],
+      [-731.7,-1172.1],[-731.7,-1191.1],[-731.3,-1199.2],[-728.7,-1226.2],[-725.4,-1244],[-721,-1271.3],[-711.78,-1342.05]];
+    const chain = [0];
+    for (let i = 1; i < axis.length; i++) chain.push(chain[i-1] + Math.hypot(axis[i][0]-axis[i-1][0], axis[i][1]-axis[i-1][1]));
+    const sample = s => {
+      const i = Math.max(1, chain.findIndex(v => v >= s)), a = axis[i-1], b = axis[i];
+      const length = chain[i]-chain[i-1], fraction = (s-chain[i-1])/length;
+      return [a[0]+(b[0]-a[0])*fraction, a[1]+(b[1]-a[1])*fraction];
+    };
+    const matrix = new THREE.Matrix4().elements;
+    const bands = { paint:{p:[],c:[]}, ground:{p:[],c:[]}, scrub:{p:[],c:[]} };
+    const shade = n => new THREE.Color(n);
+    const paint = shade(0xdad9cc), worn = shade(0x777970), gravel = shade(0x918776), dry = shade(0x928761), turf = shade(0x777b4e);
+    const leaf = shade(0x526244), darkLeaf = shade(0x3c5435), tips = shade(0x7b8955);
+    const mix = (a,b,t) => a.clone().lerp(b,t);
+    const pair = (s, off, lift, tint) => {
+      const [x,z] = sample(s), a = sample(s-.35), b = sample(s+.35);
+      const dx = b[0]-a[0], dz = b[1]-a[1], scale = off/Math.hypot(dx,dz);
+      return {x:x+dz*scale,z:z-dx*scale,y:lift,tint};
+    };
+    const tri = (a,b,c,band) => {
+      for (const v of [a,b,c]) { band.p.push(v.x,v.y,v.z); band.c.push(v.tint.r,v.tint.g,v.tint.b); }
+    };
+    const ribbon = (rows, band) => {
+      for (let i = 1; i < rows.length; i++) for (let j = 1; j < rows[i].length; j++) {
+        const a=rows[i-1][j-1], b=rows[i-1][j], c=rows[i][j], d=rows[i][j-1];
+        if (a && b && c && d) { tri(a,c,b,band); tri(a,d,c,band); }
+      }
+    };
+    const stations = (start, end, step) => Array.from({length:Math.ceil((end-start)/step)+1}, (_,i) => Math.min(end,start+i*step));
+    const taper = (s, from, to, span) => Math.max(0, Math.min(1,(s-from)/span,(to-s)/span));
+    const markRows = stations(38,216,2.7).map(s => {
+      const fade=taper(s,38,216,10), tint=mix(worn,paint,fade);
+      return [3.85-.056*fade,3.85+.056*fade].map(off => {
+        const p=pair(s,off,0,tint), surface=model.roadSurfaceAt(p.x,p.z);
+        return Number.isFinite(surface) ? {...p,y:surface+.035} : null;
+      });
+    });
+    ribbon(markRows,bands.paint);
+    const groundRows=stations(40,216,3.2).map(s => {
+      const fade=taper(s,40,216,12), ripple=.85+.15*Math.sin(s*.24);
+      return [pair(s,4.24,.022,gravel),pair(s,4.24+.60*fade*ripple,.023,mix(turf,dry,fade)),
+        pair(s,4.24+1.72*fade*ripple,.019,turf)];
+    });
+    ribbon(groundRows,bands.ground);
+    // Irregular crowns within the photographed vegetation band, with visible breaks between plants.
+    for (let s=66; s<211; s+=3.85+.65*Math.sin(s*.43)) {
+      const fade=taper(s,62,215,12), variety=.5+.5*Math.sin(s*.79), width=.70+.17*variety;
+      const radius=(1.3+.65*variety)*fade, height=(.53+.96*variety)*fade, offset=6.40+.16*Math.sin(s*.17);
+      const ring=(heightScale,spread,baseTint) => Array.from({length:6},(_,i) => {
+        const r=i*Math.PI/3+Math.sin(s*.37)*.30, uneven=.84+.16*Math.sin(s*.51+2*i);
+        return pair(s+radius*Math.cos(r)*spread*uneven, offset+width*Math.sin(r)*spread*uneven,
+          .015+height*heightScale*(.72+.28*uneven),mix(baseTint,tips,.12+.19*uneven*heightScale));
+      });
+      const skirt=ring(0,1,darkLeaf),middle=ring(.46,1,leaf), crown=ring(.83,.68,leaf);
+      const cap=pair(s-.20*radius,offset+.10,height,tips);
+      for (let i=0;i<skirt.length;i++) {
+        const next=(i+1)%skirt.length;
+        tri(skirt[i],middle[i],middle[next],bands.scrub); tri(skirt[i],middle[next],skirt[next],bands.scrub);
+        tri(middle[i],crown[i],crown[next],bands.scrub); tri(middle[i],crown[next],middle[next],bands.scrub);
+        tri(crown[i],cap,crown[next],bands.scrub);
+      }
+    }
+    model.addParts([
+      {positions:new Float32Array(bands.paint.p), colors:new Float32Array(bands.paint.c), matrix, roughness:.93},
+      {positions:new Float32Array(bands.ground.p), colors:new Float32Array(bands.ground.c), matrix, onGround:true, roughness:.98},
+      {positions:new Float32Array(bands.scrub.p), colors:new Float32Array(bands.scrub.c), matrix, onGround:true, roughness:1, doubleSide:true},
+    ]);
+  }
+
   function invMangroveDrive4Ground(T, model, THREE) {
     const patch = new Image();
     patch.onload = () => {
