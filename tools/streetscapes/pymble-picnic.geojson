@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "Microsoft Global ML Building Footprints, CDLA Permissive 2.0. Map data \u00a9 OpenStreetMap contributors, ODbL 1.0.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "pymble-picnic-roof",
+      "properties": {
+        "source": "microsoft",
+        "quadkey": "311223133",
+        "heightEstimateM": null,
+        "confidence": null,
+        "source_release": "2026-11-12",
+        "source_quadkey": "311223133",
+        "capture_date": null,
+        "licence": "CDLA-Permissive-2.0",
+        "role": "roof outline"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7355511863505,
+              -38.63420675421764
+            ],
+            [
+              145.7356279363224,
+              -38.63426210001657
+            ],
+            [
+              145.7356747253213,
+              -38.63422250838181
+            ],
+            [
+              145.7355979753494,
+              -38.6341671625523
+            ],
+            [
+              145.7355511863505,
+              -38.63420675421764
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pymble-shelter-location",
+      "properties": {
+        "source": "https://www.openstreetmap.org/node/1969363648",
+        "map_edit": "2012-10-17T04:50:14Z",
+        "licence": "ODbL-1.0",
+        "role": "independent mapped amenity"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.7356048,
+          -38.6342167
+        ]
+      }
+    }
+  ]
+}
