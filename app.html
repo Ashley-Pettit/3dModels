@@ -27979,7 +27979,7 @@ const handle = async (m, post) => {
         colour.push(r,g,b,r,g,b,r,g,b);
       }
     };
-    const home = [[674.3754,-694.2078],[674.248,-687.4649],[694.3257,-687.0884],[694.5499,-698.9467],[678.441,-699.2487],[678.3443,-694.1334]], garage = [[691.25,-701.78],[697.56,-701.22],[697.14,-696.51],[694.79,-696.72],[694.9,-699.34],[691.02,-699.67]], porch = [[673.08,-693.8],[674.17,-693.75],[674.08,-688.3],[672.35,-688.5]];
+    const home = [[674.3754,-694.2078],[674.248,-687.4649],[694.3257,-687.0884],[694.5499,-698.9467],[678.441,-699.2487],[678.3443,-694.1334]], garage = [[691.25,-701.78],[697.56,-701.22],[697.14,-696.51],[694.79,-696.72],[694.9,-699.34],[691.02,-699.13]], porch = [[673.08,-693.8],[674.17,-693.75],[674.08,-688.3],[672.35,-688.5]];
     const floor = Math.max(...home.map(ground)) + .10;
     const eaves = floor + 2.58;
     const plaster=0xd6d5cc, shadow=0x9da29a, metal=0xbfc6c6, dark=0x505652;
@@ -28021,7 +28021,7 @@ const handle = async (m, post) => {
     for(const [i,u,v,low,high] of [[0,.18,.90,.76,1.96],[1,.10,.46,.78,1.93],
       [5,.16,.90,.84,1.96],[4,.10,.55,.72,1.94],[1,.58,.79,.06,2.09]]){
       const A=home[i],B=home[(i+1)%home.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]);
-      const offset=(t,n)=>{const p=mix(A,B,t);return [p[0]+(B[1]-A[1])*n/L,p[1]+(A[0]-B[0])*n/L];};
+      const offset=(t,n)=>{const p=mix(A,B,t);return [p[0]+(A[1]-B[1])*n/L,p[1]+(B[0]-A[0])*n/L];};
       wall(offset(u-.012,.019),offset(v+.012,.019),floor+low-.045,floor+high+.045,0xe0e0d7);
       wall(offset(u,.029),offset(v,.029),floor+low,floor+high,0x465452);
       if(low>.1){
@@ -28052,10 +28052,10 @@ const handle = async (m, post) => {
     filled(garage,garageTop+.019,0xa6afb0);
     paint([point(garage[0],garageTop),point(garage[1],garageTop),point(gable2,garageTop+.48),point(gable1,garageTop+.48)],0xaab4b6);
     paint([point(garage[2],garageTop),point(garage[5],garageTop),point(gable1,garageTop+.48),point(gable2,garageTop+.48)],0xa2acae);
-    const garDoor=garage[0],garEnd=[garage[5][0]-.39,garage[5][1]+1.73];
+    const garDoor=mix(garage[0],garage[5],.14),garEnd=mix(garage[0],garage[5],.86);
     for(let i=0;i<18;i++){
       const h=i*.117;
-      wall([garDoor[0]-.024,garDoor[1]+.47],[garEnd[0]-.024,garEnd[1]-.18],
+      wall([garDoor[0]-.024,garDoor[1]],[garEnd[0]-.024,garEnd[1]],
         garageFloor+h,garageFloor+h+.112,i%2===0?0x616951:0x69725d);
     }
     grid.polygon(garage);
