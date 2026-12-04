@@ -34,7 +34,7 @@ When a frontage includes a vehicle entrance, follow it from the actual road surf
 
 Take a low oblique view that shows both ends of the crossing. Move the camera if a parked vehicle hides either join. Check which mesh actually supplies the visible and driven surface at the road lip and apron, and sample adjacent verge points to catch spill onto a neighbor. Where the evidence supports a missing connection, fit it to the existing surfaces and preserve the road crown, footpath, drainage and access beside it. A gravel forecourt may already supply the connection.
 
-For a changed driving surface, walk it and take a player-controlled vehicle across both joins. Record the largest sampled height change with its sample spacing, the location of any collision, and whether reversing back worked. Keep the vehicle check distinct from a ground-height probe. [37 Venus Street crossover correction](https://github.com/Bangerz/3dModels/commit/3cfe9737573c4a4f0bf303ec5d91700916dff3e7)
+For a changed driving surface, walk it and take a player-controlled vehicle across both joins. Record the largest sampled height change with its sample spacing and whether reversing back worked. If walking passes but the vehicle stops, identify the first collider and find its visible object. At 37 Venus Street a stock car occupied the new driveway mouth. Clearing that parking spot allowed the ute to enter and reverse out. [Paving and grade](https://github.com/Bangerz/3dModels/commit/3cfe9737573c4a4f0bf303ec5d91700916dff3e7) · [Parking clearance](https://github.com/Bangerz/3dModels/commit/66fcd53fed97b725b3a749dba1b875991523e034)
 
 ## Integrate, compare and hand off
 
