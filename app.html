@@ -27631,7 +27631,16 @@ const handle = async (m, post) => {
       wall([a,1.525],[b,1.525],dental+.15,dental+2.38,glass);
       wall([a,1.519],[b,1.519],dental+2.08,dental+2.38,0x91aea5);
     }
-    quad(...rect(16.76,.10,3.46,1.44).map(([u,v])=>P(u,v,ground(u,v)+.028)),0xbeb9aa);
+    // Follow native terrain from each sheltered threshold into the public approach.
+    const apron = (u,v,l,w) => {
+      for(let i=0;i<Math.ceil(w);i++){
+        const step=w/Math.ceil(w), start=v+i*step;
+        quad(...rect(u,start,l,step).map(([x,z])=>P(x,z,ground(x,z)+.033)),
+          i%2===0 ? 0xbeb9aa : 0xb9b3a5);
+      }
+    };
+    apron(16.42,-2.45,4.08,4.0);
+    apron(.31,-1.35,7.95,2.64);
     wall([16.8,.27],[20.35,.27],dental+2.67,dental+2.91,greyGreen);
     quad(P(16.8,.27,dental+2.91),P(20.35,.27,dental+2.91),
       P(20.35,1.55,dental+3.02),P(16.8,1.55,dental+3.02),roofLight);
@@ -27640,8 +27649,6 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
       matrix:matrix.elements,roughness:.87,doubleSide:true}]);
   }
-
-
 
   function townModelGuests(T, m) {
     const W = BS.W, THREE = BS.B.THREE, TG = W.invTG, D = INV_TOWN, G0 = 2.2, jumps = [];
