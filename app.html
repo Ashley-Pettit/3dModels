@@ -15258,6 +15258,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.644019733, lon: 145.699327109, r: 0.16 }); // 24 Paperbark Place: seeded tree 42044 in the visible west eave.
     if (inv) clearLatLon.push({ lat: -38.644134589, lon: 145.699519478, r: 0.16 }); // 24 Paperbark Place: seeded tree 42102 inside the eastern wing.
     if (inv) clearLatLon.push({ lat: -38.63079327, lon: 145.70641033, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5225.
+    if (inv) clearLatLon.push({ lat: -38.62886323570, lon: 145.73093600698, r: 0.16 }); // 46 Williams Street main house only.
     if (inv) clearLatLon.push({ lat: -38.629250593, lon: 145.758258223, r: 0.16 }); // 2 Estuary View: retire the procedural shell on the north lawn, original slot 4743.
     if (inv) clearLatLon.push({ lat: -38.63080903, lon: 145.70624093, r: 0.16 }); // 15 Albatross Drive: superseded generated slot 5226.
     if (inv) clearLatLon.push({ lat: -38.63096443, lon: 145.70722, r: 0.16 }); // 11 Oceanic Drive: displaced house 1860.
@@ -16111,6 +16112,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invJazmineCourt4And8(T, m, BS.B.THREE);
         if (inv && m.addParts) invHobsonPlace4(T, m, BS.B.THREE);
         if (inv && m.addParts) invLindseyClose4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsStreet46(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt11(T, m, BS.B.THREE);
         if (inv && m.addParts) invRippleDrive41(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad22And24(T, m, BS.B.THREE);
@@ -43485,6 +43487,74 @@ const handle = async (m, post) => {
     const car = m.addParts([{ ...townCarPart(kind, colour), matrix }, { ...townCarGlass(kind), matrix }]), sig = townSignals(m, kind);  // (its glass: the second part, with it)
     return { setMatrix(i, e) { car.setMatrix(i, e); if (i === 0) { car.setMatrix(1, e); sig.at(e); } }, setSignal: s => sig.set(s),
       remove() { try { car.remove(); } finally { sig.remove(); } } };
+  }
+
+  // 46 Williams Street.
+  function invWilliamsStreet46(T, model, THREE) {
+    const origin = [81,-903], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      for(const tri of triangles) paint(tri.map(i=>point(ring[i],height(ring[i]))),tint);
+    };
+    // The front long side of the weatherboard house faces Williams Street.
+    const roof=[[76.81,-911.94],[88.10,-910.62],[86.18,-894.33],[74.89,-895.65]];
+    const at=(u,v)=>mix(mix(roof[0],roof[3],u),mix(roof[1],roof[2],u),v);
+    const box=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]].map(p=>at(...p));
+    const walls=box(.031,.966,.045,.951);
+    const floor=Math.max(...walls.map(ground))+.42;
+    const eave=floor+2.65, ridge=eave+.58;
+    const cladding=0xa8a8a0, joint=0x92958e, fascia=0xe4e0d3, glass=0x4b5555;
+    const quad=(a,b,y,h,tint)=>paint([point(a,y),point(b,y),point(b,h),point(a,h)],tint);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,a=walls[i],b=walls[j];
+      paint([point(a,ground(a)-.07),point(b,ground(b)-.07),point(b,eave),point(a,eave)],cladding);
+    }
+    const edge=(u,v,y)=>point(at(u,v),y);
+    const west=[edge(0,0,eave),edge(1,0,eave),edge(1,.49,ridge),edge(0,.49,ridge)];
+    const east=[edge(0,1,eave),edge(1,1,eave),edge(1,.49,ridge),edge(0,.49,ridge)];
+    paint(west,0xaeb4b2);
+    paint(east,0xa0aaa9);
+    for(const v of [0,1]) quad(at(0,v),at(1,v),eave-.128,eave,fascia);
+    for(const u of [0,1]){
+      for(const v of [0,1])
+        paint([edge(u,v,eave-.12),edge(u,.49,ridge-.12),edge(u,.49,ridge),edge(u,v,eave)],fascia);
+    }
+    for(const u of [.031,.966])
+      paint([edge(u,.045,eave),edge(u,.951,eave),edge(u,.49,ridge-.055)],cladding);
+    grid.polygon(walls);
+    const vertical=(lo,hi,across,bot,top,tint)=>quad(at(lo,across),at(hi,across),floor+bot,floor+top,tint);
+    for(let y=.12;y<2.47;y+=.151) vertical(.031,.966,.044,y,y+.014,joint);
+    for(const [l,r,bot,h] of [[.32,.545,.76,2.13],[.60,.733,.91,2.12],[.828,.917,.91,2.12]]){
+      vertical(l-.008,r+.008,.043,bot-.054,h+.046,fascia);
+      vertical(l,r,.042,bot,h,glass);
+      vertical((l+r)*.5-.005,(l+r)*.5+.005,.041,bot,h,fascia);
+    }
+    vertical(.126,.221,.043,.0,2.16,fascia);
+    vertical(.136,.211,.042,.035,2.10,0x8c674d);
+    vertical(.147,.200,.041,.83,1.97,glass);
+    for(const [left,right,front,back,height] of [
+      [.080,.283,-.095,.048,-.017],[.080,.283,-.117,-.084,-.152],[.080,.283,-.135,-.114,-.270]
+    ]){
+      const step=box(left,right,front,back);
+      const y=floor+height;
+      surface(step,()=>y,0x936d4d);
+      quad(step[0],step[1],y-.14,y,0x795b45);
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
   }
 
   // 15 Diane Place. The fitted home and private driveway sit clear of the western path.
