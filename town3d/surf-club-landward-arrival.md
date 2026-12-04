@@ -15,3 +15,5 @@ Human visual/current-condition acceptance and physical phone acceptance remain p
 The sequence API identifies contributor account 17513 and no display name. Camera heading 114.84 degrees; camera parameters are zero/unknown. Placement ties are the mapped clubhouse north/east corner and landward carpark edge/entry.
 
 Native pavement edges can switch discontinuously between the road deck and terrain. Ground triangles subdivide through depth 13 and check the actual Float32 centroid. Only unresolved millimetre-scale boundary slivers are omitted, exposing the existing native pavement/ground rather than bridging its height step. The profile records their count and maximum diameter. No native road floor or terrain is changed.
+
+The OSM parking polygon describes an area, not uniform asphalt. The original estimated hardstanding stops at the photographed bay/grass edge, retained against the native car row; the club-side/picnic grass is preserved. Eight bays are estimated at 2.7m spacing / 5.2m length. Bin and post positions have ±3m uncertainty, rather than surveyed coordinates. Native car positions are retained.

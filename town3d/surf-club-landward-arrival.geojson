@@ -101,6 +101,49 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "original estimated hardstanding; preserve grass south of bay edge",
+        "method": "Photographic proportions, mapped parking extent and retained native car-row tie; not an aerial trace",
+        "position_uncertainty_m": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7017752,
+              -38.6461352
+            ],
+            [
+              145.70177936755755,
+              -38.64617752870019
+            ],
+            [
+              145.70248845748426,
+              -38.64626651918737
+            ],
+            [
+              145.7025127,
+              -38.6461461
+            ],
+            [
+              145.7025181,
+              -38.6461
+            ],
+            [
+              145.7018959,
+              -38.6460262
+            ],
+            [
+              145.7017752,
+              -38.6461352
+            ]
+          ]
+        ]
+      }
     }
   ]
 }
