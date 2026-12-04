@@ -15333,6 +15333,10 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634736660, lon: 145.724137036, r: .16 }); // 3 Clerk Crescent: retire slot 385.
     if (inv) clearLatLon.push({ lat: -38.634792962, lon: 145.724226043, r: .16 }); // 3 Clerk Crescent: hide roof-interior seed 38440.
     if (inv) clearLatLon.push({ lat: -38.63110631, lon: 145.71089225, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34800.
+    if (inv) clearLatLon.push({ lat: -38.63250034457, lon: 145.73995440555, r: 0.16 }); // Superseded stock 1136 at 15–17 Cuttriss Street.
+    if (inv) clearLatLon.push({ lat: -38.63247557169, lon: 145.73981945976, r: 0.16 }); // Superseded stock 1137 at 15–17 Cuttriss Street.
+    if (inv) clearLatLon.push({ lat: -38.63265348599, lon: 145.74003192760, r: 0.16 }); // Superseded stock 1138 at 15–17 Cuttriss Street.
+    if (inv) clearLatLon.push({ lat: -38.63268951927, lon: 145.73983381569, r: 0.16 }); // Superseded stock 1139 at 15–17 Cuttriss Street.
     if (inv) clearLatLon.push({ lat: -38.629327164, lon: 145.729959803, r: 0.16 }); // 43 Williams Street: replace generated house 3208.
     if (inv) clearLatLon.push({ lat: -38.63104775, lon: 145.71098987, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34801.
     if (inv) clearLatLon.push({ lat: -38.643868843, lon: 145.698078142, r: 0.16 }); // 41 Paperbark Place: seeded trunk 41986 inside the enclosed walls.
@@ -16060,6 +16064,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttleDrive184(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invCuttrissStreet15To17(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayview57To61(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
@@ -39590,6 +39595,195 @@ const handle = async (m, post) => {
       "O6/86OYMOdhgzfZf+v/FLQ1AAUCgAqQgk2xko1y/g5dvPrpJKmCpAkkqpCDMO969ddwGGZ8bBy/durRpIRWoAZYF" +
       "06EU7736o9s7v9sjw4/88nBDft4cvHS6vFEDULKAFmQt9X8f/v9nh+bOh3/9/TufUwcv3ry4VmWIDhzQAL66BA==";
   }
+
+  // The adjoining 15 and 17 Cuttriss Street frontages.
+  function invCuttrissStreet15To17(T, model, THREE) {
+    const origin = [862,-489], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    // Join the aerial-aligned entrance to the rendered street edge. Supply the
+    // same grade to the terrain mesh and the existing walking/driving sampler.
+    function fittedDriveway(sections, streetLip, initialOffset, tint) {
+      if (!model.roadSurfaceAt) return;
+      const across = 4;
+      const approaches = Array.from({length: across + 1}, (_, column) => {
+        const u = column / across;
+        const last = mix(...sections[sections.length - 1], u);
+        const lip = mix(...streetLip, u);
+        let verge = 0, road = .125;
+        // On the curve the first road contact can precede the nominal sample.
+        while (road < 2.35 && model.roadSurfaceAt(...mix(last, lip, road)) == null) {
+          verge = road;
+          road += .125;
+        }
+        if (model.roadSurfaceAt(...last) != null || model.roadSurfaceAt(...mix(last, lip, road)) == null) return null;
+        for (let step = 0; step < 12; step++) {
+          const mid = (verge + road) / 2;
+          if (model.roadSurfaceAt(...mix(last, lip, mid)) == null) verge = mid;
+          else road = mid;
+        }
+        const lipDistance = Math.hypot(lip[0] - last[0], lip[1] - last[1]);
+        const end = mix(last, lip, road + .035 / lipDistance);
+        const asphalt = model.roadSurfaceAt(...end);
+        return asphalt == null ? null : {end, offset: asphalt - ground(end) - .008};
+      });
+      if (approaches.some(approach => !approach)) return;
+
+      const smooth = t => t * t * (3 - 2 * t), height = .027;
+      const rowCounts = sections.map((section, i) => {
+        const next = sections[i + 1] ?? [approaches[0].end, approaches[across].end];
+        return Math.max(2, Math.ceil(Math.max(...section.map((p,j) => Math.hypot(next[j][0]-p[0],next[j][1]-p[1]))) / .7));
+      });
+      const vertices = approaches.map(({end, offset}, column) => {
+        const u = column / across;
+        const stations = [...sections.map(section => mix(...section, u)), end];
+        const line = [point(stations[0], initialOffset(stations[0]))];
+        for (let i = 1; i < stations.length; i++) {
+          const start = stations[i - 1], finish = stations[i];
+          const count = rowCounts[i - 1];
+          const from = i === 1 ? initialOffset(start) : height;
+          const to = i === stations.length - 1 ? offset : height;
+          for (let j = 1; j <= count; j++) {
+            const t = j / count;
+            line.push(point(mix(start, finish, t), from + (to - from) * smooth(t)));
+          }
+        }
+        return line;
+      });
+      const positions = [];
+      for (let i = 0; i < across; i++) {
+        const a = vertices[i], b = vertices[i + 1];
+        for (let j = 0; j < a.length - 1; j++) {
+          positions.push(...a[j], ...b[j], ...a[j + 1], ...b[j], ...b[j + 1], ...a[j + 1]);
+        }
+      }
+      model.addParts([{positions:new Float32Array(positions),color:new THREE.Color(tint).toArray(),
+        matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+        roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
+    }
+    const homes=[
+      {id:15,x:872.924,z:-474.053,axis:[.12,.992],wall:0xbab9ae,rule:0xa49f92,roof:0xbfc6c8,trim:0xe0ded2,
+        rings:[[[0,.10],[-10.79,.10],[-10.79,8.45],[-5.33,8.45],[-5.33,14.02],[0,14.02]],
+          [[-10.92,2.97],[-15.82,2.97],[-15.82,8.48],[-10.92,8.48]],
+          [[-12.53,8.52],[-12.53,19.34],[-15.25,19.34],[-15.60,8.52]]],
+        bays:[[-9.93,-7.43,0,.63,2.03],[-6.76,-4.57,0,.68,2.12],[-3.92,-1.21,0,.74,2.02]],
+        door:[-7.26,-6.88,0], height:2.40},
+      {id:17,x:870.99,z:-494.10,axis:[.12,.992],wall:0xa56751,rule:0xb48670,roof:0xb2a797,trim:0xaaa39b,
+        rings:[[[.39,7.90],[-3.14,8.13],[-2.68,15.02],[-11.67,15.62],[-12.65,.86],[-.09,.08]]],
+        bays:[[-.39,-2.64,0,.40,1.99],[-4.09,-6.47,0,.57,1.99],[-7.05,-9.35,0,.57,1.99],
+          [-10.08,-11.88,0,.57,1.99]],door:[-3.84,-2.82,0],height:2.60},
+    ];
+    for(const {id,x,z,axis:[a,b],wall,rule,roof,trim,rings,bays,door,height} of homes){
+      const loc=([u,v])=>[x+a*u-b*v,z+b*u+a*v];
+      const at=(p,y)=>point(loc(p),y);
+      const floor=Math.max(ground(loc([-3,2])),ground(loc([-8,3])))+(id===17?.21:.18);
+      const line=(p,q,l,h,c)=>paint([at(p,l),at(q,l),at(q,h),at(p,h)],c);
+      const eave=floor+height;
+      const baseRoof=(p)=>eave+.10+(id===17?.037:.052)*Math.min(12,p[1]);
+      for(const [index,ring] of rings.entries()){
+        const skin=index===0?wall:0x9ca4a5;
+        const ringWorld=ring.map(loc);
+        const top=p=>baseRoof(p)-(index===0?0:.53);
+        for(let j=0;j<ring.length;j++){
+          const p=ring[j],q=ring[(j+1)%ring.length],a=ringWorld[j],b=ringWorld[(j+1)%ring.length];
+          paint([point(a,ground(a)-.08),point(b,ground(b)-.08),at(q,top(q)-.037),at(p,top(p)-.037)],skin);
+          const stretch=Math.hypot(p[0]-q[0],p[1]-q[1]);
+          if(stretch>2.0) paint([at(p,top(p)-.11),at(q,top(q)-.11),at(q,top(q)+.012),at(p,top(p)+.012)],trim);
+        }
+        surface(ringWorld,p=>top(ring[ringWorld.indexOf(p)]),index===0?roof:0xaab2b4);
+        grid.polygon(ringWorld);
+      }
+      // Keep the two house fronts different in silhouette and joinery.
+      const toEdge=(u,v)=>(id===17?-.061*u:.10)+v;
+      const pane=(l,r,d,lo,hi,c,v=.014)=>line([l,toEdge(l,d-v)],[r,toEdge(r,d-v)],floor+lo,floor+hi,c);
+      const facadeEnd=id===17?-12.43:-10.74;
+      const course=id===17?.102:.158;
+      for(let i=1;i*course<height-.14;i++){
+        const h=i*course;
+        pane(facadeEnd,-.14,0,h,h+(id===17?.008:.011),rule);
+        if(id===17) for(let u=facadeEnd+.30+(i%2)*.14;u<-.25;u+=.31)
+          pane(u,u+.008,0,h-.09,h,rule,.015);
+      }
+      for(const [l,r,d,lo,hi] of bays){
+        const u=Math.min(l,r),v=Math.max(l,r);
+        pane(u-.048,v+.048,d,lo-.049,hi+.048,trim,.025);
+        pane(u,v,d,lo,hi,0x49565a,.037);
+        const mid=(u+v)/2;
+        pane(mid-.018,mid+.018,d,lo,hi,trim,.044);
+      }
+      pane(door[0]-.042,door[1]+.043,door[2],.02,2.08,trim,.021);
+      pane(door[0],door[1],door[2],.04,2.05,id===15?0x687073:0x514b47,.035);
+    }
+
+    // The separate steel workshop at No. 17 is identifiable in the 2026
+    // gallery and the registered aerial. Its garage door faces the private yard.
+    const shed=[[847.44,-497.06],[855.04,-498.43],[856.58,-489.02],[849.10,-487.67]];
+    const shedFloor=ground([853.3,-493.4])+.075;
+    const shedHeight=2.69;
+    const sh=(p,y)=>point(p,shedFloor+y);
+    const edge=(a,b,lo,hi,tint)=>paint([sh(a,lo),sh(b,lo),sh(b,hi),sh(a,hi)],tint);
+    for(let i=0;i<shed.length;i++)edge(shed[i],shed[(i+1)%shed.length],-.09,shedHeight,0x9da29e);
+    const g1=mix(shed[0],shed[3],.50), g2=mix(shed[1],shed[2],.50);
+    paint([sh(shed[0],shedHeight),sh(shed[1],shedHeight),sh(g2,3.23),sh(g1,3.23)],0x929c9f);
+    paint([sh(g1,3.23),sh(g2,3.23),sh(shed[2],shedHeight),sh(shed[3],shedHeight)],0x9ca5aa);
+    paint([sh(shed[1],shedHeight),sh(g2,3.23),sh(shed[2],shedHeight)],0xa9aaa4);
+    const doorA=mix(shed[1],shed[2],.23), doorB=mix(shed[1],shed[2],.66);
+    edge([doorA[0]+.03,doorA[1]],[doorB[0]+.03,doorB[1]],.025,2.26,0x5c5d58);
+    grid.polygon(shed);
+
+    const fence=[[877.66,-509.49],[880.11,-496.18]];
+    const fenceRun=Math.hypot(fence[1][0]-fence[0][0],fence[1][1]-fence[0][1]);
+    const fenceSegments=Math.ceil(fenceRun/.16);
+    for(let i=0;i<fenceSegments;i++){
+      const a=mix(...fence,i/fenceSegments),b=mix(...fence,(i+.98)/fenceSegments);
+      const tone=[0x8a8272,0x837969,0x908572][i%3];
+      paint([point(a,ground(a)-.045),point(b,ground(b)-.045),
+        point(b,ground(b)+1.38),point(a,ground(a)+1.38)],tone);
+    }
+    grid.polygon([...fence,[fence[1][0]-.085,fence[1][1]],[fence[0][0]-.085,fence[0][1]]]);
+
+    // Distinct driveway entrances. The thin grass divider remains native.
+    fittedDriveway([[[872.0,-489.50],[872.35,-485.58]],
+      [[880.97,-491.50],[881.76,-488.41]],[[884.01,-492.03],[884.62,-488.99]]],
+      [[890.61,-493.14],[891.17,-490.17]],()=>.026,0xb1ab9d);
+    fittedDriveway([[[872.18,-496.62],[872.85,-493.18]],
+      [[879.99,-495.63],[880.76,-493.10]],[[883.58,-496.34],[884.02,-493.63]]],
+      [[890.24,-497.48],[890.59,-494.77]],()=>.026,0xa4a29a);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.92,doubleSide:true}]);
+  }
+
 
   function invCuttrissStreet71(T, model, THREE) {
     const roof = [[918.97,-1108.02],[928.89,-1100.17],[923.11,-1094.59],[915.17,-1102.26]];
