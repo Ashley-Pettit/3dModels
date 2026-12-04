@@ -15545,7 +15545,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634214177, lon: 145.704055954, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3776.
     if (inv) clearLatLon.push({ lat: -38.634261471, lon: 145.704208127, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3777.
     if (inv) clearLatLon.push({ lat: -38.634211925, lon: 145.703969818, r: .16 }); // 26 Albert Ruttle Drive: interior trunk 37941.
-    const policeForecourt = inv ? import(new URL("police-public-forecourt.mjs", new URL(cfg.assets, document.baseURI)))
+    const policeForecourt = inv ? import(new URL("police-public-forecourt.mjs?v=9a452ef3", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: police forecourt could not be loaded", error); return null; }) : null;
     const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
@@ -15560,7 +15560,7 @@ const handle = async (m, post) => {
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.630133409, lon: 145.706240927, r: .16 }); // False shell across the Pacific Way rear gardens.
-    Promise.all([townModelLoad(cfg), glade, policeForecourt]).then(([lib, gladeAsset, policeForecourtAsset]) => {
+    Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -15666,11 +15666,6 @@ const handle = async (m, post) => {
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
         if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
-        if (inv && policeForecourtAsset && m.addParts) try {
-          const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-          const layout = policeForecourtAsset.installPoliceForecourt(BS.B.THREE, grid);
-          layout.install(T.pair.cur); T.policeForecourt = layout; mine.push(...layout.jumps);
-        } catch (error) { console.warn("Inverloch: police forecourt could not be placed", error); }
         if (gladeAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
@@ -17452,6 +17447,38 @@ const handle = async (m, post) => {
           esc: () => { if (!ask.hidden) { closeAsk(); return true; } if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
           r: () => { T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
+        if (policeForecourt) void policeForecourt.then(asset => {
+          if (!asset) return;
+          const placeForecourt = () => {
+            if (T.dead || BS.town !== T || !T.on) return;
+            const pair = T.pair, model = pair.cur;
+            if (!model?.addParts) return;
+            // Keep the same model and collision state throughout placement. A staged world
+            // will replay an already fitted layout, or finish before a new one is fitted.
+            if (pair.pendingQuality || !asset.policeForecourtCanPlace(model, F.pos, T.walk ? null : F.home,
+              T.car?.where?.(), T.traffic?.cars || [], T.car?.owns || [], T.peers?.list?.() || [])) {
+              T.policeForecourtRetry = setTimeout(placeForecourt, 400);
+              return;
+            }
+            try {
+              const layout = asset.installPoliceForecourt(BS.B.THREE);
+              layout.install(model);
+              layout.registerCollision(T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+              T.policeForecourt = layout;
+              for (const { name, walk, target } of layout.jumps) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.setAttribute("role", "menuitem");
+                button.dataset.townGo = places.length;
+                button.textContent = name;
+                places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
+                list.append(button);
+              }
+              jump.hidden = false;
+            } catch (error) { console.warn("Inverloch: police forecourt could not be placed", error); }
+          };
+          placeForecourt();
+        });
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         F.heightAt = () => F.pos.y - ground(); $("bsHeight").hidden = false;  // the height shown top left
         // a model that names places (Logan's) keeps them out from under the buttons along the top and, on a phone, the sliders and sticks
@@ -53836,7 +53863,7 @@ const handle = async (m, post) => {
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
-    BS.town = null; T.dead = true; T.on = false; T.ungest?.(); T.unlay?.(); T.unflood?.();
+    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.policeForecourtRetry); T.ungest?.(); T.unlay?.(); T.unflood?.();
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;

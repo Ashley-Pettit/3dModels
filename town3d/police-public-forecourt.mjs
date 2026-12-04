@@ -4,10 +4,34 @@
 const X=-236.3358,Z=-656.9316,A=.1309,C=Math.cos(A),S=Math.sin(A);
 const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const world=(u,v)=>[X+C*u-S*v,Z+S*u+C*v];
-export function installPoliceForecourt(THREE,collision){
+const posts=[[5.1,4.5,.17],[8.8,4.2,.10],[10.2,4.2,.10]].map(([u,v,width])=>[...world(u,v),width]);
+const nearPost=(actor,x,z,radius)=>actor&&Math.hypot(actor.x-x,actor.z-z)<radius;
+const spansPost=(actor,x,z,clearance=.45)=>{
+ const heading=actor?.heading??actor?.h;
+ const length=(actor?.bus?5.55:2.22)+clearance, halfWidth=(actor?.bus?1.27:.98)+clearance;
+ if(!nearPost(actor,x,z,Math.hypot(length,halfWidth)))return false;
+ if(!Number.isFinite(heading))return true;
+ const dx=x-actor.x,dz=z-actor.z,c=Math.cos(heading),s=Math.sin(heading);
+ return Math.abs(dx*s+dz*c)<length&&Math.abs(dx*c-dz*s)<halfWidth;
+};
+export function policeForecourtCanPlace(model,player,home,vehicle,traffic,owned,peers){
+ return posts.every(([x,z,width])=>{
+  // Native parked bays can sit near a post. Use the parked collider and the post's
+  // half diagonal here; reserve extra clearance for vehicles that are moving.
+  const parkedClearance=width*Math.SQRT1_2+.015;
+  return !nearPost(player,x,z,.8)&&!nearPost(home,x,z,.8)&&
+   !spansPost(vehicle,x,z)&&!spansPost(model.nearestCar?.(x,z,2.8),x,z,parkedClearance)&&
+   !traffic.some(actor=>!actor.away&&spansPost(actor,x,z))&&
+   !owned.some(actor=>spansPost(actor,x,z))&&
+   !peers.some(actor=>nearPost(actor,x,z,actor.k==="walk"||actor.k==="none" ? .8 : 6.7));
+ });
+}
+export function installPoliceForecourt(THREE){
  const fitted=new WeakMap(),route=[world(-17,6.3),world(-5,6.3),world(6,6.3),world(14,6.3)];
  // The sign and two pole bases lie in the planting strip, outside the shared walk.
- for(const [u,v,w]of [[5.1,4.5,.17],[8.8,4.2,.10],[10.2,4.2,.10]])collision.worldBox(...world(u,v),-A,w,w);
+ const registerCollision=collision=>{
+  for(const [x,z,w]of posts)collision.worldBox(x,z,-A,w,w);
+ };
  function install(model){
   if(fitted.has(model))return;
   const pos=[],col=[],cache=new Map(),floor=(u,v)=>{const q=world(u,v);return Math.max(model.groundAt(...q),model.roadSurfaceAt?.(...q)??-Infinity);};
@@ -59,5 +83,5 @@ export function installPoliceForecourt(THREE,collision){
   model.addParts([{positions:new Float32Array(pos),colors:new Float32Array(col),color:[1,1,1],roughness:.94,matrix:I}]);
   fitted.set(model,{mouthV:mouth,signBase,triangles:pos.length/9,scope:'Public shared walk, apron, planting and identification only; all native buildings, trees and cars retained',estimated:'planting height, sign/pole dimensions and native-curb adaptation; contemporary appearance unconfirmed'});
  }
- return{install,profile:model=>fitted.get(model),route,jumps:[{name:'Police station \u00b7 public forecourt',target:world(0,5),walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.02}}]};
+ return{install,registerCollision,profile:model=>fitted.get(model),route,jumps:[{name:'Police station \u00b7 public forecourt',target:world(0,5),walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.02}}]};
 }
