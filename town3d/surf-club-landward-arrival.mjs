@@ -7,6 +7,7 @@ export function installArrival(THREE,collision){
  for(let i=0;i<12;i++)collision.worldBox(-2421+i*2.1,1028.8+i*.27,0,.18,.18);for(const [x,z]of [[-2422.4,1029.15],[-2421.6,1029.25]])collision.worldBox(x,z,0,.58,.66);
  function install(model){
  if(fitted.has(model))return;
+  let clippedNativeEdges=0,maximumClippedEdgeM=0;
   const positions=[],colors=[],cache=new Map(),floor=(u,v)=>{const p=world(u,v);return model.roadSurfaceAt?.(...p)??model.groundAt(...p);};
   const at=(u,h,v)=>{const[x,z]=world(u,v);return[x,h,z];};
   const on=(u,v,o=.012)=>at(u,floor(u,v)+o,v);
@@ -18,8 +19,9 @@ export function installArrival(THREE,collision){
   function groundTri(a,b,c,h,offset,depth=0){
    const mid=(p,q)=>{const x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;return[x,floorWorld(x,z)+offset,z];};
    const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a),x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3;
-   const error=Math.max(Math.abs(ab[1]-(a[1]+b[1])/2),Math.abs(bc[1]-(b[1]+c[1])/2),Math.abs(ca[1]-(c[1]+a[1])/2),Math.abs((a[1]+b[1]+c[1])/3-floorWorld(x,z)-offset));
-   if((error>.001||Math.max(Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]))>1.2)&&depth<8){groundTri(a,ab,ca,h,offset,depth+1);groundTri(ab,b,bc,h,offset,depth+1);groundTri(ca,bc,c,h,offset,depth+1);groundTri(ab,bc,ca,h,offset,depth+1);}else tri(a,b,c,h);
+   const qa=a.map(Math.fround),qb=b.map(Math.fround),qc=c.map(Math.fround),qx=(qa[0]+qb[0]+qc[0])/3,qz=(qa[2]+qb[2]+qc[2])/3;
+   const error=Math.max(Math.abs((qa[1]+qb[1]+qc[1])/3-floorWorld(qx,qz)-offset),Math.abs(ab[1]-(a[1]+b[1])/2),Math.abs(bc[1]-(b[1]+c[1])/2),Math.abs(ca[1]-(c[1]+a[1])/2),Math.abs((a[1]+b[1]+c[1])/3-floorWorld(x,z)-offset));
+   if((error>.001||Math.max(Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]))>1.2)&&depth<13){groundTri(a,ab,ca,h,offset,depth+1);groundTri(ab,b,bc,h,offset,depth+1);groundTri(ca,bc,c,h,offset,depth+1);groundTri(ab,bc,ca,h,offset,depth+1);}else if(error>.001){clippedNativeEdges++;maximumClippedEdgeM=Math.max(maximumClippedEdgeM,Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]));}else if(Math.abs((qb[0]-qa[0])*(qc[2]-qa[2])-(qb[2]-qa[2])*(qc[0]-qa[0]))>1e-10)tri(a,b,c,h);
   }
   const groundQuad=(a,b,c,d,h,o)=>{groundTri(a,b,c,h,o);groundTri(a,c,d,h,o);};
   const rect=(u0,v0,u1,v1,h,o=.012)=>{const nx=Math.ceil((u1-u0)/.65),nz=Math.ceil((v1-v0)/.65);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=u0+(u1-u0)*i/nx,b=u0+(u1-u0)*(i+1)/nx,c=v0+(v1-v0)*j/nz,d=v0+(v1-v0)*(j+1)/nz;groundQuad(on(a,c,o),on(a,d,o),on(b,d,o),on(b,c,o),h,o);}};
@@ -41,7 +43,7 @@ export function installArrival(THREE,collision){
   box(x,z,.58,.66,.91,0x285c45);box(x,z,.65,.73,.085,lid,.91);box(x-.23,z-.28,.10,.12,.19,0x292b28,.0);box(x+.23,z-.28,.10,.12,.19,0x292b28,.0);
  }
   model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.95,doubleSide:true,matrix:I}]);
-  fitted.set(model,{triangles:positions.length/9,scope:"Mapped landward public carpark, photographed south bay row, bollards and two bins. Clubhouse, shore walls, beach access, water, trees and native cars retained.",estimates:"2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions \u00b12m and sizes estimated. Current furniture not field verified."});
+  fitted.set(model,{triangles:positions.length/9,clippedNativeEdges,maximumClippedEdgeM,scope:"Mapped landward public carpark, photographed south bay row, bollards and two bins. Clubhouse, shore walls, beach access, water, trees and native cars retained.",estimates:"2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions \u00b12m and sizes estimated. Current furniture not field verified."});
  }
  const route=[[-2450, 1015], [-2440, 1017], [-2428, 1019], [-2418, 1021], [-2403, 1024]];
  return {install,profile:m=>fitted.get(m),route,jumps:[{name:"Surf club \u00b7 landward arrival",target:route[2],walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.03}}]};
