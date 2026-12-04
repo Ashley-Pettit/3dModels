@@ -36,4 +36,6 @@ For a performance comparison use the same drive, preset, frame target and viewpo
 
 ## Note for AI tools: sensitive data
 
-This repository is public and MIT licensed. If a change would add sensitive data (for example non-public council data, detailed water, sewer or other critical infrastructure locations, or personal information), don't commit it. Stop and tell Ash first: the repository needs to be made private and the MIT licence removed before that data goes in.
+This repository is public and MIT licensed. If a change would add sensitive data (for example non-public council data, water, sewer or other critical infrastructure details that aren't publicly available, or personal information), don't commit it. Stop and tell Ash first: the repository needs to be made private and the MIT licence removed before that data goes in.
+
+Publicly available information is fine to use. For example, water, sewer or flood data that a council or government already publishes as open data can go in as normal, as long as its licence allows it and the source is credited.
