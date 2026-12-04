@@ -16214,6 +16214,7 @@ const handle = async (m, post) => {
           else bsTip(!walk && T.car && document.body.classList.contains("bsgmap") ? "Click a car to get in it. ? hides the buttons" : "? hides the buttons");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
+        if (inv && m.addParts) invMeanderriDrive11North(T, m, BS.B.THREE);
         if (inv && m.addParts) invOceanViewCourt8(T, m, BS.B.THREE);
         // Fly: up and back from where you're standing, so the same spot stays in view. Walk: down to the ground you're looking at.
         if (inv && m.addParts) invCuttrissSuperiorVillas(T, m, BS.B.THREE);
@@ -46199,6 +46200,91 @@ const handle = async (m, post) => {
   }
 
   // 3 Dalmont Bay Court. One roof and enclosed principal shell follow the dated eaves.
+  // 11 Meanderri Drive, northern frontage only.
+  function invMeanderriDrive11North(T, model, THREE) {
+    const origin = [1091,-670], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const roof=[[1082.20,-672.1],[1097.17,-678.13],[1099.18,-672.77],[1084.18,-666.65]];
+    const at=(u,v)=>mix(mix(roof[0],roof[1],u),mix(roof[3],roof[2],u),v);
+    const rect=(l,r,f,b)=>[at(l,f),at(r,f),at(r,b),at(l,b)];
+    const shell=rect(.025,.967,.248,.964);
+    const floor=Math.max(...shell.map(ground))+.13, eave=floor+2.65, ridge=eave+.66;
+    const brick=0xb38d60, joint=0xa17b54, trim=0x718879, glass=0x52645f;
+    const h=y=>()=>y;
+    const wall=(a,b,lo,hi,tint)=>paint([point(a,lo(a)),point(b,lo(b)),point(b,hi(b)),point(a,hi(a))],tint);
+    function rim(outline,lo,hi,tint){
+      for(let i=0;i<outline.length;i++) wall(outline[i],outline[(i+1)%outline.length],lo,hi,tint);
+    }
+    rim(shell,p=>ground(p)-.085,h(eave),brick);
+    grid.polygon(shell);
+    const apex=[at(0,.48),at(1,.48)];
+    paint([point(roof[0],eave),point(roof[1],eave),point(apex[1],ridge),point(apex[0],ridge)],0xb6beac);
+    paint([point(apex[0],ridge),point(apex[1],ridge),point(roof[2],eave),point(roof[3],eave)],0xa9b39e);
+    rim(roof,h(eave-.115),h(eave),trim);
+    for(const u of [0,1])
+      paint([point(at(u,0),eave),point(at(u,.48),ridge),point(at(u,1),eave)],brick);
+    const patio=rect(.025,.945,.052,.25);
+    surface(patio,h(floor+.014),0xb5a796);
+    rim(patio,h(floor-.075),h(floor+.014),0xc4a384);
+    const atFace=(u,v,y)=>point(at(u,v),floor+y);
+    const panel=(l,r,v,lo,hi,tint)=>paint([
+      atFace(l,v,lo),atFace(r,v,lo),atFace(r,v,hi),atFace(l,v,hi)
+    ],tint);
+    for(let y=.15;y<2.54;y+=.15) panel(.027,.964,.245,y,y+.012,joint);
+    for(const [l,r,lo,hi] of [[.10,.273,.46,2.19],[.32,.467,.45,2.20],[.51,.655,.09,2.16],[.73,.915,.45,2.22]]){
+      panel(l-.012,r+.012,.238,lo-.043,hi+.044,trim);
+      panel(l,r,.232,lo,hi,glass);
+      for(const u of [l+(r-l)*.33,l+(r-l)*.67])
+        panel(u,u+.004,.228,lo,hi,0x827e69);
+    }
+    for(const u of [.048,.305,.502,.713,.936]){
+      const post=rect(u-.006,u+.006,.067,.093);
+      rim(post,h(floor),h(eave-.08),trim);
+    }
+    const solarY=v=>eave+.66*v/.48+.022;
+    for(let i=0;i<10;i++){
+      const u=.20+i*.0605, north=.29,south=.412;
+      paint([point(at(u,north),solarY(north)),point(at(u+.057,north),solarY(north)),
+        point(at(u+.057,south),solarY(south)),point(at(u,south),solarY(south))],i%3?0x466478:0x3e586d);
+    }
+    const lead=[[1089.08,-673.17],[1091.0,-673.94],[1089.98,-675.93],[1088.24,-675.2]];
+    surface(lead,p=>ground(p)+.022,0xbdb3a0,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // 69 and 71 Ullathornes Road each retain their open court and driveway.
   function invUllathornesRoad69And71(T, model, THREE) {
     const layouts = [
