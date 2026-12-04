@@ -15721,6 +15721,12 @@ const handle = async (m, post) => {
     const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
+      // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
+      if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
+      if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
+      if (inv) clearLatLon.push({ lat: -38.64011913052, lon: 145.70968348034, r: .16 }); // Packed houses row 170.
+      if (inv) clearLatLon.push({ lat: -38.64014165131, lon: 145.70953992098, r: .16 }); // Packed houses row 171.
+      if (inv) clearLatLon.push({ lat: -38.63996148493, lon: 145.70968348034, r: .16 }); // Packed houses row 172.
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
     if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
     if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
@@ -15783,12 +15789,6 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
-      // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
-      if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
-      if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
-      if (inv) clearLatLon.push({ lat: -38.64011913052, lon: 145.70968348034, r: .16 }); // Packed houses row 170.
-      if (inv) clearLatLon.push({ lat: -38.64014165131, lon: 145.70953992098, r: .16 }); // Packed houses row 171.
-      if (inv) clearLatLon.push({ lat: -38.63996148493, lon: 145.70968348034, r: .16 }); // Packed houses row 172.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
