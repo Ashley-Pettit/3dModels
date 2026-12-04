@@ -14983,6 +14983,8 @@ const handle = async (m, post) => {
     // Retire the seeded trunk within the confirmed 10 The Mews roof.
     if (inv) clearLatLon.push({ lat: -38.631682840, lon: 145.761499793, r: 0.16 }); // 37 Townsend Bluff Road east: houses slot 4540.
     if (inv) clearLatLon.push({ lat: -38.631754906, lon: 145.761479695, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35637.
+    if (inv) clearLatLon.push({ lat: -38.63088335127, lon: 145.74305815877, r: 0.16 }); // 24 Youll Grove: synthetic trunk 34747 inside the principal roof.
+    if (inv) clearLatLon.push({ lat: -38.63080002432, lon: 145.74291172822, r: 0.16 }); // 24 Youll Grove: synthetic trunk 34609 inside the paved garage approach.
     if (inv) clearLatLon.push({ lat: -38.631856250, lon: 145.761525634, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35638.
     if (inv) clearLatLon.push({ lat: -38.63443038, lon: 145.71003664, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.631968854, lon: 145.742702132, r: 0.16 }); // 4 Lindsey Close: replace the shifted main shell.
@@ -15954,6 +15956,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invMiriamCourt2(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView2WestLawns(T, m, BS.B.THREE);
         if (inv && m.addParts) invNesciCourt2BMain(T, m, BS.B.THREE);
+        if (inv && m.addParts) invYoullGrove24(T, m, BS.B.THREE);
         if (inv && m.addParts) invEstuaryView1(T, m, BS.B.THREE);
         if (inv && m.addParts) invTowerStreet22(T, m, BS.B.THREE);
         if (inv && m.addParts) invRippleDrive68West(T, m, BS.B.THREE);
@@ -40043,6 +40046,91 @@ const handle = async (m, post) => {
       "7tagIqoRDTPLX+hS/l0pQBuKo6QJ2FJL6KPDq0Z19rxDrYlwoqa6Gu9n+Md0iQtDiADW+tZAxgT14RROot2L/cX2" +
       "gEbNsF0ZURclJc+YUBL/flXmoqiUo/UL/cUWhalhmhIUVACmDP8hgIEEmMJM71HrIuaeHRnar0A1AMxzUsLmkAmj" +
       "m7PPjhjtJUZjZlKoAju7xTsCM96h+H7XLc6zJg==";
+  }
+
+  // 24 Youll Grove. Surveyed roof envelope and street-facing garage.
+  function invYoullGrove24(T, model, THREE) {
+    const roof = [[1145.881, -661.645], [1153.29, -669.301], [1138.395, -683.598], [1135.687, -680.798], [1129.736, -686.509], [1125.037, -681.653]];
+    const origin = [1139,-676], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const centre = roof.reduce(([x,z],p)=>[x+p[0]/roof.length,z+p[1]/roof.length],[0,0]);
+    const walls = roof.map(p=>mix(p,centre,.032));
+    const floor = Math.max(...walls.map(ground))+.065;
+    const eave = floor+2.96;
+    const [a,b] = [walls[4],walls[5]];
+    const width = Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const at = (u,out) => {
+      const p=mix(a,b,u);
+      return [p[0]-(b[1]-a[1])*out/width,p[1]+(b[0]-a[0])*out/width];
+    };
+    const panel = (u,v,low,high,out,tint) => {
+      const p=at(u,out),q=at(v,out);
+      paint([point(p,floor+low),point(q,floor+low),point(q,floor+high),point(p,floor+high)],tint);
+    };
+    for (let i=0;i<roof.length;i++) {
+      const j=(i+1)%roof.length, p=walls[i],q=walls[j],r=roof[i],s=roof[j];
+      paint([point(p,ground(p)-.1),point(q,ground(q)-.1),point(q,eave),point(p,eave)],0xb29364);
+      paint([point(r,eave-.145),point(s,eave-.145),point(s,eave),point(r,eave)],0xb6baa1);
+    }
+    grid.polygon(walls);
+    const between = [roof[0][0]+roof[2][0]-roof[1][0],roof[0][1]+roof[2][1]-roof[1][1]];
+    function hip(ring,height,colour) {
+      const x=mix(ring[0],ring[1],.5),y=mix(ring[2],ring[3],.5);
+      const peakA=mix(x,y,.28),peakB=mix(x,y,.72);
+      for (const [i,j,ridge] of [[0,1,[peakA]],[1,2,[peakB,peakA]],[2,3,[peakB]],[3,0,[peakA,peakB]]]) {
+        paint([point(ring[i],eave),point(ring[j],eave),...ridge.map(p=>point(p,eave+height))],colour);
+      }
+    }
+    hip([roof[0],roof[1],roof[2],between],1.44,0x6d948b);
+    hip([between,roof[3],roof[4],roof[5]],1.01,0x759b90);
+    const threshold = Math.max(ground(at(.10,.035)), ground(at(.90,.035))) + .065 - floor;
+    panel(.072,.928,threshold-.035,2.44,.021,0x958875);
+    panel(.091,.909,threshold,2.325,.033,0xc7c0ab);
+    for (let y=threshold+.075;y<2.32;y+=.095) panel(.096,.904,y,y+.014,.042,0xa9a394);
+    const u=walls[2],v=walls[3], re=walls[4];
+    const alcove=mix(v,re,.43), accent=mix(u,v,.32);
+    const step=[mix(v,u,.17),alcove,[alcove[0]+.43,alcove[1]-.46],[accent[0]+.24,accent[1]-.38]];
+    surface(step,p=>ground(p)+.049,0x655b4d);
+    const door1=mix(u,v,.29),door2=mix(u,v,.62);
+    paint([point(door1,floor+.16),point(door2,floor+.16),point(door2,floor+2.37),point(door1,floor+2.37)],0x82775c);
+    const moved=p=>[p[0]-.024,p[1]-.024];
+    paint([point(moved(door1),floor+.23),point(moved(door2),floor+.23),
+      point(moved(door2),floor+2.28),point(moved(door1),floor+2.28)],0x3f4948);
+    surface([at(.002,.03),at(.998,.03),at(.91,5.55),at(.12,5.55)],p=>ground(p)+.032,0x716d61,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
   }
 
   function invEstuaryView1(T, model, THREE) {
