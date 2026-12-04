@@ -16097,6 +16097,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invClubAvenue2(T, m, BS.B.THREE);
         if (inv && m.addParts) invDalmontBayCourt7(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBayviewAvenue43(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
@@ -39657,6 +39658,107 @@ const handle = async (m, post) => {
     }
     model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
       matrix:new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness:.88, doubleSide:true }]);
+  }
+
+  // 43 Bayview Avenue, from mapped roof and dated street-facing reference.
+  function invBayviewAvenue43(T, model, THREE) {
+    const roof = [[141.687, -621.813], [151.983, -619.919], [154.087, -631.255], [143.65, -633.177]];
+    const drive = [[[154.094, -612.797], [154.794, -618.146], [141.217, -619.302], [140.258, -611.973], [140.258, -611.973], [139.119, -603.258], [142.358, -603.028], [144.062, -611.13], [152.304, -609.846], [150.941, -601.749], [154.094, -601.283], [155.086, -610.645], [152.75, -610.443]]];
+    const origin = [150, -627], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const [start,end] = [1, 0];
+    const centre = mix(mix(roof[0],roof[2],.5),mix(roof[1],roof[3],.5),.5);
+    const walls = roof.map(p=>mix(p,centre,.06));
+    const floor = Math.max(...walls.map(ground))+.065;
+    const [a,b] = [walls[start],walls[end]];
+    const length = Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const at = (u,out) => {
+      const p = mix(a,b,u);
+      return [p[0]+(b[1]-a[1])*out/length,p[1]-(b[0]-a[0])*out/length];
+    };
+    const panel = (u,v,bottom,top,out,tint) => {
+      const p=at(u,out),q=at(v,out);
+      paint([point(p,floor+bottom),point(q,floor+bottom),point(q,floor+top),point(p,floor+top)],tint);
+    };
+    const opening = (u,v,bottom,top,trim) => {
+      panel(u-.009,v+.009,bottom-.055,top+.055,.021,trim);
+      panel(u,v,bottom,top,.033,0x495760);
+      const mid=(u+v)/2;
+      panel(mid-.003,mid+.003,bottom,top,.052,trim);
+      panel(u,v,bottom+(top-bottom)*.34,bottom+(top-bottom)*.34+.023,.053,trim);
+    };
+    const prism = (ring,low,high,tint) => {
+      for (let i=0;i<ring.length;i++) {
+        const p=ring[i],q=ring[(i+1)%ring.length];
+        paint([point(p,low(p)),point(q,low(q)),point(q,high(q)),point(p,high(p))],tint);
+      }
+      surface(ring,high,tint);
+    };
+    grid.polygon(walls);
+    const eave = floor+5.52;
+    prism(walls,p=>ground(p)-.1,()=>eave,0x895642);
+    const ridgeA=mix(mix(roof[0],roof[3],.5),centre,.79);
+    const ridgeB=mix(mix(roof[1],roof[2],.5),centre,.79);
+    const peak=eave+1.37;
+    for (const [i,j,top] of [[0,1,[ridgeB,ridgeA]],[1,2,[ridgeB]],[2,3,[ridgeA,ridgeB]],[3,0,[ridgeA]]]) {
+      paint([point(roof[i],eave),point(roof[j],eave),...top.map(p=>point(p,peak))],0xa9afa8);
+      paint([point(roof[i],eave-.16),point(roof[j],eave-.16),point(roof[j],eave),point(roof[i],eave)],0x78806c);
+    }
+    for (let y=.24;y<5.37;y+=.192) panel(.016,.983,y,y+.014,.008,0xa28370);
+    for (const [lo,hi,low,high] of [[.10,.32,3.39,4.99],[.40,.59,3.43,4.99],[.69,.89,3.40,4.98],[.13,.35,.95,2.12]]) {
+      if (lo!==.40) {
+        const bay=[at(lo-.018,0),at(hi+.018,0),at(hi-.025,.28),at(lo+.025,.28)];
+        prism(bay,()=>floor+low-.085,()=>floor+high+.08,0x9a9b8b);
+        panel(lo+.027,hi-.027,low,high,.291,0x546367);
+        panel((lo+hi)/2-.003,(lo+hi)/2+.003,low,high,.299,0xcfcbb9);
+      } else opening(lo,hi,low,high,0xd3cdbd);
+    }
+    panel(.699,.965,.13,2.21,.035,0x4f5a46);
+    for (let y=.28;y<2.11;y+=.16) panel(.704,.960,y,y+.021,.047,0x626d56);
+    opening(.45,.55,.13,2.18,0xc7c1ab);
+    const balcony=[at(.085,0),at(.915,0),at(.915,1.34),at(.085,1.34)];
+    prism(balcony,()=>floor+2.79,()=>floor+3.02,0x747e68);
+    for (const u of [.087,.49,.90]) {
+      const pier=[at(u,1.28),at(u+.012,1.28),at(u+.012,1.37),at(u,1.37)];
+      prism(pier,p=>ground(p)-.03,()=>floor+3.99,0x76816b);
+    }
+    for (let u=.10;u<.912;u+=.029) panel(u,u+.006,3.03,3.93,1.35,0xddd8c9);
+    panel(.083,.921,3.91,3.982,1.365,0xd1cebc);
+    for (const lane of drive) surface(lane,p=>ground(p)+.033,0xa16d53,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
   }
 
   // 29–31 Bayview Avenue. A retired fallback crossed the two separate title roofs.
