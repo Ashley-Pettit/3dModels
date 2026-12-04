@@ -1,0 +1,42 @@
+{
+  "type": "FeatureCollection",
+  "name": "Police public forecourt approximate extent",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "source": "vicroads / Mapillary 363235105125139; 2014-01-10; CC BY-SA 4.0",
+        "placement": "Vantor aerial 2022-03-26; reference only; nominal 5 m absolute accuracy",
+        "role": "Approximate public forecourt envelope, not surveyed parcel or legal access boundary",
+        "native_model": "v55 d6c06eea; all existing structures retained"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72706835009927,
+              -38.63106606167957
+            ],
+            [
+              145.7274554909015,
+              -38.631106039706964
+            ],
+            [
+              145.72743255522315,
+              -38.63124268785344
+            ],
+            [
+              145.72704541442096,
+              -38.63120270982604
+            ],
+            [
+              145.72706835009927,
+              -38.63106606167957
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
