@@ -28,6 +28,14 @@ Use a small source sample to decide whether to extend the method. Specify the na
 - Use licensed archive and heritage images to check age, identity, shape and historical features. State when a photograph is historical or its capture date is unknown. Use approved drawings as design evidence and confirm the built condition before using them as measured geometry. Verify current tenants and signs separately from archive images.
 - Compare the reference with the real Explore view before editing. Keep surveyed dimensions and visual proportions distinct. Adjust the smallest visible, supported feature. For landmark scans, use a mesh as modelling reference or simplify it for Explore. Keep authoring photos and scans outside the game payload, then credit any source used to derive an asset.
 
+## Connect a driveway to the street
+
+When a frontage includes a vehicle entrance, follow it from the actual road surface, across the public verge, to the private apron. Use a dated view to identify which street serves the entrance, its width and any separate footpath, open drain, gravel yard or shared access. At a corner, check both street bearings. The title line locates the change in ownership. A gap between the modeled apron and that street’s nominal pavement edge is a reason to inspect the rendered scene.
+
+Take a low oblique view that shows both ends of the crossing. Move the camera if a parked vehicle hides either join. Check which mesh actually supplies the visible and driven surface at the road lip and apron, and sample adjacent verge points to catch spill onto a neighbor. Where the evidence supports a missing connection, fit it to the existing surfaces and preserve the road crown, footpath, drainage and access beside it. A gravel forecourt may already supply the connection.
+
+For a changed driving surface, walk it and take a player-controlled vehicle across both joins. Record the largest sampled height change with its sample spacing, the location of any collision, and whether reversing back worked. Keep the vehicle check distinct from a ground-height probe. [37 Venus Street crossover correction](https://github.com/Bangerz/3dModels/commit/3cfe9737573c4a4f0bf303ec5d91700916dff3e7)
+
 ## Integrate, compare and hand off
 
 Find the owner of the visible wall, roof, ground and collider in the current checkout. Norman Road uses the canonical Inverloch renderer on `claude/inverloch-combined` for native geometry. The detailed number 13 model has its own path. The town-centre clock and its plaza are authored in the Explore host `app.html`. Inspect the implementation before moving an object or rebuilding the embed. Follow the repository workflow for source and delivery PRs.
