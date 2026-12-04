@@ -44297,7 +44297,30 @@ const handle = async (m, post) => {
     // A walking player can hear weather after the first town interaction, even before starting a vehicle.
     const gestures = inverloch ? new AbortController() : null;
     if (gestures) {
-      const unlock = () => { if (vol > 0 && ctx()?.state === "running") gestures.abort(); };
+      const startAudio = () => { if (vol > 0 && !gestures.signal.aborted && ctx()?.state === "running") gestures.abort(); };
+      const stickHeld = () => BS.fly?.joys?.some(joy => joy.held());
+      let pendingUnlock = false;
+      let releasedFrame = false;
+      const afterSticks = () => {
+        if (gestures.signal.aborted || document.hidden) { pendingUnlock = false; return; }
+        if (stickHeld()) releasedFrame = false;
+        else if (releasedFrame) { pendingUnlock = false; startAudio(); return; }
+        else releasedFrame = true;
+        requestAnimationFrame(afterSticks);
+      };
+      const unlock = event => {
+        if (vol <= 0) return;
+        if (event.target?.closest?.("#bsFly .bs-joy") || stickHeld()) {
+          // Let the touch handlers and a simulation frame consume release before opening audio.
+          if (!pendingUnlock) {
+            pendingUnlock = true;
+            releasedFrame = false;
+            requestAnimationFrame(afterSticks);
+          }
+          return;
+        }
+        startAudio();
+      };
       for (const type of ["pointerup", "keydown"]) document.addEventListener(type, unlock, { passive: true, signal: gestures.signal });
     }
     const noise = () => { const s = ac.createBufferSource(); s.buffer = hiss; s.loop = true; return s; };
