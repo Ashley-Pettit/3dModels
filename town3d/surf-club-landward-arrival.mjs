@@ -45,6 +45,6 @@ export function installArrival(THREE,collision){
   model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.95,doubleSide:true,matrix:I}]);
   fitted.set(model,{triangles:positions.length/9,clippedNativeEdges,maximumClippedEdgeM,scope:"Mapped landward public carpark, photographed south bay row, bollards and two bins. Clubhouse, shore walls, beach access, water, trees and native cars retained.",estimates:"2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions \u00b12m and sizes estimated. Current furniture not field verified."});
  }
- const route=[[-2450, 1015], [-2440, 1017], [-2428, 1019], [-2418, 1021], [-2403, 1024]];
+ const route=[[-2450, 1014], [-2438, 1013.5], [-2426, 1014.5], [-2414, 1016], [-2403, 1017.5]];
  return {install,profile:m=>fitted.get(m),route,jumps:[{name:"Surf club \u00b7 landward arrival",target:route[2],walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.03}}]};
 }
