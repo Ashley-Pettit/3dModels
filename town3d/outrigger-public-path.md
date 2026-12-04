@@ -13,3 +13,5 @@ The existing renderer/terrain/road and player-floor APIs are retained. Surfaces 
 Human visual/current-condition acceptance and physical phone acceptance remain pending. This is a partial component draft, not whole-site completion. No merge or deployment is authorized in this batch.
 
 Sequence contributor account 111. Placement ties are the mapped side-path junction and north/south street mouths. Exactly three generated seeds are replaced: 41017 (-2088.75, 380; 10.0m conifer), 41056 (-2086.75, 389.75; 9.6m conifer), and overlapping 43167 (-2088.25, 380; 11.7m eucalypt). The new 5–5.4m broadleaf crowns are estimates informed by the photographed young trees. Private hedge/mulch and all other trees remain.
+
+Native pavement edges can switch discontinuously between the road deck and terrain. Ground triangles subdivide through depth 13 and check the actual Float32 centroid. Only unresolved millimetre-scale boundary slivers are omitted, exposing the existing native pavement/ground rather than bridging its height step. The profile records their count and maximum diameter. No native road floor or terrain is changed.

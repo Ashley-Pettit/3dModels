@@ -7,6 +7,7 @@ export function installArrival(THREE,collision){
  for(const [x,z]of [[-2093.1,356.7],[-2100,399.5],[-2097.2,399.2],[-2094.4,398.9]])collision.worldBox(x,z,0,.15,.15);for(const [x,z]of [[-2088.75,380],[-2086.75,389.75]])collision.worldBox(x,z,0,.2,.2);
  function install(model){
  if(fitted.has(model))return;
+  let clippedNativeEdges=0,maximumClippedEdgeM=0;
   const positions=[],colors=[],cache=new Map(),floor=(u,v)=>{const p=world(u,v);return model.roadSurfaceAt?.(...p)??model.groundAt(...p);};
   const at=(u,h,v)=>{const[x,z]=world(u,v);return[x,h,z];};
   const on=(u,v,o=.012)=>at(u,floor(u,v)+o,v);
@@ -18,8 +19,9 @@ export function installArrival(THREE,collision){
   function groundTri(a,b,c,h,offset,depth=0){
    const mid=(p,q)=>{const x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;return[x,floorWorld(x,z)+offset,z];};
    const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a),x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3;
-   const error=Math.max(Math.abs(ab[1]-(a[1]+b[1])/2),Math.abs(bc[1]-(b[1]+c[1])/2),Math.abs(ca[1]-(c[1]+a[1])/2),Math.abs((a[1]+b[1]+c[1])/3-floorWorld(x,z)-offset));
-   if((error>.001||Math.max(Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]))>1.2)&&depth<8){groundTri(a,ab,ca,h,offset,depth+1);groundTri(ab,b,bc,h,offset,depth+1);groundTri(ca,bc,c,h,offset,depth+1);groundTri(ab,bc,ca,h,offset,depth+1);}else tri(a,b,c,h);
+   const qa=a.map(Math.fround),qb=b.map(Math.fround),qc=c.map(Math.fround),qx=(qa[0]+qb[0]+qc[0])/3,qz=(qa[2]+qb[2]+qc[2])/3;
+   const error=Math.max(Math.abs((qa[1]+qb[1]+qc[1])/3-floorWorld(qx,qz)-offset),Math.abs(ab[1]-(a[1]+b[1])/2),Math.abs(bc[1]-(b[1]+c[1])/2),Math.abs(ca[1]-(c[1]+a[1])/2),Math.abs((a[1]+b[1]+c[1])/3-floorWorld(x,z)-offset));
+   if((error>.001||Math.max(Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]))>1.2)&&depth<13){groundTri(a,ab,ca,h,offset,depth+1);groundTri(ab,b,bc,h,offset,depth+1);groundTri(ca,bc,c,h,offset,depth+1);groundTri(ab,bc,ca,h,offset,depth+1);}else if(error>.001){clippedNativeEdges++;maximumClippedEdgeM=Math.max(maximumClippedEdgeM,Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]));}else if(Math.abs((qb[0]-qa[0])*(qc[2]-qa[2])-(qb[2]-qa[2])*(qc[0]-qa[0]))>1e-10)tri(a,b,c,h);
   }
   const groundQuad=(a,b,c,d,h,o)=>{groundTri(a,b,c,h,o);groundTri(a,c,d,h,o);};
   const rect=(u0,v0,u1,v1,h,o=.012)=>{const nx=Math.ceil((u1-u0)/.65),nz=Math.ceil((v1-v0)/.65);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=u0+(u1-u0)*i/nx,b=u0+(u1-u0)*(i+1)/nx,c=v0+(v1-v0)*j/nz,d=v0+(v1-v0)*(j+1)/nz;groundQuad(on(a,c,o),on(a,d,o),on(b,d,o),on(b,c,o),h,o);}};
@@ -40,7 +42,7 @@ export function installArrival(THREE,collision){
  for(const [x,z]of [[-2093.1,356.7],[-2100,399.5],[-2097.2,399.2],[-2094.4,398.9]])pole(x,z,.9,.075,0x7c7b68);
  tree(-2088.75,380,5.4);tree(-2086.75,389.75,5.0);
   model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.95,doubleSide:true,matrix:I}]);
-  fitted.set(model,{triangles:positions.length/9,scope:"Existing public 1.8m path approach and reserve-side branches, photographed side posts, two small broadleaf trees in public reserve. Playground, private hedges/frontages and native path/collision retained.",estimates:"September 2020 ground views; mapped route and May 2025 aerial corroboration. Post locations \u00b12m, tree species/crowns and 5\u20135.4m heights estimated. No 2024 equipment reconstruction."});
+  fitted.set(model,{triangles:positions.length/9,clippedNativeEdges,maximumClippedEdgeM,scope:"Existing public 1.8m path approach and reserve-side branches, photographed side posts, two small broadleaf trees in public reserve. Playground, private hedges/frontages and native path/collision retained.",estimates:"September 2020 ground views; mapped route and May 2025 aerial corroboration. Post locations \u00b12m, tree species/crowns and 5\u20135.4m heights estimated. No 2024 equipment reconstruction."});
  }
  const route=[[-2110.6, 406.1], [-2103, 400.1], [-2101.3, 398.8], [-2095.9, 384.2], [-2092.2, 363.9], [-2089.9, 347.1]];
  return {install,profile:m=>fitted.get(m),route,jumps:[{name:"Outrigger Reserve \u00b7 public approach",target:route[2],walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.03}}]};
