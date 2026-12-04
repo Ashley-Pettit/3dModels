@@ -15671,6 +15671,14 @@ const handle = async (m, post) => {
           try { T.gladeBtn = invGladeMarketButton(T, m); } catch (e) { T.gladeBtn = null; console.warn("Inverloch: the Glade's market day button couldn't be put up", e); }
           mine.push(...layout.jumps);
         } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
+        if (inv && m.addParts) {
+          import(new URL("western-venus-stop-pair.mjs", new URL(cfg.assets, document.baseURI)))
+            .then(({ installWesternVenusStops }) => {
+              if (T.dead || BS.town !== T) return;
+              const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+              T.westernVenusStops = installWesternVenusStops(m, BS.B.THREE, grid);
+            }).catch(error => console.warn("Inverloch: Western Street bus stops could not be placed", error));
+        }
         if (inv && m.addParts) invOceanicDrive2To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
         if (inv && m.addParts) invQueenscliffDrive6(T, m, BS.B.THREE);
