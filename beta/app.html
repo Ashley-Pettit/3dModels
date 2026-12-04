@@ -14816,6 +14816,7 @@ const handle = async (m, post) => {
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
+    if (inv) clearLatLon.push({ lat: -38.632266128, lon: 145.740408053, r: 0.16 }); // 18A Cuttriss: vacant lot, packed house 1135 only.
     // 36 and 38 Ripple Drive. Retire the shared displaced house and the trunk on the witnessed concrete.
     if (inv) clearLatLon.push({ lat: -38.644510686, lon: 145.705548971, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.644434115, lon: 145.705462835, r: 0.16 });
