@@ -15377,6 +15377,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.631887779, lon: 145.706806551, r: 0.16 }); // 6–14 Albatross Drive: roof conflicts with planted seed 35657.
     if (inv) clearLatLon.push({ lat: -38.64520433, lon: 145.69699570, r: 0.16 }); // 15 Acacia Court: superseded generated house slot 4105.
     if (inv) clearLatLon.push({ lat: -38.632061189, lon: 145.719270374, r: 0.16 }); // 10 Club Avenue: seeded house 1019.
+    // Toorak Road 79-81: individually matched procedural rows within the frontage group.
+    if (inv) clearLatLon.push({ lat: -38.63665317971, lon: 145.70865846656, r: .16 }); // Packed houses row 246.
+    if (inv) clearLatLon.push({ lat: -38.63665092763, lon: 145.70853213433, r: .16 }); // Packed trees row 39447.
     // 13 Tower Street: the principal roof encloses the seeded tree position.
     if (inv) clearLatLon.push({ lat: -38.626498552, lon: 145.734978638, r: 0.16 }); // 76 Pier Road: remove only planted-foreground stock 1608.
     if (inv) clearLatLon.push({ lat: -38.6270931, lon: 145.73376126, r: 0.16 }); // Seeded trunk 31547.
@@ -16134,6 +16137,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invToorakRoad79To81(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
@@ -48794,6 +48798,389 @@ const handle = async (m, post) => {
     const nx = (sx - r0.left - w / 2) / (h / 2) / f, ny = -(sy - r0.top - h / 2) / (h / 2) / f, dl = Math.hypot(fx + rx * nx + ux * ny, fy + uy * ny, fz + rz * nx + uz * ny) || 1;
     return { x: cam.x, y: cam.y, z: cam.z, dx: (fx + rx * nx + ux * ny) / dl, dy: (fy + uy * ny) / dl, dz: (fz + rz * nx + uz * ny) / dl, f, h }; }
   // The evidence-backed solar roof and open Cashin Street approach.
+  function invToorakRoad79To81(T, model, THREE) {
+    const {origin, houses, shrubs, trees, fences, paving} = {"origin":[-1863,-51],"houses":[{"eaves":[[-1861.57,-29.33],[-1859.84,-42.52],[-1853.3,-42.25],[-1853.85,-29.01]],"walls":[[-1861.309,-29.549],[-1859.639,-42.282],[-1853.539,-42.03],[-1854.07,-29.249]],"height":3.92,"wall":11451842,"plinth":10134427,"fascia":6385523,"soffit":12896186,"roof":10596017,"roofAlt":9215392,"roofRib":11647933,"door":7896439,"doorSeam":6449507,"claddingTint":9940145,"faces":[{"side":1,"windows":[[0.13,0.42,1.36,2.69],[0.57,0.86,1.36,2.69]],"garages":[],"cladding":0.148}],"drive":{"points":[[-1856.43,-43.1],[-1856.49,-46.21],[-1855.84,-51.7],[-1855.6,-55.62],[-1855.37,-57.49]],"width":[2.79,3.07,3.0,3.47,3.69],"concrete":true,"tones":[10723474,10723475,11052440,11184024]},"ridge":[[-1857.71,-29.17],[-1856.57,-42.39]],"hip":false,"rise":0.91},{"eaves":[[-1865.08,-27.1],[-1877.07,-27.7],[-1876.2,-34.3],[-1872.9,-34.13],[-1872.49,-42.12],[-1864.34,-41.71]],"walls":[[-1865.298,-27.341],[-1876.809,-27.917],[-1876.0,-34.059],[-1872.682,-33.888],[-1872.272,-41.879],[-1864.581,-41.492]],"height":2.74,"wall":11116165,"plinth":10065802,"fascia":9410446,"soffit":13289651,"roof":10267299,"roofAlt":9412246,"roofRib":11450549,"door":6843752,"doorSeam":5725529,"claddingTint":11117199,"faces":[{"side":4,"windows":[[0.27,0.58,0.8,2.0]],"garages":[],"cladding":0.147}],"drive":{"points":[[-1862.9,-40.2],[-1862.22,-45.0],[-1861.73,-51.8],[-1861.54,-56.56],[-1861.33,-58.24]],"width":[2.78,2.95,3.16,3.32,3.61],"concrete":true,"tones":[10723474,10723475,11052440,11184024]},"panels":[[[-1865.08,-27.1,0.117,true],[-1877.07,-27.7,0.175,true],[-1876.24,-34.0,0.78,false],[-1864.73,-34.0,0.78,true]],[[-1864.73,-34.0,0.78,false],[-1876.24,-34.0,0.78,true],[-1876.2,-34.3,0.751,true],[-1872.9,-34.13,0.768,true],[-1872.49,-42.12,0.0,true],[-1864.34,-41.71,0.039,true]]]}],"shrubs":[[-1849.9,-50.6,1.44],[-1851.6,-51.0,1.47],[-1853.5,-51.75,1.4],[-1851.4,-47.97,1.54],[-1864.2,-51.75,1.37],[-1866.16,-52.14,1.43],[-1868.31,-51.85,1.37],[-1870.12,-51.48,1.3],[-1871.5,-49.3,1.26],[-1866.6,-47.3,1.32],[-1865.45,-49.07,1.24]],"trees":[],"fences":[{"points":[[-1863.42,-49.1],[-1864.09,-43.26]],"height":1.27,"tint":8484459,"open":false},{"points":[[-1858.02,-49.3],[-1858.49,-45.95]],"height":0.91,"tint":7695450,"open":false}],"paving":[]};
+    const positions = [], colors = [], crossing = [], crossingColours = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const ground = p => model.groundAt(p[0],p[1]);
+    const vertex = (p,y) => [p[0]-origin[0],y,p[1]-origin[1]];
+    const tri = (a,b,c,tint) => {
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b:blue} = palette.get(tint);
+      positions.push(...a,...b,...c);
+      colors.push(r,g,blue,r,g,blue,r,g,blue);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const fill = (ring,height,tint) => {
+      const faces = THREE.ShapeUtils.triangulateShape(ring.map(([x,z])=>new THREE.Vector2(x-origin[0],z-origin[1])),[]);
+      for (const [a,b,c] of faces) tri(vertex(ring[a],height(ring[a])),vertex(ring[b],height(ring[b])),
+        vertex(ring[c],height(ring[c])),tint);
+    };
+    const trim = (sheet,a,b,low,high,tint,frame) => {
+      sheet(a-.057,b+.057,low-.056,high+.057,.018,0x565953);
+      sheet(a,b,low,high,.027,tint);
+      sheet(a,b,low,low+(high-low)*.42,.030,0x526061);
+      sheet(a-.064,b+.064,low-.023,low+.018,.124,frame);
+      sheet(a-.05,b+.05,high,high+.045,.079,frame);
+      for (const u of [a-.037,(a+b)/2,b+.005]) sheet(u,u+.045,low,high,.062,frame);
+      sheet(a,b,low+(high-low)*.42,low+(high-low)*.42+.038,.058,frame);
+    };
+    // Find the actual asphalt lip on each section of the same driveway cross-section.
+    // The registry follows a separately batched draped mesh so feet and wheels use the drawn grade.
+    const fitCrossover = (start, finish, shades, concrete) => {
+      if (!model.roadSurfaceAt) return false;
+      const span = Math.hypot(finish[0][0]-start[0][0],finish[0][1]-start[0][1]);
+      if (span < .6) return false;
+      const sections = Array.from({length:5}, (_, lane) => {
+        const v=lane/4, a=mix(...start,v), b=mix(...finish,v);
+        const step=(distance)=>mix(a,b,distance);
+        if (model.roadSurfaceAt(...a) != null) return null;
+        let verge=0, asphalt=1.7;
+        if (model.roadSurfaceAt(...step(asphalt)) == null) return null;
+        for(let i=0;i<14;i++){
+          const probe=(verge+asphalt)/2;
+          if(model.roadSurfaceAt(...step(probe)) == null) verge=probe;
+          else asphalt=probe;
+        }
+        const end=step(asphalt+.035/Math.hypot(b[0]-a[0], b[1]-a[1]));
+        const height=model.roadSurfaceAt(...end);
+        return height==null ? null : {a,end,offset:height-ground(end)-.008};
+      });
+      if(sections.some(s=>s===null))return false;
+      const steps=6, at=(i,j)=>{
+        const {a,end,offset}=sections[i], t=j/steps, smooth=t*t*(3-2*t);
+        return vertex(mix(a,end,t),.031+(offset-.031)*smooth);
+      };
+      for(let i=0;i<4;i++){
+        for(let j=0;j<steps;j++){
+          const a=at(i,j), b=at(i,j+1), c=at(i+1,j), d=at(i+1,j+1);
+          crossing.push(...a,...c,...b,...c,...d,...b);
+          const tone=new THREE.Color(shades[(i+(concrete?Math.round(j/3):j))%shades.length]);
+          for(let k=0;k<6;k++)crossingColours.push(tone.r,tone.g,tone.b);
+        }
+      }
+      return true;
+    };
+    for (const h of houses) {
+      const floor = Math.max(...h.walls.map(ground))+.035;
+      const roofY = p => floor+h.height+(p[0]-h.eaves[0][0])*(h.slope??0);
+      for (const [i,a] of h.walls.entries()) {
+        const j=(i+1)%h.walls.length,b=h.walls[j],low=ground(a),lowB=ground(b);
+        const topA=roofY(h.eaves[i]),topB=roofY(h.eaves[j]);
+        quad(vertex(a,low-.11),vertex(b,lowB-.11),vertex(b,floor+.17),vertex(a,floor+.17),h.plinth);
+        quad(vertex(a,floor+.17),vertex(b,floor+.17),vertex(b,topB),vertex(a,topA),h.wall);
+        const p=h.eaves[i],q=h.eaves[j];
+        quad(vertex(p,topA-.173),vertex(q,topB-.173),vertex(q,topB+.057),vertex(p,topA+.057),h.fascia);
+        quad(vertex(p,topA-.17),vertex(a,topA-.17),vertex(b,topB-.17),vertex(q,topB-.17),h.soffit);
+      }
+      if (h.ridge) {
+        const [a,b,c,d]=h.eaves,[p,q]=h.ridge, ridge=roofY(p)+h.rise;
+        quad(vertex(a,roofY(a)),vertex(b,roofY(b)),vertex(q,ridge),vertex(p,ridge),h.roof);
+        quad(vertex(p,ridge),vertex(q,ridge),vertex(c,roofY(c)),vertex(d,roofY(d)),h.roofAlt);
+        if(h.hip) {
+          tri(vertex(b,roofY(b)),vertex(c,roofY(c)),vertex(q,ridge),h.roofAlt);
+          tri(vertex(d,roofY(d)),vertex(a,roofY(a)),vertex(p,ridge),h.roof);
+        } else {
+          tri(vertex(h.walls[1],roofY(b)),vertex(h.walls[2],roofY(c)),vertex(q,ridge),h.wall);
+          tri(vertex(h.walls[3],roofY(d)),vertex(h.walls[0],roofY(a)),vertex(p,ridge),h.wall);
+        }
+        for (const [lo,hi] of [[a,b],[d,c]]) {
+          const ribs=Math.round(Math.hypot(hi[0]-lo[0],hi[1]-lo[1])/.64);
+          const at=(u,v)=>{
+            const e=mix(lo,hi,u), r=mix(p,q,u);
+            return vertex(mix(e,r,v),roofY(e)+(ridge-roofY(e))*v+.014);
+          };
+          for(let i=1;i<ribs;i++){
+            const u=i/ribs,w=u+.061/ribs;
+            quad(at(u,.04),at(w,.04),at(w,.97),at(u,.97),h.roofRib);
+          }
+        }
+      } else if (h.panels) {
+        for (const [index,panel] of h.panels.entries()) {
+          const contour = panel.map(([x,z])=>new THREE.Vector2(x-origin[0],z-origin[1]));
+          const upper = ([x,z,lift]) => vertex([x,z],roofY([x,z])+lift);
+          for (const [a,b,c] of THREE.ShapeUtils.triangulateShape(contour,[])) {
+            tri(upper(panel[a]),upper(panel[b]),upper(panel[c]),index ? h.roofAlt : h.roof);
+          }
+          panel.forEach((a,i)=>{
+            const b=panel[(i+1)%panel.length];
+            if (a[3]) quad(vertex(a,roofY(a)),vertex(b,roofY(b)),upper(b),upper(a),h.fascia);
+          });
+        }
+      } else {
+        fill(h.eaves,roofY,h.roof);
+      }
+      if (h.deck) {
+        const deck = h.deck, level = floor+deck.height;
+        fill(deck.ring,()=>level,deck.tint);
+        deck.ring.forEach((a,i)=>{
+          const b=deck.ring[(i+1)%deck.ring.length];
+          quad(vertex(a,level-.18),vertex(b,level-.18),vertex(b,level),vertex(a,level),deck.tint);
+        });
+        for (const [a,b] of deck.rails) {
+          const start=deck.ring[a],end=deck.ring[b],divisions=Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/.22);
+          quad(vertex(start,level+.88),vertex(end,level+.88),vertex(end,level+.97),vertex(start,level+.97),deck.tint);
+          for(let j=0;j<divisions;j++){
+            const p=mix(start,end,j/divisions),q=mix(start,end,(j+.3)/divisions);
+            quad(vertex(p,level),vertex(q,level),vertex(q,level+.91),vertex(p,level+.91),deck.tint);
+          }
+        }
+        for (const p of deck.posts) {
+          const q=[p[0]+.15,p[1]+.08];
+          quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,level),vertex(p,level),deck.tint);
+          grid.polygon([p,[p[0]+.15,p[1]],q,[p[0],p[1]+.08]]);
+        }
+      }
+      for (const cover of h.covers??[]) {
+        const eave=floor+cover.height;
+        fill(cover.ring,()=>eave,h.roofAlt);
+        for (const [i,a] of cover.ring.entries()){
+          const b=cover.ring[(i+1)%cover.ring.length];
+          quad(vertex(a,eave-(cover.raisedHead??.16)),vertex(b,eave-(cover.raisedHead??.16)),vertex(b,eave),vertex(a,eave),h.fascia);
+        }
+        if (cover.arch) {
+          for (let i=1;i<cover.posts.length;i++) {
+            const a=cover.posts[i-1],b=cover.posts[i];
+            for (let step=0;step<10;step++) {
+              const u=step/10,w=(step+1)/10;
+              const y=t=>eave-.37+.28*Math.sin(Math.PI*t);
+              const p=mix(a,b,u),q=mix(a,b,w);
+              quad(vertex(p,y(u)),vertex(q,y(w)),vertex(q,eave-.075),vertex(p,eave-.075),h.soffit);
+            }
+          }
+        }
+        for(const p of cover.posts??[]){
+          const low=ground(p),q=[p[0]+.10,p[1]+.06];
+          quad(vertex(p,low),vertex(q,low),vertex(q,eave),vertex(p,eave),h.fascia);
+          grid.polygon([p,[p[0]+.10,p[1]],[p[0]+.10,p[1]+.10],[p[0],p[1]+.10]]);
+        }
+      }
+      let apron;
+      for (const detail of h.faces??[]) {
+        const a=h.walls[detail.side],b=h.walls[(detail.side+1)%h.walls.length];
+        const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[1]-a[1])/length,dz=(a[0]-b[0])/length;
+        const v=(u,y,o)=>{
+          const p=mix(a,b,u/length);
+          return vertex([p[0]+o*dx,p[1]+o*dz],floor+y);
+        };
+        const sheet=(u,w,y,h,o,c)=>quad(v(u,y,o),v(w,y,o),v(w,h,o),v(u,h,o),c);
+        for (const [left,right,low,high] of detail.windows??[]){
+          trim(sheet,left*length,right*length,low,high,0x344247,h.soffit);
+        }
+        const garageOpenings=[];
+        const garages=detail.garages??[];
+        const edge = t => {
+          const p = mix(a,b,t/length);
+          return [p[0]+.041*dx,p[1]+.041*dz];
+        };
+        if (garages.length && h.drive) {
+          const apronEdge=[edge(garages[0][0]*length-.075),edge(garages.at(-1)[1]*length+.075)];
+          const datum=Math.max(...apronEdge.map(ground))+.07;
+          apron={edge:apronEdge,top:datum+.047,offset:datum-floor};
+        }
+        for (const [left,right,head] of garages) {
+          const u=left*length,w=right*length;
+          const offset=apron?.offset??0;
+          garageOpenings.push([left,right,offset,offset+head]);
+          sheet(u-.08,w+.08,offset+.015,offset+head+.086,.029,h.fascia);
+          sheet(u,w,offset+.051,offset+head,.041,h.door);
+          for(let y=.28;y<head-.1;y+=.23) sheet(u,w,offset+y,offset+y+.025,.049,h.doorSeam);
+          sheet(u-.065,u+.021,offset+.039,offset+head+.029,.095,h.soffit);
+          sheet(w-.021,w+.065,offset+.039,offset+head+.029,.095,h.soffit);
+          sheet(u,w,offset+head,offset+head+.058,.100,h.soffit);
+        }
+        if (detail.brick) {
+          const bays = [...detail.windows??[],...garageOpenings];
+          for (let y=.18;y<h.height-.13;y+=.124) {
+            const spans = bays.filter(([, ,low,high])=>y>low-.04&&y<high+.04).sort((f,g)=>f[0]-g[0]);
+            let from=0;
+            for (const [left,right] of spans) {
+              if (left>from) sheet(from*length,left*length,y,y+.012,.011,h.claddingTint);
+              from=Math.max(from,right);
+            }
+            if (from<1) sheet(from*length,length,y,y+.012,.011,h.claddingTint);
+          }
+        }
+        if(detail.vertical) {
+          const openings = [...detail.windows??[],...garageOpenings];
+          const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
+          for(let x=.13;x<length-.09;x+=detail.vertical) {
+            const blocked=openings.find(([u,w])=>x>u*length-.06&&x<w*length+.06);
+            if (!blocked) sheet(x,x+.018,.22,ceiling,.013,h.claddingTint);
+            else {
+              if (blocked[2]>.29) sheet(x,x+.018,.22,blocked[2]-.064,.013,h.claddingTint);
+              if (blocked[3]<ceiling-.093) sheet(x,x+.018,blocked[3]+.064,ceiling,.013,h.claddingTint);
+            }
+          }
+        }
+        if(detail.cladding) {
+          const cut = [...detail.windows??[],...garageOpenings];
+          const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
+          for(let y=.34;y<ceiling;y+=detail.cladding){
+            const spans = cut.filter(([, ,low,high])=>y>=low-.06&&y<=high+.06).sort((u,v)=>u[0]-v[0]);
+            let cursor=.01;
+            for(const [u,w] of spans){
+              if(u>cursor) sheet(cursor*length,(u-.009)*length,y,y+.015,.012,h.claddingTint);
+              cursor=Math.max(cursor,w+.009);
+            }
+            if(cursor<.99) sheet(cursor*length,.99*length,y,y+.015,.012,h.claddingTint);
+          }
+        }
+      }
+      if(h.drive) {
+        const {points,width,tones,concrete}=h.drive;
+        const ribs=points.map((p,i)=>{
+          const a=points[Math.max(i-1,0)],b=points[Math.min(i+1,points.length-1)],norm=Math.hypot(b[0]-a[0],b[1]-a[1]);
+          const x=(b[1]-a[1])*width[i]/(2*norm),z=(a[0]-b[0])*width[i]/(2*norm);
+          return [[p[0]+x,p[1]+z],[p[0]-x,p[1]-z]];
+        });
+        if (apron) {
+          const [p,q]=apron.edge,[a,b]=ribs[0];
+          const forward=Math.hypot(p[0]-a[0],p[1]-a[1])+Math.hypot(q[0]-b[0],q[1]-b[1]);
+          const reversed=Math.hypot(q[0]-a[0],q[1]-a[1])+Math.hypot(p[0]-b[0],p[1]-b[1]);
+          ribs[0]=forward<=reversed?[p,q]:[q,p];
+        }
+        for (let i=1;i<ribs.length;i++){
+          const [a,b]=ribs[i-1],[c,d]=ribs[i];
+          if(i===ribs.length-1 && fitCrossover([a,b],[c,d],tones,concrete)) continue;
+          const cells=Math.max(1,Math.ceil(Math.hypot(a[0]-c[0],a[1]-c[1])/(concrete?2.6:1.35)));
+          const at=(u,v,lift=.031)=>{
+            const p=mix(mix(a,c,u),mix(b,d,u),v);
+            const draped=ground(p)+lift;
+            // Blend out the entry apron over the first private-drive segment.
+            const finish=i===1&&apron?draped+(apron.top-ground(mix(a,b,v))-.031)*(1-u):draped;
+            return vertex(p,finish);
+          };
+          for(let n=0;n<cells;n++){
+            const u=n/cells,w=(n+1)/cells;
+            for(let j=0;j<4;j++){
+              const l=j/4,r=(j+1)/4,tint=tones[(i+n+j)%tones.length];
+              quad(at(u,l),at(w,l),at(w,r),at(u,r),tint);
+            }
+            if(concrete) quad(at(u,.01,.038),at(u,.99,.038),at(u+.011,.99,.038),at(u+.011,.01,.038),0xa49987);
+          }
+        }
+      }
+      grid.polygon(h.walls);
+    }
+    for (const fence of fences) {
+      const [a,b]=fence.points, width=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const n=[(b[1]-a[1])*.034/width,(a[0]-b[0])*.034/width];
+      if (!fence.open) {
+        quad(vertex(a,ground(a)),vertex(b,ground(b)),vertex(b,ground(b)+fence.height),vertex(a,ground(a)+fence.height),fence.tint);
+      } else {
+        for (const rail of [.16,fence.height-.12]) {
+          quad(vertex(a,ground(a)+rail),vertex(b,ground(b)+rail),
+            vertex(b,ground(b)+rail+.035),vertex(a,ground(a)+rail+.035),fence.tint);
+        }
+      }
+      if (fence.stone) {
+        const stones=[0xa99c83,0xc0b29b,0xb3a486,0x998e7c,0xb1a095,0xcaaf91];
+        const cells=Math.ceil(width/.405);
+        for(let row=0;row<2;row++){
+          for(let i=0;i<cells;i++){
+            const u=Math.max(0,(i+row*.46)/cells), v=Math.min(1,(i+.93+row*.46)/cells);
+            if(v<=u) continue;
+            const p=mix(a,b,u),q=mix(a,b,v);
+            const offset=row*fence.height/2+.015, top=offset+fence.height/2-.025;
+            for(const side of [-1,1]){
+              const pt=[p[0]+n[0]*side,p[1]+n[1]*side],qt=[q[0]+n[0]*side,q[1]+n[1]*side];
+              const y0=ground(p),y1=ground(q), jitter=Math.sin(i*3.13+row*.7)*.049;
+              quad(vertex(pt,y0+offset),vertex(qt,y1+offset+jitter),vertex(qt,y1+top+jitter),
+                vertex(pt,y0+top),stones[(i*5+row)%stones.length]);
+            }
+          }
+        }
+      }
+      const posts=Math.ceil(width/(fence.open?.22:2.25));
+      for(let i=0;i<posts;i++) {
+        const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.035/width));
+        const top=fence.height+(i%5===0?.04:0);
+        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+top),vertex(p,ground(p)+top),fence.tint);
+      }
+      grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
+    }
+    const bareCrown = (x,z,y,r,tints,lean=0) => {
+      const p=vertex([x+lean,z],y+r*.76),q=vertex([x,z],y-r*.58);
+      const rim=[[x-r,z],[x-r*.55,z-r*.78],[x+r*.47,z-r*.83],[x+r,z],[x+r*.58,z+r*.68],[x-r*.46,z+r*.81]];
+      rim.forEach((a,i)=>{
+        const b=rim[(i+1)%rim.length], c=vertex(a,y),d=vertex(b,y);
+        tri(c,d,p,tints[i%tints.length]); tri(d,c,q,tints[(i+1)%tints.length]);
+      });
+    };
+    const taperedBranch = (a,b,low,high,r0,r1,colours) => {
+      for (let i=0;i<6;i++) {
+        const point = (p,j,r) => {
+          const angle=j*Math.PI/3;
+          return [p[0]+Math.cos(angle)*r,p[1]+Math.sin(angle)*r];
+        };
+        quad(vertex(point(a,i,r0),low),vertex(point(a,i+1,r0),low),
+          vertex(point(b,i+1,r1),high),vertex(point(b,i,r1),high),colours[i%colours.length]);
+      }
+    };
+    for (const [x,z,height,radius,lean,phase] of trees) {
+      const base=[x,z],low=ground(base),fork=[x+lean*.25,z+.17],top=[x+lean,z+.42];
+      const bark=[0x726659,0xa59b82,0xc0b9a1,0x8e8170,0x998f76,0x655c4f];
+      taperedBranch(base,fork,low-.04,low+height*.52,.30,.19,bark);
+      taperedBranch(fork,top,low+height*.52,low+height*.96,.19,.047,bark);
+      for (let i=0;i<5;i++) {
+        const angle=phase+i*2*Math.PI/5;
+        const dx=Math.cos(angle),dz=Math.sin(angle);
+        const tip=[top[0]+dx*radius*.69,top[1]+dz*radius*.69];
+        const lift=height*(.86+(i%3)*.067);
+        taperedBranch(fork,tip,low+height*.52,low+lift,.095,.023,bark);
+        bareCrown(tip[0],tip[1],low+lift,radius*.54,
+          [0x536447,0x647355,0x748160,0x5e6f51,0x53674d,0x687755],dx*.38);
+        bareCrown(tip[0]+dz*.71,tip[1]-dx*.71,low+lift+radius*.29,radius*.38,
+          [0x5b6f56,0x788464,0x637454,0x718063],dx*.24);
+      }
+      bareCrown(top[0],top[1],low+height+radius*.40,radius*.58,
+        [0x607354,0x728168,0x5b6c50,0x748262],lean*.25);
+      grid.polygon([[x-.23,z-.23],[x+.23,z-.23],[x+.23,z+.23],[x-.23,z+.23]]);
+    }
+    const hedgeTints = [0x3b5134,0x4a603b,0x596c44,0x4d613f,0x62734a,0x697954,0x586947];
+    for (const [x,z,radius] of shrubs) {
+      const base=ground([x,z]);
+      for (let cluster=0;cluster<3;cluster++) {
+        const offset=(cluster-1)*radius*.42, r=radius*(.63+.075*(cluster%2));
+        const turn=x*.18+z*.15+cluster*.85;
+        const ring=(height,scale,phase)=>Array.from({length:7},(_,i)=>{
+          const angle=i*2*Math.PI/7+turn+phase, irregular=1+Math.sin(i*2.36+turn)*.12;
+          const p=[x+offset+Math.cos(angle)*r*scale*irregular,
+            z+Math.sin(angle)*r*scale*irregular+Math.sin(cluster*2.3)*radius*.23];
+          return vertex(p,base+r*height*(1+Math.sin(i*1.71+turn)*.075));
+        });
+        const rings=[ring(.04,.63,.05),ring(.53,1,.14),ring(1.07,.86,0),ring(1.48,.41,.19)];
+        for(let level=0;level<rings.length-1;level++){
+          const a=rings[level],b=rings[level+1];
+          for(let i=0;i<7;i++){
+            const next=(i+1)%7, tint=hedgeTints[(i+cluster+2*level)%hedgeTints.length];
+            quad(a[i],a[next],b[next],b[i],tint);
+          }
+        }
+        const top=vertex([x+offset,z+Math.sin(cluster*2.3)*radius*.23],base+r*1.55);
+        const crown=rings.at(-1);
+        crown.forEach((p,i)=>tri(p,crown[(i+1)%7],top,hedgeTints[3+(i+cluster)%4]));
+      }
+    }
+    for (const {ring,tint} of paving) {
+      fill(ring,p=>ground(p)+.042,tint);
+    }
+    model.addParts([{
+      positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.94,doubleSide:true
+    }, ...(crossing.length?[{
+      positions:new Float32Array(crossing),colors:new Float32Array(crossingColours),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.94,doubleSide:true,onGround:true,wetAsphalt:true
+    }]:[])]);
+  }
+
+
+
+
   function invCashinStreet71(T, model, THREE) {
     const house = {"origin":[-1203.97,-586.801],"wall":[[-1206.527,-601.144],[-1199.087,-600.144],[-1200.86,-573.031],[-1209.295,-573.941]],"height":2.56,"palette":["#805d4d","#6e7071","#687379","#868582","#3d4448","#53483b","#586167","#b4b0a5","#38332d","#7a7771","#686656","#323c48","#3d4956","#a29d93","#b1a89c","#938e85"],"threshold":[-1198.955,-592.256],"planes":[[1,[-1209.908,-573.444,0.14],[-1205.124,-572.928,1.04],[-1202.76,-601.203,1.16]],[1,[-1202.76,-601.203,1.16],[-1207.026,-601.776,0.14],[-1209.908,-573.444,0.14]],[2,[-1205.124,-572.928,1.04],[-1200.339,-572.412,0.14],[-1198.494,-600.629,0.14]],[2,[-1202.76,-601.203,1.16],[-1205.124,-572.928,1.04],[-1198.494,-600.629,0.14]],[11,[-1204.017,-592.806,1.066],[-1203.913,-594.536,1.065],[-1204.459,-594.604,0.963]],[11,[-1204.459,-594.604,0.963],[-1204.895,-592.913,0.9],[-1204.017,-592.806,1.066]],[11,[-1204.951,-594.665,0.845],[-1205.059,-592.933,0.861],[-1204.895,-592.913,0.9]],[11,[-1204.895,-592.913,0.9],[-1204.459,-594.604,0.963],[-1204.951,-594.665,0.845]],[12,[-1205.13,-591.999,0.867],[-1204.159,-590.742,1.063],[-1204.055,-592.471,1.062]],[12,[-1204.055,-592.471,1.062],[-1204.979,-592.586,0.888],[-1205.13,-591.999,0.867]],[12,[-1204.159,-590.742,1.063],[-1205.13,-591.999,0.867],[-1205.201,-590.868,0.866]],[12,[-1205.092,-592.6,0.861],[-1205.13,-591.999,0.867],[-1204.979,-592.586,0.888]],[11,[-1205.343,-588.803,0.863],[-1204.3,-588.677,1.06],[-1204.197,-590.407,1.059]],[11,[-1204.197,-590.407,1.059],[-1205.234,-590.535,0.864],[-1205.343,-588.803,0.863]],[12,[-1205.484,-586.738,0.86],[-1204.442,-586.612,1.057],[-1204.338,-588.342,1.056]],[12,[-1204.338,-588.342,1.056],[-1205.376,-588.471,0.861],[-1205.484,-586.738,0.86]],[11,[-1205.626,-584.674,0.857],[-1204.584,-584.548,1.054],[-1204.48,-586.277,1.053]],[11,[-1204.48,-586.277,1.053],[-1205.518,-586.406,0.858],[-1205.626,-584.674,0.857]],[12,[-1205.768,-582.609,0.854],[-1204.726,-582.483,1.051],[-1204.622,-584.213,1.05]],[12,[-1204.622,-584.213,1.05],[-1205.66,-584.341,0.855],[-1205.768,-582.609,0.854]],[11,[-1205.91,-580.544,0.851],[-1204.868,-580.418,1.048],[-1204.764,-582.148,1.047]],[11,[-1204.764,-582.148,1.047],[-1205.801,-582.276,0.852],[-1205.91,-580.544,0.851]],[12,[-1206.052,-578.48,0.848],[-1205.009,-578.353,1.045],[-1204.906,-580.083,1.044]],[12,[-1204.906,-580.083,1.044],[-1205.943,-580.212,0.849],[-1206.052,-578.48,0.848]],[11,[-1206.193,-576.415,0.845],[-1205.151,-576.289,1.042],[-1205.047,-578.018,1.041]],[11,[-1205.047,-578.018,1.041],[-1206.085,-578.147,0.846],[-1206.193,-576.415,0.845]],[12,[-1203.323,-594.473,1.176],[-1203.791,-592.786,1.108],[-1203.467,-592.747,1.169]],[12,[-1203.791,-592.786,1.108],[-1203.323,-594.473,1.176],[-1203.682,-594.518,1.109]],[12,[-1203.467,-592.747,1.169],[-1202.645,-594.389,1.015],[-1203.323,-594.473,1.176]],[12,[-1202.645,-594.389,1.015],[-1203.467,-592.747,1.169],[-1202.748,-592.66,0.998]],[11,[-1203.495,-592.412,1.168],[-1203.933,-590.721,1.105],[-1203.639,-590.686,1.16]],[11,[-1203.933,-590.721,1.105],[-1203.495,-592.412,1.168],[-1203.824,-592.453,1.106]],[11,[-1203.639,-590.686,1.16],[-1202.787,-592.325,0.998],[-1203.495,-592.412,1.168]],[11,[-1202.787,-592.325,0.998],[-1203.639,-590.686,1.16],[-1202.89,-590.595,0.982]],[12,[-1203.667,-590.351,1.159],[-1204.074,-588.656,1.102],[-1203.812,-588.625,1.152]],[12,[-1204.074,-588.656,1.102],[-1203.667,-590.351,1.159],[-1203.966,-590.388,1.103]],[12,[-1203.812,-588.625,1.152],[-1202.928,-590.26,0.982],[-1203.667,-590.351,1.159]],[12,[-1202.928,-590.26,0.982],[-1203.812,-588.625,1.152],[-1203.032,-588.53,0.965]],[11,[-1203.84,-588.29,1.15],[-1204.216,-586.592,1.099],[-1203.984,-586.564,1.143]],[11,[-1204.216,-586.592,1.099],[-1203.84,-588.29,1.15],[-1204.108,-588.324,1.1]],[11,[-1203.984,-586.564,1.143],[-1203.07,-588.195,0.966],[-1203.84,-588.29,1.15]],[11,[-1203.07,-588.195,0.966],[-1203.984,-586.564,1.143],[-1203.174,-586.465,0.949]],[12,[-1204.012,-586.23,1.141],[-1204.358,-584.527,1.096],[-1204.156,-584.502,1.134]],[12,[-1204.358,-584.527,1.096],[-1204.012,-586.23,1.141],[-1204.25,-586.259,1.097]],[12,[-1204.156,-584.502,1.134],[-1203.212,-586.13,0.95],[-1204.012,-586.23,1.141]],[12,[-1203.212,-586.13,0.95],[-1204.156,-584.502,1.134],[-1203.316,-584.401,0.933]],[11,[-1204.184,-584.169,1.133],[-1204.5,-582.462,1.093],[-1204.329,-582.441,1.125]],[11,[-1204.5,-582.462,1.093],[-1204.184,-584.169,1.133],[-1204.391,-584.194,1.094]],[11,[-1204.329,-582.441,1.125],[-1203.354,-584.066,0.934],[-1204.184,-584.169,1.133]],[11,[-1203.354,-584.066,0.934],[-1204.329,-582.441,1.125],[-1203.458,-582.336,0.917]],[12,[-1204.357,-582.108,1.124],[-1204.642,-580.397,1.09],[-1204.501,-580.38,1.117]],[12,[-1204.642,-580.397,1.09],[-1204.357,-582.108,1.124],[-1204.533,-582.13,1.091]],[12,[-1204.501,-580.38,1.117],[-1203.496,-582.001,0.918],[-1204.357,-582.108,1.124]],[12,[-1203.496,-582.001,0.918],[-1204.501,-580.38,1.117],[-1203.599,-580.271,0.901]],[11,[-1204.529,-580.047,1.115],[-1204.783,-578.333,1.087],[-1204.673,-578.319,1.108]],[11,[-1204.783,-578.333,1.087],[-1204.529,-580.047,1.115],[-1204.675,-580.065,1.088]],[11,[-1203.741,-578.207,0.891],[-1203.701,-578.873,0.892],[-1203.857,-578.221,0.913]],[11,[-1203.701,-578.873,0.892],[-1204.529,-580.047,1.115],[-1204.673,-578.319,1.108]],[11,[-1204.673,-578.319,1.108],[-1203.857,-578.221,0.913],[-1203.701,-578.873,0.892]],[11,[-1204.529,-580.047,1.115],[-1203.701,-578.873,0.892],[-1203.637,-579.936,0.902]],[12,[-1204.701,-577.986,1.106],[-1204.925,-576.268,1.084],[-1204.846,-576.258,1.099]],[12,[-1204.925,-576.268,1.084],[-1204.701,-577.986,1.106],[-1204.817,-578.0,1.085]],[12,[-1203.883,-576.142,0.892],[-1203.779,-577.872,0.894],[-1203.936,-577.891,0.924]],[12,[-1203.936,-577.891,0.924],[-1204.341,-576.197,0.979],[-1203.883,-576.142,0.892]],[12,[-1204.701,-577.986,1.106],[-1204.846,-576.258,1.099],[-1204.341,-576.197,0.979]],[12,[-1204.341,-576.197,0.979],[-1203.936,-577.891,0.924],[-1204.701,-577.986,1.106]],[11,[-1202.522,-592.639,0.944],[-1201.48,-592.513,0.695],[-1201.376,-594.243,0.712]],[11,[-1201.376,-594.243,0.712],[-1202.414,-594.371,0.96],[-1202.522,-592.639,0.944]],[12,[-1202.664,-590.574,0.928],[-1201.622,-590.448,0.679],[-1201.518,-592.178,0.696]],[12,[-1201.518,-592.178,0.696],[-1202.556,-592.306,0.944],[-1202.664,-590.574,0.928]],[11,[-1202.806,-588.51,0.912],[-1201.764,-588.383,0.663],[-1201.66,-590.113,0.68]],[11,[-1201.66,-590.113,0.68],[-1202.698,-590.242,0.928],[-1202.806,-588.51,0.912]],[12,[-1201.906,-586.319,0.647],[-1201.901,-586.393,0.648],[-1201.919,-586.32,0.65]],[12,[-1201.802,-588.048,0.664],[-1202.84,-588.177,0.912],[-1202.948,-586.445,0.896]],[12,[-1202.948,-586.445,0.896],[-1201.919,-586.32,0.65],[-1201.901,-586.393,0.648]],[12,[-1201.901,-586.393,0.648],[-1201.802,-588.048,0.664],[-1202.948,-586.445,0.896]],[11,[-1202.047,-584.254,0.649],[-1201.944,-585.984,0.65],[-1201.998,-585.99,0.661]],[11,[-1201.998,-585.99,0.661],[-1202.403,-584.297,0.716],[-1202.047,-584.254,0.649]],[11,[-1202.981,-586.112,0.896],[-1203.09,-584.38,0.88],[-1202.403,-584.297,0.716]],[11,[-1202.403,-584.297,0.716],[-1201.998,-585.99,0.661],[-1202.981,-586.112,0.896]],[12,[-1202.189,-582.189,0.65],[-1202.086,-583.919,0.652],[-1202.482,-583.968,0.726]],[12,[-1202.482,-583.968,0.726],[-1202.887,-582.274,0.781],[-1202.189,-582.189,0.65]],[12,[-1203.123,-584.047,0.88],[-1203.232,-582.315,0.864],[-1202.887,-582.274,0.781]],[12,[-1202.887,-582.274,0.781],[-1202.482,-583.968,0.726],[-1203.123,-584.047,0.88]],[11,[-1202.331,-580.124,0.651],[-1202.227,-581.854,0.653],[-1202.966,-581.946,0.792]],[11,[-1202.966,-581.946,0.792],[-1203.371,-580.25,0.847],[-1202.331,-580.124,0.651]],[11,[-1203.265,-581.983,0.864],[-1203.373,-580.251,0.848],[-1203.371,-580.25,0.847]],[11,[-1203.371,-580.25,0.847],[-1202.966,-581.946,0.792],[-1203.265,-581.983,0.864]],[12,[-1203.515,-578.186,0.849],[-1202.473,-578.06,0.653],[-1202.369,-579.79,0.654]],[12,[-1202.369,-579.79,0.654],[-1203.407,-579.918,0.85],[-1203.515,-578.186,0.849]],[11,[-1203.657,-576.121,0.85],[-1202.615,-575.995,0.654],[-1202.511,-577.725,0.656]],[11,[-1202.511,-577.725,0.656],[-1203.549,-577.853,0.851],[-1203.657,-576.121,0.85]],[12,[-1200.212,-592.366,0.405],[-1200.125,-593.814,0.406],[-1200.464,-592.396,0.452]],[12,[-1200.125,-593.814,0.406],[-1201.146,-594.224,0.657],[-1201.254,-592.492,0.641]],[12,[-1201.254,-592.492,0.641],[-1200.464,-592.396,0.452],[-1200.125,-593.814,0.406]],[12,[-1201.146,-594.224,0.657],[-1200.125,-593.814,0.406],[-1200.108,-594.096,0.409]],[11,[-1200.354,-590.301,0.406],[-1200.25,-592.031,0.408],[-1200.543,-592.067,0.463]],[11,[-1200.543,-592.067,0.463],[-1200.949,-590.373,0.518],[-1200.354,-590.301,0.406]],[11,[-1201.288,-592.159,0.641],[-1201.396,-590.427,0.625],[-1200.949,-590.373,0.518]],[11,[-1200.949,-590.373,0.518],[-1200.543,-592.067,0.463],[-1201.288,-592.159,0.641]],[12,[-1200.496,-588.237,0.408],[-1200.392,-589.966,0.409],[-1201.027,-590.045,0.529]],[12,[-1201.027,-590.045,0.529],[-1201.433,-588.35,0.584],[-1200.496,-588.237,0.408]],[12,[-1201.43,-590.095,0.625],[-1201.538,-588.363,0.609],[-1201.433,-588.35,0.584]],[12,[-1201.433,-588.35,0.584],[-1201.027,-590.045,0.529],[-1201.43,-590.095,0.625]],[11,[-1201.593,-587.68,0.606],[-1200.637,-586.172,0.409],[-1200.534,-587.902,0.411]],[11,[-1200.534,-587.902,0.411],[-1201.511,-588.023,0.595],[-1201.593,-587.68,0.606]],[11,[-1200.637,-586.172,0.409],[-1201.593,-587.68,0.606],[-1201.68,-586.298,0.605]],[11,[-1201.571,-588.03,0.609],[-1201.593,-587.68,0.606],[-1201.511,-588.023,0.595]],[12,[-1201.822,-584.233,0.606],[-1200.779,-584.107,0.41],[-1200.675,-585.837,0.412]],[12,[-1200.675,-585.837,0.412],[-1201.713,-585.965,0.607],[-1201.822,-584.233,0.606]],[11,[-1201.963,-582.169,0.608],[-1200.921,-582.042,0.411],[-1200.817,-583.772,0.413]],[11,[-1200.817,-583.772,0.413],[-1201.855,-583.901,0.608],[-1201.963,-582.169,0.608]],[12,[-1202.105,-580.104,0.609],[-1201.063,-579.978,0.413],[-1200.959,-581.707,0.414]],[12,[-1200.959,-581.707,0.414],[-1201.997,-581.836,0.61],[-1202.105,-580.104,0.609]],[11,[-1202.247,-578.039,0.61],[-1201.205,-577.913,0.414],[-1201.101,-579.643,0.416]],[11,[-1201.101,-579.643,0.416],[-1202.139,-579.771,0.611],[-1202.247,-578.039,0.61]],[12,[-1202.389,-575.974,0.611],[-1201.346,-575.848,0.415],[-1201.243,-577.578,0.417]],[12,[-1201.243,-577.578,0.417],[-1202.28,-577.706,0.612],[-1202.389,-575.974,0.611]]],"soffit":[[[-1202.76,-601.203,1.16],[-1202.807,-600.644,1.158],[-1202.901,-600.657,1.14]],[[-1205.077,-573.486,1.042],[-1205.124,-572.928,1.04],[-1209.295,-573.941,0.249]],[[-1209.908,-573.444,0.14],[-1208.978,-577.057,0.273],[-1209.295,-573.941,0.249]],[[-1209.908,-573.444,0.14],[-1209.295,-573.941,0.249],[-1205.124,-572.928,1.04]],[[-1202.76,-601.203,1.16],[-1202.901,-600.657,1.14],[-1206.527,-601.144,0.273]],[[-1208.978,-577.057,0.273],[-1209.908,-573.444,0.14],[-1207.026,-601.776,0.14]],[[-1207.026,-601.776,0.14],[-1202.76,-601.203,1.16],[-1206.527,-601.144,0.273]],[[-1206.527,-601.144,0.273],[-1208.978,-577.057,0.273],[-1207.026,-601.776,0.14]],[[-1205.124,-572.928,1.04],[-1204.992,-573.477,1.022],[-1200.86,-573.031,0.245]],[[-1199.266,-597.403,0.245],[-1198.494,-600.629,0.14],[-1200.339,-572.412,0.14]],[[-1200.339,-572.412,0.14],[-1205.124,-572.928,1.04],[-1200.86,-573.031,0.245]],[[-1200.86,-573.031,0.245],[-1199.266,-597.403,0.245],[-1200.339,-572.412,0.14]],[[-1204.992,-573.477,1.022],[-1205.124,-572.928,1.04],[-1205.077,-573.486,1.042]],[[-1202.807,-600.644,1.158],[-1202.76,-601.203,1.16],[-1199.087,-600.144,0.268]],[[-1198.494,-600.629,0.14],[-1199.266,-597.403,0.245],[-1199.087,-600.144,0.268]],[[-1198.494,-600.629,0.14],[-1199.087,-600.144,0.268],[-1202.76,-601.203,1.16]]],"facade":[[[-1206.527,-601.144,0.273],[-1202.901,-600.657,1.14]],[[-1202.901,-600.657,1.14],[-1202.807,-600.644,1.158]],[[-1202.807,-600.644,1.158],[-1199.087,-600.144,0.268]],[[-1199.087,-600.144,0.268],[-1199.266,-597.403,0.245]],[[-1199.266,-597.403,0.245],[-1200.86,-573.031,0.245]],[[-1200.86,-573.031,0.245],[-1204.992,-573.477,1.022]],[[-1204.992,-573.477,1.022],[-1205.077,-573.486,1.042]],[[-1205.077,-573.486,1.042],[-1209.295,-573.941,0.249]],[[-1209.295,-573.941,0.249],[-1208.978,-577.057,0.273]],[[-1208.978,-577.057,0.273],[-1206.527,-601.144,0.273]]],"fascia":[[[-1207.026,-601.776,0.14],[-1198.494,-600.629,2.18]],[[-1198.494,-600.629,0.14],[-1200.339,-572.412,0.14]],[[-1200.339,-572.412,0.14],[-1205.124,-572.928,1.04]],[[-1205.124,-572.928,1.04],[-1205.124,-572.928,1.04]],[[-1205.124,-572.928,1.04],[-1209.908,-573.444,0.14]],[[-1209.908,-573.444,0.14],[-1207.026,-601.776,0.14]]],"panels":[[[-1199.47,-593.906],[-1199.753,-589.568],0.79,2.06,8],[[-1199.471,-593.743],[-1199.734,-589.73],0.83,2.01,6],[[-1199.582,-591.872],[-1199.599,-591.6],0.83,2.01,8],[[-1199.86,-587.942],[-1200.126,-583.875],0.79,2.06,8],[[-1199.861,-587.778],[-1200.106,-584.037],0.83,2.01,6],[[-1199.963,-586.042],[-1199.981,-585.771],0.83,2.01,8],[[-1200.303,-581.163],[-1200.533,-577.639],0.79,2.06,8],[[-1200.304,-581.0],[-1200.514,-577.801],0.83,2.01,6],[[-1200.388,-579.535],[-1200.406,-579.264],0.83,2.01,8]],"apron":[[7,[-1180.119,-588.33],[-1179.741,-591.265],[-1179.936,-591.221]],[7,[-1179.741,-591.265],[-1179.363,-594.2],[-1179.936,-591.221]],[7,[-1179.936,-591.221],[-1180.508,-588.241],[-1180.119,-588.33]],[7,[-1176.473,-589.159],[-1177.732,-591.679],[-1179.555,-591.265]],[7,[-1177.732,-591.679],[-1178.991,-594.2],[-1179.555,-591.265]],[7,[-1179.555,-591.265],[-1180.119,-588.33],[-1176.473,-589.159]],[7,[-1171.029,-589.241],[-1172.598,-591.265],[-1174.513,-589.159]],[7,[-1174.167,-593.288],[-1174.34,-591.223],[-1172.598,-591.265]],[7,[-1174.34,-591.223],[-1174.513,-589.159],[-1172.598,-591.265]],[7,[-1174.167,-593.288],[-1172.598,-591.265],[-1170.501,-593.034]],[7,[-1172.598,-591.265],[-1171.029,-589.241],[-1170.501,-593.034]],[7,[-1174.167,-593.288],[-1176.473,-593.518],[-1176.474,-593.471]],[7,[-1179.363,-594.2],[-1179.741,-591.265],[-1179.555,-591.265]],[7,[-1179.741,-591.265],[-1180.119,-588.33],[-1179.555,-591.265]],[7,[-1179.555,-591.265],[-1178.991,-594.2],[-1179.363,-594.2]],[7,[-1179.355,-600.629],[-1182.526,-600.916],[-1182.405,-598.67]],[7,[-1185.696,-601.203],[-1184.051,-599.936],[-1182.526,-600.916]],[7,[-1184.051,-599.936],[-1182.405,-598.67],[-1182.526,-600.916]],[7,[-1182.405,-598.67],[-1180.759,-597.403],[-1179.234,-598.383]],[7,[-1180.759,-597.403],[-1179.113,-596.137],[-1179.234,-598.383]],[7,[-1179.234,-598.383],[-1179.355,-600.629],[-1182.405,-598.67]],[7,[-1188.233,-598.479],[-1190.481,-599.955],[-1191.749,-598.593]],[7,[-1190.481,-599.955],[-1192.729,-601.432],[-1191.749,-598.593]],[7,[-1191.749,-598.593],[-1190.769,-595.754],[-1188.233,-598.479]],[7,[-1185.696,-601.203],[-1189.213,-601.318],[-1188.233,-598.479]],[7,[-1192.729,-601.432],[-1190.481,-599.955],[-1189.213,-601.318]],[7,[-1190.481,-599.955],[-1188.233,-598.479],[-1189.213,-601.318]],[7,[-1190.769,-595.754],[-1189.789,-592.915],[-1187.253,-595.64]],[7,[-1188.809,-590.076],[-1188.031,-592.858],[-1189.789,-592.915]],[7,[-1188.031,-592.858],[-1187.253,-595.64],[-1189.789,-592.915]],[7,[-1187.253,-595.64],[-1186.475,-598.421],[-1188.233,-598.479]],[7,[-1186.475,-598.421],[-1185.696,-601.203],[-1188.233,-598.479]],[7,[-1188.233,-598.479],[-1190.769,-595.754],[-1187.253,-595.64]],[7,[-1199.248,-597.381],[-1195.989,-599.406],[-1198.84,-600.515]],[7,[-1192.729,-601.432],[-1195.785,-600.973],[-1195.989,-599.406]],[7,[-1195.785,-600.973],[-1198.84,-600.515],[-1195.989,-599.406]],[7,[-1194.029,-593.729],[-1196.855,-592.234],[-1194.246,-590.408]],[7,[-1199.682,-590.739],[-1196.964,-590.573],[-1196.855,-592.234]],[7,[-1196.964,-590.573],[-1194.246,-590.408],[-1196.855,-592.234]],[7,[-1194.246,-590.408],[-1191.528,-590.242],[-1191.419,-591.902]],[7,[-1191.528,-590.242],[-1188.809,-590.076],[-1191.419,-591.902]],[7,[-1191.419,-591.902],[-1194.029,-593.729],[-1194.246,-590.408]],[7,[-1199.465,-594.06],[-1196.747,-593.894],[-1196.638,-595.555]],[7,[-1196.747,-593.894],[-1194.029,-593.729],[-1196.638,-595.555]],[7,[-1196.638,-595.555],[-1199.248,-597.381],[-1199.465,-594.06]],[7,[-1199.682,-590.739],[-1196.855,-592.234],[-1199.465,-594.06]],[7,[-1194.029,-593.729],[-1196.747,-593.894],[-1196.855,-592.234]],[7,[-1196.747,-593.894],[-1199.465,-594.06],[-1196.855,-592.234]],[7,[-1180.508,-588.241],[-1179.936,-591.221],[-1182.703,-591.679]],[7,[-1179.363,-594.2],[-1181.033,-592.94],[-1179.936,-591.221]],[7,[-1181.033,-592.94],[-1182.703,-591.679],[-1179.936,-591.221]],[7,[-1182.703,-591.679],[-1184.372,-590.419],[-1183.275,-588.7]],[7,[-1184.372,-590.419],[-1186.042,-589.159],[-1183.275,-588.7]],[7,[-1183.275,-588.7],[-1180.508,-588.241],[-1182.703,-591.679]],[7,[-1174.513,-589.159],[-1174.34,-591.223],[-1174.804,-591.249]],[7,[-1174.34,-591.223],[-1174.167,-593.288],[-1174.804,-591.249]],[7,[-1174.804,-591.249],[-1175.441,-589.21],[-1174.513,-589.159]],[7,[-1179.113,-596.137],[-1180.759,-597.403],[-1182.53,-597.701]],[7,[-1180.759,-597.403],[-1182.405,-598.67],[-1182.53,-597.701]],[7,[-1182.405,-598.67],[-1184.051,-599.936],[-1184.113,-599.452]],[7,[-1184.051,-599.936],[-1185.696,-601.203],[-1184.113,-599.452]],[7,[-1184.113,-599.452],[-1182.53,-597.701],[-1182.405,-598.67]],[7,[-1182.53,-597.701],[-1180.946,-595.951],[-1179.113,-596.137]],[7,[-1180.946,-595.951],[-1179.363,-594.2],[-1179.113,-596.137]],[7,[-1193.379,-597.58],[-1196.313,-597.481],[-1196.638,-595.555]],[7,[-1196.313,-597.481],[-1199.248,-597.381],[-1196.638,-595.555]],[7,[-1196.638,-595.555],[-1194.029,-593.729],[-1193.379,-597.58]],[7,[-1192.729,-601.432],[-1195.989,-599.406],[-1193.379,-597.58]],[7,[-1199.248,-597.381],[-1196.313,-597.481],[-1195.989,-599.406]],[7,[-1196.313,-597.481],[-1193.379,-597.58],[-1195.989,-599.406]],[7,[-1194.029,-593.729],[-1191.419,-591.902],[-1190.769,-595.754]],[7,[-1188.809,-590.076],[-1189.789,-592.915],[-1191.419,-591.902]],[7,[-1189.789,-592.915],[-1190.769,-595.754],[-1191.419,-591.902]],[7,[-1190.769,-595.754],[-1191.749,-598.593],[-1193.379,-597.58]],[7,[-1191.749,-598.593],[-1192.729,-601.432],[-1193.379,-597.58]],[7,[-1193.379,-597.58],[-1194.029,-593.729],[-1190.769,-595.754]],[7,[-1175.441,-589.21],[-1175.958,-591.34],[-1176.473,-589.159]],[7,[-1176.474,-593.471],[-1176.474,-591.315],[-1175.958,-591.34]],[7,[-1176.474,-591.315],[-1176.473,-589.159],[-1175.958,-591.34]],[7,[-1176.474,-593.471],[-1175.958,-591.34],[-1174.167,-593.288]],[7,[-1175.441,-589.21],[-1174.804,-591.249],[-1175.958,-591.34]],[7,[-1174.804,-591.249],[-1174.167,-593.288],[-1175.958,-591.34]],[7,[-1186.042,-589.159],[-1185.956,-592.17],[-1188.809,-590.076]],[7,[-1185.869,-595.181],[-1187.339,-592.629],[-1185.956,-592.17]],[7,[-1187.339,-592.629],[-1188.809,-590.076],[-1185.956,-592.17]],[7,[-1185.869,-595.181],[-1185.783,-598.192],[-1187.253,-595.64]],[7,[-1185.696,-601.203],[-1186.475,-598.421],[-1185.783,-598.192]],[7,[-1186.475,-598.421],[-1187.253,-595.64],[-1185.783,-598.192]],[7,[-1187.253,-595.64],[-1188.031,-592.858],[-1187.339,-592.629]],[7,[-1188.031,-592.858],[-1188.809,-590.076],[-1187.339,-592.629]],[7,[-1187.339,-592.629],[-1185.869,-595.181],[-1187.253,-595.64]],[7,[-1176.819,-593.518],[-1176.646,-591.338],[-1176.474,-593.471]],[7,[-1176.473,-589.159],[-1176.474,-591.315],[-1176.646,-591.338]],[7,[-1176.474,-591.315],[-1176.474,-593.471],[-1176.646,-591.338]],[7,[-1182.53,-597.701],[-1184.2,-596.441],[-1182.616,-594.69]],[7,[-1184.2,-596.441],[-1185.869,-595.181],[-1182.616,-594.69]],[7,[-1179.363,-594.2],[-1180.946,-595.951],[-1182.616,-594.69]],[7,[-1180.946,-595.951],[-1182.53,-597.701],[-1182.616,-594.69]],[7,[-1182.53,-597.701],[-1184.113,-599.452],[-1185.783,-598.192]],[7,[-1184.113,-599.452],[-1185.696,-601.203],[-1185.783,-598.192]],[7,[-1185.869,-595.181],[-1184.2,-596.441],[-1185.783,-598.192]],[7,[-1184.2,-596.441],[-1182.53,-597.701],[-1185.783,-598.192]],[7,[-1182.703,-591.679],[-1184.286,-593.43],[-1185.956,-592.17]],[7,[-1184.286,-593.43],[-1185.869,-595.181],[-1185.956,-592.17]],[7,[-1186.042,-589.159],[-1184.372,-590.419],[-1185.956,-592.17]],[7,[-1184.372,-590.419],[-1182.703,-591.679],[-1185.956,-592.17]],[7,[-1182.703,-591.679],[-1181.033,-592.94],[-1182.616,-594.69]],[7,[-1181.033,-592.94],[-1179.363,-594.2],[-1182.616,-594.69]],[7,[-1185.869,-595.181],[-1184.286,-593.43],[-1182.616,-594.69]],[7,[-1184.286,-593.43],[-1182.703,-591.679],[-1182.616,-594.69]],[7,[-1178.991,-594.2],[-1177.732,-591.679],[-1176.819,-593.518]],[7,[-1176.473,-589.159],[-1176.646,-591.338],[-1177.732,-591.679]],[7,[-1176.646,-591.338],[-1176.819,-593.518],[-1177.732,-591.679]]],"fence":[[[-1179.009,-600.4],[-1179.586,-594.091]],[[-1180.393,-588.126],[-1183.736,-564.956]]]};
     const [x0, z0] = house.origin;
