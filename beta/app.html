@@ -11867,6 +11867,137 @@ const handle = async (m, post) => {
       matrix, roughness: .86, doubleSide: true }]);
   }
 
+  // Florida Avenue's three adjoining frontages north of Norman Road.
+  function invFloridaAvenue37To41(T, model, THREE) {
+    const { houses, plantings, fence } = {"houses":[{"number":37,"eaves":[[-1771.955,267.232],[-1757.767,268.918],[-1758.642,276.477],[-1772.538,275.023]],"access":[[-1764.89,280.024],[-1756.774,279.21],[-1753.213,279.21],[-1748.892,279.791],[-1743.404,281.07]],"height":3.45,"rise":1.05,"roof":"gable","siding":10787982,"roofing":11581109,"garage":6379343,"solar":0.31},{"number":39,"eaves":[[-1773.414,250.836],[-1757.358,253.86],[-1760.044,265.546],[-1775.166,263.453]],"access":[[-1759.051,261.418],[-1754.264,261.825],[-1749.126,263.976],[-1743.871,264.849],[-1739.959,266.302]],"height":5.35,"rise":0.21,"roof":"low","siding":11838614,"roofing":12501689,"garage":7621174,"solar":0.26},{"number":41,"eaves":[[-1776.801,237.638],[-1760.277,239.673],[-1761.679,249.848],[-1779.019,247.348]],"access":[[-1761.036,245.022],[-1755.723,244.789],[-1751.227,244.092],[-1745.973,242.406],[-1741.886,241.824],[-1738.966,241.592]],"height":4.85,"rise":1.48,"roof":"hip","siding":10982777,"roofing":10067085,"garage":5460042,"solar":0}],"plantings":[[-1748.25,271.128,5.4,1.8],[-1744.455,259.209,6.4,2.0],[-1749.009,262.814,4.2,1.45],[-1747.841,239.731,6.0,2.1],[-1750.06,247.58,3.55,1.31]],"fence":[[-1746.265,269.035],[-1747.082,272.233],[-1746.615,275.082]]};
+    const origin = [-1770,255], positions = [], colors = [];
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+    const ground = p => model.groundAt(...p);
+    const vertex = ([x,z],y) => [x-origin[0],y,z-origin[1]];
+    const palette = new Map();
+    const tri = (a,b,c,hex) => {
+      if (!palette.has(hex)) palette.set(hex,new THREE.Color(hex));
+      const {r,g,b:blue} = palette.get(hex);
+      positions.push(...a,...b,...c);
+      colors.push(r,g,blue,r,g,blue,r,g,blue);
+    };
+    const quad = (a,b,c,d,hex) => {
+      tri(a,b,c,hex);
+      tri(a,c,d,hex);
+    };
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const {number,eaves,access,height,rise,roof,siding,roofing,garage,solar} of houses) {
+      const centre = mix(mix(eaves[0],eaves[2],.5),mix(eaves[1],eaves[3],.5),.5);
+      const walls = eaves.map(p => mix(p,centre,.058));
+      const floor = Math.max(...walls.map(ground)) + .06;
+      const top = floor + height;
+      const roofEdge = eaves.map(p => vertex(p,top));
+      walls.forEach((a,i) => {
+        const j = (i+1)%walls.length, b = walls[j];
+        quad(vertex(a,ground(a)-.12),vertex(b,ground(b)-.12),vertex(b,top),vertex(a,top),siding);
+        quad(vertex(eaves[i],top-.15),vertex(eaves[j],top-.15),
+          roofEdge[j],roofEdge[i],0x92958d);
+      });
+      const [nw,ne,se,sw] = eaves;
+      const west = mix(nw,sw,.5), east = mix(ne,se,.5);
+      const ridgeWest = vertex(roof === "hip" ? mix(west,east,.24) : west,top+rise);
+      const ridgeEast = vertex(roof === "hip" ? mix(east,west,.24) : east,top+rise);
+      quad(roofEdge[0],roofEdge[1],ridgeEast,ridgeWest,roofing);
+      quad(ridgeWest,ridgeEast,roofEdge[2],roofEdge[3],roofing);
+      const endColor = roof === "hip" ? roofing : siding;
+      tri(roofEdge[3],roofEdge[0],ridgeWest,endColor);
+      tri(roofEdge[1],roofEdge[2],ridgeEast,endColor);
+      if (solar) {
+        const p = (u,v) => vertex(mix(mix(nw,ne,u),mix(west,east,u),v),top+rise*v+.035);
+        const count = number === 37 ? 6 : 10;
+        for (let i=0; i<count; i++) {
+          const u = .075 + i*solar*1.9/count, v = u + solar*1.62/count;
+          quad(p(u,.22),p(v,.22),p(v,.69),p(u,.69),0x3f535f);
+        }
+      }
+      const a = walls[1], b = walls[2], length = Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const at = (t,out) => {
+        const p = mix(a,b,t);
+        return [p[0]+(b[1]-a[1])*out/length,p[1]-(b[0]-a[0])*out/length];
+      };
+      const face = (u,v,bottom,ceiling,offset,hex) =>
+        quad(vertex(at(u,offset),bottom),vertex(at(v,offset),bottom),
+          vertex(at(v,offset),ceiling),vertex(at(u,offset),ceiling),hex);
+      if (number === 37) {
+        face(.16,.70,top-1.04,top-.27,.022,0x72746d);
+        for (const [u,v] of [[.18,.32],[.36,.50],[.54,.68]]) {
+          face(u,v,top-.98,top-.33,.036,0x495b5b);
+        }
+      } else {
+        const garageStart = number === 39 ? .34 : .38, garageEnd = number === 39 ? .91 : .67;
+        const entry = floor + .08;
+        face(garageStart-.018,garageEnd+.018,entry,entry+2.25,.023,0x55524c);
+        face(garageStart,garageEnd,entry+.045,entry+2.16,.038,garage);
+        for (let i=1; i<4; i++) {
+          const y = entry + .5*i;
+          face(garageStart,garageEnd,y,y+.02,.044,0x56483e);
+        }
+        for (const [u,v] of [[.11,.29],[.41,.63],[.73,.88]]) {
+          face(u-.01,v+.01,top-1.57,top-.4,.027,0x6e6e66);
+          face(u,v,top-1.51,top-.46,.041,0x46565a);
+        }
+      }
+      const driveColor = number === 41 ? 0xb0aba0 : 0x9b8f78;
+      const strip = (p,q) => {
+        const d = Math.hypot(q[0]-p[0],q[1]-p[1]);
+        return [(q[1]-p[1])*1.48/d,(p[0]-q[0])*1.48/d];
+      };
+      const edges = access.map((p,i) => {
+        const [dx,dz] = strip(access[Math.max(i-1,0)],access[Math.min(i+1,access.length-1)]);
+        return [[p[0]+dx,p[1]+dz],[p[0]-dx,p[1]-dz]];
+      });
+      const apronPoint = p => vertex(p,ground(p)+.031);
+      for (let i=1; i<edges.length; i++) {
+        const [a,b] = edges[i-1], [c,d] = edges[i];
+        quad(apronPoint(a),apronPoint(c),apronPoint(d),apronPoint(b),driveColor);
+      }
+      grid.polygon(walls);
+    }
+    // The reference shows planted breaks between each private access and a slatted run at 37.
+    for (const [x,z,height,radius] of plantings) {
+      const base = ground([x,z]), top = base+height;
+      const tree = (a,b,c) => vertex([x+a,z+c],base+b);
+      const limbs = [
+        [tree(-.10,0,.13),tree(.13,0,-.13),tree(.06,height*.79,.04),tree(-.04,height*.72,.09)],
+        [tree(-.13,0,-.11),tree(.08,0,.13),tree(.07,height*.82,.07),tree(-.07,height*.75,-.04)],
+        [tree(-.06,height*.49,0),tree(.08,height*.51,.05),tree(radius*.67,height*.80,0),tree(radius*.55,height*.80,0)]
+      ];
+      limbs.forEach(limb=>quad(...limb,0x766e58));
+      for (const [dx,dz,scale] of [[-.55,.05,.78],[.55,.22,.64],[.13,-.60,.75]]) {
+        const cx=x+radius*dx, cz=z+radius*dz, r=radius*scale;
+        const peak = vertex([cx-r*.14,cz],top+(dx<0?.18:-.28));
+        const bottom = vertex([cx,cz],top-r*1.75);
+        const ring = [[cx-r,cz],[cx,cz-r*.89],[cx+r,cz],[cx,cz+r*.89]].map(p=>vertex(p,top-r*.79));
+        ring.forEach((p,i)=>{
+          const q=ring[(i+1)%ring.length];
+          tri(p,q,peak,i%2 ? 0x6b7f5d : 0x829267);
+          tri(q,p,bottom,i%2 ? 0x58694b : 0x657353);
+        });
+      }
+      grid.polygon([[x-.16,z-.16],[x+.16,z-.16],[x+.16,z+.16],[x-.16,z+.16]]);
+    }
+    for (let i=1;i<fence.length;i++) {
+      const a=fence[i-1], b=fence[i];
+      const count=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.23);
+      for (let j=0;j<count;j++) {
+        const p=mix(a,b,j/count), q=mix(a,b,(j+.66)/count), low=ground(p)-.04, high=ground(q)-.04;
+        quad(vertex(p,low),vertex(q,high),vertex(q,high+1.18),vertex(p,low+1.18),0x7f8176);
+      }
+    }
+    model.addParts([{
+      positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.92, doubleSide:true
+    }]);
+  }
+
+
+
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
   function invFloridaAvenue67(T, model, THREE) {
     const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
@@ -15609,6 +15740,11 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      // The four displaced Florida Avenue shells served the three fitted roofs.
+      if (inv) clearLatLon.push({ lat: -38.63946602738, lon: 145.70978971426, r: 0.16 }); // Florida 37–41, packed house 176.
+      if (inv) clearLatLon.push({ lat: -38.63931063387, lon: 145.70983565325, r: 0.16 }); // Florida 37–41, packed house 178.
+      if (inv) clearLatLon.push({ lat: -38.63929937347, lon: 145.70966051084, r: 0.16 }); // Florida 37–41, packed house 179.
+      if (inv) clearLatLon.push({ lat: -38.63915524036, lon: 145.70981268376, r: 0.16 }); // Florida 37–41, packed house 181.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -15994,6 +16130,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle111(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invLighthousePlace4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invFloridaAvenue37To41(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
