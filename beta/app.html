@@ -15609,6 +15609,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.632573086746, lon: 145.730024692209, r: .16 }); // 18 Williams Street native building 249.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -16134,6 +16135,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsCabins(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
@@ -27149,6 +27151,100 @@ const handle = async (m, post) => {
         matrix: new THREE.Matrix4().elements, onGround: true },
     ]);
   }
+
+  // 18 Williams Street. Accommodation frontage and its four detached cabins.
+  function invWilliamsCabins(T, model, THREE) {
+    const origin = [0,-496], along = [.992,.124], across = [-.124,.992];
+    const base = [-8.10,-497.10];
+    const at = (u,v) => [base[0]+u*along[0]+v*across[0],base[1]+u*along[1]+v*across[1]-origin[1]];
+    const world = ([x,z]) => [x+origin[0],z+origin[1]];
+    const ground = (u,v) => model.groundAt(...world(at(u,v)));
+    const pos = (u,v,y) => { const [x,z]=at(u,v); return [x,y,z]; };
+    const positions=[], colors=[], color=new THREE.Color();
+
+    const tri = (a,b,c,tint) => {
+      color.setHex(tint);
+      positions.push(...a,...b,...c);
+      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const ring = (u,v,length,width) => [[u,v],[u,v+width],[u+length,v+width],[u+length,v]];
+    const wall = (a,b,y0,y1,tint) => quad(pos(...a,y0),pos(...b,y0),pos(...b,y1),pos(...a,y1),tint);
+    const roof = (a,b,c,d,tint) => {
+      const y=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      if(y>0) quad(a,b,c,d,tint);
+      else quad(a,d,c,b,tint);
+    };
+    function shell(u,v,length,width,eave,rise,body,metal,solid=true) {
+      const corners = ring(u,v,length,width);
+      const floor = Math.max(...corners.map(p=>ground(...p)))+.12;
+      const low = Math.min(...corners.map(p=>ground(...p)))-.12;
+      const top = floor+eave, ridge = top+rise;
+      const [nw,sw,se,ne]=corners;
+      const west=[u,v+width/2],east=[u+length,v+width/2];
+      corners.forEach((p,i) => {
+        if (solid) wall(p,corners[(i+1)%4],low,top,body);
+        wall(p,corners[(i+1)%4],top-.10,top,0x5e655e);
+      });
+      if (solid) {
+        tri(pos(...nw,top),pos(...sw,top),pos(...west,ridge),body);
+        tri(pos(...se,top),pos(...ne,top),pos(...east,ridge),body);
+        grid.polygon(corners.map(p=>world(at(...p))));
+      }
+      roof(pos(...nw,top),pos(...west,ridge),pos(...east,ridge),pos(...ne,top),metal);
+      roof(pos(...west,ridge),pos(...sw,top),pos(...se,top),pos(...east,ridge),metal);
+      return {floor,top,ridge,low};
+    }
+    const brick = 0xc6a77c, cream = 0xd7c3a0, green = 0x62715f;
+    const main = shell(0,0,21.65,8.63,5.57,.94,brick,0x767d7b);
+    const face = (v,from,to,y0,y1,tint,step=.025) => wall([-step,v+from],[-step,v+to],main.floor+y0,main.floor+y1,tint);
+    const window = (l,r,b,t) => {
+      face(0,l,r,b,t,0x777264);
+      face(0,l+.09,r-.09,b+.09,t-.09,0x475a5b,.040);
+      face(0,l+.09,r-.09,t-.35,t-.09,0x81989b,.048);
+      face(0,(l+r)/2-.035,(l+r)/2+.035,b+.08,t-.08,0xaba393,.052);
+    };
+    face(0,0,8.63,2.77,2.98,0x51594d);
+    for (const [l,r,b,t] of [[1.12,2.46,.91,2.11],[4.12,5.66,.84,2.00],
+      [1.68,2.46,4.01,5.09],[5.70,6.49,4.03,5.09],[7.08,8.18,3.85,4.99]]) window(l,r,b,t);
+    face(0,.22,1.06,.00,2.36,0x5c6056);
+    face(0,.33,.95,.72,2.22,0x648085,.041);
+    for (const h of [.28, .57, 1.25,1.58,2.28,3.25,3.61,4.25,4.57,5.29]) {
+      const clear = h>3 ? [[0,1.67],[2.47,5.69],[6.51,7.07],[8.21,8.63]] : [[2.48,4.10],[5.67,8.63]];
+      for (const [l,r] of clear) face(0,l,r,h,h+.018,0xad906e,.029);
+    }
+    const veranda = shell(-.34,-4.26,7.9,4.26,2.91,.53,cream,0x77807a,false);
+    tri(pos(-.34,-4.26,veranda.top),pos(-.34,0,veranda.top),pos(-.34,-2.13,veranda.ridge),cream);
+    for (const u of [-.21,7.45]) {
+      const post=ring(u,-4.26,.18,.18), low=ground(u,-4.26)-.06;
+      post.forEach((p,i)=>wall(p,post[(i+1)%4],low,veranda.top,cream));
+      grid.polygon(post.map(p=>world(at(...p))));
+    }
+
+    for (const u of [36.7,44.8,52.9,61.0]) {
+      const v=.26, unit=shell(u,v,4.35,8.18,2.63,.33,0xd4ceb3,0x647d6c);
+      const low=unit.floor+.86, high=unit.floor+1.91;
+      for (const [a,b] of [[v+1.31,v+2.66],[v+4.38,v+6.12]]) {
+        wall([u-.028,a],[u-.028,b],low,high,0x545950);
+        wall([u-.036,a+.078],[u-.036,b-.078],low+.077,high-.077,0x688083);
+      }
+      wall([u-.03,v+6.78],[u-.03,v+7.81],unit.floor,unit.floor+2.16,0x5f6859);
+    }
+    // Keep the public crossover and the open vehicle corridor on native terrain.
+    // The visual-only ribbon starts within the cadastral property boundary.
+    for (let i=0; i<27; i++) {
+      const u=-5+i*2.6,b=u+2.6;
+      const pad=(x,v)=>pos(x,v,ground(x,v)+.034);
+      roof(pad(u,-4.68),pad(u,-.26),pad(b,-.26),pad(b,-4.68),
+        [0x958f82,0x928c80,0x999284][(i*5)%3]);
+    }
+    model.addParts([{
+      positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness:.87,
+    }]);
+  }
+
 
   function townModelGuests(T, m) {
     const W = BS.W, THREE = BS.B.THREE, TG = W.invTG, D = INV_TOWN, G0 = 2.2, jumps = [];
