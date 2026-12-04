@@ -15014,6 +15014,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63368269, lon: 145.70566669, r: 0.16 }); // Seeded trunk 37546.
     if (inv) clearLatLon.push({ lat: -38.644125580, lon: 145.699927187, r: 0.16 }); // Paperbark and Wattle: replace house 2717.
     if (inv) clearLatLon.push({ lat: -38.643963431, lon: 145.699898475, r: 0.16 }); // Paperbark and Wattle: replace house 2718.
+    if (inv) clearLatLon.push({ lat: -38.63087209088, lon: 145.73778953050, r: 0.16 }); // Superseded stock 2913 at 16 Nautilus Road.
+    if (inv) clearLatLon.push({ lat: -38.63055229554, lon: 145.73788427968, r: 0.16 }); // Superseded stock 2920 at 20 Nautilus Road.
     if (inv) clearLatLon.push({ lat: -38.644118824, lon: 145.699795112, r: 0.16 }); // Paperbark and Wattle: replace tree 42103.
     if (inv) for (const [lat, lon] of [
       [-38.63102523, 145.72813660], [-38.63101172, 145.72819115], [-38.63104325, 145.72849263],
@@ -16185,6 +16187,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBanksiaPlace6(T, m, BS.B.THREE);
         if (inv && m.addParts) invClubAvenue10(T, m, BS.B.THREE);
         // ---- Walk or Fly ----
+        if (inv && m.addParts) invNautilusRoad16And20(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoneyeaterCircuit8(T, m, BS.B.THREE);
         const tideBox = $("bsTownTide"), tideIn = $("bsTownTideIn"), tideOut = $("bsTownTideOut"), tidal = m.tide.max > m.tide.min, tideBtn = $("bsTideBtn");
         if (inv && m.addParts) invCuttrissEcoCabin(T, m, BS.B.THREE);
@@ -27961,6 +27964,101 @@ const handle = async (m, post) => {
   }
 
   // The timber entry to beach access 38, off the concrete Surf Parade shared path.
+  // The two cottages flanking No. 18 on Nautilus Road.
+  function invNautilusRoad16And20(T, model, THREE) {
+    const homes = [{"number":16,"roof":[[681.1886,-685.0694],[673.5366,-685.7154],[672.6719,-675.5541],[682.9814,-674.6839],[683.4836,-680.5805],[680.8257,-680.805]],"face":[1,2]},{"number":20,"roof":[[678.9587,-712.8309],[690.1928,-708.7417],[693.8071,-718.5908],[682.5736,-722.6797]],"face":[3,0]}];
+    const origin = [682,-699], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const flat=(ring,height,tint)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      for(const tri of triangles)paint(tri.map(i=>point(ring[i],height(ring[i]))),tint);
+    };
+    const faceAt=(a,b,low,high,tint)=>paint([point(a,low),point(b,low),point(b,high),point(a,high)],tint);
+    for(const {number,roof,face} of homes){
+      const boards=number===16;
+      const centre=roof.reduce(([x,z],p)=>[x+p[0]/roof.length,z+p[1]/roof.length],[0,0]);
+      const walls=roof.map(p=>mix(p,centre,.055));
+      const floor=Math.max(...walls.map(ground))+.075;
+      const eave=p=>floor+(boards?2.55:2.67)+(p[0]-centre[0])*(boards?-.047:.071);
+      const trim=boards?0x28473e:0x74836c;
+      for(let i=0;i<roof.length;i++){
+        const j=(i+1)%roof.length,r=roof[i],s=roof[j],a=walls[i],b=walls[j];
+        paint([point(a,ground(a)-.08),point(b,ground(b)-.08),point(b,eave(b)),point(a,eave(a))],boards?0xe3dbc4:0xe6e3d5);
+        paint([point(r,eave(r)-.14),point(s,eave(s)-.14),point(s,eave(s)),point(r,eave(r))],trim);
+        if(boards){
+          const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+          const offset=p=>[p[0]-(b[1]-a[1])*.009/length,p[1]+(b[0]-a[0])*.009/length];
+          for(let h=floor+.21;h<Math.min(eave(a),eave(b))-.08;h+=.145)
+            faceAt(offset(a),offset(b),h,h+.012,0xc3b99f);
+        }
+      }
+      flat(roof,eave,boards?0xc9cbc2:0xc3c8c5);
+      grid.polygon(walls);
+      const [a,b]=face.map(i=>walls[i]);
+      const at=(edge,t,normal)=>{
+        const [u,v]=edge, p=mix(u,v,t), dx=v[0]-u[0],dz=v[1]-u[1],length=Math.hypot(dx,dz);
+        return [p[0]-dz*normal/length,p[1]+dx*normal/length];
+      };
+      function opening(edge,start,end,low,high){
+        faceAt(at(edge,start-.008,.022),at(edge,end+.008,.022),floor+low-.045,floor+high+.045,boards?0xb0a48e:trim);
+        faceAt(at(edge,start,.039),at(edge,end,.039),floor+low,floor+high,0x3e4c4a);
+        const mid=(start+end)/2;
+        faceAt(at(edge,mid-.006,.049),at(edge,mid+.006,.049),floor+low,floor+high,boards?0xc8bba6:trim);
+      }
+      for(const placement of (boards?[[.06,.31,.56,1.94],[.38,.55,.65,1.97],[.61,.71,.025,2.04],[.79,.92,.68,1.95]]
+        :[[.20,.56,.06,2.14]]))opening([a,b],...placement);
+      if(boards){
+        opening([walls[2],walls[3]],.17,.50,.67,1.93);
+        opening([walls[2],walls[3]],.64,.82,.96,1.88);
+      }
+      const frontage=[a,b];
+      const porch=[at(frontage,.16,boards?.78:1.42),at(frontage,.67,boards?.78:1.42),
+        at(frontage,.67,.064),at(frontage,.16,.064)];
+      flat(porch,()=>floor+(boards?.018:.03),boards?0x8b8070:0x9b9081);
+      if(!boards){
+        const beam=(u,v,ya,yb,width,tint)=>{
+          const dx=v[0]-u[0],dz=v[1]-u[1],n=width/(Math.hypot(dx,dz)*2);
+          paint([point([u[0]-dz*n,u[1]+dx*n],ya),point([v[0]-dz*n,v[1]+dx*n],yb),
+            point([v[0]+dz*n,v[1]-dx*n],yb),point([u[0]+dz*n,u[1]-dx*n],ya)],tint);
+          paint([point(u,ya-width/2),point(v,yb-width/2),point(v,yb+width/2),point(u,ya+width/2)],tint);
+        };
+        const cap=floor+2.24, crest=cap+.82, middle=mix(porch[0],porch[1],.5);
+        for(const [x,z] of porch.slice(0,2)){
+          const post=[[x-.047,z-.047],[x+.047,z-.047],[x+.047,z+.047],[x-.047,z+.047]];
+          for(let i=0;i<4;i++)faceAt(post[i],post[(i+1)%4],floor,cap,trim);
+          grid.polygon(post);
+        }
+        beam(porch[0],porch[1],cap,cap,.13,trim);
+        beam(porch[0],middle,cap,crest,.125,trim);
+        beam(middle,porch[1],crest,cap,.125,trim);
+        for(let i=1;i<=7;i++){
+          const t=i/8, outside=mix(porch[0],porch[1],t),inside=mix(porch[3],porch[2],t);
+          beam(outside,inside,cap,cap+.16,.07,trim);
+          const height=.82*(1-2*Math.abs(t-.5));
+          beam(outside,mix(middle,outside,.985),cap,cap+height,.037,trim);
+        }
+        for(let i=1;i<=4;i++){
+          const t=i/5, left=mix(porch[0],middle,t),right=mix(porch[1],middle,t);
+          beam(left,right,cap+t*.82,cap+t*.82,.04,trim);
+        }
+      }
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.9,doubleSide:true}]);
+  }
+
   // 8 Honeyeater Circuit. Pale stepped roof, blue roller door and a separate garden entrance.
   function invHoneyeaterCircuit8(T, model, THREE) {
     const home = {
