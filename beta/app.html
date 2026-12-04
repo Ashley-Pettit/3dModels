@@ -14835,6 +14835,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63018521, lon: 145.71225606, r: 0.16 }); // Superseded overlapping house 2139.
     if (inv) clearLatLon.push({ lat: -38.63017620, lon: 145.71207805, r: 0.16 }); // Superseded overlapping house 2140.
     if (inv) clearLatLon.push({ lat: -38.63027304, lon: 145.71239388, r: 0.16 }); // Seeded trunk in No. 35’s paved approach 34115.
+    if (inv) clearLatLon.push({ lat: -38.63229315323, lon: 145.73522843164, r: 0.16 }); // Bayview and Grandview: shared shell 64.
+    if (inv) clearLatLon.push({ lat: -38.63242152178, lon: 145.73515090959, r: 0.16 }); // Bayview and Grandview: trunk 36210 inside 14A walls.
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
     if (inv) clearLatLon.push({ lat: -38.631784183, lon: 145.707228615, r: 0.16 }); // 1 Oceanic Drive: replace procedural shell 1680.
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
@@ -15945,6 +15947,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
+        if (inv && m.addParts) invGrandviewBayviewCorner(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
         if (m.addParts) try { T.ladder = townLadder(T, m); } catch (e) { T.ladder = null; console.warn("Town model: the SES ladder couldn't be made", e); }  // (Ash, 3 December 2026: "deploy a ladder")
@@ -47468,6 +47471,100 @@ const handle = async (m, post) => {
         if (shown >= 0 && shown !== f) parts.setMatrix(shown, TOWN_WHEEL_FAR.slice()); parts.setMatrix(f, el); shown = f; },
       hide() { if (parts && shown >= 0) parts.setMatrix(shown, TOWN_WHEEL_FAR.slice()); shown = -1; },
       remove() { try { parts?.remove(); } catch {} parts = null; shown = -1; } }; }
+  // Fitted houses with clearances to retained town shells.
+  function invGrandviewBayviewCorner(T, model, THREE) {
+    const homes = [{"roof":[[455.43,-522.968],[455.664,-528.074],[458.927,-527.925],[459.225,-534.424],[448.382,-534.918],[447.124,-525.187],[447.04,-523.35]],"slope":[[[459.225,-534.424],[448.382,-534.918],[447.61,-528.943],[458.974,-528.943]],[[455.664,-528.074],[458.927,-527.925],[458.974,-528.943],[447.61,-528.943],[447.124,-525.187],[447.04,-523.35],[455.43,-522.968]]],"axis":[-534.918,-528.943,-522.968],"area":114.86,"front":[4,5],"style":"cottage"},{"roof":[[445.282,-510.938],[445.081,-503.794],[451.053,-503.627],[451.812,-512.667],[454.761,-512.419],[454.917,-517.94],[446.218,-518.183]],"slope":[[[445.281,-510.905],[451.664,-510.905],[451.812,-512.667],[454.761,-512.419],[454.917,-517.94],[446.218,-518.183],[445.282,-510.938]],[[445.081,-503.794],[451.053,-503.627],[451.664,-510.905],[445.281,-510.905]]],"axis":[-518.183,-510.905,-503.627],"area":104.53,"front":[2,0],"style":"inland"}];
+    const origin = [451, -521], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    for (const {roof,slope,axis,front,style} of homes) {
+      const cottage=style==="cottage", corner=style==="corner";
+      const [a,b]=front.map(i=>roof[i]);
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const at=(t,out)=> {
+        const p=mix(a,b,t);
+        return [p[0]-(b[1]-a[1])*out/length,p[1]+(b[0]-a[0])*out/length];
+      };
+      const floor=Math.max(...roof.map(ground))+(corner?.32:.16);
+      const eave=floor+(cottage?2.61:2.72);
+      const peak=corner?.24:cottage?1.0:.70;
+      const roofY=p=>eave+peak*(1-Math.abs(p[1]-axis[1])/((axis[2]-axis[0])/2));
+      const wallAt=p=>ground(p)-.09;
+      const siding=corner?0xc9c5a6:cottage?0xc7c8bd:0xb9b8a4;
+      const metal=corner?0x626766:cottage?0x8f8b7a:0xb1b6af;
+      for (let i=0;i<roof.length;i++) {
+        const p=roof[i],q=roof[(i+1)%roof.length];
+        const m=(axis[1]-p[1])/(q[1]-p[1]);
+        const runs=m>0&&m<1?[p,mix(p,q,m),q]:[p,q];
+        for (let j=1;j<runs.length;j++) {
+          const u=runs[j-1],v=runs[j];
+          paint([point(u,wallAt(u)),point(v,wallAt(v)),point(v,roofY(v)-.10),point(u,roofY(u)-.10)],siding);
+          paint([point(u,roofY(u)-.10),point(v,roofY(v)-.10),point(v,roofY(v)),point(u,roofY(u))],metal);
+        }
+      }
+      for (const face of slope) surface(face,roofY,metal);
+      grid.polygon(roof);
+      if (!cottage && !corner) continue;
+      const panel=(u,v,bot,top,out,tint)=> {
+        const p=at(u,out),q=at(v,out);
+        paint([point(p,floor+bot),point(q,floor+bot),point(q,floor+top),point(p,floor+top)],tint);
+      };
+      for (let y=.18;y<2.48;y+=.207) panel(.01,.99,y,y+.011,.011,corner?0xa9a48a:0xa3a7a0);
+      for (const [u,v,low,high] of (cottage?[[.11,.32,.55,2.02],[.49,.63,.53,1.9],[.73,.88,.71,1.91]]:
+        [[.09,.31,.76,2.16],[.44,.59,.86,2.15],[.74,.91,1.21,2.10]])) {
+        panel(u-.013,v+.013,low-.06,high+.06,.022,0xded9ca);
+        panel(u,v,low,high,.036,0x4f6267);
+        const mid=(u+v)/2;
+        panel(mid-.004,mid+.004,low,high,.048,0xc8c8ba);
+        panel(u,v,(low+high)/2,(low+high)/2+.027,.052,0xc8c8ba);
+      }
+      const [left,right,reach]=cottage?[.25,.69,1.23]:[.33,.46,.62];
+      const deck=[at(left,.01),at(right,.01),at(right,reach),at(left,reach)];
+      const doorLeft=cottage?.361:.342,doorRight=cottage?.459:.433;
+      panel(doorLeft-.012,doorRight+.012,.052,2.27,.021,0xd0cabb);
+      panel(doorLeft,doorRight,.083,2.22,.038,0x5a6057);
+      surface(deck,()=>floor+.034,corner?0x8d6a58:0x81715b);
+      const edge=[deck[2],deck[3]];
+      paint([point(edge[0],ground(edge[0])),point(edge[1],ground(edge[1])),
+        point(edge[1],floor+.034),point(edge[0],floor+.034)],corner?0x8d6a58:0x706451);
+      if(cottage) for (let u=.26;u<.69;u+=.059) panel(u,u+.007,.04,.78,reach,0xb5b6a7);
+      if(cottage) panel(.25,.68,.76,.81,reach+.005,0xb5b6a7);
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // 1 Clerk Crescent. The hipped wings wrap an open court, with a small upper suite above the garage wing.
   function invClerkCrescent1(T, model, THREE) {
     const [x0,z0,cos,sin] = [-493.7448281113,-263.2629098386,0.1179410013,-0.9930206041];
