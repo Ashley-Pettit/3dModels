@@ -15610,6 +15610,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
       if (inv) clearLatLon.push({ lat: -38.632573086746, lon: 145.730024692209, r: .16 }); // 18 Williams Street native building 249.
+      if (inv) clearLatLon.push({ lat: -38.632498092488, lon: 145.729888023705, r: .16 }); // 18 Williams Street: seeded trunk 36359 centred in the photographed open drive.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
