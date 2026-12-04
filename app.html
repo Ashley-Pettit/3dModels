@@ -11203,6 +11203,7 @@ const handle = async (m, post) => {
         if (staged) replacements.get(H)[fn](...a); else try { H.real[fn](...a); } catch {}
       }
       T.glade?.install(to);
+      T.pymblePicnic?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -15712,7 +15713,10 @@ const handle = async (m, post) => {
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.630133409, lon: 145.706240927, r: .16 }); // False shell across the Pacific Way rear gardens.
-    Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
+    const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), glade, pymble]).then(([lib, gladeAsset, pymbleAsset]) => {
+      if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -15796,6 +15800,7 @@ const handle = async (m, post) => {
           if (T.walk && T.screwCreek) g = Math.max(g, T.screwCreek.floorAt(x, z) ?? g);
           if (T.walk && T.cuttrissEastEnsuiteTop) g = Math.max(g, T.cuttrissEastEnsuiteTop(x,z) ?? g);
           if (T.glade) g = T.glade.heightAt(T.pair.cur, x, z, g);
+          if (T.pymblePicnic) g = T.pymblePicnic.heightAt(T.pair.cur, x, z, g);
           if (T.walk && T.cassinia1Floor) g = Math.max(g, T.cassinia1Floor(x, z) ?? g);
           if (T.bal6) g = T.bal6.top(x, z, g);  // number 6's floor, decks and stairs, where you can step up onto them
           if (T.walk && T.cuttrissCabinTop) g = Math.max(g, T.cuttrissCabinTop(x, z) ?? g);
@@ -15818,6 +15823,11 @@ const handle = async (m, post) => {
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
         if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
+        if (pymbleAsset && m.addParts) try {
+          T.pymblePicnic = pymbleAsset.installPymblePicnic(BS.B.THREE, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+          T.pymblePicnic.install(T.pair.cur);
+          mine.push(...T.pymblePicnic.jumps);
+        } catch (error) { console.warn("Inverloch: Pymble picnic shelter could not be placed", error); }
         if (gladeAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
