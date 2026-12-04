@@ -1,0 +1,477 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23A",
+        "pfid": "131800732",
+        "component": "roof",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733818704,
+              -38.630857978
+            ],
+            [
+              145.733823577,
+              -38.630737909
+            ],
+            [
+              145.733752481,
+              -38.630736148
+            ],
+            [
+              145.733751428,
+              -38.630762019
+            ],
+            [
+              145.733733608,
+              -38.630761577
+            ],
+            [
+              145.73371793,
+              -38.630855476
+            ],
+            [
+              145.733818704,
+              -38.630857978
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23A",
+        "pfid": "131800732",
+        "component": "walls",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733815592,
+              -38.630855377
+            ],
+            [
+              145.73382026,
+              -38.630740351
+            ],
+            [
+              145.733755592,
+              -38.630738749
+            ],
+            [
+              145.73375454,
+              -38.63076462
+            ],
+            [
+              145.733736419,
+              -38.63076417
+            ],
+            [
+              145.73372158,
+              -38.630853043
+            ],
+            [
+              145.733815592,
+              -38.630855377
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23B",
+        "pfid": "131800724",
+        "component": "roof",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733850685,
+              -38.630717292
+            ],
+            [
+              145.733874272,
+              -38.63056021
+            ],
+            [
+              145.733784314,
+              -38.630551967
+            ],
+            [
+              145.733781099,
+              -38.630573381
+            ],
+            [
+              145.733765282,
+              -38.63057193
+            ],
+            [
+              145.733742656,
+              -38.630707393
+            ],
+            [
+              145.733850685,
+              -38.630717292
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23B",
+        "pfid": "131800724",
+        "component": "walls",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733847867,
+              -38.630714495
+            ],
+            [
+              145.733870701,
+              -38.630562423
+            ],
+            [
+              145.733787132,
+              -38.630554765
+            ],
+            [
+              145.733783917,
+              -38.630576178
+            ],
+            [
+              145.733768059,
+              -38.630574724
+            ],
+            [
+              145.733746268,
+              -38.630705185
+            ],
+            [
+              145.733847867,
+              -38.630714495
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23E south",
+        "pfid": "5282689",
+        "component": "roof",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733978191,
+              -38.629949729
+            ],
+            [
+              145.733983624,
+              -38.629864798
+            ],
+            [
+              145.733877076,
+              -38.629860639
+            ],
+            [
+              145.733865471,
+              -38.629930071
+            ],
+            [
+              145.733864498,
+              -38.629945297
+            ],
+            [
+              145.733978191,
+              -38.629949729
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23E south",
+        "pfid": "5282689",
+        "component": "walls",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.73397514,
+              -38.629947085
+            ],
+            [
+              145.733980251,
+              -38.629867192
+            ],
+            [
+              145.733879878,
+              -38.629863274
+            ],
+            [
+              145.733868676,
+              -38.629930299
+            ],
+            [
+              145.733867871,
+              -38.629942903
+            ],
+            [
+              145.73397514,
+              -38.629947085
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23E north",
+        "pfid": "5282689",
+        "component": "roof",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733888199,
+              -38.629794087
+            ],
+            [
+              145.733877888,
+              -38.629855778
+            ],
+            [
+              145.73400061,
+              -38.629860636
+            ],
+            [
+              145.734004627,
+              -38.629798702
+            ],
+            [
+              145.733888199,
+              -38.629794087
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23E north",
+        "pfid": "5282689",
+        "component": "walls",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733891001,
+              -38.629796724
+            ],
+            [
+              145.733881529,
+              -38.629853397
+            ],
+            [
+              145.733997562,
+              -38.62985799
+            ],
+            [
+              145.734001252,
+              -38.629801094
+            ],
+            [
+              145.733891001,
+              -38.629796724
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23A",
+        "pfid": "131800732",
+        "component": "private apron",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733906767,
+              -38.63079507
+            ],
+            [
+              145.733911705,
+              -38.630754532
+            ],
+            [
+              145.733820976,
+              -38.630759036
+            ],
+            [
+              145.733819598,
+              -38.630790115
+            ],
+            [
+              145.733906767,
+              -38.63079507
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23B",
+        "pfid": "131800724",
+        "component": "private apron",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733925602,
+              -38.630660846
+            ],
+            [
+              145.733859564,
+              -38.630656342
+            ],
+            [
+              145.733847391,
+              -38.630717598
+            ],
+            [
+              145.733915266,
+              -38.630722102
+            ],
+            [
+              145.733925602,
+              -38.630660846
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23A",
+        "pfid": "131800732",
+        "component": "approximate public crossover",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.73390424,
+              -38.630755613
+            ],
+            [
+              145.733980154,
+              -38.630756784
+            ],
+            [
+              145.733975101,
+              -38.63078444
+            ],
+            [
+              145.733902517,
+              -38.630791827
+            ],
+            [
+              145.73390424,
+              -38.630755613
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "site": "23B",
+        "pfid": "131800724",
+        "component": "approximate public crossover",
+        "fit": "visible envelope and approximate private approach"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.733910672,
+              -38.630673097
+            ],
+            [
+              145.733991754,
+              -38.630671836
+            ],
+            [
+              145.733984633,
+              -38.630716427
+            ],
+            [
+              145.733907111,
+              -38.63071949
+            ],
+            [
+              145.733910672,
+              -38.630673097
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
