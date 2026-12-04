@@ -15178,6 +15178,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634736660, lon: 145.724137036, r: .16 }); // 3 Clerk Crescent: retire slot 385.
     if (inv) clearLatLon.push({ lat: -38.634792962, lon: 145.724226043, r: .16 }); // 3 Clerk Crescent: hide roof-interior seed 38440.
     if (inv) clearLatLon.push({ lat: -38.63110631, lon: 145.71089225, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34800.
+    if (inv) clearLatLon.push({ lat: -38.63126845691997, lon: 145.74421811833884, r: 0.16 }); // Stock 4957 at 30 Meanderri Drive.
     if (inv) clearLatLon.push({ lat: -38.629327164, lon: 145.729959803, r: 0.16 }); // 43 Williams Street: replace generated house 3208.
     if (inv) clearLatLon.push({ lat: -38.63104775, lon: 145.71098987, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34801.
     if (inv) clearLatLon.push({ lat: -38.643868843, lon: 145.698078142, r: 0.16 }); // 41 Paperbark Place: seeded trunk 41986 inside the enclosed walls.
@@ -15938,6 +15939,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && m.addParts && !OFF.has("no6")) T.no6 = townNo6(T, m);  // 6 Beaudesert Road's street, from Ash's photos (it catches its own errors)
         if (inv && m.addParts) invPhillipStreet10(T, m, BS.B.THREE);
         if (inv && m.addParts) invSylviaCourt3(T, m, BS.B.THREE);
+        if (inv && m.addParts) invMeanderriDrive30(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive20(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCourt7(T, m, BS.B.THREE);
         if (inv && m.addParts) invClubAvenue2(T, m, BS.B.THREE);
@@ -40880,6 +40882,178 @@ const handle = async (m, post) => {
   }
 
   // 45 Meanderri Drive. The hip, eaves and documented street-front panels share one mesh.
+  // The brick frontage at 30 Meanderri Drive.
+  function invMeanderriDrive30(T, model, THREE) {
+    const origin = [1238,-636], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    // Join the aerial-aligned entrance to the rendered street edge. Supply the
+    // same grade to the terrain mesh and the existing walking/driving sampler.
+    function fittedDriveway(sections, streetLip, initialOffset, tint) {
+      if (!model.roadSurfaceAt) return;
+      const across = 4;
+      const approaches = Array.from({length: across + 1}, (_, column) => {
+        const u = column / across;
+        const last = mix(...sections[sections.length - 1], u);
+        const lip = mix(...streetLip, u);
+        let verge = 0, road = .125;
+        // On the curve the first road contact can precede the nominal sample.
+        while (road < 2.35 && model.roadSurfaceAt(...mix(last, lip, road)) == null) {
+          verge = road;
+          road += .125;
+        }
+        if (model.roadSurfaceAt(...last) != null || model.roadSurfaceAt(...mix(last, lip, road)) == null) return null;
+        for (let step = 0; step < 12; step++) {
+          const mid = (verge + road) / 2;
+          if (model.roadSurfaceAt(...mix(last, lip, mid)) == null) verge = mid;
+          else road = mid;
+        }
+        const lipDistance = Math.hypot(lip[0] - last[0], lip[1] - last[1]);
+        const end = mix(last, lip, road + .035 / lipDistance);
+        const asphalt = model.roadSurfaceAt(...end);
+        return asphalt == null ? null : {end, offset: asphalt - ground(end) - .008};
+      });
+      if (approaches.some(approach => !approach)) return;
+
+      const smooth = t => t * t * (3 - 2 * t), height = .027;
+      const rowCounts = sections.map((section, i) => {
+        const next = sections[i + 1] ?? [approaches[0].end, approaches[across].end];
+        return Math.max(2, Math.ceil(Math.max(...section.map((p,j) => Math.hypot(next[j][0]-p[0],next[j][1]-p[1]))) / .7));
+      });
+      const vertices = approaches.map(({end, offset}, column) => {
+        const u = column / across;
+        const stations = [...sections.map(section => mix(...section, u)), end];
+        const line = [point(stations[0], initialOffset(stations[0]))];
+        for (let i = 1; i < stations.length; i++) {
+          const start = stations[i - 1], finish = stations[i];
+          const count = rowCounts[i - 1];
+          const from = i === 1 ? initialOffset(start) : height;
+          const to = i === stations.length - 1 ? offset : height;
+          for (let j = 1; j <= count; j++) {
+            const t = j / count;
+            line.push(point(mix(start, finish, t), from + (to - from) * smooth(t)));
+          }
+        }
+        return line;
+      });
+      const positions = [];
+      for (let i = 0; i < across; i++) {
+        const a = vertices[i], b = vertices[i + 1];
+        for (let j = 0; j < a.length - 1; j++) {
+          positions.push(...a[j], ...b[j], ...a[j + 1], ...b[j], ...b[j + 1], ...a[j + 1]);
+        }
+      }
+      model.addParts([{positions:new Float32Array(positions),color:new THREE.Color(tint).toArray(),
+        matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+        roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
+    }
+    const loc=(u,v)=>[1234.84+.54*u+.842*v,-629.63-.842*u+.54*v];
+    const roofRing=[[0,0],[6.3,0],[6.3,-3.6],[10.6,-3.6],[11.15,-4.6],[14.35,-4.30],[15.0,13.5],[.35,13.2]];
+    const wallRing=[[.36,.35],[6.65,.35],[6.65,-3.2],[10.85,-3.2],[11.25,-3.84],
+      [14.02,-3.99],[14.64,13.16],[.70,12.89]];
+    const roof=roofRing.map(p=>loc(...p)), wall=wallRing.map(p=>loc(...p));
+    const floor=ground(loc(7.9,-3.2))+.12, eave=floor+2.65;
+    const brick=0xa66a53, grout=0xba8c74, cream=0xd2cbb9, tile=0x55575d, fascia=0xb3aa94;
+    const at=([u,v],y)=>point(loc(u,v),y);
+    const face=(p,q,y,h,tint)=>paint([at(p,y),at(q,y),at(q,h),at(p,h)],tint);
+    for (let i=0;i<wall.length;i++) {
+      const a=wall[i], b=wall[(i+1)%wall.length];
+      paint([point(a,ground(a)-.12),point(b,ground(b)-.12),point(b,eave),point(a,eave)],brick);
+    }
+    grid.polygon(wall);
+    function front(u,v,from,to,base,top,tint,offset) {
+      face([u+from,v-offset],[u+to,v-offset],floor+base,floor+top,tint);
+    }
+    function opening(u,v,width,base,top,tint) {
+      front(u,v,-.053,width+.053,base-.04,top+.042,cream,.026);
+      front(u,v,0,width,base,top,tint,.037);
+    }
+    for (const [u,v,width] of [[.36,.35,6.29],[6.65,-3.2,4.20]]) {
+      for (let course=1;course<25;course++) {
+        const h=course*.104;
+        front(u,v,.012,width-.012,h,h+.009,grout,.013);
+        for (let joint=.32+(course%2)*.16;joint<width;joint+=.32) {
+          front(u,v,joint,joint+.009,h-.095,h,grout,.015);
+        }
+      }
+    }
+    opening(7.10,-3.2,3.31,.02,2.16,0xb9b3a3);
+    for(let i=1;i<8;i++) front(7.10,-3.2,.02,3.29,i*.255,i*.255+.015,0xa7a291,.042);
+    opening(5.14,.35,.90,.04,2.22,0x827765);
+    opening(3.53,.35,1.25,.40,2.17,0x455359);
+    opening(1.22,.35,1.64,.60,2.16,0x46535c);
+    for (const u of [1.76,2.31,4.14]) front(u,.35,0,.035,.61,2.15,cream,.045);
+    front(5.85,.35,0,.04,.91,1.00,cream,.045);
+
+    const cap=(u,v,y)=>at([u,v],eave+y);
+    const hip=(a,b,c,d,p,q,tint)=>{
+      const vertex=(p,h=0)=>cap(...p,h);
+      const height=1.26;
+      paint([vertex(a),vertex(b),vertex(q,height),vertex(p,height)],tint);
+      paint([vertex(b),vertex(c),vertex(q,height)],0x606169);
+      paint([vertex(c),vertex(d),vertex(p,height),vertex(q,height)],tile);
+      paint([vertex(d),vertex(a),vertex(p,height)],0x585b62);
+    };
+    hip(roofRing[0],roofRing[1],[6.31,13.32],roofRing[7],[3.02,3.48],[3.52,9.66],tile);
+    // The garage wing overlaps the recessed entry roof beneath a common fascia.
+    hip(roofRing[2],roofRing[5],roofRing[6],[6.31,13.32],[10.32,1.32],[10.82,8.2],tile);
+    paint([cap(6.3,-3.6,0),cap(10.6,-3.6,0),cap(11.15,-4.6,0),cap(14.35,-4.30,0)],tile);
+    for (let i=0;i<roof.length;i++) {
+      const a=roof[i],b=roof[(i+1)%roof.length];
+      paint([point(a,eave-.12),point(b,eave-.12),point(b,eave+.015),point(a,eave+.015)],fascia);
+    }
+    for (const [l,r,v,depth,rise] of [[7.0,10.2,-3.61,2.08,.86],[1.15,5.20,.02,3.45,1.41]]) {
+      const mid=(l+r)/2;
+      paint([cap(l,v,0),cap(r,v,0),cap(mid,v,rise)],cream);
+      paint([cap(l,v,0),cap(mid,v,rise),cap(mid,v+depth,rise),cap(l,v+depth,.10)],tile);
+      paint([cap(mid,v,rise),cap(r,v,0),cap(r,v+depth,.1),cap(mid,v+depth,rise)],0x62646b);
+      for (const [a,y,b,h] of [[l,0,mid,rise],[mid,rise,r,0]]) {
+        paint([cap(a,v-.025,y-.02),cap(b,v-.025,h-.02),
+          cap(b,v-.025,h+.064),cap(a,v-.025,y+.064)],cream);
+      }
+    }
+    // Width and angle follow the registered crossover. The eastern end fans
+    // back to the garage and pedestrian entry, inside the Vicmap boundary.
+    fittedDriveway([[[1233.20,-630.90],[1234.74,-641.05]],
+      [[1230.50,-632.28],[1232.36,-640.00]],
+      [[1228.88,-633.44],[1225.89,-636.91]]],
+      [[1225.61,-636.73],[1222.12,-640.04]],()=>.028,0xb2aca2);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
+
   // 20 Meanderri Drive. Blue walls and a timber garage under the pale corner roof.
   function invMeanderriDrive20(T, model, THREE) {
     const [x0,z0,cos,sin] = [1145,-576,0.8211492091,-0.5707135677];
