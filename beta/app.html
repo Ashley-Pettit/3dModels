@@ -14831,6 +14831,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.631856250, lon: 145.761525634, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35638.
     if (inv) clearLatLon.push({ lat: -38.63443038, lon: 145.71003664, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.631968854, lon: 145.742702132, r: 0.16 }); // 4 Lindsey Close: replace the shifted main shell.
+    if (inv) clearLatLon.push({ lat: -38.63107703014, lon: 145.74052290059, r: 0.16 }); // Superseded stock 1117 at 32 Cuttriss Street.
     if (inv) clearLatLon.push({ lat: -38.63386285, lon: 145.70516710, r: 0.16 }); // 11 Dalmont Bay Court: seed 37688 under the witnessed upper house.
     if (inv) clearLatLon.push({ lat: -38.63018521, lon: 145.71225606, r: 0.16 }); // Superseded overlapping house 2139.
     if (inv) clearLatLon.push({ lat: -38.63017620, lon: 145.71207805, r: 0.16 }); // Superseded overlapping house 2140.
@@ -16081,6 +16082,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invRadiataPlace7(T, m, BS.B.THREE);
         // (and on your feet somewhere, facing a way: to walk up to the race's host, Inverloch's Ash)
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
+        if (inv && m.addParts) invCuttrissStreet32(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
@@ -25358,6 +25360,118 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(x0,floor,z0).elements, roughness: .82 }]);
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     grid.polygon(walls);
+  }
+
+  // The road-facing cottage at 32 Cuttriss Street.
+  function invCuttrissStreet32(T, model, THREE) {
+    const origin = [913, -659], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      for(const triangle of triangles){
+        paint(triangle.map(i=>point(ring[i],height(ring[i]))),tint);
+      }
+    };
+    const roof = [[920.069,-666.968],[907.713,-667.495],[906.977,-650.373],[909.065,-650.101],[914.301,-649.877],[914.721,-659.628],[919.744,-659.413]];
+    const weatherboard = true;
+    const trim = weatherboard ? 0xe2ded3 : 0xbdb59a;
+    const wall = weatherboard ? 0xafbdbb : 0x84624b;
+    const seam = weatherboard ? 0x99acaa : 0x6d5545;
+    const rake = weatherboard ? 0x9b9f94 : 0x5d6665;
+    const walls = roof;
+    const floor = Math.max(...walls.map(ground))+(weatherboard?.23:.35);
+    const [u,v]=[1,2].map(i=>walls[i]);
+    const length=Math.hypot(v[0]-u[0],v[1]-u[1]);
+    const normal=[(u[1]-v[1])/length,(v[0]-u[0])/length];
+    const at=(t,d)=>{
+      const p=mix(u,v,t);
+      return [p[0]+normal[0]*d,p[1]+normal[1]*d];
+    };
+    const panel=(a,b,low,high,offset,tint)=>{
+      paint([point(at(a,offset),floor+low),point(at(b,offset),floor+low),
+        point(at(b,offset),floor+high),point(at(a,offset),floor+high)],tint);
+    };
+    const eave=p=>floor+(weatherboard?2.62:2.57)+.04*(p[0]-u[0]);
+    for(let i=0;i<walls.length;i++){
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      paint([point(a,ground(a)-.08),point(b,ground(b)-.08),
+        point(b,eave(b)),point(a,eave(a))],wall);
+      paint([point(a,eave(a)-.135),point(b,eave(b)-.135),
+        point(b,eave(b)+.018),point(a,eave(a)+.018)],rake);
+    }
+    surface(roof,p=>eave(p)+.021,weatherboard?0xb9beb5:0x859194);
+    grid.polygon(walls);
+
+    for(let h=.16;h<2.36;h+=.16)panel(.012,.988,h,h+.012,.013,seam);
+    for(const [a,b,low,high] of [[0.12,0.29,0.78,1.98],[0.4,0.55,0.66,2.04],[0.69,0.84,0.32,1.95]]){
+      panel(a-.008,b+.008,low-.054,high+.054,.029,trim);
+      panel(a,b,low,high,.047,0x455659);
+      const mid=(a+b)/2;
+      panel(mid-.0018,mid+.0018,low,high,.052,trim);
+    }
+    const [l,r]=[0.38,0.84];
+    const porch=[at(l,.04),at(r,.04),at(r,1.05),at(l,1.05)];
+    surface(porch,()=>floor+.042,weatherboard?0x8c8577:0x79604f);
+    panel(l,r,.04,.115,1.06,trim);
+    panel(l,r,.68,.755,1.09,trim);
+    for(const t of [l,(l+r)/2,r]) panel(t-.006,t+.006,.025,.82,1.10,trim);
+    if(weatherboard){
+      paint([point(at(.085,.059),floor+2.27),point(at(.317,.059),floor+2.27),
+        point(at(.317,.36),floor+2.09),point(at(.085,.36),floor+2.09)],0x526062);
+      for(const [a,b] of [[l,(l+r)/2],[(l+r)/2,r]]) {
+        const p=at(a,1.10),q=at(b,1.10);
+        for(const [lo,hi] of [[.17,.625],[.625,.17]]){
+          paint([point(p,floor+lo-.022),point(q,floor+hi-.022),
+            point(q,floor+hi+.022),point(p,floor+lo+.022)],trim);
+        }
+      }
+    }else{
+      panel(l,r,.38,.445,1.09,trim);
+    }
+    // Drape the one verified concrete crossover. At the road seam, sample
+    // inside existing asphalt and keep its surface over the new apron.
+    const sections = [
+      [[906.91,-654.04],[906.93,-650.94]],
+      [[902.13,-653.65],[902.51,-650.29]],
+      [[898.58,-653.80],[898.80,-650.58]],
+      [[895.24,-653.70],[895.57,-650.41]],
+      [[894.46,-653.70],[894.78,-650.41]],
+    ];
+    const concrete = [];
+    const columns = 4;
+    const rows = sections.slice(0,-1).flatMap((section,i)=>{
+      const next=sections[i+1];
+      const segments=Math.max(3,Math.ceil(Math.abs(next[0][0]-section[0][0])/.55));
+      return Array.from({length:segments},(_,j)=>[mix(section[0],next[0],j/segments),mix(section[1],next[1],j/segments)]);
+    });
+    rows.push(sections.at(-1));
+    const strip = rows.map(([a,b])=>Array.from({length:columns+1},(_,i)=>{
+      const p=mix(a,b,i/columns);
+      const street=model.roadSurfaceAt(...p);
+      return point(p,street==null ? .026 : street-ground(p)-.012);
+    }));
+    for(let row=1;row<strip.length;row++){
+      const a=strip[row-1],b=strip[row];
+      for(let i=1;i<=columns;i++) concrete.push(...a[i-1],...b[i-1],...a[i],...b[i-1],...b[i],...a[i]);
+    }
+    model.addParts([{positions:new Float32Array(concrete),color:new THREE.Color(0xa59e8c).toArray(),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
+
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.92,doubleSide:true}]);
   }
 
   // E9–E16 occupy the two visible western rows of the park's Ensuite Cabins.
