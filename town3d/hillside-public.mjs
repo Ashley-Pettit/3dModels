@@ -12,10 +12,30 @@ function station(distance,side=0) {
 }
 // Positive side faces Ramsey Boulevard; the concrete itself stays unaltered.
 const posts = [5,17,30,44,58,73,87].flatMap(d=>[d,d+1.2].map(n=>station(n,2.45)));
-export function installHillsidePublic(THREE,collision) {
+const boxes = [...posts.map(p=>({x:p.x,z:p.z,hw:.095,hd:.095})),{x:BENCH[0],z:BENCH[1],hw:.975,hd:.35}];
+const nearBox=(actor,b,r)=>actor&&Math.hypot(Math.max(0,Math.abs(actor.x-b.x)-b.hw),Math.max(0,Math.abs(actor.z-b.z)-b.hd))<r;
+function spansBox(actor,b,clearance=.45) {
+  if(!actor)return false;
+  const heading=actor.heading??actor.h,l=(actor.bus?5.55:2.22)+clearance,w=(actor.bus?1.27:.98)+clearance;
+  if(!Number.isFinite(heading))return nearBox(actor,b,Math.hypot(l,w));
+  const dx=b.x-actor.x,dz=b.z-actor.z,c=Math.cos(heading),s=Math.sin(heading),ac=Math.abs(c),as=Math.abs(s);
+  return Math.abs(dx)<l*as+w*ac+b.hw&&Math.abs(dz)<l*ac+w*as+b.hd&&
+    Math.abs(dx*s+dz*c)<l+b.hw*as+b.hd*ac&&Math.abs(dx*c-dz*s)<w+b.hw*ac+b.hd*as;
+}
+export function hillsidePublicCanPlace(model,player,home,vehicle,traffic=[],owned=[],peers=[]) {
+  return boxes.every(b=>!nearBox(player,b,.65)&&!nearBox(home,b,.65)&&!spansBox(vehicle,b)&&
+    !spansBox(model.nearestCar?.(b.x,b.z,4),b,.015)&&
+    !traffic.some(a=>!a.away&&spansBox(a,b))&&!owned.some(a=>spansBox(a,b))&&
+    !peers.some(a=>nearBox(a,b,(a.k==='walk'||a.k==='none') ? .65 : 6.7)));
+}
+export function installHillsidePublic(THREE) {
   const fitted=new WeakSet();
-  for (const p of posts) collision.worldBox(p.x,p.z,0,.19,.19);
-  collision.worldBox(...BENCH,0,1.95,.7);
+  const registered=new WeakSet();
+  function registerCollision(collision) {
+    if(registered.has(collision))return;
+    for(const b of boxes)collision.worldBox(b.x,b.z,0,b.hw*2,b.hd*2);
+    registered.add(collision);
+  }
   function install(model) {
     if (fitted.has(model)) return;
     const positions=[],colors=[],palette=new Map();
@@ -75,6 +95,6 @@ export function installHillsidePublic(THREE,collision) {
     model.addParts([{positions:Float32Array.from(positions),colors:Float32Array.from(colors),matrix:I,roughness:.96,doubleSide:true}]);
     fitted.add(model);
   }
-  return {install,route:ROUTE,bench:BENCH,posts,
+  return {install,registerCollision,route:ROUTE,bench:BENCH,posts,
     jumps:[{name:"Hillside foreshore path",target:ROUTE[3],walk:{x:ROUTE[0][0],z:ROUTE[0][1],yaw:Math.atan2(ROUTE[0][0]-ROUTE[1][0],ROUTE[0][1]-ROUTE[1][1]),pitch:-.03}}]};
 }
