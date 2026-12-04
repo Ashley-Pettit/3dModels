@@ -27600,7 +27600,7 @@ const handle = async (m, post) => {
       const centre=roof.reduce(([x,z],p)=>[x+p[0]/roof.length,z+p[1]/roof.length],[0,0]);
       const walls=roof.map(p=>mix(p,centre,.055));
       const floor=Math.max(...walls.map(ground))+.075;
-      const eave=p=>floor+(boards?2.55:2.67)+(p[0]-centre[0])*(boards?.047:.071);
+      const eave=p=>floor+(boards?2.55:2.67)+(p[0]-centre[0])*(boards?-.047:.071);
       const trim=boards?0x28473e:0x74836c;
       for(let i=0;i<roof.length;i++){
         const j=(i+1)%roof.length,r=roof[i],s=roof[j],a=walls[i],b=walls[j];
@@ -27626,7 +27626,7 @@ const handle = async (m, post) => {
         const mid=(start+end)/2;
         faceAt(at(edge,mid-.006,.049),at(edge,mid+.006,.049),floor+low,floor+high,boards?0xc8bba6:trim);
       }
-      for(const placement of (boards?[[.08,.21,.68,1.95],[.29,.39,.025,2.04],[.45,.62,.65,1.97],[.69,.94,.56,1.94]]
+      for(const placement of (boards?[[.06,.31,.56,1.94],[.38,.55,.65,1.97],[.61,.71,.025,2.04],[.79,.92,.68,1.95]]
         :[[.20,.56,.06,2.14]]))opening([a,b],...placement);
       if(boards){
         opening([walls[2],walls[3]],.17,.50,.67,1.93);
