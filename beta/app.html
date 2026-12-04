@@ -11867,6 +11867,90 @@ const handle = async (m, post) => {
       matrix, roughness: .86, doubleSide: true }]);
   }
 
+  // Raised weatherboard frontage at 45 Bayview Avenue.
+  function invBayviewAvenue45(T, model, THREE) {
+    const homes = [{"roof":[[165.956,-628.153],[156.727,-628.437],[156.439,-619.142],[169.039,-618.755],[169.449,-632.0],[166.078,-632.103]],"face":[2,3]}];
+    const origin = [162,-620], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const {roof,face} = homes[0];
+    const centre=roof.reduce(([x,z],q)=>[x+q[0]/roof.length,z+q[1]/roof.length],[0,0]);
+    const walls=roof.map(p=>mix(p,centre,.042));
+    const floor=Math.max(...walls.map(ground))+.08;
+    const level=2.79, eave=floor+5.42;
+    const [a,b]=face.map(i=>walls[i]), length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const top=p=>eave+.64*Math.max(0,1-Math.abs(p[1]-centre[1])/7.4);
+    for (let i=0;i<roof.length;i++) {
+      const j=(i+1)%roof.length,p=walls[i],q=walls[j],r=roof[i],s=roof[j];
+      paint([point(p,ground(p)-.13),point(q,ground(q)-.13),point(q,floor+level),point(p,floor+level)],0x8a8876);
+      paint([point(p,floor+level),point(q,floor+level),point(q,top(q)),point(p,top(p))],0xbcbaa0);
+      paint([point(r,top(r)-.14),point(s,top(s)-.14),point(s,top(s)),point(r,top(r))],0xa8aca6);
+    }
+    grid.polygon(walls);
+    surface(roof,top,0xb4b5a9);
+    const at=(u,out)=>{
+      const p=mix(a,b,u);
+      return [p[0]-(b[1]-a[1])*out/length,p[1]+(b[0]-a[0])*out/length];
+    };
+    const panel=(u,v,y,h,out,tint)=>{
+      const p=at(u,out),q=at(v,out);
+      paint([point(p,floor+y),point(q,floor+y),point(q,floor+h),point(p,floor+h)],tint);
+    };
+    for (let u=.012;u<.98;u+=.018) panel(u,u+.0019,level+.045,5.25,.011,0xa39e83);
+    for (const [u,v,y,h] of [[.10,.35,3.27,4.93],[.47,.58,3.92,4.86],[.68,.91,3.10,4.92],[.61,.805,.73,1.91]]) {
+      panel(u-.009,v+.009,y-.055,h+.055,.025,0x646656);
+      panel(u,v,y,h,.034,0x425053);
+      panel(u,v,y+(h-y)*.53,h,.041,0x526568);
+      const mid=(u+v)*.5;
+      panel(mid-.004,mid+.004,y,h,.051,0x817d6b);
+    }
+    const deck=[at(.022,0),at(.978,0),at(.978,1.55),at(.022,1.55)];
+    paint(deck.map(p=>point(p,floor+level)),0x776b56);
+    paint([point(deck[2],floor+level),point(deck[3],floor+level),
+      point(deck[3],floor+level-.25),point(deck[2],floor+level-.25)],0x655b49);
+    for (const y of [level+.25,level+.55,level+.90]) panel(.024,.979,y,y+.074,1.56,0x6f6e5d);
+    for (let u=.03;u<.99;u+=.155) panel(u,u+.009,level-.13,level+.99,1.57,0x747362);
+    for (const u of [.035,.51,.972]) {
+      const p=at(u,1.50),q=at(u+.013,1.5);
+      paint([point(p,ground(p)-.06),point(q,ground(q)-.06),point(q,floor+level),point(p,floor+level)],0x746b57);
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
+
+
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
   function invFloridaAvenue67(T, model, THREE) {
     const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
@@ -15609,6 +15693,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.63139457339, lon: 145.73188349871, r: 0.16 }); // 45 Bayview Avenue, seeded trunk 35129 within the roof.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -15994,6 +16079,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle111(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invLighthousePlace4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBayviewAvenue45(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);

@@ -1,0 +1,7 @@
+# 45 Bayview Avenue
+
+[Victoria's Vicmap Address](https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/ArcGIS/rest/services/Vicmap_Address/FeatureServer/0) and parcel 5282648 identify this title immediately west of No. 47. Vicmap data © State of Victoria, CC BY 4.0. No. 43 remains independent because a stock shell overlaps both its mapped envelope and built geometry on a third title.
+
+The [November 2025 listing gallery](https://www.domain.com.au/45-bayview-avenue-inverloch-vic-3996-2020430053) includes a street-side exterior showing the low metal roof, light vertical siding, broad upper deck with horizontal rails and dark openings. The image date is known only by its listing publication. [World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?layers=10df2279f9684e4a9f6a7f08febac2a9&center=145.73187,-38.63140&level=18) identifies Vantor scene 6072276 dated February 23, 2025 and corroborates the roof position. The obscured lower entrance, landing heights and exact sill dimensions are approximate.
+
+Original geometry fits [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) observation microsoft-311223133-43dd2be44b7df15e under CDLA-Permissive-2.0. Its imagery capture date is unknown. The enclosed footprint is solid. The veranda rails and posts provide visual detail without expanding the surrounding collision. One seeded tree inside the mapped roof is retired by exact centre. No photo, texture or terrain data is shipped.
