@@ -15609,6 +15609,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.633516482972, lon: 145.729807630467, r: .16 }); // 8 Williams Street native building 175.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -16134,6 +16135,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsRetailDeck(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
@@ -27148,6 +27150,129 @@ const handle = async (m, post) => {
       { positions: new Float32Array(paving), colors: new Float32Array(pavingColour), roughness: .98,
         matrix: new THREE.Matrix4().elements, onGround: true },
     ]);
+  }
+
+  // The shared fishing shop and dining frontage at 8 Williams Street.
+  function invWilliamsRetailDeck(T, model, THREE) {
+    const origin=[-25.8,-397.6], angle=Math.atan2(-.133,.991), c=Math.cos(angle), s=Math.sin(angle);
+    const local=(u,v)=>[origin[0]+u*c+v*s,origin[1]-u*s+v*c];
+    const ground=(u,v)=>model.groundAt(...local(u,v));
+    const point=(u,v,y)=>[u,y,v];
+    const positions=[],colors=[],color=new THREE.Color();
+    function tri(a,b,c,tone) {
+      color.setHex(tone);
+      positions.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    }
+    const quad=(a,b,c,d,tone)=>{tri(a,b,c,tone);tri(a,c,d,tone);};
+    const rect=(u,v,length,width)=>[[u,v],[u,v+width],[u+length,v+width],[u+length,v]];
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const enclosure=rect(0,0,17.5,15.84);
+    const deckLow=.20,deckHigh=15.64,deckOuter=-2.03;
+    const firstY=ground(-.88,deckLow)+.38,lastY=ground(-.88,deckHigh)+.45;
+    const deckY=v=>firstY+(lastY-firstY)*((v-deckLow)/(deckHigh-deckLow));
+    const entries=[[.87,2.15],[11.36,12.80]];
+    const rampEnd=-.74;
+    function deckSurface(u,v) {
+      if(u>=rampEnd || !entries.some(([a,b])=>v>=a&&v<=b)) return deckY(v);
+      const t=(u-deckOuter)/(rampEnd-deckOuter), edge=ground(deckOuter,v)+.036;
+      return edge+t*(deckY(v)-edge);
+    }
+    const vertical=(u0,v0,u1,v1,y0,y1,z0,z1,tone)=>
+      quad(point(u0,v0,y0),point(u1,v1,y1),point(u1,v1,z1),point(u0,v0,z0),tone);
+    function solid(u,v,length,width,bottom,top,tone,collider=false) {
+      const corners=rect(u,v,length,width);
+      corners.forEach(([x,z],i)=>{
+        const [xx,zz]=corners[(i+1)%4];
+        vertical(x,z,xx,zz,bottom,bottom,top,top,tone);
+      });
+      const [a,b,c,d]=corners.map(([x,z])=>point(x,z,top));
+      quad(a,b,c,d,tone);
+      if(collider) grid.polygon(corners.map(([x,z])=>local(x,z)));
+    }
+    const segments=[deckLow,.87,2.15,5.1,7.38,9.9,11.36,12.8,14.2,deckHigh];
+    for(let i=0;i<segments.length-1;i++){
+      const v0=segments[i],v1=segments[i+1];
+      for(const [u0,u1] of [[deckOuter,rampEnd],[rampEnd,0]]){
+        // Sample just inside the relevant panel so the raised edges of each entry remain crisp.
+        const at=(u,v,left)=>point(u,deckSurface(u,v+(left?.0001:-.0001)),v);
+        quad(at(u0,v0,true),at(u0,v1,false),at(u1,v1,false),at(u1,v0,true),
+          [0x88775f,0x8c7963,0x8a7861][i%3]);
+      }
+      vertical(deckOuter,v1,deckOuter,v0,ground(deckOuter,v1)-.04,ground(deckOuter,v0)-.04,
+        deckSurface(deckOuter,v1-.0001),deckSurface(deckOuter,v0+.0001),0x514c44);
+    }
+    (T.pads ??= []).push({
+      x:origin[0],z:origin[1],c,s,
+      surfaceAt:(u,v,g)=>u>=deckOuter&&u<=0&&v>=deckLow&&v<=deckHigh?Math.max(g,deckSurface(u,v)):g,
+    });
+    const roofY=v=>deckY(v)+3.78;
+    for(let i=1;i<4;i++){
+      const [a,b]=[enclosure[i],enclosure[(i+1)%4]];
+      vertical(...a,...b,ground(...a)-.11,ground(...b)-.11,roofY(a[1]),roofY(b[1]),0xc1bcad);
+    }
+    const [a,b,rr,d]=enclosure.map(([x,z])=>point(x,z,roofY(z)));
+    quad(a,b,rr,d,0xa8aca5);
+    function face(l,r,bottom,top,tone,depth=0) {
+      vertical(depth,r,depth,l,bottom(r),bottom(l),top(r),top(l),tone);
+    }
+    const fromGround=v=>ground(0,v)-.10;
+    const fromDeck=h=>v=>deckY(v)+h;
+    const openings=[[.32,3.37,.06,2.64,3],[3.60,6.36,.43,2.64,3],[6.74,10.66,.57,2.58,4],
+      [10.92,13.05,.03,2.58,2],[13.28,15.51,.48,2.58,3]];
+    let last=0;
+    for(const [l,r,low,high,num] of openings){
+      const bottom=fromDeck(low),top=fromDeck(high),inset=.135;
+      face(last,l,fromGround,roofY,0xc0baa8);
+      face(l,r,fromGround,bottom,0xb5a993);
+      face(l,r,top,roofY,0xbeb8a9);
+      face(l,r,bottom,top,0x414b49,inset);
+      vertical(0,l,inset,l,bottom(l),bottom(l),top(l),top(l),0x777d72);
+      vertical(inset,r,0,r,bottom(r),bottom(r),top(r),top(r),0x777d72);
+      for(let n=0;n<num;n++){
+        const g=l+(r-l)*n/num,h=l+(r-l)*(n+1)/num;
+        const glass=[0x7f9c9d,0x678287,0x819b9a][(n+Math.round(l))%3];
+        face(g+.049,h-.049,fromDeck(low+.065),fromDeck(high-.08),glass,inset-.01);
+        face(g+.049,h-.049,fromDeck(high-.40),fromDeck(high-.08),0x91a9a8,inset-.014);
+      }
+      last=r;
+    }
+    face(last,15.84,fromGround,roofY,0xc0baa8);
+    // The two tenancies have different fascia tones along the same sheltered alignment.
+    for(const [v0,v1,tone] of [[0,6.55,0x5b8194],[6.55,15.84,0xa9aaa0]]){
+      const front=-1.91,y0=fromDeck(2.78),y1=fromDeck(2.97);
+      vertical(front,v1,front,v0,y0(v1),y0(v0),y1(v1),y1(v0),tone);
+      quad(point(front,v0,y1(v0)),point(front,v1,y1(v1)),point(.04,v1,y1(v1)+.11),
+        point(.04,v0,y1(v0)+.11),0x9da7a4);
+      face(v0+.05,v1-.05,fromDeck(3.09),roofY,tone,-.028);
+    }
+    const colWidth=.105;
+    for(const v of [.24,3.42,6.62,10.85,15.61]){
+      const h=deckY(v);
+      solid(-1.815,v-colWidth/2,colWidth,colWidth,h-.055,h+2.80,
+        v<=6.62?0x537283:0xa3a399,true);
+    }
+    const railOuter=-1.96;
+    for(const [l,r,tone] of [[2.15,6.67,0x8f6c50],[6.67,11.35,0xa7aeaa],[12.80,15.59,0xa7aeaa]]){
+      for(const h of [.38,.63,.94]){
+        const edge=.025;
+        vertical(railOuter,r,railOuter,l,deckY(r)+h-edge,deckY(l)+h-edge,
+          deckY(r)+h+edge,deckY(l)+h+edge,tone);
+      }
+      const count=Math.ceil((r-l)/1.58);
+      for(let n=0;n<=count;n++){
+        const v=l+n*(r-l)/count,y=deckY(v);
+        solid(railOuter-.05,v-.042,.10,.085,y-.035,y+1.01,tone);
+      }
+      grid.polygon(rect(railOuter-.043,l,.086,r-l).map(([u,v])=>local(u,v)));
+    }
+    grid.polygon(enclosure.map(([u,v])=>local(u,v)));
+    const matrix=new THREE.Matrix4().makeRotationY(angle);
+    matrix.setPosition(origin[0],0,origin[1]);
+    model.addParts([{
+      positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:matrix.elements,roughness:.88,doubleSide:true,
+    }]);
   }
 
   function townModelGuests(T, m) {
