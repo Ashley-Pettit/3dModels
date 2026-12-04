@@ -27173,7 +27173,7 @@ const handle = async (m, post) => {
       if (crossY>0) quad(a,b,c,d,tint);
       else quad(a,d,c,b,tint);
     };
-    const seams = [0x3d4443,0x343b3b,0x3a4141,0x373e3d];
+    const seams = [0x565d5b,0x4b5552,0x515b58,0x4f5855];
     const bays = [
       [[.11,.32,1.02,2.12,3,1],[.40,.60,1.02,2.12,3,1]],
       [],
@@ -27183,7 +27183,7 @@ const handle = async (m, post) => {
     outline.forEach((a,index) => {
       const b = outline[(index+1)%4], dx = b[0]-a[0], dz = b[1]-a[1];
       const length = Math.hypot(dx,dz);
-      const p = (u,y,offset=0) => point([a[0]+u*dx-dz*offset/length,a[1]+u*dz+dx*offset/length],y);
+      const p = (u,y,offset=0) => point([a[0]+u*dx+dz*offset/length,a[1]+u*dz-dx*offset/length],y);
       const face = (l,r,h0,h1,tint,offset=0) => {
         if (r-l>.00001 && h1-h0>.00001)
           quad(p(l,h0,offset),p(r,h0,offset),p(r,h1,offset),p(l,h1,offset),tint);
@@ -27198,7 +27198,7 @@ const handle = async (m, post) => {
         const tint = seams[Math.floor(mid*panels)%seams.length];
         const seam = Math.min(.014/length,(r-l)*.13);
         const wallBand = (h0,h1) => {
-          face(l,l+seam,h0,h1,0x252c2c);
+          face(l,l+seam,h0,h1,0x37413f);
           face(l+seam,r,h0,h1,tint);
         };
         if (window) {
@@ -27219,9 +27219,9 @@ const handle = async (m, post) => {
             const u = (r-l)/cols, v = (top-bottom)/rows;
             const gl = l+col*u+frameX, gr = l+(col+1)*u-frameX;
             const y = bottom+row*v+frameY, h = bottom+(row+1)*v-frameY;
-            const tone = [0x5c7477,0x789095,0x495e63][(col+row*2+index)%3];
+            const tone = [0x78989e,0x8aa5a8,0x687e83][(col+row*2+index)%3];
             face(gl,gr,y,h,tone,inset-.008);
-            face(gl,gr,y+(h-y)*.65,h,[0x90a6aa,0x849fa5,0x798d90][(col+index)%3],inset-.010);
+            face(gl,gr,y+(h-y)*.65,h,[0xa4b9be,0xa3b7ba,0x91a7ac][(col+index)%3],inset-.010);
           }
         }
       }
@@ -27274,6 +27274,40 @@ const handle = async (m, post) => {
     });
     const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     grid.polygon(outline.map(world));
+
+    // Two canopies corroborated by the May 2025 aerial and street photographs.
+    // Keep both slender trunks inside the garden edge and the Bear verge open.
+    const crown = new THREE.IcosahedronGeometry(1,0);
+    const leaf = crown.getAttribute('position');
+    function tree(x,z,height,spread,turn) {
+      const y=ground([x,z]), radius=.17;
+      const disk=Array.from({length:7},(_,i)=>{
+        const a=i*Math.PI*2/7;
+        return [x+Math.cos(a)*radius,z-Math.sin(a)*radius];
+      });
+      disk.forEach(([a,b],i)=>{
+        const [c,d]=disk[(i+1)%disk.length];
+        quad([a,y-.05,b],[c,y-.05,d],[x+(c-x)*.55,y+height*.77,z+(d-z)*.55],
+          [x+(a-x)*.55,y+height*.77,z+(b-z)*.55],i%2?0x817562:0x777061);
+      });
+      grid.polygon(disk.map(world));
+      for (const [dx,dy,dz,r] of [[0,.83,0,1],[-.57,.74,.20,.64],[.53,.74,.29,.69],
+          [.12,.70,-.64,.60],[-.45,.90,-.25,.62]]) {
+        for (let i=0;i<leaf.count;i+=3) {
+          const pt=k=>{
+            const u=leaf.getX(k), v=leaf.getZ(k);
+            return [x+dx*spread+(u*Math.cos(turn)-v*Math.sin(turn))*r*spread,
+              y+dy*height+leaf.getY(k)*r*spread*.83,
+              z+dz*spread+(u*Math.sin(turn)+v*Math.cos(turn))*r*spread];
+          };
+          const shade=[0x4e6339,0x596e42,0x60774a,0x697d50][(i/3+Math.floor(dy*20))%4];
+          tri(pt(i),pt(i+1),pt(i+2),shade);
+        }
+      }
+    }
+    tree(2.2,10.25,5.9,1.8,.26);
+    tree(19.05,-4.08,6.45,2.4,1.11);
+    crown.dispose();
     model.addParts([{
       positions:new Float32Array(positions), colors:new Float32Array(colors),
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness:.86,
