@@ -49401,6 +49401,40 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
       roughness:.91,doubleSide:true}]);
+    // Continue the existing apron along the mapped road normal. Fit the last 35 mm
+    // under the rendered asphalt, preserving its existing material and shoulder.
+    if (!model.roadSurfaceAt) return;
+    const bandsAcross = 4, bandsAlong = 10;
+    const sections = Array.from({length: bandsAcross + 1}, (_, i) => {
+      const start = mix(drive[3], drive[2], i / bandsAcross);
+      const at = distance => [start[0] - .1258505 * distance, start[1] + .9920492 * distance];
+      let verge = 5.5, road = 8.4;
+      if (model.roadSurfaceAt(...at(verge)) != null || model.roadSurfaceAt(...at(road)) == null) return null;
+      for (let step = 0; step < 12; step++) {
+        const middle = (verge + road) / 2;
+        if (model.roadSurfaceAt(...at(middle)) == null) verge = middle;
+        else road = middle;
+      }
+      const end = at(road + .035), asphalt = model.roadSurfaceAt(...end);
+      return asphalt == null ? null : {start, end, offset: asphalt - ground(end) - .008};
+    });
+    if (sections.some(section => !section)) return;
+    const crossover = [], vertexAt = (i, j) => {
+      const {start, end, offset} = sections[i], t = j / bandsAlong;
+      const grade = t * t * (3 - 2 * t), p = mix(start, end, t);
+      return point(p, .023 + (offset - .023) * grade);
+    };
+    for (let i = 0; i < bandsAcross; i++) {
+      for (let j = 0; j < bandsAlong; j++) {
+        const a = vertexAt(i, j), b = vertexAt(i, j + 1);
+        const c = vertexAt(i + 1, j), d = vertexAt(i + 1, j + 1);
+        crossover.push(...a, ...b, ...c, ...c, ...b, ...d);
+      }
+    }
+    // The existing road-surface registry lets wheels and feet use the drawn grade.
+    model.addParts([{positions:new Float32Array(crossover),color:new THREE.Color(0xa29f90).toArray(),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
   }
 
   // One Oceanic Drive and its existing garage pavement.
