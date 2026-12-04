@@ -1,0 +1,55 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "Map data \u00a9 OpenStreetMap contributors, ODbL 1.0",
+  "licence": "https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "cuttriss-boardwalk",
+      "properties": {
+        "source": "https://www.openstreetmap.org/way/186249851",
+        "map_edit": "2021-02-28T10:13:08Z",
+        "version": "3",
+        "source_retrieved_utc": "2026-12-04",
+        "note": "The runtime is registered to the existing rounded town geometry. Photographic capture dates are unknown."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7406169,
+            -38.6343276
+          ],
+          [
+            145.740605,
+            -38.6343838
+          ],
+          [
+            145.7406046,
+            -38.6344653
+          ],
+          [
+            145.7406028,
+            -38.6344827
+          ],
+          [
+            145.7405956,
+            -38.6345357
+          ],
+          [
+            145.7405894,
+            -38.6345811
+          ],
+          [
+            145.7406715,
+            -38.6346399
+          ],
+          [
+            145.7406913,
+            -38.6348828
+          ]
+        ]
+      }
+    }
+  ]
+}
