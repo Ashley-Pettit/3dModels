@@ -11203,6 +11203,7 @@ const handle = async (m, post) => {
         if (staged) replacements.get(H)[fn](...a); else try { H.real[fn](...a); } catch {}
       }
       T.glade?.install(to);
+      T.thompsonPractice?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -15699,6 +15700,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634214177, lon: 145.704055954, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3776.
     if (inv) clearLatLon.push({ lat: -38.634261471, lon: 145.704208127, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3777.
     if (inv) clearLatLon.push({ lat: -38.634211925, lon: 145.703969818, r: .16 }); // 26 Albert Ruttle Drive: interior trunk 37941.
+    const reserveDetail = inv ? import(new URL("thompson-practice-enclosure.mjs", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
@@ -15712,7 +15715,7 @@ const handle = async (m, post) => {
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.630133409, lon: 145.706240927, r: .16 }); // False shell across the Pacific Way rear gardens.
-    Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
+    Promise.all([townModelLoad(cfg), glade, reserveDetail]).then(([lib, gladeAsset, reserveAsset]) => {
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -15818,6 +15821,11 @@ const handle = async (m, post) => {
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
         if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
+        if (inv && reserveAsset && m.addParts) try {
+          const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+          const layout = reserveAsset.installReserve(BS.B.THREE, grid);
+          layout.install(T.pair.cur); T.thompsonPractice = layout; mine.push(...layout.jumps);
+        } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); }
         if (gladeAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);

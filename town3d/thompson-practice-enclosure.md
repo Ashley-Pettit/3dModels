@@ -1,0 +1,20 @@
+# Thompson Reserve: cricket practice enclosure exterior
+
+Original five-lane synthetic practice surface and netted enclosure beside the retained access road. This is an exterior study in an illustrative closed state. **The community wicket/gate position and internal public access are unresolved and held.** It adds no claimed public entrance or accessible path. Perimeter collision represents this closed study state; walking is verified around the exterior only. Existing public approach, oval, trees, cars and generic pavilion shells remain. Native canopies may still overhang the model edge: outside vegetation has not been cleared without evidence.
+
+## Dated evidence and scope
+
+- [iDwala completed-project case study](https://www.idwala.com.au/wp-content/uploads/2024/11/Inverlock-Cricket.pdf): factual record of July 2022–March 2023 construction, five wickets (four club and one community), synthetic turf, fenced sides and netted roof, with retractable club-lane curtains. The PDF upload date is not a photograph capture date. Contractor photos/document remain reference-only and are not copied into the model or public assets.
+- Vantor / Esri aerial context, 23 February 2025, 0.31 m resolution / nominal 5 m absolute accuracy, independently locates the practice rectangle between two mapped roofs, access road and oval. Approximate 19.8 x 38 m footprint and 4 m fence height are estimates, not a surveyed enclosure or engineered design.
+- [Council road register](https://www.basscoast.vic.gov.au/assets/general-images/Public-Road-Register-March-2024.pdf#page=69): access road reaches the cricket nets. [Current pavilion project page](https://engage.basscoast.vic.gov.au/thompson_reserve_pavilion) separately describes continuing pavilion construction and public use of the oval/nets. The contractor's distinct club/community access means this study does not equate every lane with unrestricted access.
+- Current OSM building ways 1238487431/1238487432 provide independent roof-location ties. OSM's older Australian-football pitch tag does not justify repainting the oval: current operator soccer/cricket use and exact seasonal line/goal layout remain separate.
+
+The new pavilion, its landscaping and accessible paths are excluded. Future drawings or a scheduled completion date are not treated as as-built. Gate location, internal lane access, exact post/curtain details and current construction interface require dated field evidence before access acceptance. Review this only as a partial exterior addition.
+
+## Placement, terrain and review
+
+Model origin (145.73, -38.637), east X / south Z metres. Approximate envelope accompanies this note. Independent road/neighbor roof ties are retained with the private source receipt; nominal aerial absolute accuracy is 5 m. Playing dimensions use standard sporting rules where stated, not an as-built compliance survey. Surface colours, fence construction, net pattern and small fittings are original procedural estimates. No image pixels, contractor photograph or Council drawing ship. Native height, exposure, water and compiled renderer are unchanged. Public road and existing native paths remain; no invented accessible path or road ramp is added. Every surface vertex samples active native floor at <=0.65 m grid; markings have a separate offset. Posts start slightly below local ground. Captures and tests do not establish human appearance/current-condition approval or deployed status.
+
+This atomic draft is independent of all other drafts, including the held Pymble bank and SES entrance. Norman Road and A'Beckett Street/frontages are excluded; nearby civic buildings are not reconstructed. Private source/media evidence remains outside the app payload. No merge, promotion or deployment is requested by this study.
+
+Surface triangles adaptively subdivide at native height-field cell transitions, checking edge midpoints and centroids to a 1 mm interpolation target. This replaces the initial fixed-grid fit, which could dip beneath the walking floor. It does not flatten or replace world terrain.

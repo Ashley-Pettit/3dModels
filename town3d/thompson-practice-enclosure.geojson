@@ -1,0 +1,50 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Thompson Reserve \u00b7 practice enclosure exterior",
+        "role": "Approximate original visual-model surface envelope; not a surveyed/legal access boundary",
+        "source_date": "2025-02-23",
+        "absolute_source_accuracy_m": 5,
+        "world_origin": [
+          786.24,
+          -1213.2
+        ],
+        "rotation_radians": -0.27,
+        "estimated_dimensions_m": [
+          19.8,
+          38
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.73886198514825,
+              -38.62592993774524
+            ],
+            [
+              145.7390811447374,
+              -38.62588236226727
+            ],
+            [
+              145.73919755178667,
+              -38.6262122765897
+            ],
+            [
+              145.7389783921975,
+              -38.62625985206767
+            ],
+            [
+              145.73886198514825,
+              -38.62592993774524
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
