@@ -11867,6 +11867,110 @@ const handle = async (m, post) => {
       matrix, roughness: .86, doubleSide: true }]);
   }
 
+  // Hipped roofs and garage fronts at 11 and 13 Melaleuca Mews.
+  function invMelaleucaMews11To13(T, model, THREE) {
+    const homes = [{"number":11,"roof":[[-793.6,-712.1],[-783.3,-709.9],[-777.5,-725],[-778.9,-729.4],[-789.4,-730.7],[-792.7,-719.2]],"face":[3,4],"drive":[[[-786.696,-740.316],[-783.561,-740.205],[-784.78,-731.768],[-788.263,-732.878]],[[-779.294,-739.65],[-775.637,-739.206],[-775.376,-728.438],[-778.946,-729.326]]]},{"number":13,"roof":[[-794.516,-729.403],[-805.419,-732.498],[-811.23,-712.188],[-800.327,-709.094]],"face":[0,1],"drive":[[[-800.54,-737.318],[-797.405,-737.429],[-798.624,-730.991],[-802.891,-732.434]]]}];
+    const origin = [-796,-727], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const hip=(ring,eave,rise,tint)=>{
+      const [a,b,c,d]=ring;
+      const ridgeA=mix(mix(a,d,.5),mix(b,c,.5),.29);
+      const ridgeB=mix(mix(a,d,.5),mix(b,c,.5),.71);
+      const peakA=point(ridgeA,eave+rise),peakB=point(ridgeB,eave+rise);
+      const [p,q,r,s]=ring.map(v=>point(v,eave));
+      paint([p,q,peakB,peakA],tint);
+      paint([s,peakA,peakB,r],tint);
+      paint([s,p,peakA],tint);
+      paint([q,r,peakB],tint);
+    };
+    for (const {number,roof,face,drive} of homes) {
+      const rendered=number===11, wall=rendered?0xc1a477:0x945d43;
+      const frontTint=rendered?0xd7c7a6:0xa06b54;
+      const tile=rendered?0x55585d:0x96907f;
+      const centre=roof.reduce(([x,z],q)=>[x+q[0]/roof.length,z+q[1]/roof.length],[0,0]);
+      const walls=rendered?roof:roof.map(p=>mix(p,centre,.044));
+      const floor=Math.max(...walls.map(ground))+.05;
+      const eave=floor+(rendered?2.96:2.79);
+      const [a,b]=face.map(i=>walls[i]), l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      if (!rendered) {
+        for (let i=0;i<roof.length;i++) {
+          const j=(i+1)%roof.length,p=walls[i],q=walls[j],r=roof[i],s=roof[j];
+          paint([point(p,ground(p)-.13),point(q,ground(q)-.13),point(q,eave),point(p,eave)],
+            i===face[0]?frontTint:wall);
+          paint([point(r,eave-.135),point(s,eave-.135),point(s,eave),point(r,eave)],0x71706a);
+        }
+        grid.polygon(walls);
+        const [ne,nw,sw,se]=roof;
+        hip([nw,sw,se,ne],eave,1.49,tile);
+      }
+      const at=(u,out)=>{
+        const p=mix(a,b,u);
+        const projection=out+(rendered?.24:0);
+        return [p[0]-(b[1]-a[1])*projection/l,p[1]+(b[0]-a[0])*projection/l];
+      };
+      const panel=(u,v,y,h,d,tint)=>{
+        const p=at(u,d),q=at(v,d);
+        paint([point(p,floor+y),point(q,floor+y),point(q,floor+h),point(p,floor+h)],tint);
+      };
+      if(rendered) panel(0,1,-.12,2.44,.022,frontTint);
+      const light=rendered?0xd5cbb8:0xbcb3a0;
+      panel(.56,.969,.035,2.25,.035,0x625f58);
+      panel(.58,.951,.07,2.17,.048,light);
+      for (const height of [.42,.83,1.24,1.65,2.03]) panel(.58,.951,height,height+.019,.058,0xa59e8a);
+      if (!rendered) for (const u of [.67,.766,.86]) panel(u,u+.006,.07,2.17,.059,0xa49b87);
+      panel(.055,.323,.58,2.18,.04,0x817a66);
+      panel(.067,.313,.648,2.106,.052,0x4a5655);
+      panel(.168,.178,.648,2.106,.059,0xa49b84);
+      panel(.070,.311,1.28,1.303,.066,0xa49b84);
+      panel(.365,.499,.03,2.31,.040,0x504a3e);
+      panel(.389,.479,.077,2.22,.058,0x3d4340);
+      const porch=[at(.335,0),at(.53,0),at(.53,.80),at(.335,.80)];
+      paint(porch.map(p=>point(p,eave-.185)),light);
+      paint(porch.map(p=>point(p,floor+.023)),0x9e927c);
+      for (const [u,v] of [[.34,.364],[.504,.532]]) {
+        const p=at(u,.80),q=at(v,.80);
+        paint([point(p,floor-.02),point(q,floor-.02),point(q,eave-.185),point(p,eave-.185)],frontTint);
+      }
+      for (const strip of drive) surface(strip,p=>ground(p)+.06,rendered?0xa69d8b:0x99978a,true);
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
+
+
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
   function invFloridaAvenue67(T, model, THREE) {
     const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
@@ -15609,6 +15713,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.63050725395, lon: 145.72078061834, r: 0.16 }); // 11–13 Melaleuca Mews stock shell 5980.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -15994,6 +16099,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle111(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invLighthousePlace4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invMelaleucaMews11To13(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
