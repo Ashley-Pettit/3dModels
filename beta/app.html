@@ -16684,6 +16684,7 @@ const handle = async (m, post) => {
           fl.onclick = e => { const bn = e.target.closest("[data-town-flood]"); if (!bn) return; openFloods(false); pick(bn.dataset.townFlood); fb.focus({ preventScroll: true }); };
         }
 
+        if (inv && m.addParts) invBayviewAvenue74(T, m, BS.B.THREE);
         if (inv && m.addParts) invCoutaCourt11And13(T, m, BS.B.THREE);
         // Inverloch: start on foot at the clock, as Explore always has (R comes back here); with no clock, from the air.
         // Moorooka: on foot at the first of its places, the shops on Beaudesert Road.
@@ -45688,6 +45689,78 @@ const handle = async (m, post) => {
   }
 
   // 3 Dalmont Bay Court. One roof and enclosed principal shell follow the dated eaves.
+  // 74 Bayview Avenue. Open carport facing the Anderson Avenue approach.
+  function invBayviewAvenue74(T, model, THREE) {
+    const origin = [789,-523], position = [], colour = [], palette = new Map();
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const roof = [[786.25,-525.43],[790.79,-525.42],[790.822,-519.56],[786.25,-519.57]];
+    const floor = Math.max(...roof.map(ground))+.075;
+    const top = p=>floor+2.62+(790.82-p[0])*.046;
+    const fascia=0x9d947a, cedar=0x835d47;
+    const ceiling=0xc8c4b6;
+    surface(roof,top,0xa9aeaa);
+    surface(roof,p=>top(p)-.14,ceiling);
+    for(let i=0;i<roof.length;i++){
+      const p=roof[i],q=roof[(i+1)%roof.length];
+      paint([point(p,top(p)-.15),point(q,top(q)-.15),point(q,top(q)),point(p,top(p))],fascia);
+    }
+    const post = (x,z)=>{
+      const ring=[[x-.07,z-.07],[x+.07,z-.07],[x+.07,z+.07],[x-.07,z+.07]];
+      for(let i=0;i<ring.length;i++){
+        const p=ring[i],q=ring[(i+1)%ring.length];
+        paint([point(p,ground(p)-.03),point(q,ground(q)-.03),point(q,top(q)-.14),point(p,top(p)-.14)],cedar);
+      }
+    };
+    post(790.59,-525.12);
+    post(790.64,-519.87);
+    const back = [[786.21,-525.31],[786.36,-525.31],[786.36,-519.68],[786.21,-519.68]];
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    grid.polygon(back);
+    for(let i=0;i<back.length;i++){
+      const p=back[i],q=back[(i+1)%back.length];
+      paint([point(p,ground(p)-.04),point(q,ground(q)-.04),point(q,top(q)-.14),point(p,top(p)-.14)],cedar);
+    }
+    for(let y=floor+.14;y<floor+2.47;y+=.172){
+      const p=[786.365,-525.29],q=[786.365,-519.70];
+      paint([point(p,y),point(q,y),point(q,y+.016),point(p,y+.016)],0x714b38);
+    }
+    const paving=[[786.34, -519.61], [793.18, -519.84], [792.21, -525.17], [786.35, -525.38]];
+    surface(paving,p=>ground(p)+.025,0x716b64,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // 69 and 71 Ullathornes Road each retain their open court and driveway.
   function invUllathornesRoad69And71(T, model, THREE) {
     const layouts = [

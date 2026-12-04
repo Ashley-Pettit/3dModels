@@ -1,0 +1,6 @@
+# Open street-facing carport at 74 Bayview Avenue
+
+Fit the front canopy at the Bayview and Anderson Avenue corner with a shallow roof, timber posts, cream fascia and a terrain-following section of the paved approach. Keep the parking bay open. The sheltered cedar return shown behind the parking bay carries a narrow wall collider. The bay, approach and road stay open. Rear roof, enclosed rooms and landscaping are outside the fit. The change clears no stock.
+
+- Vicmap title 5284430. Microsoft Global ML footprint `microsoft-311223133-922b42ff905a0287` supplies the bounding observation. The 26.70 m² fit sits within the north-east roof section and about 1.15 m from retained stock 2995. Stock 2995 crosses onto neighboring title 5284429 and stays intact.
+- [Leo Edwards' December 2026 gallery](https://www.domain.com.au/74-bayview-avenue-inverloch-vic-3996-2021371795), photos 2–4 and 30–32, shows open parking on the corner lot and the timber and roof finish. The [dated listing](https://www.realestate.com.au/property-house-vic-inverloch-153092192) identifies covered front and rear parking. The registered aerial corroborates the location and street approach. Exact roof pitch, post spacing and paving finish remain estimates.
