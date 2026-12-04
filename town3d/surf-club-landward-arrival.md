@@ -2,7 +2,7 @@
 
 Mapped landward public carpark, photographed south bay row, bollards and two bins. Clubhouse, shore walls, beach access, water, trees and native cars retained.
 
-2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions ±2m and sizes estimated. Current furniture not field verified.
+2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions ±3m and sizes estimated. Current furniture not field verified.
 
 Original procedural model by Codex, CC BY-SA 4.0. Source photographs © Grab and KartaView Contributors, CC BY-SA 4.0: [terms](https://kartaview.org/terms), [licence](https://creativecommons.org/licenses/by-sa/4.0/). [Photo 356401293, 1 February 2019](https://kartaview.org/details/1336335/1759). Camera times are platform metadata; timezone and field of view unknown. No display name was supplied in the photo response. Photographs remain outside Git and game assets.
 
