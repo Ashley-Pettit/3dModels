@@ -1,0 +1,15 @@
+# Surf club · landward arrival
+
+Mapped landward public carpark, photographed south bay row, bollards and two bins. Clubhouse, shore walls, beach access, water, trees and native cars retained.
+
+2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions ±2m and sizes estimated. Current furniture not field verified.
+
+Original procedural model by Codex, CC BY-SA 4.0. Source photographs © Grab and KartaView Contributors, CC BY-SA 4.0: [terms](https://kartaview.org/terms), [licence](https://creativecommons.org/licenses/by-sa/4.0/). [Photo 356401293, 1 February 2019](https://kartaview.org/details/1336335/1759). Camera times are platform metadata; timezone and field of view unknown. No display name was supplied in the photo response. Photographs remain outside Git and game assets.
+
+Mapped outlines/path: © OpenStreetMap contributors, ODbL, retrieved 4 December 2026. Source way IDs, coordinates and dated checks are in the adjacent GeoJSON. The May 13 2025 Esri/Vantor aerial was used privately to corroborate retention/placement, not traced into this geometry or shipped. No pixels or imagery textures are included. Dimensions are photo-based estimates, not surveyed or as-built measurements.
+
+The existing renderer/terrain/road and player-floor APIs are retained. Surfaces adapt to roadSurfaceAt/groundAt with a 12mm clearance and 1mm midpoint/centroid fit tolerance. Paint is at 23mm; isolated furnishings sink 25mm into the native floor. No new terrain, water, road or path collision replacement.
+
+Human visual/current-condition acceptance and physical phone acceptance remain pending. This is a partial component draft, not whole-site completion. No merge or deployment is authorized in this batch.
+
+The sequence API identifies contributor account 17513 and no display name. Camera heading 114.84 degrees; camera parameters are zero/unknown. Placement ties are the mapped clubhouse north/east corner and landward carpark edge/entry.
