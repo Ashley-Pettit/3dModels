@@ -47843,6 +47843,42 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
       roughness:.91,doubleSide:true}]);
+    // Continue the observed crossover from the private apron to the native asphalt edge.
+    if (!model.roadSurfaceAt) return;
+    const innerX=[-574.18,-570.78], roadX=[-574.12,-570.83];
+    const across=4, along=10;
+    const sections=Array.from({length:across+1},(_,i)=>{
+      const u=i/across, x=innerX[0]+(innerX[1]-innerX[0])*u;
+      const [east,west]=apron.slice(2);
+      const z=west[1]+(east[1]-west[1])*(x-west[0])/(east[0]-west[0]);
+      const start=[x,z-.03], endX=roadX[0]+(roadX[1]-roadX[0])*u;
+      let [verge,road]=[78.0,82.2];
+      if (model.roadSurfaceAt(endX,verge)!=null || model.roadSurfaceAt(endX,road)==null) return null;
+      for (let step=0;step<12;step++) {
+        const middle=(verge+road)/2;
+        if (model.roadSurfaceAt(endX,middle)==null) verge=middle;
+        else road=middle;
+      }
+      const end=[endX,road+.035], asphalt=model.roadSurfaceAt(...end);
+      return asphalt==null ? null : {start,end,offset:asphalt-ground(end)-.008};
+    });
+    if (sections.some(section=>!section)) return;
+    const crossover=[], vertexAt=(i,j)=>{
+      const {start,end,offset}=sections[i], t=j/along;
+      const grade=t*t*(3-2*t);
+      const p=[start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t];
+      return [p[0]-origin[0],.022+(offset-.022)*grade,p[1]-origin[1]];
+    };
+    for (let i=0;i<across;i++) {
+      for (let j=0;j<along;j++) {
+        const a=vertexAt(i,j), b=vertexAt(i,j+1), c=vertexAt(i+1,j), d=vertexAt(i+1,j+1);
+        crossover.push(...a,...b,...c,...c,...b,...d);
+      }
+    }
+    // The registered on-ground surface uses the same grade for wheels and feet.
+    model.addParts([{positions:new Float32Array(crossover),color:new THREE.Color(0xaca899).toArray(),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
   }
 
   // 4 Lindsey Close. Three joined pale hips and two small solar banks.

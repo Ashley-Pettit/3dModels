@@ -1,6 +1,6 @@
 # 41–43 Venus Street frontages
 
-One vertex-coloured batch recreates both street approaches. No. 41 has its upper glazed veranda, blue-grey trim, recessed lower garage and raised roof terrace edge. No. 43 has the pale wraparound veranda with upright posts and recessed lower glazing. The front apron at No. 41 stays inside its parcel and is traversable. Enclosed house walls provide simple walk and vehicle collision.
+One vertex-coloured batch recreates both street approaches. No. 41 has its upper glazed veranda, blue-grey trim, recessed lower garage and raised roof terrace edge. No. 43 has the pale wraparound veranda with upright posts and recessed lower glazing. The private apron at No. 41 connects to the street via the reconstructed crossover. Enclosed house walls provide simple walk and vehicle collision.
 
 ## Evidence and scope
 
@@ -9,3 +9,5 @@ One vertex-coloured batch recreates both street approaches. No. 41 has its upper
 - [VicRoads Mapillary view 522054102299185](https://www.mapillary.com/app/?pKey=522054102299185), dated 10 January 2014, establishes the shared sightline and historic upper-level posts and roof shapes. [Mapillary imagery licensing](https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data).
 - [Homes & Acreage 2020 gallery](https://www.realestate.com.au/sold/property-house-vic-inverloch-133336102) corroborates No. 41’s car approach, trim, glazing and upper structure. The [Ray White 2026 listing gallery](https://www.domain.com.au/43-venus-street-inverloch-vic-3996-2020643746), independently checked against the [syndicated gallery](https://www.mirrorrealestate.com/homes/details/43-venus-street-inverloch-vic-3996-587911), corroborates the No. 43 main envelope and veranda. Photographs are reference only. The change adds no image files.
 - Masks target only stock 514 and 515 on No. 41 and 516 on No. 43. The reconstructed rear section of No. 41 covers the corroborated small extension while the rear lawn and separate shed remain. The adjacent buildings, public road, foreshore and public paths stay unchanged. Heights, frame spacing and shaded details are estimates.
+
+At No. 41, the narrow east side of the private concrete apron continues through the public verge to Venus Street, following the registered Vicmap aerial. The roughly 3.3 m mouth and finish are approximate. The fitted grade meets the existing asphalt and is shared by the walking and driving surface sampler. No. 43 and the adjacent approaches retain their geometry.
