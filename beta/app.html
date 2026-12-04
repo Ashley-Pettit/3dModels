@@ -14838,6 +14838,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
     if (inv) clearLatLon.push({ lat: -38.631784183, lon: 145.707228615, r: 0.16 }); // 1 Oceanic Drive: replace procedural shell 1680.
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
+    if (inv) clearLatLon.push({ lat: -38.63227964075, lon: 145.73537773337, r: 0.16 }); // 40 Bayview Avenue: replacement for stock 65.
     if (inv) clearLatLon.push({ lat: -38.631617529, lon: 145.733161177, r: 0.16 }); // 57–61 Bayview Avenue: retire shared shell 4632 (frozen 4634).
     if (inv) clearLatLon.push({ lat: -38.631437363, lon: 145.733201374, r: 0.16 }); // 57–61 Bayview Avenue: retire shared shell 4633 (frozen 4635).
     if (inv) clearLatLon.push({ lat: -38.631631042, lon: 145.733353546, r: 0.16 }); // 57–61 Bayview Avenue: retire shared shell 4635 (frozen 4637).
@@ -15964,6 +15965,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLavenderPlace14(T, m, BS.B.THREE);
         if (inv && m.addParts) invBeachcomberDrive64And66(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt27(T, m, BS.B.THREE);
+        if (inv && m.addParts) invBayviewAvenue40(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayviewAvenue33(T, m, BS.B.THREE);
         if (inv && m.addParts) invBassHighway5975(T, m, BS.B.THREE);
         if (inv && m.addParts) invMeanderriDrive45(T, m, BS.B.THREE);
@@ -41836,6 +41838,108 @@ const handle = async (m, post) => {
   }
 
   // 2 Somerset Place. The corner house turns its garage towards the court.
+  // 40 Bayview Avenue, from mapped roof and dated street-facing reference.
+  function invBayviewAvenue40(T, model, THREE) {
+    const roof = [[469.234, -517.666], [469.638, -531.143], [463.104, -531.338], [462.701, -517.86]];
+    const drive = [[[465.993, -540.17], [465.293, -540.286], [464.125, -531.865], [463.95, -531.854], [463.016, -524.295], [465.585, -524.353], [466.752, -532.029], [466.588, -532.019], [467.803, -540.053], [466.927, -539.937], [465.76, -531.967], [464.888, -531.913]]];
+    const origin = [466, -524], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const [start,end] = [2, 1];
+    const centre = mix(mix(roof[0],roof[2],.5),mix(roof[1],roof[3],.5),.5);
+    const walls = roof.map(p=>mix(p,centre,.06));
+    const floor = Math.max(...walls.map(ground))+.065;
+    const [a,b] = [walls[start],walls[end]];
+    const length = Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const at = (u,out) => {
+      const p = mix(a,b,u);
+      return [p[0]+(b[1]-a[1])*out/length,p[1]-(b[0]-a[0])*out/length];
+    };
+    const panel = (u,v,bottom,top,out,tint) => {
+      const p=at(u,out),q=at(v,out);
+      paint([point(p,floor+bottom),point(q,floor+bottom),point(q,floor+top),point(p,floor+top)],tint);
+    };
+    const opening = (u,v,bottom,top,trim) => {
+      panel(u-.009,v+.009,bottom-.055,top+.055,.021,trim);
+      panel(u,v,bottom,top,.033,0x495760);
+      const mid=(u+v)/2;
+      panel(mid-.003,mid+.003,bottom,top,.052,trim);
+      panel(u,v,bottom+(top-bottom)*.34,bottom+(top-bottom)*.34+.023,.053,trim);
+    };
+    const prism = (ring,low,high,tint) => {
+      for (let i=0;i<ring.length;i++) {
+        const p=ring[i],q=ring[(i+1)%ring.length];
+        paint([point(p,low(p)),point(q,low(q)),point(q,high(q)),point(p,high(p))],tint);
+      }
+      surface(ring,high,tint);
+    };
+    grid.polygon(walls);
+    const eave=p=>floor+5.64+(p[1]-centre[1])*.023;
+    prism(walls,p=>ground(p)-.09,p=>eave(p)-.09,0xd8d7cd);
+    prism(roof,p=>eave(p)-.17,eave,0xc4c9c7);
+    // The pale horizontal weatherboards wrap the visible north and west walls.
+    const westA=walls[3],westB=walls[2];
+    const west=(u,out)=>{const p=mix(westA,westB,u);return [p[0]-out,p[1]];};
+    const sidePanel=(u,v,low,high,out,tint)=>{
+      const p=west(u,out),q=west(v,out);
+      paint([point(p,floor+low),point(q,floor+low),point(q,floor+high),point(p,floor+high)],tint);
+    };
+    for (let y=.26;y<5.28;y+=.238) {
+      panel(.013,.986,y,y+.013,.009,0xbabdb6);
+      sidePanel(.008,.992,y,y+.016,.011,0xbabdb6);
+    }
+    opening(.25,.58,3.41,4.94,0xbfc3c3);
+    opening(.25,.63,.77,2.11,0xbfc3c3);
+    for (const [u,v,low,high] of [[.66,.86,3.43,4.92],[.32,.42,3.42,4.65],[.66,.86,.73,2.13]]) {
+      sidePanel(u-.01,v+.01,low-.043,high+.043,.027,0xc7caca);
+      sidePanel(u,v,low,high,.038,0x53646d);
+      const mid=(u+v)/2;
+      sidePanel(mid-.003,mid+.003,low,high,.046,0xc0c6c5);
+    }
+    const chimney=[at(.024,-.29),at(.222,-.27),at(.222,.41),at(.024,.41)];
+    prism(chimney,p=>ground(p)-.04,()=>floor+6.13,0x9d6955);
+    for (let y=.20;y<6.05;y+=.18) panel(.025,.220,y,y+.015,.416,0xba9280);
+    sidePanel(.43,.58,.09,2.27,.032,0x96352d);
+    const porch=[west(.37,0),west(.63,0),west(.63,1.04),west(.37,1.04)];
+    prism(porch,()=>floor+2.47,()=>floor+2.62,0xcfd2cd);
+    const post=[west(.41,.94),west(.425,.94),west(.425,1.045),west(.41,1.045)];
+    prism(post,p=>ground(p),()=>floor+2.49,0xc5c6bc);
+    for (const lane of drive) surface(lane,p=>ground(p)+.032,0xa7a397,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // The two-level brick front and sheltered entry at 33 Bayview Avenue.
   function invBayviewAvenue33(T, model, THREE) {
     const [x0,z0,c,s] = [49.404246,-632.258899,.05459231,-.99850873];
