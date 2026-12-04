@@ -48841,6 +48841,64 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
       roughness:.91,doubleSide:true}]);
+
+    // Join the aerial-aligned entrance to the rendered street edge. Supply the
+    // same grade to the terrain mesh and the existing walking/driving sampler.
+    function fittedDriveway(sections, streetLip, initialOffset, tint) {
+      if (!model.roadSurfaceAt) return;
+      const across = 4;
+      const approaches = Array.from({length: across + 1}, (_, column) => {
+        const u = column / across;
+        const last = mix(...sections[sections.length - 1], u);
+        const lip = mix(...streetLip, u);
+        let verge = 0, road = 2.35;
+        if (model.roadSurfaceAt(...last) != null || model.roadSurfaceAt(...mix(last, lip, road)) == null) return null;
+        for (let step = 0; step < 12; step++) {
+          const mid = (verge + road) / 2;
+          if (model.roadSurfaceAt(...mix(last, lip, mid)) == null) verge = mid;
+          else road = mid;
+        }
+        const lipDistance = Math.hypot(lip[0] - last[0], lip[1] - last[1]);
+        const end = mix(last, lip, road + .035 / lipDistance);
+        const asphalt = model.roadSurfaceAt(...end);
+        return asphalt == null ? null : {end, offset: asphalt - ground(end) - .008};
+      });
+      if (approaches.some(approach => !approach)) return;
+
+      const smooth = t => t * t * (3 - 2 * t), height = .027;
+      const rowCounts = sections.map((section, i) => {
+        const next = sections[i + 1] ?? [approaches[0].end, approaches[across].end];
+        return Math.max(2, Math.ceil(Math.max(...section.map((p,j) => Math.hypot(next[j][0]-p[0],next[j][1]-p[1]))) / .7));
+      });
+      const vertices = approaches.map(({end, offset}, column) => {
+        const u = column / across;
+        const stations = [...sections.map(section => mix(...section, u)), end];
+        const line = [point(stations[0], initialOffset(stations[0]))];
+        for (let i = 1; i < stations.length; i++) {
+          const start = stations[i - 1], finish = stations[i];
+          const count = rowCounts[i - 1];
+          const from = i === 1 ? initialOffset(start) : height;
+          const to = i === stations.length - 1 ? offset : height;
+          for (let j = 1; j <= count; j++) {
+            const t = j / count;
+            line.push(point(mix(start, finish, t), from + (to - from) * smooth(t)));
+          }
+        }
+        return line;
+      });
+      const positions = [];
+      for (let i = 0; i < across; i++) {
+        const a = vertices[i], b = vertices[i + 1];
+        for (let j = 0; j < a.length - 1; j++) {
+          positions.push(...a[j], ...a[j + 1], ...b[j], ...b[j], ...a[j + 1], ...b[j + 1]);
+        }
+      }
+      model.addParts([{positions:new Float32Array(positions),color:new THREE.Color(tint).toArray(),
+        matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+        roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
+    }
+    fittedDriveway([ [approach[4], approach[3]], [[-541.23,78.87],[-537.21,79.43]] ],
+      [[-541.75,83.37],[-537.74,83.98]], () => .027, 0xb8ad9d);
   }
 
   function invDalmontBayCourt11(T, model, THREE) {
