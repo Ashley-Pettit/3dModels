@@ -9607,6 +9607,108 @@ const handle = async (m, post) => {
   function bsTip(text) { const tip = $("bsFlyTip"); if (text != null) tip.dataset.full = text; let off = false; try { off = localStorage.getItem("an-tipoff") === "1"; } catch {}
     tip.textContent = off ? "? to show the controls" : tip.dataset.full || ""; }
   // 7 Holt Court. The north garage and its private approach below the larger home.
+  function invPierRoad23West(T, model, THREE) {
+    // 23A, 23B and the two 23E volumes. See town3d/23-pier-road-west.md.
+    const fit = {"buildings":[{"name":"23A","style":"low","front":[[332.638,-694.874],[332.231,-682.105]],"floor":[328.75,-688.202],"wall":[[332.231,-682.105,3.3003],[332.638,-694.874,3.3089],[327.007,-695.052,3.1895],[326.915,-692.18,3.1876],[325.337,-692.23,3.1541],[324.045,-682.364,3.1267]],"roof":[[332.502,-681.817,3.306],[332.926,-695.145,3.315],[326.736,-695.341,3.1838],[326.644,-692.469,3.1818],[325.093,-692.518,3.1489],[323.728,-682.094,3.12]],"roofTriangles":[[[326.644,-692.469,3.1818],[332.926,-695.145,3.315],[326.736,-695.341,3.1838]],[[326.644,-692.469,3.1818],[325.093,-692.518,3.1489],[323.728,-682.094,3.12]],[[332.926,-695.145,3.315],[326.644,-692.469,3.1818],[332.502,-681.817,3.306]],[[326.644,-692.469,3.1818],[323.728,-682.094,3.12],[332.502,-681.817,3.306]]]},{"name":"23B","style":"modern","front":[[337.03,-714.626],[335.041,-697.745]],"floor":[331.724,-706.487],"wall":[[335.041,-697.745,5.6891],[337.03,-714.626,5.9816],[329.753,-715.476,5.8122],[329.473,-713.099,5.771],[328.092,-713.26,5.7388],[326.195,-698.778,5.4832]],"roof":[[335.287,-697.434,5.6908],[337.341,-714.871,5.9928],[329.508,-715.786,5.8105],[329.228,-713.409,5.7693],[327.851,-713.57,5.7373],[325.881,-698.533,5.4718]],"roofTriangles":[[[329.228,-713.409,5.7693],[337.341,-714.871,5.9928],[329.508,-715.786,5.8105]],[[329.228,-713.409,5.7693],[327.851,-713.57,5.7373],[325.881,-698.533,5.4718]],[[337.341,-714.871,5.9928],[329.228,-713.409,5.7693],[335.287,-697.434,5.6908]],[[329.228,-713.409,5.7693],[325.881,-698.533,5.4718],[335.287,-697.434,5.6908]]]},{"name":"23E south","style":"lower","front":[[346.568,-791.802],[346.123,-782.934]],"floor":[341.797,-787.54],"wall":[[346.123,-782.934,3.0634],[346.568,-791.802,3.0737],[337.829,-792.237,2.8711],[336.853,-784.797,2.8484],[336.783,-783.398,2.8468]],"roof":[[346.389,-782.64,3.0695],[346.862,-792.068,3.0805],[337.585,-792.53,2.8654],[336.574,-784.822,2.842],[336.49,-783.132,2.84]],"roofTriangles":[[[336.574,-784.822,2.842],[346.862,-792.068,3.0805],[337.585,-792.53,2.8654]],[[346.389,-782.64,3.0695],[336.574,-784.822,2.842],[336.49,-783.132,2.84]],[[346.862,-792.068,3.0805],[336.574,-784.822,2.842],[346.389,-782.64,3.0695]]]},{"name":"23E north","style":"raised","front":[[348.397,-799.14],[348.076,-792.824]],"floor":[343.308,-796.204],"wall":[[338.797,-799.625,5.7866],[338.352,-796.224,6.91],[337.973,-793.334,5.9555],[348.076,-792.824,5.7871],[348.249,-796.224,6.91],[348.397,-799.14,5.9468]],"roof":[[338.553,-799.918,5.6899],[338.069,-796.224,6.91],[337.655,-793.069,5.868],[348.341,-792.53,5.69],[348.529,-796.224,6.91],[348.691,-799.405,5.8593]],"roofTriangles":[[[338.553,-799.918,5.6899],[348.529,-796.224,6.9099],[348.691,-799.405,5.8593]],[[348.529,-796.224,6.9099],[338.553,-799.918,5.6899],[338.069,-796.224,6.9099]],[[338.069,-796.224,6.9099],[348.341,-792.53,5.69],[348.529,-796.224,6.9099]],[[348.341,-792.53,5.69],[338.069,-796.224,6.9099],[337.655,-793.069,5.868]]]}],"paving":[[[337.75,-691.12],[340.186,-688.4],[340.248,-688.878]],[[332.7,-692.8],[337.12,-691.75],[337.151,-691.945]],[[337.151,-691.555],[337.12,-691.75],[332.7,-692.8]],[[340.186,-688.4],[337.555,-691.151],[332.64,-688.55]],[[332.7,-692.8],[337.151,-691.945],[337.24,-692.12]],[[332.64,-688.55],[337.151,-691.555],[332.7,-692.8]],[[332.7,-692.8],[337.24,-692.12],[337.38,-692.26]],[[337.151,-691.555],[332.64,-688.55],[337.24,-691.38]],[[332.7,-692.8],[337.38,-692.26],[337.555,-692.349]],[[337.24,-691.38],[332.64,-688.55],[337.38,-691.24]],[[337.75,-692.38],[332.7,-692.8],[337.555,-692.349]],[[337.38,-691.24],[332.64,-688.55],[337.555,-691.151]],[[332.7,-692.8],[337.75,-692.38],[340.6,-693.3]],[[340.186,-688.4],[337.75,-691.12],[337.555,-691.151]],[[340.6,-693.3],[337.75,-692.38],[337.945,-692.349]],[[337.945,-691.151],[337.75,-691.12],[340.248,-688.878]],[[340.6,-693.3],[337.945,-692.349],[338.12,-692.26]],[[338.12,-691.24],[337.945,-691.151],[340.248,-688.878]],[[340.6,-693.3],[338.12,-692.26],[338.26,-692.12]],[[338.26,-691.38],[338.12,-691.24],[340.248,-688.878]],[[338.349,-691.945],[340.6,-693.3],[338.26,-692.12]],[[338.349,-691.555],[338.26,-691.38],[340.248,-688.878]],[[338.38,-691.75],[340.6,-693.3],[338.349,-691.945]],[[340.6,-693.3],[338.349,-691.555],[340.248,-688.878]],[[338.349,-691.555],[340.6,-693.3],[338.38,-691.75]],[[340.91,-696.9],[336.06,-704.2],[335.0,-697.4]],[[336.06,-704.2],[340.91,-696.9],[341.81,-703.7]],[[339.95,-693.18],[339.8,-689.16],[346.12,-689.98]],[[346.12,-689.98],[346.56,-693.05],[339.95,-693.18]],[[343.5,-701.46],[340.2,-697.19],[346.95,-697.56]],[[346.95,-697.56],[347.36,-700.78],[343.5,-701.46]],[[340.2,-697.19],[343.5,-701.46],[340.51,-702.1]]]};
+    const origin = [337,-742], solid=[], solidColor=[], paving=[], pavingColor=[];
+    const tint = value => new THREE.Color(value);
+    const palette = {
+      low: ["#ddd3bd","#aab0aa","#e4e0d2","#a28f78"],
+      modern: ["#b5aaa0","#a8aaa7","#595e5f","#a39e91"],
+      lower: ["#e0cba7","#859491","#9eb4a5","#8a7868"],
+      raised: ["#e3d1b2","#718f89","#829b90","#867565"]
+    };
+    const glass = tint("#81979c"), lightGlass = tint("#a5b6b1"), modernGlass = tint("#647e83");
+    const local = ([x,z],y) => [x-origin[0],y,z-origin[1]], ground=([x,z])=>model.groundAt(x,z);
+    const tri=(a,b,c,shade,v=solid,k=solidColor)=>{
+      v.push(...a,...b,...c);
+      for(let i=0;i<3;i++)k.push(shade.r,shade.g,shade.b);
+    };
+    const quad=(a,b,c,d,shade)=>{tri(a,b,c,shade);tri(a,c,d,shade);};
+    const around=(points,emit)=>points.forEach((p,i)=>emit(p,points[(i+1)%points.length]));
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    for(const home of fit.buildings) {
+      const [walls,roof,rail,plinth]=palette[home.style].map(tint);
+      const floor=ground(home.floor)+.04;
+      const [a,b]=home.front, dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+      const world=(u,n)=>[a[0]+dx*u/length+dz*n/length,a[1]+dz*u/length-dx*n/length];
+      const at=(u,y,n)=>local(world(u,n),floor+y);
+      const panel=(u,v,y,h,n,shade)=>quad(at(u,y,n),at(v,y,n),at(v,h,n),at(u,h,n),shade);
+      const ledge=(u,v,y,h,outer,shade)=>{
+        panel(u,v,y,h,outer,shade);
+        quad(at(u,h,0),at(v,h,0),at(v,h,outer),at(u,h,outer),shade);
+        quad(at(u,y,0),at(u,h,0),at(u,h,outer),at(u,y,outer),shade);
+        quad(at(v,y,0),at(v,h,0),at(v,h,outer),at(v,y,outer),shade);
+      };
+      const posts=(us,dist,top)=>{
+        for(const u of us) {
+          const p=world(u,dist), base=ground(p)-floor-.10;
+          const corners=[[u-.052,dist-.052],[u+.052,dist-.052],[u+.052,dist+.052],[u-.052,dist+.052]];
+          around(corners,([a,n],[b,m])=>quad(at(a,base,n),at(b,base,m),at(b,top,m),at(a,top,n),rail));
+          grid.post(p[0],p[1],.074);
+        }
+      };
+      const pane=(u,v,h,top,depth,tone)=>{
+        panel(u-.050,v+.050,h-.05,top+.05,depth,rail);
+        panel(u,v,h,top,depth+.016,tone);
+        const middle=(u+v)/2;
+        panel(middle-.023,middle+.023,h,top,depth+.021,rail);
+      };
+      around(home.wall,(p,q)=>{
+        quad(local(p,ground(p)-.14),local(q,ground(q)-.14),local(q,floor+.47),local(p,floor+.47),plinth);
+        quad(local(p,floor+.47),local(q,floor+.47),local(q,floor+q[2]),local(p,floor+p[2]),walls);
+      });
+      for(const t of home.roofTriangles)tri(...t.map(p=>local(p,floor+p[2]+.12)),roof);
+      around(home.roof,(p,q)=>quad(local(p,floor+p[2]-.09),local(q,floor+q[2]-.09),
+        local(q,floor+q[2]+.12),local(p,floor+p[2]+.12),rail));
+
+      if(home.style==="modern") {
+        const right=length*.79, left=length*.22;
+        panel(.26,length*.225,3.03,5.24,.034,rail);
+        pane(.51,length*.190,3.27,5.12,.078,modernGlass);
+        for(let u=left+.17;u<right;u+=1.86)pane(u,Math.min(u+1.55,right-.05),3.30,5.04,.039,modernGlass);
+        for(const [u,v] of [[length*.23,length*.42],[length*.46,length*.61],[length*.64,length*.76]])
+          pane(u,v,.26,2.08,.036,glass);
+        ledge(left,right,2.55,2.78,1.08,rail);
+        const sections=Math.ceil((right-left)/1.23);
+        for(let i=0;i<sections;i++){
+          const u=left+(right-left)*i/sections,v=left+(right-left)*(i+1)/sections;
+          panel(u+.036,v-.036,2.86,3.54,1.064,glass);
+          panel(u-.021,u+.021,2.79,3.60,1.075,tint("#dce0d7"));
+        }
+        panel(left,right,3.55,3.600,1.088,tint("#dce0d7"));
+        posts([left+.16,(left+right)/2,right-.16],1.03,5.43);
+      } else if(home.style==="low") {
+        const l=.33,r=length*.51;
+        pane(l+.21,r-.07,.95,2.28,.045,lightGlass);
+        panel(length*.65,length-.42,.04,2.23,.044,plinth);
+        for(let y=.31;y<2.20;y+=.29)panel(length*.65,length-.42,y,y+.024,.055,walls);
+        ledge(l,r,.13,.29,.79,rail);
+      } else {
+        const left=.28,right=length-.32,raised=home.style==="raised",depth=raised?1.28:1.29;
+        ledge(left,right,2.79,2.98,depth,rail);
+        panel(left,right,3.88,3.93,depth+.012,rail);
+        for(let u=left;u<=right;u+=.16)panel(u-.015,u+.015,2.99,3.90,depth,rail);
+        posts([left+.08,(left+right)/2,right-.08],depth-.10,raised?5.65:2.95);
+        pane(left+.22,length*.45,.68,2.20,.052,glass);
+        pane(length*.55,right-.17,.67,2.16,.052,lightGlass);
+        if(raised){
+          pane(left+.19,length*.49,3.12,5.03,.042,lightGlass);
+          pane(length*.55,right-.17,3.13,4.96,.041,glass);
+        }
+      }
+      grid.polygon(home.wall);
+    }
+    for (const t of fit.paving) tri(...t.map(p=>local(p,.034)),tint("#bcb7aa"),paving,pavingColor);
+    const matrix = new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+    model.addParts([
+      {positions:new Float32Array(solid),colors:new Float32Array(solidColor),matrix,doubleSide:true,roughness:.88},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingColor),matrix,doubleSide:true,onGround:true,roughness:.95}
+    ]);
+  }
+
+
+
   function invHoltCourt7Garage(T, model, THREE) {
     const garage = {
       origin: [-689.8975776,154.2352099],
@@ -14970,6 +15072,9 @@ const handle = async (m, post) => {
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
+    if (inv) clearLatLon.push({ lat: -38.630739218, lon: 145.733789967, r: 0.16 }); // Pier Road: displaced stock house 1550.
+    if (inv) clearLatLon.push({ lat: -38.62995099, lon: 145.733907686, r: 0.16 }); // Pier Road: displaced stock house 1561.
+    if (inv) clearLatLon.push({ lat: -38.629800101, lon: 145.733965109, r: 0.16 }); // Pier Road: seeded trunk beneath 23E roof 33783.
     try { T.usage = townUsage(cfg.place); } catch {}  // (this visit, for Ash's usage stats: see townUsage)
     // 36 and 38 Ripple Drive. Retire the shared displaced house and the trunk on the witnessed concrete.
     if (inv) clearLatLon.push({ lat: -38.644510686, lon: 145.705548971, r: 0.16 });
@@ -16757,6 +16862,7 @@ const handle = async (m, post) => {
         // New is in Settings now, for Ash only (Ash, 23 November 2026: "Move new into settings admin only"): its button there opens
         // Jump to at the New list. The yellow button up top stays hidden
         clearInterval(BS.newT); const newBtn = $("bsTownNew"); if (newBtn) newBtn.hidden = true;
+        if (inv && m.addParts) invPierRoad23West(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
