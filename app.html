@@ -15764,6 +15764,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.632739402839, lon: 145.729969852536, r: .16 }); // 14–16 Williams Street native building 239.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -16292,6 +16293,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsHighShops(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
@@ -27538,6 +27540,129 @@ const handle = async (m, post) => {
       { positions: new Float32Array(paving), colors: new Float32Array(pavingColour), roughness: .98,
         matrix: new THREE.Matrix4().elements, onGround: true },
     ]);
+  }
+
+  // The public shops at 14–16 Williams, with their continuous High Street return.
+  function invWilliamsHighShops(T, model, THREE) {
+    const origin = [0,-470];
+    const outline = [[-11.32,-15.56],[-14.48,5.14],[-9.37,12.82],[2.08,14.53],
+      [5.74,-7.9],[10.93,-7.15],[11.70,-13.05]];
+    const awning = [[-13.20,-17.29],[-16.91,5.2],[-10.34,15.01],[2.55,16.83]];
+    const town = ([x,z]) => [x+origin[0],z+origin[1]];
+    const ground = p => model.groundAt(...town(p));
+    const positions = [], colors = [], color = new THREE.Color();
+    const vertex = ([x,z],y) => [x,y,z];
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    function tri(a,b,c,tone) {
+      color.setHex(tone);
+      positions.push(...a,...b,...c);
+      for (let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    }
+    const quad = (a,b,c,d,tone) => { tri(a,b,c,tone); tri(a,c,d,tone); };
+    const up = (a,b,c,tone) => {
+      const normal = (b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      if (normal>0) tri(a,b,c,tone);
+      else if (normal<0) tri(a,c,b,tone);
+    };
+    const floor = ground(outline[1])+.075;
+    const northSouthSlope = (ground(outline[0])-ground(outline[1]))/(outline[0][1]-outline[1][1]);
+    const roofLevel = p => floor+3.83+northSouthSlope*(p[1]-outline[1][1]);
+    const top = p => roofLevel(p)+.23;
+    const canopy = p => ground(p)+2.92;
+    const clay = 0xc7b18b, brick = [0xc7b69a,0xccb892,0xc2ac86,0xc6b28e];
+    const frame = 0x4f5550, sill = 0x9b987f;
+    const bays = [
+      [[.054,.265,.14,2.48,3,2],[.31,.505,.63,2.48,3,2],[.54,.75,.10,2.49,3,2],[.79,.953,.49,2.48,2,2]],
+      [[.12,.83,.12,2.48,3,2]],
+      [[.42,.90,.68,2.22,5,2]],
+    ];
+    outline.forEach((a,i)=>{
+      const b=outline[(i+1)%outline.length], dx=b[0]-a[0], dz=b[1]-a[1], span=Math.hypot(dx,dz);
+      const yBase=Math.min(ground(a),ground(b),floor)-.12;
+      const baseAt=u=>ground(mix(a,b,u))+.075;
+      const topAt=u=>roofLevel(mix(a,b,u));
+      const at=(u,y,inset=0)=>vertex([a[0]+u*dx+inset*dz/span,a[1]+u*dz-inset*dx/span],y);
+      const strip=(l,r,bottom,upper,tone,inset=0)=>{
+        if(r-l<.0001) return;
+        const lower=typeof bottom==='function'?bottom:()=>bottom;
+        const higher=typeof upper==='function'?upper:()=>upper;
+        if(higher(l)<=lower(l) || higher(r)<=lower(r)) return;
+        quad(at(l,lower(l),inset),at(r,lower(r),inset),at(r,higher(r),inset),at(l,higher(l),inset),tone);
+      };
+      let last=0;
+      for(const [l,r,low,high,n,m] of bays[i]||[]){
+        const bottom=baseAt((l+r)/2)+low, ceiling=baseAt((l+r)/2)+high, reveal=.15;
+        strip(last,l,yBase,topAt,brick[i%4]);
+        strip(l,r,yBase,bottom,clay);
+        strip(l,r,ceiling,topAt,brick[i%4]);
+        quad(at(l,bottom),at(l,ceiling),at(l,ceiling,reveal),at(l,bottom,reveal),sill);
+        quad(at(r,bottom,reveal),at(r,ceiling,reveal),at(r,ceiling),at(r,bottom),sill);
+        up(at(l,bottom),at(r,bottom),at(r,bottom,reveal),sill);
+        up(at(l,bottom),at(r,bottom,reveal),at(l,bottom,reveal),sill);
+        strip(l,r,bottom,ceiling,frame,reveal);
+        for(let col=0;col<n;col++){
+          const x0=l+col*(r-l)/n, x1=l+(col+1)*(r-l)/n;
+          const inset=.043/span;
+          for(let row=0;row<m;row++){
+            const portions=m===2?[0,.72,1]:[0,1];
+            const y0=bottom+(ceiling-bottom)*portions[row]+.055;
+            const y1=bottom+(ceiling-bottom)*portions[row+1]-.055;
+            const pane=[0x648083,0x849a98,0x506d71,0x7a9190][(n+i+col+row)%4];
+            strip(x0+inset,x1-inset,y0,y1,pane,reveal-.009);
+          }
+        }
+        last=r;
+      }
+      strip(last,1,yBase,topAt,brick[i%4]);
+      strip(0,1,topAt,u=>topAt(u)+.23,0xb7baad);
+    });
+    const fill=(ring,height,tone)=>{
+      const outline=ring.map(([x,z])=>new THREE.Vector2(x,z));
+      for(const [i,j,k] of THREE.ShapeUtils.triangulateShape(outline,[])){
+        const pt=n=>vertex(ring[n],height(ring[n]));
+        up(pt(i),pt(j),pt(k),tone);
+      }
+    };
+    fill(outline,top,0x8c938a);
+    // Wide, thin verandah opens up the sidewalk beneath the raised front.
+    for(let i=0;i<awning.length-1;i++){
+      const a=awning[i],b=awning[i+1],back=outline[i],end=outline[i+1];
+      const upperA=canopy(a), upperB=canopy(b);
+      const lowA=upperA-.24, lowB=upperB-.24;
+      const p=vertex(a,upperA),q=vertex(b,upperB),r=vertex(end,upperB+.18),s=vertex(back,upperA+.18);
+      up(p,q,r,0x829d9c);
+      up(p,r,s,0x829d9c);
+      quad(vertex(a,lowA),vertex(b,lowB),q,p,i===0?0x6e9297:0x78a1a5);
+      quad(vertex(a,lowA),vertex(back,lowA),vertex(end,lowB),vertex(b,lowB),0xadb0a1);
+    }
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(outline.map(town));
+    // Thin canopy supports are drawn beside the clear line of the native pavement.
+    for(const p of [mix(awning[0],awning[1],.16),mix(awning[0],awning[1],.7),awning[2],mix(awning[2],awning[3],.88)]){
+      const [x,z]=p, reach=.09, y=ground(p)-.04;
+      const post=[[x-reach,z-reach],[x-reach,z+reach],[x+reach,z+reach],[x+reach,z-reach]];
+      post.forEach((a,i)=>{
+        const b=post[(i+1)%post.length], low=canopy(p)-.20;
+        quad(vertex(a,y),vertex(b,y),vertex(b,low),vertex(a,low),0xa9a58e);
+      });
+      grid.polygon(post.map(town));
+    }
+    // Sheltered thresholds follow the original grade instead of adding a raised curb.
+    for(let i=0;i<3;i++){
+      for(let j=0;j<8;j++){
+        const l=j/8,r=(j+1)/8;
+        const corners=[mix(outline[i],outline[i+1],l),mix(awning[i],awning[i+1],l),
+          mix(awning[i],awning[i+1],r),mix(outline[i],outline[i+1],r)];
+        const [a,b,c,d]=corners.map(p=>vertex(p,ground(p)+.035));
+        const tone=j%3===0?0xbcb4a4:0xc1b9a9;
+        up(a,b,c,tone);
+        up(a,c,d,tone);
+      }
+    }
+    model.addParts([{
+      positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness:.88,
+    }]);
   }
 
   function townModelGuests(T, m) {
