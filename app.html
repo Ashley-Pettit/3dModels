@@ -12090,7 +12090,8 @@ const handle = async (m, post) => {
       }
       const at=(u,out)=>{
         const p=mix(a,b,u);
-        return [p[0]-(b[1]-a[1])*out/l,p[1]+(b[0]-a[0])*out/l];
+        const projection=out+(rendered?.24:0);
+        return [p[0]-(b[1]-a[1])*projection/l,p[1]+(b[0]-a[0])*projection/l];
       };
       const panel=(u,v,y,h,d,tint)=>{
         const p=at(u,d),q=at(v,d);
