@@ -14188,7 +14188,8 @@ const handle = async (m, post) => {
         }
         if(detail.cladding) {
           const cut = [...detail.windows??[],...(detail.garages??[]).map(([u,w,y])=>[u,w,0,y])];
-          for(let y=.34;y<h.height-.14;y+=detail.cladding){
+          const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
+          for(let y=.34;y<ceiling;y+=detail.cladding){
             const spans = cut.filter(([, ,low,high])=>y>=low-.06&&y<=high+.06).sort((u,v)=>u[0]-v[0]);
             let cursor=.01;
             for(const [u,w] of spans){
@@ -14258,6 +14259,7 @@ const handle = async (m, post) => {
       roughness:.94,doubleSide:true
     }]);
   }
+
 
 
 
