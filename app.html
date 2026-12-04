@@ -12023,7 +12023,7 @@ const handle = async (m, post) => {
 
   // The adjoining 47 and 49 Bayview Avenue frontages.
   function invBayviewAvenue47To49(T, model, THREE) {
-    const homes = [{"number":47,"roof":[[184.779,-612.059],[185.626,-620.675],[174.291,-621.78],[172.978,-608.418],[182.462,-607.493],[182.929,-612.239]],"face":[3,4],"drive":[[170.661,-599.113],[173.36,-598.78],[175.363,-611.99],[172.664,-612.545]]},{"number":49,"roof":[[192.38,-614.241],[187.72,-614.479],[186.36,-605.098],[196.673,-604.678],[197.242,-619.077],[192.578,-619.259]],"face":[2,3],"drive":[[197.653,-595.45],[200.962,-595.006],[202.442,-605.884],[199.221,-606.328]]}];
+    const homes = [{"number":47,"roof":[[184.779,-612.059],[185.626,-620.675],[174.291,-621.78],[172.978,-608.418],[182.462,-607.493],[182.929,-612.239]],"face":[3,4],"drive":[[170.661,-599.113],[173.36,-598.78],[175.363,-611.99],[172.664,-612.545]]},{"number":49,"roof":[[192.38,-614.241],[187.72,-614.479],[186.36,-605.098],[196.673,-604.678],[197.242,-619.077],[192.578,-619.259]],"face":[2,3],"drive":[[197.653,-595.45],[200.962,-595.006],[202.442,-605.884],[199.221,-606.328]],"fittedRoof":[[192.38,-614.241],[187.72,-614.479],[186.36,-605.098],[196.673,-604.678],[196.8506,-609.1722],[195.4176,-609.4043],[196.9859,-619.087],[192.578,-619.259]],"fittedWalls":[[192.37159566666665,-614.1864446666666],[187.88867566666667,-614.4154006666668],[186.5803556666667,-605.3908786666666],[196.50146166666667,-604.9868386666667],[196.6632,-609.081],[195.28,-609.305],[196.8255,-618.8474],[192.56207166666667,-619.0137606666667]]}];
     const origin = [185,-610], position = [], colour = [], palette = new Map();
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -12057,23 +12057,25 @@ const handle = async (m, post) => {
         else paint(corners.map(p=>point(p,height(p))),tint);
       }
     };
-    for (const {number,roof,face,drive} of homes) {
+    for (const {number,roof,face,drive,fittedRoof=roof,fittedWalls} of homes) {
       const cottage=number===47;
       const siding=cottage?0xe1dcc9:0xa3a9a7;
-      const outline=roof;
-      const walls=outline.map(p=>mix(p,outline.reduce(([x,z],q)=>[x+q[0]/outline.length,z+q[1]/outline.length],[0,0]),.038));
-      const floor=Math.max(...walls.map(ground))+(cottage?.29:.09);
-      const top=p=>floor+(cottage?2.98:5.48)+(p[1]-walls[0][1])*(cottage?.058:.018);
-      for (let i=0;i<roof.length;i++) {
-        const j=(i+1)%roof.length,a=walls[i],b=walls[j],ra=roof[i],rb=roof[j];
+      const centre=roof.reduce(([x,z],q)=>[x+q[0]/roof.length,z+q[1]/roof.length],[0,0]);
+      const originalWalls=roof.map(p=>mix(p,centre,.038));
+      // Keep the documented facade and its levels while setting back only the east return beside stock 1266.
+      const walls=fittedWalls??originalWalls;
+      const floor=Math.max(...originalWalls.map(ground))+(cottage?.29:.09);
+      const top=p=>floor+(cottage?2.98:5.48)+(p[1]-originalWalls[0][1])*(cottage?.058:.018);
+      for (let i=0;i<fittedRoof.length;i++) {
+        const j=(i+1)%fittedRoof.length,a=walls[i],b=walls[j],ra=fittedRoof[i],rb=fittedRoof[j];
         paint([point(a,ground(a)-.15),point(b,ground(b)-.15),point(b,top(b)),point(a,top(a))],
           !cottage && i%2===0?0x796e66:siding);
         paint([point(ra,top(ra)-.16),point(rb,top(rb)-.16),point(rb,top(rb)),point(ra,top(ra))],
           cottage?0x656c6c:0x746e64);
       }
       grid.polygon(walls);
-      surface(roof,top,cottage?0xb7b9ae:0xa3aba9);
-      const a=walls[face[0]],b=walls[face[1]],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      surface(fittedRoof,top,cottage?0xb7b9ae:0xa3aba9);
+      const a=originalWalls[face[0]],b=originalWalls[face[1]],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
       const at=(u,offset)=>{
         const p=mix(a,b,u);
         return [p[0]-(b[1]-a[1])*offset/length,p[1]+(b[0]-a[0])*offset/length];
