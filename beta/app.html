@@ -46932,6 +46932,63 @@ const handle = async (m, post) => {
     function rim(ring,lo,hi,tint){
       for(let i=0;i<ring.length;i++) strip(ring[i],ring[(i+1)%ring.length],lo,hi,tint);
     }
+    // Join the aerial-aligned entrance to the rendered street edge. Supply the
+    // same grade to the terrain mesh and the existing walking/driving sampler.
+    function fittedDriveway(sections, streetLip, initialOffset, tint) {
+      if (!model.roadSurfaceAt) return;
+      const across = 4;
+      const approaches = Array.from({length: across + 1}, (_, column) => {
+        const u = column / across;
+        const last = mix(...sections[sections.length - 1], u);
+        const lip = mix(...streetLip, u);
+        let verge = 0, road = 2.35;
+        if (model.roadSurfaceAt(...last) != null || model.roadSurfaceAt(...mix(last, lip, road)) == null) return null;
+        for (let step = 0; step < 12; step++) {
+          const mid = (verge + road) / 2;
+          if (model.roadSurfaceAt(...mix(last, lip, mid)) == null) verge = mid;
+          else road = mid;
+        }
+        const lipDistance = Math.hypot(lip[0] - last[0], lip[1] - last[1]);
+        const end = mix(last, lip, road + .035 / lipDistance);
+        const asphalt = model.roadSurfaceAt(...end);
+        return asphalt == null ? null : {end, offset: asphalt - ground(end) - .008};
+      });
+      if (approaches.some(approach => !approach)) return;
+
+      const smooth = t => t * t * (3 - 2 * t), height = .027;
+      const rowCounts = sections.map((section, i) => {
+        const next = sections[i + 1] ?? [approaches[0].end, approaches[across].end];
+        return Math.max(2, Math.ceil(Math.max(...section.map((p,j) => Math.hypot(next[j][0]-p[0],next[j][1]-p[1]))) / .7));
+      });
+      const vertices = approaches.map(({end, offset}, column) => {
+        const u = column / across;
+        const stations = [...sections.map(section => mix(...section, u)), end];
+        const line = [point(stations[0], initialOffset(stations[0]))];
+        for (let i = 1; i < stations.length; i++) {
+          const start = stations[i - 1], finish = stations[i];
+          const count = rowCounts[i - 1];
+          const from = i === 1 ? initialOffset(start) : height;
+          const to = i === stations.length - 1 ? offset : height;
+          for (let j = 1; j <= count; j++) {
+            const t = j / count;
+            line.push(point(mix(start, finish, t), from + (to - from) * smooth(t)));
+          }
+        }
+        return line;
+      });
+      const positions = [];
+      for (let i = 0; i < across; i++) {
+        const a = vertices[i], b = vertices[i + 1];
+        for (let j = 0; j < a.length - 1; j++) {
+          positions.push(...a[j], ...a[j + 1], ...b[j], ...b[j], ...a[j + 1], ...b[j + 1]);
+        }
+      }
+      model.addParts([{positions:new Float32Array(positions),color:new THREE.Color(tint).toArray(),
+        matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+        roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
+    }
+
+    let westBay;
     for(const {roof,siding,fascia,glass,roofColour,timber} of homes){
       const at=(u,v)=>mix(mix(roof[0],roof[1],u),mix(roof[3],roof[2],u),v);
       const rect=(l,r,a,b)=>[at(l,a),at(r,a),at(r,b),at(l,b)];
@@ -46981,6 +47038,7 @@ const handle = async (m, post) => {
         rim(covered,h(eave-.11),h(eave),0x8e9a9c);
         surface(covered,p=>eave+(p[0]-967)*.026,0xa7b1ad);
         surface(covered,h(floor+.01),0x876a55);
+        westBay = { threshold:[mix(covered[3],covered[2],.10),mix(covered[3],covered[2],.93)], height:floor+.01 };
         for(const [x,z] of [[966.94,-757.33],[965.21,-748.3]]){
           const post=[[x-.08,z-.08],[x+.08,z-.08],[x+.08,z+.08],[x-.08,z+.08]];
           rim(post,p=>ground(p)-.05,h(eave),trim);
@@ -46996,6 +47054,14 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
       roughness:.91,doubleSide:true}]);
+
+    // No. 3 uses Meanderri Drive. The adjacent western ribbon is No. 1's.
+    fittedDriveway([westBay.threshold, [[964.42,-745.28],[967.31,-744.59]], [[962.00,-737.78],[965.02,-736.94]]],
+      [[960.94,-734.03],[964.15,-733.12]], p => westBay.height - ground(p), 0xa69a8a);
+    // The corner property's existing garage forecourt exits onto Moonah Way.
+    // Start at the retained garage edge and leave the south foot entry independent.
+    fittedDriveway([[[999.15,-747.64],[1000.38,-750.49]], [[1005.40,-746.36],[1005.99,-749.19]]],
+      [[1009.61,-745.06],[1010.28,-747.83]], () => .027, 0xada699);
   }
 
   // 24 Paperbark Place. Two roof wings wrap around the open pool courtyard.
