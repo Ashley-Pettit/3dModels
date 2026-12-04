@@ -9607,6 +9607,72 @@ const handle = async (m, post) => {
   function bsTip(text) { const tip = $("bsFlyTip"); if (text != null) tip.dataset.full = text; let off = false; try { off = localStorage.getItem("an-tipoff") === "1"; } catch {}
     tip.textContent = off ? "? to show the controls" : tip.dataset.full || ""; }
   // 7 Holt Court. The north garage and its private approach below the larger home.
+  function invHoltCourt45(T, model, THREE) {
+    // The two parcel-contained fits and source attribution are in town3d/4-5-holt-court.md.
+    const sites = [{"n":4,"kind":"twoStorey","wall":[[-653.607,150.98],[-653.905,161.28],[-650.711,166.62],[-645.196,166.62],[-644.742,150.98]],"roof":[[[-645.021,166.8],[-654.086,161.327],[-650.813,166.8]],[[-654.086,161.327],[-645.021,166.8],[-644.557,150.8]],[[-654.086,161.327],[-644.557,150.8],[-653.781,150.8]]],"rim":[[-653.781,150.8],[-654.086,161.327],[-650.813,166.8],[-645.021,166.8],[-644.557,150.8]],"front":[[-653.607,150.98],[-653.905,161.28]],"normal":[-0.99958,-0.02892],"height":5.7,"paint":[9672850,14473673,11184543,7305068],"apron":[[[-656.377,155.255],[-656.353,155.448],[-653.898,155.519]],[[-656.869,153.487],[-653.802,152.2],[-657.491,152.093]],[[-656.38,155.238],[-656.377,155.255],[-653.898,155.519]],[[-656.866,153.496],[-653.802,152.2],[-656.869,153.487]],[[-656.863,153.504],[-656.38,155.238],[-653.898,155.519]],[[-656.863,153.504],[-653.802,152.2],[-656.866,153.496]],[[-653.802,152.2],[-656.863,153.504],[-653.898,155.519]]],"levelAt":[-653.69,153.864],"apronMid":[-655.363,153.701],"interior":[-649.324,156.13]},{"n":5,"kind":"garage","wall":[[-659.948,169.63],[-660.929,169.708],[-660.391,176.41],[-663.8,176.682],[-663.8,178.92],[-662.063,190.01],[-662.06,190.045],[-662.059,190.085],[-662.063,190.125],[-662.07,190.165],[-662.082,190.204],[-662.097,190.241],[-662.116,190.277],[-662.138,190.31],[-662.163,190.342],[-662.191,190.37],[-662.222,190.396],[-662.255,190.419],[-662.291,190.438],[-662.328,190.454],[-662.366,190.466],[-662.401,190.473],[-663.8,190.692],[-663.8,192.82],[-657.913,192.82],[-658.989,179.426],[-654.348,179.056],[-655.106,169.63]],"roof":[[[-659.956,169.45],[-661.123,169.543],[-660.585,176.245]],[[-660.585,176.245],[-663.98,176.516],[-663.98,178.934]],[[-662.434,190.296],[-663.98,190.538],[-663.98,193.0]],[[-660.585,176.245],[-654.154,179.221],[-654.94,169.45]],[[-654.94,169.45],[-659.956,169.45],[-660.585,176.245]],[[-658.795,179.591],[-663.98,178.934],[-662.242,190.033]],[[-662.411,190.291],[-662.434,190.296],[-663.98,193.0]],[[-654.154,179.221],[-660.585,176.245],[-658.795,179.591]],[[-657.718,193.0],[-662.242,190.033],[-662.24,190.055]],[[-662.39,190.284],[-662.411,190.291],[-663.98,193.0]],[[-663.98,178.934],[-658.795,179.591],[-660.585,176.245]],[[-657.718,193.0],[-662.24,190.055],[-662.239,190.078]],[[-662.369,190.276],[-662.39,190.284],[-663.98,193.0]],[[-662.242,190.033],[-657.718,193.0],[-658.795,179.591]],[[-662.349,190.265],[-662.369,190.276],[-663.98,193.0]],[[-657.718,193.0],[-662.239,190.078],[-662.241,190.1]],[[-657.718,193.0],[-662.349,190.265],[-663.98,193.0]],[[-657.718,193.0],[-662.241,190.1],[-662.246,190.123]],[[-662.349,190.265],[-657.718,193.0],[-662.331,190.252]],[[-657.718,193.0],[-662.246,190.123],[-662.252,190.144]],[[-662.331,190.252],[-657.718,193.0],[-662.313,190.238]],[[-657.718,193.0],[-662.252,190.144],[-662.26,190.165]],[[-662.313,190.238],[-657.718,193.0],[-662.297,190.222]],[[-657.718,193.0],[-662.26,190.165],[-662.271,190.185]],[[-662.297,190.222],[-657.718,193.0],[-662.283,190.204]],[[-662.283,190.204],[-657.718,193.0],[-662.271,190.185]]],"rim":[[-659.956,169.45],[-661.123,169.543],[-660.585,176.245],[-663.98,176.516],[-663.98,178.934],[-662.242,190.033],[-662.24,190.055],[-662.239,190.078],[-662.241,190.1],[-662.246,190.123],[-662.252,190.144],[-662.26,190.165],[-662.271,190.185],[-662.283,190.204],[-662.297,190.222],[-662.313,190.238],[-662.331,190.252],[-662.349,190.265],[-662.369,190.276],[-662.39,190.284],[-662.411,190.291],[-662.434,190.296],[-663.98,190.538],[-663.98,193.0],[-657.718,193.0],[-658.795,179.591],[-654.154,179.221],[-654.94,169.45]],"front":[[-659.948,169.63],[-655.106,169.63]],"normal":[0.0,-1.0],"height":3.24,"paint":[14271902,15454882,10785395,11446429],"apron":[[[-659.395,166.008],[-660.132,166.725],[-660.132,169.47]],[[-658.528,164.956],[-654.632,164.23],[-658.52,164.946]],[[-654.632,164.23],[-658.054,164.23],[-658.52,164.946]],[[-654.632,169.47],[-659.395,166.008],[-660.132,169.47]],[[-654.632,164.23],[-658.528,164.956],[-654.632,169.47]],[[-659.395,166.008],[-654.632,169.47],[-659.386,165.998]],[[-659.386,165.998],[-654.632,169.47],[-658.528,164.956]]],"levelAt":[-657.382,169.63],"apronMid":[-657.161,167.041],"interior":[-660.728,184.718]}];
+    const positions = [], colors = [], paving = [], pavingColors = [];
+    const shade = value => new THREE.Color(value);
+    const windowTint = shade(0x334852), frame = shade(0xd4d1c4);
+    const center = [-658, 164];
+    const point = ([x, z], y) => [x-center[0], y, z-center[1]];
+    const triangle = (a, b, c, tint, stream=positions, shades=colors) => {
+      stream.push(...a, ...b, ...c);
+      for (let i=0; i<3; i++) shades.push(tint.r, tint.g, tint.b);
+    };
+    const quad = (a, b, c, d, tint) => {
+      triangle(a,b,c,tint);
+      triangle(a,c,d,tint);
+    };
+    const ringEdges = (r, use) => r.forEach((p,i) => use(p,r[(i+1)%r.length]));
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    for (const site of sites) {
+      const [siding, trim, garage, concrete] = site.paint.map(shade);
+      const [a,b] = site.front, length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const slope = site.kind==="garage" ? 0.41 : 0.27;
+      const ground = p => model.groundAt(...p);
+      const floor = Math.max(...[site.levelAt,site.apronMid,a,b].map(ground)) + .10;
+      const along = p => ((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/length;
+      const top = p => floor+site.height+slope*Math.max(0,Math.min(1,along(p)/length));
+      const face = (t,y,offset=0) => point([a[0]+(b[0]-a[0])*t+site.normal[0]*offset,
+        a[1]+(b[1]-a[1])*t+site.normal[1]*offset],y);
+      const panel = (left,right,low,high,offset,tint) => quad(
+        face(left,floor+low,offset),face(right,floor+low,offset),
+        face(right,floor+high,offset),face(left,floor+high,offset),tint);
+      ringEdges(site.wall,(p,q)=>quad(point(p,ground(p)-.15),point(q,ground(q)-.15),point(q,top(q)),point(p,top(p)),siding));
+      const metal = shade(0xa9b0ad);
+      site.roof.forEach(tri=>triangle(...tri.map(p=>point(p,top(p)+.11)),metal));
+      ringEdges(site.rim,(p,q)=>quad(point(p,top(p)-.16),point(q,top(q)-.16),point(q,top(q)+.11),point(p,top(p)+.11),trim));
+
+      if (site.kind==="twoStorey") {
+        panel(.03,.97,2.58,3.32,.36,trim);
+        for (const [left,right] of [[.12,.34],[.40,.60],[.67,.89]]) {
+          panel(left-.014,right+.014,3.46,5.16,.036,frame);
+          panel(left,right,3.52,5.10,.055,windowTint);
+          panel((left+right)/2-.011,(left+right)/2+.011,3.52,5.10,.063,frame);
+        }
+        panel(.52,.87,.83,2.24,.039,frame);
+        panel(.54,.85,.89,2.18,.058,windowTint);
+        panel(.685,.701,.89,2.18,.065,frame);
+
+      } else {
+        panel(.025,.975,2.18,2.69,.045,trim);
+        panel(.027,.122,.025,2.23,.055,trim);
+        panel(.88,.972,.025,2.23,.055,trim);
+        panel(.123,.88,.03,2.21,.048,garage);
+        for (const y of [.27,.57,.87,1.17,1.47,1.77,2.07])
+          panel(.123,.88,y,y+.018,.064,shade(0x837765));
+      }
+      site.apron.forEach(tri=>triangle(...tri.map(p=>point(p,.039)),concrete,paving,pavingColors));
+      grid.polygon(site.wall);
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(center[0],0,center[1]).elements;
+    model.addParts([
+      {positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,doubleSide:true,roughness:.88},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingColors),matrix,onGround:true,doubleSide:true,roughness:.96}
+    ]);
+  }
+
+
   function invHoltCourt7Garage(T, model, THREE) {
     const garage = {
       origin: [-689.8975776,154.2352099],
@@ -14970,6 +15036,8 @@ const handle = async (m, post) => {
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
+    if (inv) clearLatLon.push({ lat: -38.6384368269, lon: 145.7225435272, r: 0.16 }); // Holt Court: replace generated house 3826.
+    if (inv) clearLatLon.push({ lat: -38.6386552786, lon: 145.7224975882, r: 0.16 }); // Holt Court: replace generated house 5406.
     try { T.usage = townUsage(cfg.place); } catch {}  // (this visit, for Ash's usage stats: see townUsage)
     // 36 and 38 Ripple Drive. Retire the shared displaced house and the trunk on the witnessed concrete.
     if (inv) clearLatLon.push({ lat: -38.644510686, lon: 145.705548971, r: 0.16 });
@@ -16757,6 +16825,7 @@ const handle = async (m, post) => {
         // New is in Settings now, for Ash only (Ash, 23 November 2026: "Move new into settings admin only"): its button there opens
         // Jump to at the New list. The yellow button up top stays hidden
         clearInterval(BS.newT); const newBtn = $("bsTownNew"); if (newBtn) newBtn.hidden = true;
+        if (inv && m.addParts) invHoltCourt45(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
