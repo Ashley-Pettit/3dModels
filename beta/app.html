@@ -15126,6 +15126,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.630495994, lon: 145.706930012, r: 0.16 }); // 20–22 Albatross Drive: superseded 5227.
     if (inv) clearLatLon.push({ lat: -38.630651387, lon: 145.706892687, r: 0.16 }); // 20–22 Albatross Drive: seeded trunk 34363 inside the fitted walls.
     if (inv) clearLatLon.push({ lat: -38.630417171, lon: 145.706875459, r: 0.16 }); // 20–22 Albatross Drive: seeded trunk 34230 inside the fitted walls.
+    if (inv) clearLatLon.push({ lat: -38.63754275123, lon: 145.72338478501, r: 0.16 }); // Venus Street house stock 514.
+    if (inv) clearLatLon.push({ lat: -38.63735357653, lon: 145.72341062569, r: 0.16 }); // Venus Street house stock 515.
+    if (inv) clearLatLon.push({ lat: -38.63755851579, lon: 145.72359438166, r: 0.16 }); // Venus Street house stock 516.
     if (inv) clearLatLon.push({ lat: -38.6377049, lon: 145.71999391, r: .16 }); // Displaced shed at 8 Venus Street.
     if (inv) clearLatLon.push({ lat: -38.631637798, lon: 145.707265941, r: 0.16 }); // 3–9 Oceanic Drive: retire displaced shell 1870.
     if (inv) clearLatLon.push({ lat: -38.631631042, lon: 145.707079314, r: 0.16 }); // 3–9 Oceanic Drive: retire displaced shell 1871.
@@ -15945,6 +15948,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
+        if (inv && m.addParts) invVenusStreet41And43(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
         if (m.addParts) try { T.ladder = townLadder(T, m); } catch (e) { T.ladder = null; console.warn("Town model: the SES ladder couldn't be made", e); }  // (Ash, 3 December 2026: "deploy a ladder")
@@ -47727,6 +47731,120 @@ const handle = async (m, post) => {
   }
 
   // 11 Dalmont Bay Court. The cream upper house and low brick garage share one guest.
+  // 41 and 43 Venus Street.
+  function invVenusStreet41And43(T, model, THREE) {
+    const origin = [-566,59], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const homes = [
+      {
+        roof:[[-579.13,41.27],[-565.53,42.25],[-568.58,64.83],[-581.06,63.68]],
+        eave:5.76, wall:0xaeb5b3, trim:0x3f6577, roofColour:0xb7bebb, glass:0x475c62,
+        porch:[.04,.93,.11], garage:[.11,.50], upper:[.20,.89], blue:true
+      },
+      {
+        roof:[[-561.88,47.66],[-550.53,49.10],[-552.99,67.38],[-565.19,65.95]],
+        eave:5.34, wall:0xb4b1a2, trim:0xdddcd1, roofColour:0xa4aaa9, glass:0x515f5f,
+        porch:[.06,.96,.17], garage:null, upper:[.19,.91], blue:false
+      }
+    ];
+    const wallBand=(a,b,lower,upper,tint)=>paint([
+      point(a,lower(a)),point(b,lower(b)),point(b,upper(b)),point(a,upper(a))
+    ],tint);
+    const level=h=>()=>h;
+    for (const {roof,eave,wall,trim,roofColour,glass,porch,garage,upper,blue} of homes) {
+      const at=(u,v)=>mix(mix(roof[3],roof[2],u),mix(roof[0],roof[1],u),v);
+      const rect=(a,b,c,d)=>[at(a,c),at(b,c),at(b,d),at(a,d)];
+      const enclosing=rect(.054,.953,porch[2],.93);
+      const floor=Math.max(ground(at(.09,.16)),ground(at(.91,.16)))+.13;
+      const top=p=>floor+eave+(p[1]-roof[3][1])*.022;
+      function band(ring,lo,hi,tint) {
+        for(let i=0;i<ring.length;i++) wallBand(ring[i],ring[(i+1)%ring.length],lo,hi,tint);
+      }
+      band(enclosing,p=>ground(p)-.11,top,wall);
+      grid.polygon(enclosing);
+      surface(roof,top,roofColour);
+      band(roof,p=>top(p)-.15,top,trim);
+      const [left,right,depth]=porch;
+      const deck=floor+2.77;
+      const slab=rect(left,right,.023,depth+.022);
+      band(slab,level(deck-.22),level(deck),blue?0x799396:0xb9b7aa);
+      surface(slab,level(deck),blue?0x7d8c8b:0x9b9889);
+      const front=(u,v,lo,hi,colour)=>{
+        const a=at(u[0],v),b=at(u[1],v);
+        wallBand(a,b,level(floor+lo),level(floor+hi),colour);
+      };
+      for(const u of blue?[.07,.50,.90]:[.075,.47,.92]){
+        const post=rect(u-.009,u+.009,.036,.049);
+        band(post,p=>ground(p)-.04,top,trim);
+      }
+      for (const h of [2.88,3.64]) front([left,right],.030,h,h+.045,trim);
+      for (let u=left;u<=right;u+=.135) front([u,u+.005],.028,2.86,3.68,trim);
+      if(!blue) {
+        const a=at(left,.032),b=at(left,depth+.018);
+        for(const h of [deck+.12,deck+.91]) wallBand(a,b,level(h),level(h+.039),trim);
+      }
+      const panel=(from,to,bot,hi)=>{
+        front([from-.01,to+.01],depth-.002,bot-.045,hi+.045,trim);
+        front([from,to],depth-.004,bot,hi,glass);
+      };
+      panel(...upper,3.03,5.06);
+      for(let u=upper[0]+.10;u<upper[1];u+=.14) front([u,u+.006],depth-.007,3.03,5.06,trim);
+      if(garage){
+        front(garage,depth-.006,.035,2.15,0x415666);
+        for(let z=.19;z<2.09;z+=.16) front(garage,depth-.008,z,z+.015,0x566976);
+        panel(.59,.83,.28,2.18);
+      } else {
+        panel(.20,.43,.87,2.15);
+        panel(.53,.80,.67,2.16);
+      }
+      if(blue){
+        const rear=[[-573.64,37.15],[-565.66,38.15],[-566.14,42.53],[-574.29,41.75]];
+        const rearEave=Math.max(...rear.map(ground))+2.57;
+        band(rear,p=>ground(p)-.06,level(rearEave),0xa4a7a3);
+        surface(rear,level(rearEave),0x929b9c);
+        grid.polygon(rear);
+        const terrace=rect(.11,.38,.045,.20);
+        band(terrace,p=>top(p)+.06,p=>top(p)+.84,0xa3b1b1);
+      }
+    }
+    const apron=[[-581.2,64.35],[-569.65,65.74],[-570.47,73.78],[-583.26,71.99]];
+    surface(apron,p=>ground(p)+.022,0xaca899,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // 4 Lindsey Close. Three joined pale hips and two small solar banks.
   function invLindseyClose4(T, model, THREE) {
     const [x0,z0,cos,sin] = [1096,-557,0.8746197071,-0.4848096202];
