@@ -14860,6 +14860,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.644125580, lon: 145.699927187, r: 0.16 }); // Paperbark and Wattle: replace house 2717.
     if (inv) clearLatLon.push({ lat: -38.643963431, lon: 145.699898475, r: 0.16 }); // Paperbark and Wattle: replace house 2718.
     if (inv) clearLatLon.push({ lat: -38.63097793863, lon: 145.73731291345, r: 0.16 }); // Superseded stock 2912 at 17 Nautilus Road.
+    if (inv) clearLatLon.push({ lat: -38.63101171982, lon: 145.73741627619, r: 0.16 }); // Seeded trunk 34873 inside the documented 17 Nautilus Road apron.
     if (inv) clearLatLon.push({ lat: -38.644118824, lon: 145.699795112, r: 0.16 }); // Paperbark and Wattle: replace tree 42103.
     if (inv) for (const [lat, lon] of [
       [-38.63102523, 145.72813660], [-38.63101172, 145.72819115], [-38.63104325, 145.72849263],
@@ -27592,7 +27593,7 @@ const handle = async (m, post) => {
     const xy=([depth,across])=>[649.60-.992*depth-.129*across,-662.30-.129*depth+.992*across];
     const heightAt=p=>ground(xy(p));
     const at=(p,h)=>point(xy(p),h);
-    const base=Math.max(...homes.main.slice(0,2).map(heightAt))+.08;
+    const base=Math.max(heightAt(homes.main[0]),heightAt(homes.main[3]))+.08;
     const wall=(a,b,low,high,tint)=>paint([at(a,low(a)),at(b,low(b)),at(b,high(b)),at(a,high(a))],tint);
     const top=(ring,height,tint)=>{
       const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
@@ -27608,7 +27609,10 @@ const handle = async (m, post) => {
     const glazing=0x516466, roof=0x777f82;
     const footer=p=>heightAt(p)-.09;
     shell(homes.main,footer,level(2.92),cladding,roof);
-    shell(homes.garage,footer,level(2.75),0xb9bfbc,0x6d7578);
+    const [garageStart,garageEnd]=homes.garage;
+    const garageFloor=(heightAt(garageStart)+heightAt(garageEnd))/2+.045;
+    const garageLevel=h=>()=>garageFloor+h;
+    shell(homes.garage,footer,garageLevel(2.68),0xb9bfbc,0x6d7578);
     shell(homes.upperNorth,level(2.91),level(5.55),cement,roof);
     shell(homes.upperCentre,level(2.92),level(5.27),cedar,roof);
     const rake=([d])=>base+5.46+(20-d)*.139;
@@ -27625,15 +27629,14 @@ const handle = async (m, post) => {
     }
     opening([9.976,-6.7],[9.976,-3.8],.92,2.06,glazing);
     opening([10.176,-6.45],[10.176,-3.91],3.55,5.03,glazing);
-    const garageStart=homes.garage[0],garageEnd=homes.garage[1];
     function garagePanel(t){
       const [d,v]=mix(garageStart,garageEnd,t);
       return [d-.028,v-.027];
     }
-    row(garagePanel(.10),garagePanel(.90),.13,2.44,0x46494a);
+    wall(garagePanel(.10),garagePanel(.90),p=>heightAt(p)+.08,garageLevel(2.43),0x46494a);
     for(let h=.49;h<2.40;h+=.38)
-      row(garagePanel(.101).map((v,i)=>i===0?v-.008:v),garagePanel(.899).map((v,i)=>i===0?v-.008:v),
-        h,h+.014,0x35393a);
+      wall(garagePanel(.101).map((v,i)=>i===0?v-.008:v),garagePanel(.899).map((v,i)=>i===0?v-.008:v),
+        garageLevel(h),garageLevel(h+.014),0x35393a);
 
     const balcony=[[9.80,-3.09],[10.84,-3.09],[11.64,.96],[10.53,.96]];
     top(balcony,level(2.94),0xaab0ad);
