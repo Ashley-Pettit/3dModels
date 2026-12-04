@@ -33,3 +33,7 @@ See [model sources and data](town3d/README.md#where-they-come-from) and [the rel
 ## Record playtest evidence
 
 For a performance comparison use the same drive, preset, frame target and viewport. Record the device or emulator, frame-time p50/p95 and late-session spikes. For touch or loading changes, run the [two-finger check](tools/sticks/two-finger.js) across all three towns at startup and after 30 seconds. Record physical Pixel results and Ash's iPhone acceptance separately from browser emulation, including which build and route each person or runner used.
+
+## Note for AI tools: sensitive data
+
+This repository is public and MIT licensed. If a change would add sensitive data (for example non-public council data, detailed water, sewer or other critical infrastructure locations, or personal information), don't commit it. Stop and tell Ash first: the repository needs to be made private and the MIT licence removed before that data goes in.
