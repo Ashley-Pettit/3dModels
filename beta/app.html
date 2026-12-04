@@ -30778,6 +30778,7 @@ const handle = async (m, post) => {
           grid.polygon([p,[p[0]+.10,p[1]],[p[0]+.10,p[1]+.10],[p[0],p[1]+.10]]);
         }
       }
+      let apron;
       for (const detail of h.faces??[]) {
         const a=h.walls[detail.side],b=h.walls[(detail.side+1)%h.walls.length];
         const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[1]-a[1])/length,dz=(a[0]-b[0])/length;
@@ -30789,18 +30790,27 @@ const handle = async (m, post) => {
         for (const [left,right,low,high] of detail.windows??[]){
           trim(sheet,left*length,right*length,low,high,0x344247,h.soffit);
         }
+        const garageOpenings=[];
         for (const [left,right,head] of detail.garages??[]) {
           const u=left*length,w=right*length;
-          sheet(u-.08,w+.08,.015,head+.086,.029,h.fascia);
-          sheet(u,w,.051,head,.041,h.door);
-          for(let y=.28;y<head-.1;y+=.23) sheet(u,w,y,y+.025,.049,h.doorSeam);
-          sheet(u-.065,u+.021,.039,head+.029,.095,h.soffit);
-          sheet(w-.021,w+.065,.039,head+.029,.095,h.soffit);
-          sheet(u,w,head,head+.058,.100,h.soffit);
-          quad(v(u,.059,.01),v(w,.059,.01),v(w,.046,.31),v(u,.046,.31),h.plinth);
+          const edge = t => {
+            const p = mix(a,b,t/length);
+            return [p[0]+.041*dx,p[1]+.041*dz];
+          };
+          const apronEdge=[edge(u-.075),edge(w+.075)];
+          const datum=Math.max(...apronEdge.map(ground))+.07;
+          const offset=datum-floor;
+          garageOpenings.push([left,right,offset,offset+head]);
+          apron={edge:apronEdge,top:datum+.047};
+          sheet(u-.08,w+.08,offset+.015,offset+head+.086,.029,h.fascia);
+          sheet(u,w,offset+.051,offset+head,.041,h.door);
+          for(let y=.28;y<head-.1;y+=.23) sheet(u,w,offset+y,offset+y+.025,.049,h.doorSeam);
+          sheet(u-.065,u+.021,offset+.039,offset+head+.029,.095,h.soffit);
+          sheet(w-.021,w+.065,offset+.039,offset+head+.029,.095,h.soffit);
+          sheet(u,w,offset+head,offset+head+.058,.100,h.soffit);
         }
         if(detail.vertical) {
-          const openings = [...detail.windows??[],...(detail.garages??[]).map(([u,w,y])=>[u,w,0,y])];
+          const openings = [...detail.windows??[],...garageOpenings];
           const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
           for(let x=.13;x<length-.09;x+=detail.vertical) {
             const blocked=openings.find(([u,w])=>x>u*length-.06&&x<w*length+.06);
@@ -30812,7 +30822,7 @@ const handle = async (m, post) => {
           }
         }
         if(detail.cladding) {
-          const cut = [...detail.windows??[],...(detail.garages??[]).map(([u,w,y])=>[u,w,0,y])];
+          const cut = [...detail.windows??[],...garageOpenings];
           const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
           for(let y=.34;y<ceiling;y+=detail.cladding){
             const spans = cut.filter(([, ,low,high])=>y>=low-.06&&y<=high+.06).sort((u,v)=>u[0]-v[0]);
@@ -30832,12 +30842,21 @@ const handle = async (m, post) => {
           const x=(b[1]-a[1])*width[i]/(2*norm),z=(a[0]-b[0])*width[i]/(2*norm);
           return [[p[0]+x,p[1]+z],[p[0]-x,p[1]-z]];
         });
+        if (apron) {
+          const [p,q]=apron.edge,[a,b]=ribs[0];
+          const forward=Math.hypot(p[0]-a[0],p[1]-a[1])+Math.hypot(q[0]-b[0],q[1]-b[1]);
+          const reversed=Math.hypot(q[0]-a[0],q[1]-a[1])+Math.hypot(p[0]-b[0],p[1]-b[1]);
+          ribs[0]=forward<=reversed?[p,q]:[q,p];
+        }
         for (let i=1;i<ribs.length;i++){
           const [a,b]=ribs[i-1],[c,d]=ribs[i];
           const cells=Math.max(1,Math.ceil(Math.hypot(a[0]-c[0],a[1]-c[1])/(concrete?2.6:1.35)));
           const at=(u,v,lift=.031)=>{
             const p=mix(mix(a,c,u),mix(b,d,u),v);
-            return vertex(p,ground(p)+lift);
+            const draped=ground(p)+lift;
+            // Blend out the entry apron over the first private-drive segment.
+            const finish=i===1&&apron?draped+(apron.top-ground(mix(a,b,v))-.031)*(1-u):draped;
+            return vertex(p,finish);
           };
           for(let n=0;n<cells;n++){
             const u=n/cells,w=(n+1)/cells;
