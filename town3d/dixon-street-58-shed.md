@@ -1,0 +1,7 @@
+# 58 Dixon Street industrial shed
+
+The existing shed sits behind the gravel forecourt at 58 Dixon Street near Bear Street. [Vicmap property](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property) identifies property PFI 5286842. The building plan follows [Microsoft open buildings](https://github.com/microsoft/GlobalMLBuildingFootprints) feature `microsoft-311223133-1f69c1b20959fad2` under CDLA Permissive 2.0, from the project's November 2026 extract. The imagery acquisition date is unknown. The mapped roof crosses the cadastral line at the west edge. The modeled wall is inset to sit inside the parcel while retaining the mapped east edge. The exact centre of packed shed 5781 selects the fallback to replace.
+
+The [operator's 3 October 2026 post](https://www.shackbaybrewing.com.au/blogs/news/part-1-building-a-brewery) and [23 October Sentinel-Times report](https://www.sgst.com.au/somethings-brewing-in-this-inverloch-shed/) corroborate the paired roller doors, ribbed light metal, blue-grey fascia, concrete threshold and gravel setting. Publication dates are known. The precise capture dates, roof pitch and eave height are unknown. The model uses original geometry and vertex colours. Both doors are shown closed as in the operator's wider reference, with the fascia unlettered and the yard open. This depicts the existing shell during conversion.
+
+The footprint has one solid collision polygon. The forecourt is walkable. The gravel strip ends within the site and leaves the public road surface unchanged.
