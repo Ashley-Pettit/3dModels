@@ -14728,6 +14728,102 @@ const handle = async (m, post) => {
     return { floorAt, slideRail };
   }
 
+  // 49 Venus Street, Sandy Mount-facing wing only.
+  function invVenusStreet49East(T, model, THREE) {
+    const origin = [-510,67], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const roof=[[-514.30,74.3],[-506.48,75.47],[-503.78,54.5],[-512.30,53.35]];
+    const at=(u,v)=>mix(mix(roof[1],roof[2],u),mix(roof[0],roof[3],u),v);
+    const ring=(l,r,a,b)=>[at(l,a),at(r,a),at(r,b),at(l,b)];
+    const base=ring(.038,.972,.184,.945);
+    const floor=Math.max(ground(at(.12,.24)),ground(at(.86,.24)))+.085;
+    const eaves=floor+5.60, floor2=floor+2.86;
+    const brick=0x996e58, trim=0xd9d3be, glass=0x4d5e5d;
+    const h=y=>()=>y;
+    const band=(a,b,lo,hi,tint)=>paint([point(a,lo(a)),point(b,lo(b)),point(b,hi(b)),point(a,hi(a))],tint);
+    function rim(outline,lo,hi,tint) {
+      for(let i=0;i<outline.length;i++) band(outline[i],outline[(i+1)%outline.length],lo,hi,tint);
+    }
+    rim(base,p=>ground(p)-.065,h(eaves),brick);
+    grid.polygon(base);
+    const hip=[at(.20,.52),at(.79,.52)], ridge=eaves+1.36;
+    const caps=[[hip[0]],[hip[1],hip[0]],[hip[1]],[hip[0],hip[1]]];
+    for(let i=0;i<4;i++){
+      const a=roof[i],b=roof[(i+1)%4];
+      paint([point(a,eaves),point(b,eaves),...caps[i].map(p=>point(p,ridge))],
+        [0x837367,0x88766e,0xa29383,0x97877c][i]);
+    }
+    rim(roof,h(eaves-.14),h(eaves),trim);
+    const deck=ring(.027,.84,.027,.227);
+    surface(deck,h(floor2),0xa39785);
+    rim(deck,h(floor2-.21),h(floor2),trim);
+    const front=(l,r,lo,hi,v,tint)=>band(at(l,v),at(r,v),h(lo),h(hi),tint);
+    const jointColour=0xa88f78;
+    for(let y=floor+.27;y<eaves-.18;y+=.166)
+      front(.042,.964,y,y+.012,.182,jointColour);
+    for(const [l,r] of [[.075,.232],[.293,.432],[.503,.638],[.696,.827]]){
+      front(l,r,floor+.66,floor+2.21,.177,trim);
+      front(l+.009,r-.008,floor+.71,floor+2.16,.175,glass);
+      front(l,r,floor2+.23,eaves-.50,.177,trim);
+      front(l+.008,r-.008,floor2+.28,eaves-.55,.175,glass);
+      front((l+r)*.5-.004,(l+r)*.5+.004,floor2+.27,eaves-.54,.171,trim);
+    }
+    for(const u of [.045,.26,.48,.67,.827]){
+      const post=ring(u-.008,u+.008,.039,.065);
+      rim(post,p=>ground(p)-.06,h(eaves-.105),trim);
+    }
+    for(const y of [floor2+.13,floor2+.92])
+      front(.031,.838,y,y+.036,.026,trim);
+    for(let u=.037;u<.84;u+=.033)
+      front(u,u+.0045,floor2+.145,floor2+.925,.024,trim);
+    const side=(l,r,lo,hi,tint,u=.035)=>band(at(u,l),at(u,r),h(lo),h(hi),tint);
+    side(.275,.72,floor+.78,floor+2.20,trim);
+    side(.293,.704,floor+.82,floor+2.14,glass,.032);
+    side(.26,.69,floor2+.37,eaves-.54,trim);
+    side(.277,.675,floor2+.42,eaves-.59,glass,.032);
+    const gableBase=[at(.12,.02),at(.43,.02)], gablePeak=at(.275,.02);
+    const roofShoulder=at(.28,.38);
+    paint([point(gableBase[0],eaves),point(gableBase[1],eaves),point(gablePeak,eaves+.64)],trim);
+    for(const gableEnd of gableBase)
+      paint([point(gableEnd,eaves),point(gablePeak,eaves+.64),point(roofShoulder,eaves+.77)],0x8e7e73);
+    const approach=[[-504.80,78.02],[-503.46,78.17],[-505.66,81.68],[-507.3,81.54]];
+    surface(approach,p=>ground(p)+.023,0xbcb6a7,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // 11–13 Couta Court. The private west bay stays open, distinct from No.13's garage.
   function invCoutaCourt11And13(T, model, THREE) {
     const origin = [-1932,258];
@@ -16100,6 +16196,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBayview29And31(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { T.room6 = townRoom6(T, m); } catch (e) { console.warn("Town model: number 6's room couldn't be drawn", e); }  // (where the drone waited till 24 November 2026)
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
+        if (inv && m.addParts) invVenusStreet49East(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
         if (m.addParts) try { T.ladder = townLadder(T, m); } catch (e) { T.ladder = null; console.warn("Town model: the SES ladder couldn't be made", e); }  // (Ash, 3 December 2026: "deploy a ladder")
