@@ -10,3 +10,5 @@ The 117 corner cottage and the larger neighboring gable use separate sources and
 Vicmap Address, Property and Parcel, © State of Victoria, CC BY 4.0. [Vicmap Property](https://discover.data.vic.gov.au/dataset/vicmap-property-rest-api) · [Vicmap Address](https://discover.data.vic.gov.au/dataset/vicmap-address). Roof observations from [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), quadkey 311223133, 2026-11-12 collection, [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/).
 
 Visual references only. [October 2025 Tamara/Cedar approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=T0kKl5_a6s85ECltCPfROg&heading=82&pitch=1) · [Vicmap aerial viewer](https://iws.maps.vic.gov.au/viewer/index.html), tile capture date unconfirmed.
+
+[October 2025 No. 119 approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=iKSY9ziJxuHdWhzsaSOxrQ&heading=85&pitch=1) shows the dark green street-edge fence and planted screen. The vegetation obscures most of its house frontage.
