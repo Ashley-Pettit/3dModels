@@ -16633,6 +16633,7 @@ const handle = async (m, post) => {
           const s = Math.sin(G.h), c = Math.cos(G.h); let dx, dz;
           if (g.k === "car") { dx = s * 5.5; dz = c * 5.5; } else if (g.k === "plane") { dx = s * 7 - c * 5; dz = c * 7 + s * 5; } else { dx = c * 9; dz = -s * 9; }  // in front of a car's nose; ahead of a plane and clear of its wing; beside a helicopter
           const x = G.x + dx, z = G.z + dz; F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(G.x - x), -(G.z - z)); F.pitch = -0.15; };
+        if (inv && m.addParts) invBayviewAvenue39(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount21(T, m, BS.B.THREE);
         const toPlayer = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q) return toast("They've just left.", 2200);
           T.tween = null;
@@ -38730,6 +38731,100 @@ const handle = async (m, post) => {
     ]);
     const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     grid.polygon(walls.map(world));
+  }
+
+  // Fitted houses with clearances to retained town shells.
+  function invBayviewAvenue39(T, model, THREE) {
+    const homes = [{"roof":[[101.916,-627.674],[101.599,-624.971],[93.473,-625.925],[92.523,-618.667],[102.878,-618.339],[103.175,-627.634]],"slope":[[[101.599,-624.971],[93.473,-625.925],[93.091,-623.007],[103.027,-623.007],[103.175,-627.634],[101.916,-627.674]],[[92.523,-618.667],[102.878,-618.339],[103.027,-623.007],[93.091,-623.007]]],"axis":[-627.674,-623.007,-618.339],"area":72.7,"front":[3,4],"style":"corner"}];
+    const origin = [98, -623], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    for (const {roof,slope,axis,front,style} of homes) {
+      const cottage=style==="cottage", corner=style==="corner";
+      const [a,b]=front.map(i=>roof[i]);
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const at=(t,out)=> {
+        const p=mix(a,b,t);
+        return [p[0]-(b[1]-a[1])*out/length,p[1]+(b[0]-a[0])*out/length];
+      };
+      const floor=Math.max(...roof.map(ground))+(corner?.32:.16);
+      const eave=floor+(cottage?2.61:2.72);
+      const peak=corner?.24:cottage?1.0:.70;
+      const roofY=p=>eave+peak*(1-Math.abs(p[1]-axis[1])/((axis[2]-axis[0])/2));
+      const wallAt=p=>ground(p)-.09;
+      const siding=corner?0xc9c5a6:cottage?0xc7c8bd:0xb9b8a4;
+      const metal=corner?0x626766:cottage?0x8f8b7a:0xb1b6af;
+      for (let i=0;i<roof.length;i++) {
+        const p=roof[i],q=roof[(i+1)%roof.length];
+        const m=(axis[1]-p[1])/(q[1]-p[1]);
+        const runs=m>0&&m<1?[p,mix(p,q,m),q]:[p,q];
+        for (let j=1;j<runs.length;j++) {
+          const u=runs[j-1],v=runs[j];
+          paint([point(u,wallAt(u)),point(v,wallAt(v)),point(v,roofY(v)-.10),point(u,roofY(u)-.10)],siding);
+          paint([point(u,roofY(u)-.10),point(v,roofY(v)-.10),point(v,roofY(v)),point(u,roofY(u))],metal);
+        }
+      }
+      for (const face of slope) surface(face,roofY,metal);
+      grid.polygon(roof);
+      if (!cottage && !corner) continue;
+      const panel=(u,v,bot,top,out,tint)=> {
+        const p=at(u,out),q=at(v,out);
+        paint([point(p,floor+bot),point(q,floor+bot),point(q,floor+top),point(p,floor+top)],tint);
+      };
+      for (let y=.18;y<2.48;y+=.207) panel(.01,.99,y,y+.011,.011,corner?0xa9a48a:0xa3a7a0);
+      for (const [u,v,low,high] of (cottage?[[.11,.32,.55,2.02],[.49,.63,.53,1.9],[.73,.88,.71,1.91]]:
+        [[.09,.31,.76,2.16],[.44,.59,.86,2.15],[.74,.91,1.21,2.10]])) {
+        panel(u-.013,v+.013,low-.06,high+.06,.022,0xded9ca);
+        panel(u,v,low,high,.036,0x4f6267);
+        const mid=(u+v)/2;
+        panel(mid-.004,mid+.004,low,high,.048,0xc8c8ba);
+        panel(u,v,(low+high)/2,(low+high)/2+.027,.052,0xc8c8ba);
+      }
+      const [left,right,reach]=cottage?[.25,.69,1.23]:[.33,.46,.62];
+      const deck=[at(left,.01),at(right,.01),at(right,reach),at(left,reach)];
+      const doorLeft=cottage?.361:.342,doorRight=cottage?.459:.433;
+      panel(doorLeft-.012,doorRight+.012,.052,2.27,.021,0xd0cabb);
+      panel(doorLeft,doorRight,.083,2.22,.038,0x5a6057);
+      surface(deck,()=>floor+.034,corner?0x8d6a58:0x81715b);
+      const edge=[deck[2],deck[3]];
+      paint([point(edge[0],ground(edge[0])),point(edge[1],ground(edge[1])),
+        point(edge[1],floor+.034),point(edge[0],floor+.034)],corner?0x8d6a58:0x706451);
+      if(cottage) for (let u=.26;u<.69;u+=.059) panel(u,u+.007,.04,.78,reach,0xb5b6a7);
+      if(cottage) panel(.25,.68,.76,.81,reach+.005,0xb5b6a7);
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
   }
 
   function invHobsonPlace4(T, model, THREE) {
