@@ -41395,10 +41395,19 @@ const handle = async (m, post) => {
     rim(garage,p=>ground(p)-.10,level(low),white);
     surface(garage,level(low),0xb9bdb7);
     grid.polygon(garage);
-    const edge=[[-714.40,34.12],[-698.43,34.37]];
+    const front=[house[7],house[6],house[5],house[4]];
+    const xStart=front[0][0], frontage=front[3][0]-xStart;
+    const stops=front.map(p=>(p[0]-xStart)/frontage);
     const panel=(l,r,lo,hi,offset,tint)=>{
-      const at=t=>{const [x,z]=mix(edge[0],edge[1],t);return [x,z+offset];};
-      band(at(l),at(r),level(lo),level(hi),tint);
+      for(let i=0;i<front.length-1;i++){
+        const from=Math.max(l,stops[i]), to=Math.min(r,stops[i+1]);
+        if(to<=from) continue;
+        const at=u=>{
+          const [x,z]=mix(front[i],front[i+1],(u-stops[i])/(stops[i+1]-stops[i]));
+          return [x,z+offset];
+        };
+        band(at(from),at(to),level(lo),level(hi),tint);
+      }
     };
     const balcony=[[-714.26,34.06],[-698.55,34.17],[-698.88,36.28],[-714.58,35.18]];
     surface(balcony,level(upper),0xb6b2a6);
@@ -41408,13 +41417,13 @@ const handle = async (m, post) => {
     surface(brow,level(height-.29),wood);
     rim(brow,level(height-.30),level(height),white);
     for(const [l,r] of [[.05,.16],[.22,.47],[.53,.70],[.75,.95]]) {
-      panel(l-.006,r+.006,upper+.035,height-.42,.39,frame);
-      panel(l,r,upper+.11,height-.48,.41,glass);
-      panel(l-.005,r+.005,mainFloor+.17,upper-.36,.40,frame);
-      panel(l+.012,r-.012,mainFloor+.23,upper-.43,.425,0x526462);
+      panel(l-.006,r+.006,upper+.035,height-.42,.023,frame);
+      panel(l,r,upper+.11,height-.48,.030,glass);
+      panel(l-.005,r+.005,mainFloor+.17,upper-.36,.023,frame);
+      panel(l+.012,r-.012,mainFloor+.23,upper-.43,.030,0x526462);
     }
-    for(let u=.05;u<.94;u+=.05)
-      panel(u,u+.014,upper+.14,height-.40,.445,0x92684d);
+    for(let u=.056;u<.162;u+=.026)
+      panel(u,u+.014,upper+.14,height-.40,.038,0x92684d);
     band(balcony[3],balcony[2],level(upper+.13),level(upper+.81),0x858f8a);
     band(balcony[3],balcony[2],level(upper+.81),level(upper+.86),white);
     const p=mix(garage[3],garage[2],.12),q=mix(garage[3],garage[2],.89);
