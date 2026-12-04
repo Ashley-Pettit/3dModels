@@ -15905,6 +15905,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttleDrive184(T, m, BS.B.THREE);
         if (inv && m.addParts) invLavenderPlace16(T, m, BS.B.THREE);
         if (inv && m.addParts) invMiriamCourt4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invCuttrissStreet36(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invBayview57To61(T, m, BS.B.THREE);
         if (inv && m.addParts) invStanleyCourt4(T, m, BS.B.THREE);
@@ -39200,6 +39201,127 @@ const handle = async (m, post) => {
       "O6/86OYMOdhgzfZf+v/FLQ1AAUCgAqQgk2xko1y/g5dvPrpJKmCpAkkqpCDMO969ddwGGZ8bBy/durRpIRWoAZYF" +
       "06EU7736o9s7v9sjw4/88nBDft4cvHS6vFEDULKAFmQt9X8f/v9nh+bOh3/9/TufUwcv3ry4VmWIDhzQAL66BA==";
   }
+
+  // The pale weatherboard cottage at 36 Cuttriss Street.
+  function invCuttrissStreet36(T, model, THREE) {
+    const origin = [918,-695], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const loc=([d,s])=>[914.48+d-.043*s,-703.25+s+.043*d];
+    const at=(p,y)=>point(loc(p),y);
+    const cladding=0xaab6b7, shade=0x8f9d9f, board=0xc1c9c6;
+    const trim=0xe0dfcf, glass=0x3e4d52, galvanized=0xaab3b7;
+    const corners=[[.21,.21],[12.27,.21],[12.27,9.41],[7.93,9.41],[7.93,15.58],[.21,15.58]];
+    const walls=corners.map(loc);
+    const floor=Math.max(ground(loc([.4,3])),ground(loc([.4,10])))+.29;
+    const eave=floor+2.36;
+    const wall=(p,q,y,h,tint)=>paint([at(p,y),at(q,y),at(q,h),at(p,h)],tint);
+    const level=(r,y,c)=>surface(r.map(loc),()=>y,c);
+    for(let i=0;i<walls.length;i++){
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      paint([point(a,ground(a)-.06),point(b,ground(b)-.06),point(b,eave),point(a,eave)],i===0?shade:cladding);
+    }
+    grid.polygon(walls);
+
+    // Wide front glazing, cream metal joinery and horizontal weatherboards.
+    function front(s0,s1,base,top,tint,shift=.014){
+      wall([.21-shift,s0],[.21-shift,s1],floor+base,floor+top,tint);
+    }
+    for (let n=1;n<15;n++){
+      const h=n*.157;
+      front(.22,15.57,h,h+.010,shade);
+      wall([.23,.21-.012],[12.25,.21-.012],floor+h,floor+h+.010,shade);
+    }
+    for(const [a,b,h,top] of [[1.18,4.47,.63,2.17],[5.40,8.68,.63,2.17],[10.98,13.01,.93,2.03]]){
+      front(a-.07,b+.07,h-.055,top+.046,trim,.024);
+      front(a,b,h,top,glass,.039);
+      for(const fraction of [.16,.50,.84]){
+        const c=a+(b-a)*fraction;
+        front(c-.015,c+.015,h,top,trim,.050);
+      }
+      for(const [i,j] of [[0,.15],[.85,1]]){
+        front(a+(b-a)*i,a+(b-a)*j,h+.06,top-.06,0x89918a,.048);
+      }
+    }
+    front(14.0,14.91,.03,2.11,trim,.024);
+    front(14.06,14.85,.055,2.06,0x68777b,.04);
+
+    const cap=(p,y)=>at(p,eave+y);
+    const main=[[-.02,0],[12.55,0],[12.55,9.53],[-.02,9.53]];
+    const peakA=[-.02,4.765],peakB=[12.55,4.765];
+    const rise=.82;
+    paint([cap(main[0],0),cap(main[1],0),cap(peakB,rise),cap(peakA,rise)],galvanized);
+    paint([cap(peakA,rise),cap(peakB,rise),cap(main[2],0),cap(main[3],0)],0x9ba6ac);
+    for(const [a,b,c] of [[main[0],peakA,main[3]],[main[1],peakB,main[2]]]){
+      paint([cap(a,0),cap(b,rise),cap(c,0)],cladding);
+      for(const [p,q,h,j] of [[a,b,0,rise],[b,c,rise,0]]){
+        paint([cap(p,h-.11),cap(q,j-.11),cap(q,j+.01),cap(p,h+.01)],trim);
+      }
+    }
+    const wing=[[-.02,9.53],[8.18,9.53],[8.18,15.84],[-.02,15.84]];
+    paint([cap(wing[0],.07),cap(wing[1],.30),cap(wing[2],.20),cap(wing[3],0)],galvanized);
+    for(const [a,b,h,j] of [[main[0],main[1],0,0],[main[2],main[3],0,0],
+      [wing[0],wing[3],.07,0],[wing[3],wing[2],0,.20],[wing[2],wing[1],.20,.30]]){
+      paint([cap(a,h-.095),cap(b,j-.095),cap(b,j),cap(a,h)],trim);
+    }
+    const deck=[[-2.06,.49],[.21,.49],[.21,13.67],[-2.06,13.67]];
+    level(deck,floor-.025,0x897e68);
+    for(const s of [.49,13.67]) wall([-2.06,s],[.22,s],floor-.17,floor-.025,0x70695b);
+    wall([-2.06,.49],[-2.06,13.67],floor-.17,floor-.025,0x70695b);
+    for(let s=.75;s<13.66;s+=.26){
+      level([[-2.05,s],[.20,s],[.20,s+.015],[-2.05,s+.015]],floor-.023,0x776c58);
+    }
+
+    // Low coastal planting frames the deck. Its exact species are estimated.
+    for(const [d,s,r,h,i] of [[-3.35,1.36,.94,.65,0],[-3.83,3.18,1.09,.80,1],
+      [-4.42,5.18,.84,.61,2],[-3.21,7.56,.72,.67,2],[-3.4,10.42,1.13,.79,0],
+      [-3.65,12.43,.80,.65,1],[-2.7,14.78,.88,.62,2]]){
+      const middle=loc([d,s]), lift=ground(middle), colors=[0x687c59,0x758165,0x879071];
+      const ring=Array.from({length:6},(_,j)=>{
+        const a=j*Math.PI/3, k=r*(j%2?.87:1);
+        return loc([d+k*Math.cos(a),s+k*Math.sin(a)]);
+      });
+      for(let j=0;j<ring.length;j++){
+        const a=ring[j],b=ring[(j+1)%ring.length], near=mix(a,middle,.28),next=mix(b,middle,.28);
+        paint([point(a,ground(a)),point(b,ground(b)),point(next,lift+h*.66),point(near,lift+h*.66)],colors[(i+j)%3]);
+        paint([point(near,lift+h*.66),point(next,lift+h*.66),point(middle,lift+h)],colors[i]);
+      }
+    }
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.90,doubleSide:true}]);
+  }
+
 
   function invCuttrissStreet71(T, model, THREE) {
     const roof = [[918.97,-1108.02],[928.89,-1100.17],[923.11,-1094.59],[915.17,-1102.26]];
