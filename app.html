@@ -14982,6 +14982,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.644988127, lon: 145.703926750, r: 0.16 }); // 85 Lohr Avenue: seeded trunk 42425 stands inside the house.
     // Retire the seeded trunk within the confirmed 10 The Mews roof.
     if (inv) clearLatLon.push({ lat: -38.631682840, lon: 145.761499793, r: 0.16 }); // 37 Townsend Bluff Road east: houses slot 4540.
+    if (inv) clearLatLon.push({ lat: -38.63136980051, lon: 145.74046260566, r: 0.16 }); // Superseded stock 1123 at 28 Cuttriss Street.
     if (inv) clearLatLon.push({ lat: -38.631754906, lon: 145.761479695, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35637.
     if (inv) clearLatLon.push({ lat: -38.631856250, lon: 145.761525634, r: 0.16 }); // 37 Townsend Bluff Road east: trees slot 35638.
     if (inv) clearLatLon.push({ lat: -38.63443038, lon: 145.71003664, r: 0.16 });
@@ -16187,6 +16188,7 @@ const handle = async (m, post) => {
         // ---- Walk or Fly ----
         if (inv && m.addParts) invHoneyeaterCircuit8(T, m, BS.B.THREE);
         const tideBox = $("bsTownTide"), tideIn = $("bsTownTideIn"), tideOut = $("bsTownTideOut"), tidal = m.tide.max > m.tide.min, tideBtn = $("bsTideBtn");
+        if (inv && m.addParts) invCuttrissStreet28(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissEcoCabin(T, m, BS.B.THREE);
         tideBtn.setAttribute("aria-expanded", "false"); tideBtn.onclick = () => { tideBox.hidden = !tideBox.hidden; tideBtn.setAttribute("aria-expanded", String(!tideBox.hidden)); };  // Moorooka has no tide to move
         if (inv && m.addParts) invBeachcomberDrive38(T, m, BS.B.THREE);
@@ -39256,6 +39258,89 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colours),
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.9,doubleSide:true}]);
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
+  }
+
+  // The road-facing cottage at 28 Cuttriss Street.
+  function invCuttrissStreet28(T, model, THREE) {
+    const origin = [908, -618], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      for(const triangle of triangles){
+        paint(triangle.map(i=>point(ring[i],height(ring[i]))),tint);
+      }
+    };
+    const roof = [[913.572,-623.414],[900.458,-620.472],[902.234,-612.621],[902.833,-612.755],[902.911,-613.567],[902.912,-613.574],[902.914,-613.581],[902.917,-613.588],[902.92,-613.595],[902.924,-613.601],[902.928,-613.607],[902.933,-613.612],[902.938,-613.617],[902.944,-613.622],[902.951,-613.625],[902.957,-613.629],[902.964,-613.631],[902.971,-613.633],[902.979,-613.634],[902.986,-613.634],[902.993,-613.634],[905.621,-613.381],[915.348,-615.563]];
+    const weatherboard = false;
+    const trim = weatherboard ? 0xe2ded3 : 0xbdb59a;
+    const wall = weatherboard ? 0xafbdbb : 0x84624b;
+    const seam = weatherboard ? 0x99acaa : 0x6d5545;
+    const rake = weatherboard ? 0x9b9f94 : 0x5d6665;
+    const walls = roof;
+    const floor = Math.max(...walls.map(ground))+(weatherboard?.23:.35);
+    const [u,v]=[1,2].map(i=>walls[i]);
+    const length=Math.hypot(v[0]-u[0],v[1]-u[1]);
+    const normal=[(u[1]-v[1])/length,(v[0]-u[0])/length];
+    const at=(t,d)=>{
+      const p=mix(u,v,t);
+      return [p[0]+normal[0]*d,p[1]+normal[1]*d];
+    };
+    const panel=(a,b,low,high,offset,tint)=>{
+      paint([point(at(a,offset),floor+low),point(at(b,offset),floor+low),
+        point(at(b,offset),floor+high),point(at(a,offset),floor+high)],tint);
+    };
+    const eave=p=>floor+(weatherboard?2.62:2.57)+.04*(p[0]-u[0]);
+    for(let i=0;i<walls.length;i++){
+      const a=walls[i],b=walls[(i+1)%walls.length];
+      paint([point(a,ground(a)-.08),point(b,ground(b)-.08),
+        point(b,eave(b)),point(a,eave(a))],wall);
+      paint([point(a,eave(a)-.135),point(b,eave(b)-.135),
+        point(b,eave(b)+.018),point(a,eave(a)+.018)],rake);
+    }
+    surface(roof,p=>eave(p)+.021,weatherboard?0xb9beb5:0x859194);
+    grid.polygon(walls);
+
+    for(let h=.16;h<2.36;h+=.16)panel(.012,.988,h,h+.012,.013,seam);
+    for(const [a,b,low,high] of [[0.13,0.32,0.8,1.99],[0.39,0.63,0.2,1.99],[0.72,0.89,0.48,1.95]]){
+      panel(a-.008,b+.008,low-.054,high+.054,.029,trim);
+      panel(a,b,low,high,.047,0x455659);
+      const mid=(a+b)/2;
+      panel(mid-.0018,mid+.0018,low,high,.052,trim);
+    }
+    const [l,r]=[0.12,0.73];
+    const porch=[at(l,.04),at(r,.04),at(r,1.05),at(l,1.05)];
+    surface(porch,()=>floor+.042,weatherboard?0x8c8577:0x79604f);
+    panel(l,r,.04,.115,1.06,trim);
+    panel(l,r,.68,.755,1.09,trim);
+    for(const t of [l,(l+r)/2,r]) panel(t-.006,t+.006,.025,.82,1.10,trim);
+    if(weatherboard){
+      paint([point(at(.085,.059),floor+2.27),point(at(.317,.059),floor+2.27),
+        point(at(.317,.36),floor+2.09),point(at(.085,.36),floor+2.09)],0x526062);
+      for(const [a,b] of [[l,(l+r)/2],[(l+r)/2,r]]) {
+        const p=at(a,1.10),q=at(b,1.10);
+        for(const [lo,hi] of [[.17,.625],[.625,.17]]){
+          paint([point(p,floor+lo-.022),point(q,floor+hi-.022),
+            point(q,floor+hi+.022),point(p,floor+lo+.022)],trim);
+        }
+      }
+    }else{
+      panel(l,r,.38,.445,1.09,trim);
+    }
+
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.92,doubleSide:true}]);
   }
 
   // Eco Deluxe Cabin ED1 at the Cuttriss Street holiday park entrance.
