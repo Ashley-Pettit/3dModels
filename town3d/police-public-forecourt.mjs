@@ -19,10 +19,16 @@ export function installPoliceForecourt(THREE,collision){
   function box(u,v,y,du,dv,dy,h){const a=at(u-du/2,y-dy/2,v-dv/2),b=at(u+du/2,y-dy/2,v-dv/2),c=at(u+du/2,y-dy/2,v+dv/2),d=at(u-du/2,y-dy/2,v+dv/2),A=at(u-du/2,y+dy/2,v-dv/2),B=at(u+du/2,y+dy/2,v-dv/2),C=at(u+du/2,y+dy/2,v+dv/2),D=at(u-du/2,y+dy/2,v+dv/2);quad(A,D,C,B,h);quad(a,b,c,d,h);quad(a,A,B,b,h);quad(b,B,C,c,h);quad(c,C,D,d,h);quad(d,D,A,a,h);}
   // Fine subdivisions follow the active native ground and road top at every point.
   function patch(poly,h,offset=.012){
+   const road=p=>model.roadSurfaceAt?.(...world(...p))!=null;
+   // Split at the native road shoulder: never interpolate a floating face across its step.
+   const edge=(a,b,want)=>{let yes=road(a)?a:b,no=road(a)?b:a;for(let k=0;k<30;k++){const m=yes.map((v,i)=>(v+no[i])/2);if(road(m))yes=m;else no=m;}return want?yes:no;};
+   const clip=(points,want)=>{const out=[];for(let j=0;j<points.length;j++){const a=points[j],b=points[(j+1)%points.length],aa=road(a)===want,bb=road(b)===want;if(aa)out.push(a);if(aa!==bb)out.push(edge(a,b,want));}return out;};
+   const drape=(points,want)=>points.map(([u,v])=>{const q=world(u,v);return at(u,(want?(model.roadSurfaceAt(...q)??model.groundAt(...q)):model.groundAt(...q))+offset,v);});
+   const surface=(a,b,c)=>{for(const want of [false,true]){const q=drape(clip([a,b,c],want),want);for(let j=1;j<q.length-1;j++)tri(q[0],q[j],q[j+1],h);}};
    const vectors=poly.map(p=>new THREE.Vector2(...p));const faces=THREE.ShapeUtils.triangulateShape(vectors,[]);
    for(const f of faces){const [a,b,c]=f.map(i=>poly[i]);const n=Math.ceil(Math.max(Math.hypot(a[0]-b[0],a[1]-b[1]),Math.hypot(b[0]-c[0],b[1]-c[1]),Math.hypot(c[0]-a[0],c[1]-a[1]))/.38);
-    const q=(i,j)=>on(a[0]+(b[0]-a[0])*i/n+(c[0]-a[0])*j/n,a[1]+(b[1]-a[1])*i/n+(c[1]-a[1])*j/n,offset);
-    for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){tri(q(i,j),q(i,j+1),q(i+1,j),h);if(i+j<n-1)tri(q(i+1,j),q(i,j+1),q(i+1,j+1),h);}
+    const q=(i,j)=>[a[0]+(b[0]-a[0])*i/n+(c[0]-a[0])*j/n,a[1]+(b[1]-a[1])*i/n+(c[1]-a[1])*j/n];
+    for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){surface(q(i,j),q(i,j+1),q(i+1,j));if(i+j<n-1)surface(q(i+1,j),q(i,j+1),q(i+1,j+1));}
    }
   }
   let mouth=12.8;
