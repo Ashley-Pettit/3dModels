@@ -9607,6 +9607,81 @@ const handle = async (m, post) => {
   function bsTip(text) { const tip = $("bsFlyTip"); if (text != null) tip.dataset.full = text; let off = false; try { off = localStorage.getItem("an-tipoff") === "1"; } catch {}
     tip.textContent = off ? "? to show the controls" : tip.dataset.full || ""; }
   // 7 Holt Court. The north garage and its private approach below the larger home.
+  function invKathrynClose19(T, model, THREE) {
+    // Local fit, sources and limits in town3d/19-kathryn-close.md.
+    const fit = {"wall":[[-644.574,35.706],[-644.058,32.057],[-650.377,31.171],[-651.694,41.284],[-639.882,42.939],[-638.971,36.492]],"roof":[[-644.303,35.501],[-643.787,31.853],[-650.584,30.899],[-651.962,41.488],[-639.678,43.21],[-638.7,36.287]],"roofTriangles":[[[-644.303,35.501],[-643.787,31.853],[-650.584,30.899]],[[-644.303,35.501],[-651.962,41.488],[-639.678,43.21]],[[-639.678,43.21],[-638.7,36.287],[-644.303,35.501]],[[-651.962,41.488],[-644.303,35.501],[-650.584,30.899]]],"front":[[-650.377,31.171],[-651.694,41.284]],"paving":[[[-652.52,34.72],[-650.805,34.456],[-650.377,31.171]],[[-650.377,31.171],[-648.395,31.449],[-648.366,29.289]],[[-650.42,29.02],[-650.384,28.745],[-651.8,28.65]],[[-651.8,28.65],[-652.52,34.72],[-650.377,31.171]],[[-650.377,31.171],[-648.366,29.289],[-650.42,29.02]],[[-650.42,29.02],[-651.8,28.65],[-650.377,31.171]]],"floor":[-645.345,38.888]};
+    const origin = [-647,37], solid=[], solidColor=[], paving=[], pavingColor=[];
+    const tint = hex=>new THREE.Color(hex);
+    const siding=tint(0xcbc9bb), base=tint(0xb3b1a3), trim=tint(0xe5e3d5);
+    const stone=tint(0xa69e8c), shadow=tint(0x827b6d), roof=tint(0xa8b0b1);
+    const sage=tint(0xb0bcb3), pane=tint(0x77979e), palePane=tint(0xacc2c6), garage=tint(0x999687);
+    const ground=([x,z])=>model.groundAt(x,z);
+    const floor=ground(fit.floor)+.09;
+    const local=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const triangle=(a,b,c,color,verts=solid,colors=solidColor)=>{
+      verts.push(...a,...b,...c);
+      for(let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad=(a,b,c,d,color)=>{
+      triangle(a,b,c,color);triangle(a,c,d,color);
+    };
+    const [a,b]=fit.front, dx=b[0]-a[0], dz=b[1]-a[1], width=Math.hypot(dx,dz);
+    const roofY=p=>floor+6.01+(p[1]-a[1])*.048;
+    for(let i=0;i<fit.wall.length;i++){
+      const p=fit.wall[i],q=fit.wall[(i+1)%fit.wall.length];
+      quad(local(p,ground(p)-.18),local(q,ground(q)-.18),local(q,floor+2.52),local(p,floor+2.52),base);
+      quad(local(p,floor+2.52),local(q,floor+2.52),local(q,roofY(q)),local(p,roofY(p)),siding);
+      if(Math.abs(q[0]-p[0])>Math.abs(q[1]-p[1])){
+        const n=(q[0]-p[0])>0?.015:-.015;
+        for(let k=2.73;k<5.9;k+=.24)
+          quad(local([p[0],p[1]+n],floor+k),local([q[0],q[1]+n],floor+k),
+            local([q[0],q[1]+n],floor+k+.017),local([p[0],p[1]+n],floor+k+.017),base);
+      }
+    }
+    for(const t of fit.roofTriangles) triangle(...t.map(p=>local(p,roofY(p)+.19)),roof);
+    for(const [i,p] of fit.roof.entries()){
+      const q=fit.roof[(i+1)%fit.roof.length];
+      quad(local(p,roofY(p)-.07),local(q,roofY(q)-.07),local(q,roofY(q)+.19),local(p,roofY(p)+.19),trim);
+    }
+    const at=(u,y,out)=>local([a[0]+dx*u/width-dz*out/width,a[1]+dz*u/width+dx*out/width],floor+y);
+    const facade=(u,v,y,h,out,color)=>quad(at(u,y,out),at(v,y,out),at(v,h,out),at(u,h,out),color);
+    const bar=(u,v,y,h,out,color)=>{
+      facade(u,v,y,h,out,color);
+      quad(at(u,h,0),at(v,h,0),at(v,h,out),at(u,h,out),color);
+      quad(at(u,y,0),at(u,h,0),at(u,h,out),at(u,y,out),color);
+      quad(at(v,y,0),at(v,h,0),at(v,h,out),at(v,y,out),color);
+    };
+    const pier=width*.47;
+    bar(.24,pier-.55,2.20,2.49,.25,trim);
+    facade(.33,pier-.63,.025,2.16,.038,shadow);
+    facade(.40,pier-.72,.065,2.09,.050,garage);
+    for(let y=.30;y<2.08;y+=.26) facade(.40,pier-.72,y,y+.012,.060,shadow);
+    bar(pier-.42,pier+.47,.01,5.92,.16,stone);
+    for(let y=.20;y<5.85;y+=.23) facade(pier-.42,pier+.47,y,y+.019,.166,shadow);
+    facade(pier+.52,width-.12,2.36,5.80,.030,sage);
+    for(const [u,v,y,h] of [[.10,.22,3.85,4.84],[.62,.76,.27,2.14],[.78,.92,.27,2.14],
+        [.58,.73,2.72,5.32],[.74,.92,2.72,5.32]]){
+      const left=u*width,right=v*width;
+      facade(left-.045,right+.045,y-.048,h+.048,.057,trim);
+      facade(left,right,y,h,.074,pane);
+      facade(left,right,y+(h-y)*.55,h,.081,palePane);
+      facade(left,right,y+(h-y)*.53,y+(h-y)*.55,.086,trim);
+    }
+    const ledge=width*.58, end=width*.94;
+    bar(ledge,end,2.44,2.59,.54,trim);
+    bar(ledge,end,3.42,3.46,.53,shadow);
+    for(let u=ledge;u<end;u+=.73) facade(u,u+.025,2.59,3.44,.53,shadow);
+    const paver=tint(0xc6bba6);
+    for(const t of fit.paving) triangle(...t.map(p=>local(p,.038)),paver,paving,pavingColor);
+    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    grid.polygon(fit.wall);
+    const matrix=new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements;
+    model.addParts([
+      {positions:new Float32Array(solid),colors:new Float32Array(solidColor),roughness:.88,doubleSide:true,matrix},
+      {positions:new Float32Array(paving),colors:new Float32Array(pavingColor),roughness:.94,doubleSide:true,onGround:true,matrix}
+    ]);
+  }
+
   function invHoltCourt7Garage(T, model, THREE) {
     const garage = {
       origin: [-689.8975776,154.2352099],
@@ -14970,6 +15045,7 @@ const handle = async (m, post) => {
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
+    if (inv) clearLatLon.push({ lat: -38.637373845, lon: 145.722698571, r: 0.16 }); // 19 Kathryn Close: replace shifted stock house 392.
     try { T.usage = townUsage(cfg.place); } catch {}  // (this visit, for Ash's usage stats: see townUsage)
     // 36 and 38 Ripple Drive. Retire the shared displaced house and the trunk on the witnessed concrete.
     if (inv) clearLatLon.push({ lat: -38.644510686, lon: 145.705548971, r: 0.16 });
@@ -16757,6 +16833,7 @@ const handle = async (m, post) => {
         // New is in Settings now, for Ash only (Ash, 23 November 2026: "Move new into settings admin only"): its button there opens
         // Jump to at the New list. The yellow button up top stays hidden
         clearInterval(BS.newT); const newBtn = $("bsTownNew"); if (newBtn) newBtn.hidden = true;
+        if (inv && m.addParts) invKathrynClose19(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
