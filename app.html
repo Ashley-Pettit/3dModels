@@ -15764,6 +15764,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.633220109271, lon: 145.729844190249, r: .16 }); // 12 Williams Street native building 173.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -16292,6 +16293,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
         const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsSouthHigh(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
@@ -27538,6 +27540,114 @@ const handle = async (m, post) => {
       { positions: new Float32Array(paving), colors: new Float32Array(pavingColour), roughness: .98,
         matrix: new THREE.Matrix4().elements, onGround: true },
     ]);
+  }
+
+  // The former postal shop and the adjoining High Street clinic share one mapped stock row.
+  function invWilliamsSouthHigh(T, model, THREE) {
+    const origin = [-22.717,-437.969], angle = -.13, c = Math.cos(angle), s = Math.sin(angle);
+    const world = (u,v) => [origin[0]+u*c+v*s,origin[1]-u*s+v*c];
+    const ground = (u,v) => model.groundAt(...world(u,v));
+    const floor = ground(5,7), dental = ground(14,3);
+    const P = (u,v,h) => [u,h,v];
+    const positions = [], colors = [], color = new THREE.Color();
+    const tri = (a,b,d,tone) => {
+      positions.push(...a,...b,...d);
+      color.setHex(tone);
+      for(let i=0;i<3;i++) colors.push(color.r,color.g,color.b);
+    };
+    const quad = (a,b,d,e,tone) => { tri(a,b,d,tone); tri(a,d,e,tone); };
+    const rect = (u,v,l,w) => [[u,v],[u+l,v],[u+l,v+w],[u,v+w]];
+    const greyGreen = 0x98b5a1, roofLight = 0xa9c1b0, roofShade = 0x77978a;
+    const brick = 0xa36e56, mortar = 0xb78e70, cream = 0xe1d7ba, pale = 0xe6dfc7;
+    const dark = 0x465c58, glass = 0x75918b;
+    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
+    const collider = ring => grid.polygon(ring.map(([u,v])=>world(u,v)));
+    const wall = (a,b,lo,hi,tone) => quad(P(...a,lo),P(...b,lo),P(...b,hi),P(...a,hi),tone);
+    const plane = (u,v,l,w,h,tone) => quad(...rect(u,v,l,w).map(a=>P(...a,h)),tone);
+    const box = (u,v,l,w,lo,hi,tone) => {
+      const ring=rect(u,v,l,w);
+      ring.forEach((a,i)=>wall(a,ring[(i+1)%4],lo,hi,tone));
+      plane(u,v,l,w,hi,tone);
+      return ring;
+    };
+    const line = (axis,n,k) => axis==='west' ? [n,k] : [k,n];
+    function shopFace(axis,n,start,end,y,openings,wallColor) {
+      const a=k=>line(axis,n,k);
+      const inside=k=>line(axis,n+.115,k);
+      const top=y+3.06, toe=y-.32, lower=y+.67, sill=y+2.49;
+      wall(a(start),a(end),toe,lower,wallColor);
+      wall(a(start),a(end),lower-.045,lower+.018,mortar);
+      wall(a(start),a(end),sill,top,wallColor);
+      let last=start;
+      for(const [l,r,bays] of openings){
+        wall(a(last),a(l),lower,sill,wallColor);
+        quad(P(...a(l),lower),P(...inside(l),lower),P(...inside(l),sill),P(...a(l),sill),dark);
+        quad(P(...inside(r),lower),P(...a(r),lower),P(...a(r),sill),P(...inside(r),sill),dark);
+        wall(inside(l),inside(r),lower,sill,dark);
+        for(let i=0;i<bays;i++){
+          const gl=l+(r-l)*i/bays+.042, gr=l+(r-l)*(i+1)/bays-.042;
+          wall(line(axis,n+.104,gl),line(axis,n+.104,gr),lower+.045,sill-.055,glass);
+          wall(line(axis,n+.10,gl),line(axis,n+.10,gr),sill-.38,sill-.055,0x8fa9a0);
+        }
+        last=r;
+      }
+      wall(a(last),a(end),lower,sill,wallColor);
+    }
+    const main = rect(1.52,1.30,7.08,17.02);
+    shopFace('west',1.52,1.30,18.32,floor,[[2.08,6.5,3],[7.1,11.8,3],[12.7,17.65,3]],brick);
+    shopFace('north',1.30,1.52,8.6,floor,[[2.24,7.77,4]],brick);
+    wall(main[1],main[2],floor-.31,floor+3.06,brick);
+    wall(main[2],main[3],floor-.31,floor+3.06,brick);
+    collider(main);
+    // Original roof geometry fitted to the open mapped envelope. Gables and eaves are estimated.
+    function ridge(u0,u1,v0,v1,low,high) {
+      const mid=(u0+u1)/2;
+      quad(P(u0,v0,low),P(u0,v1,low),P(mid,v1,high),P(mid,v0,high),roofLight);
+      quad(P(mid,v0,high),P(mid,v1,high),P(u1,v1,low),P(u1,v0,low),roofShade);
+      tri(P(u0,v0,low),P(mid,v0,high),P(u1,v0,low),greyGreen);
+      tri(P(u1,v1,low),P(mid,v1,high),P(u0,v1,low),greyGreen);
+    }
+    ridge(1.30,8.84,1.11,18.52,floor+3.12,floor+4.75);
+    function porch(u0,u1,v0,v1,y) {
+      quad(P(u0,v0,y+2.52),P(u0,v1,y+2.52),P(u1,v1,y+2.88),P(u1,v0,y+2.88),greyGreen);
+      wall([u0,v0],[u0,v1],y+2.39,y+2.52,roofShade);
+    }
+    porch(.28,1.53,.66,18.45,floor);
+    ridge(.29,8.60,.20,4.75,floor+2.54,floor+3.79);
+    for(const [u,v] of [[.39,.51],[3.45,.51],[7.43,.51],[.39,4.96],[.39,8.40],[.39,12.9],[.39,17.87]]){
+      collider(box(u,v,.105,.105,ground(u,v)-.06,floor+2.54,pale));
+    }
+    // The clinic's own High Street threshold is toward the east of the corner.
+    const annexA=rect(8.59,1.55,7.83,10.45), annexB=rect(16.4,1.56,4.74,5.04);
+    collider(box(8.59,1.55,7.83,10.45,dental-.25,dental+3.28,cream));
+    collider(box(16.42,1.56,4.72,5.04,dental-.25,dental+3.28,cream));
+    for(const [u,v,w,h] of [[8.57,1.26,7.94,10.92],[16.47,1.26,4.9,5.54]]){
+      quad(...rect(u,v,w,h).map(([x,z])=>P(x,z,dental+3.31+(z-v)*.07)),greyGreen);
+      wall([u,v],[u+w,v],dental+3.12,dental+3.31,roofShade);
+    }
+    // Overlay only the solid clinic wall face. The approach stops inside the title.
+    wall([16.9,1.539],[20.1,1.539],dental+.04,dental+2.48,dark);
+    for(const [a,b] of [[17.01,18.0],[18.07,19.98]]) {
+      wall([a,1.525],[b,1.525],dental+.15,dental+2.38,glass);
+      wall([a,1.519],[b,1.519],dental+2.08,dental+2.38,0x91aea5);
+    }
+    // Follow native terrain from each sheltered threshold into the public approach.
+    const apron = (u,v,l,w) => {
+      for(let i=0;i<Math.ceil(w);i++){
+        const step=w/Math.ceil(w), start=v+i*step;
+        quad(...rect(u,start,l,step).map(([x,z])=>P(x,z,ground(x,z)+.033)),
+          i%2===0 ? 0xbeb9aa : 0xb9b3a5);
+      }
+    };
+    apron(16.42,-2.45,4.08,4.0);
+    apron(.31,-1.35,7.95,2.64);
+    wall([16.8,.27],[20.35,.27],dental+2.67,dental+2.91,greyGreen);
+    quad(P(16.8,.27,dental+2.91),P(20.35,.27,dental+2.91),
+      P(20.35,1.55,dental+3.02),P(16.8,1.55,dental+3.02),roofLight);
+    const matrix = new THREE.Matrix4().makeRotationY(angle);
+    matrix.setPosition(origin[0],0,origin[1]);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:matrix.elements,roughness:.87,doubleSide:true}]);
   }
 
   function townModelGuests(T, m) {
