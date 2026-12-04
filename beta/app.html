@@ -27178,18 +27178,35 @@ const handle = async (m, post) => {
       quad(...ring.map(q=>ground(...q,h)),tone);
       return ring;
     };
-    // Bridge the rendered footpath at the crossover while retaining the native walking floor.
+    // Match the native path and road's slight skew through the mapped crossover width.
+    // The native pavement has a render depth bias, so keep the crossing just above its draw layer.
     const apron=[
-      [.12,-5.90,5.65,.057],[-1.66,-5.21,5.14,.12],[-2.35,-4.91,4.94,.27],
-      [-3.66,-4.52,4.61,.27],[-4.75,-4.19,4.29,.13],[-9.1,-3.77,3.97,.044],
-      [-15.8,-3.87,3.93,.044],[-18.4,-3.87,3.93,.044],
+      [1.65,-5.90,5.65,.15,null],
+      [.12,-5.90,5.65,0,.225],
+      [-1.24,-5.34,5.34,.14,.271],
+      [-4.55,-4.25,4.36,.14,.271],
+      [-5.53,-4.09,4.24,.14,.133],
+      [-9.1,-3.77,3.97,0,.044],
+      [-15.8,-3.87,3.93,0,.044],
+      [-18.4,-3.87,3.93,0,.044],
     ];
+    const apronPoint=([u,,,skew,lift],v,lip=0)=>{
+      const x=u-skew*v;
+      const road=lift===null?model.roadSurfaceAt(origin[0]+x,origin[1]+v):null;
+      return p(x,v,road==null?grade(x,v)+(lift??.215)+lip:road-.009);
+    };
     for(let i=0;i<apron.length-1;i++){
-      const [a,l,r,y0]=apron[i], [b,m,n,y1]=apron[i+1];
-      quad(ground(a,l,y0),ground(b,m,y1),ground(b,n,y1),ground(a,r,y0),asphalt);
-      for(const [edge,finish,dir] of [[l,m,-1],[r,n,1]]){
-        quad(ground(a,edge,y0+.003),ground(b,finish,y1+.003),
-          ground(b,finish+dir*.16,y1+.031),ground(a,edge+dir*.16,y0+.031),concrete);
+      const a=apron[i], b=apron[i+1];
+      for(let j=0;j<4;j++){
+        const edge=(row,n)=>row[1]+(row[2]-row[1])*n/4;
+        quad(apronPoint(a,edge(a,j)),apronPoint(b,edge(b,j)),
+          apronPoint(b,edge(b,j+1)),apronPoint(a,edge(a,j+1)),asphalt);
+      }
+      // The existing concrete footpath already meets both sides of the mouth.
+      if(i<4)continue;
+      for(const [edge,dir] of [[1,-1],[2,1]]){
+        quad(apronPoint(a,a[edge],.003),apronPoint(b,b[edge],.003),
+          apronPoint(b,b[edge]+dir*.16,.031),apronPoint(a,a[edge]+dir*.16,.031),concrete);
       }
     }
     const along=v=>-5.98-.129*v;
@@ -27222,9 +27239,6 @@ const handle = async (m, post) => {
       const t=.24,k=.76;
       const sign=q=>[a[0]+(b[0]-a[0])*q+.029,a[1]+(b[1]-a[1])*q];
       facade(sign(t),sign(k),.78,1.43,0xd5d4ce);
-    }
-    for(const [a,b] of [[-15,-5.9],[5.65,16.5]]){
-      quad(ground(-2.0,a,.057),ground(-3.53,a,.065),ground(-3.53,b,.065),ground(-2,b,.057),concrete);
     }
     // Existing gated function is visible. An open arm pose keeps Explore's two lanes available.
     collider(solid(-13.8,-.39,3.16,.78,.11,0xd3ba98));
