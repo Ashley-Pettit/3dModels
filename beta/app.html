@@ -14859,6 +14859,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63368269, lon: 145.70566669, r: 0.16 }); // Seeded trunk 37546.
     if (inv) clearLatLon.push({ lat: -38.644125580, lon: 145.699927187, r: 0.16 }); // Paperbark and Wattle: replace house 2717.
     if (inv) clearLatLon.push({ lat: -38.643963431, lon: 145.699898475, r: 0.16 }); // Paperbark and Wattle: replace house 2718.
+    if (inv) clearLatLon.push({ lat: -38.63097793863, lon: 145.73731291345, r: 0.16 }); // Superseded stock 2912 at 17 Nautilus Road.
     if (inv) clearLatLon.push({ lat: -38.644118824, lon: 145.699795112, r: 0.16 }); // Paperbark and Wattle: replace tree 42103.
     if (inv) for (const [lat, lon] of [
       [-38.63102523, 145.72813660], [-38.63101172, 145.72819115], [-38.63104325, 145.72849263],
@@ -16028,6 +16029,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBanksiaPlace6(T, m, BS.B.THREE);
         if (inv && m.addParts) invClubAvenue10(T, m, BS.B.THREE);
         // ---- Walk or Fly ----
+        if (inv && m.addParts) invNautilusRoad17(T, m, BS.B.THREE);
         if (inv && m.addParts) invHoneyeaterCircuit8(T, m, BS.B.THREE);
         const tideBox = $("bsTownTide"), tideIn = $("bsTownTideIn"), tideOut = $("bsTownTideOut"), tidal = m.tide.max > m.tide.min, tideBtn = $("bsTideBtn");
         if (inv && m.addParts) invCuttrissEcoCabin(T, m, BS.B.THREE);
@@ -27571,6 +27573,106 @@ const handle = async (m, post) => {
   }
 
   // The timber entry to beach access 38, off the concrete Surf Parade shared path.
+  // The rebuilt house at 17 Nautilus Road.
+  function invNautilusRoad17(T, model, THREE) {
+    const homes = {"main":[[10,-8.1],[26.2,-8.1],[26.2,7.8],[10,7.8]],"garage":[[5.4,5.3],[10,1.4],[13.6,1.4],[13.6,7.7],[9.4,8.1]],"upperNorth":[[10.2,-7.9],[19.2,-7.9],[19.2,-3.15],[10.2,-3.15]],"upperCentre":[[10.9,-3.15],[18.3,-3.15],[18.3,1.3],[12.1,1.3],[11.4,0.2]],"upperSouth":[[12.1,1.3],[20.0,1.3],[20.0,6.2],[12.1,6.2]],"drive":[[0.45,-4.15],[0.45,4.0],[5.4,5.3],[9.95,1.47],[9.95,-4.0],[5.85,-4.0]]};
+    const origin = [643,-664], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const xy=([depth,across])=>[649.60-.992*depth-.129*across,-662.30-.129*depth+.992*across];
+    const heightAt=p=>ground(xy(p));
+    const at=(p,h)=>point(xy(p),h);
+    const base=Math.max(...homes.main.slice(0,2).map(heightAt))+.08;
+    const wall=(a,b,low,high,tint)=>paint([at(a,low(a)),at(b,low(b)),at(b,high(b)),at(a,high(a))],tint);
+    const top=(ring,height,tint)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      for(const tri of triangles)paint(tri.map(i=>at(ring[i],height(ring[i]))),tint);
+    };
+    const level=h=>()=>base+h;
+    const row=(a,b,low,high,tint)=>wall(a,b,level(low),level(high),tint);
+    const shell=(ring,low,high,tint,roof)=>{
+      for(let i=0;i<ring.length;i++)wall(ring[i],ring[(i+1)%ring.length],low,high,tint);
+      top(ring,high,roof);
+    };
+    const cladding=0xd5d7d4, cement=0x9b9d9b, cedar=0x987d5b, dark=0x3c4145;
+    const glazing=0x516466, roof=0x777f82;
+    const footer=p=>heightAt(p)-.09;
+    shell(homes.main,footer,level(2.92),cladding,roof);
+    shell(homes.garage,footer,level(2.75),0xb9bfbc,0x6d7578);
+    shell(homes.upperNorth,level(2.91),level(5.55),cement,roof);
+    shell(homes.upperCentre,level(2.92),level(5.27),cedar,roof);
+    const rake=([d])=>base+5.46+(20-d)*.139;
+    shell(homes.upperSouth,level(2.92),rake,0xc5c8c2,roof);
+    for(const ring of [homes.main,homes.garage])grid.polygon(ring.map(xy));
+
+    function opening(a,b,low,high,tint){
+      row(a,b,low,high,dark);
+      const start=mix(a,b,.024),end=mix(a,b,.976);
+      const first=[start[0]-.008,start[1]],last=[end[0]-.008,end[1]];
+      row(first,last,low+.046,high-.046,tint);
+      const middle=mix(first,last,.51);
+      row([middle[0]-.006,middle[1]-.044],[middle[0]-.006,middle[1]+.044],low+.046,high-.046,dark);
+    }
+    opening([9.976,-6.7],[9.976,-3.8],.92,2.06,glazing);
+    opening([10.176,-6.45],[10.176,-3.91],3.55,5.03,glazing);
+    const garageStart=homes.garage[0],garageEnd=homes.garage[1];
+    function garagePanel(t){
+      const [d,v]=mix(garageStart,garageEnd,t);
+      return [d-.028,v-.027];
+    }
+    row(garagePanel(.10),garagePanel(.90),.13,2.44,0x46494a);
+    for(let h=.49;h<2.40;h+=.38)
+      row(garagePanel(.101).map((v,i)=>i===0?v-.008:v),garagePanel(.899).map((v,i)=>i===0?v-.008:v),
+        h,h+.014,0x35393a);
+
+    const balcony=[[9.80,-3.09],[10.84,-3.09],[11.64,.96],[10.53,.96]];
+    top(balcony,level(2.94),0xaab0ad);
+    row(balcony[0],balcony[3],2.94,3.68,0x72817b);
+    row(balcony[0],balcony[3],3.68,3.74,dark);
+    opening([10.876,-2.68],[10.876,-.74],3.03,5.01,glazing);
+    for(const v of [-2.7,-2.39,-2.08,-1.77,-1.46,-1.15,-.84,-.53,-.22]){
+      row([10.863,v],[10.863,v+.025],3.04,5.18,0xa48d6c);
+    }
+    row([10.18,-7.92],[10.18,-3.15],5.52,5.60,dark);
+    const fascia=[[11.86,1.32],[11.86,6.23],[20.18,6.23],[20.18,1.32]];
+    for(let i=0;i<fascia.length;i++)wall(fascia[i],fascia[(i+1)%fascia.length],p=>rake(p)-.13,rake,dark);
+    top(fascia,p=>rake(p)+.008,roof);
+
+    // Keep the concrete inside the title. The native public verge and asphalt
+    // remain the surface at the street edge, where the source is screened.
+    function drape(a,b,c,depth){
+      const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+      if(depth===0){
+        paint([a,b,c].map(p=>at(p,heightAt(p)+.044)),0xb7b8b1);
+        return;
+      }
+      for(const corners of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])drape(...corners,depth-1);
+    }
+    const apron=homes.drive;
+    const triangles=THREE.ShapeUtils.triangulateShape(apron.map(p=>new THREE.Vector2(...p)),[]);
+    for(const tri of triangles)drape(...tri.map(i=>apron[i]),3);
+    for(const [start,end] of [[-7.9,-4.18],[4.02,7.8]]){
+      for(let v=start;v<end;v+=.142){
+        const a=[.67,v],b=[.67,Math.min(v+.095,end)],low=heightAt(a);
+        wall(a,b,()=>low,()=>low+.92,0x9d7950);
+      }
+    }
+
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.87,doubleSide:true}]);
+  }
+
   // 8 Honeyeater Circuit. Pale stepped roof, blue roller door and a separate garden entrance.
   function invHoneyeaterCircuit8(T, model, THREE) {
     const home = {
