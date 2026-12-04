@@ -44277,10 +44277,10 @@ const handle = async (m, post) => {
     };
   }
   function townSound(inverloch) {
-    let ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {};
+    let preparedAudio = null, ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {};
     const setMusic = townMusicDirector();
     const ctx = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-        ac = new AC(); master = ac.createGain(); master.gain.value = 0.9 * vol; master.connect(ac.destination);
+        ac = preparedAudio || new AC(); preparedAudio = null; master = ac.createGain(); master.gain.value = 0.9 * vol; master.connect(ac.destination);
         hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         ac.onstatechange = () => { if (ac?.state === "interrupted") kick = true; }; }
       if (ac.state !== "running" && !hush) ac.resume().catch(() => {}); return ac; };
@@ -44297,7 +44297,30 @@ const handle = async (m, post) => {
     // A walking player can hear weather after the first town interaction, even before starting a vehicle.
     const gestures = inverloch ? new AbortController() : null;
     if (gestures) {
-      const unlock = () => { if (vol > 0 && ctx()?.state === "running") gestures.abort(); };
+      const startAudio = () => { if (vol > 0 && !gestures.signal.aborted && ctx()?.state === "running") gestures.abort(); };
+      const stickHeld = () => BS.fly?.joys?.some(joy => joy.held());
+      let pendingUnlock = false;
+      let releasedFrame = false;
+      const afterSticks = () => {
+        if (gestures.signal.aborted || document.hidden) { pendingUnlock = false; return; }
+        if (stickHeld()) releasedFrame = false;
+        else if (releasedFrame) { pendingUnlock = false; startAudio(); return; }
+        else releasedFrame = true;
+        requestAnimationFrame(afterSticks);
+      };
+      const unlock = event => {
+        if (vol <= 0) return;
+        if (event.target?.closest?.("#bsFly .bs-joy") || stickHeld()) {
+          // Let the touch handlers and a simulation frame consume release before opening audio.
+          if (!pendingUnlock) {
+            pendingUnlock = true;
+            releasedFrame = false;
+            requestAnimationFrame(afterSticks);
+          }
+          return;
+        }
+        startAudio();
+      };
       for (const type of ["pointerup", "keydown"]) document.addEventListener(type, unlock, { passive: true, signal: gestures.signal });
     }
     const noise = () => { const s = ac.createBufferSource(); s.buffer = hiss; s.loop = true; return s; };
@@ -44327,6 +44350,12 @@ const handle = async (m, post) => {
         to(eng.lp.frequency, (eng.heli ? 420 : 240) + (eng.heli ? 800 : 1500) * load + (boost ? 1500 : 0)); to(eng.out.gain, (0.042 + 0.1 * load + (boost ? 0.06 : 0)) * (eng.heli ? 1 : up));  // (turned down by about two fifths: Ash, "the engine sounds are slightly too loud")
         to(eng.wf.frequency, (eng.heli ? 350 : 450) + 1500 * Math.min(1, speed / 70)); to(eng.wg.gain, eng.heli ? 0.03 + 0.045 * rev : Math.min(0.19, (speed / 45) ** 2 * 0.065) * (eng.plane ? 1.4 : 1) + (boost ? 0.055 : 0));
         to(eng.sg.gain, skid * 0.1, 0.03); },
+      // Reserve the device during loading. Keep it out of the live sound graph until the normal unlock.
+      prepare() {
+        if (!inverloch || vol <= 0 || ac || preparedAudio) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) try { preparedAudio = new AC(); } catch {}  // Retry on a gesture if preparing is unavailable.
+      },
       level(v) { vol = v; if (master) master.gain.value = 0.9 * v; },
       music(cue) { setMusic?.(cue, vol > 0 && !hush ? ac : null, master); },
       // Preload the compressed lines for this fight and decode one at a time for playback.
@@ -44384,7 +44413,7 @@ const handle = async (m, post) => {
         setTimeout(() => e.all.forEach(n => { try { n.stop(); } catch {} }), 500); },
       quiet(on) { hush = !!on; if (!ac) return; if (on) { kick = matchMedia("(pointer: coarse)").matches; ac.suspend().catch(() => {}); } else ac.resume().then(() => { if (ac?.state !== "running") kick = true; }).catch(() => { kick = true; }); },
       dispose() { gestures?.abort(); this.stop(); for (const ev of ["touchend", "pointerup", "keydown"]) document.removeEventListener(ev, touched, { capture: true }); window.removeEventListener("pageshow", back); window.removeEventListener("focus", back);
-        const a = ac; ac = null; if (a) setTimeout(() => a.close().catch(() => {}), 700); },
+        const a = ac || preparedAudio; ac = preparedAudio = null; if (a) setTimeout(() => a.close().catch(() => {}), 700); },
     };
   }
   // The plane: a small high-winged four-seater, white with a blue stripe. Nose to +Z, wheels on y = 0. Returns the body and, apart,
@@ -49774,7 +49803,7 @@ const handle = async (m, post) => {
           upChip.append(b, sh, mb); } }
       if (upChip.hidden === !!u) upChip.hidden = !u; };
     const R = townPerkRide(rideSettings()), GOLD = 1 + R.gold / 100, VREV = 6.05, LIFT = R.planeLift / 3.6, CRUISE = Math.max(R.planeTop, R.planeLift * 1.4) / 3.6, JET = Math.max(R.planeBoostTop, R.planeTop) / 3.6, canBoost = P => !P.heli && (P.gold || !!R.planeBoost), touch = matchMedia("(pointer: coarse)").matches, snd = townSound(T.cfg?.place === "inv"); T.snd = snd;
-    snd.level(R.volume / 100);
+    snd.level(R.volume / 100); if (touch) snd.prepare();
     let veh = null, car = null, last = null, off = null, camYaw = 0, idle = 0, camSet = 0, at = 0, charge = 1, spent = false, auto = null, autoMark = null, want = null;  // (auto: the car driving itself; want: the car a click on the map picked)
     // whether something fits there: points along and across it (metres from its middle) clear of buildings, and out of deep water
     const CAR = [[2.1, 0.8], [2.1, -0.8], [-2.1, 0.8], [-2.1, -0.8], [0, 0]], PLANE = [[2.7, 0], [0, 0], [-4.2, 0], [0.2, 5.2], [0.2, -5.2]], BUS = [[5.4, 1.2], [5.4, -1.2], [-5.4, 1.2], [-5.4, -1.2], [2.7, 1.2], [2.7, -1.2], [0, 0], [-2.7, 1.2], [-2.7, -1.2]];
