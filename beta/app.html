@@ -30671,7 +30671,7 @@ const handle = async (m, post) => {
 
   function invEvergreenAvenue11To19(T, model, THREE) {
     const {origin, houses, shrubs, trees, fences} = {"origin":[-1342,132],"houses":[{"eaves":[[-1310.06,109.69],[-1310.31,116.89],[-1335.5,116.04],[-1335.23,108.14],[-1320.42,108.64],[-1320.31,105.16],[-1313.89,105.37],[-1314.03,109.56]],"walls":[[-1310.298,109.912],[-1310.532,116.652],[-1335.262,115.818],[-1335.008,108.378],[-1320.197,108.878],[-1320.087,105.397],[-1314.128,105.592],[-1314.268,109.782]],"height":2.68,"wall":11974048,"plinth":10920849,"fascia":6712928,"soffit":13157549,"roof":10331284,"roofAlt":9017227,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":10330508,"faces":[{"side":2,"windows":[[0.2,0.49,1.06,2.12],[0.55,0.84,1.06,2.12]],"garages":[],"cladding":0.185}],"slope":0.013,"drive":{"points":[[-1335.5,112.4],[-1340,109.4],[-1344,109.1],[-1346.16,108.85]],"width":[3.15,3.15,3.15,3.15],"concrete":false,"tones":[10326134,11181442,10787456,11115911]}},{"eaves":[[-1324.19,138.24],[-1335.4,137.96],[-1335.03,123.55],[-1326.05,123.77],[-1326.31,134.0],[-1324.09,134.05]],"walls":[[-1324.414,138.004],[-1335.164,137.736],[-1334.806,123.786],[-1326.286,123.994],[-1326.546,134.225],[-1324.325,134.275]],"height":2.76,"wall":8750456,"plinth":9673868,"fascia":5265229,"soffit":11842720,"roof":9014656,"roofAlt":8028534,"roofRib":10858154,"door":7436662,"doorSeam":5858659,"claddingTint":7238757,"faces":[{"side":1,"windows":[[0.13,0.42,1.06,2.13],[0.53,0.77,1.06,2.13]],"garages":[],"cladding":0.2}],"drive":{"points":[[-1335.5,127.0],[-1342,124.8],[-1346,126.0],[-1348.12,125.76]],"width":[3.12,3.12,3.12,3.12],"concrete":false,"tones":[10326134,11181442,10787456,11115911]},"panels":[[[-1324.19,138.24,0.0,true],[-1329.8,138.1,0.73,false],[-1329.43,123.69,0.73,true],[-1326.05,123.77,0.29,true],[-1326.31,134.0,0.29,true],[-1324.09,134.05,0.001,true]],[[-1329.43,123.69,0.73,false],[-1329.8,138.1,0.73,true],[-1335.4,137.96,0.001,true],[-1335.03,123.55,0.001,true]]]},{"eaves":[[-1318.85,155.02],[-1322.3,154.59],[-1322.88,159.17],[-1334.14,157.76],[-1332.47,144.48],[-1324.65,145.45],[-1325.2,149.8],[-1318.3,150.67]],"walls":[[-1319.049,154.763],[-1322.499,154.333],[-1323.079,158.913],[-1333.883,157.56],[-1332.27,144.737],[-1324.907,145.65],[-1325.457,149.999],[-1318.557,150.869]],"height":2.85,"wall":11974048,"plinth":10920849,"fascia":6712928,"soffit":13157549,"roof":10331284,"roofAlt":9017227,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":10330508,"faces":[{"side":3,"windows":[[0.21,0.47,1.01,2.13],[0.56,0.78,1.01,2.13]],"garages":[],"cladding":0.19}],"drive":{"points":[[-1334.1,147.7],[-1341.6,147.7],[-1348.2,147.1],[-1350.55,146.83]],"width":[3.4,3.4,3.4,3.4],"concrete":false,"tones":[10326134,11181442,10787456,11115911]},"panels":[[[-1318.85,155.02,0.401,true],[-1322.3,154.59,0.401,true],[-1322.88,159.17,0.001,true],[-1334.14,157.76,0.001,true],[-1333.31,151.12,0.58,false],[-1318.59,152.97,0.58,true]],[[-1318.59,152.97,0.58,false],[-1333.31,151.12,0.58,true],[-1332.47,144.48,0.001,true],[-1324.65,145.45,0.0,true],[-1325.2,149.8,0.379,true],[-1318.3,150.67,0.379,true]]]}],"shrubs":[[-1340.1,117.9,1.5],[-1345,131.2,1.05],[-1343.5,138.1,1.37],[-1347.0,151.1,1.18],[-1346.9,155.7,1.2]],"trees":[[-1343.6,117.9,8.7,3.7,0.58,0.4],[-1345.4,135.2,8.9,3.8,-0.57,2.0],[-1347.6,140.8,8.1,3.1,0.7,2.5],[-1348.8,155.7,9.1,4.2,-0.72,0.8],[-1354.9,104.6,8.5,3.9,1.12,1.7],[-1358.7,144.2,8.8,4.1,1.23,2.4]],"fences":[]};
-    const positions = [], colors = [], palette = new Map();
+    const positions = [], colors = [], uvs = [], indices = [], palette = new Map();
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
     const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
     const ground = p => model.groundAt(p[0],p[1]);
@@ -30679,8 +30679,11 @@ const handle = async (m, post) => {
     const tri = (a,b,c,tint) => {
       if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
       const {r,g,b:blue} = palette.get(tint);
+      const first=positions.length/3;
+      indices.push(first,first+1,first+2);
       positions.push(...a,...b,...c);
       colors.push(r,g,blue,r,g,blue,r,g,blue);
+      uvs.push(.5,.955,.5,.955,.5,.955);
     };
     const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
     const fill = (ring,height,tint) => {
@@ -30864,13 +30867,59 @@ const handle = async (m, post) => {
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
-    const bareCrown = (x,z,y,r,tints,lean=0) => {
-      const p=vertex([x+lean,z],y+r*.76),q=vertex([x,z],y-r*.58);
-      const rim=[[x-r,z],[x-r*.55,z-r*.78],[x+r*.47,z-r*.83],[x+r,z],[x+r*.58,z+r*.68],[x-r*.46,z+r*.81]];
-      rim.forEach((a,i)=>{
-        const b=rim[(i+1)%rim.length], c=vertex(a,y),d=vertex(b,y);
-        tri(c,d,p,tints[i%tints.length]); tri(d,c,q,tints[(i+1)%tints.length]);
+    const gumLeaves = [0x465441,0x5d6e55,0x76846b].map(tint=>new THREE.Color(tint));
+    const shrubLeaves = [0x4a5a3b,0x64754b,0x839060].map(tint=>new THREE.Color(tint));
+    // A white texel preserves house and bark colours. Only the foliage
+    // samples the patterned part of this local, mipmapped swatch.
+    const leafMap = document.createElement("canvas");
+    leafMap.width=leafMap.height=128;
+    const paint=leafMap.getContext("2d");
+    paint.fillStyle="#d6dfd2";
+    paint.fillRect(0,0,128,128);
+    let seed=1903;
+    const rand = () => {
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      return seed/4294967296;
+    };
+    const marks=["#a0ad9e","#c1ccbc","#f4f5ee","#faf9ef","#afbcab"];
+    for (let i=0;i<580;i++) {
+      const x=rand()*128,y=13+rand()*115,reach=3.2+rand()*6,tilt=rand()*6-3;
+      paint.fillStyle=marks[i%marks.length];
+      paint.beginPath();
+      paint.moveTo(x,y);
+      paint.quadraticCurveTo(x+tilt+2.9,y+reach*.37,x+tilt,y+reach);
+      paint.quadraticCurveTo(x+tilt-2.7,y+reach*.42,x,y);
+      paint.fill();
+    }
+    paint.fillStyle="#fff";
+    paint.fillRect(0,0,128,12);
+    // Sharing vertices within each irregular lobe softens its shading while
+    // adjacent lobes retain separate outlines around the existing branches.
+    const foliageLobe = (x,z,y,radius,depth,angle,tones) => {
+      const [shade,mid,tip]=tones;
+      const add = (vx,lift,vz,colour) => {
+        const index=positions.length/3;
+        positions.push(...vertex([x+vx*radius,z+vz*radius],y+lift*depth));
+        colors.push(colour.r,colour.g,colour.b);
+        uvs.push(.5+.28*vx+.12*vz+.06*Math.sin(angle),
+          .43+.25*vz+.16*lift+.05*Math.cos(angle));
+        return index;
+      };
+      const ring = (width,lift,twist,low,high) => Array.from({length:6},(_,i)=>{
+        const turn=angle+i*Math.PI/3+twist+.17*Math.sin(angle*3+i*7);
+        const reach=width*(1+.20*Math.cos(angle*5+i*11));
+        const height=lift+.12*Math.sin(angle*7+i*13);
+        const colour=low.clone().lerp(high,.52+.43*Math.cos(angle*11+i*17));
+        return add(Math.cos(turn)*reach,height,Math.sin(turn)*reach,colour);
       });
+      const skirt=ring(1,-.14,0,shade,mid);
+      const shoulder=ring(.67,.55,.18,mid,tip);
+      const underside=add(0,-.69,0,shade);
+      for (let i=0;i<6;i++) {
+        const n=(i+1)%6;
+        indices.push(underside,skirt[i],skirt[n],skirt[i],shoulder[i],shoulder[n],skirt[i],shoulder[n],skirt[n]);
+      }
+      for (let i=1;i<5;i++) indices.push(shoulder[0],shoulder[i+1],shoulder[i]);
     };
     const taperedBranch = (a,b,low,high,r0,r1,colours) => {
       for (let i=0;i<6;i++) {
@@ -30893,24 +30942,33 @@ const handle = async (m, post) => {
         const tip=[top[0]+dx*radius*.69,top[1]+dz*radius*.69];
         const lift=height*(.86+(i%3)*.067);
         taperedBranch(fork,tip,low+height*.52,low+lift,.095,.023,bark);
-        bareCrown(tip[0],tip[1],low+lift,radius*.54,
-          [0x536447,0x647355,0x748160,0x5e6f51,0x53674d,0x687755],dx*.38);
-        bareCrown(tip[0]+dz*.71,tip[1]-dx*.71,low+lift+radius*.29,radius*.38,
-          [0x5b6f56,0x788464,0x637454,0x718063],dx*.24);
+        const spread = radius*(.49+.075*Math.sin(phase*4+i*3));
+        foliageLobe(tip[0],tip[1],low+lift+radius*.10,spread,spread*.72,angle,gumLeaves);
+        const offset = radius*(.22+.04*Math.sin(phase+i*5));
+        foliageLobe(tip[0]+dz*offset-dx*radius*.13,tip[1]-dx*offset-dz*radius*.13,
+          low+lift+radius*(.32+.07*Math.cos(i*4)),spread*.74,spread*.67,angle+1.8,gumLeaves);
       }
-      bareCrown(top[0],top[1],low+height+radius*.40,radius*.58,
-        [0x607354,0x728168,0x5b6c50,0x748262],lean*.25);
+      foliageLobe(top[0],top[1],low+height+radius*.34,radius*.54,radius*.47,phase+2.1,gumLeaves);
       grid.polygon([[x-.23,z-.23],[x+.23,z-.23],[x+.23,z+.23],[x-.23,z+.23]]);
     }
     for (const [x,z,radius] of shrubs) {
-      const y=ground([x,z]);
-      for(let i=0;i<3;i++){
-        bareCrown(x+(i-1)*radius*.45,z+((i+1)%2)*radius*.4,y+radius*(.33+.09*i),
-          radius*(.47+.08*i),[0x69764c,0x8a965b,0x566947]);
+      const phase = x*.47+z*.67;
+      const shrubLobe = (dx,dz,width,lift,depth,turn) => {
+        const p=[x+radius*dx,z+radius*dz];
+        foliageLobe(p[0],p[1],ground(p)+radius*lift,radius*width,radius*depth,turn,shrubLeaves);
+      };
+      shrubLobe(0,0,.58,.22,.48,phase);
+      for (let i=0;i<5;i++) {
+        const angle=phase+i*2*Math.PI/5;
+        const spread=.40+.07*Math.sin(phase+i*11);
+        shrubLobe(Math.cos(angle)*spread,Math.sin(angle)*spread,
+          .39+.10*Math.cos(phase+i*4),.27+.19*Math.sin(phase+i*5),.39,angle);
       }
+      shrubLobe(.13*Math.cos(phase),.21*Math.sin(phase),.44,.61,.42,phase+2);
     }
     model.addParts([{
       positions:new Float32Array(positions),colors:new Float32Array(colors),
+      indices,uvs:new Float32Array(uvs),map:leafMap,
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
       roughness:.94,doubleSide:true
     }]);
