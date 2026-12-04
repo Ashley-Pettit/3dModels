@@ -15290,6 +15290,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.631185130, lon: 145.707337721, r: 0.16 }); // 3–9 Oceanic Drive: retire displaced shell 1879.
     if (inv) clearLatLon.push({ lat: -38.631203147, lon: 145.707211388, r: 0.16 }); // 3–9 Oceanic Drive: retire displaced shell 1880.
     if (inv) clearLatLon.push({ lat: -38.631385565, lon: 145.707179805, r: 0.16 }); // 3–9 Oceanic Drive: tree 35067 inside the verified No. 5 house.
+    if (inv) clearLatLon.push({ lat: -38.63756977619, lon: 145.72381259188, r: 0.16 }); // Venus Street house stock 517.
     if (inv) clearLatLon.push({ lat: -38.637551760, lon: 145.719479971, r: 0.16 }); // 4 Venus Street stock 473.
     if (inv) clearLatLon.push({ lat: -38.634815483, lon: 145.714797064, r: 0.16 }); // 64 Royal Parade: displaced house 1769.
     if (inv) clearLatLon.push({ lat: -38.634905566, lon: 145.714690831, r: 0.16 }); // 64 Royal Parade: seeded trunk 38516 under the corroborated roof.
@@ -16178,6 +16179,7 @@ const handle = async (m, post) => {
             return { id: s.id, name: s.name, water: s.kind === "water", fly: s, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
           // then the town's shops and places, under their own heading (Moorooka)
           ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) }))];
+        if (inv && m.addParts) invVenusStreet45(T, m, BS.B.THREE);
         if (inv && m.addParts) invWonthaggiRoad75Unit1(T, m, BS.B.THREE);
 
         if (inv && m.addParts) invAlbatrossDrive3(T, m, BS.B.THREE);
@@ -48746,6 +48748,157 @@ const handle = async (m, post) => {
       '+30arbyu62+0ADaFBOMfYggBtmPOnB2oqHUImQRsnrMWco2ram7ggdzXhtTF4rZUoVzjtUlk42IxNkRzYY5aWqMQic1zbIVPHRfAHIg39yXawPy9' +
       'vHcDAFIG6dCljQ3x/n8twt9+aRegBgryMFdHqzPZJvaLe75r7/5zK3SdiSZQJgDX8gaFZm2bT7TDhjj1b/tGoBtxHFFYZS33/GhPPH+n1/c4YsWd' +
       '42q77Zi7j9jjOGDp+Op5wT+b5PSfXY8+cYx1PItajmU3d622OpbaPJe4nirn4h02z/0/ubr3GdaGi2cGR3LvO2yk+xng/5ID';
+  }
+
+  // 45 Venus Street at the Ocean View Court approach.
+  function invVenusStreet45(T, model, THREE) {
+    const origin = [-544,64], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const roof=[[-548.93,50.10],[-536.61,51.74],[-538.85,68.92],[-551.13,67.29]];
+    const at=(u,v)=>mix(mix(roof[3],roof[2],u),mix(roof[0],roof[1],u),v);
+    const rect=(l,r,f,b)=>[at(l,f),at(r,f),at(r,b),at(l,b)];
+    const core=rect(.069,.955,.173,.939);
+    const floor=Math.max(ground(at(.08,.21)),ground(at(.92,.21)))+.08;
+    const balcony=floor+2.88;
+    const eave=p=>floor+5.79+(p[0]+545)*.026;
+    const white=0xdad8cc, cream=0xc6c8bf, blue=0x516b77, glass=0x43575d;
+    const h=y=>()=>y;
+    const strip=(a,b,lo,hi,tint)=>paint([point(a,lo(a)),point(b,lo(b)),point(b,hi(b)),point(a,hi(a))],tint);
+    function rim(ring,lo,hi,tint){
+      for(let i=0;i<ring.length;i++) strip(ring[i],ring[(i+1)%ring.length],lo,hi,tint);
+    }
+    rim(core,p=>ground(p)-.12,eave,cream);
+    surface(roof,eave,0x87969d);
+    rim(roof,p=>eave(p)-.16,eave,blue);
+    grid.polygon(core);
+    const deck=rect(.042,.981,.014,.18);
+    rim(deck,h(balcony-.20),h(balcony),white);
+    surface(deck,h(balcony),0xaaa69b);
+    const panel=(l,r,v,lo,hi,tint)=>strip(at(l,v),at(r,v),h(lo),h(hi),tint);
+    for(const u of [.062,.333,.627,.955]){
+      const pillar=rect(u-.019,u+.019,.026,.061);
+      rim(pillar,p=>ground(p)-.065,eave,white);
+      grid.polygon(pillar);
+    }
+    for(const [l,r] of [[.093,.303],[.365,.595],[.659,.927]]){
+      panel(l,r,.166,floor+.20,floor+2.32,blue);
+      panel(l+.013,r-.012,.162,floor+.25,floor+2.25,glass);
+      panel(l,r,.166,balcony+.12,floor+5.18,blue);
+      panel(l+.012,r-.011,.161,balcony+.19,floor+5.11,glass);
+      for(const y of [balcony+.49,balcony+.94]) panel(l,r,.018,y,y+.036,cream);
+      for(let u=l+.052;u<r-.02;u+=.056) panel(u,u+.006,.015,balcony+.16,balcony+.95,cream);
+    }
+    const returnWall=(v1,v2,lo,hi,u,tint)=>strip(at(u,v1),at(u,v2),h(lo),h(hi),tint);
+    for(const [v1,v2] of [[.30,.43],[.61,.77]]){
+      returnWall(v1,v2,balcony+.35,balcony+1.77,.067,blue);
+      returnWall(v1+.012,v2-.012,balcony+.40,balcony+1.72,.064,glass);
+    }
+    const carport=[[-537.68,54.89],[-533.64,55.45],[-535.28,67.43],[-539.05,66.88]];
+    const carportTop=p=>floor+2.64+(p[1]-61)*.025;
+    surface(carport,carportTop,0x919ea0);
+    rim(carport,p=>carportTop(p)-.125,carportTop,white);
+    for(const [x,z] of [[-533.86,55.69],[-535.44,67.09]]){
+      const post=[[x-.08,z-.08],[x+.08,z-.08],[x+.08,z+.08],[x-.08,z+.08]];
+      rim(post,p=>ground(p)-.04,carportTop,cream);
+    }
+    const approach=[[-537.66,66.85],[-535.55,67.15],[-536.37,74.93],[-537.85,78.04],
+      [-541.88,77.54],[-541.34,74.20],[-542.29,72.10],[-546.15,70.38],[-545.54,67.90]];
+    surface(approach,p=>ground(p)+.027,0xb8ad9d,true);
+    const edge=[[-546.2,70.51],[-543.4,71.68],[-541.87,73.08],[-541.58,74.91]];
+    for(let i=0;i<edge.length-1;i++)
+      strip(edge[i],edge[i+1],p=>ground(p)+.018,p=>ground(p)+.23,0x978778);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+
+    // Join the aerial-aligned entrance to the rendered street edge. Supply the
+    // same grade to the terrain mesh and the existing walking/driving sampler.
+    function fittedDriveway(sections, streetLip, initialOffset, tint) {
+      if (!model.roadSurfaceAt) return;
+      const across = 4;
+      const approaches = Array.from({length: across + 1}, (_, column) => {
+        const u = column / across;
+        const last = mix(...sections[sections.length - 1], u);
+        const lip = mix(...streetLip, u);
+        let verge = 0, road = 2.35;
+        if (model.roadSurfaceAt(...last) != null || model.roadSurfaceAt(...mix(last, lip, road)) == null) return null;
+        for (let step = 0; step < 12; step++) {
+          const mid = (verge + road) / 2;
+          if (model.roadSurfaceAt(...mix(last, lip, mid)) == null) verge = mid;
+          else road = mid;
+        }
+        const lipDistance = Math.hypot(lip[0] - last[0], lip[1] - last[1]);
+        const end = mix(last, lip, road + .035 / lipDistance);
+        const asphalt = model.roadSurfaceAt(...end);
+        return asphalt == null ? null : {end, offset: asphalt - ground(end) - .008};
+      });
+      if (approaches.some(approach => !approach)) return;
+
+      const smooth = t => t * t * (3 - 2 * t), height = .027;
+      const rowCounts = sections.map((section, i) => {
+        const next = sections[i + 1] ?? [approaches[0].end, approaches[across].end];
+        return Math.max(2, Math.ceil(Math.max(...section.map((p,j) => Math.hypot(next[j][0]-p[0],next[j][1]-p[1]))) / .7));
+      });
+      const vertices = approaches.map(({end, offset}, column) => {
+        const u = column / across;
+        const stations = [...sections.map(section => mix(...section, u)), end];
+        const line = [point(stations[0], initialOffset(stations[0]))];
+        for (let i = 1; i < stations.length; i++) {
+          const start = stations[i - 1], finish = stations[i];
+          const count = rowCounts[i - 1];
+          const from = i === 1 ? initialOffset(start) : height;
+          const to = i === stations.length - 1 ? offset : height;
+          for (let j = 1; j <= count; j++) {
+            const t = j / count;
+            line.push(point(mix(start, finish, t), from + (to - from) * smooth(t)));
+          }
+        }
+        return line;
+      });
+      const positions = [];
+      for (let i = 0; i < across; i++) {
+        const a = vertices[i], b = vertices[i + 1];
+        for (let j = 0; j < a.length - 1; j++) {
+          positions.push(...a[j], ...a[j + 1], ...b[j], ...b[j], ...a[j + 1], ...b[j + 1]);
+        }
+      }
+      model.addParts([{positions:new Float32Array(positions),color:new THREE.Color(tint).toArray(),
+        matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+        roughness:.91,doubleSide:true,onGround:true,wetAsphalt:true}]);
+    }
+    fittedDriveway([ [approach[4], approach[3]], [[-541.23,78.87],[-537.21,79.43]] ],
+      [[-541.75,83.37],[-537.74,83.98]], () => .027, 0xb8ad9d);
   }
 
   function invDalmontBayCourt11(T, model, THREE) {
