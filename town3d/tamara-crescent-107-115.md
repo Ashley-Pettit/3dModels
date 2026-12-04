@@ -16,3 +16,5 @@ Vicmap Address, Property and Parcel, © State of Victoria, CC BY 4.0. [Vicmap Pr
 Visual references only. [October 2025 No. 111 frontage](https://www.google.com/maps/@?api=1&map_action=pano&pano=K4iGX-U0zf6jPJ_wEtKveQ&heading=85&pitch=1) · [October 2025 No. 113 frontage](https://www.google.com/maps/@?api=1&map_action=pano&pano=48Gp9FwVj3osrDhOllj39Q&heading=86&pitch=1) · [No. 107 property gallery](https://www.realestate.com.au/property/107-tamara-cres-inverloch-vic-3996/) · [Vicmap aerial viewer](https://iws.maps.vic.gov.au/viewer/index.html), tile capture date unconfirmed.
 
 [October 2025 No. 107 gable and approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=Rb3sDrkfPEckE16BE8JCOw&heading=96&pitch=1) shows the dark timber frontage, pale fence and gravel approach.
+
+Retire only stock trunks rooted inside the fitted walls or private access surface. A planted tree at 113–115 remains near the verge with clear ground beneath it.
