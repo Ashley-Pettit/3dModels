@@ -12021,6 +12021,137 @@ const handle = async (m, post) => {
       matrix, roughness: .86, doubleSide: true }]);
   }
 
+  // Adjoining street-facing brick houses at 5 and 7 Stewart Avenue.
+  function invStewartAvenue5To7(T, model, THREE) {
+    const { five, seven } = {"five":[[-170.438,-1057.16],[-157.616,-1056.627],[-158.102,-1045.017],[-170.925,-1045.549]],"seven":[[-196.618,-1058.033],[-180.115,-1055.77],[-180.636,-1052.005],[-172.843,-1050.936],[-173.995,-1042.603],[-198.29,-1045.934]]};
+    const origin = [-170,-1050], positions = [], colors = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const ground = p => model.groundAt(...p);
+    const vertex = ([x,z],y) => [x-origin[0],y,z-origin[1]];
+    const paint = (vertices,tint) => {
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b} = palette.get(tint);
+      for (let i=1;i+1<vertices.length;i++) {
+        positions.push(...vertices[0],...vertices[i],...vertices[i+1]);
+        colors.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const shell = (outline, level, height, brick) => {
+      for (let i=0;i<outline.length;i++) {
+        const a=outline[i], b=outline[(i+1)%outline.length];
+        paint([vertex(a,ground(a)-.12),vertex(b,ground(b)-.12),
+          vertex(b,level+height),vertex(a,level+height)],brick);
+      }
+      grid.polygon(outline);
+    };
+    const roof = (ring,eave,rise) => {
+      const [nw,ne,se,sw]=ring.map(p=>vertex(p,eave));
+      const rw=vertex(mix(ring[0],ring[3],.5),eave+rise);
+      const re=vertex(mix(ring[1],ring[2],.5),eave+rise);
+      paint([nw,ne,re,rw],0xb7bab5);
+      paint([sw,rw,re,se],0xa9aca8);
+      paint([nw,rw,sw],0x9b9085);
+      paint([ne,se,re],0x9b9085);
+    };
+    const front = (a,b,level,span,style) => {
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const at = (u,out) => {
+        const point=mix(a,b,u);
+        return [point[0]+(b[1]-a[1])*out/length,point[1]-(b[0]-a[0])*out/length];
+      };
+      const panel = (left,right,bottom,top,offset,tint) => {
+        const p=at(left,offset),q=at(right,offset);
+        paint([vertex(p,level+bottom),vertex(q,level+bottom),
+          vertex(q,level+top),vertex(p,level+top)],tint);
+      };
+      const brick = style === 'five' ? 0x8f563e : 0xa55a42;
+      const trim = style === 'five' ? 0xe5e0d3 : 0xb4b1a3;
+      // Sparse course lines read as brick at curb distance without a texture.
+      for (let y=.14;y<span-.10;y+=.105) {
+        panel(.007,.993,y,y+.012,.007,style==='five'?0xb1856a:0xbd8469);
+      }
+      const window = (l,r,bottom,top,bars) => {
+        panel(l-.009,r+.009,bottom-.042,top+.042,.027,trim);
+        panel(l,r,bottom,top,.040,0x4d5b5d);
+        panel(l,r,bottom,(bottom+top)*.5,.044,0x60686b);
+        for (let i=1;i<=bars;i++) {
+          const u=l+(r-l)*i/(bars+1);
+          panel(u-.0024,u+.0024,bottom,top,.049,trim);
+        }
+        panel(l,r,(bottom+top)*.5-.015,(bottom+top)*.5+.015,.051,trim);
+        panel(l-.012,r+.012,bottom-.066,bottom-.025,.057,0xc4b8a6);
+      };
+      if (style==='garage') {
+        for (const [l,r] of [[.08,.45],[.55,.92]]) {
+          panel(l-.015,r+.015,0,2.07,.029,0x504b40);
+          panel(l,r,.035,2,.041,0x9c9889);
+          for (let y=.13;y<1.96;y+=.136) panel(l,r,y,y+.012,.054,0x6e6c62);
+        }
+        panel(0,1,span-.16,span+.08,.08,trim);
+        return;
+      }
+      const bays = style==='five' ? [[.08,.29],[.45,.66],[.74,.91]] : [[.15,.30],[.39,.48],[.72,.88]];
+      for (const [l,r] of bays) window(l,r,.37,2.14,style==='five'?3:1);
+      if (style==='five') {
+        panel(.335,.425,.05,2.19,.027,0xc8c5a7);
+        panel(.351,.412,.18,2.04,.042,0x838978);
+      } else {
+        panel(.515,.645,.04,2.18,.028,trim);
+        panel(.529,.628,.06,2.12,.042,0x393e3c);
+      }
+      const depth=style==='five'?1.70:1.25;
+      const eave=level+span-.13;
+      const deck=[at(.01,0),at(.99,0),at(.99,depth),at(.01,depth)];
+      const frontLip=[at(.995,depth),at(.005,depth)];
+      paint(deck.map(p=>vertex(p,level+.045)),style==='five'?0x7f4c3e:0x978475);
+      paint([deck[2],deck[3]].map(p=>vertex(p,level+.045)).concat(
+        [deck[3],deck[2]].map(p=>vertex(p,ground(p)-.03))),brick);
+      paint([vertex(deck[0],eave+.17),vertex(deck[1],eave+.17),
+        vertex(deck[2],eave),vertex(deck[3],eave)],0xb4b7b2);
+      paint([vertex(frontLip[0],eave+.035),vertex(frontLip[1],eave+.035),
+        vertex(frontLip[1],eave-.13),vertex(frontLip[0],eave-.13)],trim);
+      for (const u of [.035,.31,.68,.965]) {
+        const half=.043/length, p=at(u-half,depth),q=at(u+half,depth);
+        const ip=at(u-half,depth-.09),iq=at(u+half,depth-.09);
+        paint([vertex(p,level+.04),vertex(q,level+.04),vertex(q,eave),vertex(p,eave)],trim);
+        paint([vertex(q,level+.04),vertex(iq,level+.04),vertex(iq,eave),vertex(q,eave)],0xb9b6a9);
+        paint([vertex(ip,level+.04),vertex(p,level+.04),vertex(p,eave),vertex(ip,eave)],trim);
+      }
+      panel(0,1,span-.11,span+.055,.06,trim);
+    };
+    const surface = (points,tint) => {
+      const vertices=points.map(p=>vertex(p,ground(p)+.035));
+      const indices=THREE.ShapeUtils.triangulateShape(points.map(p=>new THREE.Vector2(...p)),[]);
+      for (const triangle of indices) paint(triangle.map(i=>vertices[i]),tint);
+    };
+    const fiveFloor=Math.max(...five.map(ground))+.08;
+    const fiveCentre=mix(five[0],five[2],.5);
+    const fiveWalls=five.map(p=>mix(p,fiveCentre,.053));
+    shell(fiveWalls,fiveFloor,2.63,0x8f563e);
+    roof(five,fiveFloor+2.63,1.05);
+    front(fiveWalls[0],fiveWalls[1],fiveFloor,2.63,'five');
+    const [nw,notch,garageNW,garageNE,se,sw]=seven;
+    const along=mix(sw,se,Math.hypot(notch[0]-nw[0],notch[1]-nw[1])/Math.hypot(se[0]-sw[0],se[1]-sw[1]));
+    const home=[nw,notch,along,sw], garage=[garageNW,garageNE,se,along];
+    const sevenFloor=Math.max(...seven.map(ground))+.05;
+    shell(seven,sevenFloor,2.69,0xa55a42);
+    roof(home,sevenFloor+2.69,1.04);
+    roof(garage,sevenFloor+2.69,.60);
+    front(nw,notch,sevenFloor,2.69,'seven');
+    front(garageNW,garageNE,sevenFloor,2.69,'garage');
+
+    // Both private approaches terminate at the parcel frontage.
+    surface([[-155.424,-1061.907],[-153.682,-1061.574],[-154.64,-1056.801],[-158.123,-1056.801],[-163.608,-1058.022],[-162.563,-1059.576],[-156.381,-1059.798]],0xa9a397);
+    surface([[-173.97,-1063.794],[-170.748,-1063.35],[-172.228,-1050.362],[-179.717,-1051.362],[-178.498,-1054.692],[-175.537,-1057.911]],0xb0a99b);
+    surface([[-192.255,-1064.905],[-176.756,-1062.795],[-178.933,-1056.912],[-193.648,-1059.021]],0xafad98);
+    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.92,doubleSide:true}]);
+  }
+
+
+
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
   function invFloridaAvenue67(T, model, THREE) {
     const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
@@ -15764,6 +15895,10 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.62756379040, lon: 145.72807056320, r: 0.16 }); // 5 Stewart Avenue, packed slot 4910.
+      if (inv) clearLatLon.push({ lat: -38.62753676070, lon: 145.72792413175, r: 0.16 }); // 5–7 Stewart Avenue, seeded trunk 31855 inside a mapped roof.
+      if (inv) clearLatLon.push({ lat: -38.62751649198, lon: 145.72813085722, r: 0.16 }); // 5–7 Stewart Avenue, seeded trunk 31856 inside a mapped roof.
+      if (inv) clearLatLon.push({ lat: -38.62757955021, lon: 145.72778344359, r: 0.16 }); // 5–7 Stewart Avenue, seeded trunk 31961 inside a mapped roof.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -16151,6 +16286,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle111(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invLighthousePlace4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invStewartAvenue5To7(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
