@@ -12,3 +12,5 @@ Vicmap Address, Property and Parcel, © State of Victoria, CC BY 4.0. [Vicmap Pr
 Visual references only. [October 2025 Tamara/Cedar approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=T0kKl5_a6s85ECltCPfROg&heading=82&pitch=1) · [Vicmap aerial viewer](https://iws.maps.vic.gov.au/viewer/index.html), tile capture date unconfirmed.
 
 [October 2025 No. 119 approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=iKSY9ziJxuHdWhzsaSOxrQ&heading=85&pitch=1) shows the dark green street-edge fence and planted screen. The vegetation obscures most of its house frontage.
+
+Retire the stock trunk rooted inside No. 117's measured roof. Retain adjacent planted verge and the mature screen between the houses.

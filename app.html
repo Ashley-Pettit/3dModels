@@ -15570,6 +15570,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63879715968, lon: 145.70936764976, r: .16 }); // Packed houses row 652.
     if (inv) clearLatLon.push({ lat: -38.63861699329, lon: 145.70923557516, r: .16 }); // Packed houses row 655.
     if (inv) clearLatLon.push({ lat: -38.63867104321, lon: 145.70941071757, r: .16 }); // Packed houses row 656.
+    if (inv) clearLatLon.push({ lat: -38.63861474121, lon: 145.70933319552, r: .16 }); // Packed trees row 40340.
     if (inv) clearLatLon.push({ lat: -38.63224811, lon: 145.71324662, r: .16 }); // 8 Honeyeater Circuit: owned duplicate stock 1909.
     if (inv) clearLatLon.push({ lat: -38.62826869, lon: 145.74223413, r: 0.16 }); // 4 Stanley Court: packed shell 2881 under the dated main roof.
     if (inv) clearLatLon.push({ lat: -38.640301549, lon: 145.706651507, r: 0.16 }); // 21 Regatta Place: retire only procedural house 2232.
@@ -40412,7 +40413,8 @@ const handle = async (m, post) => {
       const low=ground([x,z]), high=low+height;
       for(let turn=0;turn<2;turn++){
         const v=(side,y,offset)=>vertex(turn?[x+offset,z+side]:[x+side,z+offset],low+y);
-        quad(v(-.12,0,0),v(.12,0,0),v(.072,height*.78,.31),v(-.052,height*.78,.31),turn?0x877d62:0x716a55);
+        quad(v(-.12,0,0),v(.12,0,0),v(.072,height*.88,.21),v(-.052,height*.88,.21),turn?0x877d62:0x716a55);
+        quad(v(-.06,height*.58,0),v(.035,height*.59,0),v(radius*.43,height*.89,.18),v(radius*.36,height*.89,.18),0x756d57);
       }
       for(const [dx,dz,scale] of [[-.48,.15,.79],[.53,.26,.73],[.1,-.54,.7]]){
         bareCrown(x+dx*radius,z+dz*radius,high+dx*.45,radius*scale,
