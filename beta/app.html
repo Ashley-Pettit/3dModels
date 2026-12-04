@@ -14835,6 +14835,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.63018521, lon: 145.71225606, r: 0.16 }); // Superseded overlapping house 2139.
     if (inv) clearLatLon.push({ lat: -38.63017620, lon: 145.71207805, r: 0.16 }); // Superseded overlapping house 2140.
     if (inv) clearLatLon.push({ lat: -38.63027304, lon: 145.71239388, r: 0.16 }); // Seeded trunk in No. 35’s paved approach 34115.
+    if (inv) clearLatLon.push({ lat: -38.62946454100, lon: 145.73073789508, r: 0.16 }); // 44 Williams Street house only.
     if (inv) clearLatLon.push({ lat: -38.63713738, lon: 145.71761944, r: 0.16 }); // 10 Toorak Road: old shell 4043.
     if (inv) clearLatLon.push({ lat: -38.631784183, lon: 145.707228615, r: 0.16 }); // 1 Oceanic Drive: replace procedural shell 1680.
     if (inv) clearLatLon.push({ lat: -38.63701576, lon: 145.71761370, r: 0.16 }); // 10 Toorak Road: old shell 4044.
@@ -15780,6 +15781,7 @@ const handle = async (m, post) => {
           if (m.addParts) invLohrAvenue48(T, m, BS.B.THREE);
           if (m.addParts) invSurfParade148(T, m, BS.B.THREE);
           if (m.addParts) invMcGregorCourt5(T, m, BS.B.THREE);
+          if (m.addParts) invWilliamsStreet44(T, m, BS.B.THREE);
           if (m.addParts) invWilliamsStreet43(T, m, BS.B.THREE);
           if (m.addParts) invWesternStreet6(T, m, BS.B.THREE);
           if (m.addParts) invDianePlace15(T, m, BS.B.THREE);
@@ -45624,6 +45626,101 @@ const handle = async (m, post) => {
     for (const side of [1, -1]) for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, b = (i + 1) / 24 * Math.PI * 2, r = 0.62, z = side * 1.53;
       dot.push(0, 0.1, z, r * Math.cos(a), 0.1 + r * Math.sin(a), z, r * Math.cos(b), 0.1 + r * Math.sin(b), z); }
     return gpsPinMade = { ring: new Float32Array(ring), beam: new Float32Array(beam), pin: new Float32Array(pin), pinN: new Float32Array(pinN), dot: new Float32Array(dot) }; }
+  // 44 Williams Street at Kenneth Street.
+  function invWilliamsStreet44(T, model, THREE) {
+    const origin = [64,-837], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    // The licensed outline covers the eaves. The brick walls sit inside it.
+    const roof = [[55.15,-833.22],[72.52,-831.12],[73.59,-839.83],[56.21,-841.93]];
+    const local = (u,v) => mix(mix(roof[3],roof[2],u),mix(roof[0],roof[1],u),v);
+    const walls = [[.03,.08],[.97,.08],[.97,.80],[.03,.80]].map(p=>local(...p));
+    const floor = Math.max(...walls.map(ground))+.06;
+    const eave = floor+2.84;
+    const ridge = [local(.20,.44),local(.79,.44)];
+    const ridgeHeight = eave+1.32;
+    const brick = 0xb58a57, mortar = 0xa1794f, frame = 0x534c3c;
+    const glass = 0x4a5450, fascia = 0xd4c6ad;
+    const quad = (a,b,lo,hi,tint) => paint([point(a,lo),point(b,lo),point(b,hi),point(a,hi)],tint);
+    for (let i=0;i<4;i++) {
+      const j=(i+1)%4, a=walls[i], b=walls[j], p=roof[i], q=roof[j];
+      paint([point(a,ground(a)-.08),point(b,ground(b)-.08),point(b,eave),point(a,eave)],brick);
+      quad(p,q,eave-.13,eave,fascia);
+      const r=i<2?1:0, s=i===1?1:0, useBoth=i%2===0;
+      const top=useBoth?[ridge[r],ridge[1-r]]:[ridge[s]];
+      paint([point(p,eave),point(q,eave),...top.map(v=>point(v,ridgeHeight))],
+        [0x86675b,0x806258,0x98776a,0x8f6f64][i]);
+    }
+    grid.polygon(walls);
+    // North veranda. Keep the apron and the spaces between thin posts traversable.
+    const porch = [[.32,-.008],[.965,-.008],[.965,.085],[.32,.085]].map(p=>local(...p));
+    surface(porch,()=>floor+.015,0x9d8e79);
+    for(const u of [.34,.62,.935]){
+      const post=[[u-.003,.025],[u+.003,.025],[u+.003,.038],[u-.003,.038]].map(p=>local(...p));
+      for(let i=0;i<4;i++) quad(post[i],post[(i+1)%4],floor+.015,eave-.10,frame);
+    }
+    const panel=(start,end,from,to,bot,top,offset,tint)=>{
+      const a=local(...start),b=local(...end);
+      const len=Math.hypot(b[0]-a[0],b[1]-a[1]), nx=(b[1]-a[1])/len, nz=-(b[0]-a[0])/len;
+      const edge=t=>{const [x,z]=mix(a,b,t); return [x+nx*offset,z+nz*offset];};
+      quad(edge(from),edge(to),floor+bot,floor+top,tint);
+    };
+    const front=[[.03,.08],[.97,.08]], west=[[.03,.80],[.03,.08]];
+    for(const [s,t] of [front,west]){
+      for(let y=.19;y<2.71;y+=.157) panel(s,t,0,1,y,y+.011,.009,mortar);
+    }
+    for(const [side,l,r,low,high] of [
+      [front,.10,.31,.71,2.10],[front,.41,.53,.66,2.07],
+      [front,.65,.91,.58,2.14],[west,.14,.48,.81,2.04]
+    ]){
+      panel(...side,l-.012,r+.012,low-.05,high+.05,.023,frame);
+      panel(...side,l,r,low,high,.029,glass);
+      const middle=(l+r)/2;
+      panel(...side,middle-.007,middle+.007,low,high,.035,frame);
+      panel(...side,l-.017,r+.017,low-.037,low+.018,.038,fascia);
+    }
+    panel(...front,.55,.625,.0,2.13,.029,frame);
+    panel(...front,.562,.613,.22,2.01,.035,glass);
+    const flue=[[.13,.64],[.21,.64],[.21,.74],[.13,.74]].map(p=>local(...p));
+    for(let i=0;i<4;i++) quad(flue[i],flue[(i+1)%4],eave,ridgeHeight+.81,brick);
+    surface(flue,()=>ridgeHeight+.81,frame);
+    const path=[[.56,-.066],[.64,-.066],[.64,.021],[.56,.021]].map(p=>local(...p));
+    surface(path,p=>ground(p)+.027,0xb7ab96,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
+  }
+
   // Unit 1 at 75 Wonthaggi Road. The pale gable shelters an open timber veranda.
   function invWonthaggiRoad75Unit1(T, model, THREE) {
     const {origin:[ox,oz],ux,uz,length,width} = {"origin":[-577.775,-1111.195],"ux":0.717496306,"uz":0.696562309,"length":10.516,"width":8.011};
