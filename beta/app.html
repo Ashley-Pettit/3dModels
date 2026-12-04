@@ -11867,6 +11867,59 @@ const handle = async (m, post) => {
       matrix, roughness: .86, doubleSide: true }]);
   }
 
+
+  // 1 and 3 Katrina Street: adjoining source-fitted residential roof envelopes.
+  function invKatrinaStreet1To3(T, model, THREE) {
+    const { south, north, westernEave } = {"south":[[-27.566,-1092.127],[-25.841,-1101.714],[-36.024,-1103.531],[-35.478,-1106.565],[-40.909,-1107.535],[-43.179,-1094.914]],"north":[[-24.779,-1118.085],[-40.65,-1118.489],[-40.897,-1108.833],[-25.027,-1108.429]],"westernEave":[-41.756,-1102.827]};
+    const origin = [-34, -1100], positions = [], colors = [];
+    const collision = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const vertex = (p,y) => [p[0]-origin[0],y,p[1]-origin[1]];
+    const surface = (vertices, tint) => {
+      const {r,g,b} = new THREE.Color(tint);
+      for (let i=1;i+1<vertices.length;i++) {
+        positions.push(...vertices[0],...vertices[i],...vertices[i+1]);
+        colors.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const envelope = (outline, height, wallTint) => {
+      const grades = outline.map(p=>model.groundAt(...p));
+      const eave = Math.max(...grades)+height;
+      for (let i=0;i<outline.length;i++) {
+        const j=(i+1)%outline.length, a=outline[i], b=outline[j];
+        surface([vertex(a,grades[i]-.10),vertex(b,grades[j]-.10),
+          vertex(b,eave),vertex(a,eave)],wallTint);
+      }
+      collision.polygon(outline);
+      return eave;
+    };
+    const southEave = envelope(south,2.8,0xb8b2a7);
+    const [se,ne,notch,wingNE,wingNW,sw] = south;
+    const west = mix(westernEave,sw,.5), east = mix(ne,se,.5);
+    const ridgeW = vertex(mix(west,east,.28),southEave+1.55);
+    const ridgeE = vertex(mix(east,west,.28),southEave+1.55);
+    const atSouthEave = p => vertex(p,southEave);
+    surface([atSouthEave(westernEave),atSouthEave(ne),ridgeE,ridgeW],0xa4aaa8);
+    surface([atSouthEave(se),atSouthEave(sw),ridgeW,ridgeE],0x939c9f);
+    surface([atSouthEave(ne),atSouthEave(se),ridgeE],0xa2a9a9);
+    surface([atSouthEave(sw),atSouthEave(westernEave),ridgeW],0x9ca4a6);
+    surface([notch,wingNE,wingNW,westernEave].map(atSouthEave),0xa6aaa5);
+
+    const northEave = envelope(north,2.85,0xbab7ab);
+    const [gne,gnw,gsw,gse] = north.map(p=>vertex(p,northEave));
+    const ridgeLeft = vertex(mix(north[1],north[2],.5),northEave+1.17);
+    const ridgeRight = vertex(mix(north[0],north[3],.5),northEave+1.17);
+    surface([gne,gnw,ridgeLeft,ridgeRight],0xb0b3ae);
+    surface([gsw,gse,ridgeRight,ridgeLeft],0x9fa7ab);
+    surface([gnw,gsw,ridgeLeft],0xbab7ab);
+    surface([gse,gne,ridgeRight],0xbab7ab);
+    model.addParts([{
+      positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.92, doubleSide:true
+    }]);
+  }
+
   // 67 Florida Avenue. Only the aerially confirmed enclosed gable is solid.
   function invFloridaAvenue67(T, model, THREE) {
     const walls = [[-1752.09,10.90],[-1740.73,15.28],[-1742.96,20.67],[-1754.11,17.09]];
@@ -15609,6 +15662,8 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
+      if (inv) clearLatLon.push({ lat: -38.62709310098, lon: 145.72960664737, r: 0.16 }); // Katrina Street houses slot 3502.
+      if (inv) clearLatLon.push({ lat: -38.62696923659, lon: 145.72962387449, r: 0.16 }); // Katrina Street houses slot 6090.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -15994,6 +16049,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle111(T, m, BS.B.THREE);
         if (inv && m.addParts) invMcGregorCourt6(T, m, BS.B.THREE);
         if (inv && m.addParts) invLighthousePlace4(T, m, BS.B.THREE);
+        if (inv && m.addParts) invKatrinaStreet1To3(T, m, BS.B.THREE);
         if (inv && m.addParts) invFloridaAvenue67(T, m, BS.B.THREE);
         if (inv && m.addParts) invWirildaCrescent21(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad18(T, m, BS.B.THREE);
