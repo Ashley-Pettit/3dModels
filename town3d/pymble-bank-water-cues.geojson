@@ -1,0 +1,211 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.73532164096832,
+            -38.63428368689776
+          ],
+          [
+            145.73542892932892,
+            -38.63429206769565
+          ],
+          [
+            145.73554158210754,
+            -38.63430463889064
+          ],
+          [
+            145.7356756925583,
+            -38.63431301968608
+          ],
+          [
+            145.73581516742706,
+            -38.63431301968608
+          ],
+          [
+            145.7359492778778,
+            -38.63431721008343
+          ],
+          [
+            145.73605120182037,
+            -38.634308829288486
+          ],
+          [
+            145.73611557483673,
+            -38.63430044849255
+          ]
+        ]
+      },
+      "properties": {
+        "role": "approximate_bank_top_back_of_beach",
+        "source": "Esri/Vantor World Imagery, 2025-02-23, native level18 mosaic; source georeferencing preserved",
+        "native_pixels": [
+          [
+            313,
+            315
+          ],
+          [
+            333,
+            317
+          ],
+          [
+            354,
+            320
+          ],
+          [
+            379,
+            322
+          ],
+          [
+            405,
+            322
+          ],
+          [
+            430,
+            323
+          ],
+          [
+            449,
+            321
+          ],
+          [
+            461,
+            319
+          ]
+        ],
+        "absolute_accuracy_m": 5,
+        "estimated_relative_pick_allowance_m": 1.5,
+        "limits": "Top/back cue follows landward edge of visible bag band. Wet cue is one dated water/wet-sediment tone boundary; not a tidal datum, legal shore boundary, engineered toe, or new water/collision mask. End vegetation obscures exact joins."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.73532164096832,
+            -38.63432140048055
+          ],
+          [
+            145.73542892932892,
+            -38.634342352462404
+          ],
+          [
+            145.73554158210754,
+            -38.63435911404349
+          ],
+          [
+            145.7356756925583,
+            -38.63437168522673
+          ],
+          [
+            145.73581516742706,
+            -38.63437168522673
+          ],
+          [
+            145.7359492778778,
+            -38.634375875620655
+          ],
+          [
+            145.73605120182037,
+            -38.63437168522673
+          ],
+          [
+            145.73611557483673,
+            -38.634363304438146
+          ]
+        ]
+      },
+      "properties": {
+        "role": "instantaneous_wet_edge_tone_cue",
+        "source": "Esri/Vantor World Imagery, 2025-02-23, native level18 mosaic; source georeferencing preserved",
+        "native_pixels": [
+          [
+            313,
+            324
+          ],
+          [
+            333,
+            329
+          ],
+          [
+            354,
+            333
+          ],
+          [
+            379,
+            336
+          ],
+          [
+            405,
+            336
+          ],
+          [
+            430,
+            337
+          ],
+          [
+            449,
+            336
+          ],
+          [
+            461,
+            334
+          ]
+        ],
+        "absolute_accuracy_m": 5,
+        "estimated_relative_pick_allowance_m": 1.5,
+        "limits": "Top/back cue follows landward edge of visible bag band. Wet cue is one dated water/wet-sediment tone boundary; not a tidal datum, legal shore boundary, engineered toe, or new water/collision mask. End vegetation obscures exact joins."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.73532164096832,
+            -38.63429206769565
+          ],
+          [
+            145.73542892932892,
+            -38.63430463889064
+          ],
+          [
+            145.73554158210754,
+            -38.63432140048055
+          ],
+          [
+            145.7356756925583,
+            -38.634329781274026
+          ],
+          [
+            145.73581516742706,
+            -38.634333971670394
+          ],
+          [
+            145.7359492778778,
+            -38.634333971670394
+          ],
+          [
+            145.73605120182037,
+            -38.6343255908774
+          ],
+          [
+            145.73611557483673,
+            -38.634308829288486
+          ]
+        ]
+      },
+      "properties": {
+        "role": "wall_upper_row_visual_centres",
+        "limits": "Original held #948 visual alignment; approximate, not identical to top bank or waterline"
+      }
+    }
+  ]
+}
