@@ -15333,6 +15333,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634736660, lon: 145.724137036, r: .16 }); // 3 Clerk Crescent: retire slot 385.
     if (inv) clearLatLon.push({ lat: -38.634792962, lon: 145.724226043, r: .16 }); // 3 Clerk Crescent: hide roof-interior seed 38440.
     if (inv) clearLatLon.push({ lat: -38.63110631, lon: 145.71089225, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34800.
+    if (inv) clearLatLon.push({ lat: -38.63738285357, lon: 145.72181424568, r: 0.16 }); // Venus Street house stock 501.
+    if (inv) clearLatLon.push({ lat: -38.63720268718, lon: 145.72186018467, r: 0.16 }); // Venus Street house stock 6013.
     if (inv) clearLatLon.push({ lat: -38.629327164, lon: 145.729959803, r: 0.16 }); // 43 Williams Street: replace generated house 3208.
     if (inv) clearLatLon.push({ lat: -38.63104775, lon: 145.71098987, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34801.
     if (inv) clearLatLon.push({ lat: -38.643868843, lon: 145.698078142, r: 0.16 }); // 41 Paperbark Place: seeded trunk 41986 inside the enclosed walls.
@@ -16842,6 +16844,7 @@ const handle = async (m, post) => {
           fl.onclick = e => { const bn = e.target.closest("[data-town-flood]"); if (!bn) return; openFloods(false); pick(bn.dataset.townFlood); fb.focus({ preventScroll: true }); };
         }
 
+        if (inv && m.addParts) invVenusStreet27(T, m, BS.B.THREE);
         if (inv && m.addParts) invCoutaCourt11And13(T, m, BS.B.THREE);
         // Inverloch: start on foot at the clock, as Explore always has (R comes back here); with no clock, from the air.
         // Moorooka: on foot at the first of its places, the shops on Beaudesert Road.
@@ -41726,6 +41729,96 @@ const handle = async (m, post) => {
       { positions:new Float32Array(slab.flat(2)), color:[.44,.425,.39], roughness:.96,
         onGround:true, doubleSide:true, matrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] }
     ]);
+  }
+
+  // 27 Venus Street.
+  function invVenusStreet27(T, model, THREE) {
+    const origin = [-709,33], position = [], colour = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const point=([x,z],y)=>[x-origin[0],y,z-origin[1]];
+    const ground=p=>model.groundAt(...p);
+    const paint=(points,tint)=>{
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b}=palette.get(tint);
+      for (let i=1;i+1<points.length;i++) {
+        position.push(...points[0],...points[i],...points[i+1]);
+        colour.push(r,g,b,r,g,b,r,g,b);
+      }
+    };
+    const surface=(ring,height,tint,conform=false)=>{
+      const triangles=THREE.ShapeUtils.triangulateShape(ring.map(p=>new THREE.Vector2(...p)),[]);
+      function drape(a,b,c,depth) {
+        const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+        if (depth===0 || Math.max(distance(a,b),distance(b,c),distance(c,a))<=1.8) {
+          paint([a,b,c].map(p=>point(p,height(p))),tint);
+          return;
+        }
+        const ab=mix(a,b,.5),bc=mix(b,c,.5),ca=mix(c,a,.5);
+        drape(a,ab,ca,depth-1);
+        drape(ab,b,bc,depth-1);
+        drape(ca,bc,c,depth-1);
+        drape(ab,bc,ca,depth-1);
+      }
+      for (const tri of triangles) {
+        const corners=tri.map(i=>ring[i]);
+        if (conform) drape(...corners,4);
+        else paint(corners.map(p=>point(p,height(p))),tint);
+      }
+    };
+    const house=[[-711.9,13.0],[-704.0,14.03],[-704.60,22.2],[-697.19,23.18],
+      [-698.38,34.21],[-703.99,33.91],[-704.28,35.45],[-714.86,34.00],[-713.84,29.80]];
+    const garage=[[-716.78,30.82],[-707.45,32.02],[-709.84,48.02],[-718.71,46.86]];
+    const floor=Math.max(ground([-712.7,34]),ground([-699.3,34]))+.14;
+    const white=0xdedbd1, frame=0x718080, glass=0x4d5d64, wood=0x976847;
+    const level=h=>()=>h;
+    const band=(a,b,lo,hi,tint)=>paint([point(a,lo(a)),point(b,lo(b)),point(b,hi(b)),point(a,hi(a))],tint);
+    function rim(ring,lo,hi,tint){
+      for(let i=0;i<ring.length;i++) band(ring[i],ring[(i+1)%ring.length],lo,hi,tint);
+    }
+    const mainFloor=floor+.035, upper=floor+2.92, height=floor+5.92;
+    rim(house,p=>ground(p)-.13,level(height-.13),white);
+    rim(house,level(height-.15),level(height),0xd2d2c8);
+    surface(house,level(height),0xacb1af);
+    grid.polygon(house);
+    const low=Math.max(...garage.map(ground))+2.84;
+    rim(garage,p=>ground(p)-.10,level(low),white);
+    surface(garage,level(low),0xb9bdb7);
+    grid.polygon(garage);
+    const edge=[[-714.40,34.12],[-698.43,34.37]];
+    const panel=(l,r,lo,hi,offset,tint)=>{
+      const at=t=>{const [x,z]=mix(edge[0],edge[1],t);return [x,z+offset];};
+      band(at(l),at(r),level(lo),level(hi),tint);
+    };
+    const balcony=[[-714.26,34.06],[-698.55,34.17],[-698.88,36.28],[-714.58,35.18]];
+    surface(balcony,level(upper),0xb6b2a6);
+    surface(balcony,level(upper-.21),wood);
+    rim(balcony,level(upper-.21),level(upper),white);
+    const brow=[[-714.26,33.96],[-698.47,34.02],[-698.72,36.08],[-714.55,34.98]];
+    surface(brow,level(height-.29),wood);
+    rim(brow,level(height-.30),level(height),white);
+    for(const [l,r] of [[.05,.16],[.22,.47],[.53,.70],[.75,.95]]) {
+      panel(l-.006,r+.006,upper+.035,height-.42,.39,frame);
+      panel(l,r,upper+.11,height-.48,.41,glass);
+      panel(l-.005,r+.005,mainFloor+.17,upper-.36,.40,frame);
+      panel(l+.012,r-.012,mainFloor+.23,upper-.43,.425,0x526462);
+    }
+    for(let u=.05;u<.94;u+=.05)
+      panel(u,u+.014,upper+.14,height-.40,.445,0x92684d);
+    band(balcony[3],balcony[2],level(upper+.13),level(upper+.81),0x858f8a);
+    band(balcony[3],balcony[2],level(upper+.81),level(upper+.86),white);
+    const p=mix(garage[3],garage[2],.12),q=mix(garage[3],garage[2],.89);
+    const frontDoor=(lo,hi,offset,tint)=>{
+      const a=[p[0],p[1]+offset],b=[q[0],q[1]+offset];
+      band(a,b,level(low-2.58+lo),level(low-2.58+hi),tint);
+    };
+    frontDoor(.04,2.16,.025,0xbec2b9);
+    for(let h=.17;h<2.11;h+=.284) frontDoor(h,h+.017,.038,0x999f98);
+    const pave=[[-708.55,46.05],[-703.28,46.68],[-704.20,55.95],[-707.52,55.51]];
+    surface(pave,p=>ground(p)+.023,0xaea99b,true);
+    model.addParts([{positions:new Float32Array(position),colors:new Float32Array(colour),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.91,doubleSide:true}]);
   }
 
   function invDalmontBayCourt7(T, model, THREE) {
