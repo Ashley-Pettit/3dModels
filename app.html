@@ -1344,6 +1344,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
    out while you are in it (in the car, Up and Down are away: your eyes are the car's). */
 .bs-fly-x.bs-car { top: auto; left: 50%; right: auto; bottom: calc(166px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #fff; color: #1b1830; z-index: 2; }
 .bs-fly-x.bs-car[hidden] { display: none; }
+/* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
+.bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
+.bs-fly-x.bs-swap[hidden] { display: none; }
 /* a passenger's (or a possum holding on's) powers: Power up fills as it charges; the trick shows its seconds till it's back */
 .bs-fly-x.bs-pw, .bs-fly-x.bs-tk { top: auto; left: auto; right: 34px; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; color: #1b1830; }
 .bs-fly-x.bs-pw { bottom: calc(254px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #ffd166 var(--charge, 100%), #8d8676 var(--charge, 100%)); }  /* (its charge, as on Boost) */
@@ -2186,14 +2189,19 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 /* Free view on a phone: a Sticks button shows the Move and Look sticks to fly the view (Ash, 6 December 2026: "Add a btn that toggles a joystick on or off for free view camera") */
 .bs-fvjoy { display: none; }
 @media (pointer: coarse) {
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: auto; right: max(16px, env(safe-area-inset-right)); transform: none; bottom: calc(328px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: auto; right: max(16px, env(safe-area-inset-right)); transform: none; bottom: calc(154px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
   .bs-fvjoy svg { width: 22px; height: 22px; } .bs-fvjoy[aria-pressed="true"] { background: rgba(255, 255, 255, 0.35); }
   /* Up and Down on the right in Free view, clear of Chat in the middle (Ash, 6 December 2026: "Move up down btns so not overlap"), with
      Sticks and Drive me there above them */
-  body.bstown:not(.bswalk) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; bottom: calc(196px + env(safe-area-inset-bottom)) !important; }
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { width: auto; height: 44px; padding: 0 14px; display: flex; gap: 6px; align-items: center; font-size: 0.82rem; bottom: calc(394px + env(safe-area-inset-bottom)); border-radius: 999px; }
+  /* (down at the bottom right since 6 December 2026: "Move these btns down to btn of page") */
+  body.bstown:not(.bswalk) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; bottom: calc(22px + env(safe-area-inset-bottom)) !important; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { width: auto; height: 44px; padding: 0 14px; display: flex; gap: 6px; align-items: center; font-size: 0.82rem; bottom: calc(220px + env(safe-area-inset-bottom)); border-radius: 999px; }
+  /* Drive me there reads as a switch: an Off or On badge (Ash, 6 December 2026: "show as enabled or disabled as ui feature") */
+  .bs-fvjoy.bs-fvdrive::after { content: "Off"; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 0.7rem; font-weight: 800; }
   .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; }
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy { display: block; }
+  .bs-fvjoy.bs-fvdrive[aria-pressed="true"]::after { content: "On"; background: #12324d; color: #ffd36b; }
+  /* Camera: just the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera joystick") */
+  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
@@ -2851,7 +2859,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-keys" id="bsKeys" hidden><button type="button" class="bs-keys-x" id="bsKeysX" aria-label="Hide the controls">×</button><p class="bs-keys-now" id="bsKeysNow"></p><p class="bs-keys-h" id="bsKeysH"></p><dl id="bsKeysList"></dl><p class="bs-keys-q">? hides the buttons</p></div>
     <p class="bs-camtip" id="bsCamTip" hidden>Press <kbd>?</kbd> to bring the buttons back</p>
     <button class="bs-fly-x bs-fly-lock" type="button" id="bsFlyLock" hidden>Use this view for the weather</button>
-    <button type="button" class="bs-fvjoy" id="bsFvJoy" aria-pressed="false" aria-label="Sticks to move the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Sticks</span></button>
+    <button type="button" class="bs-fvjoy" id="bsFvJoy" aria-pressed="false" aria-label="Camera stick: turn and tilt the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Camera</span></button>
     <div class="bs-ud" role="group" aria-label="Fly up or down">
       <button type="button" class="bs-udb" data-ud="1" data-key="Space" aria-label="Fly up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>Up</span></button>
       <button type="button" class="bs-udb" data-ud="-1" data-key="C" aria-label="Fly down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Down</span></button>
@@ -5387,14 +5395,18 @@ const handle = async (m, post) => {
     const phone = () => isIOS || matchMedia("(pointer: coarse)").matches;
     const device = (text, done) => { if (!canSpeak) return done(); try { const vs = tts.getVoices().filter(v => /^en/i.test(v.lang)), u = new SpeechSynthesisUtterance(text);
         const v = vs.find(v => /GB|AU/i.test(v.lang) && /emma|serena|kate|karen|catherine|libby|sonia|natasha|female/i.test(v.name)) || vs.find(v => /GB|AU/i.test(v.lang)) || vs[0];
-        if (v) { u.voice = v; u.lang = v.lang; } let over = false; const end = () => { if (!over) { over = true; done(); } }; u.onend = u.onerror = end; tts.speak(u); setTimeout(end, 4000 + text.length * 120); } catch { done(); } };
+        if (v) { u.voice = v; u.lang = v.lang; } let over = false; const end = () => { if (!over) { over = true; done(); } }; u.onend = u.onerror = end; if (tts.paused) tts.resume(); tts.speak(u); setTimeout(end, 4000 + text.length * 120); } catch { done(); } };
     const next = () => { if (busy || !q.length) return; busy = true; const text = q.shift(); let over = false; const done = () => { if (over) return; over = true; busy = false; setTimeout(next, 250); };
       if (!phone() && aiOK && !aiBroken && !emmaBad) { AI.sayAs(text, "bf_emma").then(url => { el.onended = el.onerror = () => { URL.revokeObjectURL(url); done(); }; el.src = url; el.play().catch(done); setTimeout(done, 30000); })
         .catch(() => { emmaBad = true; device(text, done); }); return; }
       device(text, done); };
     // (a phone speaks only after a touch: the first one in the game says nothing, quietly, so later lines can be heard)
-    const prime = () => { if (primed || !canSpeak) return; primed = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; tts.speak(u); } catch {} };
-    document.addEventListener("pointerdown", prime, { once: true, passive: true, capture: true });
+    // (an iPhone only counts a finger lifting, a click or a key as the tap that lets speech start, not a finger going down: Ash, 6 December
+    // 2026, "Text to voice didn't work on iPhone but did work on desktop")
+    const unlockOn = ["touchend", "pointerup", "click", "keydown"];
+    const prime = () => { if (primed || !canSpeak) return; primed = true; unlockOn.forEach(k => document.removeEventListener(k, prime, true));
+      try { if (tts.paused) tts.resume(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0.01; tts.speak(u); } catch {} };
+    unlockOn.forEach(k => document.addEventListener(k, prime, { passive: true, capture: true }));
     return text => { if (q.length >= 3) q.shift(); q.push(String(text).slice(0, 160)); next(); }; })();
   // One audio player for the whole session. It's started inside the tap so phones allow it to keep playing.
   let aud = new Audio();
@@ -16384,7 +16396,9 @@ const handle = async (m, post) => {
           if (c && !(own && Math.hypot(mine.x - c.x, mine.z - c.z) < 1.5)) { const h = c.heading ?? 0, bx = c.x - Math.sin(h) * 7, bz = c.z - Math.cos(h) * 7;
             T.tween = null; setMode(true); F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; T.car.enterCar?.(c); return; }
           toMode(true); if (own) { T.car.driveTo?.(hit.x, hit.z); return; }
-          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300); if (!n || !T.car.enterCar?.(n)) { toast("There's no car near you to drive. Click a car, then Drive me there.", 3200, true); return; } }
+          // (no car within 300 m: the nearest one anywhere, and you're straight in it. Ash, 6 December 2026: "If there is no car near me and I use
+          // this, just teleport me to the nearest car and drive")
+          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300) || T.car.carNear?.(F.pos.x, F.pos.z, 20000); if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive. Tap a car, then Drive me there.", 3200, true); return; } }
           if (!T.car.driveTo?.(hit.x, hit.z)) toast("Couldn't find a way there. Try a spot on a road.", 2600, true); };
         const mapClick = (sx, sy) => { if (T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return driveHide();
           const r = box.getBoundingClientRect(); driveAt = { hit, c }; driveBtn.textContent = c ? "Drive this car" : "Drive me there";
@@ -43987,7 +44001,7 @@ const handle = async (m, post) => {
       if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
-      q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, 3500, true);  // (what someone says: always shown)
+      q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and read out, in Emma's voice, when they're within 40 m of you (Settings: Read out what people near me say)
       const s = q.shown || q.b, me = F.home || F.pos; if (readOut && s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
     let readOut = true; try { readOut = localStorage.getItem("an3d-readout") !== "0"; } catch {}
@@ -44006,6 +44020,9 @@ const handle = async (m, post) => {
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
+    // swapping seats with a passenger (T.car.swapGot): "ask", "ok" or "no", to one player
+    let sendSwap = null; P.swap = (id, msg) => { try { sendSwap?.(msg, id); } catch {} };
+    P.riders = () => [...riders].filter(([, r]) => !r.possum).map(([id]) => ({ id, name: peers.get(id)?.name || exSay("your passenger", "your passenger") })).filter(r => peers.has(r.id));
     // a passenger's (or a possum holding on's) power for the driver: 1, a boost; 2, a jump, or for a plane a spin; spin, with a 360 as well
     // each player's Arlo, while he's out with them (Ash, 3 December 2026: "I want to see multiple arlos where each player can have one and
     // I can see them following them"): where yours is, four times a second while he's following you (nothing when he's home); and where
@@ -44446,6 +44463,7 @@ const handle = async (m, post) => {
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
         const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(raw, id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
+        const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
         const [sr, gr] = room.makeAction("ride"); sendRide = sr; gr((raw, id) => { const q = peers.get(id), on = Array.isArray(raw) ? raw[0] : raw, at = Array.isArray(raw) && raw.slice(1, 4).every(Number.isFinite) ? { along: raw[1], side: raw[2], dh: raw[3] } : null;
           if (on) riders.set(id, { possum: on === 2, at }); else riders.delete(id);
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
@@ -53859,6 +53877,41 @@ const handle = async (m, post) => {
       if (veh === "ride" && ride?.id === id) return true;
       try { T.standAt?.(q.x + Math.cos(q.h || 0) * 3, q.z - Math.sin(q.h || 0) * 3, q.h || 0, -0.1); want = { ride: q, distance: 0 }; C.enter(); } catch (e) { console.warn("Couldn't get in with them", e); } finally { want = null; }
       return veh === "ride"; };
+    // Swap seats: the driver with a passenger hands over the wheel (Ash, 6 December 2026: "If someone is riding with me and I'm the driver show a
+    // btn to swap positions so the other player drives"). The driver asks; the passenger gets out of the ride and says ok; the driver gets out;
+    // the passenger, once the car's left where it stopped on their screen, gets into the driver's seat; then the old driver gets in with them
+    let swap = null;
+    const swapBtn = document.createElement("button"); swapBtn.type = "button"; swapBtn.className = "bs-fly-x bs-swap"; swapBtn.textContent = "Swap seats"; swapBtn.hidden = true;
+    swapBtn.setAttribute("aria-label", "Swap seats: your passenger drives, you ride with them");
+    swapBtn.addEventListener("click", e => { e.stopPropagation(); swapBtn.blur(); if (veh !== "car" || !car || swap) return;
+      if (Math.abs(car.v) > 1.5) { toast("Stop first, then swap seats.", 2000, true); return; }
+      const r = T.peers?.riders?.()[0]; if (!r) return;
+      swap = { role: "driver", id: r.id, name: r.name, t: performance.now(), step: "ask" }; T.peers.swap(r.id, ["ask", Math.round(car.x * 100) / 100, Math.round(car.z * 100) / 100, Math.round(car.h * 1000) / 1000]);
+      toast(`Swapping seats with ${r.name}…`, 2400, true); });
+    $("bsFly")?.append(swapBtn);
+    C.swapGot = (raw, from, name) => { const a = Array.isArray(raw) ? raw : [raw], now = performance.now();
+      if (a[0] === "ask") { if (veh !== "ride" || ride?.id !== from || swap) { T.peers?.swap?.(from, ["no"]); return; }
+        const q = ride.q || {}, num = (v, d) => Number.isFinite(v) ? v : d;
+        swap = { role: "rider", id: from, name, t: now, x: num(a[1], q.x), z: num(a[2], q.z), h: num(a[3], q.h || 0), obj: taken.get(from) };
+        leave(true); T.peers?.swap?.(from, ["ok"]); toast(`${name} is handing you the wheel…`, 2400, true); return; }
+      if (!swap || swap.role !== "driver" || swap.id !== from) return;
+      if (a[0] === "ok" && swap.step === "ask") { swap.step = "out"; swap.t = now; if (veh) leave(true); }
+      else if (a[0] === "no") { swap = null; toast(`Couldn't swap: ${name} isn't riding with you now.`, 2600, true); } };
+    const swapT = setInterval(() => { try {
+      const show = veh === "car" && !!car && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show;
+      if (!swap) return; const age = performance.now() - swap.t;
+      if (swap.role === "rider") {
+        if (veh === "car") { swap = null; return; }
+        if (taken.has(swap.id) && age < 4000) return;  // (wait for them to get out, so the car's left where it stopped)
+        const G = swap.obj && !swap.obj.model && !swap.obj.takenBy ? swap.obj : null;
+        if (!veh) { T.standAt?.(swap.x + Math.cos(swap.h) * 3, swap.z - Math.sin(swap.h) * 3, swap.h, -0.1);
+          const c = G ? { own: G, gold: G.gold, distance: 0 } : C.carNear?.(swap.x, swap.z, 8); if (c) C.enterCar(c); }
+        if (veh === "car") { swap = null; toast("You're driving!", 1800, true); } else if (age > 9000) { swap = null; toast("Couldn't get into the driver's seat. Get in yourself, it's right there.", 3200, true); }
+      } else if (swap.step === "out") {
+        if (veh === "ride") { swap = null; return; }
+        if (!veh && C.rideWith(swap.id)) { toast(`${swap.name} is driving now.`, 2200, true); swap = null; } else if (age > 12000) { swap = null; toast("They didn't take the driver's seat. You're on foot.", 3000, true); }
+      } else if (age > 6000) { swap = null; toast("No answer from them. Try again.", 2400, true); }
+    } catch (e) { console.warn("Town model: swapping seats", e); swap = null; } }, 250);
     // a race (townRace): out of whatever you're in, then into a standard car (one of the model's parked ones, brought to your place on
     // the grid: not the golden car or a bus), with your upgrades as always
     C.out = () => { if (veh) leave(false); };
@@ -54281,7 +54334,7 @@ const handle = async (m, post) => {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { clearInterval(tidyT); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); sesSnBtn.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); sesSnBtn.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); } catch {} };
     // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
     // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
