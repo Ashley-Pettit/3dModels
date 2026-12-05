@@ -1986,6 +1986,13 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-head h2 { margin: 0; font: 750 1rem/1.2 var(--ui); }
 .bs-me-x { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: inherit; font: 600 1.1rem/1 var(--ui); cursor: pointer; }
 .bs-me-sec { display: grid; gap: 8px; }
+/* Settings in folding groups (6 December 2026) */
+.bs-me-grp > summary { box-sizing: border-box; min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font: 750 0.88rem/1.2 var(--ui); cursor: pointer; list-style: none; }
+.bs-me-grp > summary::-webkit-details-marker { display: none; }
+.bs-me-grp > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); opacity: 0.8; }
+.bs-me-grp[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.bs-me-grp > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bs-me-grpin { display: grid; gap: 14px; padding: 12px 2px 4px; }
 .bs-me-graphics label { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
 .bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
 .bs-me .bs-me-go[hidden] { display: none; }
@@ -10200,7 +10207,7 @@ const handle = async (m, post) => {
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
           const needFs = fsOk && !fsEl();
-          const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" ? v : "free"; },  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
+          const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" && townRole() !== "worker" ? v : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
            startIn = v => { if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };
           if (!needName && !needTut && !needFs) { F.waitPlay = false; BS.mapStyle?.(bsSimpleCtl(), true); startIn(startPref()); return; }  // nothing to ask: straight in, in your style and where you like to start
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -16321,6 +16328,7 @@ const handle = async (m, post) => {
             if (ptrs.size === 1) { if (e.pointerType === "mouse" && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
+              if (!T.admin?.tool) F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
@@ -42471,7 +42479,7 @@ const handle = async (m, post) => {
     let count = () => {};
     // the pencil is a construction worker's (Ash, 15 November 2026: "Remove the pen from admin and just leave it for the construction
     // worker"): Ash playing as one saves for everyone; anyone else playing as one sends to the town planner
-    const admin = () => isAsh(), can = () => townRole() === "builder";
+    const admin = () => isAsh(), can = () => townRole() === "builder" || townRole() === "worker";
 
     const copyBtn = $("bsAdminCopy"), plansBtn = document.createElement("button"), plansBox = document.createElement("div");
     plansBtn.type = "button"; plansBtn.id = "bsAdminPlans"; plansBtn.innerHTML = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 13 6.6 5.5h10.8L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z'/><path d='M4 13h4.6l1 2.5h4.8l1-2.5H20'/></svg><b></b>"; plansBtn.setAttribute("aria-label", "Suggestions"); plansBtn.title = "Suggestions from construction workers"; plansBtn.setAttribute("aria-expanded", "false"); plansBtn.hidden = true;
@@ -42568,11 +42576,12 @@ const handle = async (m, post) => {
     const ADDS = ["addTree", "addCar", "addLight", "addSmallTree", "addBush", "addFlower"], ADD_R = { addCar: 2.6, addTree: 1.8 };
     const moveTap = (cx, cy) => { const g = m.groundUnder(cx, cy);
       if (held) { if (!g) return say("That missed the ground. Tap where it should go.", 2500); const H = held; held = null;
+        ops.push({ snap: JSON.stringify({ g: mine.gone, p: mine.paint }) });  // Undo puts it back where it was (Ash, 6 December 2026, "i cant undo moving a car as consturction worker")
         if (H.stroke) { const s = mine.paint[mine.paint.indexOf(H.stroke)]; if (s) { const dx = g.x - H.x, dz = g.z - H.z; s.p = s.p.map((v, i) => r2(v + (i % 2 ? dz : dx))); } }
         else if (H.add) { if (H.own) { H.q[0] = r2(g.x); H.q[1] = r2(g.z); } else { mine.gone.noAdd.push([H.q[0], H.q[1]]); mine.gone[H.add].push(H.q.length > 2 ? [r2(g.x), r2(g.z), H.q[2]] : [r2(g.x), r2(g.z)]); } }
         else if (H.car) { mine.gone.cars.push([r2(H.x), r2(H.z)]); mine.gone.addCar.push([r2(g.x), r2(g.z), r2(H.h ?? BS.fly.yaw + Math.PI)]); }
         else if (H.tree) { mine.gone.trees.push([r2(H.x), r2(H.z)]); mine.gone.addTree.push([r2(g.x), r2(g.z)]); }
-        save(); apply(); count(); return say(`${H.name} moved.`, 2200); }
+        save(); apply(); count(); return say(`${H.name} moved. Undo puts it back.`, 2200); }
       if (!g) return say("That missed the ground.", 2000);
       for (const kind of ADDS) { const r = ADD_R[kind] || 1.2, i = mine.gone[kind].findIndex(q => Math.hypot(q[0] - g.x, q[1] - g.z) < r);
         if (i >= 0) { held = { add: kind, own: true, q: mine.gone[kind][i], name: kind === "addCar" ? "Car" : kind === "addLight" ? "Street light" : "Planting" }; return say(`Picked up. Now tap where it goes.`, 3000); }
@@ -42613,7 +42622,8 @@ const handle = async (m, post) => {
       apply(); return true; };
     const undo = () => { const o = ops.pop() || (mine.paint.length ? { paint: 1 } : null);
       if (!o) return say(all(sent) ? "Nothing to undo. What you saved is on its way to everyone." : "Nothing to undo.", 2500);
-      if (o.paint) mine.paint.pop(); else if (o.gone) mine.gone[o.gone].pop(); else mine.paint.splice(Math.min(o.at, mine.paint.length), 0, o.back);
+      if (o.snap) { const q = JSON.parse(o.snap); for (const k of KINDS) mine.gone[k] = q.g[k] || []; mine.paint = q.p || []; }
+      else if (o.paint) mine.paint.pop(); else if (o.gone) mine.gone[o.gone].pop(); else mine.paint.splice(Math.min(o.at, mine.paint.length), 0, o.back);
       save(); apply(); count(); };
     A.undo = () => { if (bar.hidden) return false; done(); undo(); return true; };  // Ctrl+Z, while the bar is open
     // Save: send what is waiting to everyone. In lots small enough for GitHub to take (65,535 characters a request), one after another.
@@ -42658,7 +42668,22 @@ const handle = async (m, post) => {
       if (!T.dead) { drawPlans(); showFresh(); } };
     const waiting = () => [...plans.values()].filter(P => !doneSet.has(P.id) && all(P.e)).sort((a, b) => b.time - a.time);
     const ago = t => { const s = Date.now() / 1000 - t; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
-    const drawPlans = () => { const list = waiting(); plansBtn.querySelector("b").textContent = list.length || ""; plansBtn.setAttribute("aria-label", list.length ? `Suggestions (${list.length})` : "Suggestions"); plansBtn.classList.toggle("has", !!list.length);
+    // the town worker (Ash only): every suggestion waiting for review gets a soft orange circle on the ground, 30% see-through
+    // (Ash, 6 December 2026: "For reviewing changes make another person called the town worker that only ash can play as ... Make
+    // obsacity 30% circle of changes")
+    let rings = null, ringsKey = "";
+    const ring = () => { const list = townRole() === "worker" ? waiting() : [], k = list.map(P => P.id + ":" + P.got.size).join(",");
+      if (k === ringsKey) return; ringsKey = k; try { rings?.remove(); } catch {} rings = null; if (!list.length || !m.addParts) return;
+      const P3 = [], N3 = [], K3 = [], ORANGE = [1, 0.48, 0.07];
+      for (const Pl of list) { const pts = [...Pl.e.paint.flatMap(st => st.p), ...KINDS.flatMap(kd => Pl.e.gone[kd].filter(q => Array.isArray(q)).flatMap(q => [q[0], q[1]]))]; if (pts.length < 2) continue;
+        let cx = 0, cz = 0; for (let i = 0; i < pts.length; i += 2) { cx += pts[i]; cz += pts[i + 1]; } cx /= pts.length / 2; cz /= pts.length / 2;
+        let r = 0; for (let i = 0; i < pts.length; i += 2) r = Math.max(r, Math.hypot(pts[i] - cx, pts[i + 1] - cz)); r = Math.min(80, Math.max(5, r + 3));
+        const y = (m.groundAt?.(cx, cz) ?? 0) + 0.3;
+        for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, b = (i + 1) / 40 * Math.PI * 2;
+          for (const v of [[cx, y, cz], [cx + Math.sin(a) * r, y, cz + Math.cos(a) * r], [cx + Math.sin(b) * r, y, cz + Math.cos(b) * r]]) { P3.push(...v); N3.push(0, 1, 0); K3.push(...ORANGE); } } }
+      if (!P3.length) return;
+      try { rings = m.addParts([{ positions: new Float32Array(P3), normals: new Float32Array(N3), colors: new Float32Array(K3), color: [1, 1, 1], unlit: true, opacity: 0.3, doubleSide: true, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }]); } catch {} };
+    const drawPlans = () => { ring(); const list = waiting(); plansBtn.querySelector("b").textContent = list.length || ""; plansBtn.setAttribute("aria-label", list.length ? `Suggestions (${list.length})` : "Suggestions"); plansBtn.classList.toggle("has", !!list.length);
       if (plansBox.hidden) return;
       if (!list.length) { const p = document.createElement("p"); p.textContent = "No suggestions from construction workers yet."; plansBox.replaceChildren(p); return; }
       plansBox.replaceChildren(...list.map(P => { const row = document.createElement("div"); row.className = "bs-plan"; const who = document.createElement("p"); const b = document.createElement("b"); b.textContent = P.by;
@@ -42675,7 +42700,7 @@ const handle = async (m, post) => {
     // no prompt about them any more (Ash, 15 November 2026: "Stop doing that annoying prompt to merge in changes, show a btn in
     // settings instead to merge them in with a thing that shows me the suggested change then approve or deny"): they are
     // loaded quietly, for Settings > Suggested map changes, which shows them one at a time (review, below)
-    const revT = admin() ? setTimeout(() => loadPlans(), 6000) : 0;
+    const revT = admin() ? setTimeout(() => loadPlans(), 6000) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
     const revBox = document.createElement("div"); revBox.className = "bs-review"; revBox.hidden = true; revBox.setAttribute("role", "dialog"); revBox.setAttribute("aria-label", "Suggested map change");
     ($("bsTown") || fly).appendChild(revBox);
     let rev = null;
@@ -42715,7 +42740,7 @@ const handle = async (m, post) => {
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
       if (store.get("brief.ghToken", "")) send(); else toast("Approved. It's in your map edits; save the GitHub key in Settings to put it in everyone's app.", 7000); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
-    A.plans = { count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
+    A.plans = { ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const tok = store.get("brief.ghToken", "");
       if (!tok) return say("To save for everyone, first save the GitHub key in Admin (in Settings), then tap Save again. Or Copy, and paste to Claude.", 9000);
@@ -42759,7 +42784,7 @@ const handle = async (m, post) => {
         clearTimeout(clear.t); unsure(); mine = blank(); ops.length = 0; save(); apply(); count(); say("All your edits on this device are cleared.", 3000); } });
     A.refresh = () => { if (!can()) { bar.hidden = true; A.tool = null; done(); btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); look = null; apply(); } btn.hidden = !can(); show(); };
     A.refresh();
-    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
+    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearInterval(ringT); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
     return A;
   }
   // Driving and flying (Ash, 14 November 2026: "if i press enter when walking i get into the car", then "needs sounds, shift for
@@ -43246,7 +43271,7 @@ const handle = async (m, post) => {
   // world but instead they submit the edits to the town planner"). Kept on this device for every town: "explorer" or "builder".
   // (or "ses", an SES volunteer in the orange shirt: Rod's, unless he picks another. Ash, 3 December 2026: "add another model, an ses person in
   // low res, if I play as rod make me the ses person by default". Anyone can pick it in Settings)
-  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" ? "builder" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
+  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" ? "builder" : v === "worker" && isAsh() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
   // ---- Rod's own keys (Ash, 18 November 2026: "If players name is rod, add more settings in the menu. Rod is my dad and he wants to
   // create custom keys that feel good to him. We'll need to save his layout so that in the future we can consider merging into the
   // main game. Take rod through walking and driving a car, ask him what key he'd like to do it, then store that key to do that action.
@@ -43328,10 +43353,10 @@ const handle = async (m, post) => {
     let lc = "", lc0 = null, showUntil = 0, showFrom = 0, showYaw = 0;
     // new clothes or a new hairdo: 7 seconds in third person with the view going round you, to show it off (Ash, 18 November 2026: "When
     // I buy new clothes go 3rd person and spin the camera around me for 7 seconds and show new outfit!")
-    P.third = () => ((townRole() === "builder" || townRole() === "ses" || (lc && townLookOf(lc).giant)) || performance.now() < showUntil || F.camOut > 0.05) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
+    P.third = () => ((townRole() === "builder" || townRole() === "worker" || townRole() === "ses" || (lc && townLookOf(lc).giant)) || performance.now() < showUntil || F.camOut > 0.05) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
     P.frame = () => { const t0 = performance.now(); if (t0 - perkAt > 500) { perkAt = t0; chef = !!townPerks().chef; lc = townLookCode(); const lk = JSON.stringify(townPerks().look || {}); if (lc0 !== null && lk !== lc0) { showFrom = t0; showUntil = t0 + 7000; showYaw = F.yaw; } lc0 = lk; }
       if (!P.third()) { if (shown) { for (let i = 0; i < 3; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
-      const role = townRole() === "builder" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
+      const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
       if (!parts) { kind = want; parts = m.addParts(townPlaneParts(role === "builder" ? "#ff7a12" : role === "chef" ? "#f6f5f0" : role === "ses" ? "#f26a1b" : TOWN_ME_TOP, role, lc).map(q => ({ ...q, matrix: NONE.slice() }))); }
       const big = townLookOf(lc).giant ? 3 : 1;
       const now = performance.now(), x = F.pos.x, z = F.pos.z, y = ground(x, z), dt = last ? Math.min(0.1, (now - last[2]) / 1000) : 0, v = dt ? Math.hypot(x - last[0], z - last[1]) / dt : 0; last = [x, z, now];
@@ -44082,6 +44107,7 @@ const handle = async (m, post) => {
       section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Illustrative stalls from the August 2026 site plan."));
       return section;
     };
+    const meOpen = new Set(["you"]);
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
       // your player: the name over you and the colour of your top
@@ -44157,12 +44183,13 @@ const handle = async (m, post) => {
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 2.2)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
       const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow, el("p", "", "How tall you stand when you walk. Up and Down still change it as you go."));
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
-      for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"], ["ses", "SES volunteer"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
+      for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"], ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
-          toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
+          if (v === "worker") T.admin?.plans?.ring?.();
+          toast(v === "worker" ? "Town worker, just you. Changes waiting for review are circled on the map; the pencil's Suggestions has them." : v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
-      as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
+      as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
         : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model."));
       // whether other players see you
@@ -44293,7 +44320,14 @@ const handle = async (m, post) => {
       const sg = place !== "inv" && T.pair?.setQuality && T.pair.best !== "low" ? el("button", "bs-me-show bs-me-smooth") : null;
       if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
         sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
-      meBox.append(head, patchNotes(), ...(sg ? [sg] : []), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, rv, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? [usageSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
+      const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary", "", title), body = el("div", "bs-me-grpin");
+        d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
+      meBox.append(head, ...[grp("you", "You", [you, as, ht]), grp("ctl", "Controls", [st, tut, rv, hi]),
+        grp("town", "This town", [sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null, tm, towns]),
+        grp("others", exSay("Other players", "Other people"), [here, sw]),
+        grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
+        grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
@@ -44324,7 +44358,7 @@ const handle = async (m, post) => {
       const v = T.car?.in && !off ? T.car.pose?.() : null; if (v) return [v.x, v.y, v.z, v.h, v.k, v.p, v.r, T.car.fxFlags?.() || 0];
       if (off) return [0, 0, 0, 0, "none", 0, 0];
       // (a ghost, wrecked in the T-rex fight, shows as one: townCar)
-      if (T.walk || BS.fly?.home) { const ghost = !!T.car?.ghost?.(), role = ghost ? "ghost" : townRole() === "builder" ? "builder" : townPerks().chef ? "chef" : townRole() === "ses" ? "sesp" : "walk", lc = ghost ? "" : townLookCode(), H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : BS.fly.home;
+      if (T.walk || BS.fly?.home) { const ghost = !!T.car?.ghost?.(), role = ghost ? "ghost" : townRole() === "builder" || townRole() === "worker" ? "builder" : townPerks().chef ? "chef" : townRole() === "ses" ? "sesp" : "walk", lc = ghost ? "" : townLookCode(), H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : BS.fly.home;
         return [H.x, ground(H.x, H.z) + (T.walk ? F.jumpH || 0 : 0), H.z, H.yaw + Math.PI, lc ? role + "~" + lc : role, 0, 0]; }  // (in Explore mode, where your player stands)
       // flying low (under 60 m), others see you up there where your eyes are, rather than not at all
       // higher up, nothing is drawn, but where you are still goes, so Jump to can take players to you (Ash, 15 November 2026: "The
@@ -50880,7 +50914,7 @@ const handle = async (m, post) => {
       heli: [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["Space", "\u2191"], "Up"], [["C", "\u2193"], "Down"], [["Mouse"], "Look around"]],
       // (and in Free view, the possum and the pigeon too, so there's always a list bottom left: Ash, 3 December 2026, "Keep the controls
       // bottom left all the time on pc")
-      free: [[["Drag"], "Move over the town"], [["Right drag"], "Turn and tilt"], [["Scroll", "+", "-"], "Zoom in and out"], [["F"], "Back to Explore"]],
+      free: [[["Drag"], "Move over the town"], [["Right drag"], "Turn and tilt"], [["Scroll", "+", "-"], "Zoom in and out"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
       possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy on or off"], [["E"], "Get out"]],
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
