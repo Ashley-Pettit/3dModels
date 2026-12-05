@@ -1962,6 +1962,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-grp[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .bs-me-grp > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .bs-me-grpin { display: grid; gap: 14px; padding: 12px 2px 4px; }
+.bs-me-grp > summary { gap: 10px; } .bs-me-gi { display: grid; place-items: center; width: 22px; height: 22px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
 .bs-me-graphics label { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
 .bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
 .bs-me .bs-me-go[hidden] { display: none; }
@@ -16230,10 +16231,14 @@ const handle = async (m, post) => {
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
           if (c && !(own && Math.hypot(mine.x - c.x, mine.z - c.z) < 1.5)) { const h = c.heading ?? 0, bx = c.x - Math.sin(h) * 7, bz = c.z - Math.cos(h) * 7;
             T.tween = null; setMode(true); F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; T.car.enterCar?.(c); return; }
-          toMode(true); if (own) { T.car.driveTo?.(hit.x, hit.z); return; }
+          if (own) { toMode(true); T.car.driveTo?.(hit.x, hit.z); return; }
           // (no car within 300 m: the nearest one anywhere, and you're straight in it. Ash, 6 December 2026: "If there is no car near me and I use
-          // this, just teleport me to the nearest car and drive")
-          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300) || T.car.carNear?.(F.pos.x, F.pos.z, 20000); if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive. Tap a car, then Drive me there.", 3200, true); return; } }
+          // this, just teleport me to the nearest car and drive". Into Explore at once, stood beside it: a car can't be got into while the view
+          // is still gliding down, which is why it said there was no car: "Says couldn't find a car to drive, meant to teleport me to closest")
+          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300) || T.car.carNear?.(F.pos.x, F.pos.z, 20000);
+            if (n) { const h = n.heading ?? 0, bx = n.x - Math.sin(h) * 7, bz = n.z - Math.cos(h) * 7; F.home = null; T.tween = null; setMode(true); T.tween = null; F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; }
+            if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive. Tap a car, then Drive me there.", 3200, true); return; } }
+          else toMode(true);
           if (!T.car.driveTo?.(hit.x, hit.z)) toast("Couldn't find a way there. Try a spot on a road.", 2600, true); };
         const mapClick = (sx, sy) => { if (T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return driveHide();
           const r = box.getBoundingClientRect(); driveAt = { hit, c }; driveBtn.textContent = c ? "Drive this car" : "Drive me there";
@@ -43967,7 +43972,7 @@ const handle = async (m, post) => {
       const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
       // the other towns, plain links (Ash, 15 November 2026: "In settings I want to be able to change from Logan to Inverloch and
       // moorooka. Nothing fancy. Just a hyperlink"): each opens that town's Explore page
-      const towns = el("div", "bs-me-sec bs-me-towns"); towns.append(el("span", "bs-me-lbl", "Other 3D models"));
+      const towns = el("div", "bs-me-sec bs-me-towns"); /* (the group says "Other towns") */
       { const root = EXPLORE_HOME, row = el("p", "");
         [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name], i) => {
           if (i) row.append(" \u00b7 "); const a = el("a", "", name); a.href = `${root}${dir}/explore/`;
@@ -44007,11 +44012,18 @@ const handle = async (m, post) => {
       if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
         sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
-      const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary", "", title), body = el("div", "bs-me-grpin");
+      // each with a small line icon (Ash, 6 December 2026: "add nice icons")
+      const GI = { you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', others: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.5 2.4 3.5 5.2"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
+      const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin");
+        const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; sm.append(ic, el("span", "", title));
         d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
-      meBox.append(head, ...[grp("you", "You", [you, as, ht]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, rv, hi]),
-        grp("town", "This town", [sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null, tm, towns]),
-        grp("others", exSay("Other players", "Other people"), [here, sw]),
+      // (Other towns on their own; time of day, graphics and the Glade's market day together; the read-out with the other players; height
+      // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
+      // out of place")
+      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
+        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
+        grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
+        grp("towns", "Other towns", [towns]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
