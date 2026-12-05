@@ -1816,6 +1816,13 @@ body.bscam #bsTown .bs-review, body.bscam #bsTown .bs-ridecard { visibility: hid
 /* a suggested map change being reviewed (Ash, from Settings): who sent it, then Approve, Deny, Next */
 .bs-review { pointer-events: auto; position: absolute; z-index: 6; left: 50%; top: calc(124px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: rgba(22, 24, 34, 0.92); color: #fff; font: 500 0.86rem/1.35 var(--ui); }
 .bs-review[hidden] { display: none; }
+/* the town worker's full screen review: nothing from the game, just the map and this card (6 December 2026) */
+body.bsreview #bsFly > *, body.bsreview #bsTown > :is(.bs-peer, .bs-news, .bs-ridecard, .bs-drive-me, .bs-review:not(.full), .bs-ptr) { visibility: hidden !important; }
+.bs-review.full { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: min(560px, 100%); margin: 0 auto; max-height: 60%; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); background: #181a24; }
+@media (hover: hover) and (pointer: fine) { .bs-review.full { left: 16px; right: auto; bottom: 16px; margin: 0; width: 400px; border-radius: 18px; padding-bottom: 16px; } }
+.bs-review.full p { margin-right: 0; white-space: normal; } .bs-review.full h2 { margin: 0 130px 10px 0; font: 800 1.05rem/1.25 var(--ui); }
+.bs-review.full > div { flex-wrap: wrap; } .bs-review.full > div button { flex: 1 1 auto; }
+.bs-review.full button.stop { position: absolute; top: 10px; right: 10px; min-height: 40px; padding: 0 14px; }
 .bs-review p { margin: 0 28px 4px 0; } .bs-review small { display: block; color: #c9cfe0; font-size: 0.76rem; }
 .bs-review div { display: flex; gap: 8px; margin-top: 10px; }
 .bs-review .bs-rev-what { margin: 6px 0 4px; padding-left: 18px; font-size: 0.82rem; line-height: 1.35; } .bs-review .bs-rev-what li { margin: 2px 0; }
@@ -2161,6 +2168,13 @@ body.bstown.bsgmap:not(.bswalk):not(.bsheld) .bs-joy, body.bstown.bsgmap:not(.bs
 body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: none; }
 /* Free view on a phone: Up and Down, to take the view up over the town or down nearer the ground (Ash, 3 December 2026: "On Freeview on mobile add an up down btn") */
 @media (pointer: coarse) { body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool) .bs-ud, body.bstown.bsgmap.bsheld:not(.bswalk):not(.bsadmin-tool) .bs-ud { display: flex; } }
+/* Free view on a phone: a Sticks button shows the Move and Look sticks to fly the view (Ash, 6 December 2026: "Add a btn that toggles a joystick on or off for free view camera") */
+.bs-fvjoy { display: none; }
+@media (pointer: coarse) {
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(154px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
+  .bs-fvjoy svg { width: 22px; height: 22px; } .bs-fvjoy[aria-pressed="true"] { background: rgba(255, 255, 255, 0.35); }
+  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy { display: block; }
+}
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
   display: grid; gap: 10px; padding: 18px 18px 16px; border-radius: 18px; background: rgba(22, 24, 38, 0.95); color: #fff; font: 500 0.9rem/1.35 var(--ui); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
@@ -2780,7 +2794,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Services and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
-      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Delete</span></button></div>
+      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
     </div>
@@ -2817,6 +2831,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-keys" id="bsKeys" hidden><button type="button" class="bs-keys-x" id="bsKeysX" aria-label="Hide the controls">×</button><p class="bs-keys-now" id="bsKeysNow"></p><p class="bs-keys-h" id="bsKeysH"></p><dl id="bsKeysList"></dl><p class="bs-keys-q">? hides the buttons</p></div>
     <p class="bs-camtip" id="bsCamTip" hidden>Press <kbd>?</kbd> to bring the buttons back</p>
     <button class="bs-fly-x bs-fly-lock" type="button" id="bsFlyLock" hidden>Use this view for the weather</button>
+    <button type="button" class="bs-fvjoy" id="bsFvJoy" aria-pressed="false" aria-label="Sticks to move the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Sticks</span></button>
     <div class="bs-ud" role="group" aria-label="Fly up or down">
       <button type="button" class="bs-udb" data-ud="1" data-key="Space" aria-label="Fly up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>Up</span></button>
       <button type="button" class="bs-udb" data-ud="-1" data-key="C" aria-label="Fly down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Down</span></button>
@@ -6741,6 +6756,9 @@ const handle = async (m, post) => {
   const bsDate = ms => new Intl.DateTimeFormat("en-AU", { timeZone: BS.D.tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
   function bsRiseSet(key) { const m0 = bsMidnight(key); let rise = null, set = null, prev = bsSun(m0).alt; for (let i = 5; i <= 1440; i += 5) { const a = bsSun(m0 + i * 60000).alt; if (prev < -0.833 * bsRad && a >= -0.833 * bsRad) rise = m0 + i * 60000; if (prev >= -0.833 * bsRad && a < -0.833 * bsRad) set = m0 + i * 60000; prev = a; } return { rise, set }; }
   const bsClamp = (x, a, b) => x < a ? a : x > b ? b : x, bsLerp = (a, b, t) => a + (b - a) * t;
+  // two fingers up or down to tilt Free view on a phone: off unless switched on in Settings, Controls (Ash, 6 December 2026: "very cool but
+  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use")
+  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") === "1"; } catch { return false; } };
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const bsMix = (a, b, t) => [bsLerp(a[0], b[0], t), bsLerp(a[1], b[1], t), bsLerp(a[2], b[2], t)];
@@ -9865,6 +9883,9 @@ const handle = async (m, post) => {
       Object.entries(h).forEach(([k, f]) => el.addEventListener(k, f, { passive: /^touch/.test(k) || BS_PASSIVE }));  // (and its mouse ones too, on a phone)
       return { el, h, end, held: () => id !== null, move: v === F.stick };
     });
+    { const jb = $("bsFvJoy"); let on = false; try { on = localStorage.getItem("an3d-fvjoy") === "1"; } catch {}
+      const set = v => { on = v; document.body.classList.toggle("bsfvjoy", on); jb?.setAttribute("aria-pressed", String(on)); };
+      set(on); if (jb) jb.onclick = () => { set(!on); try { localStorage.setItem("an3d-fvjoy", on ? "1" : "0"); } catch {} if (!on) { F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; } }; }
     F.uds = [...document.querySelectorAll("#bsFly .bs-udb")].map(el => {
       let on = null;
       const go = () => { F.vert = +el.dataset.ud; el.classList.add("on"); };
@@ -16328,7 +16349,7 @@ const handle = async (m, post) => {
             if (ptrs.size === 1) { if (e.pointerType === "mouse" && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
-              if (!T.admin?.tool) F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
+              if (!T.admin?.tool && bsTilt2()) F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
@@ -42505,7 +42526,7 @@ const handle = async (m, post) => {
     const say = (text, ms) => { note.textContent = text; clearTimeout(say.t); if (ms) say.t = setTimeout(count, ms); };
     // the line under the tools says what the tool in hand does; Save carries how many edits are waiting on this device
     count = () => { const n = all(mine), boss = admin(), w = boss ? "Save" : "Send";
-      saveBtn.textContent = n ? `${w} (${n})` : w; saveBtn.classList.toggle("has", !!n); copyBtn.hidden = !boss; plansBtn.hidden = !boss; if (!boss) plansBox.hidden = true;
+      saveBtn.textContent = n ? `${w} (${n})` : w; saveBtn.classList.toggle("has", !!n); copyBtn.hidden = true; clear.hidden = true; plansBtn.hidden = !boss || townRole() !== "worker"; if (plansBtn.hidden) plansBox.hidden = true;  // (no Copy or bin: Undo does it; Suggestions only for the town worker. Ash, 6 December 2026)
       saveBtn.setAttribute("aria-label", boss ? "Save for everyone" : "Send to the town planner");
       note.textContent = A.tool ? TOOLS[A.tool].say + (A.tool === "delete" || T.walk ? "" : " Two fingers move the map.")
         : !boss ? (n ? "Your changes are on this device. Send shows them to everyone for 3 hours and gives them to the town planner." : all(asked) ? "Sent! Everyone sees it for 3 hours, and the town planner can make it permanent." : "Pick a tool to change the ground. Help us build and shape this model!")
@@ -42648,7 +42669,18 @@ const handle = async (m, post) => {
     const plans = new Map(), town0 = cfg.assets.replace(/\/$/, "").split("/").pop(), doneKey = "an3d-plans-done";
     let done0 = []; try { done0 = JSON.parse(localStorage.getItem(doneKey) || "[]") || []; } catch {}
     const doneSet = new Set(done0), keepDone = () => { try { localStorage.setItem(doneKey, JSON.stringify([...doneSet].slice(-300))); } catch {} };
-    const planAdd = ev => { let b; try { b = JSON.parse(ev.message); } catch { return; } if (!b || b.k !== "plan" || b.town !== town0) return;
+    // approved or denied on one device counts on all of them (Ash, 6 December 2026: "that is showing changes that on pc I already approved
+    // or denied"): Ash's decisions go on the suggestions feed as {k: "done", ids}, and every device of his reads them back with the suggestions.
+    // Decisions made before this only lived on the device that made them, so each device sends its own once.
+    const doneSentKey = "an3d-plans-done-sent"; let sent0 = []; try { sent0 = JSON.parse(localStorage.getItem(doneSentKey) || "[]") || []; } catch {}
+    const doneSent = new Set(sent0), tellDone = async () => { if (!isAsh()) return; const ids = [...doneSet].filter(i => !doneSent.has(i)); if (!ids.length) return;
+      for (let a = 0; a < ids.length; a += 120) { const part = ids.slice(a, a + 120);
+        try { const r = await fetch(TOWN_PLANS, { method: "POST", body: JSON.stringify({ k: "done", id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), town: town0, ids: part }) }); if (!r.ok) return; } catch { return; }
+        part.forEach(i => doneSent.add(i)); try { localStorage.setItem(doneSentKey, JSON.stringify([...doneSent].slice(-600))); } catch {} } };
+    const markDone = id => { doneSet.add(id); keepDone(); tellDone(); };
+    const planAdd = ev => { let b; try { b = JSON.parse(ev.message); } catch { return; }
+      if (b && b.k === "done" && b.town === town0 && Array.isArray(b.ids)) { let n = 0; for (const i of b.ids) { const id = String(i).replace(/[^a-z0-9]/gi, "").slice(0, 24); if (id && !doneSet.has(id)) { doneSet.add(id); doneSent.add(id); n++; } } if (n) keepDone(); return; }
+      if (!b || b.k !== "plan" || b.town !== town0) return;
       const id = String(b.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 24), i = +b.i || 0; if (!id) return;
       let P = plans.get(id); if (!P) plans.set(id, P = { id, by: String(b.by || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || "Someone", time: +ev.time || 0, got: new Set(), e: blank() });
       if (P.got.has(i)) return; P.got.add(i); const e = tidy(b); P.e.paint.push(...e.paint); for (const kind of KINDS) P.e.gone[kind].push(...e.gone[kind]); };
@@ -42691,8 +42723,8 @@ const handle = async (m, post) => {
         const bt = (label, f) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; x.onclick = ev => { ev.stopPropagation(); f(); }; return x; };
         const acts = document.createElement("div"); acts.append(
           bt(look === P.e ? "Hide" : "Show", () => { look = look === P.e ? null : P.e; apply(); if (look) goTo(P.e); drawPlans(); }),
-          bt("Add to mine", () => { mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); if (look === P.e) look = null; doneSet.add(P.id); keepDone(); save(); apply(); count(); drawPlans(); say("Added to your edits. Change anything, then Save to put it in everyone's app.", 6000); }),
-          bt("Dismiss", () => { if (look === P.e) look = null; doneSet.add(P.id); keepDone(); showFresh(); drawPlans(); }));
+          bt("Add to mine", () => { mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); if (look === P.e) look = null; markDone(P.id); save(); apply(); count(); drawPlans(); say("Added to your edits. Change anything, then Save to put it in everyone's app.", 6000); }),
+          bt("Dismiss", () => { if (look === P.e) look = null; markDone(P.id); showFresh(); drawPlans(); }));
         row.append(who, acts); return row; })); };
     const goTo = e => { const p = e.paint[0]?.p || KINDS.map(k => e.gone[k][0]).find(Boolean), F = BS.fly; if (!p || !F) return; T.tween = null;
       if (T.walk) { F.pos.x = p[0]; F.pos.z = p[1] + 9; F.yaw = 0; F.pitch = -0.4; } else { F.pos.x = p[0]; F.pos.z = p[1] + 45; F.pos.y = m.groundAt(p[0], p[1]) + 45; F.yaw = 0; F.pitch = -0.75; } };
@@ -42700,11 +42732,19 @@ const handle = async (m, post) => {
     // no prompt about them any more (Ash, 15 November 2026: "Stop doing that annoying prompt to merge in changes, show a btn in
     // settings instead to merge them in with a thing that shows me the suggested change then approve or deny"): they are
     // loaded quietly, for Settings > Suggested map changes, which shows them one at a time (review, below)
-    const revT = admin() ? setTimeout(() => loadPlans(), 6000) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
+    const revT = admin() ? setTimeout(() => { loadPlans(); tellDone(); }, 6000) : 0, revGo = admin() && townRole() === "worker" ? setTimeout(() => { if (!T.dead) revStart(); }, 1500) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
     const revBox = document.createElement("div"); revBox.className = "bs-review"; revBox.hidden = true; revBox.setAttribute("role", "dialog"); revBox.setAttribute("aria-label", "Suggested map change");
     ($("bsTown") || fly).appendChild(revBox);
     let rev = null;
-    const revClose = () => { revBox.hidden = true; rev = null; if (look) { look = null; apply(); } drawPlans(); };
+    // the town worker reviews full screen: no game buttons, the view flies to each change in turn, and the card says what it is
+    // (Ash, 6 December 2026: "if I press town worker take me to free view and show me the changes full screen one by one. Make it not
+    // really feel like I'm playing, it's an admin feature to review changes")
+    let revFull = false;
+    const revClose = () => { revBox.hidden = true; rev = null; if (look) { look = null; apply(); } if (revFull) { revFull = false; revBox.classList.remove("full"); document.body.classList.remove("bsreview"); } drawPlans(); };
+    const revFrame = e => { const pts = [...e.paint.flatMap(st => st.p), ...KINDS.flatMap(kd => e.gone[kd].filter(q => Array.isArray(q)).flatMap(q => [q[0], q[1]]))], F = BS.fly; if (pts.length < 2 || !F) return goTo(e);
+      let cx = 0, cz = 0; for (let i = 0; i < pts.length; i += 2) { cx += pts[i]; cz += pts[i + 1]; } cx /= pts.length / 2; cz /= pts.length / 2;
+      let r = 0; for (let i = 0; i < pts.length; i += 2) r = Math.max(r, Math.hypot(pts[i] - cx, pts[i + 1] - cz));
+      const d = bsClamp(r * 2.4 + 18, 24, 220); T.tween = null; F.pos.x = cx; F.pos.z = cz + d * 0.62; F.pos.y = (m.groundAt?.(cx, cz) ?? 0) + d * 0.78; F.yaw = 0; F.pitch = -0.9; };
     // what a suggestion does, in words (Ash, 15 November 2026: "When reviewing changes give me more info about what the person did"):
     // the strokes by kind with their lengths and widths, what was planted or put in, what was taken out, and the street it's on
     let streetsP = null;
@@ -42722,25 +42762,37 @@ const handle = async (m, post) => {
         for (const r of d.roads) { const nm = d.names?.[r.name]; if (!nm) continue; const q = r.pts; for (let i = 0; i + 3 < q.length; i += 2) { const ax = q[i], az = q[i + 1], dx = q[i + 2] - ax, dz = q[i + 3] - az, L = dx * dx + dz * dz || 1, t = bsClamp(((p[0] - ax) * dx + (p[1] - az) * dz) / L, 0, 1), dd = Math.hypot(p[0] - ax - dx * t, p[1] - az - dz * t); if (dd < bd) { bd = dd; best = nm; } } }
         return best || ""; } catch { return ""; } };
     const revShow = () => { const list = waiting(); if (!rev || !list.includes(rev)) rev = list[0] || null;
+      if (!rev && revFull) { if (look) { look = null; apply(); } const h = document.createElement("h2"), p0 = document.createElement("p"), row = document.createElement("div"), b = document.createElement("button");
+        h.textContent = "Reviewing changes"; p0.textContent = "Nothing waiting. New suggestions from construction workers show up here."; b.type = "button"; b.className = "ok"; b.textContent = "Stop reviewing"; b.onclick = () => revStop();
+        row.append(b); revBox.replaceChildren(h, p0, row); revBox.hidden = false; return; }
       if (!rev) { revClose(); return toast("No suggested changes waiting.", 2500); }
-      look = rev.e; apply(); goTo(rev.e);
+      look = rev.e; apply(); if (revFull) revFrame(rev.e); else goTo(rev.e);
       const i = list.indexOf(rev), n = all(rev.e), who = document.createElement("p"), b = document.createElement("b"), sm = document.createElement("small");
       b.textContent = rev.by; who.append(b, ` suggested ${n} change${n === 1 ? "" : "s"} here, ${ago(rev.time)}.`);
       sm.textContent = list.length > 1 ? `${i + 1} of ${list.length}. It's drawn on the map now, only for you.` : "It's drawn on the map now, only for you.";
       const bt = (label, cls, f) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; if (cls) x.className = cls; x.onclick = ev => { ev.stopPropagation(); f(); }; return x; };
       const row = document.createElement("div"); row.append(bt("Approve", "ok", revYes), bt("Deny", "no", revNo));
+      if (list.length > 1 && revFull) row.prepend(bt("Previous", "", () => { rev = list[(i - 1 + list.length) % list.length]; revShow(); }));
       if (list.length > 1) row.append(bt("Next", "", () => { rev = list[(i + 1) % list.length]; revShow(); }));
-      const x = bt("\u00d7", "x", revClose); x.setAttribute("aria-label", "Close");
+      const x = bt(revFull ? "Stop reviewing" : "\u00d7", revFull ? "stop" : "x", revFull ? () => revStop() : revClose); x.setAttribute("aria-label", revFull ? "Stop reviewing" : "Close");
       const what = document.createElement("ul"); what.className = "bs-rev-what"; for (const line of describe(rev.e)) { const li = document.createElement("li"); li.textContent = line; what.append(li); }
       const R0 = rev; streetNear(rev.e).then(st => { if (st && rev === R0 && !revBox.hidden) who.append(` On or near ${st}.`); });
-      revBox.replaceChildren(x, who, what, sm, row); revBox.hidden = false; drawPlans(); };
-    const revNext = P => { doneSet.add(P.id); keepDone(); look = null; rev = null; showFresh(); drawPlans();
-      if (waiting().length) revShow(); else { revBox.hidden = true; apply(); } };
+      if (revFull) { const h = document.createElement("h2"); h.textContent = `Reviewing changes, ${i + 1} of ${list.length}`; sm.textContent = "Drag, pinch and twist the map to look around it."; revBox.replaceChildren(x, h, who, what, sm, row); }
+      else revBox.replaceChildren(x, who, what, sm, row);
+      revBox.hidden = false; drawPlans(); };
+    const revStart = async () => { if (!admin() || T.dead) return; revFull = true; revBox.classList.add("full"); document.body.classList.add("bsreview");
+      if (T.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
+      $("bsMe") && !$("bsMe").hidden && $("bsMeBtn")?.click();
+      const h = document.createElement("h2"), p0 = document.createElement("p"); h.textContent = "Reviewing changes"; p0.textContent = "Loading suggestions\u2026"; revBox.replaceChildren(h, p0); revBox.hidden = false;
+      plansAt = 0; await loadPlans(); if (!T.dead && revFull) { rev = null; revShow(); } };
+    const revStop = () => { revClose(); try { localStorage.setItem("an-player-role", "explorer"); } catch {} T.me?.refresh?.(); toast("Stopped reviewing. You're an Explorer again.", 2500); };
+    const revNext = P => { markDone(P.id); look = null; rev = null; showFresh(); drawPlans();
+      if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
       if (store.get("brief.ghToken", "")) send(); else toast("Approved. It's in your map edits; save the GitHub key in Settings to put it in everyone's app.", 7000); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
-    A.plans = { ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
+    A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const tok = store.get("brief.ghToken", "");
       if (!tok) return say("To save for everyone, first save the GitHub key in Admin (in Settings), then tap Save again. Or Copy, and paste to Claude.", 9000);
@@ -42784,7 +42836,7 @@ const handle = async (m, post) => {
         clearTimeout(clear.t); unsure(); mine = blank(); ops.length = 0; save(); apply(); count(); say("All your edits on this device are cleared.", 3000); } });
     A.refresh = () => { if (!can()) { bar.hidden = true; A.tool = null; done(); btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); look = null; apply(); } btn.hidden = !can(); show(); };
     A.refresh();
-    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearInterval(ringT); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
+    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
     return A;
   }
   // Driving and flying (Ash, 14 November 2026: "if i press enter when walking i get into the car", then "needs sounds, shift for
@@ -44186,8 +44238,8 @@ const handle = async (m, post) => {
       for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"], ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
-          if (v === "worker") T.admin?.plans?.ring?.();
-          toast(v === "worker" ? "Town worker, just you. Changes waiting for review are circled on the map; the pencil's Suggestions has them." : v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
+          if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
+          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
       as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
         : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
@@ -44195,6 +44247,8 @@ const handle = async (m, post) => {
       // whether other players see you
       const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", exSay("Other players can see me", "Other people can see me")), el("i"));
       const rv = el("button", "bs-me-show bs-me-readout"); rv.type = "button"; rv.setAttribute("role", "switch"); rv.setAttribute("aria-checked", String(readOut)); rv.append(el("span", "", "Read out what people near me say"), el("i"));
+      const t2 = el("button", "bs-me-show bs-me-tilt2"); t2.type = "button"; t2.setAttribute("role", "switch"); t2.setAttribute("aria-checked", String(bsTilt2())); t2.append(el("span", "", "Free view: two fingers up or down tilt the view"), el("i"));
+      t2.onclick = () => { try { localStorage.setItem("an3d-tilt2", bsTilt2() ? "0" : "1"); } catch {} meDraw(); meBox.querySelector(".bs-me-tilt2")?.focus(); };
       rv.onclick = () => { readOut = !readOut; try { localStorage.setItem("an3d-readout", readOut ? "1" : "0"); } catch {} meDraw(); meBox.querySelector(".bs-me-readout")?.focus(); };
       const here = el("p", "", peers.size ? exSay(`${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.`, `${peers.size} other ${peers.size === 1 ? "person is" : "people are"} in town now.`)
         : room ? exSay("No other players in town right now.", "No one else is in town right now.") : exSay("Looking for other players\u2026", "Looking for other people\u2026"));
@@ -44323,7 +44377,7 @@ const handle = async (m, post) => {
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary", "", title), body = el("div", "bs-me-grpin");
         d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
-      meBox.append(head, ...[grp("you", "You", [you, as, ht]), grp("ctl", "Controls", [st, tut, rv, hi]),
+      meBox.append(head, ...[grp("you", "You", [you, as, ht]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, rv, hi]),
         grp("town", "This town", [sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null, tm, towns]),
         grp("others", exSay("Other players", "Other people"), [here, sw]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
