@@ -1283,6 +1283,13 @@ body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(
 .bs-upchip b { font-weight: 600; }
 .bs-upchip .bs-upshort { display: block; font-weight: 500; opacity: 0.86; }
 .bs-upchip .bs-upmob { display: none; }
+/* on a phone, Arlo's button makes the row of buttons at the top reach across to the left: the speed and height, the perk chip and the HD mark
+   drop a row below it (Ash, 6 December 2026: "Fix overlapping icons top left") */
+@media (max-width: 999px) {
+  body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-height { top: calc(112px + env(safe-area-inset-top)); }
+  body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-upchip { top: calc(146px + env(safe-area-inset-top)); }
+  body.bstown:has(.bs-slides > .bs-arlo:not([hidden])) .bs-hires { top: calc(150px + env(safe-area-inset-top)); }
+}
 .bs-upchip[hidden], body.bsheld .bs-upchip { display: none; }
 #bsMeBtn.bsteal { animation: bsTealFlash 0.6s ease-in-out 4; }  /* getting into a car: Settings flashes teal four times */
 @keyframes bsTealFlash { 50% { background: #14b8a6; color: #fff; box-shadow: 0 0 12px #14b8a6; } }
@@ -7258,6 +7265,22 @@ const handle = async (m, post) => {
       done(ground, { roughness: 1 });
       // ---- streets
       const road = bag(), foot = bag(), ramps = bag(), mark = bag(), STREET = D.r.filter(r => r[1] !== 1).map(([w, k, f]) => ({ w, pts: pts2(f) }));
+      // where a street carries on as a narrower one, the wider one narrows to meet it over its last 14 m (kerbs and footpaths with it),
+      // instead of ending in a round cap that bulges out past the narrow one (Ash, 6 December 2026: "road width change looks odd")
+      STREET.forEach(st => { st.inset = [0, 1].map(e => { const [x, z] = e ? st.pts[st.pts.length - 1] : st.pts[0];
+        const [px, pz] = e ? st.pts[st.pts.length - 2] : st.pts[1], ix = x - px, iz = z - pz, il = Math.hypot(ix, iz) || 1;  // (the way it's heading at that end)
+        const meets = STREET.filter(o => o !== st && [o.pts[0], o.pts[o.pts.length - 1]].some(q => Math.hypot(q[0] - x, q[1] - z) < 1));
+        if (meets.some(o => o.w >= st.w)) return 0;
+        // the one it carries straight on as (within 35°), if that's narrower: not a side street meeting it there
+        const on = meets.find(o => { const s0 = Math.hypot(o.pts[0][0] - x, o.pts[0][1] - z) < 1, [qx, qz] = s0 ? o.pts[1] : o.pts[o.pts.length - 2], ox = qx - x, oz = qz - z;
+          return o.w >= 6 && (ix * ox + iz * oz) / (il * (Math.hypot(ox, oz) || 1)) > Math.cos(35 * Math.PI / 180); });
+        return on ? (st.w - on.w) / 2 : 0; }); });
+      const taperEnds = st => { const [i0, i1] = st.inset || [0, 0]; if (!i0 && !i1) return null;
+        const P = st.pts, cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+        const L = cum[cum.length - 1], T = Math.min(14, L / 2), out = [];
+        for (let i = 0; i < P.length; i++) { out.push([P[i][0], P[i][1], cum[i]]); if (i === P.length - 1) break;
+          const a = cum[i], b = cum[i + 1]; for (let s = Math.ceil((a + 0.5) / 2) * 2; s < b - 0.5; s += 2) if (s < T || s > L - T) { const t = (s - a) / (b - a); out.push([P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t, s]); } }
+        return { pts: out.map(([x, z]) => [x, z]), inset: out.map(([, , s]) => i0 * Math.max(0, 1 - s / T) + i1 * Math.max(0, 1 - (L - s) / T)) }; };
       const nearOther = (x, z, self, pad) => STREET.some(o => o !== self && o.pts.some((p, i) => { if (i === o.pts.length - 1) return false;
         const [ax, az] = p, [bx, bz] = o.pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz, t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0;
         return Math.hypot(x - ax - dx * t, z - az - dz * t) < o.w / 2 + pad; }));
@@ -7282,7 +7305,7 @@ const handle = async (m, post) => {
       const strip = (frames, lo, hi, ly, hy, capped = false, trim) => {
         const pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c), quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
         const p = (f, out, y) => {
-          const offset = lateralOffset(out, f.curbShift || 0);
+          const offset = lateralOffset(out, f.curbShift || 0) - Math.sign(out) * (f.inset || 0);
           return [f.x + f.nx * offset, G0 + y + (f.deckRaise || 0), f.z + f.nz * offset];
         };
         const down = ([x, , z]) => [x, G0, z];
@@ -7293,7 +7316,7 @@ const handle = async (m, post) => {
           if (!capped && i === frames.length - 1) quad(d, c, down(c), down(d));
         }
         if (capped) for (const end of [-1, 1]) {
-          const f = frames[end < 0 ? 0 : frames.length - 1], r = hi, centre = p(f, 0, ly);
+          const f = frames[end < 0 ? 0 : frames.length - 1], r = hi - (f.inset || 0), centre = p(f, 0, ly);
           const rim = a => [f.x + end * r * (f.nx * Math.cos(a) + f.dx * Math.sin(a)), G0 + ly, f.z + end * r * (f.nz * Math.cos(a) + f.dz * Math.sin(a))];
           for (let i = 0; i < 7; i++) {
             const a = rim(i * Math.PI / 7), b = rim((i + 1) * Math.PI / 7);
@@ -7361,10 +7384,15 @@ const handle = async (m, post) => {
       };
       const paint = (x, south, l, w, colour = 0xe7e5db, turn = 0) => streetBox(mark, x, south, l, w, .115, .016, colour, turn);
       const bays = [];
-      STREET.forEach(st => { const { w } = st, frame = st === ab ? abFrames : sections(st.pts);
+      STREET.forEach(st => { const { w } = st, tp = st === ab ? null : taperEnds(st), frame = st === ab ? abFrames : sections(tp ? tp.pts : st.pts);
+        if (tp && frame.length === tp.inset.length) frame.forEach((f, i) => { f.inset = tp.inset[i]; });
         const deck = st === ab ? frame.map(f => ({ ...f, deckRaise: .04 * abTaper(f.x) })) : frame;
-        lay(road, deck, -w / 2, w / 2, .10, w >= 10 ? 0x3a3d42 : 0x46484d, true, st === reilly ? trimReilly : undefined);
-        if (w < 10) return;
+        // one dark asphalt for every street, and a dashed centre line on the narrower ones too (Ash, 6 December 2026: "Different colours. I
+        // prefer the darker one. White line missing")
+        lay(road, deck, -w / 2, w / 2, .10, 0x3a3d42, true, st === reilly ? trimReilly : undefined);
+        if (w < 10) { for (let i = 1; i < frame.length; i++) { const a = frame[i - 1], b = frame[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (!L) continue; const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, r = Math.atan2(ux, uz);
+            for (let s = (i === 1 ? 3 : 1.5); s < L - 1.5; s += 7) { const x = a.x + ux * s, z = a.z + uz * s; if (!nearOther(x, z, st, 0.5)) put(mark, new THREE.BoxGeometry(0.15, 0.03, 3), 0xeeeadc, mtx(x, G0 + .115, z, r)); } }
+          return; }
         const sides = [-1, 1].map(sign => ({ sign, walk: [], kerb: [] }));
         const flush = (run, sign, from, to, y, colour) => {
           lay(foot, run, Math.min(sign * from, sign * to), Math.max(sign * from, sign * to), y, colour); run.length = 0;
@@ -7377,7 +7405,7 @@ const handle = async (m, post) => {
           const ux = (b.x - ax) / L, uz = (b.z - az) / L, r = Math.atan2(ux, uz);
           const at = s => { if (s === 0) return a; if (s === L) return b; const t = s / L;
             return { x: ax + ux * s, z: az + uz * s, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t,
-              curbShift: (a.curbShift || 0) * (1 - t) + (b.curbShift || 0) * t }; };
+              curbShift: (a.curbShift || 0) * (1 - t) + (b.curbShift || 0) * t, inset: (a.inset || 0) * (1 - t) + (b.inset || 0) * t }; };
           // Continuous raised footpaths and kerbs, broken at street mouths and across the ramps.
           const cuts = [0, L];
           for (let s = 3; s < L; s += 3) cuts.push(s);
