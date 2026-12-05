@@ -431,7 +431,7 @@ if os.path.exists(os.path.join(here, "ar", "index.html")):
         if os.path.exists(_share):
             shutil.copy(_share, os.path.join(_ar_out, "share.png"))
         print(f"Built {_ar_out}/index.html")
-# Moorooka AI (Ash, 20 November 2026): the chat guide to Moorooka at /moorooka-ai/, built by its own script from its folder.
+# Hey Moorooka, was Moorooka AI (Ash, 20 November 2026; renamed 6 December 2026): the chat guide to Moorooka at /moorooka-ai/, built by its own script from its folder.
 # Its Local directory reads this app.html (the 3D model's shop signs and MOO_FOOD), so it grows as Explore does.
 if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):
     import subprocess

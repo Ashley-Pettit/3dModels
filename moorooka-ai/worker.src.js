@@ -1,4 +1,4 @@
-// Moorooka AI server (Cloudflare Worker). Keeps the Anthropic API key secret.
+// Hey Moorooka server (Cloudflare Worker). Keeps the Anthropic API key secret.
 // Setup: add a secret named ANTHROPIC_API_KEY. Optional variable ALLOWED_ORIGIN (e.g. https://ashley-pettit.github.io).
 // Optional variables LIMIT_PER_HOUR, LIMIT_PER_DAY and DAILY_CAP_USD change the limits below without touching this code.
 // The overall daily spend cap needs the KV namespace bound as LOCALS (the same one Meet locals uses).
@@ -149,7 +149,7 @@ Posts live in the same KV namespace as Meet locals (LOCALS), under "j:". The pub
 (checkText again). Someone who wants to help, or wants a service, sends a reply that only the poster's phone can read,
 with their own phone number or email in it. The poster accepts or declines, and can send their own contact back with
 an acceptance. Nobody signs in: a post belongs to the phone that put it up, and a reply to the phone that sent it, by
-secrets kept in each browser (only hashes are stored). Moorooka AI never takes payment: people pay each other. */
+secrets kept in each browser (only hashes are stored). Hey Moorooka never takes payment: people pay each other. */
 const JOBS = /*JOBS*/;
 const JOB_DAYS = 30, JOB_NEW_PER_DAY = 5, REPLIES_PER_DAY = 15, REPLIES_PER_JOB = 25;
 const TITLE_MIN = 6, TITLE_MAX = 70, DETAILS_MIN = 20, DETAILS_MAX = 400, MSG_MIN = 10, MSG_MAX = 400, NOTE_MAX = 200;
@@ -321,7 +321,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     return json({ok: true}, 200, h);
   }
 
-  // Moorooka AI tidies a rough description into a title, details and a category. Counts as one question.
+  // Hey Moorooka tidies a rough description into a title, details and a category. Counts as one question.
   if (what === "draft" && req.method === "POST") {
     if (!env.ANTHROPIC_API_KEY) return bad("The AI isn't switched on yet.", 503);
     const stop = await throttle(env, ip, h);
@@ -366,7 +366,7 @@ async function throttle(env, ip, h){
   const cap = parseFloat(env.DAILY_CAP_USD) > 0 ? parseFloat(env.DAILY_CAP_USD) : DAILY_CAP_USD;
   if (env.LOCALS) {
     const spent = parseFloat(await env.LOCALS.get("spend:" + day)) || 0;
-    if (spent >= cap) return limited("Moorooka AI has answered all it can for today. It'll be back after midnight.", Date.parse(day + "T00:00:00+10:00") + DAY);
+    if (spent >= cap) return limited("Hey Moorooka has answered all it can for today. It'll be back after midnight.", Date.parse(day + "T00:00:00+10:00") + DAY);
   }
   list.push(now); hits.set(ip, list);
   if (hits.size > 5000) hits.clear();
@@ -389,6 +389,10 @@ function cors(origin, env){
     "Access-Control-Allow-Origin": ok ? (origin || "*") : allowed[0],
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type",
+    // Tells the page this server's chat can draft job posts and find jobs (JOBPOST / JOBFIND lines), so the page
+    // doesn't fall back to guessing from the question. Added 6 December 2026.
+    "Access-Control-Expose-Headers": "x-chat-jobs",
+    "x-chat-jobs": "1",
     "Vary": "Origin"
   };
 }
@@ -404,7 +408,7 @@ export default {
     const path = new URL(req.url).pathname;
     const meet = path.match(/\/locals(?:\/([a-z]+))?\/?$/), jobs = path.match(/\/jobs(?:\/([a-z]+))?\/?$/);
     // The health check answers anyone, so opening the Worker's address in a browser shows that it is up (SETUP.md).
-    if (!meet && !jobs && req.method === "GET") return json({ok: true, app: "Moorooka AI", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS}, 200, h);
+    if (!meet && !jobs && req.method === "GET") return json({ok: true, app: "Hey Moorooka", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS}, 200, h);
 
     const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim());
     if (!allowed.includes("*") && !allowed.includes(origin)) return json({error: {message: "Not allowed"}}, 403, h);

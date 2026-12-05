@@ -1,4 +1,4 @@
-// Moorooka AI directory data (checked Nov 2026). Thumbnails are drawn from the "art" key.
+// Hey Moorooka directory data (checked Nov 2026). Thumbnails are drawn from the "art" key.
 const DATA = {
   businesses: [
     { id:"kingz", name:"Kingz Barbershop", cat:"Hair & beauty", art:"scissors", tag:"Barber, open 7 days",
