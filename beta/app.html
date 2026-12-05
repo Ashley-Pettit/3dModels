@@ -10063,7 +10063,6 @@ const handle = async (m, post) => {
       // a short tutorial, offered at the start (after the name and full screen questions) until it's done or turned down for good
       // (offered once, ever: Ash, 17 November 2026, "We don't need don't ask me again. Only ever show a person it once, add in settings
       // ability to play again")
-      F.rod?.off(); F.rod = bsRodKeys(F, desk);  // (Rod's own keys: a layer in front of the game's)
       // one welcome card at the start, in place of three questions one after another (the player name, full screen, and the controls
       // tutorial or Rod's keys): Ash, 19 November 2026, "merge player name, full screen and the tutorial together so its not lots of constant
       // prompts at the start", and "on the same screen allow the user to toggle settings of standard vs google maps style"
@@ -10071,7 +10070,7 @@ const handle = async (m, post) => {
       // "When the game starts on desktop I can't use the menu as mouse moves the camera. Lock it until I press play")
       if (!BS.welcomed) { BS.welcomed = true; F.waitPlay = true; setTimeout(() => { F.waitPlay = false; }, 125000);
         const ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
-        const saved = (ls("an-player") || "").trim(), needName = !saved, needTut = !ls("an-tut") || !!F.rod?.offer, fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        const saved = (ls("an-player") || "").trim(), needName = !saved, needTut = !ls("an-tut"), fsOk = desk && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
         let onAt = 0; const t0 = performance.now(), wait = setInterval(() => { const T = BS.town, now = performance.now();
           if (!F.on || now - t0 > 120000) { clearInterval(wait); return; } if (!T?.on) return; if (!onAt) onAt = now;
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
@@ -10104,11 +10103,11 @@ const handle = async (m, post) => {
           seg2.append(sEx, sFr); card.append(el("p", "bs-wel-lbl", "Start in"), seg2);
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", true) : [null, null];
-          const [tutL, tutC] = needTut ? tick(F.rod?.offer ? "Set up my keys first" : "Show me the controls (under a minute)", true) : [null, null];
+          const [tutL, tutC] = needTut ? tick("Show me the controls (under a minute)", true) : [null, null];
           if (fsL) card.append(fsL); if (tutL) card.append(tutL);
           const go = el("button", "bs-wel-go", "Start");  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
           go.type = "submit"; card.append(go);
-          const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm && !F.rod?.offer; };
+          const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm; };
           draw();
           // anything else pressed while the card's up (a key, a click or tap on the view, a scroll) flashes Play, so it's plain what starts
           // the game (Ash, 26 November 2026: "At the start of the game if the user presses anything flash the start game btn to indicate
@@ -10132,8 +10131,7 @@ const handle = async (m, post) => {
             F.lookAfterFs = !gm && desk && !F.userLocked; if (F.lookAfterFs) grab();
             if (fsC?.checked && !fsEl()) fb.click(); else F.lookAfterFs = false;
             const tut = tutC?.checked && !tutL.hidden;
-            if (F.rod?.offer) { F.rod.offer = false; if (tut) setTimeout(() => F.rod?.setup?.(), 500); }
-            else if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
+            if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.onsubmit = e => { e.preventDefault(); play(); };
           wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
@@ -10172,7 +10170,7 @@ const handle = async (m, post) => {
     if (BS.flyView) { BS.view = { ...BS.flyView, ms: BS.flyView.mode === "live" ? Date.now() : BS.flyView.ms }; BS.flyView = null; try { bsApply(true); } catch {} }
     document.body.classList.remove("flypeek");
     const canvas = $("bsGl");
-    removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); F.on.tutEnd?.(); F.rod?.off(); F.rod = null;
+    removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); F.on.tutEnd?.();
     F.menuWatch?.disconnect(); F.menuWatch = null; F.menuFreed = false;
     document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
     document.body.classList.remove("bslocked"); $("bsLockTip").hidden = true;
@@ -42858,72 +42856,9 @@ const handle = async (m, post) => {
   // passed on as the usual key for that action (walking, or driving a car), so nothing else in the game changes. His layout is kept on
   // his device (an-keys) and sent to the town planner's topic (k: "keys"), which tools/plans.py keeps, so it can be looked at later
   const townIsRod = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim(); } catch {} return /^rod(ney)?\b/i.test(n) || (!n && isRod()); };
-  const ROD_ACTIONS = { walk: [["fwd", "KeyW", "Walk forwards"], ["back", "KeyS", "Walk backwards"], ["left", "KeyA", "Step left"], ["right", "KeyD", "Step right"],
-      ["run", "ShiftLeft", "Run"], ["jump", "Space", "Jump"], ["getin", "KeyE", "Get in a car"], ["explore", "KeyF", "Free view"]],
-    car: [["go", "KeyW", "Go (accelerate)"], ["brake", "KeyS", "Brake and reverse"], ["left", "KeyA", "Steer left"], ["right", "KeyD", "Steer right"],
-      ["boost", "ShiftLeft", "Boost"], ["hand", "Space", "Handbrake"], ["getout", "KeyE", "Get out"]] };
-  const keyName = c => !c ? "?" : { Space: "Space", ShiftLeft: "Shift", ShiftRight: "Right Shift", ControlLeft: "Ctrl", ControlRight: "Right Ctrl", AltLeft: "Alt", AltRight: "Right Alt",
-    ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Enter: "Enter", Tab: "Tab", Backspace: "Backspace", CapsLock: "Caps Lock", Semicolon: ";", Quote: "'",
-    Comma: ",", Period: ".", Slash: "/", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Minus: "-", Equal: "=", Backquote: "`" }[c] || c.replace(/^Key|^Digit|^Numpad/, m => m === "Numpad" ? "Num " : "");
-  const rodLayout = () => { let L = null; try { L = JSON.parse(localStorage.getItem("an-keys") || "null"); } catch {} return L && typeof L === "object" ? L : { walk: {}, car: {}, cam: "look" }; };
-  function bsRodKeys(F, desk) {
-    const P = { off() {}, setup() {}, panel() {}, offer: false, live: false }; if (!townIsRod()) return P; P.live = true;
-    let L = rodLayout(); L.walk = L.walk || {}; L.car = L.car || {};
-    let sendT = 0; const save = () => { try { localStorage.setItem("an-keys", JSON.stringify(L)); } catch {} clearTimeout(sendT); try { if (!F.drive) BS.town?.car?.walkKeys?.(!!BS.town.walk); } catch {}
-      sendT = setTimeout(() => { try { fetch(TOWN_PLANS, { method: "POST", body: JSON.stringify({ k: "keys", id: "keys-" + playerName().toLowerCase(), by: playerName(), town: BS.town?.cfg?.place === "moo" ? "moorooka" : BS.town?.cfg?.place === "inv" ? "inverloch" : "logan", v: 1, layout: L }) }).catch(() => {}); } catch {} }, 4000); };
-    const ctx = () => { const b = document.body.classList; return b.contains("bsdrive") && !b.contains("bsplane") && !b.contains("bspossum") && !b.contains("bsheld") ? "car" : "walk"; };
-    const code = (c, id) => L[c][id] || ROD_ACTIONS[c].find(a => a[0] === id)[1];
-    // the layer: Rod's key in, the usual key out (only for the actions he changed)
-    const down = new Map(); let capture = null;
-    const pass = (type, from, to, e) => { const ev = new KeyboardEvent(type, { code: to, key: to.startsWith("Key") ? to.slice(3).toLowerCase() : to === "Space" ? " " : to, repeat: e.repeat, bubbles: true, cancelable: true, shiftKey: e.shiftKey }); window.dispatchEvent(ev); };
-    const kd = e => { if (!e.isTrusted || !BS.town?.on) return; const t = document.activeElement; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      if (e.code === "F5" && !e.ctrlKey) { e.preventDefault(); e.stopImmediatePropagation(); P.setup(); return; }
-      if (capture) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) capture(e.code); return; }
-      if (down.has(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) pass("keydown", e.code, down.get(e.code), e); return; }
-      const c = ctx(), act = ROD_ACTIONS[c].find(a => L[c][a[0]] === e.code); if (!act || act[1] === e.code) return;
-      e.preventDefault(); e.stopImmediatePropagation(); down.set(e.code, act[1]); pass("keydown", e.code, act[1], e); };
-    const ku = e => { if (!e.isTrusted) return; if (down.has(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); pass("keyup", e.code, down.get(e.code), e); down.delete(e.code); } };
-    addEventListener("keydown", kd, true); addEventListener("keyup", ku, true);
-    // the buttons' keycaps show his keys
-    const caps = () => { const c = ctx(); const set = (id, k) => { const b = document.getElementById(id); if (b && b.dataset.key !== k) b.dataset.key = k; };
-      set("bsCarBtn", keyName(c === "car" ? code("car", "getout") : code("walk", "getin"))); set("bsBoostBtn", keyName(code("car", "boost"))); set("bsHandBtn", keyName(code("car", "hand")));
-      const tm = document.getElementById("bsTownMode"); if (tm && tm.dataset.key !== keyName(code("walk", "explore"))) tm.dataset.key = keyName(code("walk", "explore")); };
-    const capsT = setInterval(caps, 500); caps();
-    // the camera at the start: the mouse looks around (unlocked), or stays free for the menus (locked)
-    if (L.cam === "free") F.userLocked = true;
-    // one card at the top: the guided setup
-    let card = null; const cardOff = () => { capture = null; clearInterval(card?.t); card?.el.remove(); card = null; };
-    const mk = () => { cardOff(); const el = document.createElement("div"), h = document.createElement("b"), p = document.createElement("span"), row = document.createElement("div"); el.className = "bs-tut"; el.setAttribute("role", "status"); el.append(h, p, row); document.getElementById("bsFullBtn").closest(".bs-deskbtns").parentElement.appendChild(el); card = { el, h, p, row }; return card; };
-    const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = () => { b.blur(); fn(); }; return b; };
-    P.setup = () => { if (document.pointerLockElement) document.exitPointerLock?.(); F.userLocked = true;
-      const steps = [...ROD_ACTIONS.walk.map(a => ["walk", ...a]), ["try-walk"], ...ROD_ACTIONS.car.map(a => ["car", ...a]), ["try-car"], ["done"]]; let i = 0;
-      const next = () => { i++; show(); };
-      const show = () => { const c = mk(), st = steps[i];
-        if (!st) return cardOff();
-        if (st[0] === "try-walk") { c.h.textContent = "Give your walking keys a go"; c.p.textContent = `${keyName(code("walk", "fwd"))} forwards, ${keyName(code("walk", "back"))} back, ${keyName(code("walk", "left"))} and ${keyName(code("walk", "right"))} to the sides. Walk a few steps. (Click the view if you want the mouse to look around.)`;
-          F.userLocked = false; const x0 = F.pos.x, z0 = F.pos.z; c.row.append(btn("Next", next)); c.t = setInterval(() => { if (Math.hypot(F.pos.x - x0, F.pos.z - z0) > 6) { c.el.classList.add("ok"); c.p.textContent = "Nice one!"; clearInterval(c.t); setTimeout(next, 900); } }, 200); return; }
-        if (st[0] === "try-car") { c.h.textContent = "Now take a car for a drive"; c.p.textContent = `Walk up to a car and press ${keyName(code("walk", "getin"))}. Then ${keyName(code("car", "go"))} to go, ${keyName(code("car", "left"))} and ${keyName(code("car", "right"))} to steer, ${keyName(code("car", "getout"))} to get out.`;
-          F.userLocked = false; c.row.append(btn("Next", next)); let d0 = null; c.t = setInterval(() => { if (F.drive && ctx() === "car") { if (!d0) d0 = [F.pos.x, F.pos.z]; else if (Math.hypot(F.pos.x - d0[0], F.pos.z - d0[1]) > 25) { c.el.classList.add("ok"); c.p.textContent = "Lovely driving!"; clearInterval(c.t); setTimeout(next, 900); } } }, 250); return; }
-        if (st[0] === "done") { c.h.textContent = "All set, Rod"; c.p.textContent = "Your keys are saved. Change any of them in Settings, Keys. F5 runs this again."; F.userLocked = L.cam === "free"; save(); c.row.append(btn("Finish", cardOff)); return; }
-        const [cx, id, def, what] = st; c.h.textContent = `${cx === "walk" ? "Walking" : "Driving a car"} · ${i + 1 - (cx === "car" ? 1 : 0)} of ${steps.length - 3}`;
-        c.p.textContent = `Which key would you like to ${what.toLowerCase()}? Press it now. (Now: ${keyName(code(cx, id))})`;
-        c.row.append(btn(`Keep ${keyName(code(cx, id))}`, next), btn("Stop for now", () => { save(); F.userLocked = L.cam === "free"; cardOff(); }));
-        capture = k => { if (k === "Escape") { capture = null; return next(); } L[cx][id] = k; save(); capture = null; c.el.classList.add("ok"); c.p.textContent = `Got it: ${keyName(k)} to ${what.toLowerCase()}.`; setTimeout(next, 800); }; };
-      show(); };
-    // Settings, Keys: every action with its key; click one, then press the new key
-    P.panel = () => { const c = mk(); c.el.classList.add("bs-keyed"); c.h.textContent = "Your keys"; c.p.textContent = "Click an action, then press the key you want for it.";
-      const list = document.createElement("div"); list.className = "bs-keylist";
-      const draw = () => { list.replaceChildren(); for (const cx of ["walk", "car"]) { const hd = document.createElement("i"); hd.textContent = cx === "walk" ? "Walking" : "Driving a car"; list.append(hd);
-          for (const [id, , what] of ROD_ACTIONS[cx]) { const b = btn(`${what}: ${keyName(code(cx, id))}`, () => { b.textContent = `${what}: press a key…`; capture = k => { capture = null; if (k !== "Escape") { L[cx][id] = k; save(); } draw(); }; }); list.append(b); } }
-        const cam = document.createElement("i"); cam.textContent = "At the start, the mouse"; list.append(cam);
-        for (const [v, lab] of [["look", "Looks around (unlocked)"], ["free", "Is free for the menus (locked)"]]) { const b = btn((L.cam === v || (!L.cam && v === "look") ? "✓ " : "") + lab, () => { L.cam = v; save(); draw(); }); list.append(b); } };
-      draw(); c.el.insertBefore(list, c.row);
-      c.row.append(btn("Set up again (F5)", () => P.setup()), btn("Usual keys", () => { L.walk = {}; L.car = {}; save(); draw(); }), btn("Close", cardOff)); };
-    // the first time, the setup is offered (in place of the tutorial)
-    P.offer = (() => { try { return !localStorage.getItem("an-keys"); } catch { return false; } })();
-    P.off = () => { removeEventListener("keydown", kd, true); removeEventListener("keyup", ku, true); clearInterval(capsT); cardOff(); };
-    return P;
-  }
+  // (Rod's own key layout came out on 6 December 2026: Ash, "The a key is often making me walk backwards ... its to do with rods controls, remove that".
+  // A saved layout in one browser had A as walk back. The game's usual keys are the only keys now.)
+  try { localStorage.removeItem("an-keys"); } catch {}
   const TOWN_PLANS = "https://ntfy.sh/awesome-news-town-plans-r8k3", TOWN_PLANS_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/plans.json";
   // Logan is a serious place, not a game (Ash, 1 December 2026: "On logan rename gamer to wasd. Remove references to play. Logan is meant to
   // be serious (other than the dino)"). There, Explore's own words don't say play, player, game or Gamer: Gamer is WASD, Play is Start,
@@ -43750,9 +43685,7 @@ const handle = async (m, post) => {
       // your player: the name over you and the colour of your top
       const you = el("div", "bs-me-sec"), lab = el("label", "bs-me-lbl", exSay("Player name", "Your name")), inp = el("input"); inp.id = "bsMeName"; lab.htmlFor = "bsMeName"; inp.type = "text"; inp.maxLength = 16; inp.autocomplete = "off"; inp.placeholder = playerName(); try { inp.value = localStorage.getItem("an-player") || ""; } catch {}
       inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); }; inp.onkeyup = e => e.stopPropagation();
-      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(exSay(`Your player name is ${playerName()}.`, `Your name is ${playerName()}.`), 2200);
-        // (Rod: his keys start now, not at the next game; Ash, 18 November 2026, "I'm in as rod, I don't see it in settings and I don't see the guide through")
-        const Fy = BS.fly; if (Fy && townIsRod() !== !!Fy.rod?.live) { Fy.rod?.off(); Fy.rod = bsRodKeys(Fy, true); meDraw(); if (Fy.rod.live && Fy.rod.offer) { Fy.rod.offer = false; meClose(); setTimeout(() => Fy.rod.setup(), 600); } } };
+      inp.onchange = () => { try { const v = inp.value.replace(/[<>]/g, "").trim().slice(0, 16); if (v) localStorage.setItem("an-player", v); else localStorage.removeItem("an-player"); } catch {} tell(); toast(exSay(`Your player name is ${playerName()}.`, `Your name is ${playerName()}.`), 2200); };
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
@@ -43891,8 +43824,6 @@ const handle = async (m, post) => {
         if (deskB) app.append(forWhat(`For ${deskB} on a computer`)); app.append(steps(S)); openPage(); app.append(deskB === "Firefox" ? copyBtn() : after); }
       const hi = el("div", "bs-me-h"), ho = el("span", "", F.hText || ""); ho.id = "bsMeH"; hi.append(el("span", "", "Height above the ground"), ho);
       // the controls tutorial, again
-      const keysB = BS.fly && townIsRod() ? el("button", "bs-me-go", "Keys (your own layout)") : null;
-      if (keysB) { keysB.type = "button"; keysB.onclick = () => { meClose(); const Fy = BS.fly; if (!Fy.rod?.live) { Fy.rod?.off(); Fy.rod = bsRodKeys(Fy, true); } Fy.rod.panel(); }; }
       const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
       // the other towns, plain links (Ash, 15 November 2026: "In settings I want to be able to change from Logan to Inverloch and
       // moorooka. Nothing fancy. Just a hyperlink"): each opens that town's Explore page
@@ -43935,7 +43866,7 @@ const handle = async (m, post) => {
       const sg = place !== "inv" && T.pair?.setQuality && T.pair.best !== "low" ? el("button", "bs-me-show bs-me-smooth") : null;
       if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
         sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
-      meBox.append(head, patchNotes(), ...(sg ? [sg] : []), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, rv, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, ...(keysB ? [keysB] : []), tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+      meBox.append(head, patchNotes(), ...(sg ? [sg] : []), ...(place === "inv" ? [graphicsSection()] : []), ...(T.glade?.market ? [gladeMarketSection()] : []), you, st, ht, as, sw, rv, here, tm, app, ...(sug ? [sug] : []), ...(isAsh() && T.adminJumps ? [adminSec()] : []), ...(isAsh() ? exAshSecs(meDraw) : []), towns, tut, ...(wv ? [wv] : []), hi, priv, ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
@@ -50214,9 +50145,7 @@ const handle = async (m, post) => {
       return [...(simple ? [[["Click the dino"], shot + (k === "heli" ? "" : ". You still drive")], [["Z"], shot]] : [[["Z", "Click"], shot]]),
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch || kind === "possum" || kind === "pigeon";  // (no list for the possum: Ash, 16 November 2026, "I don't think any are needed")  // (on a phone it shows once there is something to say)
-      const RODMAP = (() => { if (!townIsRod()) return null; const L = rodLayout(), cx = kind === "walk" ? "walk" : /^(car|bus|gold)$/.test(kind) ? "car" : null; if (!cx) return null;
-        const by = { W: "KeyW", A: "KeyA", S: "KeyS", D: "KeyD", Shift: "ShiftLeft", Space: "Space" }, m = {}; for (const [id, def] of ROD_ACTIONS[cx]) { const lab = Object.keys(by).find(k => by[k] === def); if (lab && L[cx]?.[id]) m[lab] = keyName(L[cx][id]); } return m; })();
-      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"]] : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [RODMAP ? ks.map(k => RODMAP[k] || k) : ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Click"], "Walk there"], [["Hold and drag"], "Look around"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"]] : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
