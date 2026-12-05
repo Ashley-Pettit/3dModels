@@ -1844,6 +1844,7 @@ body.bsheld .bs-fly-x.bs-plant, body.bsheld .bs-fly-x.bs-pw, body.bsheld .bs-fly
 .bs-news::after { content: "!"; display: block; color: #fff; font: 800 12px/18px var(--ui); text-align: center; } .bs-news[hidden] { display: none; } .bs-ptr-a { display: inline-block; font-size: 1.15rem; line-height: 1; }
 /* the Ladder button in the middle column with Emote and Get in, not up by the Look stick: the next one up, or in Get in's place when
    that's not showing (Ash, 4 December 2026: "move ladder btn") */
+body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
 .bs-fly-x.bs-ladderb { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(216px + env(safe-area-inset-bottom)); min-width: 84px; background: #f26a1b; color: #fff; z-index: 2; }
 body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(166px + env(safe-area-inset-bottom)); }
 @media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-ladderb { bottom: calc(20px + env(safe-area-inset-bottom)) !important; } }  /* (a computer: bottom middle, where nothing else sits) */
@@ -2124,8 +2125,13 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 /* Free view on a phone: a Sticks button shows the Move and Look sticks to fly the view (Ash, 6 December 2026: "Add a btn that toggles a joystick on or off for free view camera") */
 .bs-fvjoy { display: none; }
 @media (pointer: coarse) {
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(154px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: auto; right: max(16px, env(safe-area-inset-right)); transform: none; bottom: calc(328px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
   .bs-fvjoy svg { width: 22px; height: 22px; } .bs-fvjoy[aria-pressed="true"] { background: rgba(255, 255, 255, 0.35); }
+  /* Up and Down on the right in Free view, clear of Chat in the middle (Ash, 6 December 2026: "Move up down btns so not overlap"), with
+     Sticks and Drive me there above them */
+  body.bstown:not(.bswalk) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; bottom: calc(196px + env(safe-area-inset-bottom)) !important; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { width: auto; height: 44px; padding: 0 14px; display: flex; gap: 6px; align-items: center; font-size: 0.82rem; bottom: calc(394px + env(safe-area-inset-bottom)); border-radius: 999px; }
+  .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; }
   body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy { display: block; }
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
@@ -16200,6 +16206,13 @@ const handle = async (m, post) => {
         // On a car: in you get. On the road: you're driven there, in what you had (if it's a car), else in the nearest car to you (within 300 m)
         const driveBtn = document.createElement("button"); driveBtn.type = "button"; driveBtn.className = "bs-drive-me"; driveBtn.textContent = "Drive me there"; driveBtn.hidden = true; box.append(driveBtn);
         let driveAt = null, driveT = 0; const driveHide = () => { driveAt = null; driveBtn.hidden = true; clearTimeout(driveT); }; T.driveHide = driveHide;
+        // on a phone in Free view, a Drive me there switch: on, a quick tap gets you into a car and drives you there, as Drive me there does on a
+        // computer (Ash, 6 December 2026: "If I'm in free view, add a btn called drive me there which is a toggle ... the player can quick tap and it
+        // auto gets into a car and drives them there")
+        let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
+        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
+        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? "Drive me there is on: tap a road or a car." : "Drive me there is off.", 2200, true); };
+        $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         driveBtn.onclick = e => { e.stopPropagation(); const A = driveAt; driveHide(); if (!A || T.walk || !T.car) return; const { hit, c } = A;
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
@@ -16223,7 +16236,8 @@ const handle = async (m, post) => {
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
-            if (p && p.one && p.b === 0 && e.type === "pointerup" && e.pointerType === "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800) mapClick(e.clientX, e.clientY); },
+            if (p && p.one && p.b === 0 && e.type === "pointerup" && e.pointerType === "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800) mapClick(e.clientX, e.clientY);
+            else if (driveTap && p && p.one && e.type === "pointerup" && e.pointerType !== "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && e.timeStamp - p.t < 450) { mapClick(e.clientX, e.clientY); if (driveAt) driveBtn.onclick({ stopPropagation() {} }); } },
           wheel: e => { if (T.walk) return; T.tween = null; zoomTurn(Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015), 0); e.preventDefault(); },
           contextmenu: e => e.preventDefault(),
         };
@@ -16372,7 +16386,7 @@ const handle = async (m, post) => {
         }
         if (inv && m.addParts) invTamaraCrescentTurnaround(m, BS.B.THREE);
         T.ungest = () => {
-          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f));
+          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); dtBtn.remove();
           window.removeEventListener("blur", clearMapGesture);
           document.removeEventListener("visibilitychange", mapHidden);
           for (const event of ["pointerup", "pointercancel"]) document.removeEventListener(event, releaseOutside, true);
@@ -54588,7 +54602,7 @@ const handle = async (m, post) => {
     el.title = `Version built ${built || "here"}${id ? " (" + id + ")" : ""}`;
   }
   // The page's build (stamped by build.py) against the latest on the site. Never mid-listen: it waits until you stop.
-  let newBuild = false;
+  let newBuild = false, hidAt = 0, backAt = 0;  // (backAt: when you came back after 5 minutes or more away: a "next visit" for a town)
   const townQuiet = () => { const T = BS.town, F = BS.fly; if (!T || !F) return true;
     return !T.car?.in && !T.car?.bossKind?.() && !T.race?.active?.() && !(F.touches?.size) && !F.joys?.some(j => j.held?.()) && !F.keys?.size; };
   async function checkBuild() {
@@ -54603,6 +54617,10 @@ const handle = async (m, post) => {
       const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
+    // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming
+    // back to it after 5 minutes or more away (Ash, 6 December 2026: "when I push updates rather than reloading the game it just reloads for
+    // the player on their next visit")
+    if (BS.fly && Date.now() - backAt > 15000) return;
     if (!newBuild || L.on || (openSheet && !BS.fly) || (BS.fly && !townQuiet())) return;  // (a town is in the weather's sheet)
     // Once per new version (so a stale copy somewhere can't loop), with the build in the address so it's fetched fresh.
     let tried = ""; try { tried = sessionStorage.getItem(KEY_PREFIX + "an.reloadFor") || ""; } catch {}
@@ -54779,7 +54797,7 @@ const handle = async (m, post) => {
     // A new version of the app: reload to it. Phones that keep the app open on the home screen never
     // reload by themselves (and pulling down only fetches news), so check whenever it comes back into view.
     checkBuild();
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkBuild(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt >= 5 * 60000) backAt = Date.now(); checkBuild(); });
     // (none of these while Explore is open: the weather's redraw rebuilds a sheet of the page, and the news reload renders the news. Ash,
     // 29 November 2026: "You keep loading the news app in the background which I think causes issues", with the stick dropping. They
     // catch up when you leave Explore, or the next time round)

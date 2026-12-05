@@ -1388,6 +1388,14 @@ body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc
 @media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-ladderb { bottom: calc(20px + env(safe-area-inset-bottom)) !important; } }  /* (a computer: bottom middle, where nothing else sits) */
 .bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
 @media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
+/* on foot on a phone held upright: Ladder on the right, on top of Sprint and Jump, the same size and shape, with a little ladder
+   (Ash, 6 December 2026: "Move ladder btn styled nicely for mobile, right side of") */
+@media (pointer: coarse) and (orientation: portrait) {
+  body.bstown .bs-fly-x.bs-ladderb:not(.veh), body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { left: auto; transform: none; right: 34px; bottom: calc(316px + env(safe-area-inset-bottom)); min-width: 84px; }
+}
+body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }  /* (not in Free view: Ash's screenshot, 6 December 2026) */
+.bs-fly-x.bs-ladderb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.bs-fly-x.bs-ladderb::before { content: ""; width: 12px; height: 16px; flex: none; background: linear-gradient(currentColor, currentColor) 0 0 / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 100% 0 / 2px 100% no-repeat, repeating-linear-gradient(to bottom, transparent 0 3px, currentColor 3px 5px) 0 0 / 100% 100%; opacity: 0.95; }
 .bs-fly-x.bs-flip.bs-seslt { background: #5a2226; color: #fff; }
 .bs-fly-x.bs-flip.bs-sessn { bottom: calc(378px + env(safe-area-inset-bottom)); background: #1c2f5c; color: #fff; }
 .bs-fly-x.bs-flip.bs-seslt[aria-pressed="true"] { background: #e0242c; box-shadow: 0 0 14px #ff3b3b; }
@@ -2178,8 +2186,13 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 /* Free view on a phone: a Sticks button shows the Move and Look sticks to fly the view (Ash, 6 December 2026: "Add a btn that toggles a joystick on or off for free view camera") */
 .bs-fvjoy { display: none; }
 @media (pointer: coarse) {
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(154px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy { pointer-events: auto; position: absolute; left: auto; right: max(16px, env(safe-area-inset-right)); transform: none; bottom: calc(328px + env(safe-area-inset-bottom)); display: grid; justify-items: center; align-content: center; gap: 1px; width: 58px; height: 58px; border: 1px solid var(--bs-line); border-radius: 16px; color: var(--bs-ink); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.62rem var(--ui); touch-action: manipulation; }
   .bs-fvjoy svg { width: 22px; height: 22px; } .bs-fvjoy[aria-pressed="true"] { background: rgba(255, 255, 255, 0.35); }
+  /* Up and Down on the right in Free view, clear of Chat in the middle (Ash, 6 December 2026: "Move up down btns so not overlap"), with
+     Sticks and Drive me there above them */
+  body.bstown:not(.bswalk) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; bottom: calc(196px + env(safe-area-inset-bottom)) !important; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { width: auto; height: 44px; padding: 0 14px; display: flex; gap: 6px; align-items: center; font-size: 0.82rem; bottom: calc(394px + env(safe-area-inset-bottom)); border-radius: 999px; }
+  .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; }
   body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy { display: block; }
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
@@ -16197,7 +16210,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle119(T, m, BS.B.THREE);
         if (rides) for (const G of rides.cars) { if ((G.spare && m.nearestCar) || G.gold) continue; /* a red car of the app's own only where the model has no cars to hand over */ const dx = Math.sin(G.h) * (G.bus ? 13 : 5.5), dz = Math.cos(G.h) * (G.bus ? 13 : 5.5);  // in front of its nose (nearer to it than to a car parked beside it)
           // (the SES boat: on the jetty beside it, not in the water off its bow)
-          if (G.ses) { const [sx, sz] = TOWN_SES_STAND; mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: sx, z: sz, yaw: Math.atan2(sx - G.x, sz - G.z), pitch: -0.12 }, target: [G.x, G.z] }); continue; }
+          if (G.ses) { const [sx, sz] = TOWN_SES_STAND; mine.push({ ses: true, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: sx, z: sz, yaw: Math.atan2(sx - G.x, sz - G.z), pitch: -0.12 }, target: [G.x, G.z] }); continue; }
           mine.push({ name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (inv && m.addParts) invRodondoPlace4Ground(T, m, BS.B.THREE);
         if (inv && m.addParts) invTheMews10(T, m, BS.B.THREE);
@@ -16231,7 +16244,7 @@ const handle = async (m, post) => {
             if (s.marker) return { id: s.id, name: s.name, water: true, fly: s };
             return { id: s.id, name: s.name, water: s.kind === "water", fly: s, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
           // then the town's shops and places, under their own heading (Moorooka)
-          ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) }))];
+          ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw), ses: !!g.ses }))];
         if (inv && m.addParts) invWonthaggiRoad75Unit1(T, m, BS.B.THREE);
 
         if (inv && m.addParts) invAlbatrossDrive3(T, m, BS.B.THREE);
@@ -16358,6 +16371,13 @@ const handle = async (m, post) => {
         // On a car: in you get. On the road: you're driven there, in what you had (if it's a car), else in the nearest car to you (within 300 m)
         const driveBtn = document.createElement("button"); driveBtn.type = "button"; driveBtn.className = "bs-drive-me"; driveBtn.textContent = "Drive me there"; driveBtn.hidden = true; box.append(driveBtn);
         let driveAt = null, driveT = 0; const driveHide = () => { driveAt = null; driveBtn.hidden = true; clearTimeout(driveT); }; T.driveHide = driveHide;
+        // on a phone in Free view, a Drive me there switch: on, a quick tap gets you into a car and drives you there, as Drive me there does on a
+        // computer (Ash, 6 December 2026: "If I'm in free view, add a btn called drive me there which is a toggle ... the player can quick tap and it
+        // auto gets into a car and drives them there")
+        let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
+        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
+        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? "Drive me there is on: tap a road or a car." : "Drive me there is off.", 2200, true); };
+        $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         driveBtn.onclick = e => { e.stopPropagation(); const A = driveAt; driveHide(); if (!A || T.walk || !T.car) return; const { hit, c } = A;
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
@@ -16381,7 +16401,8 @@ const handle = async (m, post) => {
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
-            if (p && p.one && p.b === 0 && e.type === "pointerup" && e.pointerType === "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800) mapClick(e.clientX, e.clientY); },
+            if (p && p.one && p.b === 0 && e.type === "pointerup" && e.pointerType === "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800) mapClick(e.clientX, e.clientY);
+            else if (driveTap && p && p.one && e.type === "pointerup" && e.pointerType !== "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && e.timeStamp - p.t < 450) { mapClick(e.clientX, e.clientY); if (driveAt) driveBtn.onclick({ stopPropagation() {} }); } },
           wheel: e => { if (T.walk) return; T.tween = null; zoomTurn(Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015), 0); e.preventDefault(); },
           contextmenu: e => e.preventDefault(),
         };
@@ -16530,7 +16551,7 @@ const handle = async (m, post) => {
         }
         if (inv && m.addParts) invTamaraCrescentTurnaround(m, BS.B.THREE);
         T.ungest = () => {
-          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); driveBtn.remove();
+          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); driveBtn.remove(); dtBtn.remove();
           window.removeEventListener("blur", clearMapGesture);
           document.removeEventListener("visibilitychange", mapHidden);
           for (const event of ["pointerup", "pointercancel"]) document.removeEventListener(event, releaseOutside, true);
@@ -16838,7 +16859,7 @@ const handle = async (m, post) => {
           // a place puts you in Explore there, on your feet, from Free view too (Ash, 25 November 2026: "If I use jump to, automatically
           // switch to explore at that location"); only somewhere seen from the air (the inlet, the strait, Logan's whole city, a pinned
           // lot) still shows from above
-          const bn = e.target.closest("[data-town-go]"); if (!bn) return; const p = places[+bn.dataset.townGo]; openList(false); go(p, !p.water && !!p.walk);
+          const bn = e.target.closest("[data-town-go]"); if (!bn) return; const p = places[+bn.dataset.townGo]; openList(false); go(p, !p.water && !!p.walk); if (p.ses) { let n = 0; const tryIn = () => { if (T.dead || T.car?.in) return; if (T.walk && !T.tween && T.car?.toSes?.()) return; if (++n < 20) setTimeout(tryIn, 100); }; setTimeout(tryIn, 100); }
           jump.focus({ preventScroll: true }); };
 
         if (inv && m.addParts) invHoneyeaterCircuit35And37(T, m, BS.B.THREE);
@@ -51175,16 +51196,21 @@ const handle = async (m, post) => {
     // each while you're in it (and 1 and 2 on a keyboard). Both go off when you get out
     const sesBtn = (cls, label, key, aria, go) => { const b = document.createElement("button"); b.type = "button"; b.className = "bs-fly-x bs-flip " + cls; b.textContent = label; b.dataset.key = key; b.hidden = true; b.setAttribute("aria-label", aria); b.setAttribute("aria-pressed", "false");
       const on = { pointerdown: e => { e.preventDefault(); go(); }, contextmenu: e => e.preventDefault() }; Object.entries(on).forEach(([k, f]) => b.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(b); return b; };
-    const sesSet = (lights, siren) => { sesLit = !!lights; sesWail = siren === 2 ? 2 : siren ? 1 : 0; snd.siren?.(sesWail); sesLtBtn.setAttribute("aria-pressed", String(sesLit)); sesSnBtn.setAttribute("aria-pressed", String(!!sesWail));
-      sesSnBtn.setAttribute("aria-label", sesWail === 2 ? "Siren on: wah wah while Tab is held" : sesWail ? "Siren on. Press to turn it off (2). Hold Tab for wah wah" : "Siren off. Press to turn it on (2)"); if (car?.own?.ses) showOwn(car.own); };
+    // Code 1 and Lights, like the real thing (Ash, 4 December 2026): never a siren without lights. Code 1 is siren and lights, Lights is lights
+    // only; pressing the other one swaps, pressing the one that's on turns everything off. One state: off, lights, or Code 1 (sesWail set)
+    const sesSet = (lights, siren) => { sesWail = siren === 2 ? 2 : siren ? 1 : 0; sesLit = !!lights || !!sesWail; snd.siren?.(sesWail);
+      sesLtBtn.setAttribute("aria-pressed", String(sesLit && !sesWail)); sesSnBtn.setAttribute("aria-pressed", String(!!sesWail));
+      sesLtBtn.setAttribute("aria-label", sesLit && !sesWail ? "Lights on. Press to turn them off (1)" : "Lights only (1)");
+      sesSnBtn.setAttribute("aria-label", sesWail === 2 ? "Code 1: wah wah while Tab is held" : sesWail ? "Code 1 on. Press to turn it off (2). Hold Tab for wah wah" : "Code 1: siren and lights (2)"); if (car?.own?.ses) showOwn(car.own); };
+    const sesLights = () => sesSet(!(sesLit && !sesWail), 0), sesCode1 = () => { if (sesWail) sesSet(false, 0); else { sesSet(true, 1); if (!touch) toast("Code 1. Hold Tab for wah wah.", 1800, true); } };
     C.sesLadder = () => { if (veh !== "car" || !car?.ses || car.boat || !car.own) return false; const G = car.own;
       if (!G.ladUp && Math.abs(car.v) > 1.5) { toast("Stop the truck first.", 1600, true); return true; }
       G.ladUp = !G.ladUp; toast(G.ladUp ? "Ladder going up. 9 or Ladder brings it down." : "Ladder coming down.", 2000, true); return true; };
     C.sesLadderUp = () => !!(veh === "car" && car?.ses && !car.boat && car.own?.ladUp);
-    const sesLtBtn = sesBtn("bs-seslt", "Lights", "1", "Lights on or off (1)", () => { if (veh === "car" && car?.ses) sesSet(!sesLit, sesWail); });
+    const sesLtBtn = sesBtn("bs-seslt", "Lights", "1", "Lights only (1)", () => { if (veh === "car" && car?.ses) sesLights(); });
     // (Siren: on and off, the wail. With it on, hold Tab for wah wah, the yelp, and let go for the wail again: Ash, 3 December 2026, "when the
     // siren is on I press and hold tab to go Wah Wah then goes back to normal")
-    const sesSnBtn = sesBtn("bs-sessn", "Siren", "2", "Siren off. Press to turn it on (2)", () => { if (veh === "car" && car?.ses) { sesSet(sesLit, sesWail ? 0 : 1); if (sesWail && !touch) toast("Siren on. Hold Tab for wah wah.", 1800, true); } });
+    const sesSnBtn = sesBtn("bs-sessn", "Code 1", "2", "Code 1: siren and lights (2)", () => { if (veh === "car" && car?.ses) sesCode1(); });
     const spudBtn = document.createElement("button"); spudBtn.type = "button"; spudBtn.className = "bs-fly-x bs-flip bs-spud"; spudBtn.textContent = "Spuds"; spudBtn.dataset.key = "Z"; spudBtn.hidden = true; spudBtn.setAttribute("aria-label", "Fire the spud gun (Z or L)");
     const spudPress = on => e => { spudHeld = on; e.preventDefault(); }, spudOn = { pointerdown: spudPress(true), pointerup: spudPress(false), pointercancel: spudPress(false), pointerleave: spudPress(false), contextmenu: e => e.preventDefault() };
     Object.entries(spudOn).forEach(([k, f]) => spudBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(spudBtn);
@@ -52644,7 +52670,7 @@ const handle = async (m, post) => {
         // (the golden car has its own boost, handbrake spin and handbrake drag: Settings > Admin > Cars and planes)
         const xk = has("KeyX"), xNew = xk && !C.xWas; C.xWas = xk;
         { const k1 = has("Digit1", "Numpad1"), k2 = has("Digit2", "Numpad2"); if (car.ses && car.own?.ladUp && (car.boat || Math.abs(car.v) > 3)) { car.own.ladUp = false; if (!car.boat) toast("Ladder down to drive.", 1600, true); }
-          if (car.ses) { if (k1 && !C.k1Was) sesSet(!sesLit, sesWail); if (k2 && !C.k2Was) { sesSet(sesLit, sesWail ? 0 : 1); if (sesWail) toast("Siren on. Hold Tab for wah wah.", 1800, true); }
+          if (car.ses) { if (k1 && !C.k1Was) sesLights(); if (k2 && !C.k2Was) sesCode1();
           if (sesWail) { const want = has("Tab") ? 2 : 1; if (sesWail !== want) sesSet(sesLit, want); } } C.k1Was = k1; C.k2Was = k2; }  // (the SES lights and siren)
         // (the potato hotrod has it too, every 5 s: Ash, 29 November 2026, "Add the 180 spin to the potato car with a 5 sec cd")
         const rodWait = car.hotrod ? Math.max(0, ROD_FLIP_CD - (performance.now() - (C.rodFlipAt || -1e9))) : 0;
@@ -53856,6 +53882,11 @@ const handle = async (m, post) => {
       const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
       return best; };
     // get into the one a click picked (C.pickRay's want, or a parked car of the model's under the mouse at x, z)
+    // Jump to... Rescue 31: wherever the boat (or truck) was left, straight into it (Ash, 6 December 2026: "If I jump to the boat, spawn me in
+    // the boat regardless of its current location ... often the boat has been driven somewhere, so I want to find it and go to it")
+    C.toSes = () => { const G = owns.find(o => o.ses); if (!G) return false; if (G.takenBy) { toast("Someone else is in Rescue 31 right now.", 2600); return false; }
+      if (veh && car?.own === G) return true; if (veh) { try { leave(true); } catch {} if (veh) return false; }
+      F.pos.set(G.x, ground(G.x, G.z) + F.eye, G.z); F.yaw = G.h; F.pitch = -0.1; return !!C.getIn({ own: G, gold: false, distance: 0 }); };
     C.getIn = (w, x, z) => { if (veh || !T.walk) return false; if (!w && x != null) { const q = parked(x, z, 2.5); if (!q) return false; w = { ...q, distance: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) }; }
       if (!w) return false; want = { distance: 0, ...w }; try { return C.enter(); } finally { want = null; } };
     C.enter = () => { if (!veh && dizzyTil > rexMs()) { rexSay("💫 TOO DIZZY…", 1200); return true; } if (!veh && rexGhost) { rexSay("👻 GHOSTS CAN'T DRIVE", 1600); return true; }  // (the T-rex fight: no toasts in it, Ash, 27 November 2026)
@@ -55555,7 +55586,7 @@ const handle = async (m, post) => {
     el.title = `Version built ${built || "here"}${id ? " (" + id + ")" : ""}`;
   }
   // The page's build (stamped by build.py) against the latest on the site. Never mid-listen: it waits until you stop.
-  let newBuild = false;
+  let newBuild = false, hidAt = 0, backAt = 0;  // (backAt: when you came back after 5 minutes or more away: a "next visit" for a town)
   const townQuiet = () => { const T = BS.town, F = BS.fly; if (!T || !F) return true;
     return !T.car?.in && !T.car?.bossKind?.() && !T.race?.active?.() && !(F.touches?.size) && !F.joys?.some(j => j.held?.()) && !F.keys?.size; };
   async function checkBuild() {
@@ -55570,6 +55601,10 @@ const handle = async (m, post) => {
       const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
+    // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming
+    // back to it after 5 minutes or more away (Ash, 6 December 2026: "when I push updates rather than reloading the game it just reloads for
+    // the player on their next visit")
+    if (BS.fly && Date.now() - backAt > 15000) return;
     if (!newBuild || L.on || (openSheet && !BS.fly) || (BS.fly && !townQuiet())) return;  // (a town is in the weather's sheet)
     // Once per new version (so a stale copy somewhere can't loop), with the build in the address so it's fetched fresh.
     let tried = ""; try { tried = sessionStorage.getItem(KEY_PREFIX + "an.reloadFor") || ""; } catch {}
@@ -55746,7 +55781,7 @@ const handle = async (m, post) => {
     // A new version of the app: reload to it. Phones that keep the app open on the home screen never
     // reload by themselves (and pulling down only fetches news), so check whenever it comes back into view.
     checkBuild();
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkBuild(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt >= 5 * 60000) backAt = Date.now(); checkBuild(); });
     // (none of these while Explore is open: the weather's redraw rebuilds a sheet of the page, and the news reload renders the news. Ash,
     // 29 November 2026: "You keep loading the news app in the background which I think causes issues", with the stick dropping. They
     // catch up when you leave Explore, or the next time round)
