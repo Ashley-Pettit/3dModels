@@ -3820,7 +3820,7 @@ let go.
 
 - **Sharper:** Moorooka's medium setting (what a phone gets) draws at 1.4 times the page size, up from 1.15 (`moorooka-model.js` ?v=86). The
   model's own guard, which steps the resolution down a quarter after 50 slow frames, now counts a frame as slow at 50 ms (it was 42 ms).
-- **The checks in `townModelPair`** (Moorooka and Logan; Inverloch has its own Graphics): the light model steps up to the sharp one if it runs
+- **The checks in `townModelPair`** (Moorooka and Logan; Inverloch, with its own Graphics, keeps the old timings and thresholds): the light model steps up to the sharp one if it runs
   at 45 frames a second or better (was 55). The sharp one then gets 5 s to settle before 3 s are timed, and only under 30 frames a second
   sends it back to light (it was timed after 1.5 s, which is when it is still compiling and uploading, against 40). The every-30-second
   watch says it's hard going after three slow looks in a row under 28 (was two under 35).
