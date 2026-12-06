@@ -3804,5 +3804,10 @@ view, out of date"). Only those photos were used. Bundle patch, `moorooka-model.
   pylon stands 8 m over the footpath, above the canopy as in the photo (it was 6.5 m, level with it), 2.3 m wide (was 1.9), and 2 m
   further north, in line with the brick planter wall at the corner. Its panels keep the same order and proportions. The third photo also
   shows the second clinic is Moorooka Allied Health, so that is no longer a guess.
+- **Turned to face the junction** (Ash: "A nudge more forward and rotate to face the middle of the intersection then polish the things around
+  it to suit"; `?v=85`): the pylon stands about 1.2 m further towards the corner and turns to face the middle of the Beaudesert Road and
+  Durack Street intersection (about 60 degrees from facing up Durack Street), so its signs read to traffic from every approach. Its foot
+  sits in a low brick planter with shrubs front and back, like the planters along the frontage, and its top is capped in brick (it was open).
+  It stands behind the "Moorooka Square" wall, clear of it, the signals and the footpath's brick back wall.
 
 Cost: six small sign pictures (the clinics' at 896 x 256, the pylon's at 512 x 160 or less), drawn once when the centre is built; nothing per frame.
