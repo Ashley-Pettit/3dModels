@@ -15639,6 +15639,7 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.635648752, lon: 145.703800418, r: 0.16 }); // 10 Albert Ruttle Drive: superseded on-title house 3783 (original 3785).
     if (inv) clearLatLon.push({ lat: -38.635763608, lon: 145.703817645, r: 0.16 }); // 10 Albert Ruttle Drive: seeded trunk 39015 under the main roof.
+    if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });  // FoodWorks: townModelExtras draws it
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
     if (inv) clearLatLon.push({ lat: -38.629471297, lon: 145.758350101, r: .16 }); // 2 Estuary View main: supersede v52 shell 4745.
@@ -17901,6 +17902,9 @@ const handle = async (m, post) => {
   // (Ash, 15 November 2026: "the clock shouldn't actually be on the road. There should be two lanes one each way. The clock is
   // right next to them. The war memorial is behind the clock further away from the road"). The weather's town has the clock where the
   // memorial belongs and the memorial up by Reilly Street; the model puts both right and builds the plaza (townModelExtras).
+  // FoodWorks, 10–12 Reilly Street, outside the block: the model's own box is left out and townModelExtras draws it from Street View.
+  // Its outline (INV_TOWN.b[0]) in the town's metres, south-west corner first, clockwise on the map (convex, for clearPolygons)
+  const TOWN_FOODWORKS = [53.0, -57.6, 77.2, -54.8, 100.1, -52.2, 103.7, -82.8, 56.6, -88.3];
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
   const TOWN_MEMORIAL = [17.2, 18.0, Math.PI - 0.115];  // the memorial: where it stands and which way it faces (the lawn)
@@ -27831,7 +27835,7 @@ const handle = async (m, post) => {
           standAt("the shops", best.x + best.ux * 42 * sd, best.z + best.uz * 42 * sd, best.x - best.ux * 30 * sd, best.z - best.uz * 30 * sd, 0.03); } }
       // the block's buildings are solid to a car or a plane, as the model's own are (their outlines, in the model's metres)
       { const polys = D.b.map(([, kind, f]) => { if (kind === 5) return null; // OSM building=roof (open shelter)
-          const q = []; let cx = 0, cz = 0; for (let i = 0; i < f.length; i += 2) { cx += f[i]; cz += f[i + 1]; } cx /= f.length / 2; cz /= f.length / 2; if (!townInBlock(cx, cz)) return null;
+          const q = []; let cx = 0, cz = 0; for (let i = 0; i < f.length; i += 2) { cx += f[i]; cz += f[i + 1]; } cx /= f.length / 2; cz /= f.length / 2; if (!townInBlock(cx, cz) && kind !== 4) return null;  // (kind 4: FoodWorks, drawn by townModelExtras)
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < f.length; i += 2) { const [X, Z] = block.at(f[i], f[i + 1]); q.push(X, Z); x0 = Math.min(x0, X); x1 = Math.max(x1, X); z0 = Math.min(z0, Z); z1 = Math.max(z1, Z); } return { q, x0, x1, z0, z1 }; }).filter(Boolean);
         for (const {q} of polys) collision.polygon(Array.from({ length: q.length / 2 }, (_,i) => [q[2*i],q[2*i+1]]));
         T.solid = (x, z) => polys.some(({ q, x0, x1, z0, z1 }) => { if (x < x0 || x > x1 || z < z0 || z > z1) return false; let c = false;
@@ -37948,6 +37952,99 @@ const handle = async (m, post) => {
         add(bits,rod(.035,2.5,6),0x5a5349,x,1.26,z);
         add(bits,new THREE.ConeGeometry(.24,1.58,6),0x484640,x,2.14,z);
       }
+    }
+
+    // FoodWorks, 10–12 Reilly Street (Ash, 6 December 2026: "Add more detail to the supermarket in Inverloch. Use street view for
+    // images"). From Google Street View on Reilly Street (October 2025) and a 360 photo in its car park (April 2022): a cream rendered
+    // box whose parapet rises and falls in waves, edged with a blue band. The car park side (south) has the red FOODWORKS sign on a
+    // plain wall at its west end, then a long wavy canopy on slim posts over glazing printed with fruit and vegetables, the sliding
+    // doors under an orange disc, and trolleys by the zebra crossing. Reilly Street (west) is the loading side: the Liquor tower with
+    // its orange disc at the north corner, a deep wavy canopy over the dock, roller doors, a Deliveries sign, pallets and cardboard
+    // bales, and a blue skip. The model's own plain two-storey box here is left out (TOWN_FOODWORKS, its outline in INV_TOWN).
+    {
+      const sheet = document.createElement("canvas"); sheet.width = 512; sheet.height = 384; const pen = sheet.getContext("2d"), RH = 64;
+      // 0 the FOODWORKS sign, 1 fruit and vegetables on the glass, 2 Liquor, 3 Deliveries, 4 a roller door, 5 glass with shelves behind
+      pen.fillStyle = "#d42a1f"; pen.fillRect(0, 0, 512, RH); pen.fillStyle = "#ffffff"; pen.font = "900 46px Arial"; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.fillText("FOODWORKS", 256, 34, 490);
+      { const y = RH; const gr = pen.createLinearGradient(0, y, 0, y + RH); gr.addColorStop(0, "#f4f1e4"); gr.addColorStop(1, "#cfe3b4"); pen.fillStyle = gr; pen.fillRect(0, y, 512, RH);
+        const C = ["#d8342a", "#f08a1c", "#f5c932", "#6aa53a", "#2f7d32", "#9c2f5d", "#e8622c"];
+        for (let i = 0; i < 90; i++) { const t = rnd(i * 3.1 + 7), u = rnd(i * 5.7 + 2), r = 5 + rnd(i * 1.9) * 9; pen.fillStyle = C[i % C.length]; pen.beginPath(); pen.arc(t * 512, y + 10 + u * 48, r, 0, Math.PI * 2); pen.fill(); }
+        pen.fillStyle = "rgba(255,255,255,.55)"; for (let k = 1; k < 8; k++) pen.fillRect(k * 64 - 1, y, 2, RH); }
+      pen.fillStyle = "#f07c1f"; pen.fillRect(0, 2 * RH, 512, RH); pen.fillStyle = "#ffffff"; pen.font = "italic 700 44px Arial"; pen.fillText("Liquor", 256, 2 * RH + 33, 470);
+      pen.fillStyle = "#a3241c"; pen.fillRect(0, 3 * RH, 512, RH); pen.fillStyle = "#ffffff"; pen.font = "700 40px Arial"; pen.fillText("Deliveries", 256, 3 * RH + 33, 470);
+      pen.fillStyle = "#b9bbb6"; pen.fillRect(0, 4 * RH, 512, RH); pen.fillStyle = "#9a9d98"; for (let k = 0; k < 16; k++) pen.fillRect(0, 4 * RH + k * 4, 512, 1);
+      pen.fillStyle = "#2b3a44"; pen.fillRect(0, 5 * RH, 512, RH); for (let k = 0; k < 3; k++) { pen.fillStyle = "#4d5e66"; pen.fillRect(0, 5 * RH + 14 + k * 16, 512, 3);
+        for (let j = 0; j < 40; j++) { pen.fillStyle = ["#9a5b4a", "#c8b46a", "#5f7f9a", "#b8b8b0"][(j + k) % 4]; pen.fillRect(j * 13 + 2, 5 * RH + 5 + k * 16, 10, 9); } }
+      const print = mesh({ map: sheet, roughness: 0.62 }), body = mesh({ roughness: 0.86, doubleSide: true });
+      const CREAM = 0xe6dcc0, SILL = 0xcbbf9f, BLUE = 0x2f5f9e, GLASS = 0x2c3d47, FRAME = 0xd9dcd8;
+      const face = (ax, az, bx, bz) => { const length = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / length, tz = (bz - az) / length, yaw = -Math.atan2(tz, tx);
+        const point = (s, out) => [ax + s * tx + out * tz, az + s * tz - out * tx];
+        const solid = (s, out, y, w, h, d, tint, b = bits) => { const [x, z] = point(s, out); add(b, box(w, h, d), tint, x, y, z, yaw); };
+        const label = (s, out, y, w, h, row) => { const [x, z] = point(s, out), g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, v1 = 1 - (row * RH + 2) / sheet.height, v0 = v1 - (RH - 4) / sheet.height;
+          for (let j = 0; j < uv.count; j++) uv.setXY(j, (uv.getX(j) * 508 + 2) / 512, v0 + uv.getY(j) * (v1 - v0)); add(print, g, 0xffffff, x, y, z, yaw + Math.PI); };
+        // a band along the face from s0 to s1, out from the wall, from lo(s) up to hi(s) (heights above the ground)
+        const band = (s0, s1, out, lo, hi, tint, step = 1) => { const P = [], n = Math.max(1, Math.ceil((s1 - s0) / step));
+          for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, [ax2, az2] = point(a, out), [bx2, bz2] = point(b, out);
+            P.push(ax2, lo(a), az2, bx2, lo(b), bz2, bx2, hi(b), bz2, ax2, lo(a), az2, bx2, hi(b), bz2, ax2, hi(a), az2); }
+          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); add(body, g, tint, 0, 0, 0); };
+        // a sloping sheet from the wall (out0) to out1, heights following y(s)
+        const sheetOut = (s0, s1, out0, out1, y0, y1, tint, step = 1) => { const P = [], n = Math.max(1, Math.ceil((s1 - s0) / step));
+          for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, A = point(a, out0), B = point(b, out0), C = point(b, out1), E = point(a, out1);
+            P.push(A[0], y0(a), A[1], B[0], y0(b), B[1], C[0], y1(b), C[1], A[0], y0(a), A[1], C[0], y1(b), C[1], E[0], y1(a), E[1]); }
+          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); add(body, g, tint, 0, 0, 0); };
+        return { length, point, solid, label, band, sheetOut, yaw }; };
+      const [SW, , SE, NE, NW] = Array.from({ length: 5 }, (_, i) => TOWN_FOODWORKS.slice(2 * i, 2 * i + 2));
+      const zero = () => 0;
+      // ---- the car park side, s from the east end (0) to the west end
+      const S = face(SE[0], SE[1], SW[0], SW[1]), L = S.length, top = s => 6.05 + 0.7 * Math.sin(s / L * Math.PI * 4 + 0.5), can = s => 3.35 + 0.22 * Math.sin(s / L * Math.PI * 4 + 1.2);
+      S.band(0, L, 0, zero, top, CREAM); S.band(0, L, 0.05, s => top(s) - 0.42, s => top(s) + 0.02, BLUE); S.band(0, L, 0.02, zero, () => 0.45, SILL);
+      const C0 = 2.2, C1 = L - 9.6;  // the canopy, from near the east corner to the sign wall
+      S.sheetOut(C0, C1, 0, 3.1, s => can(s) + 0.25, can, 0xd3d6d2); S.band(C0, C1, 3.1, s => can(s) - 0.06, s => can(s) + 0.42, BLUE);
+      for (let s = C0 + 0.6; s < C1; s += 5.9) { S.solid(s, 2.95, can(s) / 2, 0.14, can(s), 0.14, 0xeeeeea); const [x, z] = S.point(s, 2.95); collision.post(x, z, 0.12); }
+      for (let s = C0 + 1.5; s < C1; s += 3) S.solid(s, 1.6, can(s) + 0.08, 0.28, 0.04, 0.28, 0xfff7e0);
+      const G0 = 4.2, G1 = C1 - 0.4, DOOR = 22.5;  // the glass, and the doors in it
+      S.solid((G0 + G1) / 2, 0.07, 1.68, G1 - G0, 2.5, 0.06, GLASS);
+      for (let s = G0; s <= G1 + 0.01; s += 2.4) S.solid(Math.min(s, G1), 0.12, 1.68, 0.09, 2.56, 0.09, FRAME);
+      S.solid((G0 + G1) / 2, 0.12, 2.95, G1 - G0, 0.1, 0.1, FRAME); S.solid((G0 + G1) / 2, 0.12, 0.45, G1 - G0, 0.08, 0.1, FRAME);
+      for (let s = G0 + 1.2; s < G1 - 1; s += 2.4) { if (Math.abs(s - DOOR) < 2.6) continue; S.label(s, 0.11, 1.68, 2.25, 2.4, s > DOOR ? 1 : 5); }
+      for (const d of [-0.78, 0.78]) { S.solid(DOOR + d, 0.15, 1.3, 1.5, 2.55, 0.05, 0x7f98a3); S.solid(DOOR + d, 0.18, 1.3, 0.06, 2.55, 0.06, FRAME); }
+      S.solid(DOOR, 0.16, 2.72, 3.3, 0.36, 0.1, 0xa9b0ad);
+      { const [x, z] = S.point(DOOR, 0.22); add(bits, rod(0.85, 0.14, 28), 0xf07c1f, x, top(DOOR) - 1.95, z, S.yaw, Math.PI / 2); }
+      S.solid(L - 4.7, 0.12, 4.55, 8.3, 1.45, 0.14, 0xb81f17); S.label(L - 4.7, 0.2, 4.55, 8.0, 1.22, 0);
+      S.solid(L / 2, 2.05, 0.03, L, 0.06, 4.1, 0xbab7ae);  // the footpath under the canopy
+      // trolleys by the doors, and the rail they're kept in
+      for (const r of [-1, 1]) { S.solid(DOOR + 4.4, 5.1 + r * 0.7, 0.5, 4.2, 0.06, 0.06, 0xb9bdbc); for (const e of [-2.05, 2.05]) S.solid(DOOR + 4.4 + e, 5.1 + r * 0.7, 0.25, 0.06, 0.5, 0.06, 0xb9bdbc); }
+      for (let k = 0; k < 7; k++) { const s = DOOR + 2.7 + k * 0.42;  // nested trolleys: wire baskets, a red handle each
+        S.solid(s, 5.1, 0.72, 0.34, 0.46, 0.56, 0xc3c7c8); S.solid(s, 5.1, 0.3, 0.3, 0.04, 0.5, 0x9a9e9f); S.solid(s - 0.2, 5.1, 1.0, 0.07, 0.07, 0.6, 0xc8201a);
+        for (const e of [-0.24, 0.24]) S.solid(s, 5.1 + e, 0.12, 0.08, 0.16, 0.05, 0x2a2a2a); }
+      { const [x, z] = S.point(DOOR + 4.4, 5.1); collision.box(x, z, -S.yaw, 0.8, 2.3); }
+      // the zebra crossing from the doors into the car park, and the kerb along the footpath
+      for (let k = 0; k < 6; k++) S.solid(DOOR, 4.6 + k * 1.0, 0.03, 3.0, 0.02, 0.5, 0xf2f2ec);
+      S.solid((G0 + G1) / 2 + 2, 4.05, 0.08, L - 4, 0.16, 0.25, 0xbdbab0);
+      // ---- Reilly Street, s from the south corner (0) to the north
+      const Wf = face(SW[0], SW[1], NW[0], NW[1]), WL = Wf.length, wtop = s => 5.95 + 0.55 * Math.sin(s / WL * Math.PI * 3 + 2.2), dock = s => 4.25 + 0.3 * Math.sin(s / WL * Math.PI * 3 + 2.9);
+      Wf.band(0, WL - 2.2, 0, zero, wtop, CREAM); Wf.band(0, WL - 2.2, 0.05, s => wtop(s) - 0.4, s => wtop(s) + 0.02, BLUE); Wf.band(0, WL, 0.02, zero, () => 0.4, SILL);
+      const D0 = 6.5, D1 = WL - 5.2;
+      Wf.sheetOut(D0, D1, 0, 4.4, s => dock(s) + 0.3, dock, 0xc9ccc8); Wf.band(D0, D1, 4.4, s => dock(s) - 0.05, s => dock(s) + 0.4, BLUE);
+      for (let s = D0 + 0.5; s < D1; s += 6.6) { Wf.solid(s, 4.2, dock(s) / 2, 0.16, dock(s), 0.16, 0xd7d9d5); const [x, z] = Wf.point(s, 4.2); collision.post(x, z, 0.12); }
+      Wf.solid(WL / 2, 2.4, 0.03, WL, 0.06, 4.8, 0xa9a7a0);  // the concrete dock apron
+      for (const s of [10.5, 16.2]) { Wf.solid(s, 0.05, 1.75, 3.6, 3.5, 0.08, 0x8e918c); Wf.label(s, 0.1, 1.72, 3.3, 3.3, 4); }
+      Wf.solid(20.4, 0.08, 1.25, 1.0, 2.3, 0.06, 0x6f7774); Wf.label(22.6, 0.08, 2.9, 1.9, 0.48, 3);
+      // the Liquor tower at the north corner: round, taller than the rest, with its orange disc to the street
+      { const [x, z] = Wf.point(WL - 2.0, 2.0); add(bits, rod(2.45, 7.4, 24), CREAM, x, 3.7, z); add(bits, rod(2.5, 0.42, 24), BLUE, x, 5.55, z);
+        const [dx, dz] = Wf.point(WL - 2.6, 0.48); add(bits, rod(0.8, 0.12, 24), 0xf07c1f, dx, 4.3, dz, Wf.yaw, Math.PI / 2);
+        const [lx, lz] = Wf.point(WL - 2.6, 0.56); add(print, (() => { const g = new THREE.PlaneGeometry(1.25, 0.42), uv = g.attributes.uv, v1 = 1 - (2 * RH + 14) / sheet.height, v0 = 1 - (3 * RH - 14) / sheet.height;
+          for (let j = 0; j < uv.count; j++) uv.setXY(j, 0.12 + uv.getX(j) * 0.76, v0 + uv.getY(j) * (v1 - v0)); return g; })(), 0xffffff, lx, 4.3, lz, Wf.yaw + Math.PI); }
+      // on the dock: stacked pallets, cardboard bales, a wire cage; and the skip by the tower
+      [[8.0, 1.6, 0], [8.0, 1.6, 1], [13.1, 2.4, 0], [19.0, 1.4, 0], [19.0, 1.4, 1], [19.0, 1.4, 2]].forEach(([s, o, k]) => Wf.solid(s, o, 0.08 + k * 0.15, 1.2, 0.14, 1.0, 0xa47e52));
+      [[12.2, 1.5], [13.4, 1.4], [12.8, 2.7]].forEach(([s, o], i) => Wf.solid(s, o, 0.6, 1.1, 1.1, 1.0, [0xb69466, 0xa98656, 0xbd9c6c][i]));
+      Wf.solid(17.0, 1.8, 0.85, 1.2, 1.7, 1.0, 0xcfd3d4); Wf.solid(17.0, 1.8, 0.85, 1.05, 1.55, 0.86, 0x9ea5a8);
+      for (const [s, o, w, d] of [[8.0, 1.6, 1.2, 1.0], [12.8, 2.0, 2.4, 2.6], [17.0, 1.8, 1.2, 1.0], [19.0, 1.4, 1.2, 1.0]]) { const [x, z] = Wf.point(s, o); collision.box(x, z, -Wf.yaw, w / 2, d / 2); }
+      { const [x, z] = Wf.point(WL - 5.4, 1.4); add(bits, box(1.9, 1.15, 1.45), 0x2a6fb8, x, 0.6, z, Wf.yaw); add(bits, box(1.95, 0.08, 1.5), 0x23599a, x, 1.2, z, Wf.yaw); collision.box(x, z, -Wf.yaw, 1.0, 0.75); }
+      // ---- the back (north) and the east side: plain render under the same blue band
+      for (const [A, B] of [[NW, NE], [NE, SE]]) { const f = face(A[0], A[1], B[0], B[1]); f.band(0, f.length, 0, zero, () => 5.75, CREAM, 4); f.band(0, f.length, 0.05, () => 5.35, () => 5.77, BLUE, 4); f.band(0, f.length, 0.02, zero, () => 0.4, SILL, 4); }
+      // the roof: pale sheet just under the lowest of the parapet, and the plant on it
+      { const sh = new THREE.Shape([SW, SE, NE, NW].map(([x, z]) => new THREE.Vector2(x, -z))), g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); add(body, g, 0xb7bab6, 0, 5.2, 0);
+        [[70, -66], [74, -76], [84, -70], [90, -62], [80, -80]].forEach(([x, z], i) => { add(bits, box(2.2, 1.1, 1.6), 0xc4c7c4, x, 5.75, z, 0.12); if (i % 2) add(bits, rod(0.4, 0.5, 10), 0x9da1a0, x + 1.6, 5.45, z); }); }
     }
 
     // red bricks laid in courses, for the paving
