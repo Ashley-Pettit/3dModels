@@ -1,4 +1,12 @@
-# Moorooka AI: setup
+# Hey Moorooka: setup
+
+Hey Moorooka was called Moorooka AI until 6 December 2026. The folder and web address keep the old name so shared links
+and installed apps still work.
+
+**After any change to `knowledge.md` or `worker.src.js`, paste the new `worker.js` into the Worker again** (step 1 below,
+then Deploy). The page publishes by itself; the Worker doesn't. Until it's pasted, the chat answers with the old
+instructions. Since 6 December 2026 the chat drafts job posts and shows matching jobs (JOBPOST / JOBFIND lines in
+`knowledge.md`); an older Worker still works, and the page then guesses from the question instead.
 
 The app lives at https://ashley-pettit.github.io/3dModels/moorooka-ai/ and is built from this folder by the site's
 `build.py` (which runs `moorooka-ai/build.py`). The Local directory is rebuilt every time from the Moorooka 3D model's
@@ -19,7 +27,7 @@ The API key must never go in the public page, or anyone could copy it. A small f
    - Secret `ANTHROPIC_API_KEY` = your Haiku key
    - Variable `ALLOWED_ORIGIN` = `https://ashley-pettit.github.io`
 3. Open the Worker's address (like `https://moorooka-ai.<you>.workers.dev`) in a browser. It should show
-   `{"ok":true,"app":"Moorooka AI",...}`.
+   `{"ok":true,"app":"Hey Moorooka",...}`.
 4. The Worker lives at https://moorooka-ai.ashley-98e.workers.dev (the default in build.py). To move it, set the
    repository variable
    New repository variable, named `MOOROOKA_AI_ENDPOINT`, with the Worker's address as its value. It isn't a secret.
@@ -89,7 +97,7 @@ server updated, and everything else carries on.
 - **Tidy it up with AI.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
 - **Safety.** Two reports from two visitors hide a post; posts expire after 30 days; one visitor can put up 5 posts and
-  send 15 replies a day; a post takes up to 25 replies. The admin key removes any post. Moorooka AI never handles money.
+  send 15 replies a day; a post takes up to 25 replies. The admin key removes any post. Hey Moorooka never handles money.
 - Hidden posts: `https://your-worker/jobs?hidden=1&admin=YOUR_ADMIN_KEY`.
 
 ## Premium (coming soon)
