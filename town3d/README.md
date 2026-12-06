@@ -3833,3 +3833,19 @@ let go.
   `?v=87`): medium is 1.15 times the page size again (the fairer checks above stay). The pylon's Woolworths, BWS and QML Pathology panels are
   drawn at full sharpness (they were at half) with heavier, bigger lettering: "Woolworths" bold with a dark edge so it holds on the brick,
   bigger BWS letters and rings, and PATHOLOGY in black weight.
+
+## Striped cars, and back where you were after the phone reloads the page (6 December 2026)
+
+- **Striped cars** (Ash: "In all the towns can you render 2% of the cars including parked cars like the one at 6 Beaudesert Rd. Different
+  colours but a stripe. They should turn 20% faster and be 20% faster"; `townCar` in `app.html`): one parked car in fifty is drawn by the app
+  instead of the model, in one of nine bright colours with a contrasting stripe down its middle, nose to tail (bonnet, roof and boot), and
+  drives a fifth faster and turns a fifth quicker (`car.striped`). Which ones: those whose spot hashes under 2%, the same for everyone.
+  Moorooka (79 of 3,790) and Inverloch list their parked cars in the town's data, which the traffic reads 4 s in (`T.carData`); Logan's come
+  in pieces, so it looks round its places in two rounds and estimates the total from how often both find the same car (only a few there,
+  from the pieces loaded at the start). All the waiting ones are baked into one shape and their glass into another (two draws whatever the
+  number); one you come within 15 m of becomes a car of its own, as the golden car is (solid, and yours to get in). Moving traffic is not
+  striped.
+- **Back where you were** (Ash: "the game reset due to a refresh and didn't put me back where I was"): a phone that throws the page away and
+  opens it again reports a fresh visit, not a reload, so it wasn't put back. Now, within 10 minutes at the town's plain address (not a
+  link to a place, a race or a fight), you're put back too, with "You're back where you were.". Where you are is also kept on the device
+  for 10 minutes in case the tab's own copy went with the page.
