@@ -3785,3 +3785,21 @@ What is generated and what is surveyed is in [`logan/README.md`](logan/README.md
 touched. Checked in headless Chrome (software graphics) at 1280 x 800 and at phone size, on the high, medium and low settings,
 by day and at night, over Woodridge, Marsden, Crestmead's factories, the Hyperdome and Yarrabilba; the two-finger test in
 Logan held at the start and after 30 seconds. Not yet seen on an iPhone.
+
+## Moorooka Square's corner from Ash's photos (6 December 2026)
+
+Ash sent two photos of the Durack Street corner ("Update moorooka 3d shopping district building based on these photos"; "Don't use street
+view, out of date"). Only those photos were used. Bundle patch, `moorooka-model.js` ?v=83 (ai-forge's `src/features/moorooka3d/square.ts` should get the same):
+
+- **The brick pylon** carries every panel in the photo, top to bottom at the heights measured off it: the supermarket's green mark and
+  "Woolworths" in white on the brick (the mark rises just over the top, as in the photo), BWS in three white rings, QML Pathology (white
+  over pink), Moorooka Square Dental, a blank white panel, the blue P with its arrow, and Direct to boot. It had the dental, parking and
+  boot panels and two blank ones.
+- **The Medical Hub sign** on the Beaudesert Road band is the clinic's own: the blue cross with a red H and a stethoscope, MOOROOKA in blue
+  over MEDICAL in blue and HUB in red, a little wider. The band of screens is grey, as in the photo (it was beige).
+- **The wing's Durack Street side** was plain brick. It is now as in the photo: grey panels, a long window, the grey band of screens, and
+  the Moorooka Skin Clinic and Moorooka Allied sign (same cross; SKIN and ALLIED in red). The second sign is cut off in the photo after
+  "ALLIE", so "Allied Health" is a guess.
+- The centre's tenants board (`app.html`) lists the two clinics and QML Pathology too, at a smaller line height so it stays about as tall.
+
+Cost: six small sign pictures (the clinics' at 896 x 256, the pylon's at 512 x 160 or less), drawn once when the centre is built; nothing per frame.
