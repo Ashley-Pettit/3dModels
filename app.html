@@ -10747,7 +10747,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v57-6ecaf322.js?v=57", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v58-266bba11.js?v=58", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=82", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
@@ -15844,7 +15844,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63773643, lon: 145.7079579, r: 0.16 }); // 7 Cook Close, seeded trunk 39908.
       if (inv) clearLatLon.push({ lat: -38.6370585541, lon: 145.7091695379, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39577.
       if (inv) clearLatLon.push({ lat: -38.6371171081, lon: 145.7091350836, r: 0.16 }); // 95 Tamara Crescent: seeded tree 39648.
-      const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true } : {}) },
+      const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true, roundaboutIslands: false } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
           onError: msg => fail(msg) });
@@ -16148,6 +16148,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
+        if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m)); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invBeachcomberDrive32(T, m, BS.B.THREE);
@@ -19409,13 +19410,18 @@ const handle = async (m, post) => {
     [238.55, -1346.98, 10.88, [[-2.118, 7.2, 0], [-0.585, 6.2, 0], [0.804, 7.2, 0], [2.443, 5.8, 0]]],  // Aubigny Street / Horatio Street
   ];
   window.anRings = true;  // (read by moorooka-model.js as it builds the streets: leave the old islands out)
-  function townRoundabouts(T, m) {
+  // Inverloch's roundabouts, built the same way (Ash, 6 December 2026: "Look at roundabouts and fix"). The model (v58 on) draws each ring
+  // as one circle and lists them, with their islands' radius, how high their asphalt sits and the streets coming in; it leaves the islands
+  // to this (roundaboutIslands: false). Each: [x, z, R, streets, the island's radius, the asphalt's height over the ground, the ring's width].
+  const invRings = m => (m.roundabouts() || []).map(o => [o.x, o.z, o.r, o.streets, o.island, o.lift, o.w]);
+  function townRoundabouts(T, m, rings = MOO_RINGS) {
     const THREE = BS.B.THREE, P = [], C = [], SP = [], SU = [];
     const lin = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
     const tone = (c, k) => c.map(v => Math.min(1, v * k));
     const tri = (a, b, c, col) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (let i = 0; i < 3; i++) C.push(col[0], col[1], col[2]); };
     const quad = (a, b, c, d, col) => { tri(a, b, c, col); tri(a, c, d, col); };
-    const gy = (x, z) => m.groundAt(x, z);
+    let LIFT = 0;  // (Inverloch's ring sits this far over the ground)
+    const gy = (x, z) => m.groundAt(x, z) + LIFT;
     let seed = 20261202; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const KERB = lin("#e7e4dc"), APRON = lin("#b5785b"), KERB2 = lin("#cdc8bd"), MULCH = lin("#5d4734"), SPLIT = lin("#5f5145"),
       POST = lin("#a2a5a7"), BACK = lin("#8d9195"), LINE = lin("#eeece4"), BARK = lin("#6f604f");
@@ -19453,9 +19459,10 @@ const handle = async (m, post) => {
     const paint = (x0, z0, x1, z1, w) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L)), ox = -(z1 - z0) / L * w / 2, oz = (x1 - x0) / L * w / 2;
       for (let i = 0; i < n; i++) { const a = [x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n], b = [x0 + (x1 - x0) * (i + 1) / n, z0 + (z1 - z0) * (i + 1) / n];
         quad([a[0] - ox, gy(a[0] - ox, a[1] - oz) + 0.05, a[1] - oz], [b[0] - ox, gy(b[0] - ox, b[1] - oz) + 0.05, b[1] - oz], [b[0] + ox, gy(b[0] + ox, b[1] + oz) + 0.05, b[1] + oz], [a[0] + ox, gy(a[0] + ox, a[1] + oz) + 0.05, a[1] + oz], LINE); } };
-    for (const [cx, cz, R, streets] of MOO_RINGS) {
+    for (const [cx, cz, R, streets, island, lift = 0, ringW = 6] of rings) {
+      LIFT = lift;
       // (Goodwin Terrace and Pampas Street's ring is drawn tight, 4.9 m to its middle: its island is as big as the cars going round allow)
-      const Ri = R - 3.3 < 2.5 ? Math.min(R - 1.4, 3.6) : R - 3.3, n = Math.max(24, Math.round(Math.PI * 2 * Ri / 1.1));
+      const Ri = island ?? (R - 3.3 < 2.5 ? Math.min(R - 1.4, 3.6) : R - 3.3), n = Math.max(24, Math.round(Math.PI * 2 * Ri / 1.1)), half = ringW / 2;
       if (Ri < 2) continue;
       // the outer kerb: white, its face from below the road to 0.15 m, a little round on top
       const k0 = ring(cx, cz, Ri, n, -0.08), k1 = ring(cx, cz, Ri, n, 0.11), k2 = ring(cx, cz, Ri - 0.05, n, 0.15), k3 = ring(cx, cz, Ri - 0.2, n, 0.15);
@@ -19491,7 +19498,7 @@ const handle = async (m, post) => {
       for (const [a, w, div] of streets) {
         const ux = Math.sin(a), uz = Math.cos(a), lx = -uz, lz = ux, W = (s, o, h = 0) => { const x = cx + ux * s + lx * o, z = cz + uz * s + lz * o; return [x, gy(x, z) + h, z]; };
         if (!div && w >= 7.5) {
-          const s0 = R + 3.5, L = Math.max(3, Math.min(5.5, R * 0.35)), s1 = s0 + L, hn = Math.max(0.45, Math.min(0.8, w * 0.075)), hf = 0.3, out = [];
+          const s0 = R + half + 0.5, L = Math.max(3, Math.min(5.5, R * 0.35)), s1 = s0 + L, hn = Math.max(0.45, Math.min(0.8, w * 0.075)), hf = 0.3, out = [];
           for (let k = 0; k <= 6; k++) { const t = Math.PI / 2 + k / 6 * Math.PI; out.push([s0 + hn + Math.cos(t) * hn, Math.sin(t) * hn]); }
           for (let k = 0; k <= 6; k++) { const t = -Math.PI / 2 + k / 6 * Math.PI; out.push([s1 - hf + Math.cos(t) * hf, Math.sin(t) * hf]); }
           const lo = out.map(([s, o]) => W(s, o, -0.08)), hi = out.map(([s, o]) => W(s, o, 0.15)), cs = out.reduce((t, q) => t + q[0], 0) / out.length, top = W(cs, 0, 0.15);
@@ -19505,7 +19512,7 @@ const handle = async (m, post) => {
             for (let k = 1; k <= 3; k++) { const s = s1 + k * 1.9, o = 0.6 * (1 - (s - s1 + 0.3) / 9.3) * 0.85; paint(...XZ(s - 0.5, o), ...XZ(s + 0.5, -o), 0.28); }
           }
         }
-        const gp = W(R + 6.5, w / 2 + 0.9); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);
+        const gp = W(R + half + 3.5, w / 2 + 0.9, -LIFT); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
         face(gp[0] + ux * 0.04, gp[1] + 2.24, gp[2] + uz * 0.04, ux, uz, giveWay); face(gp[0] + ux * 0.04, gp[1] + 1.55, gp[2] + uz * 0.04, ux, uz, disc);
       }
     }
