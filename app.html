@@ -17687,6 +17687,10 @@ const handle = async (m, post) => {
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("home6")) try { T.home6 = townHome6(T, m); } catch (e) { console.warn("Town model: Ash and Arlo couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("locals")) try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the locals couldn't start", e); }
+        // Inverloch's pharmacist, for a love potion as in Moorooka (Ash, 6 December 2026: "I want to be able to buy a love potion at the
+        // Inverloch chemist. Same as moorooka"): once the town centre is built and knows where the chemist is
+        if (inv && !OFF.has("locals")) { const goLocals = (n = 0) => { if (BS.town !== T || T.dead || T.locals) return; if (!T.invChemist) { if (n < 120) setTimeout(() => goLocals(n + 1), 1000); return; }
+            try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the pharmacist couldn't start", e); } }; goLocals(); }
         if (cfg.place === "moo" && !OFF.has("yards")) try { T.yards = townMagicMile(T, m); } catch (e) { console.warn("Town model: the Magic Mile couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("yards")) try { T.bowls = townBowls(T, m); } catch (e) { console.warn("Town model: the bowls club couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("walkers")) try { T.walkers = townWalkers(T, m, cfg); } catch (e) { console.warn("Town model: the walkers couldn't start", e); }
@@ -27810,6 +27814,9 @@ const handle = async (m, post) => {
       // (where to stand from the whole bakery frontage, as the town's map has it: since the bakery and Alex Scott's were split, the
       // middle of the bakery's own front put the spot 5.5 m east, inside the chemist's corner. Looking at the bakery's own front)
       const pie = D.u.find(u => /PIEMAN/.test(u[9] || "")), pie2 = (W.invRetailUnits || D.u).find(u => /PIEMAN/.test(u[9] || "")) || pie;
+      // where Inverloch's pharmacist stands: 2 m out from the middle of TerryWhite Chemmart's front, facing the street (townLocals)
+      { const ch = (W.invRetailUnits || D.u).find(u => /CHEMMART/.test(u[9] || "")); if (ch) { const mx = (ch[0] + ch[2]) / 2, mz = (ch[1] + ch[3]) / 2, [x, z] = block.at(mx + ch[4] * 2, mz + ch[5] * 2), [fx, fz] = block.at(mx, mz);
+          T.invChemist = { x, z, yaw: Math.atan2(x - fx, z - fz) }; } }
       if (pie) { const mx = (pie[0] + pie[2]) / 2, mz = (pie[1] + pie[3]) / 2; standAt("the bakery", mx + pie[4] * 27, mz + pie[5] * 27, (pie2[0] + pie2[2]) / 2, (pie2[1] + pie2[3]) / 2, 0.06); }
       standAt("the war memorial", TOWN_MEMORIAL[0] + 1.5, TOWN_MEMORIAL[1] - 11, TOWN_MEMORIAL[0], TOWN_MEMORIAL[1], 0.05);
       // the library, from out the front of it; and the shops, from the middle of A'Beckett Street looking along both rows past the bakery
@@ -44155,12 +44162,12 @@ const handle = async (m, post) => {
     // the emotes (the 360 kick in Spin's place once you've learnt it), and a love potion while you have one (the pharmacy's)
     const potionItem = document.createElement("button"); potionItem.type = "button"; potionItem.className = "bs-emote-chat";
     potionItem.onclick = () => { emoteBox.hidden = true; emoteBtn.setAttribute("aria-expanded", "false"); P.potion(); potionItem.blur(); };
-    const fillEmotes = () => { const n = townPerks().potions | 0; potionItem.textContent = `\ud83d\udc98 Love potion (${n})`;
+    const fillEmotes = () => { const n = Math.min(1, townPerks().potions | 0); potionItem.textContent = "\ud83d\udc98 Love potion";
       emoteBox.replaceChildren(chatItem, ...(n > 0 ? [potionItem] : []), ...townEmoteList().map(([id, label, sign], i) => { const bn = document.createElement("button"); bn.type = "button"; bn.textContent = `${sign} ${label}`; bn.dataset.key = String(i + 1); bn.onclick = () => { P.emote(id); bn.blur(); }; return bn; })); };
     fillEmotes();
     // a love potion (Ash, 16 November 2026: "buy a love potion that forces another player to follow you for 30 seconds"): it goes to the
     // nearest other player on foot within 40 m, whose app walks them after you for 30 seconds
-    let sendPotion = null; P.potion = () => { const n = townPerks().potions | 0; if (n < 1) return false;
+    let sendPotion = null; P.potion = () => { const n = Math.min(1, townPerks().potions | 0); if (n < 1) return false;
       // (players on foot send "walk~" and their look, so only a plain "walk" was ever matched: Ash, 18 November 2026, "Love potion isn't working")
       const me = F.home ? { x: F.home.x, z: F.home.z } : { x: F.pos.x, z: F.pos.z }; let best = null, far = 40; for (const [id, q] of peers) { const s = q.shown, k0 = String(q.b?.k || "").split("~")[0]; if (!s || k0 !== "walk" && k0 !== "builder" && k0 !== "chef" && k0 !== "sesp") continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < far) { far = d; best = [id, q]; } }
       if (!best) { toast("No one on foot close enough. Get within 40 m of another player.", 2600); return false; }
@@ -47764,7 +47771,8 @@ const handle = async (m, post) => {
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();
-    const folk = MOO_LOCALS.map(q => ({ ...q, look: q.yaw || 0, shown: false, parts: null, tag: Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: q.name, hidden: true }), near: false }));
+    const LOCALS = T.cfg?.place === "inv" ? (T.invChemist ? [{ id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", ...T.invChemist }] : []) : MOO_LOCALS;
+    const folk = LOCALS.map(q => ({ ...q, look: q.yaw || 0, shown: false, parts: null, tag: Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: q.name, hidden: true }), near: false }));
     T.folk = () => folk;  // (the pigeon's game aims at them)
     // a spot opened only by a tap on its label (the letterbox): a click, so the sticks are never touched
     for (const q of folk) if (q.tap) { q.tag.classList.add("bs-tap"); q.tag.setAttribute("role", "button"); q.tag.tabIndex = 0; q.tag.setAttribute("aria-label", q.name.replace(/^\S+\s/, "")); q.tag.title = q.tag.getAttribute("aria-label"); q.tag.textContent = q.name.split(" ")[0];
@@ -47815,7 +47823,7 @@ const handle = async (m, post) => {
     const compass = (dx, dz) => ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"][((Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) % 8) + 8) % 8];
     const howFar = (q, x, z) => { const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); return d < 150 ? "just around the corner" : `about ${d < 1000 ? Math.round(d / 50) * 50 + " m" : (d / 1000).toFixed(1) + " km"} ${compass(dx, dz)} of here`; };
     // (half as likely again: 1.5 in 100. Ash, 21 November 2026, "Make the vendors about 50% more likely to offer their quests and such")
-    const newsRoll = () => { for (const q of folk) if (q.id !== "letterbox" && !q.news && !q.story && Math.random() < 0.015) q.news = Math.random() < 0.02 ? { gold: ["heli", "plane", "car"][Math.floor(Math.random() * 3)] } : { ride: ["heli", "plane", "possum"][Math.floor(Math.random() * 3)] }; };
+    const newsRoll = () => { if (T.cfg?.place !== "moo") return; for (const q of folk) if (q.id !== "letterbox" && !q.news && !q.story && Math.random() < 0.015) q.news = Math.random() < 0.02 ? { gold: ["heli", "plane", "car"][Math.floor(Math.random() * 3)] } : { ride: ["heli", "plane", "possum"][Math.floor(Math.random() * 3)] }; };
     T.guideTo = (x, z, label, found) => { guide = { x, z, label, found }; };  // (the sky rings' prize uses it)
     let aimPt = null; T.aimAt = a => { aimPt = a; };  // (and the next sky ring)
     let flickYes = false, flickAt = 0; const flickOffers = () => { const t = performance.now(); if (t - flickAt > 1000) { flickAt = t; flickYes = !!perks().wasPigeon; } return flickYes; };
@@ -47855,8 +47863,9 @@ const handle = async (m, post) => {
         const L = about === "possum" ? { ...TOWN_RIDES.moo.possum, name: "The possum" } : about ? folk.find(f => f.id === about) : null;
         return show(q, say, L ? [["Show me the way", () => { guide = { x: L.x, z: L.z, label: L.name, found: about === "possum" ? "There's the possum! Walk up to it and be the possum." : `Here's ${L.name}.` }; toast(`Follow the arrow to ${about === "possum" ? "the possum" : L.name}.`, 2400); }, "ok"], ["Thanks", () => {}]] : [["Thanks", () => {}]]); }
       if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
-      if (q.id === "chem") { const n = k.potions | 0; return show(q, `Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds.${n ? ` You've got ${n}.` : ""}`,
-        [[n >= 3 ? "You've got plenty" : "Buy a love potion", () => { if (n >= 3) return; townPerkSet("potions", n + 1); toast(`💘 A love potion! You've got ${n + 1}. Use it from Emotes (T) near another player.`, 4000); }, "ok"], ["No thanks", () => {}]]); }
+      // (one at a time, gone once used: Ash, 6 December 2026, "After use it should disappear. Max 1 in inventory. Destroy after use")
+      if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (Emotes, T, near another player), then come back for another." : "Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds. One at a time.",
+        [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! Use it from Emotes (T) near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
       if (q.id === "bar") return show(q, "What'll it be?", [["A beer", () => drink(1), "ok"], ["A cocktail", () => drink(2), "ok"], ["Just a water", () => toast(BS.fly.drunk ? "Water helps, but you'll still need the doctor at the Moorooka Medical Hub (by Woolworths) before you drive." : "Refreshing.", 3000)]]);
       if (q.id === "pizza" && /pigeon$/.test(T.car?.pose?.()?.k || "")) {
         if (k.goldPigeon) return show(q, "Well I'll be! The golden pigeon of Moorooka! On the house, mate.", [["Cheers", () => {}]]);
