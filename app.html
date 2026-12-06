@@ -10671,7 +10671,7 @@ const handle = async (m, post) => {
     W.wheel.rotation.z += dt * (still ? 0.04 : 0.12);
     bsGuests(W, t, ms, dt, lit, still, st);
     if (B.sky) B.sky.position.copy(cam.position);  // the sky goes where you go (Norman Road is well outside it otherwise)
-    if (BS.town?.on && BS.fly) townModelFrame(); else if (!exLoad) r.render(B.scene, cam);  // the whole-town model is on top, or the loading screen: no need to draw the weather's scene under it
+    if (BS.town?.on && BS.fly) townModelFrame(); else if (!exLoad && !NO_NEWS) r.render(B.scene, cam);  // the whole-town model is on top, or the loading screen: no need to draw the weather's scene under it (and on this site, never: it has no weather, and its old scenes aren't shown on their own)
   }
   // the weather's lights, which come on with the dark (and the faces of Inverloch's clock and the rest a town copies from it)
   function bsLights(W, lit, t) {
@@ -11017,7 +11017,7 @@ const handle = async (m, post) => {
       BS.wxWait(); return; }
     openWeather(); if ($("weather").hidden) return;
     BS.invBeach = false; BS.mooAlt = false; BS.exploreOnly = cfg.place; if (BS.B) { bsPlace(); bsLite(); }  // Inverloch's town, not its beach; Moorooka's streets, not its bowls club
-    const T = BS.town = { on: false, model: null, dead: false, keep: !!viaExplore, cfg };
+    const T = BS.town = { on: false, model: null, dead: false, keep: !!viaExplore, cfg, which: TOWNS[which] ? which : "inv" };
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
       try { T.slowWalkingLook = localStorage.getItem("an3d-inv-slow-look") === "1"; } catch {}
     }
@@ -15115,6 +15115,11 @@ const handle = async (m, post) => {
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
     const fail = msg => { if (T.dead) return; toast(msg, 6000);
       if (!T.keep) { bsFlyOff(); return; }
+      // This site has no weather to carry on in: the weather's own old scenes (Inverloch's clock and A'Beckett Street, Moorooka's
+      // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
+      // move around in. Delete those"). The model starts again instead, once a minute at most; failing again that soon, Explore closes.
+      if (NO_NEWS) { const again = Date.now() - (BS.townRestartAt || 0) > 60000; townModelOff();
+        if (again) { BS.townRestartAt = Date.now(); setTimeout(() => townModelOpen(true, T.which), 60); } else bsFlyOff(); return; }
       townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
