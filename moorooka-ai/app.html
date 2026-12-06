@@ -172,6 +172,16 @@ svg{flex:none}
 .hero h2{margin:10px 0 0;font-family:var(--display);font-size:clamp(44px,13vw,56px);line-height:.95;font-weight:680;letter-spacing:-.04em;font-variation-settings:"opsz" 96}
 .hero .lede{margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
 .hero-gap{display:none}
+/* the jobs box under the bubbles: type what you need done or what work you're after */
+.jobbox{margin:12px 0 4px;max-width:560px;text-shadow:none}
+.jobbox label{display:block;font-size:13.5px;line-height:1.4;font-weight:500;color:rgba(255,255,255,.92);margin:0 0 8px}
+.jobbox .jb-row{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 5px 5px 18px;box-shadow:0 8px 24px -10px rgba(4,8,30,.55)}
+.jobbox input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:#14231B;padding:8px 0}
+.jobbox input::placeholder{color:#6B7A72}
+.jobbox button{flex:none;width:40px;height:40px;border-radius:999px;border:0;display:grid;place-items:center;background:#0F6B44;color:#fff;transition:background var(--t),opacity var(--t)}
+.jobbox button:disabled{opacity:.4}
+.jobbox button svg{width:18px;height:18px}
+.jobbox .jb-row:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 8px 24px -10px rgba(4,8,30,.55)}
 /* bubbles in the sky: jobs and profiles, seen without scrolling */
 .bubbles{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;text-shadow:none}
 .bub{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px 8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background var(--t),transform var(--t)}
@@ -617,7 +627,7 @@ svg{flex:none}
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
     <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.6 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v3.7 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -643,6 +653,11 @@ svg{flex:none}
         <h2 id="greet">G'day,<br>Moorooka.</h2>
         <p class="lede">Ask about what's on, where to eat or who to call. <span>Answers come from a live web search and link to their sources.</span></p>
         <nav class="bubbles" id="acts" aria-label="Jobs and neighbours"></nav>
+        <form class="jobbox" id="jobBox" autocomplete="off">
+          <label for="jq">Need a job done, or after work? Type it here.</label>
+          <div class="jb-row"><input id="jq" type="text" maxlength="400" enterkeyhint="send" placeholder="e.g. Mow my lawn Sat, $60">
+          <button type="submit" id="jqGo" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+        </form>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
       <svg class="skyline" id="skyline" viewBox="0 0 2400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -1021,6 +1036,16 @@ function renderActs(){
     mine ? b("profile", "", "person", "Your profile") : b("profile", "", "hands", "Create a profile")
   ].join("");
 }
+(function(){
+  const box = $("#jobBox"), inp = $("#jq"), go = $("#jqGo");
+  inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); });
+  box.addEventListener("submit", e => {
+    e.preventDefault();
+    const t = inp.value.trim(); if(!t || busy) return;
+    inp.value = ""; go.disabled = true; inp.blur();
+    newChat(); ask(t, "jobs");
+  });
+})();
 function runAct(act){
   if(act === "post" || act === "offer"){ showPage("jobs"); return openJobForm(act === "post" ? "want" : "offer"); }
   if(act === "find"){ jobSeg = "want"; jobCat = "All"; showPage("jobs"); return renderJobs(); }
@@ -1256,12 +1281,15 @@ function finishAnswer(v, m, isLast){
 function stripLastExtras(){ document.querySelectorAll("#thread .related, #thread [data-act=retry]").forEach(n=>n.remove()); }
 
 /* ================= ask ================= */
-async function ask(text){
+// The jobs box under the hero bubbles (Ash, 6 December 2026: "a specific box there to post a job or find someone to do a
+// job... It's a repeat for usability"). Its questions carry this note to the model, so it heads straight for Local jobs.
+const JOBS_NOTE = "[Typed into the Local jobs box on the home page. Help them post a job they want done, offer their skills, find work, or find someone who offers a service, using JOBPOST or JOBFIND.]\n";
+async function ask(text, ctx){
   text = (text||"").trim(); if(!text || busy) return;
   closeSheet(); showPage("chat");
   if(!current){ current = {id:Date.now().toString(36), title: text.length>48 ? text.slice(0,46)+"…" : text, msgs:[], ts:Date.now()}; chats.unshift(current); }
   setEmpty(false); stripLastExtras();
-  current.msgs.push({role:"user", content:text});
+  current.msgs.push(ctx ? {role:"user", content:text, ctx} : {role:"user", content:text});
   const userEl = addUser(text); const v = addAnswer();
   saveChats(); setBusy(true);
   userEl.scrollIntoView({block:"start", behavior:"smooth"});
@@ -1270,7 +1298,7 @@ async function ask(text){
   // Can this server's AI draft job posts itself (JOBPOST / JOBFIND)? Our own key or preview: yes. The Worker says so in a header.
   let smart = !(store.get("endpoint", "") || CONFIG.endpoint.startsWith("http"));
   try{
-    await runModel(current.msgs.slice(-10).map(m=>({role:m.role, content:m.content})), {
+    await runModel(current.msgs.slice(-10).map(m=>({role:m.role, content: m.ctx === "jobs" ? JOBS_NOTE + m.content : m.content})), {
       text(t){ full += t; v.step.hidden = true; render(); },
       search(q){ v.step.hidden = false; v.st.textContent = q ? `Searching the web for “${q}”` : "Searching the web"; if(q && !searched.includes(q)) { const last = searched[searched.length-1]; if(last && q.startsWith(last)) searched[searched.length-1]=q; else searched.push(q); } },
       source(url,title){ if(url && !sources.some(s=>s.url===url) && sources.length<8){ sources.push({url,title}); renderSources(v, sources); } },
@@ -1284,13 +1312,16 @@ async function ask(text){
       v.el.classList.add("err"); v.step.hidden = true;
       v.md.innerHTML = `<p>${esc(friendlyError(err))}</p>`;
       v.extra.innerHTML = `<button class="retry">${ico("redo",1.9)}Try again</button>`;
-      v.extra.querySelector(".retry").onclick = () => { userEl.remove(); v.el.remove(); if(!current) setEmpty(true); ask(text); };
+      v.extra.querySelector(".retry").onclick = () => { userEl.remove(); v.el.remove(); if(!current) setEmpty(true); ask(text, ctx); };
       return;
     }
   }
   const split = splitFollowups(full), follow = split.follow;
   let {body, post, find} = splitJobs(split.body);
-  if(!post && !find && !smart && !aborted) ({post = null, find = null} = guessJobs(text));
+  if(!post && !find && !smart && !aborted){
+    ({post = null, find = null} = guessJobs(text));
+    if(!post && !find && ctx === "jobs") post = {kind:"want", title:"", details: text.trim().slice(0, 400), cat:"", suburb:"Moorooka", price:"", per:"job", rough:true};
+  }
   if(!body.trim()){
     current.msgs.pop(); saveChats(); setBusy(false); v.step.hidden = true;
     v.md.innerHTML = `<p style="color:var(--ink-3)">${aborted ? "Stopped." : "No answer came back. Try asking again."}</p>`;
@@ -1309,7 +1340,7 @@ function retryLast(){
   const msgs = current.msgs; if(msgs.length<2) return;
   msgs.pop(); const u = msgs.pop();
   const th = $("#thread"); th.lastElementChild?.remove(); th.lastElementChild?.remove();
-  ask(u.content);
+  ask(u.content, u.ctx);
 }
 function friendlyError(err){
   if(err && err.friendly) return err.friendly;
