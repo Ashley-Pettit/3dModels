@@ -9964,22 +9964,39 @@ const handle = async (m, post) => {
       addEventListener("focusin", e => add("focus " + nm(e.target)), { capture: true, passive: true });
       let last = 0; const beat = t => { if (last && t - last > 100) add(`stall ${Math.round(t - last)} ms`); last = t; requestAnimationFrame(beat); }; requestAnimationFrame(beat);
       BS.pageClues = ms => { const t0 = performance.now() - ms, seen = new Set(), out = []; for (const [t, w] of L) if (t >= t0 && !seen.has(w)) { seen.add(w); out.push(w); } return out.slice(-6).join("; "); }; } } catch {}
+    // The sticks follow each thumb by its touch's id, wherever on the page that touch goes (the listeners are on the document, so a thumb
+    // pushed past the stick's edge still counts). And an iPhone sometimes cancels a thumb that's still down, then gives it straight back
+    // as a new touch where it is (Ash, 7 December 2026, "Still bugged ... just fix it": "Move stick let go: the phone cancelled the touch
+    // (0 other fingers down) (held 0.6 s). Nothing changed on the page just before"). iOS does this to every finger when another one
+    // moves hard (the Look thumb), and can send the new touch just before or just after the cancel. The stick used to ignore the new
+    // touch (it was still holding the old one, or the thumb had slid off the stick so the touch landed on the view) and then let go on
+    // the cancel. Now a cancel waits 0.4 s, keeping the stick where it was, and a new touch within 48 px of where the
+    // thumb last was, or anywhere on the stick, carries on holding it. Only if none comes does the stick let go (and Ash gets the toast).
+    const STICK_KEEP = 400, STICK_NEAR = 48;
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
-      const knob = el.querySelector("i"), v = el.dataset.joy === "move" ? F.stick : F.lookStick; let id = null;
-      const set = p => { const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
+      const knob = el.querySelector("i"), v = el.dataset.joy === "move" ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, caught = 0;
+      const set = p => { fx = p.clientX; fy = p.clientY; const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
         knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; };
       let heldAt = 0;
-      const end = why => { const was = id; id = null; knob.style.transform = ""; v.x = 0; v.y = 0;
+      const end = why => { if (lost) { clearTimeout(lost.t); lost = null; } const was = id; id = null; knob.style.transform = ""; v.x = 0; v.y = 0;
         // Why the Move stick let go, when it wasn't a thumb lifting (Ash, 29 November 2026, "Still bugged, fix the joystick"): a desktop
         // test can't show what an iPhone does, so the phone says. Kept in BS.stickLog; shown to Ash as a toast
         if (was === null || !why || why === "lifted" || v !== F.stick) return; const held = ((performance.now() - heldAt) / 1000).toFixed(1);
         // (and, for Ash, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
         // (held 0.3 s)" with nothing found on a desktop. bsPageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
-        const clue = BS.pageClues ? BS.pageClues(1000) : "";
-        (BS.stickLog ||= []).push({ why, held, clue, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
-        try { if (isAsh()) toast(`Move stick let go: ${why} (held ${held} s)${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
-      const mine = e => [...e.changedTouches].find(t => t.identifier === id);
+        const clue = BS.pageClues ? BS.pageClues(1000) : "", kept = caught ? ` (caught ${caught} before this, this game)` : "";
+        (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
+        try { if (isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
+      // the phone cancelled this thumb: hold on a moment for it to come back
+      const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
+      const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR;
+      // a new touch: is it this stick's thumb, given back? (true: it's taken, and nothing else should have it)
+      const claim = t => { if (id === null || id === "m") return false; if (t.identifier === id) return true;
+        if (!near(t.clientX, t.clientY) && !(lost && el.contains(t.target))) return false;
+        const was = lost; if (lost) { clearTimeout(lost.t); lost = null; } id = t.identifier; caught++; set(t);
+        if (v === F.stick) { (BS.stickLog ||= []).push({ why: was ? "caught after the phone cancelled it" : "caught as the phone swapped it", held: ((performance.now() - heldAt) / 1000).toFixed(1), at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); }
+        return true; };
       const h = {
         // two fingers down at once can come in one event: take the one on this stick, not just the first
         touchstart: e => {
@@ -9988,8 +10005,6 @@ const handle = async (m, post) => {
           if (!t) return;
           id = t.identifier; heldAt = performance.now(); set(t); tip.classList.add("dim");
         },
-        touchmove: e => { const t = mine(e); if (t) set(t); },
-        touchend: e => { if (mine(e)) end("lifted"); }, touchcancel: e => { if (mine(e)) end(`the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`); },
         pointerdown: e => { if (e.pointerType !== "mouse") return; id = "m"; try { el.setPointerCapture(e.pointerId); } catch {} set(e); tip.classList.add("dim"); e.preventDefault(); },
         pointermove: e => { if (e.pointerType === "mouse" && id === "m") set(e); },
         pointerup: e => { if (e.pointerType === "mouse" && id === "m") end(); },
@@ -9999,8 +10014,17 @@ const handle = async (m, post) => {
       // for a moment (loading tiles, the traffic) it gave up and cancelled the finger: the stick went back to the middle
       // (Ash, 15 November 2026, in all three towns)
       Object.entries(h).forEach(([k, f]) => el.addEventListener(k, f, { passive: /^touch/.test(k) || BS_PASSIVE }));  // (and its mouse ones too, on a phone)
-      return { el, h, end, held: () => id !== null, move: v === F.stick };
+      return { el, h, end, lose, claim, has: n => id !== null && id === n, drag: set, claims: (x, y) => id !== null && id !== "m" && near(x, y), held: () => id !== null, move: v === F.stick };
     });
+    // each thumb's moves, lift and cancel, followed on the whole page by the touch's id (passive, in the capture phase, so nothing on the
+    // page can hide them); and a new touch first offered to the sticks, in case it's a thumb the phone has just given back
+    F.stickDoc = {
+      touchstart: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; },
+      touchmove: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.drag(t); break; } },
+      touchend: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.end("lifted"); break; } },
+      touchcancel: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.lose(`the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`); break; } },
+    };
+    Object.entries(F.stickDoc).forEach(([k, f]) => document.addEventListener(k, f, { capture: true, passive: true }));
     { const jb = $("bsFvJoy"); let on = false; try { on = localStorage.getItem("an3d-fvjoy") === "1"; } catch {}
       const set = v => { on = v; document.body.classList.toggle("bsfvjoy", on); jb?.setAttribute("aria-pressed", String(on)); };
       set(on); if (jb) jb.onclick = () => { set(!on); try { localStorage.setItem("an3d-fvjoy", on ? "1" : "0"); } catch {} if (!on) { F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; } }; }
@@ -10113,6 +10137,8 @@ const handle = async (m, post) => {
       blur: () => { F.keys.clear(); F.held?.clear(); F.rmb = false; F.mw = 0; BS.town?.car?.rexFire?.(false); },
       mousemove: e => { if (document.pointerLockElement === canvas) look(e.movementX, e.movementY, 0.0024); },
       pointerdown: e => {
+        // (a thumb the phone has just given back to a stick, landing on the view: the stick has it, so it doesn't look round or steer too)
+        if (e.pointerType !== "mouse" && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) return;
         // desktop: drag to look (no mouse capture, so the buttons can always be clicked)
         if (e.pointerType === "mouse" && F.mix && e.button === 2) { F.rmb = !F.mouseWalk?.(); /* (Google Maps style on foot: the right button walks you back, below) */ try { canvas.setPointerCapture(e.pointerId); } catch {} if (document.pointerLockElement === canvas) { BS.town?.car?.rexRoll?.(); /* (the boss fight, in the choppa: a barrel roll) */ return; } }
         if (e.pointerType === "mouse") { F.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), ts: e.timeStamp, b: e.button }; try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = "grabbing";
@@ -10448,6 +10474,7 @@ const handle = async (m, post) => {
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
     if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     for (const j of [...(F.joys || []), ...(F.uds || [])]) { j.end("Explore closed or restarted"); Object.entries(j.h).forEach(([k, f]) => j.el.removeEventListener(k, f)); }
+    if (F.stickDoc) Object.entries(F.stickDoc).forEach(([k, f]) => document.removeEventListener(k, f, true));
     if (F.noGesture) ["gesturestart", "gesturechange"].forEach(k => document.removeEventListener(k, F.noGesture));
     if (F.unzoom) { const U = F.unzoom; ["touchstart", "touchend", "touchcancel"].forEach(k => document.removeEventListener(k, U.fingers)); U.vv.removeEventListener("resize", U.vr); U.vv.removeEventListener("scroll", U.refit); U.stop(); }
     clearTimeout(F.tipT); BS.fly = null;

@@ -163,6 +163,17 @@ has broken three times. Before any change that touches Explore's input, loading 
     it says: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
     changes under the thumb); "Explore closed or restarted" means `bsFlyOff` ran mid-game.
   - Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts.
+- **7 December 2026: an iPhone can cancel a thumb that's still down and give it straight back as a new touch.** Ash, with nothing
+  changed on the page: "the phone cancelled the touch (0 other fingers down) (held 0.6 s)". iOS does this to every finger (for example
+  when the other thumb moves hard), sending the new touch just before or just after the cancel, often landing on the view because the
+  thumb is past the stick's edge. Keep all of these:
+  - *The sticks follow touches by id on the document* (`F.stickDoc`: passive, capture), not with touchmove/touchend/touchcancel on the
+    stick itself, so a thumb that's left the stick still counts.
+  - *A cancel waits 0.4 s* (`STICK_KEEP`) with the stick where it was; a new touch within 48 px of the thumb (`STICK_NEAR`), or anywhere
+    on the stick, carries on holding it, whether it comes before or after the cancel. Only then does it let go and toast.
+  - *The view ignores a touch a stick has taken back* (`claims` in the view's pointerdown), so it doesn't look round or steer as well.
+  - Test it with `node` and synthetic `TouchEvent`s (cancel then a new touch; a new touch then the cancel; nothing coming back; both
+    sticks at once): Chrome can't make the phone do it.
 
 Where this comes from: on 16 November 2026 Ash said "Okay this works. Now do a full report for yourself and never break this again",
 after the #168 revert brought the stick back. The bullet points are Claude's reading of what went wrong; if Ash words it
