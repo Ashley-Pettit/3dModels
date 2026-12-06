@@ -2057,6 +2057,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 @media (prefers-reduced-motion: reduce) { .bs-me-show i, .bs-me-show i::after { transition: none; } }
 .bs-me-num { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 650 0.8rem/1.2 var(--ui); }
 .bs-me-num small { display: block; margin-top: 2px; font-weight: 500; font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); }
+.bs-me-show small { display: block; margin-top: 2px; font-weight: 500; font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); }
 .bs-me .bs-me-num input { flex: none; width: 5.2em; height: 36px; padding: 0 8px; text-align: right; }
 .bs-me-key { display: flex; gap: 6px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; padding: 0 14px; }
 .bs-me-towns a { color: #ffd36b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
@@ -44745,6 +44746,10 @@ const handle = async (m, post) => {
     pace: [140, "Time between the T-rex's moves", "%", 10, 1000], mumPace: [200, "Time between Mumma's moves", "%", 10, 1000], gap: [2, "The T-rex rests between moves", "seconds", 0, 30], mumGap: [2.4, "Mumma rests between moves", "seconds", 0, 30],
     spud: [3, "Spud damage", "points", 0, 500], rocket: [3, "Rocket damage", "points", 0, 500], ram: [100, "Ramming damage", "%", 0, 1000], mumCar: [12, "Car hits on Mumma do", "% of their damage", 0, 100],
     choppaEach: [100, "Car hits on Mumma before Get to the choppa", "hits for each player in the fight, everyone's added together", 1, 1000], packs: [3, "Health packs out at once", "packs", 0, 6], packSecs: [30, "A new health pack every", "seconds", 3, 600] };
+  // The boss fight's test tools, the Laser button and a full heal from tapping the version badge, are off unless Ash turns them on in
+  // Explore's Settings (Ash, 6 December 2026: "Remove the boss cheats, let me turn on or off in admin settings. Laser and heal"). Kept on
+  // that device ("an3d-rex-tools"); REX_TOOLS is read once and changed by the switches, so nothing reads storage mid-fight
+  const REX_TOOLS = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rex-tools") || "{}") || {}; } catch {} return { laser: o.laser === true, heal: o.heal === true }; })();
   function rexClean(o) { const r = {}; for (const k in REX_DEF) { const [d, , , lo, hi] = REX_DEF[k], v = o?.[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // (Ash, 29 November 2026: "Mummas damage while I'm driving to the heli - increase by x2. Initial Dino's hp double", and "Make mumma 10%
   // smaller": the usual numbers above moved, and a fight's settings saved on this device before then move the same way, once)
@@ -51867,7 +51872,7 @@ const handle = async (m, post) => {
     laserBtn.addEventListener("pointerdown", e => { e.preventDefault(); laserFire(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(laserBtn);
     const laserFire = () => { const R = rex, q = meNow() || F.pos; if (!R || !R.live || R.nuke || rexMs() - laserAt < 500) return; laserAt = rexMs(); laserBeam = rexMs() + 160;
       const fx = Math.sin(R.h), fz = Math.cos(R.h); rexHurt(150, R.x + fx * 1.6 * R.s, m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), R.z + fz * 1.6 * R.s, 1); snd.tone?.(1800, 300, 0.25, 0.08, "sawtooth"); };
-    const laserTick = () => { const on = !!(isAsh() && rex && rex.live && !rex.nuke && stillIn() && !rexOut); if (laserBtn.hidden === on) laserBtn.hidden = !on;
+    const laserTick = () => { const on = !!(REX_TOOLS.laser && isAsh() && rex && rex.live && !rex.nuke && stillIn() && !rexOut); if (laserBtn.hidden === on) laserBtn.hidden = !on;
       const R = rex, show = on && rexMs() < laserBeam; if (!show) { if (laserP?.on) { laserP.on = false; laserP.setMatrix(0, NONE.slice()); } return; }
       if (!laserP) try { const g = townGeo(); g.cyl([0, 0, 0], [0, 0, 1], 0.12, 6, townLin("#ff2a2a")); laserP = m.addParts([g.part({ unlit: true, emissive: [1, 0.15, 0.1], emissiveIntensity: 1 })].map(q => ({ ...q, matrix: NONE.slice() }))); } catch { return; }
       const q = meNow() || F.pos, ax = q.x, ay = (q.y ?? m.groundAt(q.x, q.z)) + 1.6, az = q.z, bx = R.x + Math.sin(R.h) * 1.6 * R.s, by = m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), bz = R.z + Math.cos(R.h) * 1.6 * R.s, L = Math.hypot(bx - ax, by - ay, bz - az) || 1;
@@ -52673,7 +52678,7 @@ const handle = async (m, post) => {
     C.epiTest = () => { epiStart(); return true; };  // (for checking Dino Land)
     C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
-    C.rexHeal = () => { if (!rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
+    C.rexHeal = () => { if (!REX_TOOLS.heal || !rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
     C.lobInfo = () => ({ fid: lobFid, go: !!lobGo, armed: !!rexArmed, in: [...lobIn.values()], mine: lobMine ? { host: lobMine.host, left: lobMine.left, names: lobMine.names } : null, card: lobEl && !lobEl.hidden ? lobEl.innerText : "" });  // (for checking)
     C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
     // Jump to's Boss fight: beside the hotrod, in it, and the T-rex in about three and a half seconds (the ground shaking first) instead of
@@ -55763,6 +55768,14 @@ const handle = async (m, post) => {
     const rback = el("button", "bs-me-exit", "Put the usual boss fight numbers back"); rback.type = "button";
     rback.onclick = () => { try { localStorage.removeItem("an3d-rex"); } catch {} BS.town?.car?.rexReread?.(); redraw(); toast("The boss fight is back to its usual numbers.", 2200); };
     boss.append(rback);
+    // the test tools, off unless switched on here (Ash, 6 December 2026: "Remove the boss cheats, let me turn on or off in admin settings")
+    boss.append(el("span", "bs-me-lbl", "Boss fight test tools (just you)"));
+    for (const [k, name, how] of [["laser", "Laser button", "a small Laser (test) button bottom left in a fight"], ["heal", "Heal from the version badge", "tapping the version badge puts your health back to full in a fight"]]) {
+      const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(REX_TOOLS[k]));
+      const lab = el("span", "", name); lab.append(el("small", "", how)); sw.append(lab, el("i"));
+      sw.onclick = () => { REX_TOOLS[k] = !REX_TOOLS[k]; try { localStorage.setItem("an3d-rex-tools", JSON.stringify(REX_TOOLS)); } catch {} sw.setAttribute("aria-checked", String(REX_TOOLS[k]));
+        toast(`${name}: ${REX_TOOLS[k] ? "on" : "off"}.`, 2000); };
+      boss.append(sw); }
     const parts = el("div", "bs-me-sec"), off = exOff(); parts.append(el("span", "bs-me-lbl", "Explore parts (just you)"));
     for (const [k, name] of EX_PARTS) { const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off.has(k))); sw.append(el("span", "", name), el("i"));
       sw.onclick = () => { if (off.has(k)) off.delete(k); else off.add(k); try { localStorage.setItem("an3d-off", JSON.stringify([...off])); } catch {} redraw();
