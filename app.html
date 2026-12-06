@@ -17027,15 +17027,20 @@ const handle = async (m, post) => {
         // just updated, one second whilst we reload. And spawn them back where they were"): where you are is kept every 2 s for this tab (on foot,
         // or beside what you're in); after an update, or the phone reloading the page, within half an hour, you're put back there
         { let back = null; try { const upd = sessionStorage.getItem("an3d-updated"); sessionStorage.removeItem("an3d-updated"); const nav = performance.getEntriesByType?.("navigation")?.[0]?.type;
-            const sv = JSON.parse(sessionStorage.getItem("an3d-here") || "null"); if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload") && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd }; } catch {}
+            // (and when the phone has thrown the page away and opened it again, which it reports as a fresh visit, not a reload: within 10
+            // minutes, at the town's plain address, you're put back too. Kept in this tab, and for 10 minutes on the device in case the tab's
+            // own copy went with the page. Ash, 6 December 2026: "the game reset due to a refresh and didn't put me back where I was")
+            let sv = JSON.parse(sessionStorage.getItem("an3d-here") || "null"); if (!sv) { const lv = JSON.parse(localStorage.getItem("an3d-here") || "null"); if (lv && Date.now() - lv.t < 10 * 60000) sv = lv; }
+            const plain = !/[?&](at|go|to|place|jump|race|rex)=/i.test(location.search) && /^(#explore(-[a-z]+)?)?$/i.test(location.hash), fresh = sv && Date.now() - sv.t < 10 * 60000;
+            if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload" || nav === "back_forward" || (fresh && plain)) && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd, again: !upd && nav !== "reload" }; } catch {}
           if (back) { T.tween = null; T.restored = true; if (!!back.walk !== T.walk) setMode(!!back.walk); F.pos.set(back.x, back.walk ? ground(back.x, back.z) + F.eye : back.y, back.z); F.yaw = back.yaw; F.pitch = back.pitch;
             F.home = !back.walk && back.home && [back.home.x, back.home.z].every(Number.isFinite) ? { x: back.home.x, z: back.home.z, yaw: back.home.yaw || 0, pitch: back.home.pitch || 0, veh: false } : back.walk ? null : F.home;
-            if (back.upd) setTimeout(() => toast("Updated. You're back where you were.", 2600, true), 1500); } }
+            if (back.upd) setTimeout(() => toast("Updated. You're back where you were.", 2600, true), 1500); else if (back.again) setTimeout(() => toast("You're back where you were.", 2200, true), 1500); } }
         const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
           const W = T.car?.in ? T.car.where?.() : null, r2 = v => Math.round(v * 100) / 100;
           const here = W && Number.isFinite(W.x) ? { x: r2(W.x + Math.cos(W.heading || 0) * 2.6), y: 0, z: r2(W.z - Math.sin(W.heading || 0) * 2.6), yaw: r2((W.heading || 0) + Math.PI), pitch: -0.04, walk: true }
             : { x: r2(F.pos.x), y: r2(F.pos.y), z: r2(F.pos.z), yaw: r2(F.yaw), pitch: r2(F.pitch), walk: !!T.walk, home: F.home ? { x: r2(F.home.x), z: r2(F.home.z), yaw: r2(F.home.yaw || 0), pitch: r2(F.home.pitch || 0) } : null };
-          try { sessionStorage.setItem("an3d-here", JSON.stringify({ p: cfg.place, ...here, t: Date.now() })); } catch {} }, 2000);
+          try { const j = JSON.stringify({ p: cfg.place, ...here, t: Date.now() }); sessionStorage.setItem("an3d-here", j); localStorage.setItem("an3d-here", j); } catch {} }, 2000);
         if (inv && m.addParts) {
           function invLohrAvenue33To37(town, model, THREE) {
             const sites = [{"origin":[-2703,887],"wall":[[1.1252,-4.3779],[5.0735,-4.2814],[4.8367,5.3179],[-4.3778,5.0932],[-4.2102,-1.7179],[1.0564,-1.589]],"surfaces":[{"paint":"slate","edge":[[0.7742,-4.7466,5.0323],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871],[0.7054,-1.9577,4.9849]],"faces":[[[0.7054,-1.9577,4.9849],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871]],[[0.7054,-1.9577,4.9849],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549]],[[5.4423,-4.6324,5.0304],[0.7054,-1.9577,4.9849],[0.7742,-4.7466,5.0323]],[[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[0.7054,-1.9577,4.9849]]]}],"style":"timber","solar":[[[-3.1,-0.76,5.1245],[4.3,-0.76,5.1245],[4.3,-1.38,5.0351],[-3.1,-1.38,5.0351]],[[-3.1,1.12,5.0926],[4.3,1.12,5.0926],[4.3,0.5,5.0031],[-3.1,0.5,5.0031]],[[-3.1,3.04,5.0599],[4.3,3.04,5.0599],[4.3,2.42,4.9705],[-3.1,2.42,4.9705]],[[-3.1,4.46,5.0358],[4.3,4.46,5.0358],[4.3,3.84,4.9463],[-3.1,3.84,4.9463]]]},{"origin":[-2686,886],"wall":[[3.9456,0.5752],[3.9502,0.5751],[4.0673,5.8387],[-6.1313,6.0598],[-6.5093,-0.5675],[-6.5526,-2.5456],[-2.6857,-2.6292],[-2.8174,-8.6726],[0.0054,-8.7336],[0.1274,-3.155],[3.8623,-3.2357]],"surfaces":[{"paint":"silver","edge":[[4.2437,-3.6341,3.0688],[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282],[0.5088,-3.5534,3.0664]],"faces":[[[0.5088,-3.5534,3.0664],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282]],[[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507]],[[-2.9993,1.0,2.9344],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794]],[[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.5088,-3.5534,3.0664],[4.2437,-3.6341,3.0688]],[[0.5088,-3.5534,3.0664],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282]],[[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[-6.8991,-0.5521,2.9794]],[[0.6074,1.0,2.9344],[4.327,0.1769,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.6074,1.0,2.9344],[0.5088,-3.5534,3.0664]],[[0.6074,1.0,2.9344],[-6.4992,6.4578,2.7761],[-2.9993,1.0,2.9344]],[[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[0.6074,1.0,2.9344]]]},{"paint":"silverRidge","edge":[[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],"faces":[[[-3.0841,-3.0106,3.4594],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],[[-3.0841,-3.0106,3.4594],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25]],[[-1.3479,-9.0945,4.25],[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595]],[[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0841,-3.0106,3.4594]]]},{"paint":"silverRidge","edge":[[0.6074,1.0,3.5162],[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],"faces":[[[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],[[0.386,-9.1319,3.5162],[0.6074,1.0,3.5162],[-1.1273,1.0,4.25]]]},{"paint":"silver","edge":[[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],"faces":[[[4.4659,6.2202,2.5316],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],[[7.396,1.68,2.3968],[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362]]]}],"style":"weatherboard","carport":[[7.17,5.73],[7.15,1.96]],"gableClose":[[-2.9993,1,3.4582],[-1.1273,1,4.25],[0.6074,1,3.5162]]},{"origin":[-2670,887],"wall":[[-6.2359,-4.22],[5.283,-4.6599],[5.6296,4.3535],[-5.8887,4.7933]],"surfaces":[{"paint":"silver","edge":[[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],"faces":[[[-6.4324,0.2924,3.98],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],[[5.6385,-5.0437,2.7164],[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173]]]},{"paint":"silver","edge":[[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164],[6.0135,4.7091,2.7139]],"faces":[[[6.0135,4.7091,2.7139],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164]],[[5.8258,-0.1722,3.98],[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98]],[[-6.2442,5.1772,2.713],[5.8258,-0.1722,3.98],[6.0135,4.7091,2.7139]]]}],"style":"cottage"}];
@@ -43797,7 +43802,8 @@ const handle = async (m, post) => {
       let d; try { d = await townStreetData(cfg); } catch { return; } if (dead) return;
       if (d.town) d.roads.forEach((r, i) => { r.wd = (d.town.roads[i]?.[3] || 0) / 10; });  // Moorooka and Inverloch know each street's width
       T.roadsAll = d.roads;  // (for the car's Unstick: the nearest road)
-      T.streetData = { names: d.names, roads: d.roads, town: d.town && { buildings: d.town.buildings, houses: d.town.houses } };  // (and the GPS: no second download or read of the same file; only what it needs is kept)
+      T.streetData = { names: d.names, roads: d.roads, town: d.town && { buildings: d.town.buildings, houses: d.town.houses } };
+      T.carData = d.town?.cars || null;  // (the town's parked cars, as the model has them: for the striped ones, townCar)  // (and the GPS: no second download or read of the same file; only what it needs is kept)
       const pick = lim => d.roads.filter(r => r.cls <= lim && r.pts.length >= 4);
       // How far left of a street's line a car runs: down the middle of its lane, where the model paints the lanes (3.4 m wide, counted as
       // the model counts them). On a one-way carriageway that is the left lane of its two or three, 1.7 or 3.4 m left of its line, and
@@ -50825,6 +50831,72 @@ const handle = async (m, post) => {
       { const L = G.ses ? [...townSesParts("truck"), ...townSesParts("boat")] : G.hotrod ? townHotrodParts() : G.bus ? townPlaneParts("#2f7fc4", "bus") : townPlaneParts(G.gold ? "#e8b923" : "#c8322b", true); if (G.hotrod) { G.wheels = L.wheels; G.spin = [0, 0]; G.steer = 0; }  // (the red car keeps its older shape: Ash, 27 November 2026, "Revert my red car back to how it was")
         G.np = L.length; G.parts = m.addParts(L.map(q => ({ ...q, matrix: M.identity().elements.slice() }))); } showOwn(G); return G; });
     const gold = owns.find(G => G.gold) || owns[0];
+    // ---- striped cars: one parked car in fifty, in every town, is a bright colour with a stripe down its middle, nose to tail, and drives a
+    // fifth faster and turns a fifth quicker (Ash, 6 December 2026: "In all the towns can you render 2% of the cars including parked cars like
+    // the one at 6 Beaudesert Rd. Different colours but a stripe. They should turn 20% faster and be 20% faster"). Which ones: the town's
+    // parked cars whose spot hashes under 2% (the same ones for everyone). Moorooka and Inverloch list theirs (in the town's data, which the
+    // traffic reads anyway); Logan's come in pieces, so there they're found by a fixed set of looks round its places, in two separate
+    // rounds, and how often both find the same car says how many there are in all (as fish are counted in a lake), so that the share kept
+    // still makes 2% of them all. They're
+    // drawn by the app (the model's car there goes): all of them baked together into one shape (and their glass into another), so fifty
+    // or a hundred of them cost two draws. One you come within 15 m of becomes a car of its own (as the golden car is: solid, and yours to
+    // get in), and leaves the baked shape. Found a little at a time, never more than 4 ms in a go, starting 6 s after the town opens
+    const STRIPE_COLS = [["#1e6bd6", "#f4f4f2"], ["#7bc043", "#1d1d1f"], ["#f37021", "#f4f4f2"], ["#6a3fb5", "#f2c230"], ["#00a6a6", "#f4f4f2"], ["#1d1d1f", "#e63946"], ["#f4f4f2", "#1e6bd6"], ["#f2c230", "#1d1d1f"], ["#d6336c", "#f4f4f2"]];
+    const stripeHash = (x, z) => { let h = (Math.round(x * 4) * 73856093) ^ (Math.round(z * 4) * 19349663); h = Math.imul(h ^ (h >>> 13), 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+    // the stripe: the car's painted faces that look up, cut to a band 0.36 m wide down its middle (x within 0.18 of 0), lifted 1.5 cm off the paint
+    const stripeOn = (B, hex) => { const v = parseInt(hex.slice(1), 16), col = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)), P = [], N = [], K = [], Pb = B.positions, Nb = B.normals, HW = 0.18;
+      const clip = (poly, sgn) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], da = sgn * a[0] - HW, db = sgn * b[0] - HW;
+          if (da <= 0) out.push(a); if ((da <= 0) !== (db <= 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } } return out; };
+      // (only the paint itself: the colour most of the car's upward faces are, so not the seats seen through the glass)
+      const Kb = B.colors, ck = t => `${Kb[t].toFixed(3)},${Kb[t + 1].toFixed(3)},${Kb[t + 2].toFixed(3)}`, area = new Map();
+      for (let t = 0; t < Pb.length; t += 9) if (Nb[t + 1] >= 0.35) { const ux = Pb[t + 3] - Pb[t], uy = Pb[t + 4] - Pb[t + 1], uz = Pb[t + 5] - Pb[t + 2], vx = Pb[t + 6] - Pb[t], vy = Pb[t + 7] - Pb[t + 1], vz = Pb[t + 8] - Pb[t + 2];
+        area.set(ck(t), (area.get(ck(t)) || 0) + Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)); }
+      const paintKey = [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
+      for (let t = 0; t < Pb.length; t += 9) { const ny = Nb[t + 1]; if (ny < 0.35 || ck(t) !== paintKey) continue; const nx = Nb[t], nz = Nb[t + 2];
+        let poly = [[Pb[t], Pb[t + 1], Pb[t + 2]], [Pb[t + 3], Pb[t + 4], Pb[t + 5]], [Pb[t + 6], Pb[t + 7], Pb[t + 8]]]; poly = clip(clip(poly, 1), -1); if (poly.length < 3) continue;
+        const lift = q => [q[0] + nx * 0.015, q[1] + ny * 0.015, q[2] + nz * 0.015];
+        for (let i = 1; i + 1 < poly.length; i++) for (const q of [poly[0], poly[i], poly[i + 1]]) { P.push(...lift(q)); N.push(nx, ny, nz); K.push(...col); } }
+      const cat = (a, b) => { const o = new Float32Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+      return { ...B, positions: cat(B.positions, P), normals: cat(B.normals, N), colors: cat(B.colors, K) }; };
+    const stripeLook = S => [stripeOn(townCarPart(S.kind, S.col[0]), S.col[1]), townCarGlass(S.kind)];
+    const striped = []; let stripeBake = null;
+    const bakeStripes = () => { try { stripeBake?.remove(); } catch {} stripeBake = null; const L = striped.filter(S => !S.G); if (!L.length) return;
+      const cat = [{ P: [], N: [], K: [] }, { P: [], N: [], K: [] }], V2 = new THREE.Vector3(), N3 = new THREE.Matrix3();
+      for (const S of L) { M.compose(V.set(S.x, S.y, S.z), Q.setFromEuler(E.set(-S.p, S.h, S.r, "YXZ")), ONE); N3.getNormalMatrix(M);
+        stripeLook(S).forEach((part, j) => { const o = cat[j]; for (let i = 0; i < part.positions.length; i += 3) { V2.fromArray(part.positions, i).applyMatrix4(M); o.P.push(V2.x, V2.y, V2.z); V2.fromArray(part.normals, i).applyMatrix3(N3).normalize(); o.N.push(V2.x, V2.y, V2.z); o.K.push(part.colors[i], part.colors[i + 1], part.colors[i + 2]); } }); }
+      const g0 = townCarGlass(0); try { stripeBake = m.addParts([{ positions: new Float32Array(cat[0].P), normals: new Float32Array(cat[0].N), colors: new Float32Array(cat[0].K), color: [1, 1, 1], roughness: 0.45, doubleSide: true, matrix: M.identity().elements.slice() },
+        { ...g0, positions: new Float32Array(cat[1].P), normals: new Float32Array(cat[1].N), colors: new Float32Array(cat[1].K), matrix: M.identity().elements.slice() }]); } catch {} };
+    // one you come near: a car of its own, in the same place, the same look
+    const stripeOwn = S => { const G = { x: S.x, z: S.z, h: S.h, y: S.y, p: S.p, r: S.r, gold: false, bus: false, hotrod: false, striped: true, carKind: S.kind, carHex: S.col[0] };
+      const L = stripeLook(S); G.glass = true; G.np = L.length; G.parts = m.addParts(L.map(q => ({ ...q, matrix: M.identity().elements.slice() }))); try { T.invStatic?.take?.(S.id); } catch {}
+      owns.push(G); showOwn(G); S.G = G; bakeStripes(); };
+    C.stripedCars = () => striped.map(S => ({ x: S.x, z: S.z, h: S.h, own: !!S.G }));  // (for checks and Jump to's future: where they are)
+    let stripeLook0 = 0;
+    const stripeNear = () => { const now = performance.now(); if (!striped.length || now - stripeLook0 < 200) return; stripeLook0 = now;
+      const at = veh === "car" && car ? car : F.pos; for (const S of striped) if (!S.G && Math.hypot(S.x - at.x, S.z - at.z) < 15) { stripeOwn(S); break; } };
+    const stripeFinish = keep => { keep = keep.filter(c => !owns.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 8) && !(T.hideCars || []).some(q => Math.hypot(q[0] - c.id[0], q[1] - c.id[1]) < 0.5));
+      for (const c of keep) { const r = stripeHash(c.id[1], c.id[0]), S = { id: c.id, x: c.x, z: c.z, h: c.heading, y: 0, p: 0, r: 0, kind: Math.floor(r * 3) % 3, col: STRIPE_COLS[Math.floor(r * 997) % STRIPE_COLS.length] };
+        const [y, p, rr] = lie(S, 1.3, 0.8); S.y = y; S.p = p; S.r = rr; striped.push(S); }
+      if (!striped.length) return; T.hideCars = [...(T.hideCars || []), ...striped.map(S => S.id)];
+      if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: T.hideTrees || [], people: [] });
+      bakeStripes(); };
+    if (m.nearestCar && m.addParts) setTimeout(function stripeStart(tries = 0) { if (BS.town !== T) return;
+      // the town's own list: x, z (quarter metres), heading, colour, for each car
+      if (T.carData) { try { const b = atob(T.carData), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const a = new Int16Array(u.buffer), keep = [];
+          for (let i = 0; i + 3 < a.length; i += 4) { const x = a[i] / 4, z = a[i + 1] / 4; if (stripeHash(x, z) < 0.02) { const c = m.nearestCar(x, z, 4); if (c && !keep.some(k => k.id[0] === c.id[0] && k.id[1] === c.id[1])) keep.push(c); } }
+          C.stripeCount = { listed: a.length / 4, kept: keep.length }; return stripeFinish(keep); } catch {} }
+      if (T.cfg?.place !== "logan" && tries < 20) return void setTimeout(() => stripeStart(tries + 1), 1000);  // (the traffic reads the town's data 4 s in)
+      let seed = [...String(place)].reduce((a, ch) => Math.imul(a ^ ch.charCodeAt(0), 16777619), 2166136261) >>> 0; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6d2b79f5 >>> 0) / 4294967296);
+      const sp = m.spots ? m.spots().filter(s => s.kind !== "water").map(s => [s.tx, s.tz]) : [], centres = sp.length ? sp : [[F.pos.x, F.pos.z]], seen = [new Map(), new Map()], TOTAL = 3000; let done = 0;
+      const step = () => { if (BS.town !== T) return; const t0 = performance.now();
+        while (done < TOTAL && performance.now() - t0 < 4) { done++; const [cx, cz] = centres[Math.floor(rnd() * centres.length)], a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * 600;
+          const c = m.nearestCar(cx + Math.sin(a) * d, cz + Math.cos(a) * d, 60); if (c) seen[done & 1].set(`${Math.round(c.id[0] * 4)}_${Math.round(c.id[1] * 4)}`, c); }
+        if (done < TOTAL) return void setTimeout(step, 60);
+        const [A, B] = seen, both = [...A.keys()].filter(k => B.has(k)).length, all = new Map([...A, ...B]), est = both ? A.size * B.size / both : all.size;
+        const share = Math.min(1, 0.02 * Math.max(est, all.size) / Math.max(1, all.size));
+        const keep = [...all.values()].filter(c => stripeHash(c.id[0], c.id[1]) < share);
+        C.stripeCount = { found: all.size, est: Math.round(est), kept: keep.length }; stripeFinish(keep); };
+      step(); }, 6000);
     // a parked car of the model's that stands where one of ours is put goes (Inverloch's bus: see TOWN_RIDES)
     { const hid = owns.length ? RIDES.cars.flatMap(h => h.hide || []) : []; if (hid.length) { T.hideCars = [...(T.hideCars || []), ...hid];
       if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: T.hideTrees || [], people: [] }); } }
@@ -52789,7 +52861,7 @@ const handle = async (m, post) => {
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
-        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
@@ -52841,7 +52913,7 @@ const handle = async (m, post) => {
             if (inside(x, z) && fits(SHAPE, x, z, h)) { car.x = x; car.z = z; } car.h = h; car.dir = Fp.d0;
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
-          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026)
+          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1) * (car.striped ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
           const d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           const t = trafficTravel(x, z, h, trafficFace);
@@ -54071,7 +54143,7 @@ const handle = async (m, post) => {
         if (!townPerks().wasPigeon) { townPerkSet("wasPigeon", true); setTimeout(() => veh === "pigeon" && toast(touch ? "You're the pigeon! Hold Flap to take off and climb, push the stick to fly that way, and let go of Flap to glide down." : "You're the pigeon! Space flaps (take off, fly up), W flies the way you're looking, C dives. E to be human again.", 6500), wait ? 2500 : 0); } }
       else if (c.plane) { plane = c.plane; veh = "plane"; if (T.cfg?.place === "moo") loadRoofs(); /* (Moorooka's roofs, so planes and helicopters meet them) */ plane.v = 0; plane.spin = 0; plane.turn = 0; camYaw = plane.h + Math.PI; document.body.classList.add("bsdrive", "bsplane"); document.body.classList.toggle("bsheli", !!plane.heli); boostBtn.style.setProperty("--charge", "100%"); }
       else { if (c.own && !owns.includes(c.own)) { const G = T.traffic?.take?.(c.own); if (!G) return true; owns.push(G); c.own = G; }
-        car = c.own ? { own: c.own, gold: c.own.gold, bus: c.own.bus, hotrod: !!c.own.hotrod, ses: !!c.own.ses, x: c.own.x, z: c.own.z, h: c.own.h, dir: c.own.h, y: c.own.y, p: c.own.p, r: c.own.r, v: 0, steer: 0 } : { id: c.id, bus: !!c.bus, x: c.x, z: c.z, h: c.heading, dir: c.heading, y: ground(c.x, c.z) + 0.05, p: 0, r: 0, v: 0, steer: 0 };
+        car = c.own ? { own: c.own, gold: c.own.gold, striped: !!c.own.striped, bus: c.own.bus, hotrod: !!c.own.hotrod, ses: !!c.own.ses, x: c.own.x, z: c.own.z, h: c.own.h, dir: c.own.h, y: c.own.y, p: c.own.p, r: c.own.r, v: 0, steer: 0 } : { id: c.id, bus: !!c.bus, x: c.x, z: c.z, h: c.heading, dir: c.heading, y: ground(c.x, c.z) + 0.05, p: 0, r: 0, v: 0, steer: 0 };
         if (!car.own && !m.driveCar(c.id[0], c.id[1], car.x, car.y, car.z, car.h, 0, 0)) { car = null; toast("That car won't start. Try another one."); return true; }
         if (car.id && !moved.has(car.id.join(","))) moved.set(car.id.join(","), { id: car.id.slice(), x: car.x, z: car.z, h: car.h });  // (where it was parked, for the daily tidy-up)
         selectCabin(car.id,car.own?.trafficCar ? car.own.parts : null);
@@ -54103,7 +54175,7 @@ const handle = async (m, post) => {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip();
+    C.frame = () => { returns?.tick(); followGrip(); stripeNear();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
