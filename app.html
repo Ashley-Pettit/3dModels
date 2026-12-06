@@ -10811,7 +10811,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v63-4bd2a7d5.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=85", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=86", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -11242,6 +11242,10 @@ const handle = async (m, post) => {
     } };
     const key = "an3d-" + cfg.place, mem = navigator.deviceMemory || 8, touch = matchMedia("(pointer: coarse)").matches;
     let seen = {}; try { seen = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch {}
+    // a device marked slow by the frame-rate checks (not by Smoother graphics in Settings) is tried sharp again after two days (Ash, 6 December
+    // 2026, with a blurry screenshot of Moorooka Square on his iPhone: "investigate if anti lag kicking in too early". Once marked, it stayed
+    // light, at the screen's own resolution, for good)
+    if (seen.slow && seen.auto && Date.now() - seen.auto > 2 * 864e5) seen = { ...seen, slow: false, auto: 0 };
     let commitWaitMs = 0;
     const save = o => {
       if (o.ms !== undefined && commitWaitMs) { o.ms = Math.max(0, Math.round(o.ms - commitWaitMs)); commitWaitMs = 0; }
@@ -11427,19 +11431,21 @@ const handle = async (m, post) => {
         if (dead || BS.town !== T) return;
       }
       const f = await fps(2000);
-      if (!currentTown() || (f < 55 && !window.__anForceUp)) return;
+      if (!currentTown() || (f < 45 && !window.__anForceUp)) return;
       if (needsHostGate) {
         await waitForControls(); // A control may have been pressed during the frame-rate sample.
         if (dead || BS.town !== T) return;
       }
       hiBox.hidden = false;
       if (!await changeQuality(best, initialLoadMs)) return;
-      // the sharp one has to keep up: if it can't, back to light, and this device stays light
-      await new Promise(ok => setTimeout(ok, 1500));
+      // the sharp one has to keep up: if it can't, back to light, and this device stays light (for two days). It gets 5 s to settle first (its
+      // first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed, and under 30
+      // frames a second is slow (it was 1.5 s, 2.5 s and 40: Ash, 6 December 2026)
+      await new Promise(ok => setTimeout(ok, 5000));
       if (dead || BS.town !== T) return;
-      const g = await fps(2500);
-      if (currentTown() && g && g < 40 && !window.__anForceUp) {
-        save({ slow: true });
+      const g = await fps(3000);
+      if (currentTown() && g && g < 30 && !window.__anForceUp) {
+        save({ slow: true, auto: Date.now() });
         await changeQuality("low", initialLoadMs);
       }
     };
@@ -11447,12 +11453,12 @@ const handle = async (m, post) => {
     // screen's own resolution) now and from now on, or back to this device's best. (Ash, 3 December 2026: "Moorooka is a tiny bit laggy,
     // anything we can do about that?") And a watch for a device the sharp model is too much for: a 2 s look at how smoothly it runs every
     // 30 s; slow twice running (under 35 frames a second), it says so once, and the next visit starts light
-    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low" }); return changeQuality(q, 0); };
+    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0 }); return changeQuality(q, 0); };
     if (!graphics) (async () => { let low = 0, told = false;
       for (;;) { await new Promise(ok => setTimeout(ok, 30000)); if (!currentTown()) return;
         if (document.hidden || !T.on || activeQuality === "low" || pendingQuality || seen.slow) { low = 0; continue; }
-        const f = await fps(2000); if (!currentTown()) return; low = f && f < 35 ? low + 1 : 0;
-        if (low >= 2 && !told) { told = true; save({ slow: true }); toast("This device is finding the sharp model hard going. Settings > Smoother graphics makes it run better (and the next visit starts that way).", 6000, true); } } })().catch(() => {});
+        const f = await fps(2000); if (!currentTown()) return; low = f && f < 28 ? low + 1 : 0;  // (three times running under 28: it was twice under 35)
+        if (low >= 3 && !told) { told = true; save({ slow: true, auto: Date.now() }); toast("This device is finding the sharp model hard going. Settings > Smoother graphics makes it run better (and the next visit starts that way).", 6000, true); } } })().catch(() => {});
     T.pair = { initialPreset, presets, setQuality, best, get cur() { return cur; }, get next() { return next; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
@@ -55714,7 +55720,11 @@ const handle = async (m, post) => {
     { const ash = isAsh(), commit = document.querySelector('meta[name="an-commit"]')?.content || "";
       // (in a T-rex fight it takes a tap: full health, for testing. Ash, 27 November 2026)
       let b = $("verBadge"); if (ash && !b) { b = document.createElement("div"); b.id = "verBadge"; b.setAttribute("aria-hidden", "true"); document.body.appendChild(b); b.addEventListener("click", () => { try { BS.town?.car?.rexHeal?.(); } catch {} }); }
-      if (b) { b.hidden = !ash; b.textContent = commit || "dev"; } }
+      if (b) { b.hidden = !ash; b.textContent = commit || "dev"; }
+      // and, in a town, which graphics it is on and at what resolution (L, M or H, then times the page size), so a blurry or laggy view can be
+      // told apart (Ash, 6 December 2026: "investigate if anti lag kicking in too early"). Checked every 3 s; the text changes only when they do
+      if (ash && b && !b.dataset.q) { b.dataset.q = "1"; setInterval(() => { const q = BS.town?.pair?.quality, r = window.anRenderer?.getPixelRatio?.();
+        const t = (commit || "dev") + (BS.fly && q ? ` \u00b7 ${q[0].toUpperCase()} ${r ? r.toFixed(2) + "x" : ""}` : ""); if (b.textContent !== t) b.textContent = t; }, 3000); } }
     const el = $("appVer"); if (!el) return;
     const me = /^(rod|rodney|ash|ashley)$/i.test((S.name || "").trim());
     el.hidden = !me; if (!me) return;
