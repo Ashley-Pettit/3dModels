@@ -3811,3 +3811,21 @@ view, out of date"). Only those photos were used. Bundle patch, `moorooka-model.
   It stands behind the "Moorooka Square" wall, clear of it, the signals and the footpath's brick back wall.
 
 Cost: six small sign pictures (the clinics' at 896 x 256, the pylon's at 512 x 160 or less), drawn once when the centre is built; nothing per frame.
+
+## Moorooka sharper on phones, and the lag checks less jumpy (6 December 2026)
+
+Ash, with a screenshot of Moorooka Square on his iPhone: "Y blurry, make sharper or investigate if anti lag kicking in too early". It was
+both: a phone draws at a fraction of its screen's resolution, and the checks that drop it to the light model were quick to fire and never
+let go.
+
+- **Sharper:** Moorooka's medium setting (what a phone gets) draws at 1.4 times the page size, up from 1.15 (`moorooka-model.js` ?v=86). The
+  model's own guard, which steps the resolution down a quarter after 50 slow frames, now counts a frame as slow at 50 ms (it was 42 ms).
+- **The checks in `townModelPair`** (Moorooka and Logan; Inverloch, with its own Graphics, keeps the old timings and thresholds): the light model steps up to the sharp one if it runs
+  at 45 frames a second or better (was 55). The sharp one then gets 5 s to settle before 3 s are timed, and only under 30 frames a second
+  sends it back to light (it was timed after 1.5 s, which is when it is still compiling and uploading, against 40). The every-30-second
+  watch says it's hard going after three slow looks in a row under 28 (was two under 35).
+- **Not for good:** a device the checks marked slow is tried sharp again after two days (`auto` in `an3d-<town>`). Choosing Smoother graphics
+  in Settings still sticks until it is switched off.
+- **For Ash, the version badge** in the bottom right also shows the graphics in use and the resolution while in a town, e.g.
+  `9baf3ed · M 1.40x` (L, M or H). If a view looks blurry, that says whether it fell back to light (L 1.00x) or is on the sharp one.
+- Two-finger test: Moorooka, Logan and Inverloch at phone size, and Moorooka again after 30 s; the move stick held each time.
