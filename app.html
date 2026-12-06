@@ -10798,7 +10798,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v63-4bd2a7d5.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=71f12d64", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=82", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=83", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -17958,8 +17958,10 @@ const handle = async (m, post) => {
       { n: "Brumby's Bakeries", w: 4, c: ["#c8102e", "#ffffff"], what: "Bakery" }, { n: "Sushi Guru", w: 4, c: ["#1d1d1d", "#ff5a36"], what: "Sushi" }, { n: "Botanicaf\u00e9", w: 4, c: ["#2f6b3a", "#ffffff"], what: "Cafe" },
       { n: "Barra Boys", w: 3.4, c: ["#0b4f8a", "#ffd54f"], what: "Fish and chips" }, { n: "Moorooka Medical Hub", w: 4, c: ["#ffffff", "#0b6fb8"], what: "Doctors: they'll sober you up after the Willow", jump: true }],
       // (the centre's sign at the Durack Street corner, with everyone inside: Google Maps, 19 November 2026)
-      tenants: { n: "Moorooka Shopping Centre", lines: ["Woolworths", "BWS", "Brumby's", "Sushi Guru", "Sushi Izu", "Botanicaf\u00e9", "Barra Boys", "The Moon Barber", "Venus Nail Bar", "Moorooka Square Dental", "Medical Hub", "Podiatry"],
-        c: ["#ffffff", "#1d3a2a"], foot: { n: "MOOROOKA SHOPPING CENTRE", c: ["#178841", "#ffffff"] }, x: 33.6, o: 0.85, y: 0.5, lh: 0.24, w: 1.9 } },
+      tenants: { n: "Moorooka Shopping Centre", lines: ["Woolworths", "BWS", "Brumby's", "Sushi Guru", "Sushi Izu", "Botanicaf\u00e9", "Barra Boys", "The Moon Barber", "Venus Nail Bar", "Moorooka Square Dental", "Moorooka Medical Hub", "Moorooka Skin Clinic", "Moorooka Allied Health", "QML Pathology", "Podiatry"],
+        c: ["#ffffff", "#1d3a2a"], foot: { n: "MOOROOKA SHOPPING CENTRE", c: ["#178841", "#ffffff"] }, x: 33.6, o: 0.85, y: 0.5, lh: 0.2, w: 1.9 } },
+    // (the skin clinic, the allied health practice and QML Pathology added from Ash's photos of the corner, 6 December 2026; the line height
+    // came down so the board stays about as tall. The wing, its pylon and its clinics' signs are drawn by moorooka-model.js ?v=83)
     { kind: "sign", addr: "212 Beaudesert Road", a: [-55.5, -149.3], b: [-53.5, -129.4], n: [-0.995, 0.1], kerb: 5.77, across: 17.97, eave: 53.1, wall: "#8f8476", screen: "#ad6e3e", posts: "#d42a20",
       shops: [{ n: "Snap Fitness", parts: [["snap ", "#ff3b2f"], ["fitness", "#ffffff"], [" 24/7", "#ffffff"]], w: 20, c: ["#1b1b1d", "#ffffff"], what: "Gym: a workout makes you 10% quicker on foot", jump: true }] },
     { kind: "strip", addr: "182 Beaudesert Road", a: [-103.1, -224.9], b: [-92.0, -214.3], n: [-0.6906, 0.7232], kerb: 4.7, across: 15.0, eave: 54.0, wall: "#e9e2cf", awning: "#cfc8b8",
