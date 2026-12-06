@@ -2135,11 +2135,11 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
      Sticks and Drive me there above them */
   /* (down at the bottom right since 6 December 2026: "Move these btns down to btn of page") */
   body.bstown:not(.bswalk) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; bottom: calc(22px + env(safe-area-inset-bottom)) !important; }
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { width: auto; height: 44px; padding: 0 14px; display: flex; gap: 6px; align-items: center; font-size: 0.82rem; bottom: calc(220px + env(safe-area-inset-bottom)); border-radius: 999px; }
-  /* Drive me there reads as a switch: an Off or On badge (Ash, 6 December 2026: "show as enabled or disabled as ui feature") */
-  .bs-fvjoy.bs-fvdrive::after { content: "Off"; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 0.7rem; font-weight: 800; }
-  .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; }
-  .bs-fvjoy.bs-fvdrive[aria-pressed="true"]::after { content: "On"; background: #12324d; color: #ffd36b; }
+  /* Drive me there: bottom left (Ash, 6 December 2026: "Move drive me there to the bottom"), or just above the Look stick when that's
+     showing, and a switch shown by its colour, yellow when it's on (same day: "indicate on or off with colour rather than label") */
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { width: auto; height: 44px; padding: 0 16px; display: flex; align-items: center; font-size: 0.82rem; left: max(16px, env(safe-area-inset-left)); right: auto; bottom: calc(22px + env(safe-area-inset-bottom)); border-radius: 999px; color: rgba(255, 255, 255, 0.82); }
+  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { bottom: calc(192px + env(safe-area-inset-bottom)); }  /* (clear of its Look label) */
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
   /* Camera: just the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera joystick") */
   body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
 }
