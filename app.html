@@ -53525,13 +53525,18 @@ const handle = async (m, post) => {
       if (!cruise(side)) toast("There's no street near enough to follow. Drive onto a street first.", 3400); return true; };
     ezGo.onclick = e => { e.stopPropagation(); ezGo.blur(); C.autoGo(); }; ezL.onclick = e => { e.stopPropagation(); ezL.blur(); C.autoTurn(1); }; ezR.onclick = e => { e.stopPropagation(); ezR.blur(); C.autoTurn(-1); };
     const AUTO_V = 50 / 3.6;  // it drives at up to 50 km/h
+    // Drive me there (a click or a tap on the map) drives 20% faster, and gets round the cars in its way more readily: further out to
+    // pass, off the roadway itself if that's where the room is, without waiting for a gap in the traffic coming the other way (it still
+    // won't drive into anything, parked or moving), and it gives up on a blocked way sooner (Ash, 6 December 2026: "on drive me there,
+    // drive 20% faster and try to go around cars better, if necessary ignore road rules to get around")
+    const AUTO_CLICK_K = 1.2, autoTopV = () => AUTO_V * (auto?.click ? AUTO_CLICK_K : 1);
     const AUTO_PASS_HORIZON = 185;
     // Predict how long it takes to reach a station along a pass. A GPS car approaching
     // a moving lead can accelerate without boost; allow for that run-up in its merge.
     const autoPassMotion = (v, movingLead) => {
       // Normal throttle scales by (1 - speed / top). Reserve at least 20% of it
       // and use the weakest acceleration in the predicted speed range.
-      const current = bsClamp(Math.abs(v),4,AUTO_V), top = R.carTop/3.6, attainable = Math.min(AUTO_V,0.8*top);
+      const current = bsClamp(Math.abs(v),4,autoTopV()), top = R.carTop/3.6, attainable = Math.min(autoTopV(),0.8*top);
       if (!movingLead || v < 0 || v >= attainable || !(R.carAccel > 0 && attainable > 0))
         return {speed:current, delay:0, timeAt:d => d/current};
       const acceleration = R.carAccel*(1-attainable/top), rampTime = (attainable-v)/acceleration;
@@ -53647,7 +53652,7 @@ const handle = async (m, post) => {
         return Math.hypot(dx-t*s.dx, dz-t*s.dz) <= s.half;
       });
       const from = {x:car.x,z:car.z,h:car.h,y:car.y};
-      const slowSpeed = bsClamp(Math.abs(v),4,AUTO_V);
+      const slowSpeed = bsClamp(Math.abs(v),4,autoTopV());
       let trafficConflict = false, waitForTraffic = false;
       const check = (offset, near, far) => {
         const enter = bsClamp(near-length-0.8, 6, transition(offset-latCar)), leave = transition(offset);
@@ -53659,7 +53664,7 @@ const handle = async (m, post) => {
         let previous = from, previousD = 0, speedLimit = Infinity;
         // A stopped driver needs room to accelerate into the pass. Wait until opposing traffic
         // clears that lane even if one exact constant-speed prediction would slip in behind it.
-        if (offset && oncoming.some(b => Math.abs(offset-b.lat) < width+b.across+0.35 &&
+        if (offset && !A.click && oncoming.some(b => Math.abs(offset-b.lat) < width+b.across+0.35 &&
           b.al+b.ext+length >= -1 && b.al-b.ext-length < end + b.closing*Math.max(end/slowSpeed,motion.timeAt(end)))) {
           trafficConflict = waitForTraffic = true; return null;
         }
@@ -53674,7 +53679,7 @@ const handle = async (m, post) => {
           if (step < 0.01) return null;
           const h = Math.atan2(x-previous.x,z-previous.z), next = {x,z,h,y:ground(x,z)};
           if (!autoFree(A,x,z,h) || !grid.canDrive(previous.x,previous.z,previous.h,x,z,h,length,width+0.07)) return null;
-          if (roads) {
+          if (roads && !A.click) {  // (Drive me there may leave the roadway to get round)
             const sx = Math.sin(h), cz = Math.cos(h);
             for (const l of [-length,length]) for (const w of [-width,width])
               if (!onRoad(x+sx*l+cz*w,z+cz*l-sx*w)) return null;
@@ -53722,7 +53727,7 @@ const handle = async (m, post) => {
       const rightPass = right+width+margin, leftPass = left-width-margin;
       const options = A.dTgt > 0 ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
         : [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b));
-      const maxOffset = car.bus ? 4.8 : 4.2;
+      const maxOffset = car.bus ? 4.8 : A.click ? 6.5 : 4.2;
       // A long vehicle can already be farther out than its target. Check the path that
       // holds that line before braking for an inward turn that would clip a parked car.
       const heldOffset = bsClamp(latCar,-maxOffset,maxOffset);
@@ -53792,7 +53797,7 @@ const handle = async (m, post) => {
           // The following scan starts a pass. Check the whole return route for queued traffic,
           // including cars on another approach that can reach it within the predicted travel time.
           const horizon = Math.min(rem,AUTO_PASS_HORIZON), motion = autoPassMotion(v,movingLead);
-          const seconds = Math.max(horizon/bsClamp(Math.abs(v),4,AUTO_V), motion.timeAt(horizon));
+          const seconds = Math.max(horizon/bsClamp(Math.abs(v),4,autoTopV()), motion.timeAt(horizon));
           extendProjection(horizon);
           let minX = car.x, maxX = car.x, minZ = car.z, maxZ = car.z;
           for (const [,x,z] of P) {
@@ -53912,7 +53917,7 @@ const handle = async (m, post) => {
       if (A.odo - A.triedAt > 25) A.tries = 0; if (A.hops && A.odo - (A.hopAt || 0) > 60) A.hops = 0;
       // the bend coming: how far round the way 10 and 24 m on is from the way the car points
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
-      let vt = Math.max(4.2, AUTO_V / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1) * (car.boat ? 1.3 : 1), hoonB = false, hoonH = false;  // (a boat 30% quicker: Ash, 3 December 2026, "speed up the boats autodrive by 30%")
+      let vt = Math.max(4.2, autoTopV() / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1) * (car.boat ? 1.3 : 1), hoonB = false, hoonH = false;  // (a boat 30% quicker: Ash, 3 December 2026, "speed up the boats autodrive by 30%")
       if (H) { // flat out, but slow enough at each corner coming to get round it: looked for up to 90 m ahead, braking at HOON_A
         const top = (A.hoon ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
         for (const d of [8, 20, 34, 50, 70, 90]) { if (d > rem - 6) break; const [px, pz] = pt(d), [qx, qz] = pt(d + 12), b = Math.abs(wrap(Math.atan2(qx - px, qz - pz) - car.h)); if (d <= 20) worst = Math.max(worst, b);
@@ -53925,12 +53930,12 @@ const handle = async (m, post) => {
         if (A.hoon && !A.ht && !A.hc && v > 9 && worst > 0.9 && Math.abs(e) > 0.35 && rem > 25) { A.ht = 0.32; A.hc = 1.8; }
         hoonH = A.ht > 0; }
       else { vt = Math.min(vt, Math.sqrt(2 * 2.4 * Math.max(0, rem - 1.2)) + 0.9); if (Math.abs(e) > 0.7) vt = Math.min(vt, 3.8); }
-      vt = Math.min(vt, A.cap); if (A.dTgt || Math.abs(A.dCur) > (A.passCap != null ? 0.1 : 0.4)) vt = Math.min(vt, A.passCap ?? (H ? 13 : 7));
+      vt = Math.min(vt, A.cap); if (A.dTgt || Math.abs(A.dCur) > (A.passCap != null ? 0.1 : 0.4)) vt = Math.min(vt, A.passCap ?? (H ? 13 : A.click ? 9 : 7));
       if (A.cap < 0.3) hoonB = hoonH = false;
       let go = bsClamp((vt - v) * (H ? 1.4 : 0.6), -1, 1); if (go < 0 && v < 0.8) go = 0;
       // stopped behind something that isn't going anywhere, with no way round it, for 4 seconds: Unstick, done for it (three goes,
       // then it's left with the driver)
-      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > 4) { A.waitT = 0;
+      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (A.click ? 2 : 4)) { A.waitT = 0;
           if (++A.hops > 3 || !autoUnstick(A)) { autoEnd("The car can't get past. Drive round it yourself, or try Unstick."); return [0, 0]; } return [0, 0]; } }
       else if (Math.abs(v) > 1 || A.blk?.waitForTraffic) A.waitT = 0;
       // stuck against something: back off and try again; stuck again, Unstick, done for it; and after that, leave it with the driver
