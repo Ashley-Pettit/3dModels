@@ -3863,3 +3863,14 @@ here so I'd expect very sharp. On phone objects in distance used to be sharper."
   10 s of smooth frames (600 under 22 ms), to the quality's own resolution (`moorooka-model.js` ?v=88, `logan-model.js` ?v=50). Phones don't
   step up (it would resize the view under a held thumb: see CLAUDE.md).
 - **Moorooka's high setting** draws at up to 2x the page size, as Logan's does (it was 1.5x), for a PC with a sharp screen.
+
+## A love potion at Inverloch's chemist; one at a time (6 December 2026)
+
+Ash: "I want to be able to buy a love potion at the Inverloch chemist. Same as moorooka. After use it should disappear. Max 1 in inventory.
+Destroy after use."
+
+- **Inverloch's pharmacist** stands 2 m out from the middle of TerryWhite Chemmart's front, facing the street (`T.invChemist`, worked out
+  when the town centre is built), and sells the same love potion as Moorooka's. `townLocals` takes Inverloch's one-person list; the locals'
+  news (helicopters, planes, the possum, the golden ones) stays Moorooka's.
+- **One at a time, gone once used,** in both towns: the pharmacist won't sell a second while you have one ("Use it first"), Emotes shows
+  "Love potion" (no count) only while you have it, and giving it takes it away. A device that had several before keeps just one.
