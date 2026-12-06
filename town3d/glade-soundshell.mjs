@@ -3,8 +3,12 @@ const THETA = -.22557;
 const COS = Math.cos(THETA), SIN = Math.sin(THETA);
 const SOURCE_SHELL = [9.348, 12.882];
 const WORLD_SHELL = [18.6, -178.55];
-const STAIRS_TOP = [14.28, -222.51];
-const STAIRS_FOOT = [14.9, -212.12];
+// The Esplanade steps climb the bank itself, where Ash's 0.2 m contours leave a 1.3 m gap from 3.6 m to 5.2 m AHD (Ash, 6 December 2026:
+// "Those stairs are normal stairs (as in step up height)"). The handoff had them on the level ground above, from the footpath, with
+// 9 cm risers and the bank below as a slope. A level path now runs from the footpath junction to their top.
+const STAIRS_TOP = [16.95, -211.8];
+const STAIRS_FOOT = [16.95, -206.3];
+const UPPER_PATH = [[14.23, -223.45], STAIRS_TOP];
 const NATIVE_PATH = [2.7, -184.9];
 const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
@@ -19,7 +23,7 @@ export function gladeWorld(x, z) {
 
 const START = [13.9, -198.8];
 const access = [NATIVE_PATH, [8.7, -188.7], [17.03, -190.32], [28.16, -190.51], [39.01, -191.42]];
-const lowerTrail = [STAIRS_FOOT, [17.2, -208.4], [17.6, -204.4], START, [17.03, -191]];
+const lowerTrail = [STAIRS_FOOT, [17.4, -204.4], START, [17.03, -191]];
 const apronLink = [[17.03, -189.65], [16.59, -187.36]];
 const shellShape = { anchor: SOURCE_SHELL, yaw: -.015, floor: .207 };
 const stone = { anchor: [-27.816, -13.566], yaw: -.15, floor: .08 };
@@ -212,11 +216,13 @@ function pathParts(model, points, width, heights, color) {
 function stairs(model, heights, THREE) {
   const a = STAIRS_TOP, b = STAIRS_FOOT;
   const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz), ux = dx / length, uz = dz / length;
-  const width = 1.63 * SCALE, steps = 12, tread = length / steps;
+  const width = 1.63 * SCALE;
   const at = (s, x = 0) => [a[0] + ux * s + uz * x, a[1] + uz * s - ux * x];
   const concrete = [], draw = panels(concrete, heights);
   const high = Math.max(model.roadSurfaceAt?.(...a) ?? -Infinity, groundHeight(model, a) + .06);
   const low = groundHeight(model, b) + .05;
+  // ordinary risers, about 17 cm each (the model's ground is 1.5 times the real height, so there are more of them than on the bank)
+  const steps = Math.max(6, Math.round((high - low) / .17)), tread = length / steps;
   const levels = Array.from({ length: steps }, (_, i) => {
     const start = i * tread;
     return Math.max(high + (low - high) * i / steps, ...[-width / 2, 0, width / 2]
@@ -314,7 +320,7 @@ export function installGlade(THREE, kit, collision, details) {
     solids.push({ outline: shellOutline, y: deck });
     const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights, details?.apronMask),
       ...stairs(model, heights, THREE), pathParts(model, access, 1.35, heights, [.344, .30, .224]),
-      pathParts(model, lowerTrail, 1.6, heights, [.391, .363, .292]),
+      pathParts(model, lowerTrail, 1.6, heights, [.391, .363, .292]), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292]),
       pathParts(model, apronLink, 1.36, heights, [.344, .30, .224])];
     for (const { shape, geometry, w, d, edgeSide, entryZ, tie } of shelters) {
       const outline = rectangle(shape, 0, 0, w, d);
