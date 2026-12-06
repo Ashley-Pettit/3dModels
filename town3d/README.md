@@ -3849,3 +3849,17 @@ let go.
   opens it again reports a fresh visit, not a reload, so it wasn't put back. Now, within 10 minutes at the town's plain address (not a
   link to a place, a race or a fight), you're put back too, with "You're back where you were.". Where you are is also kept on the device
   for 10 minutes in case the tab's own copy went with the page.
+
+## Sharp again on a PC (6 December 2026)
+
+Ash, on a PC: "There is an issue with the fuzzyness in the distance i think due to lag reduction. This previously worked better. I'm on pc
+here so I'd expect very sharp. On phone objects in distance used to be sharper." Three things kept a PC drawing at less than its screen:
+
+- **An old slow mark that never let go.** Marks made by the old, jumpy checks (before #1031) have no date, so the two-day retry didn't apply
+  and the device stayed light (1.0x) for good. Undated marks are now let go once (Moorooka and Logan); Smoother graphics chosen since #1031
+  is dated `auto: 0` and kept.
+- **The model's own guard only went down.** After 50 slow frames it steps the resolution down a quarter, and nothing brought it back for the
+  rest of the visit, so a hitch while loading left a PC soft. On a mouse-and-keyboard device it now steps back up a quarter at a time after
+  10 s of smooth frames (600 under 22 ms), to the quality's own resolution (`moorooka-model.js` ?v=88, `logan-model.js` ?v=50). Phones don't
+  step up (it would resize the view under a held thumb: see CLAUDE.md).
+- **Moorooka's high setting** draws at up to 2x the page size, as Logan's does (it was 1.5x), for a PC with a sharp screen.
