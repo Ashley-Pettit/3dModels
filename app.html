@@ -44692,9 +44692,9 @@ const handle = async (m, post) => {
   // sorts of settings when in as an admin"). Each is [default, name, unit, least, most]. What he sets is kept on that device
   // ("an3d-rides", shared by every town) and is read when a model opens.
   // (cars 20% faster and turning 25% quicker by default: Ash, 16 November 2026, "Car goes 20% faster naturally", "Set the cars turn to
-  // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140")
+  // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140"; then 170%: 6 December 2026, "Increase car turning to 170")
   const RIDE_DEF = { carTop: [120, "Car top speed", "km/h", 20, 500], carAccel: [5, "Car acceleration", "m/s\u00b2", 1, 40], carBoostTop: [210, "Car top speed on boost", "km/h", 40, 900],
-    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [140, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
+    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [170, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
     planeTop: [223, "Plane top speed", "km/h", 120, 1500], planeBoostTop: [540, "Plane top speed on boost", "km/h", 150, 3000], planeAccel: [9, "Plane acceleration", "m/s\u00b2", 2, 80], planeLift: [94, "Plane take-off speed", "km/h", 30, 300],
     gold: [20, "Golden car, plane and helicopter are better by", "%", 0, 400],
     goldTurn: [125, "Golden car turning", "%", 20, 400], goldSlideTurn: [240, "Golden car handbrake spin", "degrees a second", 20, 1440], goldSlideSlow: [5, "Golden car handbrake slows it by", "km/h a second", 0, 100],
@@ -44709,7 +44709,8 @@ const handle = async (m, post) => {
   function rideSettings() { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rides") || "{}") || {}; } catch {}
     // (car turning at least 140 on every device, once: a number saved under it before goes up to it. Ash, 3 December 2026, "Increase def
     // car turn to 140")
-    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 2) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 140) { o.carTurn = 140; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "2"); } } catch {}
+    // (and at least 170, once more: Ash, 6 December 2026, "Increase car turning to 170")
+    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 3) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 170) { o.carTurn = 170; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "3"); } } catch {}
     const r = {}; for (const k in RIDE_DEF) { const [d, , , lo, hi] = RIDE_DEF[k], v = o[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // The boss fight's numbers (the T-rex and Mumma), which Ash can change in Explore's Settings (Ash, 27 November 2026: "Give me an admin
   // panel where I can modify all the boss fight settings"). Each is [usual, name, unit, least, most], kept on that device ("an3d-rex").
