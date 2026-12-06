@@ -3829,3 +3829,7 @@ let go.
 - **For Ash, the version badge** in the bottom right also shows the graphics in use and the resolution while in a town, e.g.
   `9baf3ed · M 1.40x` (L, M or H). If a view looks blurry, that says whether it fell back to light (L 1.00x) or is on the sharp one.
 - Two-finger test: Moorooka, Logan and Inverloch at phone size, and Moorooka again after 30 s; the move stick held each time.
+- **Back to 1.15, the pylon sharper instead** (Ash, 6 December 2026: "A tiny bit laggy, i just wanted that sign quite a bit sharper";
+  `?v=87`): medium is 1.15 times the page size again (the fairer checks above stay). The pylon's Woolworths, BWS and QML Pathology panels are
+  drawn at full sharpness (they were at half) with heavier, bigger lettering: "Woolworths" bold with a dark edge so it holds on the brick,
+  bigger BWS letters and rings, and PATHOLOGY in black weight.
