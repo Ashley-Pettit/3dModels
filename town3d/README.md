@@ -3798,8 +3798,11 @@ view, out of date"). Only those photos were used. Bundle patch, `moorooka-model.
 - **The Medical Hub sign** on the Beaudesert Road band is the clinic's own: the blue cross with a red H and a stethoscope, MOOROOKA in blue
   over MEDICAL in blue and HUB in red, a little wider. The band of screens is grey, as in the photo (it was beige).
 - **The wing's Durack Street side** was plain brick. It is now as in the photo: grey panels, a long window, the grey band of screens, and
-  the Moorooka Skin Clinic and Moorooka Allied sign (same cross; SKIN and ALLIED in red). The second sign is cut off in the photo after
-  "ALLIE", so "Allied Health" is a guess.
+  the Moorooka Skin Clinic and Moorooka Allied sign (same cross; SKIN and ALLIED in red).
 - The centre's tenants board (`app.html`) lists the two clinics and QML Pathology too, at a smaller line height so it stays about as tall.
+- **Taller and nearer the corner** (Ash, with a third photo: "the sign is taller and slightly closer to the intersection"; `?v=84`): the
+  pylon stands 8 m over the footpath, above the canopy as in the photo (it was 6.5 m, level with it), 2.3 m wide (was 1.9), and 2 m
+  further north, in line with the brick planter wall at the corner. Its panels keep the same order and proportions. The third photo also
+  shows the second clinic is Moorooka Allied Health, so that is no longer a guess.
 
 Cost: six small sign pictures (the clinics' at 896 x 256, the pylon's at 512 x 160 or less), drawn once when the centre is built; nothing per frame.
