@@ -7430,7 +7430,8 @@ const handle = async (m, post) => {
       const strip = (frames, lo, hi, ly, hy, capped = false, trim) => {
         const pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c), quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
         const p = (f, out, y) => {
-          const offset = lateralOffset(out, f.curbShift || 0) - Math.sign(out) * (f.inset || 0);
+          // (a street laid out across its width, like Reilly Street by the shops: its two edges are given, and kerbs and footpaths keep to them)
+          const offset = (f.edges ? (out >= 0 ? f.edges[1] + out - 5 : f.edges[0] + out + 5) : lateralOffset(out, f.curbShift || 0)) - Math.sign(out) * (f.inset || 0);
           return [f.x + f.nx * offset, G0 + y + (f.deckRaise || 0), f.z + f.nz * offset];
         };
         const down = ([x, , z]) => [x, G0, z];
@@ -7461,6 +7462,28 @@ const handle = async (m, post) => {
       const crossing = [];
       // Reilly ends at A'Beckett's north edge, flush with both sides of its slight bend.
       const reilly = STREET.find(st => st.w === 10 && st.pts[0][0] === 31.7 && st.pts[0][1] === 37.4);
+      // Reilly Street along the shops on its east side (the chemist at the corner, then Bliss and The Larder): a footpath under the
+      // verandahs, a lane of angle parking, and a lane each way (Ash, 6 December 2026, with a Street View photo: "There are two lanes, one
+      // going each way and then on the left a lane for parking and also a footpath where the balcony roofs are"). The mapped line runs
+      // under the middle of it all, so a plain 10 m street put the verandah posts in the road. Each frame gets its two edges (metres along
+      // its normal), the lanes' middle line (div) and the parking's width: the kerb 3.9 m out from the shopfronts (the verandahs reach
+      // 3.5 m), 5.4 m of parking, two 3.3 m lanes; the street's own 10 m north of the shops; the parking stops 5 m short of the corner, and
+      // the west kerb comes back to its own line there, by the plaza and the corner's gum (its footpath gives way to the plaza). tools/town/inverloch_reilly.py moves the street
+      // list's Reilly Street (town.json) onto the lanes' middle line the same way, for the traffic.
+      const REILLY_FRONT = [[38.6, 24.8], [44.0, -11.5]];
+      const reillyPlaza = (x, z) => { const t = 0.115, dx = x - 18, dz = z - 18.6, a = dx * Math.cos(t) + dz * Math.sin(t), b = -dx * Math.sin(t) + dz * Math.cos(t);  // (as townOnPlaza)
+        return (a > -6.3 && a < 5.6 && b > -4.7 && b < 3.9) || (a > -6.3 && a < 2 && b >= 3.4 && b < 12.65) || (a >= 1 && a < 6.3 && b > 7.2 && b < 12.65); };
+      const reillyLayout = frames => {
+        const [[ax, az], [bx, bz]] = REILLY_FRONT, fl = Math.hypot(bx - ax, bz - az), qx = -(bz - az) / fl, qz = (bx - ax) / fl;
+        const ramp = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+        frames.forEach(f => {
+          const toFront = (ax - f.x) * qx + (az - f.z) * qz, side = Math.sign((f.nx * qx + f.nz * qz) * toFront) || 1;
+          const shops = ramp(f.z, -22, -12), park = Math.min(ramp(f.z, -15, -10), 1 - ramp(f.z, 17, 23)), wide = Math.min(ramp(f.z, -30, -11), 1 - ramp(f.z, 17, 23));
+          const E = 5 + (Math.abs(toFront) - 3.9 - 5) * shops, P = 5.4 * park, Wst = -5 + (E - 12 + 5) * wide;
+          f.edges = side > 0 ? [Wst, E] : [-E, -Wst]; f.div = side * (Wst + E - P) / 2; f.park = P; f.side = side;
+        });
+        return frames;
+      };
       // The authored parking lanes taper to the native 10.7 m roadway at the two block edges.
       const abJoins = [-57, 97], abTaperLength = 10, abNativeHalfWidth = 5.35;
       const abTaper = x => Math.max(0, 1 - Math.min(...abJoins.map(edge => Math.abs(x - edge))) / abTaperLength);
@@ -7511,6 +7534,10 @@ const handle = async (m, post) => {
       const bays = [];
       STREET.forEach(st => { const { w } = st, tp = st === ab ? null : taperEnds(st), frame = st === ab ? abFrames : sections(tp ? tp.pts : st.pts);
         if (tp && frame.length === tp.inset.length) frame.forEach((f, i) => { f.inset = tp.inset[i]; });
+        if (st === reilly) { frame.length = 0; const P = st.pts, dense = [P[0]];
+          for (let i = 1; i < P.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / 2));
+            for (let k = 1; k <= n; k++) dense.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k / n, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k / n]); }
+          frame.push(...reillyLayout(sections(dense))); }
         const deck = st === ab ? frame.map(f => ({ ...f, deckRaise: .04 * abTaper(f.x) })) : frame;
         // one dark asphalt for every street, and a dashed centre line on the narrower ones too (Ash, 6 December 2026: "Different colours. I
         // prefer the darker one. White line missing")
@@ -7525,12 +7552,14 @@ const handle = async (m, post) => {
         const walk = side => flush(side.walk, side.sign, w / 2, w / 2 + 4, .18, 0xc9c1b2);
         const kerb = side => flush(side.kerb, side.sign, w / 2 - .075, w / 2 + .175, .20, 0xe3ded3);
         const append = (run, a, b) => { if (!run.length) run.push(a); run.push(b); };
+        let dashRun = 0, dashNext = 6;  // (Reilly's dashes, counted along the whole street: its frames are 2 m apart)
         for (let i = 1; i < frame.length; i++) {
           const a = frame[i - 1], b = frame[i], { x: ax, z: az } = a, L = Math.hypot(b.x - ax, b.z - az);
           const ux = (b.x - ax) / L, uz = (b.z - az) / L, r = Math.atan2(ux, uz);
           const at = s => { if (s === 0) return a; if (s === L) return b; const t = s / L;
             return { x: ax + ux * s, z: az + uz * s, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t,
-              curbShift: (a.curbShift || 0) * (1 - t) + (b.curbShift || 0) * t, inset: (a.inset || 0) * (1 - t) + (b.inset || 0) * t }; };
+              curbShift: (a.curbShift || 0) * (1 - t) + (b.curbShift || 0) * t, inset: (a.inset || 0) * (1 - t) + (b.inset || 0) * t,
+              ...(a.edges && b.edges ? { edges: [0, 1].map(k => a.edges[k] * (1 - t) + b.edges[k] * t), div: a.div * (1 - t) + b.div * t, park: a.park * (1 - t) + b.park * t, side: a.side } : {}) }; };
           // Continuous raised footpaths and kerbs, broken at street mouths and across the ramps.
           const cuts = [0, L];
           for (let s = 3; s < L; s += 3) cuts.push(s);
@@ -7545,14 +7574,16 @@ const handle = async (m, post) => {
             if (ramp) append(crossing, p, q);
             for (const side of sides) {
               const out = lateralOffset((w / 2 + 2) * side.sign, (p.curbShift + q.curbShift) / 2 || 0);
-              if (ramp || !nearOther(x - uz * out, z + ux * out, st, 2)) {
+              const wx = st === reilly ? (p.x + q.x) / 2 + ((p.nx + q.nx) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0, wz = st === reilly ? (p.z + q.z) / 2 + ((p.nz + q.nz) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0;
+              if (ramp || (!nearOther(x - uz * out, z + ux * out, st, 2) && !(st === reilly && reillyPlaza(wx, wz)))) {
                 append(side.walk, p, q);
                 if (ramp) kerb(side); else append(side.kerb, p, q);
               } else { walk(side); kerb(side); }
             }
           }
           // a dashed centre line
-          for (let s = 2; s < L - 2; s += 7) { const x = ax + ux * s, z = az + uz * s; if (!(st === ab && Math.abs(x - crossingX) < 5) && !nearOther(x, z, st, 0)) {
+          const dashes = []; if (st === reilly) { for (; dashNext < dashRun + L; dashNext += 7) dashes.push(dashNext - dashRun); dashRun += L; } else for (let s = 2; s < L - 2; s += 7) dashes.push(s);
+          for (const s of dashes) { const g = at(s), x = ax + ux * s + (g.div ? g.nx * g.div : 0), z = az + uz * s + (g.div ? g.nz * g.div : 0); if (!(st === ab && Math.abs(x - crossingX) < 5) && !nearOther(x, z, st, 0)) {
             put(mark, new THREE.BoxGeometry(0.15, 0.03, 3), 0xeeeadc, mtx(x, G0 + .115 + (st === ab ? .04 * abTaper(x) : 0), z, r));
           } }
           // angle parking bays along A'Beckett
@@ -7560,6 +7591,23 @@ const handle = async (m, post) => {
             if (!inRetail(x) && abTaper(x) === 0 && !nearOther(x, z, st, 3) && Math.hypot(x - D.c[0], z - D.c[1]) > 13) put(mark, new THREE.BoxGeometry(0.12, 0.03, 5.6), 0xeeeadc, mtx(x, G0 + 0.115, z, r - sd * 1.07)); });
         }
         for (const side of sides) { walk(side); kerb(side); }
+        // angle parking along Reilly Street's shops: bays 2.7 m apart along the kerb, at 60° to it, nosed in towards the shops by cars
+        // heading south (as in Ash's photo)
+        if (st === reilly) { let run = 0, next = 1.35;
+          for (let i = 1; i < frame.length; i++) {
+            const a = frame[i - 1], b = frame[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (!L) continue;
+            const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+            for (; next < run + L; next += 2.7) {
+              const t = (next - run) / L, nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, park = a.park + (b.park - a.park) * t, kerbAt = a.side > 0 ? a.edges[1] + (b.edges[1] - a.edges[1]) * t : -(a.edges[0] + (b.edges[0] - a.edges[0]) * t);
+              if (park < 5.35) continue;
+              const nl = Math.hypot(nx, nz), sx = a.side * nx / nl, sz = a.side * nz / nl, fx = sx * 0.866 - ux * 0.5, fz = sz * 0.866 - uz * 0.5;
+              const x = a.x + (b.x - a.x) * t + sx * (kerbAt - 2.7), z = a.z + (b.z - a.z) * t + sz * (kerbAt - 2.7);
+              if (nearOther(x, z, st, 1)) continue;
+              put(mark, new THREE.BoxGeometry(0.12, 0.03, 5.6), 0xeeeadc, mtx(x - ux * 1.35, G0 + 0.115, z - uz * 1.35, Math.atan2(fx, fz)));
+              bays.push({ x: x + ux * 0.05, z: z + uz * 0.05, yaw: Math.atan2(fx, fz) });
+            }
+            run += L;
+          } }
       });
       // October 2025 Street View: zebra east of the T junction, kerb buildouts, north nose-in bays and south parallel bays.
       if (ab) {
@@ -10749,7 +10797,7 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v63-4bd2a7d5.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v63-4bd2a7d5.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=71f12d64", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=82", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
