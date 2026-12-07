@@ -54,6 +54,15 @@ Logan"). Ash's only, like the rest of Services.
 flying: size, material, the year laid, and a sewer's invert levels. It gives the nearest of each kind, a second
 where two different pipes are close (a trunk main beside a street main), then anything else nearby.
 
+## Satellite, LiDAR and evidence
+
+Ash, 7 December 2026, for "LiDAR, road imagery and satellite information can be accessed through an integrated spatial view,
+allowing staff to efficiently retrieve evidence and monitor defects, displacement, heat and moisture risks": a part of the list
+of its own, from `../eo/eo.mjs`, which this module imports when it starts (if it can't load, the rest works as before). Satellite,
+Heat, Moisture and Ground change layers laid over the ground with a date slider each, Tap to inspect and Evidence here (a spot's
+LiDAR heights in every survey, its aerial photos year by year, heat, moisture, ground change and floods), and the LiDAR viewer
+for Logan Central. See [its notes](../eo/README.md).
+
 ## Street, Parks and paths, and Phone towers
 
 Ash, 3 December 2026: "Can you shown nbn lines, telephone lines or anything else?", then "Do what you reckon". Phone and nbn cables

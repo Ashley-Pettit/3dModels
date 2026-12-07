@@ -244,3 +244,10 @@ State of Queensland's petroleum pipeline licences (CC BY 4.0). The site check: L
 property report and easement map layers (no licence stated on them) and its Undecided Development Applications open
 data (CC BY 3.0 AU). The app shows these credits in Settings, under About (the map's own credit line is hidden,
 as Inverloch's is).
+
+## Satellite, LiDAR and evidence (7 December 2026)
+
+In Services (Ash's only): Sentinel-2 satellite photos, Landsat heat, Sentinel-2 moisture and LiDAR ground change laid over the
+ground through the ground's own shader (`tools/logan/overlay.py`, `logan-model.js?v=51`), with dates to slide through; evidence
+for any spot you tap; and a LiDAR viewer for Logan Central and Woodridge (`lidar/`). See [`eo/README.md`](eo/README.md).
+
