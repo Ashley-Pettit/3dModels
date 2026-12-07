@@ -8,6 +8,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `buildings-section.js` | The bundle from `const Yi=2e3,Ta=` up to `const yr=1;class Vg{`: the roof and wall colours, the box each building is drawn from, its shaders, how the buildings are laid out in 2 km tiles (`Gg`), and the big buildings kept as outlines (`Hg`) |
 | `splice.py` | Puts that file into the bundle. `--check` says whether the bundle already holds it |
 | `canopy.py` | Puts the bush canopy into the ground's shader (not part of the buildings section): where the ground picture is the dark green of bush, the tops of trees are drawn from the air. `--check` likewise |
+| `overlay.py` | Lets a picture be laid over the ground from its shader (Services' satellite, heat, moisture and ground change layers): `setOverlay`, `overlayOpacity` and `pickGround` on the model. Run it after a rebuild, after `canopy.py`. `--check` likewise |
 
 ## Changing the buildings
 

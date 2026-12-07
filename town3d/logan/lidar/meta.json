@@ -1,0 +1,28 @@
+{
+ "name": "Logan Central and Woodridge",
+ "size": 1000,
+ "grid": 1000,
+ "base": 21.0,
+ "years": [
+  2009,
+  2017,
+  2023
+ ],
+ "crs": "EPSG:28356 (MGA zone 56)",
+ "bbox": [
+  509266.0,
+  6942338.0,
+  510266.0,
+  6943338.0
+ ],
+ "centre": {
+  "lat": -27.638499,
+  "lon": 153.098998
+ },
+ "aerial": {
+  "file": "aerial.jpg",
+  "name": "Logan_LGA_2022_10cm_SISP",
+  "year": 2022
+ },
+ "credit": "Queensland LiDAR Data (Logan 2009, 2017 and 2023 projects), 1 m ground models, and Queensland Digital Orthophoto Image Data (Logan LGA 2022, 10 cm). \u00a9 State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development)."
+}

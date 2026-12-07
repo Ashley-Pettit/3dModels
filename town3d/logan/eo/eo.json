@@ -1,0 +1,180 @@
+{
+ "bbox": [
+  152.775,
+  -27.965,
+  153.315,
+  -27.56
+ ],
+ "built": "2026-12-07",
+ "layers": {
+  "sat": {
+   "name": "Satellite",
+   "unit": "",
+   "dates": [
+    {
+     "d": "2017-07-24",
+     "file": "sat-2017-07-24.webp",
+     "small": "sat-2017-07-24-2k.webp"
+    },
+    {
+     "d": "2020-01-05",
+     "file": "sat-2020-01-05.webp",
+     "small": "sat-2020-01-05-2k.webp"
+    },
+    {
+     "d": "2022-08-13",
+     "file": "sat-2022-08-13.webp",
+     "small": "sat-2022-08-13-2k.webp"
+    },
+    {
+     "d": "2024-07-22",
+     "file": "sat-2024-07-22.webp",
+     "small": "sat-2024-07-22-2k.webp"
+    },
+    {
+     "d": "2025-12-20",
+     "file": "sat-2025-12-20.webp",
+     "small": "sat-2025-12-20-2k.webp"
+    },
+    {
+     "d": "2026-09-20",
+     "file": "sat-2026-09-20.webp",
+     "small": "sat-2026-09-20-2k.webp"
+    }
+   ],
+   "credit": "Contains modified Copernicus Sentinel data (Sentinel-2, 10 m), via Microsoft Planetary Computer"
+  },
+  "heat": {
+   "name": "Heat",
+   "unit": "°C",
+   "dates": [
+    {
+     "d": "2019-11-06",
+     "file": "heat-2019-11-06.png",
+     "sensor": "Landsat 8",
+     "p5": 33.5,
+     "p50": 42.25,
+     "p95": 51.0,
+     "cover": 0.998
+    },
+    {
+     "d": "2023-12-27",
+     "file": "heat-2023-12-27.png",
+     "sensor": "Landsat 9",
+     "p5": 32.25,
+     "p50": 37.5,
+     "p95": 44.75,
+     "cover": 0.999
+    },
+    {
+     "d": "2024-07-22",
+     "file": "heat-2024-07-22.png",
+     "sensor": "Landsat 9",
+     "p5": 15.0,
+     "p50": 18.0,
+     "p95": 21.5,
+     "cover": 0.974
+    },
+    {
+     "d": "2025-11-30",
+     "file": "heat-2025-11-30.png",
+     "sensor": "Landsat 9",
+     "p5": 29.5,
+     "p50": 34.75,
+     "p95": 42.25,
+     "cover": 0.984
+    },
+    {
+     "d": "2026-01-25",
+     "file": "heat-2026-01-25.png",
+     "sensor": "Landsat 8",
+     "p5": 29.75,
+     "p50": 35.75,
+     "p95": 43.25,
+     "cover": 0.971
+    }
+   ],
+   "credit": "Landsat 8 and 9 Collection 2 surface temperature, courtesy of the U.S. Geological Survey, via Microsoft Planetary Computer"
+  },
+  "wet": {
+   "name": "Moisture",
+   "unit": "NDMI",
+   "dates": [
+    {
+     "d": "2017-07-24",
+     "file": "wet-2017-07-24.png",
+     "p5": -0.08,
+     "p50": 0.19,
+     "p95": 0.43,
+     "cover": 0.994
+    },
+    {
+     "d": "2020-01-05",
+     "file": "wet-2020-01-05.png",
+     "p5": -0.23,
+     "p50": -0.03,
+     "p95": 0.2,
+     "cover": 0.999
+    },
+    {
+     "d": "2022-08-13",
+     "file": "wet-2022-08-13.png",
+     "p5": -0.04,
+     "p50": 0.24,
+     "p95": 0.46,
+     "cover": 0.866
+    },
+    {
+     "d": "2024-07-22",
+     "file": "wet-2024-07-22.png",
+     "p5": -0.1,
+     "p50": 0.19,
+     "p95": 0.46,
+     "cover": 1.0
+    },
+    {
+     "d": "2025-12-20",
+     "file": "wet-2025-12-20.png",
+     "p5": -0.07,
+     "p50": 0.16,
+     "p95": 0.38,
+     "cover": 0.851
+    },
+    {
+     "d": "2026-09-20",
+     "file": "wet-2026-09-20.png",
+     "p5": -0.19,
+     "p50": 0.03,
+     "p95": 0.35,
+     "cover": 1.0
+    }
+   ],
+   "credit": "Moisture index (NDMI) from Copernicus Sentinel-2 bands 8A and 11, via Microsoft Planetary Computer"
+  },
+  "change": {
+   "name": "Ground change",
+   "unit": "m",
+   "dates": [
+    {
+     "d": "2009 to 2017",
+     "from": 2009,
+     "to": 2017,
+     "file": "change-2009-2017.png"
+    },
+    {
+     "d": "2009 to 2023",
+     "from": 2009,
+     "to": 2023,
+     "file": "change-2009-2023.png"
+    },
+    {
+     "d": "2017 to 2023",
+     "from": 2017,
+     "to": 2023,
+     "file": "change-2017-2023.png"
+    }
+   ],
+   "credit": "Queensland LiDAR ground models (1 m DTMs), © State of Queensland, CC BY 4.0"
+  }
+ }
+}
