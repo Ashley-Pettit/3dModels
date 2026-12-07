@@ -164,6 +164,7 @@ The app credits all of them in Settings, under About.
 
 Ash only, for now, the same as Logan's floods: the button is hidden unless the player's name is Ash or Ashley
 (`townServices` in `app.html`). To open it to everyone, change `btn.hidden = !isAsh()` there to `btn.hidden = false`.
+Logan's **Satellite** button (the satellite and evidence part of this list on a button of its own, `cfg.eo`) follows the same rule.
 
 ## The files
 

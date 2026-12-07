@@ -82,7 +82,8 @@ export async function create(ctx, host) {
 
   // ---- the key, in the Services card (it shows whenever a layer is on) ----
   const key = document.createElement("div"); key.className = "bs-eo-key"; key.hidden = true; ctx.card.appendChild(key);
-  const legend = note => { key.hidden = !on; if (!on) return; const k = on, d = L[k].dates[at[k]];
+  const pressed = () => ctx.eoBtn?.setAttribute("aria-pressed", String(!!on || pick));
+  const legend = note => { pressed(); key.hidden = !on && !pick; if (!on) { key.innerHTML = pick ? `<em>Tap the ground for its evidence</em>` : ""; return; } const k = on, d = L[k].dates[at[k]];
     const bar = k === "heat" ? `linear-gradient(90deg,${RAMP.heat.map(s => `rgb(${s[1]})`).join(",")})` : k === "wet" ? `linear-gradient(90deg,${RAMP.wet.map(s => `rgb(${s[1]})`).join(",")})`
       : k === "change" ? "linear-gradient(90deg,#d7301f,#f4a582 40%,rgba(255,255,255,.15) 50%,#92c5de 60%,#2b8cbe)" : "";
     const ends = k === "heat" ? [`${d.p5.toFixed(0)}°C`, `${d.p95.toFixed(0)}°C`] : k === "wet" ? ["dry", "wet"] : k === "change" ? ["lower", "higher"] : null;
@@ -91,12 +92,15 @@ export async function create(ctx, host) {
       + (pick ? `<em>Tap the ground for its evidence</em>` : ""); };
 
   // ---- the list's own part ----
-  const menu = () => `<p class="bs-eo-hd">Satellite, LiDAR and evidence</p>`
+  // own: opened from Explore Logan's Satellite button (Ash, 7 December 2026: "make these features more prominent"), where it is the
+  // whole list and inspecting a spot comes first; otherwise a part of the Services list
+  const inspect = () => `<button type="button" role="menuitemcheckbox" aria-checked="${pick}" data-eo="pick" class="bs-eo-main"><i class="q">⌖</i>Tap to inspect<small>Tap any spot on the ground for its evidence: LiDAR heights, aerial photos year by year, heat, moisture, ground change and floods</small></button>`
+    + `<button type="button" role="menuitem" data-eo="here"><i class="q">?</i>Evidence here<small>The same, for where you stand or the + in the middle of the screen</small></button>`;
+  const menu = own => `<p class="bs-eo-hd">${own ? "Inspect a spot" : "Satellite, LiDAR and evidence"}</p>` + (own ? inspect() + `<p class="bs-eo-hd">Over the ground</p>` : "")
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`
       + (on === k ? `<div class="bs-eo-ctl"><label>Date <b data-eo-day>${esc(label(k))}</b><input type="range" data-eo-date min="0" max="${L[k].dates.length - 1}" step="1" value="${at[k]}" aria-label="${esc(L[k].name)} date"></label>`
         + `<label>Strength<input type="range" data-eo-op min="20" max="100" step="5" value="${Math.round(show[k] * 100)}" aria-label="How strongly the layer shows"></label></div>` : "")).join("")
-    + `<button type="button" role="menuitemcheckbox" aria-checked="${pick}" data-eo="pick"><i class="q">⌖</i>Tap to inspect<small>Tap any spot on the ground for its evidence: LiDAR heights, aerial photos, heat, moisture, ground change and floods</small></button>`
-    + `<button type="button" role="menuitem" data-eo="here"><i class="q">?</i>Evidence here<small>The same, for where you stand or the + in the middle of the screen</small></button>`
+    + (own ? `<p class="bs-eo-hd">In 3D</p>` : inspect())
     + `<button type="button" role="menuitem" data-eo="lidar"><i class="q">∴</i>LiDAR viewer<small>Logan Central and Woodridge in 3D from Queensland's 1 m LiDAR ground models (2009, 2017, 2023), coloured by the 2022 aerial photo</small></button>`
     + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR heights in the evidence come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
   const click = id => {
@@ -236,7 +240,7 @@ export async function create(ctx, host) {
       lines: ["Floods: " + rows.map(r => `${r[0]} ${r[1]}`).join("; ")] }; };
 
   return {
-    menu, click, input, active: () => !!on,
+    menu, click, input, active: () => !!on || pick,
     esc: () => { if (ev) { close(); return true; } return false; },
     swapped: () => { if (on) { shownKey = ""; lay(); } },
     state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey }),
@@ -251,6 +255,7 @@ const CSS = `
 .bs-eo-key i { display: block; height: 7px; margin: 4px 0 1px; border-radius: 4px; }
 .bs-eo-key small { display: flex; justify-content: space-between; color: rgba(255,255,255,.8); }
 .bs-eo-key em { display: block; margin-top: 3px; color: #ffd36b; font-style: normal; font-weight: 650; }
+.bs-svc-list .bs-eo-main { box-shadow: inset 3px 0 0 #ffd36b; }
 .bs-svc-list .bs-eo-hd { margin: 10px 0 2px; padding: 0 12px; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.7); }
 .bs-eo-ctl { display: grid; gap: 4px; padding: 4px 14px 8px 34px; font-size: 0.74rem; color: #fff; }
 .bs-eo-ctl label { display: grid; grid-template-columns: 1fr; gap: 2px; }
