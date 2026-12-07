@@ -6,9 +6,17 @@ allowing staff to efficiently retrieve evidence and monitor defects, displacemen
 
 Everything here is public data. Nothing is generated or guessed. It is a guide only and not endorsed by Logan City Council.
 
+## Where it is
+
+**Satellite**, its own button in Explore Logan's top row, beside Services (a satellite dish; on a phone the dish alone, with a gold
+ring and a New tag until it's first opened). Ash, 7 December 2026: "On logan only, make these features more prominent on explore".
+It opens the Services list showing only this part, with **Tap to inspect** first; **All services** at the bottom shows the rest. It
+is also near the top of the full Services list. Same audience as Services: Ash's only (`townServices` in `app.html`, `cfg.eo` on
+Logan's entry in `TOWNS`).
+
 ## What's in the list
 
-Under **Satellite, LiDAR and evidence**:
+Under **Satellite, LiDAR and evidence** (or, from the Satellite button, **Inspect a spot** then **Over the ground**):
 
 | Layer | What it shows | Dates | Source |
 | --- | --- | --- | --- |
