@@ -9,6 +9,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `splice.py` | Puts that file into the bundle. `--check` says whether the bundle already holds it |
 | `canopy.py` | Puts the bush canopy into the ground's shader (not part of the buildings section): where the ground picture is the dark green of bush, the tops of trees are drawn from the air. `--check` likewise |
 | `overlay.py` | Lets a picture be laid over the ground from its shader (Services' satellite, heat, moisture and ground change layers): `setOverlay`, `overlayOpacity` and `pickGround` on the model. Run it after a rebuild, after `canopy.py`. `--check` likewise |
+| `trees.py` | Keeps the tree cover's trees off the roads and out of the houses: bush trees now take the street trees' mask (no trunk on a road or within about 2 m of its edge, none in or against a house), and the mask reaches 40 m past each 250 m tile and looks at the tiles round it. Run it after a rebuild. `--check` likewise |
 
 ## Changing the buildings
 
@@ -25,7 +26,10 @@ place since. The part of it that draws the city's buildings is kept here so it c
 - **Boxes** (about 170,000, from `buildings.bin`): each is the smallest rectangle round a surveyed outline, with its eave
   and roof heights. One instanced mesh for each 2 km tile draws walls and a hipped or gabled roof from 22 vertices.
   `aLay` says which wall faces the street, how many window bays the wing of an L-shaped house takes (0: a plain
-  rectangle) and how new the suburb is. The L-shaped houses come first in each tile, and a second mesh (`wings`) draws
+  rectangle), how new the suburb is and how far the ground at the garage is below the floor. A house's floor is at the
+  highest ground under it (its corners, the middles of its sides and its centre, plus 0.15 m), and its walls go on
+  down to below the lowest as a base of grey block, so no wall is buried on a slope. Where the ground falls to the
+  street, the garage is let into the base at the ground and steps go up to the front door. The L-shaped houses come first in each tile, and a second mesh (`wings`) draws
   the wing for that many instances from the same buffers.
 - **Shaders:** the vertex shader places each part and picks the colours; the fragment shader draws windows, doors and
   garage doors close up, roof courses and ribs, solar panels and the clear sheets in shed roofs. It works out which way
