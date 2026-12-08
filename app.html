@@ -40085,7 +40085,10 @@ const handle = async (m, post) => {
       { e: [[214.642,-342.039],[214.866,-349.708],[226.067,-349.383],[225.842,-341.715]], w: [[214.879,-342.262],[215.089,-349.471],[225.83,-349.16],[225.619,-341.952]], h: 3.95, c: 0xb6ac99 },
       { e: [[239.7,-338.352],[240.039,-352.387],[245.258,-352.262],[245.185,-349.24],[252.888,-349.055],[252.622,-338.043]], w: [[239.935,-338.576],[240.263,-352.152],[245.023,-352.038],[244.95,-349.016],[252.653,-348.831],[252.398,-338.278]], h: 3.30, c: 0xb0b9ae },
       { e: [[268.22,-342.949],[267.487,-336.755],[254.966,-338.227],[256.585,-351.905],[264.961,-350.921],[264.074,-343.436]], w: [[267.965,-342.747],[267.286,-337.01],[255.221,-338.429],[256.786,-351.65],[264.706,-350.719],[263.819,-343.234]], h: 3.95, c: 0xc6c7bc },
-      { e: [[296.144,-329.129],[306.406,-328.751],[306.346,-327.125],[274.943,-328.281],[275.293,-337.718],[280.341,-337.533],[280.628,-345.283],[288.175,-345.005],[287.905,-337.72],[296.451,-337.406]], w: [[295.906,-328.908],[306.168,-328.53],[306.125,-327.363],[275.181,-328.502],[275.514,-337.48],[280.562,-337.295],[280.849,-345.045],[287.937,-344.784],[287.667,-337.499],[296.213,-337.185]], h: 4.64, c: 0xb6ac99 },
+      // Three provisional volumes within the single 29–31 roofprint.
+      { e: [[275.293,-337.718],[280.3,-337.535],[280.3,-328.084],[274.943,-328.281]], w: [[275.514,-337.48],[280.07,-337.313],[280.07,-328.323],[275.181,-328.502]], h: 4.64, c: 0xb6ac99, shared: true },
+      { e: [[288.18,-327.794],[280.3,-328.084],[280.3,-337.535],[280.341,-337.533],[280.628,-345.283],[288.175,-345.005],[287.905,-337.72],[288.18,-337.71]], w: [[287.95,-328.033],[280.53,-328.306],[280.53,-337.294],[280.562,-337.292],[280.849,-345.045],[287.937,-344.784],[287.667,-337.499],[287.95,-337.488]], h: 4.64, c: 0xc6c7bc, shared: true },
+      { e: [[306.346,-327.125],[288.18,-327.794],[288.18,-337.71],[296.451,-337.406],[296.144,-329.129],[306.406,-328.751]], w: [[306.125,-327.363],[288.41,-328.016],[288.41,-337.471],[296.213,-337.185],[295.906,-328.908],[306.168,-328.53]], h: 4.64, c: 0xb0b9ae, shared: true },
     ];
     const positions = [], colors = [], palette = new Map();
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
@@ -40096,9 +40099,32 @@ const handle = async (m, post) => {
       positions.push(...a,...b,...c); colors.push(r,g,blue,r,g,blue,r,g,blue);
     };
     const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    // Provisional hips rise from the eaves, with a ridge along each part's long axis.
+    const pitchedRoof = (ring, eave, rise, run) => {
+      const faces = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p[0]-origin[0],p[1]-origin[1])), []);
+      const height = p => {
+        let nearest = Infinity;
+        for (let i = 0; i < ring.length; i++) {
+          const a=ring[i], b=ring[(i+1)%ring.length], dx=b[0]-a[0], dz=b[1]-a[1];
+          const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));
+          nearest=Math.min(nearest,Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz));
+        }
+        return eave + rise*Math.min(1,nearest/run);
+      };
+      for (const [ai,bi,ci] of faces) {
+        const a=ring[ai], b=ring[bi], c=ring[ci], n=12;
+        const at=(i,j) => { const p=[a[0]+(b[0]-a[0])*i/n+(c[0]-a[0])*j/n,a[1]+(b[1]-a[1])*i/n+(c[1]-a[1])*j/n]; return v(p,height(p)); };
+        for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) {
+          tri(at(i,j),at(i+1,j),at(i,j+1),0xb6bbb7);
+          if (i+j<n-1) tri(at(i+1,j),at(i+1,j+1),at(i,j+1),0xb6bbb7);
+        }
+      }
+    };
     for (const house of houses) {
       const floor = Math.max(...house.w.map(p => model.groundAt(p[0],p[1]))) + .035;
-      const top = floor + house.h;
+      const xs=house.e.map(p=>p[0]), zs=house.e.map(p=>p[1]);
+      const span=Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+      const rise=Math.max(.45,Math.min(1.25,span*.12)), top=floor+house.h-rise*.5;
       for (let i = 0; i < house.w.length; i++) {
         const j = (i+1) % house.w.length, a = house.w[i], b = house.w[j], p = house.e[i], q = house.e[j];
         quad(v(a,model.groundAt(...a)-.11),v(b,model.groundAt(...b)-.11),v(b,floor+.17),v(a,floor+.17),0xa6a391);
@@ -40118,10 +40144,10 @@ const handle = async (m, post) => {
         quad(v(point(l-.01,.02),floor+.89),v(point(r+.01,.02),floor+.89),v(point(r+.01,.02),floor+2.22),v(point(l-.01,.02),floor+2.22),0xb7beb0);
         quad(v(point(l,.03),floor+.97),v(point(r,.03),floor+.97),v(point(r,.03),floor+2.14),v(point(l,.03),floor+2.14),0x344247);
       }
-      const faces = THREE.ShapeUtils.triangulateShape(house.e.map(p => new THREE.Vector2(p[0]-origin[0],p[1]-origin[1])), []);
-      for (const [a,b,c] of faces) tri(v(house.e[a],top),v(house.e[b],top),v(house.e[c],top),0xb6bbb7);
-      grid.polygon(house.w);
+      pitchedRoof(house.e,top,rise,Math.max(1,span*.4));
+      if (!house.shared) grid.polygon(house.w);
     }
+    grid.polygon([[295.906,-328.908],[306.168,-328.53],[306.125,-327.363],[275.181,-328.502],[275.514,-337.48],[280.562,-337.295],[280.849,-345.045],[287.937,-344.784],[287.667,-337.499],[296.213,-337.185]]);
     model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness:.94, doubleSide:true }]);
   }
