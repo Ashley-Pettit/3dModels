@@ -18,7 +18,7 @@ The flat roof profiles, inset walls, colours, illustrative glazing and rendered 
 
 The polygon-to-centreline checks found these properties at least approximately 250 m from A’Beckett Street and 1.79 km from Norman Road. No part of either excluded road or its corner lots is changed. The existing No. 2 Hopetoun fit is unchanged.
 
-Packed houses 903, 905, 907, 909, 916 and 918 overlap the fitted roofs and are retired by their exact centres. Other packed houses, including 904, 908, 910, 913, 917 and 1510, are retained; 910 and 913 slightly intersect an adjoining fitted roof and need visual review. In particular, the retained 913 shell is conspicuous between Nos. 23 and 25. Its small overlap alone does not establish that the new No. 25 roof replaces the rest of it. No packed trees are retired. Roads, paths and existing ground are unchanged.
+Packed houses 903, 905, 907, 909, 910, 913, 916 and 918 overlap the fitted roofs and are retired by their exact centres. Overlaps for 910 and 913 are small, at approximately 5.0 and 0.93 square metres respectively; the remainder of each procedural shell has no independent replacement in this draft. Other packed houses, including 904, 908, 917 and 1510, are retained pending evidence about their ownership. An absent machine-detected roofprint alone does not establish that a rear structure is absent. No packed trees are retired. Roads, paths and existing ground are unchanged.
 
 ## Reference and gaps
 
