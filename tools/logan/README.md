@@ -10,6 +10,8 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `canopy.py` | Puts the bush canopy into the ground's shader (not part of the buildings section): where the ground picture is the dark green of bush, the tops of trees are drawn from the air. `--check` likewise |
 | `overlay.py` | Lets a picture be laid over the ground from its shader (Services' satellite, heat, moisture and ground change layers): `setOverlay`, `overlayOpacity` and `pickGround` on the model. Run it after a rebuild, after `canopy.py`. `--check` likewise |
 | `trees.py` | Keeps the tree cover's trees off the roads and out of the houses: bush trees now take the street trees' mask (no trunk on a road or within about 2 m of its edge, none in or against a house), and the mask reaches 40 m past each 250 m tile and looks at the tiles round it. Run it after a rebuild. `--check` likewise |
+| `roofs.py` | Lets the bundle read the roof colours and solar panels that `buildings.bin` carries after its boxes (`roofC`, passed to the shader as `aRoofC`). Run it after a rebuild. `--check` likewise |
+| `roofs/` | Reads each roof from Queensland's aerial photo: `fetch.py` (the tiles, about 15 minutes), `sample.py` (each roof's colour and panels, a minute), `encode.py` (into `buildings.bin` and `map.json`). See below |
 | `lidar.py` | Lets the model show a LiDAR point cloud in place of itself (`setPoints`, for the Satellite button's LiDAR in Free view): the points on the camera's layer 1, the model on 0. Run it after a rebuild, after `overlay.py`. `--check` likewise |
 
 ## Changing the buildings
@@ -49,3 +51,18 @@ ground its broad light and dark. It reads the ground picture's own colour (dark 
 data. To change how the crowns look, edit `CANOPY` in `canopy.py`, run it (it replaces the block it put in before),
 `node --check town3d/logan/logan-model.js`, raise `?v=`, and look at it over Yarrabilba's bush or Daisy Hill from 100 m,
 500 m and 2 km up, and from the ground inside the bush (nothing should be painted on the ground near you).
+
+## The roofs from the aerial photo
+
+`buildings.bin` carries, after its boxes, what Queensland's latest aerial photo shows of each roof: a palette of 255
+colours, each roof's colour in it, and how much of the roof is solar panels (or that it couldn't tell). The big buildings
+in `map.json` have their colour as `c`. To read them again from a newer photo:
+
+1. `python3 tools/logan/roofs/fetch.py` (the tiles go to `/tmp/logan-roofs`, or `$LOGAN_ROOFS`: 1.3 GB)
+2. `python3 tools/logan/roofs/sample.py`, then `python3 tools/logan/roofs/encode.py`
+3. Raise `?v=` on `logan-model.js` and look at it from the air over Woodridge and a new estate.
+
+The photo is asked for in Web Mercator: asked for in degrees, Queensland's image services keep their pixels square in
+degrees and widen the area north and south to fit (about 12% here), so everything comes back out of place. Any new request
+to them should do the same, or ask for a picture the shape the area really is in degrees.
+

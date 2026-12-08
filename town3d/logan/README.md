@@ -34,6 +34,21 @@ Wembley Road is in detail:
 - **Houses across the whole city:** each keeps its surveyed size and heights; close up it also has overhanging
   eaves, a hipped or gabled roof in tiles or ribbed sheet metal, window frames, a front door, a garage door and,
   on about four in ten, solar panels. Those additions are generated, not surveyed.
+- **Roofs from the aerial photo, and walls for the suburb** (9 December 2026, `logan-model.js?v=54`; Ash: "Redo the Logan
+  houses, I want realistic houses for the area. Low res sat based. But try to make house placement accurate"):
+  - *Roof colours read from Queensland's latest aerial photo*, at about 0.5 m a pixel, for 170,132 of the 170,409 houses
+    and sheds and 2,932 of the 2,934 big buildings: the colour of each roof's lit side, clear of trees, shadow and panels.
+    Red and brown roofs are drawn as tiles. The rest of a house is still generated.
+  - *Solar panels where the photo shows them*, on light roofs (where panels stand out): seen on 18,150 of the 117,817 it
+    could tell, and none drawn on the rest of those. On darker roofs, where a shaded face or a tree's shadow looks the
+    same as panels, the model still puts them on about four houses in ten.
+  - *Walls for the suburb:* brick (red-brown, orange, cream, dark brown), white weatherboard, pale yellow fibro and pale
+    paint in the older suburbs; white, grey, charcoal and sand render, and some light brick, in the newer. Close up, brick
+    shows its courses and weatherboard its boards. Generated: no wall is surveyed.
+  - *Placement checked:* each kilometre's boxes against the photo's edges: 95% sit within about a metre (a pixel), so
+    they stay where they are. The LiDAR in Free view had been up to 55 m out at the north and south of its square, which
+    is fixed (`eo/eo.mjs` v4).
+  - Adds 341 KB to `buildings.bin`. To read the roofs again from a newer photo: `tools/logan/roofs/` ([notes](../../tools/logan/README.md)).
 - **Houses on slopes and trees off roads** (9 December 2026, `logan-model.js?v=52`; Ash: "a lot of houses are in the dirt
   atm. With their windows half shown. Looks silly" and "Remove trees that are on roads unless it's right in the middle of
   a road where a tree should be"). Each house's floor is at the highest ground under it, with a grey block base down the
@@ -51,7 +66,7 @@ Wembley Road is in detail:
   - *Roof colours by suburb.* Older suburbs (Woodridge, Kingston, Slacks Creek) get more terracotta and brown tiles and
     more bare, cream and green iron; newer estates (Yarrabilba, Flagstone, Park Ridge) are mostly grey, charcoal and
     off-white. The age of each suburb is a rough guess from when it was mostly built, not from any data set (`lgEras` in
-    `tools/logan/buildings-section.js`), with pockets of older and newer streets. No roof's colour is surveyed.
+    `tools/logan/buildings-section.js`), with pockets of older and newer streets. (Since `v=54` the roof's colour comes from the aerial photo where it could be read; this is what's drawn where it couldn't.)
   - *Solar panels seen from any height* (they used to fade out 330 m off), on the side of the roof that faces north
     where one does, clear of the hips and the wing.
   - *Sheds and shops* (boxes of 650 m² and up): most have a low gable, in bare metal, off-white, light grey and pale
@@ -135,7 +150,8 @@ the playground in Forestglen Park. **Fly to Browns Plains**, first in Jump to, f
 
 Where the buildings, streets and trees are is surveyed. The vehicles, road markings, signs, what kind each tree
 is, and everything on and around the houses beyond their outline and height are generated to look right, not
-surveyed: nothing here says a particular house has solar panels.
+surveyed. Across the rest of the city, each roof's colour, and on light roofs whether it has solar panels, is read from
+the aerial photo; elsewhere nothing says a particular house has solar panels.
 
 | File | What it is |
 | --- | --- |

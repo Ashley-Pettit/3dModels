@@ -1,4 +1,10 @@
-const Yi=2e3,Ta=[0xE6DCC8,0xD3B89A,0xB98568,0xEFECE6,0xBDBAB2,0xD9CAB0,0xA9735A,0xCFC6B8],
+const Yi=2e3,Ta=[
+// Wall colours. 0 to 7: established suburbs (face brick in red-brown, orange, cream and dark brown; white weatherboard;
+// pale yellow fibro; pale green and blue-grey paint); 8 to 15: newer estates (white, light, warm and mid grey and charcoal
+// render, sand, light brick, white). 16: sheds and shops.
+0xA45F45,0xBE7B52,0xD8C5A0,0x86553F,0xE9E7DF,0xE6DAB0,0xC4CFB5,0xC3CDD0,
+0xEFEEE8,0xD3D3CE,0xC3BCB0,0xA3A4A0,0x5D5F62,0xDCCFB6,0xC8A585,0xF3F2EE,
+0xBDBAB2],
 // Roof colours. 0 to 15: established suburbs; 16 to 31: newer estates; in each, the first eight are sheet metal and the
 // second eight tiles. 32 to 37: sheds and shops.
 Ra=[
@@ -18,6 +24,7 @@ attribute vec4 aDims; // width, eave height, depth, roof height
 attribute vec4 aRot; // cos, sin, how far the base goes down below the floor (to below the lowest ground under the house), random seed
 attribute float aPart; // 0 walls, 1 roof, 2 gable ends, 3 hip ends; 4 to 7 the same again for the wing of an L-shaped house
 attribute vec4 aLay; // x: which wall faces the street: 0 and 1 the long walls (+z, -z), 2 and 3 the ends (+x, -x); y: how many window bays the wing of an L-shaped house takes (0: a plain rectangle); z: how new the suburb is, 0 to 255; w: how far the ground at the garage is below the floor, in tenths of a metre
+attribute vec4 aRoofC; // the roof as the aerial photo shows it: its colour, 0 to 255 (all 0: not read), and how much of it is solar panels, 0 to 254 of the roof (255: not known, as on a dark roof)
 uniform float uRange;
 uniform vec3 uEye; // the viewer's position; cameraPosition is the light's during the shadow pass
 `,Jc=`
@@ -77,6 +84,7 @@ varying vec3 vLgWin;
 varying vec3 vLgRoof;
 varying vec4 vLgLay;
 varying vec4 vLgSun;
+varying float vLgBrick; // 1 brick, 2 weatherboard or fibro, 0 plain
 float lgEraHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float lgEraNoise(vec2 p) { vec2 c = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(lgEraHash(c), lgEraHash(c + vec2(1.0, 0.0)), f.x), mix(lgEraHash(c + vec2(0.0, 1.0)), lgEraHash(c + vec2(1.0, 1.0)), f.x), f.y); }`).replace("#include <beginnormal_vertex>","vec3 objectNormal = vec3(0.0, 1.0, 0.0);").replace("#include <shadowmap_vertex>",lgShadowUp).replace("#include <begin_vertex>",`${Jc}
@@ -86,15 +94,27 @@ float lgEraNoise(vec2 p) { vec2 c = floor(p), f = fract(p); f = f * f * (3.0 - 2
           float lgKind = mod(aPart, 4.0), lgArea = aDims.x * aDims.z;
           float lgSmall = 1.0 - step(60.0, lgArea); // garden sheds, garages and carports
           float isWall = 1.0 - step(0.5, lgKind), isRoof = step(0.5, lgKind) * (1.0 - step(1.5, lgKind) * step(lgKind, 2.5));
-          vec3 wall = mix(uWalls[int(seed * ${Ta.length}.0)], uWalls[4], large * 0.7);
+          vec3 wall = uWalls[16];
           // Roof colours go by how new the houses are: older suburbs have more terracotta and brown tiles and more bare,
           // cream and green iron; newer estates are mostly grey, charcoal and off-white. The suburb sets the mix (aLay.z),
           // with pockets of older and newer streets, and bigger houses lean newer. Generated: no roof's colour is surveyed.
           float lgEra = clamp(aLay.z / 255.0 + (lgEraNoise(aPos.xz / 330.0) - 0.5) * 0.45 + (lgArea - 240.0) / 1500.0, 0.0, 1.0);
           float lgPick = floor(fract(seed * 7.31) * 16.0) + 16.0 * step(fract(seed * 3.31), lgEra);
+          // Walls go by the same: brick, weatherboard and fibro in the older suburbs, render in the newer (Ash, 9 December 2026:
+          // "realistic houses for the area"). Close up, brick shows its courses and weatherboard its boards.
+          float lgWallPick = floor(fract(seed * 5.77) * 8.0) + 8.0 * step(fract(seed * 2.13), lgEra);
+          wall = mix(uWalls[int(lgWallPick)], uWalls[16], large * 0.7);
+          vLgBrick = (1.0 - large) * (step(lgWallPick, 3.5) + 2.0 * step(3.5, lgWallPick) * step(lgWallPick, 5.5) + step(13.5, lgWallPick) * step(lgWallPick, 14.5));
           float lgShed = max(large, lgSmall * step(0.3, fract(seed * 2.9)));
           vec3 roof = mix(uRoofs[int(lgPick)], uRoofs[32 + int(fract(seed * 3.7) * 6.0)], lgShed);
           float lgTiled = step(7.5, mod(lgPick, 16.0)) * (1.0 - lgShed);
+          // The roof's own colour, read from Queensland's latest aerial photo (Ash, 9 December 2026: "realistic houses for the
+          // area. Low res sat based"): the middle of its tone, clear of trees, shadow and panels. Red and brown roofs are tiles.
+          float lgPhoto = step(0.5, aRoofC.r + aRoofC.g + aRoofC.b);
+          vec3 lgSeen = aRoofC.rgb / 255.0;
+          float lgRed = step(0.1, lgSeen.r - lgSeen.b) * step(lgSeen.g, lgSeen.r - 0.03);
+          roof = mix(roof, pow(lgSeen, vec3(2.2)), lgPhoto);
+          lgTiled = mix(lgTiled, max(lgRed, lgTiled) * (1.0 - lgShed), lgPhoto);
           vLgColor = mix(wall, roof, isRoof) * (0.93 + 0.14 * fract(seed * 13.7));
           vLgGlow = isWall * step(0.42, fract(seed * 5.3)) * 0.5;
           // windows: on the walls of houses and other small buildings tall enough to have them
@@ -111,6 +131,11 @@ float lgEraNoise(vec2 p) { vec2 c = floor(p), f = fract(p); f = f * f * (3.0 - 2
           if (lgEll > 0.5) { if (lgEx < 0.0) lgX0 = lgSpan + 0.4 - aDims.x * 0.5; else lgX1 = aDims.x * 0.5 - lgSpan - 0.4; }
           float lgHalf = min(0.5 * (lgX1 - lgX0), 1.1 + 2.6 * fract(seed * 8.9));
           float lgSunny = step(0.6, fract(seed * 4.71)) * (1.0 - large) * step(110.0, lgArea) * step(0.8, aDims.w) * step(1.0, lgHalf);
+          if (lgPhoto > 0.5 && aRoofC.a < 254.5) { // the photo says: none, or about this much of the roof (drawn on the north side)
+            float lgShare = aRoofC.a / 254.0;
+            lgHalf = min(0.5 * (lgX1 - lgX0), max(1.1, lgShare * lgArea / (1.08 * max(lgSpan * 0.5, 1.0))));
+            lgSunny = step(0.07, lgShare) * step(0.8, aDims.w) * step(1.0, lgHalf);
+          }
           float lgNorth = abs(aRot.x) > 0.3 ? -sign(aRot.x) : (fract(seed * 6.9) < 0.5 ? -1.0 : 1.0);
           vLgSun = vec4(mix(lgX0 + lgHalf, lgX1 - lgHalf, fract(seed * 5.1)), lgHalf * lgSunny, lgNorth, lgTiled);
         }`),o.fragmentShader=o.fragmentShader.replace("#include <common>",`#include <common>
@@ -122,6 +147,7 @@ varying vec3 vLgWin;
 varying vec3 vLgRoof;
 varying vec4 vLgLay;
 varying vec4 vLgSun;
+varying float vLgBrick;
 uniform float uNight;`).replace("#include <color_fragment>",`#include <color_fragment>
         diffuseColor.rgb = vLgColor;
         // Which way a face runs, from how its place in the building's own frame changes across the screen (the corners
@@ -173,6 +199,20 @@ uniform float uNight;`).replace("#include <color_fragment>",`#include <color_fra
           vec3 lgCol = diffuseColor.rgb;
           float lgBase = 1.0 - step(0.0, vLgLocal.y); // below the floor: the base the house stands on, down the slope
           lgCol *= 1.0 - 0.22 * step(vLgLocal.y, 0.28) * (1.0 - lgBase); // a darker course at the foot of the wall
+          {
+            float lgClose = (1.0 - smoothstep(25.0, 70.0, length(vViewPosition))) * (1.0 - lgBase);
+            float lgCourse = floor(vLgLocal.y / 0.086), lgAlong = lgU + 0.115 * mod(lgCourse, 2.0);
+            float lgMortar = max(step(0.83, fract(vLgLocal.y / 0.086)), step(0.955, fract(lgAlong / 0.23)));
+            float lgOne = fract(sin(dot(vec2(floor(lgAlong / 0.23), lgCourse), vec2(12.9898, 78.233))) * 43758.5453);
+            vec3 lgBrickCol = lgCol * (0.9 + 0.2 * lgOne);
+            lgBrickCol = mix(lgBrickCol, vec3(0.74, 0.72, 0.68), lgMortar * 0.75);
+            float lgBoards = 1.0 - 0.16 * smoothstep(0.78, 1.0, fract(vLgLocal.y / 0.15));
+            float lgIsBrick = step(0.5, vLgBrick) * step(vLgBrick, 1.5), lgIsBoard = step(1.5, vLgBrick);
+            lgCol = mix(lgCol, lgBrickCol, lgIsBrick * lgClose);
+            lgCol *= mix(1.0, lgBoards, lgIsBoard * lgClose);
+            // further off, brick is a little darker and warmer than its mortar suggests
+            lgCol *= 1.0 - 0.04 * lgIsBrick * (1.0 - lgClose);
+          }
           lgCol = mix(lgCol, lgTrim, step(vLgBox.y - 0.2, vLgLocal.y)); // the fascia and gutter under the eaves
           lgCol = mix(lgCol, lgTrim, lgFrame);
           // each window: the sky in the top of the glass, a glazing bar down the middle (and across, on some), and
@@ -248,7 +288,7 @@ function lgSuburbEra(lgSubs){const lgShapes=lgSubs.map(lgS=>{const lgBox=[1/0,1/
 // the bigger ones, are drawn as a main body along the back and a wing across one end, the two as wide as each other. The
 // wing ends on a line between two windows, and the corner it leaves is 15% to 50% of the depth and at least 1.8 m.
 function lgWingBays(lgW,lgD,lgRise,lgSeed){const lgArea=lgW*lgD;if(lgArea<110||lgArea>=650||lgD<8||lgRise<.3||lgSeed*5.77%1>Math.min(.9,.35+(lgArea-110)/360))return 0;const lgBays=Math.max(1,Math.floor(lgW/2.8+.01)),lgBay=lgW/lgBays;if(lgBays<3)return 0;const lgCut=lgD*(.24+.14*(lgSeed*23.17%1)+.12*Math.min(1,Math.max(0,(lgArea-200)/250))),lgN=Math.max(2,Math.min(lgBays-1,Math.round((lgD-lgCut)/lgBay))),lgLeft=lgD-lgN*lgBay;return lgLeft>=Math.max(1.8,.15*lgD)&&lgLeft<=.5*lgD&&lgN*lgBay>=4.8?lgN:0}
-function Gg(i,t,e,n,s,r,o=[]){const lgFoot=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5],[0,-.5],[.5,0],[0,.5],[-.5,0]],a=kg(o),l=zg(),c=new qt(new Float32Array([0,0,-.5,1,0,-.5,1,0,.5,0,0,.5]),3),d=new qt(new Uint16Array([0,1,2,0,2,3]),1),f=new Pe;f.name="buildings";const h={value:n},u={value:new q},{mat:m,depth:_}=Og(h,u),p=new qt(Ng,3),g=new qt(Ug,1),lgWingPart=new qt(Ug.map(lgK=>lgK+4),1),v=new qt(Fg,1),[M,S]=t.meta.size,E=Math.ceil(M/Yi),y=new Map,lgEraAt=lgSuburbEra(t.suburbs||[]);let x=0;for(let L=0;L<i.count;L++){if(i.w[L]*i.d[L]<s)continue;const I=Math.floor((i.z[L]+S/2)/Yi)*E+Math.floor((i.x[L]+M/2)/Yi);let C=y.get(I);C||y.set(I,C=[]),C.push(L),x++}const b=Gn(4114),P=[];for(const[L,I]of y){const C=I.length,lgSeeds=new Float32Array(C),lgBays=new Uint8Array(C),lgOrder=new Uint32Array(C);let lgWings=0;for(let lgK=0;lgK<C;lgK++){const lgB=I[lgK];lgSeeds[lgK]=b(),(lgBays[lgK]=lgWingBays(i.w[lgB],i.d[lgB],i.roof[lgB]-i.eave[lgB],lgSeeds[lgK]))&&lgWings++}for(let lgK=0,lgA=0,lgB=lgWings;lgK<C;lgK++)lgOrder[lgBays[lgK]?lgA++:lgB++]=lgK;const A=new Float32Array(C*3),F=new Float32Array(C*4),z=new Float32Array(C*4),O=new Uint8Array(C*4),Y=[],X=[];let k=1/0,U=-1/0;for(let tt=0;tt<C;tt++){const lgK=lgOrder[tt],at=I[lgK],it=i.x[at],ct=i.z[at],Rt=i.w[at],ft=i.d[at],Tt=Math.cos(i.angle[at]),xt=Math.sin(i.angle[at]),It=e.yAt(it,ct);let Kt=It,lgFl=It,lgDrop=0;for(const[Ft,Bt]of lgFoot){const lgY=e.yAt(it+Ft*Rt*Tt-Bt*ft*xt,ct+Ft*Rt*xt+Bt*ft*Tt);Kt=Math.min(Kt,lgY),lgFl=Math.max(lgFl,lgY)}lgFl+=.15;A.set([it,lgFl,ct],tt*3),F.set([Rt,i.eave[at],ft,Math.max(i.roof[at]-i.eave[at],0)],tt*4);const te=lgSeeds[lgK];z.set([Tt,xt,lgFl-Kt+.4,te],tt*4);const Wt=a(it,ct);let ut=te<.5?0:1;if(Wt&&Wt.d<60){const Ft=(Wt.px-it)*Tt+(Wt.pz-ct)*xt,Bt=-(Wt.px-it)*xt+(Wt.pz-ct)*Tt;ut=Math.abs(Bt)*Rt>=Math.abs(Ft)*ft?Bt>0?0:1:Ft>0?2:3;const le=ut<2?Rt:ft,Me=Math.max(1,Math.floor(le/2.8+.01)),ye=Rt*ft;if(Me>=3&&ye>70&&ye<650&&i.eave[at]>=2.3){const H=-le/2+le/Me/2,pe=ut%2?-1:1,de=ut<2?H:pe*Rt/2,he=ut<2?pe*ft/2:H,gt=ut<2?0:pe,xe=ut<2?pe:0,Ut=it+de*Tt-he*xt,Ht=ct+de*xt+he*Tt,D=gt*Tt-xe*xt,w=gt*xt+xe*Tt,K=D*Wt.tz-w*Wt.tx,lgG=e.yAt(Ut,Ht);lgDrop=Math.min(255,Math.round(Math.max(0,lgFl-lgG)*10));if(Math.abs(K)>.35){const ht=((Wt.px-Ut)*Wt.tz-(Wt.pz-Ht)*Wt.tx)/K-Wt.half/Math.abs(K)+.4;if(ht>1.5&&ht<32){const ot=Ut+D*ht,mt=Ht+w*ht;Y.push(Ut,lgG,Ht),X.push(ot,e.yAt(ot,mt),mt)}}}}O.set([ut,lgBays[lgK],Math.round(lgEraAt(it,ct)*255),lgDrop],tt*4),k=Math.min(k,Kt),U=Math.max(U,lgFl+i.roof[at])}const W=new fa;W.setAttribute("position",p),W.setAttribute("aPart",g),W.setIndex(v),W.setAttribute("aPos",new ni(A,3)),W.setAttribute("aDims",new ni(F,4)),W.setAttribute("aRot",new ni(z,4)),W.setAttribute("aLay",new ni(O,4)),W.instanceCount=C;const Q=new q((L%E+.5)*Yi-M/2,(k+U)/2,(Math.floor(L/E)+.5)*Yi-S/2),V=Math.hypot(Yi*.75,(U-k)/2)+60;W.boundingSphere=new hs(Q,V);const J=new Qt(W,m);if(J.customDepthMaterial=_,J.castShadow=r,J.receiveShadow=r,J.visible=!1,f.add(J),Y.length){const tt=new fa;tt.setAttribute("position",c),tt.setIndex(d),tt.setAttribute("aFrom",new ni(new Float32Array(Y),3)),tt.setAttribute("aTo",new ni(new Float32Array(X),3)),tt.instanceCount=Y.length/3,tt.boundingSphere=W.boundingSphere;const at=new Qt(tt,l);at.renderOrder=9,at.name="driveways",J.add(at)}if(lgWings){const lgG=new fa;lgG.setAttribute("position",p),lgG.setAttribute("aPart",lgWingPart),lgG.setIndex(v);for(const lgN of["aPos","aDims","aRot","aLay"])lgG.setAttribute(lgN,W.getAttribute(lgN));lgG.instanceCount=lgWings,lgG.boundingSphere=W.boundingSphere;const lgM=new Qt(lgG,m);lgM.customDepthMaterial=_,lgM.castShadow=r,lgM.receiveShadow=r,lgM.name="wings",J.add(lgM)}P.push({mesh:J,centre:Q,radius:V})}const R=Hg(t,e,r,lgEraAt);return R.visible=!1,f.add(R),{group:f,count:x+t.blocks.length,update(L){u.value.copy(L);let I=!1;for(const A of P){const F=L.distanceTo(A.centre)<n+A.radius;F!==A.mesh.visible&&(A.mesh.visible=F,I=!0)}const C=L.y<n*3;return C!==R.visible&&(R.visible=C,I=!0),I}}}// The roofs of the big buildings (the ones kept as outlines, not boxes): a mesh of their own, drawn by what kind each is.
+function Gg(i,t,e,n,s,r,o=[]){const lgFoot=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5],[0,-.5],[.5,0],[0,.5],[-.5,0]],a=kg(o),l=zg(),c=new qt(new Float32Array([0,0,-.5,1,0,-.5,1,0,.5,0,0,.5]),3),d=new qt(new Uint16Array([0,1,2,0,2,3]),1),f=new Pe;f.name="buildings";const h={value:n},u={value:new q},{mat:m,depth:_}=Og(h,u),p=new qt(Ng,3),g=new qt(Ug,1),lgWingPart=new qt(Ug.map(lgK=>lgK+4),1),v=new qt(Fg,1),[M,S]=t.meta.size,E=Math.ceil(M/Yi),y=new Map,lgEraAt=lgSuburbEra(t.suburbs||[]);let x=0;for(let L=0;L<i.count;L++){if(i.w[L]*i.d[L]<s)continue;const I=Math.floor((i.z[L]+S/2)/Yi)*E+Math.floor((i.x[L]+M/2)/Yi);let C=y.get(I);C||y.set(I,C=[]),C.push(L),x++}const b=Gn(4114),P=[];for(const[L,I]of y){const C=I.length,lgSeeds=new Float32Array(C),lgBays=new Uint8Array(C),lgOrder=new Uint32Array(C);let lgWings=0;for(let lgK=0;lgK<C;lgK++){const lgB=I[lgK];lgSeeds[lgK]=b(),(lgBays[lgK]=lgWingBays(i.w[lgB],i.d[lgB],i.roof[lgB]-i.eave[lgB],lgSeeds[lgK]))&&lgWings++}for(let lgK=0,lgA=0,lgB=lgWings;lgK<C;lgK++)lgOrder[lgBays[lgK]?lgA++:lgB++]=lgK;const A=new Float32Array(C*3),F=new Float32Array(C*4),z=new Float32Array(C*4),O=new Uint8Array(C*4),lgRC=new Uint8Array(C*4),Y=[],X=[];let k=1/0,U=-1/0;for(let tt=0;tt<C;tt++){const lgK=lgOrder[tt],at=I[lgK],it=i.x[at],ct=i.z[at],Rt=i.w[at],ft=i.d[at],Tt=Math.cos(i.angle[at]),xt=Math.sin(i.angle[at]),It=e.yAt(it,ct);let Kt=It,lgFl=It,lgDrop=0;for(const[Ft,Bt]of lgFoot){const lgY=e.yAt(it+Ft*Rt*Tt-Bt*ft*xt,ct+Ft*Rt*xt+Bt*ft*Tt);Kt=Math.min(Kt,lgY),lgFl=Math.max(lgFl,lgY)}lgFl+=.15;A.set([it,lgFl,ct],tt*3),F.set([Rt,i.eave[at],ft,Math.max(i.roof[at]-i.eave[at],0)],tt*4);const te=lgSeeds[lgK];z.set([Tt,xt,lgFl-Kt+.4,te],tt*4);const Wt=a(it,ct);let ut=te<.5?0:1;if(Wt&&Wt.d<60){const Ft=(Wt.px-it)*Tt+(Wt.pz-ct)*xt,Bt=-(Wt.px-it)*xt+(Wt.pz-ct)*Tt;ut=Math.abs(Bt)*Rt>=Math.abs(Ft)*ft?Bt>0?0:1:Ft>0?2:3;const le=ut<2?Rt:ft,Me=Math.max(1,Math.floor(le/2.8+.01)),ye=Rt*ft;if(Me>=3&&ye>70&&ye<650&&i.eave[at]>=2.3){const H=-le/2+le/Me/2,pe=ut%2?-1:1,de=ut<2?H:pe*Rt/2,he=ut<2?pe*ft/2:H,gt=ut<2?0:pe,xe=ut<2?pe:0,Ut=it+de*Tt-he*xt,Ht=ct+de*xt+he*Tt,D=gt*Tt-xe*xt,w=gt*xt+xe*Tt,K=D*Wt.tz-w*Wt.tx,lgG=e.yAt(Ut,Ht);lgDrop=Math.min(255,Math.round(Math.max(0,lgFl-lgG)*10));if(Math.abs(K)>.35){const ht=((Wt.px-Ut)*Wt.tz-(Wt.pz-Ht)*Wt.tx)/K-Wt.half/Math.abs(K)+.4;if(ht>1.5&&ht<32){const ot=Ut+D*ht,mt=Ht+w*ht;Y.push(Ut,lgG,Ht),X.push(ot,e.yAt(ot,mt),mt)}}}}O.set([ut,lgBays[lgK],Math.round(lgEraAt(it,ct)*255),lgDrop],tt*4),i.roofC?lgRC.set(i.roofC.subarray(at*4,at*4+4),tt*4):lgRC[tt*4+3]=255,k=Math.min(k,Kt),U=Math.max(U,lgFl+i.roof[at])}const W=new fa;W.setAttribute("position",p),W.setAttribute("aPart",g),W.setIndex(v),W.setAttribute("aPos",new ni(A,3)),W.setAttribute("aDims",new ni(F,4)),W.setAttribute("aRot",new ni(z,4)),W.setAttribute("aLay",new ni(O,4)),W.setAttribute("aRoofC",new ni(lgRC,4)),W.instanceCount=C;const Q=new q((L%E+.5)*Yi-M/2,(k+U)/2,(Math.floor(L/E)+.5)*Yi-S/2),V=Math.hypot(Yi*.75,(U-k)/2)+60;W.boundingSphere=new hs(Q,V);const J=new Qt(W,m);if(J.customDepthMaterial=_,J.castShadow=r,J.receiveShadow=r,J.visible=!1,f.add(J),Y.length){const tt=new fa;tt.setAttribute("position",c),tt.setIndex(d),tt.setAttribute("aFrom",new ni(new Float32Array(Y),3)),tt.setAttribute("aTo",new ni(new Float32Array(X),3)),tt.instanceCount=Y.length/3,tt.boundingSphere=W.boundingSphere;const at=new Qt(tt,l);at.renderOrder=9,at.name="driveways",J.add(at)}if(lgWings){const lgG=new fa;lgG.setAttribute("position",p),lgG.setAttribute("aPart",lgWingPart),lgG.setIndex(v);for(const lgN of["aPos","aDims","aRot","aLay","aRoofC"])lgG.setAttribute(lgN,W.getAttribute(lgN));lgG.instanceCount=lgWings,lgG.boundingSphere=W.boundingSphere;const lgM=new Qt(lgG,m);lgM.customDepthMaterial=_,lgM.castShadow=r,lgM.receiveShadow=r,lgM.name="wings",J.add(lgM)}P.push({mesh:J,centre:Q,radius:V})}const R=Hg(t,e,r,lgEraAt);return R.visible=!1,f.add(R),{group:f,count:x+t.blocks.length,update(L){u.value.copy(L);let I=!1;for(const A of P){const F=L.distanceTo(A.centre)<n+A.radius;F!==A.mesh.visible&&(A.mesh.visible=F,I=!0)}const C=L.y<n*3;return C!==R.visible&&(R.visible=C,I=!0),I}}}// The roofs of the big buildings (the ones kept as outlines, not boxes): a mesh of their own, drawn by what kind each is.
 function lgBlockRoofs(){const lgM=new on({vertexColors:!0,flatShading:!0,roughness:.82,metalness:0,side:Te});return lgM.onBeforeCompile=lgS=>{lgS.vertexShader=lgS.vertexShader.replace("#include <common>",`#include <common>
 attribute vec4 aBlk; // where the vertex is in the building's own frame (metres along its longest wall, metres across), how wide each span of its roof is, and its kind (0 a shed, 1 a flat roof, 2 and 3 pitched in sheet metal and in tiles) with a random number after the point
 attribute vec2 aBlkAxis; // which way its longest wall runs
@@ -291,7 +331,7 @@ varying vec3 vBlkAcross;`).replace("#include <color_fragment>",`#include <color_
 function Hg(i,t,e,lgEraAt){const n=new Xe,lgTop=new Xe,s=Gn(4131),r=Ra.slice(32).map(N),lgFlat=[N(0xCFCEC8),N(0xC2C3BE),N(0xB4B6B2),N(0xD9D7CF)],o=[N(13618112),N(12434098),N(14275266)],lgInfo=[],lgAxis=[];for(const l of i.blocks){const c=l.p.length/2,d=new Array(c*2);let f=0,h=0,u=1/0;for(let _=0;_<c;_++){const p=l.p[_*2]/10,g=l.p[_*2+1]/10;d[_*2]=p,d[_*2+1]=g,f+=p/c,h+=g/c,u=Math.min(u,t.yAt(p,g))}const m=t.yAt(f,h)+l.e+(l.a-l.e)*.6;
 let lgLong=0,lgC=1,lgS=0;for(let _=0;_<c;_++){const p=(_+1)%c,g=d[p*2]-d[_*2],v=d[p*2+1]-d[_*2+1],M=Math.hypot(g,v);M>lgLong&&(lgLong=M,lgC=g/M,lgS=v/M)}
 let lgU0=1/0,lgV0=1/0,lgV1=-1/0;for(let _=0;_<c;_++){const p=d[_*2]*lgC+d[_*2+1]*lgS,g=d[_*2+1]*lgC-d[_*2]*lgS;lgU0=Math.min(lgU0,p),lgV0=Math.min(lgV0,g),lgV1=Math.max(lgV1,g)}
-const lgArea=Math.abs(vr(d)),lgSeed=s(),lgPick=s(),lgWide=lgV1-lgV0,lgHouse=lgArea<900&&l.a-l.e>=1.2&&l.e<7,lgFlatRoof=!lgHouse&&(lgArea>=9e3||lgArea>=1100&&lgSeed<.3),lgTone=lgHouse?Math.floor(lgPick*16):0,lgKind=lgFlatRoof?1:lgHouse?lgTone<8?2:3:0,lgCol=lgFlatRoof?lgFlat[Math.floor(lgPick*lgFlat.length)]:lgHouse?N(Ra[lgTone+(s()<lgEraAt(f,h)?16:0)]):r[Math.floor(lgPick*r.length)],lgSpan=lgWide/Math.max(1,Math.round(lgWide/(lgHouse?9:22))),lgFrom=lgTop.vertexCount;
+const lgArea=Math.abs(vr(d)),lgSeed=s(),lgPick=s(),lgWide=lgV1-lgV0,lgHouse=lgArea<900&&l.a-l.e>=1.2&&l.e<7,lgFlatRoof=!lgHouse&&(lgArea>=9e3||lgArea>=1100&&lgSeed<.3),lgTone=lgHouse?Math.floor(lgPick*16):0,lgKind=lgFlatRoof?1:lgHouse?lgTone<8?2:3:0,lgCol=l.c!=null?N(l.c):lgFlatRoof?lgFlat[Math.floor(lgPick*lgFlat.length)]:lgHouse?N(Ra[lgTone+(s()<lgEraAt(f,h)?16:0)]):r[Math.floor(lgPick*r.length)],lgSpan=lgWide/Math.max(1,Math.round(lgWide/(lgHouse?9:22))),lgFrom=lgTop.vertexCount;
 n.walls(d,u-.4,m+(lgFlatRoof?.7:0),o[Math.floor(s()*o.length)],.22),lgTop.cap(d,m,lgCol);
 for(let _=lgFrom;_<lgTop.vertexCount;_++){const p=lgTop.pos[_*3],g=lgTop.pos[_*3+2];lgInfo.push(p*lgC+g*lgS-lgU0,g*lgC-p*lgS-lgV0,lgSpan,lgKind+(Math.floor(lgSeed*60)+.5)/64),lgAxis.push(lgC,lgS)}}
 const a=new Qt(n.build(),Xi({roughness:.84}));a.castShadow=e,a.receiveShadow=e,a.name="blocks";const lgG=lgTop.build();lgG.deleteAttribute("normal"),lgG.deleteAttribute("glow"),lgG.setAttribute("aBlk",new qt(new Float32Array(lgInfo),4)),lgG.setAttribute("aBlkAxis",new qt(new Float32Array(lgAxis),2));const lgRoof=new Qt(lgG,lgBlockRoofs());return lgRoof.castShadow=e,lgRoof.receiveShadow=e,lgRoof.name="block roofs",a.add(lgRoof),window.anFreeCpu&&(window.anFreeCpu(a),window.anFreeCpu(lgRoof)),a}
