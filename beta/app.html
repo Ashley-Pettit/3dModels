@@ -15667,6 +15667,14 @@ const handle = async (m, post) => {
         [-38.63755626, 145.70584183],
       ]) clearLatLon.push({ lat, lon, r: 0.16 });
       if (inv) clearLatLon.push({ lat: -38.638389533, lon: 145.722055425, r: 0.16 }); // 7 Holt Court: retire displaced garage stock 3824.
+      // 55-59 Florida Avenue. Withdraw only source-checked procedural replacements.
+      if (inv) clearLatLon.push({ lat: -38.63807649414, lon: 145.71003376516, r: .16 }); // Packed houses row 196.
+      if (inv) clearLatLon.push({ lat: -38.63808325038, lon: 145.70987872106, r: .16 }); // Packed houses row 197.
+      if (inv) clearLatLon.push({ lat: -38.63792335272, lon: 145.71006247703, r: .16 }); // Packed houses row 199.
+      if (inv) clearLatLon.push({ lat: -38.63778597585, lon: 145.71008257534, r: .16 }); // Packed houses row 200.
+      if (inv) clearLatLon.push({ lat: -38.63793686520, lon: 145.70987872106, r: .16 }); // Packed trees row 39984.
+      if (inv) clearLatLon.push({ lat: -38.63809451078, lon: 145.70975813120, r: .16 }); // Packed trees row 40055.
+      if (inv) clearLatLon.push({ lat: -38.63805172126, lon: 145.70979258545, r: .16 }); // Packed trees row 40056.
       if (inv) clearLatLon.push({ lat: -38.63172563, lon: 145.74116605, r: 0.16 }); // 5 Scott Place: seeded trunk 35582 in the confirmed main roof.
       // 7 Radiata Place: replace the misplaced front house and its disconnected rear volume.
       if (inv) for (const [lat, lon] of [[-38.643123404964,145.696949765711],[-38.643256277672,145.697061742007]]) clearLatLon.push({ lat, lon, r: .16 });
@@ -16145,6 +16153,7 @@ const handle = async (m, post) => {
           if (d[1] < -0.05) for (let t = 0; t < far; t += Math.max(5, t * stride)) { const px = F.pos.x + d[0] * t, pz = F.pos.z + d[2] * t; if (F.pos.y + d[1] * t <= ground(px, pz) + 1) { x = px; z = pz; break; } }
           x = bsClamp(x, inner[0], inner[1]); z = bsClamp(z, inner[2], inner[3]);
           return { x, y: ground(x, z) + F.eye, z, yaw: F.yaw, pitch: -0.04 }; };
+        if (inv && m.addParts) invFloridaAvenue55To59(T, m, BS.B.THREE);
         if (inv && m.addParts) invPearsallsRoad40West(T, m, BS.B.THREE);
         // Explore mode (Ash, 16 November 2026: "Instead of walk/fly call this explore mode. Typically the person is walking and can turn on
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
@@ -41645,6 +41654,182 @@ const handle = async (m, post) => {
   // - Copy puts the edits on the clipboard to paste to Claude instead, who adds them the same way (no key needed).
   // Painted ground shows where the model draws the ground by kind (near the view), on devices that draw it.
   // 40 Pearsalls Road. The western metal outbuilding sits south of the shared drive.
+  function invFloridaAvenue55To59(T, model, THREE) {
+    const {origin, houses, shrubs, trees} = {"origin":[-1751,109],"houses":[{"eaves":[[-1763.001,115.293],[-1752.725,116.658],[-1754.209,127.348],[-1764.599,126.325]],"walls":[[-1762.806,115.551],[-1752.985,116.856],[-1754.406,127.097],[-1764.337,126.12]],"height":3.49,"wall":13027260,"plinth":10920849,"fascia":8818055,"soffit":12041904,"roof":12961988,"roofAlt":10990255,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":11184542,"slope":-0.018,"faces":[{"side":1,"windows":[[0.21,0.69,1.25,2.43]],"garages":[],"cladding":0.2}],"drive":{"points":[[-1754.552,122.344],[-1744.618,123.709],[-1734.799,125.983],[-1723.166,125.301]],"width":[2.9,3.0,3.12,3.0],"concrete":false,"tones":[10392189,10918532,10195068,10656131]}},{"eaves":[[-1760.375,101.077],[-1748.272,102.215],[-1749.299,106.309],[-1734.799,107.446],[-1734.799,114.27],[-1760.717,111.199]],"walls":[[-1760.153,101.329],[-1748.56,102.419],[-1749.588,106.517],[-1735.029,107.659],[-1735.029,114.011],[-1760.48,110.995]],"height":3.25,"wall":11581870,"plinth":9673868,"fascia":7831417,"soffit":11122088,"roof":12699330,"roofAlt":10135714,"roofRib":10858154,"door":7436662,"doorSeam":5858659,"claddingTint":9805977,"slope":-0.014,"faces":[{"side":3,"windows":[[0.1,0.68,1.05,2.36]],"garages":[],"cladding":0.19}],"drive":{"points":[[-1735.598,110.63],[-1727.72,110.971],[-1722.924,108.811],[-1721.096,108.924]],"width":[3.4,3.5,3.2,3.33],"concrete":false,"tones":[10392189,10918532,10195068,10656131]}},{"eaves":[[-1761.288,87.999],[-1735.256,89.705],[-1734.913,98.348],[-1762.087,97.779]],"walls":[[-1761.077,88.243],[-1735.478,89.921],[-1735.153,98.113],[-1761.838,97.554]],"height":2.85,"wall":11971737,"plinth":10525319,"fascia":9211778,"soffit":12171949,"roof":11975607,"roofAlt":10134947,"roofRib":10726827,"door":7829359,"doorSeam":6777438,"claddingTint":11117717,"ridge":[[-1761.973,92.889],[-1735.256,94.14]],"rise":0.78,"hip":false,"faces":[{"side":1,"windows":[[0.57,0.88,0.93,2.04]],"garages":[],"cladding":0.2}],"drive":{"points":[[-1729.775,94.026],[-1726.578,94.254],[-1721.897,94.709],[-1719.4,95.505]],"width":[3.7,3.5,3.33,3.4],"concrete":false,"tones":[10392189,10918532,10195068,10656131]},"covers":[{"ring":[[-1735.712,90.273],[-1728.862,91.069],[-1728.976,97.211],[-1735.37,96.414]],"height":2.49,"posts":[[-1729.204,91.524],[-1729.547,96.642]]}]}],"trees":[[-1752.0,101.0,5.7,1.87],[-1763.5,118.5,5.7,1.87],[-1759.5,113.75,5.7,1.87]],"shrubs":[[-1726.692,99.144,1.3]]};
+    const positions = [], colors = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const ground = p => model.groundAt(p[0],p[1]);
+    const vertex = (p,y) => [p[0]-origin[0],y,p[1]-origin[1]];
+    const tri = (a,b,c,tint) => {
+      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+      const {r,g,b:blue} = palette.get(tint);
+      positions.push(...a,...b,...c);
+      colors.push(r,g,blue,r,g,blue,r,g,blue);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    const fill = (ring,height,tint) => {
+      const faces = THREE.ShapeUtils.triangulateShape(ring.map(([x,z])=>new THREE.Vector2(x-origin[0],z-origin[1])),[]);
+      for (const [a,b,c] of faces) tri(vertex(ring[a],height(ring[a])),vertex(ring[b],height(ring[b])),
+        vertex(ring[c],height(ring[c])),tint);
+    };
+    const trim = (sheet,a,b,low,high,tint,frame) => {
+      sheet(a-.057,b+.057,low-.056,high+.057,.018,0x565953);
+      sheet(a,b,low,high,.027,tint);
+      sheet(a,b,low,low+(high-low)*.42,.030,0x526061);
+      sheet(a-.064,b+.064,low-.023,low+.018,.124,frame);
+      sheet(a-.05,b+.05,high,high+.045,.079,frame);
+      for (const u of [a-.037,(a+b)/2,b+.005]) sheet(u,u+.045,low,high,.062,frame);
+      sheet(a,b,low+(high-low)*.42,low+(high-low)*.42+.038,.058,frame);
+    };
+    for (const h of houses) {
+      const floor = Math.max(...h.walls.map(ground))+.035;
+      const roofY = p => floor+h.height+(p[0]-h.eaves[0][0])*(h.slope??0);
+      for (const [i,a] of h.walls.entries()) {
+        const j=(i+1)%h.walls.length,b=h.walls[j],low=ground(a),lowB=ground(b);
+        const topA=roofY(h.eaves[i]),topB=roofY(h.eaves[j]);
+        quad(vertex(a,low-.11),vertex(b,lowB-.11),vertex(b,floor+.17),vertex(a,floor+.17),h.plinth);
+        quad(vertex(a,floor+.17),vertex(b,floor+.17),vertex(b,topB),vertex(a,topA),h.wall);
+        const p=h.eaves[i],q=h.eaves[j];
+        quad(vertex(p,topA-.173),vertex(q,topB-.173),vertex(q,topB+.057),vertex(p,topA+.057),h.fascia);
+        quad(vertex(p,topA-.17),vertex(a,topA-.17),vertex(b,topB-.17),vertex(q,topB-.17),h.soffit);
+      }
+      if (h.ridge) {
+        const [a,b,c,d]=h.eaves,[p,q]=h.ridge, ridge=roofY(p)+h.rise;
+        quad(vertex(a,roofY(a)),vertex(b,roofY(b)),vertex(q,ridge),vertex(p,ridge),h.roof);
+        quad(vertex(p,ridge),vertex(q,ridge),vertex(c,roofY(c)),vertex(d,roofY(d)),h.roofAlt);
+        if(h.hip) {
+          tri(vertex(b,roofY(b)),vertex(c,roofY(c)),vertex(q,ridge),h.roofAlt);
+          tri(vertex(d,roofY(d)),vertex(a,roofY(a)),vertex(p,ridge),h.roof);
+        } else {
+          tri(vertex(h.walls[1],roofY(b)),vertex(h.walls[2],roofY(c)),vertex(q,ridge),h.wall);
+          tri(vertex(h.walls[3],roofY(d)),vertex(h.walls[0],roofY(a)),vertex(p,ridge),h.wall);
+        }
+        for (const [lo,hi] of [[a,b],[d,c]]) {
+          const ribs=Math.round(Math.hypot(hi[0]-lo[0],hi[1]-lo[1])/.64);
+          const at=(u,v)=>{
+            const e=mix(lo,hi,u), r=mix(p,q,u);
+            return vertex(mix(e,r,v),roofY(e)+(ridge-roofY(e))*v+.014);
+          };
+          for(let i=1;i<ribs;i++){
+            const u=i/ribs,w=u+.061/ribs;
+            quad(at(u,.04),at(w,.04),at(w,.97),at(u,.97),h.roofRib);
+          }
+        }
+      } else {
+        fill(h.eaves,roofY,h.roof);
+      }
+      for (const cover of h.covers??[]) {
+        const eave=floor+cover.height;
+        fill(cover.ring,()=>eave,h.roofAlt);
+        for (const [i,a] of cover.ring.entries()){
+          const b=cover.ring[(i+1)%cover.ring.length];
+          quad(vertex(a,eave-.16),vertex(b,eave-.16),vertex(b,eave),vertex(a,eave),h.fascia);
+        }
+        for(const p of cover.posts??[]){
+          const low=ground(p),q=[p[0]+.10,p[1]+.06];
+          quad(vertex(p,low),vertex(q,low),vertex(q,eave),vertex(p,eave),h.fascia);
+          grid.polygon([p,[p[0]+.10,p[1]],[p[0]+.10,p[1]+.10],[p[0],p[1]+.10]]);
+        }
+      }
+      for (const detail of h.faces??[]) {
+        const a=h.walls[detail.side],b=h.walls[(detail.side+1)%h.walls.length];
+        const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[1]-a[1])/length,dz=(a[0]-b[0])/length;
+        const v=(u,y,o)=>{
+          const p=mix(a,b,u/length);
+          return vertex([p[0]+o*dx,p[1]+o*dz],floor+y);
+        };
+        const sheet=(u,w,y,h,o,c)=>quad(v(u,y,o),v(w,y,o),v(w,h,o),v(u,h,o),c);
+        for (const [left,right,low,high] of detail.windows??[]){
+          trim(sheet,left*length,right*length,low,high,0x344247,h.soffit);
+        }
+        for (const [left,right,head] of detail.garages??[]) {
+          const u=left*length,w=right*length;
+          sheet(u-.08,w+.08,.015,head+.086,.029,h.fascia);
+          sheet(u,w,.051,head,.041,h.door);
+          for(let y=.28;y<head-.1;y+=.23) sheet(u,w,y,y+.025,.049,h.doorSeam);
+          sheet(u-.065,u+.021,.039,head+.029,.095,h.soffit);
+          sheet(w-.021,w+.065,.039,head+.029,.095,h.soffit);
+          sheet(u,w,head,head+.058,.100,h.soffit);
+          quad(v(u,.059,.01),v(w,.059,.01),v(w,.046,.31),v(u,.046,.31),h.plinth);
+        }
+        if(detail.cladding) {
+          const cut = [...detail.windows??[],...(detail.garages??[]).map(([u,w,y])=>[u,w,0,y])];
+          const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
+          for(let y=.34;y<ceiling;y+=detail.cladding){
+            const spans = cut.filter(([, ,low,high])=>y>=low-.06&&y<=high+.06).sort((u,v)=>u[0]-v[0]);
+            let cursor=.01;
+            for(const [u,w] of spans){
+              if(u>cursor) sheet(cursor*length,(u-.009)*length,y,y+.015,.012,h.claddingTint);
+              cursor=Math.max(cursor,w+.009);
+            }
+            if(cursor<.99) sheet(cursor*length,.99*length,y,y+.015,.012,h.claddingTint);
+          }
+        }
+      }
+      if(h.drive) {
+        const {points,width,tones,concrete}=h.drive;
+        const ribs=points.map((p,i)=>{
+          const a=points[Math.max(i-1,0)],b=points[Math.min(i+1,points.length-1)],norm=Math.hypot(b[0]-a[0],b[1]-a[1]);
+          const x=(b[1]-a[1])*width[i]/(2*norm),z=(a[0]-b[0])*width[i]/(2*norm);
+          return [[p[0]+x,p[1]+z],[p[0]-x,p[1]-z]];
+        });
+        for (let i=1;i<ribs.length;i++){
+          const [a,b]=ribs[i-1],[c,d]=ribs[i];
+          const cells=Math.max(1,Math.ceil(Math.hypot(a[0]-c[0],a[1]-c[1])/(concrete?2.6:1.35)));
+          const at=(u,v,lift=.031)=>{
+            const p=mix(mix(a,c,u),mix(b,d,u),v);
+            return vertex(p,ground(p)+lift);
+          };
+          for(let n=0;n<cells;n++){
+            const u=n/cells,w=(n+1)/cells;
+            for(let j=0;j<4;j++){
+              const l=j/4,r=(j+1)/4,tint=tones[(i+n+j)%tones.length];
+              quad(at(u,l),at(w,l),at(w,r),at(u,r),tint);
+            }
+            if(concrete) quad(at(u,.01,.038),at(u,.99,.038),at(u+.011,.99,.038),at(u+.011,.01,.038),0xa49987);
+          }
+        }
+      }
+      grid.polygon(h.walls);
+    }
+    const bareCrown = (x,z,y,r,tints,lean=0) => {
+      const p=vertex([x+lean,z],y+r*.76),q=vertex([x,z],y-r*.58);
+      const rim=[[x-r,z],[x-r*.55,z-r*.78],[x+r*.47,z-r*.83],[x+r,z],[x+r*.58,z+r*.68],[x-r*.46,z+r*.81]];
+      rim.forEach((a,i)=>{
+        const b=rim[(i+1)%rim.length], c=vertex(a,y),d=vertex(b,y);
+        tri(c,d,p,tints[i%tints.length]); tri(d,c,q,tints[(i+1)%tints.length]);
+      });
+    };
+    for (const [x,z,height,radius] of trees) {
+      const low=ground([x,z]), high=low+height;
+      for(let turn=0;turn<2;turn++){
+        const v=(side,y,offset)=>vertex(turn?[x+offset,z+side]:[x+side,z+offset],low+y);
+        quad(v(-.12,0,0),v(.12,0,0),v(.072,height*.78,.31),v(-.052,height*.78,.31),turn?0x877d62:0x716a55);
+      }
+      for(const [dx,dz,scale] of [[-.48,.15,.79],[.53,.26,.73],[.1,-.54,.7]]){
+        bareCrown(x+dx*radius,z+dz*radius,high+dx*.45,radius*scale,
+          [0x536647,0x657951,0x748655,0x647953],dx*.5);
+      }
+      grid.polygon([[x-.14,z-.14],[x+.14,z-.14],[x+.14,z+.14],[x-.14,z+.14]]);
+    }
+    for (const [x,z,radius] of shrubs) {
+      const y=ground([x,z]);
+      for(let i=0;i<3;i++){
+        bareCrown(x+(i-1)*radius*.45,z+((i+1)%2)*radius*.4,y+radius*(.33+.09*i),
+          radius*(.47+.08*i),[0x69764c,0x8a965b,0x566947]);
+      }
+    }
+    model.addParts([{
+      positions:new Float32Array(positions),colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
+      roughness:.94,doubleSide:true
+    }]);
+  }
+
+
+
+
   function invPearsallsRoad40West(T, model, THREE) {
     const {origin:[ox,oz],ux,uz,eaves,walls}= {"origin":[-2741.674,-2046.39],"ux":0.999388147,"uz":0.034976163,"eaves":[[0.0,0.0],[13.538,0.0],[13.533,16.042],[-0.002,9.997],[8.167,9.997],[8.165,16.042]],"walls":[[13.098,0.44],[0.44,0.44],[0.438,9.557],[8.607,9.557],[8.605,15.602],[13.093,15.602]]};
     const local=([u,v])=>[u*ux-v*uz,u*uz+v*ux];
