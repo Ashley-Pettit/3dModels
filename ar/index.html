@@ -95,6 +95,11 @@ body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220
 #gate svg { width: 34px; height: 34px; color: #ffd84a; }
 #gate b { font-size: 19px; line-height: 1.25; }
 #gate span { color: var(--dim); font-size: 14px; }
+#gate .tip { margin: 6px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 216, 74, 0.1); border: 1px solid rgba(255, 216, 74, 0.28); font-size: 14px; line-height: 1.4; text-align: left; }
+#gate .tip strong { color: #ffd84a; }
+/* (the target icon pulses while it searches) */
+@media (prefers-reduced-motion: no-preference) { #gate svg { animation: gateSeek 1.6s ease-in-out infinite; } }
+@keyframes gateSeek { 50% { opacity: 0.45; transform: scale(0.9); } }
 body.gated #aim, body.gated #card { display: none !important; }
 /* iPhones only ask for motion inside a tap: one button over the camera when it couldn't ask by itself */
 #tapStart { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 120px); transform: translateX(-50%); width: min(84vw, 360px); text-align: center; }
@@ -185,7 +190,7 @@ body.gated #aim, body.gated #card { display: none !important; }
 <canvas id="ov" aria-label="The camera view with the pipes drawn on the ground"></canvas>
 <div id="aim" hidden><i class="ring"></i><span class="cap">Put this on a real lid</span></div>
 <div id="badges" role="group" aria-label="Which lid it is"></div>
-<div id="gate" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><b>Stand in the open to get better GPS reception</b><span id="gateSub"></span></div>
+<div id="gate" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><b>Searching for a better GPS signal…</b><span id="gateSub"></span><p class="tip"><strong>Tip:</strong> stand in the open, away from buildings and trees, and keep this page on screen. Your phone stops updating GPS if you switch apps, minimise the browser or lock the screen.</p></div>
 <div id="tapStart" hidden><button type="button" class="big" id="tapGo">Tap to start</button><p>So the pipes can follow your phone as you turn.</p></div>
 
 <header id="top" hidden>
