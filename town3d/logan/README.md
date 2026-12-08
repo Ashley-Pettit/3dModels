@@ -48,11 +48,14 @@ Wembley Road is in detail:
   - *Placement checked:* each kilometre's boxes against the photo's edges: 95% sit within about a metre (a pixel), so
     they stay where they are. The LiDAR in Free view had been up to 55 m out at the north and south of its square, which
     is fixed (`eo/eo.mjs` v4).
+  - *No grey base* (`v=55`; Ash: "I don't like that the houses have this random grey thing at the base to raise them"). On a
+    slope, the wall itself carries on down from the floor to the ground (the same brick, boards or render, a shade darker),
+    and the floor sits 5 cm above the highest ground under the house, not 15. Nothing is buried, as before.
   - Adds 341 KB to `buildings.bin`. To read the roofs again from a newer photo: `tools/logan/roofs/` ([notes](../../tools/logan/README.md)).
 - **Houses on slopes and trees off roads** (9 December 2026, `logan-model.js?v=52`; Ash: "a lot of houses are in the dirt
   atm. With their windows half shown. Looks silly" and "Remove trees that are on roads unless it's right in the middle of
-  a road where a tree should be"). Each house's floor is at the highest ground under it, with a grey block base down the
-  slope, the garage let into it where the ground falls to the street and steps up to the front door: about two houses in
+  a road where a tree should be"). Each house's floor is at the highest ground under it, with a base down the
+  slope (the wall itself since `v=55`), the garage let into it where the ground falls to the street and steps up to the front door: about two houses in
   three had their uphill wall buried by more than 0.3 m. Bush trees now keep off the roads and out of the houses as the
   street trees did, while a median or roundabout island wide enough keeps its trees. The council precinct and Browns
   Plains' detailed block are drawn on their own and are unchanged. Generated, not surveyed.

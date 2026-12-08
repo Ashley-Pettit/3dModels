@@ -30,8 +30,8 @@ place since. The part of it that draws the city's buildings is kept here so it c
   and roof heights. One instanced mesh for each 2 km tile draws walls and a hipped or gabled roof from 22 vertices.
   `aLay` says which wall faces the street, how many window bays the wing of an L-shaped house takes (0: a plain
   rectangle), how new the suburb is and how far the ground at the garage is below the floor. A house's floor is at the
-  highest ground under it (its corners, the middles of its sides and its centre, plus 0.15 m), and its walls go on
-  down to below the lowest as a base of grey block, so no wall is buried on a slope. Where the ground falls to the
+  highest ground under it (its corners, the middles of its sides and its centre, plus 0.05 m), and its walls go on
+  down to below the lowest as the same wall a shade darker, so no wall is buried on a slope. Where the ground falls to the
   street, the garage is let into the base at the ground and steps go up to the front door. The L-shaped houses come first in each tile, and a second mesh (`wings`) draws
   the wing for that many instances from the same buffers.
 - **Shaders:** the vertex shader places each part and picks the colours; the fragment shader draws windows, doors and
