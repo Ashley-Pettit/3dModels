@@ -277,7 +277,9 @@ export async function create(ctx, host) {
   // is fetched, and only two surveys' heights are kept.
   const SIDE = touch ? 800 : 1000, N = touch ? 600 : 1000;
   const LID = { on: false, view: "lidar", col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
-  const boxAt = (x, z) => { const [lat, lon] = toLL(x, z), half = SIDE / 2, dLat = half / 110574, dLon = half / (111320 * Math.cos(lat * Math.PI / 180));
+  // (square in Web Mercator, which the heights and photo are asked for in: there a degree of latitude is 1/cos(lat) times a degree of
+  // longitude, so the service has nothing to widen)
+  const boxAt = (x, z) => { const [lat, lon] = toLL(x, z), half = SIDE / 2, c = Math.cos(lat * Math.PI / 180), dLon = half / (111320 * c), dLat = dLon * c;
     return { lat, lon, bb: [lon - dLon, lat - dLat, lon + dLon, lat + dLat] }; };
   const note = t => { LID.note = t; const el = panel.querySelector("[data-lid-note]"); if (el) el.textContent = t; else dock(); };
   const lidarOn = (x, z) => { LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z); };
@@ -306,7 +308,9 @@ export async function create(ctx, host) {
     } catch (e) { if (run !== LID.run) return; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
   // one survey's heights over the square (NaN where it has none)
   const grid = async (yi, run) => { const y = LID.years[yi]; if (!y) return null; if (LID.grids.has(y.year)) return LID.grids.get(y.year);
-    const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "4326", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
+    // (asked for in Web Mercator: in degrees the service keeps its pixels square and widens a square of ground north and south by
+    // about 12%, which put the points up to 55 m out at the edges; in Mercator a square of ground comes back square)
+    const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
       interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
     const buf = await fetch(u, { signal: AbortSignal.timeout?.(60000) }).then(r => { if (!r.ok) throw new Error("LiDAR " + r.status); return r.arrayBuffer(); });
     if (run !== LID.run) return null;
@@ -316,7 +320,7 @@ export async function create(ctx, host) {
     LID.grids.set(y.year, h); return h; };
   // the latest aerial photo over the square, as pixels
   const photo = async run => { if (LID.photo) return LID.photo; const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
-    u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "4326", size: `${px},${px}`, format: "jpg", f: "image" });
+    u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${px},${px}`, format: "jpg", f: "image" });  // (Mercator, as the heights)
     const im = await load(u.href); if (run !== LID.run) return null; const cv = document.createElement("canvas"); cv.width = cv.height = px;
     const c2 = cv.getContext("2d", { willReadFrequently: true }); c2.drawImage(im, 0, 0, px, px); LID.photo = { px, d: c2.getImageData(0, 0, px, px).data }; im.src = ""; return LID.photo; };
   const lidarYear = async () => { const run = LID.run; note(`Reading ${LID.years[LID.yi].year}…`);
