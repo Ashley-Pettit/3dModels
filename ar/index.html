@@ -83,13 +83,14 @@ body.calibrating #aim { width: 64px; height: 64px; margin: -32px 0 0 -32px; tran
 body.calibrating #aim::before { left: 30px; top: 14px; width: 4px; height: 36px; background: #ffd84a; border-radius: 2px; }
 body.calibrating #aim::after { top: 30px; left: 14px; height: 4px; width: 36px; background: #ffd84a; border-radius: 2px; }
 body.calibrating #aim .ring { display: block; position: absolute; inset: 0; border: 3px solid #ffd84a; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.5); }
-body.calibrating #aim .cap { display: block; position: absolute; top: 70px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.7); font-weight: 600; font-size: 13px; }
+body.calibrating #aim .cap { display: block; position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.7); font-weight: 600; font-size: 13px; }
+body.calibrating #aim .cap.on { background: #ffd84a; color: #111; }  /* (above the ring, so the sheet never covers it; yellow when it names the one under the +) */
 body.calibrating.asking #aim { display: none; }
 body.calibrating #aim.ok::before, body.calibrating #aim.ok::after { background: #3ddc84; }
 body.calibrating #aim.ok .ring { border-color: #3ddc84; background: rgba(61, 220, 132, 0.25); }
 #badges button { position: fixed; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #111; background: #ffd84a; color: #111; font: 800 20px/1 system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); will-change: transform; }
 
-/* GPS not good enough (more than 5 m out): no pipes, just this in the middle of the camera */
+/* GPS not good enough (more than 8 m out): no pipes, just this in the middle of the camera */
 #gate { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(84vw, 360px); padding: 18px 18px 16px; border-radius: 18px; background: rgba(10, 9, 16, 0.86); border: 1px solid var(--line); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 #gate[hidden] { display: none; }
 #gate svg { width: 34px; height: 34px; color: #ffd84a; }
@@ -188,7 +189,7 @@ body.gated #aim, body.gated #card { display: none !important; }
 <body>
 <video id="cam" playsinline muted autoplay hidden></video>
 <canvas id="ov" aria-label="The camera view with the pipes drawn on the ground"></canvas>
-<div id="aim" hidden><i class="ring"></i><span class="cap">Put this on a real lid</span></div>
+<div id="aim" hidden><i class="ring"></i><span class="cap">Put this on a lid, grate or hydrant</span></div>
 <div id="badges" role="group" aria-label="Which lid it is"></div>
 <div id="gate" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><b>Searching for a better GPS signal…</b><span id="gateSub"></span><p class="tip"><strong>Tip:</strong> stand in the open, away from buildings and trees, and keep this page on screen. Your phone stops updating GPS if you switch apps, minimise the browser or lock the screen.</p></div>
 <div id="tapStart" hidden><button type="button" class="big" id="tapGo">Tap to start</button><p>So the pipes can follow your phone as you turn.</p></div>
@@ -231,14 +232,14 @@ body.gated #aim, body.gated #card { display: none !important; }
 
 <section class="sheet" id="cal" aria-labelledby="calH" hidden>
   <div class="in">
-    <div class="row calTop"><span class="kick">Calibrate</span><span id="calDots" role="img"></span><button type="button" class="chip" data-cal="done" id="calClose" style="margin-left:auto">Close</button></div>
-    <h2 id="calH" aria-live="polite">Point the + at a lid</h2>
+    <div class="row calTop"><span class="kick">Calibrate</span><span id="calDots" role="img"></span><button type="button" class="chip" data-cal="reset" id="calRedo" style="margin-left:auto">Start again</button><button type="button" class="chip" data-cal="done" id="calClose">Close</button></div>
+    <h2 id="calH" aria-live="polite">Point the + at a lid, grate or hydrant</h2>
     <p id="calSub" class="small" aria-live="polite"></p>
     <div id="calRecs" role="group" aria-label="Lids on record near you" hidden></div>
     <div id="calPick" role="group" aria-label="Which lid it is" hidden></div>
     <button type="button" class="big" data-cal="done" id="calFinish" hidden>Done</button>
-    <button type="button" class="big" data-cal="mark" id="markBtn">Mark this lid</button>
-    <div class="row calFoot"><button type="button" class="link" data-cal="more" aria-expanded="false" aria-controls="calMoreBox">Other ways</button><button type="button" class="link" data-cal="reset" style="margin-left:auto">Start again</button></div>
+    <button type="button" class="big" data-cal="mark" id="markBtn">Mark this one</button>
+    <div class="row calFoot"><button type="button" class="link" data-cal="more" aria-expanded="false" aria-controls="calMoreBox">Other ways</button></div>
     <div id="calMoreBox" hidden>
       <p class="small">Standing on a lid? Tap it:</p>
       <div id="calNear" role="group" aria-label="Lids near you"></div>
@@ -431,7 +432,7 @@ body.gated #aim, body.gated #card { display: none !important; }
   // the tiles round a spot, for the layers that are on (called each frame: it only asks for what it hasn't got)
   function loganNeed(x, z) {
     if (!LOGAN || !index || !LG.has.w || !terrainDone) return; const T = index.tile, R = R_LINES + 30;
-    for (const t of ["w", "s", "d"]) { if (!on.has(THEME_OF[t])) continue;
+    for (const t of ["w", "s", "d"]) { if (!on.has(THEME_OF[t]) && $("cal").hidden) continue;
       for (let tx = Math.floor((x - R) / T); tx <= Math.floor((x + R) / T); tx++) for (let tz = Math.floor((z - R) / T); tz <= Math.floor((z + R) / T); tz++) {
         const at = tx + "_" + tz, key = t + "/" + at; if (!LG.has[t].has(at) || LG.tiles.has(key)) continue; LG.tiles.set(key, "loading");
         fetch(DATA + `services/${key}.json?v=${index.built}`).then(r => { if (!r.ok) throw new Error(key + " " + r.status); return r.json(); })
@@ -636,7 +637,14 @@ body.gated #aim, body.gated #card { display: none !important; }
     for (const m of marks) ring(m.x, m.z, 0.5, "#ffffff", 3);
     if (pending) { ring(pending.x, pending.z, 0.5, "#ffffff", 3); for (const q of pending.cands) ring(q.it.x, q.it.z, 0.75, "#ffd84a", 3); placeBadges(); }
     if (flash) { const t = (performance.now() - flash.at) / 1000; if (t > 4) flash = null; else for (const it of flash.items) ring(it.x, it.z, 0.6 + 0.25 * Math.sin(t * 6), "#ffd84a", 4); }
-    if (isOpen() && !pending && recs.length) { const t = performance.now() / 1000; recs.forEach((q, k) => ring(q.it.x, q.it.z, 0.8 + 0.12 * Math.sin(t * 4 + k * 2), REC, k === recPick ? 4 : 2.5)); drawRecs(); }
+    if (isOpen() && !pending) {
+      // every lid, grate, hydrant and valve on record within 30 m, from the start and whether its layer is on or not; the suggested ones
+      // pulse and have numbers, and the one under the + goes yellow
+      for (const q of lidsNear(gx, gz, 30)) { if (q.it === aimed || recs.some(r => r.it === q.it) || isMarked(q.it)) continue;
+        if (!on.has(q.it.L)) ring(q.it.x, q.it.z, Math.max(0.25, q.it.r), q.it.colour, 3); ring(q.it.x, q.it.z, 0.7, "rgba(255,255,255,0.9)", 2); }
+      const t = performance.now() / 1000; recs.forEach((q, k) => { if (q.it !== aimed) ring(q.it.x, q.it.z, 0.8 + 0.12 * Math.sin(t * 4 + k * 2), REC, k === recPick ? 4 : 2.5); });
+      if (aimed) ring(aimed.x, aimed.z, 0.55, "#ffd84a", 4);
+      if (recs.length) drawRecs(); }
     drawLabels();
   }
 
@@ -707,7 +715,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (mode === "preview") { txt = "Preview"; col = "var(--dim)"; }
     else if (!gps.est) { txt = "Finding you…"; col = "var(--warn)"; }
     else if (hold.lined) { txt = hold.on ? "Calibrated" : `Calibrated · GPS ±${Math.round(gps.acc)} m`; col = "var(--ok)"; }
-    else { txt = `GPS ±${Math.round(gps.acc)} m`; col = gps.acc <= 5 ? "var(--ok)" : gps.acc <= 10 ? "var(--warn)" : "var(--bad)";
+    else { txt = `GPS ±${Math.round(gps.acc)} m`; col = gps.acc <= GPS_OK ? "var(--ok)" : gps.acc <= GPS_MAX ? "var(--warn)" : "var(--bad)";
       if (ori.acc > 25) txt += " · compass ±" + Math.round(ori.acc) + "°"; else if (!ori.abs && ori.n) txt += " · no compass"; }
     const key = txt + col; if (key !== statusLast) { statusLast = key; $("status").lastElementChild.textContent = txt; $("status").firstElementChild.style.background = col; }
     if (mode !== "ar") return;
@@ -739,12 +747,12 @@ body.gated #aim, body.gated #card { display: none !important; }
 
   // ---- starting ----
   function showApp() { $("intro").hidden = true; for (const id of ["top", "foot", "aim"]) $(id).hidden = false; renderLayers(); }
-  // The pipes only show when the GPS is within 5 m (Ash, 3 December 2026: "If the gps is more than 5m off don't show the ar and just
-  // show stand in the open to get better gps reception"), or once calibrated on lids (then the lids place you, not the GPS). They go
-  // as soon as it's worse, and come back once it has been within 5 m for a second, so they don't flicker at the edge.
-  // Once showing, they stay through a few seconds of worse fixes (up to 10 m), as an iPhone's accuracy swings between 3 and 8 m even
+  // The pipes only show when the GPS is within 8 m (Ash, 3 December 2026: "If the gps is more than 5m off don't show the ar and just
+  // show stand in the open to get better gps reception"; 9 December 2026: "Make gps msg at 8m not 5"), or once calibrated on lids
+  // (then the lids place you, not the GPS). They come back once it has been within 8 m for a second, so they don't flicker at the edge.
+  // Once showing, they stay through a few seconds of worse fixes (up to 12 m), as an iPhone's accuracy swings between 3 and 8 m even
   // in the open (Ash, 9 December 2026: "The is swinging in and out even when I'm in the open").
-  const GPS_OK = 5, GPS_MAX = 10, GPS_GRACE = 6000; let goodSince = 0, badSince = 0, gated = false;
+  const GPS_OK = 8, GPS_MAX = 12, GPS_GRACE = 6000; let goodSince = 0, badSince = 0, gated = false;
   const gpsGood = now => { if (hold.lined && hold.on) { goodSince = now; badSince = 0; return true; } if (!gps.est) { goodSince = badSince = 0; return false; }
     if (gps.acc <= GPS_OK) { badSince = 0; if (!goodSince) goodSince = now; return !gated || now - goodSince > 1000; }
     goodSince = 0; if (gated || gps.acc > GPS_MAX) return false; if (!badSince) badSince = now; return now - badSince < GPS_GRACE; };
@@ -818,14 +826,14 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (pending?.wide) { h = "Is it one of these?"; p = `None on record within ${pending.wide} m of the +, but your GPS may be further out than it says. Tap your lid's number, or None of these.`; }
     else if (pending) { h = "Which lid is it?"; p = "A few are drawn near there. Tap its number on the camera, or here."; }
     else if (calNote) ({ h, p, warn = false } = calNote);
-    else if (hold.lined) { h = "Calibrated ✓"; p = "The lines stay put while you stand still. To redo it, point the + at a lid and tap Mark."; }
-    else { h = recs.length ? "Point the + at a ringed lid" : "Point the + at a lid"; p = recHelp(); }
+    else if (hold.lined) { h = "Calibrated ✓"; p = "The lines stay put while you stand still. To redo it, tap Start again."; }
+    else { h = "Point the + at a lid, grate or hydrant"; p = recHelp(); }
     $("calH").textContent = h; const sub = $("calSub"); sub.textContent = p; sub.classList.toggle("bad", warn);
     const n = hold.lined && !marks.length && !pending ? calDone || 1 : marks.length;
     $("calDots").innerHTML = [0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}${i === 2 ? " opt" : ""}"></i>`).join("");
     $("calDots").setAttribute("aria-label", `${Math.min(n, 3)} lid${n === 1 ? "" : "s"} marked`);
     const lined = hold.lined && !pending;
-    $("markBtn").hidden = !!pending; $("markBtn").classList.toggle("alt", lined); $("markBtn").textContent = lined && marks.length === 1 ? "Mark a 2nd lid" : lined && marks.length === 2 ? "Mark a 3rd lid" : "Mark this lid";
+    $("markBtn").hidden = !!pending; $("markBtn").classList.toggle("alt", lined); markText();
     $("calFinish").hidden = !lined; $("calClose").hidden = lined;
     const m = Math.hypot(cal.x, cal.z), t = wrap(cal.yaw);
     $("calNudge").textContent = m < 0.05 && Math.abs(t) < 0.05 ? "" : `Moved ${m.toFixed(1)} m ${m >= 0.05 ? compass(-cal.x, -cal.z) : ""}, turned ${Math.abs(t).toFixed(1)}° ${t > 0.05 ? "left" : t < -0.05 ? "right" : ""}.`.replace(/\s+/g, " ");
@@ -836,6 +844,15 @@ body.gated #aim, body.gated #card { display: none !important; }
     else { cal.x = x - pv.x; cal.z = z - pv.z; } saveCal(); };
   // the lids, grates, hydrants and valves on record (whatever's showing or not: you may see a lid of a layer that's off)
   const lidsNear = (x, z, R) => { const out = []; for (const it of points) { if (it.rank < 2 || it.r > 1) continue; const d = Math.hypot(it.x - x, it.z - z); if (d <= R) out.push({ it, d }); } return out; };
+  // the one under the + while calibrating (any layer, even one that's turned off), within the GPS's few metres: its ring goes yellow and
+  // the + and the Mark button name it (Ash, 9 December 2026, pointing at a fire hydrant: "Try to show the other things for calibration
+  // from the get go")
+  let aimed = null;
+  const aimedAt = () => { const hit = aimAt(aimY()); if (!hit) return null; const R = Math.max(2.5, Math.min(8, (gps.acc || 5) * 0.8));
+    return lidsNear(hit.x, hit.z, R).filter(q => q.it !== standingOn && !isMarked(q.it)).sort((a, b) => a.d - b.d)[0]?.it || null; };
+  function markText() { const lined = hold.lined && !pending;
+    const t = aimed ? `Mark the ${aimed.name.toLowerCase()}` : lined && marks.length === 1 ? "Mark a 2nd one" : lined && marks.length === 2 ? "Mark a 3rd one" : "Mark this one", b = $("markBtn"); if (b.textContent !== t) b.textContent = t;
+    const c = $("aim").querySelector(".cap"), ct = aimed ? `${aimed.name}: tap Mark` : "Put this on a lid, grate or hydrant"; if (c.textContent !== ct) { c.textContent = ct; c.classList.toggle("on", !!aimed); } }
   function calNear() {
     const [hx, hz] = here(), out = lidsNear(hx, hz, 30).sort((a, b) => a.d - b.d);
     $("calNear").innerHTML = out.length ? out.slice(0, 6).map(({ it, d }, k) => `<button type="button" data-near="${k}" aria-label="I'm standing on the ${esc(it.name.toLowerCase())} ${esc(dist(d))} ${d > 1 ? esc(compass(it.x - hx, it.z - hz)) : ""}"><span><i style="background:${it.colour}"></i>${esc(it.name)}</span><b>${esc(dist(d))} ${d > 1 ? esc(compass(it.x - hx, it.z - hz)) : ""}</b></button>`).join("")
@@ -880,7 +897,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     return recs.map(r => r.it).join() !== was || !out.length;
   }
   const recHelp = () => { const q = recs[recPick];
-    if (q) return `Lids on record are ringed on the camera. ${recPick + 1} is ${aName(q.it)}: ${looks(q.it).say}. Look within a few metres of its ring.`;
+    if (q) return `All on record are ringed; the numbered ones are easiest to spot. ${recPick + 1} is ${aName(q.it)}: ${looks(q.it).say}. Look within a few metres of its ring.`;
     if (recFar) return `None within 40 m. The nearest on record is ${aName(recFar.it)}, ${dist(howFar(recFar.it))} ${compass(recFar.it.x - here()[0], recFar.it.z - here()[1])}.`;
     return "No lids on record within 150 m of you. Try a street with kerb grates or manholes."; };
   // the row of suggested lids on the sheet: all of it (full), or just how far and which way, as you turn and walk
@@ -890,7 +907,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     recs.forEach((q, k) => { const b = box.children[k]; if (!b) return; const t = `${dist(howFar(q.it))} ${way(q.it)}`, sm = b.querySelector("small"); if (sm.textContent !== t) sm.textContent = t;
       b.setAttribute("aria-label", `${k + 1}: ${q.it.name}, ${t}`); b.setAttribute("aria-pressed", String(k === recPick)); });
   }
-  const recTick = now => { if (now - recTickAt < 400) return; recTickAt = now; if (recommend()) calText(); else recRow(false); };
+  const recTick = now => { if (now - recTickAt < 250) return; recTickAt = now; aimed = pending ? null : aimedAt(); if (recommend()) calText(); else { recRow(false); markText(); } };
   $("calRecs").onclick = e => { const b = e.target.closest("[data-rec]"); if (!b) return; const q = recs[+b.dataset.rec]; if (!q) return; recPick = +b.dataset.rec;
     calNote = { h: `${recPick + 1}: ${q.it.name}`, p: `${cap(looks(q.it).say)}. ${cap(dist(howFar(q.it)))} ${way(q.it)}. Look within a few metres of its ring, put the + on it and tap Mark.` }; calText(); };
   // on the camera: a tag over each suggested lid, or an arrow at the edge of the view pointing the way to it. Tags keep clear of each
@@ -986,6 +1003,9 @@ body.gated #aim, body.gated #card { display: none !important; }
     // only one lid on record near there: that's it. Otherwise the drawn ones get numbers and you tap the right one: a guess from where it
     // was seen picked the wrong one too often
     if (c.length === 1) { pair(hit, c[0].it); return; }
+    // the + named one (a fire hydrant, say) and nothing else like it is near there: you can see which it is, so that's it
+    const sure = aimedAt(); if (sure && c.some(q => q.it === sure) && !c.some(q => q.it !== sure && q.it.name === sure.name)) { pair(hit, sure); return; }
+    if (sure) c.sort((a, b) => (b.it === sure) - (a.it === sure));
     pending = { x: hit.x, z: hit.z, cands: c.slice(0, 4) }; calNote = null; pickList(); calText(); }
   function pair(o, it) {
     pending = null; pickList(); const C = [cam.x, cam.z]; aimOk();
@@ -1042,8 +1062,10 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (k === "done") { closeCal(); return; }
     if (k === "mark") { mark(); return; }
     if (k === "more") { const box = $("calMoreBox"), open = box.hidden; box.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) calNear(); placeAim(); return; }
-    if (k === "reset") { cal = { x: 0, z: 0, yaw: 0, eye: EYE }; hold.on = false; hold.lined = false; before = null; pending = null; ori.locked = false; marks = []; standingOn = null; disp = null; calNote = null; calDone = 0; saveCal(); try { localStorage.removeItem(CAL_KEY); } catch {} pickList(); calText(); calNear(); return; } nudge(k); };
-  const openCal = () => { calNote = null; pending = null; standingOn = null; { const [hx, hz] = here(); if (!marks.some(m => Math.hypot(m.x - hx, m.z - hz) < 100)) marks = []; } recs = []; recAt = null; recPick = 0; pickList(); calNear(); $("calMoreBox").hidden = true; $("cal").hidden = false; $("foot").hidden = true; document.body.classList.add("calibrating"); calText(); };
+    if (k === "reset") { cal = { x: 0, z: 0, yaw: 0, eye: EYE }; hold.on = false; hold.lined = false; before = null; pending = null; ori.locked = false; marks = []; standingOn = null; disp = null; flash = null; calDone = 0; recs = []; recAt = null; recPick = 0;
+      calNote = { h: "Started again", p: "The marked ones are wiped and the lines follow the GPS again. Point the + at a lid, grate or hydrant and tap Mark." };
+      try { localStorage.removeItem(CAL_KEY); } catch {} pickList(); calText(); calNear(); return; } nudge(k); };
+  const openCal = () => { calNote = null; pending = null; standingOn = null; aimed = null; { const [hx, hz] = here(); if (!marks.some(m => Math.hypot(m.x - hx, m.z - hz) < 100)) marks = []; } recs = []; recAt = null; recPick = 0; pickList(); calNear(); $("calMoreBox").hidden = true; $("cal").hidden = false; $("foot").hidden = true; document.body.classList.add("calibrating"); calText(); };
   $("calBtn").onclick = openCal;
   // dragging: in the preview it looks round; in Line it up it turns (sideways) and moves (up and down) the lines
   let drag = null;
