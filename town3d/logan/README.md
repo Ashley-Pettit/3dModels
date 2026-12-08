@@ -34,6 +34,13 @@ Wembley Road is in detail:
 - **Houses across the whole city:** each keeps its surveyed size and heights; close up it also has overhanging
   eaves, a hipped or gabled roof in tiles or ribbed sheet metal, window frames, a front door, a garage door and,
   on about four in ten, solar panels. Those additions are generated, not surveyed.
+- **Houses on slopes and trees off roads** (9 December 2026, `logan-model.js?v=52`; Ash: "a lot of houses are in the dirt
+  atm. With their windows half shown. Looks silly" and "Remove trees that are on roads unless it's right in the middle of
+  a road where a tree should be"). Each house's floor is at the highest ground under it, with a grey block base down the
+  slope, the garage let into it where the ground falls to the street and steps up to the front door: about two houses in
+  three had their uphill wall buried by more than 0.3 m. Bush trees now keep off the roads and out of the houses as the
+  street trees did, while a median or roundabout island wide enough keeps its trees. The council precinct and Browns
+  Plains' detailed block are drawn on their own and are unchanged. Generated, not surveyed.
 - **Buildings from the air** (2 December 2026, `logan-model.js?v=48`; Ash: "Keep the app small but make the buildings
   at least from high level look realistic"). No new data and nothing more to download but about 6 KB of script:
   - *L-shaped houses.* A building's box is the smallest rectangle round its surveyed outline, which most houses do not
