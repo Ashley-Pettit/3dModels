@@ -29,6 +29,7 @@ from shapely.geometry import Polygon
 args = sys.argv[1:]
 TOWN, PARCELS, SURF, WORK = args[:4]
 WRITE = '--write' in args
+PATCH = args[args.index('--patch-from') + 1] if '--patch-from' in args else None
 ONLY = [tuple(map(int, a.split(','))) for a in args[args.index('--only') + 1:] if ',' in a] if '--only' in args else None
 os.makedirs(WORK, exist_ok=True); os.makedirs(SURF, exist_ok=True)
 
@@ -219,10 +220,24 @@ def design(R, C):
     # paddocks and the town centre (Ash, 9 December 2026: "it's missing a lot of grass ... Could this perhaps just replace the
     # big photo in parts?"): reserves, empty lots, the foreshore's grass and unmade road reserves
     Gr = np.ones((N, N), bool)
-    # rounded corners where streets meet, on street land only
+    # rounded corners where streets meet, on street land only, and only at the corners: closing every gap under 10 m paved the
+    # grass between a street and the service roads beside it (Williams Street) and left wedges of asphalt at junctions (Ash, 9
+    # December 2026: "Lots of issues with roads and paths")
+    cn = Image.new('1', (N, N)); dcn = ImageDraw.Draw(cn)
+    ends_ = defaultdict(list)
+    for r in car_roads:
+        for e in (r['p'][0], r['p'][-1]):
+            ends_[tuple(np.round(e, 0))].append(r['w'])
+    for (x, z), ws in ends_.items():
+        if len(ws) >= 2:
+            a, b_ = px(x, z); rr_ = (max(ws) / 2 + 4.0) / MPP
+            dcn.ellipse([a - rr_, b_ - rr_, a + rr_, b_ + rr_], fill=1)
+    corner = np.array(cn)
     d1 = ndi.distance_transform_edt(~Craw) * MPP
-    closed = ndi.distance_transform_edt(d1 <= 5.0) * MPP > 5.0
-    Cf = Craw | (closed & street & ~roof)
+    closed = ndi.distance_transform_edt(d1 <= 3.0) * MPP > 3.0
+    Cf = Craw | (closed & street & ~roof & corner)
+    # (what the old closing paved and this doesn't: --patch-from mends only that in blocks already made)
+    unpaved = (ndi.distance_transform_edt(d1 <= 5.0) * MPP > 5.0) & street & ~roof & ~Cf
     del d1, closed
     dk = ndi.distance_transform_edt(~Cf) * MPP
     K[Cf] = ASPH
@@ -522,10 +537,15 @@ def design(R, C):
     for P in CENTRE:
         dd_.polygon(pts(list(P.exterior.coords)), fill=1)
     D[np.array(im)] = False
+    # the picture's grass and paving are drawn as lawn, asphalt and concrete round the shops too (Ash, 9 December 2026, of Alma
+    # Street: "Fix inconsistent grass"), but not on the block the app stands in itself
+    im = Image.new('1', (N, N)); dd_ = ImageDraw.Draw(im)
+    for P in CENTRE[:len(TOWN_BLOCK)]:
+        dd_.polygon(pts(list(P.exterior.coords)), fill=1)
     Gr[np.array(im)] = False
     # outside every property and road reserve's reach (the sea, the inlet): the picture
     D[street & (dk > 12)] = False
-    return K, roof, st, frames, D, Gr
+    return K, roof, st, frames, D, Gr, unpaved
 
 
 def only_touching(m, base):
@@ -558,7 +578,24 @@ index = json.load(open(index_path)) if os.path.exists(index_path) else {}
 tiles = set(index.get('tiles', []))
 sizes = 0
 for R, C in (ONLY or SQUARES):
-    K, roof, st, frames, D, Gr = design(R, C)
+    K, roof, st, frames, D, Gr, unpaved = design(R, C)
+    if PATCH:
+        # keep the blocks already made (their kinds and both bits) and mend only the asphalt the old corners closed over
+        K0, D0, G0, have = K.copy(), D.copy(), Gr.copy(), np.zeros((N, N), bool)
+        for r in range(-1, 5):
+            for c in range(-1, 5):
+                fn = os.path.join(PATCH, f'{R + r}_{C + c}.webp')
+                y0, x0 = MARGIN + r * RES, MARGIN + c * RES
+                ys, xs = slice(max(0, y0), min(N, y0 + RES)), slice(max(0, x0), min(N, x0 + RES))
+                if not os.path.exists(fn) or ys.start >= ys.stop or xs.start >= xs.stop:
+                    continue
+                b = np.array(Image.open(fn).convert('RGB'))[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
+                k = np.argmax(b, 2) + 1; k[b.max(2) < 128] = OTHER
+                K0[ys, xs] = k; D0[ys, xs] = (b[..., 0] & 1) > 0; G0[ys, xs] = (b[..., 1] & 1) > 0; have[ys, xs] = True
+        fix = unpaved & have
+        K0[fix] = LAWN   # (grass: the strip between a street and a service road beside it has no footpath down it)
+        st['unpaved m2'] = int(fix.sum() * A)
+        K = np.where(have, K0, K); D = np.where(have, D0, D)   # (the grass bit as designed now)
     print(json.dumps({'square': [R, C], **st}), flush=True)
     json.dump(frames, open(f'{WORK}/frames_{R}_{C}.json', 'w'))
     # a picture to check by eye, 0.8 m a pixel: lawn green, asphalt dark, concrete pale, other brown, roofs red, picture grey
