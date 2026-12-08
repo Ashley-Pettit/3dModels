@@ -100,3 +100,24 @@ fence is cut to suit.
 `python3 narrow_streets.py <repo> <parcels.geojson> --write`: local streets that crowd a narrow road reserve (about 10 m, property line
 to property line) drawn at the reserve less 4 m and moved to its middle where they are off it; the ground plan, footpath offsets and
 parked cars to suit. The rules are at the top of the file. Then `off_roads.py` for any tree or fence the moved streets reach.
+
+## Inverloch round the town centre (9 December 2026)
+
+Ash: "Up close I prefer the look of the terrain in moorooka", then "Do 2 not in the town centre but the areas just around
+it". `inverloch/inv_ground.py` is `suburb_ground.py` made for Inverloch, still from the plan alone (no imagery):
+
+1. The property boundaries are Vicmap Parcel (State of Victoria, CC BY 4.0), from the open WFS:
+   `https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=open-data-platform:v_parcel_mp&outputFormat=application/json&bbox=145.7110,-38.6430,145.7420,-38.6240,EPSG:4326&maxFeatures=20000`
+   (GDA2020 sits within a few decimetres of the model's frame; checked against the streets and houses).
+2. `python3 inv_ground.py <town3d/town.json> <parcels.geojson> town3d/inverloch-surface <work> --write` (about 6 minutes)
+   designs 64 blocks of 204.8 m at 0.2 m, rows -6 to 1 and columns -6 to 3 of a grid from the model's origin, and writes
+   `town3d/inverloch-surface/<row>_<col>.webp` and `index.json` (about 5.5 MB in all). Bump the `?v=` on the list in
+   `app.html` when the blocks change.
+3. What is drawn: each house lot as on Moorooka (lawn, driveway and crossover, front path, garden bed, patio), units' shared
+   drives, sealed yards round shops and halls, verges as lawn with a footpath (both sides of highways and connectors, the
+   wider-verge side of a local street with 2.8 m or more), and the carriageway a little inside the model's own road.
+   What keeps the ground picture (the lowest bit of red is 0): crown land and holdings over 6,000 m2 (the foreshore,
+   reserves, paddocks), lots with nothing built on them (as often dune or bush as lawn), unmade road reserves, the sea, and
+   the town centre (the app's own centre and every shop, office or hall within 320 m of it, taken together).
+4. The model (ai-forge `inverloch3d/surfaceStreaming.ts`, model v65 on) holds up to nine blocks near the camera and draws
+   them with Moorooka's surfaces out to about 160 m; not on the low tier or a device reporting 4 GB or less.
