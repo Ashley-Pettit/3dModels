@@ -4522,7 +4522,7 @@ void invKinds(sampler2D tex, vec2 at, float perMetre, vec2 rx, vec2 rz, inout ve
             float hi = max(q.r, max(q.g, q.b)), lo = min(q.r, min(q.g, q.b)), lum = dot(q, vec3(0.333));
             float grey = 1.0 - smoothstep(0.035, 0.06, (hi - lo) / max(lum, 0.05) * 0.25);   // colourless: paving
             float warm = smoothstep(0.02, 0.05, q.r - q.g) * smoothstep(0.03, 0.07, q.r - q.b);  // reddish or yellowish: sand, dirt
-            float pale = smoothstep(0.30, 0.40, lum);
+            float pale = smoothstep(0.50, 0.60, lum);  // (bright: sand. Dry grass is darker, and stays lawn)
             float bare = warm * pale * (1.0 - grey);                                             // sand and bare earth keep the picture
             float paved = grey * (1.0 - warm);
             float dark = 1.0 - smoothstep(0.17, 0.23, lum);                                      // dark paving is asphalt, pale is concrete

@@ -382,8 +382,8 @@ def design(R, C):
         k = K[box]
         if cls_ == 'open':
             D[box][mine] = False      # nothing built: the ground picture, which knows the dune or bush that is there
-            if li in farm:
-                Gr[box][mine] = False   # ... and on a paddock, the picture alone (Ash: "no need to do the farmland")
+            # (paddocks too now: left to the picture, a paddock beside a lawn was a different green with a hard line between them.
+            # Ash, 9 December 2026: "Y grass change colour")
             st['open'] += 1
             continue
         bl = bid[box]
