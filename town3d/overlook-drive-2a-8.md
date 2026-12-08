@@ -19,7 +19,7 @@ Each roofprint was matched by its centre to the property polygon and clipped to
 that polygon before modelling; at the precision of the supplied property data
 the No. 4 intersection retains its original area. The roof-to-property
 registration and the roughly 0.23 m wall inset are estimates, not surveyed
-wall positions. The mean-height estimates inform the provisional flat roof
+wall positions. The mean-height estimates inform provisional eave and ridge
 heights, not measured eaves or storeys.
 
 The [Esri World Imagery MapServer](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer)
@@ -31,7 +31,7 @@ been independently verified. No Google imagery or traced Street View features
 are included in the scene.
 
 The four enclosed forms use original vertex-coloured geometry and the existing
-ground. The flat roof profiles, wall colours, windows, cladding and heights
+ground. The hipped roof profiles and ridge positions, wall colours, windows, cladding and heights
 remain illustrative estimates. Driveway mouths, hidden walls, exact roof
 profiles and materials, vegetation and the current condition remain unverified.
 No drives or landscaping were invented. Packed house rows 531, 533, 534 and
