@@ -10860,8 +10860,8 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=10", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodInMenu: true,
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=52", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=9", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=53", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=10", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -46805,7 +46805,7 @@ const handle = async (m, post) => {
         if (box) box.style.visibility = ""; };
       addEventListener("message", msg); f.focus?.(); };
     const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box }))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false) }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -46823,7 +46823,7 @@ const handle = async (m, post) => {
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
-      esc: () => { if (list.hidden) return false; open(false); btn.focus({ preventScroll: true }); return true; },
+      esc: () => { if (lib?.esc?.()) return true; if (list.hidden) return false; open(false); (via === eoBtn && eoBtn ? eoBtn : btn).focus({ preventScroll: true }); return true; },  // (an evidence card closes first)
       dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (eoBtn) { eoBtn.onclick = null; eoBtn.hidden = true; eoBtn.setAttribute("aria-pressed", "false"); eoBtn.setAttribute("aria-expanded", "false"); }
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }

@@ -1,23 +1,30 @@
-// Explore Logan's earth observation layers and spot evidence, inside the Services list (town3d/logan/eo/README.md).
+// Explore Logan's earth observation layers, spot evidence and LiDAR, behind Logan's Satellite button (town3d/logan/eo/README.md).
 // Ash, 7 December 2026, for: "LiDAR, road imagery and satellite information can be accessed through an integrated spatial view,
 // allowing staff to efficiently retrieve evidence and monitor defects, displacement, heat and moisture risks".
 //
 // - Four layers laid over the ground (the model's own ground shader draws them, so they sit on the terrain at any distance):
 //   Satellite (Sentinel-2), Heat (Landsat surface temperature), Moisture (Sentinel-2 NDMI) and Ground change (between
-//   Queensland's LiDAR surveys), each with a date slider in the list.
-// - Evidence for a spot: tap the ground (Tap to inspect) or ask for where you stand or the + in the middle of the screen. It reads
+//   Queensland's LiDAR surveys).
+// - Inspect: tap the ground for a spot's evidence (or Here, for where you stand or the + in the middle of the screen). It reads
 //   every layer and date there, the floods, the LiDAR ground heights from every survey (live, from Queensland's elevation
-//   service), the Queensland Government's aerial photos of the spot (live), and links to street-level photos.
-// - The LiDAR viewer for Logan Central and Woodridge (town3d/logan/lidar/), opened in its own tab.
+//   service) and the Queensland Government's aerial photos of the spot (live).
+// - LiDAR, in Free view: Queensland's 1 m LiDAR ground round where you look, live, drawn as points in place of the model, with
+//   Free view's own controls (Ash, 9 December 2026: "The LiDAR viewer should use the same controls as free view and stay in the
+//   main app, but change the model to instead be LiDAR", "In free view toggle model or lidar").
+// - What's on shows on the screen, in the card under the top buttons, with its own date slider and an X to turn it off (Ash,
+//   9 December 2026: "The ground change slider should be in the main part of the app when ground change is selected. Same with
+//   temp, moist etc", "If something. Like moisture is on I want an x to close"). The list only turns things on.
 //
-// No touch or pointer listener can cancel anything: the only ones are passive, on the page, and only while Tap to inspect is on.
-// Nothing is fetched until a layer is turned on or a spot is asked about, and only one picture is held at a time.
+// No touch or pointer listener can cancel anything: the only ones are passive, on the page, and only while Inspect is on.
+// Nothing is fetched until a layer is turned on, a spot is asked about or LiDAR is turned on.
 const QLD = "https://spatial-img.information.qld.gov.au/arcgis/rest/services/";
 const DEM = QLD + "Elevation/DEM_TimeSeries_AllUsers/ImageServer";
 const AERIAL = QLD + "TimeSeries/AerialOrtho_AllUsers/ImageServer";
+const PHOTO = QLD + "Basemaps/LatestStateProgram_AllUsers/ImageServer";
 const RAMP = {
   heat: [[0, [44, 123, 182]], [0.25, [171, 217, 233]], [0.5, [255, 255, 191]], [0.75, [253, 174, 97]], [1, [215, 25, 28]]],
   wet: [[-0.3, [140, 81, 10]], [-0.1, [223, 194, 125]], [0.1, [166, 217, 106]], [0.3, [26, 150, 65]], [0.5, [33, 102, 172]]],
+  height: [[0, [38, 115, 77]], [0.3, [120, 170, 90]], [0.55, [222, 206, 128]], [0.8, [176, 124, 82]], [1, [245, 242, 235]]],
 };
 const LAYERS = ["sat", "heat", "wet", "change"];
 const BLURB = {
@@ -29,20 +36,18 @@ const BLURB = {
 const COLOUR = { sat: "#7fa7c9", heat: "#f46d43", wet: "#1a9641", change: "#3182bd" };
 
 export async function create(ctx, host) {
-  const { m, ground, base, toast, esc, touch, box } = ctx;
-  const root = new URL("../eo/", base), town = new URL("../", base);
+  const { m, ground, base, toast, esc, touch, box, T, F, list } = ctx;
+  const root = new URL("../eo/", base);
   const index = await fetch(new URL("eo.json", root), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("eo.json " + r.status); return r.json(); });
   const L = index.layers, [W0, S0, E0, N0] = index.bbox;
   // the model's x, z and latitude, longitude: fromLatLon is a straight scale, so two points give it both ways
   const a = m.fromLatLon(-27.7, 153.0), b = m.fromLatLon(-27.6, 153.1), kx = (b[0] - a[0]) / 0.1, kz = (b[1] - a[1]) / 0.1;
   const toLL = (x, z) => [-27.7 + (z - a[1]) / kz, 153.0 + (x - a[0]) / kx];
   const uvAt = (x, z) => { const [lat, lon] = toLL(x, z); return [(lon - W0) / (E0 - W0), (N0 - lat) / (N0 - S0)]; };
-  // the LiDAR viewer's square (town3d/logan/lidar/meta.json), to offer it for a spot inside it
-  const pilot = await fetch(new URL("lidar/meta.json", town)).then(r => r.json()).then(j => { const h = j.size / 2, dLat = h / 110815, dLon = h / 98577;
-    return [j.centre.lon - dLon, j.centre.lat - dLat, j.centre.lon + dLon, j.centre.lat + dLat]; }).catch(() => null);
-  let on = null, dead = false, busy = 0, pick = false, pickHint = null, ev = null;
+  let on = null, dead = false, busy = 0, pick = false, ev = null, faint = false;
   const at = Object.fromEntries(LAYERS.map(k => [k, L[k].dates.length - 1]));  // each layer's date (the latest to start)
   const show = { sat: 1, heat: 0.85, wet: 0.85, change: 0.95 };
+  const strength = k => show[k] * (faint ? 0.5 : 1);
   const day = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
   const label = (k, i = at[k]) => { const d = L[k].dates[i]; return k === "change" ? d.d : day(d.d); };
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
@@ -68,57 +73,87 @@ export async function create(ctx, host) {
       for (let i = s; i < e; i++) { const c = lut[p[i * 4]]; p[i * 4] = c[0]; p[i * 4 + 1] = c[1]; p[i * 4 + 2] = c[2]; p[i * 4 + 3] = c[3]; }
       if (e < n) await new Promise(r => setTimeout(r, 0)); if (dead) return null; }
     c2.putImageData(img, 0, 0); return cv; };
-  let shownKey = "";
+  let shownKey = "", layNote = "";
   const lay = async () => {
-    if (!on) { if (shownKey) { m.setOverlay?.(null); shownKey = ""; } legend(); return; }
-    const k = on, d = L[k].dates[at[k]], key = k + d.file; if (key === shownKey) { m.overlayOpacity?.(show[k]); legend(); return; }
-    const mine = ++busy; legend("Loading…");
+    if (!on) { if (shownKey) { m.setOverlay?.(null); shownKey = ""; } layNote = ""; dock(); return; }
+    const k = on, d = L[k].dates[at[k]], key = k + d.file; if (key === shownKey) { m.overlayOpacity?.(strength(k)); layNote = ""; dock(); return; }
+    const mine = ++busy; layNote = "Loading…"; dock();
     try {
       const im = await load(new URL(k === "sat" && touch && d.small ? d.small : d.file, root).href);
       const pic = k === "sat" ? im : await paint(k, im, d);
       if (dead || mine !== busy || on !== k || !pic) return;
-      m.setOverlay?.(pic, { opacity: show[k], shade: k !== "sat" }); shownKey = key; legend();
-    } catch (e) { if (mine === busy) { console.warn("Earth observation:", e); toast("That layer couldn't load. Check your connection and try again."); legend(); } } };
+      m.setOverlay?.(pic, { opacity: strength(k), shade: k !== "sat" }); shownKey = key; layNote = ""; dock();
+    } catch (e) { if (mine === busy) { console.warn("Earth observation:", e); toast("That layer couldn't load. Check your connection and try again."); layNote = "Couldn't load"; dock(); } } };
 
-  // ---- the key, in the Services card (it shows whenever a layer is on) ----
-  const key = document.createElement("div"); key.className = "bs-eo-key"; key.hidden = true; ctx.card.appendChild(key);
-  const pressed = () => ctx.eoBtn?.setAttribute("aria-pressed", String(!!on || pick));
-  const legend = note => { pressed(); key.hidden = !on && !pick; if (!on) { key.innerHTML = pick ? `<em>Tap the ground for its evidence</em>` : ""; return; } const k = on, d = L[k].dates[at[k]];
+  // ---- what's on, on the screen: in the card under the top buttons, each part with an X ----
+  const panel = document.createElement("div"); panel.className = "bs-eo-dock"; panel.hidden = true; ctx.card.prepend(panel);
+  const pressed = () => ctx.eoBtn?.setAttribute("aria-pressed", String(!!on || pick || LID.on));
+  const x = (what, label) => `<button type="button" class="bs-eo-x" data-dock="${what}" aria-label="${esc(label)}" title="${esc(label)}">×</button>`;
+  const layerHtml = () => { const k = on, d = L[k].dates[at[k]], n = L[k].dates.length;
     const bar = k === "heat" ? `linear-gradient(90deg,${RAMP.heat.map(s => `rgb(${s[1]})`).join(",")})` : k === "wet" ? `linear-gradient(90deg,${RAMP.wet.map(s => `rgb(${s[1]})`).join(",")})`
       : k === "change" ? "linear-gradient(90deg,#d7301f,#f4a582 40%,rgba(255,255,255,.15) 50%,#92c5de 60%,#2b8cbe)" : "";
     const ends = k === "heat" ? [`${d.p5.toFixed(0)}°C`, `${d.p95.toFixed(0)}°C`] : k === "wet" ? ["dry", "wet"] : k === "change" ? ["lower", "higher"] : null;
-    key.innerHTML = `<b>${esc(L[k].name)}</b> ${esc(label(k))}${k === "heat" ? ` <span>(${esc(d.sensor)}, Logan's median ${d.p50.toFixed(0)}°C)</span>` : ""}${note ? ` <span>${esc(note)}</span>` : ""}`
-      + (ends ? `<i style="background:${bar}"></i><small><span>${ends[0]}</span><span>${ends[1]}</span></small>` : "")
-      + (pick ? `<em>Tap the ground for its evidence</em>` : ""); };
+    const thin = `<button type="button" class="bs-eo-btn" data-dock="faint" aria-pressed="${faint}" title="Show the layer at half strength">See through</button>`;
+    return `<section data-sec="layer"><div class="bs-eo-row"><i style="background:${COLOUR[k]}"></i><b>${esc(L[k].name)}</b><span data-eo-day>${esc(label(k))}${layNote ? " · " + esc(layNote) : ""}</span>${x("off", "Turn " + L[k].name.toLowerCase() + " off")}</div>`
+      + (n > 1 ? `<div class="bs-eo-row"><input type="range" data-dock-date min="0" max="${n - 1}" step="1" value="${at[k]}" aria-label="${esc(L[k].name)} date" aria-valuetext="${esc(label(k))}">${thin}</div>`
+        + `<small class="bs-eo-ends"><span>${esc(label(k, 0))}</span><span>${esc(label(k, n - 1))}</span></small>` : `<div class="bs-eo-row">${thin}</div>`)
+      + (ends ? `<i class="bs-eo-bar" style="background:${bar}"></i><small class="bs-eo-ends"><span>${ends[0]}</span>${k === "heat" ? `<span>${esc(d.sensor)}, Logan's median ${d.p50.toFixed(0)}°C</span>` : ""}<span>${ends[1]}</span></small>` : "")
+      + `</section>`; };
+  const pickHtml = () => `<section data-sec="pick"><div class="bs-eo-row"><i class="q">⌖</i><b>Inspect</b><span>Tap the ground for its evidence</span>`
+    + `<button type="button" class="bs-eo-btn" data-dock="here" title="Evidence for where you stand, or the + in the middle of the screen">Here</button>${x("pick", "Stop inspecting")}</div></section>`;
+  const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi];
+    return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>${x("lidar", "Turn LiDAR off")}</div>`
+      + `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar"}">LiDAR</button></div>`
+      + (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
+        + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
+      + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="photo" aria-pressed="${LID.col === "photo"}">Photo</button><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}">Height</button>`
+      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}"${n > 1 ? "" : " disabled"}>Change</button></div>`
+      + (LID.col === "change" && n > 1 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : "")
+      + (LID.away ? `<button type="button" class="bs-eo-go" data-dock="reload">Load the LiDAR here</button>` : "") + `</section>`; };
+  // drawn again when what's on changes (not while a slider is held: its own label follows it)
+  const dock = () => { pressed(); if (dead) return; const html = (on ? layerHtml() : "") + (LID.on ? lidarHtml() : "") + (pick ? pickHtml() : "");
+    panel.hidden = !html; if (panel.dataset.html !== html) { panel.dataset.html = html; panel.innerHTML = html; } host.changed?.(); };
+  panel.onclick = e => { const b = e.target.closest("[data-dock]"); if (!b) return; const id = b.dataset.dock;
+    if (id === "off") { on = null; lay(); }
+    else if (id === "faint") { faint = !faint; if (on) m.overlayOpacity?.(strength(on)); dock(); }
+    else if (id === "pick") { pick = false; pickWatch(false); dock(); }
+    else if (id === "here") { const [hx, hz] = host.here(); open(hx, hz, "where you are"); }
+    else if (id === "lidar") lidarOff();
+    else if (id === "model" || id === "points") { LID.view = id === "model" ? "model" : "lidar"; lidarShow(); dock(); }
+    else if (id === "photo" || id === "height" || id === "change") { LID.col = id; lidarPaint(); }
+    else if (id === "reload") { const [hx, hz] = host.here(); lidarLoad(hx, hz); }
+    host.changed?.(); };
+  // a slider: its label follows as it moves; the new picture comes when it's let go
+  panel.oninput = e => { const el = e.target;
+    if (el.matches("[data-dock-date]") && on) { at[on] = +el.value; const t = panel.querySelector("[data-eo-day]"); if (t) t.textContent = label(on); el.setAttribute("aria-valuetext", label(on)); }
+    if (el.matches("[data-dock-year]")) { const y = LID.years[+el.value]; const t = panel.querySelector("[data-lid-year]"); if (t && y) t.textContent = y.year; } };
+  panel.onchange = e => { const el = e.target;
+    if (el.matches("[data-dock-date]") && on) { at[on] = +el.value; lay(); }
+    if (el.matches("[data-dock-year]")) { LID.yi = +el.value; lidarYear(); } };
 
-  // ---- the list's own part ----
-  // own: opened from Explore Logan's Satellite button (Ash, 7 December 2026: "make these features more prominent"), where it is the
-  // whole list and inspecting a spot comes first; otherwise a part of the Services list
-  const inspect = () => `<button type="button" role="menuitemcheckbox" aria-checked="${pick}" data-eo="pick" class="bs-eo-main"><i class="q">⌖</i>Tap to inspect<small>Tap any spot on the ground for its evidence: LiDAR heights, aerial photos year by year, heat, moisture, ground change and floods</small></button>`
-    + `<button type="button" role="menuitem" data-eo="here"><i class="q">?</i>Evidence here<small>The same, for where you stand or the + in the middle of the screen</small></button>`;
-  const menu = own => `<p class="bs-eo-hd">${own ? "Inspect a spot" : "Satellite, LiDAR and evidence"}</p>` + (own ? inspect() + `<p class="bs-eo-hd">Over the ground</p>` : "")
-    + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`
-      + (on === k ? `<div class="bs-eo-ctl"><label>Date <b data-eo-day>${esc(label(k))}</b><input type="range" data-eo-date min="0" max="${L[k].dates.length - 1}" step="1" value="${at[k]}" aria-label="${esc(L[k].name)} date"></label>`
-        + `<label>Strength<input type="range" data-eo-op min="20" max="100" step="5" value="${Math.round(show[k] * 100)}" aria-label="How strongly the layer shows"></label></div>` : "")).join("")
-    + (own ? `<p class="bs-eo-hd">In 3D</p>` : inspect())
-    + `<button type="button" role="menuitem" data-eo="lidar"><i class="q">∴</i>LiDAR viewer<small>Logan Central and Woodridge in 3D from Queensland's 1 m LiDAR ground models (2009, 2017, 2023), coloured by the 2022 aerial photo</small></button>`
-    + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR heights in the evidence come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
+  // ---- the list (the Satellite button's): it turns things on; what's on is changed and turned off on the screen ----
+  const freeView = () => !T?.walk;
+  const menu = () => `<p class="bs-eo-hd">Inspect a spot</p>`
+    + `<button type="button" role="menuitemcheckbox" aria-checked="${pick}" data-eo="pick" class="bs-eo-main"><i class="q">⌖</i>Inspect<small>Tap any spot on the ground for its evidence: LiDAR heights, aerial photos year by year, heat, moisture, ground change and floods. Or Here, for where you stand or look</small></button>`
+    + `<p class="bs-eo-hd">Over the ground</p>`
+    + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
+    + `<p class="bs-eo-hd">In 3D</p>`
+    + `<button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"${freeView() || LID.on ? "" : ' aria-disabled="true"'}><i class="q">∴</i>LiDAR<small>${freeView() ? "Queensland's 1 m LiDAR ground round where you look, in place of the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change" : "In Free view: switch to Free view, then turn it on"}</small></button>`
+    + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR in the evidence and in 3D come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
+  // returns whether the list should be drawn again
   const click = id => {
     if (LAYERS.includes(id)) { on = on === id ? null : id; lay(); return true; }
-    if (id === "pick") { pick = !pick; pickWatch(pick); legend(); if (pick && !on) toast("Tap the ground for its evidence."); return true; }
-    if (id === "here") { const [x, z] = host.here(); open(x, z, "where you are"); return false; }
-    if (id === "lidar") { const ver = document.querySelector('meta[name="an-commit"]')?.content || "";
-      window.open(new URL("lidar/", town).href + (ver ? "#v=" + encodeURIComponent(ver) : ""), "_blank", "noopener"); return false; }
+    if (id === "pick") { pick = !pick; pickWatch(pick); dock(); if (pick) toast("Tap the ground for its evidence."); return true; }
+    if (id === "lidar") { if (LID.on) lidarOff(); else if (!freeView()) { toast("LiDAR shows in Free view. Switch to Free view first."); return false; } else { const [hx, hz] = host.here(); lidarOn(hx, hz); } return true; }
     return false; };
-  const input = (el, done) => { if (!on) return;
-    if (el.matches("[data-eo-date]")) { at[on] = +el.value; const t = el.closest(".bs-eo-ctl")?.querySelector("[data-eo-day]"); if (t) t.textContent = label(on); if (done) lay(); else legend(); }
-    if (el.matches("[data-eo-op]")) { show[on] = +el.value / 100; m.overlayOpacity?.(show[on]); } };
 
-  // ---- Tap to inspect: a short tap on the 3D view, with nothing else down. Passive, so it can never hold a thumb up ----
+  // ---- Inspect: a short tap on the 3D view, with nothing else down. Passive, so it can never hold a thumb up ----
   let downs = new Map();
   const isView = t => t?.tagName === "CANVAS" && (t.id === "bsGl" || !!box?.contains(t));  // (Explore's own view canvas takes the touches; the model's lets them through)
-  const pd = e => { if (isView(e.target)) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: downs.size }); else downs.delete(e.pointerId); };
-  const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || !pick || ev) return;
+  // (not while a list is open, where the tap only closes it, nor while an admin map tool is out)
+  const quiet = () => (list && !list.hidden) || document.body.classList.contains("bsadmin") || !!document.querySelector(".bs-town-list:not([hidden])");
+  const pd = e => { if (isView(e.target) && !quiet()) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: downs.size }); else downs.delete(e.pointerId); };
+  const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || !pick || ev || quiet()) return;
     if (performance.now() - d.t > 350 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
     const g = m.pickGround?.(e.clientX, e.clientY); if (g && Number.isFinite(g.x)) open(g.x, g.z, "the spot you tapped"); };
   const pc = e => downs.delete(e.pointerId);
@@ -130,6 +165,7 @@ export async function create(ctx, host) {
   const one = document.createElement("canvas"); one.width = one.height = 1; const oc = one.getContext("2d", { willReadFrequently: true }); oc.imageSmoothingEnabled = false;
   const pixel = (im, u, v) => { const x = Math.min(im.naturalWidth - 1, Math.max(0, Math.floor(u * im.naturalWidth))), y = Math.min(im.naturalHeight - 1, Math.max(0, Math.floor(v * im.naturalHeight)));
     oc.clearRect(0, 0, 1, 1); oc.drawImage(im, x, y, 1, 1, 0, 0, 1, 1); return oc.getImageData(0, 0, 1, 1).data; };
+  const town = new URL("../", base);
   const floods = (async () => { try { return await fetch(new URL("flood.json", town)).then(r => r.json()); } catch { return null; } });
   let floodInfo = null;
   const signed = (v, u = " m") => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + u;
@@ -142,20 +178,19 @@ export async function create(ctx, host) {
     ev = { wrap, run, x, z, lat, lon, report: [] };
     const sec = (id, title, body) => `<section data-ev="${id}"><h3>${esc(title)}</h3><div>${body}</div></section>`;
     const ll = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-    card.innerHTML = `<h2>Evidence for ${esc(what)}</h2><p class="bs-eo-sub">${esc(ll)} (latitude, longitude). Model ground ${ground(x, z).toFixed(1)} m.</p>`
+    card.innerHTML = `<div class="bs-eo-evtop"><h2>Evidence for ${esc(what)}</h2><button type="button" class="bs-eo-x" data-ev-close aria-label="Close the evidence" title="Close">×</button></div>`
+      + `<p class="bs-eo-sub">${esc(ll)} (latitude, longitude). Model ground ${ground(x, z).toFixed(1)} m.</p>`
       + sec("lidar", "Ground height from LiDAR", "<p>Asking Queensland's elevation service…</p>")
+      + `<p><button type="button" class="bs-eo-link" data-ev-lidar>See it in LiDAR</button> <span class="bs-eo-sub">Queensland's 1 m LiDAR ground round this spot, in 3D, in place of the model (Free view)</span></p>`
       + sec("aerial", "Aerial photos of this spot", "<p>Asking the Queensland Government for its aerial photos here…</p>")
       + sec("space", "From space", inside ? "<p>Reading the satellite layers…</p>" : "<p>Outside the satellite layers' box.</p>")
       + sec("flood", "Floods", "<p>Reading the flood layers…</p>")
-      + sec("street", "Street-level photos", `<p><a href="https://www.mapillary.com/app/?lat=${lat.toFixed(6)}&lng=${lon.toFixed(6)}&z=18" target="_blank" rel="noopener">Mapillary</a> (free, crowd-sourced; patchy in Logan) · `
-        + `<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Google Street View</a></p>`)
-      + sec("view", "LiDAR viewer", lidarLink(lat, lon))
       + `<p class="bs-eo-sub">A guide only, from open data: not surveyed, not complete and not endorsed by Logan City Council. Check anything you rely on with its source.</p>`
       + `<div class="bs-flood-warn-go"><button type="button" data-ev-copy>Copy this evidence</button><button type="button" data-warn="yes" data-ev-close>Close</button></div>`;
     ev.report.push(["Evidence for " + what, ll]);
-    card.onclick = e => { if (e.target.closest("[data-ev-close]")) close(); else if (e.target.closest("[data-ev-copy]")) copy(); else if (e.target.closest("[data-ev-lidar]")) click("lidar"); };
+    card.onclick = e => { if (e.target.closest("[data-ev-close]")) close(); else if (e.target.closest("[data-ev-copy]")) copy(); else if (e.target.closest("[data-ev-lidar]")) { close(); lidarAt3d(x, z); } };
     wrap.onclick = e => { if (e.target === wrap) close(); };
-    card.querySelector("[data-ev-close]").focus({ preventScroll: true });
+    card.querySelector(".bs-eo-evtop [data-ev-close]").focus({ preventScroll: true });
     const fill = (id, html, lines) => { if (ev?.run !== run) return; const s = card.querySelector(`[data-ev="${id}"] > div`); if (s) s.innerHTML = html; if (lines) ev.report.push(...lines.map(t => [id, t])); };
     // the two live questions first: reading the layers' pictures keeps the page busy, and their answers would wait behind it
     const asked = [lidarAt(lat, lon).then(r => fill("lidar", r.html, r.lines), e => { console.warn("Evidence: LiDAR", e); fill("lidar", "<p>Queensland's elevation service didn't answer. Try again in a moment.</p>"); }),
@@ -169,10 +204,6 @@ export async function create(ctx, host) {
       + "\n\nSources: " + [L.sat.credit, L.heat.credit, L.wet.credit, L.change.credit, "Queensland LiDAR and aerial photos: © State of Queensland", "Floods: Explore Logan's flood layers"].join("; ") + ". A guide only, not endorsed by Logan City Council.";
     const done = ok => toast(ok ? "Evidence copied." : "The evidence couldn't be copied.");
     try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); } };
-
-  const lidarLink = (lat, lon) => { const P = pilot; const inPilot = P && lat <= P[3] && lat >= P[1] && lon >= P[0] && lon <= P[2];
-    return inPilot ? `<p>This spot is in the LiDAR viewer's area. <button type="button" class="bs-eo-link" data-ev-lidar>Open the LiDAR viewer</button></p>`
-      : "<p>The LiDAR viewer covers Logan Central and Woodridge for now. Use Services, LiDAR viewer, to open it.</p>"; };
 
   // every LiDAR survey's ground height here, live (Queensland's DEM time series: 1 m ground models from the point clouds)
   const lidarAt = async (lat, lon) => {
@@ -239,30 +270,139 @@ export async function create(ctx, host) {
     return { html: `<ul class="bs-eo-list">${rows.map(r => `<li><b>${esc(r[0])}</b> ${esc(r[1])}</li>`).join("")}</ul><p class="bs-eo-sub">From Explore Logan's flood layers (about 52 m cells): a guide only. Use Logan City Council's flood maps for any decision.</p>`,
       lines: ["Floods: " + rows.map(r => `${r[0]} ${r[1]}`).join("; ")] }; };
 
+  // ---- LiDAR in 3D, in Free view ----
+  // A square round where you look (1 km; 800 m on a phone), read live from Queensland's elevation service as a grid of heights
+  // (1 m apart; 2 m on a phone), each a point coloured by the latest aerial photo, by its height or by how far it has changed
+  // since the first survey. The model (logan-model.js, tools/logan/lidar.py) draws them in its own place. Only what's asked for
+  // is fetched, and only two surveys' heights are kept.
+  const SIDE = touch ? 800 : 1000, N = touch ? 600 : 1000;
+  const LID = { on: false, view: "lidar", col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
+  const boxAt = (x, z) => { const [lat, lon] = toLL(x, z), half = SIDE / 2, dLat = half / 110574, dLon = half / (111320 * Math.cos(lat * Math.PI / 180));
+    return { lat, lon, bb: [lon - dLon, lat - dLat, lon + dLon, lat + dLat] }; };
+  const note = t => { LID.note = t; const el = panel.querySelector("[data-lid-note]"); if (el) el.textContent = t; else dock(); };
+  const lidarOn = (x, z) => { LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z); };
+  const lidarOff = () => { LID.run++; LID.on = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; m.setPoints?.(null); dock(); };
+  // from the evidence: into Free view if need be, LiDAR round the spot, and the view brought to look at it
+  const lidarAt3d = (x, z) => {
+    if (T?.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
+    setTimeout(() => { if (dead) return; if (!LID.on) LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z);
+      try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 260, z + 380); F.yaw = 0; F.pitch = -0.6; } } catch {} }, T?.walk ? 400 : 0); };
+  const fetchJson = (url, ms = 30000) => fetch(url, { signal: AbortSignal.timeout?.(ms) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const lidarLoad = async (x, z) => {
+    const run = ++LID.run, B = boxAt(x, z); LID.centre = [x, z]; LID.away = false; LID.grids.clear(); LID.photo = null; note("Finding the surveys here…");
+    try {
+      // the surveys over the square: every 1 m (or 2 m) ground model of each year
+      const q = new URL(DEM + "/query"); q.search = new URLSearchParams({ geometry: JSON.stringify({ xmin: B.bb[0], ymin: B.bb[1], xmax: B.bb[2], ymax: B.bb[3], spatialReference: { wkid: 4326 } }),
+        geometryType: "esriGeometryEnvelope", spatialRel: "esriSpatialRelIntersects", outFields: "objectid,name,year,res_value", returnGeometry: "false", f: "json" });
+      const r = await fetchJson(q); if (run !== LID.run) return;
+      const by = new Map(); for (const f of (r.features || []).map(f => f.attributes)) { if (!(f.year > 2005) || !(f.res_value <= 2)) continue; if (!by.has(f.year)) by.set(f.year, []); by.get(f.year).push(f); }
+      LID.years = [...by.keys()].sort((p, q) => p - q).map(y => ({ year: y, ids: by.get(y).map(f => f.objectid), names: by.get(y).map(f => f.name) }));
+      if (!LID.years.length) { note("No LiDAR survey covers here"); m.setPoints?.(null); return; }
+      LID.yi = LID.years.length - 1; LID.box = B; dock();
+      note(`Reading ${LID.years[LID.yi].year}…`);
+      const [g] = await Promise.all([grid(LID.yi, run), photo(run).catch(e => { console.warn("LiDAR: the aerial photo", e); return null; })]);
+      if (run !== LID.run || !g) return;
+      lidarPaint();
+    } catch (e) { if (run !== LID.run) return; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
+  // one survey's heights over the square (NaN where it has none)
+  const grid = async (yi, run) => { const y = LID.years[yi]; if (!y) return null; if (LID.grids.has(y.year)) return LID.grids.get(y.year);
+    const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "4326", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
+      interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
+    const buf = await fetch(u, { signal: AbortSignal.timeout?.(60000) }).then(r => { if (!r.ok) throw new Error("LiDAR " + r.status); return r.arrayBuffer(); });
+    if (run !== LID.run) return null;
+    const h = new Float32Array(buf.slice(0, N * N * 4)); for (let i = 0; i < h.length; i++) if (!(h[i] > -50 && h[i] < 2000)) h[i] = NaN;  // (after the heights comes a mask: not needed)
+    // keep the one asked for and the first survey (Change needs it)
+    for (const k of [...LID.grids.keys()]) if (k !== LID.years[0].year && k !== y.year && k !== LID.years[LID.yi]?.year) LID.grids.delete(k);
+    LID.grids.set(y.year, h); return h; };
+  // the latest aerial photo over the square, as pixels
+  const photo = async run => { if (LID.photo) return LID.photo; const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
+    u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "4326", size: `${px},${px}`, format: "jpg", f: "image" });
+    const im = await load(u.href); if (run !== LID.run) return null; const cv = document.createElement("canvas"); cv.width = cv.height = px;
+    const c2 = cv.getContext("2d", { willReadFrequently: true }); c2.drawImage(im, 0, 0, px, px); LID.photo = { px, d: c2.getImageData(0, 0, px, px).data }; im.src = ""; return LID.photo; };
+  const lidarYear = async () => { const run = LID.run; note(`Reading ${LID.years[LID.yi].year}…`);
+    try { await grid(LID.yi, run); if (LID.col === "change") await grid(0, run); if (run === LID.run) lidarPaint(); }
+    catch (e) { console.warn("LiDAR:", e); if (run === LID.run) note("That survey couldn't load"); } };
+  // the points: built from the heights (x, z from the square's latitudes and longitudes, as the model places things)
+  const lidarPaint = async () => { const run = LID.run, y = LID.years[LID.yi]; if (!y || !LID.box) return;
+    let h = LID.grids.get(y.year); if (!h) { await lidarYear(); return; }
+    let h0 = null; if (LID.col === "change" && LID.years.length > 1) { h0 = LID.grids.get(LID.years[0].year) || await grid(0, run).catch(() => null); if (run !== LID.run) return; if (!h0) LID.col = "photo"; }
+    if (LID.col === "photo" && !LID.photo) await photo(run).catch(() => null); if (run !== LID.run) return;
+    const [lon0, lat0, lon1, lat1] = LID.box.bb, [ox, oz] = LID.centre, P = LID.photo;
+    let lo = Infinity, hi = -Infinity, n = 0; const vals = [];
+    for (let i = 0; i < h.length; i += 97) if (h[i] === h[i]) vals.push(h[i]); vals.sort((p, q) => p - q);
+    if (vals.length) { lo = vals[Math.floor(vals.length * 0.02)]; hi = vals[Math.floor(vals.length * 0.98)]; }
+    for (let i = 0; i < h.length; i++) if (h[i] === h[i]) n++;
+    if (!n) { note(`${y.year} doesn't cover this square`); m.setPoints?.(null); return; }
+    const pos = new Float32Array(n * 3), col = new Uint8Array(n * 3), oy = Math.round((lo + hi) / 2), dx = (lon1 - lon0) / N, dy = (lat1 - lat0) / N, spacing = SIDE / N;
+    let k = 0;
+    for (let j = 0; j < N; j++) { const lat = lat1 - (j + 0.5) * dy, z = a[1] + (lat + 27.7) * kz;
+      for (let i = 0; i < N; i++) { const v = h[j * N + i]; if (v !== v) continue; const lon = lon0 + (i + 0.5) * dx, xx = a[0] + (lon - 153.0) * kx;
+        pos[k * 3] = xx - ox; pos[k * 3 + 1] = v - oy; pos[k * 3 + 2] = z - oz;
+        // hill shading from the next heights along and down (light from the north-west)
+        const e = i + 1 < N ? h[j * N + i + 1] : v, s = j + 1 < N ? h[(j + 1) * N + i] : v, gx = (e === e ? e - v : 0) / spacing, gz = (s === s ? s - v : 0) / spacing;
+        const shade = Math.max(0.45, Math.min(1.2, 0.9 + (gx + gz) * 0.9));
+        let r, g, bl;
+        if (LID.col === "photo" && P) { const px = Math.min(P.px - 1, Math.floor((i + 0.5) / N * P.px)), py = Math.min(P.px - 1, Math.floor((j + 0.5) / N * P.px)), q = (py * P.px + px) * 4; r = P.d[q]; g = P.d[q + 1]; bl = P.d[q + 2]; }
+        else if (LID.col === "change" && h0) { const w = h0[j * N + i], d = w === w ? v - w : NaN;
+          if (d !== d) { r = g = bl = 150; } else { const t = Math.max(-1, Math.min(1, d / 2)), s2 = Math.abs(t); if (Math.abs(d) < 0.3) { r = g = bl = 205; } else if (t < 0) { r = 215; g = 205 - 160 * s2; bl = 200 - 170 * s2; } else { r = 205 - 160 * s2; g = 210 - 70 * s2; bl = 215; } }
+          r *= shade; g *= shade; bl *= shade; }
+        else { const c = ramp(RAMP.height, (v - lo) / Math.max(1, hi - lo)); r = c[0] * shade; g = c[1] * shade; bl = c[2] * shade; }
+        col[k * 3] = Math.max(0, Math.min(255, r)); col[k * 3 + 1] = Math.max(0, Math.min(255, g)); col[k * 3 + 2] = Math.max(0, Math.min(255, bl)); k++; } }
+    LID.pts = { pos, col, origin: [ox, oy, oz], size: spacing * 1.15 };
+    const share = Math.round(n / (N * N) * 100);
+    note(`${y.year}, ${SIDE >= 1000 ? (SIDE / 1000) + " km" : SIDE + " m"} square${share < 95 ? `, ${share}% covered` : ""}`); lidarShow(); dock(); };
+  const lidarShow = () => { if (!LID.on || !LID.pts) { m.setPoints?.(null); return; } m.setPoints?.(LID.view === "lidar" ? { ...LID.pts, only: true } : null); };
+  // LiDAR is for Free view, so going into Explore turns it off (Explore marks the page bswalk; its frame loop rests when nothing moves)
+  let walkWas = document.body.classList.contains("bswalk"), frameT = 0;
+  const modes = new MutationObserver(() => { const walk = document.body.classList.contains("bswalk"); if (walk === walkWas) return; walkWas = walk;
+    if (walk && LID.on) { lidarOff(); toast("LiDAR shows in Free view, so it's off now."); } else if (list && !list.hidden && list.querySelector("[data-eo]")) host.redraw?.(); });
+  modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // each frame (from Services): once you've looked well away from the LiDAR's square, it offers to load there
+  const frame = () => { if (!LID.on || !LID.centre) return; const now = performance.now(); if (now - frameT < 500) return; frameT = now;
+    const [hx, hz] = host.here(), away = Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4; if (away !== LID.away) { LID.away = away; dock(); } };
+
+  dock();
   return {
-    menu, click, input, active: () => !!on || pick,
+    menu, click, active: () => !!on || pick || LID.on, frame,
+    isOn: id => LAYERS.includes(id) ? on === id : id === "pick" ? pick : id === "lidar" ? LID.on : false,
     esc: () => { if (ev) { close(); return true; } return false; },
-    swapped: () => { if (on) { shownKey = ""; lay(); } },
-    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey }),
+    swapped: () => { if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); },
+    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away } : null }),
     open, close,
-    dispose: () => { dead = true; pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); key.remove(); style.remove(); },
+    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
 
 const CSS = `
-.bs-eo-key { margin: 4px 0 2px; font-size: 0.68rem; color: #fff; }
-.bs-eo-key span { color: rgba(255,255,255,.75); }
-.bs-eo-key i { display: block; height: 7px; margin: 4px 0 1px; border-radius: 4px; }
-.bs-eo-key small { display: flex; justify-content: space-between; color: rgba(255,255,255,.8); }
-.bs-eo-key em { display: block; margin-top: 3px; color: #ffd36b; font-style: normal; font-weight: 650; }
+.bs-eo-dock { pointer-events: auto; margin: 0 0 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; font-size: 0.72rem; color: #fff; }
+.bs-eo-dock section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; }
+.bs-eo-dock section + section { border-top: 1px solid rgba(255,255,255,.14); padding-top: 5px; }
+.bs-eo-row { display: flex; align-items: center; gap: 7px; min-height: 30px; }
+.bs-eo-row > i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.bs-eo-row > i.q { width: auto; height: auto; font-style: normal; font-weight: 800; color: #ffd36b; }
+.bs-eo-row b { font-weight: 750; white-space: nowrap; }
+.bs-eo-row span { min-width: 0; flex: 1; color: rgba(255,255,255,.78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-eo-btn, .bs-eo-go, .bs-eo-seg button { min-height: 30px; padding: 0 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 15px; background: rgba(255,255,255,.08); color: #fff; font: 650 0.7rem/1 var(--ui); cursor: pointer; white-space: nowrap; }
+.bs-eo-btn[aria-pressed="true"], .bs-eo-seg button[aria-pressed="true"] { background: #ffd36b; border-color: #ffd36b; color: #1b1830; }
+.bs-eo-go { justify-self: start; background: #ffd36b; border-color: #ffd36b; color: #1b1830; }
+.bs-eo-seg { display: flex; gap: 4px; }
+.bs-eo-seg button { flex: 1; min-width: 0; padding: 0 4px; }
+.bs-eo-seg button:disabled { opacity: .4; cursor: default; }
+.bs-eo-x { flex: none; width: 32px; height: 32px; margin: -2px -4px -2px 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font: 700 1.15rem/1 var(--ui); cursor: pointer; }
+.bs-eo-x:hover, .bs-eo-btn:hover, .bs-eo-seg button:hover { background-color: rgba(255,255,255,.24); }
+.bs-eo-dock input[type=range] { flex: 1; width: 100%; min-width: 0; min-height: 30px; margin: 0; accent-color: #ffd36b; }
+.bs-eo-year { display: flex; align-items: center; gap: 8px; min-width: 0; color: rgba(255,255,255,.85); }
+.bs-eo-year b { flex: none; min-width: 2.6em; color: #fff; }
+.bs-eo-bar { display: block; height: 7px; margin: 2px 0 0; border-radius: 4px; }
+.bs-eo-ends { display: flex; justify-content: space-between; gap: 6px; color: rgba(255,255,255,.75); font-size: 0.66rem; }
 .bs-svc-list .bs-eo-main { box-shadow: inset 3px 0 0 #ffd36b; }
 .bs-svc-list .bs-eo-hd { margin: 10px 0 2px; padding: 0 12px; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.7); }
-.bs-eo-ctl { display: grid; gap: 4px; padding: 4px 14px 8px 34px; font-size: 0.74rem; color: #fff; }
-.bs-eo-ctl label { display: grid; grid-template-columns: 1fr; gap: 2px; }
-.bs-eo-ctl b { float: right; font-weight: 700; }
-.bs-eo-ctl input[type=range] { width: 100%; min-height: 32px; accent-color: #ffd36b; }
+.bs-svc-list [aria-disabled="true"] { opacity: .6; }
 .bs-eo-ev > div { width: min(560px, 100%); }
-.bs-eo-ev h2 { margin-bottom: 2px; }
+.bs-eo-evtop { position: sticky; top: -1px; z-index: 1; display: flex; align-items: flex-start; gap: 8px; margin: -4px -4px 0; padding: 4px; background: inherit; }
+.bs-eo-evtop h2 { flex: 1; margin: 0 0 2px; }
+.bs-eo-ev .bs-eo-x { background: #ecebf2; color: #1b1830; margin: 0; }
+.bs-eo-ev .bs-eo-x:hover { background: #dcdae6; }
 .bs-eo-ev h3 { margin: 12px 0 4px; font: 800 0.92rem/1.3 var(--ui); }
 .bs-eo-ev h4 { margin: 8px 0 2px; font: 750 0.82rem/1.3 var(--ui); }
 .bs-eo-ev section { border-top: 1px solid #e4e2ea; padding-top: 2px; }

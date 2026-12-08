@@ -93,7 +93,7 @@ export async function create(ctx) {
   const has = Object.fromEntries(TILED.map(t => [t, new Set(index.tiles[t] || [])])); has.l = new Set(site?.tile === TILE ? site.tiles : []);
   const fieldAt = {}; for (const [id, L] of Object.entries(index.layers)) fieldAt[id] = Object.fromEntries(L.fields.map((f, i) => [f, i]));
   let eo = null;  // satellite, heat, moisture, ground change and spot evidence (../eo/eo.mjs), made at the end
-  let only = null;  // "eo" while the list was opened from Logan's Satellite button: then it shows only that part
+  let only = null;  // "eo" while the list was opened from Logan's Satellite button: then it shows that part, and Services the rest
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0;
   const tiles = new Map();     // "w/3_-12" -> { data, want, loading, failed }: the tiles' data (what's drawn of them is in `units`)
   let overview = null, facs = null, energy = null, loadingOver = null, loadingFacs = null, loadingEnergy = null, inflight = 0, warned = false;
@@ -253,7 +253,7 @@ export async function create(ctx) {
   let wanted = new Map();     // unit key -> sig, as of the last look round, nearest the middle of the view first
   let flush = false, busySince = 0;
   const held = () => !!(F.joys?.some(j => j.held?.()) || F.touches?.size);  // a thumb on a stick or the view (a phone)
-  const frame = () => { if (dead) return; const now = performance.now();
+  const frame = () => { if (dead) return; eo?.frame?.(); const now = performance.now();
     if (!on.size) { if (tiles.size || units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
@@ -466,9 +466,10 @@ export async function create(ctx) {
   // see where pipes are in the real world"): its own page, /logan/ar/ (ar/index.html), from these same tiles. It opens where you are
   // here, for its preview. First in the list, so it's seen without scrolling
   const arItem = `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Logan street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`;
-  const draw = () => { if (only === "eo") { list.innerHTML = (eo ? eo.menu(true) : `<p>The satellite and evidence layers couldn't load. Check your connection and try again.</p>`)
-      + `<button type="button" role="menuitem" data-svc="all"><i class="q">…</i>All services<small>Pipes, power, lots and applications, and See the pipes</small></button>`; filled = ""; return; }
-    list.innerHTML = arItem + (eo ? eo.menu() : "")
+  // (the Satellite button's list and the Services button's no longer share anything: Ash, 9 December 2026, "Pipes and satitile
+  // repeat features")
+  const draw = () => { if (only === "eo") { list.innerHTML = eo ? eo.menu() : `<p>The satellite and evidence layers couldn't load. Check your connection and try again.</p>`; filled = ""; return; }
+    list.innerHTML = arItem + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
       + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
       + (!site ? "" : `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`)
@@ -478,11 +479,11 @@ export async function create(ctx) {
       + `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`
       + (!site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`);
     filled = ""; fill(); };
-  const showCard = () => { card.hidden = !on.size && !eo?.active(); card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
+  const showCard = () => { card.hidden = !on.size && !eo?.active(); const warn = card.querySelector(":scope > p:not(.bs-svc-h)"); if (warn) warn.hidden = !on.size;  // (the pipes' warning, with the pipes) card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
     ctx.btn.setAttribute("aria-pressed", String(on.size > 0)); };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
-    const eb = e.target.closest("[data-eo]"); if (eb && eo) { const id = eb.dataset.eo; if (eo.click(id)) { draw(); showCard(); list.querySelector(`[data-eo="${id}"]`)?.focus({ preventScroll: true }); } return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
-    if (id === "all") { only = null; draw(); list.querySelector("button")?.focus({ preventScroll: true }); return; }
+    // (on a phone, turning something on closes the list so it can be seen: its controls are on the screen)
+    const eb = e.target.closest("[data-eo]"); if (eb && eo) { const id = eb.dataset.eo; if (eo.click(id)) { draw(); showCard(); if (touch && eo.isOn?.(id)) ctx.closeList?.(); else list.querySelector(`[data-eo="${id}"]`)?.focus({ preventScroll: true }); } return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
       const url = new URL("../../../logan/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
@@ -491,9 +492,8 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  eo = await import(new URL("../eo/eo.mjs?v=2", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; } }))
+  eo = await import(new URL("../eo/eo.mjs?v=3", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
-  list.oninput = e => eo?.input(e.target, false); list.onchange = e => eo?.input(e.target, true);  // its date and strength sliders
   draw(); showCard();
 
   return {
@@ -502,7 +502,8 @@ export async function create(ctx) {
     swapped: () => { for (const u of units.values()) u.sig = null; eo?.swapped(); },
     active: () => on.size > 0 || !!eo?.active(),
     view: v => { only = v === "eo" ? "eo" : null; draw(); },  // which part the list shows (app.html: the Services button or Logan's Satellite button)
-    dispose: () => { dead = true; eo?.dispose(); eo = null; list.oninput = list.onchange = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    esc: () => !!eo?.esc(),  // (the evidence card, before the list)
+    dispose: () => { dead = true; eo?.dispose(); eo = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
     state: () => ({ eo: eo?.state(), on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, lot: lot?.id || "", ...stat, worst: Math.round(stat.worst) }),
   };
 }
