@@ -127,12 +127,15 @@ for bi, (p, kind, area) in enumerate(blds):
     if li >= 0:
         on_lot[li].append(bi)
 lot_class = {}
+farm = set()
 for li in range(len(lots)):
     bs = on_lot.get(li, [])
     big = [b for b in bs if blds[b][1] == 2 or blds[b][2] > 450]
     homes = sorted([b for b in bs if blds[b][1] == 0 and blds[b][2] >= 40], key=lambda b: -blds[b][2])
     rings_, crown = lots[li]
     lot_area = sum(Polygon(P[0]).area for P in rings_)
+    if not crown and lot_area > 6000 and not big:
+        farm.add(li)                # a paddock or other big holding: its picture stays, grass and all
     if crown or (lot_area > 6000 and not big):
         lot_class[li] = 'open'      # crown land (the foreshore, reserves) and big holdings: the picture knows them
     elif big:
@@ -212,6 +215,10 @@ def design(R, C):
 
     K = np.full((N, N), LAWN, np.uint8)
     D = np.ones((N, N), bool)                     # designed (True) or the ground picture
+    # where the ground is left to the picture, may the model draw it as grass wherever the picture is green? Everywhere but
+    # paddocks and the town centre (Ash, 9 December 2026: "it's missing a lot of grass ... Could this perhaps just replace the
+    # big photo in parts?"): reserves, empty lots, the foreshore's grass and unmade road reserves
+    Gr = np.ones((N, N), bool)
     # rounded corners where streets meet, on street land only
     d1 = ndi.distance_transform_edt(~Craw) * MPP
     closed = ndi.distance_transform_edt(d1 <= 5.0) * MPP > 5.0
@@ -360,6 +367,8 @@ def design(R, C):
         k = K[box]
         if cls_ == 'open':
             D[box][mine] = False      # nothing built: the ground picture, which knows the dune or bush that is there
+            if li in farm:
+                Gr[box][mine] = False   # ... and on a paddock, the picture alone (Ash: "no need to do the farmland")
             st['open'] += 1
             continue
         bl = bid[box]
@@ -513,9 +522,10 @@ def design(R, C):
     for P in CENTRE:
         dd_.polygon(pts(list(P.exterior.coords)), fill=1)
     D[np.array(im)] = False
+    Gr[np.array(im)] = False
     # outside every property and road reserve's reach (the sea, the inlet): the picture
     D[street & (dk > 12)] = False
-    return K, roof, st, frames, D
+    return K, roof, st, frames, D, Gr
 
 
 def only_touching(m, base):
@@ -527,7 +537,7 @@ def only_touching(m, base):
     return np.isin(lab, hit[hit > 0])
 
 
-def encode(K, D):
+def encode(K, D, Gr):
     out = np.zeros(K.shape + (3,), np.uint8)
     for ch, kind_ in enumerate((LAWN, ASPH, CONC)):
         m = K == kind_
@@ -538,6 +548,8 @@ def encode(K, D):
     # the lowest bit of red: designed (1) or left to the ground picture (0). Lossless, so it survives; a 1/255 step in a
     # distance is 1 cm
     out[..., 0] = (out[..., 0] & 0xFE) | D.astype(np.uint8)
+    # the lowest bit of green: where the picture is left, grass may replace it wherever the picture is green
+    out[..., 1] = (out[..., 1] & 0xFE) | (Gr & ~D).astype(np.uint8)
     return out
 
 
@@ -546,7 +558,7 @@ index = json.load(open(index_path)) if os.path.exists(index_path) else {}
 tiles = set(index.get('tiles', []))
 sizes = 0
 for R, C in (ONLY or SQUARES):
-    K, roof, st, frames, D = design(R, C)
+    K, roof, st, frames, D, Gr = design(R, C)
     print(json.dumps({'square': [R, C], **st}), flush=True)
     json.dump(frames, open(f'{WORK}/frames_{R}_{C}.json', 'w'))
     # a picture to check by eye, 0.8 m a pixel: lawn green, asphalt dark, concrete pale, other brown, roofs red, picture grey
@@ -555,7 +567,7 @@ for R, C in (ONLY or SQUARES):
     Image.fromarray(pal[Kc]).save(f'{WORK}/K_{R}_{C}.png')
     if not WRITE:
         continue
-    F = encode(K, D)[MARGIN:-MARGIN, MARGIN:-MARGIN]
+    F = encode(K, D, Gr)[MARGIN:-MARGIN, MARGIN:-MARGIN]
     for r in range(4):
         for c in range(4):
             br, bc = R + r, C + c
@@ -563,7 +575,7 @@ for R, C in (ONLY or SQUARES):
                 continue
             blk = F[r * RES:(r + 1) * RES, c * RES:(c + 1) * RES]
             fn = os.path.join(SURF, f'{br}_{bc}.webp')
-            if not (blk[..., 0] & 1).any():
+            if not ((blk[..., 0] | blk[..., 1]) & 1).any():
                 if os.path.exists(fn):
                     os.remove(fn)
                 tiles.discard(f'{br}_{bc}')
