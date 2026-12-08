@@ -10,13 +10,21 @@ Everything here is public data. Nothing is generated or guessed. It is a guide o
 
 **Satellite**, its own button in Explore Logan's top row, beside Services (a satellite dish; on a phone the dish alone, with a gold
 ring and a New tag until it's first opened). Ash, 7 December 2026: "On logan only, make these features more prominent on explore".
-It opens the Services list showing only this part, with **Tap to inspect** first; **All services** at the bottom shows the rest. It
-is also near the top of the full Services list. Same audience as Services: Ash's only (`townServices` in `app.html`, `cfg.eo` on
-Logan's entry in `TOWNS`).
+Same audience as Services: Ash's only (`townServices` in `app.html`, `cfg.eo` on Logan's entry in `TOWNS`). The Services list no
+longer repeats any of it (Ash, 9 December 2026: "Pipes and satitile repeat features"); where there's no Satellite button (beta),
+its part is in the Services list as before.
 
 ## What's in the list
 
-Under **Satellite, LiDAR and evidence** (or, from the Satellite button, **Inspect a spot** then **Over the ground**):
+The list only turns things on. What's on shows on the screen, in the card under the top buttons, with its controls and an **X**
+to turn it off (Ash, 9 December 2026: "The ground change slider should be in the main part of the app when ground change is
+selected. Same with temp, moist etc" and "If something. Like moisture is on I want an x to close"). On a phone the list closes
+once something is turned on, so you can see it.
+
+- **Inspect** (one switch, was Tap to inspect and Evidence here: "Tap to inspect and evidence viewer, should they be merged?"):
+  tap any spot on the ground for its evidence. On the screen: **Here**, for where you stand or the + in the middle of the
+  screen, and an X. A tap that only closes a list, or with an admin map tool out, doesn't inspect.
+- **Over the ground**, one at a time:
 
 | Layer | What it shows | Dates | Source |
 | --- | --- | --- | --- |
@@ -25,13 +33,19 @@ Under **Satellite, LiDAR and evidence** (or, from the Satellite button, **Inspec
 | Moisture | NDMI, (B8A - B11) / (B8A + B11), 20 m: brown dry or stressed, green healthy, blue wet | The Sentinel-2 dates | Sentinel-2 |
 | Ground change | How far the ground rose or fell between LiDAR surveys, 13 m averages; changes under 0.4 m aren't drawn | 2009 to 2017, 2009 to 2023, 2017 to 2023 | Queensland LiDAR ground models (1 m DTMs), Queensland's elevation service |
 
-Each has a **Date** slider and a **Strength** slider in the list while it's on, and a key in the Services card. The layer is
-drawn by the ground's own shader (`tools/logan/overlay.py`), so it lies exactly on the terrain at any distance and under the
-buildings.
-
-- **Tap to inspect**: tap any spot on the ground for its evidence.
-- **Evidence here**: the same for where you stand, or the + in the middle of the screen when flying.
-- **LiDAR viewer**: Logan Central and Woodridge in 3D (`town3d/logan/lidar/`), in its own tab.
+  On the screen: the layer's name and date, a **date slider** (the picture changes when you let go), **See through** (half
+  strength), its key and an X. The layer is drawn by the ground's own shader (`tools/logan/overlay.py`), so it lies exactly on
+  the terrain at any distance and under the buildings.
+- **LiDAR**, in Free view (Ash, 9 December 2026: "The LiDAR viewer should use the same controls as free view and stay in the main
+  app, but change the model to instead be LiDAR", "In free view toggle model or lidar"): Queensland's 1 m LiDAR ground for a
+  square round where you look (1 km, 1 m apart; on a phone 800 m, about 1.3 m apart), read live from the Queensland
+  Government's elevation service (`DEM_TimeSeries_AllUsers`, `exportImage` as raw 32-bit heights), drawn as points in place of
+  the model with Free view's own controls (`tools/logan/lidar.py` adds `setPoints` to the model). On the screen: **Model or
+  LiDAR**, a **Survey** slider (every survey that covers the square: Logan 2009, 2013, 2017, 2021, 2023, and Brisbane's where
+  they overlap), colour by **Photo** (the latest state aerial photo, `Basemaps/LatestStateProgram_AllUsers`), **Height** or
+  **Change** since the first survey (red lower, blue higher, grey within 0.3 m), with hill shading, **Load the LiDAR here**
+  once you look well away, and an X. Going into Explore turns it off. It replaces the LiDAR viewer page that was at
+  `town3d/logan/lidar/` (Logan Central and Woodridge only); that address now sends you here.
 
 ## The evidence for a spot
 
@@ -46,9 +60,10 @@ A card over the model, filled in as each part arrives, with **Copy this evidence
 - **From space**: a strip of the six satellite photos of the spot, then heat (and how far above or below Logan's middle
   that day), moisture and ground change at every date.
 - **Floods**: whether each of Explore Logan's flood layers puts the spot under water, and how deep.
-- **Street-level photos**: links to Mapillary and Google Street View at the spot. Mapillary's pins on the map would need
-  an access token (a free Mapillary account), so for now it's a link.
-- **LiDAR viewer**: a button when the spot is in its square.
+- **See it in LiDAR**: LiDAR round the spot in 3D (into Free view first if need be), looking at it.
+
+Its X stays at the top as it scrolls, and Escape closes it before the list. Street-level photos are gone (Ash, 9 December 2026:
+"No need for street view").
 
 ## What it can't do yet
 
@@ -56,8 +71,8 @@ A card over the model, filled in as each part arrives, with **Copy this evidence
   repository has to go private first (see the note at the bottom of the main README).
 - **Displacement in millimetres** (InSAR): the ground change here is metre-scale, from LiDAR surveys years apart. Good for
   earthworks, cut and fill, erosion and filled land, not slow subsidence.
-- **The raw LiDAR point clouds** (buildings, trees, wires): those come only by order from ELVIS. The viewer uses the 1 m
-  ground models made from them.
+- **The raw LiDAR point clouds** (buildings, trees, wires): those come only by order from ELVIS. LiDAR in 3D uses the 1 m
+  ground models made from them, so it shows the bare ground, not buildings or trees.
 
 ## Files
 
