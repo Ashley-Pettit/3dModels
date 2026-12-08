@@ -2255,6 +2255,13 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-svc-list button > i.q { border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
 .bs-svc-list button small { grid-column: 2; }
 .bs-svc-list button[aria-checked="true"] { background: rgba(255, 255, 255, 0.2); box-shadow: inset 3px 0 0 #fff; }
+/* Moorooka's Flood list: the planning scheme's flood layers under the floods, styled as the What's here list's layers */
+.bs-town-floods [data-town-flayer] { display: grid; grid-template-columns: 14px 1fr; column-gap: 9px; align-items: center; }
+.bs-town-floods [data-town-flayer] > i { width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
+.bs-town-floods [data-town-flayer] small { grid-column: 2; }
+.bs-town-floods [data-town-flayer][aria-checked="true"] { background: rgba(255, 255, 255, 0.2); box-shadow: inset 3px 0 0 #fff; }
+.bs-town-floods [data-town-flayer].busy { opacity: 0.6; }
+.bs-town-list p.bs-town-floods-hd { margin: 10px 12px 2px; font: 700 0.72rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.9); }
 .bs-svc-list a { color: #fff; }
 /* See the pipes, open over the 3D model (townServices' ar) */
 .bs-ar { position: fixed; inset: 0; z-index: 2147483000; background: #000; }
@@ -10842,6 +10849,10 @@ const handle = async (m, post) => {
   // detail) and floodLook (where its floods are widest: the lower Logan from the south-west, as
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
+  // Moorooka's two City Plan flood layers, in its Flood list (drawn by town3d/moorooka/council/council.mjs, which has the same names)
+  const FLOOD_LAYERS_BCC = [
+    { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
+    { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v66-c211ba82.js?v=66", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=88", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
@@ -10857,7 +10868,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=10", svcAll: true, svcText: "What's here", svcLabel: "What's here: flood, stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodInMenu: true,
+      services: "council/", svcMod: "council.mjs?v=11", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=53", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -17010,10 +17021,16 @@ const handle = async (m, post) => {
           T.onFlood = setRise;  // the water rises to its peak by itself when a flood is first shown
           riseIn.oninput = () => { m.setFloodLevel(+riseIn.value); riseOut.textContent = riseName(+riseIn.value); };
           const openFloods = on => { fl.hidden = !on; fb.setAttribute("aria-expanded", String(on)); if (on) { openList(false); T.svc?.close(); (fl.querySelector('[aria-checked="true"]') || fl.querySelector("button"))?.focus({ preventScroll: true }); } };
+          // Moorooka's Flood list also holds the City Plan's flood planning areas and overland flow (cfg.floodLayers), drawn by its What's here
+          // module (Ash, 9 December 2026: "Move the flood related stuff into flood. Overland flow and flood planning areas. Leave stormwater
+          // pipes where they are"). They're council's own published maps, so unlike our simulated floods they need no notice first
+          const layersOn = () => (cfg.floodLayers || []).some(L => T.svc?.layerOn?.(L.id));
           const draw = () => { fl.innerHTML = `<button type="button" role="menuitemradio" aria-checked="${!now}" data-town-flood="">No flood</button>`
             + events.map(e => `<button type="button" role="menuitemradio" aria-checked="${e.id === now}" data-town-flood="${esc(e.id)}">${esc(e.name)}<small>${esc(e.note)} About ${km2(e.areaKm2)} km² of ${esc(cfg.floodOf || "Logan")} under water.</small></button>`).join("")
-            + `<p>${esc(cfg.floodNote || "A guide only: the 2017 flood as mapped, the others worked out from river gauge heights and rainfall. For property, insurance or planning decisions, use Logan City Council's flood maps.")}</p>`; };
-          const shown = id => { now = id; draw(); fb.setAttribute("aria-pressed", String(!!id)); riseBox.hidden = !id || !!cfg.noFloodSlider; banner.hidden = !(cfg.floodWarn && id); const e = events.find(x => x.id === id);
+            + `<p>${esc(cfg.floodNote || "A guide only: the 2017 flood as mapped, the others worked out from river gauge heights and rainfall. For property, insurance or planning decisions, use Logan City Council's flood maps.")}</p>`
+            + (cfg.floodLayers ? `<p class="bs-town-floods-hd">${esc(cfg.floodLayersHead || "From the planning scheme")}</p>` + cfg.floodLayers.map(L => `<button type="button" role="menuitemcheckbox" aria-checked="${!!T.svc?.layerOn?.(L.id)}" data-town-flayer="${esc(L.id)}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}</small></button>`).join("") : ""); };
+          const pressed = () => fb.setAttribute("aria-pressed", String(!!now || layersOn()));
+          const shown = id => { now = id; if (events) draw(); pressed(); riseBox.hidden = !id || !!cfg.noFloodSlider; banner.hidden = !(cfg.floodWarn && id); const e = events?.find(x => x.id === id);
             fb.textContent = e ? `Flood: ${e.kind === "design" ? e.name.replace(/ AEP.*/, "") : e.id}` : "Flood"; };
           // somewhere to see a flood from: back and up from a place, looking down at it (metres back, tilt from straight down, bearing: 0 is from the south)
           const lookFrom = (lat, lon, back, tilt, bearing) => { const [tx, tz] = m.fromLatLon(lat, lon), p = tilt * Math.PI / 180, a = bearing * Math.PI / 180, g = m.groundAt(tx, tz);
@@ -17035,19 +17052,30 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu; fb.setAttribute("aria-pressed", "false"); openFloods(false);  // (Moorooka: Flood is in the What's here menu)
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu; fb.setAttribute("aria-pressed", "false"); openFloods(false);
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
-          const openWarn = () => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
-            warn.onclick = e => { const bn = e.target.closest("[data-warn]"); if (!bn) return; closeWarn(); if (bn.dataset.warn === "yes") { agreed = true; fb.click(); } };
+          const openWarn = then => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
+            warn.onclick = e => { const bn = e.target.closest("[data-warn]"); if (!bn) return; closeWarn(); if (bn.dataset.warn === "yes") { agreed = true; if (then) then(); else fb.click(); } };
             warn.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); closeWarn(); }
               else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === no ? yes : no).focus({ preventScroll: true }); } e.stopPropagation(); }; };
           T.unflood = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; banner.hidden = true; };
           fb.onclick = async () => { if (!fl.hidden) { openFloods(false); return; }
-            if (!agreed) { openWarn(); return; }
+            if (!agreed && !cfg.floodLayers) { openWarn(); return; }
             if (!events) { try { events = await m.floods(); } catch { events = null; toast("The floods couldn't load. Check your connection and try again."); return; } if (T.dead) return; draw(); }
             openFloods(true); };
-          fl.onclick = e => { const bn = e.target.closest("[data-town-flood]"); if (!bn) return; openFloods(false); pick(bn.dataset.townFlood); fb.focus({ preventScroll: true }); };
+          fl.onclick = async e => {
+            const ly = e.target.closest("[data-town-flayer]");
+            if (ly) { const id = ly.dataset.townFlayer; ly.classList.add("busy");
+              try { await T.svc?.layer?.(id); } catch { toast("That layer couldn't load. Check your connection and try again."); } finally { ly.classList.remove("busy"); }
+              if (T.dead) return; draw(); pressed();
+              // (on a phone the list closes once it's on, so it can be seen; on a computer it stays, for the other)
+              if (T.svc?.layerOn?.(id) && matchMedia("(pointer: coarse)").matches) { openFloods(false); fb.focus({ preventScroll: true }); }
+              else fl.querySelector(`[data-town-flayer="${id}"]`)?.focus({ preventScroll: true });
+              return; }
+            const bn = e.target.closest("[data-town-flood]"); if (!bn) return; const id = bn.dataset.townFlood; openFloods(false);
+            if (id && !agreed) { openWarn(() => { pick(id); fb.focus({ preventScroll: true }); }); return; }
+            pick(id); fb.focus({ preventScroll: true }); };
         }
 
         if (inv && m.addParts) invCoutaCourt11And13(T, m, BS.B.THREE);
@@ -46805,7 +46833,7 @@ const handle = async (m, post) => {
         if (box) box.style.visibility = ""; };
       addEventListener("message", msg); f.focus?.(); };
     const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false) }))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), floodLayers: cfg.floodLayers }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -46823,6 +46851,9 @@ const handle = async (m, post) => {
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
+      // (the Flood list's planning scheme layers: Moorooka's flood planning areas and overland flow)
+      layer: async (id, want) => { if (!lib) { await start(); if (dead || !lib) throw new Error("services"); } return lib.toggle?.(id, want); },
+      layerOn: id => !!lib?.isOn?.(id),
       esc: () => { if (lib?.esc?.()) return true; if (list.hidden) return false; open(false); (via === eoBtn && eoBtn ? eoBtn : btn).focus({ preventScroll: true }); return true; },  // (an evidence card closes first)
       dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (eoBtn) { eoBtn.onclick = null; eoBtn.hidden = true; eoBtn.setAttribute("aria-pressed", "false"); eoBtn.setAttribute("aria-expanded", "false"); }
