@@ -16135,7 +16135,7 @@ const handle = async (m, post) => {
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
           if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Free view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Free view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.");
-          else bsTip(!walk && T.car && document.body.classList.contains("bsgmap") ? "Click a car to get in it. ? hides the buttons" : "? hides the buttons");  // (no list of keys: the buttons have their keys on them)
+          else bsTip("? hides the buttons");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
         if (inv && m.addParts) invOceanViewCourt8(T, m, BS.B.THREE);
@@ -16213,18 +16213,15 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invUllathornesRoad5357(T, m, BS.B.THREE);
         const gmDesk = () => document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches && !T.admin?.tool;
         if (inv && m.addParts) invAlbatrossDrive9Main(T, m, BS.B.THREE);
-        const mapCar = (sx, sy) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); return hit ? [hit, T.car?.carNear?.(hit.x, hit.z, bsClamp(hit.mpp * 16, 3.5, 40)) || null] : [null, null]; };
+        const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only: Free view gets you into no car you tap)
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
-        let hoverAt = 0;
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
         if (inv && m.addParts) invMangroveDrive4Ground(T, m, BS.B.THREE);
-        const mapHover = e => { const now = performance.now(); if (now - hoverAt < 120) return; hoverAt = now; const c = gmDesk() && !T.tween && T.car ? mapCar(e.clientX, e.clientY)[1] : null;
-          const cur = c ? "pointer" : ""; if (box.style.cursor !== cur) { box.style.cursor = cur; box.title = c ? "Click, then Drive this car" : ""; } };
         if (inv && m.addParts) invCuttrissActionCourtVillas(T, m, BS.B.THREE);
         // a click in Free view no longer gets you into the car under it: it puts up Drive me there by the click, and that does it (Ash, 3 December
         // 2026: "When i left click from free view don't jump me into cars. but i like the idea, add a btn in free view called drive me there").
-        // On a car: in you get. On the road: you're driven there, in what you had (if it's a car), else in the nearest car to you (within 300 m)
+        // You're driven to the spot, in what you had (if it's a car), else in the nearest car to you (within 300 m)
         const driveBtn = document.createElement("button"); driveBtn.type = "button"; driveBtn.className = "bs-drive-me"; driveBtn.textContent = "Drive me there"; driveBtn.hidden = true; box.append(driveBtn);
         let driveAt = null, driveT = 0; const driveHide = () => { driveAt = null; driveBtn.hidden = true; clearTimeout(driveT); }; T.driveHide = driveHide;
         // on a phone in Free view, a Drive me there switch: on, a quick tap gets you into a car and drives you there, as Drive me there does on a
@@ -16232,30 +16229,30 @@ const handle = async (m, post) => {
         // auto gets into a car and drives them there")
         let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
         const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
-        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? "Drive me there is on: tap a road or a car." : "Drive me there is off.", 2200, true); };
+        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? "Drive me there is on: tap a road." : "Drive me there is off.", 2200, true); };
         $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
-        driveBtn.onclick = e => { e.stopPropagation(); const A = driveAt; driveHide(); if (!A || T.walk || !T.car) return; const { hit, c } = A;
+        // (Free view no longer gets you into a car you tap or click, on any town: Ash, 9 December 2026, "On free view remove the feature where I
+        // can tap a car to get into it on all models Inverloch, Logan and moorooka. Don't change explore". Drive me there still drives you to a spot)
+        driveBtn.onclick = e => { e.stopPropagation(); const A = driveAt; driveHide(); if (!A || T.walk || !T.car) return; const { hit } = A;
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
-          if (c && !(own && Math.hypot(mine.x - c.x, mine.z - c.z) < 1.5)) { const h = c.heading ?? 0, bx = c.x - Math.sin(h) * 7, bz = c.z - Math.cos(h) * 7;
-            T.tween = null; setMode(true); F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; T.car.enterCar?.(c); return; }
           if (own) { toMode(true); T.car.driveTo?.(hit.x, hit.z); return; }
           // (no car within 300 m: the nearest one anywhere, and you're straight in it. Ash, 6 December 2026: "If there is no car near me and I use
           // this, just teleport me to the nearest car and drive". Into Explore at once, stood beside it: a car can't be got into while the view
           // is still gliding down, which is why it said there was no car: "Says couldn't find a car to drive, meant to teleport me to closest")
           if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300) || T.car.carNear?.(F.pos.x, F.pos.z, 20000);
             if (n) { const h = n.heading ?? 0, bx = n.x - Math.sin(h) * 7, bz = n.z - Math.cos(h) * 7; F.home = null; T.tween = null; setMode(true); T.tween = null; F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; }
-            if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive. Tap a car, then Drive me there.", 3200, true); return; } }
+            if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive.", 3200, true); return; } }
           else toMode(true);
           if (!T.car.driveTo?.(hit.x, hit.z)) toast("Couldn't find a way there. Try a spot on a road.", 2600, true); };
-        const mapClick = (sx, sy) => { if (T.walk || !T.car) return; const [hit, c] = mapCar(sx, sy); if (!hit) return driveHide();
-          const r = box.getBoundingClientRect(); driveAt = { hit, c }; driveBtn.textContent = c ? "Drive this car" : "Drive me there";
+        const mapClick = (sx, sy) => { if (T.walk || !T.car) return; const [hit] = mapCar(sx, sy); if (!hit) return driveHide();
+          const r = box.getBoundingClientRect(); driveAt = { hit }; driveBtn.textContent = "Drive me there";
           driveBtn.style.left = (sx - r.left) + "px"; driveBtn.style.top = (sy - r.top) + "px"; driveBtn.hidden = false; clearTimeout(driveT); driveT = setTimeout(driveHide, 8000); };
         if (inv && m.addParts) invTamaraCrescent95(T, m, BS.B.THREE);
         const gest = {
           pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
             ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim"); e.preventDefault(); },
-          pointermove: e => { if (T.admin?.move(e)) return; const p = ptrs.get(e.pointerId); if (!p && !T.walk && e.pointerType === "mouse") mapHover(e); if (!p || T.walk) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+          pointermove: e => { if (T.admin?.move(e)) return; const p = ptrs.get(e.pointerId); if (!p || T.walk) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
             if (ptrs.size === 1) { if (e.pointerType === "mouse" && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
