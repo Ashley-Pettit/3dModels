@@ -21,13 +21,23 @@ disclaimer anyway when being used"): the card says it while a layer is on, and S
 
 ## What it shows
 
-**What's here** is a button in Explore Moorooka's top row, where Flood was (key L). Everyone sees it. Its list:
+**Flood** is back as its own button (Ash, 9 December 2026: "Move the flood related stuff into flood. Overland flow and flood
+planning areas. Leave stormwater pipes where they are"). Its list has the floods as before (1974, 2011, 2022, and the 1 in 100
+year and others: our own simulation, `town3d/moorooka/floods.json`, not council data, still behind its notice, which now comes
+when you choose one), then, under Brisbane City Plan flood overlay:
 
 | Item | What it is | Source (Brisbane City Council open data) |
 | --- | --- | --- |
-| Flood | The floods as before (1974, 2011, 2022, and the 1 in 100 year and others): our own simulation, behind the same notice | `town3d/moorooka/floods.json`, not council data |
 | Flood planning areas | The City Plan flood overlay's Brisbane River (1, 2a, 2b, 3, 4) and creek (1 to 5) flood planning areas, darker blue for 1 | `cp14-flood-overlay-brisbane-river-flood-planning-area`, `cp14-flood-overlay-creek-waterway-flood-planning-area` |
 | Overland flow | The City Plan flood overlay's overland flow flood planning area | `cp14-flood-overlay-overland-flow` |
+
+These two are still drawn by `council.mjs` (`toggle`, `isOn`), loaded the first time one is turned on; `cfg.floodLayers` in
+`app.html` names them. The flood overlay is still in This spot's list of overlays.
+
+**What's here** is a button in Explore Moorooka's top row (key L). Everyone sees it. Its list:
+
+| Item | What it is | Source (Brisbane City Council open data) |
+| --- | --- | --- |
 | Stormwater | 4,129 pipes (council drains green, gully connections and roof water pale green), culverts, open drains, 2,722 gullies (pale squares), 1,306 manholes (dark discs), outlets (triangles), treatment devices | `stormwater-pipe-existing`, `stormwater-gully-existing`, `stormwater-manhole-existing`, `stormwater-end-structures-existing`, `stormwater-surface-drain-existing`, `stormwater-quality-improvement-device-existing`, `structures-culvert` |
 | Sewer | 3,929 sewer mains (trunk sewers wider), 27 rising mains (pink), 3,207 manholes, pump stations, and 7,670 house connections (thin, close up only) | Urban Utilities GIS Open Data: `UU_Sewer_OpenData` layers 18, 25, 20, 27, 30 |
 | Water | 4,694 water mains (trunk mains wider, recycled purple), 1,610 hydrants (yellow), 1,378 valves, 7,148 house connections, the Toohey Mountain and Tarragindi reservoirs and pump stations | Urban Utilities GIS Open Data: `UU_Water_OpenData` layers 21, 15, 33, 28, 25, 24 |
