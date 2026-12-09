@@ -886,14 +886,15 @@ body.gated #aim, body.gated #card { display: none !important; }
   // the one under the + while calibrating (any layer, even one that's turned off), within the GPS's few metres: its ring goes yellow and
   // the + and the Mark button name it (Ash, 9 December 2026, pointing at a fire hydrant: "Try to show the other things for calibration
   // from the get go")
-  let aimed = null;
-  const aimedAt = () => { const hit = aimAt(aimY()); if (!hit) return null; const R = hold.lined ? 3 : Math.max(2.5, Math.min(6, (gps.acc || 5) * 0.6));
+  let aimed = null, aimDist = 0;
+  const MARK_NEAR = 5;  // metres: marks only this close (see mark)
+  const aimedAt = () => { const hit = aimAt(aimY()); if (!hit) { aimDist = 0; return null; } aimDist = Math.hypot(hit.x - cam.x, hit.z - cam.z); const R = hold.lined ? 3 : Math.max(2.5, Math.min(6, (gps.acc || 5) * 0.6));
     // (once calibrated, only one within 3 m of the +: with the GPS's 8 m it named the same water valve for three different lids, Ash, 9
     // December 2026)
     return lidsNear(hit.x, hit.z, R).filter(q => q.it !== standingOn && !isMarked(q.it)).sort((a, b) => a.d - b.d)[0]?.it || null; };
   function markText() { const lined = hold.lined && !pending;
     const t = aimed ? `Mark the ${aimed.name.toLowerCase()}` : lined && marks.length === 1 ? "Mark a 2nd one" : lined && marks.length === 2 ? "Mark a 3rd one" : "Mark this one", b = $("markBtn"); if (b.textContent !== t) b.textContent = t;
-    const c = $("aim").querySelector(".cap"), ct = aimed ? `${aimed.name}: tap Mark` : "Put this on a lid, grate or hydrant"; if (c.textContent !== ct) { c.textContent = ct; c.classList.toggle("on", !!aimed); } }
+    const c = $("aim").querySelector(".cap"), far = aimDist > MARK_NEAR, ct = aimed ? `${aimed.name}: ${far ? "walk closer" : "tap Mark"}` : far ? `Walk within ${MARK_NEAR} m of a lid` : "Put this on a lid, grate or hydrant"; if (c.textContent !== ct) { c.textContent = ct; c.classList.toggle("on", !!aimed); } }
   function calNear() {
     const [hx, hz] = here(), out = lidsNear(hx, hz, 30).sort((a, b) => a.d - b.d);
     $("calNear").innerHTML = out.length ? out.slice(0, 6).map(({ it, d }, k) => `<button type="button" data-near="${k}" aria-label="I'm standing on the ${esc(it.name.toLowerCase())} ${esc(dist(d))} ${d > 1 ? esc(compass(it.x - hx, it.z - hz)) : ""}"><span><i style="background:${it.colour}"></i>${esc(it.name)}</span><b>${esc(dist(d))} ${d > 1 ? esc(compass(it.x - hx, it.z - hz)) : ""}</b></button>`).join("")
@@ -1021,7 +1022,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (d < 1.5) return { th: 0, sc: 1, x: C[0] + rx, z: C[1] + rz, soft: true };  // right at your feet: it's where you are
     const ax = ux / d, az = uz / d, ra = rx * ax + rz * az, rc = -rx * az + rz * ax;
     const vp = hold.lined && hold.on ? 1 : Math.max(1, Math.min(225, gps.v || gps.acc * gps.acc || 25));  // where you are (m²)
-    const vh = (d * (ori.locked ? 0.06 : 0.2)) ** 2, vr = (d * 0.15) ** 2;  // sideways from the compass (≈3° or ≈12°), along from the height
+    const vh = (d * (ori.locked ? 0.06 : 0.2)) ** 2, vr = (d * 0.3) ** 2;  // sideways from the compass (≈3° or ≈12°), along from the height
     const ka = vp / (vp + vr), kc = vp / (vp + vh), mx = ka * ra * ax - kc * rc * az, mz = ka * ra * az + kc * rc * ax;
     const X = C[0] + mx, Z = C[1] + mz, a0 = o.x + mx - X, a1 = o.z + mz - Z, b0 = t.x - X, b1 = t.z - Z;
     let th = Math.atan2(a0 * b1 - a1 * b0, a0 * b0 + a1 * b1); th = Math.max(-rad(25), Math.min(rad(25), th));
@@ -1060,6 +1061,11 @@ body.gated #aim, body.gated #card { display: none !important; }
     pickTick(); badges(); };
   function mark() {
     const hit = aimAt(aimY()); if (!hit) { calNote = { h: "Point the + at the ground", p: "Tilt the phone down so the + sits on the middle of a lid or grate.", warn: true }; calText(); return; }
+    // How far away the + is comes from how far the phone tips down, and a degree or two out there puts a lid 10 m away a few metres
+    // nearer or further. So it marks lids close by, looking well down, where that hardly matters (Ash, 9 December 2026: "Calibration
+    // made it way off. This time is about 5m forward from here. Was closer b4 calibration")
+    { const dh = Math.hypot(hit.x - cam.x, hit.z - cam.z);
+      if (dh > MARK_NEAR) { calNote = { h: "Walk closer to mark it", p: `The + is about ${dist(dh)} away. From that far a tiny tilt of the phone moves it metres. Walk up until the lid is a step or two in front of you (within ${MARK_NEAR} m), then point the + at it.`, warn: true }; calText(); return; } }
     if (!marks.length && !before && !standingOn) before = { cal: { ...cal }, on: hold.on, lined: hold.lined, x: hold.x, z: hold.z };
     if (mode === "ar" && !hold.on) pin(cam.x, cam.z);  // stay put while marking: the GPS stops moving you
     const R = Math.max(10, Math.min(30, (gps.acc || 5) * 2.5)), c = lidsNear(hit.x, hit.z, R).filter(q => q.it !== standingOn && !isMarked(q.it)).sort((a, b) => a.d - b.d);
