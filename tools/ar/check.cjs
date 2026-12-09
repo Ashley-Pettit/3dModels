@@ -6,7 +6,8 @@
 //   - the preview draws the pipes, and its view matches the camera view's for the same place, heading and tilt;
 //   - an Android phone (deviceorientationabsolute) and an iPhone (deviceorientation with webkitCompassHeading, alpha anywhere) both
 //     face the heading they're given, with Moorooka's declination added;
-//   - the card names what's under the +, and Line it up's "I'm standing on it" moves you onto the lid;
+//   - the card names what's under the +, and Calibrate's "Standing on a lid? Tap it" moves you onto the lid;
+//   - Calibrate's two steps (a lid next to you, then one further off) put right a GPS 3.6 m out and a compass 7° out;
 //   - a laptop (no motion events) drops back to the preview, and a fix far from Moorooka does too;
 //   - Logan: closed to everyone but Ash (as its Services are); for Ash its tiles load round where you are, the card names the
 //     water main under you, and the camera view faces the heading it's given there too.
@@ -63,61 +64,56 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     else ok(false, 'line it up: no lids listed');
     ok(!e.length, 'android: no errors ' + e.join(' | ')); await c.close(); }
 
-  // 2b. Mark two lids: the GPS 3.6 m out and the compass 7° out; marking two lids puts both right, and holds you there
-  { const err = [3, -2], bad = 7, c = await ctx(ll(X + err[0], Z + err[1])); await orient(c, alphaFor(HEAD + bad, 90 + PITCH)); const p = await c.newPage(), e = errs(p);
-    await p.goto(`${base}/moorooka/ar/`); await ready(p);
-    await p.waitForTimeout(3000);
-    const lids = await p.evaluate(([x, z]) => seePipes.lids(x, z, 25), [X, Z]);
-    let pair = null; for (const a of lids) for (const b of lids) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 5 && d < 25 && (!pair || d > pair.d)) pair = { a, b, d }; }
-    const third = pair && lids.filter(q => q !== pair.a && q !== pair.b && Math.hypot(q.x - pair.a.x, q.z - pair.a.z) > 4 && Math.hypot(q.x - pair.b.x, q.z - pair.b.z) > 4)[0];
-    if (!pair) ok(false, 'mark: no two lids near the test spot');
-    else { // what the phone would make of each lid: seen from where it now thinks it is
-      // (turned by however far its heading is out at the time: the compass's 7° at first, none once lined up)
-      const seen = async q => { const s = await p.evaluate(() => seePipes.state()), r = (s.cam.heading - HEAD) * Math.PI / 180, dx = q.x - X, dz = q.z - Z;
-        return [s.cam.x + dx * Math.cos(r) - dz * Math.sin(r), s.cam.z + dx * Math.sin(r) + dz * Math.cos(r)]; };
+  // 2b. Calibrate, as a person does it: the GPS 3.6 m out and the compass 7° out. Standing a step from one lid, the + goes on it
+  // (that sets where you are); then, from the same spot, on a second lid further off (that sets which way you face). The phone is
+  // turned and tilted so the + really sits on each lid, and the real Mark button is tapped. Both come right, and it holds you there.
+  { const err = [3, -2], bad = 7;
+    const c0 = await ctx(), p0 = await c0.newPage(); await p0.goto(`${base}/moorooka/ar/#preview&x=${X}&z=${Z}`); await ready(p0);
+    const lids = await p0.evaluate(([x, z]) => seePipes.lids(x, z, 60), [X, Z]); await c0.close();
+    let pair = null; for (const a of lids) for (const b of lids) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 10 && d < 30 && (!pair || Math.abs(d - 16) < Math.abs(pair.d - 16))) pair = { a, b, d }; }
+    if (!pair) ok(false, 'calibrate: no two lids 10 to 30 m apart near the test spot');
+    else { const A = pair.a, B = pair.b, P = { x: A.x + 1.2, z: A.z + 0.9 };  // where you really stand: a step from lid A
+      const c = await ctx(ll(P.x + err[0], P.z + err[1])); await orient(c, alphaFor(HEAD + bad, 90 + PITCH)); const p = await c.newPage(), e = errs(p);
+      // (what a still hand does to the phone, so its steps are counted as none rather than missing)
+      await c.addInitScript(() => setInterval(() => { const m = new Event('devicemotion'); m.acceleration = { x: 0.1 + Math.random() * 0.1, y: 0, z: 0 }; dispatchEvent(m); }, 20));
+      await p.goto(`${base}/moorooka/ar/`); await ready(p); await p.waitForTimeout(3000);
+      // the phone turned and tilted so the + sits on a spot on the ground, as its sensors report it (the compass 7° out)
+      const aim = async T => { const [k, gP, gT] = await p.evaluate(([px, pz, tx, tz]) => [seePipes.aim() ? seePipes.aim().k : 0, seePipes.ground(px, pz), seePipes.ground(tx, tz)], [P.x, P.z, T.x, T.z]);
+        const de = T.x - P.x, dn = -(T.z - P.z), head = Math.atan2(de, dn) * 180 / Math.PI, dep = Math.atan2(gP + 1.4 - gT, Math.hypot(de, dn)) * 180 / Math.PI;
+        await p.evaluate(o => { window.__o = o; }, alphaFor(head + bad, 90 - dep - Math.atan(k) * 180 / Math.PI)); await p.waitForTimeout(450); return head; };
+      const at = () => p.evaluate(() => ({ s: seePipes.state(), c: seePipes.cal(), cands: seePipes.cands(), h: document.getElementById('calH').textContent, dots: document.querySelectorAll('#calDots i.on').length,
+        mark: document.getElementById('markBtn').textContent, kick: document.getElementById('calKick').textContent, badges: document.querySelectorAll('#badges button').length, list: document.querySelectorAll('#calPick [data-pick]:not(.none)').length }));
+      const pick = async L => { const q = await at(); if (!q.cands) return 'taken as is'; const i = q.cands.findIndex(k => Math.hypot(k.x - L.x, k.z - L.z) < 0.05);
+        ok(i >= 0 && q.badges === q.list && q.list === q.cands.length, `asks "${q.h}" with ${q.list} numbers on the camera and in the list, the right lid among them`);
+        if (i < 0) return 'not offered'; await p.click(`#calPick [data-pick="${i}"]`); await p.waitForTimeout(400); return `picked ${i + 1} of ${q.cands.length}`; };
       await p.click('#calBtn'); await p.waitForTimeout(400);
       // the sheet: one step at a time, the + moved up into the camera you can see, with its yellow ring
       const ui = await p.evaluate(() => { const a = document.getElementById('aim').getBoundingClientRect(), c = document.getElementById('cal').getBoundingClientRect(), t = document.getElementById('top').getBoundingClientRect();
-        return { h: document.getElementById('calH').textContent, aimY: a.top + a.height / 2, sheetTop: c.top, topBottom: t.bottom, ring: getComputedStyle(document.querySelector('#aim .ring')).display, mark: document.getElementById('markBtn').textContent }; });
-      ok(ui.h === 'Point the + at a lid' && ui.ring === 'block' && ui.aimY > ui.topBottom + 30 && ui.aimY < ui.sheetTop - 40 && ui.mark === 'Mark this lid', `calibrate opens on step 1 with the + clear of the sheet (+ at ${ui.aimY.toFixed(0)}, sheet at ${ui.sheetTop.toFixed(0)})`);
+        return { h: document.getElementById('calH').textContent, kick: document.getElementById('calKick').textContent, aimY: a.top + a.height / 2, sheetTop: c.top, topBottom: t.bottom, ring: getComputedStyle(document.querySelector('#aim .ring')).display, mark: document.getElementById('markBtn').textContent }; });
+      ok(ui.h === 'Stand next to a lid' && ui.kick === 'Step 1 of 2' && ui.ring === 'block' && ui.aimY > ui.topBottom + 30 && ui.aimY < ui.sheetTop - 40 && ui.mark === 'Mark this lid', `calibrate opens on step 1 with the + clear of the sheet (+ at ${ui.aimY.toFixed(0)}, sheet at ${ui.sheetTop.toFixed(0)})`);
       await p.screenshot({ path: `${out}/2b-open.png` });
-      // the real Mark button: where several lids could be it, numbers sit on the drawn ones and tapping one marks it
-      await p.click('#markBtn'); await p.waitForTimeout(400);
-      const asked = await p.evaluate(() => ({ asking: seePipes.asking(), n: document.querySelectorAll('#badges button').length, h: document.getElementById('calH').textContent, shown: [...document.querySelectorAll('#badges button')].filter(b => b.style.display !== 'none').length }));
-      if (asked.asking) { ok(asked.n >= 2 && asked.shown >= 1 && asked.h === 'Which lid is it?', `several lids near the +: asks which, with ${asked.n} numbers (${asked.shown} on screen)`);
-        await p.screenshot({ path: `${out}/2b-which.png` });
-        const b = await p.$$('#badges button'); let tapped = false; for (const x of b) if (await x.isVisible()) { await x.click(); tapped = true; break; }
-        await p.waitForTimeout(400); const t1 = await p.evaluate(() => ({ asking: seePipes.asking(), h: document.getElementById('calH').textContent, dots: document.querySelectorAll('#calDots i.on').length, mark: document.getElementById('markBtn').textContent, lined: seePipes.state().hold.lined }));
-        ok(tapped && !t1.asking && t1.h === 'Calibrated on one ✓' && t1.dots === 1 && t1.mark === 'Mark a 2nd lid' && t1.lined, `one lid is already calibrated (${tapped}): "${t1.h}", ${t1.dots} dot, then "${t1.mark}"`); }
-      else { const t1 = await p.evaluate(() => ({ h: document.getElementById('calH').textContent })); ok(/Calibrated on one|Point|No lid/.test(t1.h), `mark at the +: "${t1.h}"`); }
-      await p.click('[data-cal="reset"]'); await p.waitForTimeout(1500);
-      // a mark that could be one of several lids: numbers sit on the drawn ones, and tapping one marks it
-      { const many = lids.map(q => ({ q, n: lids.filter(r => Math.hypot(r.x - q.x, r.z - q.z) <= 8).length })).sort((a, b) => b.n - a.n)[0];
-        if (many && many.n >= 2) { await p.evaluate(([x, z]) => seePipes.markSeen(x, z), await seen(many.q)); await p.waitForTimeout(500);
-          const w = await p.evaluate(() => ({ asking: seePipes.asking(), h: document.getElementById('calH').textContent, n: document.querySelectorAll('#badges button').length, list: document.querySelectorAll('#calPick button').length, shown: [...document.querySelectorAll('#badges button')].filter(b => b.style.display !== 'none').length }));
-          ok(w.asking && w.h === 'Which lid is it?' && w.n === w.list, `which lid: ${w.n} numbers on the camera (${w.shown} in view) and in the list`);
-          await p.screenshot({ path: `${out}/2b-which.png` });
-          // a number on the camera if one's in view, otherwise the list
-          let tapped = false; for (const x of await p.$$('#badges button')) if (await x.evaluate(b => b.style.display !== 'none')) { await x.click(); tapped = 'camera'; break; }
-          if (!tapped) { await p.click('#calPick button'); tapped = 'list'; }
-          await p.waitForTimeout(400); const t1 = await p.evaluate(() => ({ asking: seePipes.asking(), h: document.getElementById('calH').textContent, dots: document.querySelectorAll('#calDots i.on').length, mark: document.getElementById('markBtn').textContent, lined: seePipes.state().hold.lined }));
-          ok(tapped && !t1.asking && t1.h === 'Calibrated on one ✓' && t1.dots === 1 && t1.mark === 'Mark a 2nd lid' && t1.lined, `one lid is already calibrated (${tapped}): "${t1.h}", ${t1.dots} dot, then "${t1.mark}"`);
-          await p.screenshot({ path: `${out}/2b-second.png` });
-          await p.click('[data-cal="reset"]'); await p.waitForTimeout(1500); } }
-      // (where the + was, and the drawn lid tapped when it asks which one)
-      await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(pair.a), pair.a.x, pair.a.z]); await p.waitForTimeout(300);
-      await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(pair.b), pair.b.x, pair.b.z]); await p.waitForTimeout(1200);
-      const s = await p.evaluate(() => seePipes.state());
-      ok(s.hold.lined && Math.hypot(s.cam.x - X, s.cam.z - Z) < 0.3 && near(s.cam.heading, HEAD, 0.4), `mark two lids (${pair.a.name}, ${pair.b.name}, ${pair.d.toFixed(1)} m apart): at (${s.cam.x.toFixed(2)}, ${s.cam.z.toFixed(2)}), facing ${s.cam.heading.toFixed(2)}°; "${s.note.slice(0, 70)}…"`);
+      // a lid further off can't say where you are: marking it first is turned down, and nothing is set
+      await aim(B); await p.click('#markBtn'); await p.waitForTimeout(300); let q = await at();
+      ok(q.h === 'Walk up to it first' && !q.s.hold.lined && q.c.stage === 1, `a far lid first is turned down: "${q.h}"`);
+      // step 1: the + on the lid a step away
+      await aim(A); await p.click('#markBtn'); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/2b-which.png` });
+      const how1 = await pick(A); q = await at();
+      ok(q.c.stage === 2 && q.dots === 1 && q.h === 'Now point at a lid further away' && q.kick === 'Step 2 of 2' && q.s.hold.lined && Math.hypot(q.s.cam.x - P.x, q.s.cam.z - P.z) < 0.5,
+        `step 1 (${A.name}, ${how1}): where you are is ${Math.hypot(q.s.cam.x - P.x, q.s.cam.z - P.z).toFixed(2)} m out (the GPS was 3.6), then "${q.h}"`);
+      await p.screenshot({ path: `${out}/2b-second.png` });
+      // step 2: from the same spot, the + on a lid further off
+      const head = await aim(B); await p.click('#markBtn'); await p.waitForTimeout(400); const how2 = await pick(B); q = await at();
+      ok(q.c.stage === 3 && q.dots === 2 && q.h === 'Calibrated ✓' && q.c.locked && Math.hypot(q.s.cam.x - P.x, q.s.cam.z - P.z) < 0.4 && near(q.s.cam.heading, head, 1.5),
+        `step 2 (${B.name}, ${pair.d.toFixed(0)} m off, ${how2}): ${Math.hypot(q.s.cam.x - P.x, q.s.cam.z - P.z).toFixed(2)} m out, facing ${(((q.s.cam.heading - head) % 360 + 540) % 360 - 180).toFixed(1)}° out (the compass was 7); "${q.s.note.slice(0, 60)}…"`);
       await p.screenshot({ path: `${out}/2b-marked.png` });
-      // a third lid tightens it (a least-squares fit over all three), and it says how well they agree
-      if (third) { await p.evaluate(([x, z, tx, tz]) => seePipes.markSeen(x, z, tx, tz), [...await seen(third), third.x, third.z]); await p.waitForTimeout(800);
-        const s3 = await p.evaluate(() => seePipes.state());
-        ok(s3.hold.lined && Math.hypot(s3.cam.x - X, s3.cam.z - Z) < 0.3 && near(s3.cam.heading, HEAD, 0.4) && /agree/.test(s3.note), `mark a third lid: "${s3.note.slice(0, 60)}…"`); }
+      // Undo takes the last lid back, and marking it again puts it right again
+      await p.click('#calUndo'); await p.waitForTimeout(300); q = await at(); const back = q.c.stage === 2 && !q.c.locked;
+      await p.click('#markBtn'); await p.waitForTimeout(400); await pick(B); q = await at();
+      ok(back && q.c.stage === 3 && near(q.s.cam.heading, head, 1.5), `Undo goes back to step 2, and marking again calibrates: "${q.h}"`);
       // standing still with the GPS jumping 4 m: held, the lines don't move
-      await c.setGeolocation(ll(X + 4, Z + 4)); await p.waitForTimeout(2500);
-      const t = await p.evaluate(() => seePipes.state()); ok(Math.hypot(t.cam.x - X, t.cam.z - Z) < 0.3, `held: the GPS jumped 4 m and the view stayed (${Math.hypot(t.cam.x - X, t.cam.z - Z).toFixed(2)} m)`); }
-    ok(!e.length, 'mark: no errors ' + e.join(' | ')); await c.close(); }
+      await c.setGeolocation(ll(P.x + 4, P.z + 4)); await p.waitForTimeout(2500);
+      const t = await p.evaluate(() => seePipes.state()); ok(Math.hypot(t.cam.x - P.x, t.cam.z - P.z) < 0.4, `held: the GPS jumped 4 m and the view stayed (${Math.hypot(t.cam.x - P.x, t.cam.z - P.z).toFixed(2)} m)`);
+      ok(!e.length, 'calibrate: no errors ' + e.join(' | ')); await c.close(); } }
 
   // 3. an iPhone: alpha starts anywhere, webkitCompassHeading is the camera's magnetic heading
   { const c = await ctx(); await orient(c, { alpha: 123, beta: 90 + PITCH, gamma: 0, webkitCompassHeading: ((HEAD - DECL) % 360 + 360) % 360, webkitCompassAccuracy: 10 }, 'ios');
@@ -152,12 +148,18 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     ok(s.mode === 'preview' && /km outside Moorooka/.test(msg), `far away: "${msg.trim().slice(0, 70)}…"`);
     await p.screenshot({ path: `${out}/5-far.png` }); await c.close(); }
 
-  // 5b. GPS out by more than 5 m: no pipes, just "Stand in the open"; within 5 m they come back
+  // 5b. GPS out by more than 8 m: no pipes, just "Searching for a better GPS signal"; within 8 m they come back
   { const c = await ctx({ ...ll(X, Z), accuracy: 12 }); await orient(c, alphaFor(HEAD, 90 + PITCH)); const p = await c.newPage(), e = errs(p);
     await p.goto(`${base}/moorooka/ar/`); await ready(p); await p.waitForTimeout(3000);
     const g = await p.evaluate(() => ({ gate: !document.getElementById('gate').hidden, text: document.getElementById('gate').textContent, drawn: seePipes.state().gated, aim: getComputedStyle(document.getElementById('aim')).display }));
-    ok(g.gate && g.drawn && /Stand in the open to get better GPS reception/.test(g.text) && /±12 m/.test(g.text) && g.aim === 'none', `GPS ±12 m: no pipes, "${g.text.trim().slice(0, 80)}…"`);
+    ok(g.gate && g.drawn && /Searching for a better GPS signal/.test(g.text) && /±12 m/.test(g.text) && g.aim === 'none', `GPS ±12 m: no pipes, "${g.text.trim().slice(0, 80)}…"`);
     await p.screenshot({ path: `${out}/5b-gate.png` });
+    // a lid next to you places you however far out the GPS is, so the gate has a way in to Calibrate, which shows the lids and the +
+    await p.click('#gateCal'); await p.waitForTimeout(600);
+    const g1 = await p.evaluate(() => ({ gate: !document.getElementById('gate').hidden, open: !document.getElementById('cal').hidden, h: document.getElementById('calH').textContent, aim: getComputedStyle(document.getElementById('aim')).display }));
+    ok(!g1.gate && g1.open && g1.h === 'Stand next to a lid' && g1.aim !== 'none', `the gate's button opens Calibrate with the camera showing: "${g1.h}"`);
+    await p.click('#calClose'); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => !document.getElementById('gate').hidden), 'closing Calibrate with nothing marked brings the gate back');
     await c.setGeolocation({ ...ll(X, Z), accuracy: 4 }); await p.waitForTimeout(3000);
     const g2 = await p.evaluate(() => ({ gate: !document.getElementById('gate').hidden, gated: seePipes.state().gated }));
     ok(!g2.gate && !g2.gated, 'GPS ±4 m: the pipes come back');
