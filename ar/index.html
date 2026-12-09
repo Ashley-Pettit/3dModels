@@ -478,7 +478,10 @@ body.gated #aim, body.gated #card { display: none !important; }
   }
 
   // ---- where you are, and which way the phone faces ----
-  const gps = { est: null, v: 0, acc: 0, t: 0, raw: null, far: 0 };
+  const gps = { est: null, v: 0, acc: 0, t: 0, raw: null, far: 0, walk: -1e9, hist: [] };
+  // walking, by the steps or by the GPS itself: its own speed, or where its last few fixes are against a few seconds before.
+  // Steps alone missed it when the phone is held steady (Ash, 9 December 2026: "I walk towards things and the 14m doesn't change")
+  const walking = (t, ms = 3000) => t - step.last < ms || t - gps.walk < ms + 1000;
   // rel: the gyro's own alpha (smooth, but it starts anywhere); off: what to add to it to point at magnetic north, kept from the compass
   // (an iPhone's webkitCompassHeading, Android's absolute events) and smoothed hard, so compass jitter near cars and metal doesn't wobble
   // the lines. Once lined up on lids the compass is ignored (locked): the gyro alone holds the heading the lids gave.
@@ -516,8 +519,15 @@ body.gated #aim, body.gated #card { display: none !important; }
       toPreview(`You're about ${gps.far < 10 ? gps.far.toFixed(1) : Math.round(gps.far)} km outside ${TOWN.name}, and the pipes only cover ${TOWN.area}. Here's a preview instead.`); } return; }
     // a small Kalman filter each way: trust a fix by how accurate it says it is, and allow for walking (1.6 m/s) since the last one, or,
     // with no steps for a few seconds, for standing still (0.3 m/s), so it averages more fixes and the lines stop wandering
+    if (p.coords.speed > 0.6 && acc <= 25) gps.walk = t;
+    // (the fixes of the last 3 s against those 5 to 9 s ago: 3 m or more apart, and more than the GPS's own wander, is walking. Standing,
+    // a phone's fixes drift a metre or two over that time)
+    gps.hist.push({ t, x, z }); while (gps.hist.length && t - gps.hist[0].t > 10000) gps.hist.shift();
+    { const mean = (a, b) => { const q = gps.hist.filter(h => t - h.t >= a && t - h.t <= b); return q.length ? [q.reduce((s, h) => s + h.x, 0) / q.length, q.reduce((s, h) => s + h.z, 0) / q.length] : null; };
+      const now_ = mean(0, 3000), then = mean(5000, 9000); if (now_ && then && acc <= 25 && Math.hypot(now_[0] - then[0], now_[1] - then[1]) > Math.max(3, 0.6 * acc)) gps.walk = t; }
+    const was = gps.est && [...gps.est];
     if (!gps.est || acc * acc < gps.v * 0.2 && t - gps.t > 15000) { gps.est = [x, z]; gps.v = acc * acc; }
-    else { const dt = Math.min(30, (t - gps.t) / 1000); gps.v += ((t - step.last < 3000 ? 1.6 : 0.3) * dt) ** 2; const K = gps.v / (gps.v + acc * acc); gps.est[0] += K * (x - gps.est[0]); gps.est[1] += K * (z - gps.est[1]); gps.v *= 1 - K; }
+    else { const dt = Math.min(30, (t - gps.t) / 1000); gps.v += ((walking(t) ? 1.6 : 0.3) * dt) ** 2; const K = gps.v / (gps.v + acc * acc); gps.est[0] += K * (x - gps.est[0]); gps.est[1] += K * (z - gps.est[1]); gps.v *= 1 - K; }
     gps.t = t;
     // a hold kept from before the page loaded, and the first good fix is well away from it: you're somewhere else now
     if (holdCheck && acc <= 20 && mode === "ar") { holdCheck = false; if (hold.on && Math.hypot(hold.x - gps.est[0], hold.z - gps.est[1]) > Math.max(40, 4 * acc)) unhold(); }
@@ -526,9 +536,12 @@ body.gated #aim, body.gated #card { display: none !important; }
       // walking while held: the steps guess how far and which way (the way the phone faces, 0.7 m a step), and that guess drifts, so each
       // fix pulls it a little towards the calibrated GPS. Standing still it stays exactly where the lids put it. (It used to drift up to
       // 30 m before letting go: Ash, 9 December 2026, "Calibration seems to make the gps more off rather than closer")
-      if (t - step.last < 3000 && acc <= 15) { const k = 0.12; hold.x += (gps.est[0] + cal.x - hold.x) * k; hold.z += (gps.est[1] + cal.z - hold.z) * k; }
+      // With no steps counted but the GPS saying you're walking, the GPS moves you (by how far its estimate moved), so a held spot
+      // never freezes while you walk.
+      if (walking(t) && t - step.last >= 3000 && was && acc <= 25) { hold.x += gps.est[0] - was[0]; hold.z += gps.est[1] - was[1]; }
+      if (walking(t) && acc <= 15) { const k = 0.12; hold.x += (gps.est[0] + cal.x - hold.x) * k; hold.z += (gps.est[1] + cal.z - hold.z) * k; }
       const d = Math.hypot(hold.x - gps.est[0] - cal.x, hold.z - gps.est[1] - cal.z);
-      if (d > Math.max(15, 3 * acc) && t - step.last < 5000) { if (!hold.far) hold.far = t; else if (t - hold.far > 10000) { unhold(); banner("You've walked a fair way from where you calibrated, so it's following the GPS again, still calibrated. Calibrate again if it looks off.", 8000, true); } }
+      if (d > Math.max(15, 3 * acc) && walking(t, 5000)) { if (!hold.far) hold.far = t; else if (t - hold.far > 10000) { unhold(); banner("You've walked a fair way from where you calibrated, so it's following the GPS again, still calibrated. Calibrate again if it looks off.", 8000, true); } }
       else if (d <= Math.max(15, 3 * acc)) hold.far = 0; }
   }
   const unhold = () => { if (!hold.on) return; hold.on = false; hold.far = 0; saveCal(); };  // (the shift and turn the lids gave stay)
@@ -756,7 +769,7 @@ body.gated #aim, body.gated #card { display: none !important; }
       if (ori.rel == null) return;
       basisFromPhone();
       if (hold.on || gps.est) { const tx = hold.on ? hold.x : gps.est[0] + cal.x, tz = hold.on ? hold.z : gps.est[1] + cal.z;
-        if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * (now - step.last < 3000 ? 4 : 1.5)); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
+        if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * (walking(now) ? 4 : 1.5)); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
       if (!disp || !gpsGood(now)) { resize(); ctx.clearRect(0, 0, cv.width, cv.height); drawn = []; setGate(true); status(now); return; }
       setGate(false); cam.x = disp[0]; cam.z = disp[1];
     } else if (mode === "preview") { basisFromPreview(); cam.x = pv.x + cal.x; cam.z = pv.z + cal.z; }
