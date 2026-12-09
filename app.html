@@ -17107,7 +17107,12 @@ const handle = async (m, post) => {
             if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload" || nav === "back_forward" || (fresh && plain)) && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd, again: !upd && nav !== "reload" }; } catch {}
           if (back) { T.tween = null; T.restored = true; if (!!back.walk !== T.walk) setMode(!!back.walk); F.pos.set(back.x, back.walk ? ground(back.x, back.z) + F.eye : back.y, back.z); F.yaw = back.yaw; F.pitch = back.pitch;
             F.home = !back.walk && back.home && [back.home.x, back.home.z].every(Number.isFinite) ? { x: back.home.x, z: back.home.z, yaw: back.home.yaw || 0, pitch: back.home.pitch || 0, veh: false } : back.walk ? null : F.home;
-            if (back.upd) setTimeout(() => toast("Updated. You're back where you were.", 2600, true), 1500); else if (back.again) setTimeout(() => toast("You're back where you were.", 2200, true), 1500); } }
+            // (each says why it happened, so a reset can be told apart: an update, or the phone reloading the page itself, which on an iPhone
+            // is nearly always it running low on memory. Ash, 10 December 2026: "The app occasional resets, I'm not sure if it's updates or
+            // crashes")
+            if (back.upd) setTimeout(() => toast("Updated to the latest version. You're back where you were.", 3200, true), 1500);
+            else setTimeout(() => toast(back.again ? "The phone reloaded the page (most likely low on memory). You're back where you were."
+              : "The page reloaded: refreshed, or the phone ran low on memory. You're back where you were.", 4200, true), 1500); } }
         const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
           const W = T.car?.in ? T.car.where?.() : null, r2 = v => Math.round(v * 100) / 100;
           const here = W && Number.isFinite(W.x) ? { x: r2(W.x + Math.cos(W.heading || 0) * 2.6), y: 0, z: r2(W.z - Math.sin(W.heading || 0) * 2.6), yaw: r2((W.heading || 0) + Math.PI), pitch: -0.04, walk: true }
