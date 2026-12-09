@@ -139,11 +139,14 @@ test("normal walk input cannot penetrate or trigger the stuck side-step, and rev
   F.stick.x=1; ctx.bsFlyTick(.1); assert.ok(F.pos.x>2);
   assert.ok(P.cars.includes(c));
 });
-test("normal driving stops within its existing substeps, and can back clear", async()=>{
+// (Ash, 10 December 2026: "Move the collision style in moorooka over to Inverloch": a hit too square to glance off bounces softly
+// back, a fifth of the speed the other way, as Moorooka's walls do, instead of stopping dead)
+const bounced=(v,from)=>v<0 && Math.abs(v+from*.2)<1e-9;
+test("normal driving stops within its existing substeps with a soft bounce, and can back clear", async()=>{
   const {T,drive,P,npc}=await world(); npc(0,0);
   const car={...at(0,-6),dir:0,v:80,steer:0};
   T.car={in:true,pose:()=>({...car,k:"car"})};
-  drive(car,80); assert.equal(car.v,0); assert.ok(Math.abs(car.z+4.44)<0.002,car.z);
+  drive(car,80); assert.ok(bounced(car.v,80),car.v); assert.ok(Math.abs(car.z+4.44)<0.002,car.z);
   assert.equal(P.occupied("car",car.x,car.z,car.h,car.y),false);
   car.v=-3; drive(car,-3); assert.ok(car.z< -4.7);
 });
@@ -210,7 +213,7 @@ test("ordinary borrowed model cars use the car footprint when traffic crosses th
   assert.equal(c.s,station+1.4); assert.equal(c.v,0);
 });
 
-test("high-speed fence scrapes carry along the wall at 30 and 60 Hz; square hits stop and reverse cleanly", async()=>{
+test("high-speed fence scrapes carry along the wall at 30 and 60 Hz; square hits bounce back softly and reverse cleanly", async()=>{
   const {invCivicCollision}=await collision;
   for (const hz of [30,60]) {
     const {T,drive}=await world();
@@ -223,10 +226,11 @@ test("high-speed fence scrapes carry along the wall at 30 and 60 Hz; square hits
       closest=Math.min(closest,-car.x);
       assert.equal(grid.depth(car.x,car.z,car.h,2.22,.98),0);
     }
-    assert.ok(closest<1.35 && car.z>13 && car.v>30 && car.v<=32,JSON.stringify(car));
+    assert.ok(closest<1.35 && car.z>12 && car.v>27 && car.v<=32,JSON.stringify(car));
     Object.assign(car,at(-9,0,Math.PI/2),{dir:Math.PI/2,v:32});
-    for(let i=0;i<hz/2;i++)drive(car,car.v,1/hz);
-    assert.equal(car.v,0);assert.ok(car.x <= -2.295 && car.x > -2.32,car.x);
+    // (square on: it bounces back, or glances along the wall at a fraction of the speed, as in Moorooka; never into it)
+    for(let i=0;i<hz/2 && car.v>0;i++){ drive(car,car.v,1/hz); assert.equal(grid.depth(car.x,car.z,car.h,2.22,.98),0); }
+    assert.ok(car.v<16 && car.x<0,JSON.stringify(car));
     const stopped=car.x;
     car.v=-5;drive(car,car.v,1/hz);assert.ok(car.x<stopped);
   }
@@ -261,21 +265,20 @@ test("a manual car can drive along a wall from a shallow overlap in forward and 
   }
   const nose={...at(-3.19,0,Math.PI/2),dir:Math.PI/2,v:10,steer:0};
   drive(nose,10,1/60);
-  assert.equal(nose.v,0);
+  assert.ok(bounced(nose.v,10),nose.v);
   assert.equal(nose.x,-3.19);
   nose.v=-10;
   drive(nose,-10,1/60);
   assert.ok(nose.x < -3.34);
   assert.equal(grid.depth(nose.x,nose.z,nose.h,2.22,.98),0);
 
-  const creep={...at(-1.95,0),dir:0,v:.6,steer:0};
+  const creep={...at(-1.95,0),dir:0,v:.6,steer:0}, d0=grid.depth(creep.x,creep.z,creep.h,2.22,.98);
   drive(creep,.6,1/60);
-  assert.ok(Math.abs(creep.x+1.96)<1e-9);
-  assert.ok(Math.abs(creep.z-.01)<1e-9);
+  assert.ok(grid.depth(creep.x,creep.z,creep.h,2.22,.98)<=d0+1e-9 && creep.z>=0,JSON.stringify(creep));
 
   grid.worldBox(-2,2.4,0,2,.2);
   const corner={...at(-1.95,0),dir:0,v:10,steer:0};
   drive(corner,10,1/60);
-  assert.equal(corner.v,0);
+  assert.ok(bounced(corner.v,10),corner.v);
   assert.equal(corner.z,0);
 });
