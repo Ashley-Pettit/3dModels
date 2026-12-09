@@ -11361,6 +11361,7 @@ const handle = async (m, post) => {
     const m = new Proxy({}, { get: (_, k) => {
       if (k === "ready") return ready;
       if (k === "dispose") return () => { dead = true; hiBox.hidden = true; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
+      if (cur[k] == null && _[k] != null) return _[k];  // (what the app adds itself where a model has none, such as Logan's solidAt: townLoganSolid)
       const v = cur[k]; if (typeof v !== "function") return v;
       return (...a) => { if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = v.apply(cur, a);
         if (driven && (k === "driveCar" || k === "resetCar")) {
@@ -17744,6 +17745,7 @@ const handle = async (m, post) => {
           }
           invRotaryCentenaryAmenities(T, m, BS.B.THREE);
         }
+        if (cfg.place === "logan") try { townLoganSolid(m); } catch (e) { console.warn("Town model: Logan's buildings couldn't be made solid", e); }
         if (cfg.place === "logan") try { T.mayor = townMayor(T, m); } catch (e) { console.warn("Town model: the Mayor couldn't start", e); }
         if (inv && m.addParts) invSandyMount49(T, m, BS.B.THREE);
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
@@ -45220,6 +45222,33 @@ const handle = async (m, post) => {
   // low. I can't walk in building"). The doors are map.json's entry.doors; the top is the paving there plus 3.55 m.
   const COUNCIL_GAP = [5807.6, -13273.9, 5810.0, -13277.6, 47.6];
   window.anDoorGaps = [COUNCIL_GAP];
+  // Logan's buildings solid to a car, as Moorooka's are (Ash, 10 December 2026: "Move the collision style in moorooka over to Inverloch
+  // and Logan. It has a soft bounce of walls. It's not realistic but it feels good to a player"). Logan's model has no solidAt, so a car
+  // went through every building but the council's. Its buildings are boxes in buildings.bin (centre, full width and depth, turn: the
+  // model's own reader), read here from the browser's cache into a 50 m grid, and m.solidAt answers as Moorooka's does: the car glances
+  // off a wall or bounces softly back (townCar's step). On foot nothing changes.
+  function townLoganSolid(m) {
+    if (m.solidAt) return;
+    const get = f => fetch(townAsset({ assets: TOWN3D + "logan/" }, f));
+    Promise.all([get("buildings.bin").then(r => r.arrayBuffer()), get("map.json").then(r => r.json())]).then(([buf, map]) => {
+      const dv = new DataView(buf); if (dv.getUint32(0, true) !== 826427212 || !map?.meta?.size) return;
+      const n = dv.getUint32(4, true), X = new Uint16Array(buf, 8, n), Z = new Uint16Array(buf, 8 + 2 * n, n), o = new Uint8Array(buf, 8 + 4 * n, 3 * n), [sx, sz] = map.meta.size;
+      const B = [], CELL = 50, grid = new Map();  // each box: centre x, z, half width and depth, and the cos and sin that turn a point into it
+      const add = (x, z, hw, hd, c, s) => { const i = B.length / 6, r = Math.hypot(hw, hd); B.push(x, z, hw, hd, c, s);
+        for (let gx = Math.floor((x - r) / CELL); gx <= Math.floor((x + r) / CELL); gx++) for (let gz = Math.floor((z - r) / CELL); gz <= Math.floor((z + r) / CELL); gz++) {
+          const k = gx * 100003 + gz; let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(i); } };
+      // the buildings across the city (buildings.bin: x = x0 + u cos a - v sin a, z = z0 + u sin a + v cos a)
+      for (let i = 0; i < n; i++) { const a = o[2 * n + i] / 256 * Math.PI; add((X[i] / 65535 - 0.5) * sx, (Z[i] / 65535 - 0.5) * sz, o[i] / 4, o[n + i] / 4, Math.cos(a), Math.sin(a)); }
+      // and the houses round the council precinct, which buildings.bin leaves to map.json (9 numbers each, in tenths: x, z, width, depth,
+      // turn in degrees; the model's frame: x = x0 + u cos t + v sin t, z = z0 - u sin t + v cos t, with t the negative of the turn)
+      const H = map.precinct?.houses || [];
+      for (let i = 0; i + 8 < H.length; i += 9) { const t = -H[i + 4] / 10 * Math.PI / 180; add(H[i] / 10, H[i + 1] / 10, H[i + 2] / 20, H[i + 3] / 20, Math.cos(t), -Math.sin(t)); }
+      m.solidAt = (x, z) => { const L = grid.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); if (!L) return false;
+        for (const i of L) { const j = i * 6, dx = x - B[j], dz = z - B[j + 1], c = B[j + 4], s = B[j + 5];
+          if (Math.abs(dx * c + dz * s) < B[j + 2] && Math.abs(-dx * s + dz * c) < B[j + 3]) return true; }
+        return false; };
+    }).catch(() => {});
+  }
   function townCouncil(T, m, ground) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(); let dead = false, parts = null, D = null, open = 0, last = performance.now();
@@ -53176,7 +53205,11 @@ const handle = async (m, post) => {
         car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K)) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
-        const manualContact = T.cfg?.place === "inv" && !auto;
+        // (Inverloch's own contact model, where a head-on hit stopped the car dead, is off: every town bounces softly off walls as Moorooka
+        // does, glancing off at up to 45 degrees and coming back a little from anything steeper. Ash, 10 December 2026: "Move the collision
+        // style in moorooka over to Inverloch and Logan. It has a soft bounce of walls ... The Inverloch one doesn't feel great as I just
+        // hard stop")
+        const manualContact = false;
         const trafficFace = manualContact ? {} : null, staticFace = manualContact ? {} : null;
         const [width,length] = townTrafficBodies[car.bus ? "bus" : "car"];
         const civicStep = (x,z,h,hit) => !T.invStatic || T.invStatic.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
@@ -53237,10 +53270,8 @@ const handle = async (m, post) => {
               }
             }
           }
-          if (t < 1) { x = car.x + (x - car.x) * t; z = car.z + (z - car.z) * t; h = car.h + wrap(h - car.h) * t;
-            bump = Math.abs(car.v); car.v = 0; }
           const free = (x, z, h) => civicStep(x,z,h) && roadFit(x,z,h);  // (a car parked inside a building's outline can still drive out)
-          if (free(x, z, h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
+          if (t >= 1 && free(x, z, h)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; }
           // Glancing off something, not stopping dead: the same step turned 15 to 45 degrees either way, a little shorter, and the car
           // scrapes along the wall, pole or kerb, losing speed, with only a slight turn of the nose. Steeper than that, it stops.
           // (Ash, 29 November 2026: "Look into collision, I keep getting stuck in places, I struggle to get around objects";
@@ -53253,6 +53284,9 @@ const handle = async (m, post) => {
             const hh = free(x2, z2, h2) ? h2 : free(x2, z2, car.h) ? car.h : null; if (hh == null) continue;
             car.x = x2; car.z = z2; car.h = hh; car.dir = dd; car.v *= 0.95 * k + 0.04; if (Math.abs(a) > 0.4) bump = Math.max(bump, Math.abs(car.v) * 0.3); went = true; break; }
           if (went) continue;
+          // Too steep to glance off: against another car, up to where they touch; then, as off a wall, a soft bounce back (a fifth of
+          // the speed, the other way), not a dead stop
+          if (t < 1) { const cx = car.x + (x - car.x) * t, cz = car.z + (z - car.z) * t, ch = car.h + wrap(h - car.h) * t; if (free(cx, cz, ch)) { car.x = cx; car.z = cz; car.h = ch; } }
           bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
         if (bump > 1.5) snd.thud(Math.min(1.6, 0.4 + bump / 14));
         const now = performance.now();
