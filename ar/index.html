@@ -532,6 +532,8 @@ body.gated #aim, body.gated #card { display: none !important; }
     // a hold kept from before the page loaded, and the first good fix is well away from it: you're somewhere else now
     if (holdCheck && acc <= 20 && mode === "ar") { holdCheck = false; if (hold.on && Math.hypot(hold.x - gps.est[0], hold.z - gps.est[1]) > Math.max(40, 4 * acc)) unhold(); }
     // held, but the GPS has been well away from where the steps say for a while: let go, and say so
+    // no motion from the phone (none given, or it stopped): steps can't move a held spot, so follow the calibrated GPS instead
+    if (hold.on && mode === "ar" && t - step.seen > 3000 && t - startAt > 5000) unhold();
     if (hold.on && mode === "ar") {
       // walking while held: the steps guess how far and which way (the way the phone faces, 0.7 m a step), and that guess drifts, so each
       // fix pulls it a little towards the calibrated GPS. Standing still it stays exactly where the lids put it. (It used to drift up to
@@ -573,18 +575,22 @@ body.gated #aim, body.gated #card { display: none !important; }
     else offSample(wrap(e.alpha - ori.rel));
   }
   // steps, from the phone's motion: each one moves you on 0.7 m the way you're facing, while you're held (lined up)
-  const step = { lp: 0, up: false, last: 0, peak: -1e9 };
+  const step = { lp: 0, up: false, last: 0, peak: -1e9, avg: 0, seen: -1e9 };
   function onMotion(e) {
     const a = e.acceleration; let m;
     if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z); else { const g = e.accelerationIncludingGravity; if (!g || g.x == null) return; m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81); }
-    step.lp = step.lp * 0.75 + m * 0.25; const now = performance.now();
+    step.lp = step.lp * 0.75 + m * 0.25; const now = performance.now(); step.seen = now;
+    // A step is a rise well above the running level, then a fall back below it. The fixed levels it had (up past 1.2, down under 0.5)
+    // never came round while walking with the phone held out: the shake never fell under 0.5, so after the first step no more counted
+    // and a held spot froze (Ash, 9 December 2026: three lids metres apart all showed the same 9.0 m, 7.2 m and 1.3 m)
+    step.avg += (step.lp - step.avg) * 0.02;
     // a step counts only in a rhythm (another within 1.3 s): a jolt from aiming the phone at a lid moved you 0.7 m each time, so the
     // calibration crept off while you stood still (Ash, 9 December 2026: "Calibration seems to make the gps more off"). The first step of
     // a walk is counted when the second comes.
-    if (!step.up && step.lp > 1.2 && now - step.peak > 330) { step.up = true; const run = now - step.peak < 1300; step.peak = now;
+    if (!step.up && step.lp > Math.max(0.5, step.avg * 1.2 + 0.08) && now - step.peak > 300) { step.up = true; const run = now - step.peak < 1300; step.peak = now;
       if (run) { const n = step.last < now - 1300 ? 2 : 1; step.last = now;
         if (hold.on && mode === "ar") { const [fe, fn] = fwdH(); hold.x += fe * 0.7 * n; hold.z -= fn * 0.7 * n; } } }
-    else if (step.up && step.lp < 0.5) step.up = false;
+    else if (step.up && step.lp < step.avg) step.up = false;
   }
 
   // ---- the camera's directions ----
@@ -881,7 +887,9 @@ body.gated #aim, body.gated #card { display: none !important; }
   // the + and the Mark button name it (Ash, 9 December 2026, pointing at a fire hydrant: "Try to show the other things for calibration
   // from the get go")
   let aimed = null;
-  const aimedAt = () => { const hit = aimAt(aimY()); if (!hit) return null; const R = Math.max(2.5, Math.min(8, (gps.acc || 5) * 0.8));
+  const aimedAt = () => { const hit = aimAt(aimY()); if (!hit) return null; const R = hold.lined ? 3 : Math.max(2.5, Math.min(6, (gps.acc || 5) * 0.6));
+    // (once calibrated, only one within 3 m of the +: with the GPS's 8 m it named the same water valve for three different lids, Ash, 9
+    // December 2026)
     return lidsNear(hit.x, hit.z, R).filter(q => q.it !== standingOn && !isMarked(q.it)).sort((a, b) => a.d - b.d)[0]?.it || null; };
   function markText() { const lined = hold.lined && !pending;
     const t = aimed ? `Mark the ${aimed.name.toLowerCase()}` : lined && marks.length === 1 ? "Mark a 2nd one" : lined && marks.length === 2 ? "Mark a 3rd one" : "Mark this one", b = $("markBtn"); if (b.textContent !== t) b.textContent = t;
@@ -1207,7 +1215,7 @@ body.gated #aim, body.gated #card { display: none !important; }
   Promise.all([loadData().catch(e => { console.warn("See the pipes: data", e); toast("The pipes couldn't load. Check your connection and reload.", 8000); }), loadTerrain().finally(() => { terrainDone = true; })]).then(() => { cardLast = ""; cardAt = 0; });
   addEventListener("resize", () => { cardAt = 0; }, { passive: true });
   // for checking from a test or the console
-  window.seePipes = { state: () => ({ mode, gated, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, hold: { ...hold }, note: `${$("calH").textContent} ${$("calSub").textContent}`, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ,
+  window.seePipes = { state: () => ({ mode, gated, cam: { x: cam.x, z: cam.z, y: cam.y, heading: heading() }, gps: { ...gps }, ori: { ...ori }, cal: { ...cal }, hold: { ...hold }, step: { ...step }, note: `${$("calH").textContent} ${$("calSub").textContent}`, lines: lines.length, points: points.length, terrain: terrain.ok, on: [...on] }), fromXZ, toXZ,
     lids: (x, z, R) => lidsNear(x, z, R).map(q => ({ x: q.it.x, z: q.it.z, name: q.it.name })),
     // as if the + had been on (x, z) when Mark was tapped
     markSeen: (x, z, tx, tz) => { const keep = aimAt; aimAt = () => ({ x, z, t: Math.hypot(x - cam.x, z - cam.z) }); try { mark(); } finally { aimAt = keep; }
