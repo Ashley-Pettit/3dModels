@@ -222,7 +222,7 @@ function invCivicCollision(at, inPilot) {
     if (prev) { removeShape(prev.shape); owned.delete(actor); }
     if (!occupied) {
       const {x,z,h} = actor;
-      owned.set(actor,{x,z,h,shape:worldBox(x,z,h,actor.bus ? 2.54 : 1.96,actor.bus ? 11.1 : 4.44)});
+      owned.set(actor,{x,z,h,shape:worldBox(x,z,h,actor.bus ? 2.54 : actor.dino ? 1 : 1.96,actor.bus ? 11.1 : actor.dino ? 3.2 : 4.44)});
     }
   }
   function hideCars(ids) {
