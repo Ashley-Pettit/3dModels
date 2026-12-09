@@ -121,3 +121,23 @@ it". `inverloch/inv_ground.py` is `suburb_ground.py` made for Inverloch, still f
    the town centre (the app's own centre and every shop, office or hall within 320 m of it, taken together).
 4. The model (ai-forge `inverloch3d/surfaceStreaming.ts`, model v65 on) holds up to nine blocks near the camera and draws
    them with Moorooka's surfaces out to about 160 m; not on the low tier or a device reporting 4 GB or less.
+
+### The whole town, and the beach left alone (10 December 2026)
+
+Ash: "we've covered the beach in grass. Undo that. The sand was previously perfect as it was. Also the grass needs to stretch
+out further as at Norman Rd the grass is not there. Anywhere except the massive open paddocks should have grass".
+
+- The grid is now the whole town: rows -7 to 4 and columns -15 to 14 (about 6 km by 2.5 km). The parcels are fetched for
+  `bbox=145.689,-38.651,145.768,-38.619` in 4 x 2 tiles (each under the WFS's 20,000), deduplicated by id.
+- The beach and the water never carry the grass bit: from the model's own `ground.webp` and `height.png` (beside `town.json`),
+  sand (warm, pale, not grey) below 8 m within 150 m of the water, closed over 14 m so the darker bands across a beach are
+  beach too, and everything below the water line. (Model v68 read only bright sand as sand, so wet and darker sand became lawn.)
+- A holding left to the picture over 2 ha (`PADDOCK`) that is not crown land and has nothing large built on it keeps its
+  picture, grass and all; smaller open lots and reserves still get the grass bit.
+- Norman Road: `--norman norman.json` takes the model's own houses there (the made-up ones it leaves out, the surveyed roofs
+  and the hand-built houses in their place), so lawns and driveways go with the real houses. Make it with
+  `inverloch/norman_export.ts` (see its first lines).
+- Blocks already made keep their kinds and designed bit (`--patch-from` a copy of the old blocks); only the grass bit is
+  remade:
+  `python3 inv_ground.py town3d/town.json parcels.geojson town3d/inverloch-surface <work> --norman norman.json --patch-from <old copy> --write`
+  (about 20 minutes). The preview `K_<row>_<col>.png` shows the grass bit in dark green.

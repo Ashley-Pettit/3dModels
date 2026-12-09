@@ -42,9 +42,14 @@ A = MX * MZ
 MARGIN = 320                             # pixels of neighbouring ground round each square (64 m)
 N = 4 * RES + 2 * MARGIN
 OTHER, LAWN, ASPH, CONC = 0, 1, 2, 3
-# the blocks designed: round the town centre, about 2 km by 1.6 km (rows and columns of the block grid, inclusive)
-ROWS, COLS = range(-6, 2), range(-6, 4)
-SQUARES = [(R, C) for R in range(-6, 2, 4) for C in range(-6, 4, 4)]
+# the blocks designed: the whole town, about 6 km by 2.5 km (rows and columns of the block grid). It was round the town
+# centre only, about 2 km by 1.6 km (rows -6 to 1, columns -6 to 3), and Norman Road had no grass (Ash, 10 December 2026:
+# "the grass needs to stretch out further as at Norman Rd the grass is not there. Anywhere except the massive open paddocks
+# should have grass")
+ROWS, COLS = range(-7, 5), range(-15, 15)
+SQUARES = [(R, C) for R in range(-7, 5, 4) for C in range(-15, 15, 4)]
+# a holding left to the picture bigger than this is a paddock that keeps it, grass and all (no grass bit)
+PADDOCK = 20000
 
 
 def h01(*k):
@@ -85,7 +90,55 @@ for b in t['buildings']:
         continue
     area = abs(float(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))) / 2
     blds.append((p, 2 if area > 150 else 0, area))
+# Norman Road's houses as the model stands them (ai-forge inverloch3d normanSurvey.ts and designed.ts): the made-up houses
+# there are replaced by the surveyed ones, so each lot's driveway and lawn go with the real house. NORMAN is that list, made
+# from the model's source with --norman <json> (see the README); without it, the made-up ones stay.
+if '--norman' in args:
+    nj = json.load(open(args[args.index('--norman') + 1]))
+    gone = set(nj['replaced'])
+    blds = [b for i, b in enumerate(blds) if not (i < len(H) // 10 and i in gone)]
+    for r in nj['roofs']:
+        p = np.array(r['roof'], float).reshape(-1, 2)
+        area = abs(float(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))) / 2
+        blds.append((p, 0 if r['kind'] == 'house' else 1, area))
+    for x, z, w, d, th in nj['boxes']:
+        c, s_ = math.cos(th), math.sin(th)
+        p = np.array([(x + lx * c + lz * s_, z - lx * s_ + lz * c) for lx, lz in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))])
+        blds.append((p, 0 if w * d >= 40 else 1, w * d))
 bld_bb = np.array([[b[0][:, 0].min(), b[0][:, 1].min(), b[0][:, 0].max(), b[0][:, 1].max()] for b in blds])
+
+# the beach and the water keep the picture: no grass bit there (Ash, 10 December 2026: "we've covered the beach in grass. Undo
+# that. The sand was previously perfect as it was"). From the model's own ground picture and heights (town3d/ground.webp,
+# height.png beside town.json): sand (warm, pale, not grey) below 8 m within 150 m of the water, closed over 14 m so the darker
+# bands across a beach (wet sand, weed) are beach too, and everything below the water line.
+_dir = os.path.dirname(os.path.abspath(TOWN))
+_g = np.asarray(Image.open(os.path.join(_dir, 'ground.webp')).convert('RGB')).astype(np.float32) / 255
+_h = np.asarray(Image.open(os.path.join(_dir, 'height.png')).convert('RGB')).astype(np.int32)
+_hm = ((_h[..., 0] << 8) | _h[..., 1]) / meta['heightScale'] - meta['heightOffset']
+_H = np.asarray(Image.fromarray(_hm.astype(np.float32), 'F').resize((_g.shape[1], _g.shape[0]), Image.BILINEAR))
+_lin = np.where(_g <= 0.04045, _g / 12.92, ((_g + 0.055) / 1.055) ** 2.4)
+_q = np.sqrt(np.stack([ndi.uniform_filter(_lin[..., i], 3) for i in range(3)], -1))
+_lum = _q.mean(-1)
+_ss = lambda a, b, x: (lambda t_: t_ * t_ * (3 - 2 * t_))(np.clip((x - a) / (b - a), 0, 1))
+_grey = 1 - _ss(0.035, 0.06, (_q.max(-1) - _q.min(-1)) / np.maximum(_lum, 0.05) * 0.25)
+_warm = _ss(0.02, 0.05, _q[..., 0] - _q[..., 1]) * _ss(0.03, 0.07, _q[..., 0] - _q[..., 2])
+_water = _H < -0.6
+_sand = ndi.binary_opening((_warm * _ss(0.30, 0.40, _lum) * (1 - _grey) > 0.4) & (_H < 8.0), iterations=1)
+_lab, _ = ndi.label(_sand)
+_keep = np.unique(_lab[ndi.binary_dilation(_water, iterations=75) & _sand]); _keep = _keep[_keep > 0]
+_beach = np.isin(_lab, _keep)
+_beach = (ndi.binary_closing(_beach | _water, iterations=7) & (_H < 4.0) & ~_water) | _beach
+SHORE = ndi.binary_fill_holes(_beach | _water) | _beach   # (the picture's pixels: about 2 m)
+GPX = (_g.shape[1] / SX, _g.shape[0] / SZ)
+del _g, _h, _hm, _H, _lin, _q, _lum, _grey, _warm, _water, _sand, _lab, _keep, _beach
+
+
+def shore_at(X0, Z0, n):
+    """The beach-and-water mask on a block's 0.2 m grid (n x n from X0, Z0)."""
+    xs = ((X0 + (np.arange(n) + 0.5) * MX + SX / 2) * GPX[0]).astype(int)
+    zs = ((Z0 + (np.arange(n) + 0.5) * MZ + SZ / 2) * GPX[1]).astype(int)
+    xs = np.clip(xs, 0, SHORE.shape[1] - 1); zs = np.clip(zs, 0, SHORE.shape[0] - 1)
+    return SHORE[np.ix_(zs, xs)]
 
 roads = []
 for idx, r in enumerate(t['roads']):
@@ -129,12 +182,14 @@ for bi, (p, kind, area) in enumerate(blds):
         on_lot[li].append(bi)
 lot_class = {}
 farm = set()
+lot_areas = {}
 for li in range(len(lots)):
     bs = on_lot.get(li, [])
     big = [b for b in bs if blds[b][1] == 2 or blds[b][2] > 450]
     homes = sorted([b for b in bs if blds[b][1] == 0 and blds[b][2] >= 40], key=lambda b: -blds[b][2])
     rings_, crown = lots[li]
     lot_area = sum(Polygon(P[0]).area for P in rings_)
+    lot_areas[li] = lot_area
     if not crown and lot_area > 6000 and not big:
         farm.add(li)                # a paddock or other big holding: its picture stays, grass and all
     if crown or (lot_area > 6000 and not big):
@@ -382,6 +437,8 @@ def design(R, C):
         k = K[box]
         if cls_ == 'open':
             D[box][mine] = False      # nothing built: the ground picture, which knows the dune or bush that is there
+            if li in farm and lot_areas[li] > PADDOCK:
+                Gr[box][mine] = False   # a massive open paddock keeps its picture, grass and all (Ash, 10 December 2026)
             # (paddocks too now: left to the picture, a paddock beside a lawn was a different green with a hard line between them.
             # Ash, 9 December 2026: "Y grass change colour")
             st['open'] += 1
@@ -545,6 +602,8 @@ def design(R, C):
     Gr[np.array(im)] = False
     # outside every property and road reserve's reach (the sea, the inlet): the picture
     D[street & (dk > 12)] = False
+    # the beach and the water: the picture, never grass
+    Gr[shore_at(X0, Z0, N)] = False
     return K, roof, st, frames, D, Gr, unpaved
 
 
@@ -599,8 +658,9 @@ for R, C in (ONLY or SQUARES):
     print(json.dumps({'square': [R, C], **st}), flush=True)
     json.dump(frames, open(f'{WORK}/frames_{R}_{C}.json', 'w'))
     # a picture to check by eye, 0.8 m a pixel: lawn green, asphalt dark, concrete pale, other brown, roofs red, picture grey
-    pal = np.array([[150, 110, 70], [110, 170, 90], [70, 70, 75], [215, 212, 200], [190, 60, 50], [40, 40, 40]], np.uint8)
-    Kc = np.where(roof, 4, np.where(D, K, 5))[MARGIN:-MARGIN:4, MARGIN:-MARGIN:4]
+    # (dark green where the picture may be drawn as grass)
+    pal = np.array([[150, 110, 70], [110, 170, 90], [70, 70, 75], [215, 212, 200], [190, 60, 50], [40, 40, 40], [45, 85, 45]], np.uint8)
+    Kc = np.where(roof, 4, np.where(D, K, np.where(Gr, 6, 5)))[MARGIN:-MARGIN:4, MARGIN:-MARGIN:4]
     Image.fromarray(pal[Kc]).save(f'{WORK}/K_{R}_{C}.png')
     if not WRITE:
         continue
