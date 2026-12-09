@@ -51,12 +51,16 @@ Wembley Road is in detail:
   - *No grey base* (`v=55`; Ash: "I don't like that the houses have this random grey thing at the base to raise them"). On a
     slope, the wall itself carries on down from the floor to the ground (the same brick, boards or render, a shade darker),
     and the floor sits 5 cm above the highest ground under the house, not 15. Nothing is buried, as before.
+  - *Floors back at the ground* (10 December 2026, `v=56`; Ash: "I still don't like this, perhaps best is just revert and
+    leave houses in the dirt for now"). A house's floor is at the ground under its middle again, as before 9 December:
+    on a slope its uphill side is in the ground. No raised base, no garage let into the slope, no front steps; on the
+    downhill side the wall carries on down to the ground.
   - Adds 341 KB to `buildings.bin`. To read the roofs again from a newer photo: `tools/logan/roofs/` ([notes](../../tools/logan/README.md)).
 - **Houses on slopes and trees off roads** (9 December 2026, `logan-model.js?v=52`; Ash: "a lot of houses are in the dirt
   atm. With their windows half shown. Looks silly" and "Remove trees that are on roads unless it's right in the middle of
-  a road where a tree should be"). Each house's floor is at the highest ground under it, with a base down the
-  slope (the wall itself since `v=55`), the garage let into it where the ground falls to the street and steps up to the front door: about two houses in
-  three had their uphill wall buried by more than 0.3 m. Bush trees now keep off the roads and out of the houses as the
+  a road where a tree should be"). Each house's floor was at the highest ground under it, with a base down the
+  slope (the wall itself from `v=55`), the garage let into it where the ground falls to the street and steps up to the front door: about two houses in
+  three had their uphill wall buried by more than 0.3 m. Taken back out in `v=56` (see above): the houses are in the dirt again. Bush trees now keep off the roads and out of the houses as the
   street trees did, while a median or roundabout island wide enough keeps its trees. The council precinct and Browns
   Plains' detailed block are drawn on their own and are unchanged. Generated, not surveyed.
 - **Buildings from the air** (2 December 2026, `logan-model.js?v=48`; Ash: "Keep the app small but make the buildings
