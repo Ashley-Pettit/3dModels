@@ -10967,7 +10967,7 @@ const handle = async (m, post) => {
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=60", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=13", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=14", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -47344,7 +47344,10 @@ const handle = async (m, post) => {
     // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
     // nothing big is fetched mid-game there (the touch sticks, CLAUDE.md). Twice a second, a few reads: no listeners, nothing drawn
     let lidWant = false, lidT = null, lidCam = null, lidStill = 0;
-    const lidBtn = cfg.eo ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
+    // (off for now: Ash, 11 December 2026, "something has really killed logan. Won't load on iphone and computer laggy. Perhaps isolate out
+    // the Lidar viewer for now". With it off the button stays hidden, nothing is fetched ahead and the switch is Explore | Free view again)
+    const LIDAR_MODE = false;
+    const lidBtn = LIDAR_MODE && cfg.eo ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
     const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
       const on = !T.walk && !!st.on, wait = !st.ready && !st.shown, busy = !!st.fetching || (on && !st.shown);
       if (lidBtn.classList.contains("wait") !== wait) lidBtn.classList.toggle("wait", wait); if (lidBtn.classList.contains("busy") !== busy) lidBtn.classList.toggle("busy", busy);
@@ -54904,18 +54907,22 @@ const handle = async (m, post) => {
     // a left click on a car right next to you gets you into it, in Explore (Ash, 10 December 2026: "On all of the models, if I'm right next
     // to a car and I left click the car. Get into the car: explore only not free view"). A computer's mouse only (a phone's taps on the view
     // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
-    // through, within 14 m along it and 7 m of you. Passive, on the window, so it holds nothing up
+    // through, within 14 m along it and 2 m of you (Ash, 11 December 2026: "Make 2m"; it was 7 m), measured to the car's sides and ends,
+    // not its middle. Passive, on the window, so it holds nothing up
     const clickIn = { down: null };
     const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
     const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
       if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
-      if (!C.carNear?.(F.pos.x, F.pos.z, 7)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      if (!C.carNear?.(F.pos.x, F.pos.z, 5)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      // (how far you are from the car's body: about 4.6 m long and 1.9 m wide, facing its heading; a car with no heading, its middle less 1.5 m)
+      const gap = k => { const h = k.heading ?? k.h, dx = F.pos.x - k.x, dz = F.pos.z - k.z; if (!Number.isFinite(h)) return Math.max(0, Math.hypot(dx, dz) - 1.5);
+        const along = Math.abs(dx * Math.sin(h) + dz * Math.cos(h)), across = Math.abs(dx * Math.cos(h) - dz * Math.sin(h)); return Math.hypot(Math.max(0, along - 2.3), Math.max(0, across - 0.95)); };
       // (along the click's line, the first car it goes through: in a car park the nearest car to you isn't always the one clicked)
       let c = null;
       for (let t = 0.5; t <= 14 && !c; t += 0.3) { const x = ray.x + ray.dx * t, y = ray.y + ray.dy * t, z = ray.z + ray.dz * t, g = m.groundAt?.(x, z) ?? y;
         if (y < g - 0.2) break; if (y > g + 2) continue;  // (into the ground: nothing further; over the roofs: not yet)
-        const k = C.carNear(x, z, 2); if (k && Math.hypot(k.x - F.pos.x, k.z - F.pos.z) < 7) c = k; }
+        const k = C.carNear(x, z, 2); if (k && gap(k) <= 2) c = k; }
       if (c && C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
     addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
