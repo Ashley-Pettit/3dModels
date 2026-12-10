@@ -145,7 +145,10 @@ export async function create(ctx, host) {
     + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR in the evidence and in 3D come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
   // returns whether the list should be drawn again
   const click = id => {
-    if (LAYERS.includes(id)) { on = on === id ? null : id; if (on && !freeView()) T?.toMode?.(false); lay(); return true; }
+    if (LAYERS.includes(id)) { on = on === id ? null : id;
+      // (to Free view, up where a 10 m satellite picture reads: about 300 m over the ground, looking down)
+      if (on && !freeView()) { T?.toMode?.(false); setTimeout(() => { try { if (dead || !on || !F) return; const g = ground(F.pos.x, F.pos.z); if (F.pos.y - g < 250) { T.tween = null; F.pos.y = g + 300; F.pitch = Math.min(F.pitch, -0.9); } } catch {} }, 450); }
+      lay(); return true; }
     if (id === "pick") { pick = !pick; pickWatch(pick); dock(); if (pick) toast("Tap the ground for its evidence."); return true; }
     if (id === "lidar") { if (LID.on) lidarOff(); else if (!freeView()) { toast("LiDAR shows in Free view. Switch to Free view first."); return false; } else { const [hx, hz] = host.here(); lidarOn(hx, hz); } return true; }
     return false; };
@@ -293,22 +296,45 @@ export async function create(ctx, host) {
     setTimeout(() => { if (dead) return; if (!LID.on) LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z);
       try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 260, z + 380); F.yaw = 0; F.pitch = -0.6; } } catch {} }, T?.walk ? 400 : 0); };
   const fetchJson = (url, ms = 30000) => fetch(url, { signal: AbortSignal.timeout?.(ms) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // a square's surveys, its latest heights and its aerial photo, fetched (not drawn): for the LiDAR, and ahead of it (prefetch, below)
+  const fetchSquare = async (x, z, say = () => {}, alive = () => true) => {
+    const B = boxAt(x, z); say("Finding the surveys here…");
+    const q = new URL(DEM + "/query"); q.search = new URLSearchParams({ geometry: JSON.stringify({ xmin: B.bb[0], ymin: B.bb[1], xmax: B.bb[2], ymax: B.bb[3], spatialReference: { wkid: 4326 } }),
+      geometryType: "esriGeometryEnvelope", spatialRel: "esriSpatialRelIntersects", outFields: "objectid,name,year,res_value", returnGeometry: "false", f: "json" });
+    const r = await fetchJson(q); if (!alive()) return null;
+    const by = new Map(); for (const f of (r.features || []).map(f => f.attributes)) { if (!(f.year > 2005) || !(f.res_value <= 2)) continue; if (!by.has(f.year)) by.set(f.year, []); by.get(f.year).push(f); }
+    const years = [...by.keys()].sort((p, q) => p - q).map(y => ({ year: y, ids: by.get(y).map(f => f.objectid), names: by.get(y).map(f => f.name) }));
+    const S = { centre: [x, z], box: B, years, yi: years.length - 1, h: null, photo: null }; if (!years.length) return S;
+    say(`Reading ${years[S.yi].year}…`);
+    const [h, ph] = await Promise.all([heights(B, years[S.yi]), photoOf(B).catch(e => { console.warn("LiDAR: the aerial photo", e); return null; })]);
+    if (!alive()) return null; S.h = h; S.photo = ph; return S; };
+  // a fetched square becomes the LiDAR's own, and is drawn
+  const adopt = S => { LID.centre = S.centre; LID.box = S.box; LID.years = S.years; LID.yi = S.yi; LID.grids = new Map(S.h && S.years.length ? [[S.years[S.yi].year, S.h]] : []); LID.photo = S.photo; LID.away = false;
+    if (!S.years.length) { note("No LiDAR survey covers here"); m.setPoints?.(null); return; } dock(); lidarPaint(); };
   const lidarLoad = async (x, z) => {
-    const run = ++LID.run, B = boxAt(x, z); LID.centre = [x, z]; LID.away = false; LID.grids.clear(); LID.photo = null; note("Finding the surveys here…");
-    try {
-      // the surveys over the square: every 1 m (or 2 m) ground model of each year
-      const q = new URL(DEM + "/query"); q.search = new URLSearchParams({ geometry: JSON.stringify({ xmin: B.bb[0], ymin: B.bb[1], xmax: B.bb[2], ymax: B.bb[3], spatialReference: { wkid: 4326 } }),
-        geometryType: "esriGeometryEnvelope", spatialRel: "esriSpatialRelIntersects", outFields: "objectid,name,year,res_value", returnGeometry: "false", f: "json" });
-      const r = await fetchJson(q); if (run !== LID.run) return;
-      const by = new Map(); for (const f of (r.features || []).map(f => f.attributes)) { if (!(f.year > 2005) || !(f.res_value <= 2)) continue; if (!by.has(f.year)) by.set(f.year, []); by.get(f.year).push(f); }
-      LID.years = [...by.keys()].sort((p, q) => p - q).map(y => ({ year: y, ids: by.get(y).map(f => f.objectid), names: by.get(y).map(f => f.name) }));
-      if (!LID.years.length) { note("No LiDAR survey covers here"); m.setPoints?.(null); return; }
-      LID.yi = LID.years.length - 1; LID.box = B; dock();
-      note(`Reading ${LID.years[LID.yi].year}…`);
-      const [g] = await Promise.all([grid(LID.yi, run), photo(run).catch(e => { console.warn("LiDAR: the aerial photo", e); return null; })]);
-      if (run !== LID.run || !g) return;
-      lidarPaint();
-    } catch (e) { if (run !== LID.run) return; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
+    const run = ++LID.run; LID.centre = [x, z]; LID.away = false; LID.grids.clear(); LID.photo = null;
+    // (ready already, from the prefetch: straight to drawing)
+    const near = PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3 ? PRE.square : null;
+    if (near) { adopt(near); return; }
+    try { const S = await fetchSquare(x, z, note, () => run === LID.run); if (!S || run !== LID.run) return; PRE.square = S; adopt(S); }
+    catch (e) { if (run !== LID.run) return; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
+  // ---- the LiDAR fetched ahead, so it shows at once (Ash, 10 December 2026: "If lidar is mem intensive it should [prefetch] and show inactive
+  // until ready"). Asked for by Explore (app.html) in Free view once the view has been still a moment, for where you look; only one square
+  // is kept (about 4 MB of heights on a computer, 1.4 MB on a phone, and the photo), and nothing is drawn until the LiDAR is turned on.
+  // Not in Explore mode, where nothing big is fetched mid-game (the touch sticks: CLAUDE.md)
+  const PRE = { square: null, busy: null, failed: 0 };
+  const covers = (x, z) => !!PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3;
+  const prefetch = (x, z) => { if (dead || PRE.busy || covers(x, z) || performance.now() - PRE.failed < 30000) return;
+    PRE.busy = fetchSquare(x, z).then(S => { if (S && !dead) PRE.square = S; }, e => { PRE.failed = performance.now(); console.warn("LiDAR prefetch:", e); }).finally(() => { PRE.busy = null; host.changed?.(); }); };
+  // the photo and heights of a square, by its box
+  const heights = async (B, y) => { const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
+      interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
+    const buf = await fetch(u, { signal: AbortSignal.timeout?.(60000) }).then(r => { if (!r.ok) throw new Error("LiDAR " + r.status); return r.arrayBuffer(); });
+    const h = new Float32Array(buf.slice(0, N * N * 4)); for (let i = 0; i < h.length; i++) if (!(h[i] > -50 && h[i] < 2000)) h[i] = NaN; return h; };
+  const photoOf = async B => { const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
+    u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${px},${px}`, format: "jpg", f: "image" });
+    const im = await load(u.href); const cv = document.createElement("canvas"); cv.width = cv.height = px;
+    const c2 = cv.getContext("2d", { willReadFrequently: true }); c2.drawImage(im, 0, 0, px, px); const out = { px, d: c2.getImageData(0, 0, px, px).data }; im.src = ""; return out; };
   // one survey's heights over the square (NaN where it has none)
   const grid = async (yi, run) => { const y = LID.years[yi]; if (!y) return null; if (LID.grids.has(y.year)) return LID.grids.get(y.year);
     // (asked for in Web Mercator: in degrees the service keeps its pixels square and widens a square of ground north and south by
@@ -376,6 +402,11 @@ export async function create(ctx, host) {
     swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); bare(); },
     state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away } : null }),
     open, close,
+    // Explore's LiDAR mode (Logan's third choice beside Explore and Free view): on where you look, in Free view; the prefetch; and where
+    // it's at, for the button (ready: the square where you look is fetched; loading: it's on and not drawn yet)
+    lidarMode: want => { if (!want) { if (LID.on) lidarOff(); return; } if (LID.on) return; const [hx, hz] = host.here(); lidarOn(hx, hz); },
+    prefetch: () => { const [hx, hz] = host.here(); prefetch(hx, hz); },
+    lidarState: () => { const [hx, hz] = host.here(); return { on: LID.on, shown: LID.on && !!LID.pts, ready: covers(hx, hz), fetching: !!PRE.busy }; },
     dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }

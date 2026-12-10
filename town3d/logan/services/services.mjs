@@ -524,7 +524,7 @@ export async function create(ctx) {
     ctx.card.parentNode.appendChild(wrap); daBox = wrap; (wrap.querySelector(".bs-da-go") || wrap.querySelector("[data-da-close]"))?.focus({ preventScroll: true }); };
   const daPd = e => { if (daIsView(e.target) && !daQuiet()) daDowns.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: daDowns.size }); else daDowns.delete(e.pointerId); };
   const daPu = e => { const d = daDowns.get(e.pointerId); daDowns.delete(e.pointerId); if (!d || d.n || daDowns.size || daQuiet() || !on.has("a")) return;
-    if (performance.now() - d.t > 350 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
+    if (performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
     const q = daAt(e.clientX, e.clientY); if (q) daOpen(q); };
   const daPc = e => daDowns.delete(e.pointerId);
   const daKeys = e => { if (daBox && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); daShut(); } };
@@ -539,6 +539,8 @@ export async function create(ctx) {
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
     swapped: () => { for (const u of units.values()) u.sig = null; eo?.swapped(); },
     active: () => on.size > 0 || !!eo?.active(),
+    // the LiDAR, for Explore's mode buttons (Logan): on or off, fetched ahead, and where it's at
+    lidarMode: want => eo?.lidarMode?.(want), lidarPrefetch: () => eo?.prefetch?.(), lidarState: () => eo?.lidarState?.() || null,
     view: v => { only = v === "eo" ? "eo" : null; draw(); },  // which part the list shows (app.html: the Services button or Logan's Satellite button)
     esc: () => { if (daBox) { daShut(); return true; } return !!eo?.esc(); },  // (a DA's card or the evidence card, before the list)
     dispose: () => { dead = true; daListen(false); eo?.dispose(); eo = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },

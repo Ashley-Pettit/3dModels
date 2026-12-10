@@ -1251,6 +1251,14 @@ body.bstown #bsFlyPeek, body.bstown #bsFlyLock { display: none !important; }
 .bs-town-mode button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--bs-ink); font: 700 0.82rem var(--ui); cursor: pointer; }
 .bs-town-mode button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-town-mode button:focus-visible { outline: 2px solid var(--bs-ink); outline-offset: 2px; }
+.bs-town-mode button[hidden] { display: none; }
+/* LiDAR (Logan): dimmed until the square where you look has been fetched; a spinner while it's fetching or being drawn */
+.bs-town-mode button[data-town-mode="lidar"] { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.bs-town-mode button[data-town-mode="lidar"].wait:not([aria-pressed="true"]) { opacity: 0.55; }
+.bs-town-mode button[data-town-mode="lidar"].busy::after { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bsLidSpin 0.8s linear infinite; }
+@keyframes bsLidSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bs-town-mode button[data-town-mode="lidar"].busy::after { animation: none; border-right-color: currentColor; opacity: 0.6; } }
+@media (max-width: 430px) { .bs-town-mode.three button { padding: 0 10px; } .bs-town-mode.three .bs-long { display: none; } }
 body.bstown:not(.bswalk) #bsTown { pointer-events: auto; touch-action: none; cursor: grab; --inv-credit-bottom: calc(286px + env(safe-area-inset-bottom)); }
 .bs-town-tide span { flex: none; font: 700 0.8rem var(--ui); color: var(--bs-ink); }
 .bs-town-tide output { min-width: 68px; }
@@ -2871,7 +2879,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-fly-time bs-town-tide" id="bsTownTide" hidden><span>Tide</span><input type="range" id="bsTownTideIn" step="0.05" aria-label="Tide level"><output id="bsTownTideOut" for="bsTownTideIn"></output></div>
     <div class="bs-height" id="bsHeight" hidden aria-hidden="true"></div>
     <span class="bs-hires" id="bsHiRes" role="status" aria-label="Loading the sharper view" title="Loading the sharper view" hidden><i></i></span>
-    <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free view</button></div>
+    <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free<span class="bs-long"> view</span></button><button type="button" data-town-mode="lidar" aria-pressed="false" title="LiDAR: Queensland's 1 m survey of the ground, in place of the model, where you look" hidden>LiDAR</button></div>
     <div class="bs-town-list" id="bsTownList" role="menu" aria-label="Places to jump to" hidden></div>
     <div class="bs-town-list bs-town-floods" id="bsTownFloods" role="menu" aria-label="Floods to show on the map" hidden></div>
     <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Layers to show on the map" hidden></div>
@@ -16459,7 +16467,7 @@ const handle = async (m, post) => {
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
           T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = walk || !tidal; tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
-          modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String((bn.dataset.townMode === "walk") === walk)));
+          { const lid = !walk && !!T.svc?.lidarState?.()?.on; modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String(bn.dataset.townMode === "lidar" ? lid : bn.dataset.townMode === "walk" ? walk : !walk && !lid))); }
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
@@ -16495,7 +16503,10 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
-        modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; toMode(bn.dataset.townMode === "walk"); bn.blur(); };  // (Explore or Free view: the side you tap)
+        modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; const md = bn.dataset.townMode;
+          // (Logan's third: LiDAR, in Free view. Ash, 10 December 2026: "On Logan only I want you to consider explore, free view or lidar a 3 way toggle")
+          if (md === "lidar") { if (T.walk) toMode(false); T.svc?.lidar?.(true); T.svc?.lidarUi?.(); bn.blur(); return; }
+          if (T.svc?.lidarState?.()?.on) T.svc.lidar(false); toMode(md === "walk"); T.svc?.lidarUi?.(); bn.blur(); };  // (Explore or Free view: the side you tap)
         if (inv && m.addParts) invLindseyClose8(T, m, BS.B.THREE);
         // Google Maps style (Ash, 19 November 2026: Standard or Google Maps, "Both" the controls and the look): the map from above (Explore
         // mode, with its drag, pinch and twist), in map colours; your player waits where you were, under the You are here pin
@@ -47050,12 +47061,32 @@ const handle = async (m, post) => {
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
+    // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view, dimmed until the LiDAR where you look is fetched,
+    // with a spinner while it's fetching or being drawn. In Free view, once the view has been still a moment, the square where you look is
+    // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
+    // nothing big is fetched mid-game there (the touch sticks, CLAUDE.md). Twice a second, a few reads: no listeners, nothing drawn
+    let lidWant = false, lidT = null, lidCam = null, lidStill = 0;
+    const lidBtn = cfg.eo ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
+    const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
+      const on = !T.walk && !!st.on, wait = !st.ready && !st.shown, busy = !!st.fetching || (on && !st.shown);
+      if (lidBtn.classList.contains("wait") !== wait) lidBtn.classList.toggle("wait", wait); if (lidBtn.classList.contains("busy") !== busy) lidBtn.classList.toggle("busy", busy);
+      const label = on ? (st.shown ? "LiDAR (on)" : "LiDAR: loading") : st.ready ? "LiDAR: ready here" : busy ? "LiDAR: fetching" : "LiDAR"; if (lidBtn.getAttribute("aria-label") !== label) lidBtn.setAttribute("aria-label", label);
+      for (const bn of lidBtn.parentNode.querySelectorAll("button")) { const want = String(bn === lidBtn ? on : bn.dataset.townMode === "walk" ? !!T.walk : !T.walk && !on); if (bn.getAttribute("aria-pressed") !== want) bn.setAttribute("aria-pressed", want); } };
+    if (lidBtn) { lidBtn.hidden = false; lidBtn.parentNode.classList.add("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore, Free view or LiDAR");
+      lidT = setInterval(() => { if (dead || document.hidden) return; lidUi(); if (T.walk || !m.getCamera) return;
+        const c = m.getCamera(); if (!c) return; const moved = !lidCam || Math.hypot(c.x - lidCam.x, c.z - lidCam.z) > 25 || Math.abs(c.y - lidCam.y) > 25; lidCam = { x: c.x, y: c.y, z: c.z };
+        lidStill = moved ? 0 : lidStill + 1; if (lidStill >= 3 && lidStill % 6 === 3) { const st = lib?.lidarState?.(); if (!st || (!st.ready && !st.fetching && !st.on)) T.svc?.lidarPrefetch?.(); } }, 500); }
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
+      lidarPrefetch: async () => { if (!lib) { try { await start(); } catch { return; } if (dead || !lib) return; } lib.lidarPrefetch?.(); lidUi(); },
       // (the Flood list's planning scheme layers: Moorooka's flood planning areas and overland flow)
       layer: async (id, want) => { if (!lib) { await start(); if (dead || !lib) throw new Error("services"); } return lib.toggle?.(id, want); },
+      lidar: async want => { if (!lib) { if (!want) return; lidWant = true; lidUi(); try { await start(); } catch { lidWant = false; lidUi(); toast("The LiDAR couldn't load. Check your connection and try again."); return; } if (dead || !lib) return; }
+        lidWant = false; lib.lidarMode?.(want); lidUi(); },
+      lidarState: () => lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : null), lidarUi: () => lidUi(),
       layerOn: id => !!lib?.isOn?.(id),
       esc: () => { if (lib?.esc?.()) return true; if (list.hidden) return false; open(false); (via === eoBtn && eoBtn ? eoBtn : btn).focus({ preventScroll: true }); return true; },  // (an evidence card closes first)
-      dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
+      dispose: () => { dead = true; clearInterval(lidT); if (lidBtn) { lidBtn.hidden = true; lidBtn.classList.remove("wait", "busy"); lidBtn.parentNode.classList.remove("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore or Free view"); }
+        BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (eoBtn) { eoBtn.onclick = null; eoBtn.hidden = true; eoBtn.setAttribute("aria-pressed", "false"); eoBtn.setAttribute("aria-expanded", "false"); }
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
