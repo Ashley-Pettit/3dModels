@@ -2126,6 +2126,14 @@ body.bstown.bsgmap:not(.bswalk):not(.bsheld) .bs-joy, body.bstown.bsgmap:not(.bs
 body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: none; }
 /* Free view on a phone: Up and Down, to take the view up over the town or down nearer the ground (Ash, 3 December 2026: "On Freeview on mobile add an up down btn") */
 @media (pointer: coarse) { body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool) .bs-ud, body.bstown.bsgmap.bsheld:not(.bswalk):not(.bsadmin-tool) .bs-ud { display: flex; } }
+/* Free view on a computer: the Drive me there switch, as on a phone (Ash, 10 December 2026: "With drive me there on pc make it a toggle like
+   on mobile"), bottom middle: the keys are bottom left and Exit full screen bottom right */
+@media (hover: hover) and (pointer: fine) {
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { pointer-events: auto; position: absolute; display: flex; align-items: center; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom));
+    height: 44px; padding: 0 18px; border: 1px solid var(--bs-line); border-radius: 999px; background: var(--bs-glass, rgba(20, 24, 36, 0.62)); color: var(--bs-ink); font: 700 0.86rem var(--ui); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive:hover { background: rgba(255, 255, 255, 0.2); }
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
+}
 /* Free view on a phone: a Sticks button shows the Move and Look sticks to fly the view (Ash, 6 December 2026: "Add a btn that toggles a joystick on or off for free view camera") */
 .bs-fvjoy { display: none; }
 @media (pointer: coarse) {
@@ -9993,9 +10001,10 @@ const handle = async (m, post) => {
         if (D && !D.car && e.pointerType === "mouse" && D.b === 2 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 400) BS.town?.car?.rexRoll?.(e.clientX);
         if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; if (D.car === "possum") F.vert = 0; } return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
-        if (D && !D.fire && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY);
+        const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
+        if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY);
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
-        else if (D && !D.fire && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) BS.town?.car?.clickDrive?.(e.clientX, e.clientY);
+        else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) BS.town?.car?.clickDrive?.(e.clientX, e.clientY);
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
         if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
@@ -16229,7 +16238,8 @@ const handle = async (m, post) => {
         // auto gets into a car and drives them there")
         let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
         const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
-        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? "Drive me there is on: tap a road." : "Drive me there is off.", 2200, true); };
+        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me there is on: tap a road." : "Drive me there is on: click a road.") : "Drive me there is off.", 2200, true); dtBtn.blur(); };
+        dtBtn.title = "Drive me there: on, a click on a road drives you there";
         $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         // (Free view no longer gets you into a car you tap or click, on any town: Ash, 9 December 2026, "On free view remove the feature where I
@@ -16260,8 +16270,9 @@ const handle = async (m, post) => {
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
-            if (p && p.one && p.b === 0 && e.type === "pointerup" && e.pointerType === "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800) mapClick(e.clientX, e.clientY);
-            else if (driveTap && p && p.one && e.type === "pointerup" && e.pointerType !== "mouse" && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && e.timeStamp - p.t < 450) { mapClick(e.clientX, e.clientY); if (driveAt) driveBtn.onclick({ stopPropagation() {} }); } },
+            // (a computer as a phone: the Drive me there switch, and with it on a click drives you there. Ash, 10 December 2026: "With drive me
+            // there on pc make it a toggle like on mobile". It was a Drive me there button by every click)
+            if (driveTap && p && p.one && e.type === "pointerup" && (e.pointerType === "mouse" ? p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800 : Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && e.timeStamp - p.t < 450)) { mapClick(e.clientX, e.clientY); if (driveAt) driveBtn.onclick({ stopPropagation() {} }); } },
           wheel: e => { if (T.walk) return; T.tween = null; zoomTurn(Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015), 0); e.preventDefault(); },
           contextmenu: e => e.preventDefault(),
         };
@@ -44070,11 +44081,17 @@ const handle = async (m, post) => {
     // I'm next to": with "Other players can see me" off you used to see no one either); hidden, you send no name and no place
     join(2500);
     // what I am doing now, as seven small numbers
+    let lastWalk = null;  // (where you last stood in Explore: mine, below)
     const mine = () => { if (T.car?.riding?.()) return [0, 0, 0, 0, "none", 0, 0];  // riding with someone: they're what shows
       const v = T.car?.in && !off ? T.car.pose?.() : null; if (v) return [v.x, v.y, v.z, v.h, v.k, v.p, v.r, T.car.fxFlags?.() || 0];
       if (off) return [0, 0, 0, 0, "none", 0, 0];
       // (a ghost, wrecked in the T-rex fight, shows as one: townCar)
-      if (T.walk || BS.fly?.home) { const ghost = !!T.car?.ghost?.(), role = ghost ? "ghost" : townRole() === "builder" || townRole() === "worker" ? "builder" : townPerks().chef ? "chef" : "walk", lc = ghost ? "" : townLookCode(), H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : BS.fly.home;
+      // (in Free view, always where your player was on foot: the spot you left Explore from, else where you last walked, else the town's
+      // starting spot. Ash, 10 December 2026: "If a player is in free view in multiplayer. Show their location as their explore location.
+      // Keep their character in the explore thing as their location". Starting in Free view, a player was drawn at their camera when low)
+      if (T.walk) lastWalk = { x: F.pos.x, z: F.pos.z, yaw: F.yaw };
+      const home = T.walk ? null : BS.fly?.home || lastWalk || (() => { const w = T.firstWalk?.(); return w ? { x: w.x, z: w.z, yaw: w.yaw } : null; })();
+      if (T.walk || home) { const ghost = !!T.car?.ghost?.(), role = ghost ? "ghost" : townRole() === "builder" || townRole() === "worker" ? "builder" : townPerks().chef ? "chef" : "walk", lc = ghost ? "" : townLookCode(), H = T.walk ? { x: F.pos.x, z: F.pos.z, yaw: F.yaw } : home;
         return [H.x, ground(H.x, H.z) + (T.walk ? F.jumpH || 0 : 0), H.z, H.yaw + Math.PI, lc ? role + "~" + lc : role, 0, 0]; }  // (in Explore mode, where your player stands)
       // flying low (under 60 m), others see you up there where your eyes are, rather than not at all
       // higher up, nothing is drawn, but where you are still goes, so Jump to can take players to you (Ash, 15 November 2026: "The
@@ -52962,6 +52979,20 @@ const handle = async (m, post) => {
       for (const G of [...owns.filter(G => !G.takenBy), ...(T.traffic?.cars || []).filter(D => D.x != null && !D.away && !D.bus)]) { const d = Math.hypot(G.x - x, G.z - z); if (d < r && (!best || d < best.distance)) best = { own: G, gold: G.gold, distance: d, x: G.x, z: G.z, heading: G.h }; }
       const c = parked(x, z, r); return c && (!best || c.distance < best.distance) ? c : best; };
     C.enterCar = c => { if (veh || !c) return false; want = c; try { C.enter(); } finally { want = null; } return veh === "car"; };
+    // a left click on a car right next to you gets you into it, in Explore (Ash, 10 December 2026: "On all of the models, if I'm right next
+    // to a car and I left click the car. Get into the car: explore only not free view"). A computer's mouse only (a phone's taps on the view
+    // are looking about); where the mouse is locked, the click is the middle of the screen. The car: one within 7 m of you that the click's
+    // line passes within 1.8 m of, nearer than 14 m along it. Passive, on the window, so it holds nothing up
+    const clickIn = { down: null };
+    const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
+    const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
+      if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
+      const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
+      const c = C.carNear?.(F.pos.x, F.pos.z, 7); if (!c) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      const cy = (m.groundAt?.(c.x, c.z) ?? 0) + 0.8, vx = c.x - ray.x, vy = cy - ray.y, vz = c.z - ray.z, t = vx * ray.dx + vy * ray.dy + vz * ray.dz;
+      if (t <= 0 || t > 14) return; const off = Math.hypot(vx - ray.dx * t, vy - ray.dy * t, vz - ray.dz * t); if (off > 1.8) return;
+      if (C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
+    addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
     // stood beside it, then in as a passenger, up in the air too
@@ -53421,7 +53452,7 @@ const handle = async (m, post) => {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); } catch {} };
     return C;
   }
