@@ -115,7 +115,7 @@ def build(raw, out):
     index = {
         "v": 1, "built": fetched or datetime.date.today().isoformat(), "tile": B.TILE, "scale": B.SCALE,
         # (for services.mjs: whose network it is, no See the pipes page, and Victoria's own notes)
-        "org": "South Gippsland Water", "ar": False, "eo": False,
+        "org": "South Gippsland Water", "ar": False,
         "notes": ["Sewers aren't published by South Gippsland Water, and no open stormwater, street power, phone or nbn data was found for Inverloch.",
                   "Water mains and hydrants are South Gippsland Water's, as published on the CFA's hydrant map. Hydrant positions are Vicmap's."],
         "themes": [{"id": "w", "name": "Water", "what": "Mains and hydrants", "source": "South Gippsland Water's water mains and the hydrants, from the CFA's hydrant map", "asAt": fetched}],
