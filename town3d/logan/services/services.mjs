@@ -66,7 +66,7 @@ const MATERIAL = { DI: "ductile iron", AC: "asbestos cement", MS: "mild steel", 
 // enough together that the thinnest pipe is never under about four pixels wide at the top of one (it was under two, on a phone).
 // `near` to `radius` is how far out the tiles are read: it grows with your height (REACH) between the two.
 const BANDS = [
-  { below: 45, k: 1, near: 300, radius: 300, piece: 12, points: true },
+  { below: 45, k: 1, near: 300, radius: 300, piece: 6, points: true },
   { below: 90, k: 1.6, near: 300, radius: 500, piece: 16, points: true },
   { below: 180, k: 2.6, near: 440, radius: 760, piece: 24, points: true },
   { below: 320, k: 4, near: 760, radius: 760, piece: 32, points: true },
@@ -76,7 +76,10 @@ const BANDS = [
   { below: 7500, k: 32, far: true, piece: 400, min: 0 },
   { below: Infinity, k: 75, far: true, piece: 900, min: 1 },
 ];
-const LIFT = 0.7;  // metres over the ground, close up (the model draws its roads a little over the terrain)
+const LIFT = 0.38;  // metres over the ground, close up: just over the model's streets (0.22 m since logan-model.js v57), so the pipes lie
+// along the street like a locator's paint rather than floating at knee height (Ash, 10 December 2026: "In Logan the pipes render above the
+// ground. Can you do it along the ground?"). It was 0.7, over the streets at 0.45 m. Close up the pieces are shorter, so a pipe follows
+// the ground's rises and dips between its points
 const REACH = 5.5;  // how far out the pipes are drawn, as a multiple of your height (between its width step's `near` and `radius`)
 const KEEP = 6000;  // the longest something no longer asked for is left on the map while what replaces it is still coming (ms)
 const SPARE = 3;    // after a frame's first piece, more are laid only while the frame has spent less than this on them (ms)
@@ -492,18 +495,58 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  eo = await import(new URL("../eo/eo.mjs?v=4", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+  eo = await import(new URL("../eo/eo.mjs?v=5", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
+
+  // ---- a development application: click (or tap) its pink post on the map for what it is, and a link to the real one on council's DA
+  // site (Ash, 10 December 2026: "In Logan I want to be able to click on a da to bring up the real da"). Listened for only while the
+  // Development applications layer is on, passively (they can never hold a thumb up), and only a short click with nothing else down,
+  // as Inspect's. The post is found on the screen: the line from its foot to its top within 24 px of the click.
+  let daDowns = new Map(), daWatch = false, daBox = null;
+  const daIsView = t => t?.tagName === "CANVAS" && (t.id === "bsGl" || !!ctx.box?.contains(t));
+  const daQuiet = () => !list.hidden || document.body.classList.contains("bsadmin") || !!document.querySelector(".bs-town-list:not([hidden]), .bs-eo-ev") || !!daBox || !!eo?.isOn?.("pick");
+  const daAt = (cx, cy) => { const c = m.getCamera?.(), el = ctx.box || document.getElementById("bsTown"); if (!das || !band || !c || c.yaw == null || !el) return null;
+    const r = el.getBoundingClientRect(), W = r.width, H = r.height, px = cx - r.left, py = cy - r.top, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), A = W / H;
+    const sy = Math.sin(c.yaw), cyw = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
+    const scr = (x, y, z) => { const vx = x - c.x, vy = y - c.y, vz = z - c.z, x1 = cyw * vx - sy * vz, z1 = sy * vx + cyw * vz, y2 = cp * vy + sp * z1, z2 = -sp * vy + cp * z1;
+      if (z2 > -0.5) return null; return [(x1 / -z2 / (t * A) + 1) / 2 * W, (1 - y2 / -z2 / t) / 2 * H, -z2]; };
+    const s = Math.sqrt(Math.max(1, Math.min(band.k, 24))); let best = null;
+    for (const q of das) { if (Math.abs(q.x - c.x) > 4000 || Math.abs(q.z - c.z) > 4000) continue; const y0 = ground(q.x, q.z), a = scr(q.x, y0, q.z), b = scr(q.x, y0 + 7 * s, q.z); if (!a || !b) continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; let u = L2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+      const d = Math.hypot(px - a[0] - dx * u, py - a[1] - dy * u); if (d < 24 && (!best || d < best.d - 4 || (d < best.d + 4 && a[2] < best.z))) best = { q, d, z: a[2] }; }
+    return best?.q || null; };
+  const daShut = () => { if (!daBox) return; daBox.remove(); daBox = null; };
+  const daOpen = q => { daShut(); const wrap = document.createElement("div"); wrap.className = "bs-flood-warn bs-eo-ev bs-da-ev"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", "Development application " + q.n);
+    const row = (k, v) => v ? `<li><b>${esc(k)}</b> ${esc(v)}</li>` : "";
+    wrap.innerHTML = `<div><div class="bs-eo-evtop"><h2>${esc(q.n)} ${esc(q.t)}</h2><button type="button" class="bs-eo-x" data-da-close aria-label="Close" title="Close">×</button></div>
+      <p>${esc(q.d)}</p><ul class="bs-da-facts">${row("Status:", q.s)}${row("Assessment:", q.c)}${row("Lodged:", q.l ? date(q.l) : "")}${row("Decision due:", q.due ? date(q.due) : "")}${row("Where:", q.a)}${row("Lot:", (q.lp || []).join(", "))}</ul>
+      <p class="bs-da-note">From Logan City Council's published development applications. The full application, its plans and documents are on council's DA tracker.</p>
+      <div class="bs-flood-warn-go">${q.u ? `<a class="bs-da-go" href="${esc(q.u)}" target="_blank" rel="noopener">Open the real application</a>` : ""}<button type="button" data-da-close>Close</button></div></div>`;
+    wrap.onclick = e => { if (e.target === wrap || e.target.closest("[data-da-close]")) daShut(); };
+    ctx.card.parentNode.appendChild(wrap); daBox = wrap; (wrap.querySelector(".bs-da-go") || wrap.querySelector("[data-da-close]"))?.focus({ preventScroll: true }); };
+  const daPd = e => { if (daIsView(e.target) && !daQuiet()) daDowns.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: daDowns.size }); else daDowns.delete(e.pointerId); };
+  const daPu = e => { const d = daDowns.get(e.pointerId); daDowns.delete(e.pointerId); if (!d || d.n || daDowns.size || daQuiet() || !on.has("a")) return;
+    if (performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
+    const q = daAt(e.clientX, e.clientY); if (q) daOpen(q); };
+  const daPc = e => daDowns.delete(e.pointerId);
+  const daKeys = e => { if (daBox && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); daShut(); } };
+  const daListen = yes => { if (yes === daWatch) return; daWatch = yes; const o = { capture: true, passive: true }, f = yes ? addEventListener : removeEventListener;
+    f("pointerdown", daPd, o); f("pointerup", daPu, o); f("pointercancel", daPc, o); f("keydown", daKeys, true); if (!yes) { daDowns = new Map(); daShut(); } };
+  const daFollow = () => daListen(!dead && on.has("a"));
+  { const was = list.onclick; list.onclick = e => { was(e); daFollow(); }; }
+  daFollow();
 
   return {
     frame,
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
     swapped: () => { for (const u of units.values()) u.sig = null; eo?.swapped(); },
     active: () => on.size > 0 || !!eo?.active(),
+    // the LiDAR, for Explore's mode buttons (Logan): on or off, fetched ahead, and where it's at
+    lidarMode: want => eo?.lidarMode?.(want), lidarPrefetch: () => eo?.prefetch?.(), lidarState: () => eo?.lidarState?.() || null,
     view: v => { only = v === "eo" ? "eo" : null; draw(); },  // which part the list shows (app.html: the Services button or Logan's Satellite button)
-    esc: () => !!eo?.esc(),  // (the evidence card, before the list)
-    dispose: () => { dead = true; eo?.dispose(); eo = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    esc: () => { if (daBox) { daShut(); return true; } return !!eo?.esc(); },  // (a DA's card or the evidence card, before the list)
+    dispose: () => { dead = true; daListen(false); eo?.dispose(); eo = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
     state: () => ({ eo: eo?.state(), on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, lot: lot?.id || "", ...stat, worst: Math.round(stat.worst) }),
   };
 }
