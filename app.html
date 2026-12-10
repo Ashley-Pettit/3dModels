@@ -1835,6 +1835,12 @@ body.bscam #bsTown .bs-review, body.bscam #bsTown .bs-ridecard { visibility: hid
 /* a suggested map change being reviewed (Ash, from Settings): who sent it, then Approve, Deny, Next */
 .bs-review { pointer-events: auto; position: absolute; z-index: 6; left: 50%; top: calc(124px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: rgba(22, 24, 34, 0.92); color: #fff; font: 500 0.86rem/1.35 var(--ui); }
 .bs-review[hidden] { display: none; }
+/* the vet's sign: three lines to write your own joke on (16 px, so an iPhone doesn't zoom in on them: the stick rules) */
+.bs-review .bs-signform { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
+.bs-review.bs-offer:has(.bs-signform) { max-height: calc(100% - 124px - env(safe-area-inset-top) - 16px); }  /* (all three lines showing, not scrolled under the buttons) */
+.bs-signform input { width: 100%; box-sizing: border-box; min-height: 38px; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 10px; background: #fff; color: #1d1d1d; font: 800 16px/1.2 var(--ui); text-transform: uppercase; letter-spacing: 0.02em; }
+.bs-signform input::placeholder { color: #8a8f99; text-transform: none; font-weight: 600; letter-spacing: 0; }
+.bs-signform input:focus { outline: 2px solid #ffd166; outline-offset: 1px; }
 /* the town worker's full screen review: nothing from the game, just the map and this card (6 December 2026) */
 body.bsreview #bsFly > *, body.bsreview #bsTown > :is(.bs-peer, .bs-news, .bs-ridecard, .bs-drive-me, .bs-review:not(.full), .bs-ptr) { visibility: hidden !important; }
 .bs-review.full { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: min(560px, 100%); margin: 0 auto; max-height: 60%; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); background: #181a24; }
@@ -16309,6 +16315,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
+        if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m)); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
@@ -20818,7 +20825,12 @@ const handle = async (m, post) => {
         if (f.pole) { const px = f.pole.x ?? -1.6, o = f.pole.o ?? bsClamp(f.kerb - (f.pole.back ?? 1.6), 2, 9), k = f.pole.big || 1, hw = 1.0 * k, j0 = 1.15, j1 = j0 + 1.45 * k, v1 = j1 + 0.15, v2 = v1 + 0.8 * k;
           for (const q of [px - hw - 0.05, px + hw + 0.05]) box(q - 0.06 * k, q + 0.06 * k, 0, v2 + 0.05, o - 0.06, o + 0.06, "#c9ccd0");
           board(px - hw, px + hw, v1, v2, o + 0.07, f.pole);
-          if (f.joke) { box(px - hw, px + hw, j0, j1, o - 0.01, o + 0.07, "#ffffff"); pic(px - hw + 0.03, px + hw - 0.03, j0 + 0.03, j1 - 0.03, o + 0.082, tall(2 * hw - 0.06, j1 - j0 - 0.06, f.joke, ["#ffffff", "#1d1d1d"], null, k > 1 ? 512 : 384)); } }  // a letter board: a line at a time
+          if (f.joke) { box(px - hw, px + hw, j0, j1, o - 0.01, o + 0.07, "#ffffff"); const jw = 2 * hw - 0.06, jh2 = j1 - j0 - 0.06, jW = k > 1 ? 512 : 384, jc = tall(jw, jh2, f.joke, ["#ffffff", "#1d1d1d"], null, jW);
+            pic(px - hw + 0.03, px + hw - 0.03, j0 + 0.03, j1 - 0.03, o + 0.082, jc);
+            // the joke players can change, and everyone sees (townSigns): the vet's board is a model part of its own, so a new joke swaps it
+            // for the same board with the new words drawn on (the model hands back each lot of parts to remove, not their textures)
+            if (f.addr === "111 Beaudesert Road" && m.addParts) { const jp = parts.pop(); let jh = m.addParts([jp]);
+              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
         else if (f.joke) { const jx = len * 0.8, o = bsClamp(f.kerb - 1.4, 2, 8); for (const px of [jx - 1.25, jx + 1.25]) box(px - 0.05, px + 0.05, 0, 0.95, o - 0.1, o - 0.02, "#4a4f55");
           board(jx - 1.4, jx + 1.4, 0.9, 2.2, o, { n: f.joke.slice(0, -1).join(" "), sub: f.joke[f.joke.length - 1], c: ["#ffffff", "#1d1d1d"] }); }
         if (f.rails && !f.screen) for (const x0 of [0.4, len - 2.4]) { for (let k = 0; k < 6; k++) box(x0, x0 + 2, k * 0.3, k * 0.3 + 0.3, 0.6 + k * 0.45, 0.6 + (k + 1) * 0.45, "#9a9c9e");  // the stairs
@@ -48203,6 +48215,36 @@ const handle = async (m, post) => {
     P.dispose = () => { try { cars?.remove(); } catch {} for (const d of dancers) try { d.parts?.remove(); } catch {} };
     return P;
   }
+  // ---- Signs everyone sees (Ash, 10 December 2026: "I want a feature where the player can feel like they are changing things that
+  // others will see. Like maybe able to write on something, update the vet sign to a different joke"; "No need for content moderation
+  // for now"). Moorooka's vet sign: anyone can change its joke from the vet's card (townLocals), and everyone else sees the new one. The
+  // Hey Moorooka Worker keeps it, in its LOCALS store (moorooka-ai/worker.src.js, townSigns), with the last 20 jokes so Ash can undo one.
+  // Loaded when the town opens, then checked every 30 s while you're within 400 m of the sign and the page is showing: a small fetch,
+  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The vet only offers
+  // it once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
+  const TOWN_SIGNS = "https://moorooka-ai.ashley-98e.workers.dev/signs";
+  function townSigns(T) {
+    const J = T.vetJoke; if (!J) return null;
+    const S = { cur: null, key: "default", on: null, dead: false, mine: 0 };
+    const apply = (s, own) => { const key = s && Array.isArray(s.lines) && s.lines.length ? s.at + ":" + s.lines.join("|") : "default"; if (key === S.key) return;
+      // (just after your own change, an older copy from another of Cloudflare's servers mustn't put the last joke back)
+      if (!own && S.mine && Date.now() - S.mine < 90000 && (s?.at || 0) < (S.cur?.at || 0)) return;
+      S.key = key; S.cur = key === "default" ? null : s; try { J.set(S.cur ? S.cur.lines : J.joke); } catch (e) { console.warn("Town model: the vet's sign couldn't be redrawn", e); } };
+    const load = async () => { if (S.dead || S.busy || document.hidden) return; S.busy = true;
+      try { const r = await fetch(TOWN_SIGNS, { cache: "no-store" }); if (r.ok) { const d = await r.json(); S.on = !!d && typeof d.signs === "object"; if (S.on && !S.dead) apply(d.signs.vet || null); } else S.on = r.status === 503 ? false : S.on; } catch {}
+      S.busy = false; };
+    load();
+    const iv = setInterval(() => { if (S.dead || T.dead) return S.dispose(); const p = BS.fly?.pos; if (p && Math.hypot(p.x - J.at[0], p.z - J.at[2]) > 400) return; load(); }, 30000);
+    const post = async (path, body) => { const r = await fetch(TOWN_SIGNS + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error?.message || (r.status === 404 ? "The sign isn't switched on yet. Try again soon." : "The sign couldn't be changed just now. Try again soon.")); return d; };
+    S.save = async lines => { const d = await post("", { id: "vet", lines, by: playerName(), admin: S.admin() }); S.mine = Date.now(); apply(d.sign, true); return d.sign; };
+    S.undo = async () => { const d = await post("/undo", { id: "vet", admin: S.admin() }); S.mine = Date.now(); apply(d.sign, true); return d.sign; };
+    // Ash's admin key, the one Hey Moorooka's Settings keeps on this device (the same Worker checks it)
+    S.admin = () => { try { return JSON.parse(localStorage.getItem("mai:adminKey") || '""') || undefined; } catch { return undefined; } };
+    S.refresh = load;
+    S.dispose = () => { S.dead = true; clearInterval(iv); };
+    return S;
+  }
   function townLocals(T, m) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
     const THREE = BS.B.THREE, g = (x, z) => m.groundAt(x, z), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
@@ -48281,6 +48323,21 @@ const handle = async (m, post) => {
       for (const n of tune) { if (n !== "-") setTimeout(() => T.snd?.tone?.(N[n], N[n] * 1.006, 0.42, 0.05, "sawtooth"), t); t += 330; } };
     // the well-known locals' stories, a bit at a time, from the start each visit
     const tell = (q, i) => show(q, q.story[i], [[i < q.story.length - 1 ? "Tell me more" : "Start again", () => { tell(q, (i + 1) % q.story.length); return "keep"; }, "ok"], ["See you", () => {}]]);
+    // the vet's sign out the front: write your own joke on it, and everyone in Moorooka sees it (townSigns)
+    const signAgo = at => { const m2 = Math.max(0, Math.round((Date.now() - at) / 60000)); return m2 < 1 ? "just now" : m2 < 60 ? `${m2} min ago` : m2 < 1440 ? `${Math.round(m2 / 60)} h ago` : `${Math.round(m2 / 1440)} days ago`; };
+    const signBtn = q => T.signs?.on ? [["\u270f\ufe0f Change the sign's joke", () => { signCard(q); return "keep"; }]] : [];
+    const signCard = q => { const S = T.signs, cur = S.cur?.lines || T.vetJoke.joke, form = document.createElement("div"); form.className = "bs-signform";
+      const ins = ["First line", "Second line", "Punchline"].map((ph, i) => { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 30; inp.value = cur[i] || ""; inp.placeholder = ph;
+        inp.setAttribute("aria-label", ph); inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "characters"); inp.enterKeyHint = i < 2 ? "next" : "done";
+        inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (i < 2) ins[i + 1].focus(); else save(); } }; form.append(inp); return inp; });
+      let busy = false; const save = async () => { if (busy) return; const lines = ins.map(x => x.value.trim()).filter(Boolean); if (!lines.length) { toast("Write a joke on the sign first.", 2400, true); return; }
+        busy = true; try { await S.save(lines); ins.forEach(x => x.blur()); q.done = true; shut(); toast("\ud83d\udccb Your joke's up on the vet's sign. Everyone in Moorooka can see it now.", 4000, true); } catch (e) { toast(e.message, 3600, true); } busy = false; };
+      const undo = async () => { if (busy) return; if (!S.admin()) { toast("Undo needs the admin key: add it in Hey Moorooka's Settings on this device.", 4200, true); return; }
+        busy = true; try { const s2 = await S.undo(); q.done = true; shut(); toast(s2 ? "Undone: the joke before it is back up." : "Undone: the sign has its first joke back.", 3200, true); } catch (e) { toast(e.message, 3600, true); } busy = false; };
+      const who = S.cur ? ` (This one went up ${signAgo(S.cur.at)}${S.cur.by ? ` by ${esc(S.cur.by)}` : ""}.)` : "";
+      show(q, `Got a better one? Write your animal joke and I'll put it on the sign out the front. Everyone in Moorooka will see it.${who}`,
+        [["Put it up", () => { save(); return "keep"; }, "ok"], ...(isAsh() && S.cur ? [["Undo the last change", () => { undo(); return "keep"; }]] : []), ["Leave it", () => {}]], form);
+      if (deskKeys) setTimeout(() => ins[0].focus({ preventScroll: true }), 60); };
     const talk = q => { const k = perks();
       if (q.id === "letterbox") return isAsh() && T.mail ? T.mail.box(q, show) : show(q, "Number 6's letterbox. Your letters are at the Moorooka Post Office.", [["Righto", () => {}]]);
       if (q.story) return tell(q, 0); if (q.news && gossip(q)) return;
@@ -48296,11 +48353,11 @@ const handle = async (m, post) => {
       // (before you've been the possum, the vet tells you about it: Ash, 16 November 2026, "The vet if the person hasn't already gotten in the
       // possum should talk of a possum on kingwell street")
       if (q.id === "vet" && !k.wasPossum && TOWN_RIDES.moo.possum) { const S = TOWN_RIDES.moo.possum; return show(q, "Have you met the possum on Kingwell Street? Be the possum and bring yourself in: I do upgrades for possums.",
-        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ["Thanks", () => {}]]); }
+        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ...signBtn(q), ["Thanks", () => {}]]); }
       if (q.tips) { let i; do i = Math.floor(Math.random() * MOO_TIPS.length); while (MOO_TIPS.length > 1 && i === q.lastTip); q.lastTip = i; const [say, about] = MOO_TIPS[i];
         const L = about === "possum" ? { ...TOWN_RIDES.moo.possum, name: "The possum" } : about ? folk.find(f => f.id === about) : null;
         return show(q, say, L ? [["Show me the way", () => { guide = { x: L.x, z: L.z, label: L.name, found: about === "possum" ? "There's the possum! Walk up to it and be the possum." : `Here's ${L.name}.` }; toast(`Follow the arrow to ${about === "possum" ? "the possum" : L.name}.`, 2400); }, "ok"], ["Thanks", () => {}]] : [["Thanks", () => {}]]); }
-      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
+      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [...signBtn(q), ["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
       // (one at a time, gone once used: Ash, 6 December 2026, "After use it should disappear. Max 1 in inventory. Destroy after use")
       if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (Emotes, T, near another player), then come back for another." : "Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds. One at a time.",
         [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! Use it from Emotes (T) near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
@@ -55624,7 +55681,7 @@ const handle = async (m, post) => {
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
-    BS.town = null; T.dead = true; T.on = false; T.ungest?.(); T.unlay?.(); T.unflood?.();
+    BS.town = null; T.dead = true; T.on = false; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.signs?.dispose?.(); T.signs = null;
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
