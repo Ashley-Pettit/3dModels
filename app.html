@@ -47421,9 +47421,12 @@ const handle = async (m, post) => {
     // 2026: "Remove prefetch and instead use a lazy load. Lidar then shows a spinner while loading"): then the services and satellite modules,
     // the heights and the photo load, with a spinner on the button until the points show. It was fetched ahead in Free view (10 December),
     // and on 11 December Logan wouldn't load on Ash's iPhone ("Perhaps isolate out the Lidar viewer for now"), so that's gone.
-    // Twice a second, a few reads to keep the button right: no listeners, nothing drawn, nothing fetched
+    // Twice a second, a few reads to keep the button right: no listeners, nothing drawn, nothing fetched.
+    // A beta for now (Ash, 11 December 2026: "Gimme beta link"): off unless this device has opened a link with ?lidar (?lidar=0 turns it off
+    // again). Remembered on the device, so a new version's reload (which drops the ?lidar) keeps it
     let lidWant = false, lidT = null;
-    const LIDAR_MODE = true;
+    const LIDAR_MODE = (() => { try { const q = new URLSearchParams(location.search).get("lidar"); if (q != null) { if (q === "0") localStorage.removeItem("an-lidar-beta"); else localStorage.setItem("an-lidar-beta", "1"); }
+      return localStorage.getItem("an-lidar-beta") === "1"; } catch { return false; } })();
     const lidBtn = LIDAR_MODE && cfg.eo && cfg.place !== "inv" ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
     const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
       const on = !T.walk && !!st.on, wait = false, busy = (on || lidWant) && !st.shown;  // (no dimming: it loads when pressed)

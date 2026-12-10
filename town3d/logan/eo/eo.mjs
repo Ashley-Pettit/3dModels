@@ -27,8 +27,9 @@ const RAMP = {
   height: [[0, [38, 115, 77]], [0.3, [120, 170, 90]], [0.55, [222, 206, 128]], [0.8, [176, 124, 82]], [1, [245, 242, 235]]],
 };
 // The LiDAR viewer (LIDAR: false hides it from the Satellite menu and the evidence card). Loaded only when it's asked for, never ahead
-// (Ash, 11 December 2026: "Remove prefetch and instead use a lazy load. Lidar then shows a spinner while loading")
-const LIDAR = true;
+// (Ash, 11 December 2026: "Remove prefetch and instead use a lazy load. Lidar then shows a spinner while loading"). A beta for now: on only
+// on a device that has opened Explore with ?lidar (app.html, LIDAR_MODE)
+const LIDAR = (() => { try { return localStorage.getItem("an-lidar-beta") === "1"; } catch { return false; } })();
 const LAYERS = ["sat", "heat", "wet", "change"];
 const BLURB = {
   sat: "Sentinel-2 satellite photo, 10 m. Slide through the dates to see what's changed",
