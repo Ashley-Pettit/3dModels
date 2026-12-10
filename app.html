@@ -44740,11 +44740,10 @@ const handle = async (m, post) => {
       const towns = el("div", "bs-me-sec bs-me-towns"); /* (the group says "Other towns") */
       { const root = EXPLORE_HOME, row = el("div", "bs-me-tg");
         // each a button with a little picture of the town (Ash, 10 December 2026: "polish the buttons inside other towns with little icons
-        // for the towns"): Moorooka's shops, Inverloch's beach, Logan's city, and the balcony
+        // for the towns"): Moorooka's shops, Inverloch's beach and Logan's city
         const TI = { moo: ["#2f6fd1", '<path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>'],
           inv: ["#1f9bb8", '<path d="M12 3v11"/><path d="M12 4l6 8h-6"/><path d="M12 6l-5 7h5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>'],
-          logan: ["#c2410c", '<path d="M3 21h18"/><path d="M5 21V9h5v12"/><path d="M10 21V4h6v17"/><path d="M16 21v-9h4v9"/><path d="M12.5 8h1M12.5 12h1M12.5 16h1"/>'],
-          bal: ["#7c5cc4", '<path d="M3 11h18"/><path d="M4 11v8M8 11v8M12 11v8M16 11v8M20 11v8"/><path d="M3 15h18"/><path d="M6 11V5h12v6"/>'] };
+          logan: ["#c2410c", '<path d="M3 21h18"/><path d="M5 21V9h5v12"/><path d="M10 21V4h6v17"/><path d="M16 21v-9h4v9"/><path d="M12.5 8h1M12.5 12h1M12.5 16h1"/>'] };
         const tb = (k, name, sub, href) => { const a = el("a", "bs-me-tb"); a.href = href; const [bg, d] = TI[k]; const ic = el("span", "bs-me-ti"); ic.style.background = bg; ic.setAttribute("aria-hidden", "true");
           ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); t.append(el("small", "", sub)); a.append(ic, t); return a; };
         const SUB = { moo: "Brisbane's 4105", inv: "On the Bass Coast", logan: "The City of Logan" };
@@ -44754,8 +44753,8 @@ const handle = async (m, post) => {
           // want this. I want it to feel like an app": from the home screen app, another town's page opened in a browser view)
           a.onclick = e => { if (!TOWNS[k]) return; e.preventDefault(); meClose(); townModelOff(); setTimeout(() => townModelOpen(true, k), 60); };
           row.append(a); });
-        // and the balcony concept, its own page (Ash, 22 November 2026: "Add a link in the settings to the balcony model")
-        row.append(tb("bal", "Balcony", "The balcony concept", `${root}balcony/explore/`)); towns.append(row); }
+        // (the balcony concept's link came out: Ash, 10 December 2026, "Remove the balcony concept from that")
+        towns.append(row); }
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
