@@ -1263,6 +1263,7 @@ body.bstown .bs-slides { left: auto; right: 16px; }
 .bs-slides .bs-fly-x svg { width: 16px; height: 16px; flex: none; }
 .bs-slides .bs-fly-x.bs-ic { width: 38px; padding: 0; justify-content: center; }
 .bs-slides .bs-fly-x.bs-ic svg { width: 18px; height: 18px; }
+#bsGpsBtn.bs-fly-jump { display: flex; align-items: center; gap: 6px; } #bsGpsBtn.bs-fly-jump[hidden] { display: none; } #bsGpsBtn.bs-fly-jump svg { width: 16px; height: 16px; flex: none; } #bsGpsBtn.bs-fly-jump[aria-pressed="true"] { background: #fff; color: #1b1830; } #bsGpsBtn.bs-fly-jump[aria-busy="true"] { opacity: 0.6; }  /* the GPS in Jump to's place, top right (Ash, 10 December 2026) */
 /* The top buttons: one height, one frosted look with a fine edge, rows that line up */
 .bs-fly:focus { outline: none; }
 .bs-fly-x, .bs-town-mode, .bs-height { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -17865,7 +17866,20 @@ const handle = async (m, post) => {
         }
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
-        { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
+        { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); };
+          // and in Jump to's place, top right; Jump to is gone (Ash, 10 December 2026: "Let's remove jump to and instead put gps there").
+          // What only Jump to had (the race, the boss fight, the clock, unsticking, other players) is at the top of the GPS's list
+          gb.classList.add("bs-fly-jump"); jump.after(gb); jump.hidden = true; openList(false);
+          { const fly = $("bsFly"), ro = new ResizeObserver(() => { if (gb.offsetWidth) fly.style.setProperty("--bs-jumpw", gb.offsetWidth + "px"); }); ro.observe(gb); const was = T.unbar; T.unbar = () => { ro.disconnect(); was?.(); }; }
+          T.gps.extras = () => { const out = [], it = (text, sub, act) => ({ text, sub, act });
+            if (T.race) out.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
+            if (T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) out.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
+            if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
+            if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
+            const res = out.length ? [{ head: "Go" }, ...out] : [];
+            const who = (T.peers?.list?.() || []).map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
+            if (who.length) res.push({ head: exSay("Players in town", "People in town") }, ...who.map(q => it(q.name, (q.high ? "Flying, " : "") + (q.d < 1000 ? `${Math.round(q.d)} m away` : `${(q.d / 1000).toFixed(1)} km away`), () => toPlayer(q.id))));
+            return res; }; } }
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
           m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null, box); } catch (e) { console.warn("Town model: the services couldn't start", e); }
@@ -47115,7 +47129,7 @@ const handle = async (m, post) => {
     // warming up: built quietly in the background a few seconds after the town opens (Ash, 22 November 2026: "GPS sounds mem load
     // intense. Is it? If so load it in the background. Show gps warming up or words to effect"); the button says so until it's ready
     const mark = () => { const gb = document.getElementById("bsGpsBtn"), sp = gb?.querySelector("span"); if (!gb || !sp) return; const warm = !!netP && !net;
-      sp.textContent = warm ? "GPS warming up" : "GPS"; gb.setAttribute("aria-busy", String(warm)); gb.title = warm ? "GPS warming up: getting the streets ready" : "GPS: directions to an address (I)"; };
+      sp.textContent = warm && !gb.classList.contains("bs-fly-jump") ? "GPS warming up" : "GPS"; /* (top right, in Jump to's place, just "GPS", dimmed while it warms up: the long label ran over Explore / Free view) */ gb.setAttribute("aria-busy", String(warm)); gb.title = warm ? "GPS warming up: getting the streets ready" : "GPS: directions to an address (I)"; };
     G.warm = () => { if (dead || netP) return; load().catch(() => {}); mark(); };
     G.ready = () => !!net;
     // the street an address is on, from its words ("12 Mayfield Rd, Moorooka" is on Mayfield Road): the longest street name in it
@@ -47148,12 +47162,14 @@ const handle = async (m, post) => {
     // (the box's example address is a street in the town you're in, short enough to show whole on a phone: Inverloch's and Logan's said
     // 12 Mayfield Road, which is in Moorooka)
     const boxEl = document.createElement("div"); boxEl.className = "bs-gps-box"; boxEl.hidden = true; boxEl.setAttribute("role", "dialog"); boxEl.setAttribute("aria-label", "GPS: where to?");
-    boxEl.innerHTML = `<form><input type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="${esc(({ inv: "e.g. 12 A'Beckett St, or a shop", logan: "e.g. 150 Wembley Rd, or a place" })[cfg.place] || "Address or place, e.g. 12 Mayfield Road")}" aria-label="Address or place to go to"><button type="button" class="x">Cancel</button></form><div class="how" role="radiogroup" aria-label="How to get there"><button type="button" role="radio" data-how="you">You drive</button><button type="button" role="radio" data-how="auto">Autodrive</button></div><ul role="listbox"></ul><p hidden></p>`;
+    boxEl.innerHTML = `<form><input type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="${esc(({ inv: "e.g. 12 A'Beckett St, or a shop", logan: "e.g. 150 Wembley Rd, or a place" })[cfg.place] || "Address or place, e.g. 12 Mayfield Road")}" aria-label="Address or place to go to"><button type="button" class="x">Cancel</button></form><div class="how" role="radiogroup" aria-label="How to get there"><button type="button" role="radio" data-how="you">You drive</button><button type="button" role="radio" data-how="auto">Autodrive</button><button type="button" role="radio" data-how="jump">Jump</button></div><ul role="listbox"></ul><p hidden></p>`;
     const inp = boxEl.querySelector("input"), ul = boxEl.querySelector("ul"), note = boxEl.querySelector("p");
     // You drive (the line shows the way) or Autodrive (the car takes you there, like a hoon): remembered for next time
     // (Autodrive unless you pick You drive: Ash, 3 December 2026, "In gps make autodrive the default". A new name, so You drive, which was
     // the default before, isn't taken for a choice)
-    const HOW_KEY = "an3d-gps-how2"; let how = "auto"; try { if (localStorage.getItem(HOW_KEY) === "you") how = "you"; } catch {}
+    const HOW_KEY = "an3d-gps-how2"; let how = "auto"; try { const v = localStorage.getItem(HOW_KEY); if (v === "you" || v === "jump") how = v; } catch {}
+    // (and Jump: straight there, on your feet, no route. Ash, 10 December 2026: "Add a 3rd option to gps called jump which takes the person
+    // straight to it", when Jump to came out of the top row)
     const howShow = () => { for (const b of boxEl.querySelectorAll("[data-how]")) b.setAttribute("aria-checked", String(b.dataset.how === how)); }; howShow();
     boxEl.querySelector(".how").onclick = e => { const b = e.target.closest("[data-how]"); if (!b) return; how = b.dataset.how; howShow(); try { localStorage.setItem(HOW_KEY, how); } catch {} inp.focus(); };
     const card = document.createElement("div"); card.className = "bs-gps"; card.hidden = true; card.setAttribute("role", "status");
@@ -47182,6 +47198,7 @@ const handle = async (m, post) => {
     const suggestions = () => { const [hx, hz] = here(), far = (x, z) => Math.hypot(x - hx, z - hz), dist = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
       const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(p => ({ text: p.text, sub: [dist(p.d), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text }));
       const out = [], group = (head, list) => { if (list.length) out.push({ head }, ...list); }, seen = new Set(), once = p => { const k = p.text.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; };
+      try { out.push(...(G.extras?.() || [])); } catch {}  // what was in Jump to, first (set by the town)
       // (more of each, and two more groups: what you can ride or fly, where it waits, and Inverloch's town centre shops. Ash, 25 November
       // 2026: "Add more suggested places to the gps")
       if (cfg.place === "moo") {
@@ -47239,7 +47256,14 @@ const handle = async (m, post) => {
     goBtn.onclick = e => { e.currentTarget.blur(); const R = route; if (!R || !T.car?.in) return;
       if (T.car.drivePath?.(R.pts.slice(Math.max(0, R.i - 2) * 2), { hoon: true })) { R.dest.auto = R.dest.was = true; R.t0 = performance.now(); toast("Autodrive's got it.", 1600); }
       else toast("Autodrive can't take over here. Drive onto the line and try again.", 3000); goShow(); };
-    const pick = async i => { const s = items[i]; if (!s) return; say("Finding it…");
+    // Jump: on your feet at the place, or the nearest clear spot to it (an address is often inside its building), facing it
+    const jumpThere = (x, z, label) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)); let px = x, pz = z;
+      if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
+      const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
+    const pick = async i => { const s = items[i]; if (!s) return;
+      // what was in Jump to (the race, the boss fight, the clock, unsticking, other players): straight to it, whatever's picked above
+      if (s.act) { G.close(); s.act(); return; }
+      say("Finding it…");
       try { let x = s.x, z = s.z;
         if (x == null) { let lat = s.lat, lon = s.lon;
           if (lat == null) { const u = `https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Location/QldLocator/GeocodeServer/findAddressCandidates?f=json&outSR=4326&maxLocations=1&SingleLine=${encodeURIComponent(s.full)}&magicKey=${encodeURIComponent(s.key)}`;
@@ -47247,6 +47271,7 @@ const handle = async (m, post) => {
           [x, z] = m.fromLatLon(lat, lon); }
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
+        if (how === "jump") { G.close(); G.stop?.(); jumpThere(x, z, s.label || s.text); return; }
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
