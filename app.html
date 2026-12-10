@@ -1825,8 +1825,16 @@ body.bstown:has(#bsKeys:not([hidden])) #bsFlyTip { display: none !important; }
 /* camera mode (?, on a computer): every button hidden for a clean view, and a line saying how to bring them back */
 body.bscam #bsFly > *:not(#bsTown):not(#bsCamTip):not(canvas) { visibility: hidden !important; }
 body.bscam #bsTown .bs-review, body.bscam #bsTown .bs-ridecard { visibility: hidden !important; }
+/* Camera mode hides the names and labels over the town too, as a film does (Ash, 10 December 2026: "Call this camera mode. It's meant
+   to hide the interface") */
+body.bscam .bs-tags, body.bscam .bs-streets, body.bscam .inv-label, body.bscam .lgn-label, body.bscam #bsTown .bs-peer, body.bscam #bsTown .bs-news { visibility: hidden !important; }
 .bs-camtip { position: absolute; z-index: 6; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(20, 22, 34, 0.78); color: #fff; font: 600 0.78rem/1.4 var(--ui); white-space: nowrap; pointer-events: none; transition: opacity 0.6s; }
 .bs-camtip[hidden] { display: none; } .bs-camtip.fade { opacity: 0.25; }
+button.bs-camtip { border: 0; cursor: pointer; pointer-events: auto; white-space: nowrap; } .bs-camtip .tap { display: none; }
+@media (hover: none) and (pointer: coarse) { .bs-camtip .key { display: none; } .bs-camtip .tap { display: inline; } .bs-camtip.fade { opacity: 0.45; } }
+.bs-keys button.bs-keys-q { pointer-events: auto; width: 100%; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); background: none; color: inherit; text-align: left; cursor: pointer; font-family: inherit; }
+.bs-keys button.bs-keys-q:hover { opacity: 1; text-decoration: underline; }
+.bs-keys-q kbd { display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 4px; background: #fff; color: #1b1830; font: 700 0.68rem/1.5 var(--ui); }
 .bs-camtip kbd { display: inline-block; margin: 0 2px; padding: 0 5px; border-radius: 4px; background: #fff; color: #1b1830; font: 700 0.7rem/1.5 var(--ui); }
 /* on a computer Shift does Boost (listed in the controls). Get in the car shows on a computer too, with its Enter keycap, so players
    see they can get in (Ash, 16 November 2026: "Add enter back into the screen so players on the [computer] can get into the car") */
@@ -2908,8 +2916,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
     <button class="bs-fly-x bs-flip" type="button" id="bsFlipBtn" data-key="X" aria-label="Spin round (X)" hidden>180</button>
     <button class="bs-fly-x bs-edit" type="button" id="bsEditBtn" aria-pressed="false" aria-controls="bsAdmin" aria-label="Edit the map" title="Edit the map" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
-    <div class="bs-keys" id="bsKeys" hidden><button type="button" class="bs-keys-x" id="bsKeysX" aria-label="Hide the controls">×</button><p class="bs-keys-now" id="bsKeysNow"></p><p class="bs-keys-h" id="bsKeysH"></p><dl id="bsKeysList"></dl><p class="bs-keys-q">? hides the buttons</p></div>
-    <p class="bs-camtip" id="bsCamTip" hidden>Press <kbd>?</kbd> to bring the buttons back</p>
+    <div class="bs-keys" id="bsKeys" hidden><button type="button" class="bs-keys-x" id="bsKeysX" aria-label="Hide the controls">×</button><p class="bs-keys-now" id="bsKeysNow"></p><p class="bs-keys-h" id="bsKeysH"></p><dl id="bsKeysList"></dl><button type="button" class="bs-keys-q" id="bsCamGo"><kbd>?</kbd>Camera mode (hides the buttons)</button></div>
+    <button type="button" class="bs-camtip" id="bsCamTip" hidden>Camera mode: <span class="key">press <kbd>?</kbd></span><span class="tap">tap here</span> to bring the buttons back</button>
     <button class="bs-fly-x bs-fly-lock" type="button" id="bsFlyLock" hidden>Use this view for the weather</button>
     <button type="button" class="bs-fvjoy" id="bsFvJoy" aria-pressed="false" aria-label="Camera stick: turn and tilt the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Camera</span></button>
     <div class="bs-ud" role="group" aria-label="Fly up or down">
@@ -10553,6 +10561,9 @@ const handle = async (m, post) => {
   function exTimeSaved() { if (!isAdmin()) return null; let v = null; try { v = localStorage.getItem("an3d-time"); } catch {} const n = v == null ? NaN : +v; return Number.isFinite(n) && n >= 0 && n < 1440 ? n : null; }
   function exCam(on = !document.body.classList.contains("bscam")) { document.body.classList.toggle("bscam", on); const t = $("bsCamTip");
     if (t) { t.hidden = !on; t.classList.remove("fade"); clearTimeout(exCam.t); if (on) exCam.t = setTimeout(() => t.classList.add("fade"), 2500); } }
+  // Camera mode by tap or click as well as by ?: the line under the controls list turns it on, and the tip at the bottom (the only
+  // thing left showing) turns it off. (Ash, 10 December 2026, in a car in Inverloch on a computer: "btn did nothing")
+  document.addEventListener("click", e => { const b = e.target.closest?.("#bsCamGo, #bsCamTip"); if (!b) return; e.preventDefault(); exCam(b.id === "bsCamGo"); });
   function exEscMore() {
     if (document.body.classList.contains("bscam")) { exCam(false); return true; }
     const open = id => { const el = $(id); return el && !el.hidden ? el : null; };
@@ -16464,7 +16475,7 @@ const handle = async (m, post) => {
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
           if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Free view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Free view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.");
-          else bsTip("? hides the buttons");  // (no list of keys: the buttons have their keys on them)
+          else bsTip("? for camera mode (hides the buttons)");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
         if (inv && m.addParts) invOceanViewCourt8(T, m, BS.B.THREE);
@@ -44865,6 +44876,7 @@ const handle = async (m, post) => {
         if (deskB) app.append(forWhat(`For ${deskB} on a computer`)); app.append(steps(S)); openPage(); app.append(deskB === "Firefox" ? copyBtn() : after); }
       const hi = el("div", "bs-me-h"), ho = el("span", "", F.hText || ""); ho.id = "bsMeH"; hi.append(el("span", "", "Height above the ground"), ho);
       // the controls tutorial, again
+      const cam = el("button", "bs-me-go", "\ud83d\udcf7 Camera mode (hides the buttons)"); cam.type = "button"; cam.onclick = () => { meClose(); exCam(true); };  // (a phone has no ? key)
       const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
       // the other towns, plain links (Ash, 15 November 2026: "In settings I want to be able to change from Logan to Inverloch and
       // moorooka. Nothing fancy. Just a hyperlink"): each opens that town's Explore page
@@ -44949,7 +44961,7 @@ const handle = async (m, post) => {
       // (Other towns on their own; time of day, graphics and the Glade's market day together; the read-out with the other players; height
       // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
       // out of place")
-      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("towns", "Other towns", [towns]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
+      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("towns", "Other towns", [towns]), grp("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
@@ -51820,7 +51832,7 @@ const handle = async (m, post) => {
     // something else. Ash, 3 December 2026, "Keep the controls bottom left all the time on pc")
     const keysShut = new Set(), keysX = $("bsKeysX"), keysHid = () => keysShut.has(keysGroup(keysKind));
     const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Free view", possum: "The possum", pigeon: "The pigeon" };
-    const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.textContent = "? hides the buttons"; keysX.textContent = off ? "Controls" : "\u00d7";
+    const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.innerHTML = "<kbd>?</kbd>Camera mode (hides the buttons)"; keysX.textContent = off ? "Controls" : "\u00d7";
       keysX.setAttribute("aria-label", off ? "Show the controls" : "Hide the controls"); };
     keysX.onclick = e => { e.stopPropagation(); const off = !keysBox.classList.contains("off"); keysShut.clear(); if (off) keysShut.add(keysGroup(keysKind)); keysOff(off); keysX.blur(); };
     // the boss fight's keys on a computer: Gamer is Z and the mouse (looking round), Simple the mouse on the dinosaur. Gone once it's over
