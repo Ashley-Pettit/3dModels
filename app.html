@@ -2066,6 +2066,13 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me .bs-me-num input { flex: none; width: 5.2em; height: 36px; padding: 0 8px; text-align: right; }
 .bs-me-key { display: flex; gap: 6px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; padding: 0 14px; }
 .bs-me-towns a { color: #ffd36b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+/* each town a button with its own little picture (Ash, 10 December 2026: "polish the buttons inside other towns with little icons for the towns") */
+.bs-me-towns .bs-me-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bs-me-towns a.bs-me-tb { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 700 0.86rem/1.2 var(--ui); text-decoration: none; }
+.bs-me-towns a.bs-me-tb:hover, .bs-me-towns a.bs-me-tb:focus-visible { background: rgba(255, 255, 255, 0.18); }
+.bs-me-towns a.bs-me-tb small { display: block; font: 500 0.7rem/1.3 var(--ui); opacity: 0.72; }
+.bs-me-towns .bs-me-ti { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; }
+.bs-me-towns .bs-me-ti svg { width: 20px; height: 20px; }
 .bs-me .bs-me-for { margin: 2px 0 0; font: 700 0.76rem var(--ui); color: #ffd166; }
 .bs-me .bs-me-ver { font: 600 0.7rem var(--ui); color: #8fb4ff; text-align: right; }
 .bs-me-h { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-weight: 650; }
@@ -2291,6 +2298,28 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-svc-card [data-svc-here] { margin-bottom: 4px; }
 .bs-flood-banner:not([hidden]) ~ .bs-svc-card { top: calc(150px + env(safe-area-inset-top)); }
 @media (max-width: 999px) { body:not(.bswalk) .bs-svc-card { left: 16px; transform: none; width: min(430px, calc(100% - 92px)); } }  /* flying, on a phone: clear of Find me, top right */
+/* Pipes and Satellite on a desktop (Ash, 10 December 2026: "Add the pipes and satellite buttons to desktop view and style the interfaces
+   nicely for desktop"): both buttons with their words, and the menus, the card and the evidence for a spot sized for a big screen with a
+   mouse. (A phone keeps its own sizes: this only applies to a wide screen with a fine pointer.) */
+.bs-svc-word { display: none; }
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .bs-fly .bs-slides > #bsSvcBtn.bs-ic { width: auto; padding: 0 13px 0 10px; }
+  #bsSvcBtn .bs-svc-word { display: inline; }
+  body.bstown .bs-town-list.bs-svc-list { width: 380px; max-height: min(calc(100vh - 170px - env(safe-area-inset-top)), 740px); padding: 8px; gap: 3px; border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 18px 48px rgba(4, 6, 18, 0.45); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent; }
+  body.bstown .bs-svc-list button { min-height: 44px; padding: 9px 14px 9px 12px; column-gap: 11px; border-radius: 11px; font-size: 0.9rem; }
+  body.bstown .bs-svc-list button small { margin-top: 3px; font-size: 0.78rem; line-height: 1.4; }
+  body.bstown .bs-svc-list p.bs-town-group, body.bstown .bs-svc-list p.bs-town-floods-hd { margin: 12px 14px 4px; letter-spacing: 0.04em; }
+  body.bstown .bs-svc-list p { margin: 4px 14px 8px; font-size: 0.76rem; }
+  /* the card (the warning, the key, the satellite's dates) top left, under Settings: clear of the menus, which open on the right */
+  body.bstown .bs-svc-card, body.bstown .bs-flood-banner:not([hidden]) ~ .bs-svc-card { left: 16px; transform: none; top: calc(72px + env(safe-area-inset-top));
+    width: min(500px, calc(100% - 560px)); padding: 10px 14px; border-radius: 14px; font-size: 0.78rem;
+    border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 12px 32px rgba(4, 6, 18, 0.35); }
+  body.bstown .bs-svc-card > p { text-align: left; }
+  body.bstown .bs-svc-card > p { font-size: 0.72rem; }
+  body.bstown .bs-svc-card ul { gap: 3px; }
+  body.bstown .bs-eo-ev > div { width: min(820px, 100%); padding: 22px 26px 18px; }
+}
 /* the middle of the screen, while What's here is reading the ground there (flying) */
 .bs-svc-x { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85));
   background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; }
@@ -2846,7 +2875,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-town-list" id="bsTownList" role="menu" aria-label="Places to jump to" hidden></div>
     <div class="bs-town-list bs-town-floods" id="bsTownFloods" role="menu" aria-label="Floods to show on the map" hidden></div>
     <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Layers to show on the map" hidden></div>
-    <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Services and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg></button></div>
+    <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
@@ -10153,6 +10182,10 @@ const handle = async (m, post) => {
         if (e.code === "KeyI" && BS.town?.gps) { BS.town.gps.open(); return; }  // the GPS
         if (e.code === "KeyT" && F.hot?.emotes?.()) return;  // say something to the other players  // the things to do to other players, when there is one about
         if (e.code === "Digit9" && !e.repeat && !e.ctrlKey && !e.metaKey && BS.town?.ladder?.key?.()) { e.preventDefault(); return; }  // the SES ladder up or down
+        // Satellite and Pipes on a keyboard (Ash, 10 December 2026: "Give them hotkeys"): 8 and 9, since every letter is the game's already.
+        // (9 is the SES ladder first, when you are in the truck; Moorooka's What's here keeps L)
+        if ((e.code === "Digit8" || e.code === "Digit9") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { const b = $(e.code === "Digit8" ? "bsEoBtn" : "bsSvcBtn");
+          if (b && !b.hidden && b.dataset.key === e.code.slice(5) && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if (/^Digit[1-7]$/.test(e.code) && F.hot?.emote?.(+e.code.slice(5) - 1)) return;  // street names on or off (the town models)
         if (e.code === "KeyR") { if (F.hot?.r) F.hot.r(); else { F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } }
       },
@@ -10882,7 +10915,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=11", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=57", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=59", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=12", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -15695,7 +15728,8 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.635648752, lon: 145.703800418, r: 0.16 }); // 10 Albert Ruttle Drive: superseded on-title house 3783 (original 3785).
     if (inv) clearLatLon.push({ lat: -38.635763608, lon: 145.703817645, r: 0.16 }); // 10 Albert Ruttle Drive: seeded trunk 39015 under the main roof.
-    if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });  // FoodWorks: townModelExtras draws it
+    if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });
+    if (inv) clearPolygons.push({ latLon: [0, 2, 4, 6].map(i => townLL(TOWN_SES_HQ[i], TOWN_SES_HQ[i + 1])) });  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
     if (inv) clearLatLon.push({ lat: -38.629471297, lon: 145.758350101, r: .16 }); // 2 Estuary View main: supersede v52 shell 4745.
@@ -15971,7 +16005,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=e5c143ba" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=38fd6bb3" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // Cuttriss Street Action Court Villas LV1-LV5.
@@ -17997,6 +18031,10 @@ const handle = async (m, post) => {
   // FoodWorks, 10–12 Reilly Street, outside the block: the model's own box is left out and townModelExtras draws it from Street View.
   // Its outline (INV_TOWN.b[0]) in the town's metres, south-west corner first, clockwise on the map (convex, for clearPolygons)
   const TOWN_FOODWORKS = [53.0, -57.6, 77.2, -54.8, 100.1, -52.2, 103.7, -82.8, 56.6, -88.3];
+  // Inverloch SES's headquarters, 23 Bear Street: its shed's front north corner (from the satellite view), and the lot the model's own
+  // block is cleared from (the shed, the lean-to and the apron), in the town's metres, clockwise on the map (convex, for clearPolygons)
+  const TOWN_SES_HQ_NE = [-814.6, -494.9];
+  const TOWN_SES_HQ = [-835.2, -495.6, -800.4, -495.6, -800.4, -477.6, -835.2, -477.6];
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
   const TOWN_MEMORIAL = [17.2, 18.0, Math.PI - 0.115];  // the memorial: where it stands and which way it faces (the lawn)
@@ -28001,7 +28039,80 @@ const handle = async (m, post) => {
     invBeachcomberDrive28(T, m, THREE);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
     invLohrAvenue36(T, m, THREE);
+    try { invSesHq(T, m, THREE); } catch (e) { console.warn("Town model: the SES headquarters couldn't be added", e); }
     return jumps;
+  }
+  // Inverloch SES unit's headquarters, 23 Bear Street (Ash, 10 December 2026: "Add the ses headquarters to Inverloch in moderate
+  // res"). From Google Street View (October 2025) and the satellite view: a cream Colorbond shed, gable end to Bear Street, one wide
+  // roller door under the unit's blue sign and a floodlight, a radio mast on the ridge, and a lower lean-to down the south side; the
+  // unit's rooms are upstairs, so a row of high windows looks south over the lean-to. In front, a concrete apron painted SES PARKING
+  // with a pair of yellow bollards at the gate. The model's own generic block on the lot is left out (TOWN_SES_HQ).
+  function invSesHq(T, model, THREE) {
+    const [ex, ez] = TOWN_SES_HQ_NE;  // the shed's front north corner, in the town's metres (x east, z south)
+    const M = (x, z) => model.fromLatLon(...townLL(x, z));
+    const O = M(ex, ez), E = M(ex + 1, ez), S = M(ex, ez + 1);
+    const eu = [E[0] - O[0], E[1] - O[1]], sv = [S[0] - O[0], S[1] - O[1]];  // a metre east, and a metre south, in the model
+    const world = ([u, v]) => [O[0] + u * eu[0] + v * sv[0], O[1] + u * eu[1] + v * sv[1]];
+    const point = ([u, v], y) => { const [x, z] = world([u, v]); return [x - O[0], y, z - O[1]]; };
+    const ground = p => model.groundAt(...world(p));
+    const floor = Math.max(ground([-1, 2]), ground([-1, 10.5]), ground([-19, 6])) + 0.08;
+    const positions = [], colors = [];
+    const tint = hex => new THREE.Color(hex);
+    const [cream, trim, roof, roller, ribs, blue, white, orange, glass, conc, lean, yellow, steel, dark] =
+      [0xf4efe0, 0xe2dac6, 0xe4e2da, 0xf2f0ea, 0xd6d3ca, 0x1f4ea3, 0xf4f4f2, 0xf07a1a, 0x3a4a55, 0xb9b6ad, 0xcfc6ab, 0xf2c230, 0x8c8f90, 0x3b3f42].map(tint);
+    const quad = (a, b, c, d, t) => { positions.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) colors.push(t.r, t.g, t.b); };
+    const tri = (a, b, c, t) => { positions.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) colors.push(t.r, t.g, t.b); };
+    // a vertical panel along u (on the front, at u = const, from v0 to v1) or along v (a side, at v = const)
+    const front = (u, v0, v1, y0, y1, t) => quad(point([u, v0], floor + y0), point([u, v1], floor + y0), point([u, v1], floor + y1), point([u, v0], floor + y1), t);
+    const side = (v, u0, u1, y0, y1, t) => quad(point([u0, v], floor + y0), point([u1, v], floor + y0), point([u1, v], floor + y1), point([u0, v], floor + y1), t);
+    const lid = (u0, v0, u1, v1, y, t) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), t);
+    const blockXZ = (u0, v0, u1, v1, y0, y1, t) => { front(u1, v0, v1, y0, y1, t); front(u0, v1, v0, y0, y1, t); side(v0, u0, u1, y0, y1, t); side(v1, u1, u0, y0, y1, t); lid(u0, v0, u1, v1, floor + y1, t); };
+    const L = 20, W = 12.5, EAVE = 4.9, RIDGE = 6.3, MID = W / 2;
+    const bed = -0.5;  // walls run down into the ground on a slope
+    // the walls and the gables
+    for (const u of [0, -L]) { front(u, 0, W, bed, EAVE, cream); tri(point([u, 0], floor + EAVE), point([u, W], floor + EAVE), point([u, MID], floor + RIDGE), cream); }
+    side(0, -L, 0, bed, EAVE, cream); side(W, -L, 0, bed, EAVE, cream);
+    // the roof, a little past the walls, and its barge cappings
+    const roofAt = v => floor + EAVE + (RIDGE - EAVE) * (1 - Math.abs(v - MID) / MID);
+    for (const [a, b] of [[-0.3, MID], [MID, W + 0.3]]) quad(point([0.3, a], roofAt(a) - 0.06), point([0.3, b], roofAt(b)), point([-L - 0.3, b], roofAt(b)), point([-L - 0.3, a], roofAt(a) - 0.06), roof);
+    for (const [a, b] of [[-0.3, MID], [MID, W + 0.3]]) quad(point([0.32, a], roofAt(a) - 0.25), point([0.32, b], roofAt(b) - 0.2), point([0.32, b], roofAt(b) + 0.02), point([0.32, a], roofAt(a) - 0.04), trim);
+    // the roller door, its ribs and its frame
+    const D0 = MID - 3.8, D1 = MID + 3.8, DH = 4.55;
+    front(0.04, D0 - 0.18, D1 + 0.18, 0, DH + 0.2, trim); front(0.07, D0, D1, 0.02, DH, roller);
+    for (let y = 0.3; y < DH; y += 0.3) front(0.075, D0, D1, y, y + 0.025, ribs);
+    // the unit's sign (blue, white lettering bands, the orange SES mark) and the floodlight over the door
+    front(0.06, MID - 1.6, MID + 1.6, DH + 0.35, DH + 1.15, blue);
+    for (const [y, a, b] of [[DH + 0.78, -0.6, 1.3], [DH + 0.55, -0.6, 0.9]]) front(0.075, MID + a, MID + b, y, y + 0.12, white);
+    front(0.075, MID - 1.4, MID - 0.8, DH + 0.45, DH + 1.05, orange);
+    blockXZ(0.05, MID - 0.2, 0.45, MID + 0.2, DH + 0.22, DH + 0.36, dark);
+    // a side door and a window on the north wall near the front
+    side(-0.04, -3.6, -2.6, 0, 2.1, blue); side(-0.06, -8.2, -6.6, 1.2, 2.1, glass);
+    // the lean-to down the south side: lower, with its own roller door at the front
+    const LW = 3.6, LH0 = 3.0, LH1 = 2.6;
+    front(-1.2, W, W + LW, bed, LH1, lean); side(W + LW, -L, -1.2, bed, LH1, lean); front(-L, W + LW, W, bed, LH1, lean);
+    quad(point([-1.0, W], floor + LH0), point([-1.0, W + LW + 0.25], floor + LH1 - 0.05), point([-L - 0.2, W + LW + 0.25], floor + LH1 - 0.05), point([-L - 0.2, W], floor + LH0), roof);
+    front(-1.16, W + 0.4, W + LW - 0.4, 0.02, 2.3, roller); for (let y = 0.3; y < 2.3; y += 0.3) front(-1.155, W + 0.4, W + LW - 0.4, y, y + 0.025, ribs);
+    // upstairs, the unit's rooms: a row of windows high on the south wall, above the lean-to's roof
+    for (let u = -3.2; u > -L + 2; u -= 3.4) side(W + 0.04, u, u - 1.8, 3.35, 4.35, glass);
+    // the radio mast near the front of the ridge, and a short whip aerial
+    blockXZ(-2.6, MID - 0.05, -2.5, MID + 0.05, RIDGE - 0.2, RIDGE + 3.2, steel);
+    blockXZ(-2.6, MID - 0.45, -2.5, MID + 0.45, RIDGE + 2.3, RIDGE + 2.36, steel);
+    blockXZ(-6.02, MID - 0.03, -5.98, MID + 0.03, RIDGE - 0.1, RIDGE + 1.8, dark);
+    // the concrete apron out to the footpath, SES PARKING in yellow, and the bollards at the gate
+    const AP = 14;
+    { const g = u => Math.max(ground([u, 1]), ground([u, W])) + 0.03; quad(point([0, -1], g(0)), point([AP, -1], g(AP)), point([AP, W + LW + 0.5], g(AP)), point([0, W + LW + 0.5], g(0)), conc);
+      // SES PARKING in yellow, 7 m out from the door, read from the street (a 3 by 5 block font: each letter's rows, top first)
+      const y = g(7) + 0.01, at = (u0, v0, u1, v1) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), yellow);
+      const FONT = { S: "111100111001111", E: "111100111100111", P: "111101111100100", A: "111101111101101", R: "111101111110101", K: "101110100110101", I: "111010010010111", N: "101111111111101", G: "111100101101111" };
+      // (facing the door from the street, north is to the right and the door is the top of the letters)
+      const px = 0.17, word = "SES PARKING"; let v = MID + word.length * 4 * px / 2;
+      for (const ch of word) { const f = FONT[ch]; if (f) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (f[r * 3 + c] === "1") { const u = 6.0 + r * px * 1.4, w = v - c * px; at(u, w - px, u + px * 1.4, w); } v -= 4 * px; }
+      for (const v of [MID - 4.3, MID + 4.3]) blockXZ(AP - 0.6 - 0.09, v - 0.09, AP - 0.6 + 0.09, v + 0.09, g(AP) - floor, g(AP) - floor + 0.95, yellow); }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(O[0], 0, O[1]).elements, roughness: .85, doubleSide: true }]);
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon([[0, 0], [0, W], [-1.2, W], [-1.2, W + LW], [-L, W + LW], [-L, 0]].map(world));
+    for (const v of [MID - 4.3, MID + 4.3]) grid.post(...world([AP - 0.6, v]), 0.12);
   }
   // 8 The Mews. A low curved house roof leads to the flat double garage.
   function invTheMews8(T, model, THREE) {
@@ -42225,7 +42336,10 @@ const handle = async (m, post) => {
         const cls = dv.getUint8(p), flags = dv.getUint8(p + 1), name = dv.getUint16(p + 2, true), count = dv.getUint16(p + 4, true); let x = dv.getInt32(p + 6, true), z = dv.getInt32(p + 10, true); p += 14;
         const pts = new Float32Array(count * 2); pts[0] = x / 4; pts[1] = z / 4;
         for (let k = 1; k < count; k++) { x += dv.getInt16(p, true); z += dv.getInt16(p + 2, true); p += 4; pts[k * 2] = x / 4; pts[k * 2 + 1] = z / 4; }
-        if (!(flags & 6)) roads.push({ cls, name, pts });  // not slip lanes or roundabouts
+        // (not slip lanes or roundabouts. one: a carriageway of a divided road, its points the way the traffic goes, from
+        // tools/logan/oneway.py; wd: its width as the model draws it, so a car keeps to the middle of its lane. Ash, 10 December 2026:
+        // "Some driving on wrong side of road again. We drive on the left")
+        if (!(flags & 6)) roads.push({ cls, name, pts, one: !!(flags & 16), wd: [14, 11.5, 10, 8, 6.5, 4, 3, 2][cls] || 0 });
       }
       return { names: map.roadNames, roads };
     }
@@ -44156,6 +44270,10 @@ const handle = async (m, post) => {
       npc.parts.setMatrix(0,NONE.slice()); npc.away = false; P.cars.push(npc);
       return true;
     };
+    // every car and the bus back to a fresh start on the streets round you, but one you're riding in (the daily tidy-up, below: Ash,
+    // 10 December 2026, "Check logan has a cleanup traffic job ... every 24 hours or so to place cars and buses back to their spawn")
+    P.reset = () => { if (!roads) return 0; let n = 0;
+      for (const C of P.cars) if (!C.rider && start(C)) { C.away = false; n++; } return n; };
     P.dispose = () => { dead = true; for (const C of P.cars) try { C.parts.remove(); } catch {} P.cars = []; };
     return P;
   }
@@ -44678,15 +44796,23 @@ const handle = async (m, post) => {
       // the other towns, plain links (Ash, 15 November 2026: "In settings I want to be able to change from Logan to Inverloch and
       // moorooka. Nothing fancy. Just a hyperlink"): each opens that town's Explore page
       const towns = el("div", "bs-me-sec bs-me-towns"); /* (the group says "Other towns") */
-      { const root = EXPLORE_HOME, row = el("p", "");
-        [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name], i) => {
-          if (i) row.append(" \u00b7 "); const a = el("a", "", name); a.href = `${root}${dir}/explore/`;
+      { const root = EXPLORE_HOME, row = el("div", "bs-me-tg");
+        // each a button with a little picture of the town (Ash, 10 December 2026: "polish the buttons inside other towns with little icons
+        // for the towns"): Moorooka's shops, Inverloch's beach and Logan's city
+        const TI = { moo: ["#2f6fd1", '<path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>'],
+          inv: ["#1f9bb8", '<path d="M12 3v11"/><path d="M12 4l6 8h-6"/><path d="M12 6l-5 7h5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>'],
+          logan: ["#c2410c", '<path d="M3 21h18"/><path d="M5 21V9h5v12"/><path d="M10 21V4h6v17"/><path d="M16 21v-9h4v9"/><path d="M12.5 8h1M12.5 12h1M12.5 16h1"/>'] };
+        const tb = (k, name, sub, href) => { const a = el("a", "bs-me-tb"); a.href = href; const [bg, d] = TI[k]; const ic = el("span", "bs-me-ti"); ic.style.background = bg; ic.setAttribute("aria-hidden", "true");
+          ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); t.append(el("small", "", sub)); a.append(ic, t); return a; };
+        const SUB = { moo: "Brisbane's 4105", inv: "On the Bass Coast", logan: "The City of Logan" };
+        [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name]) => {
+          const a = tb(k, name, SUB[k], `${root}${dir}/explore/`);
           // swapped in place, not a new page (Ash, 15 November 2026: "When I click to another town I get the url at the top. I don't
           // want this. I want it to feel like an app": from the home screen app, another town's page opened in a browser view)
           a.onclick = e => { if (!TOWNS[k]) return; e.preventDefault(); meClose(); townModelOff(); setTimeout(() => townModelOpen(true, k), 60); };
           row.append(a); });
-        // and the balcony concept, its own page (Ash, 22 November 2026: "Add a link in the settings to the balcony model")
-        const bal = el("a", "", "Balcony model"); bal.href = `${root}balcony/explore/`; row.append(" \u00b7 ", bal); towns.append(row); }
+        // (the balcony concept's link came out: Ash, 10 December 2026, "Remove the balcony concept from that")
+        towns.append(row); }
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
@@ -44755,10 +44881,9 @@ const handle = async (m, post) => {
       const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
-      meBox.append(head, ...[flat("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]),
+      meBox.append(head, ...[flat("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
-        grp("towns", "Other towns", [towns]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
@@ -46855,7 +46980,7 @@ const handle = async (m, post) => {
   // include all the things developers would want like pipes, electricity etc"). All of it is in town3d/logan/services/ (its README
   // says where each layer comes from): this is only the button. services.mjs there is fetched the first time the button is pressed
   // and nothing before then, so Explore opens exactly as it did. It adds no touch or pointer listener to the view or the sticks (the
-  // one here is passive, and only closes the list). For Ash only for now, as Logan's floods are, until he says otherwise.
+  // one here is passive, and only closes the list). For everyone since 10 December 2026 (it was Ash's only until then).
   // The site check is in the same list and the same file (Ash, 2 December 2026: "Add more that you recommend"): the lots with their
   // zone and planning overlays, the easements, and the development applications council is assessing. ----
   function townServices(T, m, F, ground, cfg, closeOthers, flood, box) {
@@ -46911,14 +47036,15 @@ const handle = async (m, post) => {
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
-    btn.hidden = !cfg.svcAll && !isAsh(); btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
+    // (for everyone, on a phone and a desktop: Ash, 10 December 2026, "Make it so anyone can see these btns". They were his only)
+    btn.hidden = false; btn.setAttribute("aria-pressed", "false"); list.hidden = true; card.hidden = true;
     const press = async b => { if (!list.hidden && via === b) { open(false); return; } via = b;
       if (!lib) { b.classList.add("busy");
         try { await start(); } catch (e) { loading = null; console.warn("Town model: the services couldn't load", e); toast(cfg.svcText ? "The services couldn't load. Check your connection and try again." : "The services couldn't load. Check your connection and try again."); return; }
         finally { b.classList.remove("busy"); } }
       if (!dead && lib) { lib.view?.(b === eoBtn ? "eo" : null); open(true); } };
     btn.onclick = () => press(btn);
-    if (eoBtn) { eoBtn.hidden = btn.hidden = !cfg.svcAll && !isAsh(); eoBtn.setAttribute("aria-pressed", "false");
+    if (eoBtn) { eoBtn.hidden = false; eoBtn.setAttribute("aria-pressed", "false");
       let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen);
       eoBtn.onclick = () => { eoBtn.classList.remove("bs-eo-new"); try { localStorage.setItem("an-eo-seen", "1"); } catch {} press(eoBtn); }; }
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
@@ -53113,6 +53239,9 @@ const handle = async (m, post) => {
       for (const [k, M0] of moved) { if (car?.id && car.id.join(",") === k) continue; moved.delete(k); const id = M0.id; let ok = false;
         try { ok = m.resetCar ? m.resetCar(...id) : m.driveCar?.(id[0], id[1], M0.x, ground(M0.x, M0.z) + 0.05, M0.z, M0.h, 0, 0); } catch {}
         if (ok) { const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); returns?.take({ id }); n++; } }
+      // and the traffic: every moving car and bus not being ridden starts again on the streets (Ash, 10 December 2026: "Check logan has a
+      // cleanup traffic job")
+      try { n += T.traffic?.reset?.() || 0; } catch {}
       return n; };
     const tidyDay = () => { const d = new Date(Date.now() - 4 * 3600e3); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };  // (the day, turning over at 4 am)
     let tidyOn = tidyDay(); const tidyT = setInterval(() => { const k = tidyDay(); if (k === tidyOn) return; tidyOn = k; try { C.tidy(); } catch (e) { console.warn("Explore: the daily tidy-up", e); } }, 60000);
