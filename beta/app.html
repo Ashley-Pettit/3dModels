@@ -15287,6 +15287,17 @@ const handle = async (m, post) => {
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.63305886, lon: 145.74638586, r: 0.16 }); // 13 Boobialla Terrace: retire the seeded house at slot 4658.
     if (inv) clearLatLon.push({ lat: -38.634362815, lon: 145.729888024, r: 0.16 }); // 2 Hopetoun Street: retire the vacant-lot house, current slot 4013.
+    // 21–29 Hopetoun Street: only the packed shells replaced by the fitted roofs.
+    if (inv) for (const [lat, lon] of [
+      [-38.63405202755, 145.73347700753], // house 903
+      [-38.63402725467, 145.73329612275], // house 905
+      [-38.63398896931, 145.73309226847], // house 907
+      [-38.63396194436, 145.73288267181], // house 909
+      [-38.63380655085, 145.73291138368], // house 910
+      [-38.63394392772, 145.73268168872], // house 913
+      [-38.63392591108, 145.73248644800], // house 916
+      [-38.63385834869, 145.73231991915], // house 918
+    ]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.63100046, lon: 145.71084344, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete house in slot 1701.
     if (inv) clearLatLon.push({ lat: -38.634736660, lon: 145.724137036, r: .16 }); // 3 Clerk Crescent: retire slot 385.
     if (inv) clearLatLon.push({ lat: -38.634792962, lon: 145.724226043, r: .16 }); // 3 Clerk Crescent: hide roof-interior seed 38440.
@@ -16087,6 +16098,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSurreyPlace7(T, m, BS.B.THREE);
         if (inv && m.addParts) invScottPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invHopetounStreet2Lawn(T, m, BS.B.THREE);
+        if (inv && m.addParts) invHopetoun21To29(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad11(T, m, BS.B.THREE);
         const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
@@ -39481,6 +39493,80 @@ const handle = async (m, post) => {
 
 
   // 8 Venus Street. The detached rear shed is separate from the main house and side access.
+  // 21–29 Hopetoun Street. Open roofprints and provisional low-poly finishes.
+  function invHopetoun21To29(T, model, THREE) {
+    const origin = [250, -340], houses = [
+      { e: [[197.441,-342.575],[197.816,-353.784],[206.334,-352.646],[205.989,-342.292]], w: [[197.679,-342.797],[198.037,-353.522],[206.097,-352.446],[205.767,-342.529]], h: 3.99, c: 0xc6c7bc },
+      { e: [[214.642,-342.039],[214.866,-349.708],[226.067,-349.383],[225.842,-341.715]], w: [[214.879,-342.262],[215.089,-349.471],[225.83,-349.16],[225.619,-341.952]], h: 3.95, c: 0xb6ac99 },
+      { e: [[239.7,-338.352],[240.039,-352.387],[245.258,-352.262],[245.185,-349.24],[252.888,-349.055],[252.622,-338.043]], w: [[239.935,-338.576],[240.263,-352.152],[245.023,-352.038],[244.95,-349.016],[252.653,-348.831],[252.398,-338.278]], h: 3.30, c: 0xb0b9ae },
+      { e: [[268.22,-342.949],[267.487,-336.755],[254.966,-338.227],[256.585,-351.905],[264.961,-350.921],[264.074,-343.436]], w: [[267.965,-342.747],[267.286,-337.01],[255.221,-338.429],[256.786,-351.65],[264.706,-350.719],[263.819,-343.234]], h: 3.95, c: 0xc6c7bc },
+      // Three provisional volumes within the single 29–31 roofprint.
+      { e: [[275.293,-337.718],[280.3,-337.535],[280.3,-328.084],[274.943,-328.281]], w: [[275.514,-337.48],[280.07,-337.313],[280.07,-328.323],[275.181,-328.502]], h: 4.64, c: 0xb6ac99, shared: true },
+      { e: [[288.18,-327.794],[280.3,-328.084],[280.3,-337.535],[280.341,-337.533],[280.628,-345.283],[288.175,-345.005],[287.905,-337.72],[288.18,-337.71]], w: [[287.95,-328.033],[280.53,-328.306],[280.53,-337.294],[280.562,-337.292],[280.849,-345.045],[287.937,-344.784],[287.667,-337.499],[287.95,-337.488]], h: 4.64, c: 0xc6c7bc, shared: true },
+      { e: [[306.346,-327.125],[288.18,-327.794],[288.18,-337.71],[296.451,-337.406],[296.144,-329.129],[306.406,-328.751]], w: [[306.125,-327.363],[288.41,-328.016],[288.41,-337.471],[296.213,-337.185],[295.906,-328.908],[306.168,-328.53]], h: 4.64, c: 0xb0b9ae, shared: true },
+    ];
+    const positions = [], colors = [], palette = new Map();
+    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
+    const v = (p,y) => [p[0]-origin[0], y, p[1]-origin[1]];
+    const tri = (a,b,c,tint) => {
+      if (!palette.has(tint)) palette.set(tint, new THREE.Color(tint));
+      const {r,g,b:blue} = palette.get(tint);
+      positions.push(...a,...b,...c); colors.push(r,g,blue,r,g,blue,r,g,blue);
+    };
+    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
+    // Provisional hips rise from the eaves, with a ridge along each part's long axis.
+    const pitchedRoof = (ring, eave, rise, run) => {
+      const faces = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p[0]-origin[0],p[1]-origin[1])), []);
+      const height = p => {
+        let nearest = Infinity;
+        for (let i = 0; i < ring.length; i++) {
+          const a=ring[i], b=ring[(i+1)%ring.length], dx=b[0]-a[0], dz=b[1]-a[1];
+          const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));
+          nearest=Math.min(nearest,Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz));
+        }
+        return eave + rise*Math.min(1,nearest/run);
+      };
+      for (const [ai,bi,ci] of faces) {
+        const a=ring[ai], b=ring[bi], c=ring[ci], n=12;
+        const at=(i,j) => { const p=[a[0]+(b[0]-a[0])*i/n+(c[0]-a[0])*j/n,a[1]+(b[1]-a[1])*i/n+(c[1]-a[1])*j/n]; return v(p,height(p)); };
+        for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) {
+          tri(at(i,j),at(i+1,j),at(i,j+1),0xb6bbb7);
+          if (i+j<n-1) tri(at(i+1,j),at(i+1,j+1),at(i,j+1),0xb6bbb7);
+        }
+      }
+    };
+    for (const house of houses) {
+      const floor = Math.max(...house.w.map(p => model.groundAt(p[0],p[1]))) + .035;
+      const xs=house.e.map(p=>p[0]), zs=house.e.map(p=>p[1]);
+      const span=Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+      const rise=Math.max(.45,Math.min(1.25,span*.12)), top=floor+house.h-rise*.5;
+      for (let i = 0; i < house.w.length; i++) {
+        const j = (i+1) % house.w.length, a = house.w[i], b = house.w[j], p = house.e[i], q = house.e[j];
+        quad(v(a,model.groundAt(...a)-.11),v(b,model.groundAt(...b)-.11),v(b,floor+.17),v(a,floor+.17),0xa6a391);
+        quad(v(a,floor+.17),v(b,floor+.17),v(b,top),v(a,top),house.c);
+        quad(v(p,top-.17),v(q,top-.17),v(q,top+.057),v(p,top+.057),0x868d87);
+        quad(v(p,top-.17),v(a,top-.17),v(b,top-.17),v(q,top-.17),0xb7beb0);
+      }
+      // Illustrative glazing, not a record of the actual openings.
+      let front = 0;
+      for (let i = 1; i < house.w.length; i++)
+        if (house.w[i][1] + house.w[(i+1)%house.w.length][1] > house.w[front][1] + house.w[(front+1)%house.w.length][1]) front = i;
+      const a = house.w[front], b = house.w[(front+1)%house.w.length];
+      const dx = b[0]-a[0], dz = b[1]-a[1], length = Math.hypot(dx,dz);
+      if (length > 4) for (const centre of [.3,.7]) {
+        const point = (u,offset) => [a[0]+dx*u+dz/length*offset,a[1]+dz*u-dx/length*offset];
+        const half = Math.min(.12, .9/length), l = centre-half, r = centre+half;
+        quad(v(point(l-.01,.02),floor+.89),v(point(r+.01,.02),floor+.89),v(point(r+.01,.02),floor+2.22),v(point(l-.01,.02),floor+2.22),0xb7beb0);
+        quad(v(point(l,.03),floor+.97),v(point(r,.03),floor+.97),v(point(r,.03),floor+2.14),v(point(l,.03),floor+2.14),0x344247);
+      }
+      pitchedRoof(house.e,top,rise,Math.max(1,span*.4));
+      if (!house.shared) grid.polygon(house.w);
+    }
+    grid.polygon([[295.906,-328.908],[306.168,-328.53],[306.125,-327.363],[275.181,-328.502],[275.514,-337.48],[280.562,-337.295],[280.849,-345.045],[287.937,-344.784],[287.667,-337.499],[296.213,-337.185]]);
+    model.addParts([{ positions:new Float32Array(positions), colors:new Float32Array(colors),
+      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness:.94, doubleSide:true }]);
+  }
+
   // 2 Hopetoun Street. The vacant sloped lot retains its public edges.
   function invHopetounStreet2Lawn(T, model, THREE) {
     const groundPatch = new Image();
