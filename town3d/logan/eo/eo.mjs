@@ -306,7 +306,7 @@ export async function create(ctx, host) {
     const years = [...by.keys()].sort((p, q) => p - q).map(y => ({ year: y, ids: by.get(y).map(f => f.objectid), names: by.get(y).map(f => f.name) }));
     const S = { centre: [x, z], box: B, years, yi: years.length - 1, h: null, photo: null }; if (!years.length) return S;
     say(`Reading ${years[S.yi].year}…`);
-    const [h, ph] = await Promise.all([heights(B, years[S.yi]), photoOf(B).catch(e => { console.warn("LiDAR: the aerial photo", e); return null; })]);
+    const [h, ph] = await Promise.all([heights(B, years[S.yi], alive), photoOf(B, alive).catch(e => { console.warn("LiDAR: the aerial photo", e); return null; })]);
     if (!alive()) return null; S.h = h; S.photo = ph; return S; };
   // a fetched square becomes the LiDAR's own, and is drawn
   const adopt = S => { LID.centre = S.centre; LID.box = S.box; LID.years = S.years; LID.yi = S.yi; LID.grids = new Map(S.h && S.years.length ? [[S.years[S.yi].year, S.h]] : []); LID.photo = S.photo; LID.away = false;
@@ -321,19 +321,20 @@ export async function create(ctx, host) {
   // ---- the LiDAR fetched ahead, so it shows at once (Ash, 10 December 2026: "If lidar is mem intensive it should [prefetch] and show inactive
   // until ready"). Asked for by Explore (app.html) in Free view once the view has been still a moment, for where you look; only one square
   // is kept (about 4 MB of heights on a computer, 1.4 MB on a phone, and the photo), and nothing is drawn until the LiDAR is turned on.
-  // Not in Explore mode, where nothing big is fetched mid-game (the touch sticks: CLAUDE.md)
+  // Not in Explore mode, where nothing big is fetched mid-game (the touch sticks: CLAUDE.md): one asked for in Free view that hasn't
+  // finished when you go into Explore is let go before its heights and photo are read, and asked for again next time in Free view
   const PRE = { square: null, busy: null, failed: 0 };
   const covers = (x, z) => !!PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3;
   const prefetch = (x, z) => { if (dead || PRE.busy || covers(x, z) || performance.now() - PRE.failed < 30000) return;
-    PRE.busy = fetchSquare(x, z).then(S => { if (S && !dead) PRE.square = S; }, e => { PRE.failed = performance.now(); console.warn("LiDAR prefetch:", e); }).finally(() => { PRE.busy = null; host.changed?.(); }); };
+    PRE.busy = fetchSquare(x, z, undefined, () => !dead && !T?.walk).then(S => { if (S && !dead) PRE.square = S; }, e => { PRE.failed = performance.now(); console.warn("LiDAR prefetch:", e); }).finally(() => { PRE.busy = null; host.changed?.(); }); };
   // the photo and heights of a square, by its box
-  const heights = async (B, y) => { const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
+  const heights = async (B, y, alive = () => true) => { const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
       interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
-    const buf = await fetch(u, { signal: AbortSignal.timeout?.(60000) }).then(r => { if (!r.ok) throw new Error("LiDAR " + r.status); return r.arrayBuffer(); });
+    const buf = await fetch(u, { signal: AbortSignal.timeout?.(60000) }).then(r => { if (!r.ok) throw new Error("LiDAR " + r.status); return r.arrayBuffer(); }); if (!alive()) return null;
     const h = new Float32Array(buf.slice(0, N * N * 4)); for (let i = 0; i < h.length; i++) if (!(h[i] > -50 && h[i] < 2000)) h[i] = NaN; return h; };
-  const photoOf = async B => { const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
+  const photoOf = async (B, alive = () => true) => { const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
     u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${px},${px}`, format: "jpg", f: "image" });
-    const im = await load(u.href); const cv = document.createElement("canvas"); cv.width = cv.height = px;
+    const im = await load(u.href); if (!alive()) { im.src = ""; return null; } const cv = document.createElement("canvas"); cv.width = cv.height = px;
     const c2 = cv.getContext("2d", { willReadFrequently: true }); c2.drawImage(im, 0, 0, px, px); const out = { px, d: c2.getImageData(0, 0, px, px).data }; im.src = ""; return out; };
   // one survey's heights over the square (NaN where it has none)
   const grid = async (yi, run) => { const y = LID.years[yi]; if (!y) return null; if (LID.grids.has(y.year)) return LID.grids.get(y.year);
