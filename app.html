@@ -10620,7 +10620,7 @@ const handle = async (m, post) => {
     const em = open("bsEmotes"); if (em) { em.hidden = true; return true; }
     const ch = open("bsChatBar"); if (ch) { ch.hidden = true; $("bsChatIn")?.blur(); return true; }
     const tb = open("bsFlyTimeBox"); if (tb) { tb.hidden = true; $("bsTimeBtn")?.setAttribute("aria-expanded", "false"); return true; }
-    const rv = document.querySelector(".bs-review:not([hidden]) .x"); if (rv) { rv.click(); return true; }
+    const rv = document.querySelector(".bs-review:not([hidden]) .x, .bs-review.full:not([hidden]) .stop"); if (rv) { rv.click(); return true; }
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
@@ -43335,9 +43335,12 @@ const handle = async (m, post) => {
       if (!T.dead) showFresh(); };
     const freshT = [setTimeout(loadFresh, 5000), setInterval(loadFresh, 5 * 60000)];
     let plansAt = 0;
+    // (each fetch gives up after 10 s: a network that holds ntfy open left the town worker on "Loading suggestions" with no way out.
+    // Ash, 11 December 2026: "On desktop when I open moorooka, it's stuck on reviewing changes. I can't see the btns to move around")
+    const plansSig = () => { try { return AbortSignal.timeout(10000); } catch { return undefined; } };
     const loadPlans = async () => { if (Date.now() - plansAt < 20000) return; plansAt = Date.now();
-      try { const r = await fetch(TOWN_PLANS_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }); if (r.ok) ((await r.json()).m || []).forEach(planAdd); } catch {}
-      try { const r = await fetch(TOWN_PLANS + "/json?poll=1&since=all"); if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") planAdd(ev); } catch {} }); } catch {}
+      try { const r = await fetch(TOWN_PLANS_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store", signal: plansSig() }); if (r.ok) ((await r.json()).m || []).forEach(planAdd); } catch {}
+      try { const r = await fetch(TOWN_PLANS + "/json?poll=1&since=all", { signal: plansSig() }); if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") planAdd(ev); } catch {} }); } catch {}
       if (!T.dead) { drawPlans(); showFresh(); } };
     const waiting = () => [...plans.values()].filter(P => !doneSet.has(P.id) && all(P.e)).sort((a, b) => b.time - a.time);
     const ago = t => { const s = Date.now() / 1000 - t; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
@@ -43373,7 +43376,7 @@ const handle = async (m, post) => {
     // no prompt about them any more (Ash, 15 November 2026: "Stop doing that annoying prompt to merge in changes, show a btn in
     // settings instead to merge them in with a thing that shows me the suggested change then approve or deny"): they are
     // loaded quietly, for Settings > Suggested map changes, which shows them one at a time (review, below)
-    const revT = admin() ? setTimeout(() => { loadPlans(); tellDone(); }, 6000) : 0, revGo = admin() && townRole() === "worker" ? setTimeout(() => { if (!T.dead) revStart(); }, 1500) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
+    const revT = admin() ? setTimeout(() => { loadPlans(); tellDone(); }, 6000) : 0, revGo = admin() && townRole() === "worker" ? setTimeout(async () => { if (T.dead) return; plansAt = 0; await loadPlans(); if (T.dead || revFull) return; if (waiting().length) revStart(); else toast("No changes waiting for review.", 2500); }, 1500) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
     const revBox = document.createElement("div"); revBox.className = "bs-review"; revBox.hidden = true; revBox.setAttribute("role", "dialog"); revBox.setAttribute("aria-label", "Suggested map change");
     ($("bsTown") || fly).appendChild(revBox);
     let rev = null;
@@ -43424,7 +43427,7 @@ const handle = async (m, post) => {
     const revStart = async () => { if (!admin() || T.dead) return; revFull = true; revBox.classList.add("full"); document.body.classList.add("bsreview");
       if (T.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
       $("bsMe") && !$("bsMe").hidden && $("bsMeBtn")?.click();
-      const h = document.createElement("h2"), p0 = document.createElement("p"); h.textContent = "Reviewing changes"; p0.textContent = "Loading suggestions\u2026"; revBox.replaceChildren(h, p0); revBox.hidden = false;
+      const h = document.createElement("h2"), p0 = document.createElement("p"); h.textContent = "Reviewing changes"; p0.textContent = "Loading suggestions\u2026"; const x0 = document.createElement("button"); x0.type = "button"; x0.className = "stop"; x0.textContent = "Stop reviewing"; x0.onclick = ev => { ev.stopPropagation(); revStop(); }; revBox.replaceChildren(x0, h, p0); revBox.hidden = false;
       plansAt = 0; await loadPlans(); if (!T.dead && revFull) { rev = null; revShow(); } };
     const revStop = () => { revClose(); try { localStorage.setItem("an-player-role", "explorer"); } catch {} T.me?.refresh?.(); toast("Stopped reviewing. You're an Explorer again.", 2500); };
     const revNext = P => { markDone(P.id); look = null; rev = null; showFresh(); drawPlans();
