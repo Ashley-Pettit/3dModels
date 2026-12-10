@@ -109,3 +109,15 @@ allowed to use Opus: today's key is Haiku only.
 
 ## Owner settings
 Tap the version number at the bottom of the menu 5 times, or add `?admin` to the address.
+
+## Signs players change in Moorooka 3D (the vet's joke)
+
+Since 10 December 2026 anyone in Moorooka 3D can walk up to the vet (Greencross Vets, 111 Beaudesert Road), tap "Change the sign's
+joke" and put up their own; everyone else sees it within about 30 seconds. It runs on this same Worker (`/signs`) and its `LOCALS`
+KV namespace, so there's nothing new to set up: paste the new `worker.js` into the Worker once (step 1) and it's on. Until then the
+sign keeps the joke the model came with, and the vet doesn't offer to change it.
+
+- No moderation for now (Ash, 10 December 2026). Each visitor can change it at most once a minute, and the last 20 jokes are kept.
+- To take a bad one down: in Moorooka 3D as Ash, the vet's sign card has "Undo the last change", which puts the joke before it back.
+  It needs the `ADMIN_KEY` (step 3 of Meet locals) saved in Hey Moorooka's Settings on the same device.
+- Or by hand: `POST https://your-worker/signs/undo` with `{"id":"vet","admin":"YOUR_ADMIN_KEY"}`.
