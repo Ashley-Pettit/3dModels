@@ -1356,6 +1356,13 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 /* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
 .bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
 .bs-fly-x.bs-swap[hidden] { display: none; }
+/* who takes the wheel, with more than one passenger: a short list above Swap seats (Ash, 10 December 2026) */
+.bs-swap-pick { pointer-events: auto; position: absolute; left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; gap: 6px; min-width: 190px; max-width: min(320px, 86vw); max-height: 46vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #fff; color: #1b1830; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
+.bs-swap-pick[hidden] { display: none; }
+.bs-swap-pick .bs-swap-head { font: 600 14px/1.3 var(--ui); padding: 2px 4px 4px; color: #4a4560; }
+.bs-swap-pick button { font: 650 15px/1.2 var(--ui); min-height: 44px; padding: 10px 14px; border: 0; border-radius: 10px; background: #7fd3ff; color: #0d2433; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-swap-pick button:focus-visible { outline: 3px solid #1b1830; outline-offset: 2px; }
+.bs-swap-pick button.bs-swap-no { background: #ece9f4; color: #1b1830; text-align: center; }
 /* a passenger's (or a possum holding on's) powers: Power up fills as it charges; the trick shows its seconds till it's back */
 .bs-fly-x.bs-pw, .bs-fly-x.bs-tk { top: auto; left: auto; right: 34px; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; color: #1b1830; }
 .bs-fly-x.bs-pw { bottom: calc(254px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #ffd166 var(--charge, 100%), #8d8676 var(--charge, 100%)); }  /* (its charge, as on Boost) */
@@ -44638,7 +44645,7 @@ const handle = async (m, post) => {
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
     // swapping seats with a passenger (T.car.swapGot): "ask", "ok" or "no", to one player
-    let sendSwap = null; P.swap = (id, msg) => { try { sendSwap?.(msg, id); } catch {} };
+    let sendSwap = null; P.swap = (id, msg) => { try { sendSwap?.(msg, id); } catch {} }; P.unride = id => { riders.delete(id); };
     P.riders = () => [...riders].filter(([, r]) => !r.possum).map(([id]) => ({ id, name: peers.get(id)?.name || exSay("your passenger", "your passenger") })).filter(r => peers.has(r.id));
     // a passenger's (or a possum holding on's) power for the driver: 1, a boost; 2, a jump, or for a plane a spin; spin, with a 360 as well
     // each player's Arlo, while he's out with them (Ash, 3 December 2026: "I want to see multiple arlos where each player can have one and
@@ -52197,7 +52204,7 @@ const handle = async (m, post) => {
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
     // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
     // pigeon and the drone are one of a kind), never the one you're in
-    C.peerTook = (id, k, x, z, lc) => { let obj = null;
+    C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id)) return;
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
@@ -53706,14 +53713,14 @@ const handle = async (m, post) => {
       return n; };
     const tidyDay = () => { const d = new Date(Date.now() - 4 * 3600e3); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };  // (the day, turning over at 4 am)
     let tidyOn = tidyDay(); const tidyT = setInterval(() => { const k = tidyDay(); if (k === tidyOn) return; tidyOn = k; try { C.tidy(); } catch (e) { console.warn("Explore: the daily tidy-up", e); } }, 60000);
-    const leave = (step, door) => { if (!veh) return; if (auto) autoEnd(); if (sesLit || sesWail) sesSet(false, false); sesLtBtn.hidden = sesSnBtn.hidden = true; if (car?.boat && !car.ses) { car.boat = false; boatDraw(false); } /* (the SES boat stays a boat: showOwn) */ mySpin?.hide(); mySig?.remove(); mySig = null; skyNavShow(null); const was = veh; if (was === "possum" && pos?.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; }  // (it stayed stuck to the driver: Ash, 18 November 2026)
+    const leave = (step, door, keep) => { if (!veh) return; if (auto) autoEnd(); if (sesLit || sesWail) sesSet(false, false); sesLtBtn.hidden = sesSnBtn.hidden = true; if (car?.boat && !car.ses) { car.boat = false; boatDraw(false); } /* (the SES boat stays a boat: showOwn) */ mySpin?.hide(); mySig?.remove(); mySig = null; skyNavShow(null); const was = veh; if (was === "possum" && pos?.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; }  // (it stayed stuck to the driver: Ash, 18 November 2026)
       // (the comment above once ran on over the rest of this line, so leaving never stopped the engine, the rockets or the sparks: Ash, 19 November
       // 2026, "when i use jump to often the sound of the car or something is still playing")
       if (held) { document.body.classList.remove("bsheld"); held = null; } rockets(false); if (sky) { skyEnd(); skyTried = false; } for (let i = 0; i < FXN; i++) if (sparks[i]) { sparks[i] = null; fx.setMatrix(i, NONE); } for (let i = 0; i < GFXN; i++) if (glit[i]) { glit[i] = null; gfx.setMatrix(i, NONE); } if (was !== "possum" && was !== "pigeon" && was !== "drone" && was !== "ride") snd.door(); snd.stop();
       if (was === "ride") { const q = ride.q; if (ride.local) { ride.local.rider = false; snd.door(); } else T.peers?.ride?.(ride.id, false);
         if (step && q && ride.local) { F.pos.x = q.x - Math.cos(q.h) * 2.6; F.pos.z = q.z + Math.sin(q.h) * 2.6; F.yaw = q.h - Math.PI / 2; F.pitch = -0.04; }  // off the bus's kerb-side door
         else if (step && q) { const back = RIDE_UP[q.k] > 1 ? 2.4 : 1.2; F.pos.x = q.x - Math.cos(q.h) * back; F.pos.z = q.z + Math.sin(q.h) * back; F.yaw = q.h + Math.PI; F.pitch = -0.04; }
-        ride = null; }
+        if (!ride.local) lastRide = { id: ride.id, t: performance.now() }; ride = null; }
       else if (was === "possum") { const P = pos; P.v = 0; if (mission) { endMission(); toast("The possum mission's off. Hop back in the pool to start again.", 2600); }
         if (!step) possumHome();  // flying off, a jump to a place or starting again: it goes home to number 16
         else { if (P.mode === "air") { P.y = surf(P.x, P.z); P.vy = 0; P.mode = "ground"; } if (P.mode !== "climb") P.p = 0; showPossum();  // left where it is, even halfway up a wall
@@ -53729,6 +53736,7 @@ const handle = async (m, post) => {
           let sx = P.x - Math.sin(P.h) * 1.4, sz = P.z - Math.cos(P.h) * 1.4; for (let k = 0; (solid(sx, sz) || !inside(sx, sz)) && k < 64; k++) { const r = 1.4 + Math.floor(k / 8) * 2.5, a = P.h + k * Math.PI / 4; sx = P.x + Math.sin(a) * r; sz = P.z + Math.cos(a) * r; }
           F.pos.x = sx; F.pos.z = sz; F.yaw = Math.atan2(F.pos.x - P.x, F.pos.z - P.z); F.pitch = -0.08; } }
       else if (was === "car") { car.v = 0; car.flip = null; car.hop = 0; sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
+      else if (keep) { const P = plane; P.ap = null; plane = null; showPlane(P); }  // (a seat swap: it flies on, for whoever has it now)
       else { const P = plane; if (P.air) { P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; }  // left in the air (you flew off as the camera, or jumped somewhere): it is back where it lives
         P.v = 0; P.spin = 0; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
         if (step) { F.pos.x = P.x + Math.cos(P.h) * 1.9; F.pos.z = P.z - Math.sin(P.h) * 1.9; F.yaw = P.h + Math.PI; F.pitch = -0.04; }  // out of the left door
@@ -53737,7 +53745,7 @@ const handle = async (m, post) => {
       if (was === "car" && car.id) T.invStatic?.park(car.id,car.x,car.z,car.h,car.y,car.p,car.r);
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
-      if (was === "car" && car.own?.goHome) { const G = car.own; car = null; ownHome(G); }
+      if (was === "car" && car.own?.goHome && !keep) { const G = car.own; car = null; ownHome(G); }
       if (plane) plane.ap = null; veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
       document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
@@ -53774,7 +53782,11 @@ const handle = async (m, post) => {
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
       powersTick(dt);
-      if (veh === "ride") { const L = ride.local, q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
+      if (veh === "ride") { const L = ride.local; let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
+        // (no word of them at the wheel: for a moment, or while the driver who just swapped seats with them waits for them to take it, the
+        // ride carries on the way it was going for up to a second, then holds, rather than putting you out on the road)
+        if (!L) { if (q && RIDE_REACH[q.k]) ride.lost = 0; else { const now = performance.now(), Q = ride.q; if (!ride.lost) ride.lost = now;
+          if (Q && RIDE_REACH[Q.k] && now < Math.max(ride.wait || 0, ride.lost + 900)) { const s = now - ride.lost < 1000 ? (ride.sv ?? ride.v ?? 0) * dt : 0; q = { ...Q, x: Q.x + Math.sin(Q.h) * s, z: Q.z + Math.cos(Q.h) * s }; } } }
         if (!q || !RIDE_REACH[q.k]) { toast(L ? "The bus has gone." : q ? `${ride.name} has got out.` : `${ride.name} has gone.`, 2600); return leave(true); }
         const now = performance.now(), [x0, , z0, t0] = ride.at, sp = now - t0 > 0 ? Math.hypot(q.x - x0, q.z - z0) / ((now - t0) / 1000) : 0;
         ride.v += (sp - ride.v) * Math.min(1, dt * 3); ride.at = [q.x, q.y, q.z, now]; ride.k = q.k; ride.q = q;
@@ -54373,7 +54385,7 @@ const handle = async (m, post) => {
     // into the vehicle with the player respecting the local clients position of vehicle". It was 5.6 m for a car, 11 for a plane)
     const RIDE_REACH = { car: 9, gold: 9, hotrod: 9, ses: 12, dino: 8, bus: 18, plane: 15, goldplane: 15, heli: 14, goldheli: 14, possum: 7 }, RIDE_BACK = { car: 7, gold: 7, hotrod: 7.5, ses: 10, dino: 6.5, bus: 13, plane: 15, goldplane: 15, heli: 14, goldheli: 14, possum: 3.6 },
       RIDE_UP = { car: 1.5, gold: 1.5, hotrod: 1.8, ses: 2.6, dino: 2.2, bus: 3.4, plane: 2.4, goldplane: 2.4, heli: 2.4, goldheli: 2.4, possum: 0.9 };
-    let ride = null, shownRide = null;  // the player you're riding with: { id, name, k, at: [x, y, z, t] }; who the button last offered
+    let ride = null, shownRide = null, lastRide = null, swapQuiet = false;  // the player you're riding with: { id, name, k, at: [x, y, z, t] }; who the button last offered
     const CLING = { plane: 1.95, goldplane: 1.95, heli: 2.05, goldheli: 2.05, car: 1.45, gold: 1.45, bus: 3.3 };  // (cars too: Ash, 15 November 2026, "let the possum also get ontop of cars")  // what the possum can hold on to, and how high its top is
     // ---- Driving without being a gamer (Ash, 22 November 2026: "I'm trying to cater to both people used to pc games as well as not",
     // "Give it a shot, don't change the normal keys", then "Try to make simple keys for people to be able to drive without being a gamer.
@@ -55036,40 +55048,107 @@ const handle = async (m, post) => {
       if (veh === "ride" && ride?.id === id) return true;
       try { T.standAt?.(q.x + Math.cos(q.h || 0) * 3, q.z - Math.sin(q.h || 0) * 3, q.h || 0, -0.1); want = { ride: q, distance: 0 }; C.enter(); } catch (e) { console.warn("Couldn't get in with them", e); } finally { want = null; }
       return veh === "ride"; };
-    // Swap seats: the driver with a passenger hands over the wheel (Ash, 6 December 2026: "If someone is riding with me and I'm the driver show a
-    // btn to swap positions so the other player drives"). The driver asks; the passenger gets out of the ride and says ok; the driver gets out;
-    // the passenger, once the car's left where it stopped on their screen, gets into the driver's seat; then the old driver gets in with them
-    let swap = null;
+    // Swap seats: the driver hands the wheel to a passenger straight away, without anyone getting out, in a car, bus, plane or helicopter,
+    // moving or not, up in the air too (Ash, 10 December 2026: "You shouldn't need to get out and swap. Just swap seats immediately in car,
+    // bus, heli, plane"; "If more than 1 show a pick list"; "The driver can do this". It began on 6 December 2026 as get out, swap, get
+    // back in, cars only). The driver sends where the car is and how fast ("take"), leaves it just as it is and rides with them; the
+    // passenger stops riding, takes their own copy of it at that spot and speed, and says "took". If nothing comes back (an older copy of
+    // the app, or they can't drive), the driver is back at the wheel
+    let swap = null, swapN = 0, swapLate = null; const swapSeen = new Set();
     const swapBtn = document.createElement("button"); swapBtn.type = "button"; swapBtn.className = "bs-fly-x bs-swap"; swapBtn.textContent = "Swap seats"; swapBtn.hidden = true;
-    swapBtn.setAttribute("aria-label", "Swap seats: your passenger drives, you ride with them");
-    swapBtn.addEventListener("click", e => { e.stopPropagation(); swapBtn.blur(); if (veh !== "car" || !car || swap) return;
-      if (Math.abs(car.v) > 1.5) { toast("Stop first, then swap seats.", 2000, true); return; }
-      const r = T.peers?.riders?.()[0]; if (!r) return;
-      swap = { role: "driver", id: r.id, name: r.name, t: performance.now(), step: "ask" }; T.peers.swap(r.id, ["ask", Math.round(car.x * 100) / 100, Math.round(car.z * 100) / 100, Math.round(car.h * 1000) / 1000]);
-      toast(`Swapping seats with ${r.name}…`, 2400, true); });
-    $("bsFly")?.append(swapBtn);
+    swapBtn.setAttribute("aria-label", "Swap seats: a passenger takes the wheel and you ride with them"); swapBtn.setAttribute("aria-haspopup", "menu");
+    const swapPick = document.createElement("div"); swapPick.className = "bs-swap-pick"; swapPick.hidden = true; swapPick.setAttribute("role", "menu");
+    const wheelKind = () => veh === "plane" ? "fly" : "drive", canDrive = () => !(dizzyTil > rexMs()) && !rexGhost && !F.drunk;
+    const nearestOf = (L, x, z) => { let best = null, bd = Infinity; for (const o of L) { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } return best; };
+    // your own copy of what they were driving: the one beside where they were (as peerTook finds it), else the nearest of its kind anywhere
+    // (the golden plane and helicopter stand somewhere different for each player), else, for a car, one of the model's parked cars
+    const wheelFind = (base, lc, x, z) => {
+      if (/plane|heli/.test(base)) return nearestOf(planes.filter(P => !!P.heli === /heli/.test(base) && !!P.gold === /^gold/.test(base) && !P.takenBy && P !== plane), x, z);
+      if (base === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 30); if (pc) return { model: pc.id, bus: !!pc.bus }; }
+      const G = nearestOf(owns.filter(G => !G.takenBy && G !== car?.own && !!G.bus === (base === "bus") && !!G.gold === (base === "gold") && !!G.hotrod === (base === "hotrod") && !!G.ses === (base === "ses") && !!G.dino === (base === "dino")), x, z);
+      if (G) return G; if (base !== "car" && base !== "bus") return null;
+      const pc = parked(x, z, 5000); return pc && !!pc.bus === (base === "bus") ? { model: pc.id, bus: !!pc.bus } : null; };
+    // into the driver's (or pilot's) seat of obj at d's spot, going as fast as d says, without stepping up to it
+    const takeWheel = (d, obj) => { if (veh || !T.walk || T.tween || !obj || !canDrive()) return false; const [base] = String(d.k).split("~");
+      try {
+        if (/plane|heli/.test(base)) { if (!planes.includes(obj)) return false; obj.x = d.x; obj.z = d.z; obj.h = d.h; want = { plane: obj }; try { C.enter(); } finally { want = null; } if (veh !== "plane") return false;
+          obj.y = d.y; obj.p = d.p || 0; obj.r = d.r || 0; obj.air = !!d.air; obj.v = d.v || 0; obj.vy = d.vy || 0; obj.spin = d.spin || 0; if (Number.isFinite(d.pow)) obj.pow = d.pow; showPlane(obj); return true; }
+        if (obj.model) { if (!C.enterCar({ id: obj.model, bus: !!obj.bus, x: d.x, z: d.z, heading: d.h, distance: 0 })) return false; }
+        else { obj.x = d.x; obj.z = d.z; obj.h = d.h; obj.y = d.y; obj.p = d.p || 0; obj.r = d.r || 0; if (!C.enterCar({ own: obj, gold: obj.gold, distance: 0 })) return false; }
+        car.v = d.v || 0; car.dir = Number.isFinite(d.dir) ? d.dir : d.h; return true;
+      } catch (e) { console.warn("Town model: taking the wheel", e); return false; } };
+    // let go of your copy of the car (or plane) you'd kept for them
+    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) return;
+      o.takenBy = null; if (owns.includes(o)) returns?.leave({ own: o }); redraw(o); };
+    // nothing came back: you're the driver again, where you swapped
+    const swapBack = late => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
+      const back = !veh && takeWheel(S.d, S.obj); if (back && late) swapLate = { id: S.id, name: S.name, n: S.n, kind: S.kind, others: S.others, t: performance.now() }; toast(back ? `Couldn't swap seats with ${S.name}, so you're still at the wheel.` : `Couldn't swap seats with ${S.name}.`, 3200, true); };
+    const swapTo = r => { swapPick.hidden = true; if ((veh !== "car" && veh !== "plane") || swap || held || !r) return;
+      if (T.race?.locked?.()) { toast("You're racing: leave the race with × on the race card to swap seats.", 2600); return; }
+      const v = C.pose?.(); if (!v) return; const air = veh === "plane", o = air ? plane : car, kind = wheelKind();
+      const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0, dir: air ? o.h : car.dir, air: air && !!o.air, vy: air ? o.vy || 0 : 0, spin: air ? o.spin || 0 : 0, pow: air && Number.isFinite(o.pow) ? o.pow : null };
+      for (const key of ["x", "y", "z", "h", "p", "r", "v", "dir", "vy", "spin"]) d[key] = Math.round(d[key] * 1000) / 1000;
+      const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null), n = `${++swapN}.${Math.round(performance.now()) % 1e7}`;
+      const others = (T.peers?.riders?.() || []).filter(o => o.id !== r.id).map(o => o.id);
+      T.peers?.swap?.(r.id, ["take", n, d]); swapLate = null;
+      swapHand(r, n, d, obj, others);
+      swap = { id: r.id, name: r.name, n, t: performance.now(), d, obj, kind, others };
+      toast(`Swapping seats: ${r.name} takes the wheel…`, 1600, true); };
+    // out of the driver's seat and in beside them, with anyone else in with you moving across too
+    const swapHand = (r, n, d, obj, others) => {
+      for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id, String(r.name || "").slice(0, 40)]); T.peers?.unride?.(id); }
+      leave(false, null, true);  // (just as it is, in the air too: it's theirs now)
+      if (obj) { if (obj.model) taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
+      const base = String(d.k).split("~")[0]; swapQuiet = true;
+      try { want = { ride: { id: r.id, name: r.name, k: base, x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r }, distance: 0 }; C.enter(); } finally { want = null; swapQuiet = false; }
+      if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; } };
+    // their answer came after you'd taken the wheel back (a slow connection): they're at the wheel too, so the swap goes ahead after all
+    const swapCatchUp = () => { const L = swapLate; swapLate = null; if (!L || (veh !== "car" && veh !== "plane") || swap || held) return;
+      const air = veh === "plane", o = air ? plane : car, v = C.pose?.(); if (!v) return;
+      const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0 };
+      const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null);
+      swapHand({ id: L.id, name: L.name }, L.n, d, obj, (L.others || []).filter(id => (T.peers?.riders?.() || []).some(q => q.id === id)));
+      if (veh === "ride" && ride) ride.wait = 0; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
+    const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
+      for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
+      const x = document.createElement("button"); x.type = "button"; x.className = "bs-swap-no"; x.textContent = "Cancel"; x.addEventListener("click", e => { e.stopPropagation(); swapPick.hidden = true; swapBtn.focus(); }); swapPick.append(x);
+      swapPick.hidden = false; swapPick.querySelector("button")?.focus(); };
+    swapBtn.addEventListener("click", e => { e.stopPropagation(); swapBtn.blur(); if ((veh !== "car" && veh !== "plane") || swap) return;
+      if (!swapPick.hidden) { swapPick.hidden = true; return; }
+      const L = T.peers?.riders?.() || []; if (L.length === 1) swapTo(L[0]); else if (L.length > 1) swapMenu(L); });
+    swapPick.addEventListener("keydown", e => { if (e.key === "Escape") { swapPick.hidden = true; swapBtn.focus(); } });
+    $("bsFly")?.append(swapBtn, swapPick);
     C.swapGot = (raw, from, name) => { const a = Array.isArray(raw) ? raw : [raw], now = performance.now();
-      if (a[0] === "ask") { if (veh !== "ride" || ride?.id !== from || swap) { T.peers?.swap?.(from, ["no"]); return; }
-        const q = ride.q || {}, num = (v, d) => Number.isFinite(v) ? v : d;
-        swap = { role: "rider", id: from, name, t: now, x: num(a[1], q.x), z: num(a[2], q.z), h: num(a[3], q.h || 0), obj: taken.get(from) };
-        leave(true); T.peers?.swap?.(from, ["ok"]); toast(`${name} is handing you the wheel…`, 2400, true); return; }
-      if (!swap || swap.role !== "driver" || swap.id !== from) return;
-      if (a[0] === "ok" && swap.step === "ask") { swap.step = "out"; swap.t = now; if (veh) leave(true); }
-      else if (a[0] === "no") { swap = null; toast(`Couldn't swap: ${name} isn't riding with you now.`, 2600, true); } };
+      if (a[0] === "ask") { T.peers?.swap?.(from, ["no"]); return; }  // (an older copy of the app, asking the old way)
+      if (a[0] === "to" || a[0] === "back") { if (veh !== "ride" || !ride || ride.local) return;  // (you're a passenger and the driver has swapped seats with someone)
+        if (a[0] === "to") { const id = a[2]; if (ride.id !== from || typeof id !== "string" || !id || id.length > 80 || id === from) return; const q = (T.peers?.list?.() || []).find(v => v.id === id);
+          const nm = q?.name || (typeof a[3] === "string" && a[3].trim() ? a[3].trim().slice(0, 40) : ""); ride.prev = from; ride.id = id; ride.name = nm || exSay("the other player", "the other visitor"); ride.lost = 0; ride.wait = now + 4000; T.peers?.ride?.(id, true); if (nm) toast(`${nm} is ${/plane|heli/.test(ride.k || "") ? "flying" : "driving"} now.`, 2200); return; }
+        if (ride.prev === from && ride.id !== from) { T.peers?.ride?.(ride.id, false); ride.id = from; ride.name = name; ride.prev = null; ride.lost = 0; ride.wait = now + 2000; T.peers?.ride?.(from, true); } return; }
+      if (a[0] === "take") { const n = String(a[1]), d = a[2]; if (swapSeen.has(n)) return; swapSeen.add(n); if (swapSeen.size > 50) swapSeen.delete(swapSeen.values().next().value);  // (the same word can come twice, once from each relay)
+        const fine = d && typeof d.k === "string" && RIDE_REACH[d.k.split("~")[0]] && ["x", "y", "z", "h", "v"].every(k => Number.isFinite(d[k]));
+        const mine = (veh === "ride" && ride?.id === from) || (!veh && lastRide?.id === from && now - lastRide.t < 5000);
+        if (!fine || !mine || !canDrive() || !T.walk || T.tween) { T.peers?.swap?.(from, ["no", n]); return; }
+        const [base, lc] = d.k.split("~"); let obj = taken.get(from); taken.delete(from);
+        if (obj && !obj.model) obj.takenBy = null; if (obj && !obj.model && !planes.includes(obj) && !owns.includes(obj)) obj = null;
+        if (obj?.model && base !== "car" && base !== "bus") obj = null; if (obj && !obj.model && planes.includes(obj) !== /plane|heli/.test(base)) obj = null;
+        if (!obj) obj = wheelFind(base, lc, d.x, d.z); if (!obj) { T.peers?.swap?.(from, ["no", n]); return; }
+        if (veh) leave(false);
+        const got = takeWheel(d, obj); T.peers?.swap?.(from, [got ? "took" : "no", n]);
+        toast(got ? `You're ${veh === "plane" ? "flying" : "driving"} now. ${name} is your passenger.` : `Couldn't take the wheel from ${name}.`, 2600, true);
+        return; }
+      if (!swap && a[0] === "no" && swapLate?.id === from && String(a[1]) === swapLate.n) { swapLate = null; return; }
+      if (!swap && a[0] === "took" && swapLate && swapLate.id === from && String(a[1]) === swapLate.n && now - swapLate.t < 10000) { swapCatchUp(); return; }
+      if (!swap || swap.id !== from || (a[1] != null && String(a[1]) !== swap.n)) return;
+      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = 0; toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
+      else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
-      const show = veh === "car" && !!car && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show;
-      if (!swap) return; const age = performance.now() - swap.t;
-      if (swap.role === "rider") {
-        if (veh === "car") { swap = null; return; }
-        if (taken.has(swap.id) && age < 4000) return;  // (wait for them to get out, so the car's left where it stopped)
-        const G = swap.obj && !swap.obj.model && !swap.obj.takenBy ? swap.obj : null;
-        if (!veh) { T.standAt?.(swap.x + Math.cos(swap.h) * 3, swap.z - Math.sin(swap.h) * 3, swap.h, -0.1);
-          const c = G ? { own: G, gold: G.gold, distance: 0 } : C.carNear?.(swap.x, swap.z, 8); if (c) C.enterCar(c); }
-        if (veh === "car") { swap = null; toast("You're driving!", 1800, true); } else if (age > 9000) { swap = null; toast("Couldn't get into the driver's seat. Get in yourself, it's right there.", 3200, true); }
-      } else if (swap.step === "out") {
-        if (veh === "ride") { swap = null; return; }
-        if (!veh && C.rideWith(swap.id)) { toast(`${swap.name} is driving now.`, 2200, true); swap = null; } else if (age > 12000) { swap = null; toast("They didn't take the driver's seat. You're on foot.", 3000, true); }
-      } else if (age > 6000) { swap = null; toast("No answer from them. Try again.", 2400, true); }
+      const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
+      if (swapLate && performance.now() - swapLate.t > 10000) swapLate = null;
+      if (!swap && swapLate) { const q = (T.peers?.list?.() || []).find(v => v.id === swapLate.id); if (q && RIDE_REACH[q.k] && q.k !== "possum" && Math.hypot(q.x - (C.pose?.()?.x ?? 1e9), q.z - (C.pose?.()?.z ?? 1e9)) < 60) swapCatchUp(); }
+      if (!swap) return; const S = swap, q = (T.peers?.list?.() || []).find(v => v.id === S.id);
+      if (q && RIDE_REACH[q.k]) { swap = null; if (veh === "ride" && ride) ride.wait = 0; return; }  // (they're at the wheel: the word back must have gone astray)
+      if (veh !== "ride" || ride?.id !== S.id) { swap = null; swapFree(S); return; }  // (you got out while waiting)
+      if (performance.now() - S.t > 3500) swapBack(true);  // (no answer yet: back at the wheel, but if theirs comes late the swap still goes ahead)
     } catch (e) { console.warn("Town model: swapping seats", e); swap = null; } }, 250);
     // a race (townRace): out of whatever you're in, then into a standard car (one of the model's parked ones, brought to your place on
     // the grid: not the golden car or a bus), with your upgrades as always
@@ -55122,7 +55201,7 @@ const handle = async (m, post) => {
         ride = { local: B, id: null, name: "the bus", k: "bus", at: [B.x, B.y, B.z, performance.now()], v: 0 }; B.rider = true; veh = "ride"; camYaw = B.h + Math.PI;
         document.body.classList.add("bsdrive", "bsride"); snd.door(); toast("All aboard! The bus drives itself and stops every few hundred metres. Get off at a stop.", 4500); }
       else if (c.ride) { const q = c.ride; ride = { id: q.id, name: q.name, k: q.k, at: [q.x, q.y, q.z, performance.now()], v: 0 }; veh = "ride"; camYaw = q.h + Math.PI;
-        document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); toast(`You're riding with ${q.name}. Look around with the right stick.`, 3000); }
+        document.body.classList.add("bsdrive", "bsride"); T.peers?.ride?.(q.id, true); if (!swapQuiet) toast(`You're riding with ${q.name}. Look around with the right stick.`, 3000); }
       else if (c.possum) { if (!townPerks().wasPossum) townPerkSet("wasPossum", true); veh = "possum"; pos.v = 0; pos.jumped = true; camYaw = pos.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "possum") toast("Ready.", 1200); }); } }  // (no Up and Down: Jump sits where Boost does, over the right stick)
       else if (c.remote) { veh = "drone"; dr.home = { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }; dr.v = 0; dr.vy = 0; dr.yr = 0; camYaw = dr.h + Math.PI; document.body.classList.add("bsdrive", "bsplane", "bsdrone"); gripLook = 0;
