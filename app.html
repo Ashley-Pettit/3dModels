@@ -15718,7 +15718,8 @@ const handle = async (m, post) => {
     if (inv) for (const [lat, lon] of [[-38.630626614, 145.711598562], [-38.630568060, 145.711753606]]) clearLatLon.push({ lat, lon, r: .16 });
     if (inv) clearLatLon.push({ lat: -38.635648752, lon: 145.703800418, r: 0.16 }); // 10 Albert Ruttle Drive: superseded on-title house 3783 (original 3785).
     if (inv) clearLatLon.push({ lat: -38.635763608, lon: 145.703817645, r: 0.16 }); // 10 Albert Ruttle Drive: seeded trunk 39015 under the main roof.
-    if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });  // FoodWorks: townModelExtras draws it
+    if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });
+    if (inv) clearPolygons.push({ latLon: [0, 2, 4, 6].map(i => townLL(TOWN_SES_HQ[i], TOWN_SES_HQ[i + 1])) });  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
     if (inv) clearLatLon.push({ lat: -38.629471297, lon: 145.758350101, r: .16 }); // 2 Estuary View main: supersede v52 shell 4745.
@@ -18020,6 +18021,10 @@ const handle = async (m, post) => {
   // FoodWorks, 10–12 Reilly Street, outside the block: the model's own box is left out and townModelExtras draws it from Street View.
   // Its outline (INV_TOWN.b[0]) in the town's metres, south-west corner first, clockwise on the map (convex, for clearPolygons)
   const TOWN_FOODWORKS = [53.0, -57.6, 77.2, -54.8, 100.1, -52.2, 103.7, -82.8, 56.6, -88.3];
+  // Inverloch SES's headquarters, 23 Bear Street: its shed's front north corner (from the satellite view), and the lot the model's own
+  // block is cleared from (the shed, the lean-to and the apron), in the town's metres, clockwise on the map (convex, for clearPolygons)
+  const TOWN_SES_HQ_NE = [-814.6, -494.9];
+  const TOWN_SES_HQ = [-835.2, -495.6, -800.4, -495.6, -800.4, -477.6, -835.2, -477.6];
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
   const TOWN_MEMORIAL = [17.2, 18.0, Math.PI - 0.115];  // the memorial: where it stands and which way it faces (the lawn)
@@ -28024,7 +28029,80 @@ const handle = async (m, post) => {
     invBeachcomberDrive28(T, m, THREE);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
     invLohrAvenue36(T, m, THREE);
+    try { invSesHq(T, m, THREE); } catch (e) { console.warn("Town model: the SES headquarters couldn't be added", e); }
     return jumps;
+  }
+  // Inverloch SES unit's headquarters, 23 Bear Street (Ash, 10 December 2026: "Add the ses headquarters to Inverloch in moderate
+  // res"). From Google Street View (October 2025) and the satellite view: a cream Colorbond shed, gable end to Bear Street, one wide
+  // roller door under the unit's blue sign and a floodlight, a radio mast on the ridge, and a lower lean-to down the south side; the
+  // unit's rooms are upstairs, so a row of high windows looks south over the lean-to. In front, a concrete apron painted SES PARKING
+  // with a pair of yellow bollards at the gate. The model's own generic block on the lot is left out (TOWN_SES_HQ).
+  function invSesHq(T, model, THREE) {
+    const [ex, ez] = TOWN_SES_HQ_NE;  // the shed's front north corner, in the town's metres (x east, z south)
+    const M = (x, z) => model.fromLatLon(...townLL(x, z));
+    const O = M(ex, ez), E = M(ex + 1, ez), S = M(ex, ez + 1);
+    const eu = [E[0] - O[0], E[1] - O[1]], sv = [S[0] - O[0], S[1] - O[1]];  // a metre east, and a metre south, in the model
+    const world = ([u, v]) => [O[0] + u * eu[0] + v * sv[0], O[1] + u * eu[1] + v * sv[1]];
+    const point = ([u, v], y) => { const [x, z] = world([u, v]); return [x - O[0], y, z - O[1]]; };
+    const ground = p => model.groundAt(...world(p));
+    const floor = Math.max(ground([-1, 2]), ground([-1, 10.5]), ground([-19, 6])) + 0.08;
+    const positions = [], colors = [];
+    const tint = hex => new THREE.Color(hex);
+    const [cream, trim, roof, roller, ribs, blue, white, orange, glass, conc, lean, yellow, steel, dark] =
+      [0xf4efe0, 0xe2dac6, 0xe4e2da, 0xf2f0ea, 0xd6d3ca, 0x1f4ea3, 0xf4f4f2, 0xf07a1a, 0x3a4a55, 0xb9b6ad, 0xcfc6ab, 0xf2c230, 0x8c8f90, 0x3b3f42].map(tint);
+    const quad = (a, b, c, d, t) => { positions.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) colors.push(t.r, t.g, t.b); };
+    const tri = (a, b, c, t) => { positions.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) colors.push(t.r, t.g, t.b); };
+    // a vertical panel along u (on the front, at u = const, from v0 to v1) or along v (a side, at v = const)
+    const front = (u, v0, v1, y0, y1, t) => quad(point([u, v0], floor + y0), point([u, v1], floor + y0), point([u, v1], floor + y1), point([u, v0], floor + y1), t);
+    const side = (v, u0, u1, y0, y1, t) => quad(point([u0, v], floor + y0), point([u1, v], floor + y0), point([u1, v], floor + y1), point([u0, v], floor + y1), t);
+    const lid = (u0, v0, u1, v1, y, t) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), t);
+    const blockXZ = (u0, v0, u1, v1, y0, y1, t) => { front(u1, v0, v1, y0, y1, t); front(u0, v1, v0, y0, y1, t); side(v0, u0, u1, y0, y1, t); side(v1, u1, u0, y0, y1, t); lid(u0, v0, u1, v1, floor + y1, t); };
+    const L = 20, W = 12.5, EAVE = 4.9, RIDGE = 6.3, MID = W / 2;
+    const bed = -0.5;  // walls run down into the ground on a slope
+    // the walls and the gables
+    for (const u of [0, -L]) { front(u, 0, W, bed, EAVE, cream); tri(point([u, 0], floor + EAVE), point([u, W], floor + EAVE), point([u, MID], floor + RIDGE), cream); }
+    side(0, -L, 0, bed, EAVE, cream); side(W, -L, 0, bed, EAVE, cream);
+    // the roof, a little past the walls, and its barge cappings
+    const roofAt = v => floor + EAVE + (RIDGE - EAVE) * (1 - Math.abs(v - MID) / MID);
+    for (const [a, b] of [[-0.3, MID], [MID, W + 0.3]]) quad(point([0.3, a], roofAt(a) - 0.06), point([0.3, b], roofAt(b)), point([-L - 0.3, b], roofAt(b)), point([-L - 0.3, a], roofAt(a) - 0.06), roof);
+    for (const [a, b] of [[-0.3, MID], [MID, W + 0.3]]) quad(point([0.32, a], roofAt(a) - 0.25), point([0.32, b], roofAt(b) - 0.2), point([0.32, b], roofAt(b) + 0.02), point([0.32, a], roofAt(a) - 0.04), trim);
+    // the roller door, its ribs and its frame
+    const D0 = MID - 3.8, D1 = MID + 3.8, DH = 4.55;
+    front(0.04, D0 - 0.18, D1 + 0.18, 0, DH + 0.2, trim); front(0.07, D0, D1, 0.02, DH, roller);
+    for (let y = 0.3; y < DH; y += 0.3) front(0.075, D0, D1, y, y + 0.025, ribs);
+    // the unit's sign (blue, white lettering bands, the orange SES mark) and the floodlight over the door
+    front(0.06, MID - 1.6, MID + 1.6, DH + 0.35, DH + 1.15, blue);
+    for (const [y, a, b] of [[DH + 0.78, -0.6, 1.3], [DH + 0.55, -0.6, 0.9]]) front(0.075, MID + a, MID + b, y, y + 0.12, white);
+    front(0.075, MID - 1.4, MID - 0.8, DH + 0.45, DH + 1.05, orange);
+    blockXZ(0.05, MID - 0.2, 0.45, MID + 0.2, DH + 0.22, DH + 0.36, dark);
+    // a side door and a window on the north wall near the front
+    side(-0.04, -3.6, -2.6, 0, 2.1, blue); side(-0.06, -8.2, -6.6, 1.2, 2.1, glass);
+    // the lean-to down the south side: lower, with its own roller door at the front
+    const LW = 3.6, LH0 = 3.0, LH1 = 2.6;
+    front(-1.2, W, W + LW, bed, LH1, lean); side(W + LW, -L, -1.2, bed, LH1, lean); front(-L, W + LW, W, bed, LH1, lean);
+    quad(point([-1.0, W], floor + LH0), point([-1.0, W + LW + 0.25], floor + LH1 - 0.05), point([-L - 0.2, W + LW + 0.25], floor + LH1 - 0.05), point([-L - 0.2, W], floor + LH0), roof);
+    front(-1.16, W + 0.4, W + LW - 0.4, 0.02, 2.3, roller); for (let y = 0.3; y < 2.3; y += 0.3) front(-1.155, W + 0.4, W + LW - 0.4, y, y + 0.025, ribs);
+    // upstairs, the unit's rooms: a row of windows high on the south wall, above the lean-to's roof
+    for (let u = -3.2; u > -L + 2; u -= 3.4) side(W + 0.04, u, u - 1.8, 3.35, 4.35, glass);
+    // the radio mast near the front of the ridge, and a short whip aerial
+    blockXZ(-2.6, MID - 0.05, -2.5, MID + 0.05, RIDGE - 0.2, RIDGE + 3.2, steel);
+    blockXZ(-2.6, MID - 0.45, -2.5, MID + 0.45, RIDGE + 2.3, RIDGE + 2.36, steel);
+    blockXZ(-6.02, MID - 0.03, -5.98, MID + 0.03, RIDGE - 0.1, RIDGE + 1.8, dark);
+    // the concrete apron out to the footpath, SES PARKING in yellow, and the bollards at the gate
+    const AP = 14;
+    { const g = u => Math.max(ground([u, 1]), ground([u, W])) + 0.03; quad(point([0, -1], g(0)), point([AP, -1], g(AP)), point([AP, W + LW + 0.5], g(AP)), point([0, W + LW + 0.5], g(0)), conc);
+      // SES PARKING in yellow, 7 m out from the door, read from the street (a 3 by 5 block font: each letter's rows, top first)
+      const y = g(7) + 0.01, at = (u0, v0, u1, v1) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), yellow);
+      const FONT = { S: "111100111001111", E: "111100111100111", P: "111101111100100", A: "111101111101101", R: "111101111110101", K: "101110100110101", I: "111010010010111", N: "101111111111101", G: "111100101101111" };
+      // (facing the door from the street, north is to the right and the door is the top of the letters)
+      const px = 0.17, word = "SES PARKING"; let v = MID + word.length * 4 * px / 2;
+      for (const ch of word) { const f = FONT[ch]; if (f) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (f[r * 3 + c] === "1") { const u = 6.0 + r * px * 1.4, w = v - c * px; at(u, w - px, u + px * 1.4, w); } v -= 4 * px; }
+      for (const v of [MID - 4.3, MID + 4.3]) blockXZ(AP - 0.6 - 0.09, v - 0.09, AP - 0.6 + 0.09, v + 0.09, g(AP) - floor, g(AP) - floor + 0.95, yellow); }
+    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
+      matrix: new THREE.Matrix4().makeTranslation(O[0], 0, O[1]).elements, roughness: .85, doubleSide: true }]);
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    grid.polygon([[0, 0], [0, W], [-1.2, W], [-1.2, W + LW], [-L, W + LW], [-L, 0]].map(world));
+    for (const v of [MID - 4.3, MID + 4.3]) grid.post(...world([AP - 0.6, v]), 0.12);
   }
   // 8 The Mews. A low curved house roof leads to the flat double garage.
   function invTheMews8(T, model, THREE) {
