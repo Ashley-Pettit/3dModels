@@ -1251,6 +1251,14 @@ body.bstown #bsFlyPeek, body.bstown #bsFlyLock { display: none !important; }
 .bs-town-mode button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--bs-ink); font: 700 0.82rem var(--ui); cursor: pointer; }
 .bs-town-mode button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-town-mode button:focus-visible { outline: 2px solid var(--bs-ink); outline-offset: 2px; }
+.bs-town-mode button[hidden] { display: none; }
+/* LiDAR (Logan): dimmed until the square where you look has been fetched; a spinner while it's fetching or being drawn */
+.bs-town-mode button[data-town-mode="lidar"] { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.bs-town-mode button[data-town-mode="lidar"].wait:not([aria-pressed="true"]) { opacity: 0.55; }
+.bs-town-mode button[data-town-mode="lidar"].busy::after { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bsLidSpin 0.8s linear infinite; }
+@keyframes bsLidSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bs-town-mode button[data-town-mode="lidar"].busy::after { animation: none; border-right-color: currentColor; opacity: 0.6; } }
+@media (max-width: 430px) { .bs-town-mode.three button { padding: 0 10px; } .bs-town-mode.three .bs-long { display: none; } }
 body.bstown:not(.bswalk) #bsTown { pointer-events: auto; touch-action: none; cursor: grab; --inv-credit-bottom: calc(286px + env(safe-area-inset-bottom)); }
 .bs-town-tide span { flex: none; font: 700 0.8rem var(--ui); color: var(--bs-ink); }
 .bs-town-tide output { min-width: 68px; }
@@ -1907,6 +1915,7 @@ body:has(.bs-review.bs-offer:not([hidden])) .bs-upchip { display: none; }
 .bs-mail select { font: 16px var(--ui); padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25); background: #2a2d3b; color: #fff; }
 .bs-mail .bs-proto { margin: 0; padding: 7px 9px; border-radius: 9px; border-left: 3px solid #ffd166; background: rgba(255, 209, 102, 0.14); color: #ffe7b0; font-size: 0.78rem; line-height: 1.35; }
 .bs-mail .bs-proto a { color: #ffd166; }
+.bs-mail .bs-req.bs-req-ok { border-left: 3px solid #7ad37a; } .bs-mail .bs-req.bs-req-ok b { color: #b8f0b0; }
 .bs-review.bs-council.tall { max-height: calc(100% - 124px - env(safe-area-inset-top) - 200px - env(safe-area-inset-bottom)); background: #181a24; }  /* writing or reading your requests: down to just above the sticks (they draw over the card), as the mechanic's list does */
 @media (hover: hover) and (pointer: fine) { .bs-review.bs-council.tall { max-height: calc(100% - 124px - 16px); } }  /* (no sticks on a computer) */
 @media (max-height: 520px) { .bs-review.bs-council.tall { max-height: calc(100% - 136px); } }
@@ -2033,6 +2042,9 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-grp[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .bs-me-grp > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .bs-me-grpin { display: grid; gap: 14px; padding: 12px 2px 4px; }
+.bs-me-flat { padding: 10px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.bs-me-flath { display: flex; align-items: center; gap: 10px; margin: 0; font: 750 0.88rem/1.2 var(--ui); }
+.bs-me-flat > .bs-me-grpin { padding: 10px 0 2px; }
 .bs-me-grp > summary { gap: 10px; } .bs-me-gi { display: grid; place-items: center; width: 22px; height: 22px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
 .bs-me-graphics label { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
 .bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
@@ -2345,6 +2357,12 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-flood-warn button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #8a8799; background: #fff; color: #1b1830; font: 700 0.86rem var(--ui); cursor: pointer; }
 .bs-flood-warn button[data-warn="yes"] { border-color: #1b1830; background: #1b1830; color: #fff; }
 .bs-flood-warn button:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
+/* a development application's card (services.mjs: click its pink post on the map) */
+.bs-da-ev .bs-da-facts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 3px; }
+.bs-da-ev .bs-da-facts b { font-weight: 750; }
+.bs-da-ev .bs-da-note { color: #57546a; font-size: 0.8rem; }
+.bs-flood-warn a.bs-da-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #1b1830; color: #fff; font: 700 0.86rem var(--ui); text-decoration: none; }
+.bs-flood-warn a.bs-da-go:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
 .bs-flood-banner { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; /* under the Jump and Flood lists (2) and the fly-to card (3), which open over it */ box-sizing: border-box; width: min(430px, calc(100% - 32px)); margin: 0; padding: 7px 12px; border-radius: 10px;
   pointer-events: none; background: #f5b301; color: #1b1400; font: 700 0.78rem/1.35 var(--ui); text-align: center; }
 /* A question over the model ("It didn't flood here. Fly to where it did?"): under the top rows, well clear of the sticks */
@@ -2875,7 +2893,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-fly-time bs-town-tide" id="bsTownTide" hidden><span>Tide</span><input type="range" id="bsTownTideIn" step="0.05" aria-label="Tide level"><output id="bsTownTideOut" for="bsTownTideIn"></output></div>
     <div class="bs-height" id="bsHeight" hidden aria-hidden="true"></div>
     <span class="bs-hires" id="bsHiRes" role="status" aria-label="Loading the sharper view" title="Loading the sharper view" hidden><i></i></span>
-    <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free view</button></div>
+    <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free<span class="bs-long"> view</span></button><button type="button" data-town-mode="lidar" aria-pressed="false" title="LiDAR: Queensland's 1 m survey of the ground, in place of the model, where you look" hidden>LiDAR</button></div>
     <div class="bs-town-list" id="bsTownList" role="menu" aria-label="Places to jump to" hidden></div>
     <div class="bs-town-list bs-town-floods" id="bsTownFloods" role="menu" aria-label="Floods to show on the map" hidden></div>
     <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Layers to show on the map" hidden></div>
@@ -10922,8 +10940,8 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=11", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=59", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=11", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=60", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=12", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -16467,7 +16485,7 @@ const handle = async (m, post) => {
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
           T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
-          modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String((bn.dataset.townMode === "walk") === walk)));
+          { const lid = !walk && !!T.svc?.lidarState?.()?.on; modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String(bn.dataset.townMode === "lidar" ? lid : bn.dataset.townMode === "walk" ? walk : !walk && !lid))); }
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
@@ -16503,7 +16521,10 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
-        modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; toMode(bn.dataset.townMode === "walk"); bn.blur(); };  // (Explore or Free view: the side you tap)
+        modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; const md = bn.dataset.townMode;
+          // (Logan's third: LiDAR, in Free view. Ash, 10 December 2026: "On Logan only I want you to consider explore, free view or lidar a 3 way toggle")
+          if (md === "lidar") { if (T.walk) toMode(false); T.svc?.lidar?.(true); T.svc?.lidarUi?.(); bn.blur(); return; }
+          if (T.svc?.lidarState?.()?.on) T.svc.lidar(false); toMode(md === "walk"); T.svc?.lidarUi?.(); bn.blur(); };  // (Explore or Free view: the side you tap)
         if (inv && m.addParts) invLindseyClose8(T, m, BS.B.THREE);
         // Google Maps style (Ash, 19 November 2026: Standard or Google Maps, "Both" the controls and the look): the map from above (Explore
         // mode, with its drag, pinch and twist), in map colours; your player waits where you were, under the You are here pin
@@ -44838,7 +44859,6 @@ const handle = async (m, post) => {
           Firefox: ["Firefox can't make apps from web pages. Open the 3D model's page in Chrome or Edge and install it from there, or add it to your phone's home screen."] }[deskB]
           || [open, "In Chrome or Edge, click the install icon at the right of the address bar.", "Or on your phone, open the same page and add it to your home screen."];
         if (deskB) app.append(forWhat(`For ${deskB} on a computer`)); app.append(steps(S)); openPage(); app.append(deskB === "Firefox" ? copyBtn() : after); }
-      const hi = el("div", "bs-me-h"), ho = el("span", "", F.hText || ""); ho.id = "bsMeH"; hi.append(el("span", "", "Height above the ground"), ho);
       // the controls tutorial, again
       const cam = el("button", "bs-me-go", "\ud83d\udcf7 Camera mode (hides the buttons)"); cam.type = "button"; cam.onclick = () => { meClose(); exCam(true); };  // (a phone has no ? key)
       const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
@@ -44925,7 +44945,12 @@ const handle = async (m, post) => {
       // (Other towns on their own; time of day, graphics and the Glade's market day together; the read-out with the other players; height
       // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
       // out of place")
-      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("towns", "Other towns", [towns]), grp("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
+      // Controls first and open, not folded away (Ash, 10 December 2026: "Move controls out of a dropdown and put high in settings so easy to
+      // find. Height above the ground is an unnecessary dup of your height": that read-out is gone from You)
+      const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
+        const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
+        body.append(...kids); d.append(h, body); return d; };
+      meBox.append(head, ...[flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
@@ -45635,12 +45660,16 @@ const handle = async (m, post) => {
       const where = el("input", { placeholder: "Street and suburb", maxLength: 80, autocomplete: "off" }), text = el("textarea", { placeholder: "What's the problem, and what would you like council to do?", maxLength: 500, rows: 3 });
       b.append(el("label", {}, "What's it about", what), el("label", {}, "Where", where), el("label", {}, "Your concern", text), proto(false));
       show("Righto, tell me what's going on and I'll lodge it with council.", [["Lodge request", () => { const s = text.value.trim();
-        if (s.length < 10) { toast("Tell the Mayor a bit more first (a sentence or so).", 2600); text.focus(); return "keep"; }
+        // (any few words will do, and a request with none says so in the card itself: a toast was easy to miss)
+        if (s.length < 3) { let w = b.querySelector(".bs-proto.need"); if (!w) { w = el("p", { className: "bs-proto need", textContent: "Write a few words about the problem first." }); text.after(w); } text.focus(); return "keep"; }
         const r = { ref: `DEMO-${String(Math.floor(100000 + Math.random() * 900000))}`, topic: what.value, where: where.value.trim().slice(0, 80), text: s.slice(0, 500), t: Date.now() };
         save([r, ...load()]); writing = false; done(r); return "keep"; }, "ok"], ["Cancel", () => {}]], b, true);
       setTimeout(() => { if (matchMedia("(hover: hover) and (pointer: fine)").matches) what.focus(); }, 0); };
+    // a pretend confirmation that says plainly it's pretend (Ash, 10 December 2026: "If I press lodge request show a pretend confirmation
+    // with a note not actually sent to council")
     const done = r => { const t = topic(r.topic), b = el("div", { className: "bs-mail" });
-      b.append(el("p", { className: "bs-req" }, el("b", { textContent: `Reference ${r.ref}` }), el("span", { textContent: `${t[1]}${r.where ? ` · ${r.where}` : ""}` }), el("span", { textContent: "Status: Lodged (simulated)" })), proto(true));
+      b.append(el("p", { className: "bs-req bs-req-ok" }, el("b", { textContent: `\u2705 Request lodged: ${r.ref}` }), el("span", { textContent: `${t[1]}${r.where ? ` · ${r.where}` : ""}` }), el("span", { textContent: "Status: Lodged (pretend)" })),
+        el("p", { className: "bs-proto", textContent: "This is a pretend confirmation. Nothing was sent to Logan City Council, and no one will act on it." }), proto(true));
       show(`Thanks for raising that. I've logged it as <b>${r.ref}</b>. In the real service it would go to council's ${t[2]} team and you'd get updates as it's worked on. You can check on it here any time under My requests.`,
         [["My requests", () => { list(); return "keep"; }, "ok"], ["Done", () => { toast(`📋 ${r.ref} logged (simulated: not sent to council).`, 3200); }]], b); };
     const hello = () => { const n = load().length;
@@ -47093,12 +47122,32 @@ const handle = async (m, post) => {
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
+    // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view, dimmed until the LiDAR where you look is fetched,
+    // with a spinner while it's fetching or being drawn. In Free view, once the view has been still a moment, the square where you look is
+    // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
+    // nothing big is fetched mid-game there (the touch sticks, CLAUDE.md). Twice a second, a few reads: no listeners, nothing drawn
+    let lidWant = false, lidT = null, lidCam = null, lidStill = 0;
+    const lidBtn = cfg.eo ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
+    const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
+      const on = !T.walk && !!st.on, wait = !st.ready && !st.shown, busy = !!st.fetching || (on && !st.shown);
+      if (lidBtn.classList.contains("wait") !== wait) lidBtn.classList.toggle("wait", wait); if (lidBtn.classList.contains("busy") !== busy) lidBtn.classList.toggle("busy", busy);
+      const label = on ? (st.shown ? "LiDAR (on)" : "LiDAR: loading") : st.ready ? "LiDAR: ready here" : busy ? "LiDAR: fetching" : "LiDAR"; if (lidBtn.getAttribute("aria-label") !== label) lidBtn.setAttribute("aria-label", label);
+      for (const bn of lidBtn.parentNode.querySelectorAll("button")) { const want = String(bn === lidBtn ? on : bn.dataset.townMode === "walk" ? !!T.walk : !T.walk && !on); if (bn.getAttribute("aria-pressed") !== want) bn.setAttribute("aria-pressed", want); } };
+    if (lidBtn) { lidBtn.hidden = false; lidBtn.parentNode.classList.add("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore, Free view or LiDAR");
+      lidT = setInterval(() => { if (dead || document.hidden) return; lidUi(); if (T.walk || !m.getCamera) return;
+        const c = m.getCamera(); if (!c) return; const moved = !lidCam || Math.hypot(c.x - lidCam.x, c.z - lidCam.z) > 25 || Math.abs(c.y - lidCam.y) > 25; lidCam = { x: c.x, y: c.y, z: c.z };
+        lidStill = moved ? 0 : lidStill + 1; if (lidStill >= 3 && lidStill % 6 === 3) { const st = lib?.lidarState?.(); if (!st || (!st.ready && !st.fetching && !st.on)) T.svc?.lidarPrefetch?.(); } }, 500); }
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
+      lidarPrefetch: async () => { if (!lib) { try { await start(); } catch { return; } if (dead || !lib) return; } lib.lidarPrefetch?.(); lidUi(); },
       // (the Flood list's planning scheme layers: Moorooka's flood planning areas and overland flow)
       layer: async (id, want) => { if (!lib) { await start(); if (dead || !lib) throw new Error("services"); } return lib.toggle?.(id, want); },
+      lidar: async want => { if (!lib) { if (!want) return; lidWant = true; lidUi(); try { await start(); } catch { lidWant = false; lidUi(); toast("The LiDAR couldn't load. Check your connection and try again."); return; } if (dead || !lib) return; }
+        lidWant = false; lib.lidarMode?.(want); lidUi(); },
+      lidarState: () => lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : null), lidarUi: () => lidUi(),
       layerOn: id => !!lib?.isOn?.(id),
       esc: () => { if (lib?.esc?.()) return true; if (list.hidden) return false; open(false); (via === eoBtn && eoBtn ? eoBtn : btn).focus({ preventScroll: true }); return true; },  // (an evidence card closes first)
-      dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
+      dispose: () => { dead = true; clearInterval(lidT); if (lidBtn) { lidBtn.hidden = true; lidBtn.classList.remove("wait", "busy"); lidBtn.parentNode.classList.remove("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore or Free view"); }
+        BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (eoBtn) { eoBtn.onclick = null; eoBtn.hidden = true; eoBtn.setAttribute("aria-pressed", "false"); eoBtn.setAttribute("aria-expanded", "false"); }
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
