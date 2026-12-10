@@ -47,7 +47,11 @@ export async function create(ctx, host) {
   let on = null, dead = false, busy = 0, pick = false, ev = null, faint = false;
   const at = Object.fromEntries(LAYERS.map(k => [k, L[k].dates.length - 1]));  // each layer's date (the latest to start)
   const show = { sat: 1, heat: 0.85, wet: 0.85, change: 0.95 };
-  const strength = k => show[k] * (faint ? 0.5 : 1);
+  const strength = k => show[k];  // (no See through for these now: the model goes while one is on. Ash, 10 December 2026)
+  // the satellite, heat, moisture and ground change pictures show on the bare ground in Free view: the model (buildings, trees, cars) goes
+  // while one is on (Ash, 10 December 2026: "If I select satellite auto go to free view and hide the model, show sat images. Remove see
+  // through for this"). Not while the LiDAR is on, which shows in place of the model itself; in Explore the model stays, the picture under it
+  let bareNow = null; const bare = () => { const want = !!on && freeView() && !LID.on; if (want === bareNow) return; bareNow = want; m.setBare?.(want); };
   const day = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
   const label = (k, i = at[k]) => { const d = L[k].dates[i]; return k === "change" ? d.d : day(d.d); };
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
@@ -75,7 +79,7 @@ export async function create(ctx, host) {
     c2.putImageData(img, 0, 0); return cv; };
   let shownKey = "", layNote = "";
   const lay = async () => {
-    if (!on) { if (shownKey) { m.setOverlay?.(null); shownKey = ""; } layNote = ""; dock(); return; }
+    bare(); if (!on) { if (shownKey) { m.setOverlay?.(null); shownKey = ""; } layNote = ""; dock(); return; }
     const k = on, d = L[k].dates[at[k]], key = k + d.file; if (key === shownKey) { m.overlayOpacity?.(strength(k)); layNote = ""; dock(); return; }
     const mine = ++busy; layNote = "Loading…"; dock();
     try {
@@ -93,17 +97,17 @@ export async function create(ctx, host) {
     const bar = k === "heat" ? `linear-gradient(90deg,${RAMP.heat.map(s => `rgb(${s[1]})`).join(",")})` : k === "wet" ? `linear-gradient(90deg,${RAMP.wet.map(s => `rgb(${s[1]})`).join(",")})`
       : k === "change" ? "linear-gradient(90deg,#d7301f,#f4a582 40%,rgba(255,255,255,.15) 50%,#92c5de 60%,#2b8cbe)" : "";
     const ends = k === "heat" ? [`${d.p5.toFixed(0)}°C`, `${d.p95.toFixed(0)}°C`] : k === "wet" ? ["dry", "wet"] : k === "change" ? ["lower", "higher"] : null;
-    const thin = `<button type="button" class="bs-eo-btn" data-dock="faint" aria-pressed="${faint}" title="Show the layer at half strength">See through</button>`;
     return `<section data-sec="layer"><div class="bs-eo-row"><i style="background:${COLOUR[k]}"></i><b>${esc(L[k].name)}</b><span data-eo-day>${esc(label(k))}${layNote ? " · " + esc(layNote) : ""}</span>${x("off", "Turn " + L[k].name.toLowerCase() + " off")}</div>`
-      + (n > 1 ? `<div class="bs-eo-row"><input type="range" data-dock-date min="0" max="${n - 1}" step="1" value="${at[k]}" aria-label="${esc(L[k].name)} date" aria-valuetext="${esc(label(k))}">${thin}</div>`
-        + `<small class="bs-eo-ends"><span>${esc(label(k, 0))}</span><span>${esc(label(k, n - 1))}</span></small>` : `<div class="bs-eo-row">${thin}</div>`)
+      + (n > 1 ? `<div class="bs-eo-row"><input type="range" data-dock-date min="0" max="${n - 1}" step="1" value="${at[k]}" aria-label="${esc(L[k].name)} date" aria-valuetext="${esc(label(k))}"></div>`
+        + `<small class="bs-eo-ends"><span>${esc(label(k, 0))}</span><span>${esc(label(k, n - 1))}</span></small>` : "")
       + (ends ? `<i class="bs-eo-bar" style="background:${bar}"></i><small class="bs-eo-ends"><span>${ends[0]}</span>${k === "heat" ? `<span>${esc(d.sensor)}, Logan's median ${d.p50.toFixed(0)}°C</span>` : ""}<span>${ends[1]}</span></small>` : "")
       + `</section>`; };
   const pickHtml = () => `<section data-sec="pick"><div class="bs-eo-row"><i class="q">⌖</i><b>Inspect</b><span>Tap the ground for its evidence</span>`
     + `<button type="button" class="bs-eo-btn" data-dock="here" title="Evidence for where you stand, or the + in the middle of the screen">Here</button>${x("pick", "Stop inspecting")}</div></section>`;
   const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi];
     return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>${x("lidar", "Turn LiDAR off")}</div>`
-      + `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar"}">LiDAR</button></div>`
+      + `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar" && !LID.through}">LiDAR</button>`
+      + `<button type="button" data-dock="through" aria-pressed="${LID.view === "lidar" && LID.through}" title="The LiDAR points over the model">See through</button></div>`
       + (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
         + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
       + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="photo" aria-pressed="${LID.col === "photo"}">Photo</button><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}">Height</button>`
@@ -115,11 +119,10 @@ export async function create(ctx, host) {
     panel.hidden = !html; if (panel.dataset.html !== html) { panel.dataset.html = html; panel.innerHTML = html; } host.changed?.(); };
   panel.onclick = e => { const b = e.target.closest("[data-dock]"); if (!b) return; const id = b.dataset.dock;
     if (id === "off") { on = null; lay(); }
-    else if (id === "faint") { faint = !faint; if (on) m.overlayOpacity?.(strength(on)); dock(); }
     else if (id === "pick") { pick = false; pickWatch(false); dock(); }
     else if (id === "here") { const [hx, hz] = host.here(); open(hx, hz, "where you are"); }
     else if (id === "lidar") lidarOff();
-    else if (id === "model" || id === "points") { LID.view = id === "model" ? "model" : "lidar"; lidarShow(); dock(); }
+    else if (id === "model" || id === "points" || id === "through") { LID.view = id === "model" ? "model" : "lidar"; LID.through = id === "through"; lidarShow(); dock(); }
     else if (id === "photo" || id === "height" || id === "change") { LID.col = id; lidarPaint(); }
     else if (id === "reload") { const [hx, hz] = host.here(); lidarLoad(hx, hz); }
     host.changed?.(); };
@@ -142,7 +145,7 @@ export async function create(ctx, host) {
     + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR in the evidence and in 3D come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
   // returns whether the list should be drawn again
   const click = id => {
-    if (LAYERS.includes(id)) { on = on === id ? null : id; lay(); return true; }
+    if (LAYERS.includes(id)) { on = on === id ? null : id; if (on && !freeView()) T?.toMode?.(false); lay(); return true; }
     if (id === "pick") { pick = !pick; pickWatch(pick); dock(); if (pick) toast("Tap the ground for its evidence."); return true; }
     if (id === "lidar") { if (LID.on) lidarOff(); else if (!freeView()) { toast("LiDAR shows in Free view. Switch to Free view first."); return false; } else { const [hx, hz] = host.here(); lidarOn(hx, hz); } return true; }
     return false; };
@@ -283,7 +286,7 @@ export async function create(ctx, host) {
     return { lat, lon, bb: [lon - dLon, lat - dLat, lon + dLon, lat + dLat] }; };
   const note = t => { LID.note = t; const el = panel.querySelector("[data-lid-note]"); if (el) el.textContent = t; else dock(); };
   const lidarOn = (x, z) => { LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z); };
-  const lidarOff = () => { LID.run++; LID.on = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; m.setPoints?.(null); dock(); };
+  const lidarOff = () => { LID.run++; LID.on = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; m.setPoints?.(null); bareNow = null; bare(); dock(); };
   // from the evidence: into Free view if need be, LiDAR round the spot, and the view brought to look at it
   const lidarAt3d = (x, z) => {
     if (T?.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
@@ -355,11 +358,11 @@ export async function create(ctx, host) {
     LID.pts = { pos, col, origin: [ox, oy, oz], size: spacing * 1.15 };
     const share = Math.round(n / (N * N) * 100);
     note(`${y.year}, ${SIDE >= 1000 ? (SIDE / 1000) + " km" : SIDE + " m"} square${share < 95 ? `, ${share}% covered` : ""}`); lidarShow(); dock(); };
-  const lidarShow = () => { if (!LID.on || !LID.pts) { m.setPoints?.(null); return; } m.setPoints?.(LID.view === "lidar" ? { ...LID.pts, only: true } : null); };
+  const lidarShow = () => { bareNow = null; if (!LID.on || !LID.pts) { m.setPoints?.(null); bare(); return; } m.setPoints?.(LID.view === "lidar" ? { ...LID.pts, only: !LID.through } : null); bare(); };
   // LiDAR is for Free view, so going into Explore turns it off (Explore marks the page bswalk; its frame loop rests when nothing moves)
   let walkWas = document.body.classList.contains("bswalk"), frameT = 0;
   const modes = new MutationObserver(() => { const walk = document.body.classList.contains("bswalk"); if (walk === walkWas) return; walkWas = walk;
-    if (walk && LID.on) { lidarOff(); toast("LiDAR shows in Free view, so it's off now."); } else if (list && !list.hidden && list.querySelector("[data-eo]")) host.redraw?.(); });
+    bare(); if (walk && LID.on) { lidarOff(); toast("LiDAR shows in Free view, so it's off now."); } else if (list && !list.hidden && list.querySelector("[data-eo]")) host.redraw?.(); });
   modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   // each frame (from Services): once you've looked well away from the LiDAR's square, it offers to load there
   const frame = () => { if (!LID.on || !LID.centre) return; const now = performance.now(); if (now - frameT < 500) return; frameT = now;
@@ -370,10 +373,10 @@ export async function create(ctx, host) {
     menu, click, active: () => !!on || pick || LID.on, frame,
     isOn: id => LAYERS.includes(id) ? on === id : id === "pick" ? pick : id === "lidar" ? LID.on : false,
     esc: () => { if (ev) { close(); return true; } return false; },
-    swapped: () => { if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); },
+    swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); bare(); },
     state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away } : null }),
     open, close,
-    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
+    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
 
