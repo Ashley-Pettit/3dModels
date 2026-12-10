@@ -1407,6 +1407,12 @@ body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc
 }
 body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }  /* (not in Free view: Ash's screenshot, 6 December 2026) */
 .bs-fly-x.bs-ladderb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.bs-fly-x.bs-ladderb.bs-kitb { background: #ff7a12; }
+.bs-kit { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(272px + env(safe-area-inset-bottom)); z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(320px, calc(100% - 32px)); padding: 10px; border-radius: 16px; background: rgba(20, 22, 30, 0.88); pointer-events: auto; }
+.bs-kit[hidden] { display: none; }
+.bs-kit button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #ff7a12; color: #fff; font: 700 0.85rem var(--ui); }
+.bs-kit button.bs-kit-x { background: rgba(255, 255, 255, 0.14); } .bs-kit button:disabled { opacity: 0.45; }
+@media (hover: hover) and (pointer: fine) { .bs-kit { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 .bs-fly-x.bs-ladderb::before { content: ""; width: 12px; height: 16px; flex: none; background: linear-gradient(currentColor, currentColor) 0 0 / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 100% 0 / 2px 100% no-repeat, repeating-linear-gradient(to bottom, transparent 0 3px, currentColor 3px 5px) 0 0 / 100% 100%; opacity: 0.95; }
 .bs-fly-x.bs-flip.bs-seslt { background: #5a2226; color: #fff; }
 .bs-fly-x.bs-flip.bs-sessn { bottom: calc(378px + env(safe-area-inset-bottom)); background: #1c2f5c; color: #fff; }
@@ -10614,7 +10620,7 @@ const handle = async (m, post) => {
     const em = open("bsEmotes"); if (em) { em.hidden = true; return true; }
     const ch = open("bsChatBar"); if (ch) { ch.hidden = true; $("bsChatIn")?.blur(); return true; }
     const tb = open("bsFlyTimeBox"); if (tb) { tb.hidden = true; $("bsTimeBtn")?.setAttribute("aria-expanded", "false"); return true; }
-    const rv = document.querySelector(".bs-review:not([hidden]) .x"); if (rv) { rv.click(); return true; }
+    const rv = document.querySelector(".bs-review:not([hidden]) .x, .bs-review.full:not([hidden]) .stop"); if (rv) { rv.click(); return true; }
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
@@ -10949,7 +10955,12 @@ const handle = async (m, post) => {
     { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+      // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
+      // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=15",
+      // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
+      eo: true, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=89", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
@@ -10967,7 +10978,7 @@ const handle = async (m, post) => {
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=60", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=14", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=15", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -16407,6 +16418,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
+        if (m.addParts && !m.setGroundEdits) try { T.kit = townSiteKit(T, m, cfg); } catch (e) { T.kit = null; console.warn("Town model: the construction worker's kit couldn't be made", e); }  // (Inverloch: no ground edits in its model)
         if (m.addParts) try { T.ladder = townLadder(T, m); } catch (e) { T.ladder = null; console.warn("Town model: the SES ladder couldn't be made", e); }  // (Ash, 3 December 2026: "deploy a ladder")
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
         if (inv && m.addParts) invPierRoad66To70(T, m, BS.B.THREE);
@@ -24996,6 +25008,69 @@ const handle = async (m, post) => {
       return { x: PIN[0], z: PIN[1], d: Math.hypot(PIN[0] - cam.x, PIN[1] - cam.z) }; };
     P.at = { x: X, z: Z, y: H };  // (for checking in the console)
     P.dispose = () => { P.dead = true; btn.remove(); try { parts?.remove(); } catch {} try { sign?.remove(); } catch {} };
+    return P;
+  }
+  // ---- the construction worker's kit, in a town whose model has no ground editing (Inverloch) (Ash, 10 December 2026: "The construction
+  // worker in Inverloch seems to have no options"): playing as a construction worker, on foot, Kit (bottom middle) opens a list of things to
+  // put down in front of you: road cones, a barrier, a Road work sign, a tree, a site fence, a portaloo. Undo takes the last one away, Clear
+  // all the lot. They're kept on this device, for this town. Each is a part of its own, standing on the ground where you put it, and you
+  // walk round it. No touch or pointer listeners: the list is plain buttons
+  function townSiteKit(T, m, cfg) {
+    const THREE = BS.B.THREE, P = { dead: false }, KEY = "an3d-kit-" + (cfg.place || "town");
+    const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
+    const shape = () => { const Pp = [], Nn = [], Cc = [];
+      const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+        for (const q of [a, b, d]) { Pp.push(...q); Nn.push(nx / l, ny / l, nz / l); Cc.push(...col); } };
+      const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
+      const box = (x0, x1, y0, y1, z0, z1, col) => { const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+        quad(v[0], v[3], v[2], v[1], col); quad(v[4], v[5], v[6], v[7], col); quad(v[0], v[1], v[5], v[4], col); quad(v[3], v[7], v[6], v[2], col); quad(v[0], v[4], v[7], v[3], col); quad(v[1], v[2], v[6], v[5], col); };
+      // a cone or cylinder: radius r0 at y0 to r1 at y1, n sides
+      const cyl = (r0, r1, y0, y1, n, col, x = 0, z = 0) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2;
+        quad([x + Math.cos(a) * r0, y0, z + Math.sin(a) * r0], [x + Math.cos(a) * r1, y1, z + Math.sin(a) * r1], [x + Math.cos(b) * r1, y1, z + Math.sin(b) * r1], [x + Math.cos(b) * r0, y0, z + Math.sin(b) * r0], col);
+        if (r1 > 0) tri([x, y1, z], [x + Math.cos(b) * r1, y1, z + Math.sin(b) * r1], [x + Math.cos(a) * r1, y1, z + Math.sin(a) * r1], col); } };
+      return { Pp, Nn, Cc, tri, quad, box, cyl, done: () => ({ positions: new Float32Array(Pp), normals: new Float32Array(Nn), colors: new Float32Array(Cc), color: [1, 1, 1], roughness: 0.6, doubleSide: true }) }; };
+    const OR = lin("#f2641a"), WH = lin("#f4f4f0"), BLK = lin("#1e1f22"), YEL = lin("#ffc61a"), RED = lin("#d7262b"), GRN = lin("#3f6b35"), BARK = lin("#6b5440"), GRY = lin("#9aa0a6"), BLUE = lin("#2a64b8");
+    // each thing: its label, its shape (made once), and how big a footprint you walk round
+    const KINDS = {
+      cone: { label: "Road cone", r: 0.25, make: () => { const g = shape(); g.box(-0.22, 0.22, 0, 0.04, -0.22, 0.22, BLK); g.cyl(0.17, 0.03, 0.04, 0.72, 10, OR); g.cyl(0.125, 0.085, 0.3, 0.42, 10, WH); g.cyl(0.075, 0.045, 0.5, 0.58, 10, WH); return g.done(); } },
+      barrier: { label: "Barrier", r: 0.9, make: () => { const g = shape(); for (const x of [-0.85, 0.85]) { g.box(x - 0.03, x + 0.03, 0, 1.0, -0.25, -0.2, WH); g.box(x - 0.03, x + 0.03, 0, 1.0, 0.2, 0.25, WH); }
+        for (let i = 0; i < 6; i++) g.box(-0.9 + i * 0.3, -0.6 + i * 0.3, 0.72, 0.95, -0.02, 0.02, i % 2 ? WH : RED); g.box(-0.95, 0.95, 0.68, 0.72, -0.03, 0.03, WH); g.cyl(0.05, 0.05, 1.0, 1.08, 8, YEL, 0.75, 0); return g.done(); } },
+      sign: { label: "Road work sign", r: 0.45, make: () => {  /* (its face towards you, who put it down) */ const g = shape(); for (const [x, z] of [[-0.3, 0.25], [0.3, 0.25], [0, -0.3]]) g.box(x - 0.025, x + 0.025, 0, 0.9, z - 0.025, z + 0.025, BLK);
+        g.quad([0, 0.85, 0.06], [0.45, 1.3, 0.06], [0, 1.75, 0.06], [-0.45, 1.3, 0.06], BLK); g.quad([0, 0.9, 0.07], [0.4, 1.3, 0.07], [0, 1.7, 0.07], [-0.4, 1.3, 0.07], YEL);
+        g.box(-0.04, 0.04, 1.12, 1.4, 0.075, 0.08, BLK); g.box(-0.13, 0.13, 1.08, 1.13, 0.075, 0.08, BLK); g.cyl(0.035, 0.035, 1.43, 1.47, 8, BLK, 0, 0.08); return g.done(); } },
+      fence: { label: "Site fence", r: 1.3, make: () => { const g = shape(); for (const x of [-1.2, 1.2]) { g.box(x - 0.18, x + 0.18, 0, 0.14, -0.12, 0.12, BLUE); g.box(x - 0.02, x + 0.02, 0.1, 2.0, -0.02, 0.02, GRY); }
+        g.box(-1.2, 1.2, 1.97, 2.0, -0.02, 0.02, GRY); g.box(-1.2, 1.2, 0.12, 0.15, -0.02, 0.02, GRY); for (let x = -1.1; x < 1.15; x += 0.2) g.box(x - 0.006, x + 0.006, 0.12, 1.98, -0.01, 0.01, GRY);
+        for (let y = 0.3; y < 1.95; y += 0.2) g.box(-1.2, 1.2, y - 0.006, y + 0.006, -0.01, 0.01, GRY); g.box(-0.9, 0.9, 1.2, 1.7, 0.02, 0.025, OR); return g.done(); } },
+      loo: { label: "Portaloo", r: 0.75, make: () => { const g = shape(); g.box(-0.6, 0.6, 0, 2.25, -0.6, 0.6, BLUE); g.box(-0.65, 0.65, 2.25, 2.35, -0.65, 0.65, WH); g.box(-0.42, 0.42, 0.1, 2.05, 0.6, 0.62, lin("#3577cf")); g.box(-0.3, -0.18, 1.0, 1.08, 0.62, 0.65, WH); return g.done(); } },
+      tree: { label: "Tree", r: 0.35, make: () => { const g = shape(); g.cyl(0.16, 0.1, 0, 2.2, 7, BARK);
+        const ico = new THREE.IcosahedronGeometry(1, 1), p = ico.getAttribute("position"); for (let i = 0; i < p.count; i += 3) { const v = [0, 1, 2].map(k => [p.getX(i + k) * 1.7, 3.3 + p.getY(i + k) * 1.5, p.getZ(i + k) * 1.7]); const t = (v[0][1] + v[1][1] + v[2][1]) / 3 > 3.3;
+          g.tri(v[0], v[1], v[2], t ? lin("#5f8f45") : GRN); } ico.dispose(); return g.done(); } },
+    };
+    const ORDER = ["cone", "barrier", "sign", "fence", "loo", "tree"], FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
+    let items = []; try { items = (JSON.parse(localStorage.getItem(KEY) || "[]") || []).filter(q => KINDS[q.k] && isFinite(q.x) && isFinite(q.z)).slice(0, 300); } catch {}
+    const shown = [];  // [{ q, parts }]
+    const grid = () => T.invStatic ??= (typeof invCivicCollision === "function" ? invCivicCollision((x, z) => [x, z], () => false) : null);
+    const draw = q => { const K = KINDS[q.k]; K.part ||= K.make(); const M = new THREE.Matrix4().makeRotationY(q.h).setPosition(q.x, m.groundAt(q.x, q.z), q.z);
+      const parts = m.addParts([{ ...K.part, matrix: M.elements.slice() }]); shown.push({ q, parts }); try { grid()?.post?.(q.x, q.z, K.r); } catch {} };
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(items.map(q => ({ k: q.k, x: Math.round(q.x * 100) / 100, z: Math.round(q.z * 100) / 100, h: Math.round(q.h * 1000) / 1000 })))); } catch {} };
+    for (const q of items) draw(q);
+    const lift = () => { const s = shown.pop(); if (!s) return; try { s.parts.remove(); } catch {} };  // (its walk-round post stays till you next come into town)
+    const put = k => { const F = BS.fly; if (!F || P.dead) return; const fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw), d = k === "loo" || k === "fence" ? 2.6 : 2.0;
+      const q = { k, x: F.pos.x + fx * d, z: F.pos.z + fz * d, h: F.yaw }; if (m.solidAt?.(q.x, q.z)) { toast("Something's in the way there. Turn a little and try again.", 2200, true); return; }
+      items.push(q); draw(q); keep(); toast(KINDS[k].label + " down. Undo takes it back.", 1800, true); };
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-ladderb bs-kitb"; btn.textContent = "Kit"; btn.hidden = true; btn.setAttribute("aria-label", "Construction worker's kit: put down cones, barriers and signs"); btn.setAttribute("aria-expanded", "false");
+    const menu = document.createElement("div"); menu.className = "bs-kit"; menu.hidden = true; menu.setAttribute("role", "menu");
+    const fill = () => { menu.replaceChildren(); for (const k of ORDER) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = KINDS[k].label; b.addEventListener("click", e => { e.stopPropagation(); b.blur(); put(k); }); menu.append(b); }
+      const u = document.createElement("button"); u.type = "button"; u.className = "bs-kit-x"; u.textContent = "Undo"; u.disabled = !items.length; u.addEventListener("click", e => { e.stopPropagation(); if (!items.length) return; items.pop(); lift(); keep(); fill(); toast("Taken back.", 1400, true); });
+      const c = document.createElement("button"); c.type = "button"; c.className = "bs-kit-x"; c.textContent = "Clear all"; c.disabled = !items.length; c.addEventListener("click", e => { e.stopPropagation(); while (shown.length) lift(); items = []; keep(); fill(); toast("All cleared away.", 1400, true); });
+      menu.append(u, c); };
+    const open = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) fill(); };
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(menu.hidden); });
+    const host = $("bsFly") || document.body; host.append(btn, menu);
+    const _put = put; P.put = k => { _put(k); if (!menu.hidden) fill(); };
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const show = townRole() === "builder" && T.walk && !T.car?.in && !F.drive; if (btn.hidden === show) { btn.hidden = !show; if (!show) open(false); } };
+    P.items = () => items.map(q => ({ ...q }));  // (for checking in the console)
+    P.dispose = () => { P.dead = true; btn.remove(); menu.remove(); while (shown.length) lift(); };
     return P;
   }
   // ---- the SES ladder (Ash, 3 December 2026: "I want the ses guy to be able to deploy a ladder", and "No climb needed"): playing as the SES,
@@ -43260,9 +43335,12 @@ const handle = async (m, post) => {
       if (!T.dead) showFresh(); };
     const freshT = [setTimeout(loadFresh, 5000), setInterval(loadFresh, 5 * 60000)];
     let plansAt = 0;
+    // (each fetch gives up after 10 s: a network that holds ntfy open left the town worker on "Loading suggestions" with no way out.
+    // Ash, 11 December 2026: "On desktop when I open moorooka, it's stuck on reviewing changes. I can't see the btns to move around")
+    const plansSig = () => { try { return AbortSignal.timeout(10000); } catch { return undefined; } };
     const loadPlans = async () => { if (Date.now() - plansAt < 20000) return; plansAt = Date.now();
-      try { const r = await fetch(TOWN_PLANS_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }); if (r.ok) ((await r.json()).m || []).forEach(planAdd); } catch {}
-      try { const r = await fetch(TOWN_PLANS + "/json?poll=1&since=all"); if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") planAdd(ev); } catch {} }); } catch {}
+      try { const r = await fetch(TOWN_PLANS_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store", signal: plansSig() }); if (r.ok) ((await r.json()).m || []).forEach(planAdd); } catch {}
+      try { const r = await fetch(TOWN_PLANS + "/json?poll=1&since=all", { signal: plansSig() }); if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") planAdd(ev); } catch {} }); } catch {}
       if (!T.dead) { drawPlans(); showFresh(); } };
     const waiting = () => [...plans.values()].filter(P => !doneSet.has(P.id) && all(P.e)).sort((a, b) => b.time - a.time);
     const ago = t => { const s = Date.now() / 1000 - t; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
@@ -43298,7 +43376,7 @@ const handle = async (m, post) => {
     // no prompt about them any more (Ash, 15 November 2026: "Stop doing that annoying prompt to merge in changes, show a btn in
     // settings instead to merge them in with a thing that shows me the suggested change then approve or deny"): they are
     // loaded quietly, for Settings > Suggested map changes, which shows them one at a time (review, below)
-    const revT = admin() ? setTimeout(() => { loadPlans(); tellDone(); }, 6000) : 0, revGo = admin() && townRole() === "worker" ? setTimeout(() => { if (!T.dead) revStart(); }, 1500) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
+    const revT = admin() ? setTimeout(() => { loadPlans(); tellDone(); }, 6000) : 0, revGo = admin() && townRole() === "worker" ? setTimeout(async () => { if (T.dead) return; plansAt = 0; await loadPlans(); if (T.dead || revFull) return; if (waiting().length) revStart(); else toast("No changes waiting for review.", 2500); }, 1500) : 0, ringT = admin() ? setInterval(() => { if (townRole() === "worker" && !T.dead) loadPlans(); else ring(); }, 5 * 60000) : 0;
     const revBox = document.createElement("div"); revBox.className = "bs-review"; revBox.hidden = true; revBox.setAttribute("role", "dialog"); revBox.setAttribute("aria-label", "Suggested map change");
     ($("bsTown") || fly).appendChild(revBox);
     let rev = null;
@@ -43349,7 +43427,7 @@ const handle = async (m, post) => {
     const revStart = async () => { if (!admin() || T.dead) return; revFull = true; revBox.classList.add("full"); document.body.classList.add("bsreview");
       if (T.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
       $("bsMe") && !$("bsMe").hidden && $("bsMeBtn")?.click();
-      const h = document.createElement("h2"), p0 = document.createElement("p"); h.textContent = "Reviewing changes"; p0.textContent = "Loading suggestions\u2026"; revBox.replaceChildren(h, p0); revBox.hidden = false;
+      const h = document.createElement("h2"), p0 = document.createElement("p"); h.textContent = "Reviewing changes"; p0.textContent = "Loading suggestions\u2026"; const x0 = document.createElement("button"); x0.type = "button"; x0.className = "stop"; x0.textContent = "Stop reviewing"; x0.onclick = ev => { ev.stopPropagation(); revStop(); }; revBox.replaceChildren(x0, h, p0); revBox.hidden = false;
       plansAt = 0; await loadPlans(); if (!T.dead && revFull) { rev = null; revShow(); } };
     const revStop = () => { revClose(); try { localStorage.setItem("an-player-role", "explorer"); } catch {} T.me?.refresh?.(); toast("Stopped reviewing. You're an Explorer again.", 2500); };
     const revNext = P => { markDone(P.id); look = null; rev = null; showFresh(); drawPlans();
@@ -44825,7 +44903,7 @@ const handle = async (m, post) => {
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
-          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
+          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (T.kit ? "Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you." : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
       as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
         : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
@@ -47347,7 +47425,7 @@ const handle = async (m, post) => {
     // (off for now: Ash, 11 December 2026, "something has really killed logan. Won't load on iphone and computer laggy. Perhaps isolate out
     // the Lidar viewer for now". With it off the button stays hidden, nothing is fetched ahead and the switch is Explore | Free view again)
     const LIDAR_MODE = false;
-    const lidBtn = LIDAR_MODE && cfg.eo ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
+    const lidBtn = LIDAR_MODE && cfg.eo && cfg.place !== "inv" ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
     const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
       const on = !T.walk && !!st.on, wait = !st.ready && !st.shown, busy = !!st.fetching || (on && !st.shown);
       if (lidBtn.classList.contains("wait") !== wait) lidBtn.classList.toggle("wait", wait); if (lidBtn.classList.contains("busy") !== busy) lidBtn.classList.toggle("busy", busy);
@@ -55801,7 +55879,7 @@ const handle = async (m, post) => {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -55973,7 +56051,7 @@ const handle = async (m, post) => {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
