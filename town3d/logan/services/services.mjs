@@ -88,6 +88,9 @@ export async function create(ctx) {
   const get = async name => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(name + " " + r.status); return r.json(); };
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });  // (always the latest: it names the build the rest belong to)
   const TILE = index.tile, UNIT = 1 / index.scale;
+  // whose network it is (Logan's own; Inverloch's index.json names South Gippsland Water), and whether there's a See the pipes page
+  const ORG = index.org || "Logan City Council", AR = index.ar !== false;
+  { const w = card.querySelector(":scope > p:not(.bs-svc-h)"); if (w) w.textContent = `A guide only, from open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by ${ORG}.`; }  // (the card's warning names whose it is)
   // (the site check's own list: if it can't be read, the pipes still work and its two layers aren't offered)
   const site = await fetch(new URL("site.json", base), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const has = Object.fromEntries(TILED.map(t => [t, new Set(index.tiles[t] || [])])); has.l = new Set(site?.tile === TILE ? site.tiles : []);
@@ -312,7 +315,7 @@ export async function create(ctx) {
   const low = t => String(t || "").replace(/\b[A-Z][a-z]+\b/g, w => w.toLowerCase());  // "Maintenance Hole" to "maintenance hole"; "TEP" and "PVC-U" as they are
   const head = (...a) => a.filter(Boolean).join(" ");
   const size = r => r("dia") ? r("dia") + " mm" : "", mat = r => MATERIAL[r("mat")] || r("mat"), laid = r => r("year") ? "laid " + r("year") : "";
-  const whose = r => r("own") && r("own") !== "Logan City Council" ? (r("own") === "Private" ? "private" : r("own")) : "";
+  const whose = r => r("own") && r("own") !== ORG ? (r("own") === "Private" ? "private" : r("own")) : "";
   // a level is only given when it could be one there: within reach of the model's ground at that spot (a few records hold something else)
   const fits = (cm, g) => cm != null && cm / 100 < g + 4 && cm / 100 > g - 40;
   const inverts = (us, ds, g) => { const a = fits(us, g) ? us : null, b = fits(ds, g) ? ds : null;
@@ -469,14 +472,14 @@ export async function create(ctx) {
   // (the Satellite button's list and the Services button's no longer share anything: Ash, 9 December 2026, "Pipes and satitile
   // repeat features")
   const draw = () => { if (only === "eo") { list.innerHTML = eo ? eo.menu() : `<p>The satellite and evidence layers couldn't load. Check your connection and try again.</p>`; filled = ""; return; }
-    list.innerHTML = arItem + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
-      + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
+    list.innerHTML = (AR ? arItem : "") + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
+      + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(t.what || THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
       + (!site ? "" : `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`)
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>${site ? "The lot, and the nearest pipes, where you stand or look" : "The nearest pipes to where you stand or look: size, material, age and levels"}</small></button>`
       + `<div data-svc-report></div>`
-      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by Logan City Council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
-      + `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`
+      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
+      + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`)
       + (!site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`);
     filled = ""; fill(); };
   const showCard = () => { card.hidden = !on.size && !eo?.active(); const warn = card.querySelector(":scope > p:not(.bs-svc-h)"); if (warn) warn.hidden = !on.size;  // (the pipes' warning, with the pipes) card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
@@ -492,7 +495,7 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  eo = await import(new URL("../eo/eo.mjs?v=4", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=4", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
 
