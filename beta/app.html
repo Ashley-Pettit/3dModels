@@ -53047,7 +53047,7 @@ const handle = async (m, post) => {
     // back in, cars only). The driver sends where the car is and how fast ("take"), leaves it just as it is and rides with them; the
     // passenger stops riding, takes their own copy of it at that spot and speed, and says "took". If nothing comes back (an older copy of
     // the app, or they can't drive), the driver is back at the wheel
-    let swap = null, swapN = 0; const swapSeen = new Set();
+    let swap = null, swapN = 0, swapLate = null; const swapSeen = new Set();
     const swapBtn = document.createElement("button"); swapBtn.type = "button"; swapBtn.className = "bs-fly-x bs-swap"; swapBtn.textContent = "Swap seats"; swapBtn.hidden = true;
     swapBtn.setAttribute("aria-label", "Swap seats: a passenger takes the wheel and you ride with them"); swapBtn.setAttribute("aria-haspopup", "menu");
     const swapPick = document.createElement("div"); swapPick.className = "bs-swap-pick"; swapPick.hidden = true; swapPick.setAttribute("role", "menu");
@@ -53074,8 +53074,8 @@ const handle = async (m, post) => {
     const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) return;
       o.takenBy = null; if (owns.includes(o)) returns?.leave({ own: o }); redraw(o); };
     // nothing came back: you're the driver again, where you swapped
-    const swapBack = () => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
-      const back = !veh && takeWheel(S.d, S.obj); toast(back ? `Couldn't swap seats with ${S.name}, so you're still at the wheel.` : `Couldn't swap seats with ${S.name}.`, 3200, true); };
+    const swapBack = late => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
+      const back = !veh && takeWheel(S.d, S.obj); if (back && late) swapLate = { id: S.id, name: S.name, n: S.n, kind: S.kind, others: S.others, t: performance.now() }; toast(back ? `Couldn't swap seats with ${S.name}, so you're still at the wheel.` : `Couldn't swap seats with ${S.name}.`, 3200, true); };
     const swapTo = r => { swapPick.hidden = true; if ((veh !== "car" && veh !== "plane") || swap || held || !r) return;
       if (T.race?.locked?.()) { toast("You're racing: leave the race with × on the race card to swap seats.", 2600); return; }
       const v = C.pose?.(); if (!v) return; const air = veh === "plane", o = air ? plane : car, kind = wheelKind();
@@ -53083,16 +53083,25 @@ const handle = async (m, post) => {
       for (const key of ["x", "y", "z", "h", "p", "r", "v", "dir", "vy", "spin"]) d[key] = Math.round(d[key] * 1000) / 1000;
       const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null), n = `${++swapN}.${Math.round(performance.now()) % 1e7}`;
       const others = (T.peers?.riders?.() || []).filter(o => o.id !== r.id).map(o => o.id);
-      T.peers?.swap?.(r.id, ["take", n, d]);
-      // (anyone else in with you moves across to the new driver, so they stay in their seat)
-      for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id]); T.peers?.unride?.(id); }
+      T.peers?.swap?.(r.id, ["take", n, d]); swapLate = null;
+      swapHand(r, n, d, obj, others);
+      swap = { id: r.id, name: r.name, n, t: performance.now(), d, obj, kind, others };
+      toast(`Swapping seats: ${r.name} takes the wheel…`, 1600, true); };
+    // out of the driver's seat and in beside them, with anyone else in with you moving across too
+    const swapHand = (r, n, d, obj, others) => {
+      for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id, String(r.name || "").slice(0, 40)]); T.peers?.unride?.(id); }
       leave(false, null, true);  // (just as it is, in the air too: it's theirs now)
       if (obj) { if (obj.model) taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
       const base = String(d.k).split("~")[0]; swapQuiet = true;
       try { want = { ride: { id: r.id, name: r.name, k: base, x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r }, distance: 0 }; C.enter(); } finally { want = null; swapQuiet = false; }
-      if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; }
-      swap = { id: r.id, name: r.name, n, t: performance.now(), d, obj, kind, others };
-      toast(`Swapping seats: ${r.name} takes the wheel…`, 1600, true); };
+      if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; } };
+    // their answer came after you'd taken the wheel back (a slow connection): they're at the wheel too, so the swap goes ahead after all
+    const swapCatchUp = () => { const L = swapLate; swapLate = null; if (!L || (veh !== "car" && veh !== "plane") || swap || held) return;
+      const air = veh === "plane", o = air ? plane : car, v = C.pose?.(); if (!v) return;
+      const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0 };
+      const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null);
+      swapHand({ id: L.id, name: L.name }, L.n, d, obj, (L.others || []).filter(id => (T.peers?.riders?.() || []).some(q => q.id === id)));
+      if (veh === "ride" && ride) ride.wait = 0; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
     const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
       for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
       const x = document.createElement("button"); x.type = "button"; x.className = "bs-swap-no"; x.textContent = "Cancel"; x.addEventListener("click", e => { e.stopPropagation(); swapPick.hidden = true; swapBtn.focus(); }); swapPick.append(x);
@@ -53106,7 +53115,7 @@ const handle = async (m, post) => {
       if (a[0] === "ask") { T.peers?.swap?.(from, ["no"]); return; }  // (an older copy of the app, asking the old way)
       if (a[0] === "to" || a[0] === "back") { if (veh !== "ride" || !ride || ride.local) return;  // (you're a passenger and the driver has swapped seats with someone)
         if (a[0] === "to") { const id = a[2]; if (ride.id !== from || typeof id !== "string" || !id || id.length > 80 || id === from) return; const q = (T.peers?.list?.() || []).find(v => v.id === id);
-          ride.prev = from; ride.id = id; ride.name = q?.name || exSay("the other player", "the other visitor"); ride.lost = 0; ride.wait = now + 4000; T.peers?.ride?.(id, true); if (q?.name) toast(`${q.name} is ${/plane|heli/.test(ride.k || "") ? "flying" : "driving"} now.`, 2200); return; }
+          const nm = q?.name || (typeof a[3] === "string" && a[3].trim() ? a[3].trim().slice(0, 40) : ""); ride.prev = from; ride.id = id; ride.name = nm || exSay("the other player", "the other visitor"); ride.lost = 0; ride.wait = now + 4000; T.peers?.ride?.(id, true); if (nm) toast(`${nm} is ${/plane|heli/.test(ride.k || "") ? "flying" : "driving"} now.`, 2200); return; }
         if (ride.prev === from && ride.id !== from) { T.peers?.ride?.(ride.id, false); ride.id = from; ride.name = name; ride.prev = null; ride.lost = 0; ride.wait = now + 2000; T.peers?.ride?.(from, true); } return; }
       if (a[0] === "take") { const n = String(a[1]), d = a[2]; if (swapSeen.has(n)) return; swapSeen.add(n); if (swapSeen.size > 50) swapSeen.delete(swapSeen.values().next().value);  // (the same word can come twice, once from each relay)
         const fine = d && typeof d.k === "string" && RIDE_REACH[d.k.split("~")[0]] && ["x", "y", "z", "h", "v"].every(k => Number.isFinite(d[k]));
@@ -53120,15 +53129,19 @@ const handle = async (m, post) => {
         const got = takeWheel(d, obj); T.peers?.swap?.(from, [got ? "took" : "no", n]);
         toast(got ? `You're ${veh === "plane" ? "flying" : "driving"} now. ${name} is your passenger.` : `Couldn't take the wheel from ${name}.`, 2600, true);
         return; }
+      if (!swap && a[0] === "no" && swapLate?.id === from && String(a[1]) === swapLate.n) { swapLate = null; return; }
+      if (!swap && a[0] === "took" && swapLate && swapLate.id === from && String(a[1]) === swapLate.n && now - swapLate.t < 10000) { swapCatchUp(); return; }
       if (!swap || swap.id !== from || (a[1] != null && String(a[1]) !== swap.n)) return;
       if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = 0; toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
       else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
       const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
+      if (swapLate && performance.now() - swapLate.t > 10000) swapLate = null;
+      if (!swap && swapLate) { const q = (T.peers?.list?.() || []).find(v => v.id === swapLate.id); if (q && RIDE_REACH[q.k] && q.k !== "possum" && Math.hypot(q.x - (C.pose?.()?.x ?? 1e9), q.z - (C.pose?.()?.z ?? 1e9)) < 60) swapCatchUp(); }
       if (!swap) return; const S = swap, q = (T.peers?.list?.() || []).find(v => v.id === S.id);
       if (q && RIDE_REACH[q.k]) { swap = null; if (veh === "ride" && ride) ride.wait = 0; return; }  // (they're at the wheel: the word back must have gone astray)
       if (veh !== "ride" || ride?.id !== S.id) { swap = null; swapFree(S); return; }  // (you got out while waiting)
-      if (performance.now() - S.t > 3500) swapBack();
+      if (performance.now() - S.t > 3500) swapBack(true);  // (no answer yet: back at the wheel, but if theirs comes late the swap still goes ahead)
     } catch (e) { console.warn("Town model: swapping seats", e); swap = null; } }, 250);
     // a race (townRace): out of whatever you're in, then into a standard car (one of the model's parked ones, brought to your place on
     // the grid: not the golden car or a bus), with your upgrades as always
