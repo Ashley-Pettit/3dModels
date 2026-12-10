@@ -2266,11 +2266,26 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
      showing, and a switch shown by its colour, yellow when it's on (same day: "indicate on or off with colour rather than label") */
   /* (it stays when Free view is holding the car Drive me there took you in, so you can be driven on again: Ash, 6 December 2026, "Drive me there
      isn't working ... now it's not showing") */
-  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { pointer-events: auto; position: absolute; transform: none; border: 1px solid var(--bs-line); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.82rem var(--ui); touch-action: manipulation; width: auto; height: 44px; padding: 0 16px; display: flex; align-items: center; font-size: 0.82rem; left: max(16px, env(safe-area-inset-left)); right: auto; bottom: calc(22px + env(safe-area-inset-bottom)); border-radius: 999px; color: rgba(255, 255, 255, 0.82); }
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { bottom: calc(192px + env(safe-area-inset-bottom)); }  /* (clear of its Look label) */
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive { pointer-events: auto; position: absolute; border: 1px solid var(--bs-line); background: var(--bs-glass, rgba(20, 24, 36, 0.62)); font: 700 0.82rem var(--ui); touch-action: manipulation; width: auto; height: 44px; padding: 0 16px; display: flex; align-items: center; font-size: 0.82rem; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); border-radius: 999px; color: rgba(255, 255, 255, 0.82); white-space: nowrap; }
+  /* (bottom middle on a phone: Ash, 11 December 2026, "Move drive me there in explore down in the middle on mobile only". It was bottom left, or
+     above the Look stick. With the Look stick showing, it sits in the middle of the room between the stick and Up and Down, so it never covers
+     either; and when Chat is showing, which is in the middle too, it goes up above it) */
+  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive,
+  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
+    left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); padding: 0 14px; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(56px + env(safe-area-inset-bottom)); }  /* (on its side Chat is lower, at the bottom edge) */
+}
+@media (pointer: coarse) {
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
   /* Camera: just the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera joystick") */
   body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  /* Moorooka: no Camera button, the Look stick is always there (Ash, 11 December 2026: "In moorooka on mobile I don't want the camera button,
+     just always show the joystick". The other towns keep the button) */
+  body.bstown.bsmoo #bsFvJoy { display: none !important; }
+  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
@@ -2326,6 +2341,9 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-town-floods [data-town-flayer] small { grid-column: 2; }
 .bs-town-floods [data-town-flayer][aria-checked="true"] { background: rgba(255, 255, 255, 0.2); box-shadow: inset 3px 0 0 #fff; }
 .bs-town-floods [data-town-flayer].busy { opacity: 0.6; }
+/* a layer whose data is still coming: a spinner in place of its colour (Moorooka's What's here and Flood lists; Ash, 10 December 2026, "lazy load with spinner") */
+.bs-town-floods button.busy > i { background: none !important; box-shadow: none; box-sizing: border-box; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; color: transparent; animation: bsLidSpin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .bs-town-floods button.busy > i { animation: none; border-right-color: #fff; opacity: 0.6; } }
 .bs-town-list p.bs-town-floods-hd { margin: 10px 12px 2px; font: 700 0.72rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.9); }
 .bs-svc-list a { color: #fff; }
 /* See the pipes, open over the 3D model (townServices' ar) */
@@ -10974,7 +10992,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=11", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=12", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=60", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -15266,6 +15284,7 @@ const handle = async (m, post) => {
     const ask = $("bsTownAsk"), askText = $("bsTownAskText"), closeAsk = () => { ask.hidden = true; ask.onclick = null; };
     if (!F) { townModelOff(); return; }
     document.body.classList.add("bstown", "bswalk");
+    document.body.classList.toggle("bsmoo", T.cfg?.place === "moo");  // (Moorooka on a phone: the Look stick always, no Camera button)
     const old = { tip: tip.textContent, jump: jump.hidden, jumpText: jump.textContent, jumpClick: jump.onclick };  // Explore's own, for if the model can't load
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
     const fail = msg => { if (T.dead) return; toast(msg, 6000);
@@ -56055,7 +56074,7 @@ const handle = async (m, post) => {
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
-    document.body.classList.remove("bstown", "bswalk", "bsgmap"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
+    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
