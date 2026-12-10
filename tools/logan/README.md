@@ -9,7 +9,9 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `splice.py` | Puts that file into the bundle. `--check` says whether the bundle already holds it |
 | `canopy.py` | Puts the bush canopy into the ground's shader (not part of the buildings section): where the ground picture is the dark green of bush, the tops of trees are drawn from the air. `--check` likewise |
 | `overlay.py` | Lets a picture be laid over the ground from its shader (Services' satellite, heat, moisture and ground change layers): `setOverlay`, `overlayOpacity` and `pickGround` on the model. Run it after a rebuild, after `canopy.py`. `--check` likewise |
-| `trees.py` | Keeps the tree cover's trees off the roads and out of the houses: bush trees now take the street trees' mask (no trunk on a road or within about 2 m of its edge, none in or against a house), and the mask reaches 40 m past each 250 m tile and looks at the tiles round it. Run it after a rebuild. `--check` likewise |
+| `trees.py` | Keeps the tree cover's trees off the roads and out of the houses: bush trees now take the street trees' mask (no trunk on a road or within about 2 m of its edge, none in or against a house), and the mask reaches 40 m past each 250 m tile and looks at the tiles round it. Since 10 December 2026 the mask also takes the paths and the railway (5 m either side of each track). Run it after a rebuild; it also brings a bundle patched by an earlier version of itself up to date. `--check` likewise |
+| `streets.py` | The streets and the railway close up: the railway drawn as a track (ballast, sleepers, rails, masts) and as the map's sign for one from far off; the streets lowered to 0.22 m over the ground, with each stretch lifted clear of the ground under its edges; parked cars standing on their street; street lights and parked cars kept out of every street and off the railway. Run it after a rebuild, after `trees.py`. `--check` likewise. See below |
+| `offroad.py` | Takes the precinct's trees, street lights and power poles off the asphalt, in `map.json` (not the bundle): moved to the ground beside it, or taken out where there is none near. Needs `shapely`. `--check` says what stands on asphalt and changes nothing |
 | `roofs.py` | Lets the bundle read the roof colours and solar panels that `buildings.bin` carries after its boxes (`roofC`, passed to the shader as `aRoofC`). Run it after a rebuild. `--check` likewise |
 | `roofs/` | Reads each roof from Queensland's aerial photo: `fetch.py` (the tiles, about 15 minutes), `sample.py` (each roof's colour and panels, a minute), `encode.py` (into `buildings.bin` and `map.json`). See below |
 | `lidar.py` | Lets the model show a LiDAR point cloud in place of itself (`setPoints`, for the Satellite button's LiDAR in Free view): the points on the camera's layer 1, the model on 0. Run it after a rebuild, after `overlay.py`. `--check` likewise |
@@ -43,6 +45,32 @@ place since. The part of it that draws the city's buildings is kept here so it c
 
 Everything beyond a building's outline and heights is generated to look right, not surveyed: see
 [`town3d/logan/README.md`](../../town3d/logan/README.md).
+
+## The streets and the railway
+
+`streets.py` holds its changes as pairs of text (what the bundle has, what it should have), like `trees.py`. What to know
+before changing them:
+
+- **Heights.** The ground is at 0. The precinct's own ground, and every car, stand 0.25 m up. Streets are ribbons laid on
+  the ground and lifted in their shader: asphalt 0.22 m, kerb 0.18 m, footpath 0.2 m, the railway's bed 0.26 m and its
+  track 0.3 m; driveways 0.2 m (`buildings-section.js`). Keep the streets under 0.25 m or the cars sink into them
+  (Ash, 10 December 2026: "Cars are inside of roads"; they were at 0.45 m). The app raises its traffic by `roadUp`
+  (0.2 m, `TOWNS.logan` in `app.html`) outside the precinct; the car you drive is drawn 0.2 m up by the model already.
+- **A ribbon follows the ground at its points only.** `Cn.add` now checks three places along each edge of each stretch
+  and lifts the stretch by the most the ground stands above it. Without that, lowering the streets let the ground show
+  through 81 of them. It costs a few tenths of a second when the model loads.
+- **Street life** (`D_` in the bundle: lights, parked cars, the railway's masts) is made a 250 m square at a time as you
+  move. `lgClear(x, z, pad, skip)` says whether a spot is clear of every street by `pad` metres; `lgRailAt(x, z, skip)`
+  how far the nearest track is. Anything new that stands beside a street should ask them.
+- **The railway's two looks** are in the ribbon's shader (`street: "rail"` and `"railbed"` in `Pn`): the track where
+  `uStreet` is 1 (within about 650 m), the map's sign beyond 1,500 m. Inside a detailed area's box the track ribbon
+  draws only its sleepers, since the precinct's ground has its own bed and rails.
+
+To check a change across the whole city without opening it, run the bundle's own code in Node: pull `D_` (or `class Cn`
+and `La`) out of `logan-model.js` as text, give it stand-ins for the three.js classes it names, and count what it makes
+against `roads.bin` and `map.json`'s `rail`. That is how the numbers in [`town3d/logan/README.md`](../../town3d/logan/README.md)
+were counted. Then look at it: a divided road, a side street's mouth, the railway from 5 m, 70 m and 900 m up, the
+precinct's car parks, and a parked car from the side.
 
 ## The bush canopy
 
