@@ -11024,7 +11024,7 @@ const handle = async (m, post) => {
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=17",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=89", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=90", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -45739,9 +45739,16 @@ const handle = async (m, post) => {
       // turn in degrees; the model's frame: x = x0 + u cos t + v sin t, z = z0 - u sin t + v cos t, with t the negative of the turn)
       const H = map.precinct?.houses || [];
       for (let i = 0; i + 8 < H.length; i += 9) { const t = -H[i + 4] / 10 * Math.PI / 180; add(H[i] / 10, H[i + 1] / 10, H[i + 2] / 20, H[i + 3] / 20, Math.cos(t), -Math.sin(t)); }
-      m.solidAt = (x, z) => { const L = grid.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); if (!L) return false;
-        for (const i of L) { const j = i * 6, dx = x - B[j], dz = z - B[j + 1], c = B[j + 4], s = B[j + 5];
-          if (Math.abs(dx * c + dz * s) < B[j + 2] && Math.abs(-dx * s + dz * c) < B[j + 3]) return true; }
+      // packed once built (Ash, 11 December 2026, Logan not opening on his iPhone: as plain lists the boxes and the grid were 18 MB of
+      // JavaScript memory): the boxes in one Float32Array (to about 2 mm), each square's boxes in one Int32Array, the square's start
+      // and count in one number
+      const BF = new Float32Array(B); B.length = 0; let total = 0; for (const L of grid.values()) total += L.length;
+      const IX = new Int32Array(total), at = new Map(); let o2 = 0;
+      for (const [k, L] of grid) { const cnt = Math.min(L.length, 4095); at.set(k, o2 * 4096 + cnt); for (let q = 0; q < cnt; q++) IX[o2 + q] = L[q]; o2 += cnt; }
+      grid.clear();
+      m.solidAt = (x, z) => { const v = at.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); if (v === undefined) return false;
+        for (let q = Math.floor(v / 4096), end = q + v % 4096; q < end; q++) { const j = IX[q] * 6, dx = x - BF[j], dz = z - BF[j + 1], c = BF[j + 4], s = BF[j + 5];
+          if (Math.abs(dx * c + dz * s) < BF[j + 2] && Math.abs(-dx * s + dz * c) < BF[j + 3]) return true; }
         return false; };
     }).catch(() => {});
   }

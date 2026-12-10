@@ -17,6 +17,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `roofs/` | Reads each roof from Queensland's aerial photo: `fetch.py` (the tiles, about 15 minutes), `sample.py` (each roof's colour and panels, a minute), `encode.py` (into `buildings.bin` and `map.json`). See below |
 | `lidar.py` | Lets the model show a LiDAR point cloud in place of itself (`setPoints`, for the Satellite button's LiDAR in Free view): the points on the camera's layer 1, the model on 0. Run it after a rebuild, after `overlay.py`. `--check` likewise |
 | `debug_handle.py` | Adds `lgDebug` to the model's handle, so Explore's crash note can read the renderer and scene (what filled a phone when it died). 11 December 2026. `--check` |
+| `free_ground.py` | Lets the ground cover builder drop its working lists once its shapes are made (46 MB of JavaScript memory at phone size, 11 December 2026, when Logan stopped opening on Ash's iPhone). `--check` says whether the bundle holds it. Run it again after a rebuild. |
 
 ## Changing the buildings
 
@@ -69,4 +70,3 @@ in `map.json` have their colour as `c`. To read them again from a newer photo:
 The photo is asked for in Web Mercator: asked for in degrees, Queensland's image services keep their pixels square in
 degrees and widen the area north and south to fit (about 12% here), so everything comes back out of place. Any new request
 to them should do the same, or ask for a picture the shape the area really is in degrees.
-
