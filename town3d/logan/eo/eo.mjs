@@ -26,6 +26,10 @@ const RAMP = {
   wet: [[-0.3, [140, 81, 10]], [-0.1, [223, 194, 125]], [0.1, [166, 217, 106]], [0.3, [26, 150, 65]], [0.5, [33, 102, 172]]],
   height: [[0, [38, 115, 77]], [0.3, [120, 170, 90]], [0.55, [222, 206, 128]], [0.8, [176, 124, 82]], [1, [245, 242, 235]]],
 };
+// The LiDAR viewer, off for now (Ash, 11 December 2026: "something has really killed logan. Won't load on iphone and computer laggy. Perhaps
+// isolate out the Lidar viewer for now as that's the likely cause"): no LiDAR in the Satellite menu or the evidence card. The mode switch's
+// LiDAR button and its fetching ahead are off in app.html (LIDAR_MODE). Turn this back on once Logan is well again
+const LIDAR = false;
 const LAYERS = ["sat", "heat", "wet", "change"];
 const BLURB = {
   sat: "Sentinel-2 satellite photo, 10 m. Slide through the dates to see what's changed",
@@ -141,7 +145,7 @@ export async function create(ctx, host) {
     + `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
     + `<p class="bs-eo-hd">In 3D</p>`
-    + `<button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"${freeView() || LID.on ? "" : ' aria-disabled="true"'}><i class="q">∴</i>LiDAR<small>${freeView() ? "Queensland's 1 m LiDAR ground round where you look, in place of the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change" : "In Free view: switch to Free view, then turn it on"}</small></button>`
+    + (LIDAR ? `<button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"${freeView() || LID.on ? "" : ' aria-disabled="true"'}><i class="q">∴</i>LiDAR<small>${freeView() ? "Queensland's 1 m LiDAR ground round where you look, in place of the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change" : "In Free view: switch to Free view, then turn it on"}</small></button>` : "")
     + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR in the evidence and in 3D come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
   // returns whether the list should be drawn again
   const click = id => {
@@ -187,7 +191,7 @@ export async function create(ctx, host) {
     card.innerHTML = `<div class="bs-eo-evtop"><h2>Evidence for ${esc(what)}</h2><button type="button" class="bs-eo-x" data-ev-close aria-label="Close the evidence" title="Close">×</button></div>`
       + `<p class="bs-eo-sub">${esc(ll)} (latitude, longitude). Model ground ${ground(x, z).toFixed(1)} m.</p>`
       + sec("lidar", "Ground height from LiDAR", "<p>Asking Queensland's elevation service…</p>")
-      + `<p><button type="button" class="bs-eo-link" data-ev-lidar>See it in LiDAR</button> <span class="bs-eo-sub">Queensland's 1 m LiDAR ground round this spot, in 3D, in place of the model (Free view)</span></p>`
+      + (LIDAR ? `<p><button type="button" class="bs-eo-link" data-ev-lidar>See it in LiDAR</button> <span class="bs-eo-sub">Queensland's 1 m LiDAR ground round this spot, in 3D, in place of the model (Free view)</span></p>` : "")
       + sec("aerial", "Aerial photos of this spot", "<p>Asking the Queensland Government for its aerial photos here…</p>")
       + sec("space", "From space", inside ? "<p>Reading the satellite layers…</p>" : "<p>Outside the satellite layers' box.</p>")
       + sec("flood", "Floods", "<p>Reading the flood layers…</p>")
@@ -325,7 +329,7 @@ export async function create(ctx, host) {
   // finished when you go into Explore is let go before its heights and photo are read, and asked for again next time in Free view
   const PRE = { square: null, busy: null, failed: 0 };
   const covers = (x, z) => !!PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3;
-  const prefetch = (x, z) => { if (dead || PRE.busy || covers(x, z) || performance.now() - PRE.failed < 30000) return;
+  const prefetch = (x, z) => { if (!LIDAR || dead || PRE.busy || covers(x, z) || performance.now() - PRE.failed < 30000) return;
     PRE.busy = fetchSquare(x, z, undefined, () => !dead && !T?.walk).then(S => { if (S && !dead) PRE.square = S; }, e => { PRE.failed = performance.now(); console.warn("LiDAR prefetch:", e); }).finally(() => { PRE.busy = null; host.changed?.(); }); };
   // the photo and heights of a square, by its box
   const heights = async (B, y, alive = () => true) => { const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
