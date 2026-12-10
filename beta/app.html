@@ -52981,17 +52981,20 @@ const handle = async (m, post) => {
     C.enterCar = c => { if (veh || !c) return false; want = c; try { C.enter(); } finally { want = null; } return veh === "car"; };
     // a left click on a car right next to you gets you into it, in Explore (Ash, 10 December 2026: "On all of the models, if I'm right next
     // to a car and I left click the car. Get into the car: explore only not free view"). A computer's mouse only (a phone's taps on the view
-    // are looking about); where the mouse is locked, the click is the middle of the screen. The car: one within 7 m of you that the click's
-    // line passes within 1.8 m of, nearer than 14 m along it. Passive, on the window, so it holds nothing up
+    // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
+    // through, within 14 m along it and 7 m of you. Passive, on the window, so it holds nothing up
     const clickIn = { down: null };
     const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
     const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
       if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
-      const c = C.carNear?.(F.pos.x, F.pos.z, 7); if (!c) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
-      const cy = (m.groundAt?.(c.x, c.z) ?? 0) + 0.8, vx = c.x - ray.x, vy = cy - ray.y, vz = c.z - ray.z, t = vx * ray.dx + vy * ray.dy + vz * ray.dz;
-      if (t <= 0 || t > 14) return; const off = Math.hypot(vx - ray.dx * t, vy - ray.dy * t, vz - ray.dz * t); if (off > 1.8) return;
-      if (C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
+      if (!C.carNear?.(F.pos.x, F.pos.z, 7)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      // (along the click's line, the first car it goes through: in a car park the nearest car to you isn't always the one clicked)
+      let c = null;
+      for (let t = 0.5; t <= 14 && !c; t += 0.3) { const x = ray.x + ray.dx * t, y = ray.y + ray.dy * t, z = ray.z + ray.dz * t, g = m.groundAt?.(x, z) ?? y;
+        if (y < g - 0.2) break; if (y > g + 2) continue;  // (into the ground: nothing further; over the roofs: not yet)
+        const k = C.carNear(x, z, 2); if (k && Math.hypot(k.x - F.pos.x, k.z - F.pos.z) < 7) c = k; }
+      if (c && C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
     addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
     // "If I click jump to and it's a player. If they are in a chopper or plane or car get in with them. Didn't work for heli just now"):
