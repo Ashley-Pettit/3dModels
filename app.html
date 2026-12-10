@@ -16451,7 +16451,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invPearsallsRoad10(T, m, BS.B.THREE);
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
-          T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = walk || !tidal; tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
+          T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
           modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String((bn.dataset.townMode === "walk") === walk)));
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
