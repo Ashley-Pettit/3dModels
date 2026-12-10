@@ -43671,7 +43671,7 @@ const handle = async (m, post) => {
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
     // swapping seats with a passenger (T.car.swapGot): "ask", "ok" or "no", to one player
-    let sendSwap = null; P.swap = (id, msg) => { try { sendSwap?.(msg, id); } catch {} };
+    let sendSwap = null; P.swap = (id, msg) => { try { sendSwap?.(msg, id); } catch {} }; P.unride = id => { riders.delete(id); };
     P.riders = () => [...riders].filter(([, r]) => !r.possum).map(([id]) => ({ id, name: peers.get(id)?.name || exSay("your passenger", "your passenger") })).filter(r => peers.has(r.id));
     // a passenger's (or a possum holding on's) power for the driver: 1, a boost; 2, a jump, or for a plane a spin; spin, with a 360 as well
     // each player's Arlo, while he's out with them (Ash, 3 December 2026: "I want to see multiple arlos where each player can have one and
@@ -53074,7 +53074,7 @@ const handle = async (m, post) => {
     const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) return;
       o.takenBy = null; if (owns.includes(o)) returns?.leave({ own: o }); redraw(o); };
     // nothing came back: you're the driver again, where you swapped
-    const swapBack = () => { const S = swap; swap = null; if (!S) return; if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
+    const swapBack = () => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
       const back = !veh && takeWheel(S.d, S.obj); toast(back ? `Couldn't swap seats with ${S.name}, so you're still at the wheel.` : `Couldn't swap seats with ${S.name}.`, 3200, true); };
     const swapTo = r => { swapPick.hidden = true; if ((veh !== "car" && veh !== "plane") || swap || held || !r) return;
       if (T.race?.locked?.()) { toast("You're racing: leave the race with × on the race card to swap seats.", 2600); return; }
@@ -53082,13 +53082,16 @@ const handle = async (m, post) => {
       const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0, dir: air ? o.h : car.dir, air: air && !!o.air, vy: air ? o.vy || 0 : 0, spin: air ? o.spin || 0 : 0, pow: air && Number.isFinite(o.pow) ? o.pow : null };
       for (const key of ["x", "y", "z", "h", "p", "r", "v", "dir", "vy", "spin"]) d[key] = Math.round(d[key] * 1000) / 1000;
       const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null), n = `${++swapN}.${Math.round(performance.now()) % 1e7}`;
+      const others = (T.peers?.riders?.() || []).filter(o => o.id !== r.id).map(o => o.id);
       T.peers?.swap?.(r.id, ["take", n, d]);
+      // (anyone else in with you moves across to the new driver, so they stay in their seat)
+      for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id]); T.peers?.unride?.(id); }
       leave(false, null, true);  // (just as it is, in the air too: it's theirs now)
       if (obj) { if (obj.model) taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
       const base = String(d.k).split("~")[0]; swapQuiet = true;
       try { want = { ride: { id: r.id, name: r.name, k: base, x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r }, distance: 0 }; C.enter(); } finally { want = null; swapQuiet = false; }
       if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; }
-      swap = { id: r.id, name: r.name, n, t: performance.now(), d, obj, kind };
+      swap = { id: r.id, name: r.name, n, t: performance.now(), d, obj, kind, others };
       toast(`Swapping seats: ${r.name} takes the wheel…`, 1600, true); };
     const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
       for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
@@ -53101,6 +53104,10 @@ const handle = async (m, post) => {
     $("bsFly")?.append(swapBtn, swapPick);
     C.swapGot = (raw, from, name) => { const a = Array.isArray(raw) ? raw : [raw], now = performance.now();
       if (a[0] === "ask") { T.peers?.swap?.(from, ["no"]); return; }  // (an older copy of the app, asking the old way)
+      if (a[0] === "to" || a[0] === "back") { if (veh !== "ride" || !ride || ride.local) return;  // (you're a passenger and the driver has swapped seats with someone)
+        if (a[0] === "to") { const id = a[2]; if (ride.id !== from || typeof id !== "string" || !id || id.length > 80 || id === from) return; const q = (T.peers?.list?.() || []).find(v => v.id === id);
+          ride.prev = from; ride.id = id; ride.name = q?.name || exSay("the other player", "the other visitor"); ride.lost = 0; ride.wait = now + 4000; T.peers?.ride?.(id, true); if (q?.name) toast(`${q.name} is ${/plane|heli/.test(ride.k || "") ? "flying" : "driving"} now.`, 2200); return; }
+        if (ride.prev === from && ride.id !== from) { T.peers?.ride?.(ride.id, false); ride.id = from; ride.name = name; ride.prev = null; ride.lost = 0; ride.wait = now + 2000; T.peers?.ride?.(from, true); } return; }
       if (a[0] === "take") { const n = String(a[1]), d = a[2]; if (swapSeen.has(n)) return; swapSeen.add(n); if (swapSeen.size > 50) swapSeen.delete(swapSeen.values().next().value);  // (the same word can come twice, once from each relay)
         const fine = d && typeof d.k === "string" && RIDE_REACH[d.k.split("~")[0]] && ["x", "y", "z", "h", "v"].every(k => Number.isFinite(d[k]));
         const mine = (veh === "ride" && ride?.id === from) || (!veh && lastRide?.id === from && now - lastRide.t < 5000);

@@ -61,12 +61,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(2500);
     { const a = await state(A), b2 = await state(B); say('A', JSON.stringify(a)); say('B', JSON.stringify(b2)); if (C3) say('C', JSON.stringify(await state(C3)));
       const want = label === 'plane' ? 'plane' : 'car'; say(a.veh === 'ride' && b2.veh === want && (want !== 'plane' || b2.w.air) ? 'PASS' : 'FAIL', label, 'swap: driver now', a.veh, '/ rider now', b2.veh); }
+    if (C3) { await sleep(2500); const c = await state(C3), b3 = await state(B); say('C later', JSON.stringify(c), 'B riders', JSON.stringify(b3.riders));
+      say(c.veh === 'ride' && c.w?.with === 'Rider' && b3.riders.includes('Third') ? 'PASS' : 'FAIL', label, 'third passenger stays in, now with the new driver'); }
     await B.screenshot({ path: `${out}/${town}-${label}-B-after.png` }); await A.screenshot({ path: `${out}/${town}-${label}-A-after.png` });
     // and the new driver swaps back (on a phone)
     const bs = await state(B); if (bs.swapShown) { await B.locator('.bs-swap').tap().catch(async () => ev(B, () => document.querySelector('.bs-swap').click())); await sleep(400);
       if ((await state(B)).pick) { await B.screenshot({ path: `${out}/${town}-${label}-B-pick.png` }); await ev(B, () => [...document.querySelectorAll('.bs-swap-pick button')].find(b => b.textContent === 'Driver')?.click()); }
       await sleep(2500); const a = await state(A), b2 = await state(B); say('back: A', JSON.stringify(a)); say('back: B', JSON.stringify(b2));
       say(b2.veh === 'ride' && a.veh === (label === 'plane' ? 'plane' : 'car') ? 'PASS' : 'FAIL', label, 'swap back'); }
+    if (C3) { await sleep(2500); const c = await state(C3); say('C back', JSON.stringify(c)); say(c.veh === 'ride' && c.w?.with === 'Driver' ? 'PASS' : 'FAIL', label, 'third passenger back with the driver'); }
     else say('B has no swap button');
   };
   await run('car', () => ev(A, () => BS.town.car.grid(BS.fly.pos.x, BS.fly.pos.z, BS.fly.yaw + Math.PI)));
