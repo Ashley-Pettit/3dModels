@@ -26,10 +26,10 @@ const RAMP = {
   wet: [[-0.3, [140, 81, 10]], [-0.1, [223, 194, 125]], [0.1, [166, 217, 106]], [0.3, [26, 150, 65]], [0.5, [33, 102, 172]]],
   height: [[0, [38, 115, 77]], [0.3, [120, 170, 90]], [0.55, [222, 206, 128]], [0.8, [176, 124, 82]], [1, [245, 242, 235]]],
 };
-// The LiDAR viewer, off for now (Ash, 11 December 2026: "something has really killed logan. Won't load on iphone and computer laggy. Perhaps
-// isolate out the Lidar viewer for now as that's the likely cause"): no LiDAR in the Satellite menu or the evidence card. The mode switch's
-// LiDAR button and its fetching ahead are off in app.html (LIDAR_MODE). Turn this back on once Logan is well again
-const LIDAR = false;
+// The LiDAR viewer (LIDAR: false hides it from the Satellite menu and the evidence card). Loaded only when it's asked for, never ahead
+// (Ash, 11 December 2026: "Remove prefetch and instead use a lazy load. Lidar then shows a spinner while loading"). A beta for now: on only
+// on a device that has opened Explore with ?lidar (app.html, LIDAR_MODE)
+const LIDAR = (() => { try { return localStorage.getItem("an-lidar-beta") === "1"; } catch { return false; } })();
 const LAYERS = ["sat", "heat", "wet", "change"];
 const BLURB = {
   sat: "Sentinel-2 satellite photo, 10 m. Slide through the dates to see what's changed",
@@ -300,7 +300,7 @@ export async function create(ctx, host) {
     setTimeout(() => { if (dead) return; if (!LID.on) LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z);
       try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 260, z + 380); F.yaw = 0; F.pitch = -0.6; } } catch {} }, T?.walk ? 400 : 0); };
   const fetchJson = (url, ms = 30000) => fetch(url, { signal: AbortSignal.timeout?.(ms) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  // a square's surveys, its latest heights and its aerial photo, fetched (not drawn): for the LiDAR, and ahead of it (prefetch, below)
+  // a square's surveys, its latest heights and its aerial photo, fetched (not drawn), for the LiDAR
   const fetchSquare = async (x, z, say = () => {}, alive = () => true) => {
     const B = boxAt(x, z); say("Finding the surveys here…");
     const q = new URL(DEM + "/query"); q.search = new URLSearchParams({ geometry: JSON.stringify({ xmin: B.bb[0], ymin: B.bb[1], xmax: B.bb[2], ymax: B.bb[3], spatialReference: { wkid: 4326 } }),
@@ -317,20 +317,15 @@ export async function create(ctx, host) {
     if (!S.years.length) { note("No LiDAR survey covers here"); m.setPoints?.(null); return; } dock(); lidarPaint(); };
   const lidarLoad = async (x, z) => {
     const run = ++LID.run; LID.centre = [x, z]; LID.away = false; LID.grids.clear(); LID.photo = null;
-    // (ready already, from the prefetch: straight to drawing)
+    // (fetched already, the last time here: straight to drawing)
     const near = PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3 ? PRE.square : null;
     if (near) { adopt(near); return; }
     try { const S = await fetchSquare(x, z, note, () => run === LID.run); if (!S || run !== LID.run) return; PRE.square = S; adopt(S); }
     catch (e) { if (run !== LID.run) return; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
-  // ---- the LiDAR fetched ahead, so it shows at once (Ash, 10 December 2026: "If lidar is mem intensive it should [prefetch] and show inactive
-  // until ready"). Asked for by Explore (app.html) in Free view once the view has been still a moment, for where you look; only one square
-  // is kept (about 4 MB of heights on a computer, 1.4 MB on a phone, and the photo), and nothing is drawn until the LiDAR is turned on.
-  // Not in Explore mode, where nothing big is fetched mid-game (the touch sticks: CLAUDE.md): one asked for in Free view that hasn't
-  // finished when you go into Explore is let go before its heights and photo are read, and asked for again next time in Free view
-  const PRE = { square: null, busy: null, failed: 0 };
+  // ---- the last square fetched, kept so going back to the LiDAR in the same place shows it at once (only one: about 4 MB of heights on a
+  // computer, 1.4 MB on a phone, and the photo). Nothing is fetched ahead: it loads when the LiDAR is turned on (Ash, 11 December 2026)
+  const PRE = { square: null };
   const covers = (x, z) => !!PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3;
-  const prefetch = (x, z) => { if (!LIDAR || dead || PRE.busy || covers(x, z) || performance.now() - PRE.failed < 30000) return;
-    PRE.busy = fetchSquare(x, z, undefined, () => !dead && !T?.walk).then(S => { if (S && !dead) PRE.square = S; }, e => { PRE.failed = performance.now(); console.warn("LiDAR prefetch:", e); }).finally(() => { PRE.busy = null; host.changed?.(); }); };
   // the photo and heights of a square, by its box
   const heights = async (B, y, alive = () => true) => { const u = new URL(DEM + "/exportImage"); u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
       interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
@@ -407,11 +402,10 @@ export async function create(ctx, host) {
     swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); bare(); },
     state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away } : null }),
     open, close,
-    // Explore's LiDAR mode (Logan's third choice beside Explore and Free view): on where you look, in Free view; the prefetch; and where
-    // it's at, for the button (ready: the square where you look is fetched; loading: it's on and not drawn yet)
+    // Explore's LiDAR mode (Logan's third choice beside Explore and Free view): on where you look, in Free view; and where it's at, for
+    // the button (ready: the square where you look is fetched; shown: it's on and drawn)
     lidarMode: want => { if (!want) { if (LID.on) lidarOff(); return; } if (LID.on) return; const [hx, hz] = host.here(); lidarOn(hx, hz); },
-    prefetch: () => { const [hx, hz] = host.here(); prefetch(hx, hz); },
-    lidarState: () => { const [hx, hz] = host.here(); return { on: LID.on, shown: LID.on && !!LID.pts, ready: covers(hx, hz), fetching: !!PRE.busy }; },
+    lidarState: () => { const [hx, hz] = host.here(); return { on: LID.on, shown: LID.on && !!LID.pts, ready: covers(hx, hz), fetching: LID.on && !LID.pts }; },
     dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
