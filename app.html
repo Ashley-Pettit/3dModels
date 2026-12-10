@@ -24852,14 +24852,17 @@ const handle = async (m, post) => {
   function invGladeMarketButton(T, m) {
     const G = T.glade, MK = G?.market, J = G?.jumps?.[0]?.walk; if (!MK || !J || !m.addParts || !m.getCamera) return null;
     const P = { dead: false }, stalls = (MK.stalls || []).filter(q => q.occupied), gy = (x, z) => m.groundAt?.(x, z) ?? 0;
-    // the spot: a few metres to one side of the stand point, clear of every stall, wall and the path's edge
+    // the spot: just past the foot of the Esplanade steps (Ash, 10 December 2026: "Make the market day button up just past the stairs"), beside
+    // the path so it doesn't block it, clear of every stall and wall; if there's no room there, beside the Soundshell's stand point as before
+    const FOOT = [16.95, -206.3], free = (x, z) => !(m.solidAt?.(x, z) || T.solid?.(x, z) || stalls.some(q => Math.hypot(q.x - x, q.z - z) < Math.max(q.width || 3, q.depth || 3) / 2 + 1.6));
+    let at = [[15.2, -204.9], [18.8, -204.9], [15.0, -203.6], [19.0, -203.4]].find(([x, z]) => free(x, z)) || null, face = null;
+    if (at) face = Math.atan2(FOOT[0] - at[0], (FOOT[1] - 1.2) - at[1]);  // (its head tipped towards you as you come down the steps)
     const rx = Math.cos(J.yaw), rz = -Math.sin(J.yaw), fx = -Math.sin(J.yaw), fz = -Math.cos(J.yaw);
-    let at = null; for (const [a, b] of [[2.6, 0.6], [-2.6, 0.6], [3.4, -1], [-3.4, -1], [2, 2.4], [-2, 2.4], [4.5, 0], [-4.5, 0]]) { const x = J.x + rx * a + fx * b, z = J.z + rz * a + fz * b;
-      if (m.solidAt?.(x, z) || T.solid?.(x, z) || stalls.some(q => Math.hypot(q.x - x, q.z - z) < Math.max(q.width || 3, q.depth || 3) / 2 + 1.6)) continue; at = [x, z]; break; }
+    if (!at) for (const [a, b] of [[2.6, 0.6], [-2.6, 0.6], [3.4, -1], [-3.4, -1], [2, 2.4], [-2, 2.4], [4.5, 0], [-4.5, 0]]) { const x = J.x + rx * a + fx * b, z = J.z + rz * a + fz * b; if (free(x, z)) { at = [x, z]; break; } }
     if (!at) at = [J.x + rx * 2.6, J.z + rz * 2.6];
-    const [X, Z] = at, Y = gy(X, Z), H = Y + 1.0, face = Math.atan2(J.x - X, J.z - Z);  // (the button's head tipped towards the stand point)
+    const [X, Z] = at, Y = gy(X, Z), H = Y + 1.05; if (face == null) face = Math.atan2(J.x - X, J.z - Z);
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
-    const Pp = [], Nn = [], Cc = [], s = Math.sin(face), c = Math.cos(face), tilt = -0.35;
+    const Pp = [], Nn = [], Cc = [], s = Math.sin(face), c = Math.cos(face), tilt = -0.4;
     const put = (lx, ly, lz) => { const y2 = ly * Math.cos(tilt) - lz * Math.sin(tilt), z2 = ly * Math.sin(tilt) + lz * Math.cos(tilt); return [X + lx * c + z2 * s, H + y2, Z - lx * s + z2 * c]; };  // (the head's own frame: tipped, then turned)
     const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
       for (const q of [a, b, d]) { Pp.push(...q); Nn.push(nx / l, ny / l, nz / l); Cc.push(...col); } };
@@ -24867,13 +24870,35 @@ const handle = async (m, post) => {
     const box = (p, x0, x1, y0, y1, z0, z1, col) => { const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(q => p(...q));
       quad(v[0], v[3], v[2], v[1], col); quad(v[4], v[5], v[6], v[7], col); quad(v[0], v[1], v[5], v[4], col); quad(v[3], v[7], v[6], v[2], col); quad(v[0], v[4], v[7], v[3], col); quad(v[1], v[2], v[6], v[5], col); };
     const upright = (lx, ly, lz) => [X + lx * c + lz * s, Y + ly, Z - lx * s + lz * c];
-    box(upright, -0.045, 0.045, 0, 0.98, -0.045, 0.045, lin("#5b6068"));  // the post
-    box(put, -0.2, 0.2, -0.04, 0.04, -0.15, 0.15, lin("#1b1c1e"));  // the head
-    { const YEL = lin("#ffc93c"), WH = lin("#f2f2ee"), ring = (r, y0, y1, col) => { for (let i = 0; i < 16; i++) { const a0 = i / 16 * Math.PI * 2, a1 = (i + 1) / 16 * Math.PI * 2, p = (a, y) => put(Math.cos(a) * r, y, Math.sin(a) * r);
+    // bigger and smarter (Ash, 10 December 2026: "Style it more nicely, bigger"): a stone plinth, a timber post, a dark console with a
+    // chunky yellow button in a chrome rim, and above it the market's own striped awning and sign
+    const TIMBER = lin("#7a5a3c"), DARK = lin("#24272b");
+    box(upright, -0.28, 0.28, -0.3, 0.12, -0.28, 0.28, lin("#a9a296"));  // the plinth
+    box(upright, -0.08, 0.08, 0.1, 2.55, -0.08, 0.08, TIMBER);  // the post, up past the sign
+    box(put, -0.32, 0.32, -0.07, 0.05, -0.25, 0.25, DARK);  // the console
+    box(put, -0.34, 0.34, -0.09, -0.06, -0.27, 0.27, lin("#c9a227"));  // its gold edge
+    { const YEL = lin("#ffcf2e"), RIM = lin("#e6e8ea"), ring = (r, y0, y1, col) => { for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = (i + 1) / 24 * Math.PI * 2, p = (a, y) => put(Math.cos(a) * r, y, Math.sin(a) * r);
         quad(p(a0, y0), p(a0, y1), p(a1, y1), p(a1, y0), col); tri(put(0, y1, 0), p(a1, y1), p(a0, y1), col); } };
-      ring(0.125, 0.04, 0.07, WH); ring(0.1, 0.07, 0.11, YEL); }  // the white rim and the big yellow button
+      ring(0.21, 0.05, 0.09, RIM); ring(0.175, 0.09, 0.16, YEL); ring(0.12, 0.16, 0.175, lin("#ffe680")); }  // chrome rim, the button, its shine
+    // the awning: red and white stripes, sloping out over the console, with a scalloped edge
+    { const W = 0.62, y0 = 2.05, y1 = 1.82, d0 = 0.1, d1 = 0.62, n = 8;
+      for (let i = 0; i < n; i++) { const xa = -W + 2 * W * i / n, xb = -W + 2 * W * (i + 1) / n, col = lin(i % 2 ? "#f4f1e8" : "#d6333a");
+        quad(upright(xa, y0, d0), upright(xb, y0, d0), upright(xb, y1, d1), upright(xa, y1, d1), col);
+        tri(upright(xa, y1, d1), upright(xb, y1, d1), upright((xa + xb) / 2, y1 - 0.09, d1 + 0.01), col); } }
     const parts = m.addParts([{ positions: new Float32Array(Pp), normals: new Float32Array(Nn), colors: new Float32Array(Cc), color: [1, 1, 1], roughness: 0.45, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]);
-    const PIN = [X, Z], PINY = H + 0.1;
+    // the sign under the awning: MARKET DAY in white on the market's green, both sides
+    let sign = null; try {
+      const cv = document.createElement("canvas"); cv.width = 512; cv.height = 192; const g = cv.getContext("2d");
+      g.fillStyle = "#1f5b3a"; g.fillRect(0, 0, 512, 192); g.strokeStyle = "#e8c35a"; g.lineWidth = 10; g.strokeRect(9, 9, 494, 174);
+      g.fillStyle = "#ffffff"; g.font = "900 78px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("MARKET DAY", 256, 82, 470);
+      g.fillStyle = "#ffd75a"; g.font = "700 34px Arial"; g.fillText("Press the button", 256, 145, 470);
+      const SP = [], UV = [], w = 0.6, ya = 1.3, yb = 1.75, dz = 0.09;
+      for (const side of [1, -1]) { const q = [[-w * side, ya, dz * side, 0, 0], [w * side, ya, dz * side, 1, 0], [w * side, yb, dz * side, 1, 1], [-w * side, yb, dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
+        for (const k of [0, 1, 2, 0, 2, 3]) { SP.push(...q[k][0]); UV.push(q[k][1], q[k][2]); } }
+      sign = m.addParts([{ positions: new Float32Array(SP), uvs: new Float32Array(UV), map: cv, color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]);
+    } catch (e) { console.warn("Inverloch: the market day sign couldn't be drawn", e); }
+    T.invStatic?.post?.(X, Z, 0.3);  // (you walk round the plinth, not through it)
+    const PIN = [X, Z], PINY = H + 0.15;
     P.press = () => { const F = BS.fly, on = !MK.enabled;
       if (on && (!T.walk || T.car?.in)) { toast("Get out and walk to set up the market.", 2400, true); return; }
       if (!MK.setEnabled(T.pair?.cur || m, on, F?.pos)) { toast("Move clear of the stall sites and try again.", 2400, true); return; }
@@ -24890,7 +24915,7 @@ const handle = async (m, post) => {
       if (!cam || !box2 || !T.walk || F.drive || Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) > 30) { if (!btn.hidden) btn.hidden = true; return; }
       const w = box2.clientWidth, h = box2.clientHeight, sc = onScreen(cam, w, h); if (!sc) { if (!btn.hidden) btn.hidden = true; return; }
       const sx = Math.round(sc.sx), sy = Math.round(sc.sy); if (sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60) { if (!btn.hidden) btn.hidden = true; return; }
-      const size = Math.round(Math.max(48, Math.min(140, sc.head))), k = sx + "," + sy + "," + size + MK.enabled; if (btn.hidden) btn.hidden = false;
+      const size = Math.round(Math.max(56, Math.min(170, sc.head * 1.4))), k = sx + "," + sy + "," + size + MK.enabled; if (btn.hidden) btn.hidden = false;
       if (k !== last) { last = k; label(); btn.style.width = btn.style.height = size + "px"; btn.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%)`; } };
     // a click on it from further off, with click to move: pressed all the same, and you walk up to it (F.on.clickGo)
     P.clickAt = (cx, cy) => { const F = BS.fly, cam = m.getCamera?.(), box2 = $("bsTown"); if (!F || P.dead || !cam || !box2 || F.drive) return null;
@@ -24898,7 +24923,7 @@ const handle = async (m, post) => {
       const r = box2.getBoundingClientRect(); if (Math.hypot(cx - r.left - sc.sx, cy - r.top - sc.sy) > Math.max(22, sc.head / 2)) return null;
       return { x: PIN[0], z: PIN[1], d: Math.hypot(PIN[0] - cam.x, PIN[1] - cam.z) }; };
     P.at = { x: X, z: Z, y: H };  // (for checking in the console)
-    P.dispose = () => { P.dead = true; btn.remove(); try { parts?.remove(); } catch {} };
+    P.dispose = () => { P.dead = true; btn.remove(); try { parts?.remove(); } catch {} try { sign?.remove(); } catch {} };
     return P;
   }
   // ---- the SES ladder (Ash, 3 December 2026: "I want the ses guy to be able to deploy a ladder", and "No climb needed"): playing as the SES,
