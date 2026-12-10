@@ -1705,7 +1705,24 @@ body .bs-race { top: calc(98px + env(safe-area-inset-top)); left: auto; right: 1
 .bs-race-item kbd { display: none; }
 /* on a computer: in the row of buttons at the bottom, by Boost, with its key on it (Ash, 23 November 2026: "On pc I need a btn to use the power ups") */
 @media (min-width: 1000px) and (pointer: fine) { .bs-race-item { bottom: calc(44px + env(safe-area-inset-bottom)); right: auto; left: calc(50% + 166px); /* (clear of the possum's Jump) */ width: auto; height: 46px; border-radius: 999px; flex-direction: row; gap: 6px; padding: 0 16px; border-width: 2px; }
-  .bs-race-item span { font-size: 1.3rem; } .bs-race-item small { max-width: none; font-size: 0.8rem; } .bs-race-item kbd { display: inline-block; font: 700 0.66rem var(--ui); padding: 1px 5px; border-radius: 5px; background: #ffc93c; color: #1b1830; } }
+  .bs-race-item span { font-size: 1.3rem; } .bs-race-item small { max-width: none; font-size: 0.8rem; } .bs-race-item kbd { display: inline-block; font: 700 0.66rem var(--ui); padding: 1px 5px; border-radius: 5px; background: #ffc93c; color: #1b1830; }
+  /* (the item's picture bigger on a computer: Ash, 11 December 2026, "I want the icon that shows the item I have to be bigger on desktop") */
+  .bs-race-item { height: 64px; gap: 10px; padding: 0 18px 0 12px; } .bs-race-item span { font-size: 2.5rem; } .bs-race-item small { font-size: 0.92rem; } .bs-race-item kbd { font-size: 0.74rem; padding: 2px 7px; } }
+/* who to aim a power-up at (and the magnet's Help or Hinder): a short list beside the power-up, never over the sticks */
+.bs-race-pick { pointer-events: auto; position: absolute; z-index: 5; right: 112px; bottom: calc(330px + env(safe-area-inset-bottom)); width: min(240px, calc(100% - 132px)); padding: 9px; border-radius: 14px; border: 2px solid #ffc93c; background: rgba(27, 24, 48, 0.92); color: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.bs-race-pick[hidden] { display: none; } .bs-race-pick > b { display: block; margin: 0 2px 7px; font: 800 0.86rem/1.25 var(--ui); }
+.bs-race-pick .opts { display: flex; flex-direction: column; gap: 5px; max-height: 40vh; overflow: auto; }
+.bs-race-pick button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.14); color: #fff; text-align: left; cursor: pointer; touch-action: manipulation; font: 800 0.9rem var(--ui); }
+.bs-race-pick button span { flex: 0 1 auto; min-width: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bs-race-pick button small { flex: 1; min-width: 0; text-align: right; font: 600 0.72rem/1.2 var(--ui); opacity: 0.8; }
+.bs-race-pick button.help { background: #2f9e5a; } .bs-race-pick button.hind { background: #c4332d; }
+.bs-race-pick button.x { margin-top: 6px; min-height: 36px; justify-content: center; background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.22); font-size: 0.8rem; }
+.bs-race-pick kbd { display: none; }
+@media (min-width: 1000px) and (pointer: fine) { .bs-race-pick { right: auto; left: calc(50% + 166px); bottom: calc(120px + env(safe-area-inset-bottom)); width: 270px; }
+  .bs-race-pick kbd { display: inline-block; font: 700 0.7rem var(--ui); padding: 1px 6px; border-radius: 5px; background: #ffc93c; color: #1b1830; } }
+/* how many laps, on the race panel */
+.bs-race-ask .laps { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 700 0.88rem var(--ui); } .bs-race-ask .laps span { flex: 1; }
+.bs-race-ask .laps b { width: 1.6em; text-align: center; font: 800 1.05rem var(--ui); font-variant-numeric: tabular-nums; }
+.bs-race-ask .laps button { width: 40px; height: 40px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 800 1.1rem var(--ui); cursor: pointer; } .bs-race-ask .laps button:disabled { opacity: 0.35; cursor: default; }
 /* in a race you stay in your ride: no Get out, Jump to, GPS or Explore mode till it ends or you leave it (Ash, 23 November 2026: "When in
    the race lock features so I'm forced into the vehicle until race ends or I end the race") */
 /* in a race on a phone, the upgrade chip goes down a row, under the race card (Ash, 23 November 2026: "Move much sharper turns down to avoid overlap") */
@@ -43875,12 +43892,16 @@ const handle = async (m, post) => {
   // townCar's spdK), 7% off the acceleration and 2% off the turning for each of up to 8 factors: Ash, 23 November 2026, "At the start I want
   // players be able to choose 4 car types that have the different upgrades that just last for the race. The same as from mechanic"; "I
   // want to be able to handicap players. This should decrease their speed by 5% acceleration by 7% and turning by 2% per factor. Up to 8")
-  function townPerkRide(r) { const p = townPerks(), RR = BS.raceRide, c = RR ? RR.car : p.car, q = p.possum;
+  function townPerkRide(r) { const p = townPerks(), RR = BS.raceRide, q = p.possum;
+    // (in a race, the upgrades picked up from the boxes go on top of the car you picked, every one of them at once: Ash, 11 December 2026,
+    // "Some of the item boxes should just upgrade my car as per the mechanic upgrades. During the race I can collect all of them")
+    const cs = RR ? [RR.car, ...(RR.extra || [])].filter((v, i, a) => v && a.indexOf(v) === i) : [p.car];
     const X = PERK_X; r.lockFade = 1.2; r.steerSnap = 7; r.boostPush = 1;
     // (Turbo: only the Boost button, harder and faster; till 24 November 2026 it was a quarter more top speed all the time, boost or not)
+    for (const c of cs) {
     if (c === "turbo") { r.carBoostTop *= X.turbo; r.boostPush = X.turboPush; } else if (c === "launch") r.carAccel *= X.launch; else if (c === "nitro") { r.boostSecs *= X.nitro; r.goldBoostSecs *= X.nitro; }
     else if (c === "refill") { r.boostBack /= X.refill; r.goldBoostBack /= X.refill; }
-    else if (c === "grip") { r.carTurn *= X.grip; r.goldTurn *= X.grip; r.slideTurn *= X.gripSlide; r.goldSlideTurn *= X.gripSlide; r.lockFade = X.gripFade; r.steerSnap = X.gripSnap; }
+    else if (c === "grip") { r.carTurn *= X.grip; r.goldTurn *= X.grip; r.slideTurn *= X.gripSlide; r.goldSlideTurn *= X.gripSlide; r.lockFade = X.gripFade; r.steerSnap = X.gripSnap; } }
     if (q === "speedy") r.possumTop *= X.speedy; else if (q === "springy") r.possumJump *= X.springy; else if (q === "climber") r.possumClimb *= X.climber;
     r.glider = q === "glider";
     if (RR) { const k = bsClamp(+RR.hc || 0, 0, 8); r.carAccel *= 1 - 0.07 * k; r.carTurn *= 1 - 0.01 * k; r.goldTurn *= 1 - 0.01 * k; }  // (turning: 1% a step, half what it was: Ash, 23 November 2026, "With the handicap, halve the effect of steering decline")
@@ -44587,7 +44608,7 @@ const handle = async (m, post) => {
     let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
-    let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.raceSend = d => { try { sendRace?.(d); } catch {} };
+    let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them) P.raceSend = d => { try { sendRace?.(d); } catch {} };
     let asked = true; try { asked = !!(localStorage.getItem("an-player") || localStorage.getItem("an-player-asked")); } catch {}
     let askBox = null, askWrap = null;
     const askKeys = e => { if (askBox && !askBox.contains(e.target)) e.stopPropagation(); };  // (the game's keys wait until it's answered)
@@ -46042,18 +46063,29 @@ const handle = async (m, post) => {
   // one at a time, a few seconds each, never more than one every couple of seconds.
   const RACE_CARS = [["turbo", "Rocket", "🚀", "Turbo: a much stronger Boost button (40% more top speed on boost, pushing harder)"], ["launch", "Launcher", "⚡", "Launch control: off the mark 2.6 times as fast"],
     ["nitro", "Nitro", "🔥", "Bigger nitro tank: boost lasts 3 times as long"], ["grip", "Grip", "🛣️", "Sports tyres: much sharper turns"]];
-  // the power-ups: [emoji, name, what it does]. No weapons: birds, weather and a banana peel
+  // the power-ups: [emoji, name, what it does]. No weapons: birds, weather, a homing EMP, a joke, a magnet and the mechanic's upgrades
+  // (the banana peel went: Ash, 11 December 2026, "Remove banana. Instead I want a something like a homing emp missle where I can select
+  // the player I want to target and it will always hit"; then the joke, the magnet and boxes that just upgrade your car). The ones with
+  // "pick" ask who at: "player" for someone, "magnet" for someone and then Help or Hinder
   const RACE_ITEMS = { turbo: ["🚀", "Turbo", "10 s of a mega Boost: three times the push and it refills three times as fast"], star: ["⭐", "Golden star", "7 s of 80% more speed and 40% sharper steering, and nothing can touch you"],
     auto: ["🤖", "Autodrive cannon", "Your car blasts itself along the course for 8.5 s, 2.4 times as fast"],
     magpie: ["🐦", "Swooping magpie", "Swoops the racer just ahead: they spin out"], ibis: ["🪿", "Bin chicken", "Flies to whoever's in first and stops them dead"],
-    storm: ["⛈️", "Storm cloud", "Rain on everyone ahead of you: they slow right down for 5 s"], peel: ["🍌", "Banana peel", "Dropped behind you: whoever drives over it spins"],
+    storm: ["⛈️", "Storm cloud", "Rain on everyone ahead of you: they slow right down for 5 s"],
+    emp: ["🎯", "Homing EMP", "Pick a racer: it always hits. They spin on the spot for 2 s, then get 4 s of double acceleration", "player"],
+    joke: ["🤣", "Funny joke", "Pick a racer: they laugh so hard they lose control for 1.5 s, then get 5 s of double acceleration", "player"],
+    magnet: ["🧲", "Big magnet", "Pick a racer, then Help (it pulls them along the course) or Hinder (it lifts them up and spins them)", "magnet"],
+    upgrade: ["🔧", "Mechanic's upgrade", "One of the mechanic's upgrades on your car for the rest of the race"],
     warp: ["🌀", "Shortcut", "Jumps you 150 m further round the course"] };
+  // the mechanic's upgrades a box can give, each kept to the end of the race (the one you raced with stays after it: CAR_UPS)
+  const RACE_UPS = { turbo: "🚀", launch: "⚡", nitro: "🔥", refill: "🔋", grip: "🛣️" };
   // what a box gives: first place gets the weak ones, last place the best (two racers: first and last; on your own: the middle)
   // (much stronger for those behind: Ash, 23 November 2026, "I want players behind to get really strong upgrades to catch up, like a star
   // for 80% more speed and 40% handling, autodrive for 10 secs with 25% speed boost")
-  const RACE_ODDS = [[["peel", 40], ["turbo", 35], ["magpie", 25]],
-    [["turbo", 25], ["magpie", 20], ["star", 20], ["storm", 15], ["auto", 10], ["peel", 10]],
-    [["star", 30], ["auto", 25], ["ibis", 15], ["storm", 15], ["warp", 15]]];
+  const RACE_ODDS = [[["turbo", 30], ["upgrade", 25], ["magpie", 20], ["magnet", 15], ["joke", 10]],
+    [["turbo", 15], ["upgrade", 15], ["magpie", 10], ["star", 15], ["storm", 10], ["auto", 10], ["emp", 10], ["joke", 8], ["magnet", 7]],
+    [["star", 20], ["auto", 20], ["emp", 15], ["ibis", 10], ["storm", 10], ["warp", 10], ["joke", 10], ["magnet", 5]]];
+  const RACE_LAPS_MAX = 5;
+  const raceLapsPick = () => { try { const v = Math.round(+localStorage.getItem("an3d-race-laps") || 1); return bsClamp(v, 1, RACE_LAPS_MAX); } catch { return 1; } };
   // each town's race: its name, its lap, whether it's cars only (Inverloch's) or the car, the possum and the plane (Moorooka's), and who
   // starts it, where someone does (Ash, in a race-yellow shirt with a chequered flag, across the road from 11 Norman Road)
   const RACE_MOO = { name: "Moorooka", lap: MOO_RACE, logo: [1.51, 0.5, -0.64, 0.32] /* (the new sedan Moorooka drives: its roof 1.49 m up, 1.16 m across, from 0.7 m back to 0.38 m forward. The old car's roof was 1.4 m up, so the sign sat inside the new one: Ash, 25 November 2026, "With the new cars, the race symbols don't draw properly anymore") */ };
@@ -46162,12 +46194,12 @@ const handle = async (m, post) => {
       const hd = d => { const a = pt(d - 6), b = pt(d + 6); return Math.atan2(b.x - a.x, b.z - a.z); };
       return { len, at: pt, head: hd, turn: d => { const a = hd(d - 14), b = hd(d + 14); return Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))); } }; };
     const nearS = (x, z) => { let b = 0, bd = Infinity; for (let s = L * 0.6; s < L; s += 2) { const p = at(s), d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; b = s; } } return b; };
-    const sH = CAR ? L : nearS(RACE_POSSUM[0] / 10, RACE_POSSUM[1] / 10);  // (where the car's part ends: for cars only, the line)
+    const sH0 = CAR ? L : nearS(RACE_POSSUM[0] / 10, RACE_POSSUM[1] / 10);  // (where the car's part ends on the lap: for cars only, the line)
     // the house: on the left of the road (the kerb side), its front wall 9.6 m from the middle of the road, its door facing the road
-    const HP = at(sH), HH = headAt(sH), lx = Math.cos(HH), lz = -Math.sin(HH), fx0 = Math.sin(HH), fz0 = Math.cos(HH);
+    const HP = at(sH0), HH = headAt(sH0), lx = Math.cos(HH), lz = -Math.sin(HH), fx0 = Math.sin(HH), fz0 = Math.cos(HH);
     // (the giant possum stands in the middle of the road just past where the car part ends, facing back down it, and you walk up to its
     // nose: Ash, 25 November 2026, "Put the giant possum in middle of road")
-    const GP = at(sH + 22), GH = headAt(sH + 22), DP = at(sH + 9.5), DOOR = { x: DP.x, z: DP.z };
+    const GP = at(sH0 + 22), GH = headAt(sH0 + 22), DP = at(sH0 + 9.5), DOOR = { x: DP.x, z: DP.z };
     // the possum's way: out of the door to the road, then RACE_POSSUM to the plane
     const PW = CAR ? null : (() => { const xs = [DOOR.x - lx * 1.5], zs = [DOOR.z - lz * 1.5]; for (let i = 0; i < RACE_POSSUM.length; i += 2) { xs.push(RACE_POSSUM[i] / 10); zs.push(RACE_POSSUM[i + 1] / 10); } return way(xs, zs); })();
     // the plane's way: RACE_PLANE (from where it's parked, west along Mayfield Road and up Weir Street), then the lap backwards to the line,
@@ -46178,18 +46210,6 @@ const handle = async (m, post) => {
       for (let r = 0; r < 3; r++) { const X3 = X2.slice(), Z3 = Z2.slice(); for (let i = 1; i < X2.length - 1; i++) { const w = Math.min(9, i, X2.length - 1 - i); let sx = 0, sz = 0; for (let j = -w; j <= w; j++) { sx += X2[i + j]; sz += Z2[i + j]; } X3[i] = sx / (2 * w + 1); Z3[i] = sz / (2 * w + 1); } X2 = X3; Z2 = Z3; }
       return way(X2, Z2); })();
     const PLN = CAR ? null : AW.at(0), PLH = CAR ? 0 : AW.head(12);  // the parked plane, facing the way it takes off
-    const TG = [];
-    // (cars only: the gates all the way round, about every 180 m, and the last one the line itself, 12 m wide)
-    if (CAR) { const n = Math.max(4, Math.round(L / 180)); for (let k = 1; k < n; k++) { const s = pickS(L * k / n, 60), p = at(s); TG.push({ D: s, x: p.x, z: p.z, y: null, h: headAt(s), leg: 0, kind: "gate", w: 10 }); }
-      const p = at(0); TG.push({ D: L, x: p.x, z: p.z, y: null, h: headAt(0), leg: 0, kind: "finish", w: 12 }); }
-    else { const n = Math.max(4, Math.round(sH / 180)); for (let k = 1; k <= n; k++) { const s = k === n ? sH : pickS(sH * k / n, 60), p = at(s); TG.push({ D: s, x: p.x, z: p.z, y: null, h: headAt(s), leg: 0, kind: k === n ? "park" : "gate", w: k === n ? 12 : 10 }); } }  // (through within 10 m of a gate's middle, 8 m till Ash, 24 November 2026: "Slightly more forgiving on car objectives")
-    const PD = sH + 14;  // (the walk in counts as 14 m)
-    if (!CAR) TG.push({ D: PD, x: DOOR.x, z: DOOR.z, y: null, h: HH, leg: 1, kind: "door" });
-    // the possum's one gate, just short of the plane: the leaves are what it's after on the way (Ash, 24 November 2026: "Make the possum
-    // leaves more like the objective rather than the gates"), the green line shows the way
-    if (!CAR) { const d = PW.len - 8, p = PW.at(d); TG.push({ D: PD + d, x: p.x, z: p.z, y: null, h: PW.head(d), leg: 1, kind: "pend", w: 5 }); }
-    const AD = CAR ? 0 : PD + PW.len + 8;  // (and the walk to the plane 8 m)
-    if (!CAR) TG.push({ D: AD, x: PLN.x, z: PLN.z, y: null, h: PLH, leg: 2, kind: "board" });
     // the rings: the first 320 m along (you're off the ground and climbing, straight down Mayfield Road), then one every 300 m (200 m till
     // Ash, 24 November 2026: "On the plane move the rings further apart"), low
     // over the houses (18, 24, then 24 to 34 m up: a little higher, Ash, 24 November 2026, "The plane rings are slightly too low"; but every
@@ -46197,17 +46217,42 @@ const handle = async (m, post) => {
     // a big chequered one over the line
     const RINGS = []; if (!CAR) { let i = 0; for (let d = 320; d < AW.len - 200; d += 300, i++) { const p = AW.at(d); RINGS.push({ d, x: p.x, z: p.z, y: ground(p.x, p.z) + (i === 0 ? 18 : i === 1 ? 24 : i % 3 === 2 ? 15 : 29 + 5 * Math.sin(i * 1.7)), h: AW.head(d), r: 8.7 }); }
     }
-    for (const q of RINGS) TG.push({ D: AD + q.d, x: q.x, z: q.z, y: q.y, h: q.h, leg: 2, kind: "ring", r: q.r });
-    // (then down on the ground at the line: land the plane there to finish, no big ring to fly through. Ash, 26 November 2026: "At the end
-    // of the race make me land my plane at the finish line to complete")
-    if (!CAR) { const p = AW.at(AW.len); TG.push({ D: AD + AW.len, x: p.x, z: p.z, y: null, h: AW.head(AW.len - 3), leg: 2, kind: "land" }); }
-    const NT = TG.length, TOT = TG[NT - 1].D, NR = RINGS.length, FR = TG.findIndex(t => t.leg === 2 && t.y != null), LEG_ICON = CAR ? ["🚗"] : ["🚗", "🐾", "✈️"];
-    // the power-up boxes: rows of three across the road, every 230 m along the car's way and twice on the possum's straight. Hit one and
-    // that row is gone for you for 6 s
-    const BOX = [], rowAt = (p, h, leg) => { const ux = Math.cos(h), uz = -Math.sin(h), r = { leg, h, back: 0, b: [] }; for (const u of [-2.6, 0, 2.6]) { const x = p.x + ux * u, z = p.z + uz * u; r.b.push({ x, z, y: ground(x, z) + 1.15 }); } BOX.push(r); };
-    // (every 460 m and one on the possum's run, half what there were: Ash, 25 November 2026, "50% Less powerup boxes when racing")
-    for (let s = 170; s < sH - 120; s += 460) { const s2 = CAR ? pickS(s, 50) : s; rowAt(at(s2), headAt(s2), 0); }  // (Inverloch's on the straightest road within 50 m: not across a corner)
-    if (!CAR) for (const d of [140]) rowAt(PW.at(d), PW.head(d), 1);
+    // the gates on one lap, about every 180 m, each on the straightest road within 60 m of its place (Ash, 23 November 2026: "Dont put
+    // checkpoints right next to turns"; through within 10 m of a gate's middle, 8 m till Ash, 24 November 2026: "Slightly more forgiving on
+    // car objectives"); and on the way to the giant possum, the last of them where you park
+    const LAPG = (() => { const n = Math.max(4, Math.round(L / 180)), o = []; for (let k = 1; k < n; k++) o.push(pickS(L * k / n, 60)); return o; })();
+    const PARKG = CAR ? null : (() => { const n = Math.max(4, Math.round(sH0 / 180)), o = []; for (let k = 1; k <= n; k++) o.push(k === n ? sH0 : pickS(sH0 * k / n, 60)); return o; })();
+    // ---- the course for a number of laps (Ash, 11 December 2026: "During the race in the 3d models I want to select the amount of
+    // laps"): round the lap that many times, through the line between laps; cars only, the last time over the line finishes, and in
+    // Moorooka the last time round goes on to the giant possum, then the possum and the plane as before. Made again when the laps change
+    // (picked on the race panel, and sent with the start to everyone)
+    let LAPS = 1, sH = sH0, PD = 0, AD = 0, TG = [], NT = 0, TOT = 0, FR = -1; const BOX = [];
+    const NR = RINGS.length, LEG_ICON = CAR ? ["🚗"] : ["🚗", "🐾", "✈️"];
+    // the power-up boxes: rows of three across the road, every 460 m along the car's way and once on the possum's straight. Hit one and
+    // that row is gone for you for 6 s (half what there were: Ash, 25 November 2026, "50% Less powerup boxes when racing")
+    const rowAt = (p, h, leg) => { const ux = Math.cos(h), uz = -Math.sin(h), r = { leg, h, back: 0, b: [] }; for (const u of [-2.6, 0, 2.6]) { const x = p.x + ux * u, z = p.z + uz * u; r.b.push({ x, z, y: ground(x, z) + 1.15 }); } BOX.push(r); };
+    const course = n => { LAPS = bsClamp(Math.round(+n || 1), 1, RACE_LAPS_MAX); sH = sH0 + (LAPS - 1) * L; TG = [];
+      const gate = (D, s, kind, w, lap) => { const p = at(s); TG.push({ D, x: p.x, z: p.z, y: null, h: headAt(s), leg: 0, kind, w, lap }); };
+      for (let j = 0; j < LAPS - 1; j++) { for (const s of LAPG) gate(j * L + s, s, "gate", 10); gate((j + 1) * L, 0, "gate", 12, j + 2); }  // (lap: the line, where lap j + 2 starts)
+      if (CAR) { for (const s of LAPG) gate((LAPS - 1) * L + s, s, "gate", 10); gate(LAPS * L, 0, "finish", 12); }
+      else PARKG.forEach((s, k) => gate((LAPS - 1) * L + s, s, k === PARKG.length - 1 ? "park" : "gate", k === PARKG.length - 1 ? 12 : 10));
+      PD = sH + 14;  // (the walk in counts as 14 m)
+      if (!CAR) TG.push({ D: PD, x: DOOR.x, z: DOOR.z, y: null, h: HH, leg: 1, kind: "door" });
+      // the possum's one gate, just short of the plane: the leaves are what it's after on the way (Ash, 24 November 2026: "Make the possum
+      // leaves more like the objective rather than the gates"), the green line shows the way
+      if (!CAR) { const d = PW.len - 8, p = PW.at(d); TG.push({ D: PD + d, x: p.x, z: p.z, y: null, h: PW.head(d), leg: 1, kind: "pend", w: 5 }); }
+      AD = CAR ? 0 : PD + PW.len + 8;  // (and the walk to the plane 8 m)
+      if (!CAR) TG.push({ D: AD, x: PLN.x, z: PLN.z, y: null, h: PLH, leg: 2, kind: "board" });
+      for (const q of RINGS) TG.push({ D: AD + q.d, x: q.x, z: q.z, y: q.y, h: q.h, leg: 2, kind: "ring", r: q.r });
+      // (then down on the ground at the line: land the plane there to finish, no big ring to fly through. Ash, 26 November 2026: "At the end
+      // of the race make me land my plane at the finish line to complete")
+      if (!CAR) { const p = AW.at(AW.len); TG.push({ D: AD + AW.len, x: p.x, z: p.z, y: null, h: AW.head(AW.len - 3), leg: 2, kind: "land" }); }
+      NT = TG.length; TOT = TG[NT - 1].D; FR = TG.findIndex(t => t.leg === 2 && t.y != null);
+      // the boxes: the same rows each time round (round the whole lap once there's more than one), on the straightest road within 50 m
+      // for Inverloch's and Logan's (not across a corner); and one row on the possum's run
+      BOX.length = 0; for (let s = 170; s < (LAPS > 1 ? L : sH0) - 120; s += 460) { const s2 = CAR ? pickS(s, 50) : s; rowAt(at(s2), headAt(s2), 0); }
+      if (!CAR) for (const d of [140]) rowAt(PW.at(d), PW.head(d), 1);
+      R.lap = { L, sH, TOT, NT, NR, TG, RINGS, BOX, LEAF, DOOR, PLN, PLH, PW, AW, slot, at, headAt, LAPS }; };  // (for tests)
     // the gum leaves (the possum's game, once its straight is done): up on the tops of trees, roofs and Kingwell Street's street lights, and
     // now and then on the ground (Ash, 24 November 2026: "I want the gum leaves to be more obvious and at the tops of trees houses and light
     // poles and occasionally on the ground"; where each goes: tools/race/legs.py). Every sixth one up high is golden. You need 15 to fly (a
@@ -46225,6 +46270,7 @@ const handle = async (m, post) => {
     const placeLeaves = () => { for (const q of LEAF) { const y = T.car?.raceSurf?.(q.x, q.z); if (y != null && Number.isFinite(y)) q.y = y + 1 + (q.kind === 0 ? JUMPH : 0); q.shown = undefined; } };
     // the grid: two by two behind the line, 7 m between rows, either side of the carriageway's middle
     const slot = i => { const row = i >> 1, side = i & 1 ? -1 : 1, s = L - 10 - row * 7, p = at(s), h = headAt(s); return { x: p.x + Math.cos(h) * 1.7 * side, z: p.z - Math.sin(h) * 1.7 * side, h }; };
+    course(raceLapsPick());
     // ---- what's drawn: the yellow line (the car's way) and the green one (the possum's), the chequered line and banner, the gates, the
     // giant possum house (a big possum on its roof), the rings, the boxes and the leaves
     let parts = null, mark = null, boxes = null, leaves = null, puss = null, ringsP = null, badge = null, lineP = null, lineN = 0, lineOn = ""; const clear = () => { for (const q of [parts, mark, boxes, leaves, puss, ringsP, badge, lineP]) try { q?.remove(); } catch {} parts = mark = boxes = leaves = puss = ringsP = badge = lineP = null; lineOn = ""; };
@@ -46269,7 +46315,8 @@ const handle = async (m, post) => {
       // the gates: no bar across the road (Ash, 23 November 2026: "The checkpoints are still a bit too ugly"), just a slim white flag pole
       // each side with a yellow pennant flying in towards the road, and yellow chevrons on the road pointing the way. The possum's are
       // smaller (2.4 m out, not 4.4)
-      for (const t of TG) { if (t.y != null || (t.kind !== "gate" && t.kind !== "park" && t.kind !== "pend")) continue; const sm = t.leg === 1 ? 0.6 : 1, HW = t.leg === 1 ? 2.4 : 4.4, gx = Math.sin(t.h), gz = Math.cos(t.h), ux = Math.cos(t.h), uz = -Math.sin(t.h), g = ground(t.x, t.z);
+      const flagged = new Set();  // (each gate's flags once: laps go through the same ones again, and the line has its own banner)
+      for (const t of TG) { if (t.y != null || t.lap || (t.kind !== "gate" && t.kind !== "park" && t.kind !== "pend")) continue; { const fk = `${Math.round(t.x)},${Math.round(t.z)}`; if (flagged.has(fk)) continue; flagged.add(fk); } const sm = t.leg === 1 ? 0.6 : 1, HW = t.leg === 1 ? 2.4 : 4.4, gx = Math.sin(t.h), gz = Math.cos(t.h), ux = Math.cos(t.h), uz = -Math.sin(t.h), g = ground(t.x, t.z);
         const P = (u, v, y) => { const x = t.x + ux * u + gx * v, z = t.z + uz * u + gz * v; return [x, y == null ? ground(x, z) + 0.17 + RL : g + y, z]; };
         for (const sd of [-1, 1]) { const u0 = sd * (HW + 0.3), r = 0.06, cs = [[-r, -r], [r, -r], [r, r], [-r, r]];
           for (let f = 0; f < 4; f++) { const [a0, b0] = cs[f], [a1, b1] = cs[(f + 1) % 4]; quad(P(u0 + a0, b0, 0), P(u0 + a1, b1, 0), P(u0 + a1, b1, 3.6 * sm), P(u0 + a0, b0, 3.6 * sm), W); }
@@ -46336,22 +46383,23 @@ const handle = async (m, post) => {
     dir.innerHTML = `<div class="tilt"><svg viewBox="0 0 64 64"><path d="M32 3 L57 30 L42 30 L42 61 L22 61 L22 30 L7 30 Z" fill="#ffc93c" stroke="#1b1830" stroke-width="3" stroke-linejoin="round"/></svg></div><small></small><b class="vv" hidden></b>`;
     const dirArr = dir.querySelector("svg"), dirD = dir.querySelector("small"), dirTilt = dir.querySelector(".tilt"), dirV = dir.querySelector(".vv");
     const itemBtn = document.createElement("button"); itemBtn.type = "button"; itemBtn.className = "bs-race-item"; itemBtn.hidden = true;
+    const pick = document.createElement("div"); pick.className = "bs-race-pick"; pick.hidden = true; pick.setAttribute("role", "dialog");  // (who to aim a power-up at: pickOpen)
     const big = document.createElement("div"); big.className = "bs-race-n"; big.hidden = true; big.setAttribute("aria-live", "assertive");
     const panel = document.createElement("div"); panel.className = "bs-race-ask"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", `Race around ${K.name}`);
     const legBox = document.createElement("div"); legBox.className = "bs-race-leg"; legBox.hidden = true; legBox.setAttribute("aria-live", "assertive"); let legT = 0;  // (the banner at the end of a leg)
     const pracBtn = document.createElement("button"); pracBtn.type = "button"; pracBtn.className = "bs-race-prac"; pracBtn.hidden = true;  // (practising while you host: back to the panel, to start)
     const autoEl = document.createElement("div"); autoEl.className = "bs-race-auto"; autoEl.hidden = true; autoEl.setAttribute("aria-live", "polite"); const autoTx = document.createElement("b"); autoEl.append(autoTx);
     let autoIv = 0, autoOff = 0;
-    const autoHud = ms => { clearInterval(autoIv); clearTimeout(autoOff); autoEl.classList.remove("over");
+    const autoHud = (ms, lab = "🤖 Autodrive") => { clearInterval(autoIv); clearTimeout(autoOff); autoEl.classList.remove("over");
       if (!ms) { autoEl.hidden = true; return; }
       const t1 = performance.now() + ms, tick = () => { const left = Math.max(0, Math.ceil((t1 - performance.now()) / 1000));
-        if (left > 0) { const tx = `🤖 Autodrive · ${left} s`; if (autoTx.textContent !== tx) autoTx.textContent = tx; return; }
-        clearInterval(autoIv); autoEl.classList.add("over"); autoTx.textContent = "Autodrive over: you're driving"; say("🙌", 1300, "Autodrive over: you're driving"); T.snd?.tone?.(440, 880, 0.35, 0.12, "triangle");
+        if (left > 0) { const tx = `${lab} · ${left} s`; if (autoTx.textContent !== tx) autoTx.textContent = tx; return; }
+        clearInterval(autoIv); autoEl.classList.add("over"); autoTx.textContent = `${lab.replace(/^\S+ /, "")} over: you're driving`; say("🙌", 1300, `${lab.replace(/^\S+ /, "")} over: you're driving`); T.snd?.tone?.(440, 880, 0.35, 0.12, "triangle");
         autoOff = setTimeout(() => { autoEl.hidden = true; autoEl.classList.remove("over"); }, 1800); };
       autoEl.hidden = false; tick(); autoIv = setInterval(tick, 250);
       // (just under the race card, which is up in the top row while racing)
       try { const o = autoEl.getBoundingClientRect(), r = card.getBoundingClientRect(); autoTx.style.top = card.hidden || !r.height ? "" : Math.round(r.bottom - o.top + 10) + "px"; } catch {} };
-    ($("bsFly") || box).append(card, big, panel, itemBtn, dir, legBox, pracBtn, autoEl);  // over the town's own labels and buttons (number 6's balcony button sat on Start)
+    ($("bsFly") || box).append(card, big, panel, itemBtn, dir, legBox, pracBtn, autoEl, pick);  // over the town's own labels and buttons (number 6's balcony button sat on Start)
     let race = null, dead = false, hudT = 0, bigT = 0, lastN = "";
     const where = () => T.car?.in ? T.car.where?.() : null;
     const here = () => { const w = where(); return w && w.x != null ? [w.x, w.z, w.y ?? F.pos.y] : [F.pos.x, F.pos.z, F.pos.y]; };
@@ -46367,7 +46415,7 @@ const handle = async (m, post) => {
     const tell = (t, hi) => { if (!race) return; NEWS.push({ t, hi }); while (NEWS.length > 3) { const i = NEWS.findIndex(q => !q.hi); NEWS.splice(i < 0 ? 0 : i, 1); } };
     const newsTick = now => { if (now < newsT) return; const q = NEWS.shift(); news.textContent = q ? q.t : ""; news.classList.toggle("hi", !!q?.hi); newsT = now + (q ? 3200 : 400); };
     let prac = false; const pracEnd = () => { if (!prac) return; prac = false; pracBtn.hidden = true; if (!race) clear(); };
-    const end = () => { pracEnd(); if (T.car) T.car.wait = false; if (race) { T.car?.raceRide?.(null); if (race.names) T.streets?.set?.(true); } document.body.classList.remove("bsracing", "bsraceout"); race = null; clear(); card.hidden = true; big.hidden = true; panel.hidden = true; itemBtn.hidden = true; dir.hidden = true; autoHud(0); NEWS.length = 0; };
+    const end = () => { pracEnd(); pickShut(); fxEnd(); if (T.car) T.car.wait = false; if (race) { T.car?.raceRide?.(null); if (race.names) T.streets?.set?.(true); } document.body.classList.remove("bsracing", "bsraceout"); race = null; clear(); card.hidden = true; big.hidden = true; panel.hidden = true; itemBtn.hidden = true; dir.hidden = true; autoHud(0); NEWS.length = 0; };
     const leaveRace = () => { if (race && race.state !== "done") send(["out", race.id]); end(); };
     card.querySelector("button").onclick = e => { leaveRace(); e.currentTarget.blur(); };
     // everyone in it, in order: finished first (by time), then the furthest round
@@ -46414,12 +46462,21 @@ const handle = async (m, post) => {
       // a new way round for this race, unless this one has only just been picked
       if (K.lapNo !== undefined && !K.fresh && !prac && RACE_MOO_LAPS.length > 1 && T.raceLap) { let i = K.lapNo; while (i === K.lapNo) i = Math.floor(Math.random() * RACE_MOO_LAPS.length);
         if (T.raceLap(i) && T.race !== R) return T.race.open(); }
-      K.fresh = false;
+      K.fresh = false; if (raceLapsPick() !== LAPS) course(raceLapsPick());
       const h = document.createElement("h3"), p1 = document.createElement("p"), p2 = document.createElement("p"), row = document.createElement("div");
-      h.innerHTML = `Race around ${K.name} <small>${fmtD(TOT)}</small>`; p1.className = "small"; p1.textContent = "Boxes on the road give power-ups: the further back you are, the better they get.";
+      p1.className = "small"; p1.textContent = "Boxes on the road give power-ups: the further back you are, the better they get.";
       const legs = document.createElement("div"); legs.className = "legs";
-      for (const [em, b, sm] of CAR ? [["🚗", "Drive", "one lap, cars only"], ["🚩", "Gates", `all ${TG.length - 1}, in order`], ["🏁", "Finish", K.fin || "back at the line"]]
-        : [["🚗", "Drive", "to the giant possum"], ["🐾", "Possum", `climb for ${NEED} gum leaves`], ["✈️", "Fly", "through the rings home"]]) { const d = document.createElement("div"); d.innerHTML = `<span aria-hidden="true">${em}</span><b>${b}</b><small>${sm}</small>`; legs.append(d); }
+      const lapsTx = () => LAPS === 1 ? "one lap" : `${LAPS} laps`;
+      const legsShow = () => { h.innerHTML = `Race around ${K.name} <small>${fmtD(TOT)}</small>`; legs.replaceChildren();
+        for (const [em, b, sm] of CAR ? [["🚗", "Drive", `${lapsTx()}, cars only`], ["🚩", "Gates", `all ${TG.length - 1}, in order`], ["🏁", "Finish", K.fin || "back at the line"]]
+          : [["🚗", "Drive", LAPS === 1 ? "to the giant possum" : `${LAPS - 1} ${LAPS === 2 ? "lap" : "laps"}, then to the giant possum`], ["🐾", "Possum", `climb for ${NEED} gum leaves`], ["✈️", "Fly", "through the rings home"]]) { const d = document.createElement("div"); d.innerHTML = `<span aria-hidden="true">${em}</span><b>${b}</b><small>${sm}</small>`; legs.append(d); } };
+      // how many laps (Ash, 11 December 2026: "I want to select the amount of laps"): 1 to 5, kept on this device, sent with the start
+      const lapsBox = document.createElement("div"), lapsLab = document.createElement("span"), lapsMi = document.createElement("button"), lapsN = document.createElement("b"), lapsPl = document.createElement("button");
+      lapsBox.className = "laps"; lapsLab.textContent = "Laps"; lapsMi.type = lapsPl.type = "button"; lapsMi.textContent = "−"; lapsPl.textContent = "+"; lapsMi.setAttribute("aria-label", "One lap fewer"); lapsPl.setAttribute("aria-label", "One more lap"); lapsN.setAttribute("aria-live", "polite");
+      const lapsShow = () => { lapsN.textContent = String(LAPS); lapsMi.disabled = LAPS <= 1; lapsPl.disabled = LAPS >= RACE_LAPS_MAX; legsShow(); };
+      const lapsSet = n => { n = bsClamp(n, 1, RACE_LAPS_MAX); if (n === LAPS) return; try { localStorage.setItem("an3d-race-laps", String(n)); } catch {} course(n);
+        if (prac) { draw(); lineAt(); boxesAt(1e9, 1e9); if (mark?.setMatrix) mark.setMatrix(0, MM.makeScale(1e-4, 1e-4, 1e-4).elements.slice()); } lapsShow(); };
+      lapsMi.onclick = () => lapsSet(LAPS - 1); lapsPl.onclick = () => lapsSet(LAPS + 1); lapsBox.append(lapsLab, lapsMi, lapsN, lapsPl); lapsShow();
       const inv = document.createElement("div"), ib = document.createElement("button"), it = document.createElement("span"); inv.className = "inv"; ib.type = "button"; ib.textContent = "Invite someone";
       it.textContent = "They get a link to the start line"; inv.append(ib, it);
       ib.onclick = () => { invite(); ib.blur(); };
@@ -46437,9 +46494,9 @@ const handle = async (m, post) => {
       pr.onclick = () => { panel.hidden = true; if (!prac) { prac = true; const g = slot(0); T.toStart?.(g.x, g.z, g.h); draw(); lineAt(); boxesAt(1e9, 1e9); if (mark?.setMatrix) mark.setMatrix(0, MM.makeScale(1e-4, 1e-4, 1e-4).elements.slice()); toast("Practise run: follow the yellow line. Tap Start the race at the top when everyone's here.", 4500); } pracBtn.hidden = false; };
       go.onclick = () => { panel.hidden = true; pracEnd(); const ids = [me(), ...(T.peers?.ids?.() || [])].filter((v, i, a) => a.indexOf(v) === i).sort(), rid = Math.random().toString(36).slice(2, 8), wait = ids.length > 1 ? 10000 : 6000;
         const hc = {}; for (const id of ids) if (HC.get(id)) hc[id] = HC.get(id);
-        send(["go", rid, wait, ids, playerName(), hc, K.lapNo ?? -1]); begin(rid, ids, wait, null, hc); };
+        send(["go", rid, wait, ids, playerName(), hc, K.lapNo ?? -1, LAPS]); begin(rid, ids, wait, null, hc, LAPS); };
       const foot = document.createElement("div"), sub = document.createElement("div"); foot.className = "foot"; sub.className = "row"; row.append(go); sub.append(pr, x); foot.append(row, sub);
-      panel.replaceChildren(h, legs, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
+      panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
       const url = u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
@@ -46450,31 +46507,37 @@ const handle = async (m, post) => {
       toast(from ? `You're at the start line, ready to race ${from}. The countdown starts when someone presses Start.` : "You're at the start line, ready to race. The countdown starts when someone presses Start.", 5000);
       setTimeout(() => { if (!dead && !race) R.open(); }, 1200); };
     // ---- on the grid: your place, your car on it, held still until Go (and while you wait: pick your car)
-    const begin = (rid, ids, wait, from, hc) => { if (dead || (race && race.state !== "done")) return;
+    const begin = (rid, ids, wait, from, hc, laps) => { if (dead || (race && race.state !== "done")) return;
       const i = ids.indexOf(me()); if (i < 0) return;
-      end(); T.gps?.stop?.(); const now = performance.now(), myHc = Math.max(0, Math.min(8, Math.round(+(hc && hc[me()]) || 0)));
-      race = { id: rid, i, t0: now + wait, state: "grid", ti: 0, leg: 0, m: 0, fin: 0, pen: 0, others: new Map, seated: false, tries: 0, tryAt: 0, sentAt: 0, car: raceCarPick(), hc: myHc, item: null, place: 0, placeAt: 0, gapAt: now + 25000, rolled: 0, peels: new Map, noPlane: false, noPossum: false, free: false, bonus: 0, leaves: 0, streak: 0, leafAt: 0 };
+      end(); course(laps || 1); T.gps?.stop?.(); const now = performance.now(), myHc = Math.max(0, Math.min(8, Math.round(+(hc && hc[me()]) || 0)));
+      race = { id: rid, i, t0: now + wait, state: "grid", ti: 0, leg: 0, m: 0, fin: 0, pen: 0, others: new Map, seated: false, tries: 0, tryAt: 0, sentAt: 0, car: raceCarPick(), hc: myHc, item: null, place: 0, placeAt: 0, gapAt: now + 25000, rolled: 0, ups: [], noPlane: false, noPossum: false, free: false, bonus: 0, leaves: 0, streak: 0, leafAt: 0 };
       for (const q of LEAF) { q.got = 0; q.gone = 0; } for (const r of BOX) r.back = 0;
       ids.forEach(id => { if (id !== me()) race.others.set(id, { name: T.peers?.nameOf?.(id) || exSay("A player", "A visitor"), m: 0, fin: 0, last: 0, leg: 0, hc: Math.max(0, Math.min(8, Math.round(+(hc && hc[id]) || 0))) }); });
       race.names = $("bsNamesBtn")?.getAttribute("aria-pressed") === "true"; if (race.names) T.streets?.set?.(false);  // (street names off mid-race, back after)
       draw(); badgeMake(race.car); card.hidden = false; document.body.classList.add("bsracing"); if (T.car) T.car.wait = true; seat(); T.car?.raceRide?.({ car: race.car, hc: myHc }); T.car?.racePrep?.();
       const hcT = myHc ? ` You've a handicap of ${myHc}.` : "";
-      if (from) toast(`${from} has started a race around ${K.name}! You're on the grid: pick your car.${hcT}`, 3600);
+      if (from) toast(`${from} has started a race around ${K.name}${LAPS > 1 ? `, ${LAPS} laps` : ""}! You're on the grid: pick your car.${hcT}`, 3600);
       if (from) { const h = document.createElement("h3"); h.textContent = "On the grid"; panel.replaceChildren(h, picker()); panel.hidden = false; }  /* (whoever pressed Start has picked: no panel for them. Ash, 24 November 2026: "When I click start race immediately hide the menu") */
       R.frame(true); };
     const seat = () => { const g = slot(race.i); race.tryAt = performance.now(); race.tries++; race.seated = !!T.toStart?.(g.x, g.z, g.h); if (race.seated) { T.car?.camReset?.(); setTimeout(() => T.car?.upClose?.(), 300); }
       if (race.seated && T.car) T.car.wait = true; };
     // ---- the power-ups
-    const rollItem = () => { const rows = standings(), n = rows.length, pl = rows.findIndex(r => r.you), f = n < 2 ? 0.5 : pl / (n - 1), tab = RACE_ODDS[f < 0.34 ? 0 : f < 0.67 ? 1 : 2];
+    // (on your own, nothing that needs someone to aim at; no mechanic's upgrade once you've every one)
+    const upsLeft = () => Object.keys(RACE_UPS).filter(u => u !== race.car && !race.ups.includes(u));
+    const rollItem = () => { const rows = standings(), n = rows.length, pl = rows.findIndex(r => r.you), f = n < 2 ? 0.5 : pl / (n - 1), rivals = rows.some(r => !r.you && !r.fin);
+      const tab = RACE_ODDS[f < 0.34 ? 0 : f < 0.67 ? 1 : 2].filter(([k]) => (rivals || RACE_ITEMS[k][3] !== "player") && (k !== "upgrade" || upsLeft().length));
       let tot = 0; for (const [, w] of tab) tot += w; let r = Math.random() * tot; for (const [k, w] of tab) { r -= w; if (r <= 0) return k; } return tab[0][0]; };
-    const showItem = () => { const k = race?.item; itemBtn.hidden = !k || race.state !== "go"; if (!k) return; const [em, nm] = RACE_ITEMS[k];
+    const showItem = () => { const k = race?.item; itemBtn.hidden = !k || race.state !== "go"; if (!k || itemBtn.hidden) pickShut(); if (!k) return; const [em, nm] = RACE_ITEMS[k];
       itemBtn.innerHTML = `<span aria-hidden="true">${em}</span><small>${nm}</small><kbd>X</kbd>`; itemBtn.setAttribute("aria-label", `Use ${nm} (X)`); };
     const ahead = () => { const rows = standings(), i = rows.findIndex(r => r.you); return rows.slice(0, i).filter(r => !r.fin); };
     // the golden star's tune: a quick bright run of notes, round and round, till it ends (or the race does)
     let starTimer = 0; const STAR_NOTES = [523, 659, 784, 1047, 784, 659, 523, 659, 784, 1047, 1319, 1047, 880, 1047, 1175, 1568];
     const starTune = ms => { clearInterval(starTimer); const end = performance.now() + ms; let i = 0;
       starTimer = setInterval(() => { if (dead || !race || race.state !== "go" || performance.now() > end) { clearInterval(starTimer); return; } const f = STAR_NOTES[i++ % STAR_NOTES.length]; T.snd?.tone?.(f, f, 0.09, 0.05, "square"); if (i % 4 === 1) T.snd?.tone?.(f / 2, f / 2, 0.12, 0.04, "triangle"); }, 115); };
-    R.useItem = () => { if (!race || race.state !== "go" || !race.item) return false; const k = race.item, nm = RACE_ITEMS[k][1]; race.item = null; showItem();
+    R.useItem = () => { if (!race || race.state !== "go" || !race.item) return false; const k = race.item, nm = RACE_ITEMS[k][1];
+      if (!pick.hidden) { pickShut(); return true; }  // (X again, or a tap on it: put it away for now)
+      if (RACE_ITEMS[k][3]) { pickOpen(k); return true; }  // (the EMP, the joke and the magnet: who at first)
+      race.item = null; showItem();
       const rows = standings(), [x, z] = here();
       // (the pink Boost: stronger and shorter, 3 times the push and refill for 10 s, from twice for 20: Ash, 25 November 2026, "Make the pink
       // boost more powerful but last less time")
@@ -46492,20 +46555,66 @@ const handle = async (m, post) => {
         if (race.leg === 0) { const s = Math.min(race.m + 150, t.D - 1), p = at(s); ok = !!T.car?.raceWarp?.(p.x, p.z, headAt(s)); if (ok) race.m = s; }
         else if (race.leg === 1 && t.kind !== "door") { const d = Math.min(race.m - PD + 150, t.D - PD - 1), p = PW.at(d); ok = !!T.car?.raceWarp?.(p.x, p.z, PW.head(d)); if (ok) race.m = PD + d; }
         say("🌀", 700); if (ok) { while (race.ti < NT - 1 && TG[race.ti].D < race.m + 5 && TG[race.ti].kind === "gate") race.ti++; race.pv = null; } else tell("No shortcut here", false); send(["fx", race.id, "warp", ""]); }
-      else if (k === "peel") { const w = where(), h = w?.heading ?? F.yaw, px = x - Math.sin(h) * 4, pz = z - Math.cos(h) * 4, key = Math.random().toString(36).slice(2, 7);
-        race.peels.set(key, { x: px, z: pz, mine: true, at: performance.now() }); send(["peel", race.id, Math.round(px * 10) / 10, Math.round(pz * 10) / 10, key]); tell("Banana peel dropped behind you", false); }
+      // a mechanic's upgrade, on top of the race car you picked, to the end of the race (one you haven't got yet)
+      else if (k === "upgrade") { const left = upsLeft(); if (!left.length) { T.car?.raceFx?.("mega", 10000); say("🚀", 700); tell("You've every upgrade already: a Turbo instead", false); }
+        else { const u = left[Math.floor(Math.random() * left.length)], c = CAR_UPS.find(q => q[0] === u); race.ups.push(u); T.car?.raceUps?.(race.ups); say(RACE_UPS[u], 1300, `${c[1]}!`);
+          [784, 988, 1175].forEach((f, i) => setTimeout(() => T.snd?.tone?.(f, f, 0.14, 0.08, "triangle"), i * 90)); tell(`🔧 ${c[1]} fitted: ${c[2]}. Yours till the end of the race`, true); } }
       else if (k === "magpie") { const a = ahead(), t = a[a.length - 1] || rows.find(r => !r.you && !r.fin); if (t) { send(["fx", race.id, "magpie", t.id]); tell(`Your magpie's after ${t.name}`, false); } else tell("No one to swoop: you're on your own", false); }
       else if (k === "ibis") { const t = rows.find(r => !r.you && !r.fin); if (t) { send(["fx", race.id, "ibis", t.id]); tell(`Bin chicken's off after ${t.name}${rows[0]?.id === t.id ? ", in first" : ""}`, false); } else tell("No one to chase: you're on your own", false); }
-      else if (k === "storm") { const a = ahead(); for (const t of a) send(["fx", race.id, "storm", t.id]); tell(a.length ? `Storm cloud over ${a.length === 1 ? a[0].name : `${a.length} racers ahead`}` : "Storm cloud: no one's ahead of you", false); }
+      else if (k === "storm") { const a = ahead(); for (const t of a) { send(["fx", race.id, "storm", t.id]); fxCloud(t.id, 5300); } fxStormGo(); T.snd?.tone?.(180, 70, 0.9, 0.1, "sawtooth"); setTimeout(() => T.snd?.thud?.(1), 250);
+        tell(a.length ? `Storm cloud over ${a.length === 1 ? a[0].name : `${a.length} racers ahead`}` : "Storm cloud: no one's ahead of you", false); }
       T.snd?.pop?.(); return true; };
     itemBtn.onclick = e => { R.useItem(); e.currentTarget.blur(); };
+    // ---- who at: a short list by the power-up of everyone still racing, in place order (number keys on a computer); for the magnet, then
+    // Help or Hinder. You keep the power-up till you pick (Ash, 11 December 2026: "I can select the player I want to target"; "The magnet
+    // again I select then I select the player then I select help or hinder")
+    const pickShut = () => { pick.hidden = true; pick.replaceChildren(); };
+    const pickOpen = (k, tid) => { if (!race || race.state !== "go" || race.item !== k) return pickShut(); const [em, nm] = RACE_ITEMS[k], hd = document.createElement("b"), list = document.createElement("div"), opts = [];
+      list.className = "opts";
+      if (tid == null) { hd.textContent = `${em} ${nm}: ${k === "magnet" ? "who?" : "who at?"}`;
+        standings().forEach((r, i) => { if (r.fin || (r.you && k !== "magnet")) return; opts.push([r.you ? "You" : r.name || exSay("A player", "A visitor"), `${ord(i + 1)}${r.you ? " · a pull along" : ""}`, () => k === "magnet" && !r.you ? pickOpen(k, r.id) : fire(k, r.id, "help"), ""]); }); }
+      else { hd.textContent = `🧲 ${nameOf(tid)}: help or hinder?`;
+        opts.push(["Help", "pulls them along the course", () => fire(k, tid, "help"), "help"], ["Hinder", "lifts them up and spins them", () => fire(k, tid, "hind"), "hind"]); }
+      if (!opts.length) { pickShut(); tell("No one to aim it at right now", false); return; }
+      opts.forEach(([a, b2, fn, cls], i) => { const bt = document.createElement("button"), kb = document.createElement("kbd"), sp = document.createElement("span"), sm = document.createElement("small"); bt.type = "button"; if (cls) bt.className = cls;
+        kb.textContent = String(i + 1); sp.textContent = a; sm.textContent = b2; bt.append(kb, sp, sm); bt.onclick = e => { e.currentTarget.blur(); fn(); }; list.append(bt); });
+      const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "Not yet"; x.onclick = e => { e.currentTarget.blur(); pickShut(); };
+      pick.setAttribute("aria-label", hd.textContent); pick.replaceChildren(hd, list, x); pick.hidden = false; };
+    const pickKeys = e => { if (pick.hidden || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); pickShut(); return; }
+      const d = /^(?:Digit|Numpad)([1-9])$/.exec(e.code), b = d && pick.querySelectorAll(".opts > button")[+d[1] - 1]; if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } };
+    addEventListener("keydown", pickKeys, true);
+    // the magnet's help (or your own): pulled along the course like the Autodrive cannon, for half as long (4.25 s)
+    const magHelp = () => { if (!race || race.leg !== 0 || race.free) { T.car?.raceFx?.("turbo", 2500); return true; }
+      const s0 = race.m, s1 = Math.min(s0 + 450, sH - 4), pts = []; for (let s = s0 + 4; s <= s1; s += 4) { const p = at(s); pts.push(p.x, p.z); }
+      if (pts.length > 4 && T.car?.raceAuto?.(pts, 4250)) { autoHud(4250, "🧲 Magnet"); T.snd?.tone?.(110, 440, 0.5, 0.1, "sawtooth"); return true; }
+      T.car?.raceFx?.("turbo", 2500); return true; };
+    const fire = (k, tid, mode) => { pickShut(); if (!race || race.state !== "go" || race.item !== k) return; race.item = null; showItem(); const [x, z, y] = here(), who = nameOf(tid);
+      if (k === "emp") { send(["fx", race.id, "emp", tid, Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(y * 10) / 10]); fxMissile(x, y, z, tid); tell(`🎯 EMP locked on ${who}: it can't miss`, false); T.snd?.tone?.(900, 2400, 0.35, 0.08, "sawtooth"); }
+      else if (k === "joke") { send(["fx", race.id, "joke", tid]); fxJoke(tid); tell(`🤣 You told ${who} a joke...`, false); T.snd?.tone?.(330, 660, 0.2, 0.08, "triangle"); }
+      else if (k === "magnet") { if (tid === me()) { magHelp(); fxMagnet(tid, "help", 4250); say("🧲", 900, "Magnet: pulling you along"); tell("🧲 Your magnet's pulling you along the course", false); }
+        else { send(["fx", race.id, mode === "hind" ? "maghind" : "maghelp", tid]); fxMagnet(tid, mode, mode === "hind" ? 2300 : 4250); tell(mode === "hind" ? `🧲 Your magnet's lifting ${who} off the road` : `🧲 Your magnet's pulling ${who} along`, false); }
+        T.snd?.tone?.(140, 90, 0.6, 0.1, "square"); }
+      T.snd?.pop?.(); };
+    // a laugh: "ha ha ha ha", a little lower each time
+    const laugh = () => { for (let i = 0; i < 7; i++) setTimeout(() => T.snd?.tone?.(560 - i * 28, 430 - i * 24, 0.11, 0.09, "square"), i * 165); };
     // something done to you by another racer: the hit lands after a moment (the bird has to get there)
-    const struck = (k, from) => { const nm = nameOf(from); setTimeout(() => { if (!race || race.state !== "go" || race.free) return;
-      const ms = k === "storm" ? 5000 : 0, ok = T.car?.raceFx?.(k === "storm" ? "slow" : "hit", ms);
+    // (the EMP has to fly there, the birds too; the cloud, the joke and the magnet are quicker)
+    const struck = (k, from, raw) => { const nm = nameOf(from);
+      if (k === "storm") fxCloud(me(), 5300); else if (k === "joke") fxJoke(me()); else if (k === "maghelp" || k === "maghind") fxMagnet(me(), k === "maghind" ? "hind" : "help", k === "maghind" ? 2300 : 4250);
+      else if (k === "emp") { const sx = +raw?.[4], sz = +raw?.[5], sy = +raw?.[6], fp = T.peers?.poseOf?.(from); if (Number.isFinite(sx) && Number.isFinite(sz)) fxMissile(sx, Number.isFinite(sy) ? sy : ground(sx, sz), sz, me()); else if (fp) fxMissile(fp.x, fp.y, fp.z, me());
+        say("🎯", 900, "EMP locked on you!"); T.snd?.tone?.(1800, 1800, 0.08, 0.06, "square"); setTimeout(() => T.snd?.tone?.(1800, 1800, 0.08, 0.06, "square"), 250); }
+      setTimeout(() => { if (!race || race.state !== "go" || race.free) return;
+      if (k === "maghelp") { const ok = magHelp(); send(["hit", race.id, k, from, ok ? 1 : 0]); say("🧲", 1000, `${nm}'s magnet is pulling you along!`); tell(`🧲 ${nm}'s magnet is pulling you along the course`, true); return; }
+      const fk = k === "storm" ? "slow" : k === "emp" ? "emp" : k === "joke" ? "joke" : k === "maghind" ? "lift" : "hit", ms = k === "storm" ? 5000 : 0, ok = T.car?.raceFx?.(fk, ms);
       if (k === "ibis" && ok) setTimeout(() => T.car?.raceFx?.("slow", 1500), 1100);
       send(["hit", race.id, k, from, ok ? 1 : 0]);
-      const what = k === "magpie" ? "magpie swooped you" : k === "ibis" ? "bin chicken got you" : k === "storm" ? "storm cloud is raining on you" : "peel got you";
-      tell(ok ? `${nm}'s ${what}!` : `${nm}'s ${RACE_ITEMS[k]?.[1] || "power-up"} bounced off your star`, true); if (ok) say(RACE_ITEMS[k]?.[0] || "!", 800); }, k === "storm" ? 300 : 1100); };
+      // (and the double acceleration after, said when it starts)
+      const boostAfter = (wait, secs) => setTimeout(() => { if (race?.state === "go") { say("⚡", 900, `Double acceleration: ${secs} s`); T.snd?.tone?.(440, 1320, 0.3, 0.1, "triangle"); } }, wait);
+      if (ok && k === "emp") { say("💫", 1600, "EMP! Spun out"); T.snd?.thud?.(1.2); T.snd?.tone?.(1200, 120, 0.7, 0.1, "sawtooth"); tell(`${nm}'s EMP got you: double acceleration in 2 s to get going again`, true); boostAfter(2000, 4); return; }
+      if (ok && k === "joke") { laugh(); say("🤣", 1500, "Ha ha ha! You've lost control"); tell(`${nm} told you a joke: you can't stop laughing!`, true); boostAfter(1500, 5); return; }
+      if (ok && k === "maghind") { say("🧲", 1600, "Lifted by a magnet!"); T.snd?.tone?.(120, 260, 1.8, 0.08, "square"); tell(`${nm}'s magnet picked you up and spun you round`, true); boostAfter(2000, 4); return; }
+      const what = k === "magpie" ? "magpie swooped you" : k === "ibis" ? "bin chicken got you" : k === "storm" ? "storm cloud is raining on you" : RACE_ITEMS[k] ? `${RACE_ITEMS[k][1].toLowerCase()} got you` : k.startsWith("mag") ? "magnet got you" : "power-up got you";
+      tell(ok ? `${nm}'s ${what}!` : `${nm}'s ${(RACE_ITEMS[k] || (k.startsWith("mag") ? RACE_ITEMS.magnet : null))?.[1] || "power-up"} bounced off your star`, true); if (ok) say(RACE_ITEMS[k]?.[0] || "!", 800); }, k === "storm" ? 300 : k === "emp" ? 1100 : k === "joke" ? 500 : k.startsWith("mag") ? 450 : 1100); };
     // messages from the others: a race starting, where each one is, power-ups, someone leaving
     R.got = (raw, id) => { if (dead || !Array.isArray(raw)) return; const [k, rid] = raw;
       if (k === "host") { hostSeen = { id, name: esc(raw[2] || T.peers?.nameOf?.(id) || "Someone"), at: performance.now() }; if (!race && !panel.hidden && panel.querySelector(".go") && hostSeen.id < me()) waitPanel(hostSeen.name); return; }  // (two opened it at once: the lower id hosts)
@@ -46513,7 +46622,7 @@ const handle = async (m, post) => {
       // (the host's way round: made here first if it's not the one this race has)
       if (k === "go" && K.lapNo !== undefined && Number.isInteger(raw[6]) && raw[6] !== K.lapNo && T.raceLap?.(raw[6], false) && T.race !== R) return T.race.got(raw, id);
       if (k === "go") { const ids = Array.isArray(raw[3]) ? raw[3].filter(v => typeof v === "string").slice(0, 32) : [], wait = Math.max(3000, Math.min(15000, +raw[2] || 0));
-        hostSeen = null; invitedBy = ""; begin(String(rid), ids, wait, esc(raw[4] || T.peers?.nameOf?.(id) || exSay("A player", "A visitor")), raw[5] && typeof raw[5] === "object" ? raw[5] : null); return; }
+        hostSeen = null; invitedBy = ""; begin(String(rid), ids, wait, esc(raw[4] || T.peers?.nameOf?.(id) || exSay("A player", "A visitor")), raw[5] && typeof raw[5] === "object" ? raw[5] : null, Number.isFinite(+raw[7]) ? +raw[7] : 1); return; }
       if (!race || String(rid) !== race.id) return; const o = race.others.get(id); if (!o) return; o.last = performance.now(); o.name = T.peers?.nameOf?.(id) || o.name;
       if (k === "at") { const m0 = o.m, leg0 = o.leg, fin0 = o.fin; o.m = Math.max(0, Math.min(TOT, +raw[2] || 0)); o.fin = Math.max(0, +raw[3] || 0); o.leg = Math.max(0, Math.min(2, +raw[4] || 0)); o.leaves = Math.max(0, Math.min(99, Math.round(+raw[5] || 0)));
         if (o.fin && !fin0) { const pl = standings().findIndex(r => r.id === id) + 1; tell(`${o.name} finished ${ord(pl)} in ${fmtT(o.fin)}`, true); }
@@ -46523,14 +46632,18 @@ const handle = async (m, post) => {
       else if (k === "leaf") { const q = LEAF[Math.round(+raw[2])]; if (q && !q.got) { q.gone = performance.now() + 12000; if (q.gold) tell(`${o.name} grabbed a golden leaf!`, false); } }  // (theirs now: gone for you for 12 s)
       else if (k === "out") { race.others.delete(id); tell(`${o.name} left the race`, false); if (race.state === "done" && !panel.hidden) results(); }
       else if (k === "fx") { const kind = String(raw[2] || ""), target = String(raw[3] || "");
-        if (target && target === me()) struck(kind, id);
+        if (target && target === me()) struck(kind, id, raw);
         else if (kind === "star") tell(`${o.name} has a golden star`, false);
-        else if (kind === "warp") tell(`${o.name} took a shortcut!`, false); }
-      else if (k === "hit") { const kind = String(raw[2] || ""), from = String(raw[3] || ""), ok = !!raw[4], what = RACE_ITEMS[kind]?.[1]?.toLowerCase() || "power-up";
+        else if (kind === "warp") tell(`${o.name} took a shortcut!`, false);
+        // (everyone sees the EMP fly, the cloud, the joke and the magnet over whoever they're at)
+        else if (kind === "emp" && target) { const sx = +raw[4], sz = +raw[5], sy = +raw[6], fp = T.peers?.poseOf?.(id); if (Number.isFinite(sx) && Number.isFinite(sz)) fxMissile(sx, Number.isFinite(sy) ? sy : ground(sx, sz), sz, target); else if (fp) fxMissile(fp.x, fp.y, fp.z, target); tell(`${o.name} fired an EMP at ${nameOf(target)}`, false); }
+        else if (kind === "joke" && target) fxJoke(target);
+        else if ((kind === "maghelp" || kind === "maghind") && target) fxMagnet(target, kind === "maghind" ? "hind" : "help", kind === "maghind" ? 2300 : 4250);
+        else if (kind === "storm" && target) fxCloud(target, 5300); }
+      else if (k === "hit") { const kind = String(raw[2] || ""), from = String(raw[3] || ""), ok = !!raw[4], it = RACE_ITEMS[kind] || (kind.startsWith("mag") ? RACE_ITEMS.magnet : null), what = it?.[1]?.toLowerCase() || "power-up";
+        if (kind === "maghelp") { if (from === me()) tell(`🧲 Your magnet's pulling ${o.name} along`, false); return; }
         if (from === me()) tell(ok ? `Your ${what} got ${o.name}!` : `${o.name}'s star blocked your ${what}`, true);
-        else if (ok) tell(`${nameOf(from)}'s ${what} got ${o.name}`, false); }
-      else if (k === "peel") { const key = String(raw[4] || "").slice(0, 8), x = +raw[2], z = +raw[3]; if (key && Number.isFinite(x) && Number.isFinite(z) && race.peels.size < 30) race.peels.set(key, { x, z, from: id }); }
-      else if (k === "peeloff") race.peels.delete(String(raw[2] || "")); };
+        else if (ok) tell(`${nameOf(from)}'s ${what} got ${o.name}`, false); } };
     R.active = () => !!race;
     // ---- the race's host, where it has one (Inverloch's Ash, across the road from 11 Norman Road, by the front of the grid: Ash, 24
     // November 2026, "It should start by speaking with ash who is opposite 11 Norman Rd"): walk up to him (or pull up beside him in a
@@ -46544,7 +46657,7 @@ const handle = async (m, post) => {
     const hostTalk = () => { const w = waiting(), p = document.createElement("p"), row = document.createElement("div"), x = document.createElement("button");
       x.type = "button"; x.className = "x"; x.setAttribute("aria-label", "Close"); x.textContent = "×"; x.onclick = () => { hostDone = true; hostShut(); };
       p.innerHTML = `<b>${HO.name}</b>: ${w ? `G'day! ${esc(w)}'s getting a race together. Want in? Pick your car and you'll be on the grid when they start.`
-        : `G'day! Fancy a race round ${K.name}? One lap in a standard car, ${fmtD(TOT)}: west along Norman Road and round the backstreets, Toorak Road and Surf Parade, then back past me. Go through every gate. Boxes on the road give power-ups.`}`;
+        : `G'day! Fancy a race round ${K.name}? ${LAPS > 1 ? `${LAPS} laps` : "One lap"} in a standard car, ${fmtD(TOT)}: west along Norman Road and round the backstreets, Toorak Road and Surf Parade, then back past me. Go through every gate. Boxes on the road give power-ups.`}`;
       for (const [label, fn, cls] of [[w ? "Count me in" : "Let's race", () => R.open(), "ok"], ...(w ? [] : [["Invite someone", () => { invite(); R.open(); }]]), ["Not now", () => {}]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls; b.onclick = () => { hostDone = true; hostShut(); fn(); }; row.append(b); }
       // (number keys for the choices, shown on them on a computer, and Esc closes: Ash, 3 December 2026, "these need keys")
       if (hostDesk) [...row.children].forEach((b, i) => { const k = document.createElement("kbd"); k.textContent = i + 1; b.prepend(k); });
@@ -46589,11 +46702,11 @@ const handle = async (m, post) => {
       else if (d > (r || 4) + 1.5) { hostNear = false; hostDone = false; if (!hostCard.hidden && d > (r || 4) + 6) hostShut(); }
       if (race && !hostCard.hidden) hostShut(); };
     R.locked = () => !!race && race.state !== "done" && !race.free;  /* (between legs you're on foot: out of the car, into the plane) */
-    // ---- each frame: the countdown, the marker and boxes turning, peels on the road; five times a second, the rest
+    // ---- each frame: the countdown, the marker and boxes turning, the power-ups' pictures; five times a second, the rest
     // ---- each target reached: a ding, and at the end of a leg a banner right across the screen and a fanfare (Ash, 23 November 2026: "Make
     // the end of a section more clear. Like car race part over"); between legs you're on foot ("free": you can get out and in)
     const ding = () => { T.snd?.tone?.(1319, 1319, 0.18, 0.09, "sine"); setTimeout(() => T.snd?.tone?.(1760, 1760, 0.35, 0.08, "sine"), 110); };  // (Ash, 23 November 2026: "If I go through a checkout successfully ding!")
-    const onFoot = on => { race.free = on; document.body.classList.toggle("bsraceout", on); if (on) itemBtn.hidden = true; else showItem(); };
+    const onFoot = on => { race.free = on; document.body.classList.toggle("bsraceout", on); if (on) { itemBtn.hidden = true; pickShut(); } else showItem(); };
     const ringNo = i => i - FR + 1;
     const parkPlane = () => T.car?.raceParkPlane?.(PLN.x, PLN.z, PLH);
     const stage = (t, now) => { const nx = TG[race.ti]; race.sentAt = 0;
@@ -46639,6 +46752,93 @@ const handle = async (m, post) => {
       // plane back at the starting point")
       if (!CAR) setTimeout(() => { if (dead || !race || race.state !== "done") return; const p = at(0), h = headAt(0); T.standAt?.(p.x + Math.cos(h) * 6, p.z - Math.sin(h) * 6, h + Math.PI); }, 1800);
       if (K.party) setTimeout(() => { if (!dead && race?.state === "done") partyGo(pl); }, 1600); };
+    // ---- what the power-ups look like in the world: the homing EMP flying in and a blue flash where it hits, the big magnet over whoever it's
+    // got (green beam: help; red: hinder), the storm cloud raining over each racer it's on (and, when you let it go, rising off your car and
+    // flying away up the course), and a laughing face over whoever got the joke. Kept small on purpose (Ash, 11 December 2026: "I want the
+    // storm cloud to have a low mem animation when I activate it"): a few hundred triangles in one set of parts, made the first time
+    // something needs it in a race, moved about each frame only while something's showing, and thrown away when the race ends
+    const T3 = BS.B.THREE, FX = { on: false, H: null, mis: null, ring: null, mag: null, clouds: [null, null, null, null], jokes: [null, null], M: new T3.Matrix4(), Q: new T3.Quaternion(), E: new T3.Euler(), V: new T3.Vector3(), S: new T3.Vector3() };
+    const FXFAR = new T3.Matrix4().makeTranslation(0, -1e5, 0).elements;
+    const fxPos = id => { if (id === me()) { const q = T.car?.carPose?.(); if (q) return { x: q[0], y: q[1], z: q[2], h: q[3] }; const [x, z] = here(); return { x, y: ground(x, z), z, h: F.yaw }; } return T.peers?.poseOf?.(id) || null; };
+    const fxMake = () => { if (FX.H) return true; if (!m.addParts) return false;
+      const geo = () => { const P = [], N = [], C = []; const tri = (a, b, c, k, n) => { if (!n) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1; n = [nx / l, ny / l, nz / l]; } for (const v of [a, b, c]) { P.push(...v); N.push(...n); C.push(...k); } };
+        const box = (cx, cy, cz, sx, sy, sz, k) => { const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z0 = cz - sz / 2, z1 = cz + sz / 2, q = (a, b, c, d) => { tri(a, b, c, k); tri(a, c, d, k); };
+          q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); q([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]); q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]);
+          q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]); q([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]); q([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]); };
+        const puff = (cx, cy, cz, r, ry, k) => { const v = [[r, 0, 0], [-r, 0, 0], [0, ry, 0], [0, -ry, 0], [0, 0, r], [0, 0, -r]].map(q => [q[0] + cx, q[1] + cy, q[2] + cz]); for (const [a, b, c] of [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]]) tri(v[a], v[b], v[c], k); };
+        const out = (extra) => ({ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), color: [1, 1, 1], doubleSide: true, matrix: FXFAR.slice(), ...extra });
+        return { tri, box, puff, out }; };
+      const defs = [];
+      // 0, 1: the missile (white, red nose and fins, its nose to +z) and its flame
+      { const g = geo(), W = lin("#f2f4f8"), RD = lin("#e8343c"), DK = lin("#2a2d38"); g.box(0, 0, 0, 0.26, 0.26, 1.2, W); g.box(0, 0, 0.3, 0.27, 0.27, 0.12, DK);
+        const t = [0, 0, 1.05]; for (const [a, b] of [[[0.13, 0.13], [-0.13, 0.13]], [[-0.13, 0.13], [-0.13, -0.13]], [[-0.13, -0.13], [0.13, -0.13]], [[0.13, -0.13], [0.13, 0.13]]]) g.tri([a[0], a[1], 0.6], [b[0], b[1], 0.6], t, RD);
+        for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.tri([ux * 0.13, uy * 0.13, -0.6], [ux * 0.42, uy * 0.42, -0.62], [ux * 0.13, uy * 0.13, -0.2], RD);
+        defs.push(g.out({ roughness: 0.4, emissive: [0.15, 0.15, 0.18], opacity: 0.999 /* (no shadow: it's up in the air) */ }));
+        const f = geo(), OR = lin("#ffb21e"), YL = lin("#fff3a0"); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, b = (i + 1) / 6 * Math.PI * 2; f.tri([Math.cos(a) * 0.15, Math.sin(a) * 0.15, -0.6], [Math.cos(b) * 0.15, Math.sin(b) * 0.15, -0.6], [0, 0, -1.4], i % 2 ? OR : YL); }
+        defs.push({ ...f.out({ unlit: true }) }); }
+      // 2: the EMP's flash, a flat ring
+      { const g = geo(), K2 = lin("#7fe8ff"); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, b = (i + 1) / 28 * Math.PI * 2, p = (r, t) => [Math.cos(t) * r, 0, Math.sin(t) * r]; g.tri(p(0.78, a), p(1, a), p(1, b), K2, [0, 1, 0]); g.tri(p(0.78, a), p(1, b), p(0.78, b), K2, [0, 1, 0]); }
+        defs.push(g.out({ unlit: true, opacity: 0.75 })); }
+      // 3, 4: the magnet (a red horseshoe, its silver ends pointing down) and its beam
+      { const g = geo(), RD = lin("#d9262e"), SV = lin("#d7dbe2"); for (const sd of [-1, 1]) { g.box(sd * 1.1, -0.55, 0, 0.62, 1.1, 0.62, RD); g.box(sd * 1.1, -1.38, 0, 0.64, 0.56, 0.64, SV); }
+        for (let i = 0; i < 8; i++) { const a = Math.PI * (i + 0.5) / 8; g.box(Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0, 0.62, 0.62, 0.62, RD); }
+        defs.push(g.out({ roughness: 0.35, metalness: 0.3, opacity: 0.999 }));
+        // (two beams, green for help and red for hinder: plain colours, as Logan's model has no glow)
+        for (const hx of ["#5dff8a", "#ff4a3d"]) { const b = geo(), BK = lin(hx); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, c = (i + 1) / 16 * Math.PI * 2; b.tri([0, 0, 0], [Math.cos(a) * 2.3, -5.4, Math.sin(a) * 2.3], [Math.cos(c) * 2.3, -5.4, Math.sin(c) * 2.3], BK); }
+          defs.push(b.out({ unlit: true, opacity: 0.3 })); } }
+      // 6 to 13: four storm clouds (dark puffs) and their rain (columns of streaks 1.2 m apart, so moving them down 1.2 m looks the same)
+      for (let c = 0; c < 4; c++) { const g = geo(), GY = lin("#5d6372"), DG = lin("#454a57");
+        for (const [x, y, z, r] of [[0, 0, 0, 2.1], [1.7, -0.2, 0.4, 1.6], [-1.8, -0.1, -0.3, 1.7], [0.6, 0.5, -1.2, 1.5], [-0.7, 0.4, 1.3, 1.5], [2.6, -0.4, -0.9, 1.1], [-2.7, -0.4, 0.9, 1.1]]) g.puff(x, y, z, r, r * 0.62, r > 1.6 ? GY : DG);
+        defs.push(g.out({ flatShading: true, roughness: 1 }));
+        const rn = geo(), BL = lin("#a9d4ff"); for (let k = 0; k < 16; k++) { const a = k * 2.4, r = 0.4 + (k * 0.37 % 1) * 2.2, x = Math.cos(a) * r, z = Math.sin(a) * r, ph = (k * 0.53) % 1.2;
+          for (let j = 0; j < 7; j++) { const y0 = -0.9 - ph - j * 1.2, y1 = y0 - 0.55; rn.tri([x - 0.03, y0, z], [x + 0.03, y0, z], [x + 0.03, y1, z], BL, [0, 0, 1]); rn.tri([x - 0.03, y0, z], [x + 0.03, y1, z], [x - 0.03, y1, z], BL, [0, 0, 1]); } }
+        defs.push(rn.out({ unlit: true, opacity: 0.7 })); }
+      // 14, 15: the laughing face (a yellow disc, eyes screwed shut, a big open mouth and tears flying), flat, turned to face you. Shapes, not
+      // a picture: Logan's model takes no pictures
+      { const g = geo(), YE = lin("#ffd23c"), DK = lin("#3a2414"), MO = lin("#7a1f2b"), TG2 = lin("#ff7a8a"), TE = lin("#7fd0ff"), n = [0, 0, 1], d = 0.01;
+        for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, b = (i + 1) / 20 * Math.PI * 2; g.tri([0, 0, 0], [Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0], [Math.cos(b) * 0.8, Math.sin(b) * 0.8, 0], YE, n); }
+        for (const sd of [-1, 1]) { const cx = sd * 0.3, cy = 0.22; g.tri([cx - 0.16, cy - 0.05, d], [cx, cy + 0.1, d], [cx, cy + 0.03, d], DK, n); g.tri([cx, cy + 0.1, d], [cx + 0.16, cy - 0.05, d], [cx, cy + 0.03, d], DK, n);
+          g.tri([sd * 0.62, 0.12, d], [sd * 0.98, 0.3, d], [sd * 0.74, -0.02, d], TE, n); g.tri([sd * 0.74, -0.02, d], [sd * 0.98, 0.3, d], [sd * 1.02, -0.1, d], TE, n); }
+        for (let i = 0; i < 10; i++) { const a = Math.PI + i / 10 * Math.PI, b = Math.PI + (i + 1) / 10 * Math.PI; g.tri([0, -0.05, d], [Math.cos(a) * 0.5, -0.05 + Math.sin(a) * 0.48, d], [Math.cos(b) * 0.5, -0.05 + Math.sin(b) * 0.48, d], MO, n); }
+        for (let i = 0; i < 8; i++) { const a = Math.PI * 1.2 + i / 8 * Math.PI * 0.6, b = Math.PI * 1.2 + (i + 1) / 8 * Math.PI * 0.6; g.tri([0, -0.36, d * 2], [Math.cos(a) * 0.26, -0.36 + Math.sin(a) * 0.16, d * 2], [Math.cos(b) * 0.26, -0.36 + Math.sin(b) * 0.16, d * 2], TG2, n); }
+        const face = g.out({ unlit: true }); defs.push(face, { ...face, matrix: FXFAR.slice() }); }
+      try { FX.H = m.addParts(defs); } catch { FX.H = null; } return !!FX.H; };
+    const fxEnd = () => { try { FX.H?.remove(); } catch {} FX.H = null; FX.on = false; FX.mis = FX.ring = FX.mag = null; FX.clouds.fill(null); FX.jokes.fill(null); };
+    const fxGo = () => { if (!fxMake()) return false; FX.on = true; return true; };
+    const fxSet = (i, x, y, z, sc, yaw = 0, pitch = 0, roll = 0) => { FX.H.setMatrix(i, FX.M.compose(FX.V.set(x, y, z), FX.Q.setFromEuler(FX.E.set(pitch, yaw, roll, "YXZ")), FX.S.set(sc, sc, sc)).elements); };
+    const fxHide = i => FX.H.setMatrix(i, FXFAR);
+    const fxMissile = (x, y, z, tid) => { if (fxGo()) FX.mis = { x, y: y + 1.6, z, tid, t0: performance.now(), last: null }; };
+    const fxMagnet = (id, mode, ms) => { if (!fxGo()) return; const now = performance.now(); if (FX.mag) { fxHide(4); fxHide(5); } FX.mag = { id, mode, t0: now, til: now + ms }; };
+    const fxCloud = (id, ms, go) => { if (!fxGo()) return; const now = performance.now(); let i = FX.clouds.findIndex(c => c && c.id === id && !c.go); if (i < 0) i = FX.clouds.findIndex(c => !c); if (i < 0) i = 0;
+      FX.clouds[i] = { id, t0: now, til: now + ms, go: go || null }; };
+    // (yours, when you let it go: up off your car, then away up the course ahead of you)
+    const fxStormGo = () => { const p = fxPos(me()); if (!p || !race) return; fxCloud(me(), 2200, { x: p.x, y: p.y, z: p.z, h: p.h, s: race.leg === 0 ? race.m : null }); };
+    const fxJoke = id => { if (!fxGo()) return; const now = performance.now(); let i = FX.jokes.findIndex(j => !j || j.id === id); if (i < 0) i = 0; FX.jokes[i] = { id, t0: now, til: now + 2000 }; };
+    const fxTick = now => { if (!FX.H) { FX.on = false; return; } if (FX.hold != null) now = FX.hold; let live = false; const tm = now / 1000;
+      // the missile: from where it was fired to wherever they are now, in an arc, 1.1 s; then the flash
+      if (FX.mis) { const q = FX.mis, f = (now - q.t0) / 1100, p = fxPos(q.tid) || q.last || { x: q.x, y: q.y, z: q.z }; q.last = p;
+        const pt = g => { g = Math.min(1, g); return [q.x + (p.x - q.x) * g, q.y + (p.y + 1 - q.y) * g + Math.sin(Math.PI * g) * 7, q.z + (p.z - q.z) * g]; };
+        if (f >= 1) { FX.mis = null; fxHide(0); fxHide(1); FX.ring = { x: p.x, y: p.y + 0.6, z: p.z, t0: now }; }
+        else { const a = pt(f), b = pt(f + 0.03), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], yaw = Math.atan2(dx, dz), pit = -Math.atan2(dy, Math.hypot(dx, dz)) ; fxSet(0, a[0], a[1], a[2], 2.6, yaw, pit, tm * 9); fxSet(1, a[0], a[1], a[2], 2.6 * (0.85 + Math.random() * 0.3), yaw, pit, tm * 9); live = true; } }
+      if (FX.ring) { const f = (now - FX.ring.t0) / 650; if (f >= 1) { FX.ring = null; fxHide(2); } else { fxSet(2, FX.ring.x, FX.ring.y + f * 1.5, FX.ring.z, 0.6 + f * 10); live = true; } }
+      // the magnet: drops in over them, hangs there turning (higher for a hinder: it lifts them up to it), then goes
+      if (FX.mag) { const q = FX.mag, p = fxPos(q.id), bi = q.mode === "hind" ? 5 : 4; if (now > q.til + 300 || !p) { FX.mag = null; fxHide(3); fxHide(4); fxHide(5); }
+        else { const inF = Math.min(1, (now - q.t0) / 260), outF = Math.max(0, (now - q.til) / 300), sc = 1.5 * inF * (1 - outF), y = p.y + (q.mode === "hind" ? 9 : 7) + Math.sin(tm * 4) * 0.2 + (1 - inF) * 6;
+          fxSet(3, p.x, y, p.z, Math.max(1e-4, sc), tm * 1.6); fxSet(bi, p.x, y - 2.1 * sc, p.z, Math.max(1e-4, sc * 0.85), tm * 0.8); live = true; } }
+      // the clouds: over each racer it's raining on; the rain falling (the streaks moved down, round and round)
+      FX.clouds.forEach((c, i) => { const ci = 6 + i * 2; if (!c) return; if (now > c.til) { FX.clouds[i] = null; fxHide(ci); fxHide(ci + 1); return; }
+        const age = now - c.t0, left = c.til - now; let sc = Math.max(1e-4, Math.min(1, age / 300, left / 400)) * 1.3, x, y, z;
+        // (yours: puffs up just over your bonnet, then away up the course, climbing, so you see it go)
+        if (c.go) { const f = Math.min(1, age / (c.til - c.t0)), e = f * f * (3 - 2 * f), g = c.go, hd = g.h; let tx, tz;
+          if (g.s != null) { const pa = at(g.s + 14 + 230 * e); tx = pa.x; tz = pa.z; } else { tx = g.x + Math.sin(hd) * (14 + 230 * e); tz = g.z + Math.cos(hd) * (14 + 230 * e); }
+          const k = Math.min(1, f * 2.5), sx = g.x + Math.sin(hd) * 7, sz = g.z + Math.cos(hd) * 7; x = sx + (tx - sx) * k; z = sz + (tz - sz) * k; y = Math.max(g.y + 4.5 + 14 * e, ground(x, z) + 5); sc *= 1.2; }
+        else { const p = fxPos(c.id); if (!p) { FX.clouds[i] = null; fxHide(ci); fxHide(ci + 1); return; } x = p.x; z = p.z; y = p.y + (c.id === me() ? 9.5 : 8); }  /* (over your own car a bit higher, clear of the view ahead) */
+        fxSet(ci, x, y + Math.sin(tm * 1.7 + i) * 0.15, z, sc, tm * 0.25 + i); fxSet(ci + 1, x, y - ((tm * 9) % 1.2), z, sc, tm * 0.25 + i); live = true; });
+      // the laughing face: bobbing and wobbling over them, turned to face the camera
+      const cam = FX.jokes.some(Boolean) ? m.getCamera?.() : null;
+      FX.jokes.forEach((j, i) => { const ji = 14 + i; if (!j) return; const p = fxPos(j.id); if (now > j.til || !p) { FX.jokes[i] = null; fxHide(ji); return; }
+        const age = now - j.t0, sc = Math.min(1, age / 200, (j.til - now) / 250) * (2.6 + Math.sin(tm * 14) * 0.3); fxSet(ji, p.x, p.y + 4.4 + Math.abs(Math.sin(tm * 9)) * 0.6, p.z, Math.max(1e-4, sc), cam ? cam.yaw : F.yaw, 0, Math.sin(tm * 11) * 0.3); live = true; });
+      if (!live) FX.on = false; };
     // ---- the finish party (Logan): out of the car beside the line, looking up at fireworks over it, confetti falling round you and a
     // cheer, then a dance (others see those too). About 8 s; nothing is built until it starts and it's all gone after
     let party = null;
@@ -46683,7 +46883,7 @@ const handle = async (m, post) => {
       let b = null, bd = Infinity; for (const pass of [0, 1]) { for (const q of LEAF) if (!q.got && !(q.gone > now) && (pass || q.d >= race.pd - 25)) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; b = q; } } if (b) break; }
       return b ? { x: b.x, z: b.z, y: b.y + 1, r: 0, kind: "leaf", leg: 1, D: t.D, top: b.y - 1, jump: b.kind === 0 } : t; };
     // ---- each frame: the countdown, the marker, boxes and leaves, picking things up; five times a second, the rest
-    R.frame = force => { if (dead) return; if (HO) hostTick(performance.now()); if (party) partyTick(performance.now()); if (!race) return; const now = performance.now();
+    R.frame = force => { if (dead) return; if (HO) hostTick(performance.now()); if (party) partyTick(performance.now()); if (FX.on) fxTick(performance.now()); if (!race) return; const now = performance.now();
       if (!big.hidden && now > bigT) big.hidden = true;
       if (race.state === "grid") { const left = race.t0 - now;
         if (!race.seated && race.tries < 4 && now - race.tryAt > 700) seat();
@@ -46697,12 +46897,10 @@ const handle = async (m, post) => {
         if (!race.item && race.leg < 2) for (const r of BOX) if (r.leg === race.leg && r.back < now && r.b.some(b => Math.abs(b.x - x) < 2.6 && Math.abs(b.z - z) < 2.6)) { r.back = now + 6000; race.item = rollItem(); T.snd?.pop?.();
           // every one waits for you to use it (Ash, 24 November 2026: "The autodrive didn't seem to work, with the extreme boost move back
           // to manual activation": it started while your thumb was still driving, and that took it straight back off you)
-          if (race.item === "auto" || race.item === "star") R.useItem(); else { showItem(); tell(`${RACE_ITEMS[race.item][0]} ${RACE_ITEMS[race.item][1]}: ${RACE_ITEMS[race.item][2]}. ${touch() ? "Tap it to use it" : "Press X (or click it) to use it"}`, false); } break; }  // (the Autodrive cannon goes off by itself; the rest wait for you)
+          if (race.item === "auto" || race.item === "star" || race.item === "upgrade") R.useItem(); else { showItem(); tell(`${RACE_ITEMS[race.item][0]} ${RACE_ITEMS[race.item][1]}: ${RACE_ITEMS[race.item][2]}. ${touch() ? "Tap it to use it" : "Press X (or click it) to use it"}`, false); } break; }  // (the Autodrive cannon goes off by itself; the rest wait for you)
         // a gum leaf: within 1.9 m and at its height (jump for the high ones)
         if (race.leg === 1) for (const q of LEAF) if (!q.got && !(q.gone > now) && Math.hypot(q.x - x, q.z - z) < (q.kind === 1 || q.kind === 2 ? 2.6 : 2) && Math.abs(y - (q.y - 1)) < 1.9) { q.got = now; leafGot(q, now); }
-        // a peel: within 1.8 m (not your own for the first 2 s)
-        if (race.leg < 2) for (const [key, p] of race.peels) if (Math.abs(p.x - x) < 1.8 && Math.abs(p.z - z) < 1.8 && !(p.mine && now - p.at < 2000)) { race.peels.delete(key); send(["peeloff", race.id, key]);
-          const ok = T.car?.raceFx?.("hit", 0); if (ok) { say("🍌", 700); tell(p.mine ? "You slipped on your own peel!" : `${nameOf(p.from)}'s banana peel got you!`, true); if (p.from) send(["hit", race.id, "peel", p.from, 1]); } } }
+      }
       if (!force && now - hudT < 200) return; hudT = now;
       if (race.state === "go") { const t = TG[race.ti], dh = Math.hypot(t.x - x, t.z - z); let hit = false;
         // the plane parked for you went (someone else took it): another one there
@@ -46724,10 +46922,12 @@ const handle = async (m, post) => {
           if (hit && t.kind === "pend" && race.leaves < NEED) { hit = false; race.short = true; if (now - (race.missAt || 0) > 2500) { race.missAt = now; T.snd?.tone?.(196, 147, 0.4, 0.1, "sawtooth"); say("🍃", 1300, `${NEED - race.leaves} more gum leaves first`); tell(`You need ${NEED} gum leaves to fly: ${NEED - race.leaves} more. The arrow shows the nearest`, true); } }
           // missed: across its line outside it. It doesn't count: turn back and go through it (said once, with a low buzz)
           if (!hit && crossed && !race.short && dh < (air ? 150 : 40) && now - (race.missAt || 0) > 1500) { race.missAt = now; race.missed = race.ti; T.snd?.tone?.(196, 147, 0.4, 0.1, "sawtooth");
-            const nm = t.kind === "finish" ? (CAR ? "the finish line" : "the finish ring") : t.y != null ? `ring ${ringNo(race.ti)}` : "the gate"; say("✗", 1100, `Missed ${nm}: turn back`); tell(`Missed ${nm}: turn back and go through it`, true); } }
+            const nm = t.kind === "finish" ? (CAR ? "the finish line" : "the finish ring") : t.lap ? "the line" : t.y != null ? `ring ${ringNo(race.ti)}` : "the gate"; say("✗", 1100, `Missed ${nm}: turn back`); tell(`Missed ${nm}: turn back and go through it`, true); } }
         if (hit) { const i0 = race.ti; race.ti++; race.pv = null; race.missed = -1; race.short = false;
           if (t.kind === "ring" || (t.kind === "finish" && CAR)) { T.car?.raceFx?.("turbo", 900); ding(); if (t.kind === "ring") say("✓", 700, `Ring ${ringNo(i0)} of ${NR}`); }
           else if (t.kind === "gate") ding();
+          // (over the line between laps: which lap it is now, and the last one called out)
+          if (t.lap) { const last = t.lap === LAPS; say(last ? "🏁" : "🔁", 1400, last ? "Final lap!" : `Lap ${t.lap} of ${LAPS}`); if (last) fanfare(); tell(last ? "Final lap!" : `Lap ${t.lap} of ${LAPS}`, last); }
           if (race.ti >= NT) finish(now); else stage(t, now); }
         if (race.state === "go") { const t2 = TG[race.ti], prev = race.ti ? TG[race.ti - 1].D : 0; race.m = Math.max(prev, Math.min(t2.D, t2.D - Math.hypot(t2.x - x, t2.z - z)));
           if (t2.kind === "pend" && !race.free) race.m = Math.max(prev, Math.min(t2.D, PD + (PW.len - 60) * Math.min(1, race.leaves / NEED) * (race.leaves < NEED ? 0.9 : 1), race.leaves >= NEED ? t2.D - Math.hypot(t2.x - x, t2.z - z) : 0)); } }
@@ -46744,12 +46944,12 @@ const handle = async (m, post) => {
       // the card: where you are, the others in a line, and the news
       if (race.state === "grid") { cb.textContent = "On the grid"; cs.textContent = `${n > 1 ? `${n} racing` : "Time trial"} · starts in ${Math.max(0, Math.ceil((race.t0 - now) / 1000))} s${race.hc ? ` · handicap ${race.hc}` : ""}`; }
       else if (race.state === "go") { const t = TG[race.ti], gate = t.kind !== "door" && t.kind !== "board", off = gate && Math.hypot(t.x - x, t.z - z) > t.D - (race.ti ? TG[race.ti - 1].D : 0) + 80, tm = fmtT(now - race.t0 + race.pen);
-        cb.textContent = `${LEG_ICON.map((e, i) => i < race.leg ? "✅" : e).join("")} ${n > 1 ? `${ord(pl)} of ${n}` : "Time trial"}`;
+        cb.textContent = `${LEG_ICON.map((e, i) => i < race.leg ? "✅" : e).join("")} ${n > 1 ? `${ord(pl)} of ${n}` : "Time trial"}${race.ups.length ? ` · 🔧${race.ups.map(u => RACE_UPS[u]).join("")}` : ""}`;  // (and the upgrades you've picked up)
         cs.textContent = race.missed === race.ti ? (t.kind === "finish" ? (CAR ? "Turn back: over the finish line" : "Turn back: through the finish ring") : t.y != null ? `Turn back: through ring ${ringNo(race.ti)}` : "Turn back: through the gate")
           : t.kind === "door" ? (kind === "foot" ? `Walk up to the giant possum · ${tm}` : `Tap Get out · ${tm}`)
           : t.kind === "board" ? (kind === "foot" ? `Get in the plane · ${tm}` : `Get out, then in the plane`)
           : off ? (race.leg === 2 ? "Back to the rings: follow the diamond" : race.leg === 1 ? "Missed a gate: back to the green line" : "Missed a checkpoint: back to the yellow line")
-          : race.leg === 2 ? `${tm} · ring ${Math.max(1, Math.min(NR, ringNo(race.ti)))} of ${NR}` : race.leg === 1 ? (race.leaves < NEED ? `🍃 ${race.leaves} of ${NEED} leaves · ${tm}` : `🍃 Got them! Run for the plane · ${tm}`) : `${tm} · ${fmtD(TOT - race.m)} to go`; }
+          : race.leg === 2 ? `${tm} · ring ${Math.max(1, Math.min(NR, ringNo(race.ti)))} of ${NR}` : race.leg === 1 ? (race.leaves < NEED ? `🍃 ${race.leaves} of ${NEED} leaves · ${tm}` : `🍃 Got them! Run for the plane · ${tm}`) : `${LAPS > 1 ? `Lap ${Math.min(LAPS, Math.floor(race.m / L) + 1)}/${LAPS} · ` : ""}${tm} · ${fmtD(TOT - race.m)} to go`; }
       else { cb.textContent = n > 1 ? `Finished ${ord(pl)} of ${n}` : "Finished!"; cs.textContent = `${fmtT(race.fin)} · tap × to close`; }
       std.textContent = n > 1 ? rows.slice(0, 4).map((r, i) => `${i + 1} ${r.you ? "You" : r.name} ${r.fin ? "🏁" : LEG_ICON[r.leg || 0]}${!r.fin && r.leg === 1 ? ` ${Math.min(NEED, r.you ? race.leaves : r.leaves || 0)}🍃` : ""}`).join("  ·  ") : ""; std.hidden = n < 2;
       // the arrow: towards the next target, turned to how you're facing; driving, towards a point along the road ahead (roadAhead)
@@ -46766,10 +46966,10 @@ const handle = async (m, post) => {
         dirD.textContent = fmtD(dist); const vt = tg.kind === "land" && kind === "plane" && dist < 600 ? (where()?.air ? "\u25BC Land on the finish line" : "Stop on the finish line") : dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ly > 1.2 ? (tg.jump && ly < 4.5 ? `\u25B2 Up ${Math.round(ly)} m: jump for it` : `\u25B2 Up ${Math.round(ly)} m: climb`) : ly < -1.5 ? `\u25BC Down ${Math.round(-ly)} m` : "";  // (no turn words under the arrow: the arrow itself shows the turn. Ash, 25 November 2026: "Remove the 2nd turn indicator during a race")
         if (dirV.textContent !== vt) dirV.textContent = vt; dirV.hidden = !vt; dirV.classList.toggle("dn", dy < -5 || ly < -1.5); dirV.classList.toggle("tn", Math.abs(dy) <= 5 && !!road?.turn); void el; } };
     pracBtn.onclick = e => { R.open(); e.currentTarget.blur(); };
-    R.dispose = () => { partyEnd(); leaveRace(); dead = true; card.remove(); big.remove(); autoHud(0); autoEl.remove(); panel.remove(); itemBtn.remove(); dir.remove(); legBox.remove(); pracBtn.remove(); hostCard?.remove(); hostTag?.remove(); removeEventListener("keydown", hostKeys, true); try { hostP?.remove(); } catch {} };
+    R.dispose = () => { partyEnd(); leaveRace(); dead = true; pick.remove(); removeEventListener("keydown", pickKeys, true); card.remove(); big.remove(); autoHud(0); autoEl.remove(); panel.remove(); itemBtn.remove(); dir.remove(); legBox.remove(); pracBtn.remove(); hostCard?.remove(); hostTag?.remove(); removeEventListener("keydown", hostKeys, true); try { hostP?.remove(); } catch {} };
     R.partyHold = ms => { if (party) party.hold = ms; };  // (for tests: stop the party's clock)
+    R.fx = { missile: fxMissile, magnet: fxMagnet, cloud: fxCloud, joke: fxJoke, storm: fxStormGo, state: () => FX, hold: t => { FX.hold = t; } };  // (for tests: the power-ups' pictures)
     R.partyState = () => party && { sparks: party.sparks.length, live: party.sparks.filter(q => !q.gone).length, t: Math.round(performance.now() - party.t0) };  // (for tests)
-    R.lap = { L, sH, TOT, NT, NR, TG, RINGS, BOX, LEAF, DOOR, PLN, PLH, PW, AW, slot, at, headAt };  // (for tests)
     R.test = () => race;  // (for tests)
     return R;
   }
@@ -53477,6 +53677,14 @@ const handle = async (m, post) => {
             // place. Ash, 25 November 2026: "Keep this for the gps autodrive but for drive me there don't pivot at the end")
             if (auto?.click && auto.rem < 9) { str = 0; aHand = false; } } }
         if (C.wait) { thr = 0; boost = false; car.v = 0; car.teamTil = 0; }  // on a race's grid: held still until Go (you can still look round)
+        // the race's knock-backs (raceFx): the EMP spins you round on the spot, the magnet lifts you up and spins you, then double
+        // acceleration to get going again; the joke: out of control while you laugh, the wheel turning itself and a big burst of speed
+        { const nr = performance.now(), sp = C.rSpin;
+          if (sp) { if (nr < sp.til) { const g = bsClamp((nr - sp.t0) / (sp.til - sp.t0), 0, 1); thr = 0; str = 0; boost = false; car.v *= Math.max(0, 1 - dt * 10); car.teamTil = 0;
+              car.spinY = Math.PI * 2 * sp.turns * g * g * (3 - 2 * g); car.hop = sp.lift ? sp.lift * Math.sin(Math.PI * Math.min(1, g * 1.08)) : 0; if (Math.random() < dt * 16) fxSpray(car, false); }
+            else { C.rSpin = null; car.spinY = 0; car.hop = 0; C.accTil = nr + sp.after; } }
+          if (C.wildTil > nr) { if (nr > (C.wildNext || 0)) { C.wildNext = nr + 150 + Math.random() * 230; C.wildStr = (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.45); }
+            thr = 1; str = C.wildStr || 0; boost = false; car.v = Math.max(car.v, Math.min(car.v + 40 * dt, R.carTop / 3.6 * 2.2)); if (Math.random() < dt * 10) fxSpray(car, false); } }
         // (no handbrake in the SES boat: Ash, 3 December 2026, "Make ses boast 20% slower. Remove handbreak". S still slows it)
         const sesBoat = !!(car.ses && car.boat); if (handBtn.hidden !== sesBoat) handBtn.hidden = sesBoat;
         let v = car.v; const brake = (!sesBoat && (has("Space") || !!F.hand)) || aHand;
@@ -53500,7 +53708,7 @@ const handle = async (m, post) => {
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
-        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.dino ? 0.75 /* (Qanty: a dinosaur's pace, not a car's) */ : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.dino ? 0.75 /* (Qanty: a dinosaur's pace, not a car's) */ : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
@@ -53519,7 +53727,7 @@ const handle = async (m, post) => {
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
         const slide = brake && Math.abs(v) > 3;
         if (brake) v -= Math.sign(v) * Math.min(Math.abs(v), sSlow / 3.6 * dt);
-        if (go > 0.05) v += (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? 3 : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1);
+        if (go > 0.05) v += (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? 3 : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1) * (v >= -0.2 && C.accTil > performance.now() ? 2 : 1);  // (double acceleration after the race's EMP, magnet or joke: raceFx)
         else if (back) v -= R.carAccel * 4 * K * (1 + Math.min(0, v) / vboost) * dt;  // boosting backwards: as hard as forwards
         else if (go < -0.05) v += (v > 0.2 ? -11 : -3 * (1 + Math.min(0, v) / VREV)) * -go * dt;
         else if (!brake) v -= Math.sign(v) * Math.min(Math.abs(v), (0.6 + Math.abs(v) * 0.08) * dt);
@@ -55126,7 +55334,10 @@ const handle = async (m, post) => {
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;
-      C.spdK = RR ? 1 - 0.05 * k : 1; C.hcK = 1 - 0.05 * k; C.starTil = C.turboTil = C.slowTil = C.autoTil = C.megaTil = 0; C.reread(); };
+      C.spdK = RR ? 1 - 0.05 * k : 1; C.hcK = 1 - 0.05 * k; C.starTil = C.turboTil = C.slowTil = C.autoTil = C.megaTil = C.wildTil = C.accTil = 0; C.rSpin = null;
+      if (veh === "car" && car && !car.trick && !car.flip) { car.spinY = 0; car.hop = 0; } C.reread(); };
+    // the upgrades picked up from the race's boxes, on top of the race car (gone again with the race: raceRide(null))
+    C.raceUps = list => { if (!BS.raceRide) return false; BS.raceRide = { ...BS.raceRide, extra: list.slice() }; C.reread(); return true; };
     C.racePrep = () => { try { if (T.cfg?.place === "moo") { loadRoofs(); loadTrees(); } if (pos && !possumMesh) wake(); } catch {} };  // (on the grid: nothing heavy mid-race)
     C.raceFx = (kind, ms) => { const now = performance.now();
       // the race's Turbo in a car: 20 s of a mega Boost rather than a burst of speed, which got away from you (Ash, 25 November 2026:
@@ -55135,6 +55346,16 @@ const handle = async (m, post) => {
       if (kind === "mega") { if (veh === "car" && car) { C.megaTil = now + ms; return true; } kind = "turbo"; ms = 3500; }
       if (kind === "turbo" || kind === "star") { if (kind === "star") C.starTil = now + ms; C.turboTil = now + ms;
         if (kind === "turbo") { if (veh === "car" && car) { car.teamTil = now + ms; car.teamK = 3; } else if (veh === "plane" && plane) { plane.teamTil = now + ms; plane.teamK = 3; } } return true; }
+      // (Ash, 11 December 2026: the homing EMP "will always hit and cause their car to spin around on the spot for 2s and then give them
+      // a 4s period of double acceleration to aid recovery"; the magnet's hinder "picks up the car" and spins it the same; the joke forces
+      // them "to completely lose control of their car while they laugh. Car goes wild for 1.5 secs turning randomly with a massive speed
+      // boost ... After they get 5s double acceleration". The EMP gets through a golden star; the others don't)
+      if (kind === "emp" || kind === "lift" || kind === "joke") { if (kind !== "emp" && C.starTil > now) return false;
+        if (veh === "car" && car) { if (auto && !auto.done) autoEnd(); C.autoTil = 0; car.trick = null; car.flip = null; car.teamTil = 0;
+          if (kind === "joke") { C.rSpin = null; C.wildTil = now + 1500; C.wildNext = 0; C.accTil = now + 6500; car.v = Math.max(car.v, 14); }
+          else { C.wildTil = 0; C.rSpin = { t0: now, til: now + 2000, turns: kind === "lift" ? 3 : 2, lift: kind === "lift" ? 3.4 : 0, after: 4000 }; }
+          return true; }
+        const st = C.starTil; C.starTil = 0; const ok = C.raceFx("hit", 0); C.starTil = st; return ok; }  // (the possum and the plane: the usual knock)
       if (C.starTil > now) return false;  // a golden star: nothing touches you
       if (kind === "slow") { C.slowTil = now + ms; if (veh === "plane" && plane) plane.v *= 0.7; return true; }
       if (veh === "car" && car) { car.v *= 0.15; car.teamTil = 0; if (!car.trick) car.trick = { t: 0, len: 1.1, high: 0.8, spin: true, hit: true }; }
