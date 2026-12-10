@@ -19,7 +19,8 @@ jobs:
         with:
           node-version: 22
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: python3 build.py /tmp/site/3dModels > /dev/null && sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/site/3dModels/*/explore/index.html
+      - run: |
+          python3 build.py /tmp/site/3dModels > /dev/null && sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/site/3dModels/*/explore/index.html
       - name: Seat swap
         run: |
           (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &)
