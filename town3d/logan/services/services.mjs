@@ -66,7 +66,7 @@ const MATERIAL = { DI: "ductile iron", AC: "asbestos cement", MS: "mild steel", 
 // enough together that the thinnest pipe is never under about four pixels wide at the top of one (it was under two, on a phone).
 // `near` to `radius` is how far out the tiles are read: it grows with your height (REACH) between the two.
 const BANDS = [
-  { below: 45, k: 1, near: 300, radius: 300, piece: 12, points: true },
+  { below: 45, k: 1, near: 300, radius: 300, piece: 6, points: true },
   { below: 90, k: 1.6, near: 300, radius: 500, piece: 16, points: true },
   { below: 180, k: 2.6, near: 440, radius: 760, piece: 24, points: true },
   { below: 320, k: 4, near: 760, radius: 760, piece: 32, points: true },
@@ -76,7 +76,10 @@ const BANDS = [
   { below: 7500, k: 32, far: true, piece: 400, min: 0 },
   { below: Infinity, k: 75, far: true, piece: 900, min: 1 },
 ];
-const LIFT = 0.7;  // metres over the ground, close up (the model draws its roads a little over the terrain)
+const LIFT = 0.38;  // metres over the ground, close up: just over the model's streets (0.22 m since logan-model.js v57), so the pipes lie
+// along the street like a locator's paint rather than floating at knee height (Ash, 10 December 2026: "In Logan the pipes render above the
+// ground. Can you do it along the ground?"). It was 0.7, over the streets at 0.45 m. Close up the pieces are shorter, so a pipe follows
+// the ground's rises and dips between its points
 const REACH = 5.5;  // how far out the pipes are drawn, as a multiple of your height (between its width step's `near` and `radius`)
 const KEEP = 6000;  // the longest something no longer asked for is left on the map while what replaces it is still coming (ms)
 const SPARE = 3;    // after a frame's first piece, more are laid only while the frame has spent less than this on them (ms)
