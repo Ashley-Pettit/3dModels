@@ -28091,18 +28091,27 @@ const handle = async (m, post) => {
     // the concrete apron out to the footpath, SES PARKING in yellow, and the bollards at the gate
     const AP = 14;
     { const g = u => Math.max(ground([u, 1]), ground([u, W])) + 0.03; quad(point([0, -1], g(0)), point([AP, -1], g(AP)), point([AP, W + LW + 0.5], g(AP)), point([0, W + LW + 0.5], g(0)), conc);
-      // SES PARKING in yellow, 7 m out from the door, read from the street (a 3 by 5 block font: each letter's rows, top first)
+      // SES PARKING in yellow, out by the footpath (the truck parks over the middle of the apron), read from the street (a 3 by 5 block font: each letter's rows, top first)
       const y = g(7) + 0.01, at = (u0, v0, u1, v1) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), yellow);
       const FONT = { S: "111100111001111", E: "111100111100111", P: "111101111100100", A: "111101111101101", R: "111101111110101", K: "101110100110101", I: "111010010010111", N: "101111111111101", G: "111100101101111" };
       // (facing the door from the street, north is to the right and the door is the top of the letters)
       const px = 0.17, word = "SES PARKING"; let v = MID + word.length * 4 * px / 2;
-      for (const ch of word) { const f = FONT[ch]; if (f) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (f[r * 3 + c] === "1") { const u = 6.0 + r * px * 1.4, w = v - c * px; at(u, w - px, u + px * 1.4, w); } v -= 4 * px; }
+      for (const ch of word) { const f = FONT[ch]; if (f) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (f[r * 3 + c] === "1") { const u = 10.6 + r * px * 1.4, w = v - c * px; at(u, w - px, u + px * 1.4, w); } v -= 4 * px; }
       for (const v of [MID - 4.3, MID + 4.3]) blockXZ(AP - 0.6 - 0.09, v - 0.09, AP - 0.6 + 0.09, v + 0.09, g(AP) - floor, g(AP) - floor + 0.95, yellow); }
     model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
       matrix: new THREE.Matrix4().makeTranslation(O[0], 0, O[1]).elements, roughness: .85, doubleSide: true }]);
     const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
     grid.polygon([[0, 0], [0, W], [-1.2, W], [-1.2, W + LW], [-L, W + LW], [-L, 0]].map(world));
+    // the unit's truck parked out the front, nose to Bear Street (Ash, 10 December 2026: "Park a copy of the ses truck out the front"): the
+    // same Isuzu as the drivable one (townSesParts), without its crew, standing still on the apron in front of the roller door
+    let truck = null;
+    try { const L = typeof townSesParts === "function" ? townSesParts("truck") : null;
+      if (L) { const n = Math.hypot(...eu), zx = eu[0] / n, zz = eu[1] / n, [tx, tz] = world([5.2, MID]), ty = ground([5.2, MID]) + 0.03;
+        const mat = new THREE.Matrix4().set(zz, 0, zx, tx, 0, 1, 0, ty, -zx, 0, zz, tz, 0, 0, 0, 1).elements;
+        truck = model.addParts(L.slice(0, L.crewFrom ?? L.length).map(q => ({ ...q, matrix: mat.slice() }))); } } catch (e) { console.warn("Inverloch: the parked SES truck couldn't be added", e); }
+
     for (const v of [MID - 4.3, MID + 4.3]) grid.post(...world([AP - 0.6, v]), 0.12);
+    if (truck) grid.polygon([[1.6, MID - 1.2], [8.8, MID - 1.2], [8.8, MID + 1.2], [1.6, MID + 1.2]].map(world));
   }
   // 8 The Mews. A low curved house roof leads to the flat double garage.
   function invTheMews8(T, model, THREE) {
