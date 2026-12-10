@@ -2062,6 +2062,13 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me .bs-me-num input { flex: none; width: 5.2em; height: 36px; padding: 0 8px; text-align: right; }
 .bs-me-key { display: flex; gap: 6px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; padding: 0 14px; }
 .bs-me-towns a { color: #ffd36b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+/* each town a button with its own little picture (Ash, 10 December 2026: "polish the buttons inside other towns with little icons for the towns") */
+.bs-me-towns .bs-me-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bs-me-towns a.bs-me-tb { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 700 0.86rem/1.2 var(--ui); text-decoration: none; }
+.bs-me-towns a.bs-me-tb:hover, .bs-me-towns a.bs-me-tb:focus-visible { background: rgba(255, 255, 255, 0.18); }
+.bs-me-towns a.bs-me-tb small { display: block; font: 500 0.7rem/1.3 var(--ui); opacity: 0.72; }
+.bs-me-towns .bs-me-ti { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; }
+.bs-me-towns .bs-me-ti svg { width: 20px; height: 20px; }
 .bs-me .bs-me-for { margin: 2px 0 0; font: 700 0.76rem var(--ui); color: #ffd166; }
 .bs-me .bs-me-ver { font: 600 0.7rem var(--ui); color: #8fb4ff; text-align: right; }
 .bs-me-h { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-weight: 650; }
@@ -44731,15 +44738,24 @@ const handle = async (m, post) => {
       // the other towns, plain links (Ash, 15 November 2026: "In settings I want to be able to change from Logan to Inverloch and
       // moorooka. Nothing fancy. Just a hyperlink"): each opens that town's Explore page
       const towns = el("div", "bs-me-sec bs-me-towns"); /* (the group says "Other towns") */
-      { const root = EXPLORE_HOME, row = el("p", "");
-        [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name], i) => {
-          if (i) row.append(" \u00b7 "); const a = el("a", "", name); a.href = `${root}${dir}/explore/`;
+      { const root = EXPLORE_HOME, row = el("div", "bs-me-tg");
+        // each a button with a little picture of the town (Ash, 10 December 2026: "polish the buttons inside other towns with little icons
+        // for the towns"): Moorooka's shops, Inverloch's beach, Logan's city, and the balcony
+        const TI = { moo: ["#2f6fd1", '<path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>'],
+          inv: ["#1f9bb8", '<path d="M12 3v11"/><path d="M12 4l6 8h-6"/><path d="M12 6l-5 7h5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>'],
+          logan: ["#c2410c", '<path d="M3 21h18"/><path d="M5 21V9h5v12"/><path d="M10 21V4h6v17"/><path d="M16 21v-9h4v9"/><path d="M12.5 8h1M12.5 12h1M12.5 16h1"/>'],
+          bal: ["#7c5cc4", '<path d="M3 11h18"/><path d="M4 11v8M8 11v8M12 11v8M16 11v8M20 11v8"/><path d="M3 15h18"/><path d="M6 11V5h12v6"/>'] };
+        const tb = (k, name, sub, href) => { const a = el("a", "bs-me-tb"); a.href = href; const [bg, d] = TI[k]; const ic = el("span", "bs-me-ti"); ic.style.background = bg; ic.setAttribute("aria-hidden", "true");
+          ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); t.append(el("small", "", sub)); a.append(ic, t); return a; };
+        const SUB = { moo: "Brisbane's 4105", inv: "On the Bass Coast", logan: "The City of Logan" };
+        [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name]) => {
+          const a = tb(k, name, SUB[k], `${root}${dir}/explore/`);
           // swapped in place, not a new page (Ash, 15 November 2026: "When I click to another town I get the url at the top. I don't
           // want this. I want it to feel like an app": from the home screen app, another town's page opened in a browser view)
           a.onclick = e => { if (!TOWNS[k]) return; e.preventDefault(); meClose(); townModelOff(); setTimeout(() => townModelOpen(true, k), 60); };
           row.append(a); });
         // and the balcony concept, its own page (Ash, 22 November 2026: "Add a link in the settings to the balcony model")
-        const bal = el("a", "", "Balcony model"); bal.href = `${root}balcony/explore/`; row.append(" \u00b7 ", bal); towns.append(row); }
+        row.append(tb("bal", "Balcony", "The balcony concept", `${root}balcony/explore/`)); towns.append(row); }
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
@@ -44803,10 +44819,9 @@ const handle = async (m, post) => {
       // (Other towns on their own; time of day, graphics and the Glade's market day together; the read-out with the other players; height
       // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
       // out of place")
-      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
+      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("towns", "Other towns", [towns]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
-        grp("towns", "Other towns", [towns]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
