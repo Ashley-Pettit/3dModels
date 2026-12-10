@@ -47566,26 +47566,25 @@ const handle = async (m, post) => {
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
       btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
-    // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view, dimmed until the LiDAR where you look is fetched,
-    // with a spinner while it's fetching or being drawn. In Free view, once the view has been still a moment, the square where you look is
-    // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
-    // nothing big is fetched mid-game there (the touch sticks, CLAUDE.md). Twice a second, a few reads: no listeners, nothing drawn
-    let lidWant = false, lidT = null, lidCam = null, lidStill = 0;
-    // (off for now: Ash, 11 December 2026, "something has really killed logan. Won't load on iphone and computer laggy. Perhaps isolate out
-    // the Lidar viewer for now". With it off the button stays hidden, nothing is fetched ahead and the switch is Explore | Free view again)
-    const LIDAR_MODE = false;
+    // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view. Nothing is fetched until it's pressed (Ash, 11 December
+    // 2026: "Remove prefetch and instead use a lazy load. Lidar then shows a spinner while loading"): then the services and satellite modules,
+    // the heights and the photo load, with a spinner on the button until the points show. It was fetched ahead in Free view (10 December),
+    // and on 11 December Logan wouldn't load on Ash's iPhone ("Perhaps isolate out the Lidar viewer for now"), so that's gone.
+    // Twice a second, a few reads to keep the button right: no listeners, nothing drawn, nothing fetched.
+    // A beta for now (Ash, 11 December 2026: "Gimme beta link"): off unless this device has opened a link with ?lidar (?lidar=0 turns it off
+    // again). Remembered on the device, so a new version's reload (which drops the ?lidar) keeps it
+    let lidWant = false, lidT = null;
+    const LIDAR_MODE = (() => { try { const q = new URLSearchParams(location.search).get("lidar"); if (q != null) { if (q === "0") localStorage.removeItem("an-lidar-beta"); else localStorage.setItem("an-lidar-beta", "1"); }
+      return localStorage.getItem("an-lidar-beta") === "1"; } catch { return false; } })();
     const lidBtn = LIDAR_MODE && cfg.eo && cfg.place !== "inv" ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
     const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
-      const on = !T.walk && !!st.on, wait = !st.ready && !st.shown, busy = !!st.fetching || (on && !st.shown);
+      const on = !T.walk && !!st.on, wait = false, busy = (on || lidWant) && !st.shown;  // (no dimming: it loads when pressed)
       if (lidBtn.classList.contains("wait") !== wait) lidBtn.classList.toggle("wait", wait); if (lidBtn.classList.contains("busy") !== busy) lidBtn.classList.toggle("busy", busy);
-      const label = on ? (st.shown ? "LiDAR (on)" : "LiDAR: loading") : st.ready ? "LiDAR: ready here" : busy ? "LiDAR: fetching" : "LiDAR"; if (lidBtn.getAttribute("aria-label") !== label) lidBtn.setAttribute("aria-label", label);
+      const label = on || lidWant ? (st.shown ? "LiDAR (on)" : "LiDAR: loading") : "LiDAR"; if (lidBtn.getAttribute("aria-label") !== label) lidBtn.setAttribute("aria-label", label);
       for (const bn of lidBtn.parentNode.querySelectorAll("button")) { const want = String(bn === lidBtn ? on : bn.dataset.townMode === "walk" ? !!T.walk : !T.walk && !on); if (bn.getAttribute("aria-pressed") !== want) bn.setAttribute("aria-pressed", want); } };
     if (lidBtn) { lidBtn.hidden = false; lidBtn.parentNode.classList.add("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore, Free view or LiDAR");
-      lidT = setInterval(() => { if (dead || document.hidden) return; lidUi(); if (T.walk || !m.getCamera) return;
-        const c = m.getCamera(); if (!c) return; const moved = !lidCam || Math.hypot(c.x - lidCam.x, c.z - lidCam.z) > 25 || Math.abs(c.y - lidCam.y) > 25; lidCam = { x: c.x, y: c.y, z: c.z };
-        lidStill = moved ? 0 : lidStill + 1; if (lidStill >= 3 && lidStill % 6 === 3) { const st = lib?.lidarState?.(); if (!st || (!st.ready && !st.fetching && !st.on)) T.svc?.lidarPrefetch?.(); } }, 500); }
+      lidT = setInterval(() => { if (!dead && !document.hidden) lidUi(); }, 500); }
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
-      lidarPrefetch: async () => { if (!lib) { try { await start(); } catch { return; } if (dead || !lib) return; } lib.lidarPrefetch?.(); lidUi(); },
       // (the Flood list's planning scheme layers: Moorooka's flood planning areas and overland flow)
       layer: async (id, want) => { if (!lib) { await start(); if (dead || !lib) throw new Error("services"); } return lib.toggle?.(id, want); },
       lidar: async want => { if (!lib) { if (!want) return; lidWant = true; lidUi(); try { await start(); } catch { lidWant = false; lidUi(); toast("The LiDAR couldn't load. Check your connection and try again."); return; } if (dead || !lib) return; }
