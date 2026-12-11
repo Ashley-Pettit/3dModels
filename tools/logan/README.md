@@ -20,6 +20,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `lidar.py` | Lets the model show a LiDAR point cloud in place of itself (`setPoints`, for the Satellite button's LiDAR in Free view): the points on the camera's layer 1, the model on 0. Run it after a rebuild, after `overlay.py`. `--check` likewise |
 | `free_ground.py` | Lets the ground cover builder drop its working lists once its shapes are made (46 MB of JavaScript memory at phone size, 11 December 2026, when Logan stopped opening on Ash's iPhone). `--check` says whether the bundle holds it. Run it again after a rebuild. |
 | `road_builder.py` | Builds the city-wide road and rail ribbons straight into typed arrays instead of plain lists, so opening Logan doesn't briefly need hundreds of megabytes (peak 712 MB to 270 MB on 2.6 million vertices; same geometry). 11 December 2026, Ash: "Crashed Logan. Worked for about 3 secs". `--check` |
+| `debug_handle.py` | Adds `lgDebug` to the model's handle, so Explore's crash note can read the renderer and scene (what filled a phone when it died). 11 December 2026. `--check` |
 
 ## Changing the buildings
 
