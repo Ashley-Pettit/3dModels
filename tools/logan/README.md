@@ -21,6 +21,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `free_ground.py` | Lets the ground cover builder drop its working lists once its shapes are made (46 MB of JavaScript memory at phone size, 11 December 2026, when Logan stopped opening on Ash's iPhone). `--check` says whether the bundle holds it. Run it again after a rebuild. |
 | `road_builder.py` | Builds the city-wide road and rail ribbons straight into typed arrays instead of plain lists, so opening Logan doesn't briefly need hundreds of megabytes (peak 712 MB to 270 MB on 2.6 million vertices; same geometry). 11 December 2026, Ash: "Crashed Logan. Worked for about 3 secs". `--check` |
 | `debug_handle.py` | Adds `lgDebug` to the model's handle, so Explore's crash note can read the renderer and scene (what filled a phone when it died). 11 December 2026. `--check` |
+| `lite_paths.py` | Lets Explore leave out the city-wide footpath strips (20 MB) when `window.anLiteRoads` is set: Logan on a touch screen at low quality, with the parked cars as the far car too (app.html). 11 December 2026, Ash's iPhone closing Logan holding 231 MB of shapes. `--check` |
 
 ## Changing the buildings
 
