@@ -1280,6 +1280,11 @@ body.bstown .bs-slides { left: auto; right: 16px; }
 @media (max-width: 420px) { .bs-fly-x { padding: 0 12px; } .bs-town-mode button { padding: 0 12px; } .bs-slides { gap: 5px; } }
 .bs-fly-time[hidden], .bs-slides [hidden] { display: none !important; }
 body.bstown .bs-fly-time[hidden] + .bs-fly-time.bs-town-tide { bottom: calc(186px + env(safe-area-inset-bottom)); }  /* Tide on its own: where Time goes */
+/* On a phone the tide (and flood water) slider goes up top, under the buttons, where none of the game's buttons or the sticks can cover it, and
+   clear of the locate button on the right (Ash, 11 December 2026: "Inverloch the tide slider is behind the btns. Can't see it") */
+@media (pointer: coarse) and (max-width: 760px) {
+  body.bstown .bs-fly-time.bs-town-tide, body.bstown .bs-fly-time[hidden] + .bs-fly-time.bs-town-tide { top: calc(108px + env(safe-area-inset-top)); bottom: auto; left: 12px; right: 70px; max-width: none; margin: 0; }
+}
 body.bsfly.flypeek .bs-slides { display: none; }
 /* Up and Down sit between the sticks, in reach of both thumbs (walking, they raise or lower your eyes above the ground) */
 body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
