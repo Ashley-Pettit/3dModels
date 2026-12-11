@@ -11059,6 +11059,10 @@ const handle = async (m, post) => {
     // 2026, with a blurry screenshot of Moorooka Square on his iPhone: "investigate if anti lag kicking in too early". Once marked, it stayed
     // light, at the screen's own resolution, for good)
     if (cfg.place !== "inv" && seen.slow && seen.auto && Date.now() - seen.auto > 2 * 864e5) seen = { ...seen, slow: false, auto: 0 };
+    // Logan on a phone starts smoother (Ash, 11 December 2026, on his iPhone: "Logan still feels a little laggy, if I turn on smoother
+    // graphics it's fine"): the light model only, so a sharp one is never loading beside it either. Smoother graphics turned off in
+    // Settings is remembered (pick) and loads sharp as before
+    if (cfg.place === "logan" && touch && !seen.pick) seen = { ...seen, slow: true, auto: 0 };
     let commitWaitMs = 0;
     const save = o => {
       if (o.ms !== undefined && commitWaitMs) { o.ms = Math.max(0, Math.round(o.ms - commitWaitMs)); commitWaitMs = 0; }
@@ -11262,7 +11266,7 @@ const handle = async (m, post) => {
     // screen's own resolution) now and from now on, or back to this device's best. (Ash, 3 December 2026: "Moorooka is a tiny bit laggy,
     // anything we can do about that?") And a watch for a device the sharp model is too much for: a 2 s look at how smoothly it runs every
     // 30 s; slow twice running (under 35 frames a second), it says so once, and the next visit starts light
-    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0 }); return changeQuality(q, 0); };
+    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0, pick: q }); return changeQuality(q, 0); };
     if (!graphics) (async () => { let low = 0, told = false;
       for (;;) { await new Promise(ok => setTimeout(ok, 30000)); if (!currentTown()) return;
         if (document.hidden || !T.on || activeQuality === "low" || pendingQuality || seen.slow) { low = 0; continue; }
