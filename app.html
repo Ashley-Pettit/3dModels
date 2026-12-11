@@ -11504,6 +11504,9 @@ const handle = async (m, post) => {
       if (signal) commitWaitMs += performance.now() - start;
     };
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
+      // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
+      // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
+      window.anLiteCars = window.anLiteRoads = cfg.place === "logan" && touch && q === "low";
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
@@ -49115,7 +49118,10 @@ const handle = async (m, post) => {
   // the models draw their parked and driven cars with this too (moorooka-model.js ?v=72 and logan-model.js ?v=46, patched: their old car
   // shapes are gone): into the model's own builder b, in its frame, as kind (0 sedan, 1 wagon, 2 ute), the panels in paint ([r, g, b],
   // linear), the trim in its own colours
-  window.anCarShape = (b, kind, paint) => { const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
+  // (Logan on a phone at low quality: every parked car is the far car, about 40 triangles not 290, in its own paint, and no glass. Ash's
+  // iPhone, 11 December 2026, closed Logan about 10 s in holding 231 MB of 3D shapes; the 558 parked cars round Logan Central alone were
+  // about 20 MB of it, and building them the biggest spike while it opened. window.anLiteCars is set by townModelPair's make)
+  window.anCarShape = (b, kind, paint) => { if (window.anLiteCars && window.anCarFar) { window.anCarFar(b, kind, paint); return 0; } const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
     for (const [g, painted] of [[townCarCache[k][0], true], [townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], painted ? [c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]] : c); }
     return townCarCache[k][0].ci.length; };  // (how many of its corners are painted panels: the trim and cabin follow them)
@@ -49125,7 +49131,7 @@ const handle = async (m, post) => {
   // in the trim above, and the panes are a see-through part of their own. The models draw them as a second material over the same
   // cars (moorooka-model.js ?v=81 and logan-model.js ?v=47, patched: they call this after anCarShape); inverloch-model.js ?v=51 has
   // them of its own. A triangle takes the mean of its corners' colours (the builders take one colour a triangle)
-  window.anCarGlass = (b, kind) => { const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal, g = townCarCache[k][2], p = g.p;
+  window.anCarGlass = (b, kind) => { if (window.anLiteCars) return; const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal, g = townCarCache[k][2], p = g.p;
     for (let i = 0; i + 2 < g.ci.length; i += 3) { const j = i * 3, c0 = pal[g.ci[i]], c1 = pal[g.ci[i + 1]], c2 = pal[g.ci[i + 2]];
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], [(c0[0] + c1[0] + c2[0]) / 3, (c0[1] + c1[1] + c2[1]) / 3, (c0[2] + c1[2] + c2[2]) / 3]); } };
   // ...and the same car seen from far off (Ash, 28 November 2026: "Check all of the cars have been updated with the latest models including
@@ -49138,8 +49144,8 @@ const handle = async (m, post) => {
     { body: [[-2.18, 0.3], [-2.18, 0.93], [1.02, 0.96], [2.18, 0.8], [2.18, 0.3]], glass: [-1.2, -0.68, 0.37, 0.8, 0.96, 1.45] },
     { body: [[-2.18, 0.3], [-2.18, 1.0], [1.02, 1.03], [2.18, 0.84], [2.18, 0.3]], glass: [-1.95, -1.72, 0.32, 0.79, 1.03, 1.58] },
     { body: [[-2.3, 0.3], [-2.3, 0.96], [-0.52, 0.96], [-0.52, 1.03], [1.02, 1.07], [2.22, 0.88], [2.22, 0.3]], glass: [-0.52, -0.37, 0.59, 0.88, 1.07, 1.57] }];
-  window.anCarFar = (b, kind) => { const k = ((kind | 0) % 3 + 3) % 3, F = TOWN_CAR_FAR[k], pal = TOWN_CAR_SHAPES.pal, W = 0.88, cy = 0.8;
-    const PAINT = [1, 1, 1], GLASS = [0.048, 0.079, 0.109], SIDE = [0.02, 0.024, 0.03], TYRE = [0.014, 0.015, 0.018];
+  window.anCarFar = (b, kind, paint) => { const k = ((kind | 0) % 3 + 3) % 3, F = TOWN_CAR_FAR[k], pal = TOWN_CAR_SHAPES.pal, W = 0.88, cy = 0.8;
+    const PAINT = paint ? [paint[0], paint[1], paint[2]] : [1, 1, 1], GLASS = [0.048, 0.079, 0.109], SIDE = [0.02, 0.024, 0.03], TYRE = [0.014, 0.015, 0.018];
     // each face outward (the builder takes its normal from the order the corners come in)
     const tri = (A, B, C, col, ctr = [0, cy, 0]) => { const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, mx = (A[0] + B[0] + C[0]) / 3 - ctr[0], my = (A[1] + B[1] + C[1]) / 3 - ctr[1], mz = (A[2] + B[2] + C[2]) / 3 - ctr[2];
