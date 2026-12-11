@@ -498,7 +498,7 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=7", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=8", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
 
@@ -547,6 +547,7 @@ export async function create(ctx) {
     active: () => on.size > 0 || !!eo?.active(),
     // the LiDAR, for Explore's mode buttons (Logan): on or off, fetched ahead, and where it's at
     lidarMode: want => eo?.lidarMode?.(want), lidarPrefetch: () => eo?.prefetch?.(), lidarState: () => eo?.lidarState?.() || null,
+    lidarHere: () => eo?.lidarHere?.() ?? null,  // (the LiDAR button: a small block where you are)
     view: v => { only = v === "eo" ? "eo" : null; draw(); },  // which part the list shows (app.html: the Services button or Logan's Satellite button)
     esc: () => { if (daBox) { daShut(); return true; } return !!eo?.esc(); },  // (a DA's card or the evidence card, before the list)
     dispose: () => { dead = true; daListen(false); eo?.dispose(); eo = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
