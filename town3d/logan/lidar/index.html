@@ -345,9 +345,9 @@ $("share").onclick = async () => { const url = link();
   try { if (navigator.share) { await navigator.share({ title: "LiDAR: Logan in 3D", text: "Queensland's LiDAR survey of the ground in Logan", url }); return; } } catch (e) { if (e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); $("share").textContent = "Link copied"; setTimeout(() => { $("share").textContent = "Share"; }, 1800); } catch { prompt("Copy this link", url); } };
 // Explore puts you back where you were (an3d-here, kept for this tab and for 10 minutes on the device); this says where that is now: here,
-// in Free view, looking the same way
+// in Free view, looking the same way, no more than 500 m up (Explore over the whole city from higher is a lot for a phone)
 const keepHere = () => { try { const h = here(), r2 = v => Math.round(v * 100) / 100;
-  const j = JSON.stringify({ p: "logan", x: r2(cam.x), y: r2(h.g + h.alt + exploreOff), z: r2(cam.z), yaw: r2(cam.yaw), pitch: r2(cam.pitch), walk: false, home: null, from: "lidar", t: Date.now() });
+  const j = JSON.stringify({ p: "logan", x: r2(cam.x), y: r2(h.g + Math.min(h.alt, 500) + exploreOff), z: r2(cam.z), yaw: r2(cam.yaw), pitch: r2(cam.pitch), walk: false, home: null, from: "lidar", t: Date.now() });
   sessionStorage.setItem("an3d-here", j); localStorage.setItem("an3d-here", j); } catch {} };
 $("back").addEventListener("click", keepHere, PASSIVE);
 addEventListener("pagehide", keepHere, PASSIVE);
