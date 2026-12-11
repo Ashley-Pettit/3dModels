@@ -306,3 +306,24 @@ In Services (Ash's only): Sentinel-2 satellite photos, Landsat heat, Sentinel-2 
 ground through the ground's own shader (`tools/logan/overlay.py`, `logan-model.js?v=51`), with dates to slide through; evidence
 for any spot you tap; and a LiDAR viewer for Logan Central and Woodridge (`lidar/`). See [`eo/README.md`](eo/README.md).
 
+
+## The LiDAR page (beta, 11 December 2026)
+
+`lidar/index.html` is the LiDAR on a page of its own, for anywhere in the city. It replaced the LiDAR drawn inside Explore,
+which crashed Ash's iPhone ("rendering that much lidar is a memory problem"): with Explore gone while it's open, the phone
+holds only the LiDAR.
+
+- **Ground, not points.** One shared grid is bent by each square's height texture in the vertex shader, with the aerial
+  photo as its colour. A square costs about 0.3 to 0.5 MB. At phone size the first view is about 35 squares, 8 MB fetched
+  and 13 MB of JS memory.
+- **Squares are web map tiles.** They run from zoom 12 (about 8 km) down to zoom 17 (about 270 m, a height every metre),
+  split as you get close. A square still loading is covered by the one above it, and the least recently seen are let go
+  past 56 (phone) or 110.
+- **Nothing is cut ahead.** Heights come live from Queensland's `DEM_TimeSeries_AllUsers` `exportImage` (Web Mercator,
+  the box widened half a step so the edge heights fall on the square's edges; `res_value <= 2`, newest survey first, or
+  `year <= N` for an older one). The photo comes from the `LatestStateProgram_AllUsers` tile cache (about 1 s a tile).
+- **Explore's Free view controls.** Move and look sticks and Up and Down on a phone; W A S D, drag, Space, C and the wheel
+  on a computer. Every listener is passive and each stick follows its own finger.
+- **How it joins Explore.** Explore Logan's third mode button (shown with `?lidar`, hidden with `?lidar=0`, kept on the
+  device as `an-lidar-beta`) opens it with `?lat=&lon=&alt=&yaw=&pitch=&y=`. Back to Explore writes `an3d-here` with
+  `from: "lidar"`, so Explore opens in Free view where you were looking, with "Back from the LiDAR".

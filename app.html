@@ -16585,7 +16585,21 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
+        // ---- the LiDAR beta (Logan): the LiDAR on a page of its own, so the phone isn't holding the town at the same time (Ash, 11 December
+        // 2026, after the LiDAR inside Explore crashed his iPhone: "rendering that much lidar is a memory problem. Can you think of a better
+        // approach?", then "go for the ideas you suggest"). Shown with ?lidar, hidden again with ?lidar=0, and kept on this device. The page
+        // (town3d/logan/lidar/) opens where you're looking, and its Back to Explore puts you there in Free view (an3d-here, from: "lidar")
+        let lidarPage = null;
+        { let beta = false; try { const q = new URLSearchParams(location.search).get("lidar"); if (q === "0") localStorage.removeItem("an-lidar-beta"); else if (q !== null) localStorage.setItem("an-lidar-beta", "1"); beta = !!localStorage.getItem("an-lidar-beta"); } catch {}
+          const lb = modeBox.querySelector('[data-town-mode="lidar"]'), on = beta && cfg.place === "logan" && !!m.fromLatLon;
+          if (lb && on) { lb.hidden = false; lb.title = "LiDAR: Queensland's 1 m survey of the ground, on a page of its own"; modeBox.classList.add("three"); modeBox.setAttribute("aria-label", "Explore, Free view or LiDAR");
+            lidarPage = () => { const a0 = m.fromLatLon(-27, 153), a1 = m.fromLatLon(-28, 154), kx = a1[0] - a0[0], kz = a1[1] - a0[1];
+              const lat = -27 - (F.pos.z - a0[1]) / kz, lon = 153 + (F.pos.x - a0[0]) / kx, g = ground(F.pos.x, F.pos.z), alt = T.walk ? 60 : Math.max(5, F.pos.y - g), pitch = T.walk ? -0.35 : F.pitch;
+              if (![lat, lon, g, alt, F.yaw, pitch].every(Number.isFinite)) return;
+              const q = new URLSearchParams({ lat: lat.toFixed(6), lon: lon.toFixed(6), alt: Math.round(alt), yaw: F.yaw.toFixed(3), pitch: pitch.toFixed(3), y: (g + alt).toFixed(1) });
+              lb.classList.add("busy"); location.href = new URL(TOWN3D + "logan/lidar/?" + q, document.baseURI).href; }; } }
         modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; const md = bn.dataset.townMode;
+          if (md === "lidar" && lidarPage) { bn.blur(); lidarPage(); return; }
           // (Logan's third: LiDAR, in Free view. Ash, 10 December 2026: "On Logan only I want you to consider explore, free view or lidar a 3 way toggle")
           if (md === "lidar") { if (T.walk) toMode(false); T.svc?.lidar?.(true); T.svc?.lidarUi?.(); bn.blur(); return; }
           if (T.svc?.lidarState?.()?.on) T.svc.lidar(false); toMode(md === "walk"); T.svc?.lidarUi?.(); bn.blur(); };  // (Explore or Free view: the side you tap)
@@ -17251,6 +17265,7 @@ const handle = async (m, post) => {
             // is nearly always it running low on memory. Ash, 10 December 2026: "The app occasional resets, I'm not sure if it's updates or
             // crashes")
             if (back.upd) setTimeout(() => toast("Updated to the latest version. You're back where you were.", 3200, true), 1500);
+            else if (back.from === "lidar") setTimeout(() => toast("Back from the LiDAR, where you were looking.", 2600, true), 1200);
             else setTimeout(() => toast(back.again ? "The phone reloaded the page (most likely low on memory). You're back where you were."
               : "The page reloaded: refreshed, or the phone ran low on memory. You're back where you were.", 4200, true), 1500); } }
         const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
