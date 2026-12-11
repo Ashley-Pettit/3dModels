@@ -11102,7 +11102,7 @@ const handle = async (m, post) => {
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
       // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
       // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
-      window.anLiteCars = window.anLiteRoads = cfg.place === "logan" && touch && q === "low";
+      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low";
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
