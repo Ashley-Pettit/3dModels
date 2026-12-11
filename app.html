@@ -2356,6 +2356,11 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 /* a layer whose data is still coming: a spinner in place of its colour (Moorooka's What's here and Flood lists; Ash, 10 December 2026, "lazy load with spinner") */
 .bs-town-floods button.busy > i { background: none !important; box-shadow: none; box-sizing: border-box; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; color: transparent; animation: bsLidSpin 0.8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .bs-town-floods button.busy > i { animation: none; border-right-color: #fff; opacity: 0.6; } }
+/* a flood loading (its picture fetched and the water surface built only when picked: Ash, 11 December 2026, "Lazy load flood"), and the
+   Flood or What's here button while the list of floods is read: a small spinner after the words */
+.bs-town-floods [data-town-flood].busy::before, .bs-fly-x.bs-town-flood.busy::after { content: ""; display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bsLidSpin 0.8s linear infinite; }
+.bs-fly-x.bs-town-flood.busy::after { margin: 0 0 0 8px; }
+@media (prefers-reduced-motion: reduce) { .bs-town-floods [data-town-flood].busy::before, .bs-fly-x.bs-town-flood.busy::after { animation: none; border-right-color: currentColor; opacity: 0.6; } }
 .bs-town-list p.bs-town-floods-hd { margin: 10px 12px 2px; font: 700 0.72rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.9); }
 .bs-svc-list a { color: #fff; }
 /* See the pipes, open over the 3D model (townServices' ar) */
@@ -11027,7 +11032,7 @@ const handle = async (m, post) => {
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=15",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=90", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=91", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -17217,7 +17222,7 @@ const handle = async (m, post) => {
         // accepted first: not official flood information, not to be relied on, experimental, not endorsed by the council. A banner
         // says the same for as long as one of its floods is showing. ----
         if (m.floods) {
-          let events = null, now = "", agreed = !cfg.floodWarn;
+          let events = null, now = "", agreed = !cfg.floodWarn, fetching = "";  // fetching: the flood being loaded, its row spinning
           const warn = $("bsFloodWarn"), banner = $("bsFloodBanner");
           if (cfg.floodWarn) for (const el of document.querySelectorAll("[data-fw]")) el.textContent = cfg.floodWarn[el.dataset.fw] || el.textContent;  // this town's council
           const km2 = a => a < 10 ? a.toFixed(1) : String(Math.round(a));
@@ -17231,7 +17236,7 @@ const handle = async (m, post) => {
           // pipes where they are"). They're council's own published maps, so unlike our simulated floods they need no notice first
           const layersOn = () => (cfg.floodLayers || []).some(L => T.svc?.layerOn?.(L.id));
           const draw = () => { fl.innerHTML = `<button type="button" role="menuitemradio" aria-checked="${!now}" data-town-flood="">No flood</button>`
-            + events.map(e => `<button type="button" role="menuitemradio" aria-checked="${e.id === now}" data-town-flood="${esc(e.id)}">${esc(e.name)}<small>${esc(e.note)} About ${km2(e.areaKm2)} km² of ${esc(cfg.floodOf || "Logan")} under water.</small></button>`).join("")
+            + events.map(e => `<button type="button" role="menuitemradio" aria-checked="${e.id === now}"${e.id === fetching ? ' class="busy" aria-busy="true"' : ""} data-town-flood="${esc(e.id)}">${esc(e.name)}<small>${esc(e.note)} About ${km2(e.areaKm2)} km² of ${esc(cfg.floodOf || "Logan")} under water.</small></button>`).join("")
             + `<p>${esc(cfg.floodNote || "A guide only: the 2017 flood as mapped, the others worked out from river gauge heights and rainfall. For property, insurance or planning decisions, use Logan City Council's flood maps.")}</p>`
             + (cfg.floodLayers ? `<p class="bs-town-floods-hd">${esc(cfg.floodLayersHead || "From the planning scheme")}</p>` + cfg.floodLayers.map(L => `<button type="button" role="menuitemcheckbox" aria-checked="${!!T.svc?.layerOn?.(L.id)}" data-town-flayer="${esc(L.id)}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}</small></button>`).join("") : ""); };
           const pressed = () => fb.setAttribute("aria-pressed", String(!!now || layersOn()));
@@ -17241,8 +17246,11 @@ const handle = async (m, post) => {
           const lookFrom = (lat, lon, back, tilt, bearing) => { const [tx, tz] = m.fromLatLon(lat, lon), p = tilt * Math.PI / 180, a = bearing * Math.PI / 180, g = m.groundAt(tx, tz);
             const x = tx + back * Math.sin(p) * Math.sin(a), z = tz + back * Math.sin(p) * Math.cos(a), y = g + back * Math.cos(p);
             return { x, y, z, yaw: Math.atan2(x - tx, z - tz), pitch: -Math.atan2(y - g, Math.hypot(x - tx, z - tz)) }; };
-          const pick = async id => { const e = events.find(x => x.id === id); closeAsk(); shown(e ? id : "");
+          // the Flood button (Moorooka: What's here, which holds it) spins while a flood, or the list of them, loads; so does the flood's row
+          const spin = on => { const sb = $("bsSvcBtn"); for (const b of [fb, sb?.classList.contains("bs-town-flood") ? sb : null]) b?.classList.toggle("busy", on); };
+          const pick = async id => { const e = events.find(x => x.id === id); closeAsk(); fetching = e ? id : ""; shown(e ? id : ""); spin(!!e);
             try { await m.setFlood(e ? id : null); } catch { if (!T.dead && now === id) { shown(""); toast("That flood couldn't load. Check your connection and try again."); } return; }
+            finally { if (fetching === id) { fetching = ""; spin(false); if (events && !T.dead) draw(); } }
             if (T.dead || !e || now !== id) return;
             // did it flood where you are (at its peak: the water is still rising)? On foot, where you stand; flying, the ground in view
             const R = T.walk ? 12 : reach(), d = look3(), cx = T.walk ? F.pos.x : F.pos.x + d[0] * R, cz = T.walk ? F.pos.z : F.pos.z + d[2] * R; let wet = false;
@@ -17267,7 +17275,9 @@ const handle = async (m, post) => {
           T.unflood = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; banner.hidden = true; };
           fb.onclick = async () => { if (!fl.hidden) { openFloods(false); return; }
             if (!agreed && !cfg.floodLayers) { openWarn(); return; }
-            if (!events) { try { events = await m.floods(); } catch { events = null; toast("The floods couldn't load. Check your connection and try again."); return; } if (T.dead) return; draw(); }
+            if (!events) { spin(true);
+              try { events = await m.floods(); } catch { events = null; toast("The floods couldn't load. Check your connection and try again."); return; } finally { spin(false); }
+              if (T.dead) return; draw(); }
             openFloods(true); };
           fl.onclick = async e => {
             const ly = e.target.closest("[data-town-flayer]");
@@ -17278,9 +17288,10 @@ const handle = async (m, post) => {
               if (T.svc?.layerOn?.(id) && matchMedia("(pointer: coarse)").matches) { openFloods(false); fb.focus({ preventScroll: true }); }
               else fl.querySelector(`[data-town-flayer="${id}"]`)?.focus({ preventScroll: true });
               return; }
-            const bn = e.target.closest("[data-town-flood]"); if (!bn) return; const id = bn.dataset.townFlood; openFloods(false);
-            if (id && !agreed) { openWarn(() => { pick(id); fb.focus({ preventScroll: true }); }); return; }
-            pick(id); fb.focus({ preventScroll: true }); };
+            const bn = e.target.closest("[data-town-flood]"); if (!bn) return; const id = bn.dataset.townFlood;
+            if (id && !agreed) { openFloods(false); openWarn(() => { pick(id); fb.focus({ preventScroll: true }); }); return; }
+            const p = pick(id); if (id && !fl.hidden) fl.querySelector(`[data-town-flood="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+            await p; if (T.dead || fl.hidden || now !== id) return; openFloods(false); if (ask.hidden) fb.focus({ preventScroll: true }); };
         }
 
         if (inv && m.addParts) invCoutaCourt11And13(T, m, BS.B.THREE);
