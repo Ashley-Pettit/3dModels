@@ -17,6 +17,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `roofs.py` | Lets the bundle read the roof colours and solar panels that `buildings.bin` carries after its boxes (`roofC`, passed to the shader as `aRoofC`). Run it after a rebuild. `--check` likewise |
 | `roofs/` | Reads each roof from Queensland's aerial photo: `fetch.py` (the tiles, about 15 minutes), `sample.py` (each roof's colour and panels, a minute), `encode.py` (into `buildings.bin` and `map.json`). See below |
 | `lidar.py` | Lets the model show a LiDAR point cloud in place of itself (`setPoints`, for the Satellite button's LiDAR in Free view): the points on the camera's layer 1, the model on 0. Run it after a rebuild, after `overlay.py`. `--check` likewise |
+| `debug_handle.py` | Adds `lgDebug` to the model's handle, so Explore's crash note can read the renderer and scene (what filled a phone when it died). 11 December 2026. `--check` |
 
 ## Changing the buildings
 
