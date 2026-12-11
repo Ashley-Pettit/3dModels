@@ -17395,6 +17395,24 @@ const handle = async (m, post) => {
           invLohrAvenue33To37(T, m, BS.B.THREE);
         }
         T.atStart = () => first?.walk && F.pos.distanceTo(F.start.pos) < 3;  // still where Explore opened
+        // ---- fire hydrants (Ash, 11 December 2026: "Can you add fire hydrants to Inverloch"): South Gippsland Water's hydrants where the CFA's
+        // hydrant map has them (town3d/inverloch/hydrants.json, from the Services layer's points: tools/services/hydrants.py). Victoria's are
+        // under the ground, so each is shown as it's seen in the street: a yellow lid in the grass or path, and a white marker post with a blue
+        // reflector beside it. One small file and one mesh for all of them, built once as the town opens
+        if (inv && m.addParts) fetch(TOWN3D + "inverloch/hydrants.json").then(r => r.ok ? r.json() : null).then(d => {
+          if (!d?.xz?.length || BS.town !== T || T.dead) return;
+          const P = [], C = [], box = (x0, y0, z0, x1, y1, z1, c) => {
+            const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+            for (const [a, b2, c2, d2] of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [3, 7, 6, 2], [1, 2, 6, 5], [0, 4, 7, 3]])
+              for (const k of [a, b2, c2, a, c2, d2]) { P.push(...v[k]); C.push(...c); } };
+          const YEL = [0.93, 0.74, 0.12], WHITE = [0.93, 0.93, 0.9], BLUE = [0.1, 0.33, 0.78];
+          for (const [x, z] of d.xz) { const g = ground(x, z); if (!Number.isFinite(g)) continue;
+            box(x - 0.25, g - 0.02, z - 0.16, x + 0.25, g + 0.035, z + 0.16, YEL);                      // the lid
+            box(x + 0.42, g - 0.1, z - 0.04, x + 0.5, g + 0.78, z + 0.04, WHITE);                       // the marker post
+            box(x + 0.415, g + 0.78, z - 0.045, x + 0.505, g + 0.95, z + 0.045, BLUE); }                 // its blue reflector
+          if (!P.length) return;
+          try { T.hydrants = m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), roughness: 0.75, matrix: new BS.B.THREE.Matrix4().elements }]); } catch (e) { console.warn("hydrants", e); }
+        }).catch(() => {});
         if (inv && m.addParts) invUllathornesRoad51(T, m, BS.B.THREE);
         if (inv && m.addParts) {
           // 10 Couta Court: pale hipped roof at the western end of the parcel.
