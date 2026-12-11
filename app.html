@@ -10951,6 +10951,26 @@ const handle = async (m, post) => {
   // (in town3d/, built from the ai-forge repo, with its own three.js) draws on its own canvas (#bsTown) over the
   // weather's. Explore's controls fly it: every frame the camera Explore is flying is handed to the model, and the
   // time slider sets its sun.
+  // ---- a crash note (Ash, 11 December 2026: "Crashed Logan. Worked for about 3 secs", with no way to see why). While a town opens, how
+  // far it's got (open, drawing, playing) is kept on the device (an3d-crumb), with the time once a second for its first minute and any
+  // script errors. If the page closes by itself in that minute (no pagehide: the phone threw it away, or the tab crashed), the next visit
+  // posts a short note to ntfy and says so once the town's up. Nothing personal goes in it: the town, the version, how far it got and
+  // when, the errors, phone or computer, the browser and the screen and memory size. Read the notes with
+  // curl -s "https://ntfy.sh/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h"
+  const CRASH_NTFY = "https://ntfy.sh/explore-3dmodels-crash-k8w3t";
+  const exCrumb = (() => { let c = null, tick = 0; const put = () => { try { localStorage.setItem("an3d-crumb", JSON.stringify(c)); } catch {} };
+    const err = m => { if (c && !c.clean && Date.now() - c.t0 < 60000 && c.err.length < 4) { c.err.push(String(m).slice(0, 160)); put(); } };
+    addEventListener("error", e => err(e.message || e.error || "error"));
+    addEventListener("unhandledrejection", e => err("rejection: " + (e.reason?.message || e.reason)));
+    addEventListener("pagehide", () => { if (c && !c.clean) { c.clean = 1; put(); } });
+    try { const o = JSON.parse(localStorage.getItem("an3d-crumb") || "null"); localStorage.removeItem("an3d-crumb");
+      if (o && !o.clean && o.t - o.t0 < 90000 && Date.now() - o.t < 30 * 60000) {
+        const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
+        setTimeout(() => { fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); }, 4000); BS.lastCrash = o; } } catch {}
+    return stage => { const now = Date.now();
+      if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0 };
+        clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); return; } c.t = Date.now(); try { if (performance.memory) c.h = Math.round(performance.memory.usedJSHeapSize / 1e6); } catch {} put(); }, 1000); put(); }
+      else if (c && !c.clean) { c.s = stage; c.t = now; c[stage] = Math.round((now - c.t0) / 100) / 10; put(); } }; })();
   const TOWN3D = "town3d/";
   // place: the weather scene Explore runs in underneath. up: that scene is built. air: where you start when not on foot.
   // Logan's is a whole city, so it also sets: start (the place you open at), onFoot (you open standing at the spot the model
@@ -11180,6 +11200,7 @@ const handle = async (m, post) => {
     openWeather(); if ($("weather").hidden) return;
     BS.invBeach = false; BS.mooAlt = false; BS.exploreOnly = cfg.place; if (BS.B) { bsPlace(); bsLite(); }  // Inverloch's town, not its beach; Moorooka's streets, not its bowls club
     const T = BS.town = { on: false, model: null, dead: false, keep: !!viaExplore, cfg, which: TOWNS[which] ? which : "inv" };
+    exCrumb("open");
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
       try { T.slowWalkingLook = localStorage.getItem("an3d-inv-slow-look") === "1"; } catch {}
     }
@@ -11198,11 +11219,12 @@ const handle = async (m, post) => {
     { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, skip = null; const ft = [];
       const tick = t => { if (prev) { ft.push(t - prev); if (ft.length > 90) ft.shift(); } prev = t; raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < 90) return false; const s = [...ft].sort((a, b) => a - b), med = s[45]; return med < 70 && s[89] < Math.max(60, med * 2); };
-      const done = () => { cancelAnimationFrame(raf); exLoadDone(); };
+      const done = () => { cancelAnimationFrame(raf); exLoadDone(); exCrumb("playing");
+        if (BS.lastCrash?.p === cfg.place) { const lc = BS.lastCrash; BS.lastCrash = null; setTimeout(() => toast(`Last time ${exploreName(cfg.place)} closed by itself after ${Math.max(1, Math.round((lc.t - lc.t0) / 1000))} s. A crash note was sent so it can be fixed.`, 5200, true), 2500); } };
       const watch = () => {
         if (BS.town !== T || T.dead || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
         if (T.on) { const F = BS.fly, at = performance.now();
-          if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); const sm = exLoad?.querySelector("small"); if (sm) sm.textContent = "Nearly there: getting the streets ready"; }
+          if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); const sm = exLoad?.querySelector("small"); if (sm) sm.textContent = "Nearly there: getting the streets ready"; }
           const k = F ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => v.toFixed(2)).join() : "";
           if (k !== last) { last = k; still = at; }
           if (!skip && at - onAt > 4000 && exLoad) { skip = document.createElement("button"); skip.type = "button"; skip.className = "ex-load-go"; skip.textContent = "Start now"; skip.onclick = () => done(); exLoad.appendChild(skip); }
