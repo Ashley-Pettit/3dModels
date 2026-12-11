@@ -17253,6 +17253,12 @@ const handle = async (m, post) => {
             const plain = !/[?&](at|go|to|place|jump|race|rex)=/i.test(location.search) && /^(#explore(-[a-z]+)?)?$/i.test(location.hash), fresh = sv && Date.now() - sv.t < 10 * 60000;
             if (restart != null) { if (restart && sv && sv.p === cfg.place && Date.now() - sv.t < 5 * 60000 && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, restart }; }
             else if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload" || nav === "back_forward" || (fresh && plain)) && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd, again: !upd && nav !== "reload" }; } catch {}
+          // (but never into a crash loop: if the page closed again within 40 s of being put back, the spot itself is the likely cause, a heavy
+          // view high over the city, so this load starts fresh instead. Ash, 11 December 2026: "Logan 3d is busted", then "it crashed again")
+          { let loop = false; try { const lb = JSON.parse(sessionStorage.getItem("an3d-back") || localStorage.getItem("an3d-back") || "null"); loop = !!lb && Date.now() - lb.t < 3 * 60000; sessionStorage.removeItem("an3d-back"); localStorage.removeItem("an3d-back"); } catch {}
+            if (back && loop && !back.upd && !back.restart) { back = null; try { sessionStorage.removeItem("an3d-here"); localStorage.removeItem("an3d-here"); } catch {} setTimeout(() => toast("Started fresh: the page kept closing at the spot you were in.", 4200, true), 1500); }
+            if (back) { try { const j = JSON.stringify({ t: Date.now() }); sessionStorage.setItem("an3d-back", j); localStorage.setItem("an3d-back", j); } catch {}
+              setTimeout(() => { try { sessionStorage.removeItem("an3d-back"); localStorage.removeItem("an3d-back"); } catch {} }, 40000); } }
           if (back) { T.tween = null; T.restored = true; if (!!back.walk !== T.walk) setMode(!!back.walk); F.pos.set(back.x, back.walk ? ground(back.x, back.z) + F.eye : back.y, back.z); F.yaw = back.yaw; F.pitch = back.pitch;
             F.home = !back.walk && back.home && [back.home.x, back.home.z].every(Number.isFinite) ? { x: back.home.x, z: back.home.z, yaw: back.home.yaw || 0, pitch: back.home.pitch || 0, veh: false } : back.walk ? null : F.home;
             // (each says why it happened, so a reset can be told apart: an update, or the phone reloading the page itself, which on an iPhone
