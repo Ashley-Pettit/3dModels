@@ -10985,10 +10985,23 @@ const handle = async (m, post) => {
       if (o && !o.clean && o.t - o.t0 < 90000 && Date.now() - o.t < 30 * 60000) {
         const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
         setTimeout(() => { fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); }, 4000); BS.lastCrash = o; } } catch {}
-    return stage => { const now = Date.now();
+    const f = stage => { const now = Date.now();
       if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0 };
-        clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); return; } c.t = Date.now(); try { if (performance.memory) c.h = Math.round(performance.memory.usedJSHeapSize / 1e6); } catch {} put(); }, 1000); put(); }
-      else if (c && !c.clean) { c.s = stage; c.t = now; c[stage] = Math.round((now - c.t0) / 100) / 10; put(); } }; })();
+        let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); return; } c.t = Date.now(); n++;
+          try { if (performance.memory) c.h = Math.round(performance.memory.usedJSHeapSize / 1e6); } catch {}
+          // (what the 3D scene holds: Safari has no memory figures, so these say what was filling the phone. Ash's iPhone, 11 December 2026,
+          // died 12 s in, while Logan was drawing, with no script error)
+          try { const m0 = BS.town?.pair?.cur, m = m0?.lgDebug?.() || m0, inf = m?.renderer?.info; if (inf) { c.geo = inf.memory.geometries; c.tex = inf.memory.textures; c.tri = inf.render.triangles; c.calls = inf.render.calls; }
+            if (m?.scene && n % 3 === 1) { let gb = 0, tb = 0, objs = 0; const sg = new Set(), st = new Set();
+              m.scene.traverse(o => { objs++; const g = o.geometry; if (g && !sg.has(g)) { sg.add(g); for (const k in g.attributes) { const a2 = g.attributes[k]; gb += a2.count * a2.itemSize * 4; } if (g.index) gb += g.index.count * 4; }
+                if (o.isInstancedMesh) gb += o.count * 64; for (const x of [].concat(o.material || [])) for (const k of ["map", "emissiveMap", "normalMap", "alphaMap"]) { const t = x?.[k]; if (t && !st.has(t)) { st.add(t); const im = t.image || {}; tb += (im.width || 0) * (im.height || 0) * 4; } } });
+              c.gmb = Math.round(gb / 1e6); c.tmb = Math.round(tb / 1e6); c.objs = objs; }
+            const F = BS.fly; if (F?.pos) c.at = [Math.round(F.pos.x), Math.round(F.pos.y), Math.round(F.pos.z), BS.town?.walk ? "walk" : "free"]; c.q = BS.town?.pair?.quality; } catch {}
+          put(); }, 1000); put(); }
+      else if (c && !c.clean) { c.s = stage; c.t = now; c[stage] = Math.round((now - c.t0) / 100) / 10; put(); } };
+    // (and what the town model itself said went wrong, such as the phone taking back the graphics memory, which starts the town again)
+    f.fail = msg => { if (c && !c.clean) { c.fail = String(msg).slice(0, 120); c.failAt = Math.round((Date.now() - c.t0) / 100) / 10; c.t = Date.now(); put(); } };
+    return f; })();
   const TOWN3D = "town3d/";
   // place: the weather scene Explore runs in underneath. up: that scene is built. air: where you start when not on foot.
   // Logan's is a whole city, so it also sets: start (the place you open at), onFoot (you open standing at the spot the model
@@ -11027,7 +11040,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=12", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=62", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=63", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], roadUp: 0.2, pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=15", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -15325,7 +15338,7 @@ const handle = async (m, post) => {
     document.body.classList.toggle("bsmoo", T.cfg?.place === "moo");  // (Moorooka on a phone: the Look stick always, no Camera button)
     const old = { tip: tip.textContent, jump: jump.hidden, jumpText: jump.textContent, jumpClick: jump.onclick };  // Explore's own, for if the model can't load
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
-    const fail = msg => { if (T.dead) return; toast(msg, 6000);
+    const fail = msg => { exCrumb.fail(msg); if (T.dead) return; toast(msg, 6000);
       if (!T.keep) { bsFlyOff(); return; }
       // This site has no weather to carry on in: the weather's own old scenes (Inverloch's clock and A'Beckett Street, Moorooka's
       // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
