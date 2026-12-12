@@ -28,7 +28,8 @@ const RAMP = {
 };
 // The LiDAR, back as a small block where you are, on demand (Ash, 12 December 2026: "Make it so lidar renders just a small block near
 // the view on demand. It should show a small section of lidar and then the rest of the app in explore mode. I should have a button to
-// load lidar where I am"). It was off from 11 December 2026 (a 1 km square in place of the model crashed his iPhone): now it's a 200 m
+// load lidar where I am"); 600 m since later that day ("render 9 blocks rather than 1, consider impact on lag and memory"). It was off
+// from 11 December 2026 (a 1 km square in place of the model was blamed for his iPhone crashing; it was #1078): now it's a 600 m
 // square, drawn over the model, in Explore or Free view, fetched only when the LiDAR button (app.html, #bsLidBtn) or this list asks.
 // The mode switch's LiDAR button and its fetching ahead stay off in app.html (LIDAR_MODE)
 const LIDAR = true;
@@ -286,12 +287,15 @@ export async function create(ctx, host) {
       lines: ["Floods: " + rows.map(r => `${r[0]} ${r[1]}`).join("; ")] }; };
 
   // ---- LiDAR in 3D, a small block where you are ----
-  // A 200 m square round where you stand (or, flying, where you look), read live from Queensland's elevation service as a grid of
-  // heights 1 m apart, each a point coloured by the latest aerial photo, by its height or by how far it has changed since the first
-  // survey: about 40,000 points, under 1 MB in all. The model (logan-model.js, tools/logan/lidar.py) draws them over itself, a little
+  // A 600 m square round where you stand (or, flying, where you look: nine of the 200 m blocks it began as), read live from
+  // Queensland's elevation service as a grid of heights 1 m apart, each a point coloured by the latest aerial photo, by its height or
+  // by how far it has changed since the first survey: 360,000 points. What it costs (12 December 2026): one 1.4 MB download of
+  // heights and a 768 px photo; about 17 MB held (the points 5.4 MB, sent to the phone's graphics once; up to three surveys' heights,
+  // 1.4 MB each; the photo's pixels, 2.4 MB), beside the town's 180 MB; and the points built 60 rows at a time, a frame apart, so
+  // the game doesn't stop while they're made. The model (logan-model.js, tools/logan/lidar.py) draws them over itself, a little
   // above its ground so they show (See through); LiDAR on its own hides the model. Only what's asked for is fetched, and only two
   // surveys' heights are kept. (It was a 1 km square in place of the model, 800 m on a phone: too much for an iPhone holding the town)
-  const SIDE = 200, N = 200, PX = 256, LIFT = 0.35;
+  const SIDE = 600, N = 600, PX = 768, LIFT = 0.35;
   const LID = { on: false, view: "lidar", through: false, col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
   // (square in Web Mercator, which the heights and photo are asked for in: there a degree of latitude is 1/cos(lat) times a degree of
   // longitude, so the service has nothing to widen)
@@ -304,7 +308,7 @@ export async function create(ctx, host) {
   const lidarAt3d = (x, z) => {
     if (T?.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
     setTimeout(() => { if (dead) return; if (!LID.on) LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z);
-      try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 90, z + 140); F.yaw = 0; F.pitch = -0.55; } } catch {} }, T?.walk ? 400 : 0); };  // (up close: the square is 200 m)
+      try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 220, z + 380); F.yaw = 0; F.pitch = -0.55; } } catch {} }, T?.walk ? 400 : 0); };  // (the whole square in view: it's 600 m)
   const fetchJson = (url, ms = 30000) => fetch(url, { signal: AbortSignal.timeout?.(ms) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   // a square's surveys, its latest heights and its aerial photo, fetched (not drawn): for the LiDAR, and ahead of it (prefetch, below)
   const fetchSquare = async (x, z, say = () => {}, alive = () => true) => {
@@ -384,7 +388,8 @@ export async function create(ctx, host) {
     if (!n) { LID.loading = false; note(`${y.year} doesn't cover this square`); m.setPoints?.(null); return; }
     const pos = new Float32Array(n * 3), col = new Uint8Array(n * 3), oy = Math.round((lo + hi) / 2), dx = (lon1 - lon0) / N, dy = (lat1 - lat0) / N, spacing = SIDE / N;
     let k = 0;
-    for (let j = 0; j < N; j++) { const lat = lat1 - (j + 0.5) * dy, z = a[1] + (lat + 27.7) * kz;
+    for (let j = 0; j < N; j++) { if (j && j % 60 === 0) { await new Promise(r => requestAnimationFrame(() => r())); if (run !== LID.run) return; }
+      const lat = lat1 - (j + 0.5) * dy, z = a[1] + (lat + 27.7) * kz;
       for (let i = 0; i < N; i++) { const v = h[j * N + i]; if (v !== v) continue; const lon = lon0 + (i + 0.5) * dx, xx = a[0] + (lon - 153.0) * kx;
         pos[k * 3] = xx - ox; pos[k * 3 + 1] = v - oy; pos[k * 3 + 2] = z - oz;
         // hill shading from the next heights along and down (light from the north-west)
