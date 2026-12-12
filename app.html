@@ -2061,7 +2061,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
   .bs-gps, .bs-race { left: 16px; right: 16px; width: auto; max-width: none; transform: none; }
   .bs-gps > div { flex: 1 1 auto; }
 }
-.bs-me { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(108px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 128px - env(safe-area-inset-top)); overflow: auto; box-sizing: border-box;
+.bs-me { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(108px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 128px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
   padding: 14px; border-radius: 18px; background: rgba(22, 24, 34, 0.86); color: #fff; font: 500 0.8rem/1.4 var(--ui); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 14px; }
 @media (min-width: 1000px) { .bs-me { top: calc(62px + env(safe-area-inset-top)); } }
@@ -2124,7 +2124,8 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-key { display: flex; gap: 6px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; padding: 0 14px; }
 .bs-me-towns a { color: #ffd36b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 /* each town a button with its own little picture (Ash, 10 December 2026: "polish the buttons inside other towns with little icons for the towns") */
-.bs-me-towns .bs-me-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bs-me-towns .bs-me-tg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }  /* (minmax: a long name can't push the menu sideways. Ash, 12 December 2026: "Settings is doing strange horizontal drags on mobile") */
+.bs-me > * { min-width: 0; }
 .bs-me-towns a.bs-me-tb { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 700 0.86rem/1.2 var(--ui); text-decoration: none; }
 .bs-me-towns a.bs-me-tb:hover, .bs-me-towns a.bs-me-tb:focus-visible { background: rgba(255, 255, 255, 0.18); }
 .bs-me-towns a.bs-me-tb small { display: block; font: 500 0.7rem/1.3 var(--ui); opacity: 0.72; }
@@ -2282,12 +2283,14 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   /* (bottom middle on a phone: Ash, 11 December 2026, "Move drive me there in explore down in the middle on mobile only". It was bottom left, or
      above the Look stick. With the Look stick showing, it sits in the middle of the room between the stick and Up and Down, so it never covers
      either; and when Chat is showing, which is in the middle too, it goes up above it) */
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
     left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); padding: 0 14px; }
-  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(112px + env(safe-area-inset-bottom)); }
+  /* (Drive me there stays at the bottom and Chat goes above it, the same middle: Ash, 12 December 2026, "Move chat above 'drive me there'. Drive me
+     there was better where is was before on mobile". It went up above Chat) */
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fly-x.bs-chat { left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(56px + env(safe-area-inset-bottom)); }  /* (on its side Chat is lower, at the bottom edge) */
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fly-x.bs-chat { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }  /* (on its side too: Chat above Drive me there) */
 }
 @media (pointer: coarse) {
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
@@ -2296,7 +2299,8 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
      want the camera button, just always show the joystick"), every town's since 12 December 2026 ("In all models remove the camera on off
      button and make the look joystick just always show") */
   body.bstown #bsFvJoy { display: none !important; }
-  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  /* (and while Free view is holding the car Drive me there took you in, where it was hidden: Ash, 12 December 2026, "Add the joystick back to free view") */
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
@@ -2331,6 +2335,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-findme { pointer-events: auto; position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); top: calc(118px + env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
   background: #fff; color: #1a73e8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer; }
 .bs-findme svg { width: 24px; height: 24px; } .bs-findme:hover { background: #eef3fe; } .bs-findme[hidden], body.bswalk .bs-findme, body.bscam .bs-findme { display: none; }
+.bs-findme { display: none !important; }  /* (gone, the blue dot stays: Ash, 12 December 2026, "Remove the you are here btn") */
 @media (prefers-reduced-motion: reduce) { .bs-streets span { transition: none; } }
 #bsTown.bs-nonames .lgn-label--road { display: none !important; }  /* Logan's own chips for its main roads go with the rest */
 .bs-town-list.bs-town-floods { top: calc(106px + env(safe-area-inset-top)); }
@@ -11045,7 +11050,7 @@ const handle = async (m, post) => {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=75", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=24",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=25",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4],
       // the LiDAR button: Geoscience Australia's 5 m LiDAR ground where you are (town3d/lidar/lidar.mjs, through the Satellite module;
@@ -11065,11 +11070,11 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=15", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=16", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=68"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=24", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=73"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=25", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -45259,8 +45264,9 @@ const handle = async (m, post) => {
           inv: ["#1f9bb8", '<path d="M12 3v11"/><path d="M12 4l6 8h-6"/><path d="M12 6l-5 7h5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>'],
           logan: ["#c2410c", '<path d="M3 21h18"/><path d="M5 21V9h5v12"/><path d="M10 21V4h6v17"/><path d="M16 21v-9h4v9"/><path d="M12.5 8h1M12.5 12h1M12.5 16h1"/>'] };
         const tb = (k, name, sub, href) => { const a = el("a", "bs-me-tb"); a.href = href; const [bg, d] = TI[k]; const ic = el("span", "bs-me-ti"); ic.style.background = bg; ic.setAttribute("aria-hidden", "true");
-          ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); t.append(el("small", "", sub)); a.append(ic, t); return a; };
-        const SUB = { moo: "Brisbane's 4105", inv: "On the Bass Coast", logan: "The City of Logan" };
+          ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); if (sub) t.append(el("small", "", sub)); a.append(ic, t); return a; };
+        // (no line under each name now: Ash, 12 December 2026, "On the bass coast under the icon for towns. Remove this subtext and same for other towns")
+        const SUB = {};
         [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name]) => {
           const a = tb(k, name, SUB[k], `${root}${dir}/explore/`);
           // swapped in place, not a new page (Ash, 15 November 2026: "When I click to another town I get the url at the top. I don't
@@ -55236,7 +55242,7 @@ const handle = async (m, post) => {
       if (place === "inv") invAdvanceRoute(A);
       else {
         let best = Infinity, bi = A.i, bt = A.t;
-        for (let i = A.i; i < Math.min(n - 1, A.i + (A.hoon || A.userBoost ? 12 : 5)); i++) { const ax = A.x[i], az = A.z[i], dx = A.x[i + 1] - ax, dz = A.z[i + 1] - az, L2 = dx * dx + dz * dz || 1;
+        for (let i = A.i; i < Math.min(n - 1, A.i + (A.hoon || A.userBoost || A.click ? 12 : 5)); i++) { const ax = A.x[i], az = A.z[i], dx = A.x[i + 1] - ax, dz = A.z[i + 1] - az, L2 = dx * dx + dz * dz || 1;
           const t = bsClamp(((car.x - ax) * dx + (car.z - az) * dz) / L2, i === A.i ? A.t : 0, 1), d = Math.hypot(car.x - ax - dx * t, car.z - az - dz * t); if (d < best - 0.01) { best = d; bi = i; bt = t; } }
         A.i = bi; A.t = bt;
       }
@@ -55246,7 +55252,9 @@ const handle = async (m, post) => {
       // there (or as near as the way goes), or told to stop: brake to a stop, and it is yours again
       // (while you hold Boost it drives as the GPS's Autodrive does, flat out to the boost's top speed and braking in time for each corner,
       // so the boost isn't braked away to its usual 50 km/h: Ash, 26 November 2026, "Boosting during drive for me keeps getting cancelled")
-      const H = (!!A.hoon || !!A.userBoost) && !car.bus;
+      // (and Drive me there, at the car's own top speed, braking in time for each corner, without the boost, the handbrake or the skid: Ash,
+      // 12 December 2026, "Make sure drive me there isn't super slow". It kept to 60 km/h, and to 32 km/h getting past a car)
+      const H = (!!A.hoon || !!A.userBoost || !!A.click) && !car.bus;
       if (A.done || rem < 1.6 || (rem < 7 && toEnd < 2.6)) { if (!A.done) { A.done = true; ezShow(); if (A.cruise) toast("That's as far as this street goes.", 2800); } if (Math.abs(v) < 0.6) { autoEnd(); return [0, 0]; } return [v > 0 ? -1 : 1, 0, 0, !!A.hoon && !car.bus && v > 4]; }
       const big = car.bus ? 1.6 : 1, look = bsClamp(4.5 + Math.abs(v) * 0.75, 5, H ? 26 : 15) * big;
       // what's in the way, ten times a second; and over across the road (to go round something) a little at a time, as it goes along
@@ -55270,13 +55278,13 @@ const handle = async (m, post) => {
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
       let vt = Math.max(4.2, autoTopV() / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1) * (car.boat ? 1.3 : 1), hoonB = false, hoonH = false;  // (a boat 30% quicker: Ash, 3 December 2026, "speed up the boats autodrive by 30%")
       if (H) { // flat out, but slow enough at each corner coming to get round it: looked for up to 90 m ahead, braking at HOON_A
-        const top = (A.hoon ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
+        const top = (A.hoon || (A.click && !A.userBoost) ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
         for (const d of [8, 20, 34, 50, 70, 90]) { if (d > rem - 6) break; const [px, pz] = pt(d), [qx, qz] = pt(d + 12), b = Math.abs(wrap(Math.atan2(qx - px, qz - pz) - car.h)); if (d <= 20) worst = Math.max(worst, b);
           vt = Math.min(vt, Math.sqrt((Math.max(7.5, top / (1 + 2.1 * b))) ** 2 + 2 * HOON_A * Math.max(0, d - 6))); }
         vt = Math.min(vt, Math.sqrt(2 * HOON_A * Math.max(0, rem - 3)) + 1.2); if (Math.abs(e) > 0.8) vt = Math.min(vt, 6.5);
         // the boost down a clear straight; the handbrake flicked on (a third of a second, then not again for a while) going into a
         // sharp corner quick, so the back swings round
-        hoonB = worst < 0.12 && Math.abs(e) < 0.12 && v > 4 && v < vt - 1.5 && rem > 80;
+        hoonB = (!!A.hoon || !!A.userBoost) && worst < 0.12 && Math.abs(e) < 0.12 && v > 4 && v < vt - 1.5 && rem > 80;
         A.hc = Math.max(0, (A.hc || 0) - dt); A.ht = Math.max(0, (A.ht || 0) - dt);
         if (A.hoon && !A.ht && !A.hc && v > 9 && worst > 0.9 && Math.abs(e) > 0.35 && rem > 25) { A.ht = 0.32; A.hc = 1.8; }
         hoonH = A.ht > 0; }

@@ -84,8 +84,9 @@ test('Inverloch: the 5 m ground fetched, drawn a point a metre on the model, the
   assert.match(L.credit, /Geoscience Australia.*Satellite: Sentinel-2/);
   assert.deepEqual(L.state(), { on: true, shown: true, loading: false, ready: false, fetching: false, away: false, what: '5 m LiDAR ground' });
   assert.match(L.menu(), /data-eo="lidar"/);
-  // Satellite: the square cut from the town's own satellite picture
-  const n0 = I.painted; card.children[0].onclick({ target: { closest: () => ({ dataset: { lid: 'photo' } }) } });
+  // Satellite: the square cut from the town's own satellite picture, Height turned off (there's no Photo button since 12 December 2026:
+  // Height and Δ each on or off, the picture's colours when both are off)
+  const n0 = I.painted; card.children[0].onclick({ target: { closest: () => ({ dataset: { lid: 'height' } }) } });
   await until(() => L.info()?.painted > n0); assert.equal(L.info().col, 'photo'); assert.deepEqual(globalThis.loaded, [sat.url]);
   assert.equal(m.calls.points.at(-1).col[0], 90, 'the picture\'s colour');
   // pressed again on the square: off, the points gone and the cut taken away
@@ -128,8 +129,8 @@ test('the models Inverloch and Moorooka load hold setPoints and setCut (run tool
 
 test("Inverloch's Satellite module and Moorooka's What's here answer the LiDAR button", () => {
   const eo = read('town3d/inverloch/eo/eo.mjs'), council = read('town3d/moorooka/council/council.mjs');
-  assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=2", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
-  assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=2", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
+  assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=3", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
+  assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=3", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
   for (const s of [eo, council]) { assert.ok(s.includes('lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null')); assert.ok(/active: \(\) => [^\n]*lid\?\.active\(\)/.test(s)); }
   // (where the LiDAR has its own button, as in Logan's, the Satellite list doesn't repeat it)
   assert.ok(eo.includes('(lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")'));
