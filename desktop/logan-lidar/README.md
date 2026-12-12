@@ -9,6 +9,8 @@ The Windows app of the [Logan LiDAR Viewer](../../logan-lidar/README.md). Downlo
 - **Big on purpose.** It carries the city's ready-made squares, levels 12 to 15 (about 2,900 squares, about 110 MB), so it opens
   instantly and shows all of Logan offline down to about 4 m. Close up it streams Queensland's 1 m LiDAR like the website, keeps up
   to 9,000 pieces on the PC, and draws sharper photos further out.
+- **Explore Logan's layers inside it** (satellite, heat, moisture, ground change and the floods, about 43 MB), so they work
+  offline too.
 - **Updates itself.** A few seconds after it opens, then every three hours (or Help > Check for updates), it checks the
   [logan-lidar-latest release](https://github.com/Ashley-Pettit/3dModels/releases/tag/logan-lidar-latest). A newer version
   downloads in the background and the viewer offers "Restart to update"; otherwise it goes in the next time the app is closed.

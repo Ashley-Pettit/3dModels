@@ -6,6 +6,10 @@
   The ground: each square's grid (u, v across it; a third value of 1 on the skirt that hangs down its edges so no gaps show
   where a sharp square meets a coarse one) is bent to its heights in the vertex shader, lit from the north-west, and coloured by
   the aerial photo, by height (brand colours) or as plain relief, fading into the sky with distance.
+
+  Over the ground, one at a time (Explore Logan's layers): a colour picture (the satellite photo), a grey data picture coloured
+  through a key (heat, moisture, ground change), or a flood: water levels on Explore Logan's 52 m grid, compared with the 1 m
+  LiDAR ground at every pixel, so the water's edge is as sharp as the survey.
 */
 
 const VERT = `#version 300 es
@@ -13,7 +17,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 in vec3 aPos;
 uniform mat4 uVP; uniform vec3 uEye;
 uniform sampler2D hTex; uniform vec4 box; uniform float N; uniform float M; uniform float ex; uniform float skirt; uniform float lo;
-out vec2 vUv; out float vBad; out vec3 vNor; out float vH; out float vDist;
+out vec2 vUv; out float vBad; out vec3 vNor; out float vH; out float vDist; out vec2 vXZ;
 float H(int i, int j) { int n = int(N) - 1; return texelFetch(hTex, ivec2(clamp(i, 0, n), clamp(j, 0, n)), 0).r; }
 void main() {
   int i = int(aPos.x * (N - 1.0) + 0.5), j = int(aPos.y * (N - 1.0) + 0.5);
@@ -25,14 +29,15 @@ void main() {
   vNor = normalize(vec3((hl - hr) * ex / (2.0 * dx), 1.0, (hu - hd) * ex / (2.0 * dz)));
   vH = h; vUv = aPos.xy;
   vec3 w = vec3(mix(box.x, box.z, aPos.x), h * ex - aPos.z * skirt, mix(box.y, box.w, aPos.y));
-  vDist = distance(w, uEye);
+  vDist = distance(w, uEye); vXZ = w.xz;
   gl_Position = uVP * vec4(w, 1.0);
 }`;
 // Height colours from the brand palette: Aqua, Matcha, Pistachio, Wattle Yellow, Hibiscus Orange, Pine Bark 75%.
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D pTex; uniform float hasP; uniform int mode; uniform vec2 hr; uniform vec3 sky; uniform float fogFar;
-in vec2 vUv; in float vBad; in vec3 vNor; in float vH; in float vDist;
+uniform sampler2D oTex; uniform sampler2D oLut; uniform int oKind; uniform vec4 oBox; uniform float oMix; uniform vec2 oSize; uniform vec2 oLev;
+in vec2 vUv; in float vBad; in vec3 vNor; in float vH; in float vDist; in vec2 vXZ;
 out vec4 fragColor;
 vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0);
@@ -40,6 +45,12 @@ vec3 ramp(float t) {
   vec3 c3 = vec3(0.996, 0.788, 0.353), c4 = vec3(0.969, 0.627, 0.259), c5 = vec3(0.514, 0.467, 0.333);
   return t < 0.2 ? mix(c0, c1, t / 0.2) : t < 0.4 ? mix(c1, c2, (t - 0.2) / 0.2) : t < 0.6 ? mix(c2, c3, (t - 0.4) / 0.2)
        : t < 0.8 ? mix(c3, c4, (t - 0.6) / 0.2) : mix(c4, c5, (t - 0.8) / 0.2);
+}
+// a flood's water level at a grid point (metres AHD: red and green are its high and low bytes), or -1000 where the grid is dry
+float lev(ivec2 q) {
+  vec3 p = texelFetch(oTex, clamp(q, ivec2(0), ivec2(oSize) - 1), 0).rgb;
+  if (p.b < 0.5) return -1000.0;
+  return (floor(p.r * 255.0 + 0.5) * 256.0 + floor(p.g * 255.0 + 0.5)) / oLev.x - oLev.y;
 }
 void main() {
   if (vBad > 0.01) discard;
@@ -49,6 +60,28 @@ void main() {
   if (mode == 0 && hasP > 0.5) c = texture(pTex, vUv).rgb * (0.62 + 0.55 * sh);
   else if (mode == 1) c = ramp((vH - hr.x) / max(1.0, hr.y - hr.x)) * (0.45 + 0.75 * sh);
   else c = vec3(0.922, 0.941, 0.957) * (0.2 + 0.9 * sh);
+  if (oKind > 0) {
+    vec2 ou = (vXZ - oBox.xy) / (oBox.zw - oBox.xy);
+    if (ou.x >= 0.0 && ou.y >= 0.0 && ou.x <= 1.0 && ou.y <= 1.0) {
+      if (oKind == 1) c = mix(c, texture(oTex, ou).rgb * (0.7 + 0.45 * sh), oMix);
+      else if (oKind == 2) { float g = texture(oTex, ou).r; vec4 k = texture(oLut, vec2((g * 255.0 + 0.5) / 256.0, 0.5)); c = mix(c, k.rgb * (0.55 + 0.6 * sh), k.a * oMix); }
+      else {
+        vec2 f = ou * (oSize - 1.0); ivec2 i0 = ivec2(floor(f)); vec2 t = fract(f);
+        float l00 = lev(i0), l10 = lev(i0 + ivec2(1, 0)), l01 = lev(i0 + ivec2(0, 1)), l11 = lev(i0 + ivec2(1, 1));
+        vec4 w4 = vec4((1.0 - t.x) * (1.0 - t.y), t.x * (1.0 - t.y), (1.0 - t.x) * t.y, t.x * t.y);
+        vec4 wet = vec4(l00 > -999.0, l10 > -999.0, l01 > -999.0, l11 > -999.0);
+        float ws = dot(w4, wet);
+        if (ws > 0.0) {
+          float level = dot(w4 * wet, vec4(l00, l10, l01, l11)) / ws, depth = level - vH;
+          if (depth > 0.02) {
+            // Carolina Blue in the shallows to City Blue past 3 m
+            vec3 water = mix(vec3(0.435, 0.718, 0.843), vec3(0.0, 0.247, 0.459), smoothstep(0.0, 3.0, depth));
+            c = mix(c, water * (0.85 + 0.2 * sh), (0.55 + 0.3 * smoothstep(0.0, 0.6, depth)) * oMix);
+          }
+        }
+      }
+    }
+  }
   c = mix(c, sky, smoothstep(fogFar * 0.35, fogFar, vDist));
   fragColor = vec4(c, 1.0);
 }`;
@@ -73,10 +106,12 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(prog));
   const U = {};
-  for (const n of ["uVP", "uEye", "hTex", "box", "N", "M", "ex", "skirt", "lo", "pTex", "hasP", "mode", "hr", "sky", "fogFar"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uVP", "uEye", "hTex", "box", "N", "M", "ex", "skirt", "lo", "pTex", "hasP", "mode", "hr", "sky", "fogFar", "oTex", "oLut", "oKind", "oBox", "oMix", "oSize", "oLev"]) U[n] = gl.getUniformLocation(prog, n);
   gl.useProgram(prog);
   gl.uniform1i(U.hTex, 0);
   gl.uniform1i(U.pTex, 1);
+  gl.uniform1i(U.oTex, 2);
+  gl.uniform1i(U.oLut, 3);
   gl.enable(gl.DEPTH_TEST);
   // no face culling: the ground is only ever seen from above, and the skirts must show from either side
   gl.clearColor(sky[0], sky[1], sky[2], 1);
@@ -163,6 +198,46 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
     g.hTex = g.pTex = null;
   }
 
+  // ---- what's over the ground (one at a time)
+  let over = null, lutTex = null;
+  const blank = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, blank);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  /** Lay a picture over the ground: kind "rgb" (a photo), "grey" (data through the key set by setKey) or "flood" (levels).
+      box: [x0, z0, x1, z1] the picture covers (x east, z south: its top row is the north edge). levels: [scale, offset] for a flood. */
+  function setOverlay(o)
+  {
+    if (over) { gl.deleteTexture(over.tex); textures--; over = null; }
+    if (!o) return;
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    const fl = o.kind === "flood";
+    if (o.kind === "grey") gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, o.image);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, fl ? gl.RGBA8 : gl.RGB8, fl ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, o.image);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+    if (!fl) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, fl ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, fl ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    textures++;
+    over = { tex: t, kind: fl ? 3 : o.kind === "grey" ? 2 : 1, box: o.box, size: [o.image.width, o.image.height], levels: o.levels || [1, 0] };
+  }
+  /** The key a grey data picture is coloured through: 256 RGBA colours, one for each grey value (alpha 0 = nothing drawn). */
+  function setKey(rgba)
+  {
+    if (!lutTex) { lutTex = gl.createTexture(); textures++; }
+    gl.bindTexture(gl.TEXTURE_2D, lutTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
   let width = 1, height = 1;
   function resize(w, h, pr)
   {
@@ -184,6 +259,18 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
     gl.uniform2f(U.hr, look.hr[0], look.hr[1]);
     gl.uniform3f(U.sky, sky[0], sky[1], sky[2]);
     gl.uniform1f(U.fogFar, look.fogFar);
+    gl.uniform1i(U.oKind, over ? over.kind : 0);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, over ? over.tex : blank);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, lutTex || blank);
+    if (over)
+    {
+      gl.uniform4f(U.oBox, over.box[0], over.box[1], over.box[2], over.box[3]);
+      gl.uniform2f(U.oSize, over.size[0], over.size[1]);
+      gl.uniform2f(U.oLev, over.levels[0], over.levels[1]);
+      gl.uniform1f(U.oMix, look.overMix ?? 1);
+    }
     info.calls = 0; info.triangles = 0;
     for (const t of list)
     {
@@ -205,7 +292,7 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
     gl.bindVertexArray(null);
   }
 
-  return { gl, makeTile, deleteTile, resize, draw, info, get textures() { return textures; }, get size() { return [width, height]; } };
+  return { gl, makeTile, deleteTile, setOverlay, setKey, resize, draw, info, get textures() { return textures; }, get size() { return [width, height]; } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
