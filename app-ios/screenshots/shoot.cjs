@@ -27,14 +27,14 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
     await p.waitForTimeout(8000);
     const shot = async name => { await p.waitForTimeout(6000); const f = path.join(out, `${tag}-${name}.png`); await p.screenshot({ path: f }); console.log('saved', f); };
     await shot('1-aerial');
-    // walking at the clock on A'Beckett Street, then up above the town centre (Norman Road is left out until its
-    // houses no longer rest on Street View: see the listing's rejection risks)
+    // (Norman Road is left out until its houses no longer rest on Street View: see the listing's rejection risks)
     const go = (key, up = 0, pitch = null) => p.evaluate(([key, up, pitch]) => { const F = BS.fly, s = BS.W?.[key]; if (!F || !s) return false;
       F.pos.set(s.pos[0], s.pos[1] + up, s.pos[2]); F.yaw = s.yaw; F.pitch = pitch ?? s.pitch; return true; }, [key, up, pitch]);
-    await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); }); await p.waitForTimeout(4000);
+    // eye level by the clock on A'Beckett Street, then walking from there, then up above the town centre
     if (await go('invSpot')) await shot('2-clock');
+    await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); }); await shot('3-walking');
     await p.evaluate(() => { if (BS.town.walk) BS.fly.hot?.f?.(); }); await p.waitForTimeout(4000);
-    if (await go('invSpot', 160, -0.55)) await shot('3-town-centre');
+    if (await go('invSpot', 160, -0.55)) await shot('4-town-centre');
     report[tag] = await p.evaluate(() => ({ app: window.EXPLORE_APP, build: window.EXPLORE_APP_BUILD, chatButton: getComputedStyle(document.getElementById('bsChatBtn') || document.body).display,
       version: document.querySelector('meta[name="an-commit"]')?.content }));
     await c.close();
