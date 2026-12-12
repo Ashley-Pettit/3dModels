@@ -105,6 +105,14 @@ Wembley Road is in detail:
   have their lights on at night).
 - **Car parks:** every bay, wheel stops, arrows in the aisles, accessible bays, planted islands with a tree at
   the ends of the rows, light poles.
+- **The Entertainment Centre's car park, moved to where it is** (12 December 2026; Ash: "Fix this carpark in Logan, review
+  the lidar"). It had been drawn about 10 m south and 5 m west of the real one and turned 8 degrees off, so it ran out over the
+  access road and trees on its west side and left the survey's own aisles round it as a loop of road on the grass. Measured
+  again from Queensland's latest aerial photo and its 1 m LiDAR: a single row each side and four double rows between, 82 m
+  across and 72 m along, rows heading 69 degrees off east, sealed through to the aisles at both ends, small trees down the
+  middle of each double row (as in the photo), and a gap in the east row where Democracy Way comes in. The ground under it
+  already matched the LiDAR (median 0.2 m), so no heights changed. `tools/logan/carpark.py` makes the change in `map.json`
+  ([notes](../../tools/logan/README.md)); ai-forge's `precinct.py` should get the same `CARPARKS` entry.
 - **Trees:** where the vegetation survey and the imagery put them, as gums, broadleaf trees, palms, jacarandas
   in flower and conifers.
 - **Houses:** each surveyed house with its roof, windows, doors and fences, on a lawn, with a porch, front path,

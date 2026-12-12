@@ -16270,9 +16270,10 @@ const handle = async (m, post) => {
         // computer (Ash, 6 December 2026: "If I'm in free view, add a btn called drive me there which is a toggle ... the player can quick tap and it
         // auto gets into a car and drives them there")
         let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
-        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
-        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me there is on: tap a road." : "Drive me there is on: click a road.") : "Drive me there is off.", 2200, true); dtBtn.blur(); };
-        dtBtn.title = "Drive me there: on, a click on a road drives you there";
+        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; // (it says whether it's on: Ash, 12 December 2026, "Make drive me there - drive me (status). With on or off as a variable. Also dropping there")
+        const dtSay = () => { dtBtn.textContent = `Drive me (${driveTap ? "on" : "off"})`; dtBtn.setAttribute("aria-pressed", String(driveTap)); }; dtSay();
+        dtBtn.onclick = () => { driveTap = !driveTap; dtSay(); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me is on: tap a road." : "Drive me is on: click a road.") : "Drive me is off.", 2200, true); dtBtn.blur(); };
+        dtBtn.title = "Drive me: on, a click on a road drives you there";
         $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         // (Free view no longer gets you into a car you tap or click, on any town: Ash, 9 December 2026, "On free view remove the feature where I
@@ -53032,10 +53033,15 @@ const handle = async (m, post) => {
     // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
     // through, within 14 m along it and 2 m of you (Ash, 11 December 2026: "Make 2m"; it was 7 m), measured to the car's sides and ends,
     // not its middle. Passive, on the window, so it holds nothing up
+    // (and a tap on a phone too: Ash, 12 December 2026, "In all towns if I'm in explore mode and I tap or left click on a car within 2m of
+    // the car. Get into the car". A quick tap on the view, one finger: not a thumb a stick has just taken back, not a drag to look round)
     const clickIn = { down: null };
-    const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
-    const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
-      if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
+    const clickDown = e => { const touch = e.pointerType === "touch" || e.pointerType === "pen";
+      clickIn.down = (touch || (e.pointerType === "mouse" && e.button === 0)) && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target))
+        && !(touch && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !touch && !!document.pointerLockElement, touch, id: e.pointerId } : null; };
+    const clickUp = e => { const d = clickIn.down; if (!d || e.pointerId !== d.id) return; clickIn.down = null;
+      if (!T.walk || veh || document.body.classList.contains("bsracing")) return;
+      if (performance.now() - d.t > (d.touch ? 350 : 450) || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > (d.touch ? 10 : 6))) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
       if (!C.carNear?.(F.pos.x, F.pos.z, 5)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
       // (how far you are from the car's body: about 4.6 m long and 1.9 m wide, facing its heading; a car with no heading, its middle less 1.5 m)

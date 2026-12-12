@@ -148,7 +148,7 @@ export function create(ctx, host, opts) {
         // (Height and Δ each on or off, one at a time, the photo's colours when both are off; no Model and LiDAR switch: Ash, 12 December 2026,
         // as Logan's)
         + `<div class="bs-lid-seg" role="group" aria-label="Colour the points by"><button type="button" data-lid="height" aria-pressed="${LID.col === "height"}" title="Colour by height">Height</button>`
-        + (years ? `<button type="button" data-lid="change" aria-pressed="${LID.col === "change"}" aria-label="Δ: what's changed since the first survey" title="Δ: what's changed since the first survey">Δ</button>` : "") + `</div>`
+        + (years ? `<button type="button" data-lid="change" aria-pressed="${LID.col === "change"}" aria-label="Δ height: how far the ground has moved since the first survey" title="Δ height: how far the ground has moved since the first survey">Δ height</button>` : "") + `</div>`
         + (LID.col === "change" && years && LID.yi === 0 ? `<small class="bs-lid-ends"><span>${esc(LID.years[0].label)} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
         + (LID.col === "change" && years && LID.yi > 0 ? `<i class="bs-lid-bar"></i><small class="bs-lid-ends"><span>lower</span><span>since ${esc(LID.years[0].label)}</span><span>higher</span></small>` : ""))
       + (more ? `<small class="bs-lid-credit">${esc(credit)}. A guide only.</small>` : "")
