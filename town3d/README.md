@@ -4038,3 +4038,19 @@ Ash, 12 December 2026: "more!".
   in a wrecking yard on Station Road, is a blue tarp, and it's gone.
 
 The ground pictures are repainted where the plan changed and saved no bigger than before.
+
+## LiDAR in Moorooka and Inverloch (12 December 2026)
+
+Ash: "check if moorooka and inverloch models already have lidar or not. I want the lidar to work like it does in logan". Neither
+had it. Both now have Logan's LiDAR button (the dots, key 0): a 600 m square of LiDAR ground where you are, in place of the model,
+with the town round it, from `lidar/lidar.mjs` (its README has the detail).
+
+- **Moorooka:** Queensland's 1 m LiDAR ground (Brisbane 2009, 2014 and 2019), live, coloured by the latest aerial photo, by height
+  or by change, as Logan's. In the What's here card (`moorooka/council/council.mjs`).
+- **Inverloch:** Geoscience Australia's 5 m LiDAR ground, live, drawn a point a metre on a smooth curve, coloured by height or by
+  the latest Satellite picture. Victoria's 1 m LiDAR and Vicmap's aerial photos are licensed, so it isn't as sharp as Logan's. In
+  the Satellite module (`inverloch/eo/eo.mjs`) and its list. Its heights are drawn 1.5 times, as the model draws its ground.
+- **The models** draw the points and cut themselves away in the square: `setPoints` and `setCut`, patched into the built bundles by
+  `tools/lidar/model_lidar.py` (`moorooka-model.js ?v=92`, `inverloch-model-v73-1622cfcf.js ?v=74`). Run it again after a rebuild.
+  Unlike Logan's cut, the vehicles stay (the car you drive shares their paint), as does anything the app moves about, but the app's
+  still parts go with the town (Inverloch's clock among them).

@@ -4,7 +4,9 @@
 //   sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/site/3dModels/*/explore/index.html
 //   (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1) and node tools/sticks/two-finger.js <moorooka|logan|inverloch> http://localhost:8765/3dModels [minutes to run first] [services]
 //   (services: as Ash, with every Services and site check layer (Logan) or the main What's here layers (Moorooka), and What's here, turned on before the fingers go down)
-const { chromium, devices } = require('playwright'); const town = process.argv[2] || 'moorooka', base = process.argv[3] || 'http://localhost:8765/3dModels', mins = +(process.argv[4] || 0), services = process.argv[5] === 'services';
+//   (lidar: the LiDAR button pressed first, then back to Explore (the button goes to Free view), so with no minutes to run the fingers
+//   go down while it fetches and draws the square, and after the minutes it's drawn: Moorooka, Inverloch and Logan have it)
+const { chromium, devices } = require('playwright'); const town = process.argv[2] || 'moorooka', base = process.argv[3] || 'http://localhost:8765/3dModels', mins = +(process.argv[4] || 0), services = process.argv[5] === 'services', lidar = process.argv[5] === 'lidar';
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await b.newContext({ ...devices['iPhone 13'] });
@@ -24,6 +26,9 @@ const { chromium, devices } = require('playwright'); const town = process.argv[2
       await p.evaluate(() => document.getElementById('bsEoBtn').click()); await p.waitForTimeout(800);
       for (const id of town === 'moorooka' ? ['lots', 'street', 'parks', 'towers'] : ['e', 'k', 'p', 'm', 'l', 'a']) await p.evaluate(id => { const b = document.querySelector(`#bsSvcList [data-svc="${id}"]`); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, id); }
     await p.evaluate(() => BS.town.svc.close()); await p.waitForTimeout(6000); console.log(town, 'services on', JSON.stringify(await p.evaluate(() => { const s = BS.town.svc.state(); return { units: s.units, points: s.points, worst: s.worst }; }))); }
+  // (the button takes Explore to Free view since #1146: back to Explore, as someone walking on while it loads)
+  if (lidar) { await p.evaluate(() => document.getElementById('bsLidBtn').click()); await p.waitForTimeout(800); await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); });
+    await p.waitForTimeout(1500); console.log(town, 'LiDAR button pressed, back in Explore:', await p.evaluate(() => !!BS.town.walk)); }
   if (mins) { console.log(town, 'running for', mins, 'min'); const t0 = Date.now(); while (Date.now() - t0 < mins * 60000) { await p.waitForTimeout(30000); } }
   const box = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(e).display]; }, sel);
   const mv = await box('.bs-joy[data-joy="move"]'), lk = await box('.bs-joy[data-joy="look"]'), vw = await p.evaluate(() => [innerWidth * 0.7, innerHeight * 0.35]);
@@ -53,5 +58,6 @@ const { chromium, devices } = require('playwright'); const town = process.argv[2
   await send('touchEnd', []); await p.waitForTimeout(600); log.push(['all up', await stick()]);
   const ok = log.filter(([k]) => k !== 'all up').every(([, s]) => held(s)) && Math.abs(log[log.length - 1][1][1]) < 0.05;
   console.log(town, ok ? 'PASS' : 'FAIL', JSON.stringify(log), errs.length ? 'errors: ' + errs.slice(0, 3).join(' | ') : 'no page errors', 'look stick', lk && lk[2]);
+  if (lidar) console.log(town, 'LiDAR', JSON.stringify(await p.evaluate(() => { const s = BS.town.svc?.state?.(), L = s?.lidar || s?.eo?.lidar; return L && { points: L.points, note: L.note, cutOn: L.cutOn }; })));
   await b.close();
 })();
