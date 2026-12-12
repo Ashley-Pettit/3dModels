@@ -4106,3 +4106,22 @@ say how) now runs from the plan as it was before the first OpenStreetMap pass:
 - In all, on 102 km of street side with OpenStreetMap's path, 34 km it says have none, and 20 km read from the photo: about
   100,000 m2 of path drawn and 96,000 m2 of old strips grassed; `town.json` footpaths set to match (782 sides, 127 to none).
 - The ground pictures are repainted where the plan changed, no bigger than before.
+
+## Inverloch's roads: one black asphalt, proper lines, no grey islands (12 December 2026)
+
+Ash: "Fix the roads in Inverloch. Proper lines", then "Remove this grey stuff that is out of place, should be black road. There are
+also these random lines on roads where roads connect or meet".
+
+- **The town centre's bitumen is the model's asphalt.** `townModelGuests` used to lighten the block's bitumen to a "weathered grey"
+  from the street photos and gave it a speckled grain picture, so A'Beckett and Reilly Streets in the town centre were a grey patch
+  with a line across the road where they met the model's streets. It's now the model's `ROAD_ASPHALT` (`INV_ASPHALT`), no grain, the
+  model's roughness, and it still darkens in the rain with the rest.
+- **The town centre's centre lines are the model's:** 3 m every 12 m, 0.32 m wide, its white (`INV_DASH_EVERY`, `INV_DASH_WIDTH`,
+  `INV_LINE`), counted along the whole street so the rhythm carries on into the model's streets. They were 0.15 m wide every 7 m.
+- **The model, `inverloch-model-v74-80e31f28.js`** (ai-forge `claude/inv-proper-roads`, pull request 87 into
+  `claude/inverloch-combined`; before it, a build from combined with `tools/lidar/model_lidar.py` is byte-identical to v73):
+  - the three small paved (grey) islands at the Esplanade Hotel junction are road, the whole gap each stood in filled with asphalt;
+    the two planted islands stay;
+  - a skin under each street's last 14 m where it meets another (6 cm under, uncut), so the gaps and steps between streets cut
+    against each other show asphalt, not pale ground;
+  - centre lines stop 6 m short of a junction, so no dash runs into it at the angle of the street's last bend.
