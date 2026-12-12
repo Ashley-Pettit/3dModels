@@ -47,7 +47,7 @@ const page = () => {
   const el = tag => { const e = { tag, hidden: false, dataset: {}, innerHTML: '', children: [], style: {}, querySelector: () => null, prepend(c) { this.children.unshift(c); }, after() {},
     appendChild(c) { this.children.push(c); }, remove() {}, setAttribute() {}, getAttribute: () => null, focus() {},
     getContext: () => ({ drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(90) }) }) }; return e; };
-  globalThis.document = { createElement: el, head: el('head') };
+  globalThis.document = { createElement: el, head: el('head'), body: { classList: { contains: k => !!globalThis.walking && k === 'bswalk' } } };
   globalThis.requestAnimationFrame = f => setImmediate(f);
   globalThis.Image = class { naturalWidth = 1600; naturalHeight = 1376; set src(s) { this._s = s; if (s) { globalThis.loaded?.push(s); setImmediate(() => this.onload()); } } get src() { return this._s; } };
   return el('div');
@@ -118,7 +118,9 @@ test('the models Inverloch and Moorooka load hold setPoints and setCut (run tool
   for (const lib of ['InverlochModel', 'MoorookaModel']) {
     const file = 'town3d/' + app.match(new RegExp(`lib: "${lib}", src: TOWN3D \\+ "([^"?]+)\\?v=`))[1], b = read(file);
     assert.ok(b.includes('/*lgLidar3*/setPoints(t){'), file + ': the methods');
-    assert.match(b, /setPoints:([\w$]+)=>[\w$]+\.setPoints\(\1\),setCut:\1=>[\w$]+\.setCut\(\1\),addParts:/, file + ': on its handle');
+    assert.match(b, /setPoints:([\w$]+)=>[\w$]+\.setPoints\(\1\),(?:setBare:\1=>[\w$]+\.setBare\(\1\),)?setCut:\1=>[\w$]+\.setCut\(\1\),addParts:/, file + ': on its handle');
+    // (Inverloch's has setBare too, for its Satellite button's pictures on the bare ground)
+    if (lib === 'InverlochModel') assert.ok(b.includes('/*lgBare1*/setBare(t){') && /setBare:([\w$]+)=>[\w$]+\.setBare\(\1\)/.test(b), file + ': setBare');
     assert.match(b, /setMatrix:\(s,r\)=>\{const ([\w$]+)=n\[s\];[^{}]*?this\.lgMoved\(\1,r\),\1\.matrix\.fromArray/, file + ': a moved part stays whole'); }
   assert.match(app, /inv: \{[^\n]*\n(?:[^\n]*\n){0,10}?\s*lidar: "5 m LiDAR ground" \}/, "Inverloch's button words");
   assert.match(app, /svcMod: "council\.mjs\?v=\d+", lidar: "1 m LiDAR ground"/, "Moorooka's button words");
@@ -127,8 +129,8 @@ test('the models Inverloch and Moorooka load hold setPoints and setCut (run tool
 
 test("Inverloch's Satellite module and Moorooka's What's here answer the LiDAR button", () => {
   const eo = read('town3d/inverloch/eo/eo.mjs'), council = read('town3d/moorooka/council/council.mjs');
-  assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=2", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
-  assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=2", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
+  assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=3", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
+  assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=3", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
   for (const s of [eo, council]) { assert.ok(s.includes('lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null')); assert.ok(/active: \(\) => [^\n]*lid\?\.active\(\)/.test(s)); }
   // (where the LiDAR has its own button, as in Logan's, the Satellite list doesn't repeat it)
   assert.ok(eo.includes('(lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")'));

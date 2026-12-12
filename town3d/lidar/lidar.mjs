@@ -115,7 +115,7 @@ export function create(ctx, host, opts) {
   const xOf = lon => { const g = geo(); return g.x0 + (lon - lo0) * g.kx; }, zOf = lat => { const g = geo(); return g.z0 + (lat - la0) * g.kz; };
   const credit = S.credit + (opts.sat?.credit ? ". Satellite: " + opts.sat.credit : "");
   const LID = { on: false, view: "lidar", col: S.col || "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null, cut: null, loading: false, more: false };
-  let dead = false, cutOn = false, cutT = 0, frameT = 0;
+  let dead = false, cutOn = false, cutT = 0, frameT = 0, walkWas = document.body.classList.contains("bswalk");
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
   const panel = document.createElement("div"); panel.className = "bs-lid-dock"; panel.hidden = true;
   { const eo = card.querySelector(":scope > .bs-eo-dock"); if (eo) eo.after(panel); else card.prepend(panel); }  // (under a satellite layer's own part)
@@ -239,6 +239,9 @@ export function create(ctx, host, opts) {
   // each frame (from Services or What's here): the cut given to parts added since, and once you've gone well away from the square, the
   // offer to load it where you are
   const frame = () => { if (!LID.on || !LID.centre || dead) return; const now = performance.now(); if (now - frameT < 500) return; frameT = now;
+    // (on a phone, going into Explore folds the card's options away, so they don't cover the view while you walk: Explore marks the page
+    // bswalk. Opened again while walking, they stay open)
+    const walk = document.body.classList.contains("bswalk"); if (walk !== walkWas) { walkWas = walk; if (walk && touch && LID.more) { LID.more = false; dock(); } }
     if (cutOn && now - cutT > 2000) { cutT = now; const pl = planes(); if (pl) m.setCut?.(pl); }
     const [hx, hz] = host.here(), away = Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4; if (away !== LID.away) { LID.away = away; dock(); } };
 
