@@ -7525,9 +7525,13 @@ const handle = async (m, post) => {
         const p = g.attributes.position.array, n = g.attributes.normal.array;
         for (let i = 0; i < p.length; i += 3) { A.p.push(p[i], p[i + 1], p[i + 2]); A.n.push(n[i], n[i + 1], n[i + 2]);
           col.setHex(roofColour != null && n[i + 1] > 0.5 ? roofColour : colour); A.c.push(col.r, col.g, col.b); } g.dispose(); };
+      // (once a bag is a mesh its numbers are let go: the town stays alive, and with it every bag, so they were held, 34 MB of them.
+      // Ash, 12 December 2026: "Inverloch is slightly laggy, what is using mem". A bag is never added to once it's done)
+      const SPENT = Object.freeze({ length: 0, push() {} });
       const done = (A, opts) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(A.p, 3));
         g.setAttribute("normal", new THREE.Float32BufferAttribute(A.n, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(A.c, 3));
-        const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9 }, opts || {}))); TG.add(mesh); return mesh; };
+        const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9 }, opts || {}))); TG.add(mesh);
+        A.p = A.n = A.c = SPENT; return mesh; };
       const mtx = (x, y, z, ry, sx = 1, sy = 1, sz = 1, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, "YXZ")), new THREE.Vector3(sx, sy, sz));
       const flatDown = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
       // a street-facing slot along an edge: position at t, the edge's direction (yaw) and its outward normal
@@ -11055,7 +11059,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v75-06cde45e.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=29",

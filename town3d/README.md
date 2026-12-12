@@ -4144,6 +4144,29 @@ path along the shops by the hotel was a brown strip with grass between it and th
   - Every path within 260 m of the corner of A'Beckett and Reilly Streets is that concrete, not gravel.
 - Only the two shop streets get footpaths. Other streets keep their mapped paths, now concrete in the town.
 
+## Inverloch's memory on a phone (13 December 2026)
+
+Ash: "Inverloch is slightly laggy, what is using mem". Measured at iPhone 13 size at medium quality (what an iPhone runs), with
+tracking of every WebGL buffer and texture and Chrome's sampling heap profiler. Before:
+
+- Graphics memory about 260 MB: textures 174 MB (the designed ground's nine 1024 px blocks 60 MB, the town centre's 2048 px close-up
+  picture 27 MB, the whole-town ground picture 23 MB, the 2048 px shadow map 32 MB, the town centre's signs and pictures about 30 MB),
+  shapes 70 MB (buildings 26 MB, the town centre 10.5 MB, terrain, roads), the screen 15 MB.
+- The page's JavaScript 121 MB, plus 96 MB of shape arrays: the collision map 23 MB, and 34 MB of the town centre's geometry bags,
+  kept after they'd become meshes.
+
+Changed (the page's process 538 -> 451 MB, graphics textures 174 -> 141 MB):
+
+- **The model, `inverloch-model-v76-792edb36.js`** (ai-forge pull request 89 into `claude/inverloch-combined`, merged as 098de1b; a build
+  from combined is byte-identical, then `tools/lidar/model_lidar.py`): the designed ground's blocks and the close-up pictures let go of
+  their decoded picture once it's on the graphics card (a lost context rebuilds the model anyway), and a phone holds the 4 nearest
+  designed-ground blocks, not 9. iOS doesn't report its memory, so an iPhone counted as roomy.
+- **`app.html`:** the town centre's geometry bags give up their numbers once they're meshes (`SPENT` in `done`). The town stays alive,
+  and every bag with it.
+
+Still there if it's still laggy: about 1.2 million triangles in about 280 draws a frame at medium (buildings 437,000, terrain 350,000,
+the town centre 272,000, roads 175,000), and the shadow map.
+
 ## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
 
 Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
