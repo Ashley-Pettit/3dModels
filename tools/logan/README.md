@@ -20,6 +20,7 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `free_ground.py` | Lets the ground cover builder drop its working lists once its shapes are made (46 MB of JavaScript memory at phone size, 11 December 2026, when Logan stopped opening on Ash's iPhone). `--check` says whether the bundle holds it. Run it again after a rebuild. |
 | `road_builder.py` | Builds the city-wide road and rail ribbons straight into typed arrays instead of plain lists, so opening Logan doesn't briefly need hundreds of megabytes (peak 712 MB to 270 MB on 2.6 million vertices; same geometry). 11 December 2026, Ash: "Crashed Logan. Worked for about 3 secs". `--check` |
 | `lite_paths.py` | Lets Explore leave out the city-wide footpath strips (20 MB) when `window.anLiteRoads` is set: Logan on a touch screen at low quality, with the parked cars as the far car too (app.html). 11 December 2026, Ash's iPhone closing Logan holding 231 MB of shapes. `--check` |
+| `lidar_cut.py` | Adds `setCut(planes)` to the model: its own static parts (ground, roads, rail, buildings, trees, street life, the precinct) are cut away inside a box, so the LiDAR square shows in place of the model with the town round it (Ash, 12 December 2026: "see the lidar piece in place of the model"). Not the app's own things (you, the traffic), the LiDAR or the sky. `--check` likewise. Run it again after a rebuild. |
 
 ## Changing the buildings
 
