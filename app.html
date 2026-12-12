@@ -54905,6 +54905,8 @@ const handle = async (m, post) => {
     // drive 20% faster and try to go around cars better, if necessary ignore road rules to get around")
     const AUTO_CLICK_K = 1.2, autoTopV = () => AUTO_V * (auto?.click ? AUTO_CLICK_K : 1);
     const AUTO_PASS_HORIZON = 185;
+    // (how near the end of the way being held up counts as there, and how far on it may back off for room again: Ash, 12 December 2026)
+    const AUTO_NEAR_END = 25, AUTO_BACK_AGAIN = 30;
     // Predict how long it takes to reach a station along a pass. A GPS car approaching
     // a moving lead can accelerate without boost; allow for that run-up in its merge.
     const autoPassMotion = (v, movingLead) => {
@@ -55213,10 +55215,14 @@ const handle = async (m, post) => {
       if (A.dTgt && A.odo > A.dTil) { if (clear(0, 0, 12)) A.dTgt = 0; else A.dTil = A.odo + 2; } };
     // Unstick, done for it: the car put down further along its own way, past what's in the way, where it fits. Nowhere along the way:
     // the Unstick button's own (the nearest clear bit of road), and it sets off again from there
+    // (out to 70 m, and the end of the way as the last try: a street lined with parked cars on both sides, Reilly Street's north end
+    // in Inverloch, had nowhere clear within 40 m, and the drive gave up 49 m short)
     const autoHop = A => { const n = A.x.length, at = A.s[A.i] + ((A.s[A.i + 1] ?? A.s[A.i]) - A.s[A.i]) * A.t, total = A.s[n - 1];
-      for (const d of [8, 12, 16, 22, 30, 40]) { if (at + d > total - 2) break; const [x, z, ux, uz] = autoDir(A, at + d), h = Math.atan2(ux, uz);
-        if (!autoFree(A, x, z, h)) continue; if (place === "inv" && !vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95)) continue;
-        if (T.traffic?.occupied?.(car.bus ? "bus" : "car", x, z, h, ground(x, z))) continue;
+      for (let d of [8, 12, 16, 22, 30, 40, 55, 70]) { const last = at + d > total - 2; if (last) { d = total - 2 - at; if (d < 8) break; }
+        const [x, z, ux, uz] = autoDir(A, at + d), h = Math.atan2(ux, uz);
+        const clear = autoFree(A, x, z, h) && !(place === "inv" && !vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))
+          && !T.traffic?.occupied?.(car.bus ? "bus" : "car", x, z, h, ground(x, z));
+        if (!clear) { if (last) break; continue; }
         car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = car.teamTil = 0;
         car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.steer = 0; if (place === "inv") { sit(0); A.cursorX = x; A.cursorZ = z; }
         const [, , i, f] = autoPt(A, at + d); A.i = i; A.t = f; A.slow = A.rev = A.waitT = 0; A.tries = 0; A.dTgt = A.dCur = 0; A.lookT = 0; A.hopAt = A.odo;
@@ -55290,6 +55296,11 @@ const handle = async (m, post) => {
       const e = wrap(Math.atan2(tx - car.x, tz - car.z) - car.h);
       // backing off something it has run into: a second or so in reverse, the wheel the other way, then on again
       if (A.rev > 0) { A.rev -= dt; return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
+      // setting off facing away from its way (nose in to a kerb, as cars are parked): out backwards first, turning to face the way, as
+      // a driver backs out of a bay, not forwards into the kerb and Unstick (Ash, 12 December 2026: "Try to dodge around cars better so
+      // unstick isn't needed as much"). Up to 14 m or 4 seconds, once a drive
+      if (A.odo < 2 && !A.backedOut && Math.abs(e) > 1.9 && !car.boat) { A.backedOut = true; A.backOut = 4; }
+      if (A.backOut > 0) { A.backOut -= dt; if (Math.abs(e) < 1.1 || A.odo > 14) A.backOut = 0; else return [-0.7, bsClamp(e * 2.2, -1, 1)]; }
       if (A.odo - A.triedAt > 25) A.tries = 0; if (A.hops && A.odo - (A.hopAt || 0) > 60) A.hops = 0;
       // the bend coming: how far round the way 10 and 24 m on is from the way the car points
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
@@ -55310,13 +55321,22 @@ const handle = async (m, post) => {
       if (A.cap < 0.3) hoonB = hoonH = false;
       let go = bsClamp((vt - v) * (H ? 1.4 : 0.6), -1, 1); if (go < 0 && v < 0.8) go = 0;
       // stopped behind something that isn't going anywhere, with no way round it, for 4 seconds: Unstick, done for it (three goes,
-      // then it's left with the driver)
-      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (A.click ? 2 : 4)) { A.waitT = 0;
+      // then it's left with the driver). Less often now (Ash, 12 December 2026: "Try to dodge around cars better so unstick isn't needed
+      // as much"): held up within AUTO_NEAR_END of the end of the way, that's as near as it gets, so it stops there, after a second; and
+      // before an Unstick it backs off once (and again after AUTO_BACK_AGAIN metres on), for the room to steer round what's in the way
+      const nearEnd = !A.cruise && rem < AUTO_NEAR_END;
+      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (nearEnd ? 1 : A.click ? 2 : 4)) { A.waitT = 0;
+          if (nearEnd) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }
+          // (setting off, where it's often close to a kerb or a parked car, twice and further: the way out of a tight spot)
+          const setOff = A.odo < 30, backs = A.backs || 0;
+          if (!(A.odo - (A.backAt ?? -Infinity) < AUTO_BACK_AGAIN) || (setOff && backs < 2)) { A.backAt = A.odo; A.backs = backs + 1; A.rev = setOff ? 2 : 1.4; A.revE = Math.abs(e) > 0.15 ? e : (A.blk.lat ?? 0) > 0 ? -0.6 : 0.6; return [0, 0]; }
           if (++A.hops > 3 || !autoUnstick(A)) { autoEnd("The car can't get past. Drive round it yourself, or try Unstick."); return [0, 0]; } return [0, 0]; } }
       else if (Math.abs(v) > 1 || A.blk?.waitForTraffic) A.waitT = 0;
       // stuck against something: back off and try again; stuck again, Unstick, done for it; and after that, leave it with the driver
       A.slow = Math.abs(v) < 0.5 && go > 0.2 ? A.slow + dt : 0;
-      if (A.slow > 0.9) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > 1) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
+      if (A.slow > 0.9 && nearEnd && A.tries) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }  // (pushed, backed off and pushed again, near the end: there)
+      // (setting off, one more go backing out first)
+      if (A.slow > 0.9) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > (A.odo < 30 ? 2 : 1)) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
       if (v >= -0.2 && rem > 7) {
         const lead = bsClamp(10 + v * 1.5, 12, 28);
         const incoming = Math.atan2(A.x[bi + 1] - A.x[bi], A.z[bi + 1] - A.z[bi]);
