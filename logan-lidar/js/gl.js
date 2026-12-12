@@ -5,7 +5,7 @@
 
   The ground: each square's grid (u, v across it; a third value of 1 on the skirt that hangs down its edges so no gaps show
   where a sharp square meets a coarse one) is bent to its heights in the vertex shader, lit from the north-west, and coloured by
-  the aerial photo, by height (brand colours) or as plain relief, fading into the sky with distance.
+  the aerial photo, by height (brand colours), by change since an earlier survey, or as plain relief, fading into the sky with distance.
 
   Over the ground, one at a time (Explore Logan's layers): a colour picture (the satellite photo), a grey data picture coloured
   through a key (heat, moisture, ground change), or a flood: water levels on Explore Logan's 52 m grid, compared with the 1 m
@@ -17,7 +17,8 @@ precision highp float; precision highp int; precision highp sampler2D;
 in vec3 aPos;
 uniform mat4 uVP; uniform vec3 uEye;
 uniform sampler2D hTex; uniform vec4 box; uniform float N; uniform float M; uniform float ex; uniform float skirt; uniform float lo;
-out vec2 vUv; out float vBad; out vec3 vNor; out float vH; out float vDist; out vec2 vXZ;
+uniform sampler2D h0Tex; uniform float hasH0;
+out vec2 vUv; out float vBad; out vec3 vNor; out float vH; out float vDist; out vec2 vXZ; out float vD; out float vHasD;
 float H(int i, int j) { int n = int(N) - 1; return texelFetch(hTex, ivec2(clamp(i, 0, n), clamp(j, 0, n)), 0).r; }
 void main() {
   int i = int(aPos.x * (N - 1.0) + 0.5), j = int(aPos.y * (N - 1.0) + 0.5);
@@ -27,7 +28,9 @@ void main() {
   if (hl < -50.0) hl = h; if (hr < -50.0) hr = h; if (hu < -50.0) hu = h; if (hd < -50.0) hd = h;
   float dx = (box.z - box.x) / (N - 1.0) * float(s), dz = (box.w - box.y) / (N - 1.0) * float(s);
   vNor = normalize(vec3((hl - hr) * ex / (2.0 * dx), 1.0, (hu - hd) * ex / (2.0 * dz)));
-  vH = h; vUv = aPos.xy;
+  vH = h; vUv = aPos.xy; vD = 0.0; vHasD = 0.0;
+  // Change: how far the ground has risen or fallen since an earlier survey (that survey's heights at the same spot)
+  if (hasH0 > 0.5) { float b = texelFetch(h0Tex, ivec2(clamp(i, 0, int(N) - 1), clamp(j, 0, int(N) - 1)), 0).r; if (b > -50.0 && vBad < 0.5) { vD = h - b; vHasD = 1.0; } }
   vec3 w = vec3(mix(box.x, box.z, aPos.x), h * ex - aPos.z * skirt, mix(box.y, box.w, aPos.y));
   vDist = distance(w, uEye); vXZ = w.xz;
   gl_Position = uVP * vec4(w, 1.0);
@@ -37,7 +40,8 @@ const FRAG = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D pTex; uniform float hasP; uniform int mode; uniform vec2 hr; uniform vec3 sky; uniform float fogFar;
 uniform sampler2D oTex; uniform sampler2D oLut; uniform int oKind; uniform vec4 oBox; uniform float oMix; uniform vec2 oSize; uniform vec2 oLev;
-in vec2 vUv; in float vBad; in vec3 vNor; in float vH; in float vDist; in vec2 vXZ;
+uniform sampler2D lTex; uniform int lOn; uniform vec4 lBox;
+in vec2 vUv; in float vBad; in vec3 vNor; in float vH; in float vDist; in vec2 vXZ; in float vD; in float vHasD;
 out vec4 fragColor;
 vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0);
@@ -59,6 +63,13 @@ void main() {
   vec3 c;
   if (mode == 0 && hasP > 0.5) c = texture(pTex, vUv).rgb * (0.62 + 0.55 * sh);
   else if (mode == 1) c = ramp((vH - hr.x) / max(1.0, hr.y - hr.x)) * (0.45 + 0.75 * sh);
+  else if (mode == 3) {
+    // pale City Blue within 0.3 m (the surveys' own difference), Ruby where it's lower now, Olympic Blue where it's higher, stronger to 2.5 m
+    vec3 g = vec3(0.851, 0.886, 0.918) * (0.3 + 0.8 * sh);
+    float d = vHasD > 0.5 ? vD : 0.0, a = smoothstep(0.3, 2.5, abs(d));
+    vec3 k = d < 0.0 ? vec3(0.761, 0.125, 0.149) : vec3(0.227, 0.541, 0.765);
+    c = abs(d) > 0.3 ? mix(g, k * (0.7 + 0.4 * sh), 0.4 + 0.6 * a) : g;
+  }
   else c = vec3(0.922, 0.941, 0.957) * (0.2 + 0.9 * sh);
   if (oKind > 0) {
     vec2 ou = (vXZ - oBox.xy) / (oBox.zw - oBox.xy);
@@ -81,6 +92,11 @@ void main() {
         }
       }
     }
+  }
+  // the pipes and other services, drawn on a picture of the ground round where you're looking
+  if (lOn > 0) {
+    vec2 lu = (vXZ - lBox.xy) / (lBox.zw - lBox.xy);
+    if (lu.x >= 0.0 && lu.y >= 0.0 && lu.x <= 1.0 && lu.y <= 1.0) { vec4 lc = texture(lTex, lu); c = mix(c, lc.rgb, lc.a); }
   }
   c = mix(c, sky, smoothstep(fogFar * 0.35, fogFar, vDist));
   fragColor = vec4(c, 1.0);
@@ -106,12 +122,14 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(prog));
   const U = {};
-  for (const n of ["uVP", "uEye", "hTex", "box", "N", "M", "ex", "skirt", "lo", "pTex", "hasP", "mode", "hr", "sky", "fogFar", "oTex", "oLut", "oKind", "oBox", "oMix", "oSize", "oLev"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uVP", "uEye", "hTex", "box", "N", "M", "ex", "skirt", "lo", "pTex", "hasP", "mode", "hr", "sky", "fogFar", "oTex", "oLut", "oKind", "oBox", "oMix", "oSize", "oLev", "lTex", "lOn", "lBox", "h0Tex", "hasH0"]) U[n] = gl.getUniformLocation(prog, n);
   gl.useProgram(prog);
   gl.uniform1i(U.hTex, 0);
   gl.uniform1i(U.pTex, 1);
   gl.uniform1i(U.oTex, 2);
   gl.uniform1i(U.oLut, 3);
+  gl.uniform1i(U.lTex, 4);
+  gl.uniform1i(U.h0Tex, 5);
   gl.enable(gl.DEPTH_TEST);
   // no face culling: the ground is only ever seen from above, and the skirts must show from either side
   gl.clearColor(sky[0], sky[1], sky[2], 1);
@@ -162,16 +180,22 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
 
   let textures = 0;
   /** A square's textures: its heights (n x n floats) and its photo (an ImageBitmap, or null). */
-  function makeTile(h, n, photo)
+  const heightsTex = (h, n) =>
   {
-    const hTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, hTex);
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, n, n, 0, gl.RED, gl.FLOAT, h);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     textures++;
+    return t;
+  };
+  /** A square's textures: its heights (n x n floats), its photo (an ImageBitmap, or null) and, for Change, an earlier survey's heights. */
+  function makeTile(h, n, photo, h0)
+  {
+    const hTex = heightsTex(h, n), h0Tex = h0 ? heightsTex(h0, n) : null;
     let pTex = null;
     if (photo)
     {
@@ -188,14 +212,15 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
       if (aniso && antialias) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, maxAniso));
       textures++;
     }
-    return { hTex, pTex };
+    return { hTex, pTex, h0Tex };
   }
   function deleteTile(g)
   {
     if (!g) return;
     if (g.hTex) { gl.deleteTexture(g.hTex); textures--; }
     if (g.pTex) { gl.deleteTexture(g.pTex); textures--; }
-    g.hTex = g.pTex = null;
+    if (g.h0Tex) { gl.deleteTexture(g.h0Tex); textures--; }
+    g.hTex = g.pTex = g.h0Tex = null;
   }
 
   // ---- what's over the ground (one at a time)
@@ -238,6 +263,25 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
+  // ---- the services picture (pipes and the like, drawn by the page on a canvas): box [x0, z0, x1, z1] it covers, or null to take it off
+  let lines = null;
+  function setLines(canvasOrNull, box)
+  {
+    if (!canvasOrNull) { if (lines) { gl.deleteTexture(lines.tex); textures--; } lines = null; return; }
+    if (!lines) { lines = { tex: gl.createTexture() }; textures++; }
+    gl.bindTexture(gl.TEXTURE_2D, lines.tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasOrNull);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, maxAniso));
+    lines.box = box;
+  }
+
   let width = 1, height = 1;
   function resize(w, h, pr)
   {
@@ -271,6 +315,10 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
       gl.uniform2f(U.oLev, over.levels[0], over.levels[1]);
       gl.uniform1f(U.oMix, look.overMix ?? 1);
     }
+    gl.uniform1i(U.lOn, lines ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, lines ? lines.tex : blank);
+    if (lines) gl.uniform4f(U.lBox, lines.box[0], lines.box[1], lines.box[2], lines.box[3]);
     info.calls = 0; info.triangles = 0;
     for (const t of list)
     {
@@ -280,6 +328,9 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, t.gpu.pTex);
       gl.uniform1f(U.hasP, t.gpu.pTex ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, t.gpu.h0Tex || blank);
+      gl.uniform1f(U.hasH0, t.gpu.h0Tex ? 1 : 0);
       gl.uniform4f(U.box, t.box[0], t.box[1], t.box[2], t.box[3]);
       gl.uniform1f(U.N, t.n);
       gl.uniform1f(U.M, t.mm);
@@ -292,7 +343,7 @@ export function createView(canvas, { antialias = false, sky = [0.831, 0.914, 0.9
     gl.bindVertexArray(null);
   }
 
-  return { gl, makeTile, deleteTile, setOverlay, setKey, resize, draw, info, get textures() { return textures; }, get size() { return [width, height]; } };
+  return { gl, makeTile, deleteTile, setOverlay, setKey, setLines, resize, draw, info, get textures() { return textures; }, get size() { return [width, height]; } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
