@@ -165,9 +165,11 @@ def inverloch_preloads(page_body):
 </script>""".replace("MODEL", json.dumps(model[1])).replace("TOWN_MAP", json.dumps(town_map[1]))
 
 
-def direct_inverloch_body(page_body):
+def direct_explore_body(page_body):
     # bsLite drops these weather/Listen scenes for every town on the direct Explore entry,
     # including a different town restored on reload. Keep them on full app and preview pages.
+    # (On every town's Explore page, not only Inverloch's: Ash, 13 December 2026, "Fix. Every page spends 0.6 to 1.2 seconds at
+    # start-up building weather views for all three towns")
     start = "    // BEGIN LISTEN_AND_BOWLS_WEATHER_SCENES\n"
     end = "    // END LISTEN_AND_BOWLS_WEATHER_SCENES\n"
     if page_body.count(start) != 1 or page_body.count(end) != 1:
@@ -221,7 +223,7 @@ if os.path.exists(beta_src):
         if bplace == "inv":
             xh = xh.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(bbody), 1)
         os.makedirs(os.path.join(site, "beta", bdir), exist_ok=True)
-        route_body = direct_inverloch_body(bbody) if bplace == "inv" else bbody
+        route_body = direct_explore_body(bbody) if bplace == "inv" else bbody
         with open(os.path.join(site, "beta", bdir, "index.html"), "w", encoding="utf-8") as f:
             f.write(bstamp(xh, route_body, os.path.join(site, "beta", bdir)) + route_body.strip() + "\n</body>\n</html>\n")
 shutil.copytree(os.path.join(here, "icons"), os.path.join(site, "icons"), dirs_exist_ok=True)
@@ -366,7 +368,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                 write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
-                route_body = direct_inverloch_body(lbody) if slug == "inv" else lbody
+                route_body = direct_explore_body(lbody)
                 f.write(stamped(ehead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
             # the T-rex fight invite (/<dir>/rex/), in Inverloch and Logan: the same app, opening Explore, with its own link preview, so a
             # "Seek help" link in WhatsApp or Messages shows "HELP! A T-rex is loose in Inverloch" and its picture (Ash, 27 November 2026: "I
