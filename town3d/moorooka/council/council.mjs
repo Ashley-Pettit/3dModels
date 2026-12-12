@@ -11,6 +11,9 @@
 // How it draws: lines are flat ribbons laid just over the ground, points small shapes, and areas (zones, overlays) one picture laid
 // over the ground round where you are. All of it is made again when you've gone a quarter of the way to its edge, one piece a
 // frame. Nothing here listens for touches or the mouse: it reads where you are once a frame, so the sticks are untouched.
+//
+// The LiDAR button (app.html, #bsLidBtn) comes here too (Ash, 12 December 2026: "I want the lidar to work like it does in logan"):
+// Queensland's 1 m LiDAR ground, a 600 m square where you are in place of the model, from town3d/lidar/lidar.mjs, in this card.
 
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -66,6 +69,7 @@ export async function create(ctx) {
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });
   const UNIT = 1 / index.scale;
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
+  let lid = null;  // the LiDAR (made at the end)
   const data = {}, loading = {}, failedAt = {}, idle = {};
   const fail = () => { if (!warned) { warned = true; toast("Some of the services couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
   // Each file is fetched the first time a layer that uses it is turned on, with a spinner on that layer in the list until it's in
@@ -244,7 +248,7 @@ export async function create(ctx) {
   let W = null, wanted = new Map();
   const windowAt = (B, V) => { const S = B.S, q = S / 4, cl = v => Math.max(-HALF - S / 4, Math.min(HALF + S / 4, Math.round(v / q) * q)), cx = cl(V.fx), cz = cl(V.fz);
     return { x0: cx - S / 2, x1: cx + S / 2, z0: cz - S / 2, z1: cz + S / 2, key: `${S}:${cx}:${cz}` }; };
-  const frame = () => { if (dead) return; const now = performance.now();
+  const frame = () => { if (dead) return; lid?.frame(); const now = performance.now();
     if (now - lastRelease > 1000) { lastRelease = now; release(now); }
     if (!on.size && !info) { if (units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
@@ -423,7 +427,7 @@ export async function create(ctx) {
   // (the three notes that ended the list, "Never dig or design from this", the Urban Utilities note and what isn't published, are gone:
   // Ash, 2 December 2026, "remove the bottom 3 disclaimers from whats here as it's already a disclaimer anyway when being used". The card
   // under the buttons still says it for as long as a layer is showing, and See the pipes says it before the camera starts)
-  const showCard = () => { card.hidden = !on.size && !info;
+  const showCard = () => { card.hidden = !on.size && !info && !lid?.active(); if (note) note.hidden = !on.size && !info;  // (the LiDAR alone: no services warning)
     if (note) note.textContent = (on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
       : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.")
       + (on.has("towers") ? " Phone towers: based on Australian Communications and Media Authority information." : ""); card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
@@ -439,16 +443,22 @@ export async function create(ctx) {
   // from the Flood list: a flood layer on or off (returns whether it's on now)
   const toggle = (id, want) => { if (!LAYERS.some(L => L.id === id)) return false; const now = want ?? !on.has(id); if (now) on.add(id); else on.delete(id);
     stamp = 0; lastInfo = 0; if (!list.hidden) draw(); showCard(); return now ? Promise.all(filesOf(id).map(need)).then(() => now) : now; };
+  // the LiDAR (if its module can't load, What's here works as before without it)
+  lid = await import(new URL("../../lidar/lidar.mjs?v=1", base).href)
+    .then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => { if (!dead) showCard(); } }, { src: "qld", at: [-27.5345, 153.0245] }))
+    .catch(e => { console.warn("What's here: the LiDAR couldn't load", e); return null; });
   draw(); showCard();
 
   return {
     frame,
+    // the LiDAR button (app.html, #bsLidBtn): the square where you are, and where it's at
+    lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null,
     redraw: draw,  // (the flood's name in the list, when one is turned on or off)
     toggle, isOn: id => on.has(id),
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
-    swapped: () => { for (const u of units.values()) u.sig = null; },
-    active: () => on.size > 0 || info,
-    dispose: () => { dead = true; clear(); cross.remove(); legendBox.remove(); if (note && oldNote != null) note.textContent = oldNote; list.onclick = null; list.innerHTML = ""; card.hidden = true; },
-    state: () => ({ on: [...on], info, band: band?.k, window: W?.key, loaded: Object.keys(data), units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, ...stat, worst: Math.round(stat.worst) }),
+    swapped: () => { for (const u of units.values()) u.sig = null; lid?.swapped(); },
+    active: () => on.size > 0 || info || !!lid?.active(),
+    dispose: () => { dead = true; lid?.dispose(); clear(); cross.remove(); legendBox.remove(); if (note && oldNote != null) note.textContent = oldNote; if (note) note.hidden = false; list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    state: () => ({ lidar: lid?.info() ?? null, on: [...on], info, band: band?.k, window: W?.key, loaded: Object.keys(data), units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, ...stat, worst: Math.round(stat.worst) }),
   };
 }
