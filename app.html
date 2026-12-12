@@ -16659,6 +16659,8 @@ const handle = async (m, post) => {
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
+        // where you are in Explore: there, where you stand; in Free view, where you left Explore (F.home), else where Explore opens
+        T.exploreAt = () => { if (T.walk) return [F.pos.x, F.pos.z]; if (F.home) return [F.home.x, F.home.z]; const fw = T.firstWalk(); return fw ? [fw.x, fw.z] : [F.pos.x, F.pos.z]; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
         // ---- the LiDAR beta (Logan): the LiDAR on a page of its own, so the phone isn't holding the town at the same time (Ash, 11 December
         // 2026, after the LiDAR inside Explore crashed his iPhone: "rendering that much lidar is a memory problem. Can you think of a better
@@ -16755,7 +16757,9 @@ const handle = async (m, post) => {
           // (no car within 300 m: the nearest one anywhere, and you're straight in it. Ash, 6 December 2026: "If there is no car near me and I use
           // this, just teleport me to the nearest car and drive". Into Explore at once, stood beside it: a car can't be got into while the view
           // is still gliding down, which is why it said there was no car: "Says couldn't find a car to drive, meant to teleport me to closest")
-          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300) || T.car.carNear?.(F.pos.x, F.pos.z, 20000);
+          // (the car nearest where you stand in Explore, not where the Free view camera is, in every town: Ash, 12 December 2026, "When I use
+          // drive me there is is meant to teleport me to the closest vehicle. It needs to use my position as per explore not free view on all models")
+          if (!T.car.in) { const [ex, ez] = T.exploreAt(), n = T.car.carNear?.(ex, ez, 20000);
             if (n) { const h = n.heading ?? 0, bx = n.x - Math.sin(h) * 7, bz = n.z - Math.cos(h) * 7; F.home = null; T.tween = null; setMode(true); T.tween = null; F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; }
             if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive.", 3200, true); return; } }
           else toMode(true);
@@ -48097,10 +48101,11 @@ const handle = async (m, post) => {
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
+        const [ex, ez] = T.exploreAt?.() ?? [F.pos.x, F.pos.z];  // (where you stand in Explore, before the view glides down: Ash, 12 December 2026)
         if (!T.walk) T.toMode?.(true);
         // Autodrive: into the nearest car first (within 300 m) if you're on foot
         if (lastPick.auto && T.car?.in && T.car.flyTo?.(x, z, lastPick.label)) { lastPick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
-        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(F.pos.x, F.pos.z, 300);
+        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
           if (!c || !C.enterCar(c)) { lastPick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
         start(lastPick); }
       catch { say("Couldn't look that up just now. Check you're online and try again."); } };
