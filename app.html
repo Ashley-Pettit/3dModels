@@ -11546,7 +11546,8 @@ const handle = async (m, post) => {
       // 4096 (48 MB less); the terrain at every second point (29 MB and 1.3 million triangles less); buildings and roads in full detail to
       // 2 km, not 3; drawn at 1.5 times the screen's CSS pixels, not 2; and, as at low, no city-wide footpath strips (36 MB). Ash, 12 December
       // 2026: "With Logan I'd prefer if newer phones start on high graphics but do memory improvements so it doesn't jitter". Measured at
-      // phone size: about 185 MB of shapes, where a computer's high holds 315. tools/logan/phone_tune.py reads it in the model)
+      // phone size: about 220 MB of shapes and a 16 MB shadow map, where a computer's high holds 315 MB and 64, and a phone's low 175 MB.
+      // tools/logan/phone_tune.py reads it in the model)
       globalThis.anLoganTune = cfg.place === "logan" && touch ? { high: { shadow: 2048, pixelRatio: 1.5, step: 2, range: 2000 } } : null;
       if (cfg.place === "logan" && touch && q === "high") globalThis.anLiteRoads = true;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
