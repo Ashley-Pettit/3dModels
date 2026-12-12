@@ -32,7 +32,7 @@ export async function create(ctx, host) {
   let bareNow = null; const bare = () => { const want = !!on && freeView() && !lid?.active(); if (want === bareNow) return; bareNow = want; m.setBare?.(want); };
   // (the LiDAR: if its module can't load, the layers work as before without it. Inverloch's model stands its ground 1.5 times as tall as
   // life, Mn in its bundle, so the LiDAR's heights are drawn 1.5 times too; its Satellite colours are the latest satellite picture here)
-  lid = await import(new URL("../../lidar/lidar.mjs?v=3", root).href)
+  lid = await import(new URL("../../lidar/lidar.mjs?v=4", root).href)
     .then(M => M.create(ctx, { here: () => host.here(), changed: () => { bare(); host.changed?.(); } }, { src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,
       sat: L.sat?.dates?.length ? { url: new URL(L.sat.dates[L.sat.dates.length - 1].file, root).href, bb: index.bbox, credit: L.sat.credit } : null }))
     .catch(e => { console.warn("Satellite: the LiDAR couldn't load", e); return null; });

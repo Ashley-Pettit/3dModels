@@ -2371,6 +2371,12 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 #bsLidBtn.busy svg { animation: bsLidPulse 1s ease-in-out infinite alternate; }  /* (fetching the LiDAR: the dots pulse) */
 @keyframes bsLidPulse { from { opacity: 1; } to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { #bsLidBtn.busy svg { animation: none; opacity: 0.5; } }
+/* (Inverloch's: a spinner in place of the dots from the moment it's pressed till the points are drawn. Ash, 12 December 2026: "In Inverloch
+   lidar is too laggy. Leave how it is in the other towns but in Inverloch consider other options including a loading spinner if lidar is pressed") */
+#bsLidBtn.spin.busy svg { display: none; }
+#bsLidBtn.spin.busy::before { content: ""; display: block; flex: none; width: 17px; height: 17px; box-sizing: border-box; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: bsLidSpin .8s linear infinite; }
+@keyframes bsLidSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #bsLidBtn.spin.busy::before { animation-duration: 2.4s; } }
 /* Logan's Satellite button (townServices): gold until it's first opened, so it's found (Ash, 7 December 2026: "make these features more prominent") */
 .bs-fly .bs-slides > #bsEoBtn { position: relative; inset: auto; }  /* (relative only to carry the New tag: the row's buttons are absolute elsewhere) */
 #bsEoBtn.bs-eo-new { box-shadow: 0 0 0 2px #ffd36b; }
@@ -11050,7 +11056,7 @@ const handle = async (m, post) => {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=75", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=25",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=26",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4],
       // the LiDAR button: Geoscience Australia's 5 m LiDAR ground where you are (town3d/lidar/lidar.mjs, through the Satellite module;
@@ -11070,11 +11076,11 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=16", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=17", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=73"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=25", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=26", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -47726,22 +47732,27 @@ const handle = async (m, post) => {
     // words for their ground: Ash, 12 December 2026, "I want the lidar to work like it does in logan"): Moorooka's What's here and
     // Inverloch's Satellite module answer lidarHere and lidarState from town3d/lidar/lidar.mjs
     const hereBtn = cfg.lidar || (cfg.eo && cfg.place === "logan") ? $("bsLidBtn") : null, lidWhat = cfg.lidar || "1 m LiDAR ground"; let hereBusy = false, hereT = 0;
-    function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on, busy = hereBusy || !!st?.loading;
+    // (Inverloch's spins from the moment it's pressed to turn it on, before its module has said it's loading: herePress, for up to 4 s)
+    const hereSpin = cfg.place === "inv"; let herePress = 0;
+    function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on;
+      if (herePress && (st?.loading || st?.shown || performance.now() - herePress > 4000)) herePress = 0;
+      const busy = hereBusy || !!st?.loading || !!herePress;
       if (hereBtn.getAttribute("aria-pressed") !== String(on)) hereBtn.setAttribute("aria-pressed", String(on));
       if (hereBtn.classList.contains("busy") !== busy) hereBtn.classList.toggle("busy", busy);
       const label = busy ? "LiDAR: loading" : on && st.away ? "LiDAR: load it again where you are" : on ? "LiDAR: on here. Press to turn it off" : `LiDAR: load a 600 m square of the ${lidWhat} where you are`;
       if (hereBtn.getAttribute("aria-label") !== label) { hereBtn.setAttribute("aria-label", label); hereBtn.title = label + " (0)"; } }
-    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false"); hereUi();
+    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false"); hereBtn.classList.toggle("spin", hereSpin); hereUi();
       hereBtn.onclick = async () => { if (hereBusy || dead) return;
         // pressed in Explore mode, it goes to Free view first, to look at the square from above (Ash, 12 December 2026: "If i press lidar,
         // I should automatically go to free view"). Not when it's turning the LiDAR off, where it is
-        { const st = lib?.lidarState?.(); if (T.walk && !(st?.on && !st.away)) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(); }
+        { const st = lib?.lidarState?.(); if (T.walk && !(st?.on && !st.away)) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
+          if (hereSpin && !(st?.on && !st.away)) { herePress = performance.now(); hereUi(); } }
         if (!lib) { hereBusy = true; hereUi();
           try { await start(); } catch (e) { loading = null; console.warn("Town model: the LiDAR couldn't load", e); toast("The LiDAR couldn't load. Check your connection and try again."); return; }
           finally { hereBusy = false; hereUi(); }
           if (dead || !lib) return; }
         // (and while it loads, its look is checked twice a second as well: Explore's frame rests when nothing moves)
-        lib.lidarHere?.(); const tick = () => { hereUi(); if (!dead && lib?.lidarState?.()?.loading) setTimeout(tick, 500); }; tick(); }; }
+        lib.lidarHere?.(); const tick = () => { hereUi(); if (!dead && (lib?.lidarState?.()?.loading || herePress)) setTimeout(tick, 500); }; tick(); }; }
     // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view, dimmed until the LiDAR where you look is fetched,
     // with a spinner while it's fetching or being drawn. In Free view, once the view has been still a moment, the square where you look is
     // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
