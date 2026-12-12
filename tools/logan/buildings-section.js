@@ -267,7 +267,7 @@ ${$c}`).replace("#include <begin_vertex>",Jc)},r.customProgramCacheKey=()=>"loga
 attribute vec3 aFrom;
 attribute vec3 aTo;
 uniform float uStreet;`).replace("#include <begin_vertex>",`vec2 lgAlong = normalize(aTo.xz - aFrom.xz);
-        vec3 transformed = mix(aFrom, aTo, position.x) + vec3(-lgAlong.y, 0.0, lgAlong.x) * position.z * 3.0 + vec3(0.0, 0.2, 0.0);`).replace("#include <project_vertex>",`#include <project_vertex>
+        vec3 transformed = mix(aFrom, aTo, position.x) + vec3(-lgAlong.y, 0.0, lgAlong.x) * position.z * 3.0 + vec3(0.0, 0.34, 0.0);`).replace("#include <project_vertex>",`#include <project_vertex>
 if (uStreet < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // out of sight from far off`),t.fragmentShader=t.fragmentShader.replace("#include <common>",`#include <common>
 uniform float uStreet;
 uniform vec3 uTint;

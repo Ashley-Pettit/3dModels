@@ -113,7 +113,7 @@ Authority information": the card says so while the towers are on, and so does Se
 
 | File | What it is |
 | --- | --- |
-| `council.mjs` | The menu and the drawing, loaded the first time What's here is pressed (`townServices` in `app.html`, with `svcMod`). Each layer's file is fetched the first time it's turned on, with a spinner on it in the list until it's in; the big ones are let go 30 s after they're off (sizes in `tools/council/sizes.md`) |
+| `council.mjs` | The menu and the drawing, loaded the first time What's here is pressed (`townServices` in `app.html`, with `svcMod`) |
 | `index.json` | The build date, and each source dataset with its date and licence |
 | `storm.json` | Pipes, drains, culverts (lines), gullies, manholes, outlets and devices (points) |
 | `lots.json` | Lots, units and easements, with address, lot, plan and area |
