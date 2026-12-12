@@ -93,7 +93,8 @@ The bullet points are Claude's reading of those instructions; if Ash words it di
 `npm run build:inverloch-embed`). Do not build it from `claude/drive-any-car` or any other branch's `town3d` copy of
 Inverloch: that copy lacks what stands the town centre in the model, and a build from it hides the bakery, the
 shops, the war memorial and the library under plain grey buildings. Put new Inverloch model work on top of
-`claude/inverloch-combined`.
+`claude/inverloch-combined`. After building it, run `python3 tools/lidar/model_lidar.py` (the LiDAR button's `setPoints` and
+`setCut`, patched into the built bundle, as Moorooka's are) and raise its `?v=`; without them the LiDAR button says to reload.
 
 For survey and photo-based changes, use the [Inverloch streetscapes skill](.agents/skills/inverloch-streetscapes/SKILL.md)
 and its [survey-to-model workflow](.agents/skills/inverloch-streetscapes/references/survey-to-model.md).

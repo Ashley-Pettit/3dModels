@@ -2282,8 +2282,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   /* (bottom middle on a phone: Ash, 11 December 2026, "Move drive me there in explore down in the middle on mobile only". It was bottom left, or
      above the Look stick. With the Look stick showing, it sits in the middle of the room between the stick and Up and Down, so it never covers
      either; and when Chat is showing, which is in the middle too, it goes up above it) */
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive,
-  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
     left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); padding: 0 14px; }
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(112px + env(safe-area-inset-bottom)); }
 }
@@ -2292,12 +2291,12 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 }
 @media (pointer: coarse) {
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
-  /* Camera: just the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera joystick") */
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
-  /* Moorooka: no Camera button, the Look stick is always there (Ash, 11 December 2026: "In moorooka on mobile I don't want the camera button,
-     just always show the joystick". The other towns keep the button) */
-  body.bstown.bsmoo #bsFvJoy { display: none !important; }
-  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  /* Free view: the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera
+     joystick"), always there and no Camera button to turn it on and off: Moorooka's since 11 December 2026 ("In moorooka on mobile I don't
+     want the camera button, just always show the joystick"), every town's since 12 December 2026 ("In all models remove the camera on off
+     button and make the look joystick just always show") */
+  body.bstown #bsFvJoy { display: none !important; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
@@ -2363,6 +2362,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-ar iframe { display: block; width: 100%; height: 100%; border: 0; }
 .bs-town-list.bs-svc-list { z-index: 3; }  /* over Get in the car, which sits where its last lines come to on a phone */
 #bsSvcBtn.busy, #bsEoBtn.busy { opacity: 0.6; }
+.bs-svc-list .bs-eo-hd { margin: 10px 0 2px; padding: 0 12px; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.7); }  /* (the Layers and Pipes lists' headings: eo.mjs has the same, for Logan's and Inverloch's; Moorooka has no eo.mjs) */
 #bsLidBtn.busy svg { animation: bsLidPulse 1s ease-in-out infinite alternate; }  /* (fetching the LiDAR: the dots pulse) */
 @keyframes bsLidPulse { from { opacity: 1; } to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { #bsLidBtn.busy svg { animation: none; opacity: 0.5; } }
@@ -11022,13 +11022,19 @@ const handle = async (m, post) => {
   // were Logan's whatever the town ("sewer, stormwater, power and gas, lots and zoning, development applications"; "ground change, LiDAR
   // and evidence"). Inverloch's Pipes are South Gippsland Water's mains and hydrants, and its Satellite the photo, heat and moisture
   // (Ash, 12 December 2026, when Inverloch's Pipes and Satellite were out after the roll back: "they'll need Inverloch's own button labels")
-  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Satellite: the satellite photo, heat and moisture" },
+  const LAYERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>';
+  // (and the same in every town, each with its own things in it: Ash, 12 December 2026, "do apply the same in all towns making the necessary
+  // adjustments to make it suit the local town". Inverloch's Layers are its satellite photo, heat and moisture, its Pipes South Gippsland
+  // Water's mains and hydrants, and Tide keeps its own button, being a slider; Moorooka's Layers are the flood, the property and the street,
+  // its Pipes the stormwater, sewer and water, where it had a Flood button and What's here)
+  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Layers: the satellite photo, heat and moisture, and inspecting a spot", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
+    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
     // Logan's top bar (Ash, 12 December 2026: "Restructure this menu in logan to make as much sense as possible", then "Flood could be
     // moved into a menu. Satitile is okay but could be better. The pipes contains things that aren't pipes. So we need some kind of a menu
     // that contains things"): Pipes is the pipes (water, sewer, stormwater); Layers, the Satellite button renamed, holds the rest (the
     // flood, the property, the street things, power and phone towers, and the satellite part), with L for its key as well as 8
     logan: { svc: "Pipes: water, sewer and stormwater, and what's under where you are", eo: "Layers: flood, property, street lights and stops, power and phone towers, satellite and inspecting a spot",
-      eoText: "Layers", eoKey: "L", eoIcon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>' } };
+      eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON } };
   const FLOOD_LAYERS_BCC = [
     { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
@@ -11036,13 +11042,16 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=74", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=22",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=23",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
-      eo: true, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=91", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+      eo: true, air: [300, 620, 2350, 0.04, -0.4],
+      // the LiDAR button: Geoscience Australia's 5 m LiDAR ground where you are (town3d/lidar/lidar.mjs, through the Satellite module;
+      // the model's setPoints and setCut are tools/lidar/model_lidar.py's: ?v=74 is v73 with them)
+      lidar: "5 m LiDAR ground" },
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=92", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -11055,11 +11064,11 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=12", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=14", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=68"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=22", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=23", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -17289,8 +17298,8 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          // (and Logan's is in its Layers list, Ash, 12 December 2026: "Flood could be moved into a menu")
-          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (cfg.place === "logan" && !!cfg.eo && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
+          // (and it's in the Layers list where there is one, Ash, 12 December 2026: "Flood could be moved into a menu")
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (!!SVC_WORDS[cfg.place]?.eoText && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = then => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -47628,7 +47637,7 @@ const handle = async (m, post) => {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     // Logan's Satellite button (cfg.eo): the satellite, heat, moisture, ground change, LiDAR and evidence part of the same list, on a button
     // of its own beside Services (Ash, 7 December 2026: "On logan only, make these features more prominent on explore")
-    const eoBtn = cfg.eo ? $("bsEoBtn") : null; let via = null;
+    const eoBtn = cfg.eo || SVC_WORDS[cfg.place]?.eoText ? $("bsEoBtn") : null; let via = null;  // (and any town's Layers: Moorooka's has no satellite part)
     let lib = null, loading = null, dead = false;
     // (Moorooka's What's here menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
     const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
@@ -47678,7 +47687,7 @@ const handle = async (m, post) => {
         if (box) box.style.visibility = ""; };
       addEventListener("message", msg); f.focus?.(); };
     const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, layers: !!words?.eoText, lidarButton: cfg.place === "logan", list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), floodLayers: cfg.floodLayers }))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, layers: !!words?.eoText, lidarButton: !!(cfg.lidar || cfg.place === "logan"), list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), floodLayers: cfg.floodLayers }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -47691,7 +47700,7 @@ const handle = async (m, post) => {
       if (!dead && lib) { lib.view?.(b === eoBtn ? "eo" : null); open(true); } };
     btn.onclick = () => press(btn);
     if (eoBtn) { eoBtn.hidden = false; eoBtn.setAttribute("aria-pressed", "false");
-      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen);
+      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen && !!cfg.eo);  // (New: the satellite part)
       eoBtn.onclick = () => { eoBtn.classList.remove("bs-eo-new"); try { localStorage.setItem("an-eo-seen", "1"); } catch {} press(eoBtn); }; }
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); if (hereBtn) { const now = performance.now(); if (now - hereT > 300) { hereT = now; hereUi(); } } }
@@ -47702,15 +47711,20 @@ const handle = async (m, post) => {
     // lidar and then the rest of the app in explore mode. I should have a button to load lidar where I am"). Nothing is fetched until
     // it's pressed (services.mjs and eo.mjs, then the square: a 1.4 MB download, 360,000 points). Pressed again on the square, it goes;
     // pressed once you've walked off it, it comes again where you are. Only a click: no touch or pointer listener (the sticks, CLAUDE.md).
-    // How it looks follows the LiDAR in frame() above, a few times a second
-    const hereBtn = cfg.eo && cfg.place === "logan" ? $("bsLidBtn") : null; let hereBusy = false, hereT = 0;
+    // How it looks follows the LiDAR in frame() above, a few times a second. Moorooka and Inverloch have it too, as Logan's (cfg.lidar, the
+    // words for their ground: Ash, 12 December 2026, "I want the lidar to work like it does in logan"): Moorooka's What's here and
+    // Inverloch's Satellite module answer lidarHere and lidarState from town3d/lidar/lidar.mjs
+    const hereBtn = cfg.lidar || (cfg.eo && cfg.place === "logan") ? $("bsLidBtn") : null, lidWhat = cfg.lidar || "1 m LiDAR ground"; let hereBusy = false, hereT = 0;
     function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on, busy = hereBusy || !!st?.loading;
       if (hereBtn.getAttribute("aria-pressed") !== String(on)) hereBtn.setAttribute("aria-pressed", String(on));
       if (hereBtn.classList.contains("busy") !== busy) hereBtn.classList.toggle("busy", busy);
-      const label = busy ? "LiDAR: loading" : on && st.away ? "LiDAR: load it again where you are" : on ? "LiDAR: on here. Press to turn it off" : "LiDAR: load a 600 m square of the 1 m LiDAR ground where you are";
+      const label = busy ? "LiDAR: loading" : on && st.away ? "LiDAR: load it again where you are" : on ? "LiDAR: on here. Press to turn it off" : `LiDAR: load a 600 m square of the ${lidWhat} where you are`;
       if (hereBtn.getAttribute("aria-label") !== label) { hereBtn.setAttribute("aria-label", label); hereBtn.title = label + " (0)"; } }
-    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false");
+    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false"); hereUi();
       hereBtn.onclick = async () => { if (hereBusy || dead) return;
+        // pressed in Explore mode, it goes to Free view first, to look at the square from above (Ash, 12 December 2026: "If i press lidar,
+        // I should automatically go to free view"). Not when it's turning the LiDAR off, where it is
+        { const st = lib?.lidarState?.(); if (T.walk && !(st?.on && !st.away)) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(); }
         if (!lib) { hereBusy = true; hereUi();
           try { await start(); } catch (e) { loading = null; console.warn("Town model: the LiDAR couldn't load", e); toast("The LiDAR couldn't load. Check your connection and try again."); return; }
           finally { hereBusy = false; hereUi(); }

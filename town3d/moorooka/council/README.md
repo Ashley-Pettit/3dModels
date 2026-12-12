@@ -51,6 +51,13 @@ These two are still drawn by `council.mjs` (`toggle`, `isOn`), loaded the first 
 | See the pipes through your camera | Opens [See the pipes](../../../ar/README.md) over the model: the AR view of the same stormwater, water, sewer and power, at where you are | the above |
 | This spot | Where you stand (or the + in the middle of the screen when flying): the lot's address, lot and plan and area (on a road or footpath, the nearest lot), units, easements, the zone, every overlay there, and the nearest stormwater pipe, gully and manhole with their size, depth and invert levels. With Street, Parks and paths or Phone towers on, the nearest of each of those too (the nearest two towers within 2 km), each getting a turn on the card | the above |
 
+## LiDAR
+
+The LiDAR button (the dots beside What's here, key 0; Ash, 12 December 2026: "I want the lidar to work like it does in logan"):
+Queensland's 1 m LiDAR ground, a 600 m square where you are in place of the model, from every survey (Brisbane 2009, 2014 and 2019),
+coloured by the latest aerial photo, by height or by change, in this card. `council.mjs` makes it from `town3d/lidar/lidar.mjs`
+(its README has the rest). LiDAR and aerial photo: © State of Queensland.
+
 ## The site check
 
 Ash, 3 December 2026: "Can you check if all these same features can be added to moorooka?" (Logan's Services, with its lot
