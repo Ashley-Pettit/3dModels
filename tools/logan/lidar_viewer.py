@@ -76,13 +76,14 @@ def stage(dst, commit=None, url="https://ashley-pettit.github.io/3dModels/logan-
             if f.suffix in (".json", ".png", ".webp"):
                 shutil.copy2(f, out / "eo" / f.name)
         # and its services (pipes, power, phone towers, street and park bits, DAs), which the viewer shows to Ash only:
-        # the files js/services.js reads, not the lots or the scripts that build them
+        # the files js/services.js reads, not the scripts that build them
         svc = logan / "services"
         (out / "services").mkdir(parents=True, exist_ok=True)
-        for name in ("index.json", "overview.json", "energy.json", "towers.json", "facilities.json", "da.json"):
+        for name in ("index.json", "overview.json", "energy.json", "towers.json", "facilities.json", "da.json", "site.json"):
             if (svc / name).exists():
                 shutil.copy2(svc / name, out / "services" / name)
-        for theme in json.loads((svc / "index.json").read_text(encoding="utf-8"))["tiles"]:
+        # (the lots and easements, l/, for the site check and What's here)
+        for theme in [*json.loads((svc / "index.json").read_text(encoding="utf-8"))["tiles"], "l"]:
             shutil.copytree(svc / theme, out / "services" / theme, dirs_exist_ok=True)
     if base:
         if not (Path(base) / "index.json").exists():
