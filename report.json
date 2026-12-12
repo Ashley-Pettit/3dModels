@@ -1,0 +1,16 @@
+{
+  "missing": [],
+  "errors": [],
+  "6.3in": {
+    "app": "ios",
+    "build": "1.0 (screens)",
+    "chatButton": "none",
+    "version": "29e877e"
+  },
+  "6.9in": {
+    "app": "ios",
+    "build": "1.0 (screens)",
+    "chatButton": "none",
+    "version": "29e877e"
+  }
+}
