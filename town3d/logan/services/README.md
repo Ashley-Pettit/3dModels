@@ -48,7 +48,7 @@ view sat empty of pipes for about 160 frames.
 
 **See the pipes through your camera**, first in the list, opens [See the pipes](../../../ar/README.md) over the model: the same
 water, sewer, stormwater, power and pipelines drawn over the phone's camera, at where you are (Ash, 2 December 2026: "Add this to
-Logan"). Ash's only, like the rest of Services.
+Logan"). For everyone, like the rest of Services.
 
 **What's here** lists the nearest pipes to where you stand, or to the cross in the middle of the screen when
 flying: size, material, the year laid, and a sewer's invert levels. It gives the nearest of each kind, a second
@@ -153,7 +153,7 @@ Two more layers in the same list, read through What's here:
   Creative Commons Attribution 4.0.
 - Petroleum pipeline licences: © State of Queensland, Creative Commons Attribution 4.0.
 - Street, and Parks and paths: Logan City Council's public map layers, with **no licence stated** on them (the streetlights are
-  Energex's assets, mapped by council). Ash's only, like the rest of Services; confirm with council before opening them to everyone.
+  Energex's assets, mapped by council). For everyone, like the rest of Services.
 - Phone towers: the ACMA's licence to use its register allows using, adapting and distributing what is made from it, with the words
   "Based on Australian Communications and Media Authority information". The list says so, and so does the Site report when the
   towers are on.
@@ -162,9 +162,10 @@ The app credits all of them in Settings, under About.
 
 ## Who can see it
 
-Ash only, for now, the same as Logan's floods: the button is hidden unless the player's name is Ash or Ashley
-(`townServices` in `app.html`). To open it to everyone, change `btn.hidden = !isAsh()` there to `btn.hidden = false`.
-Logan's **Satellite** button (the satellite and evidence part of this list on a button of its own, `cfg.eo`) follows the same rule.
+Everyone, since 10 December 2026 (Ash: "Make it so anyone can see these btns"; `townServices` in `app.html` sets
+`btn.hidden = false`). It was Ash's only before then. Logan's **Satellite** button (the satellite and evidence part of this list on
+a button of its own, `cfg.eo`) is the same. The Logan LiDAR Viewer (`logan-lidar/`) shows the same layers to everyone too (Ash, 12
+December 2026: "Anyone to see services").
 
 ## The files
 
