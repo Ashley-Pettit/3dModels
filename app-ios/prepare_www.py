@@ -46,6 +46,9 @@ for fn in os.listdir(os.path.dirname(page_src)):
         os.makedirs(os.path.join(out, "inverloch", "explore"), exist_ok=True)
         shutil.copy2(os.path.join(os.path.dirname(page_src), fn), os.path.join(out, "inverloch", "explore", fn))
 
+# the build stamp the page checks for updates (the same build, so the app never reloads itself)
+if os.path.exists(os.path.join(site, "version.json")):
+    shutil.copy2(os.path.join(site, "version.json"), os.path.join(out, "version.json"))
 # icons the page links to
 if os.path.isdir(os.path.join(site, "icons")):
     shutil.copytree(os.path.join(site, "icons"), os.path.join(out, "icons"))

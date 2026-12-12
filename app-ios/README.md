@@ -23,7 +23,7 @@ The website is unchanged.
 - `ios/` is the Xcode project (Swift Package Manager, iPhone only, iOS 15 and up).
 - `pages/` holds the privacy and support pages, published at https://ashley-pettit.github.io/3dModels/inverloch-3d/privacy/ and https://ashley-pettit.github.io/3dModels/inverloch-3d/support/ once merged.
 - `VERSION` is the version people see on the App Store. The build number is the GitHub run number.
-- `screenshots/shoot.cjs` takes App Store screenshots at 1206 x 2622 and 1320 x 2868.
+- `screenshots/shoot.cjs` takes App Store screenshots at 1206 x 2622 and 1320 x 2868. Each pull request run saves them on the `app-store-screenshots` branch: https://github.com/Ashley-Pettit/3dModels/tree/app-store-screenshots
 - `../.github/workflows/ios-app.yml` builds it on GitHub's Mac computers.
 
 ## Steps only Ash can do (once)

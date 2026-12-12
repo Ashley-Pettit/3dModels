@@ -86,6 +86,8 @@ jobs:
     if: github.event_name == 'pull_request' || inputs.upload != true
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: write  # only to save the pictures on the app-store-screenshots branch below
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -111,3 +113,11 @@ jobs:
         with:
           name: app-store-screenshots
           path: app-ios/screenshots/out
+      - name: Save the screenshots on the app-store-screenshots branch
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd app-ios/screenshots/out
+          git init -q -b app-store-screenshots && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "App Store screenshots from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:app-store-screenshots
+          echo "Screenshots: https://github.com/${{ github.repository }}/tree/app-store-screenshots" >> "$GITHUB_STEP_SUMMARY"
