@@ -11506,17 +11506,26 @@ const handle = async (m, post) => {
     // Logan on a phone starts smoother (Ash, 11 December 2026, on his iPhone: "Logan still feels a little laggy, if I turn on smoother
     // graphics it's fine"): the light model only, so a sharp one is never loading beside it either. Smoother graphics turned off in
     // Settings is remembered (pick) and loads sharp as before
-    if (cfg.place === "logan" && touch && !seen.pick) seen = { ...seen, slow: true, auto: 0 };
+    // (newer phones start Logan at high instead, the lighter phone high of phone_tune.py, loaded straight away with no light model first, so
+    // two are never held at once: Ash, 12 December 2026, "With Logan I'd prefer if newer phones start on high graphics". Newer: an iPhone
+    // whose screen is 1179 px or more across (the 14 Pro, 15 and later), or another phone reporting 8 GB or more and 8 cores or more.
+    // If Logan closed by itself at high on this phone (the crash note, BS.lastCrash), it starts smoother for a week)
+    if (BS.lastCrash?.p === "logan" && BS.lastCrash?.q === "high" && BS.lastCrash?.m) { seen = { ...seen, hiCrash: Date.now() }; try { localStorage.setItem(key, JSON.stringify(seen)); } catch {} }
+    const newerPhone = () => { const px = Math.min(screen.width, screen.height) * (devicePixelRatio || 1);
+      return /iPhone|iPad/.test(navigator.userAgent) ? px >= 1179 : (navigator.deviceMemory || 0) >= 8 && (navigator.hardwareConcurrency || 0) >= 8; };
+    const loganHigh = cfg.place === "logan" && touch && !seen.pick && !navigator.connection?.saveData && !(seen.hiCrash && Date.now() - seen.hiCrash < 7 * 864e5) && newerPhone();
+    if (cfg.place === "logan" && touch && !seen.pick && !loganHigh) seen = { ...seen, slow: true, auto: 0 };
+    if (loganHigh) seen = { ...seen, slow: false };
     let commitWaitMs = 0;
     const save = o => {
       if (o.ms !== undefined && commitWaitMs) { o.ms = Math.max(0, Math.round(o.ms - commitWaitMs)); commitWaitMs = 0; }
       seen = { ...seen, ...o }; try { localStorage.setItem(key, JSON.stringify(seen)); } catch {} };
-    const best = navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
+    const best = loganHigh ? "high" : navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
     const graphics = cfg.place === "inv" ? invGraphics : null;
     const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets] : invGraphicsPresets;
     const initialPreset = presets.includes(graphics?.preset) ? graphics.preset : "auto";
     const manual = initialPreset !== "auto";
-    const direct = manual || best === "low" || seen.slow || (seen.q === best && seen.ms < 5000);
+    const direct = manual || best === "low" || seen.slow || loganHigh || (seen.q === best && seen.ms < 5000);
     const first = manual ? initialPreset : direct && !seen.slow ? best : "low";
     const hiBox = $("bsHiRes");
     let cur = null, next = null, dead = false;
