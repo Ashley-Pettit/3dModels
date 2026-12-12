@@ -1581,6 +1581,8 @@ body.bsdizzy #bsTown canvas { animation: bsDizzy 0.8s ease-in-out infinite; }
 .bs-fly-x.bs-edit::after { content: "OFF"; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font: 800 0.66rem var(--ui); letter-spacing: 0.04em; }
 .bs-fly-x.bs-edit[aria-pressed="true"]::after { content: "ON"; background: #3fb950; color: #fff; }
 .bs-fly-x.bs-edit[hidden], body.bsdrive .bs-fly-x.bs-edit, body.flypeek .bs-fly-x.bs-edit { display: none; }
+/* the pencil over the Kit where a town has both (Inverloch, Logan: the Kit sits where the pencil does on a phone) */
+body.bskitpen .bs-fly-x.bs-edit { bottom: calc(378px + env(safe-area-inset-bottom)); }
 .bs-fly-x.bs-edit[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-fly-x.bs-hand.on { background: #fff; color: #1b1830; }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-boost { bottom: calc(254px + env(safe-area-inset-bottom)); }  /* a little apart, to hit easily (Ash, 15 November 2026) */
@@ -17862,7 +17864,8 @@ const handle = async (m, post) => {
           }
           invHeadlandWay3(T, m, BS.B.THREE);
         }
-        if (!OFF.has("admin")) try { T.admin = townAdmin(T, cfg, box, m, { ptrs }); } catch (e) { console.warn("Town model: admin mode couldn't start", e); }
+        if (!OFF.has("admin")) try { T.admin = townAdmin(T, cfg, box, m.setGroundEdits ? m : townEditsShim(T, m, cfg), { ptrs }); } catch (e) { console.warn("Town model: admin mode couldn't start", e); }  // (Inverloch and Logan: the pencil through townEditsShim)
+        document.body.classList.toggle("bskitpen", !!(T.kit && T.admin?.refresh));
         // driving: Enter, or the Get in button, when a parked car is close (townCar)
         function invLohrAvenue85(town, model, THREE) {
           const [x0,z0] = [-2274,886];
@@ -43406,7 +43409,37 @@ const handle = async (m, post) => {
     ]);
   }
 
+  // ---- the pencil's ground in a town whose model can't paint its own (Inverloch and Logan; Ash, 12 December 2026: the construction
+  // worker's pencil and the town planner's review in every town, as in Moorooka). The model as townAdmin uses it, with what it lacks done
+  // here: each stroke (1 lawn, 2 asphalt, 3 concrete, its width) a flat ribbon laid just over the ground, remaking only the strokes that
+  // changed; where a tap meets the ground (townClickAt); and nothing of the model's own to pick up or take out (its cars, trees, people
+  // and fences stay: the pencil takes out only what was put in)
+  function townEditsShim(T, m, cfg) {
+    const COL = { 1: [0.30, 0.50, 0.22], 2: [0.15, 0.15, 0.16], 3: [0.62, 0.61, 0.57] }, drape = cfg.place === "inv", LIFT = cfg.place === "logan" ? 0.36 : 0.06;
+    const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], have = new Map();
+    const y = (x, z) => (m.groundAt?.(x, z) ?? 0) + LIFT;  // (Inverloch's model lays them over its ground and its roads itself: roadOverlay, as the GPS's line)
+    const ribbon = st => { const p = st.p, w = st.w / 2, pts = [], pos = [];
+      if (p.length < 4) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2, x = p[0], z = p[1];  // a tap: a round patch
+          pos.push(x, y(x, z), z, x + Math.cos(a) * w, y(x + Math.cos(a) * w, z + Math.sin(a) * w), z + Math.sin(a) * w, x + Math.cos(b) * w, y(x + Math.cos(b) * w, z + Math.sin(b) * w), z + Math.sin(b) * w); } }
+      else { for (let k = 0; k + 1 < p.length; k += 2) { if (k) { const ax = p[k - 2], az = p[k - 1], bx = p[k], bz = p[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));  // (a point every 2 m, so it follows the ground)
+            for (let i = 1; i < n; i++) pts.push(ax + (bx - ax) * i / n, az + (bz - az) * i / n); } pts.push(p[k], p[k + 1]); }
+        const N = pts.length / 2, side = [];
+        for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1); let dx = pts[b * 2] - pts[a * 2], dz = pts[b * 2 + 1] - pts[a * 2 + 1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+          const x = pts[i * 2], z = pts[i * 2 + 1], lx = x + dz * w, lz = z - dx * w, rx = x - dz * w, rz = z + dx * w; side.push([lx, y(lx, lz), lz, rx, y(rx, rz), rz]); }
+        for (let i = 0; i + 1 < N; i++) { const [a, b] = [side[i], side[i + 1]]; pos.push(a[0], a[1], a[2], a[3], a[4], a[5], b[0], b[1], b[2], a[3], a[4], a[5], b[3], b[4], b[5], b[0], b[1], b[2]); } }
+      return { positions: new Float32Array(pos), color: COL[st.k] || COL[1], roughness: 0.95, doubleSide: true, matrix: I.slice(), ...(drape ? { roadOverlay: true } : {}) }; };
+    const shim = {
+      setGroundEdits: list => { if (!m.addParts) return; const want = new Map(); for (const st of list || []) if (st?.p?.length >= 2) want.set(JSON.stringify(st), st);
+        for (const [k, h] of have) if (!want.has(k)) { try { h.remove(); } catch {} have.delete(k); }
+        for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts([ribbon(st)])); } catch {} },
+      setRemoved: () => {}, setMore: () => {}, pickThing: () => null, fenceSegs: () => null,
+      groundUnder: (cx, cy) => { const g = townClickAt(m, BS.fly, cx, cy, 4000); return g ? { x: g.x, z: g.z } : null; } };
+    T.groundEditsDrawn = () => have.size;  // (for checking)
+    return new Proxy({}, { get: (_, k) => k in shim ? shim[k] : m[k] });
+  }
   function townAdmin(T, cfg, box, m, nav) {
+    // (where the town's edits.json is: its model's folder, or Inverloch's own, town3d/inverloch/, since its model's folder is town3d/ itself)
+    const EDIR = cfg.place === "inv" ? TOWN3D + "inverloch/" : cfg.assets;
     const A = { tool: null, down: () => false, move: () => false, up: () => false, dispose() {} };
     if (!m.setGroundEdits) return A;
     const key = "an3d-edits-" + cfg.place, r2 = v => Math.round(v * 100) / 100;
@@ -43453,7 +43486,7 @@ const handle = async (m, post) => {
       m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
-    fetch(cfg.assets + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
+    fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
       const same = (a, b) => { const has = new Set(b.map(x => JSON.stringify(x))); return a.filter(x => !has.has(JSON.stringify(x))); };
       for (const e of [mine, sent, asked]) { e.paint = same(e.paint, pub.paint); for (const kind of KINDS) e.gone[kind] = same(e.gone[kind], pub.gone[kind]); }
       // saved a while ago and still not published: that save did not get through, so they are waiting again
@@ -43614,7 +43647,7 @@ const handle = async (m, post) => {
     // Send (a construction worker who is not Ash): to the town planner, through a public ntfy.sh topic (no account), whole strokes
     // in messages of up to about 3,300 characters (a long stroke in pieces), all with the same id. The hourly chat job keeps them.
     const suggest = async () => { if (saving) return; if (!all(mine)) return say("Nothing to send yet. Pick a tool and draw on the ground.", 3000);
-      const town = cfg.assets.replace(/\/$/, "").split("/").pop(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), items = [];
+      const town = EDIR.replace(/\/$/, "").split("/").pop(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), items = [];
       for (const st of mine.paint) { if (JSON.stringify(st).length < 3000) items.push(["p", st]); else for (let i = 0; i < st.p.length - 2; i += 240) items.push(["p", { k: st.k, w: st.w, p: st.p.slice(i, i + 242) }]); }
       for (const kind of KINDS) for (const g of mine.gone[kind]) items.push(["g", kind, g]);
       const lots = [blank()]; let size = 0;
@@ -43628,7 +43661,7 @@ const handle = async (m, post) => {
       toast("Sent! Everyone sees it for 3 hours, and the town planner can make it permanent.", 6000); loadFresh(); };
     // Suggestions (Ash): what construction workers have sent for this town, newest first. Show takes you there and draws it
     // over the model (on this device only); Add to mine puts it with your own edits, to change or Save as usual; Dismiss hides it.
-    const plans = new Map(), town0 = cfg.assets.replace(/\/$/, "").split("/").pop(), doneKey = "an3d-plans-done";
+    const plans = new Map(), town0 = EDIR.replace(/\/$/, "").split("/").pop(), doneKey = "an3d-plans-done";
     let done0 = []; try { done0 = JSON.parse(localStorage.getItem(doneKey) || "[]") || []; } catch {}
     const doneSet = new Set(done0), keepDone = () => { try { localStorage.setItem(doneKey, JSON.stringify([...doneSet].slice(-300))); } catch {} };
     // approved or denied on one device counts on all of them (Ash, 6 December 2026: "that is showing changes that on pc I already approved
@@ -43761,7 +43794,7 @@ const handle = async (m, post) => {
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const tok = store.get("brief.ghToken", "");
       if (!tok) return say("To save for everyone, first save the GitHub key in Admin (in Settings), then tap Save again. Or Copy, and paste to Claude.", 9000);
-      const town = cfg.assets.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
+      const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
@@ -43790,7 +43823,7 @@ const handle = async (m, post) => {
       else if (b.id === "bsAdminUndo") undo();
       else if (b === saveBtn) send();
       else if (b.id === "bsAdminCopy") {  // words for whoever it is pasted to, then the edits themselves
-        const town = cfg.assets.replace(/\/$/, "").split("/").pop(), text = `Awesome News map edits for ${town}, from admin mode. Claude: add these to town3d/${town}/edits.json with tools/town/add_edits.py and publish them.\n` + JSON.stringify({ town, v: 1, paint: mine.paint, gone: mine.gone });
+        const town = EDIR.replace(/\/$/, "").split("/").pop(), text = `Awesome News map edits for ${town}, from admin mode. Claude: add these to town3d/${town}/edits.json with tools/town/add_edits.py and publish them.\n` + JSON.stringify({ town, v: 1, paint: mine.paint, gone: mine.gone });
         if (!all(mine)) return say("Nothing to copy yet.", 2500);
         const ok = () => { toast("Edits copied. Paste them to Claude to make them live for everyone (or tap Save)."); say("Copied. Paste them to Claude.", 4000); };
         const old = () => { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); let did = false; try { did = document.execCommand("copy"); } catch {} ta.remove(); if (did) ok(); else say("Couldn't copy on this browser.", 4000); };
@@ -45229,7 +45262,7 @@ const handle = async (m, post) => {
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
-          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (T.kit ? "Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you." : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
+          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (T.kit ? `Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you${T.admin?.refresh ? (isAsh() ? "; the pencil (bottom right) edits the ground and Saves for everyone" : "; the pencil (bottom right) changes the ground, then Send it to the town planner") : ""}.` : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
       as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
         : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
@@ -56575,7 +56608,7 @@ const handle = async (m, post) => {
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
-    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
+    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
