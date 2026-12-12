@@ -1,0 +1,44 @@
+{
+  "name": "logan-lidar-viewer",
+  "productName": "Logan LiDAR Viewer",
+  "version": "1.0.0",
+  "description": "Queensland's 1 m LiDAR ground, anywhere in the City of Logan, in 3D (PC app).",
+  "author": "Ashley Pettit",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.ashleypettit.loganlidarviewer",
+    "productName": "Logan LiDAR Viewer",
+    "copyright": "LiDAR and aerial photo © State of Queensland, CC BY 4.0",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "package.json", "build/icon.png"],
+    "extraResources": [{ "from": "web", "to": "web" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "Logan-LiDAR-Viewer-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Logan LiDAR Viewer",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "generic", "url": "https://github.com/Ashley-Pettit/3dModels/releases/download/logan-lidar-latest/" }]
+  }
+}
