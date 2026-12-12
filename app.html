@@ -21371,6 +21371,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -150.0, -470.0, 3.0, -0.1],
     ["Footpaths along A'Beckett Street", "A'Beckett and Reilly Streets have a footpath each side, their whole length, matching the town centre's: they used to stop dead at its edges against grass (west of Alma Street here)", -328.4, -369.8, -1.701, -0.12],
     ["Footpaths along Reilly Street", "Reilly Street's footpaths carry on from the town centre to Bayview Avenue", -150.0, -470.0, 3.0, -0.1],
     ["One black road at the Esplanade Hotel", "The town centre's streets are the same black asphalt as the rest, with the same centre lines; the three grey islands at the hotel junction are road, and no lines across the road where streets meet", -40.0, -380.0, 2.761, -0.12],
@@ -21381,6 +21382,7 @@ const handle = async (m, post) => {
     ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
     ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
     ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
     ["The postie, out the front of the council", "Letters can be picked up and sent here now, as at the Moorooka Post Office: a few steps from the Mayor (a green mark shows when one is waiting for you)", 5851.4, -13206.3, -0.829, 0.02],
@@ -21392,6 +21394,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -142.6, 114.7, 1.398, -0.12],
     ["Yards that were asphalt", "65 yards, gardens and the rings the first ground plan painted round houses, halls and unit blocks are grass now, as the aerial photo has them; real drives, car parks and works yards stay paved", -1029.0, -1328.0, 0.0, -0.12],
     ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
     ["Drive me there keeps left", "In every town Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (Sherley Street here)", -142.6, 114.7, 1.398, -0.12],
@@ -45635,9 +45638,9 @@ const handle = async (m, post) => {
   // sorts of settings when in as an admin"). Each is [default, name, unit, least, most]. What he sets is kept on that device
   // ("an3d-rides", shared by every town) and is read when a model opens.
   // (cars 20% faster and turning 25% quicker by default: Ash, 16 November 2026, "Car goes 20% faster naturally", "Set the cars turn to
-  // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140"; then 170%: 6 December 2026, "Increase car turning to 170")
+  // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140"; then 170%: 6 December 2026, "Increase car turning to 170"; then 200%: 13 December 2026, "Increase car turning to 200 in all towns")
   const RIDE_DEF = { carTop: [120, "Car top speed", "km/h", 20, 500], carAccel: [5, "Car acceleration", "m/s\u00b2", 1, 40], carBoostTop: [210, "Car top speed on boost", "km/h", 40, 900],
-    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [170, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
+    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [200, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
     planeTop: [223, "Plane top speed", "km/h", 120, 1500], planeBoostTop: [540, "Plane top speed on boost", "km/h", 150, 3000], planeAccel: [9, "Plane acceleration", "m/s\u00b2", 2, 80], planeLift: [94, "Plane take-off speed", "km/h", 30, 300],
     gold: [20, "Golden car, plane and helicopter are better by", "%", 0, 400],
     goldTurn: [125, "Golden car turning", "%", 20, 400], goldSlideTurn: [240, "Golden car handbrake spin", "degrees a second", 20, 1440], goldSlideSlow: [5, "Golden car handbrake slows it by", "km/h a second", 0, 100],
@@ -45653,7 +45656,8 @@ const handle = async (m, post) => {
     // (car turning at least 140 on every device, once: a number saved under it before goes up to it. Ash, 3 December 2026, "Increase def
     // car turn to 140")
     // (and at least 170, once more: Ash, 6 December 2026, "Increase car turning to 170")
-    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 3) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 170) { o.carTurn = 170; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "3"); } } catch {}
+    // (and at least 200, once more: Ash, 13 December 2026, "Increase car turning to 200 in all towns")
+    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 4) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 200) { o.carTurn = 200; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "4"); } } catch {}
     const r = {}; for (const k in RIDE_DEF) { const [d, , , lo, hi] = RIDE_DEF[k], v = o[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // The boss fight's numbers (the T-rex and Mumma), which Ash can change in Explore's Settings (Ash, 27 November 2026: "Give me an admin
   // panel where I can modify all the boss fight settings"). Each is [usual, name, unit, least, most], kept on that device ("an3d-rex").
