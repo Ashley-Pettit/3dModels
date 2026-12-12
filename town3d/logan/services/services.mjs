@@ -249,7 +249,9 @@ export async function create(ctx) {
     return { lot: best, ease: G.ease.filter(e => x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1 && inRings(x, z, e.rings)) }; };
 
   // ---- where you are, and what that asks for ----
-  const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
+  // (where you are: you or your car, except in Free view holding the car Drive me there took you in, where it's where you look. Ash,
+  // 12 December 2026, "I can't see the button to see lidar here. I had it rendered at a different spot": the car was still "here")
+  const view = () => { const c = m.getCamera(), car = T.car?.in && !T.car.held?.() ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
     const h = Math.max(0, c.y - ground(c.x, c.z)); let fx = foot ? (car?.x ?? F.pos.x) : c.x, fz = foot ? (car?.z ?? F.pos.z) : c.z, aimed = false;
     if (!foot && c.pitch < -0.05) {  // flying: the ground the middle of the screen is on
       const cp = Math.cos(c.pitch), dx = -Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = -Math.cos(c.yaw) * cp, far = Math.min(6000, 3 * h + 400);
@@ -526,7 +528,7 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=15", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=16", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
 

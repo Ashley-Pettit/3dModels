@@ -16270,9 +16270,10 @@ const handle = async (m, post) => {
         // computer (Ash, 6 December 2026: "If I'm in free view, add a btn called drive me there which is a toggle ... the player can quick tap and it
         // auto gets into a car and drives them there")
         let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
-        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
-        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me there is on: tap a road." : "Drive me there is on: click a road.") : "Drive me there is off.", 2200, true); dtBtn.blur(); };
-        dtBtn.title = "Drive me there: on, a click on a road drives you there";
+        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; // (it says whether it's on: Ash, 12 December 2026, "Make drive me there - drive me (status). With on or off as a variable. Also dropping there")
+        const dtSay = () => { dtBtn.textContent = `Drive me (${driveTap ? "on" : "off"})`; dtBtn.setAttribute("aria-pressed", String(driveTap)); }; dtSay();
+        dtBtn.onclick = () => { driveTap = !driveTap; dtSay(); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me is on: tap a road." : "Drive me is on: click a road.") : "Drive me is off.", 2200, true); dtBtn.blur(); };
+        dtBtn.title = "Drive me: on, a click on a road drives you there";
         $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         // (Free view no longer gets you into a car you tap or click, on any town: Ash, 9 December 2026, "On free view remove the feature where I
