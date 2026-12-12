@@ -34,6 +34,12 @@ Wembley Road is in detail:
 - **Houses across the whole city:** each keeps its surveyed size and heights; close up it also has overhanging
   eaves, a hipped or gabled roof in tiles or ribbed sheet metal, window frames, a front door, a garage door and,
   on about four in ten, solar panels. Those additions are generated, not surveyed.
+- **Cars, people, planes and helicopters, one switch** (12 December 2026, `logan-model.js?v=74`; Ash: "In Logan I want settings to turn off
+  cars, people, planes, heli a single toggle. Free up memory if off"): Explore's Settings > Time and graphics. Off, the moving cars and bus,
+  every parked car, plane and helicopter nobody is in, the kerbside cars and the council precinct's walkers go and their memory is let go
+  straight away (`townLifeOff`, the model's `setStreetLife` from `tools/logan/life.py`), and Logan opens without them from then on
+  (`an3d-logan-life` on the device). The Mayor and the postie stay. On again, they return the next time Logan opens, or straight away with
+  Reopen Logan now. Tested at iPhone 13 size: 212 geometries on the graphics card with them, 173 after switching off, 136 opened without them.
 - **Roofs from the aerial photo, and walls for the suburb** (9 December 2026, `logan-model.js?v=54`; Ash: "Redo the Logan
   houses, I want realistic houses for the area. Low res sat based. But try to make house placement accurate"):
   - *Roof colours read from Queensland's latest aerial photo*, at about 0.5 m a pixel, for 170,132 of the 170,409 houses
