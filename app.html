@@ -54278,9 +54278,8 @@ const handle = async (m, post) => {
         showRing(boosting || charge < 0.999, boosting);
         if (camBack && a > 2) camBack = Math.max(0, camBack - dt * 2.6);  // (off the line, it glides in to the usual view in a couple of seconds)
         o = car; D = (car.bus ? 15 : car.ses ? 11 : car.hotrod ? 7.5 + rodBack() : 7.5) + Math.min(5, a / 9) + camBack;  /* (the SES boat and truck: 7 to 9 m long, so further back) */  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
-        // The model faces south at zero yaw. Compass bearings start at north and run clockwise.
-        const bearing = place === "inv" ? " \u00b7 " + compass(180 - car.h * 180 / Math.PI) : "";
-        text = Math.round(a * 3.6) + " km/h" + bearing + autoText();
+        // (no compass bearing beside the speed: Inverloch's, the only one, came off. Ash, 12 December 2026: "Remove compass from speedo")
+        text = Math.round(a * 3.6) + " km/h" + autoText();
       } else if (veh === "possum") { findCarTops(pos.x, pos.z); const P = pos, run = !!P.gold && (has("ShiftLeft", "ShiftRight") || !!F.hand), top = R.possumTop / 3.6 * (run ? 1 + R.possumBoost / 100 : 1) * (C.hcK || 1) * (C.turboTil > performance.now() ? 1.9 : 1) * (C.slowTil > performance.now() ? 0.5 : 1), jump = has("Space") || !!F.boost, drop = has("KeyC");  // (Boost: the button over Jump, or Shift)  // walking is 11 m/s: three times that, less a fifth (Ash, 15 November 2026: "speed down by 20%"); no boost, the button is Jump
         P.t += dt;
         // riding on top of a car that moves (the traffic, or one of the app's own being driven): it goes where the car goes, turning
