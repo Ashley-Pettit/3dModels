@@ -4126,6 +4126,24 @@ also these random lines on roads where roads connect or meet".
     against each other show asphalt, not pale ground;
   - centre lines stop 6 m short of a junction, so no dash runs into it at the angle of the street's last bend.
 
+## Inverloch's footpaths: carried on past the town centre (12 December 2026, night)
+
+Ash: "Also fix the footpaths, and pavements in Inverloch". The town centre round the clock (`TOWN_BLOCK`) lays its own footpaths, 4 m
+of concrete from each kerb, and they stopped dead at its edges, against grass: west on A'Beckett Street by Alma Street, east by the
+Esplanade Hotel, and north on Reilly Street. The model's own streets had no footpaths, and its mapped paths were mostly gravel, so the
+path along the shops by the hotel was a brown strip with grass between it and the road.
+
+- **The model, `inverloch-model-v75-06cde45e.js`** (ai-forge `claude/inv-footpaths`, pull request 88 into `claude/inverloch-combined`,
+  merged as a692d77; a build from combined is byte-identical, then `tools/lidar/model_lidar.py`):
+  - A'Beckett and Reilly Streets have a footpath each side, their whole length, as the town centre's: a kerb rising 7 cm over 20 cm
+    from the road's edge, then 4 m of the same concrete (`0xc9c1b2`), its last 30 cm easing down to the ground. They're laid through
+    the model's pavement coverage once the streets are, so they stop at every street they meet and at the town centre's edge (where
+    the town centre's own footpaths take over), and driveways and paths are cut to them. None through a building or a house.
+  - A mapped footway running beside them (within 5.5 m, the same way) is left out, and the footpath reaches over where it was: by
+    the hotel, one paved way from the kerb to the building.
+  - Every path within 260 m of the corner of A'Beckett and Reilly Streets is that concrete, not gravel.
+- Only the two shop streets get footpaths. Other streets keep their mapped paths, now concrete in the town.
+
 ## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
 
 Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
