@@ -4207,3 +4207,11 @@ Ash, with a screenshot of a junction: "Neaten up things like this by inferring c
   yard. It came from the first ground plan.
 - Still to look at: a sweep for plan asphalt off the streets where the photo is mostly green found 292 patches of 200 m2 or more.
   Many are backyards and rings round houses painted as asphalt; some are car parks under trees, so each needs checking on the photo.
+
+## Moorooka: centre lines on the narrow streets too (13 December 2026)
+
+Ash: "Some roads are missing their painted white lines", "Moorooka was missing lines". The model drew a street's dashed centre line
+only when one of its pieces was 6.5 m wide or more, so the 33 half-chain streets brought in to their real width (about 6 m: Kiltie,
+Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes and more) had none, nor did some 6 m stretches of Fernvale, Toohey
+and Evans Roads. Now any street the model marks (5.5 m or more) gets its line; lanes under 5.5 m still have none
+(`tools/ground/moorooka_lines.py`, `moorooka-model.js?v=93`).
