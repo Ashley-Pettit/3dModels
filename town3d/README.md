@@ -4126,6 +4126,24 @@ also these random lines on roads where roads connect or meet".
     against each other show asphalt, not pale ground;
   - centre lines stop 6 m short of a junction, so no dash runs into it at the angle of the street's last bend.
 
+## Inverloch's footpaths: carried on past the town centre (12 December 2026, night)
+
+Ash: "Also fix the footpaths, and pavements in Inverloch". The town centre round the clock (`TOWN_BLOCK`) lays its own footpaths, 4 m
+of concrete from each kerb, and they stopped dead at its edges, against grass: west on A'Beckett Street by Alma Street, east by the
+Esplanade Hotel, and north on Reilly Street. The model's own streets had no footpaths, and its mapped paths were mostly gravel, so the
+path along the shops by the hotel was a brown strip with grass between it and the road.
+
+- **The model, `inverloch-model-v75-06cde45e.js`** (ai-forge `claude/inv-footpaths`, pull request 88 into `claude/inverloch-combined`,
+  merged as a692d77; a build from combined is byte-identical, then `tools/lidar/model_lidar.py`):
+  - A'Beckett and Reilly Streets have a footpath each side, their whole length, as the town centre's: a kerb rising 7 cm over 20 cm
+    from the road's edge, then 4 m of the same concrete (`0xc9c1b2`), its last 30 cm easing down to the ground. They're laid through
+    the model's pavement coverage once the streets are, so they stop at every street they meet and at the town centre's edge (where
+    the town centre's own footpaths take over), and driveways and paths are cut to them. None through a building or a house.
+  - A mapped footway running beside them (within 5.5 m, the same way) is left out, and the footpath reaches over where it was: by
+    the hotel, one paved way from the kerb to the building.
+  - Every path within 260 m of the corner of A'Beckett and Reilly Streets is that concrete, not gravel.
+- Only the two shop streets get footpaths. Other streets keep their mapped paths, now concrete in the town.
+
 ## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
 
 Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
@@ -4147,3 +4165,22 @@ everything else:
   bits the tidy would take, and never into a roundabout.
 - Nothing is read from the LiDAR: the paths come from OpenStreetMap and the photo, and follow the model's own kerb.
 - About 2,700 m2 wiped and 2,250 m2 of path drawn round the roundabouts; the ground pictures repainted, no bigger than before.
+
+## Moorooka: Andrew Avenue and Pope Street as a plain crossroads, and no car park at the Clifton Street hall (12 December 2026)
+
+Ash, with a screenshot of a junction: "Neaten up things like this by inferring correctness. Moorooka. The road intersection is ugly".
+
+- **Andrew Avenue and Pope Street** (`tools/town/moorooka_junction_box.py`, town.json). OpenStreetMap draws it as a divided road: a
+  carriageway each way round painted islands, Pope Street joining each by its own short link. town.json had all ten pieces as 7.2 m
+  two-way streets, so the model drew a centre line down each, crossing at angles in the middle of the junction, and the links never
+  joined one side of Andrew Avenue to the other. It is now four arms meeting where the two streets' lines cross, each as wide as the
+  street it carries on from, with its footpaths. The six spare places in the street list are left empty (no points), so no other
+  street's place moves. The ground plan already drew a plain crossroads there.
+- **Andrew Avenue and Prior Street** is drawn the same way in OpenStreetMap, but its pieces are already one-way 4.6 m carriageways
+  with no centre lines and look right, so it is left as it is. The other small loops in the street list are real islands (Homestead
+  and Woodlea Streets, Currey Avenue and Fegen Drive) or main-road junctions, also left.
+- **Clifton Street at Franklin Street** (`tools/ground/lidar/phantom_asphalt.py`, the ground plan and pictures): a 1,754 m2 asphalt
+  wedge on the south side, as if the hall stood in a car park, is lawn; the photo has the hall on grass with a garden and a sandy
+  yard. It came from the first ground plan.
+- Still to look at: a sweep for plan asphalt off the streets where the photo is mostly green found 292 patches of 200 m2 or more.
+  Many are backyards and rings round houses painted as asphalt; some are car parks under trees, so each needs checking on the photo.

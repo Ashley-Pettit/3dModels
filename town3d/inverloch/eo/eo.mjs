@@ -94,7 +94,10 @@ export async function create(ctx, host) {
   panel.onchange = e => { const el = e.target; if (el.matches("[data-dock-date]") && on) { at[on] = +el.value; lay(); } };
 
   // ---- the list (the Satellite button's): it turns a layer on; what's on is changed and turned off on the screen ----
-  const menu = () => `<p class="bs-eo-hd">Over the ground</p>`
+  // (no satellite, heat or moisture in Inverloch's Layers: Ash, 12 December 2026, "Inverloch remove satitile". This module stays for the LiDAR
+  // button, whose colours are the latest satellite picture; the list part below is kept for if they come back, but not shown)
+  const SHOW_LAYERS = false;
+  const menu = () => !SHOW_LAYERS ? (lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() + `<p>${esc(lid.credit)}. A guide only.</p>` : "") : `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
     // (no LiDAR here where it has a button of its own, as in Logan's: Inverloch's has, since 12 December 2026)
     + (lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")

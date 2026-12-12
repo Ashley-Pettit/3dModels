@@ -20,3 +20,9 @@ when the layer goes, or while the LiDAR is on. Sentinel-2 is 10 m to the pixel, 
 **LiDAR here** (under In 3D, and the LiDAR button; Ash, 12 December 2026: "I want the lidar to work like it does in logan"): Geoscience
 Australia's 5 m LiDAR ground, a 600 m square where you are in place of the model, coloured by height or by the latest Satellite
 picture here. It's `town3d/lidar/lidar.mjs` (its README says where the ground comes from and why it isn't 1 m), made by `eo.mjs`.
+
+## Not in the Layers list (12 December 2026)
+
+Ash, 12 December 2026: "Inverloch remove satitile". Satellite, heat and moisture are no longer offered in Inverloch's Layers list
+(`SHOW_LAYERS = false` in `eo.mjs`). The module still loads for the LiDAR button, whose points are coloured from the latest
+satellite picture. The pictures and `eo.json` stay, so setting `SHOW_LAYERS` back to `true` brings the layers back.

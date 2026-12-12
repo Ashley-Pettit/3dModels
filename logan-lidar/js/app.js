@@ -15,6 +15,7 @@
     - fetching, caching and decoding happen in a worker; every touch and pointer listener is passive.
 */
 import { createView, camera as makeCamera, boxInView, project, rayThrough } from "./gl.js";
+import { createServices } from "./services.js";
 
 const $ = (id) => document.getElementById(id);
 const meta = (n) => (document.querySelector(`meta[name="${n}"]`) || {}).content || "";
@@ -46,7 +47,7 @@ const Z0 = 12, ZMAX = 18, N = 129;                             // squares from a
 const QUALITY =
 {
   low:      { k: 1.0,  far: 33,  near: 65,  pr: 1,   cap: 70,  par: 4, store: 400,  hiPhoto: false, uploads: 2 },
-  balanced: { k: 1.3,  far: 65,  near: 129, pr: 1.5, cap: 110, par: 5, store: 800,  hiPhoto: false, uploads: 2 },
+  balanced: { k: 1.3,  far: 65,  near: 129, pr: 1.5, cap: 130, par: 5, store: 900,  hiPhoto: false, uploads: 2 },
   high:     { k: 1.75, far: 129, near: 129, pr: 2,   cap: 220, par: 6, store: 4000, hiPhoto: true,  uploads: 4 },
   // the PC app: more squares held and kept, sharper further out, and the view reaching further before it fades
   pc:       { k: 2.0,  far: 129, near: 129, pr: 2,   cap: 340, par: 8, store: 9000, hiPhoto: true,  uploads: 6, reach: 1.3 }
@@ -58,14 +59,17 @@ const P = new URLSearchParams(location.search);
 const saved = (() => { try { return JSON.parse(localStorage.getItem("llv-settings") || "{}"); } catch (e) { return {}; } })();
 const settings =
 {
-  colour: +(P.get("colour") ?? saved.colour ?? 0) || 0,
+  colour: [0, 1, 2, 3].includes(+(P.get("colour") ?? saved.colour ?? 0)) ? +(P.get("colour") ?? saved.colour ?? 0) : 0,
+  since: (P.get("since") ?? saved.since ?? "").toString().replace(/\D/g, "").slice(0, 4),
   exag: [1, 2, 4].includes(+(P.get("exag") ?? saved.exag)) ? +(P.get("exag") ?? saved.exag) : 2,
   quality: ["auto", "low", "balanced", "high"].includes(saved.quality) ? saved.quality : "auto",
   names: saved.names !== false,
   over: ["sat", "heat", "wet", "change"].includes(saved.over) ? saved.over : "",   // (a flood isn't brought back: its notice comes first)
+  svc: new Set(Array.isArray(saved.svc) ? saved.svc : []),
+  here: saved.here === true,
   survey: (P.get("survey") ?? "").replace(/\D/g, "").slice(0, 4)
 };
-const keepSettings = () => { try { localStorage.setItem("llv-settings", JSON.stringify({ colour: settings.colour, exag: settings.exag, quality: settings.quality, names: settings.names, over: settings.over })); } catch (e) { /* private mode */ } };
+const keepSettings = () => { try { localStorage.setItem("llv-settings", JSON.stringify({ colour: settings.colour, exag: settings.exag, quality: settings.quality, names: settings.names, over: settings.over, since: settings.since, svc: [...(settings.svc || [])], here: !!settings.here })); } catch (e) { /* private mode */ } };
 const ex = () => settings.exag;
 
 // Auto picks Balanced on a phone and Sharp on a computer, then the resolution follows the frame rate; if even the lowest resolution
@@ -171,7 +175,7 @@ function load(t)
 {
   t.state = "loading"; t.id = ++seq; jobs.set(t.id, t); inflight++;
   const base = !settings.survey && baseSet.has(key(t.z, t.x, t.y)) ? "v=" + baseVer : "";
-  worker.postMessage({ type: "load", id: t.id, z: t.z, x: t.x, y: t.y, n: N, survey: settings.survey, hiPhoto: Q.hiPhoto && t.z >= ZMAX - 1, base, keepBase: !desk });
+  worker.postMessage({ type: "load", id: t.id, z: t.z, x: t.x, y: t.y, n: N, survey: settings.survey, since: settings.colour === 3 ? sinceYear() : "", hiPhoto: Q.hiPhoto && t.z >= ZMAX - 1, base, keepBase: !desk });
 }
 function drop(t)
 {
@@ -192,7 +196,7 @@ async function upload(t, m)
     if (t.state !== "arrived") { if (photo && photo.close) photo.close(); return; }
   }
   t.h = m.h; t.lo = m.lo; t.hi = m.hi; t.empty = !m.ok; t.n = N; t.mm = meshSize(t);
-  t.gpu = view.makeTile(m.h, N, photo);
+  t.gpu = view.makeTile(m.h, N, photo, m.h0 || null);
   if (photo && photo.close) photo.close();                     // the GPU has its own copy now
   t.state = "ready";
   needsPlan = true;
@@ -218,7 +222,9 @@ function plan(t, out, want, cx, cy, cz, e)
 {
   t.seen = frameNo;
   const size = Math.abs(t.box[2] - t.box[0]);
-  const split = t.z < ZMAX && distTo(t, cx, cy, cz, e) < Q.k * size;
+  const d = t.z < ZMAX ? distTo(t, cx, cy, cz, e) : Infinity;
+  // split close in, or a little further when the four sharper squares are already here (so a square once sharp stays sharp)
+  const split = d < kNow * size || (d < Q.k * size && kids(t));
   if (!split) { if (t.state === "ready") { out.push(t); return true; } want.push(t); return false; }
   const sub = [];
   let all = true;
@@ -232,6 +238,13 @@ function plan(t, out, want, cx, cy, cz, e)
   if (t.state === "ready") { out.push(t); return true; }
   want.push(t); out.push(...sub);
   return false;
+}
+let kNow = 1;
+const kStart = () => Q.k * (touch ? 0.5 : 0.75);
+function kids(t)
+{
+  for (let q = 0; q < 4; q++) { const c = tiles.get(key(t.z + 1, t.x * 2 + (q & 1), t.y * 2 + (q >> 1))); if (!c || c.state !== "ready") return false; }
+  return true;
 }
 function pump()
 {
@@ -305,13 +318,13 @@ const fromLink = P.has("lat") && P.has("lon");
 const startAt = fromLink || !lastView
   ? { lat: num("lat", -27.6395), lon: num("lon", 153.1090), alt: num("alt", 650), yaw: num("yaw", -0.5), pitch: num("pitch", -0.62) }
   : lastView;
-const cam = { x: 0, y: 0, z: 0, yaw: startAt.yaw, pitch: Math.max(-1.553, Math.min(-0.07, startAt.pitch)) };
+const cam = { x: 0, y: 0, z: 0, yaw: startAt.yaw, pitch: Math.max(-1.553, Math.min(0.4, startAt.pitch)) };
 [cam.x, cam.z] = toXZ(startAt.lat, startAt.lon);
 cam.y = groundGuess * ex() + Math.max(3, startAt.alt);
 let hold = { alt: Math.max(3, startAt.alt), until: performance.now() + 20000 };   // till the ground under you is in (or you move), keep this height above it
 const letGo = () => { hold.until = 0; };
 let fogFar = 20000;
-const PITCH = [-1.553, -0.07];
+const PITCH = [-1.553, 0.4];
 const clampPitch = (p) => Math.max(PITCH[0], Math.min(PITCH[1], p));
 const groundHere = () => groundAt(cam.x, cam.z) ?? groundGuess;
 const above = () => cam.y - groundHere() * ex();
@@ -404,18 +417,21 @@ function flyTo(to, ms = 1100)
   {
     Object.assign(cam, { x: tx, z: tz, yaw: cam.yaw + dyaw, pitch });
     cam.y = (groundAt(tx, tz) ?? groundGuess) * ex() + alt;
-    trip = null; needsDraw = true; needsPlan = true;
+    trip = null; needsDraw = true; needsPlan = true; kNow = kStart();
     return;
   }
   trip = { t0: performance.now(), ms, from: { ...cam, alt: above() }, to: { x: tx, z: tz, yaw: cam.yaw + dyaw, pitch, alt } };
+  kNow = kStart();
 }
 const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// Controls: drag the ground, pinch or scroll to zoom, two fingers twist to turn and slide up or down to tilt; on a computer right-drag
-// (or Ctrl-drag) turns and tilts, and W A S D, Q E, R F and + − move, turn, tilt and zoom. (There was a Fly mode with Explore's sticks
-// too: Ash, 12 December 2026, "Map and fly don't seem useful", so it's just this.) Every listener is passive (the rule Explore's
-// sticks keep: CLAUDE.md), and each finger is followed by its own id.
+// Controls: Explore Logan's Free view (Ash, 12 December 2026: "Use controls like from Logan 3d", then "controls like Logan 3d free
+// view plz. For mobile aswell"). Drag the view to move, pinch (or scroll) to zoom and two fingers to turn, both about the ground in
+// the middle of the view. A phone has Free view's Look stick (bottom left: turn and tilt where you are) and Up and Down (bottom
+// right); two fingers up or down no longer tilt, as in Explore, where that's off unless it's switched on. On a computer right-drag
+// (or Ctrl-drag) looks round from where you are, W A S D move, Space and C go up and down, Q E turn, R F tilt, Shift is faster.
+// Every listener is passive (the rule Explore's sticks keep: CLAUDE.md), and each finger is followed by its own id.
 const keys = new Set();
 addEventListener("keydown", (e) =>
 {
@@ -424,13 +440,66 @@ addEventListener("keydown", (e) =>
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   keys.add(e.code); letGo();
   if (e.code === "KeyN") faceNorth();
-  else if (e.code === "KeyT") lookDown();
   else if (e.code === "KeyJ" || e.code === "KeyG") openSheet("goto");
   else if (e.code === "KeyL") openSheet("layers");
   else if (e.code === "KeyI") setInspect(!inspecting);
 }, PASSIVE);
 addEventListener("keyup", (e) => keys.delete(e.code), PASSIVE);
 addEventListener("blur", () => keys.clear(), PASSIVE);
+
+// the Look stick and Up and Down, on a phone. An iPhone can cancel a thumb that's still down and hand it straight back as a new touch
+// (Explore's sticks, 7 December 2026: CLAUDE.md), so a cancelled stick waits 0.4 s where it was, and a new touch within 48 px of the
+// thumb (before or after the cancel) carries on holding it; the view ignores a touch the stick has taken back.
+const STICK_KEEP = 400, STICK_NEAR = 48;
+const look = { id: null, x: 0, y: 0, keep: 0, cx: 0, cy: 0 };
+const claimed = new Set();
+let updown = 0;
+if (touch)
+{
+  document.body.classList.add("sticks");
+  $("lookJoy").hidden = false; $("udPad").hidden = false;
+  const el = $("lookJoy"), knob = el.querySelector("b");
+  const at = (e) =>
+  {
+    const r = el.getBoundingClientRect(), rad = r.width / 2;
+    let x = (e.clientX - r.left - rad) / rad, y = (e.clientY - r.top - rad) / rad;
+    const l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; }
+    look.x = x; look.y = y; look.cx = e.clientX; look.cy = e.clientY; knob.style.transform = `translate(${(x * 33).toFixed(1)}px, ${(y * 33).toFixed(1)}px)`;
+  };
+  look.take = (id, e) => { look.id = id; look.keep = 0; claimed.add(id); try { el.setPointerCapture(id); } catch (err) { /* ok */ } if (e) at(e); fling = null; trip = null; letGo(); };
+  const reset = () => { look.id = null; look.keep = 0; look.x = look.y = 0; knob.style.transform = ""; };
+  el.addEventListener("pointerdown", (e) => { if (look.id !== null) return; look.take(e.pointerId, e); }, PASSIVE);
+  el.addEventListener("pointermove", (e) => { if (e.pointerId === look.id) at(e); }, PASSIVE);
+  el.addEventListener("pointerup", (e) => { if (e.pointerId === look.id) { claimed.delete(e.pointerId); reset(); } }, PASSIVE);
+  const cancel = (e) =>
+  {
+    if (e.pointerId !== look.id) return;
+    claimed.delete(e.pointerId);
+    // a new touch that came just before the cancel, near the thumb, on the view: it's the same thumb
+    for (const [id, q] of ptrs) if (performance.now() - q.t0 < STICK_KEEP && Math.hypot(q.sx - look.cx, q.sy - look.cy) < STICK_NEAR) { ptrs.delete(id); grab = null; gest = null; look.take(id); return; }
+    look.id = null; look.keep = performance.now() + STICK_KEEP;
+    setTimeout(() => { if (look.id === null && look.keep) reset(); }, STICK_KEEP + 20);
+  };
+  el.addEventListener("pointercancel", cancel, PASSIVE);
+  el.addEventListener("lostpointercapture", (e) => { if (e.pointerId === look.id && look.keep === 0) cancel(e); }, PASSIVE);
+  // ...and one that comes just after it
+  document.addEventListener("pointerdown", (e) =>
+  {
+    if (look.id === null && look.keep > performance.now() && Math.hypot(e.clientX - look.cx, e.clientY - look.cy) < STICK_NEAR) look.take(e.pointerId);
+  }, { capture: true, passive: true });
+  for (const b of document.querySelectorAll(".ud"))
+  {
+    const d = +b.dataset.ud;
+    let id = null;
+    b.addEventListener("pointerdown", (e) => { id = e.pointerId; updown = d; b.classList.add("on"); fling = null; trip = null; letGo(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } }, PASSIVE);
+    const up = (e) => { if (e.pointerId !== id) return; id = null; if (updown === d) updown = 0; b.classList.remove("on"); };
+    b.addEventListener("pointerup", up, PASSIVE);
+    b.addEventListener("pointercancel", up, PASSIVE);
+    b.addEventListener("lostpointercapture", up, PASSIVE);
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+}
 
 // the view itself
 const ptrs = new Map();
@@ -442,6 +511,7 @@ function twoFingers()
 }
 canvas.addEventListener("pointerdown", (e) =>
 {
+  if (claimed.has(e.pointerId)) return;                        // the Look stick's thumb, given back by the phone
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), button: e.button, turn: e.button === 2 || e.ctrlKey || (e.shiftKey && e.pointerType === "mouse") });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
   fling = null; trip = null; zoomAnim = null; turnAnim = null; track = []; letGo();
@@ -458,7 +528,7 @@ canvas.addEventListener("pointermove", (e) =>
   {
     if (ptrs.size === 1)
     {
-      if (p.turn) { const c = pivot(); turnAround(c, -dx * 0.006); tiltAround(c, -dy * 0.005); }
+      if (p.turn) { cam.yaw -= dx * 0.005; cam.pitch = clampPitch(cam.pitch - dy * 0.005); needsDraw = true; }  // look round, as Explore's right-drag
       else if (grab)
       {
         const q = onPlane(e.clientX, e.clientY, grab.y);
@@ -475,15 +545,11 @@ canvas.addEventListener("pointermove", (e) =>
     }
     else if (ptrs.size === 2 && gest)
     {
-      const g = twoFingers(), c = groundPoint(g.mx, g.my) || pivot();
+      const g = twoFingers(), c = pivot();   // about the ground in the middle of the view, as Explore Logan
       if (gest.d > 0 && g.d > 0) zoomAt(c, g.d / gest.d);
       let da = g.ang - gest.ang;
       if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
       if (Math.abs(da) < 0.5) turnAround(c, da);
-      // both fingers sliding up or down tilt (each finger's move comes as its own event, so a pinch or twist moves the midpoint
-      // up and back again and its tilt cancels out)
-      const dmy = g.my - gest.my;
-      if (dmy) tiltAround(pivot(), -dmy * 0.007);
       gest = g;
     }
   }
@@ -523,17 +589,14 @@ canvas.addEventListener("wheel", (e) =>
   if (!touch) e.preventDefault();
   fling = null; trip = null; zoomAnim = null; letGo();
   const dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
-  const p = groundPoint(e.clientX, e.clientY) || pivot();
-  zoomAt(p, Math.exp(-dy * 0.0015));
+  zoomAt(pivot(), Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0015));
 }, touch ? PASSIVE : { passive: false });
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 let zoomAnim = null, turnAnim = null;
 function zoomStep(p, f) { zoomAnim = { p, left: Math.log(f), t: performance.now() }; }
 
 function faceNorth() { const a = -((((cam.yaw + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); trip = null; turnAnim = { p: pivot(), left: a }; letGo(); }
-function lookDown() { const p = pivot(); const d = Math.hypot(cam.x - p.x, cam.y - p.y, cam.z - p.z); trip = null; flyTo({ lat: toLL(p.x, p.z)[0], lon: toLL(p.x, p.z)[1], alt: Math.max(120, d), pitch: -1.553 }, 700); }
 $("compass").addEventListener("click", faceNorth, PASSIVE);
-$("topDown").addEventListener("click", lookDown, PASSIVE);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Each frame: move, then choose squares a few times a second, then draw only if something changed.
@@ -551,9 +614,11 @@ function tick(now)
   const k = (a, b) => (keys.has(a) || keys.has(b) ? 1 : 0);
   {
     const mf = k("KeyW", "ArrowUp") - k("KeyS", "ArrowDown"), ms = k("KeyD", "ArrowRight") - k("KeyA", "ArrowLeft");
-    const turn = k("KeyE", "KeyE") - k("KeyQ", "KeyQ"), tilt = k("KeyR", "KeyR") - k("KeyF", "KeyF");
+    const turn = k("KeyE", "KeyE") - k("KeyQ", "KeyQ"), tilt = k("KeyR", "KeyR") - k("KeyF", "KeyF"), up = k("Space", "Space") - k("KeyC", "KeyC");
     const zoom = k("Equal", "NumpadAdd") - k("Minus", "NumpadSubtract") + k("PageUp", "PageUp") - k("PageDown", "PageDown");
-    if (mf || ms) { const v = Math.max(20, above()) * 0.9 * fast * dt, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.x += (-s * mf + c * ms) * v; cam.z += (-c * mf - s * ms) * v; }
+    if (mf || ms || up || updown) { const v = Math.max(20, above()) * 0.9 * fast * dt, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.x += (-s * mf + c * ms) * v; cam.z += (-c * mf - s * ms) * v; cam.y += (up + updown * 0.6) * v; }
+    // the Look stick turns and tilts where you are, faster the further it's pushed (Explore's Free view)
+    if (look.x || look.y) { cam.yaw -= look.x * Math.abs(look.x) * 2.4 * dt; cam.pitch = clampPitch(cam.pitch - look.y * Math.abs(look.y) * 1.6 * dt); needsDraw = true; }
     if (turn || tilt || zoom)
     {
       const p = pivot();
@@ -610,8 +675,12 @@ function tick(now)
     if (t.state === "arrived") { upload(t, m); n++; }
     else if (m.photo && m.photo.close) m.photo.close();
   }
+  {
+    const busyN = inflight + queue.length + arrived.length;
+    if (kNow < Q.k && busyN < (touch ? 3 : 6) && !trip) { kNow = Math.min(Q.k, kNow + Q.k * (touch ? 0.3 : 0.6) * dt); needsPlan = true; }
+  }
   if (needsPlan && baseReady && now - planT > (moved ? 120 : 60)) { planT = now; needsPlan = false; choose(); }
-  if (moved || needsDraw) overlay(now);
+  if (moved || needsDraw) { overlay(now); drawMini(); svcMove(); hereTick(); }
 
   if (needsDraw)
   {
@@ -644,6 +713,7 @@ function adapt()
 function applyQuality()
 {
   Q = QUALITY[level()];
+  kNow = Math.min(kNow, Q.k);
   prMax = Math.min(devicePixelRatio || 1, Q.pr);
   setPR(prMax);
   worker.postMessage({ type: "config", cap: Q.store });
@@ -697,31 +767,63 @@ function overlay(now)
   }
 }
 
-let readKey = "";
-function readout()
+// ---- bottom left: colour the ground by Photo, Height or Delta height (was Change: Ash, "Change should be delta height"), and the survey (Ash, 12 December 2026: "Add height and delta height.
+// Allow me to change the survey"), with a key for Height and Change
+let groundKey = "", surveyYears = [];
+const sinceYear = () => settings.since || String(surveyYears[surveyYears.length - 1] || 2009);
+function groundUi()
 {
-  const g = groundAt(cam.x, cam.z), alt = Math.round(above());
-  const k = settings.colour + "|" + Math.round(range[0]) + "|" + Math.round(range[1]) + "|" + (g === null ? "" : g.toFixed(1)) + "|" + alt + "|" + settings.survey;
-  if (k === readKey) return;
-  readKey = k;
-  $("legend").innerHTML = settings.colour === 1
-    ? `<span>Height above sea level</span><i class="ramp"></i><span class="ends"><span>${Math.round(range[0])} m</span><span>${Math.round(range[1])} m</span></span>`
-    : settings.colour === 2 ? "<span>Shaded relief, lit from the north-west</span>" : "<span>Bare ground, latest aerial photo</span>";
-  $("here").textContent = g === null ? "" : `Ground ${g.toFixed(1)} m above sea level${settings.survey ? ` (to ${settings.survey})` : ""} · you're ${alt.toLocaleString("en-AU")} m up`;
+  const k = settings.colour + "|" + Math.round(range[0]) + "|" + Math.round(range[1]) + "|" + settings.survey + "|" + sinceYear() + "|" + surveyYears.join(",");
+  if (k === groundKey) return;
+  groundKey = k;
+  document.querySelectorAll("#ground [data-colour]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.colour === settings.colour)));
+  document.querySelectorAll('input[name="colour"]').forEach((r) => { r.checked = +r.value === settings.colour; });
+  const change = settings.colour === 3;
+  $("sincePick").hidden = !change;
+  $("surveyWord").textContent = change ? "To" : "Survey";
+  const yrs = surveyYears.slice();
+  if (settings.survey && !yrs.includes(+settings.survey)) yrs.push(+settings.survey);
+  yrs.sort((a, b) => b - a);
+  $("survey").innerHTML = '<option value="">Latest</option>' + yrs.map((y) => `<option value="${y}">${y}</option>`).join("");
+  $("survey").value = settings.survey;
+  $("since").innerHTML = yrs.slice().reverse().map((y) => `<option value="${y}">${y}</option>`).join("") || `<option value="${sinceYear()}">${sinceYear()}</option>`;
+  $("since").value = sinceYear();
+  const key = $("gkey");
+  key.hidden = !(settings.colour === 1 || change);
+  key.innerHTML = settings.colour === 1
+    ? `<i class="ramp"></i><span class="ends"><span>${Math.round(range[0])} m</span><span>height above sea level</span><span>${Math.round(range[1])} m</span></span>`
+    : change ? `<i class="ramp change"></i><span class="ends"><span>−2.5 m</span><span>height change since ${sinceYear()} (±0.3 m pale)</span><span>+2.5 m</span></span>` : "";
 }
+function setColour(v)
+{
+  const was = settings.colour;
+  settings.colour = v; keepSettings(); needsPlan = true; needsDraw = true; groundKey = "";
+  // Delta height needs an earlier survey's heights for every square: start the squares again
+  if ((was === 3) !== (v === 3)) restart();
+  groundUi();
+}
+function restart()
+{
+  gen++;
+  for (const t of [...tiles.values()]) drop(t);
+  drawn = []; queue = []; arrived.length = 0; needsPlan = true; needsDraw = true; kNow = kStart();
+}
+document.querySelectorAll("#ground [data-colour]").forEach((b) => b.addEventListener("click", () => setColour(+b.dataset.colour), PASSIVE));
+$("since").addEventListener("change", (e) => { settings.since = e.target.value; keepSettings(); restart(); groundUi(); }, PASSIVE);
+
 function hintText()
 {
-  const help = touch ? ["Drag to move over the ground", "Pinch to zoom, double-tap to go closer", "Twist two fingers to turn, slide them up or down to tilt"]
-    : ["Drag to move over the ground", "Scroll to zoom, double-click to go closer", "Right-drag (or Ctrl-drag) to turn and tilt", "W A S D to move, Q E to turn, R F to tilt, + − to zoom"];
-  $("hint").textContent = touch ? "" : help.slice(0, 3).join(" · ");
-  $("help").innerHTML = help.concat(touch ? [] : ["J jumps to a place, L opens Layers, I inspects a spot, N faces north, T looks straight down"]).map((t) => `<li>${t}</li>`).join("");
+  const help = touch ? ["Drag the view to move", "Pinch to zoom, two fingers to turn", "The Look stick turns and tilts the view", "Hold Up or Down to rise or sink", "Double-tap to go closer"]
+    : ["Drag the view to move", "Scroll to zoom, double-click to go closer", "Right-drag (or Ctrl-drag) to look round", "W A S D to move, Space up, C down, Shift faster", "Q E turn, R F tilt, + − zoom"];
+  $("help").innerHTML = help.concat(touch ? [] : ["J jumps to a place, L opens Layers, I taps to view a spot, N faces north"]).map((t) => `<li>${t}</li>`).join("");
 }
 let lastStatus = "";
+let svc = null;
 function status()
 {
   const busy = inflight + queue.length + arrived.length, el = $("status");
   // while the squares sharpen, only a thin line under the top (Ash, 12 December 2026: "Make the sharpening thing less invasive")
-  const line = (busy && drawn.length) || ovBusy;
+  const line = (busy && drawn.length) || ovBusy || (svc && svc.busy);
   if ($("busy").hidden === !!line) $("busy").hidden = !line;
   let text = "", spin = true;
   if (!navigator.onLine && !drawn.length) { text = "You're offline. Squares you've seen before still show."; spin = false; }
@@ -736,7 +838,7 @@ function status()
   lastStatus = s;
   el.hidden = !text; $("statusText").textContent = text; el.querySelector(".spin").hidden = !spin;
 }
-setInterval(() => { if (!document.hidden) { readout(); status(); } }, 400);
+setInterval(() => { if (!document.hidden) { groundUi(); status(); } }, 400);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The sheets: Go to, Layers, About
@@ -774,7 +876,7 @@ function radios(name, value, on)
     r.addEventListener("change", () => { if (r.checked) on(r.value); }, PASSIVE);
   });
 }
-radios("colour", settings.colour, (v) => { settings.colour = +v; keepSettings(); needsPlan = true; readKey = ""; });
+radios("colour", settings.colour, (v) => setColour(+v));
 radios("exag", settings.exag, (v) =>
 {
   const a = above();
@@ -799,20 +901,11 @@ async function refreshSurveys(lat, lon)
     }).toString();
     const r = await (await fetch(q, { credentials: "omit" })).json();
     const years = [...new Set((r.features || []).map((f) => f.attributes).filter((a) => a.year > 2005 && a.res_value <= 2).map((a) => a.year))].sort((a, b) => b - a);
-    if (settings.survey && !years.includes(+settings.survey)) years.push(+settings.survey);
-    const sel = $("survey");
-    sel.innerHTML = '<option value="">Latest survey</option>' + years.map((y) => `<option value="${y}">${y} survey</option>`).join("");
-    sel.value = settings.survey;
+    if (years.length) { surveyYears = years; groundKey = ""; groundUi(); }
   }
   catch (err) { /* the list stays as it was */ }
 }
-$("survey").addEventListener("change", (e) =>
-{
-  settings.survey = e.target.value;
-  gen++;
-  for (const t of [...tiles.values()]) drop(t);
-  drawn = []; queue = []; arrived.length = 0; needsPlan = true; needsDraw = true; readKey = "";
-}, PASSIVE);
+$("survey").addEventListener("change", (e) => { settings.survey = e.target.value; restart(); groundUi(); }, PASSIVE);
 
 // About: the saved map
 function showUsage(m)
@@ -822,21 +915,6 @@ function showUsage(m)
 }
 $("clearCache").addEventListener("click", () => worker.postMessage({ type: "clear" }), PASSIVE);
 
-// ---------------------------------------------------------------------------------------------------------------------------------
-// Where I am
-$("locate").addEventListener("click", () =>
-{
-  if (!navigator.geolocation) { toast("This device can't say where it is."); return; }
-  toast("Finding where you are…");
-  navigator.geolocation.getCurrentPosition((pos) =>
-  {
-    const { latitude: lat, longitude: lon } = pos.coords;
-    if (lon < QLD_BOX[0] || lon > QLD_BOX[2] || lat < QLD_BOX[1] || lat > QLD_BOX[3]) { toast("You're outside Queensland, where the survey is."); return; }
-    flyTo({ lat, lon, alt: 260, pitch: -0.75 });
-    showMe(lat, lon);
-    refreshSurveys(lat, lon);
-  }, () => toast("Couldn't get your location. Check location is allowed for this app."), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
-}, PASSIVE);
 const pins = {};
 /** A pin on the ground: "me" (where you are), "addr" (an address you jumped to), "spot" (the spot you're inspecting). */
 function pin(kind, lat, lon, text)
@@ -853,7 +931,6 @@ function pin(kind, lat, lon, text)
   [p.x, p.z] = toXZ(lat, lon); p.n = text; p.el.textContent = text; p.pin = true;
   lastOverlay = 0; needsDraw = true;
 }
-function showMe(lat, lon) { pin("me", lat, lon, "You're here"); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Share, install, updates and the version
@@ -904,12 +981,13 @@ $("installHow").textContent = desk ? `You're using the PC app (version ${desk.ve
   : standalone ? "You're using the installed app. It updates itself: when a new version is out, a bar at the top offers it."
   : iOS ? "On an iPhone or iPad: tap Share in Safari, then Add to Home Screen. It opens full screen and updates itself."
   : "Use Install at the top (or your browser's menu, then Install app) to put it on your home screen or desktop. It updates itself.";
-if (desk) { $("pcApp").closest("p").hidden = true; $("pcApp").closest("p").nextElementSibling.hidden = true; $("locate").hidden = true; }
+if (desk) { $("pcApp").closest("p").hidden = true; $("pcApp").closest("p").nextElementSibling.hidden = true; }
 
 // updates: the website checks version.json; the PC app hears from its updater
-const verText = desk ? `PC app ${desk.version} · ${COMMIT}` : `Version ${COMMIT}`;
+// small and bottom right, without the word (Ash, 12 December 2026: "Make version number small and bottom right. Drop word version")
+const verText = desk ? `${desk.version} · ${COMMIT}` : COMMIT;
 $("ver").textContent = verText;
-$("aboutVer").textContent = `${verText} (build ${BUILD}).`;
+$("aboutVer").textContent = `${desk ? `PC app ${desk.version}, version ${COMMIT}` : `Version ${COMMIT}`} (build ${BUILD}).`;
 let updateGo = null;
 function offerUpdate(text, go)
 {
@@ -1118,7 +1196,7 @@ async function showOverlay(kind)
 {
   const my = ++ovGen;
   OV.kind = kind; settings.over = kind; keepSettings();
-  document.querySelectorAll('input[name="over"]').forEach((r) => { r.checked = r.value === kind; });
+  layerList();
   $("floodBanner").hidden = kind !== "flood";
   if (!kind) { view.setOverlay(null); $("ovCard").hidden = true; needsDraw = true; return; }
   ovBusy = true; status();
@@ -1157,7 +1235,7 @@ function ovCard(kind, info, list, d)
   else if (kind === "change") { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#C22026,#F6DEDE 45%,#fff 50%,#E1EDF6 55%,#003F75)"></i><span class="ends"><span>Lower</span><span>Higher</span></span>`; note = "How far the ground rose or fell between the two LiDAR surveys, 13 m averages. Under 0.4 m isn't shown."; }
   else if (kind === "sat") note = "True colour, 10 m (Copernicus Sentinel-2).";
   else { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#6FB7D7,#003F75)"></i><span class="ends"><span>Shallow</span><span>3 m and deeper</span></span>`; note = esc(d.note || ""); }
-  const credit = kind === "flood" ? "Explore Logan's flood layers: a guide only." : esc(info.layers[kind].credit);
+  const credit = kind === "flood" ? "Explore Logan's flood layers." : esc(info.layers[kind].credit);
   $("ovCard").innerHTML = `<div class="ov-head"><b>${names[kind]}</b><button type="button" class="x" id="ovOff" aria-label="Turn ${names[kind].toLowerCase()} off">×</button></div>
     <label class="ov-pick"><span class="vh">${kind === "flood" ? "Which flood" : "Which date"}</span><select id="ovWhen">${opts}</select></label>
     ${keyHtml ? `<div class="ov-key">${keyHtml}</div>` : ""}<p class="ov-note">${note}</p>
@@ -1180,14 +1258,13 @@ function askFlood()
     d.querySelector('[data-warn="no"]').onclick = () => done(false);
   });
 }
-document.querySelectorAll('input[name="over"]').forEach((r) => r.addEventListener("change", async () =>
+async function pickOver(k)
 {
-  if (!r.checked) return;
-  const k = r.value;
-  if (k === "flood" && !(await askFlood())) { document.querySelectorAll('input[name="over"]').forEach((q) => { q.checked = q.value === OV.kind; }); return; }
+  if (OV.kind === k) { showOverlay(""); return; }
+  if (k === "flood" && !(await askFlood())) { layerList(); return; }
   if (touch) closeSheet(false);
   showOverlay(k);
-}, PASSIVE));
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Inspect (Explore Logan's evidence for a spot): tap the ground for every LiDAR survey's height there and the change between them,
@@ -1199,8 +1276,9 @@ function setInspect(on)
 {
   inspecting = on;
   $("inspectBtn").setAttribute("aria-pressed", String(on));
+  layerList();
   document.body.classList.toggle("inspecting", on);
-  if (on) toast(touch ? "Tap a spot on the ground to inspect it." : "Click a spot on the ground to inspect it.", 3000);
+  if (on) toast(touch ? "Tap a spot on the ground to see it." : "Click a spot on the ground to see it.", 3000);
   else pin("spot", null);
 }
 $("inspectBtn").addEventListener("click", () => setInspect(!inspecting), PASSIVE);
@@ -1215,8 +1293,28 @@ async function inspectAt(sx, sy)
   const box = $("evBody");
   box.innerHTML = `<p class="ev-where"><span id="evAddr">Finding the address…</span><br><small>${lat.toFixed(5)}, ${lon.toFixed(5)}${g !== null ? ` · ground ${g.toFixed(2)} m` : ""}</small></p>
     <h3>Ground height from LiDAR</h3><div id="evLidar"><p class="note">Asking Queensland's elevation service…</p></div>
-    <h3>Aerial photos of this spot</h3><div id="evPhotos"><p class="note">Finding photos…</p></div>`;
+    <h3>Aerial photos of this spot</h3><div id="evPhotos"><p class="note">Finding photos…</p></div>
+    ${svc.on.has("l") ? `<h3>The lot</h3><div id="evLot"><p class="note">Finding the lot…</p></div>` : ""}
+    ${svc.on.size ? `<h3>Services here</h3><div id="evSvc"></div>` : ""}`;
   openSheet("evidence", true);
+  if (svc.on.has("l"))
+  {
+    svc.report(p.x, p.z).then((h) =>
+    {
+      const box2 = $("evLot");
+      if (!box2 || !h) return;
+      const head = h.report.find((r) => r[0] === "h");
+      box2.innerHTML = h.card.length ? `<ul class="ev-list">${h.card.map((r) => `<li>${esc(r.text)}${r.right ? ` <small>${esc(r.right)}</small>` : ""}</li>`).join("")}</ul><p class="note">${esc(svc.sources())}</p>`
+        : `<p>${esc(h.title || "No lot here")}</p>`;
+      if (head) evidence.push(["Lot", [h.title, ...h.card.map((r) => r.text + (r.right ? " (" + r.right + ")" : ""))].filter(Boolean).join("; ")]);
+    }).catch(() => { if ($("evLot")) $("evLot").innerHTML = "<p>The lots didn't load. Try again in a moment.</p>"; });
+  }
+  if (svc.on.size)
+  {
+    const near = svc.nearest(p.x, p.z).slice(0, 8);
+    $("evSvc").innerHTML = near.length ? `<ul class="ev-list">${near.map((n) => `<li>${esc(n.text)}${n.url ? ` <a href="${esc(n.url)}" target="_blank" rel="noopener">council's page</a>` : ""}</li>`).join("")}</ul><p class="note">From open data. Use Before You Dig Australia before any digging.</p>` : "<p>None of the services shown are within 40 m (fly closer for the fittings).</p>";
+    if (near.length) evidence.push(["Services here", near.map((n) => n.text).join("; ")]);
+  }
   const ll = JSON.stringify({ x: lon, y: lat, spatialReference: { wkid: 4326 } });
   // the address (or the lot and plan where there's no street address)
   fetch(`${LOCATOR}/reverseGeocode?f=json&outSR=4326&distance=60&location=${encodeURIComponent(ll)}`, { credentials: "omit" }).then((r) => r.json()).then((j) =>
@@ -1274,14 +1372,270 @@ async function inspectAt(sx, sy)
 $("evCopy").addEventListener("click", async () =>
 {
   const text = evidence.map(([h, t], i) => (i ? `- ${h}: ${t}` : `${h}: ${t}`)).join("\n")
-    + "\n\nSources: Queensland LiDAR ground models (DEM time series) and aerial photos, © State of Queensland, CC BY 4.0; Queensland's address finder (QldLocator). A guide only, not endorsed by Logan City Council.";
+    + "\n\nSources: Queensland LiDAR ground models (DEM time series) and aerial photos, © State of Queensland, CC BY 4.0; Queensland's address finder (QldLocator). Not endorsed by Logan City Council.";
   try { if (desk && desk.copy) await desk.copy(text); else await navigator.clipboard.writeText(text); toast("Evidence copied."); }
   catch (err) { toast("The evidence couldn't be copied."); }
 }, PASSIVE);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
+// Services: Explore Logan's pipes and the rest (js/services.js), for everyone (Ash, 12 December 2026: "Anyone to see services", as
+// in Explore Logan since 10 December)
+svc = createServices({ view, base: DATA + "services/", touch, changed: () => { needsDraw = true; status(); svcCard(); hereTick(true); } });
+function svcUi()
+{
+  for (const id of settings.svc) svc.set(id, true);
+  layerList(); svcCard(); hereTick(true);
+}
+// ---- Layers: a list as Explore Logan's Services and Satellite lists (Ash, 12 December 2026: "Make those btns more like Logan 3d"
+// and "I can't see temperature or some of the other things needed"): each a button with its colour, its name and what's in it
+const OVER_LIST =
+[
+  ["sat", "Satellite", "linear-gradient(135deg,#6FB7D7,#7FA43F 60%,#5A4A1C)", "Sentinel-2 satellite photo, 10 m. Pick the date on its card"],
+  ["heat", "Heat (temperature)", "linear-gradient(90deg,#3A8AC3,#FEE8A3 50%,#C22026)", "Landsat surface temperature on a clear day, about 30 m. Red is hotter than the rest of Logan that day"],
+  ["wet", "Moisture", "linear-gradient(90deg,#5A4A1C,#CCD877 50%,#3A8AC3)", "Moisture in plants and soil (NDMI) from Sentinel-2, 20 m. Brown dry, green healthy, blue wet"],
+  ["change", "Ground change", "linear-gradient(90deg,#C22026,#fff 50%,#003F75)", "How far the ground rose or fell between Queensland's LiDAR surveys: earthworks, cut and fill, erosion"],
+  ["flood", "Flood", "linear-gradient(90deg,#6FB7D7,#003F75)", "Explore Logan's floods: past floods and the 1 in 100 year and others. Not official"]
+];
+const SVC_WHAT =
+{
+  w: "Mains, hydrants and valves, reservoirs and pump stations", s: "Gravity sewers, rising mains (Mulberry) and maintenance holes",
+  d: "Pipes and culverts, open drains, pits, headwalls and treatment devices", e: "Transmission lines, substations, power stations and pipeline licences",
+  m: "Mobile phone towers, with their networks", k: "Footpaths, streetlights, bus stops and traffic signals", p: "Bike and walking trails, and public toilets",
+  l: "Lot boundaries, with easements dashed. What's here gives a lot's zone and planning overlays", a: "The applications council is assessing, without applicants' names"
+};
+const GROUPS = [["Pipes", ["w", "s", "d"]], ["Property", ["l", "a", "here"]], ["Around town", ["e", "m", "k", "p"]]];
+let listHtml = "";
+function layerList()
+{
+  if (!svc) return;
+  const item = (key, on, swatch, name, what) => `<button type="button" class="li" role="menuitemcheckbox" aria-checked="${on}" data-l="${key}"><i class="sw" style="background:${swatch}"></i><span><b>${esc(name)}</b><small>${esc(what)}</small></span></button>`;
+  let h = `<p class="lh">Inspect a spot</p>` + item("inspect", inspecting, "#fff", "Tap to view", "Tap any spot for its address, its height in every LiDAR survey, its aerial photos year by year and its lot");
+  h += `<p class="lh">Over the ground <small>(one at a time)</small></p>` + OVER_LIST.map(([k, n, sw, w]) => item("over:" + k, OV.kind === k, sw, n, w)).join("");
+  for (const [g, ids] of GROUPS)
+  {
+    h += `<p class="lh">${g}</p>`;
+    for (const id of ids)
+    {
+      if (id === "here") { h += item("here", !!settings.here, "#FEC95A", "What's here", "The lot under the + in the middle of the view: its zone, overlays and easements, and the applications and services near"); continue; }
+      const t = svc.THEMES.find((x) => x.id === id);
+      if (t) h += item("svc:" + id, svc.on.has(id), svc.KEY[id], t.name, SVC_WHAT[id] || "");
+    }
+  }
+  if (h !== listHtml) { listHtml = h; $("layerList").innerHTML = h; }
+}
+$("layerList").addEventListener("click", (e) =>
+{
+  const b = e.target.closest("[data-l]");
+  if (!b) return;
+  const k = b.dataset.l;
+  if (k === "inspect") { setInspect(!inspecting); if (inspecting) closeSheet(false); }
+  else if (k === "here") setHere(!settings.here);
+  else if (k.startsWith("over:")) pickOver(k.slice(5));
+  else if (k.startsWith("svc:"))
+  {
+    const id = k.slice(4), yes = !svc.on.has(id);
+    if (yes) settings.svc.add(id); else settings.svc.delete(id);
+    keepSettings(); svc.set(id, yes); svcMove(true); svcCard();
+    if (id === "l" && !yes && settings.here) setHere(false);   // What's here names the lots: it goes with them
+  }
+  layerList();
+}, PASSIVE);
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// What's here, as Explore Logan's (Ash, 12 December 2026, "Add those 2 things": the lots and What's here): the lot under the cross in
+// the middle of the view, its zone, overlays and easements, the applications on it or near and the services nearest, kept short on
+// the card; Full report has all of it, to copy. For everyone, with the rest of the services.
+let hereAt = 0, hereHtml = "", hereRep = [], hereName = "";
+function setHere(yes)
+{
+  settings.here = yes; keepSettings();
+  if (yes && !svc.on.has("l")) { settings.svc.add("l"); keepSettings(); svc.set("l", true); svcCard(); }
+  layerList();
+  if (!yes) { svc.clearPick(); if (openId === "siteReport") closeSheet(); }
+  svcMove(true); hereTick(true);
+}
+function hereTick(force)
+{
+  const on = !!(settings.here && svc);
+  $("hereCard").hidden = !on; $("cross").hidden = !on;
+  if (!on) { hereHtml = ""; return; }
+  const t = performance.now();
+  if (!force && t - hereAt < 450) return;
+  hereAt = t;
+  // the spot: the middle of the view, or on a phone (where the cards fill the bottom) the middle of the view that's left above them
+  let sx = innerWidth / 2, sy = innerHeight / 2;
+  if (touch)
+  {
+    const top = $("proto").getBoundingClientRect().bottom, bottom = Math.min(innerHeight, $("dock").getBoundingClientRect().top);
+    if (bottom - top > 80) sy = (top + bottom) / 2;
+  }
+  const cross = $("cross");
+  if (cross.style.top !== sy + "px") cross.style.top = sy + "px";
+  const p = groundPoint(sx, sy) || pivot(), h = svc.here(p.x, p.z);
+  if (h.state === "ok") { hereRep = h.report; hereName = h.title; }
+  const rows = h.state === "far" ? `<p class="here-msg">Fly lower to see the lots here.</p>`
+    : h.state === "wait" ? `<p class="here-msg">Loading the lots…</p>`
+    : h.card.length ? `<ul class="here-list">${h.card.slice(0, touch ? 3 : 5).map((r) => `<li><i class="dot"${r.dot ? ` style="background:${r.dot}"` : ' style="visibility:hidden"'}></i><span>${esc(r.text)}</span>${r.right ? `<b>${esc(r.right)}</b>` : ""}</li>`).join("")}</ul>`
+    : `<p class="here-msg">${esc(h.title)}</p>`;
+  const dig = `<p class="here-dig">Never dig or design from this: use Before You Dig Australia.</p>`;
+  const html = `<div class="here-head"><b>What's here</b><span class="sub">under the +</span><button type="button" class="here-rep" data-here="report"${h.state === "ok" ? "" : " disabled"}>Full report</button><button type="button" class="x" data-here="off" aria-label="Stop What's here">×</button></div>${rows}${dig}`;
+  if (html !== hereHtml) { hereHtml = html; $("hereCard").innerHTML = html; }
+  if (openId === "siteReport") fillReport();
+}
+$("hereCard").addEventListener("click", (e) =>
+{
+  const b = e.target.closest("[data-here]");
+  if (!b) return;
+  if (b.dataset.here === "off") setHere(false);
+  else { fillReport(); openSheet("siteReport", true); }
+}, PASSIVE);
+let reportHtml = "";
+function fillReport()
+{
+  const html = hereRep.map((r) => r[0] === "h" ? `<p class="sr-h">${esc(r[1])}</p>` : `<p>${esc(r[1])}${r[0] === "a" && r[2] ? ` <a href="${esc(r[2])}" target="_blank" rel="noopener">Open on council's site</a>` : ""}</p>`).join("");
+  if (html !== reportHtml) { reportHtml = html; $("srBody").innerHTML = html || "<p>Fly lower, over a lot.</p>"; }
+  $("srNote").textContent = svc.sources();
+}
+const reportText = (rep) => rep.map((r) => r[0] === "h" ? "\n" + r[1] : "- " + r[1] + (r[0] === "a" && r[2] ? " " + r[2] : "")).join("\n").trim() + "\n\n" + svc.sources();
+$("srCopy").addEventListener("click", async () =>
+{
+  const text = reportText(hereRep);
+  try { if (desk && desk.copy) await desk.copy(text); else await navigator.clipboard.writeText(text); toast("Site report copied."); }
+  catch (err) { toast("The report couldn't be copied."); }
+}, PASSIVE);
+function svcCard()
+{
+  const card = $("svcCard"), on = [...svc.on];
+  card.hidden = !on.length;
+  if (!on.length) return;
+  card.innerHTML = `<div class="svc-keys">${on.map((id) => `<span><i class="dot" style="background:${svc.KEY[id]}"></i>${esc(svc.THEMES.find((t) => t.id === id).name)}</span>`).join("")}</div>`
+    + `<p>From open data. Never dig or design from this: use Before You Dig Australia.</p>`;
+}
+let svcAt = 0;
+function svcMove(now)
+{
+  if (!svc || !svc.on.size) return;
+  const t = performance.now();
+  if (!now && t - svcAt < 250) return;
+  svcAt = t;
+  const p = pivot(), d = Math.hypot(cam.x - p.x, cam.y - p.y, cam.z - p.z);
+  svc.update(p.x, p.z, Math.max(above() * 7, d * 2.4));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Where you are (Ash, 12 December 2026: "Sometimes it's hard to find where I am"): a small map of Logan, top left, with the patch of
+// ground you're looking at and the suburb in the middle of the view. Tap it for a bigger one, and tap the bigger one to go there.
+let outline = null, miniAt = 0;
+fetch("outline.json").then((r) => r.json()).then((d) => { outline = d; miniAt = 0; drawMini(true); }).catch(() => { /* no map */ });
+const inRings = (x, z, rings) =>
+{
+  let hit = false;
+  for (const r of rings) for (let i = 0, n = r.length >> 1, j = n - 1; i < n; j = i++)
+  {
+    const xi = r[i * 2], zi = r[i * 2 + 1], xj = r[j * 2], zj = r[j * 2 + 1];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) hit = !hit;
+  }
+  return hit;
+};
+function suburbAt(x, z)
+{
+  if (!outline) return "";
+  for (const sb of outline.suburbs) if (inRings(x, z, sb.r)) return sb.n;
+  return inRings(x, z, outline.boundary) ? "Logan" : "";
+}
+// the ground the screen shows: where its corners' rays meet the ground (or, above the horizon, as far as the view reaches)
+function footprint()
+{
+  const out = [], gy = groundGuess * ex();
+  for (const [nx, ny] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+  {
+    const { o, d } = rayThrough(cam3, nx, ny);
+    let t = d[1] < -0.01 ? (gy - o[1]) / d[1] : Infinity;
+    const hd = Math.hypot(d[0], d[2]) || 1;
+    t = Math.min(t, fogFar / hd);
+    out.push([o[0] + d[0] * t, o[2] + d[2] * t]);
+  }
+  return out;
+}
+function drawMap(cv, w, h, big)
+{
+  if (!outline || !cam3) return;
+  const pr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(h * pr); }
+  const g = cv.getContext("2d"), [bx0, bz0, bx1, bz1] = loganBoxXZ(), pad = big ? 14 : 6;
+  const k = Math.min((w - 2 * pad) / (bx1 - bx0), (h - 2 * pad) / (bz1 - bz0)), ox = (w - (bx1 - bx0) * k) / 2, oz = (h - (bz1 - bz0) * k) / 2;
+  const X = (x) => (ox + (x - bx0) * k) * pr, Z = (z) => (oz + (z - bz0) * k) * pr;
+  cv._map = { k, ox, oz, bx0, bz0 };
+  g.clearRect(0, 0, cv.width, cv.height);
+  const ring = (r) => { g.moveTo(X(r[0]), Z(r[1])); for (let i = 2; i < r.length; i += 2) g.lineTo(X(r[i]), Z(r[i + 1])); g.closePath(); };
+  g.beginPath(); outline.boundary.forEach(ring); g.fillStyle = "#EBF0F4"; g.fill();
+  g.beginPath(); outline.suburbs.forEach((sb) => sb.r.forEach(ring)); g.strokeStyle = "#B2C5D6"; g.lineWidth = 0.8 * pr; g.stroke();
+  g.beginPath(); outline.boundary.forEach(ring); g.strokeStyle = "#003F75"; g.lineWidth = 1.5 * pr; g.stroke();
+  if (big)
+  {
+    // the suburb names that fit without touching another, the one you're over first and in bold
+    const fam = getComputedStyle(document.body).fontFamily, here = suburbAt(pivot().x, pivot().z), taken = [];
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const order = suburbs.slice().sort((a, b) => (b.n === here) - (a.n === here));
+    for (const p of order)
+    {
+      const [x, z] = toXZ(p.lat, p.lon), mine = p.n === here;
+      g.font = `${mine ? 800 : 400} ${12 * pr}px ${fam}`;
+      const tw = g.measureText(p.n).width, th = 13 * pr, bx = X(x) - tw / 2 - 2 * pr, by = Z(z) - th / 2;
+      if (taken.some((t) => bx < t[2] && bx + tw + 4 * pr > t[0] && by < t[3] && by + th > t[1])) continue;
+      taken.push([bx, by, bx + tw + 4 * pr, by + th]);
+      g.fillStyle = mine ? "#003F75" : "#4F4C4D";
+      g.fillText(p.n, X(x), Z(z));
+    }
+  }
+  // what you're looking at, and where you are
+  const fp = footprint();
+  g.beginPath(); fp.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.closePath();
+  g.fillStyle = "rgba(111, 183, 215, 0.45)"; g.fill(); g.strokeStyle = "#3A8AC3"; g.lineWidth = 1.2 * pr; g.stroke();
+  const cx = X(cam.x), cz = Z(cam.z), r = (big ? 6 : 4) * pr;
+  g.beginPath(); g.moveTo(cx - Math.sin(cam.yaw) * r * 2.4, cz - Math.cos(cam.yaw) * r * 2.4); g.lineTo(cx, cz); g.strokeStyle = "#003F75"; g.lineWidth = 2 * pr; g.stroke();
+  g.beginPath(); g.arc(cx, cz, r, 0, 6.2832); g.fillStyle = "#003F75"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1.5 * pr; g.stroke();
+}
+let miniName = "";
+function drawMini(force)
+{
+  if (touch) return;   // (not on a phone: Ash, "Remove the suburb top left on phones")
+  const t = performance.now();
+  if (!force && t - miniAt < (touch ? 150 : 90)) return;
+  miniAt = t;
+  const mc = $("miniCanvas");
+  drawMap(mc, mc.clientWidth || 132, mc.clientHeight || 112, false);
+  const p = pivot(), name = suburbAt(p.x, p.z) || "Outside Logan";
+  if (name !== miniName) { miniName = name; $("miniWhere").textContent = name; $("mini").setAttribute("aria-label", `Map of Logan: you're looking at ${name}. Open the bigger map`); }
+  if (!$("bigMap").hidden) drawBig();
+}
+function drawBig()
+{
+  const cv = $("bigCanvas"), w = Math.min(innerWidth - 48, 720, Math.round((innerHeight - 200) / 0.84)), h = Math.round(w * 0.84);
+  cv.style.width = w + "px"; cv.style.height = h + "px";
+  drawMap(cv, w, h, true);
+}
+$("mini").addEventListener("click", () => { $("bigMap").hidden = false; drawBig(); $("bigMapX").focus(); }, PASSIVE);
+$("bigMapX").addEventListener("click", () => { $("bigMap").hidden = true; $("mini").focus(); }, PASSIVE);
+$("bigMap").addEventListener("click", (e) => { if (e.target === $("bigMap")) $("bigMap").hidden = true; }, PASSIVE);
+$("bigCanvas").addEventListener("click", (e) =>
+{
+  const cv = $("bigCanvas"), m = cv._map, r = cv.getBoundingClientRect();
+  if (!m) return;
+  const x = m.bx0 + (e.clientX - r.left - m.ox) / m.k, z = m.bz0 + (e.clientY - r.top - m.oz) / m.k;
+  if (!outline || !inRings(x, z, outline.boundary)) { toast("Tap somewhere inside Logan."); return; }
+  $("bigMap").hidden = true;
+  const [lat, lon] = toLL(x, z), p = pivot(), d = Math.hypot(cam.x - p.x, cam.y - p.y, cam.z - p.z);
+  lookAt(lat, lon, Math.max(400, Math.min(6000, d)), Math.max(35, Math.min(70, -cam.pitch * 180 / Math.PI)));
+  toast(suburbAt(x, z) || "Logan");
+}, PASSIVE);
+
+// ---------------------------------------------------------------------------------------------------------------------------------
 // Start
 applyQuality();
+kNow = kStart();
+svcUi();
+groundUi();
 if (settings.over) showOverlay(settings.over);
 hintText();
 refreshSurveys(startAt.lat, startAt.lon);
@@ -1290,5 +1644,6 @@ requestAnimationFrame(tick);
 window.LLV =
 {
   tiles, cam, here, groundAt, flyTo, view, showOverlay, inspectAt, setInspect, lookAt, draw: () => { needsDraw = true; },
+  split: () => [kNow, Q.k], services: () => svc, suburbAt, setColour, withChange: () => drawn.filter((t) => t.gpu && t.gpu.h0Tex).length,
   stats: () => ({ firstGroundMs: firstGround, drawn: drawn.length, held: tiles.size, busy: inflight + queue.length + arrived.length, pixelRatio: prNow, level: level(), frameMs: +frameMs.toFixed(1), triangles: view.info.triangles, calls: view.info.calls, textures: view.textures, base: baseSet.size })
 };

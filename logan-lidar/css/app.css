@@ -63,21 +63,50 @@ button { cursor: pointer; }
 .update button:focus-visible { outline: 3px solid var(--logan-focus-on-dark); outline-offset: 2px; }
 .toast { bottom: calc(86px + env(safe-area-inset-bottom)); padding: 8px 14px; background: var(--logan-city-blue); color: #fff; pointer-events: none; }
 
-/* the readout, bottom left */
-.readout {
+/* bottom left: the ground's card (Photo, Height or Change, and the survey), with the over-the-ground card above it */
+.dock {
   position: fixed; z-index: 14; left: max(10px, env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom));
-  max-width: min(400px, calc(100% - 150px)); padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--line); font-size: 0.78rem; color: var(--logan-text); pointer-events: none;
+  width: min(330px, calc(100% - 110px)); display: flex; flex-direction: column; gap: 6px;
 }
-.readout #legend { display: flex; flex-direction: column; gap: 2px; font-weight: 700; color: var(--logan-city-blue); }
-.readout .ramp { display: block; height: 8px; border-radius: 4px; margin: 2px 0; background: linear-gradient(90deg, #73C9BD, #7FA43F 20%, #CCD877 40%, #FEC95A 60%, #F7A042 80%, #837755); }
-.readout .ends { display: flex; justify-content: space-between; font-weight: 400; color: var(--logan-text-muted); }
-.readout #here { margin-top: 2px; }
-.readout .hint { margin-top: 3px; color: var(--logan-text-muted); }
-.readout .hint:empty { display: none; }
+.dock > div { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 0.78rem; color: var(--logan-text); }
+.dock .ov-card { margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.chips { display: flex; border: 1px solid var(--logan-border-strong); border-radius: 8px; overflow: hidden; }
+.chips button { flex: 1; min-height: 38px; border: 0; border-left: 1px solid var(--logan-border-strong); background: #fff; color: var(--logan-city-blue); font-weight: 700; font-size: 0.82rem; padding: 0 6px; }
+.chips button:first-child { border-left: 0; }
+.chips button[aria-pressed="true"] { background: var(--logan-city-blue); color: #fff; }
+.chips button:focus-visible, .surveys select:focus-visible, .mini:focus-visible { outline: 3px solid var(--logan-focus); outline-offset: 2px; }
+.surveys { display: flex; gap: 6px; margin-top: 6px; }
+.surveys label { flex: 1; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--logan-city-blue); min-width: 0; }
+.surveys label[hidden] { display: none; }
+.surveys select { flex: 1; min-width: 0; height: 36px; border-radius: 8px; border: 1px solid var(--logan-border-strong); background: #fff; color: var(--logan-text); font-size: 0.85rem; padding: 0 6px; }
+.gkey { margin-top: 6px; }
+.gkey[hidden] { display: none; }
+.gkey .ramp, .svc-keys .ramp { display: block; height: 8px; border-radius: 4px; margin: 2px 0; background: linear-gradient(90deg, #73C9BD, #7FA43F 20%, #CCD877 40%, #FEC95A 60%, #F7A042 80%, #837755); }
+.gkey .ramp.change { background: linear-gradient(90deg, #C22026, #D9E2EA 42%, #D9E2EA 58%, #3A8AC3); }
+.gkey .ends { display: flex; justify-content: space-between; gap: 6px; color: var(--logan-text-muted); font-size: 0.75rem; }
+.svc-card[hidden] { display: none; }
+.svc-keys { display: flex; flex-wrap: wrap; gap: 2px 10px; font-weight: 700; color: var(--logan-city-blue); }
+.svc-card p { margin: 4px 0 0; color: var(--logan-text-muted); font-size: 0.75rem; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 63, 117, 0.25); }
+.seg.svc[hidden], .note[hidden] { display: none; }
+
+/* top left: where you are in Logan */
+.mini {
+  position: fixed; z-index: 15; left: max(10px, env(safe-area-inset-left)); top: calc(var(--under) + 10px); padding: 4px 4px 3px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: stretch; cursor: pointer;
+}
+.mini canvas { display: block; width: 132px; height: 112px; }
+.mini span { display: block; max-width: 132px; padding: 2px 2px 0; text-align: center; font-size: 0.75rem; font-weight: 800; color: var(--logan-city-blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bigmap { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 12px; background: rgba(0, 63, 117, 0.45); }
+.bigmap[hidden] { display: none; }
+.bigmap > div { max-width: calc(100% - 8px); max-height: calc(100% - 8px); overflow: auto; padding: 0 16px 12px; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(0, 63, 117, 0.3); }
+.bigmap .x { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--logan-city-blue); font-size: 1.3rem; line-height: 1; }
+.bigmap h2 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--logan-city-blue); }
+.bigmap canvas { display: block; cursor: crosshair; }
+/* the version: small, in the bottom right corner (Ash: "Make version number small and bottom right. Drop word version") */
 .ver {
-  position: fixed; z-index: 14; right: max(10px, env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
-  padding: 2px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.85); color: var(--logan-text-muted); font-size: 0.75rem; pointer-events: none;
+  position: fixed; z-index: 14; right: max(4px, env(safe-area-inset-right)); bottom: calc(3px + env(safe-area-inset-bottom));
+  padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.8); color: var(--logan-text-muted); font-size: 0.75rem; line-height: 1.35; pointer-events: none;
 }
 
 /* suburb names on the ground */
@@ -152,7 +181,13 @@ button { cursor: pointer; }
     top: auto; right: 0; left: 0; bottom: 0; width: auto; max-height: 72%; border-radius: 16px 16px 0 0;
     padding: 4px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  .readout { max-width: calc(100% - 140px); font-size: 0.75rem; padding: 6px 8px; }
+  .dock { width: calc(100% - 96px); gap: 4px; }
+  .dock > div { padding: 6px 8px; font-size: 0.75rem; }
+  .chips button { min-height: 40px; }
+  .mini canvas { width: 96px; height: 82px; }
+  .mini span { max-width: 96px; }
+  .status { left: 122px; right: 64px; transform: none; max-width: none; justify-content: center; }
+  /* the version under the round buttons, clear of the ground's card */
 }
 @media (prefers-reduced-motion: reduce) { .status .spin { animation: none; border-right-color: currentColor; opacity: 0.6; } }
 
@@ -167,9 +202,9 @@ button { cursor: pointer; }
   position: fixed; z-index: 17; top: calc(var(--under) + 3px); left: 0; right: 0; margin: 0; padding: 4px 10px; text-align: center;
   background: var(--logan-waratah-pink-8); color: var(--logan-waratah-pink); border-bottom: 1px solid var(--logan-waratah-pink-50); font-size: 0.75rem; font-weight: 700;
 }
-body:has(.flood-banner:not([hidden])) .side, body:has(.flood-banner:not([hidden])) .status { top: calc(var(--under) + 46px); }
+body:has(.flood-banner:not([hidden])) .side, body:has(.flood-banner:not([hidden])) .status, body:has(.flood-banner:not([hidden])) .mini { top: calc(var(--under) + 46px); }
 
-/* what's over the ground: its card above the readout */
+/* what's over the ground: its card above the ground card */
 .ov-card { margin: -2px 0 6px; padding: 0 0 6px; border-bottom: 1px solid var(--line); pointer-events: auto; }
 .ov-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--logan-city-blue); font-size: 0.85rem; }
 .ov-head .x, .update .x { flex: none; }
@@ -180,8 +215,6 @@ body:has(.flood-banner:not([hidden])) .side, body:has(.flood-banner:not([hidden]
 .ov-card .ramp { display: block; height: 8px; border-radius: 4px; margin: 2px 0; }
 .ov-card .ends { display: flex; justify-content: space-between; color: var(--logan-text-muted); font-size: 0.75rem; }
 .check.small { margin: 4px 0 0; font-size: 0.8rem; }
-.readout { pointer-events: none; }
-.readout:has(.ov-card:not([hidden])) { pointer-events: auto; max-width: min(340px, calc(100% - 150px)); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Inspect */
@@ -211,9 +244,78 @@ body.inspecting #view { cursor: crosshair; }
 .warn ul { padding-left: 18px; }
 .warn-go { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .warn :focus-visible { outline: 3px solid var(--logan-focus); outline-offset: 2px; }
-.readout:has(.ov-card:not([hidden])) #legend { display: none; }
 @media (max-width: 720px) {
   .ov-note { display: none; }
   .ov-credit { font-size: 0.75rem; line-height: 1.25; }
   .ov-pick select { height: 34px; }
 }
+
+/* What's here: a cross in the middle of the view, and its card at the top of the bottom-left stack */
+.cross { position: fixed; z-index: 13; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; }
+.cross[hidden] { display: none; }
+.cross::before, .cross::after { content: ""; position: absolute; left: 50%; top: 50%; background: var(--logan-city-blue); box-shadow: 0 0 0 2px #fff; border-radius: 2px; }
+.cross::before { width: 30px; height: 3px; margin: -1.5px 0 0 -15px; }
+.cross::after { width: 3px; height: 30px; margin: -15px 0 0 -1.5px; }
+.here-card[hidden] { display: none; }
+.here-head { display: flex; align-items: center; gap: 6px; }
+.here-head b { color: var(--logan-city-blue); font-size: 0.85rem; }
+.here-head .sub { flex: 1; color: var(--logan-text-muted); font-size: 0.75rem; }
+.here-head .here-rep { height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--logan-city-blue); background: #fff; color: var(--logan-city-blue); font-weight: 700; font-size: 0.78rem; }
+.here-head .here-rep:disabled { opacity: 0.5; }
+.here-head .x { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--logan-city-blue); font-size: 1.1rem; line-height: 1; padding: 0; }
+.here-head button:focus-visible { outline: 3px solid var(--logan-focus); outline-offset: 2px; }
+.here-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.here-list li { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; }
+.here-list li span { flex: 1; min-width: 0; }
+.here-list li b { flex: none; color: var(--logan-text-muted); font-weight: 700; font-size: 0.75rem; }
+.here-list .dot { flex: none; }
+.here-msg { margin: 4px 0 0; color: var(--logan-text-muted); }
+.sr-h { margin: 12px 0 4px; font-weight: 800; color: var(--logan-city-blue); }
+#srBody p { margin: 2px 0; font-size: 0.85rem; }
+
+/* a phone: Explore Logan's Free view Look stick (bottom left) and Up and Down (bottom right), with the ground's card above them */
+.joy {
+  position: fixed; z-index: 15; left: max(16px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 116px; height: 116px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.55); border: 2px solid rgba(0, 63, 117, 0.45); box-shadow: var(--shadow); touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.joy[hidden], .ud-pad[hidden] { display: none; }
+.joy b { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: var(--logan-city-blue); box-shadow: 0 0 0 3px #fff; pointer-events: none; }
+.joy span { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 0.75rem; font-weight: 800; color: var(--logan-city-blue); pointer-events: none; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.ud-pad { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.ud {
+  width: 56px; height: 54px; border-radius: 14px; display: grid; place-items: center; align-content: center; gap: 0; padding: 0; touch-action: none;
+  background: #fff; color: var(--logan-city-blue); border: 1px solid var(--line); box-shadow: var(--shadow); font-weight: 800; font-size: 0.75rem;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.ud svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ud.on { background: var(--logan-city-blue); color: #fff; }
+body.sticks .dock { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); width: auto; bottom: calc(150px + env(safe-area-inset-bottom)); }
+body.sticks .toast { bottom: auto; top: calc(var(--under) + 130px); }
+/* no Where you are map on a phone (Ash, 12 December 2026: "Remove the suburb top left on phones"); the pill goes back to the middle */
+body.sticks .mini { display: none; }
+body.sticks .status { left: 64px; right: 64px; }
+
+/* Layers: a list as Explore Logan's Services and Satellite lists, in brand colours: each a button with its colour, name and what's in it */
+.lst { display: flex; flex-direction: column; gap: 4px; }
+.lh { margin: 12px 0 2px; font-weight: 800; font-size: 0.85rem; color: var(--logan-city-blue); }
+.lh small { font-weight: 400; color: var(--logan-text-muted); }
+.li {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 48px; padding: 8px 10px; text-align: left; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--logan-text); cursor: pointer;
+}
+.li:hover { background: var(--logan-city-blue-8); }
+.li:focus-visible { outline: 3px solid var(--logan-focus); outline-offset: 2px; }
+.li .sw { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 63, 117, 0.3); }
+.li span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.li b { color: var(--logan-city-blue); font-size: 0.9rem; }
+.li small { color: var(--logan-text-muted); font-size: 0.75rem; line-height: 1.3; }
+.li[aria-checked="true"] { background: var(--logan-city-blue); border-color: var(--logan-city-blue); }
+.li[aria-checked="true"] b, .li[aria-checked="true"] small { color: #fff; }
+.li[aria-checked="true"] .sw { box-shadow: 0 0 0 2px #fff; }
+.here-dig { margin: 4px 0 0; color: var(--logan-text-muted); font-size: 0.75rem; }
+/* a phone: the cards over the bottom kept short, so more of the view shows. The services' key is the Layers list there while What's
+   here (which has the Before You Dig line) is showing; the over-the-ground card loses its long note */
+body.sticks .dock:has(.here-card:not([hidden])) .svc-card { display: none; }
+body.sticks .ov-credit { display: none; }
+body.sticks .svc-card p { margin-top: 2px; }

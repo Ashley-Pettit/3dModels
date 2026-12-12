@@ -11,9 +11,10 @@
   Both are kept in the browser's Cache Storage (llv-tiles-v1), so a square seen before opens instantly and works offline.
   The cache is first in, first out, capped by count (the page sets the cap), and an entry older than 30 days is fetched again.
 
-  Messages in:  { type: "config", cap }  { type: "load", id, z, x, y, n, survey, hiPhoto, base, keepBase }  { type: "cancel", id }
+  Messages in:  { type: "config", cap }  { type: "load", id, z, x, y, n, survey, since, hiPhoto, base, keepBase }  { type: "cancel", id }
+                (since: for Change, an earlier survey's year, whose heights come back as h0)
                 { type: "clear" }  { type: "usage" }
-  Messages out: { type: "tile", id, h, lo, hi, ok, photo }  (h: Float32Array, photo: ImageBitmap, Blob or null)
+  Messages out: { type: "tile", id, h, lo, hi, ok, photo, h0 }  (h, h0: Float32Array, photo: ImageBitmap, Blob or null)
                 { type: "fail", id, why }  { type: "usage", count, bytes }  { type: "cleared" }
 */
 "use strict";
@@ -204,6 +205,14 @@ async function fromBase(m, signal)
   return [hs, ph];
 }
 
+/** For Change: the earlier survey's heights here (not at level 12, where the coarse ground models stand in and have no years). */
+async function earlier(m, signal)
+{
+  if (!m.since || m.z <= 12) return null;
+  try { return (await heights({ ...m, survey: m.since }, signal)).h; }
+  catch (err) { if (signal.aborted) throw err; return null; }
+}
+
 async function load(m)
 {
   const ac = new AbortController();
@@ -218,18 +227,21 @@ async function load(m)
       if (got)
       {
         const [hs, ph] = got;
+        const h0 = await earlier(m, ac.signal);
         if (ac.signal.aborted) { if (ph && ph.close) ph.close(); return; }
         const transfer = [hs.h.buffer];
+        if (h0) transfer.push(h0.buffer);
         if (ph && typeof ImageBitmap !== "undefined" && ph instanceof ImageBitmap) transfer.push(ph);
-        postMessage({ type: "tile", id: m.id, h: hs.h, lo: hs.lo, hi: hs.hi, ok: hs.ok, photo: ph, base: true }, transfer);
+        postMessage({ type: "tile", id: m.id, h: hs.h, lo: hs.lo, hi: hs.hi, ok: hs.ok, photo: ph, h0, base: true }, transfer);
         return;
       }
     }
-    const [hs, ph] = await Promise.all([heights(m, ac.signal), photo(m, ac.signal).catch((err) => { if (ac.signal.aborted) throw err; return null; })]);
+    const [hs, ph, h0] = await Promise.all([heights(m, ac.signal), photo(m, ac.signal).catch((err) => { if (ac.signal.aborted) throw err; return null; }), earlier(m, ac.signal)]);
     if (ac.signal.aborted) { if (ph && ph.close) ph.close(); return; }
     const transfer = [hs.h.buffer];
+    if (h0) transfer.push(h0.buffer);
     if (ph && typeof ImageBitmap !== "undefined" && ph instanceof ImageBitmap) transfer.push(ph);
-    postMessage({ type: "tile", id: m.id, h: hs.h, lo: hs.lo, hi: hs.hi, ok: hs.ok, photo: ph }, transfer);
+    postMessage({ type: "tile", id: m.id, h: hs.h, lo: hs.lo, hi: hs.hi, ok: hs.ok, photo: ph, h0 }, transfer);
   }
   catch (err)
   {
