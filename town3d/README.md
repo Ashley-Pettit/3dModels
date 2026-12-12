@@ -4125,3 +4125,22 @@ also these random lines on roads where roads connect or meet".
   - a skin under each street's last 14 m where it meets another (6 cm under, uncut), so the gaps and steps between streets cut
     against each other show asphalt, not pale ground;
   - centre lines stop 6 m short of a junction, so no dash runs into it at the angle of the street's last bend.
+
+## Moorooka: Andrew Avenue and Pope Street as a plain crossroads, and no car park at the Clifton Street hall (12 December 2026)
+
+Ash, with a screenshot of a junction: "Neaten up things like this by inferring correctness. Moorooka. The road intersection is ugly".
+
+- **Andrew Avenue and Pope Street** (`tools/town/moorooka_junction_box.py`, town.json). OpenStreetMap draws it as a divided road: a
+  carriageway each way round painted islands, Pope Street joining each by its own short link. town.json had all ten pieces as 7.2 m
+  two-way streets, so the model drew a centre line down each, crossing at angles in the middle of the junction, and the links never
+  joined one side of Andrew Avenue to the other. It is now four arms meeting where the two streets' lines cross, each as wide as the
+  street it carries on from, with its footpaths. The six spare places in the street list are left empty (no points), so no other
+  street's place moves. The ground plan already drew a plain crossroads there.
+- **Andrew Avenue and Prior Street** is drawn the same way in OpenStreetMap, but its pieces are already one-way 4.6 m carriageways
+  with no centre lines and look right, so it is left as it is. The other small loops in the street list are real islands (Homestead
+  and Woodlea Streets, Currey Avenue and Fegen Drive) or main-road junctions, also left.
+- **Clifton Street at Franklin Street** (`tools/ground/lidar/phantom_asphalt.py`, the ground plan and pictures): a 1,754 m2 asphalt
+  wedge on the south side, as if the hall stood in a car park, is lawn; the photo has the hall on grass with a garden and a sandy
+  yard. It came from the first ground plan.
+- Still to look at: a sweep for plan asphalt off the streets where the photo is mostly green found 292 patches of 200 m2 or more.
+  Many are backyards and rings round houses painted as asphalt; some are car parks under trees, so each needs checking on the photo.
