@@ -19241,6 +19241,27 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "1065 Ipswich Road", a: [-985.1, -185.3], b: [-978.0, -196.7], n: [0.8488, 0.5287], kerb: 20.6, across: 30.2, eave: 13.9, wall: "#7cc242", bw: 8,
       yardFront: [17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0], flags: [-6, 20, ["#7cc242", "#ffffff"], 16.0],
       shops: [{ n: "Brizzy Car Guys", t: "BRIZZY CAR GUYS", sub: "1065 IPSWICH RD", w: 13.4, c: ["#151515", "#f2d21b"], what: "Used car dealer (QLD Roadworthy is in its yard too)", jump: true }] },
+    // ---- Two rows of local shops at Tarragindi's edge of the model, and a storage place in Salisbury (12 December 2026, the third sweep:
+    // Google Maps' businesses in the model's square, set against these fronts; what was missing was checked on Street View)
+    // The Windmill Street shops (96 to 106 Windmill Street, Tarragindi), Street View May 2024, south to north: Georgies' black fascia, Your
+    // Hairdresser's navy one, the old newsagency (now L.P.O., a wine bar), the grocer's white sign (Friendly Grocer then, Windmill Grocer on
+    // Google Maps now), the real estate agent's (First National Style then, Professionals Style now) and the bakery on the Pring Street
+    // corner, OPEN 7 DAYS in green. An awning along the front over the footpath, the car park in front of it
+    { kind: "strip", addr: "96-106 Windmill Street, Tarragindi", a: [1617.7, -436.7], b: [1621.4, -463.2], n: [0.9904, 0.1383], kerb: 6.6, across: 17.2, eave: 45.9, wall: "#e9e4da", awning: "#3a3d42",
+      shops: [{ n: "Georgies", sub: "BURGERS & COOKED SEAFOOD", w: 4.2, c: ["#161616", "#ffffff"], what: "Burgers and cooked seafood (Georgies Corner)", jump: true }, { n: "Your Hairdresser", w: 4.6, c: ["#1f2a44", "#ffffff"], what: "Hair salon" },
+        { n: "L.P.O.", sub: "NEIGHBOURHOOD WINE STORE", w: 4.8, c: ["#2b2b2b", "#f2efe6"], what: "Wine store and bar (100 Windmill Street)" }, { n: "Windmill Grocer", sub: "7 DAY CONVENIENCE", w: 6.2, c: ["#ffffff", "#d8262c"], what: "Convenience store" },
+        { n: "Professionals Style Real Estate", t: "Style Real Estate", w: 3.8, c: ["#ffffff", "#1d4f91"], what: "Real estate" }, { n: "Tarragindi Hot Bread", sub: "OPEN 7 DAYS", w: 3.2, c: ["#ffffff", "#2e8b3a"], what: "Bakery", jump: true }] },
+    // The Cracknell Road shops (212 Cracknell Road, Tarragindi, the model's north-east corner), Street View July 2024, west to east: BNE
+    // Baracca's white weatherboard cafe on the corner, the trophy shop (AIM, not on Google Maps now: no name), Ochre Organic Grocer in shop 4,
+    // Affinity Hair's grey awning, The Local Agent's gold sign and SkinSpirit Day Spa's blue one by the park. The model's two buildings reach
+    // the kerb here, so the names go on a fascia along the wall, not an awning over the road
+    { kind: "row", addr: "212 Cracknell Road, Tarragindi", a: [1465.9, -1614.7], b: [1497.6, -1609.6], n: [-0.1589, 0.9873], kerb: 0.6, across: 11.2, eave: 24.1, wall: "#ece8df", fascia: "#3d4146",
+      shops: [{ n: "BNE Baracca", t: "BNE BARACCA", w: 6.5, fascia: "#f2f0ea", c: ["#f2f0ea", "#1d1d1d"], what: "Cafe", jump: true }, { w: 5, plain: true },
+        { n: "Ochre Organic Grocer", w: 5, c: ["#f3efe6", "#8a4b1c"], what: "Organic grocer (4/212)" }, { n: "Affinity Hair", w: 5.5, fascia: "#6f7276", c: ["#6f7276", "#ffffff"], what: "Hair salon (3/212)" },
+        { n: "The Local Agent", w: 5, c: ["#c9a961", "#2b2b2b"], what: "Real estate (The Local Agent co, 2/212)" }, { n: "SkinSpirit", sub: "DAY SPA", w: 5.1, fascia: "#1d5fae", c: ["#1d5fae", "#ffffff"], what: "Day spa", jump: true }] },
+    // Storage King, 148 Evans Road, Salisbury (Street View): its blue name high on the pale front, over the red gates
+    { kind: "sign", addr: "148 Evans Road, Salisbury", a: [314.8, 1095.8], b: [342.0, 1100.4], n: [-0.1667, 0.986], kerb: 8.9, across: 14.9, eave: 39.5, wall: "#e6e9ea", bx: 8.5, bw: 12, sy: [6.2, 7.6],
+      shops: [{ n: "Storage King Salisbury", t: "storage king", w: 27.6, c: ["#e6e9ea", "#2456a6"], what: "Self storage", jump: true }] },
   ];
   // Moorooka's cafes and restaurants, a little more of each (Ash, 25 November 2026: "Add a bit more detail to the cafes and restaurants
   // in moorooka. Lowish res based off google maps"), by the shop's name in MOO_FRONTS. What Google Maps shows of each: out, table sets on
@@ -19658,6 +19679,8 @@ const handle = async (m, post) => {
     { at: [-1013.93, 149.29], kind: 2, flat: true, wall: [232, 230, 224] },                 // 24 Keats Street: two-storey white units (May 2024)
     { at: [436.37, 749.53], kind: 2, wall: [160, 62, 56] },                                 // 37 Davey Street, Salisbury: a long red iron shed (May 2024)
     { at: [-1149.1, 499.01], wall: [47, 54, 66] },  // OzCar (1210 Ipswich Road): its dark grey-blue showroom (Street View, September 2026)
+    { at: [1473.42, -1624.48], kind: 2, wall: [238, 234, 226] },  // the Cracknell Road shops (212): BNE Baracca's white weatherboard to Affinity Hair, shops with a parapet, not a house (its window hoods poked through the shopfronts)
+    { at: [1491.07, -1619.3], kind: 2, wall: [226, 224, 218] },   // the Cracknell Road shops' east end: The Local Agent and SkinSpirit Day Spa
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
