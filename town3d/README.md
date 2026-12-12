@@ -4246,6 +4246,23 @@ A sweep found 291 of them over 200 m2, and each was checked on the photo:
 - **What stays paved is tidied** into real shapes, so a drive stays and roof-edge scraps go.
 - In all, about 55,000 m2 of asphalt is now grass. The ground pictures are repainted to match.
 
+## Moorooka: the rest of the street sides' footpaths (13 December 2026)
+
+Ash asked for Moorooka's remaining street sides to be done (about 116 km). Before, `tools/ground/lidar/footpaths_osm.py` read the
+aerial photo a stretch at a time, and under street trees and shade it often couldn't tell, so those sides were left as they were.
+
+- **A side is now read as a whole** where the stretch-by-stretch reading can't tell (`infer_side`). A footpath is laid along a whole
+  side as one thing, so the tool looks at every row of the photo it can see clearly (not shade, tree canopy, cars, roofs or
+  driveways). It asks where a pale band 0.8 to 2.8 m wide lies, and at what distance from the kerb it lies most often.
+  - **A path** along the whole side when that band shows on a fifth or more of the rows it can see. On the sides OpenStreetMap has
+    mapped, this was right 92% of the times it called a path.
+  - **Grass** when 20 m or more of the side can be seen, it's mostly mown grass and the band is on under 8% of it. This was right 34
+    times in 36.
+  - **Anything else** is left as it was.
+- **What changed:** 122 more street sides have a footpath (about 11 km), and 29 sides are grass (about 4.5 km). About 52 km of street
+  side still can't be told from the photo and is left as it was.
+- The ground pictures are repainted to match (`ground_sync.py`).
+
 ## Graphics on Auto, in every town (13 December 2026)
 
 Ash, 12 December 2026: "Graphics should be auto up down monitored by the phones performance. There should be a setting to forcefully
