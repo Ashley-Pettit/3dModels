@@ -32,7 +32,11 @@ Then, on every street side (class 3 or less, not a bridge; a one-way carriageway
 - round every junction where a reworked street meets another (20 m), and in every verge, loose concrete under 2.4 m across that
   doesn't reach paving on a property is grass (a junction's, under 8 m long in any verge): old corner paths, stubs and bars;
 - town.json footpaths (each side's path distance from the kerb, used by the far view, the walkers and the street lights) is set to
-  match where the path covers half the side or more, and to none where it is known not to be there.
+  match where the path covers half the side or more, and to none where it is known not to be there;
+- each of the 13 roundabouts is designed as a whole, after everything else is drawn (Ash: "If paths are all over the place like
+  this, wipe it typically with grass and create a path that makes sense connecting them"): see "the roundabouts, designed" below;
+- a path end within 20 m of a junction that doesn't meet another path runs straight on (up to 12 m) to the next path or the kerb,
+  drawn after the tidy, so it never cuts an old path into bits the tidy would take, and never into a roundabout.
 OpenStreetMap data (c) OpenStreetMap contributors, ODbL."""
 import base64, json, math, os, subprocess, sys, time
 from collections import defaultdict, Counter
@@ -223,6 +227,7 @@ roofpolys = []; bb = np.frombuffer(base64.b64decode(T['buildings']), np.int16).a
 while i < len(bb):
     k = int(bb[i]); P = bb[i + 7:i + 7 + 2 * k].reshape(-1, 2) / 10; i += 7 + 2 * k
     if k >= 3: roofpolys.append(P)
+nbuild = len(roofpolys)
 Y = np.fromfile(YARDS, np.int16).reshape(-1, 6)
 for p in Y[np.isin(Y[:, 0], (1, 2))]:
     x, z, a, l, w = p[1] / 10, p[2] / 10, math.radians(p[3] / 10), p[4] / 100 + 0.6, p[5] / 100 + 0.6
@@ -364,7 +369,9 @@ for i in sorted(set(rid.tolist())):
                 lo_, hi_ = np.searchsorted(S[ii_], [S[jj] - 15, S[jj] + 15]); tko[jj] = np.nanmedian(off[ii_[lo_:hi_]])
             done = cov | (grass & ~cov)
             status = 'photo' if cov.mean() >= 0.1 else 'photo none' if grass.mean() >= 0.5 else 'photo unclear'
-            if not cov.any() and not grass.any(): sidestat[(i, side)] = status; continue
+            if not cov.any() and not grass.any():
+                sidestat[(i, side)] = status
+                continue
         elif status == 'osm': done = cov.copy()
         else: done = np.ones(len(S), bool)
         sidestat[(i, side)] = status
@@ -471,25 +478,14 @@ for w in ways:
             seg[xing] = np.nan; stats['crossing_pts'] += int(xing.sum())
             out.append(seg)
     w['line'] = np.concatenate([o for o in out if len(o)]) if out else Q
-# ---- the photo's paths at a junction run straight on to the cross street's path, or to its kerb (at most 15 m)
-for w in photo_lines:
-    L_ = w['line']
-    for at_end in (0, 1):
-        if not w['ends'][at_end]: continue
-        p0 = L_[-1] if at_end else L_[0]; d0 = unit((L_[-1] - L_[-4]) if at_end else (L_[0] - L_[3])) if len(L_) >= 4 else None
-        if d0 is None: continue
-        e_ = ends[w['road']][1 if at_end else 0]; nb = KE.query_ball_point(e_, 15.0)
-        if len(nb) < 2: continue   # a dead end: the path stops where the photo has it
-        ext = []
-        for k in range(1, 31):
-            q = p0 + d0 * 0.5 * k
-            if at(lot, q[0:1], q[1:2])[0] or get(q[0:1], q[1:2])[0] == ASPH: break
-            ext.append(q)
-        else: ext = []   # 15 m without reaching a kerb or a property: leave it
-        if ext:
-            w['line'] = L_ = (np.vstack([L_, ext]) if at_end else np.vstack([np.array(ext[::-1]), L_])); stats['photo_ends'] += 1
 ways += photo_lines
-# ---- draw them: on lawn, on street land, never on a roof or a pool
+# ---- lots with a building on them (houses, shops: their driveways are kept); the others (parks, reserves) can be tidied too
+lotid = np.zeros((NG, NG), np.int32)
+for n_, P in enumerate(lotpolys): cv2.fillPoly(lotid, [gpx(P)], n_ + 1)
+roof4 = np.zeros((NG, NG), np.uint8)
+for P in roofpolys[:nbuild]: cv2.fillPoly(roof4, [gpx(P)], 1)
+built = np.zeros(len(lotpolys) + 1, bool); built[np.unique(lotid[roof4 > 0])] = True; built[0] = False
+builtlot = built[lotid]; del lotid, roof4
 def plan_mask(polys, br, bc):
     m = np.zeros((RES, RES), np.uint8); x0 = bc * RES * MX - SX / 2; z0 = br * RES * MZ - SZ / 2
     for P in polys:
@@ -507,24 +503,243 @@ def roofm(k):
     return _roofm[k]
 def parts(L_):
     ok = ~np.isnan(L_[:, 0]); return [L_[a:b] for a, b in runs(ok) if b - a >= 2]
-touched = defaultdict(dict)
+_builtm = {}
+def builtm(k):
+    if not (0 <= k[0] < 16 and 0 <= k[1] < 16): return None
+    if k not in _builtm:
+        cc, rr = np.meshgrid(np.arange(RES), np.arange(RES)); x = (k[1] * RES + cc + 0.5) * MX - SX / 2; z = (k[0] * RES + rr + 0.5) * MZ - SZ / 2
+        _builtm[k] = at(builtlot, x, z)
+    return _builtm[k]
+# ---- roundabouts designed (Ash, 12 December 2026, of the Koala Road one by Moolabin Park: "If paths are all over the place like
+# this, wipe it typically with grass and create a path that makes sense connecting them in a way that feels correct. Dont use lidar
+# for this as it's too inaccurate"). The 13 of them (app.html MOO_RINGS: centre, the ring's centre-line radius): each one's outer
+# kerb is read from the plan (where its asphalt ends, between the streets); they are designed after everything else is drawn (below)
+MOO_RINGS = [(327.95, -232.78, 12.39), (-100.34, -460.7, 4.94), (889.62, -1616.29, 13.6), (288.02, 677.97, 12.39),
+             (-28.64, -647.31, 11.66), (117.65, -366.41, 8.97), (675.39, -69.89, 15.51), (-729.31, 1440.37, 7.7),
+             (515.16, -1506.89, 10.88), (-1090.36, 1491.91, 12.39), (-738.21, -990.44, 7.34), (103.19, -268.33, 10.65),
+             (238.55, -1346.98, 10.88)]
+walks = [(np.array(r[5], float).reshape(-1, 2) / 10, max(1.3, r[3] / 10)) for r in R if r[0] == 7]
+rings = []
+for (cx, cz, rr) in MOO_RINGS:
+    ang = np.radians(np.arange(0, 360, 2.0)); rad = np.arange(2.0, rr + 18, 0.2)
+    K_ = get(cx + np.cos(ang)[:, None] * rad[None], cz + np.sin(ang)[:, None] * rad[None]); rk = []
+    for a_ in range(len(ang)):   # where the ring's own asphalt (at its centre-line radius) ends
+        asp = K_[a_] == ASPH; j0 = int(np.argmin(np.abs(rad - rr)))
+        if not asp[j0]:
+            nr = np.where(asp & (np.abs(rad - rr) <= 3.0))[0]
+            if not len(nr): continue
+            j0 = int(nr[np.argmin(np.abs(rad[nr] - rr))])
+        rest = ~asp[j0:]
+        if rest.any(): rk.append(rad[j0 + int(np.argmax(rest))])
+    Rk = float(np.percentile(rk, 30)) if len(rk) >= 10 else rr + 3.0
+    Rw = Rk + 20.0; Rpark = Rk + 25.0
+    haswalk = any(np.hypot(Pw_[:, 0] - cx, Pw_[:, 1] - cz).min() < Rpark for Pw_, _ in walks)
+    rings.append((cx, cz, Rk, Rw, Rpark, haswalk))
+    xs_ = np.arange(cx - Rw, cx + Rw, 0.1); X_, Z_ = np.meshgrid(xs_, np.arange(cz - Rw, cz + Rw, 0.1))
+    m_ = (np.hypot(X_ - cx, Z_ - cz) < Rw) & ~at(lot, X_, Z_); mark(zone, X_[m_], Z_[m_])
+# ---- every path end near a junction runs straight on to the next path, or to the kerb (at most 12 m)
+allpts = []; allid = []
 for n_, w in enumerate(ways):
-    L_ = w['line'][~np.isnan(w['line'][:, 0])]
-    if len(L_) < 2: continue
-    r, c = px(L_[:, 0], L_[:, 1])
-    for key in set(zip((r // RES).tolist(), (c // RES).tolist())): touched[key][n_] = w
-for key, ws in touched.items():
-    bl = block(*key)
-    if bl is None: continue
-    br, bc = key; x0 = bc * RES * MX - SX / 2; z0 = br * RES * MZ - SZ / 2; m = np.zeros((RES, RES), np.uint8)
-    for w in ws.values():
-        for pl in parts(w['line']):
-            q = np.round(np.stack([(pl[:, 0] - x0) / MX, (pl[:, 1] - z0) / MZ], 1) * 16).astype(np.int32)
-            cv2.polylines(m, [q], False, 1, max(1, int(round(w['wd'] / MPP))), cv2.LINE_8, 4)
-    if not m.any(): continue
-    m = (m > 0) & ~lotm(key) & ~roofm(key)
-    new = m & (bl[1] == LAWN); bl[1][new] = CONC; stats['laid_m2'] += new.sum() * MX * MZ
-    drawn[key] = m
+    L_ = w['line']; ok_ = ~np.isnan(L_[:, 0]); allpts.append(L_[ok_]); allid += [n_] * int(ok_.sum())
+KP = cKDTree(np.vstack([a_ for a_ in allpts if len(a_)])); allid = np.array(allid)
+ext_lines = []
+for n_, w in enumerate(ways):
+    L_ = w['line']; okL = ~np.isnan(L_[:, 0])
+    for pa, pb in runs(okL):
+        pl = L_[pa:pb]
+        if len(pl) < 4: continue
+        for at_end in (0, 1):
+            e_ = pl[-1] if at_end else pl[0]; d_ = unit(pl[-1] - pl[-4]) if at_end else unit(pl[0] - pl[3])
+            if len(KE.query_ball_point(e_, 20.0)) < 2: continue   # not near a junction
+            if any(allid[j] != n_ for j in KP.query_ball_point(e_, 1.0)): continue   # already meets another path
+            ext = []
+            for k in range(1, 31):
+                q = e_ + d_ * 0.4 * k
+                if at(lot, q[0:1], q[1:2])[0] or get(q[0:1], q[1:2])[0] == ASPH: break
+                ext.append(q)
+                if any(allid[j] != n_ for j in KP.query_ball_point(q, 0.7)): break
+            else: ext = []
+            if len(ext) >= 2: ext_lines.append(dict(id='end-ext', t={}, P=np.array(ext), line=np.array(ext), wd=w['wd'])); stats['end_ext'] += 1
+# ---- draw them: on lawn, on street land, never on a roof or a pool
+def draw(lines):
+    touched = defaultdict(dict)
+    for n_, w in enumerate(lines):
+        L_ = w['line'][~np.isnan(w['line'][:, 0])]
+        if len(L_) < 2: continue
+        r, c = px(L_[:, 0], L_[:, 1])
+        for key in set(zip((r // RES).tolist(), (c // RES).tolist())): touched[key][n_] = w
+    for key, ws in touched.items():
+        bl = block(*key)
+        if bl is None: continue
+        br, bc = key; x0 = bc * RES * MX - SX / 2; z0 = br * RES * MZ - SZ / 2; m = np.zeros((RES, RES), np.uint8)
+        mp = np.zeros((RES, RES), np.uint8)
+        for w in ws.values():
+            for pl in parts(w['line']):
+                q = np.round(np.stack([(pl[:, 0] - x0) / MX, (pl[:, 1] - z0) / MZ], 1) * 16).astype(np.int32)
+                cv2.polylines(mp if w.get('park') else m, [q], False, 1, max(1, int(round(w['wd'] / MPP))), cv2.LINE_8, 4)
+        if not m.any() and not mp.any(): continue
+        m = ((m > 0) & ~lotm(key) & ~roofm(key)) | ((mp > 0) & ~builtm(key) & ~roofm(key))
+        new = m & (bl[1] == LAWN); bl[1][new] = CONC; stats['laid_m2'] += new.sum() * MX * MZ
+        drawn[key] = (drawn[key] | m) if key in drawn else m
+draw(ways)
+if os.environ.get('FP_DUMP'):   # for working on the roundabouts on their own: the plan round them as it is here
+    import pickle
+    keys = set()
+    for (cx, cz, Rk, Rw, Rpark, haswalk) in rings:
+        H = Rpark + 9.0; ra, ca = px(cx - H, cz - H); rb_, cb = px(cx + H, cz + H)
+        keys |= {(a, b) for a in range(int(ra) // RES, int(rb_) // RES + 1) for b in range(int(ca) // RES, int(cb) // RES + 1) if 0 <= a < 16 and 0 <= b < 16}
+    pickle.dump(dict(blocks={k: block(*k) for k in keys}, lotm={k: lotm(k) for k in keys}, roofm={k: roofm(k) for k in keys},
+                     builtm={k: builtm(k) for k in keys}, drawn={k: drawn.get(k) for k in keys}, sidestat=sidestat, rings=rings,
+                     walks=walks), open(os.environ['FP_DUMP'], 'wb'))
+# ---- the roundabouts, designed. Within 20 m of each one's outer kerb, all paving on street land (and in a park within 25 m, where
+# the model's park paths run) is grass, except paving 4 m or more across (a forecourt, a car park entry); then:
+# - each street side's path, as drawn just past that (20 to 28 m out), is carried in at its distance from the kerb and on round the
+#   corner to the next street's, following the kerb (the plan's asphalt less its driveways, its line smoothed over a metre or so),
+#   its distance easing from one street's to the next's and kept inside the verge (its middle 0.75 m or more from the kerb and from
+#   the property line; where a park comes right up to the kerb, it may run 1.5 m into the park's edge);
+# - a side with no path (none drawn there, or known to have none) gets none: a corner between a side with a path and one without
+#   takes it about halfway round, where it turns in to the kerb (where people would cross);
+# - each driveway that reaches the property line (its mouth 2.4 to 10 m across) gets a clean crossover, 3 m wide, straight to the
+#   kerb;
+# - the park paths that meet the roundabout are drawn again, straight in to the footpath (or the kerb, where there's none);
+# - in the ring's middle, paths across it go; a concrete apron round it stays.
+def win(get_, r0, r1, c0, c1, fill):   # a window of the plan (or of a per-block mask), any size, across blocks
+    out = np.full((r1 - r0, c1 - c0), fill)
+    for br in range(r0 // RES, (r1 - 1) // RES + 1):
+        for bc in range(c0 // RES, (c1 - 1) // RES + 1):
+            if not (0 <= br < 16 and 0 <= bc < 16): continue
+            a_ = get_((br, bc))
+            if a_ is None: continue
+            ra, rb_ = max(r0, br * RES), min(r1, (br + 1) * RES); ca, cb = max(c0, bc * RES), min(c1, (bc + 1) * RES)
+            out[ra - r0:rb_ - r0, ca - c0:cb - c0] = a_[ra - br * RES:rb_ - br * RES, ca - bc * RES:cb - bc * RES]
+    return out
+def disk(rad): n_ = int(round(rad / MPP)); return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * n_ + 1, 2 * n_ + 1))
+ring_info = []; DEBUG_RINGS = globals().get('DEBUG_RINGS')   # a list, when tools work on the roundabouts on their own
+for (cx, cz, Rk, Rw, Rpark, haswalk) in rings:
+    H = Rpark + 9.0
+    r0, c0 = (int(v) for v in px(cx - H, cz - H)); r1, c1 = (int(v) + 1 for v in px(cx + H, cz + H))
+    r0, c0, r1, c1 = max(r0, 0), max(c0, 0), min(r1, 16 * RES), min(c1, 16 * RES)
+    K = win(lambda k: block(*k)[1], r0, r1, c0, c1, np.uint8(OTHER)); K_in = K.copy()
+    Lm = win(lotm, r0, r1, c0, c1, False); Rf = win(roofm, r0, r1, c0, c1, False); Bt = win(builtm, r0, r1, c0, c1, False)
+    X, Z = np.meshgrid((np.arange(c0, c1) + 0.5) * MX - SX / 2, (np.arange(r0, r1) + 0.5) * MZ - SZ / 2); dd = np.hypot(X - cx, Z - cz)
+    def wpx(P): return np.round(np.stack([(P[:, 0] + SX / 2) / MX - 0.5 - c0, (P[:, 1] + SZ / 2) / MZ - 0.5 - r0], 1) * 16).astype(np.int32)
+    def wij(P):
+        P = np.atleast_2d(P); return np.floor((P[:, 1] + SZ / 2) / MZ).astype(int) - r0, np.floor((P[:, 0] + SX / 2) / MX).astype(int) - c0
+    # the carriageway: the plan's asphalt within the streets (their width and 0.6 m), and where it is 6 m or more across off a
+    # property (a corner's kerb rounding off), not the driveways
+    Corr = np.zeros(K.shape, np.uint8); x0w, x1w, z0w, z1w = cx - H, cx + H, cz - H, cz + H
+    for r in R:
+        if r[0] > 3: continue
+        Pr = np.array(r[5], float).reshape(-1, 2) / 10
+        if Pr[:, 0].max() < x0w - 30 or Pr[:, 0].min() > x1w + 30 or Pr[:, 1].max() < z0w - 30 or Pr[:, 1].min() > z1w + 30: continue
+        cv2.polylines(Corr, [wpx(Pr)], False, 1, max(1, int(round((r[3] / 10 + 1.2) / MPP))), cv2.LINE_8, 4)
+    A = K == ASPH
+    opened = cv2.morphologyEx(A.astype(np.uint8), cv2.MORPH_OPEN, disk(3.0)) > 0
+    C = A & ((Corr > 0) | (dd < Rk) | (opened & ~Lm))
+    labO, nO = ndi.label(~C)   # what lies outside the carriageway: not the ring's middle or the islands
+    border = np.unique(np.concatenate([labO[0], labO[-1], labO[:, 0], labO[:, -1]])); border = border[border > 0]
+    O = np.isin(labO, border)
+    Cs = ndi.gaussian_filter(C.astype(np.float32), 1.2 / MPP) > 0.5   # the kerb's line without its little bumps
+    D = ndi.distance_transform_edt(~Cs, sampling=(MZ, MX))
+    # each street side's path just outside the zone: across the verge every 1 m, 20 to 28 m out
+    near = np.array(KR.query_ball_point([cx, cz], Rw + 7.0), int); near = np.sort(near[np.hypot(*(rp[near] - [cx, cz]).T) >= Rw - 1.0])
+    rows = defaultdict(list); tt = np.arange(-1.5, 9.0, 0.1)
+    for j in near[::5]:
+        for side, sg in ((0, 1), (1, -1)):
+            Pt = rp[j] + sg * rn[j] * (rhw[j] + tt)[:, None]; ri, ci = wij(Pt)
+            if ri.min() < 0 or ci.min() < 0 or ri.max() >= K.shape[0] or ci.max() >= K.shape[1]: continue
+            Ct = C[ri, ci]; ex = np.where(Ct[:-1] & ~Ct[1:])[0]
+            if not len(ex) or tt[ex[0] + 1] > 2.5: continue
+            k0 = ex[0] + 1; found = None
+            if sidestat.get((int(rid[j]), side)) not in ('none', 'photo none', 'median'):
+                seg = (K[ri, ci] == CONC) & ~Lm[ri, ci]; seg[:k0] = False; seg[k0 + 60:] = False
+                for a_, b_ in runs(seg):
+                    if 0.6 <= (b_ - a_) * 0.1 <= 2.6: found = (a_ + b_) // 2; break
+            rows[(int(rid[j]), side)].append((Pt, k0, found, ri, ci))
+    pts = []
+    for (i, side), lst in rows.items():
+        f_ = [D[ri[f], ci[f]] for (Pt, k0, f, ri, ci) in lst if f is not None]
+        has = len(f_) >= 0.4 * len(lst); dmed = float(np.median(f_)) if has else 0.0
+        for (Pt, k0, f, ri, ci) in lst:
+            q = f if (has and f is not None) else min(len(tt) - 1, k0 + (int(round(dmed / 0.1)) if has else 15))
+            if O[ri[q], ci[q]]: pts.append((Pt[q, 0], Pt[q, 1], 1.0 if has else 0.0, dmed, labO[ri[q], ci[q]]))
+    pts = np.array(pts, float).reshape(-1, 5)
+    # the path's place round the roundabout: its distance from the kerb and whether it is there, eased between the street sides
+    # facing the same corner (inverse distance squared)
+    Zst = (~Lm | (Lm & ~Bt & (D <= 1.5))) & O & (dd < Rw + 1.5); Pf = np.zeros(K.shape); Df = np.zeros(K.shape)
+    for q in np.unique(labO[Zst]):
+        sel = pts[:, 4] == q
+        if not sel.any(): continue
+        yy, xx = np.nonzero(Zst & (labO == q))
+        w_ = 1.0 / ((X[yy, xx][:, None] - pts[sel, 0][None]) ** 2 + (Z[yy, xx][:, None] - pts[sel, 1][None]) ** 2 + 4.0)
+        Pf[yy, xx] = (w_ * pts[sel, 2]).sum(1) / w_.sum(1)
+        Df[yy, xx] = (w_ * pts[sel, 2] * pts[sel, 3]).sum(1) / np.maximum((w_ * pts[sel, 2]).sum(1), 1e-9)
+    # wipe: street land within 20 m of the kerb, and the park within 25 m where park paths run, except paving 4 m or more across
+    Kc = K == CONC; thick = cv2.morphologyEx(Kc.astype(np.uint8), cv2.MORPH_OPEN, disk(2.0)) > 0
+    wipe = Kc & ~thick & (((~Lm | (Lm & ~Bt & (D <= 1.5))) & O & (dd < Rw)) | ((Lm & ~Bt & (dd < Rpark)) if haswalk else False))
+    K[wipe] = LAWN; stats['ring_wiped_m2'] += wipe.sum() * MX * MZ
+    # the ring's middle: paths across it go; a concrete apron round it (as far from the centre all the way) stays
+    il, iln = ndi.label((K == CONC) & ~O & ~C & (dd < Rk + 1), structure=np.ones((3, 3), bool))
+    for q in range(1, iln + 1):
+        m_ = il == q
+        if dd[m_].std() >= 1.0: K[m_] = LAWN; stats['ring_middle_m2'] += m_.sum() * MX * MZ
+    # the path's distance from the kerb, kept inside the verge (its middle 0.75 m or more from the kerb and from the property line),
+    # and where it ends (a side with a path meeting one without), turning in to the kerb as it does
+    V = D + ndi.distance_transform_edt(~Lm, sampling=(MZ, MX)); dt = np.clip(Df, 0.75, np.maximum(V - 0.75, 0.75))
+    dt = dt * np.clip((Pf - 0.5) / 0.2, 0, 1)
+    band = Zst & (Pf >= 0.5) & (np.abs(D - dt) <= 0.65) & ~Rf & ~C
+    new_ = band & (K == LAWN); K[new_] = CONC; stats['ring_band_m2'] += new_.sum() * MX * MZ
+    lines = np.zeros(K.shape, np.uint8)
+    # driveways that reach the property line: a clean crossover, 3 m wide, straight to the kerb
+    Pv = Bt & ((K_in == CONC) | (K_in == ASPH))
+    touch = ndi.binary_dilation(Pv, iterations=3) & ~Lm & O & (dd < Rw); tl, tn = ndi.label(touch); ncross = 0
+    for q in range(1, tn + 1):
+        yy, xx = np.nonzero(tl == q)
+        if not 36 <= len(yy) <= 150: continue   # a driveway's mouth, 2.4 to 10 m across (not a car park's or a yard's long edge)
+        pq = np.array([X[yy, xx].mean(), Z[yy, xx].mean()])
+        _, jq = KR.query(pq); dq = rp[jq] - pq; dq = dq - rd[jq] * (dq @ rd[jq]); Ld = float(np.hypot(*dq))
+        if Ld < 0.5 or Ld > rhw[jq] + 9: continue
+        u_ = dq / Ld; Q = pq + u_[None] * (0.2 * np.arange(-3, 60))[:, None]; qi, qj = wij(Q)
+        okq = (qi >= 0) & (qj >= 0) & (qi < K.shape[0]) & (qj < K.shape[1])
+        hit = np.where(okq & C[np.clip(qi, 0, K.shape[0] - 1), np.clip(qj, 0, K.shape[1] - 1)])[0]
+        if not len(hit): continue
+        cv2.polylines(lines, [wpx(Q[[0, hit[0]]])], False, 1, int(round(3.0 / MPP)), cv2.LINE_8, 4); ncross += 1
+    cm = (lines > 0) & ~Lm & O & ~C & ~Rf; new_ = cm & (K == LAWN); K[new_] = CONC; stats['ring_crossovers'] += ncross
+    # the park paths: drawn again from 30 m out, straight in to the footpath, or to the kerb
+    wl = np.zeros(K.shape, np.uint8); nwalk = 0
+    def stop_at(Pq_):
+        qi, qj = wij(Pq_); qi = np.clip(qi, 0, K.shape[0] - 1); qj = np.clip(qj, 0, K.shape[1] - 1)
+        return C[qi, qj] | (Zst[qi, qj] & (Pf[qi, qj] >= 0.5) & (D[qi, qj] <= Df[qi, qj] + 0.65))
+    for Pw, ww in walks:
+        if np.hypot(Pw[:, 0] - cx, Pw[:, 1] - cz).min() > Rpark: continue
+        dense_ = [Pw[0]]
+        for a_, b_ in zip(Pw[:-1], Pw[1:]):
+            k_ = max(1, int(np.hypot(*(b_ - a_)) / 0.4)); dense_ += list(a_ + np.outer(np.arange(1, k_ + 1) / k_, b_ - a_))
+        Dn = np.array(dense_); dn = np.hypot(Dn[:, 0] - cx, Dn[:, 1] - cz)
+        for a_, b_ in runs(dn <= Rpark + 5):
+            if b_ - a_ < 3: continue
+            pl = Dn[a_:b_]
+            if np.hypot(*(pl[0] - [cx, cz])) < np.hypot(*(pl[-1] - [cx, cz])): pl = pl[::-1]   # from outside in
+            st_ = stop_at(pl)
+            if st_.any(): pl = pl[:max(2, int(np.argmax(st_)) + 1)]
+            elif np.hypot(*(pl[-1] - [cx, cz])) < Rw + 3 and len(pl) >= 4:
+                d_ = unit(pl[-1] - pl[-4]); ext = pl[-1] + d_[None] * (0.4 * np.arange(1, 38))[:, None]; se = stop_at(ext)
+                if se.any(): pl = np.vstack([pl, ext[:int(np.argmax(se)) + 1]])
+            cv2.polylines(wl, [wpx(pl)], False, 1, max(1, int(round(ww / MPP))), cv2.LINE_8, 4); nwalk += 1
+    wm = (wl > 0) & ~Bt & ~Rf & ~C; new_ = wm & (K == LAWN); K[new_] = CONC; stats['ring_walks'] += nwalk
+    mine = band | cm | wm | (~O & (K == CONC) & (dd < Rw))   # with the islands, so the tidy after leaves them be
+    for br in range(r0 // RES, (r1 - 1) // RES + 1):   # back into the plan
+        for bc in range(c0 // RES, (c1 - 1) // RES + 1):
+            bl = block(br, bc)
+            if bl is None: continue
+            ra, rb_ = max(r0, br * RES), min(r1, (br + 1) * RES); ca, cb = max(c0, bc * RES), min(c1, (bc + 1) * RES)
+            sl_b = (slice(ra - br * RES, rb_ - br * RES), slice(ca - bc * RES, cb - bc * RES)); sl_w = (slice(ra - r0, rb_ - r0), slice(ca - c0, cb - c0))
+            bl[1][sl_b] = K[sl_w]
+            if mine[sl_w].any():
+                dm = drawn.setdefault((br, bc), np.zeros((RES, RES), bool)); dm[sl_b] |= mine[sl_w]
+    if DEBUG_RINGS is not None: DEBUG_RINGS.append(dict(c=(cx, cz), r0=r0, c0=c0, K_in=K_in, K=K.copy(), pts=pts, Pf=Pf, Df=Df, C=C, O=O, D=D, band=band, Rw=Rw, Rk=Rk, Lm=Lm, rows=rows))
+    ring_info.append((round(cx), round(cz), round(Rk, 1), len(rows), int((pts[:, 2] > 0).sum()), int((pts[:, 2] == 0).sum()), ncross, nwalk))
+print('roundabouts (x, z, outer kerb radius, street sides, path points, no-path points, crossovers, park paths):', ring_info)
 # ---- junctions: street land within 14 m of where a reworked street meets another (and Bramston Street's old junction with Fernvale
 # Road, which came out this morning: bramston_end.py) is tidied too. There and in the verges reworked, concrete under 2.4 m across
 # that doesn't reach a property and isn't the path drawn is grass: old corner paths, stubs, and paths round a roundabout that the
@@ -572,6 +787,13 @@ for key in sorted(set(zone) | {(r_, c_) for r_ in range(16) for c_ in range(16)}
     for q in idx[loose]:
         yy, xx = np.nonzero(lab[PAD:-PAD, PAD:-PAD] == q)
         if len(yy): removed.append(((xx.mean() + key[1] * RES) * MX - SX / 2, (yy.mean() + key[0] * RES) * MZ - SZ / 2, len(yy) * MX * MZ, 'loose'))
+# the path ends joined up (above), drawn now the tidy is done, so a new piece never cuts an old path into bits the tidy would take;
+# and never into a roundabout's zone, which is designed as a whole
+for w in ext_lines:
+    inr = np.zeros(len(w['line']), bool)
+    for (cx, cz, Rk, Rw, Rpark, haswalk) in rings: inr |= np.hypot(w['line'][:, 0] - cx, w['line'][:, 1] - cz) < Rw + 2
+    if inr.any(): w['line'] = w['line'][:int(np.argmax(inr))]
+draw([w for w in ext_lines if len(w['line']) >= 2])
 for key in set(zone) | set(drawn):   # lone pixels take their neighbours' kind
     bl = block(*key)
     if bl is None: continue

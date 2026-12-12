@@ -2112,6 +2112,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-role button { min-height: 38px; padding: 4px 6px; border: 0; border-radius: 9px; background: none; color: inherit; font: 650 0.78rem/1.15 var(--ui); cursor: pointer; }
 .bs-me-role button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-me-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.84rem var(--ui); text-align: left; cursor: pointer; }
+.bs-me-life { display: grid; gap: 8px; }
 .bs-me-show i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.22); transition: background 0.15s; }
 .bs-me-show i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 .bs-me-show[aria-checked="true"] i { background: #3a9d5d; }
@@ -11052,7 +11053,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v74-80e31f28.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v75-06cde45e.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=28",
@@ -11078,7 +11079,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=18", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=73"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=74"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=28", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -11523,7 +11524,7 @@ const handle = async (m, post) => {
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
     const driven = cfg.place === "inv" ? new Map() : null;
     let replaying = null;
-    const log = [], last = {}, LAST = ["setLabelObstacles", "setTide", "setFlood", "setFloodLevel", "setMinutes", "setCamera", "setGroundEdits", "setRemoved", "setMore", "driveCar", "setControlledCar"];
+    const log = [], last = {}, LAST = ["setLabelObstacles", "setTide", "setFlood", "setFloodLevel", "setMinutes", "setCamera", "setGroundEdits", "setRemoved", "setStreetLife", "setMore", "driveCar", "setControlledCar"];
     const movementKeys = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyC", "ShiftLeft", "ShiftRight"];
     const waitForControls = async signal => {
       const start = performance.now();
@@ -16502,6 +16503,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         if (inv && m.addParts) invTheCrescent7And9(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
+        T.lifeOff = cfg.place === "logan" && exLifeOff();  // Logan without its cars, people, planes and helicopters (townLifeOff)
         if (inv && m.addParts) invUllathornesRoad69And71(T, m, BS.B.THREE);
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
         if (inv && m.addParts) invClaireCourt3(T, m, BS.B.THREE);
@@ -16551,7 +16553,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHopetounStreet2Lawn(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad11(T, m, BS.B.THREE);
-        const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
+        const rides = m.addParts && !T.lifeOff ? TOWN_RIDES[cfg.place] : null;
         if (inv && m.addParts) invAcaciaCourt4And6(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbertRuttle159(T, m, BS.B.THREE);
         // golden ones only for Ash (Ash, 15 November 2026: "Only show the teleport to the golden objects if user name is ash or Ashley")
@@ -17983,7 +17985,8 @@ const handle = async (m, post) => {
         if (TOWN_TOGETHER.includes(cfg.place) && !OFF.has("players")) try { T.peers = townPeers(T, m, F, ground, cfg.place, box); } catch (e) { console.warn("Town model: other players couldn't start", e); }
         if (!OFF.has("me")) try { T.me = townMe(T, m, F, ground); } catch (e) { console.warn("Town model: the construction worker couldn't start", e); }
         try { T.here = townHere(T, m); } catch (e) { console.warn("Town model: You are here couldn't start", e); }
-        if (!OFF.has("traffic")) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
+        if (T.lifeOff) try { m.setStreetLife?.(false); } catch (e) { console.warn("Town model: Logan's street life couldn't be switched off", e); }
+        if (!OFF.has("traffic") && !T.lifeOff) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
         if (inv && m.addParts) {
           // Rotary Centenary Park amenities roof. Keep the path-side eave above the clear trail.
           function invRotaryCentenaryAmenities(T, model, THREE) {
@@ -45359,6 +45362,13 @@ const handle = async (m, post) => {
       const sg = place !== "inv" && T.pair?.setQuality && T.pair.best !== "low" ? el("button", "bs-me-show bs-me-smooth") : null;
       if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
         sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
+      // Logan's cars, people, planes and helicopters, one switch (Ash, 12 December 2026). Off lets them go now; on brings them back when
+      // Logan next opens, with a button to reopen it straight away
+      let life = null; if (place === "logan") { const on = !exLifeOff(); life = el("div", "bs-me-life"); const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on));
+        const lab = el("span", "", "Cars, people, planes and helicopters"); lab.append(el("small", "", on ? (T.lifeOff ? "On from the next time Logan opens" : "Turn off to save memory on your phone") : "Off, saving memory. The Mayor and the postie stay")); sw.append(lab, el("i")); life.append(sw);
+        sw.onclick = () => { if (on) { try { localStorage.setItem("an3d-logan-life", "off"); } catch {} townLifeOff(T); toast("Cars, people, planes and helicopters are off, and their memory freed.", 2800); }
+          else { try { localStorage.removeItem("an3d-logan-life"); } catch {} toast("They'll be back the next time Logan opens.", 2600); } meDraw(); };
+        if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
       const GI = { you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', others: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.5 2.4 3.5 5.2"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
@@ -45374,7 +45384,7 @@ const handle = async (m, post) => {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       meBox.append(head, ...[flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, life, place === "inv" ? graphicsSection() : null, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
@@ -52083,7 +52093,7 @@ const handle = async (m, post) => {
     { const near = roam.length > 1 ? [] : homes.flatMap(q => [18, -18].map(d => [q.x + Math.cos(q.h) * d, q.z - Math.sin(q.h) * d])), all = [...roam, ...near]
         .filter(([x, z]) => (!spot || Math.hypot(x - spot[0], z - spot[1]) > 40) && ground(x, z) - ground.bed(x, z) < 0.35 && inside(x, z) && fits(CAR, x, z, 0) && fits(CAR, x, z, Math.PI / 2));
       if (all.length) { const [x, z] = all[Math.floor(Math.random() * all.length)]; homes.push({ x, z, h: Math.random() * Math.PI * 2, heli: true, gold: true, name: "The golden helicopter", at: "" }); } }
-    const planes = homes.map(home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
+    const planes = (T.lifeOff ? [] : homes).map(home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
       const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
       P.gold = !!home.gold; P.k = P.gold ? GOLD : 1;  // the golden one: a fifth more push, speed and quickness on the controls, and the only one with a boost
       P.heli = !!home.heli;
@@ -52128,7 +52138,7 @@ const handle = async (m, post) => {
         T.hideCars = [c.id]; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: [], people: [] });
         return { ...home, x: c.x, z: c.z, h: c.heading }; }
       T.hideCars = [[home.x, home.z]]; return home; };  // (where it stands then is a parked car of the model's: that one goes)
-    const owns = RIDES.cars.filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, ses: !!home.ses, dino: !!home.dino, home0: [home.x, home.z, home.h] };
+    const owns = (T.lifeOff ? [] : RIDES.cars).filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, ses: !!home.ses, dino: !!home.dino, home0: [home.x, home.z, home.h] };
       const [y, p, r] = G.bus ? lie(G, 3.6, 1.1) : G.ses ? lie(G, 2.5, 0.95) : lie(G, 1.3, 0.8); G.y = y; G.p = p; G.r = r;
       { const L = G.ses ? [...townSesParts("truck"), ...townSesParts("boat")] : G.dino ? townQantyParts() : G.hotrod ? townHotrodParts() : G.bus ? townPlaneParts("#2f7fc4", "bus") : townPlaneParts(G.gold ? "#e8b923" : "#c8322b", true); if (G.hotrod) { G.wheels = L.wheels; G.spin = [0, 0]; G.steer = 0; }  // (the red car keeps its older shape: Ash, 27 November 2026, "Revert my red car back to how it was")
         G.np = L.length; G.parts = m.addParts(L.map(q => ({ ...q, matrix: M.identity().elements.slice() }))); } showOwn(G); return G; });
@@ -54932,6 +54942,8 @@ const handle = async (m, post) => {
     // drive 20% faster and try to go around cars better, if necessary ignore road rules to get around")
     const AUTO_CLICK_K = 1.2, autoTopV = () => AUTO_V * (auto?.click ? AUTO_CLICK_K : 1);
     const AUTO_PASS_HORIZON = 185;
+    // (how near the end of the way being held up counts as there, and how far on it may back off for room again: Ash, 12 December 2026)
+    const AUTO_NEAR_END = 25, AUTO_BACK_AGAIN = 30;
     // Predict how long it takes to reach a station along a pass. A GPS car approaching
     // a moving lead can accelerate without boost; allow for that run-up in its merge.
     const autoPassMotion = (v, movingLead) => {
@@ -55240,10 +55252,14 @@ const handle = async (m, post) => {
       if (A.dTgt && A.odo > A.dTil) { if (clear(0, 0, 12)) A.dTgt = 0; else A.dTil = A.odo + 2; } };
     // Unstick, done for it: the car put down further along its own way, past what's in the way, where it fits. Nowhere along the way:
     // the Unstick button's own (the nearest clear bit of road), and it sets off again from there
+    // (out to 70 m, and the end of the way as the last try: a street lined with parked cars on both sides, Reilly Street's north end
+    // in Inverloch, had nowhere clear within 40 m, and the drive gave up 49 m short)
     const autoHop = A => { const n = A.x.length, at = A.s[A.i] + ((A.s[A.i + 1] ?? A.s[A.i]) - A.s[A.i]) * A.t, total = A.s[n - 1];
-      for (const d of [8, 12, 16, 22, 30, 40]) { if (at + d > total - 2) break; const [x, z, ux, uz] = autoDir(A, at + d), h = Math.atan2(ux, uz);
-        if (!autoFree(A, x, z, h)) continue; if (place === "inv" && !vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95)) continue;
-        if (T.traffic?.occupied?.(car.bus ? "bus" : "car", x, z, h, ground(x, z))) continue;
+      for (let d of [8, 12, 16, 22, 30, 40, 55, 70]) { const last = at + d > total - 2; if (last) { d = total - 2 - at; if (d < 8) break; }
+        const [x, z, ux, uz] = autoDir(A, at + d), h = Math.atan2(ux, uz);
+        const clear = autoFree(A, x, z, h) && !(place === "inv" && !vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))
+          && !T.traffic?.occupied?.(car.bus ? "bus" : "car", x, z, h, ground(x, z));
+        if (!clear) { if (last) break; continue; }
         car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = car.teamTil = 0;
         car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.steer = 0; if (place === "inv") { sit(0); A.cursorX = x; A.cursorZ = z; }
         const [, , i, f] = autoPt(A, at + d); A.i = i; A.t = f; A.slow = A.rev = A.waitT = 0; A.tries = 0; A.dTgt = A.dCur = 0; A.lookT = 0; A.hopAt = A.odo;
@@ -55317,6 +55333,11 @@ const handle = async (m, post) => {
       const e = wrap(Math.atan2(tx - car.x, tz - car.z) - car.h);
       // backing off something it has run into: a second or so in reverse, the wheel the other way, then on again
       if (A.rev > 0) { A.rev -= dt; return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
+      // setting off facing away from its way (nose in to a kerb, as cars are parked): out backwards first, turning to face the way, as
+      // a driver backs out of a bay, not forwards into the kerb and Unstick (Ash, 12 December 2026: "Try to dodge around cars better so
+      // unstick isn't needed as much"). Up to 14 m or 4 seconds, once a drive
+      if (A.odo < 2 && !A.backedOut && Math.abs(e) > 1.9 && !car.boat) { A.backedOut = true; A.backOut = 4; }
+      if (A.backOut > 0) { A.backOut -= dt; if (Math.abs(e) < 1.1 || A.odo > 14) A.backOut = 0; else return [-0.7, bsClamp(e * 2.2, -1, 1)]; }
       if (A.odo - A.triedAt > 25) A.tries = 0; if (A.hops && A.odo - (A.hopAt || 0) > 60) A.hops = 0;
       // the bend coming: how far round the way 10 and 24 m on is from the way the car points
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
@@ -55337,13 +55358,22 @@ const handle = async (m, post) => {
       if (A.cap < 0.3) hoonB = hoonH = false;
       let go = bsClamp((vt - v) * (H ? 1.4 : 0.6), -1, 1); if (go < 0 && v < 0.8) go = 0;
       // stopped behind something that isn't going anywhere, with no way round it, for 4 seconds: Unstick, done for it (three goes,
-      // then it's left with the driver)
-      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (A.click ? 2 : 4)) { A.waitT = 0;
+      // then it's left with the driver). Less often now (Ash, 12 December 2026: "Try to dodge around cars better so unstick isn't needed
+      // as much"): held up within AUTO_NEAR_END of the end of the way, that's as near as it gets, so it stops there, after a second; and
+      // before an Unstick it backs off once (and again after AUTO_BACK_AGAIN metres on), for the room to steer round what's in the way
+      const nearEnd = !A.cruise && rem < AUTO_NEAR_END;
+      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (nearEnd ? 1 : A.click ? 2 : 4)) { A.waitT = 0;
+          if (nearEnd) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }
+          // (setting off, where it's often close to a kerb or a parked car, twice and further: the way out of a tight spot)
+          const setOff = A.odo < 30, backs = A.backs || 0;
+          if (!(A.odo - (A.backAt ?? -Infinity) < AUTO_BACK_AGAIN) || (setOff && backs < 2)) { A.backAt = A.odo; A.backs = backs + 1; A.rev = setOff ? 2 : 1.4; A.revE = Math.abs(e) > 0.15 ? e : (A.blk.lat ?? 0) > 0 ? -0.6 : 0.6; return [0, 0]; }
           if (++A.hops > 3 || !autoUnstick(A)) { autoEnd("The car can't get past. Drive round it yourself, or try Unstick."); return [0, 0]; } return [0, 0]; } }
       else if (Math.abs(v) > 1 || A.blk?.waitForTraffic) A.waitT = 0;
       // stuck against something: back off and try again; stuck again, Unstick, done for it; and after that, leave it with the driver
       A.slow = Math.abs(v) < 0.5 && go > 0.2 ? A.slow + dt : 0;
-      if (A.slow > 0.9) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > 1) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
+      if (A.slow > 0.9 && nearEnd && A.tries) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }  // (pushed, backed off and pushed again, near the end: there)
+      // (setting off, one more go backing out first)
+      if (A.slow > 0.9) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > (A.odo < 30 ? 2 : 1)) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
       if (v >= -0.2 && rem > 7) {
         const lead = bsClamp(10 + v * 1.5, 12, 28);
         const incoming = Math.atan2(A.x[bi + 1] - A.x[bi], A.z[bi + 1] - A.z[bi]);
@@ -55937,6 +55967,12 @@ const handle = async (m, post) => {
         want = { possum: true }; try { C.enter(); } finally { want = null; } showPossum(); return veh === "possum"; }
     } catch (e) { console.warn("Town model: the race couldn't change rides", e); } return false; };  // a number changed in Settings: the ones read as it goes (turning) apply straight away
     C.planes = planes; C.owns = owns; C.gold = gold; C.goldHeli = planes.find(P => P.heli && P.gold) || null;
+    // Logan's street life switched off (townLifeOff): every plane, helicopter and car nobody is in goes, its parts let go now; the one
+    // you're in stays until you get out of it, and other players' stay with them
+    C.quiet = () => { let n = 0;
+      for (const P of [...planes]) if (P !== plane && !P.takenBy) { try { P.parts.remove(); } catch {} planes.splice(planes.indexOf(P), 1); n++; }
+      for (const G of [...owns]) if (car?.own !== G && !G.takenBy) { try { G.parts.remove(); } catch {} owns.splice(owns.indexOf(G), 1); n++; }
+      C.goldHeli = planes.find(P => P.heli && P.gold) || null; return n; };
     // to the golden plane (a key of Ash's own, not shown anywhere)
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
@@ -56496,6 +56532,16 @@ const handle = async (m, post) => {
     model.addParts(parts);
   }
 
+  // Logan without its street life, now (Ash, 12 December 2026: "In Logan I want settings to turn off cars, people, planes, heli a single
+  // toggle. Free up memory if off"): the moving cars and bus, every parked car, plane and helicopter nobody is in, the model's kerbside
+  // cars and the council precinct's walkers go, and what they held is let go straight away. The Mayor and the postie stay (talking to the
+  // Mayor and the letters need them), as do other players. Switched back on, they return the next time Logan opens.
+  function townLifeOff(T) {
+    if (!T || T.dead) return; T.lifeOff = true;
+    try { T.traffic?.dispose(); } catch {} T.traffic = null;
+    try { T.car?.quiet?.(); } catch (e) { console.warn("Town model: the rides couldn't be put away", e); }
+    try { T.model?.setStreetLife?.(false); } catch (e) { console.warn("Town model: Logan's street life couldn't be switched off", e); }
+  }
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
@@ -57151,6 +57197,8 @@ const handle = async (m, post) => {
     ["players", "Other players and the Settings gear"], ["me", "Construction worker view"], ["no6", "6 Beaudesert Road's street detail"], ["bal6", "Number 6's house and balcony concept"], ["home6", "Ash, Arlo and Pandy on Beaudesert Road"], ["streets", "Street names"], ["places", "Place names on the model"]];
   try { if (!localStorage.getItem("an3d-off-reset-1")) { localStorage.removeItem("an3d-off"); localStorage.setItem("an3d-off-reset-1", "1"); } } catch {}
   const exOff = () => { try { return new Set(JSON.parse(localStorage.getItem("an3d-off") || "[]")); } catch { return new Set(); } };
+  // Logan's cars, people, planes and helicopters, on or off on this device (Explore's Settings > Time and graphics)
+  const exLifeOff = () => { try { return localStorage.getItem("an3d-logan-life") === "off"; } catch { return false; } };
   // Ash's own Explore settings, in Explore's Settings panel (Ash, 15 November 2026: "Move the settings for explore into the
   // settings for explore rather than in the main awesome news"): the cars and planes numbers (RIDE_DEF) and Explore's parts.
   // On this device only; a model reads them when it opens.
