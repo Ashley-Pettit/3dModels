@@ -11071,7 +11071,7 @@ const handle = async (m, post) => {
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
-      // 5 m LiDAR ground, lidar: "5 m LiDAR ground", through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
+      // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=93", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
