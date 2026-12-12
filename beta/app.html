@@ -2163,8 +2163,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   /* (bottom middle on a phone: Ash, 11 December 2026, "Move drive me there in explore down in the middle on mobile only". It was bottom left, or
      above the Look stick. With the Look stick showing, it sits in the middle of the room between the stick and Up and Down, so it never covers
      either; and when Chat is showing, which is in the middle too, it goes up above it) */
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive,
-  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
     left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); padding: 0 14px; }
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(112px + env(safe-area-inset-bottom)); }
 }
@@ -2173,12 +2172,10 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 }
 @media (pointer: coarse) {
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
-  /* Camera: just the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera joystick") */
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
-  /* Moorooka: no Camera button, the Look stick is always there (Ash, 11 December 2026: "In moorooka on mobile I don't want the camera button,
-     just always show the joystick". The other towns keep the button) */
-  body.bstown.bsmoo #bsFvJoy { display: none !important; }
-  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  /* Free view: the Look stick, bottom left, always there, and no Camera button (every town since 12 December 2026: "In all models remove the
+     camera on off button and make the look joystick just always show") */
+  body.bstown #bsFvJoy { display: none !important; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
