@@ -11512,9 +11512,9 @@ const handle = async (m, post) => {
     // auto"). Two things move on Auto:
     // - sharpness, how many pixels are drawn: each model drops it when frames come slowly and raises it again once they're quick (Inverloch's
     //   own; Moorooka's and Logan's raise on a phone too since tools/town/sharpness.py, which waits longer before each raise after a drop);
-    // - detail, the Low, Medium or High model (trees, shadows, how far buildings and roads are drawn): watched here every 2 s. Slow for 6 s
-    //   (under 27 frames a second) with the sharpness already at its lowest, it steps down a level, and Auto leaves that level alone on this
-    //   device for two days. Quick for 30 s of moving about (51 or more) at full sharpness, it steps up a level. A step that needs a second
+    // - detail, the Low, Medium or High model (trees, shadows, how far buildings and roads are drawn): watched here, 2 s at a time. Slow three
+    //   looks running (under 27 frames a second) with the sharpness already at its lowest, it steps down a level, and Auto leaves that level
+    //   alone on this device for two days. Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up a level. A step that needs a second
     //   model built beside the first waits for the next visit on a phone where that would be too much memory (any step up on a phone, and
     //   every step in Logan on one), and never happens while a stick or key is held. A town that closed by itself on a level (the crash
     //   note) keeps Auto off that level for a week, and a fixed level it closed on goes back to Auto.
@@ -11552,7 +11552,7 @@ const handle = async (m, post) => {
     const target = manual ? initialPreset : known || (loganPhone ? "low" : best);
     const direct = manual || target === "low" || loganPhone || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
-    window.anResLock = !graphics && manual;
+    globalThis.anResLock = !graphics && manual;
     const hiBox = $("bsHiRes");
     let cur = null, next = null, dead = false;
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
@@ -11619,7 +11619,7 @@ const handle = async (m, post) => {
     const flat = cfg.place === "logan";
     const m = new Proxy({}, { get: (_, k) => {
       if (k === "ready") return ready;
-      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) window.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
+      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
       if (cur[k] == null && _[k] != null) return _[k];  // (what the app adds itself where a model has none, such as Logan's solidAt: townLoganSolid)
       const v = cur[k]; if (typeof v !== "function") return v;
       return (...a) => { if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = v.apply(cur, a);
@@ -11763,9 +11763,8 @@ const handle = async (m, post) => {
       } else if (currentTown() && !lock) save({ aq: target });
       } finally { upgrading = false; settledAt = performance.now(); }
     };
-    // ---- Auto's watch on the detail level (see Graphics, above). Frames are counted by one small frame callback; every 2 s it looks at how
-    // many came. Moving about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
-    let frames = 0; const count = () => { if (dead) return; frames++; requestAnimationFrame(count); }; requestAnimationFrame(count);
+    // ---- Auto's watch on the detail level (see Graphics, above): it counts the frames over 2 s, rests half a second, and looks again. Moving
+    // about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
     // how sharp it's drawn now (pixels drawn per CSS pixel of the view), and the most this level allows where the model says (Moorooka and Logan)
     const sharpness = () => { try { const d = cur?.lgDebug?.(), c = d?.renderer?.domElement || rootOf(cur)?.querySelector("canvas"), w = c?.clientWidth;
       return w ? { now: c.width / w, max: d?.pixelRatioMax || null } : null; } catch { return null; } };
@@ -11780,13 +11779,16 @@ const handle = async (m, post) => {
         hiBox.hidden = false; await changeQuality(to, 0); settledAt = performance.now();
       }
     };
-    (async () => { let slow = 0, fast = 0, pose = "";
+    const poseNow = () => { const F = BS.fly; return F?.pos ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => (+v).toFixed(1)).join() : ""; };
+    (async () => { let slow = 0, fast = 0;
+      if (typeof document === "undefined") return;  // (no page: the Explore fixtures)
       for (;;) {
-        const f0 = frames, t0 = performance.now();
-        await new Promise(ok => setTimeout(ok, 2000)); if (!currentTown()) return;
-        const fr = window.__anAutoFps ?? (frames - f0) * 1000 / (performance.now() - t0), F = BS.fly;  // (__anAutoFps: a frame rate to pretend, for testing)
-        const p = F?.pos ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => (+v).toFixed(1)).join() : "", moved = p !== pose; pose = p;
+        await new Promise(ok => setTimeout(ok, 500)); if (!currentTown()) return;
         if (lock || upgrading || document.hidden || !T.on || pendingQuality || next || performance.now() - settledAt < 8000) { slow = fast = 0; continue; }
+        const p0 = poseNow(), fr = globalThis.__anAutoFps ?? await fps(2000); if (!currentTown()) return;  // (__anAutoFps: a frame rate to pretend, for testing)
+        if (globalThis.__anAutoFps) await new Promise(ok => setTimeout(ok, 2000));
+        const moved = poseNow() !== p0;
+        if (lock || pendingQuality || next) { slow = fast = 0; continue; }
         const r = sharpness();
         slow = fr < 27 ? slow + 1 : 0;
         fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
@@ -11795,7 +11797,7 @@ const handle = async (m, post) => {
         if (slow >= 3 && (graphics ? slow >= 5 : !r || r.now <= 1.05) && i > 0) {
           slow = fast = 0; caps[activeQuality] = Date.now() + 2 * 864e5; save({ caps, aq: LV[i - 1] });
           bsNote("Auto graphics: down to " + LV[i - 1]); await autoStep(LV[i - 1]);
-        } else if (fast >= 15 && (!r || !r.max || r.now >= r.max - .05) && i >= 0 && i < LV.indexOf(ceiling())) {
+        } else if (fast >= 12 && (!r || !r.max || r.now >= r.max - .05) && i >= 0 && i < LV.indexOf(ceiling())) {
           fast = 0; const to = LV[i + 1];
           if (seen.aq !== to) { save({ aq: to }); bsNote("Auto graphics: up to " + to); }
           await autoStep(to);
@@ -11805,9 +11807,9 @@ const handle = async (m, post) => {
     // phone, where it's from the next time Logan opens (Settings offers to reopen it). Returns "next" then
     const setGraphics = async choice => {
       if (!currentTown()) return false;
-      if (choice === "auto") { lock = null; window.anResLock = false; save({ lock: undefined }); settledAt = performance.now(); return true; }
+      if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); settledAt = performance.now(); return true; }
       if (!LV.includes(choice)) return false;
-      lock = choice; window.anResLock = true; save({ lock: choice }); fullSharp();
+      lock = choice; globalThis.anResLock = true; save({ lock: choice }); fullSharp();
       if (activeQuality === choice && !pendingQuality) return true;
       if (loganPhone) return "next";
       if (pendingQuality) return false;
