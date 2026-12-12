@@ -17563,7 +17563,9 @@ const handle = async (m, post) => {
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
-        setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
+        // its streets made ready in the background, once the town has settled. Not Logan's: about 90 MB of JS while it's built, on the
+        // town's first draw: Logan closed by itself on Ash's iPhone at 10 s (12 December 2026). Logan's is built when the GPS is first used
+        if (cfg.place !== "logan") setTimeout(() => T.gps?.warm?.(), 6000);
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };

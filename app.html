@@ -18117,7 +18117,11 @@ const handle = async (m, post) => {
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
           m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null, box); } catch (e) { console.warn("Town model: the services couldn't start", e); }
-        setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
+        // its streets made ready in the background, once the town has settled. Not Logan's: its network is 65,000 points, about 90 MB of
+        // JS while it's built, and built 6 s in it landed on the town's first draw, the phone's worst moment: Logan closed by itself on
+        // Ash's iPhone at 10 s, every time (crash notes, 11 and 12 December 2026: "Won't open on iPhone"). Logan's is built when the GPS
+        // is first used ("GPS warming up. The way shows in a moment.")
+        if (cfg.place !== "logan") setTimeout(() => T.gps?.warm?.(), 6000);
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };
