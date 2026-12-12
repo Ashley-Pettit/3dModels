@@ -486,18 +486,19 @@ export async function create(ctx) {
   const powerNote = () => index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`;
   const siteNote = () => !site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`;
   // Logan's Layers: the flood (Ash's alone there, as before), the property, the street and the rest of what isn't a pipe, then the satellite part
-  const layersHtml = () => { const fl = flood?.state?.() || "";
+  const layersHtml = () => { const fl = flood?.state?.() || "", around = themes(t => !PIPES.includes(t));
     return (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
       + (!site ? "" : sec("Property")
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here" data-here="site"><i class="q">?</i>What's here<small>The lot where you stand or look: its zone, overlays and easements, and the applications near</small></button><div data-svc-report></div>`)
-      + sec("Around town") + themes(t => !PIPES.includes(t))
-      + (eo ? eo.menu() : noEo) + powerNote() + siteNote(); };
+      + (around ? sec("Around town") + around : "")  // (Inverloch has none: its Layers are the satellite part)
+      + (eo ? eo.menu() : noEo) + (around && !index.notes ? powerNote() : "") + siteNote(); };
   const draw = () => { if (only === "eo") { list.innerHTML = LAYERS ? layersHtml() : eo ? eo.menu() : noEo; filled = ""; if (LAYERS) fill(); return; }
     if (LAYERS) { list.innerHTML = (AR ? arItem : "") + sec("Pipes") + themes(t => PIPES.includes(t))
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
-      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`;
+      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
+      + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : "");  // (Inverloch's: what its water data is, and what isn't published)
       filled = ""; fill(); return; }
     list.innerHTML = (AR ? arItem : "") + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
       + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(t.what || THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
@@ -525,7 +526,7 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=12", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=13", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
 

@@ -57,7 +57,7 @@ Inverloch model app.html loads, in place. Run it again after either is rebuilt (
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it
 
-`inverloch-model-v73-1622cfcf.js?v=74` is v73 with the patch; `?v=75` adds `setBare` (Inverloch's only), for the Satellite button's
+`inverloch-model-v73-1622cfcf.js?v=74` is v73 with the patch; `?v=75` adds `setBare` (Inverloch's only), for the Layers button's
 pictures on the bare ground in Free view, as Logan's. A page holding an older model says "The LiDAR needs the newest town:
 reload the page."
 

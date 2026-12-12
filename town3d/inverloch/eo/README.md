@@ -1,4 +1,4 @@
-# Inverloch's Satellite button
+# Inverloch's Satellite button (Layers since 12 December 2026)
 
 Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?".
 

@@ -4055,9 +4055,9 @@ with the town round it, from `lidar/lidar.mjs` (its README has the detail).
   Unlike Logan's cut, the vehicles stay (the car you drive shares their paint), as does anything the app moves about, but the app's
   still parts go with the town (Inverloch's clock among them).
 
-## Inverloch's Satellite on the bare ground, and the LiDAR card folding away (12 December 2026)
+## Inverloch's satellite layers on the bare ground, and the LiDAR card folding away (12 December 2026)
 
-Ash: "Check how lidar and sat works in inverloch. feels buggy". The Satellite button's pictures (satellite, heat, moisture) are laid
+Ash: "Check how lidar and sat works in inverloch. feels buggy". The pictures on the Layers button (the Satellite button until #1147, the same day: satellite, heat, moisture) are laid
 on the model's ground, and in town the roads, paving and buildings stood over them, so a layer barely changed anything there. Now,
 as Logan's, the model goes while one is on in Free view and comes back in Explore, when the layer goes, or while the LiDAR is on:
 `setBare` in `inverloch-model-v73-1622cfcf.js ?v=75` (`tools/lidar/model_lidar.py`), used by `inverloch/eo/eo.mjs`. On a phone, the

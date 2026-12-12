@@ -21,9 +21,10 @@ const { chromium, devices } = require('playwright'); const town = process.argv[2
     for (const id of town === 'moorooka' ? ['storm', 'sewer', 'water', 'lots', 'street', 'parks', 'towers', 'here'] : ['w', 's', 'd', 'e', 'k', 'p', 'm', 'l', 'a', 'here'])
       await p.evaluate(id => document.querySelector(`#bsSvcList [data-svc="${id}"]`)?.click(), id);
     // (Logan's Pipes list holds only the pipes since 12 December 2026: the rest are in its Layers list, the Satellite button renamed)
-    if (town === 'logan' && await p.evaluate(() => document.getElementById('bsEoBtn')?.dataset.key === 'L')) {
+    // (and Moorooka's lots, street, parks and towers, since the same day)
+    if (town !== 'inverloch' && await p.evaluate(() => document.getElementById('bsEoBtn')?.dataset.key === 'L')) {
       await p.evaluate(() => document.getElementById('bsEoBtn').click()); await p.waitForTimeout(800);
-      for (const id of ['e', 'k', 'p', 'm', 'l', 'a']) await p.evaluate(id => { const b = document.querySelector(`#bsSvcList [data-svc="${id}"]`); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, id); }
+      for (const id of town === 'moorooka' ? ['lots', 'street', 'parks', 'towers'] : ['e', 'k', 'p', 'm', 'l', 'a']) await p.evaluate(id => { const b = document.querySelector(`#bsSvcList [data-svc="${id}"]`); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, id); }
     await p.evaluate(() => BS.town.svc.close()); await p.waitForTimeout(6000); console.log(town, 'services on', JSON.stringify(await p.evaluate(() => { const s = BS.town.svc.state(); return { units: s.units, points: s.points, worst: s.worst }; }))); }
   // (the button takes Explore to Free view since #1146: back to Explore, as someone walking on while it loads)
   if (lidar) { await p.evaluate(() => document.getElementById('bsLidBtn').click()); await p.waitForTimeout(800); await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); });
