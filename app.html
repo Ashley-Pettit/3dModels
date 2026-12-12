@@ -11330,10 +11330,15 @@ const handle = async (m, post) => {
   const invGraphicsPresets = ["auto", "low", "medium", "high"];
   const invGraphics = (() => {
     let saved; try { saved = JSON.parse(localStorage.getItem(invGraphicsKey)); } catch {}
-    return {
-      preset: [...invGraphicsPresets, "ultra"].includes(saved?.preset) ? saved.preset : "auto",
+    // (everyone's Detail preset back on Auto once, gv 2, as with Graphics on Auto in every town (townModelPair). Ash's iPhone had
+    // Inverloch on Ultra, so Auto never ran there: its crash notes, 13 December 2026. A preset picked since then is kept)
+    const fresh = saved?.gv !== 2;
+    const g = { gv: 2,
+      preset: !fresh && [...invGraphicsPresets, "ultra"].includes(saved?.preset) ? saved.preset : "auto",
       frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
+    if (fresh) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
+    return g;
   })();
   // parts with shared points (`indices`) laid out as plain triangles, point by point, for a model that can't take indices (Logan's)
   // 9 Cliffy Place. The fitted residence keeps the front porch and rear patio open.
