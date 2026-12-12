@@ -65,6 +65,16 @@ def stage(dst, commit=None, url="https://ashley-pettit.github.io/3dModels/logan-
             out.write_text(text, encoding="utf-8")
         else:
             shutil.copy2(p, out)
+    if desktop:
+        # Explore Logan's layers (satellite, heat, moisture, ground change, floods), which the website reads from town3d/logan/
+        logan = ROOT / "town3d" / "logan"
+        out = dst / "data" / "logan"
+        (out / "eo").mkdir(parents=True, exist_ok=True)
+        for f in [logan / "flood.json", *logan.glob("flood-*.png")]:
+            shutil.copy2(f, out / f.name)
+        for f in (logan / "eo").iterdir():
+            if f.suffix in (".json", ".png", ".webp"):
+                shutil.copy2(f, out / "eo" / f.name)
     if base:
         if not (Path(base) / "index.json").exists():
             raise SystemExit(f"{base} has no index.json: bake it first (tools/logan/lidar_bake.py)")

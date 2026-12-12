@@ -38,11 +38,27 @@ complete with 25 squares and about 340,000 triangles. The PC build's first view:
 
 ## Moving round
 
-- **Map** (the default): drag the ground; pinch or scroll to zoom; double-tap or double-click to go closer; twist two fingers to
-  turn and slide them up or down to tilt. On a computer, right-drag or Ctrl-drag turns and tilts, W A S D moves, Q E turn, R F tilt.
-- **Fly**: Explore's Free view. Sticks on a phone, W A S D with Space and C on a computer.
-- **Go to** any of Logan's 69 suburbs (`places.json`, from `town3d/logan/map.json`), **Where I am** (phone), **Face north**,
-  **Look straight down**, **Share** a link to the exact view, and **See this spot in Explore Logan**.
+Drag the ground; pinch or scroll to zoom; double-tap or double-click to go closer; twist two fingers to turn and slide them up or
+down to tilt. On a computer, right-drag or Ctrl-drag turns and tilts, W A S D moves, Q E turn, R F tilt. (A Fly mode with
+Explore's sticks came out on 12 December 2026: Ash, "Map and fly don't seem useful".) Also **Where I am** (phone), **Face north**,
+**Look straight down**, **Share** a link to the exact view, and **See this spot in Explore Logan**.
+
+## From Explore Logan
+
+Ash, 12 December 2026: "Merge in the features from Logan 3d that feel relevant like jump to".
+
+- **Jump to** (J): any address in Logan (Queensland's address finder, `QldLocator`), Explore Logan's places, parks and rivers with
+  its words about each (`places.json` "spots", from `town3d/logan/logan-model.js`), the whole city, and the 69 suburbs.
+- **Over the ground** (in Layers), one at a time, with a card for its date or flood, its key, See through and an X:
+  the **satellite** photo, **heat**, **moisture** and **ground change** between LiDAR surveys (`town3d/logan/eo/`, see its README;
+  coloured here with brand colours), and the **floods** (`town3d/logan/flood-*.png`). A flood's water levels are compared with
+  the 1 m LiDAR at every pixel, so the water's edge is as sharp as the survey. Floods keep Explore Logan's not-official notice
+  (accepted once a session) and banner. Nothing is fetched until a layer is picked.
+- **Inspect** (I, the magnifier): tap a spot for its address (or lot and plan), its ground height in every LiDAR survey and the
+  change between them, and the Queensland Government's aerial photos of it year by year. **Copy this evidence** copies it as text.
+
+While the squares sharpen there's only a thin line under the top of the screen; the message in the middle shows only before the
+first ground appears, or when something's wrong (Ash: "Make the sharpening thing less invasive").
 
 ## Files
 
@@ -53,6 +69,7 @@ complete with 25 squares and about 340,000 triangles. The PC build's first view:
 | `js/gl.js` | the renderer |
 | `js/tiles-worker.js` | fetching, the on-device cache and decoding |
 | `base/` | the ready-made squares (format in `tools/logan/lidar_bake.py`) |
+| `places.json` | the suburbs, and Explore Logan's places for Jump to |
 | `sw.js`, `manifest.webmanifest`, `icons/` | installing it and opening offline |
 | `share.jpg` | the link preview |
 

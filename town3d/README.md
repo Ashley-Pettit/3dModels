@@ -4126,6 +4126,28 @@ also these random lines on roads where roads connect or meet".
     against each other show asphalt, not pale ground;
   - centre lines stop 6 m short of a junction, so no dash runs into it at the angle of the street's last bend.
 
+## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
+
+Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
+over the place like this, wipe it typically with grass and create a path that makes sense connecting them in a way that feels
+correct. Dont use lidar for this as it's too inaccurate." `tools/ground/lidar/footpaths_osm.py` now does this, after drawing
+everything else:
+
+- **Each of the 13 roundabouts is designed as a whole** (the rings in `app.html`'s `MOO_RINGS`). Within 20 m of its outer kerb, all
+  paving on street land is grass (paving 4 m or more across, like a forecourt, stays, and so do the islands). Each street side's
+  path, as drawn just outside that, is carried in and round the corner to the next street's, following the kerb, easing from one
+  street's distance to the next's and kept inside the verge. A side with no path gets none: the path from the side that has one
+  goes about halfway round the corner and turns in to the kerb, where people would cross.
+- Driveways that reach the property line there get one clean crossover each, 3 m wide, straight to the kerb (not a car park's or
+  a yard's long edge).
+- The park paths that meet a roundabout (Moolabin Park's, by Koala Road) are drawn again, straight in to the footpath.
+- Paths across a ring's middle go; a concrete apron round a mini roundabout's middle stays.
+- **Path ends at junctions joined up:** a path end within 20 m of a junction that doesn't meet another path now runs straight on,
+  up to 12 m, to the next path or the kerb (401 of them). They're drawn after the tidy, so a new piece never cuts an old path into
+  bits the tidy would take, and never into a roundabout.
+- Nothing is read from the LiDAR: the paths come from OpenStreetMap and the photo, and follow the model's own kerb.
+- About 2,700 m2 wiped and 2,250 m2 of path drawn round the roundabouts; the ground pictures repainted, no bigger than before.
+
 ## Moorooka: Andrew Avenue and Pope Street as a plain crossroads, and no car park at the Clifton Street hall (12 December 2026)
 
 Ash, with a screenshot of a junction: "Neaten up things like this by inferring correctness. Moorooka. The road intersection is ugly".

@@ -168,4 +168,6 @@ red; asphalt is darker than 0.5 and greyish. Trees and shade read as neither, wh
    into `MOO_WORK/osm/` on first use (the streets in six pieces: the whole box at once times out), moves them about 2 m north onto
    the model (a smooth shift from OpenStreetMap's streets against the model's), then works side by side. `--debug x0 z0 x1 z1 out.png`
    (more than one allowed) draws a box: the plan before, after, and after with OpenStreetMap's lines (red) and what was drawn
-   (blue); `--removed out.json` lists the loose pieces it grassed. Then step 5 with a copy of `surface/` from before.
+   (blue); `--removed out.json` lists the loose pieces it grassed. Then step 5 with a copy of `surface/` from before. Since the
+   night of 12 December 2026 it also designs each roundabout as a whole and joins up path ends near junctions (its notes say how);
+   `FP_DUMP=file` saves the plan round the roundabouts just before that pass, to work on it alone.
