@@ -10974,11 +10974,20 @@ const handle = async (m, post) => {
   const BS_EMPTY = { g: null };
   function bsLite() { const W = BS.W, B = BS.B; if (!NO_NEWS || !B || !W || BS.liteFor) return; const keep = BS.exploreOnly; if (!keep) return;
     const empty = BS_EMPTY.g || (BS_EMPTY.g = new B.THREE.BufferGeometry());
-    const free = o => { if (!o) return; o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
+    const gone = [], free = o => { if (!o) return; gone.push(o); o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
     [W.drive, W.driveInv, W.mooTraffic].forEach(free);
     if (keep !== "moo") free(W.moo); free(W.mooBowls);  // (the bowls club is only ever a weather view)
     if (keep !== "logan") free(W.logan);
     if (keep !== "inv") free(W.inv); else free(W.invBeach);
+    // and their pictures: the signs and shopfronts they were drawn on, unless something still shown uses the same one (Ash, 13 December
+    // 2026: "Look to do other improvements to the other towns. mark them high risk": on Logan's page, Moorooka's and Inverloch's
+    // weather views held their canvases after their shapes were let go)
+    try { const pics = o => { const out = []; o.traverse(m => { for (const mat of [m.material].flat()) for (const v of Object.values(mat || {})) if (v?.isTexture) out.push(v); }); return out; };
+      const off = new Set(gone), kept = new Set(), keptImg = new Set();
+      const keepOn = o => { if (off.has(o)) return; for (const t of pics({ traverse: f => f(o) })) { kept.add(t); if (t.image) keptImg.add(t.image); } o.children.forEach(keepOn); };
+      keepOn(B.scene);
+      for (const o of gone) for (const t of pics(o)) if (!kept.has(t)) { t.dispose(); const im = t.image; if (im instanceof HTMLCanvasElement && !keptImg.has(im)) im.width = im.height = 1; }
+    } catch (e) { console.warn("Explore: couldn't let the weather views' pictures go", e); }
     BS.liteFor = keep; }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
