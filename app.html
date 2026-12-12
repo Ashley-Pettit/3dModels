@@ -18062,7 +18062,7 @@ const handle = async (m, post) => {
             try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the pharmacist couldn't start", e); } }; goLocals(); }
         if (cfg.place === "moo" && !OFF.has("yards")) try { T.yards = townMagicMile(T, m); } catch (e) { console.warn("Town model: the Magic Mile couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("yards")) try { T.bowls = townBowls(T, m); } catch (e) { console.warn("Town model: the bowls club couldn't start", e); }
-        if (cfg.place === "moo" && !OFF.has("walkers")) try { T.walkers = townWalkers(T, m, cfg); } catch (e) { console.warn("Town model: the walkers couldn't start", e); }
+        if (!OFF.has("walkers")) try { T.walkers = townWalkers(T, m, cfg); } catch (e) { console.warn("Town model: the walkers couldn't start", e); }  // (every town since 12 December 2026)
         if (inv && m.addParts) {
           // 90 and 92 Ripple Drive. Separate roofs and walls around the shared legacy stock.
           function invRippleDrive90And92(town, model, THREE) {
@@ -21341,11 +21341,13 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["People on the footpaths", "Six to ten people (fewer on a phone) stroll the footpaths along the shopfronts of the town centre, as in Moorooka", -100.9, -333.0, 1.470, 0.02],
     ["The postie, by the clock", "Letters can be picked up and sent here now, as at the Moorooka Post Office: walk up to the postie (a green mark shows when one is waiting for you)", -183.5, -348.3, -0.574, 0.02],
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
     ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
     ["The postie, out the front of the council", "Letters can be picked up and sent here now, as at the Moorooka Post Office: a few steps from the Mayor (a green mark shows when one is waiting for you)", 5851.4, -13206.3, -0.829, 0.02],
     ["The Entertainment Centre's car park", "Moved to where the aerial photo and the 1 m LiDAR put it: four double rows and a single row each side, trees down the middle of each double row, and the gap where Democracy Way comes in", 5750, -13120, 1.634, -0.04],
     ["Roofs from the aerial photo", "Every house's roof colour read from Queensland's latest aerial photo, red and brown ones drawn as tiles, solar panels where the photo shows them, and walls to suit the suburb", 5513.6, -13336.9, 0, 0.12],
@@ -28407,6 +28409,15 @@ const handle = async (m, post) => {
       flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) > 7) whole(f, block.place(v.x, v.z)); });  // (the memorial has its own two)
       // somewhere to stand for the bakery (out in the mouth of Reilly Street, across from it) and for the war memorial (in front of it)
       const standAt = (name, fx, fz, tx, tz, pitch) => { const [x, z] = block.at(fx, fz), [ax, az] = block.at(tx, tz); jumps.push({ name, target: [ax, az], walk: { x, z, yaw: Math.atan2(x - ax, z - az), pitch } }); };
+      // where people stroll in the town centre (townWalkers; Ash, 12 December 2026: walkers in Inverloch, as in Moorooka): along each run of
+      // shopfronts that join end to end, 2.2 m out from the shop windows (the footpath under the verandahs), in the model's metres
+      try { const U = W.invRetailUnits || D.u, key = (x, z) => Math.round(x * 2) + "," + Math.round(z * 2), next = new Map(), ends = new Set(), used = new Set(), runs = [];
+        for (const u of U) { next.set(key(u[0], u[1]), u); ends.add(key(u[2], u[3])); }
+        const out = (u, e) => [u[e] + u[4] * 2.2, u[e + 1] + u[5] * 2.2];
+        for (const pass of [0, 1]) for (const u0 of U) { if (used.has(u0) || (!pass && ends.has(key(u0[0], u0[1])))) continue;  // (chains from their first front; then any left, in a loop)
+          const pts = [...out(u0, 0)]; let u = u0, L = 0; while (u && !used.has(u)) { used.add(u); pts.push(...out(u, 2)); L += Math.hypot(u[2] - u[0], u[3] - u[1]); u = next.get(key(u[2], u[3])); }
+          if (L > 12) runs.push(pts); }
+        T.invShopWalks = runs.map(r => { const q = []; for (let k = 0; k < r.length; k += 2) q.push(...block.at(r[k], r[k + 1])); return q; }); } catch (e) { console.warn("Town model: the shopfront walks couldn't be worked out", e); }
       if (ownCars) try { const cars = W.invParked.filter(([x, z]) => townInBlock(x, z) && !townOnPlaza(x, z) && Math.hypot(x - TOWN_CLOCK[0], z - TOWN_CLOCK[1]) > 5.5)
         .map(([x, z, yaw, colour, kind]) => { const [X, Z] = block.at(x, z); return { x: X, z: Z, heading: yaw, colour, kind }; });
         m.addCars(cars); if (!m.parkedCarBlockers) collision.addCars(cars); } catch (e) { console.warn("Town model: the town centre's parked cars couldn't be added", e); }
@@ -48317,9 +48328,22 @@ const handle = async (m, post) => {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, K = matchMedia("(pointer: coarse)").matches ? 6 : 10;
-    const ZONES = [[-180, -400, 380], [-700, -450, 330], [-470, -760, 220]], TOPS = ["#c0392b", "#2e86ab", "#f2c200", "#3f7f3a", "#8e44ad", "#e67e22", "#f4f4f2", "#1d1f24", "#d35b8a", "#5c6670"];
+    // (where they walk: round Moorooka's shops; since 12 December 2026 Inverloch's town centre and Logan Central, round the council and
+    // along Wembley Road too. Ash: walkers in Inverloch and Logan)
+    const ZS = { moo: [[-180, -400, 380], [-700, -450, 330], [-470, -760, 220]], inv: [[-180, -350, 300]], logan: [[5850, -13330, 450]] };
+    const ZONES = ZS[cfg.place] || ZS.moo, TOPS = ["#c0392b", "#2e86ab", "#f2c200", "#3f7f3a", "#8e44ad", "#e67e22", "#f4f4f2", "#1d1f24", "#d35b8a", "#5c6670"];
     let dead = false, walkers = [], last = performance.now();
-    townStreetData(cfg).then(d => { if (dead) return; const want = /^(Beaudesert Road|Moorooka Road|Ipswich Road|Sherley Street|Evesham Street|Lucy Street|Station Road|Mayfield Road)$/i;
+    const spawn = ways => { if (dead || !ways.length) return;
+      for (let i = 0; i < K; i++) { const wy = ways[Math.floor(Math.random() * ways.length)], n = wy.p.length / 2, seg = Math.floor(Math.random() * (n - 1));
+        const parts = townPlaneParts(TOPS[i % TOPS.length], "person"); walkers.push({ wy, seg, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: wy.side, sp: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, zone: i % ZONES.length,
+          h: m.addParts(parts.map(q => ({ ...q, matrix: FAR.slice() }))), n: parts.length, on: false }); } };
+    // Inverloch: the shopfront walks the town centre works out (T.invShopWalks), once it's built
+    if (cfg.place === "inv") { const wait = (n = 0) => { if (dead) return; if (!T.invShopWalks) { if (n < 120) setTimeout(() => wait(n + 1), 1000); return; } spawn(T.invShopWalks.map(p => ({ p, off: 0, side: 1 }))); }; wait(); }
+    // Logan: the council precinct's own footpaths round Logan Central, as lines worked out ahead (town3d/logan/walks.json, 22 KB, from
+    // tools/walkers/logan_walks.py): nothing to work out here, and not map.json, the memory the GPS waits to spend until it's used
+    else if (cfg.place === "logan") fetch(cfg.assets + "walks.json?v=1").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); })
+      .then(j => spawn((j.lines || []).filter(q => q.length >= 4).map(q => ({ p: Float32Array.from(q), off: 0, side: 1 })))).catch(() => {});
+    else townStreetData(cfg).then(d => { if (dead) return; const want = /^(Beaudesert Road|Moorooka Road|Ipswich Road|Sherley Street|Evesham Street|Lucy Street|Station Road|Mayfield Road)$/i;
       // every road's segments in a 40 m grid, with half its width, so a footpath can be told from a road (a divided road's two
       // carriageways are two roads: the footpath is only on the outer side of each)
       const grid = new Map(), cell = (x, z) => Math.floor(x / 40) + "," + Math.floor(z / 40);
@@ -48333,10 +48357,7 @@ const handle = async (m, post) => {
           for (let k = 0; k + 3 < p.length; k += 2) { const L = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) || 1, ux = (p[k + 2] - p[k]) / L, uz = (p[k + 3] - p[k + 1]) / L;
             for (let s = 0; s < L; s += 8) { const x = p[k] + ux * s + uz * off * side, z = p[k + 1] + uz * s - ux * off * side; n++; if (onRoad(x, z) || m.solidAt?.(x, z)) bad++; } }
           if (n && bad / n < 0.25) ways.push({ p, off, side }); } });
-      if (!ways.length) return;
-      for (let i = 0; i < K; i++) { const wy = ways[Math.floor(Math.random() * ways.length)], n = wy.p.length / 2, seg = Math.floor(Math.random() * (n - 1));
-        const parts = townPlaneParts(TOPS[i % TOPS.length], "person"); walkers.push({ wy, seg, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: wy.side, sp: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, zone: i % ZONES.length,
-          h: m.addParts(parts.map(q => ({ ...q, matrix: FAR.slice() }))), n: parts.length, on: false }); } }).catch(() => {});
+      spawn(ways); }).catch(() => {});
     const place = w => { const p = w.wy.p, i = w.seg * 2, ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L;
       return { x: ax + (bx - ax) * w.t + uz * w.off * w.side, z: az + (bz - az) * w.t - ux * w.off * w.side, L, h: Math.atan2(ux * w.dir, uz * w.dir) }; };
     P.frame = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const cam = m.getCamera?.(); if (!cam || !walkers.length) return;
