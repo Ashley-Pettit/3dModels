@@ -4215,3 +4215,19 @@ only when one of its pieces was 6.5 m wide or more, so the 33 half-chain streets
 Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes and more) had none, nor did some 6 m stretches of Fernvale, Toohey
 and Evans Roads. Now any street the model marks (5.5 m or more) gets its line; lanes under 5.5 m still have none
 (`tools/ground/moorooka_lines.py`, `moorooka-model.js?v=93`).
+
+## Moorooka: yards that were painted as asphalt (13 December 2026)
+
+Ash said "Yes to 290 spots": the patches where the ground plan had asphalt off the streets but the aerial photo is mostly green.
+A sweep found 291 of them over 200 m2, and each was checked on the photo:
+
+- **Most are real** and stay as they are: industrial yards, car parks, depots, the railway.
+- **65 are yards, gardens and rings** that the first plan painted round houses, halls, churches and unit blocks (roof edges and
+  their shadows read as asphalt). These are now grass (`tools/ground/lidar/phantom_asphalt.py`, `PATCHES`).
+- **How each 0.2 m is decided** inside a patch:
+  - mown lawn in the photo is lawn;
+  - asphalt or concrete in the photo stays paved;
+  - where the photo can't tell (tree canopy, shade, within 2.2 m of a building) it's lawn in a yard. In a works yard it takes the
+    nearest ground the photo can see, so a drive or a car park under a tree stays paved.
+- **What stays paved is tidied** into real shapes, so a drive stays and roof-edge scraps go.
+- In all, about 55,000 m2 of asphalt is now grass. The ground pictures are repainted to match.
