@@ -11002,13 +11002,18 @@ const handle = async (m, post) => {
     addEventListener("error", e => err(e.message || e.error || "error"));
     addEventListener("unhandledrejection", e => err("rejection: " + (e.reason?.message || e.reason)));
     addEventListener("pagehide", () => { if (c && !c.clean) { c.clean = 1; put(); } });
+    // (not a crash: the app put away or switched from, which a phone can then close without a pagehide, and a town played past its first
+    // minute, where the watch stops (the time stopped at 60 s, so swiping the app away later read as "closed by itself after 60 s"). Ash,
+    // 13 December 2026, on his iPhone's home-screen app: "It's giving me the crashed message when it didn't crash, I just loaded the game";
+    // nine of the night's 13 notes said 59 to 60 s. A note from before this (no away mark) still counts only under 57 s)
+    addEventListener("visibilitychange", () => { if (!c || c.clean) return; if (document.hidden) c.away = 1; else delete c.away; put(); });
     try { const o = JSON.parse(localStorage.getItem("an3d-crumb") || "null"); localStorage.removeItem("an3d-crumb");
-      if (o && !o.clean && o.t - o.t0 < 90000 && Date.now() - o.t < 30 * 60000) {
+      if (o && !o.clean && !o.away && o.t - o.t0 < 57000 && Date.now() - o.t < 30 * 60000) {
         const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
         setTimeout(() => { fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); }, 4000); BS.lastCrash = o; } } catch {}
     const f = stage => { const now = Date.now();
       if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0 };
-        let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); return; } c.t = Date.now(); n++;
+        let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); if (c && !c.clean) { c.clean = 1; put(); } return; } c.t = Date.now(); n++;
           try { if (performance.memory) c.h = Math.round(performance.memory.usedJSHeapSize / 1e6); } catch {}
           // (what the 3D scene holds: Safari has no memory figures, so these say what was filling the phone. Ash's iPhone, 11 December 2026,
           // died 12 s in, while Logan was drawing, with no script error)
