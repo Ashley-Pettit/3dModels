@@ -25,7 +25,7 @@ export async function create(ctx, host) {
   let on = null, dead = false, busy = 0;
   // (the LiDAR: if its module can't load, the layers work as before without it. Inverloch's model stands its ground 1.5 times as tall as
   // life, Mn in its bundle, so the LiDAR's heights are drawn 1.5 times too; its Satellite colours are the latest satellite picture here)
-  const lid = await import(new URL("../../lidar/lidar.mjs?v=1", root).href)
+  const lid = await import(new URL("../../lidar/lidar.mjs?v=2", root).href)
     .then(M => M.create(ctx, { here: () => host.here(), changed: () => host.changed?.() }, { src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,
       sat: L.sat?.dates?.length ? { url: new URL(L.sat.dates[L.sat.dates.length - 1].file, root).href, bb: index.bbox, credit: L.sat.credit } : null }))
     .catch(e => { console.warn("Satellite: the LiDAR couldn't load", e); return null; });
