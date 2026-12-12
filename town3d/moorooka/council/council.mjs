@@ -444,7 +444,7 @@ export async function create(ctx) {
   const toggle = (id, want) => { if (!LAYERS.some(L => L.id === id)) return false; const now = want ?? !on.has(id); if (now) on.add(id); else on.delete(id);
     stamp = 0; lastInfo = 0; if (!list.hidden) draw(); showCard(); return now ? Promise.all(filesOf(id).map(need)).then(() => now) : now; };
   // the LiDAR (if its module can't load, What's here works as before without it)
-  lid = await import(new URL("../../lidar/lidar.mjs?v=1", base).href)
+  lid = await import(new URL("../../lidar/lidar.mjs?v=2", base).href)
     .then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => { if (!dead) showCard(); } }, { src: "qld", at: [-27.5345, 153.0245] }))
     .catch(e => { console.warn("What's here: the LiDAR couldn't load", e); return null; });
   draw(); showCard();

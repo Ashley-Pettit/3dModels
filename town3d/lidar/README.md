@@ -15,7 +15,8 @@ source. Logan keeps its own copy for now.
 - **The card** under the top buttons: the survey and the square, **Options** (on a phone), an **X**, **Model** or **LiDAR**, the
   colours (**Photo**, **Height** with hill shading, **Change** since the first survey where there's more than one survey), a
   **Survey** slider where there's more than one, and **Load the LiDAR here** once you've gone well away.
-- Inverloch's Satellite list has it too (**LiDAR here**, under In 3D).
+- On a phone, going into Explore folds the card's options away so they don't cover the view while you walk (opened again while
+  walking, they stay open).
 - **In place of the model**: the model is cut away inside the square (the ground, roads, buildings, trees, fences and the app's
   still parts, such as Inverloch's clock), not the vehicles, you, other players, the app's moving parts, the sky or Inverloch's sea.
   Logan's cuts its vehicles too.
@@ -56,7 +57,8 @@ Inverloch model app.html loads, in place. Run it again after either is rebuilt (
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it
 
-`inverloch-model-v73-1622cfcf.js?v=74` is v73 with the patch. A page holding an older model says "The LiDAR needs the newest town:
+`inverloch-model-v73-1622cfcf.js?v=74` is v73 with the patch; `?v=75` adds `setBare` (Inverloch's only), for the Satellite button's
+pictures on the bare ground in Free view, as Logan's. A page holding an older model says "The LiDAR needs the newest town:
 reload the page."
 
 ## Tests
