@@ -17241,7 +17241,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
-          news: cfg.place === "moo" ? MOO_NEW.map(q => ({ name: q[0], what: q[1], run: () => { T.tween = null; if (!T.walk) setMode(true); F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } })) : [] });
+          news: (TOWN_NEW[cfg.place] || []).map(q => ({ name: q[0], what: q[1], run: () => { T.tween = null; if (!T.walk) setMode(true); F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } })) });  // (every town since 12 December 2026)
         list.onclick = e => { if (e.target.closest("[data-town-fly]")) { openList(false); flyTo(); jump.focus({ preventScroll: true }); return; }
           if (e.target.closest("[data-town-race]")) { openList(false); T.race?.fromJump ? T.race.fromJump() : T.race?.open(); return; }
           if (e.target.closest("[data-town-gps]")) { openList(false); T.gps?.open(); return; }
@@ -17257,7 +17257,7 @@ const handle = async (m, post) => {
           }
           if (e.target.closest("[data-town-unstick]")) { openList(false); T.car?.unstick?.(); return; }
           if (e.target.closest("[data-town-boss]")) { openList(false); T.car?.bossGo?.(); return; }
-          const nw = e.target.closest("[data-town-new]"); if (nw) { const q = MOO_NEW[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
+          const nw = e.target.closest("[data-town-new]"); if (nw) { const q = (TOWN_NEW[cfg.place] || [])[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
             F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } return; }
           const gd = e.target.closest("[data-town-gold]"); if (gd) { openList(false); toGold(+gd.dataset.townGold); jump.focus({ preventScroll: true }); return; }
           const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); toPlayer(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
@@ -21334,6 +21334,17 @@ const handle = async (m, post) => {
   // 10's ground floor) and the chainwire another, so two draw calls and about 2,900 triangles; both are moved out of sight
   // when the view is more than 420 m away or 320 m up. Load: nothing to download; built from the numbers here (17 ms on a
   // slow test machine).
+  // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
+  // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
+  const INV_NEW = [
+    ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
+    ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
+  ];
+  const LOGAN_NEW = [
+    ["The Entertainment Centre's car park", "Moved to where the aerial photo and the 1 m LiDAR put it: four double rows and a single row each side, trees down the middle of each double row, and the gap where Democracy Way comes in", 5750, -13120, 1.634, -0.04],
+    ["Roofs from the aerial photo", "Every house's roof colour read from Queensland's latest aerial photo, red and brown ones drawn as tiles, solar panels where the photo shows them, and walls to suit the suburb", 5513.6, -13336.9, 0, 0.12],
+  ];
+  const TOWN_NEW = { inv: INV_NEW, logan: LOGAN_NEW };  // (Moorooka's joins it once MOO_NEW is made, below)
   // ---- New (Ash only): the newest things in Moorooka, each where to stand to see it [name, what, x, z, yaw, pitch]. Newest first; add to the
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
@@ -21388,6 +21399,7 @@ const handle = async (m, post) => {
     ["Friendly Autocare", "Moved back off Baldock Street, its name on its wall", -1061.5, -340.4, -1.139, 0.05],
     ["Kustomize It", "New, in the olive green units on Chrome Street", 373.0, 971.7, 0.696, 0.06],
   ];
+  TOWN_NEW.moo = MOO_NEW;
   // ---- houses drawn the light way (Ash, 19 November 2026: "Do an example how in lower res", "That level is good", "aim for .5kb max per
   // house"): what makes a house recognisable from the street, from Street View (September 2026) and the satellite view, squared to its lot.
   // Its roof and wall colours and the right number of storeys are in MOO_STYLE (no memory at all); here, its front fence and its driveway,
