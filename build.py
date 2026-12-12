@@ -480,6 +480,9 @@ if os.path.exists(os.path.join(here, "ar", "index.html")):
 if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):
     import subprocess
     subprocess.run([sys.executable, os.path.join(here, "moorooka-ai", "build.py"), "--out", os.path.join(site, "moorooka-ai")], check=True)
+# The iPhone app's privacy and support pages (App Store Connect links to them): /inverloch-3d/privacy/ and /inverloch-3d/support/
+if os.path.isdir(os.path.join(here, "app-ios", "pages")):
+    shutil.copytree(os.path.join(here, "app-ios", "pages"), os.path.join(site, "inverloch-3d"), dirs_exist_ok=True)
 # Logan LiDAR Viewer (Ash, 12 December 2026: "Create me a new app called Logan lidar viewer ... Remove the base model and just let
 # me move around a lidar map"): its own installable app at /logan-lidar/, only Queensland's LiDAR ground. logan-lidar/README.md says
 # how it stays light on a phone; desktop/logan-lidar/ is the PC app made from the same files.
