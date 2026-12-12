@@ -436,5 +436,11 @@ if os.path.exists(os.path.join(here, "ar", "index.html")):
 if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):
     import subprocess
     subprocess.run([sys.executable, os.path.join(here, "moorooka-ai", "build.py"), "--out", os.path.join(site, "moorooka-ai")], check=True)
+# Logan LiDAR Viewer (Ash, 12 December 2026: "Create me a new app called Logan lidar viewer ... Remove the base model and just let
+# me move around a lidar map"): its own installable app at /logan-lidar/, only Queensland's LiDAR ground. logan-lidar/README.md says
+# how it stays light on a phone; desktop/logan-lidar/ is the PC app made from the same files.
+if os.path.isdir(os.path.join(here, "logan-lidar")):
+    from tools.logan.lidar_viewer import stage as stage_lidar_viewer
+    stage_lidar_viewer(os.path.join(site, "logan-lidar"), revision or "", f"{site_url}logan-lidar/")
 open(os.path.join(site, ".nojekyll"), "w").close()
 print(f"Built {site}/index.html")
