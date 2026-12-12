@@ -4079,6 +4079,14 @@ footpaths. It isn't good enough to distinguish grass from concrete. Is there a b
 - **Credit:** OpenStreetMap (c) OpenStreetMap contributors, ODbL, in `town.json`'s sources and the app's About text (with
   Microsoft's building footprints, added earlier today).
 
+## Inverloch's satellite layers on the bare ground, and the LiDAR card folding away (12 December 2026)
+
+Ash: "Check how lidar and sat works in inverloch. feels buggy". The pictures on the Layers button (the Satellite button until #1147, the same day: satellite, heat, moisture) are laid
+on the model's ground, and in town the roads, paving and buildings stood over them, so a layer barely changed anything there. Now,
+as Logan's, the model goes while one is on in Free view and comes back in Explore, when the layer goes, or while the LiDAR is on:
+`setBare` in `inverloch-model-v73-1622cfcf.js ?v=75` (`tools/lidar/model_lidar.py`), used by `inverloch/eo/eo.mjs`. On a phone, the
+LiDAR card's options fold away going into Explore. The satellite picture is Sentinel-2's 10 m, so it's soft from close up.
+
 ## Moorooka: footpaths redone cleanly (12 December 2026, evening)
 
 Ash, after the OpenStreetMap footpaths went live: "Lots of issues with broken paths or don't look correct" (a path in a grass strip

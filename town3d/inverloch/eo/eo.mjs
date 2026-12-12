@@ -22,18 +22,24 @@ export async function create(ctx, host) {
   const index = await fetch(new URL("eo.json", root), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("eo.json " + r.status); return r.json(); });
   if (!m.setOverlay) throw new Error("This model can't lay a picture over the ground");
   const L = index.layers;
-  let on = null, dead = false, busy = 0;
+  let on = null, dead = false, busy = 0, lid = null;
+  const freeView = () => !T?.walk;
+  // the pictures show on the bare ground in Free view: the model (buildings, roads, paving, trees, cars) goes while one is on, as Logan's
+  // does (Ash, 10 December 2026, of Logan's: "If I select satellite auto go to free view and hide the model, show sat images"; and 12
+  // December 2026, of these: "Check how lidar and sat works in inverloch. feels buggy": in town the picture was under the roads, the
+  // paving and the buildings, so a layer barely changed anything). Not while the LiDAR is on, which shows in place of the model; in
+  // Explore the model stays, the picture under it. setBare is the model's (tools/lidar/model_lidar.py, inverloch-model ?v=75)
+  let bareNow = null; const bare = () => { const want = !!on && freeView() && !lid?.active(); if (want === bareNow) return; bareNow = want; m.setBare?.(want); };
   // (the LiDAR: if its module can't load, the layers work as before without it. Inverloch's model stands its ground 1.5 times as tall as
   // life, Mn in its bundle, so the LiDAR's heights are drawn 1.5 times too; its Satellite colours are the latest satellite picture here)
-  const lid = await import(new URL("../../lidar/lidar.mjs?v=1", root).href)
-    .then(M => M.create(ctx, { here: () => host.here(), changed: () => host.changed?.() }, { src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,
+  lid = await import(new URL("../../lidar/lidar.mjs?v=3", root).href)
+    .then(M => M.create(ctx, { here: () => host.here(), changed: () => { bare(); host.changed?.(); } }, { src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,
       sat: L.sat?.dates?.length ? { url: new URL(L.sat.dates[L.sat.dates.length - 1].file, root).href, bb: index.bbox, credit: L.sat.credit } : null }))
     .catch(e => { console.warn("Satellite: the LiDAR couldn't load", e); return null; });
   const at = Object.fromEntries(LAYERS.map(k => [k, L[k].dates.length - 1]));
   const show = { sat: 1, heat: 0.85, wet: 0.85 }, strength = k => show[k];
   const day = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
   const label = (k, i = at[k]) => day(L[k].dates[i].d);
-  const bare = () => {};  // (Inverloch's model keeps its buildings: the picture shows on the ground under them)
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
 
   // ---- pictures ----
@@ -88,7 +94,6 @@ export async function create(ctx, host) {
   panel.onchange = e => { const el = e.target; if (el.matches("[data-dock-date]") && on) { at[on] = +el.value; lay(); } };
 
   // ---- the list (the Satellite button's): it turns a layer on; what's on is changed and turned off on the screen ----
-  const freeView = () => !T?.walk;
   const menu = () => `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
     // (no LiDAR here where it has a button of its own, as in Logan's: Inverloch's has, since 12 December 2026)
@@ -102,16 +107,19 @@ export async function create(ctx, host) {
     if (on && !freeView()) { T?.toMode?.(false); setTimeout(() => { try { if (dead || !on || !F) return; const g = ground(F.pos.x, F.pos.z); if (F.pos.y - g < 250) { T.tween = null; F.pos.y = g + 300; F.pitch = Math.min(F.pitch, -0.9); } } catch {} }, 450); }
     lay(); return true; };
 
+  // (Explore marks the page bswalk: going between it and Free view shows or hides the model again)
+  const modes = new MutationObserver(() => bare()); modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
   dock();
   return {
     menu, click, active: () => !!on || !!lid?.active(), frame: () => lid?.frame(),
     isOn: id => id === "lidar" ? !!lid?.active() : on === id,
     esc: () => false,
-    swapped: () => { if (on) { shownKey = ""; lay(); } lid?.swapped(); },
-    state: () => ({ on, at: { ...at }, shown: shownKey, lidar: lid?.info() ?? null }),
+    swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } lid?.swapped(); bare(); },  // (a sharper model: bare again if it was)
+    state: () => ({ on, at: { ...at }, shown: shownKey, bare: !!bareNow, lidar: lid?.info() ?? null }),
     // the LiDAR button (app.html, #bsLidBtn), through Services: the square where you are, and where it's at
     lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null,
-    dispose: () => { dead = true; lid?.dispose(); if (shownKey) m.setOverlay?.(null); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
+    dispose: () => { dead = true; modes.disconnect(); lid?.dispose(); if (bareNow) m.setBare?.(false); if (shownKey) m.setOverlay?.(null); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
 

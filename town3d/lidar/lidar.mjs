@@ -115,7 +115,7 @@ export function create(ctx, host, opts) {
   const xOf = lon => { const g = geo(); return g.x0 + (lon - lo0) * g.kx; }, zOf = lat => { const g = geo(); return g.z0 + (lat - la0) * g.kz; };
   const credit = S.credit + (opts.sat?.credit ? ". Satellite: " + opts.sat.credit : "");
   const LID = { on: false, view: "lidar", col: S.col || "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null, cut: null, loading: false, more: false };
-  let dead = false, cutOn = false, cutT = 0, frameT = 0;
+  let dead = false, cutOn = false, cutT = 0, frameT = 0, walkWas = document.body.classList.contains("bswalk");
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
   const panel = document.createElement("div"); panel.className = "bs-lid-dock"; panel.hidden = true;
   { const eo = card.querySelector(":scope > .bs-eo-dock"); if (eo) eo.after(panel); else card.prepend(panel); }  // (under a satellite layer's own part)
@@ -135,11 +135,12 @@ export function create(ctx, host, opts) {
   const html = () => { if (!LID.on) return ""; const n = LID.years.length, y = LID.years[LID.yi], more = !touch || LID.more, years = n > 1;
     return `<section><div class="bs-lid-row"><i>∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
       + (touch ? `<button type="button" class="bs-lid-btn" data-lid="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `${x("off", "Turn LiDAR off")}</div>`
-      + (!more ? "" : `<div class="bs-lid-seg" role="group" aria-label="Show"><button type="button" data-lid="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-lid="points" aria-pressed="${LID.view === "lidar"}" title="The LiDAR in place of the model, the town round it">LiDAR</button></div>`
-        + (years ? `<label class="bs-lid-year"><span>Survey</span><b data-lid-year>${y ? esc(y.label) : ""}</b><input type="range" data-lid-years min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? esc(y.label) : ""}"></label>`
+      + (!more ? "" : (years ? `<label class="bs-lid-year"><span>Survey</span><b data-lid-year>${y ? esc(y.label) : ""}</b><input type="range" data-lid-years min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? esc(y.label) : ""}"></label>`
           + `<small class="bs-lid-ends"><span>${esc(LID.years[0].label)}</span><span>${esc(LID.years[n - 1].label)}</span></small>` : "")
-        + `<div class="bs-lid-seg" role="group" aria-label="Colour the points by"><button type="button" data-lid="photo" aria-pressed="${LID.col === "photo"}">${S.photo}</button><button type="button" data-lid="height" aria-pressed="${LID.col === "height"}">Height</button>`
-        + (years ? `<button type="button" data-lid="change" aria-pressed="${LID.col === "change"}">Change</button>` : "") + `</div>`
+        // (Height and Δ each on or off, one at a time, the photo's colours when both are off; no Model and LiDAR switch: Ash, 12 December 2026,
+        // as Logan's)
+        + `<div class="bs-lid-seg" role="group" aria-label="Colour the points by"><button type="button" data-lid="height" aria-pressed="${LID.col === "height"}" title="Colour by height">Height</button>`
+        + (years ? `<button type="button" data-lid="change" aria-pressed="${LID.col === "change"}" aria-label="Δ: what's changed since the first survey" title="Δ: what's changed since the first survey">Δ</button>` : "") + `</div>`
         + (LID.col === "change" && years && LID.yi === 0 ? `<small class="bs-lid-ends"><span>${esc(LID.years[0].label)} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
         + (LID.col === "change" && years && LID.yi > 0 ? `<i class="bs-lid-bar"></i><small class="bs-lid-ends"><span>lower</span><span>since ${esc(LID.years[0].label)}</span><span>higher</span></small>` : ""))
       + (more ? `<small class="bs-lid-credit">${esc(credit)}. A guide only.</small>` : "")
@@ -149,7 +150,7 @@ export function create(ctx, host, opts) {
   panel.onclick = e => { const bt = e.target.closest("[data-lid]"); if (!bt) return; const id = bt.dataset.lid;
     if (id === "off") lidarOff();
     else if (id === "model" || id === "points") { LID.view = id === "model" ? "model" : "lidar"; show(); dock(); }
-    else if (id === "photo" || id === "height" || id === "change") { LID.col = id; dock(); paint(); }
+    else if (id === "height" || id === "change") { LID.col = LID.col === id ? "photo" : id; dock(); paint(); }  // (on, or off to the photo; one turns the other off)
     else if (id === "reload") { const [hx, hz] = host.here(); lidarLoad(hx, hz); }
     else if (id === "more") { LID.more = !(!touch || LID.more); dock(); panel.querySelector('[data-lid="more"]')?.focus({ preventScroll: true }); }
     host.changed?.(); };
@@ -238,6 +239,9 @@ export function create(ctx, host, opts) {
   // each frame (from Services or What's here): the cut given to parts added since, and once you've gone well away from the square, the
   // offer to load it where you are
   const frame = () => { if (!LID.on || !LID.centre || dead) return; const now = performance.now(); if (now - frameT < 500) return; frameT = now;
+    // (on a phone, going into Explore folds the card's options away, so they don't cover the view while you walk: Explore marks the page
+    // bswalk. Opened again while walking, they stay open)
+    const walk = document.body.classList.contains("bswalk"); if (walk !== walkWas) { walkWas = walk; if (walk && touch && LID.more) { LID.more = false; dock(); } }
     if (cutOn && now - cutT > 2000) { cutT = now; const pl = planes(); if (pl) m.setCut?.(pl); }
     const [hx, hz] = host.here(), away = Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4; if (away !== LID.away) { LID.away = away; dock(); } };
 
