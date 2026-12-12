@@ -2,7 +2,8 @@
 // Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?". The same layers and look as Logan's (town3d/logan/eo/eo.mjs),
 // from tools/eo/inverloch/fetch.py, without Logan's Queensland-only parts (ground change, Inspect's QLD evidence).
 // LiDAR here (Ash, 12 December 2026: "I want the lidar to work like it does in logan"): Geoscience Australia's 5 m LiDAR ground, a 600 m
-// square where you are in place of the model, from town3d/lidar/lidar.mjs, in this list and on the LiDAR button (app.html, #bsLidBtn).
+// square where you are in place of the model, from town3d/lidar/lidar.mjs. Off since 13 December 2026 (Ash: "Lidar in Inverloch is no
+// good, remove. Only from Inverloch"): WITH_LIDAR below, and no lidar in Inverloch's TOWNS entry in app.html, so no LiDAR button either.
 // What's on shows in the card under the top buttons, with its date slider and an X. No touch or pointer listeners.
 const RAMP = {
   heat: [[0, [44, 123, 182]], [0.25, [171, 217, 233]], [0.5, [255, 255, 191]], [0.75, [253, 174, 97]], [1, [215, 25, 28]]],
@@ -32,7 +33,8 @@ export async function create(ctx, host) {
   let bareNow = null; const bare = () => { const want = !!on && freeView() && !lid?.active(); if (want === bareNow) return; bareNow = want; m.setBare?.(want); };
   // (the LiDAR: if its module can't load, the layers work as before without it. Inverloch's model stands its ground 1.5 times as tall as
   // life, Mn in its bundle, so the LiDAR's heights are drawn 1.5 times too; its Satellite colours are the latest satellite picture here)
-  lid = await import(new URL("../../lidar/lidar.mjs?v=5", root).href)
+  const WITH_LIDAR = false;  // (nothing of the LiDAR is fetched: Moorooka and Logan keep theirs)
+  lid = !WITH_LIDAR ? null : await import(new URL("../../lidar/lidar.mjs?v=5", root).href)
     .then(M => M.create(ctx, { here: () => host.here(), changed: () => { bare(); host.changed?.(); } }, { src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,
       sat: L.sat?.dates?.length ? { url: new URL(L.sat.dates[L.sat.dates.length - 1].file, root).href, bb: index.bbox, credit: L.sat.credit } : null }))
     .catch(e => { console.warn("Satellite: the LiDAR couldn't load", e); return null; });
