@@ -10633,7 +10633,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=88", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=90", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -10645,7 +10645,7 @@ const handle = async (m, post) => {
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=66", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=67", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -11064,6 +11064,10 @@ const handle = async (m, post) => {
     // 2026, with a blurry screenshot of Moorooka Square on his iPhone: "investigate if anti lag kicking in too early". Once marked, it stayed
     // light, at the screen's own resolution, for good)
     if (cfg.place !== "inv" && seen.slow && seen.auto && Date.now() - seen.auto > 2 * 864e5) seen = { ...seen, slow: false, auto: 0 };
+    // Logan on a phone starts smoother (Ash, 11 December 2026, on his iPhone: "Logan still feels a little laggy, if I turn on smoother
+    // graphics it's fine"): the light model only, so a sharp one is never loading beside it either. Smoother graphics turned off in
+    // Settings is remembered (pick) and loads sharp as before
+    if (cfg.place === "logan" && touch && !seen.pick) seen = { ...seen, slow: true, auto: 0 };
     let commitWaitMs = 0;
     const save = o => {
       if (o.ms !== undefined && commitWaitMs) { o.ms = Math.max(0, Math.round(o.ms - commitWaitMs)); commitWaitMs = 0; }
@@ -11096,6 +11100,9 @@ const handle = async (m, post) => {
       if (signal) commitWaitMs += performance.now() - start;
     };
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
+      // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
+      // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
+      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low";
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
@@ -11267,7 +11274,7 @@ const handle = async (m, post) => {
     // screen's own resolution) now and from now on, or back to this device's best. (Ash, 3 December 2026: "Moorooka is a tiny bit laggy,
     // anything we can do about that?") And a watch for a device the sharp model is too much for: a 2 s look at how smoothly it runs every
     // 30 s; slow twice running (under 35 frames a second), it says so once, and the next visit starts light
-    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0 }); return changeQuality(q, 0); };
+    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0, pick: q }); return changeQuality(q, 0); };
     if (!graphics) (async () => { let low = 0, told = false;
       for (;;) { await new Promise(ok => setTimeout(ok, 30000)); if (!currentTown()) return;
         if (document.hidden || !T.on || activeQuality === "low" || pendingQuality || seen.slow) { low = 0; continue; }
@@ -17556,7 +17563,9 @@ const handle = async (m, post) => {
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); }; } }
-        setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
+        // its streets made ready in the background, once the town has settled. Not Logan's: about 90 MB of JS while it's built, on the
+        // town's first draw: Logan closed by itself on Ash's iPhone at 10 s (12 December 2026). Logan's is built when the GPS is first used
+        if (cfg.place !== "logan") setTimeout(() => T.gps?.warm?.(), 6000);
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };
@@ -47478,7 +47487,10 @@ const handle = async (m, post) => {
   // the models draw their parked and driven cars with this too (moorooka-model.js ?v=72 and logan-model.js ?v=46, patched: their old car
   // shapes are gone): into the model's own builder b, in its frame, as kind (0 sedan, 1 wagon, 2 ute), the panels in paint ([r, g, b],
   // linear), the trim in its own colours
-  window.anCarShape = (b, kind, paint) => { const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
+  // (Logan on a phone at low quality: every parked car is the far car, about 40 triangles not 290, in its own paint, and no glass. Ash's
+  // iPhone, 11 December 2026, closed Logan about 10 s in holding 231 MB of 3D shapes; the 558 parked cars round Logan Central alone were
+  // about 20 MB of it, and building them the biggest spike while it opened. window.anLiteCars is set by townModelPair's make)
+  window.anCarShape = (b, kind, paint) => { if (window.anLiteCars && window.anCarFar) { window.anCarFar(b, kind, paint); return 0; } const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
     for (const [g, painted] of [[townCarCache[k][0], true], [townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], painted ? [c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]] : c); }
     return townCarCache[k][0].ci.length; };  // (how many of its corners are painted panels: the trim and cabin follow them)
@@ -47488,7 +47500,7 @@ const handle = async (m, post) => {
   // in the trim above, and the panes are a see-through part of their own. The models draw them as a second material over the same
   // cars (moorooka-model.js ?v=81 and logan-model.js ?v=47, patched: they call this after anCarShape); inverloch-model.js ?v=51 has
   // them of its own. A triangle takes the mean of its corners' colours (the builders take one colour a triangle)
-  window.anCarGlass = (b, kind) => { const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal, g = townCarCache[k][2], p = g.p;
+  window.anCarGlass = (b, kind) => { if (window.anLiteCars) return; const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal, g = townCarCache[k][2], p = g.p;
     for (let i = 0; i + 2 < g.ci.length; i += 3) { const j = i * 3, c0 = pal[g.ci[i]], c1 = pal[g.ci[i + 1]], c2 = pal[g.ci[i + 2]];
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], [(c0[0] + c1[0] + c2[0]) / 3, (c0[1] + c1[1] + c2[1]) / 3, (c0[2] + c1[2] + c2[2]) / 3]); } };
   // ...and the same car seen from far off (Ash, 28 November 2026: "Check all of the cars have been updated with the latest models including
@@ -47501,8 +47513,8 @@ const handle = async (m, post) => {
     { body: [[-2.18, 0.3], [-2.18, 0.93], [1.02, 0.96], [2.18, 0.8], [2.18, 0.3]], glass: [-1.2, -0.68, 0.37, 0.8, 0.96, 1.45] },
     { body: [[-2.18, 0.3], [-2.18, 1.0], [1.02, 1.03], [2.18, 0.84], [2.18, 0.3]], glass: [-1.95, -1.72, 0.32, 0.79, 1.03, 1.58] },
     { body: [[-2.3, 0.3], [-2.3, 0.96], [-0.52, 0.96], [-0.52, 1.03], [1.02, 1.07], [2.22, 0.88], [2.22, 0.3]], glass: [-0.52, -0.37, 0.59, 0.88, 1.07, 1.57] }];
-  window.anCarFar = (b, kind) => { const k = ((kind | 0) % 3 + 3) % 3, F = TOWN_CAR_FAR[k], pal = TOWN_CAR_SHAPES.pal, W = 0.88, cy = 0.8;
-    const PAINT = [1, 1, 1], GLASS = [0.048, 0.079, 0.109], SIDE = [0.02, 0.024, 0.03], TYRE = [0.014, 0.015, 0.018];
+  window.anCarFar = (b, kind, paint) => { const k = ((kind | 0) % 3 + 3) % 3, F = TOWN_CAR_FAR[k], pal = TOWN_CAR_SHAPES.pal, W = 0.88, cy = 0.8;
+    const PAINT = paint ? [paint[0], paint[1], paint[2]] : [1, 1, 1], GLASS = [0.048, 0.079, 0.109], SIDE = [0.02, 0.024, 0.03], TYRE = [0.014, 0.015, 0.018];
     // each face outward (the builder takes its normal from the order the corners come in)
     const tri = (A, B, C, col, ctr = [0, cy, 0]) => { const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, mx = (A[0] + B[0] + C[0]) / 3 - ctr[0], my = (A[1] + B[1] + C[1]) / 3 - ctr[1], mz = (A[2] + B[2] + C[2]) / 3 - ctr[2];
@@ -53017,18 +53029,22 @@ const handle = async (m, post) => {
     // a left click on a car right next to you gets you into it, in Explore (Ash, 10 December 2026: "On all of the models, if I'm right next
     // to a car and I left click the car. Get into the car: explore only not free view"). A computer's mouse only (a phone's taps on the view
     // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
-    // through, within 14 m along it and 7 m of you. Passive, on the window, so it holds nothing up
+    // through, within 14 m along it and 2 m of you (Ash, 11 December 2026: "Make 2m"; it was 7 m), measured to the car's sides and ends,
+    // not its middle. Passive, on the window, so it holds nothing up
     const clickIn = { down: null };
     const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
     const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
       if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
-      if (!C.carNear?.(F.pos.x, F.pos.z, 7)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      if (!C.carNear?.(F.pos.x, F.pos.z, 5)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      // (how far you are from the car's body: about 4.6 m long and 1.9 m wide, facing its heading; a car with no heading, its middle less 1.5 m)
+      const gap = k => { const h = k.heading ?? k.h, dx = F.pos.x - k.x, dz = F.pos.z - k.z; if (!Number.isFinite(h)) return Math.max(0, Math.hypot(dx, dz) - 1.5);
+        const along = Math.abs(dx * Math.sin(h) + dz * Math.cos(h)), across = Math.abs(dx * Math.cos(h) - dz * Math.sin(h)); return Math.hypot(Math.max(0, along - 2.3), Math.max(0, across - 0.95)); };
       // (along the click's line, the first car it goes through: in a car park the nearest car to you isn't always the one clicked)
       let c = null;
       for (let t = 0.5; t <= 14 && !c; t += 0.3) { const x = ray.x + ray.dx * t, y = ray.y + ray.dy * t, z = ray.z + ray.dz * t, g = m.groundAt?.(x, z) ?? y;
         if (y < g - 0.2) break; if (y > g + 2) continue;  // (into the ground: nothing further; over the roofs: not yet)
-        const k = C.carNear(x, z, 2); if (k && Math.hypot(k.x - F.pos.x, k.z - F.pos.z) < 7) c = k; }
+        const k = C.carNear(x, z, 2); if (k && gap(k) <= 2) c = k; }
       if (c && C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
     addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,

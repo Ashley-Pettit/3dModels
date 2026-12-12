@@ -12,10 +12,14 @@ place since. The part of it that draws the city's buildings is kept here so it c
 | `trees.py` | Keeps the tree cover's trees off the roads and out of the houses: bush trees now take the street trees' mask (no trunk on a road or within about 2 m of its edge, none in or against a house), and the mask reaches 40 m past each 250 m tile and looks at the tiles round it. Run it after a rebuild. `--check` likewise |
 | `oneway.py` | Marks each carriageway of Logan's divided roads one way in `roads.bin` (flag 16; its points run the way the traffic goes, the other carriageway on its right), so the app's traffic keeps left instead of driving each carriageway both ways. Run it again after `roads.bin` is made again from source. `--check` counts them |
 | `removed.py` | Adds `setRemoved` to the model, so the app can take one of its parked cars away (the striped cars, the gold car, an admin's removals) instead of drawing its own car into it. Run it after a rebuild. `--check` likewise |
+| `bare.py` | Adds `setBare` to the model: the ground alone (and the sky), on the camera's layer 2, so the satellite, heat, moisture and ground change pictures show whole in Free view with the buildings, trees and cars gone. Run it after a rebuild. `--check` likewise |
 | `roofs.py` | Lets the bundle read the roof colours and solar panels that `buildings.bin` carries after its boxes (`roofC`, passed to the shader as `aRoofC`). Run it after a rebuild. `--check` likewise |
 | `roofs/` | Reads each roof from Queensland's aerial photo: `fetch.py` (the tiles, about 15 minutes), `sample.py` (each roof's colour and panels, a minute), `encode.py` (into `buildings.bin` and `map.json`). See below |
 | `lidar.py` | Lets the model show a LiDAR point cloud in place of itself (`setPoints`, for the Satellite button's LiDAR in Free view): the points on the camera's layer 1, the model on 0. Run it after a rebuild, after `overlay.py`. `--check` likewise |
 | `debug_handle.py` | Adds `lgDebug` to the model's handle, so Explore's crash note can read the renderer and scene (what filled a phone when it died). 11 December 2026. `--check` |
+| `free_ground.py` | Lets the ground cover builder drop its working lists once its shapes are made (46 MB of JavaScript memory at phone size, 11 December 2026, when Logan stopped opening on Ash's iPhone). `--check` says whether the bundle holds it. Run it again after a rebuild. |
+| `road_builder.py` | Builds the city-wide road and rail ribbons straight into typed arrays instead of plain lists, so opening Logan doesn't briefly need hundreds of megabytes (peak 712 MB to 270 MB on 2.6 million vertices; same geometry). 11 December 2026, Ash: "Crashed Logan. Worked for about 3 secs". `--check` |
+| `lite_paths.py` | Lets Explore leave out the city-wide footpath strips (20 MB) when `window.anLiteRoads` is set: Logan on a touch screen at low quality, with the parked cars as the far car too (app.html). 11 December 2026, Ash's iPhone closing Logan holding 231 MB of shapes. `--check` |
 
 ## Changing the buildings
 
@@ -68,4 +72,3 @@ in `map.json` have their colour as `c`. To read them again from a newer photo:
 The photo is asked for in Web Mercator: asked for in degrees, Queensland's image services keep their pixels square in
 degrees and widen the area north and south to fit (about 12% here), so everything comes back out of place. Any new request
 to them should do the same, or ask for a picture the shape the area really is in degrees.
-

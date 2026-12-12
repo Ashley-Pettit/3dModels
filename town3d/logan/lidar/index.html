@@ -1,29 +1,363 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logan LiDAR: now in Explore Logan</title>
-<meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="4; url=../../../logan/explore/">
-<link rel="canonical" href="https://ashley-pettit.github.io/3dModels/logan/explore/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LiDAR: Logan in 3D</title>
+<meta name="description" content="Queensland's 1 m LiDAR survey of the ground anywhere in Logan, in 3D, coloured by the aerial photo, by height or as shaded relief. Every survey from 2009 to 2023.">
+<meta property="og:title" content="LiDAR: Logan in 3D">
+<meta property="og:description" content="Fly over Queensland's 1 m LiDAR survey of the ground anywhere in Logan, from 2009 to 2023.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ashley-pettit.github.io/3dModels/town3d/logan/cover.png">
+<meta name="theme-color" content="#0e0d16">
+<link rel="icon" href="data:,">
 <!--
-  The LiDAR viewer that was here (Logan Central and Woodridge, 2009, 2017 and 2023) is now inside Explore Logan, for anywhere
-  in the city (Ash, 9 December 2026: "The LiDAR viewer should use the same controls as free view and stay in the main app, but
-  change the model to instead be LiDAR"). In Free view: Satellite, then LiDAR. This page only sends old links there.
+  The LiDAR on a page of its own (Ash, 11 December 2026, the LiDAR inside Explore crashed his iPhone: "rendering that much lidar is a memory
+  problem. Can you think of a better approach?", then "go for the ideas you suggest"). Explore is gone while this page is open, so the
+  phone only holds the LiDAR. It is a solid ground, not points: one shared grid that each square of ground bends to its own heights, a
+  height texture and a photo texture per square (about 0.3 to 0.5 MB each). Squares are the aerial photo's own web map tiles: big ones far
+  away, 1 m ones close by, fetched as you look, and the ones you've left behind let go. Nothing is cut ahead of time: the heights come
+  live from Queensland's elevation service, and the photo from its basemap. The controls are Free view's (Ash, 9 December 2026: "The LiDAR
+  viewer should use the same controls as free view"). Back to Explore puts you in Free view where you were looking here.
+  Opened from Explore's LiDAR button (the beta: ?lidar on Explore Logan) with ?lat=&lon=&alt=&yaw=&pitch=&y= (y: Explore's own height).
 -->
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0d16; color: #f4f3f8; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 34rem; padding: 24px; }
-  h1 { font-size: 1.4rem; margin: 0 0 8px; }
-  a { color: #ffd36b; }
+  :root { --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark; --ink: #f4f3f8; --bg: #0e0d16; --gold: #ffd36b; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 500 14px/1.4 var(--ui); overflow: hidden; overscroll-behavior: none; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: calc(8px + env(safe-area-inset-top)) 12px 10px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center;
+    background: linear-gradient(rgba(14,13,22,.94), rgba(14,13,22,.7) 75%, transparent); pointer-events: none; }
+  header > * { pointer-events: auto; }
+  h1 { margin: 0 auto 0 0; font: 800 1rem/1.2 var(--ui); pointer-events: none; }
+  h1 small { display: block; font: 500 .72rem/1.3 var(--ui); color: rgba(255,255,255,.72); }
+  select, button, a.btn { min-height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; font: 650 .8rem var(--ui); padding: 0 12px; }
+  a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+  a.btn.back { background: var(--gold); color: #1b1600; border-color: var(--gold); }
+  select:focus-visible, button:focus-visible, a.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #status { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px;
+    border-radius: 999px; background: rgba(16,18,34,.86); font-size: .8rem; pointer-events: none; white-space: nowrap; }
+  #status[hidden] { display: none; }
+  #status .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #status .spin { animation: none; border-right-color: currentColor; opacity: .6; } }
+  #key { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: min(380px, calc(100% - 24px)); padding: 8px 10px; border-radius: 10px; background: rgba(16,18,34,.86); font-size: .76rem; }
+  #key i { display: block; height: 8px; border-radius: 4px; margin: 4px 0 2px; }
+  #key .ends { display: flex; justify-content: space-between; color: rgba(255,255,255,.8); }
+  #here { color: var(--gold); font-weight: 650; }
+  #hint { margin-top: 4px; color: rgba(255,255,255,.75); }
+  #credit { margin-top: 4px; color: rgba(255,255,255,.6); font-size: .68rem; }
+  #ver { position: fixed; right: 10px; bottom: calc(6px + env(safe-area-inset-bottom)); font-size: .66rem; color: rgba(255,255,255,.5); pointer-events: none; }
+  /* the sticks, on a touch screen only (Explore's Free view: move on the left, look on the right, Up and Down beside it) */
+  .joy { position: fixed; bottom: calc(26px + env(safe-area-inset-bottom)); width: 120px; height: 120px; border-radius: 50%; background: rgba(16,18,34,.38); border: 2px solid rgba(255,255,255,.35); touch-action: none; display: none; }
+  .joy b { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,.75); pointer-events: none; }
+  .joy[data-joy="move"] { left: 18px; } .joy[data-joy="look"] { right: 18px; }
+  .ud { position: fixed; right: 150px; display: none; width: 52px; height: 52px; border-radius: 50%; padding: 0; font-size: .74rem; touch-action: none; background: rgba(16,18,34,.6); }
+  .ud[data-ud="1"] { bottom: calc(92px + env(safe-area-inset-bottom)); } .ud[data-ud="-1"] { bottom: calc(30px + env(safe-area-inset-bottom)); }
+  body.touch .joy, body.touch .ud { display: block; }
+  body.touch #key { bottom: auto; top: calc(112px + env(safe-area-inset-top)); left: 8px; max-width: min(270px, calc(100% - 16px)); font-size: .68rem; padding: 5px 8px; background: rgba(16,18,34,.72); }
+  body.touch #credit { font-size: .6rem; }
+  body.touch #hint, body.touch .desk { display: none; }
+  @media (max-width: 640px) { h1 { flex-basis: 100%; } select, button, a.btn { min-height: 36px; padding: 0 10px; } #status { top: calc(118px + env(safe-area-inset-top)); }
+    body.touch #key { top: calc(150px + env(safe-area-inset-top)); } }
 </style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.min.js" } }</script>
 </head>
 <body>
-<main>
-  <h1>The LiDAR viewer is now in Explore Logan</h1>
-  <p>It works anywhere in the city now, with Explore's own controls. Open Explore Logan, switch to <strong>Free view</strong>, tap <strong>Satellite</strong>, then <strong>LiDAR</strong>.</p>
-  <p><a href="../../../logan/explore/">Open Explore Logan</a> (taking you there in a few seconds).</p>
-</main>
+<canvas id="view" aria-label="Queensland's LiDAR ground in 3D. Drag to look round; on a computer W A S D to move, Space up, C down."></canvas>
+<header>
+  <h1>LiDAR <small>Queensland's 1 m survey of the ground, anywhere in Logan</small></h1>
+  <select id="year" aria-label="Which survey's ground"><option value="">Latest survey</option></select>
+  <select id="colour" aria-label="Colour the ground by"><option value="0">Aerial photo</option><option value="1">Height colours</option><option value="2">Shaded relief</option></select>
+  <select id="exag" aria-label="Stretch the heights"><option value="1">True heights</option><option value="2" selected>Heights × 2</option><option value="4">Heights × 4</option></select>
+  <button type="button" id="share">Share</button>
+  <a class="btn back" id="back" href="../../../logan/explore/">Back to Explore</a>
+</header>
+<div id="status" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="statusText">Loading the LiDAR…</span></div>
+<div id="key"><div id="legend"></div><div id="here"></div>
+  <div id="hint">Drag to look round. W A S D to move, Space up, C down, Shift faster. Scroll to go forward.</div>
+  <div id="credit">LiDAR heights and aerial photo: Queensland Government, CC BY 4.0</div></div>
+<div class="joy" data-joy="move" aria-hidden="true"><b></b></div>
+<div class="joy" data-joy="look" aria-hidden="true"><b></b></div>
+<button type="button" class="ud" data-ud="1" aria-label="Up">Up</button>
+<button type="button" class="ud" data-ud="-1" aria-label="Down">Down</button>
+<div id="ver"></div>
+<script type="module">
+import * as THREE from "three";
+const $ = id => document.getElementById(id);
+const touch = matchMedia("(pointer: coarse)").matches; if (touch) document.body.classList.add("touch");
+// every listener is passive: nothing here can make the phone wait for the page (the rule Explore's sticks keep, CLAUDE.md)
+const PASSIVE = { passive: true };
+const QLD = "https://spatial-img.information.qld.gov.au/arcgis/rest/services/";
+const DEM = QLD + "Elevation/DEM_TimeSeries_AllUsers/ImageServer/exportImage", DEMQ = QLD + "Elevation/DEM_TimeSeries_AllUsers/ImageServer/query";
+const PHOTO = QLD + "Basemaps/LatestStateProgram_AllUsers/ImageServer/tile";
+// Logan's own frame (town3d/logan/map.json): x east and z south in metres, as Explore places things, so a spot carries over both ways
+const O = [153.045, -27.7625], MPD = [98576.65, 110815.62];
+const toXZ = (lat, lon) => [(lon - O[0]) * MPD[0], -(lat - O[1]) * MPD[1]];
+const toLL = (x, z) => [O[1] - z / MPD[1], O[0] + x / MPD[0]];
+// web map tiles (Web Mercator): the squares the ground is cut into
+const R = 6378137, WORLD = 2 * Math.PI * R;
+const mercX = lon => R * lon * Math.PI / 180, mercY = lat => R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+const latOf = my => (2 * Math.atan(Math.exp(my / R)) - Math.PI / 2) * 180 / Math.PI, lonOf = mx => mx / R * 180 / Math.PI;
+const Z0 = 12, ZMAX = 17;                     // from about 8 km squares down to about 270 m ones, a height every metre
+const K = touch ? 1.25 : 1.7;                 // how close (in squares) before a square is split into four sharper ones
+const CAP = touch ? 56 : 110;                 // squares kept at once; the least recently seen go first
+const PAR = touch ? 4 : 6;                    // fetched at once
+const exagNow = () => +$("exag").value;
+
+// ---- the scene
+const canvas = $("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touch, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
+const SKY = new THREE.Color("#c9d6e3");
+renderer.setClearColor(SKY);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 80000); camera.rotation.order = "YXZ";
+const fit = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+addEventListener("resize", fit, PASSIVE); fit();
+
+// one grid for every square (u, v across it; the third is 1 on the skirt that hangs down its edges, so no gaps show between sizes)
+const grids = {};
+const gridOf = n => grids[n] || (grids[n] = (() => {
+  const v = [], idx = [], at = (i, j) => j * n + i;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) v.push(i / (n - 1), j / (n - 1), 0);
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1); idx.push(a, c, b, b, c, d); }
+  const edge = []; for (let i = 0; i < n - 1; i++) edge.push(at(i, 0)); for (let j = 0; j < n - 1; j++) edge.push(at(n - 1, j)); for (let i = n - 1; i > 0; i--) edge.push(at(i, n - 1)); for (let j = n - 1; j > 0; j--) edge.push(at(0, j));
+  const base = n * n; edge.forEach(e => v.push(v[e * 3], v[e * 3 + 1], 1));
+  for (let k = 0; k < edge.length; k++) { const a = edge[k], b = edge[(k + 1) % edge.length], c = base + k, d = base + (k + 1) % edge.length; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); return g; })());
+
+const VERT = `
+uniform sampler2D hTex; uniform vec4 box; uniform float N; uniform float ex; uniform float skirt;
+out vec2 vUv; out float vBad; out vec3 vNor; out float vH; out float vDist;
+float H(int i, int j) { int n = int(N) - 1; return texelFetch(hTex, ivec2(clamp(i, 0, n), clamp(j, 0, n)), 0).r; }
+void main() {
+  int i = int(position.x * (N - 1.0) + 0.5), j = int(position.y * (N - 1.0) + 0.5);
+  float h = H(i, j); vBad = h < -50.0 ? 1.0 : 0.0;
+  float hl = H(i - 1, j), hr = H(i + 1, j), hu = H(i, j - 1), hd = H(i, j + 1);
+  if (hl < -50.0) hl = h; if (hr < -50.0) hr = h; if (hu < -50.0) hu = h; if (hd < -50.0) hd = h;
+  float dx = (box.z - box.x) / (N - 1.0), dz = (box.w - box.y) / (N - 1.0);
+  vNor = normalize(vec3((hl - hr) * ex / (2.0 * dx), 1.0, (hu - hd) * ex / (2.0 * dz)));
+  vH = h; vUv = position.xy;
+  vec4 mv = modelViewMatrix * vec4(mix(box.x, box.z, position.x), h * ex - position.z * skirt, mix(box.y, box.w, position.y), 1.0);
+  vDist = -mv.z; gl_Position = projectionMatrix * mv;
+}`;
+const FRAG = `
+uniform sampler2D pTex; uniform float hasP; uniform int mode; uniform vec2 hr; uniform vec3 sky; uniform float fogFar;
+in vec2 vUv; in float vBad; in vec3 vNor; in float vH; in float vDist;
+out highp vec4 fragColor;
+vec3 ramp(float t) { t = clamp(t, 0.0, 1.0);
+  vec3 a = vec3(0.149, 0.451, 0.302), b = vec3(0.471, 0.667, 0.353), c = vec3(0.871, 0.808, 0.502), d = vec3(0.69, 0.486, 0.322), e = vec3(0.961, 0.949, 0.922);
+  return t < 0.3 ? mix(a, b, t / 0.3) : t < 0.55 ? mix(b, c, (t - 0.3) / 0.25) : t < 0.8 ? mix(c, d, (t - 0.55) / 0.25) : mix(d, e, (t - 0.8) / 0.2); }
+void main() {
+  if (vBad > 0.01) discard;
+  vec3 L = normalize(vec3(-0.55, 0.75, -0.55));   // light from the north-west, as relief maps are drawn
+  float sh = clamp(dot(normalize(vNor), L), 0.0, 1.0);
+  vec3 c;
+  if (mode == 0 && hasP > 0.5) c = texture(pTex, vUv).rgb * (0.62 + 0.55 * sh);
+  else if (mode == 1) c = ramp((vH - hr.x) / max(1.0, hr.y - hr.x)) * (0.45 + 0.75 * sh);
+  else c = vec3(0.88, 0.87, 0.84) * (0.18 + 0.92 * sh);
+  c = mix(c, sky, smoothstep(fogFar * 0.35, fogFar, vDist));
+  fragColor = vec4(c, 1.0);
+}`;
+
+// ---- the squares
+const tiles = new Map();   // "z/x/y" -> { z, x, y, box, n, h, hTex, pTex, mesh, lo, hi, state, seen }
+const key = (z, x, y) => z + "/" + x + "/" + y;
+let survey = "", gen = 0;   // the survey asked for; gen goes up when it changes, so late answers for the old one are dropped
+const boundsOf = (z, x, y) => { const s = WORLD / 2 ** z, mx0 = -WORLD / 2 + x * s, my0 = WORLD / 2 - y * s;
+  const [x0, z0] = toXZ(latOf(my0), lonOf(mx0)), [x1, z1] = toXZ(latOf(my0 - s), lonOf(mx0 + s)); return { mx0, my0, s, box: [x0, z0, x1, z1] }; };
+const tileAt = (z, lat, lon) => { const n = 2 ** z; return [Math.floor((mercX(lon) + WORLD / 2) / WORLD * n), Math.floor((WORLD / 2 - mercY(lat)) / WORLD * n)]; };
+const fetchHeights = async (t, signal) => {
+  // a height every (s / (n - 1)): the box is widened half a step each way so the first and last heights fall on the square's edges
+  const { mx0, my0, s } = boundsOf(t.z, t.x, t.y), p = s / (t.n - 1);
+  const where = "res_value <= 2" + (survey ? " AND year <= " + survey : "");
+  const u = new URL(DEM); u.search = new URLSearchParams({ bbox: [mx0 - p / 2, my0 - s - p / 2, mx0 + s + p / 2, my0 + p / 2].join(","), bboxSR: "3857", imageSR: "3857",
+    size: `${t.n},${t.n}`, format: "bsq", pixelType: "F32", noData: "-9999", interpolation: "RSP_BilinearInterpolation", f: "image",
+    mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicAttribute", sortField: "year", sortValue: "2100", ascending: true, where }) });
+  const r = await fetch(u, { signal }); if (!r.ok) throw new Error("heights " + r.status);
+  return new Float32Array((await r.arrayBuffer()).slice(0, t.n * t.n * 4)); };
+const fetchPhoto = (t, signal) => new Promise((ok, no) => { const im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
+  const stop = () => { im.src = ""; no(new Error("stopped")); }; signal.addEventListener("abort", stop, { once: true });
+  im.onload = () => { signal.removeEventListener("abort", stop); ok(im); }; im.onerror = () => { signal.removeEventListener("abort", stop); no(new Error("photo")); };
+  im.src = `${PHOTO}/${t.z}/${t.y}/${t.x}`; });
+const material = () => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG,
+  uniforms: { hTex: { value: null }, pTex: { value: null }, hasP: { value: 0 }, box: { value: new THREE.Vector4() }, N: { value: 0 }, ex: { value: 2 }, skirt: { value: 4 },
+    mode: { value: 0 }, hr: { value: new THREE.Vector2(0, 100) }, sky: { value: SKY }, fogFar: { value: 20000 } } });
+const load = async t => {
+  t.state = "loading"; const my = gen, ac = new AbortController(); t.ac = ac;
+  try {
+    const [h, im] = await Promise.all([fetchHeights(t, ac.signal), fetchPhoto(t, ac.signal).catch(() => null)]);
+    if (my !== gen || t.state !== "loading" || tiles.get(key(t.z, t.x, t.y)) !== t) return;
+    let lo = Infinity, hi = -Infinity, ok = 0; for (let i = 0; i < h.length; i++) { const v = h[i]; if (v > -50 && v < 2000) { ok++; if (v < lo) lo = v; if (v > hi) hi = v; } else h[i] = -9999; }
+    t.h = h; t.lo = ok ? lo : 0; t.hi = ok ? hi : 0; t.empty = !ok;
+    const hTex = new THREE.DataTexture(h, t.n, t.n, THREE.RedFormat, THREE.FloatType); hTex.internalFormat = "R32F"; hTex.minFilter = hTex.magFilter = THREE.NearestFilter; hTex.generateMipmaps = false; hTex.needsUpdate = true;
+    let pTex = null; if (im) { pTex = new THREE.Texture(im); pTex.flipY = false; pTex.colorSpace = THREE.NoColorSpace; pTex.minFilter = THREE.LinearMipmapLinearFilter; pTex.anisotropy = touch ? 1 : 4; pTex.needsUpdate = true; }
+    const mat = material(), U = mat.uniforms; U.hTex.value = hTex; U.pTex.value = pTex; U.hasP.value = pTex ? 1 : 0; U.box.value.set(...t.box); U.N.value = t.n; U.skirt.value = Math.max(3, (t.box[2] - t.box[0]) / 60);
+    const mesh = new THREE.Mesh(gridOf(t.n), mat); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.visible = false; scene.add(mesh);
+    Object.assign(t, { hTex, pTex, mesh, state: "ready" }); dirty = true;
+  } catch (e) { if (my === gen && t.state === "loading") { t.state = "failed"; t.failedAt = performance.now(); } }
+  finally { if (my === gen) inflight--; pump(); } };
+const drop = t => { t.ac?.abort(); if (t.mesh) { scene.remove(t.mesh); t.mesh.material.dispose(); } t.hTex?.dispose(); t.pTex?.dispose(); tiles.delete(key(t.z, t.x, t.y)); };
+const get = (z, x, y) => { const k = key(z, x, y); let t = tiles.get(k); if (!t) { const b = boundsOf(z, x, y); t = { z, x, y, box: b.box, n: z >= ZMAX ? 257 : 129, state: "new", seen: 0 }; tiles.set(k, t); } return t; };
+
+// ---- which squares to draw: a square splits into its four when you're close to it, and a square still loading is covered by the one
+// above it until all four of it are in (so the ground never has holes while it sharpens)
+let queue = [], inflight = 0, frameNo = 0, dirty = true;
+const distTo = (t, cx, cy, cz, ex) => { const [x0, z0, x1, z1] = t.box, dx = Math.max(x0 - cx, 0, cx - x1), dz = Math.max(z0 - cz, 0, cz - z1);
+  const lo = t.state === "ready" ? t.lo * ex : groundGuess * ex, hi = t.state === "ready" ? t.hi * ex : groundGuess * ex, dy = Math.max(lo - cy, 0, cy - hi); return Math.hypot(dx, dy, dz); };
+const frustum = new THREE.Frustum(), mat4 = new THREE.Matrix4(), bx = new THREE.Box3();
+const inView = (t, ex) => { const lo = (t.state === "ready" ? t.lo : groundGuess - 60) * ex - 50, hi = (t.state === "ready" ? t.hi : groundGuess + 150) * ex + 5;
+  bx.min.set(Math.min(t.box[0], t.box[2]), lo, Math.min(t.box[1], t.box[3])); bx.max.set(Math.max(t.box[0], t.box[2]), hi, Math.max(t.box[1], t.box[3])); return frustum.intersectsBox(bx); };
+const plan = (t, out, want, cx, cy, cz, ex) => {
+  t.seen = frameNo; const size = Math.abs(t.box[2] - t.box[0]);
+  const split = t.z < ZMAX && distTo(t, cx, cy, cz, ex) < K * size;
+  if (!split) { if (t.state === "ready") { out.push(t); return true; } want.push(t); return false; }
+  const sub = []; let all = true;
+  for (let q = 0; q < 4; q++) { const c = get(t.z + 1, t.x * 2 + (q & 1), t.y * 2 + (q >> 1)); if (!inView(c, ex)) { c.seen = frameNo; continue; } all = plan(c, sub, want, cx, cy, cz, ex) && all; }
+  if (all) { out.push(...sub); return true; }
+  if (t.state === "ready") { out.push(t); return true; }
+  want.push(t); out.push(...sub); return false; };
+const pump = () => { while (inflight < PAR && queue.length) { const t = queue.shift(); if (tiles.get(key(t.z, t.x, t.y)) !== t || (t.state !== "new" && !(t.state === "failed" && performance.now() - t.failedAt > 15000))) continue; inflight++; load(t); } status(); };
+let drawn = [];
+const choose = () => {
+  frameNo++; const ex = exagNow(), cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  camera.updateMatrixWorld(); mat4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(mat4);
+  const [lat, lon] = toLL(cx, cz), [tx, ty] = tileAt(Z0, lat, lon), out = [], want = [];
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const t = get(Z0, tx + i, ty + j); if (!inView(t, ex) && Math.abs(i) + Math.abs(j) > 0) { t.seen = frameNo; continue; } plan(t, out, want, cx, cy, cz, ex); }
+  for (const t of drawn) if (t.mesh) t.mesh.visible = false;
+  drawn = out.filter(t => !t.empty);
+  for (const t of drawn) { t.mesh.visible = true; t.mesh.material.uniforms.ex.value = ex; }
+  // what's wanted, nearest first (the big squares first, so the whole view fills quickly and then sharpens)
+  want.sort((a, b) => a.z - b.z || distTo(a, cx, cy, cz, ex) - distTo(b, cx, cy, cz, ex)); queue = want; pump();
+  // let go of squares not seen for a while, the oldest first, once over the cap
+  if (tiles.size > CAP) { const old = [...tiles.values()].filter(t => t.seen < frameNo && t.state !== "loading").sort((a, b) => a.seen - b.seen);
+    for (const t of old.slice(0, tiles.size - CAP)) drop(t); }
+  // the heights' range for Height colouring: the drawn squares nearest you
+  if (drawn.length) { let lo = Infinity, hi = -Infinity; for (const t of drawn) if (t.z >= ZMAX - 2) { lo = Math.min(lo, t.lo); hi = Math.max(hi, t.hi); } if (lo < hi) { range[0] += (lo - range[0]) * 0.2; range[1] += (hi - range[1]) * 0.2; } }
+  const mode = +$("colour").value; for (const t of drawn) { const U = t.mesh.material.uniforms; U.mode.value = mode; U.hr.value.set(range[0], range[1]); U.fogFar.value = fogFar; }
+};
+const range = [0, 80];
+
+// ---- the ground under a spot, from the sharpest square that has it
+let groundGuess = 30;
+const groundAt = (x, z) => { const [lat, lon] = toLL(x, z);
+  for (let zz = ZMAX; zz >= Z0; zz--) { const [tx, ty] = tileAt(zz, lat, lon), t = tiles.get(key(zz, tx, ty)); if (!t || t.state !== "ready" || t.empty) continue;
+    const [x0, z0, x1, z1] = t.box, u = (x - x0) / (x1 - x0), v = (z - z0) / (z1 - z0), n = t.n - 1, fi = u * n, fj = v * n, i = Math.max(0, Math.min(n - 1, Math.floor(fi))), j = Math.max(0, Math.min(n - 1, Math.floor(fj))), a = fi - i, b = fj - j;
+    const h = (p, q) => t.h[q * t.n + p], c = [h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)]; if (c.some(v => v < -50)) { const ok = c.filter(v => v > -50); if (ok.length) return ok[0]; continue; }
+    return (c[0] * (1 - a) + c[1] * a) * (1 - b) + (c[2] * (1 - a) + c[3] * a) * b; }
+  return null; };
+
+// ---- where you start: from Explore (its spot and the way it looked), a shared link, or Logan Central
+const P = new URLSearchParams(location.search), num = (k, d) => { const v = parseFloat(P.get(k)); return Number.isFinite(v) ? v : d; };
+const start = { lat: num("lat", -27.6395), lon: num("lon", 153.1090), alt: Math.max(2, num("alt", 320)), yaw: num("yaw", -0.6), pitch: Math.max(-1.5, Math.min(1.2, num("pitch", -0.55))), y: num("y", NaN) };
+if (P.get("survey")) survey = P.get("survey").replace(/\D/g, "").slice(0, 4);
+const [sx, sz] = toXZ(start.lat, start.lon);
+const cam = { x: sx, y: groundGuess * exagNow() + start.alt, z: sz, yaw: start.yaw, pitch: start.pitch };
+let placed = false, exploreOff = 0;   // (Explore's height minus this page's: Explore's ground isn't the survey's datum, so the gap is kept to go back with)
+
+// ---- controls: Free view's (sticks and Up/Down on a phone; keys, drag and scroll on a computer). Each stick follows its own finger by id
+const keys = new Set(), stick = { move: { id: null, x: 0, y: 0 }, look: { id: null, x: 0, y: 0 } }; let updown = 0, fast = false;
+addEventListener("keydown", e => { if (e.target.closest?.("select, input")) return; keys.add(e.code); }, PASSIVE);
+addEventListener("keyup", e => keys.delete(e.code), PASSIVE);
+addEventListener("blur", () => keys.clear(), PASSIVE);
+for (const el of document.querySelectorAll(".joy")) {
+  const S = stick[el.dataset.joy], knob = el.querySelector("b");
+  const at = e => { const r = el.getBoundingClientRect(), rad = r.width / 2; let x = (e.clientX - r.left - rad) / rad, y = (e.clientY - r.top - rad) / rad; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } S.x = x; S.y = y; knob.style.transform = `translate(${x * 35}px, ${y * 35}px)`; };
+  el.addEventListener("pointerdown", e => { if (S.id !== null) return; S.id = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch {} at(e); }, PASSIVE);
+  el.addEventListener("pointermove", e => { if (e.pointerId === S.id) at(e); }, PASSIVE);
+  const up = e => { if (e.pointerId !== S.id) return; S.id = null; S.x = S.y = 0; knob.style.transform = ""; };
+  el.addEventListener("pointerup", up, PASSIVE); el.addEventListener("pointercancel", up, PASSIVE); el.addEventListener("lostpointercapture", up, PASSIVE);
+}
+for (const el of document.querySelectorAll(".ud")) { const d = +el.dataset.ud; let id = null;
+  el.addEventListener("pointerdown", e => { id = e.pointerId; updown = d; try { el.setPointerCapture(e.pointerId); } catch {} }, PASSIVE);
+  const up = e => { if (e.pointerId !== id) return; id = null; if (updown === d) updown = 0; };
+  el.addEventListener("pointerup", up, PASSIVE); el.addEventListener("pointercancel", up, PASSIVE); el.addEventListener("lostpointercapture", up, PASSIVE); }
+// the view: one finger or the mouse drags to look; two fingers pinch to go forward or back
+const ptrs = new Map(); let pinch = 0;
+canvas.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch {} if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, PASSIVE);
+canvas.addEventListener("pointermove", e => { const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1) { cam.yaw -= (e.clientX - p.x) * 0.005; cam.pitch = Math.max(-1.5, Math.min(1.2, cam.pitch - (e.clientY - p.y) * 0.004)); }
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) forward((d - pinch) * speed() * 0.012); pinch = d; } }, PASSIVE);
+const lift = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; };
+canvas.addEventListener("pointerup", lift, PASSIVE); canvas.addEventListener("pointercancel", lift, PASSIVE);
+canvas.addEventListener("wheel", e => forward(-e.deltaY * speed() * 0.004), PASSIVE);
+const above = () => { const g = groundAt(cam.x, cam.z); return cam.y - (g ?? groundGuess) * exagNow(); };
+const speed = () => Math.max(6, Math.min(2500, Math.abs(above()) * 0.9));
+const forward = d => { const c = Math.cos(cam.pitch); cam.x -= Math.sin(cam.yaw) * c * d; cam.z -= Math.cos(cam.yaw) * c * d; cam.y += Math.sin(cam.pitch) * d; };
+
+// ---- each frame
+let last = performance.now(), chooseT = 0, fogFar = 20000;
+const tick = now => {
+  requestAnimationFrame(tick);
+  if (document.hidden || lost) { last = now; return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  fast = keys.has("ShiftLeft") || keys.has("ShiftRight");
+  let mf = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - stick.move.y;
+  let ms = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + stick.move.x;
+  const mu = (keys.has("Space") || keys.has("KeyE") ? 1 : 0) - (keys.has("KeyC") || keys.has("KeyQ") ? 1 : 0) + updown;
+  const v = speed() * (fast ? 3 : 1) * dt;
+  if (mf || ms) { const s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.x += (-s * mf + c * ms) * v; cam.z += (-c * mf - s * ms) * v; }
+  if (mu) cam.y += mu * v;
+  if (stick.look.x || stick.look.y) { cam.yaw -= stick.look.x * 1.9 * dt; cam.pitch = Math.max(-1.5, Math.min(1.2, cam.pitch - stick.look.y * 1.3 * dt)); }
+  // once the ground under where you started is in, you're put the same height above it as in Explore
+  const g = groundAt(cam.x, cam.z), ex = exagNow();
+  if (g !== null) { groundGuess = g; if (!placed) { placed = true; cam.y = g * ex + start.alt; if (Number.isFinite(start.y)) exploreOff = start.y - (g + start.alt); } }
+  const floor = (g ?? groundGuess) * ex + 2; if (cam.y < floor) cam.y = floor;
+  camera.position.set(cam.x, cam.y, cam.z); camera.rotation.set(cam.pitch, cam.yaw, 0);
+  const alt = Math.max(2, cam.y - (g ?? groundGuess) * ex); camera.near = Math.max(0.3, Math.min(50, alt * 0.02)); fogFar = Math.max(6000, Math.min(60000, 9000 + alt * 30)); camera.far = fogFar * 1.05; camera.updateProjectionMatrix();
+  if (now - chooseT > 120 || dirty) { chooseT = now; dirty = false; choose(); hud(g); }
+  renderer.render(scene, camera);
+};
+
+// ---- what's on the screen besides the ground
+const status = () => { const busy = inflight + queue.length, el = $("status");
+  if (busy) { el.hidden = false; el.querySelector(".spin").hidden = false; $("statusText").textContent = drawn.length ? `Sharpening: ${busy} square${busy === 1 ? "" : "s"} to come` : "Loading the LiDAR…"; }
+  else if (!drawn.length && tiles.size && [...tiles.values()].every(t => t.state !== "new" && t.state !== "loading")) { el.hidden = false; $("statusText").textContent = [...tiles.values()].some(t => t.state === "failed") ? "Queensland's elevation service didn't answer. Try again in a moment." : "No LiDAR survey covers here."; el.querySelector(".spin").hidden = true; }
+  else el.hidden = true; };
+let hudKey = "";
+const hud = g => { const mode = +$("colour").value, k = mode + "|" + Math.round(range[0]) + "|" + Math.round(range[1]) + "|" + (g === null ? "" : g.toFixed(1)); if (k === hudKey) return; hudKey = k;
+  $("legend").innerHTML = mode === 1 ? `Height above sea level<i style="background:linear-gradient(90deg,#26734d,#78aa5a 30%,#dece80 55%,#b07c52 80%,#f5f2eb)"></i><div class="ends"><span>${Math.round(range[0])} m</span><span>${Math.round(range[1])} m</span></div>`
+    : mode === 2 ? "Shaded relief, lit from the north-west" : "Bare ground (no buildings or trees), latest aerial photo";
+  $("here").textContent = g === null ? "" : `Ground here: ${g.toFixed(1)} m above sea level${survey ? `, as of ${survey}` : ""}`; };
+
+// ---- the surveys there are here (from Queensland's list of surveys round where you start)
+(async () => { try {
+  const d = 0.02, q = new URL(DEMQ); q.search = new URLSearchParams({ geometry: JSON.stringify({ xmin: start.lon - d, ymin: start.lat - d, xmax: start.lon + d, ymax: start.lat + d, spatialReference: { wkid: 4326 } }),
+    geometryType: "esriGeometryEnvelope", spatialRel: "esriSpatialRelIntersects", outFields: "year,res_value", returnGeometry: "false", f: "json" });
+  const r = await (await fetch(q)).json(), years = [...new Set((r.features || []).map(f => f.attributes).filter(a => a.year > 2005 && a.res_value <= 2).map(a => a.year))].sort((a, b) => b - a);
+  for (const y of years) { const o = document.createElement("option"); o.value = y; o.textContent = y + " survey"; $("year").append(o); }
+  if (survey && !years.includes(+survey)) { const o = document.createElement("option"); o.value = survey; o.textContent = survey + " survey"; $("year").append(o); }
+  $("year").value = survey;
+} catch (e) { console.warn("LiDAR: the list of surveys", e); } })();
+$("year").value = survey;
+const reset = () => { gen++; for (const t of [...tiles.values()]) drop(t); drawn = []; queue = []; inflight = 0; dirty = true; };
+$("year").onchange = () => { survey = $("year").value; reset(); };
+$("colour").onchange = () => { dirty = true; hudKey = ""; };
+$("exag").onchange = () => { const g = groundAt(cam.x, cam.z) ?? groundGuess, a = cam.y - g * +($("exag").dataset.was || 2); cam.y = g * exagNow() + a; $("exag").dataset.was = $("exag").value; dirty = true; };
+$("exag").dataset.was = $("exag").value;
+
+// ---- the link to here, and back to Explore where you're looking
+const here = () => { const [lat, lon] = toLL(cam.x, cam.z), g = groundAt(cam.x, cam.z) ?? groundGuess, alt = Math.round(Math.max(2, cam.y - g * exagNow()));
+  return { lat: +lat.toFixed(6), lon: +lon.toFixed(6), alt, yaw: +cam.yaw.toFixed(3), pitch: +cam.pitch.toFixed(3), g }; };
+const link = () => { const h = here(), u = new URL(location.href.split(/[?#]/)[0]); u.search = new URLSearchParams({ lat: h.lat, lon: h.lon, alt: h.alt, yaw: h.yaw, pitch: h.pitch, ...(survey ? { survey } : {}) }); return u.href; };
+$("share").onclick = async () => { const url = link();
+  try { if (navigator.share) { await navigator.share({ title: "LiDAR: Logan in 3D", text: "Queensland's LiDAR survey of the ground in Logan", url }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); $("share").textContent = "Link copied"; setTimeout(() => { $("share").textContent = "Share"; }, 1800); } catch { prompt("Copy this link", url); } };
+// Explore puts you back where you were (an3d-here, kept for this tab and for 10 minutes on the device); this says where that is now: here,
+// in Free view, looking the same way, no more than 500 m up (Explore over the whole city from higher is a lot for a phone)
+const keepHere = () => { try { const h = here(), r2 = v => Math.round(v * 100) / 100;
+  const j = JSON.stringify({ p: "logan", x: r2(cam.x), y: r2(h.g + Math.min(h.alt, 500) + exploreOff), z: r2(cam.z), yaw: r2(cam.yaw), pitch: r2(cam.pitch), walk: false, home: null, from: "lidar", t: Date.now() });
+  sessionStorage.setItem("an3d-here", j); localStorage.setItem("an3d-here", j); } catch {} };
+$("back").addEventListener("click", keepHere, PASSIVE);
+addEventListener("pagehide", keepHere, PASSIVE);
+// (and the page's version, the one the app shows beside its title)
+fetch("../../../", { cache: "no-store" }).then(r => r.text()).then(t => { const m = t.match(/name="an-commit" content="([^"]+)"/); if (m) $("ver").textContent = "Version " + m[1]; }).catch(() => {});
+// nothing is drawn or fetched while the page is hidden; the phone taking the GL context away just waits for it back
+let lost = false; canvas.addEventListener("webglcontextlost", () => { lost = true; }, PASSIVE);
+canvas.addEventListener("webglcontextrestored", () => location.reload(), PASSIVE);
+window.LIDAR = { tiles, cam, get drawn() { return drawn.length; }, get busy() { return inflight + queue.length; }, groundAt, here };
+requestAnimationFrame(tick);
+</script>
 </body>
 </html>

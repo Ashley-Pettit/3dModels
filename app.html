@@ -1251,6 +1251,14 @@ body.bstown #bsFlyPeek, body.bstown #bsFlyLock { display: none !important; }
 .bs-town-mode button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--bs-ink); font: 700 0.82rem var(--ui); cursor: pointer; }
 .bs-town-mode button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-town-mode button:focus-visible { outline: 2px solid var(--bs-ink); outline-offset: 2px; }
+.bs-town-mode button[hidden] { display: none; }
+/* LiDAR (Logan): dimmed until the square where you look has been fetched; a spinner while it's fetching or being drawn */
+.bs-town-mode button[data-town-mode="lidar"] { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.bs-town-mode button[data-town-mode="lidar"].wait:not([aria-pressed="true"]) { opacity: 0.55; }
+.bs-town-mode button[data-town-mode="lidar"].busy::after { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: bsLidSpin 0.8s linear infinite; }
+@keyframes bsLidSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bs-town-mode button[data-town-mode="lidar"].busy::after { animation: none; border-right-color: currentColor; opacity: 0.6; } }
+@media (max-width: 430px) { .bs-town-mode.three button { padding: 0 10px; } .bs-town-mode.three .bs-long { display: none; } }
 body.bstown:not(.bswalk) #bsTown { pointer-events: auto; touch-action: none; cursor: grab; --inv-credit-bottom: calc(286px + env(safe-area-inset-bottom)); }
 .bs-town-tide span { flex: none; font: 700 0.8rem var(--ui); color: var(--bs-ink); }
 .bs-town-tide output { min-width: 68px; }
@@ -1942,6 +1950,7 @@ body:has(.bs-review.bs-offer:not([hidden])) .bs-upchip { display: none; }
 .bs-mail select { font: 16px var(--ui); padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25); background: #2a2d3b; color: #fff; }
 .bs-mail .bs-proto { margin: 0; padding: 7px 9px; border-radius: 9px; border-left: 3px solid #ffd166; background: rgba(255, 209, 102, 0.14); color: #ffe7b0; font-size: 0.78rem; line-height: 1.35; }
 .bs-mail .bs-proto a { color: #ffd166; }
+.bs-mail .bs-req.bs-req-ok { border-left: 3px solid #7ad37a; } .bs-mail .bs-req.bs-req-ok b { color: #b8f0b0; }
 .bs-review.bs-council.tall { max-height: calc(100% - 124px - env(safe-area-inset-top) - 200px - env(safe-area-inset-bottom)); background: #181a24; }  /* writing or reading your requests: down to just above the sticks (they draw over the card), as the mechanic's list does */
 @media (hover: hover) and (pointer: fine) { .bs-review.bs-council.tall { max-height: calc(100% - 124px - 16px); } }  /* (no sticks on a computer) */
 @media (max-height: 520px) { .bs-review.bs-council.tall { max-height: calc(100% - 136px); } }
@@ -2068,6 +2077,9 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-grp[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .bs-me-grp > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .bs-me-grpin { display: grid; gap: 14px; padding: 12px 2px 4px; }
+.bs-me-flat { padding: 10px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.bs-me-flath { display: flex; align-items: center; gap: 10px; margin: 0; font: 750 0.88rem/1.2 var(--ui); }
+.bs-me-flat > .bs-me-grpin { padding: 10px 0 2px; }
 .bs-me-grp > summary { gap: 10px; } .bs-me-gi { display: grid; place-items: center; width: 22px; height: 22px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
 .bs-me-graphics label { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
 .bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
@@ -2351,11 +2363,14 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-ar iframe { display: block; width: 100%; height: 100%; border: 0; }
 .bs-town-list.bs-svc-list { z-index: 3; }  /* over Get in the car, which sits where its last lines come to on a phone */
 #bsSvcBtn.busy, #bsEoBtn.busy { opacity: 0.6; }
+#bsLidBtn.busy svg { animation: bsLidPulse 1s ease-in-out infinite alternate; }  /* (fetching the LiDAR: the dots pulse) */
+@keyframes bsLidPulse { from { opacity: 1; } to { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { #bsLidBtn.busy svg { animation: none; opacity: 0.5; } }
 /* Logan's Satellite button (townServices): gold until it's first opened, so it's found (Ash, 7 December 2026: "make these features more prominent") */
 .bs-fly .bs-slides > #bsEoBtn { position: relative; inset: auto; }  /* (relative only to carry the New tag: the row's buttons are absolute elsewhere) */
 #bsEoBtn.bs-eo-new { box-shadow: 0 0 0 2px #ffd36b; }
 #bsEoBtn.bs-eo-new::before { content: "New"; position: absolute; top: -9px; right: -6px; padding: 1px 5px; border-radius: 6px; background: #ffd36b; color: #1b1830; font: 800 9px/1.3 var(--ui); }
-@media (max-width: 430px) { #bsEoBtn span { display: none; } #bsEoBtn { padding-left: 10px; padding-right: 10px; } }  /* (a phone's top row: the dish alone) */
+@media (max-width: 430px) { #bsEoBtn span, #bsLidBtn span { display: none; } #bsEoBtn, #bsLidBtn { padding-left: 10px; padding-right: 10px; } }  /* (a phone's top row: the dish alone) */
 .bs-svc-card { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; box-sizing: border-box; width: min(430px, calc(100% - 32px)); padding: 6px 10px; border-radius: 10px;
   pointer-events: none; background: rgba(16, 18, 34, 0.86); color: #fff; font: 500 0.72rem/1.35 var(--ui); }
 .bs-svc-card[hidden], .bs-svc-card [hidden], .bs-svc-x[hidden] { display: none; }
@@ -2406,6 +2421,12 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-flood-warn button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #8a8799; background: #fff; color: #1b1830; font: 700 0.86rem var(--ui); cursor: pointer; }
 .bs-flood-warn button[data-warn="yes"] { border-color: #1b1830; background: #1b1830; color: #fff; }
 .bs-flood-warn button:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
+/* a development application's card (services.mjs: click its pink post on the map) */
+.bs-da-ev .bs-da-facts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 3px; }
+.bs-da-ev .bs-da-facts b { font-weight: 750; }
+.bs-da-ev .bs-da-note { color: #57546a; font-size: 0.8rem; }
+.bs-flood-warn a.bs-da-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #1b1830; color: #fff; font: 700 0.86rem var(--ui); text-decoration: none; }
+.bs-flood-warn a.bs-da-go:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
 .bs-flood-banner { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; /* under the Jump and Flood lists (2) and the fly-to card (3), which open over it */ box-sizing: border-box; width: min(430px, calc(100% - 32px)); margin: 0; padding: 7px 12px; border-radius: 10px;
   pointer-events: none; background: #f5b301; color: #1b1400; font: 700 0.78rem/1.35 var(--ui); text-align: center; }
 /* A question over the model ("It didn't flood here. Fly to where it did?"): under the top rows, well clear of the sticks */
@@ -2936,11 +2957,11 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-fly-time bs-town-tide" id="bsTownTide" hidden><span>Tide</span><input type="range" id="bsTownTideIn" step="0.05" aria-label="Tide level"><output id="bsTownTideOut" for="bsTownTideIn"></output></div>
     <div class="bs-height" id="bsHeight" hidden aria-hidden="true"></div>
     <span class="bs-hires" id="bsHiRes" role="status" aria-label="Loading the sharper view" title="Loading the sharper view" hidden><i></i></span>
-    <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free view</button></div>
+    <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free<span class="bs-long"> view</span></button><button type="button" data-town-mode="lidar" aria-pressed="false" title="LiDAR: Queensland's 1 m survey of the ground, in place of the model, where you look" hidden>LiDAR</button></div>
     <div class="bs-town-list" id="bsTownList" role="menu" aria-label="Places to jump to" hidden></div>
     <div class="bs-town-list bs-town-floods" id="bsTownFloods" role="menu" aria-label="Floods to show on the map" hidden></div>
     <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Layers to show on the map" hidden></div>
-    <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
+    <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" aria-controls="bsTownTide" aria-expanded="false" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x" type="button" id="bsLidBtn" data-key="0" aria-pressed="false" aria-label="LiDAR: load a 200 m square of the 1 m LiDAR ground where you are" title="LiDAR: load a 200 m square of the 1 m LiDAR ground where you are (0)" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><path d="M12 3v6M9 6.5 12 9l3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LiDAR</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
@@ -10249,7 +10270,8 @@ const handle = async (m, post) => {
         if (e.code === "Digit9" && !e.repeat && !e.ctrlKey && !e.metaKey && BS.town?.ladder?.key?.()) { e.preventDefault(); return; }  // the SES ladder up or down
         // Satellite and Pipes on a keyboard (Ash, 10 December 2026: "Give them hotkeys"): 8 and 9, since every letter is the game's already.
         // (9 is the SES ladder first, when you are in the truck; Moorooka's What's here keeps L)
-        if ((e.code === "Digit8" || e.code === "Digit9") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { const b = $(e.code === "Digit8" ? "bsEoBtn" : "bsSvcBtn");
+        // (and 0 for Logan's LiDAR here: Ash, 12 December 2026)
+        if ((e.code === "Digit8" || e.code === "Digit9" || e.code === "Digit0") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { const b = $(e.code === "Digit8" ? "bsEoBtn" : e.code === "Digit0" ? "bsLidBtn" : "bsSvcBtn");
           if (b && !b.hidden && b.dataset.key === e.code.slice(5) && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if (/^Digit[1-7]$/.test(e.code) && F.hot?.emote?.(+e.code.slice(5) - 1)) return;  // street names on or off (the town models)
         if (e.code === "KeyR") { if (F.hot?.r) F.hot.r(); else { F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } }
@@ -10999,14 +11021,17 @@ const handle = async (m, post) => {
   const FLOOD_LAYERS_BCC = [
     { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
+  // (an A/B for Ash's iPhone, 11 December 2026, Logan dying 12 s in since the evening: ?lgold opens Logan with the model as it was
+  // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
+  const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=17",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=18",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=89", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=90", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -11022,8 +11047,8 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=12", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=66", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=17", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=67"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=18", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -11447,6 +11472,10 @@ const handle = async (m, post) => {
     // was still loading, so it's let go. Ash, 6 December 2026, on a PC: "There is an issue with the fuzzyness in the distance i think due to lag
     // reduction. This previously worked better". Smoother graphics chosen since then is kept, as auto: 0)
     if (cfg.place !== "inv" && seen.slow && seen.auto === undefined) seen = { ...seen, slow: false };
+    // Logan on a phone starts smoother (Ash, 11 December 2026, on his iPhone: "Logan still feels a little laggy, if I turn on smoother
+    // graphics it's fine"): the light model only, so a sharp one is never loading beside it either. Smoother graphics turned off in
+    // Settings is remembered (pick) and loads sharp as before
+    if (cfg.place === "logan" && touch && !seen.pick) seen = { ...seen, slow: true, auto: 0 };
     let commitWaitMs = 0;
     const save = o => {
       if (o.ms !== undefined && commitWaitMs) { o.ms = Math.max(0, Math.round(o.ms - commitWaitMs)); commitWaitMs = 0; }
@@ -11479,6 +11508,9 @@ const handle = async (m, post) => {
       if (signal) commitWaitMs += performance.now() - start;
     };
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
+      // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
+      // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
+      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low";
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
@@ -11655,7 +11687,7 @@ const handle = async (m, post) => {
     // screen's own resolution) now and from now on, or back to this device's best. (Ash, 3 December 2026: "Moorooka is a tiny bit laggy,
     // anything we can do about that?") And a watch for a device the sharp model is too much for: a 2 s look at how smoothly it runs every
     // 30 s; slow twice running (under 35 frames a second), it says so once, and the next visit starts light
-    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0 }); return changeQuality(q, 0); };
+    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0, pick: q }); return changeQuality(q, 0); };
     if (!graphics) (async () => { let low = 0, told = false;
       for (;;) { await new Promise(ok => setTimeout(ok, 30000)); if (!currentTown()) return;
         if (document.hidden || !T.on || activeQuality === "low" || pendingQuality || seen.slow) { low = 0; continue; }
@@ -16574,7 +16606,7 @@ const handle = async (m, post) => {
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
           T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
-          modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String((bn.dataset.townMode === "walk") === walk)));
+          { const lid = !walk && !!T.svc?.lidarState?.()?.on; modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String(bn.dataset.townMode === "lidar" ? lid : bn.dataset.townMode === "walk" ? walk : !walk && !lid))); }
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
@@ -16610,7 +16642,26 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
-        modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; toMode(bn.dataset.townMode === "walk"); bn.blur(); };  // (Explore or Free view: the side you tap)
+        // ---- the LiDAR beta (Logan): the LiDAR on a page of its own, so the phone isn't holding the town at the same time (Ash, 11 December
+        // 2026, after the LiDAR inside Explore crashed his iPhone: "rendering that much lidar is a memory problem. Can you think of a better
+        // approach?", then "go for the ideas you suggest"). Shown with ?lidar, hidden again with ?lidar=0, and kept on this device. The page
+        // (town3d/logan/lidar/) opens where you're looking, and its Back to Explore puts you there in Free view (an3d-here, from: "lidar")
+        // (retired 12 December 2026 for the LiDAR button, a small block where you are inside Explore: Ash, "Make it so lidar renders just a
+        // small block near the view on demand". The page itself is still there by its address)
+        let lidarPage = null;
+        { let beta = false; try { const q = new URLSearchParams(location.search).get("lidar"); if (q === "0") localStorage.removeItem("an-lidar-beta"); else if (q !== null) localStorage.setItem("an-lidar-beta", "1"); beta = !!localStorage.getItem("an-lidar-beta"); } catch {}
+          const lb = modeBox.querySelector('[data-town-mode="lidar"]'), on = false && beta && cfg.place === "logan" && !!m.fromLatLon;
+          if (lb && on) { lb.hidden = false; lb.title = "LiDAR: Queensland's 1 m survey of the ground, on a page of its own"; modeBox.classList.add("three"); modeBox.setAttribute("aria-label", "Explore, Free view or LiDAR");
+            lidarPage = () => { const a0 = m.fromLatLon(-27, 153), a1 = m.fromLatLon(-28, 154), kx = a1[0] - a0[0], kz = a1[1] - a0[1];
+              const lat = -27 - (F.pos.z - a0[1]) / kz, lon = 153 + (F.pos.x - a0[0]) / kx, g = ground(F.pos.x, F.pos.z), alt = T.walk ? 60 : Math.max(5, F.pos.y - g), pitch = T.walk ? -0.35 : F.pitch;
+              if (![lat, lon, g, alt, F.yaw, pitch].every(Number.isFinite)) return;
+              const q = new URLSearchParams({ lat: lat.toFixed(6), lon: lon.toFixed(6), alt: Math.round(alt), yaw: F.yaw.toFixed(3), pitch: pitch.toFixed(3), y: (g + alt).toFixed(1) });
+              lb.classList.add("busy"); location.href = new URL(TOWN3D + "logan/lidar/?" + q, document.baseURI).href; }; } }
+        modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; const md = bn.dataset.townMode;
+          if (md === "lidar" && lidarPage) { bn.blur(); lidarPage(); return; }
+          // (Logan's third: LiDAR, in Free view. Ash, 10 December 2026: "On Logan only I want you to consider explore, free view or lidar a 3 way toggle")
+          if (md === "lidar") { if (T.walk) toMode(false); T.svc?.lidar?.(true); T.svc?.lidarUi?.(); bn.blur(); return; }
+          if (T.svc?.lidarState?.()?.on) T.svc.lidar(false); toMode(md === "walk"); T.svc?.lidarUi?.(); bn.blur(); };  // (Explore or Free view: the side you tap)
         if (inv && m.addParts) invLindseyClose8(T, m, BS.B.THREE);
         // Google Maps style (Ash, 19 November 2026: Standard or Google Maps, "Both" the controls and the look): the map from above (Explore
         // mode, with its drag, pinch and twist), in map colours; your player waits where you were, under the You are here pin
@@ -17308,6 +17359,7 @@ const handle = async (m, post) => {
             else if (back.restart) setTimeout(() => toast(back.restart === "preset" ? "The new graphics preset is on. You're back where you were."
               : back.restart === "gl" ? "The phone took back the 3D view's graphics memory, so the town started again. You're back where you were."
               : "The town hit a problem and started again. You're back where you were.", 4200, true), 1500);
+            else if (back.from === "lidar") setTimeout(() => toast("Back from the LiDAR, where you were looking.", 2600, true), 1200);
             else setTimeout(() => toast(back.again ? "The phone reloaded the page (most likely low on memory). You're back where you were."
               : "The page reloaded: refreshed, or the phone ran low on memory. You're back where you were.", 4200, true), 1500); } }
         const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
@@ -18065,7 +18117,11 @@ const handle = async (m, post) => {
         // Logan: the pipes under it and the power lines over it, from open data (townServices), behind its own button in the top row
         if (cfg.services && !OFF.has("services")) try { T.svc = townServices(T, m, F, ground, cfg, () => { openList(false); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); },
           m.floods ? { open: () => { T.svc?.close(); fb.onclick?.(); }, state: () => fb.getAttribute("aria-pressed") === "true" ? fb.textContent : "" } : null, box); } catch (e) { console.warn("Town model: the services couldn't start", e); }
-        setTimeout(() => T.gps?.warm?.(), 6000);  // its streets made ready in the background, once the town has settled
+        // its streets made ready in the background, once the town has settled. Not Logan's: its network is 65,000 points, about 90 MB of
+        // JS while it's built, and built 6 s in it landed on the town's first draw, the phone's worst moment: Logan closed by itself on
+        // Ash's iPhone at 10 s, every time (crash notes, 11 and 12 December 2026: "Won't open on iPhone"). Logan's is built when the GPS
+        // is first used ("GPS warming up. The way shows in a moment.")
+        if (cfg.place !== "logan") setTimeout(() => T.gps?.warm?.(), 6000);
         // (Moorooka's race is made again with another of its laps before each race: T.raceLap, -1 the first lap)
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };
@@ -45097,7 +45153,6 @@ const handle = async (m, post) => {
           Firefox: ["Firefox can't make apps from web pages. Open the 3D model's page in Chrome or Edge and install it from there, or add it to your phone's home screen."] }[deskB]
           || [open, "In Chrome or Edge, click the install icon at the right of the address bar.", "Or on your phone, open the same page and add it to your home screen."];
         if (deskB) app.append(forWhat(`For ${deskB} on a computer`)); app.append(steps(S)); openPage(); app.append(deskB === "Firefox" ? copyBtn() : after); }
-      const hi = el("div", "bs-me-h"), ho = el("span", "", F.hText || ""); ho.id = "bsMeH"; hi.append(el("span", "", "Height above the ground"), ho);
       // the controls tutorial, again
       const cam = el("button", "bs-me-go", "\ud83d\udcf7 Camera mode (hides the buttons)"); cam.type = "button"; cam.onclick = () => { meClose(); exCam(true); };  // (a phone has no ? key)
       const tut = el("button", "bs-me-go", exSay("Play the controls tutorial", "Show the controls tutorial")); tut.type = "button"; tut.onclick = () => { meClose(); if (!T.walk) T.toMode?.(true); setTimeout(() => F.on?.tutorial?.(), 150); };
@@ -45184,7 +45239,12 @@ const handle = async (m, post) => {
       // (Other towns on their own; time of day, graphics and the Glade's market day together; the read-out with the other players; height
       // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
       // out of place")
-      meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("towns", "Other towns", [towns]), grp("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
+      // Controls first and open, not folded away (Ash, 10 December 2026: "Move controls out of a dropdown and put high in settings so easy to
+      // find. Height above the ground is an unnecessary dup of your height": that read-out is gone from You)
+      const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
+        const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
+        body.append(...kids); d.append(h, body); return d; };
+      meBox.append(head, ...[flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
@@ -45714,9 +45774,16 @@ const handle = async (m, post) => {
       // turn in degrees; the model's frame: x = x0 + u cos t + v sin t, z = z0 - u sin t + v cos t, with t the negative of the turn)
       const H = map.precinct?.houses || [];
       for (let i = 0; i + 8 < H.length; i += 9) { const t = -H[i + 4] / 10 * Math.PI / 180; add(H[i] / 10, H[i + 1] / 10, H[i + 2] / 20, H[i + 3] / 20, Math.cos(t), -Math.sin(t)); }
-      m.solidAt = (x, z) => { const L = grid.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); if (!L) return false;
-        for (const i of L) { const j = i * 6, dx = x - B[j], dz = z - B[j + 1], c = B[j + 4], s = B[j + 5];
-          if (Math.abs(dx * c + dz * s) < B[j + 2] && Math.abs(-dx * s + dz * c) < B[j + 3]) return true; }
+      // packed once built (Ash, 11 December 2026, Logan not opening on his iPhone: as plain lists the boxes and the grid were 18 MB of
+      // JavaScript memory): the boxes in one Float32Array (to about 2 mm), each square's boxes in one Int32Array, the square's start
+      // and count in one number
+      const BF = new Float32Array(B); B.length = 0; let total = 0; for (const L of grid.values()) total += L.length;
+      const IX = new Int32Array(total), at = new Map(); let o2 = 0;
+      for (const [k, L] of grid) { const cnt = Math.min(L.length, 4095); at.set(k, o2 * 4096 + cnt); for (let q = 0; q < cnt; q++) IX[o2 + q] = L[q]; o2 += cnt; }
+      grid.clear();
+      m.solidAt = (x, z) => { const v = at.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); if (v === undefined) return false;
+        for (let q = Math.floor(v / 4096), end = q + v % 4096; q < end; q++) { const j = IX[q] * 6, dx = x - BF[j], dz = z - BF[j + 1], c = BF[j + 4], s = BF[j + 5];
+          if (Math.abs(dx * c + dz * s) < BF[j + 2] && Math.abs(-dx * s + dz * c) < BF[j + 3]) return true; }
         return false; };
     }).catch(() => {});
   }
@@ -45900,12 +45967,16 @@ const handle = async (m, post) => {
       const where = el("input", { placeholder: "Street and suburb", maxLength: 80, autocomplete: "off" }), text = el("textarea", { placeholder: "What's the problem, and what would you like council to do?", maxLength: 500, rows: 3 });
       b.append(el("label", {}, "What's it about", what), el("label", {}, "Where", where), el("label", {}, "Your concern", text), proto(false));
       show("Righto, tell me what's going on and I'll lodge it with council.", [["Lodge request", () => { const s = text.value.trim();
-        if (s.length < 10) { toast("Tell the Mayor a bit more first (a sentence or so).", 2600); text.focus(); return "keep"; }
+        // (any few words will do, and a request with none says so in the card itself: a toast was easy to miss)
+        if (s.length < 3) { let w = b.querySelector(".bs-proto.need"); if (!w) { w = el("p", { className: "bs-proto need", textContent: "Write a few words about the problem first." }); text.after(w); } text.focus(); return "keep"; }
         const r = { ref: `DEMO-${String(Math.floor(100000 + Math.random() * 900000))}`, topic: what.value, where: where.value.trim().slice(0, 80), text: s.slice(0, 500), t: Date.now() };
         save([r, ...load()]); writing = false; done(r); return "keep"; }, "ok"], ["Cancel", () => {}]], b, true);
       setTimeout(() => { if (matchMedia("(hover: hover) and (pointer: fine)").matches) what.focus(); }, 0); };
+    // a pretend confirmation that says plainly it's pretend (Ash, 10 December 2026: "If I press lodge request show a pretend confirmation
+    // with a note not actually sent to council")
     const done = r => { const t = topic(r.topic), b = el("div", { className: "bs-mail" });
-      b.append(el("p", { className: "bs-req" }, el("b", { textContent: `Reference ${r.ref}` }), el("span", { textContent: `${t[1]}${r.where ? ` · ${r.where}` : ""}` }), el("span", { textContent: "Status: Lodged (simulated)" })), proto(true));
+      b.append(el("p", { className: "bs-req bs-req-ok" }, el("b", { textContent: `\u2705 Request lodged: ${r.ref}` }), el("span", { textContent: `${t[1]}${r.where ? ` · ${r.where}` : ""}` }), el("span", { textContent: "Status: Lodged (pretend)" })),
+        el("p", { className: "bs-proto", textContent: "This is a pretend confirmation. Nothing was sent to Logan City Council, and no one will act on it." }), proto(true));
       show(`Thanks for raising that. I've logged it as <b>${r.ref}</b>. In the real service it would go to council's ${t[2]} team and you'd get updates as it's worked on. You can check on it here any time under My requests.`,
         [["My requests", () => { list(); return "keep"; }, "ok"], ["Done", () => { toast(`📋 ${r.ref} logged (simulated: not sent to council).`, 3200); }]], b); };
     const hello = () => { const n = load().length;
@@ -47535,14 +47606,59 @@ const handle = async (m, post) => {
       let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen);
       eoBtn.onclick = () => { eoBtn.classList.remove("bs-eo-new"); try { localStorage.setItem("an-eo-seen", "1"); } catch {} press(eoBtn); }; }
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
-    const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); } catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
-      btn.setAttribute("aria-pressed", "false"); toast("The services hit a problem and were turned off."); } };
+    const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); if (hereBtn) { const now = performance.now(); if (now - hereT > 300) { hereT = now; hereUi(); } } }
+      catch (e) { console.warn("Town model: the services stopped", e); try { lib.dispose(); } catch {} lib = null; loading = null; tags.set([]);
+      btn.setAttribute("aria-pressed", "false"); hereUi(); toast("The services hit a problem and were turned off."); } };
+    // ---- LiDAR here (Logan): a 200 m square of Queensland's 1 m LiDAR ground where you are, over the model, in Explore or Free view
+    // (Ash, 12 December 2026: "Make it so lidar renders just a small block near the view on demand. It should show a small section of
+    // lidar and then the rest of the app in explore mode. I should have a button to load lidar where I am"). Nothing is fetched until
+    // it's pressed (services.mjs and eo.mjs, then the block: under 1 MB, about 40,000 points). Pressed again on the block, it goes;
+    // pressed once you've walked off it, it comes again where you are. Only a click: no touch or pointer listener (the sticks, CLAUDE.md).
+    // How it looks follows the LiDAR in frame() above, a few times a second
+    const hereBtn = cfg.eo && cfg.place === "logan" ? $("bsLidBtn") : null; let hereBusy = false, hereT = 0;
+    function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on, busy = hereBusy || !!st?.loading;
+      if (hereBtn.getAttribute("aria-pressed") !== String(on)) hereBtn.setAttribute("aria-pressed", String(on));
+      if (hereBtn.classList.contains("busy") !== busy) hereBtn.classList.toggle("busy", busy);
+      const label = busy ? "LiDAR: loading" : on && st.away ? "LiDAR: load it again where you are" : on ? "LiDAR: on here. Press to turn it off" : "LiDAR: load a 200 m square of the 1 m LiDAR ground where you are";
+      if (hereBtn.getAttribute("aria-label") !== label) { hereBtn.setAttribute("aria-label", label); hereBtn.title = label + " (0)"; } }
+    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false");
+      hereBtn.onclick = async () => { if (hereBusy || dead) return;
+        if (!lib) { hereBusy = true; hereUi();
+          try { await start(); } catch (e) { loading = null; console.warn("Town model: the LiDAR couldn't load", e); toast("The LiDAR couldn't load. Check your connection and try again."); return; }
+          finally { hereBusy = false; hereUi(); }
+          if (dead || !lib) return; }
+        // (and while it loads, its look is checked twice a second as well: Explore's frame rests when nothing moves)
+        lib.lidarHere?.(); const tick = () => { hereUi(); if (!dead && lib?.lidarState?.()?.loading) setTimeout(tick, 500); }; tick(); }; }
+    // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view, dimmed until the LiDAR where you look is fetched,
+    // with a spinner while it's fetching or being drawn. In Free view, once the view has been still a moment, the square where you look is
+    // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
+    // nothing big is fetched mid-game there (the touch sticks, CLAUDE.md). Twice a second, a few reads: no listeners, nothing drawn
+    let lidWant = false, lidT = null, lidCam = null, lidStill = 0;
+    // (off for now: Ash, 11 December 2026, "something has really killed logan. Won't load on iphone and computer laggy. Perhaps isolate out
+    // the Lidar viewer for now". With it off the button stays hidden, nothing is fetched ahead and the switch is Explore | Free view again)
+    const LIDAR_MODE = false;
+    const lidBtn = LIDAR_MODE && cfg.eo && cfg.place !== "inv" ? document.querySelector('#bsTownMode [data-town-mode="lidar"]') : null;
+    const lidUi = () => { if (!lidBtn || dead) return; const st = lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : { on: false, ready: false });
+      const on = !T.walk && !!st.on, wait = !st.ready && !st.shown, busy = !!st.fetching || (on && !st.shown);
+      if (lidBtn.classList.contains("wait") !== wait) lidBtn.classList.toggle("wait", wait); if (lidBtn.classList.contains("busy") !== busy) lidBtn.classList.toggle("busy", busy);
+      const label = on ? (st.shown ? "LiDAR (on)" : "LiDAR: loading") : st.ready ? "LiDAR: ready here" : busy ? "LiDAR: fetching" : "LiDAR"; if (lidBtn.getAttribute("aria-label") !== label) lidBtn.setAttribute("aria-label", label);
+      for (const bn of lidBtn.parentNode.querySelectorAll("button")) { const want = String(bn === lidBtn ? on : bn.dataset.townMode === "walk" ? !!T.walk : !T.walk && !on); if (bn.getAttribute("aria-pressed") !== want) bn.setAttribute("aria-pressed", want); } };
+    if (lidBtn) { lidBtn.hidden = false; lidBtn.parentNode.classList.add("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore, Free view or LiDAR");
+      lidT = setInterval(() => { if (dead || document.hidden) return; lidUi(); if (T.walk || !m.getCamera) return;
+        const c = m.getCamera(); if (!c) return; const moved = !lidCam || Math.hypot(c.x - lidCam.x, c.z - lidCam.z) > 25 || Math.abs(c.y - lidCam.y) > 25; lidCam = { x: c.x, y: c.y, z: c.z };
+        lidStill = moved ? 0 : lidStill + 1; if (lidStill >= 3 && lidStill % 6 === 3) { const st = lib?.lidarState?.(); if (!st || (!st.ready && !st.fetching && !st.on)) T.svc?.lidarPrefetch?.(); } }, 500); }
     return { frame, swapped: () => lib?.swapped(), close: () => { if (!list.hidden) open(false); }, state: () => lib?.state(),
+      lidarPrefetch: async () => { if (!lib) { try { await start(); } catch { return; } if (dead || !lib) return; } lib.lidarPrefetch?.(); lidUi(); },
       // (the Flood list's planning scheme layers: Moorooka's flood planning areas and overland flow)
       layer: async (id, want) => { if (!lib) { await start(); if (dead || !lib) throw new Error("services"); } return lib.toggle?.(id, want); },
+      lidar: async want => { if (!lib) { if (!want) return; lidWant = true; lidUi(); try { await start(); } catch { lidWant = false; lidUi(); toast("The LiDAR couldn't load. Check your connection and try again."); return; } if (dead || !lib) return; }
+        lidWant = false; lib.lidarMode?.(want); lidUi(); },
+      lidarState: () => lib?.lidarState?.() || (lidWant ? { on: true, shown: false, ready: false, fetching: true } : null), lidarUi: () => lidUi(),
       layerOn: id => !!lib?.isOn?.(id),
       esc: () => { if (lib?.esc?.()) return true; if (list.hidden) return false; open(false); (via === eoBtn && eoBtn ? eoBtn : btn).focus({ preventScroll: true }); return true; },  // (an evidence card closes first)
-      dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
+      dispose: () => { dead = true; clearInterval(lidT); if (hereBtn) { hereBtn.onclick = null; hereBtn.hidden = true; hereBtn.classList.remove("busy"); hereBtn.setAttribute("aria-pressed", "false"); }
+        if (lidBtn) { lidBtn.hidden = true; lidBtn.classList.remove("wait", "busy"); lidBtn.parentNode.classList.remove("three"); lidBtn.parentNode.setAttribute("aria-label", "Explore or Free view"); }
+        BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (eoBtn) { eoBtn.onclick = null; eoBtn.hidden = true; eoBtn.setAttribute("aria-pressed", "false"); eoBtn.setAttribute("aria-expanded", "false"); }
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
@@ -49034,7 +49150,10 @@ const handle = async (m, post) => {
   // the models draw their parked and driven cars with this too (moorooka-model.js ?v=72 and logan-model.js ?v=46, patched: their old car
   // shapes are gone): into the model's own builder b, in its frame, as kind (0 sedan, 1 wagon, 2 ute), the panels in paint ([r, g, b],
   // linear), the trim in its own colours
-  window.anCarShape = (b, kind, paint) => { const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
+  // (Logan on a phone at low quality: every parked car is the far car, about 40 triangles not 290, in its own paint, and no glass. Ash's
+  // iPhone, 11 December 2026, closed Logan about 10 s in holding 231 MB of 3D shapes; the 558 parked cars round Logan Central alone were
+  // about 20 MB of it, and building them the biggest spike while it opened. window.anLiteCars is set by townModelPair's make)
+  window.anCarShape = (b, kind, paint) => { if (window.anLiteCars && window.anCarFar) { window.anCarFar(b, kind, paint); return 0; } const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
     for (const [g, painted] of [[townCarCache[k][0], true], [townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], painted ? [c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]] : c); }
     return townCarCache[k][0].ci.length; };  // (how many of its corners are painted panels: the trim and cabin follow them)
@@ -49044,7 +49163,7 @@ const handle = async (m, post) => {
   // in the trim above, and the panes are a see-through part of their own. The models draw them as a second material over the same
   // cars (moorooka-model.js ?v=81 and logan-model.js ?v=47, patched: they call this after anCarShape); inverloch-model.js ?v=51 has
   // them of its own. A triangle takes the mean of its corners' colours (the builders take one colour a triangle)
-  window.anCarGlass = (b, kind) => { const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal, g = townCarCache[k][2], p = g.p;
+  window.anCarGlass = (b, kind) => { if (window.anLiteCars) return; const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal, g = townCarCache[k][2], p = g.p;
     for (let i = 0; i + 2 < g.ci.length; i += 3) { const j = i * 3, c0 = pal[g.ci[i]], c1 = pal[g.ci[i + 1]], c2 = pal[g.ci[i + 2]];
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], [(c0[0] + c1[0] + c2[0]) / 3, (c0[1] + c1[1] + c2[1]) / 3, (c0[2] + c1[2] + c2[2]) / 3]); } };
   // ...and the same car seen from far off (Ash, 28 November 2026: "Check all of the cars have been updated with the latest models including
@@ -49057,8 +49176,8 @@ const handle = async (m, post) => {
     { body: [[-2.18, 0.3], [-2.18, 0.93], [1.02, 0.96], [2.18, 0.8], [2.18, 0.3]], glass: [-1.2, -0.68, 0.37, 0.8, 0.96, 1.45] },
     { body: [[-2.18, 0.3], [-2.18, 1.0], [1.02, 1.03], [2.18, 0.84], [2.18, 0.3]], glass: [-1.95, -1.72, 0.32, 0.79, 1.03, 1.58] },
     { body: [[-2.3, 0.3], [-2.3, 0.96], [-0.52, 0.96], [-0.52, 1.03], [1.02, 1.07], [2.22, 0.88], [2.22, 0.3]], glass: [-0.52, -0.37, 0.59, 0.88, 1.07, 1.57] }];
-  window.anCarFar = (b, kind) => { const k = ((kind | 0) % 3 + 3) % 3, F = TOWN_CAR_FAR[k], pal = TOWN_CAR_SHAPES.pal, W = 0.88, cy = 0.8;
-    const PAINT = [1, 1, 1], GLASS = [0.048, 0.079, 0.109], SIDE = [0.02, 0.024, 0.03], TYRE = [0.014, 0.015, 0.018];
+  window.anCarFar = (b, kind, paint) => { const k = ((kind | 0) % 3 + 3) % 3, F = TOWN_CAR_FAR[k], pal = TOWN_CAR_SHAPES.pal, W = 0.88, cy = 0.8;
+    const PAINT = paint ? [paint[0], paint[1], paint[2]] : [1, 1, 1], GLASS = [0.048, 0.079, 0.109], SIDE = [0.02, 0.024, 0.03], TYRE = [0.014, 0.015, 0.018];
     // each face outward (the builder takes its normal from the order the corners come in)
     const tri = (A, B, C, col, ctr = [0, cy, 0]) => { const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, mx = (A[0] + B[0] + C[0]) / 3 - ctr[0], my = (A[1] + B[1] + C[1]) / 3 - ctr[1], mz = (A[2] + B[2] + C[2]) / 3 - ctr[2];
@@ -55089,18 +55208,22 @@ const handle = async (m, post) => {
     // a left click on a car right next to you gets you into it, in Explore (Ash, 10 December 2026: "On all of the models, if I'm right next
     // to a car and I left click the car. Get into the car: explore only not free view"). A computer's mouse only (a phone's taps on the view
     // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
-    // through, within 14 m along it and 7 m of you. Passive, on the window, so it holds nothing up
+    // through, within 14 m along it and 2 m of you (Ash, 11 December 2026: "Make 2m"; it was 7 m), measured to the car's sides and ends,
+    // not its middle. Passive, on the window, so it holds nothing up
     const clickIn = { down: null };
     const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
     const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
       if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
-      if (!C.carNear?.(F.pos.x, F.pos.z, 7)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      if (!C.carNear?.(F.pos.x, F.pos.z, 5)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
+      // (how far you are from the car's body: about 4.6 m long and 1.9 m wide, facing its heading; a car with no heading, its middle less 1.5 m)
+      const gap = k => { const h = k.heading ?? k.h, dx = F.pos.x - k.x, dz = F.pos.z - k.z; if (!Number.isFinite(h)) return Math.max(0, Math.hypot(dx, dz) - 1.5);
+        const along = Math.abs(dx * Math.sin(h) + dz * Math.cos(h)), across = Math.abs(dx * Math.cos(h) - dz * Math.sin(h)); return Math.hypot(Math.max(0, along - 2.3), Math.max(0, across - 0.95)); };
       // (along the click's line, the first car it goes through: in a car park the nearest car to you isn't always the one clicked)
       let c = null;
       for (let t = 0.5; t <= 14 && !c; t += 0.3) { const x = ray.x + ray.dx * t, y = ray.y + ray.dy * t, z = ray.z + ray.dz * t, g = m.groundAt?.(x, z) ?? y;
         if (y < g - 0.2) break; if (y > g + 2) continue;  // (into the ground: nothing further; over the roofs: not yet)
-        const k = C.carNear(x, z, 2); if (k && Math.hypot(k.x - F.pos.x, k.z - F.pos.z) < 7) c = k; }
+        const k = C.carNear(x, z, 2); if (k && gap(k) <= 2) c = k; }
       if (c && C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
     addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
