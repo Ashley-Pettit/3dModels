@@ -20,7 +20,9 @@ Then, on every street side (class 3 or less, not a bridge; a one-way carriageway
   side has none, or the photo plainly shows grass. The photo is read across the verge a row every 0.2 m (see photo_side: tested on
   streets OpenStreetMap has mapped, it is right when it calls a path or grass, but under street trees and shade it can only call
   about one stretch in seven). No path is made from the plan's own strips (Ash: "plz don't make paths just from this. They are super
-  messy"); where neither source can tell, the plan is left as it was.
+  messy"). Where the photo can't call a stretch, the side is read as a whole (infer_side: 13 December 2026, the rest of Moorooka's
+  street sides): a path at the distance its pale band is seen at most, when that's on a fifth or more of the rows the photo can see;
+  grass when the rows it can see are mown grass with no band. Where none of that can tell, the plan is left as it was.
 - where it is known, the verge is rebuilt: grass from the kerb to the property line, the driveway crossovers kept (paving across 70%
   or more of the verge for 2.4 m or more, with a driveway or car park carrying on past the property line) and paved verges kept (8 m
   or more), and the path drawn on the grass: at its distance from the kerb smoothed over 30 m (so it runs straight), at least 0.75 m
@@ -273,6 +275,40 @@ def photo_side(X, Z, vok):
     for a0, a1 in runs(~keep & (Pw.max(1) < 0.2) & (Dk <= 0.35)):
         if (a1 - a0) * 0.2 >= 24: grass[a0:a1] = True
     return keep, off, grass
+def infer_side(X, Z, vok):
+    """The whole side at once, where photo_side can't call a stretch (Ash, 12 December 2026: "trees and such seem to get in the way of
+    lidar images. Find a better way to connect the footpaths properly"; 13 December 2026, yes to the rest of Moorooka's street sides).
+    A path is laid along a whole street side as one thing, so the side is read as one: on every row the photo can see (not shade, not
+    tree canopy, which is darker or rougher green than mown grass, not a car or a roof, and not a driveway across the verge), where a
+    pale band 0.8 to 2.8 m wide lies, and the distance it lies at most often, give or take 0.6 m. A path when that band is on a fifth or
+    more of the rows it can see (tested on the 1,076 sides OpenStreetMap has mapped: right 92% of the times it calls a path, and it
+    calls 57% of them), grass when it's on under 8% of 20 m or more of rows it can see and they're mostly mown grass (right 34 times
+    in 36). Anything else is left as it was."""
+    n, m = X.shape; rgb = LC.aer_at(X.ravel(), Z.ravel()); c = LC.aer_class(rgb).reshape(n, m)
+    rr = rgb.reshape(n, m, 3).astype(float); br = rr.max(2) / 255.0; g = rr.mean(2); rough = np.abs(g - ndi.uniform_filter(g, 5)) / 255.0
+    canopy = (c == 3) & ((br < 0.36) | (rough > 0.06)); hidden = (c == 0) | canopy | (c == 4)
+    pale = (c == 2) & vok; cnt = vok.sum(1); drive = (cnt > 0) & (pale.sum(1) >= 0.7 * np.maximum(cnt, 1))
+    vis = (cnt >= 3) & ~drive & ((vok & ~hidden).sum(1) >= 0.6 * np.maximum(cnt, 1)); lawn = (c == 3) & ~canopy & vok
+    cen = np.full(n, np.nan)
+    for r in np.where(vis)[0]:
+        row = pale[r]; best = None; j = 0
+        while j < m:
+            if row[j]:
+                k = j
+                while k + 1 < m and row[k + 1]: k += 1
+                wd = (k - j + 1) * 0.2; ctr = TK[j] + (wd - 0.2) / 2
+                if 0.8 <= wd <= 2.8 and ctr >= 0.6 and (best is None or wd > best[0]): best = (wd, ctr)
+                j = k + 1
+            else: j += 1
+        if best: cen[r] = best[1]
+    nv = int(vis.sum())
+    if nv == 0: return None, None
+    h = np.histogram(cen[vis & ~np.isnan(cen)], bins=np.arange(0, 12.2, 0.2))[0].astype(float)
+    peak = (int(np.argmax(np.convolve(h, np.ones(7), 'same'))) + 0.5) * 0.2
+    sup = float(((np.abs(cen - peak) <= 0.6) & vis).sum()) / nv; lawnf = float(lawn[vis].sum() / max(vok[vis].sum(), 1))
+    if sup >= 0.2 and nv * 0.2 >= 2: return 'path', peak
+    if nv * 0.2 >= 20 and sup < 0.08 and lawnf >= 0.6: return 'grass', None
+    return None, None
 def runs(m):
     m = np.asarray(m, bool); d = np.diff(np.concatenate([[0], m.astype(int), [0]])); return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]))
 def fill_gaps(pres, off, grass):
@@ -369,6 +405,14 @@ for i in sorted(set(rid.tolist())):
                 lo_, hi_ = np.searchsorted(S[ii_], [S[jj] - 15, S[jj] + 15]); tko[jj] = np.nanmedian(off[ii_[lo_:hi_]])
             done = cov | (grass & ~cov)
             status = 'photo' if cov.mean() >= 0.1 else 'photo none' if grass.mean() >= 0.5 else 'photo unclear'
+            if status == 'photo unclear':   # the side as a whole (infer_side)
+                kind, peak = infer_side(X, Z, vok)
+                if kind == 'path':
+                    cov = vok.any(1); tko = np.where(cov, peak, np.nan); grass = np.zeros(len(S), bool); done = cov.copy(); status = 'inferred'
+                    stats['inferred_path_m'] += cov.sum() * 0.2
+                elif kind == 'grass':
+                    cov = np.zeros(len(S), bool); grass = np.ones(len(S), bool); done = grass.copy(); status = 'inferred none'
+                    stats['inferred_grass_m'] += len(S) * 0.2
             if not cov.any() and not grass.any():
                 sidestat[(i, side)] = status
                 continue
@@ -398,7 +442,7 @@ for i in sorted(set(rid.tolist())):
             cells(Pq, Nq, sg, hw, gs, gt, lambda x, z: mark(zone, x, z))
         if not cov.any():
             old = FP.get(str(i))
-            if old and old[side] != 0 and (status == 'none' or (status == 'photo none' and not cov.any())):
+            if old and old[side] != 0 and (status in ('none', 'inferred none') or (status == 'photo none' and not cov.any())):
                 newfp.setdefault(str(i), list(old))[side] = 0; stats['fp_none'] += 1
             continue
         # the path's distance: smoothed over 30 m, kept inside the verge, eased over 5 m
@@ -412,7 +456,7 @@ for i in sorted(set(rid.tolist())):
         if cov.mean() >= 0.5:
             old = FP.get(str(i), [0, 0]); new = int(round(float(np.nanmedian(sm[cov])) * 10))
             if old[side] != new: newfp.setdefault(str(i), list(old))[side] = new; stats['fp_set'] += 1
-        if status == 'photo':   # the photo's path as a line along the street, one per stretch
+        if status in ('photo', 'inferred'):   # the photo's path as a line along the street, one per stretch
             for a0, a1 in runs(cov):
                 k_ = np.arange(a0, a1, 2); k_ = np.append(k_, a1 - 1)
                 L_ = rp[sel[k_]] + sg * rn[sel[k_]] * (rhw[sel[k_]] + sm[k_])[:, None]
@@ -518,7 +562,7 @@ MOO_RINGS = [(327.95, -232.78, 12.39), (-100.34, -460.7, 4.94), (889.62, -1616.2
              (-28.64, -647.31, 11.66), (117.65, -366.41, 8.97), (675.39, -69.89, 15.51), (-729.31, 1440.37, 7.7),
              (515.16, -1506.89, 10.88), (-1090.36, 1491.91, 12.39), (-738.21, -990.44, 7.34), (103.19, -268.33, 10.65),
              (238.55, -1346.98, 10.88)]
-walks = [(np.array(r[5], float).reshape(-1, 2) / 10, max(1.3, r[3] / 10)) for r in R if r[0] == 7]
+walks = [(np.array(r[5], float).reshape(-1, 2) / 10, max(1.3, r[3] / 10)) for r in R if r[0] == 7 and len(r[5]) >= 4]
 rings = []
 for (cx, cz, rr) in MOO_RINGS:
     ang = np.radians(np.arange(0, 360, 2.0)); rad = np.arange(2.0, rr + 18, 0.2)
@@ -631,6 +675,7 @@ for (cx, cz, Rk, Rw, Rpark, haswalk) in rings:
     for r in R:
         if r[0] > 3: continue
         Pr = np.array(r[5], float).reshape(-1, 2) / 10
+        if not len(Pr): continue   # (a street taken out: its points emptied)
         if Pr[:, 0].max() < x0w - 30 or Pr[:, 0].min() > x1w + 30 or Pr[:, 1].max() < z0w - 30 or Pr[:, 1].min() > z1w + 30: continue
         cv2.polylines(Corr, [wpx(Pr)], False, 1, max(1, int(round((r[3] / 10 + 1.2) / MPP))), cv2.LINE_8, 4)
     A = K == ASPH
