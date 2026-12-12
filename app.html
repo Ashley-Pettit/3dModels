@@ -2363,6 +2363,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-ar iframe { display: block; width: 100%; height: 100%; border: 0; }
 .bs-town-list.bs-svc-list { z-index: 3; }  /* over Get in the car, which sits where its last lines come to on a phone */
 #bsSvcBtn.busy, #bsEoBtn.busy { opacity: 0.6; }
+.bs-svc-list .bs-eo-hd { margin: 10px 0 2px; padding: 0 12px; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.7); }  /* (the Layers and Pipes lists' headings: eo.mjs has the same, for Logan's and Inverloch's; Moorooka has no eo.mjs) */
 #bsLidBtn.busy svg { animation: bsLidPulse 1s ease-in-out infinite alternate; }  /* (fetching the LiDAR: the dots pulse) */
 @keyframes bsLidPulse { from { opacity: 1; } to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { #bsLidBtn.busy svg { animation: none; opacity: 0.5; } }
@@ -11022,13 +11023,19 @@ const handle = async (m, post) => {
   // were Logan's whatever the town ("sewer, stormwater, power and gas, lots and zoning, development applications"; "ground change, LiDAR
   // and evidence"). Inverloch's Pipes are South Gippsland Water's mains and hydrants, and its Satellite the photo, heat and moisture
   // (Ash, 12 December 2026, when Inverloch's Pipes and Satellite were out after the roll back: "they'll need Inverloch's own button labels")
-  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Satellite: the satellite photo, heat and moisture" },
+  const LAYERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>';
+  // (and the same in every town, each with its own things in it: Ash, 12 December 2026, "do apply the same in all towns making the necessary
+  // adjustments to make it suit the local town". Inverloch's Layers are its satellite photo, heat and moisture, its Pipes South Gippsland
+  // Water's mains and hydrants, and Tide keeps its own button, being a slider; Moorooka's Layers are the flood, the property and the street,
+  // its Pipes the stormwater, sewer and water, where it had a Flood button and What's here)
+  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Layers: the satellite photo, heat and moisture, and inspecting a spot", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
+    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
     // Logan's top bar (Ash, 12 December 2026: "Restructure this menu in logan to make as much sense as possible", then "Flood could be
     // moved into a menu. Satitile is okay but could be better. The pipes contains things that aren't pipes. So we need some kind of a menu
     // that contains things"): Pipes is the pipes (water, sewer, stormwater); Layers, the Satellite button renamed, holds the rest (the
     // flood, the property, the street things, power and phone towers, and the satellite part), with L for its key as well as 8
     logan: { svc: "Pipes: water, sewer and stormwater, and what's under where you are", eo: "Layers: flood, property, street lights and stops, power and phone towers, satellite and inspecting a spot",
-      eoText: "Layers", eoKey: "L", eoIcon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>' } };
+      eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON } };
   const FLOOD_LAYERS_BCC = [
     { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
@@ -11039,7 +11046,7 @@ const handle = async (m, post) => {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=22",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=23",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
     moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=91", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
@@ -11055,11 +11062,11 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=12", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=13", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=68"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=22", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=23", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -17289,8 +17296,8 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          // (and Logan's is in its Layers list, Ash, 12 December 2026: "Flood could be moved into a menu")
-          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (cfg.place === "logan" && !!cfg.eo && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
+          // (and it's in the Layers list where there is one, Ash, 12 December 2026: "Flood could be moved into a menu")
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (!!SVC_WORDS[cfg.place]?.eoText && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = then => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -47628,7 +47635,7 @@ const handle = async (m, post) => {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     // Logan's Satellite button (cfg.eo): the satellite, heat, moisture, ground change, LiDAR and evidence part of the same list, on a button
     // of its own beside Services (Ash, 7 December 2026: "On logan only, make these features more prominent on explore")
-    const eoBtn = cfg.eo ? $("bsEoBtn") : null; let via = null;
+    const eoBtn = cfg.eo || SVC_WORDS[cfg.place]?.eoText ? $("bsEoBtn") : null; let via = null;  // (and any town's Layers: Moorooka's has no satellite part)
     let lib = null, loading = null, dead = false;
     // (Moorooka's What's here menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
     const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
@@ -47691,7 +47698,7 @@ const handle = async (m, post) => {
       if (!dead && lib) { lib.view?.(b === eoBtn ? "eo" : null); open(true); } };
     btn.onclick = () => press(btn);
     if (eoBtn) { eoBtn.hidden = false; eoBtn.setAttribute("aria-pressed", "false");
-      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen);
+      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen && !!cfg.eo);  // (New: the satellite part)
       eoBtn.onclick = () => { eoBtn.classList.remove("bs-eo-new"); try { localStorage.setItem("an-eo-seen", "1"); } catch {} press(eoBtn); }; }
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); if (hereBtn) { const now = performance.now(); if (now - hereT > 300) { hereT = now; hereUi(); } } }
