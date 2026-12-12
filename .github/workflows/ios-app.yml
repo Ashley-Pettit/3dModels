@@ -32,6 +32,8 @@ jobs:
       BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'io.github.ashleypettit.inverloch3d' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # (build.py reads an older app.html from history for the Florida Avenue review pages)
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
@@ -90,6 +92,8 @@ jobs:
       contents: write  # only to save the pictures on the app-store-screenshots branch below
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # (build.py reads an older app.html from history for the Florida Avenue review pages)
       - uses: actions/setup-node@v4
         with:
           node-version: 22
