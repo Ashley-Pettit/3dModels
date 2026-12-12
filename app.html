@@ -10850,6 +10850,11 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   // Moorooka's two City Plan flood layers, in its Flood list (drawn by town3d/moorooka/council/council.mjs, which has the same names)
+  // What the Pipes (Services) and Satellite buttons say for a town whose layers aren't Logan's: their tooltips and screen reader names
+  // were Logan's whatever the town ("sewer, stormwater, power and gas, lots and zoning, development applications"; "ground change, LiDAR
+  // and evidence"). Inverloch's Pipes are South Gippsland Water's mains and hydrants, and its Satellite the photo, heat and moisture
+  // (Ash, 12 December 2026, when Inverloch's Pipes and Satellite were out after the roll back: "they'll need Inverloch's own button labels")
+  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Satellite: the satellite photo, heat and moisture" } };
   const FLOOD_LAYERS_BCC = [
     { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
@@ -15903,9 +15908,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634214177, lon: 145.704055954, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3776.
     if (inv) clearLatLon.push({ lat: -38.634261471, lon: 145.704208127, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3777.
     if (inv) clearLatLon.push({ lat: -38.634211925, lon: 145.703969818, r: .16 }); // 26 Albert Ruttle Drive: interior trunk 37941.
-    const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
-      .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
-      .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
     if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
     if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
@@ -15916,7 +15918,7 @@ const handle = async (m, post) => {
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.630133409, lon: 145.706240927, r: .16 }); // False shell across the Pacific Way rear gardens.
-    Promise.all([townModelLoad(cfg), glade]).then(([lib, gladeAsset]) => {
+    Promise.all([townModelLoad(cfg)]).then(([lib]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -15935,7 +15937,7 @@ const handle = async (m, post) => {
       [-38.63943225, 145.70773107], // Tree slot 40683.
       [-38.63938045, 145.70794067], // Tree slot 40684.
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
-      if (gladeAsset) clearLatLon.push(...gladeAsset.clearings);
+      if (inv) clearLatLon.push(...INV_GLADE_CLEARINGS);
     if (inv) clearLatLon.push({ lat: -38.637450416, lon: 145.705815991, r: 0.16 }); // 8 Artisan Way: seeded house 2160.
     if (inv) clearLatLon.push({ lat: -38.637463928, lon: 145.705675303, r: 0.16 }); // 8 Artisan Way: seeded house 2161.
     if (inv) clearLatLon.push({ lat: -38.637400870, lon: 145.705683917, r: 0.16 }); // 8 Artisan Way: seeded tree 39761.
@@ -16025,14 +16027,9 @@ const handle = async (m, post) => {
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
         if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
-        if (gladeAsset && m.addParts) try {
-          const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-          const layout = gladeAsset.installGlade(BS.B.THREE, gladeAsset.kit, grid);
-          layout.install(T.pair.cur);
-          T.glade = layout;
-          try { T.gladeBtn = invGladeMarketButton(T, m); } catch (e) { T.gladeBtn = null; console.warn("Inverloch: the Glade's market day button couldn't be put up", e); }
-          mine.push(...layout.jumps);
-        } catch (error) { console.warn("Inverloch: Soundshell could not be placed", error); }
+        // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
+        if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
+          T.gladeLoad = invGladeLoad(T, m, cfg); }
         if (inv && m.addParts) invOceanicDrive2To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invSylviaHouse(T, m, BS.B.THREE);
         if (inv && m.addParts) invQueenscliffDrive6(T, m, BS.B.THREE);
@@ -17987,6 +17984,16 @@ const handle = async (m, post) => {
   }
 
   // The Glade's open picnic shelter. Replace its mapped roof alone (OSM way 1117561260).
+  // ---- the Glade, fetched only once you come near it (Ash, 12 December 2026: "Merge and fix: The Glade's files (about 0.6 MB) load every
+  // time Inverloch opens, even when you're nowhere near the Glade. They could wait until you're close, so the town opens a bit faster").
+  // town3d/glade-foreshore.mjs, its four modules and the 0.55 MB Soundshell mesh used to come in with the model, and the town waited for
+  // all of it. Now the model clears the Glade's spots from the start (INV_GLADE_CLEARINGS) and Jump to lists its places (INV_GLADE_JUMPS:
+  // name, where you stand, what you face, pitch). Both are copies of glade-foreshore.mjs's `clearings` and `gladeJumps`, kept the same by
+  // tools/test-inverloch-glade-lazy.mjs. The files come once the loading screen has gone and you're within INV_GLADE_NEAR metres of the
+  // Soundshell (INV_GLADE_AT), or you turn on Market day (invGladeLoad); until then the open picnic shelter (townGlade) stands in its place
+  const INV_GLADE_CLEARINGS = [{"lat":-38.6353916,"lon":145.7302136,"r":2},{"lat":-38.63525689,"lon":145.72968417,"r":0.16}];
+  const INV_GLADE_JUMPS = [["Inverloch Soundshell",[13.9,-198.8],[18.6,-178.55],-0.05],["The Glade · Esplanade steps",[12.5,-223.45],[16.95,-206.3],-0.05],["The Glade · Foreshore path",[75.38,-117.84],[73.8,-116.7],-0.04]];
+  const INV_GLADE_AT = [18.6, -178.55], INV_GLADE_NEAR = 250;
   const INV_GLADE_SHELTER = [[-38.6353608, 145.7301261], [-38.6353350, 145.7302765],
     [-38.6354224, 145.7303011], [-38.6354483, 145.7301507]];
   // The town centre round the clock, in the town's metres: the Hub and library, the war memorial, the shops along Reilly Street
@@ -24829,6 +24836,30 @@ const handle = async (m, post) => {
   // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
   // Soundshell. Press it (the round spot over it, there within 30 m on foot, or a click on it with click to move) and the stalls go up;
   // press it again and they're packed away. Settings > The Glade > Market day does the same
+  // ---- the Glade, fetched and put in once you're near it (see INV_GLADE_CLEARINGS). T.gladeLoad() does it, once, and its promise says
+  // whether the Glade is in; T.gladeLoad.near(), asked every frame, looks twice a second and starts it within INV_GLADE_NEAR metres of the
+  // Soundshell, once the loading screen has gone, and never in the middle of a race or a T-rex fight (it waits for those to finish). Each
+  // step waits for the next frame, so no one frame does it all. The picnic shelter standing in for the Soundshell goes as it goes in; if
+  // the files can't be fetched, the shelter stays and it's tried again a minute later
+  // (get: how the Glade's module is fetched; tools/test-inverloch-glade-lazy.mjs hands in its own)
+  function invGladeLoad(T, m, cfg, get = base => import(new URL("glade-foreshore.mjs", base))) {
+    const base = new URL(cfg.assets, document.baseURI), frame = () => new Promise(ok => requestAnimationFrame(() => ok()));
+    let p = null, failedAt = -Infinity, nextLook = 0;
+    const gone = () => T.dead || BS.town !== T;
+    const load = () => p ||= (async () => {
+      const mod = await get(base), kit = await mod.loadGlade(base);
+      await frame(); if (gone()) return false;
+      const layout = mod.installGlade(BS.B.THREE, kit, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+      await frame(); if (gone()) return false;
+      T.gladeShelter?.remove(); T.gladeShelter = null;
+      layout.install(T.pair.cur); T.glade = layout;
+      try { T.gladeBtn = invGladeMarketButton(T, m); } catch (e) { T.gladeBtn = null; console.warn("Inverloch: the Glade's market day button couldn't be put up", e); }
+      return true; })().catch(error => { console.warn("Inverloch: the Glade couldn't be loaded", error); p = null; failedAt = performance.now(); return false; });
+    load.near = () => { const now = performance.now(); if (p || T.glade || now < nextLook) return; nextLook = now + 500;
+      if (exLoad || !T.on || now - failedAt < 60000 || T.race?.active?.() || T.car?.rexInfo?.()?.live) return;
+      const at = BS.fly?.pos; if (at && Math.hypot(at.x - INV_GLADE_AT[0], at.z - INV_GLADE_AT[1], Math.max(0, at.y - 8)) < INV_GLADE_NEAR) load(); };
+    return load;
+  }
   function invGladeMarketButton(T, m) {
     const G = T.glade, MK = G?.market, J = G?.jumps?.[0]?.walk; if (!MK || !J || !m.addParts || !m.getCamera) return null;
     const P = { dead: false }, stalls = (MK.stalls || []).filter(q => q.occupied), gy = (x, z) => m.groundAt?.(x, z) ?? 0;
@@ -27460,9 +27491,11 @@ const handle = async (m, post) => {
     // Leave the timber seams inside the connector, clear of the taller shared path at the join.
     joints([-70.95,-199.37, -55.99,-184.5], 1.64, 0.15, 0.27, 0x79654e, 1.4);
 
-    // The Soundshell (T.glade, #426) stands on this same mapped roof. Where it is installed, the open picnic shelter that #391 drew
-    // in its place is left out (its gable and posts came through the shell); the path seams above stay.
-    if (T.glade) { m.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours), matrix, roughness: 0.97, onGround: true }]); return; }
+    m.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours), matrix, roughness: 0.97, onGround: true }]);
+    // The Soundshell (T.glade, #426) stands on this same mapped roof. It's fetched only once you're near it (invGladeLoad), so until then
+    // the open picnic shelter that #391 drew stands in its place, and goes as the Soundshell goes in (T.gladeShelter.remove: its gable
+    // and posts came through the shell). The path seams above stay either way.
+    if (T.glade) return;
     const [[ax, az], [bx, bz], [cx, cz], [dx, dz]] = INV_GLADE_SHELTER.map(([lat, lon]) => m.fromLatLon(lat, lon));
     const x = (ax + bx + cx + dx) / 4, z = (az + bz + cz + dz) / 4;
     const width = Math.hypot(bx - ax, bz - az), depth = Math.hypot(dx - ax, dz - az);
@@ -27519,18 +27552,19 @@ const handle = async (m, post) => {
     block(0, wall.v, wallBase - 0.04, floor + 0.55, wall.width, wall.depth, 0x8d7d6b);
     box.dispose();
     const slab = [[-hw + 0.22, -hd + 0.22], [hw - 0.22, -hd + 0.22], [hw - 0.22, hd - 0.22], [-hw + 0.22, hd - 0.22]];
-    const paving = new THREE.Color(0xa59c8c);
+    const paving = new THREE.Color(0xa59c8c), floorAt = [], floorTint = [];
     for (const i of [0, 2, 1, 0, 3, 2]) {
-      positions.push(...roofPoint(slab[i][0], 0.055, slab[i][1]));
-      colours.push(paving.r, paving.g, paving.b);
+      floorAt.push(...roofPoint(slab[i][0], 0.055, slab[i][1]));
+      floorTint.push(paving.r, paving.g, paving.b);
     }
-    m.addParts([
-      { positions: new Float32Array(positions), colors: new Float32Array(colours), matrix, roughness: 0.97, onGround: true },
+    const parts = m.addParts([
+      { positions: new Float32Array(floorAt), colors: new Float32Array(floorTint), matrix, roughness: 0.97, onGround: true },
       { positions: new Float32Array(roof), colors: new Float32Array(shades), matrix, roughness: 0.81, doubleSide: true },
     ]);
-    const grid = T.invStatic ??= invCivicCollision((X, Z) => [X, Z], () => false);
-    for (const [X, Z, size] of solids) grid.worldBox(X, Z, yaw, size, size);
-    grid.worldBox(...at(0, wall.v), yaw, wall.width, wall.depth);
+    const grid = T.invStatic ??= invCivicCollision((X, Z) => [X, Z], () => false), shapes = [];
+    for (const [X, Z, size] of solids) shapes.push(grid.worldBox(X, Z, yaw, size, size));
+    shapes.push(grid.worldBox(...at(0, wall.v), yaw, wall.width, wall.depth));
+    T.gladeShelter = { remove: () => { try { parts?.remove(); } catch {} for (const B of shapes) grid.remove?.(B); } };
   }
   // 1/36 Powlett Street. Enclosed main unit aligned to the dated roof witness.
   // Restore both obsolete west-lawn pads while retaining the real driveway between them.
@@ -34273,7 +34307,8 @@ const handle = async (m, post) => {
     }
     // A quality swap reconstructs the renderer (including the cars in their original bays).
     const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
-    return { polygon, box, worldBox, post, depth, obstacle, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+    // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
+    return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
   }
 
   // Native wall rings are already in model metres. Register individual masses so open
@@ -44520,15 +44555,20 @@ const handle = async (m, post) => {
       return section;
     };
     const gladeMarketSection = () => {
-      const market = T.glade.market, section = el("div", "bs-me-sec");
+      const section = el("div", "bs-me-sec");
       const toggle = el("button", "bs-me-show");
       toggle.type = "button"; toggle.setAttribute("role", "switch");
-      const sync = () => toggle.setAttribute("aria-checked", String(market.enabled));
+      // (the Glade comes in only once you're near it, invGladeLoad: Market day turned on from anywhere else fetches it first. Its notes are
+      // forced: in Explore a plain toast that isn't on TOAST_KEEP's list never shows, so pressing it in a car said nothing)
+      const market = () => T.glade?.market;
+      const sync = () => toggle.setAttribute("aria-checked", String(!!market()?.enabled));
       toggle.append(el("span", "", "Market day"), el("i"));
-      toggle.onclick = () => {
-        const enabled = !market.enabled;
-        if (enabled && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to set up the market.");
-        if (!market.setEnabled(T.pair.cur, enabled, F.pos)) return toast("Move clear of the stall sites and try again.");
+      toggle.onclick = async () => {
+        const enabled = !market()?.enabled;
+        if (enabled && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to set up the market.", 3200, true);
+        if (!market()) { toggle.disabled = true; const ok = await T.gladeLoad?.(); toggle.disabled = false;
+          if (!ok || !market()) return toast("The Glade couldn't load. Check your connection and try again.", 3200, true); }
+        if (!market().setEnabled(T.pair.cur, enabled, F.pos)) return toast("Move clear of the stall sites and try again.", 3200, true);
         sync();
       };
       sync();
@@ -44760,7 +44800,7 @@ const handle = async (m, post) => {
       // above the ground beside your height. Ash, 6 December 2026: "Make this town other towns, add nice icons, move the setting that feels
       // out of place")
       meBox.append(head, ...[grp("you", "You", [you, as, ht, hi]), grp("ctl", "Controls", [st, tut, matchMedia("(pointer: coarse)").matches ? t2 : null, ].filter(Boolean)),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("towns", "Other towns", [towns]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
@@ -46867,6 +46907,10 @@ const handle = async (m, post) => {
     // (Moorooka's What's here menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
     const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
     if (cfg.svcText) { btn.textContent = cfg.svcText; btn.className = "bs-fly-x bs-town-flood"; btn.setAttribute("aria-label", cfg.svcLabel || cfg.svcText); btn.title = cfg.svcLabel || cfg.svcText; btn.dataset.key = "L"; }
+    // (and a town with its own words for the two buttons, SVC_WORDS, has them while it's open: Logan's are put back when you leave)
+    const words = SVC_WORDS[cfg.place], eoWas = eoBtn && { label: eoBtn.getAttribute("aria-label"), title: eoBtn.title }, key = t => (String(t || "").match(/ \(\w\)$/) || [""])[0];
+    if (words && !cfg.svcText) { btn.setAttribute("aria-label", words.svc); btn.title = words.svc + key(was.title); }
+    if (words && eoBtn) { eoBtn.setAttribute("aria-label", words.eo); eoBtn.title = words.eo + key(eoWas.title); }
     const open = on => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on && via !== eoBtn)); eoBtn?.setAttribute("aria-expanded", String(on && via === eoBtn)); if (on) { closeOthers(); try { lib?.redraw?.(); } catch {} (list.querySelector('[aria-checked="true"]') || list.querySelector("button"))?.focus({ preventScroll: true }); } };
     // labels pinned on the map: "Sewer 150 mm" on the line nearest you (Ash, 2 December 2026: "If I'm close to a red line. Put a marker on
     // it saying gas, water etc"). The module says what and where (tags.set, a few times a second); this keeps each on its spot every frame
@@ -46932,6 +46976,8 @@ const handle = async (m, post) => {
       dispose: () => { dead = true; BS.arShut?.(); document.removeEventListener("pointerdown", out, true); try { lib?.dispose(); } catch {} lib = null; btn.onclick = null; btn.hidden = true; tags.dispose();
         if (eoBtn) { eoBtn.onclick = null; eoBtn.hidden = true; eoBtn.setAttribute("aria-pressed", "false"); eoBtn.setAttribute("aria-expanded", "false"); }
         if (cfg.svcText) { btn.innerHTML = was.html; btn.className = was.cls; btn.setAttribute("aria-label", was.label); btn.title = was.title; if (was.key) btn.dataset.key = was.key; else delete btn.dataset.key; }
+        else if (words) { btn.setAttribute("aria-label", was.label); btn.title = was.title; }
+        if (words && eoWas) { eoBtn.setAttribute("aria-label", eoWas.label); eoBtn.title = eoWas.title; }
         btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false"); list.hidden = true; card.hidden = true; } };
   }
 
@@ -55264,7 +55310,7 @@ const handle = async (m, post) => {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
