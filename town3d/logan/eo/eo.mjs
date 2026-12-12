@@ -114,7 +114,7 @@ export async function create(ctx, host) {
   const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi], more = !touch || LID.more;
     return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
       + (touch ? `<button type="button" class="bs-eo-btn" data-dock="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `${x("lidar", "Turn LiDAR off")}</div>`
-      + (!more ? "" : `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar" && !LID.through}">LiDAR</button>`
+      + (!more ? "" : `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar" && !LID.through}" title="The LiDAR in place of the model, the town round it">LiDAR</button>`
       + `<button type="button" data-dock="through" aria-pressed="${LID.view === "lidar" && LID.through}" title="The LiDAR points over the model">See through</button></div>`
       + (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
         + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
@@ -292,14 +292,14 @@ export async function create(ctx, host) {
   // above its ground so they show (See through); LiDAR on its own hides the model. Only what's asked for is fetched, and only two
   // surveys' heights are kept. (It was a 1 km square in place of the model, 800 m on a phone: too much for an iPhone holding the town)
   const SIDE = 200, N = 200, PX = 256, LIFT = 0.35;
-  const LID = { on: false, view: "lidar", through: true, col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
+  const LID = { on: false, view: "lidar", through: false, col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
   // (square in Web Mercator, which the heights and photo are asked for in: there a degree of latitude is 1/cos(lat) times a degree of
   // longitude, so the service has nothing to widen)
   const boxAt = (x, z) => { const [lat, lon] = toLL(x, z), half = SIDE / 2, c = Math.cos(lat * Math.PI / 180), dLon = half / (111320 * c), dLat = dLon * c;
     return { lat, lon, bb: [lon - dLon, lat - dLat, lon + dLon, lat + dLat] }; };
   const note = t => { LID.note = t; const el = panel.querySelector("[data-lid-note]"); if (el) el.textContent = t; else dock(); };
   const lidarOn = (x, z) => { LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z); };
-  const lidarOff = () => { LID.run++; LID.on = false; LID.loading = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; m.setPoints?.(null); bareNow = null; bare(); dock(); };
+  const lidarOff = () => { LID.run++; LID.on = false; LID.loading = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; LID.cut = null; m.setPoints?.(null); if (cutOn) { m.setCut?.(null); cutOn = false; } bareNow = null; bare(); dock(); };
   // from the evidence: into Free view if need be, LiDAR round the spot, and the view brought to look at it
   const lidarAt3d = (x, z) => {
     if (T?.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
@@ -398,12 +398,24 @@ export async function create(ctx, host) {
         else { const c = ramp(RAMP.height, (v - lo) / Math.max(1, hi - lo)); r = c[0] * shade; g = c[1] * shade; bl = c[2] * shade; }
         col[k * 3] = Math.max(0, Math.min(255, r)); col[k * 3 + 1] = Math.max(0, Math.min(255, g)); col[k * 3 + 2] = Math.max(0, Math.min(255, bl)); k++; } }
     LID.pts = { pos, col, origin: [ox, oy, oz], size: spacing * 1.15 };
+    { let y0 = Infinity, y1 = -Infinity; for (let i = 1; i < pos.length; i += 3) { if (pos[i] < y0) y0 = pos[i]; if (pos[i] > y1) y1 = pos[i]; }
+      const xa = a[0] + (lon0 - 153.0) * kx, xb = a[0] + (lon1 - 153.0) * kx, za = a[1] + (lat0 + 27.7) * kz, zb = a[1] + (lat1 + 27.7) * kz;
+      LID.cut = [Math.min(xa, xb), oy + y0 - 40, Math.min(za, zb), Math.max(xa, xb), oy + y1 + 400, Math.max(za, zb)]; }
     const share = Math.round(n / (N * N) * 100);
     note(`${y.year}, ${SIDE >= 1000 ? (SIDE / 1000) + " km" : SIDE + " m"} square${share < 95 ? `, ${share}% covered` : ""}`); lidarShow(); dock(); };
   // (over the model, the points sit LIFT above the LiDAR's own ground, so the model's ground doesn't cover them where it's a little higher)
-  const lidarShow = () => { bareNow = null; if (LID.pts) LID.loading = false; if (!LID.on || !LID.pts) { m.setPoints?.(null); bare(); return; }
-    // (and smaller: dots with the model between them, and, walking, where they're seen side on, a quarter as much for the phone to draw)
-    const o = LID.pts.origin; m.setPoints?.(LID.view === "lidar" ? { ...LID.pts, origin: LID.through ? [o[0], o[1] + LIFT, o[2]] : o, size: LID.pts.size * (LID.through ? 0.55 : 1), only: !LID.through } : null); bare(); };
+  // (Ash, 12 December 2026: "What I want it to see the lidar piece in place of the model". LiDAR on its own used to hide the whole
+  // model, leaving the square alone in the dark; now the model is cut away only inside the square: the ground, roads, buildings,
+  // trees and street life, not you, the traffic or the sky)
+  const cutPlanes = () => { const c = LID.cut; return c && [[-1, 0, 0, c[0]], [1, 0, 0, -c[3]], [0, -1, 0, c[1]], [0, 1, 0, -c[4]], [0, 0, -1, c[2]], [0, 0, 1, -c[5]]]; };
+  let cutOn = false;
+  const lidarShow = () => { bareNow = null; if (LID.pts) LID.loading = false;
+    if (!LID.on || !LID.pts || LID.view !== "lidar") { m.setPoints?.(null); if (cutOn) { m.setCut?.(null); cutOn = false; } bare(); return; }
+    const o = LID.pts.origin;
+    // (See through: smaller dots with the model between them, and, walking, where they're seen side on, a quarter as much for the phone to draw)
+    if (LID.through) { if (cutOn) { m.setCut?.(null); cutOn = false; } m.setPoints?.({ ...LID.pts, origin: [o[0], o[1] + LIFT, o[2]], size: LID.pts.size * 0.55, only: false }); }
+    else { m.setPoints?.({ ...LID.pts, only: false }); const pl = cutPlanes(); if (pl && m.setCut) { m.setCut(pl); cutOn = true; } }
+    bare(); };
   // the LiDAR stays on in Explore as well as Free view now (it's a small block): going between them only redraws the list
   // (Explore marks the page bswalk; its frame loop rests when nothing moves)
   let walkWas = document.body.classList.contains("bswalk"), frameT = 0;
@@ -411,7 +423,9 @@ export async function create(ctx, host) {
     bare(); if (list && !list.hidden && list.querySelector("[data-eo]")) host.redraw?.(); });
   modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   // each frame (from Services): once you've looked well away from the LiDAR's square, it offers to load there
+  let cutT = 0;
   const frame = () => { if (!LID.on || !LID.centre) return; const now = performance.now(); if (now - frameT < 500) return; frameT = now;
+    if (cutOn && now - cutT > 2000) { cutT = now; const pl = cutPlanes(); if (pl) m.setCut?.(pl); }
     const [hx, hz] = host.here(), away = Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4; if (away !== LID.away) { LID.away = away; dock(); } };
 
   dock();
@@ -420,7 +434,7 @@ export async function create(ctx, host) {
     isOn: id => LAYERS.includes(id) ? on === id : id === "pick" ? pick : id === "lidar" ? LID.on : false,
     esc: () => { if (ev) { close(); return true; } return false; },
     swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); bare(); },
-    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away } : null }),
+    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away, through: !!LID.through, centre: LID.centre, cut: LID.cut, cutOn } : null }),
     open, close,
     // Explore's LiDAR mode (Logan's third choice beside Explore and Free view): on where you look, in Free view; the prefetch; and where
     // it's at, for the button (ready: the square where you look is fetched; loading: it's on and not drawn yet)
@@ -431,7 +445,7 @@ export async function create(ctx, host) {
     lidarHere: () => { const [hx, hz] = host.here();
       if (!LID.on) lidarOn(hx, hz); else if (!LID.centre || Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4) { LID.away = false; dock(); lidarLoad(hx, hz); } else lidarOff();
       return LID.on; },
-    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
+    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (cutOn) m.setCut?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
 
