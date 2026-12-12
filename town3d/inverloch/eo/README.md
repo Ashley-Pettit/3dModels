@@ -9,4 +9,8 @@ Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?".
 `tools/eo/inverloch/fetch.py town3d/inverloch/eo` fetches them all over the Inverloch model's box (town3d/town.json's meta bbox) from
 Microsoft Planetary Computer and writes `eo.json`. `eo.mjs` is the list and the date slider, read by Logan's services.mjs (Inverloch's
 Services, `cfg.eo`) and laid on the ground by the Inverloch model's `setOverlay` (ai-forge `terrainOverlay`, model v73 on). Logan's
-LiDAR, ground change and Inspect are Queensland's, so Inverloch has none of them.
+ground change and Inspect are Queensland's, so Inverloch has neither.
+
+**LiDAR here** (under In 3D, and the LiDAR button; Ash, 12 December 2026: "I want the lidar to work like it does in logan"): Geoscience
+Australia's 5 m LiDAR ground, a 600 m square where you are in place of the model, coloured by height or by the latest Satellite
+picture here. It's `town3d/lidar/lidar.mjs` (its README says where the ground comes from and why it isn't 1 m), made by `eo.mjs`.

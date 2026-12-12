@@ -1,6 +1,8 @@
 // Explore Inverloch's Satellite button: satellite, heat and moisture laid over the ground, each with its dates (town3d/inverloch/eo/README.md).
 // Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?". The same layers and look as Logan's (town3d/logan/eo/eo.mjs),
-// from tools/eo/inverloch/fetch.py, without Logan's Queensland-only parts (LiDAR, ground change, Inspect's QLD evidence).
+// from tools/eo/inverloch/fetch.py, without Logan's Queensland-only parts (ground change, Inspect's QLD evidence).
+// LiDAR here (Ash, 12 December 2026: "I want the lidar to work like it does in logan"): Geoscience Australia's 5 m LiDAR ground, a 600 m
+// square where you are in place of the model, from town3d/lidar/lidar.mjs, in this list and on the LiDAR button (app.html, #bsLidBtn).
 // What's on shows in the card under the top buttons, with its date slider and an X. No touch or pointer listeners.
 const RAMP = {
   heat: [[0, [44, 123, 182]], [0.25, [171, 217, 233]], [0.5, [255, 255, 191]], [0.75, [253, 174, 97]], [1, [215, 25, 28]]],
@@ -21,6 +23,12 @@ export async function create(ctx, host) {
   if (!m.setOverlay) throw new Error("This model can't lay a picture over the ground");
   const L = index.layers;
   let on = null, dead = false, busy = 0;
+  // (the LiDAR: if its module can't load, the layers work as before without it. Inverloch's model stands its ground 1.5 times as tall as
+  // life, Mn in its bundle, so the LiDAR's heights are drawn 1.5 times too; its Satellite colours are the latest satellite picture here)
+  const lid = await import(new URL("../../lidar/lidar.mjs?v=1", root).href)
+    .then(M => M.create(ctx, { here: () => host.here(), changed: () => host.changed?.() }, { src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,
+      sat: L.sat?.dates?.length ? { url: new URL(L.sat.dates[L.sat.dates.length - 1].file, root).href, bb: index.bbox, credit: L.sat.credit } : null }))
+    .catch(e => { console.warn("Satellite: the LiDAR couldn't load", e); return null; });
   const at = Object.fromEntries(LAYERS.map(k => [k, L[k].dates.length - 1]));
   const show = { sat: 1, heat: 0.85, wet: 0.85 }, strength = k => show[k];
   const day = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); };
@@ -83,8 +91,10 @@ export async function create(ctx, host) {
   const freeView = () => !T?.walk;
   const menu = () => `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
-    + `<p>${esc([L.sat.credit, L.heat.credit, L.wet.credit].join(". "))}. A guide only.</p>`;
+    + (lid ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")
+    + `<p>${esc([L.sat.credit, L.heat.credit, L.wet.credit, ...(lid ? [lid.credit] : [])].join(". "))}. A guide only.</p>`;
   const click = id => {
+    if (id === "lidar" && lid) { lid.toggle(); return true; }
     if (!LAYERS.includes(id)) return false;
     on = on === id ? null : id;
     // (to Free view, up where a 10 m satellite picture reads: about 300 m over the ground, looking down, as Logan's does)
@@ -93,12 +103,14 @@ export async function create(ctx, host) {
 
   dock();
   return {
-    menu, click, active: () => !!on, frame: () => {},
-    isOn: id => on === id,
+    menu, click, active: () => !!on || !!lid?.active(), frame: () => lid?.frame(),
+    isOn: id => id === "lidar" ? !!lid?.active() : on === id,
     esc: () => false,
-    swapped: () => { if (on) { shownKey = ""; lay(); } },
-    state: () => ({ on, at: { ...at }, shown: shownKey }),
-    dispose: () => { dead = true; if (shownKey) m.setOverlay?.(null); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
+    swapped: () => { if (on) { shownKey = ""; lay(); } lid?.swapped(); },
+    state: () => ({ on, at: { ...at }, shown: shownKey, lidar: lid?.info() ?? null }),
+    // the LiDAR button (app.html, #bsLidBtn), through Services: the square where you are, and where it's at
+    lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null,
+    dispose: () => { dead = true; lid?.dispose(); if (shownKey) m.setOverlay?.(null); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
 
