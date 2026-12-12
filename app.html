@@ -10974,11 +10974,20 @@ const handle = async (m, post) => {
   const BS_EMPTY = { g: null };
   function bsLite() { const W = BS.W, B = BS.B; if (!NO_NEWS || !B || !W || BS.liteFor) return; const keep = BS.exploreOnly; if (!keep) return;
     const empty = BS_EMPTY.g || (BS_EMPTY.g = new B.THREE.BufferGeometry());
-    const free = o => { if (!o) return; o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
+    const gone = [], free = o => { if (!o) return; gone.push(o); o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
     [W.drive, W.driveInv, W.mooTraffic].forEach(free);
     if (keep !== "moo") free(W.moo); free(W.mooBowls);  // (the bowls club is only ever a weather view)
     if (keep !== "logan") free(W.logan);
     if (keep !== "inv") free(W.inv); else free(W.invBeach);
+    // and their pictures: the signs and shopfronts they were drawn on, unless something still shown uses the same one (Ash, 13 December
+    // 2026: "Look to do other improvements to the other towns. mark them high risk": on Logan's page, Moorooka's and Inverloch's
+    // weather views held their canvases after their shapes were let go)
+    try { const pics = o => { const out = []; o.traverse(m => { for (const mat of [m.material].flat()) for (const v of Object.values(mat || {})) if (v?.isTexture) out.push(v); }); return out; };
+      const off = new Set(gone), kept = new Set(), keptImg = new Set();
+      const keepOn = o => { if (off.has(o)) return; for (const t of pics({ traverse: f => f(o) })) { kept.add(t); if (t.image) keptImg.add(t.image); } o.children.forEach(keepOn); };
+      keepOn(B.scene);
+      for (const o of gone) for (const t of pics(o)) if (!kept.has(t)) { t.dispose(); const im = t.image; if (im instanceof HTMLCanvasElement && !keptImg.has(im)) im.width = im.height = 1; }
+    } catch (e) { console.warn("Explore: couldn't let the weather views' pictures go", e); }
     BS.liteFor = keep; }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
@@ -11072,7 +11081,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=93", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=94", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21327,6 +21336,9 @@ const handle = async (m, post) => {
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
     m.addParts(parts);
+    // (the lists go once they're the model's: the shops' tags and Jump to spots keep this function alive, and with it 9.5 MB of
+    // numbers. Ash, 13 December 2026: "Look to do other improvements to the other towns. mark them high risk")
+    P.length = Nn.length = Cc.length = 0;
     return out;
   }
   // ---- 6 Beaudesert Road's street, from Ash's photos (Ash, 15 November 2026: "improve the model near 6 Beaudesert rd for
@@ -26170,6 +26182,7 @@ const handle = async (m, post) => {
     parts.push({ positions: new Float32Array(wire.P), normals: new Float32Array(wire.N), uvs: new Float32Array(wire.U), map: chain, matrix: I, color: [1, 1, 1], opacity: 0.98, roughness: 0.5, metalness: 0.3, doubleSide: true });
     const h = m.addParts(parts), FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
     T.no6Cost = { triangles: (P.length + wire.P.length) / 9, calls: 2 };  // what it adds, for measuring
+    P.length = Nn.length = Cc.length = Uv.length = wire.P.length = wire.N.length = wire.U.length = 0;  // (and the lists go, as the shops' do)
     let shown = true, n = 0;
     return { frame() { if (n++ % 15) return; const F = BS.fly; if (!F) return;
       const far = Math.hypot(F.pos.x - S.centre[0], F.pos.z - S.centre[1]) > 420 || F.pos.y - g(F.pos.x, F.pos.z) > 320;
