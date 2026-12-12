@@ -122,7 +122,9 @@ test('the models Inverloch and Moorooka load hold setPoints and setCut (run tool
     // (Inverloch's has setBare too, for its Satellite button's pictures on the bare ground)
     if (lib === 'InverlochModel') assert.ok(b.includes('/*lgBare1*/setBare(t){') && /setBare:([\w$]+)=>[\w$]+\.setBare\(\1\)/.test(b), file + ': setBare');
     assert.match(b, /setMatrix:\(s,r\)=>\{const ([\w$]+)=n\[s\];[^{}]*?this\.lgMoved\(\1,r\),\1\.matrix\.fromArray/, file + ': a moved part stays whole'); }
-  assert.match(app, /inv: \{[^\n]*\n(?:[^\n]*\n){0,10}?\s*lidar: "5 m LiDAR ground" \}/, "Inverloch's button words");
+  // (Inverloch has none since 13 December 2026: Ash, "Lidar in Inverloch is no good, remove. Only from Inverloch")
+  const inv = app.slice(app.indexOf('    inv: {'), app.indexOf('    moo: { lib: "MoorookaModel"'));
+  assert.ok(inv.length > 100 && !/^\s*lidar: "/m.test(inv) && !/, lidar: "/.test(inv), "no LiDAR button in Inverloch");
   assert.match(app, /svcMod: "council\.mjs\?v=\d+", lidar: "1 m LiDAR ground"/, "Moorooka's button words");
   assert.ok(app.includes('const hereBtn = cfg.lidar || (cfg.eo && cfg.place === "logan") ? $("bsLidBtn") : null'), 'the button for each town with cfg.lidar, and Logan');
 });
@@ -135,4 +137,5 @@ test("Inverloch's Satellite module and Moorooka's What's here answer the LiDAR b
   // (where the LiDAR has its own button, as in Logan's, the Satellite list doesn't repeat it)
   assert.ok(eo.includes('(lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")'));
   assert.ok(read('app.html').includes('lidarButton: !!(cfg.lidar || cfg.place === "logan")'));
+  assert.ok(eo.includes('const WITH_LIDAR = false;') && eo.includes('lid = !WITH_LIDAR ? null : await import('), "Inverloch's Satellite module fetches no LiDAR");
 });
