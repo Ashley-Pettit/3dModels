@@ -120,9 +120,10 @@ export async function create(ctx, host) {
       // (no Model and LiDAR switch, and no Photo button: Height and Δ (the change since the first survey) each on or off, one at a time, the
       // photo's colours when both are off. Ash, 12 December 2026: "Remove the model lidar switch. Always lidar on lidar mode", "Rather than
       // change call this delta (use symbol) height there is no need for the photo btn and rather height can be turned on or off, change can be
-      // turned on or off. If I turn change on it automatically turns height off and vice versa")
+      // turned on or off. If I turn change on it automatically turns height off and vice versa"); "Δ height", not just "Δ" (same day: "On
+      // mobile and desktop right delta height not just delta")
       + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}" title="Colour by height">Height</button>`
-      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}" aria-label="Δ: what's changed since the first survey" title="Δ: what's changed since the first survey"${n > 1 ? "" : " disabled"}>Δ</button></div>`
+      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}" aria-label="Δ height: how far the ground has moved since the first survey" title="Δ height: how far the ground has moved since the first survey"${n > 1 ? "" : " disabled"}>Δ height</button></div>`
       + (LID.col === "change" && n > 1 && LID.yi === 0 ? `<small class="bs-eo-ends"><span>${LID.years[0].year} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
       + (LID.col === "change" && n > 1 && LID.yi > 0 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : ""))
       + (LID.away ? `<button type="button" class="bs-eo-go" data-dock="reload">Load the LiDAR here</button>` : "") + `</section>`; };

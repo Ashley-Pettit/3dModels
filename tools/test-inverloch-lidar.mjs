@@ -129,8 +129,8 @@ test('the models Inverloch and Moorooka load hold setPoints and setCut (run tool
 
 test("Inverloch's Satellite module and Moorooka's What's here answer the LiDAR button", () => {
   const eo = read('town3d/inverloch/eo/eo.mjs'), council = read('town3d/moorooka/council/council.mjs');
-  assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=3", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
-  assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=3", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
+  assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=4", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
+  assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=4", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
   for (const s of [eo, council]) { assert.ok(s.includes('lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null')); assert.ok(/active: \(\) => [^\n]*lid\?\.active\(\)/.test(s)); }
   // (where the LiDAR has its own button, as in Logan's, the Satellite list doesn't repeat it)
   assert.ok(eo.includes('(lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")'));

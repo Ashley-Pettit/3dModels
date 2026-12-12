@@ -239,7 +239,9 @@ export async function create(ctx) {
       W.cv = null; W.painted = null; return [{ positions: P, uvs: U, indices: I, map: cv, color: [1, 1, 1], unlit: true, doubleSide: true, opacity: 0.999, matrix: I4 }]; };
 
   // ---- where you are, and what that asks for ----
-  const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
+  // (where you are: you or your car, except in Free view holding the car Drive me there took you in, where it's where you look. Ash,
+  // 12 December 2026, "I can't see the button to see lidar here. I had it rendered at a different spot": the car was still "here")
+  const view = () => { const c = m.getCamera(), car = T.car?.in && !T.car.held?.() ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
     const h = Math.max(0, c.y - ground(c.x, c.z)); let fx = foot ? (car?.x ?? F.pos.x) : c.x, fz = foot ? (car?.z ?? F.pos.z) : c.z, aimed = false;
     if (!foot && c.pitch < -0.05) { const cp = Math.cos(c.pitch), dx = -Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = -Math.cos(c.yaw) * cp, far = Math.min(6000, 3 * h + 400);
       for (let d = 0, st = 2; d < far; d += st, st = Math.max(2, d * 0.04)) { const x = c.x + dx * d, z = c.z + dz * d; if (c.y + dy * d <= ground(x, z)) { fx = x; fz = z; aimed = true; break; } } }
@@ -460,7 +462,7 @@ export async function create(ctx) {
   const toggle = (id, want) => { if (!LAYERS.some(L => L.id === id)) return false; const now = want ?? !on.has(id); if (now) on.add(id); else on.delete(id);
     stamp = 0; lastInfo = 0; if (!list.hidden) draw(); showCard(); return now ? Promise.all(filesOf(id).map(need)).then(() => now) : now; };
   // the LiDAR (if its module can't load, What's here works as before without it)
-  lid = await import(new URL("../../lidar/lidar.mjs?v=3", base).href)
+  lid = await import(new URL("../../lidar/lidar.mjs?v=4", base).href)
     .then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => { if (!dead) showCard(); } }, { src: "qld", at: [-27.5345, 153.0245] }))
     .catch(e => { console.warn("What's here: the LiDAR couldn't load", e); return null; });
   draw(); showCard();
