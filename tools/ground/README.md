@@ -160,3 +160,12 @@ out further as at Norman Rd the grass is not there. Anywhere except the massive 
 The photo's footpath test: pale paving (low saturation and bright, or the warm beige of older concrete) in a band 0.8 to 2.6 m wide
 along 40% or more of a 40 m stretch, between the kerb and the property line. Grass is green or straw-coloured with green at least
 red; asphalt is darker than 0.5 and greyish. Trees and shade read as neither, which is why a verge under trees is left alone.
+
+### Footpaths from OpenStreetMap (12 December 2026, later)
+
+6. `MOO_WORK=... python3 tools/ground/lidar/footpaths_osm.py . --write`: footpaths where OpenStreetMap has them mapped, and none
+   where it says a side has none (see the tool's own notes). It fetches OpenStreetMap's footways and streets from the Overpass API
+   into `MOO_WORK/osm/` on first use (the streets in six pieces: the whole box at once times out), moves them about 2 m north onto
+   the model (a smooth shift from OpenStreetMap's streets against the model's), then works side by side. `--debug x0 z0 x1 z1 out.png`
+   (more than one allowed) draws a box: the plan before, after, and after with OpenStreetMap's lines (red) and what was drawn
+   (blue); `--removed out.json` lists the loose pieces it grassed. Then step 5 with a copy of `surface/` from before.

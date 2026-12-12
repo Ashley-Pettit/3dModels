@@ -4038,3 +4038,27 @@ Ash, 12 December 2026: "more!".
   in a wrecking yard on Station Road, is a blue tarp, and it's gone.
 
 The ground pictures are repainted where the plan changed and saved no bigger than before.
+
+## Moorooka: footpaths from OpenStreetMap (12 December 2026)
+
+Ash, 12 December 2026: "The footpaths all over moorooka need work plz", and "Lidar by itself isn't enough to build proper
+footpaths. It isn't good enough to distinguish grass from concrete. Is there a better way you can make paths accurate?"
+
+- **Where they come from.** OpenStreetMap has many of the area's footpaths mapped by people: each path a line on its own side of
+  the street, joined up round the corners, and many streets tagged with which sides have none. Its lines sit about 2 m south of
+  the model here (an offset in the imagery they were traced from; the model's streets fit the council's lot lines to 0.3 m), so
+  they are moved onto the model first, by a smooth shift worked out from OpenStreetMap's streets against the model's.
+- **What changed** (`tools/ground/lidar/footpaths_osm.py`). On the 102 km of street side where OpenStreetMap has a path, the
+  old strips laid by rule are grassed over and OpenStreetMap's path is drawn in the ground plan: straight and parallel to the kerb
+  at its mapped distance (smoothed over 30 m), inside the verge, 1.3 m wide (shared paths 2.5 m), round the corners on its own
+  line, on grass only, so driveways, front paths and paved shop fronts that cross the verge stay. On the 34 km it says have none,
+  the old strips are grassed over. Concrete left lying loose in those verges (an old path's stub between two driveways) is grass
+  too. In all, about 77,000 m2 of path drawn and 52,000 m2 of old strips grassed. Each side's path distance in `town.json`
+  (footpaths: the far view, the walkers and the street lights use it) is set to match: 765 sides, and 120 set to none.
+- **Bramston Street's old corner.** The curved path left behind where Bramston Street used to meet Fernvale Road (the junction came
+  out this morning, see above) is grass, and Fernvale Road's path runs straight past.
+- **Not changed.** Most of Moorooka's own local streets aren't mapped in OpenStreetMap yet (116 km of street side), so their
+  paths are as they were. So are a one-way carriageway's median side and paths away from the streets (parks, schools).
+- **The ground pictures** are repainted where the plan changed (`ground_sync.py`) and saved no bigger than before.
+- **Credit:** OpenStreetMap (c) OpenStreetMap contributors, ODbL, in `town.json`'s sources and the app's About text (with
+  Microsoft's building footprints, added earlier today).
