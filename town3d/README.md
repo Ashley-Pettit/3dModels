@@ -4245,3 +4245,26 @@ A sweep found 291 of them over 200 m2, and each was checked on the photo:
     nearest ground the photo can see, so a drive or a car park under a tree stays paved.
 - **What stays paved is tidied** into real shapes, so a drive stays and roof-edge scraps go.
 - In all, about 55,000 m2 of asphalt is now grass. The ground pictures are repainted to match.
+
+## Graphics on Auto, in every town (13 December 2026)
+
+Ash, 12 December 2026: "Graphics should be auto up down monitored by the phones performance. There should be a setting to forcefully
+override the auto", and "I should be able to see in settings what my graphics are on as determined by the auto". In `app.html`,
+`townModelPair` (the comment headed "Graphics, Auto or fixed"):
+
+- Auto moves the **detail** (the Low, Medium or High model) by how smoothly the device runs: it counts the frames 2 s at a time. Slow
+  three looks running (under 27 a second) with the sharpness already at its lowest (in Inverloch, five), it steps down, and stays off
+  that level on this device for two days. Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up. A step that needs a second
+  model beside the first (any step up on a phone, every step in Logan on a phone) waits for the next visit; Inverloch's Low and Medium
+  change in place. Nothing changes while a stick or key is held. What Auto settled on is remembered per device (`an3d-<town>`, `aq`), so
+  the next visit opens straight on it. A town that closed by itself on a level (the crash note) keeps Auto off it for a week.
+- The **sharpness** (pixels drawn) is each model's own: Inverloch's already went both ways; Moorooka's and Logan's only went back up on a
+  computer. `tools/town/sharpness.py` makes them go back up on a phone too, waiting longer before each raise after a drop, holds both still
+  while `window.anResLock` is set, and hands Explore Moorooka's scene (`lgDebug`). Run it again after a rebuild of either model, and
+  raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
+- Settings > Time and graphics > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
+  up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
+  Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
+- Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
+- This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
+  once (`gv: 2`).
