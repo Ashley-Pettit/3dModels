@@ -4151,7 +4151,7 @@ medium, walking about 600 m each way round the suburb: graphics textures 434 MB,
 keeps the ones you've walked away from (6 detail tiles of 2048 px, 26.7 MB each, and 10 sharp ground blocks of 1024 px, 6.7 MB
 each), so they kept growing the longer you walked.
 
-- **`tools/moorooka/phone_tiles.py`** patches `moorooka-model.js` (`?v=93`): on a phone (`window.anSmallGround`) it keeps 1 detail
+- **`tools/moorooka/phone_tiles.py`** patches `moorooka-model.js` (`?v=94`; the centre lines' patch, `?v=93`, stays in it): on a phone (`window.anSmallGround`) it keeps 1 detail
   tile and 2 sharp blocks it has walked away from, not 4 and 6. Same walk: 3 tiles and 6 blocks (120 MB), textures 352 MB. Walking
   back loads a picture again from the browser's cache: the ground looks the same. Run it again after the bundle is rebuilt.
 - **`app.html`:** `townShops` and `townNo6` let go of their plain lists once the model has them (`P.length = 0` and so on): the
