@@ -1,0 +1,15 @@
+{
+  "name": "inverloch-3d-ios",
+  "private": true,
+  "description": "Inverloch 3D, the iPhone app: Explore's Inverloch page bundled with Capacitor. See README.md.",
+  "scripts": {
+    "sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

@@ -20445,6 +20445,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -142.6, 114.7, 1.398, -0.12],
+    ["Yards that were asphalt", "65 yards, gardens and the rings the first ground plan painted round houses, halls and unit blocks are grass now, as the aerial photo has them; real drives, car parks and works yards stay paved", -1029.0, -1328.0, 0.0, -0.12],
     ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
     ["Drive me there keeps left", "In every town Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (Sherley Street here)", -142.6, 114.7, 1.398, -0.12],
     ["Andrew Avenue and Pope Street", "A plain crossroads now: the map had it as a box of ten short pieces, each with its own centre line criss-crossing the middle", 1440.0, -711.8, 1.411, -0.15],
@@ -44259,7 +44261,7 @@ const handle = async (m, post) => {
   // (cars 20% faster and turning 25% quicker by default: Ash, 16 November 2026, "Car goes 20% faster naturally", "Set the cars turn to
   // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140")
   const RIDE_DEF = { carTop: [120, "Car top speed", "km/h", 20, 500], carAccel: [5, "Car acceleration", "m/s\u00b2", 1, 40], carBoostTop: [210, "Car top speed on boost", "km/h", 40, 900],
-    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [170, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
+    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [200, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
     planeTop: [223, "Plane top speed", "km/h", 120, 1500], planeBoostTop: [540, "Plane top speed on boost", "km/h", 150, 3000], planeAccel: [9, "Plane acceleration", "m/s\u00b2", 2, 80], planeLift: [94, "Plane take-off speed", "km/h", 30, 300],
     gold: [20, "Golden car, plane and helicopter are better by", "%", 0, 400],
     goldTurn: [125, "Golden car turning", "%", 20, 400], goldSlideTurn: [240, "Golden car handbrake spin", "degrees a second", 20, 1440], goldSlideSlow: [5, "Golden car handbrake slows it by", "km/h a second", 0, 100],

@@ -7,7 +7,7 @@
 */
 const BUILD = "__BUILD__";
 const SHELL = "llv-shell-" + BUILD;
-const FILES = ["./", "index.html", "css/logan-brand.css", "css/app.css", "js/app.js", "js/gl.js", "js/tiles-worker.js", "js/services.js", "outline.json", "base/index.json", "places.json", "manifest.webmanifest",
+const FILES = ["./", "index.html", "css/app.css", "js/app.js", "js/gl.js", "js/tiles-worker.js", "js/services.js", "outline.json", "base/index.json", "places.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) =>
