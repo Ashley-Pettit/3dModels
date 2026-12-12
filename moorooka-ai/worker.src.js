@@ -382,51 +382,6 @@ async function addSpend(env, u, searches){
   await env.LOCALS.put(key, String(before + cost), {expirationTtl: 3 * 86400});
 }
 
-// ---- Signs players can change in Moorooka 3D (Ash, 10 December 2026: "a feature where the player can feel like they are changing
-// things that others will see ... update the vet sign to a different joke"; "No need for content moderation for now"). They live in
-// LOCALS under the one key "signs": {vet: {lines, by, at, hist: [{lines, by, at}, ...]}}, the last 20 jokes kept so a bad one can be
-// undone (POST /signs/undo with the ADMIN_KEY). Anyone can change one, at most once a minute each (by IP address).
-const SIGN_SPECS = {vet: {lines: 3, chars: 30}};
-const signClean = (v, n) => String(v || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
-async function townSigns(req, env, h, what, ip) {
-  const bad = (message, status = 400) => json({error: {message}}, status, h);
-  const kv = env.LOCALS;
-  if (!kv) return bad("Signs aren't switched on yet.", 503);
-  const read = async () => { try { return JSON.parse(await kv.get("signs") || "{}") || {}; } catch { return {}; } };
-  const shown = s => s && s.lines ? {lines: s.lines, by: s.by || "", at: s.at} : null;
-  if (req.method === "GET") {
-    const all = await read(), signs = {};
-    for (const id of Object.keys(all)) { const s = shown(all[id]); if (s) signs[id] = s; }
-    return new Response(JSON.stringify({signs}), {headers: {...h, "content-type": "application/json", "cache-control": "no-store"}});
-  }
-  if (req.method !== "POST") return bad("Method not allowed", 405);
-  const body = await req.json().catch(() => null);
-  if (!body) return bad("Bad request");
-  const id = String(body.id || ""), spec = SIGN_SPECS[id];
-  if (!spec) return bad("There's no sign by that name.", 404);
-  const isAdmin = !!(env.ADMIN_KEY && body.admin && body.admin === env.ADMIN_KEY);
-  const all = await read(), cur = all[id] || {}, hist = Array.isArray(cur.hist) ? cur.hist : [];
-  if (what === "undo") {
-    if (!isAdmin) return bad("Only the admin can undo a sign.", 403);
-    const prev = hist.pop();
-    if (prev) all[id] = {...prev, hist}; else delete all[id];  // nothing older: back to the joke the model came with
-    await kv.put("signs", JSON.stringify(all));
-    return json({ok: true, sign: shown(all[id])}, 200, h);
-  }
-  if (what) return bad("Not found", 404);
-  const lines = (Array.isArray(body.lines) ? body.lines : []).slice(0, spec.lines).map(l => signClean(l, spec.chars).toUpperCase()).filter(Boolean);
-  if (!lines.length) return bad("Write something on the sign first.");
-  if (!isAdmin) {
-    const k = "sr:" + ip;
-    if (await kv.get(k)) return bad("One change a minute, please. Try again shortly.", 429);
-    await kv.put(k, "1", {expirationTtl: 60});
-  }
-  const next = {lines, by: signClean(body.by, 16), at: Date.now(), hist: [...hist, ...(cur.lines ? [shown(cur)] : [])].slice(-20)};
-  all[id] = next;
-  await kv.put("signs", JSON.stringify(all));
-  return json({ok: true, sign: shown(next)}, 200, h);
-}
-
 function cors(origin, env){
   const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim());
   const ok = allowed.includes("*") || allowed.includes(origin);
@@ -451,15 +406,14 @@ export default {
 
     // Meet locals lives under /locals and Local jobs under /jobs; the AI answers on the address itself.
     const path = new URL(req.url).pathname;
-    const meet = path.match(/\/locals(?:\/([a-z]+))?\/?$/), jobs = path.match(/\/jobs(?:\/([a-z]+))?\/?$/), signs = path.match(/\/signs(?:\/([a-z]+))?\/?$/);
+    const meet = path.match(/\/locals(?:\/([a-z]+))?\/?$/), jobs = path.match(/\/jobs(?:\/([a-z]+))?\/?$/);
     // The health check answers anyone, so opening the Worker's address in a browser shows that it is up (SETUP.md).
-    if (!meet && !jobs && !signs && req.method === "GET") return json({ok: true, app: "Hey Moorooka", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS, signs: !!env.LOCALS}, 200, h);
+    if (!meet && !jobs && req.method === "GET") return json({ok: true, app: "Hey Moorooka", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS}, 200, h);
 
     const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim());
     if (!allowed.includes("*") && !allowed.includes(origin)) return json({error: {message: "Not allowed"}}, 403, h);
     const ip = req.headers.get("CF-Connecting-IP") || "anon";
 
-    if (signs) return townSigns(req, env, h, signs[1] || "", ip);
     if (meet) return meetLocals(req, env, h, meet[1] || "", ip);
     if (jobs) return localJobs(req, env, h, jobs[1] || "", ip, ctx);
     if (req.method !== "POST") return json({error: {message: "Method not allowed"}}, 405, h);
