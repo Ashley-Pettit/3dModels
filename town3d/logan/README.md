@@ -56,31 +56,6 @@ Wembley Road is in detail:
     on a slope its uphill side is in the ground. No raised base, no garage let into the slope, no front steps; on the
     downhill side the wall carries on down to the ground.
   - Adds 341 KB to `buildings.bin`. To read the roofs again from a newer photo: `tools/logan/roofs/` ([notes](../../tools/logan/README.md)).
-- **The railway, and cars, lights and trees off the roads** (10 December 2026, `logan-model.js?v=57`; Ash: "In Logan
-  the train Line looks like a road, Cars are inside of roads, Trees are on roads, Light posts are on roads"):
-  - *The railway is a track.* It was two dark ribbons with pale edges, the same as a street with its kerbs. Close up it
-    is now a bed of ballast with concrete sleepers and two rails, and a mast for the overhead line stands beside each
-    track every 55 m (4,243 across the city; generated, the precinct's are placed). From far off it is dark and pale by
-    turns, the map's sign for a railway. In the precinct, which has its own bed and rails, the sleepers are added.
-  - *Cars stand on the street.* The streets were drawn 0.45 m above the ground and the cars stood 0.25 m above it, so
-    every car was 0.2 m into the asphalt. The streets are now 0.22 m up (kerbs 0.18, footpaths and driveways 0.2), a
-    parked car stands on its street and tips with it, and the traffic runs 0.2 m higher outside the precinct
-    (`roadUp` in `app.html`). Each stretch of a street is also lifted clear of the ground under its edges, so the
-    ground shows through at about as few places as before (13 streets of 26,852, from 6).
-  - *Street lights stand clear of every street.* A light stood 1.3 m off the left of its street whatever was there:
-    3,185 of the city's 54,139 were in another street's lanes (the far side of a divided road, the mouth of a side
-    street) and 7 on the railway. Now a light goes on the right where the left isn't clear, or is left out: none is in
-    a street. A parked car is left out where it would be in another street (20 were). Streets that run straight through
-    a 250 m square now get their lights and cars there too, so there are about 5,300 more lights and 4,500 more cars.
-  - *Trees off the paths and the tracks.* Trees kept clear of streets but not of paths (the 2 m wide ones) or the
-    railway: about 400 stood on a path and 1,700 on the tracks. Both are in the trees' mask now.
-  - *In the precinct* (`map.json`): 20 trees stood on asphalt, mostly in the lanes of the east car park and along the
-    edge of the west one (6 moved onto the grass beside them, 14 taken out); 11 street lights stood in the road, most on
-    Wembley Road where its median isn't drawn (10 moved to the roadside, 1 taken out); 4 power poles moved off the
-    asphalt. The lights on poles in the car parks stay: they stand on the lines between the bays.
-  - On foot you are still at the ground's own height on a street outside the precinct, so your feet are 0.2 m into the
-    asphalt there (it was 0.45 m). Stations outside the precinct still have no platforms.
-  - How: `tools/logan/streets.py`, `trees.py` and `offroad.py` ([notes](../../tools/logan/README.md)).
 - **Houses on slopes and trees off roads** (9 December 2026, `logan-model.js?v=52`; Ash: "a lot of houses are in the dirt
   atm. With their windows half shown. Looks silly" and "Remove trees that are on roads unless it's right in the middle of
   a road where a tree should be"). Each house's floor was at the highest ground under it, with a base down the
