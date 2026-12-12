@@ -15168,7 +15168,7 @@ const handle = async (m, post) => {
       // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
       // move around in. Delete those"). The model starts again instead, once a minute at most; failing again that soon, Explore closes.
       if (NO_NEWS) { const again = Date.now() - (BS.townRestartAt || 0) > 60000; townModelOff();
-        if (again) { BS.townRestartAt = Date.now(); setTimeout(() => townModelOpen(true, T.which), 60); } else bsFlyOff(); return; }
+        if (again) { BS.townRestartAt = Date.now(); BS.townRestart = /graphics/i.test(msg) ? "gl" : "fail"; setTimeout(() => townModelOpen(true, T.which), 60); } else bsFlyOff(); return; }
       townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
@@ -16383,7 +16383,10 @@ const handle = async (m, post) => {
             // a place the model marks with a pin (Logan: 704 Waterford Tamborine Road) is always shown from the air, where its pin
             // and red boundary can be seen (on foot you could land behind a tree: Ash, 13 November 2026, "I can't tell where 704 is")
             if (s.marker) return { id: s.id, name: s.name, water: true, fly: s };
-            return { id: s.id, name: s.name, water: s.kind === "water", fly: s, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
+            // (Inverloch: the Environment Centre's door and Qanty face the lawn to the south, and its spot a few steps back was behind the building)
+            const own = inv && INV_PLACE_STAND[s.id];
+            if (own) return { id: s.id, name: s.name, water: false, fly: s, walk: { x: own[0], z: own[1], yaw: Math.atan2(own[0] - s.tx, own[1] - s.tz), pitch: 0.02 } };
+            return { id: s.id, name: s.name, water: s.kind === "water", fly: s, clear: inv && !s.stand ? [s.tx, s.tz] : null, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
           // then the town's shops and places, under their own heading (Moorooka)
           ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw), ses: !!g.ses }))];
         if (inv && m.addParts) invWonthaggiRoad75Unit1(T, m, BS.B.THREE);
@@ -16807,8 +16810,28 @@ const handle = async (m, post) => {
         // "Fly to Browns Plains" (cfg.flyTo, the block drawn in detail): it flies you there, up and over, the higher and the longer
         // the further it is, and down to the view from above it. ----
         if (inv && m.addParts) invMcGregorCourt8(T, m, BS.B.THREE);
+        // (Inverloch, on foot: a place's spot a few steps back from it could have a wall or a hillside right in front of you. Jump to The Hub,
+        // the Esplanade Hotel and the RACV resort stood you facing one. The first time a place is jumped to, its spot is checked: if a
+        // building, or ground rising above your line of sight to the place, is less than 15 m ahead, it steps further back, then round the
+        // place, to the first spot where nothing is that close and the ground doesn't hide the place, looking at it (never into a building or
+        // the water). A spot that's already clear stays exactly as it was)
+        const clearWalk = p => { const w = p.walk; if (!p.clear) return w; const [tx, tz] = p.clear; p.clear = null;
+          const solid = (x, z) => !!(m.solidAt?.(x, z) || T.solid?.(x, z)), wet = m.waterLevel?.() ?? -Infinity, ty = ground(tx, tz) + 3;
+          // (how far ahead the first building is, and the first ground above the line from your eyes to 3 m over the place, short of its last 6 m)
+          const view = (x, z, a, r) => { const ux = -Math.sin(a), uz = -Math.cos(a), ey = ground(x, z) + F.eye; let wall = Infinity, hill = Infinity;
+            for (let k = 1; k < r && (wall === Infinity || hill === Infinity); k++) { const px = x + ux * k, pz = z + uz * k;
+              if (wall === Infinity && solid(px, pz)) wall = k; if (hill === Infinity && k < r - 6 && ground(px, pz) > ey + (ty - ey) * k / r - 0.3) hill = k; }
+            return { wall, hill }; };
+          const a0 = Math.atan2(w.x - tx, w.z - tz), r0 = Math.hypot(w.x - tx, w.z - tz) || 30;
+          { const v = view(w.x, w.z, a0, r0); if (!solid(w.x, w.z) && Math.min(v.wall, v.hill) >= Math.min(15, r0 * 0.5)) return w; }
+          for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) for (const k of [1, 1.6, 2.3]) {
+            const a = a0 + da, r = r0 * k, x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r;
+            if (solid(x, z) || ground(x, z) < wet + 0.3) continue;
+            const v = view(x, z, a, r); if (v.hill < Infinity || v.wall < Math.min(15, r * 0.5)) continue;
+            return p.walk = { x, z, yaw: a, pitch: bsClamp(Math.atan2(ty - ground(x, z) - F.eye, r), -0.3, 0.3) }; }
+          return w; };
         const go = (p, walk) => { T.tween = null; if (walk !== T.walk) setMode(walk);
-          if (walk) { F.pos.set(p.walk.x, ground(p.walk.x, p.walk.z) + F.eye, p.walk.z); F.yaw = p.walk.yaw; F.pitch = p.walk.pitch; }
+          if (walk) { clearWalk(p); F.pos.set(p.walk.x, ground(p.walk.x, p.walk.z) + F.eye, p.walk.z); F.yaw = p.walk.yaw; F.pitch = p.walk.pitch; }
           else { const v = typeof p.fly === "function" ? p.fly() : p.fly; F.pos.set(v.x, v.y, v.z); F.yaw = v.yaw; F.pitch = v.pitch; } };
         if (inv && m.addParts) invRippleDrive34(T, m, BS.B.THREE);
         const goTo = cfg.flyTo && places.find(p => p.id === cfg.flyTo.id);
@@ -17102,15 +17125,24 @@ const handle = async (m, post) => {
             // (and when the phone has thrown the page away and opened it again, which it reports as a fresh visit, not a reload: within 10
             // minutes, at the town's plain address, you're put back too. Kept in this tab, and for 10 minutes on the device in case the tab's
             // own copy went with the page. Ash, 6 December 2026: "the game reset due to a refresh and didn't put me back where I was")
+            // (a town started again in this same page isn't the page loading again: Settings' "Restart Inverloch with this preset", or the town
+            // starting again by itself after the phone took back its graphics memory. Only the first town a page opens reads the page's own
+            // signs (an update, a reload, a fresh visit); a restart puts you back for its own reason and says so. Both used to say "The phone
+            // reloaded the page (most likely low on memory)", which it hadn't)
+            const restart = BS.townOpened ? BS.townRestart || "" : null; BS.townOpened = true; BS.townRestart = null;
             let sv = JSON.parse(sessionStorage.getItem("an3d-here") || "null"); if (!sv) { const lv = JSON.parse(localStorage.getItem("an3d-here") || "null"); if (lv && Date.now() - lv.t < 10 * 60000) sv = lv; }
             const plain = !/[?&](at|go|to|place|jump|race|rex)=/i.test(location.search) && /^(#explore(-[a-z]+)?)?$/i.test(location.hash), fresh = sv && Date.now() - sv.t < 10 * 60000;
-            if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload" || nav === "back_forward" || (fresh && plain)) && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd, again: !upd && nav !== "reload" }; } catch {}
+            if (restart != null) { if (restart && sv && sv.p === cfg.place && Date.now() - sv.t < 5 * 60000 && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, restart }; }
+            else if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload" || nav === "back_forward" || (fresh && plain)) && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd, again: !upd && nav !== "reload" }; } catch {}
           if (back) { T.tween = null; T.restored = true; if (!!back.walk !== T.walk) setMode(!!back.walk); F.pos.set(back.x, back.walk ? ground(back.x, back.z) + F.eye : back.y, back.z); F.yaw = back.yaw; F.pitch = back.pitch;
             F.home = !back.walk && back.home && [back.home.x, back.home.z].every(Number.isFinite) ? { x: back.home.x, z: back.home.z, yaw: back.home.yaw || 0, pitch: back.home.pitch || 0, veh: false } : back.walk ? null : F.home;
             // (each says why it happened, so a reset can be told apart: an update, or the phone reloading the page itself, which on an iPhone
             // is nearly always it running low on memory. Ash, 10 December 2026: "The app occasional resets, I'm not sure if it's updates or
             // crashes")
             if (back.upd) setTimeout(() => toast("Updated to the latest version. You're back where you were.", 3200, true), 1500);
+            else if (back.restart) setTimeout(() => toast(back.restart === "preset" ? "The new graphics preset is on. You're back where you were."
+              : back.restart === "gl" ? "The phone took back the 3D view's graphics memory, so the town started again. You're back where you were."
+              : "The town hit a problem and started again. You're back where you were.", 4200, true), 1500);
             else setTimeout(() => toast(back.again ? "The phone reloaded the page (most likely low on memory). You're back where you were."
               : "The page reloaded: refreshed, or the phone ran low on memory. You're back where you were.", 4200, true), 1500); } }
         const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
@@ -20842,7 +20874,7 @@ const handle = async (m, post) => {
         // (a seventh, the width of each window, sets each one in the middle of its share with a deep white surround: the chiropractor's)
         if (f.windows) for (const [y0, y1, n, col = "#26333d", x0 = 0.6, x1 = len - 0.6, ww] of Array.isArray(f.windows[0]) ? f.windows : [f.windows]) { const step = (x1 - x0) / n;
           for (let i = 0; i < n; i++) { const cx = x0 + (i + 0.5) * step, a0 = ww ? cx - ww / 2 : x0 + i * step + 0.25, a1 = ww ? cx + ww / 2 : x0 + (i + 1) * step - 0.25;
-            if (ww) { box(a0 - 0.22, a0 - 0.04, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a1 + 0.04, a1 + 0.22, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a0 - 0.22, a1 + 0.22, y1 + 0.04, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); } ym = y0 + (y1 - y0) * 0.64, fr = "#e9e7e1";
+            if (ww) { box(a0 - 0.22, a0 - 0.04, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a1 + 0.04, a1 + 0.22, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a0 - 0.22, a1 + 0.22, y1 + 0.04, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); } const ym = y0 + (y1 - y0) * 0.64, fr = "#e9e7e1";
             box(a0 - 0.07, a1 + 0.07, y0 - 0.02, y1 + 0.07, 0.02, 0.07, fr); quad(at(a0, y0, 0.075), at(a1, y0, 0.075), at(a1, y1, 0.075), at(a0, y1, 0.075), rgb(col));
             quad(at(a0, ym, 0.078), at(a1, ym, 0.078), at(a1, y1, 0.078), at(a0, y1, 0.078), rgb(shade(col, 1.45)));  // the sky in its top pane (Ash, 20 November 2026: "a little unpolished")
             box(a0, a1, ym - 0.03, ym + 0.03, 0.07, 0.1, fr); if (a1 - a0 > 1.4) box((a0 + a1) / 2 - 0.03, (a0 + a1) / 2 + 0.03, y0, y1, 0.07, 0.1, fr);
@@ -43270,6 +43302,10 @@ const handle = async (m, post) => {
   // onto land and it's the unit's SES truck
   const TOWN_SES_HOME = { x: 345.76, z: -109.63, h: 0.353 }, TOWN_SES_STAND = [329.35, -144.08];  // (the top of the boat ramp, at the land end of its jetty, 38 m from Rescue 31: Ash, 4 December 2026, "Spawn rod at the top of the boat ramp facing the boat")
   const TOWN_QANTY_HOME = { x: -73.5, z: -277, h: 2.2 };
+  // where Jump to stands you for a place in Inverloch's own list (model metres), looking at it: the Environment Centre from the lawn to
+  // the south, its glazed entrance in front of you and Qanty on the grass to the right (the spot a few steps back from the place was on
+  // the building's north side, facing its blank back wall)
+  const INV_PLACE_STAND = { bunurong: [-60, -298] };
   const TOWN_RIDES = {
     moo: { planes: [...MOO_PLANES, { x: -464, z: -1533, h: 2.71, heli: true, name: "The helicopter", at: "on the field off School Road", what: "On the open grass off School Road, near Nathan Terrace. Walk up to it and get in" }, ...mooDayRides()],
       cars: [MOO_RED6, MOO_GOLD_CAR,
@@ -44444,7 +44480,7 @@ const handle = async (m, post) => {
       restart.type = "button";
       const selected = T.pair.presets.includes(invGraphics.preset) ? invGraphics.preset : "auto";
       restart.hidden = selected === T.pair.initialPreset;
-      restart.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "inv"), 60); };
+      restart.onclick = () => { meClose(); townModelOff(); BS.townRestart = "preset"; setTimeout(() => townModelOpen(true, "inv"), 60); };
       const choice = (label, values, selected, change) => {
         const row = el("label", "", label), select = el("select");
         for (const [value, name] of values) select.add(new Option(name, value));
@@ -47105,8 +47141,10 @@ const handle = async (m, post) => {
       const t = viaA <= viaB ? E.a : E.b; if (!isFinite(Math.min(viaA, viaB))) return null;
       const path = [], nms = []; for (let i = t; i >= 0; i = prev[i]) { path.push(i); nms.push(pname[i]); } path.reverse(); nms.reverse(); return { path, names: nms, d: Math.min(viaA, viaB) }; };
     // ---- what's on the screen: the address box, the card with the next turn, the line and the pin
+    // (the box's example address is a street in the town you're in, short enough to show whole on a phone: Inverloch's and Logan's said
+    // 12 Mayfield Road, which is in Moorooka)
     const boxEl = document.createElement("div"); boxEl.className = "bs-gps-box"; boxEl.hidden = true; boxEl.setAttribute("role", "dialog"); boxEl.setAttribute("aria-label", "GPS: where to?");
-    boxEl.innerHTML = `<form><input type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="Address or place, e.g. 12 Mayfield Road" aria-label="Address or place to go to"><button type="button" class="x">Cancel</button></form><div class="how" role="radiogroup" aria-label="How to get there"><button type="button" role="radio" data-how="you">You drive</button><button type="button" role="radio" data-how="auto">Autodrive</button></div><ul role="listbox"></ul><p hidden></p>`;
+    boxEl.innerHTML = `<form><input type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="${esc(({ inv: "e.g. 12 A'Beckett St, or a shop", logan: "e.g. 150 Wembley Rd, or a place" })[cfg.place] || "Address or place, e.g. 12 Mayfield Road")}" aria-label="Address or place to go to"><button type="button" class="x">Cancel</button></form><div class="how" role="radiogroup" aria-label="How to get there"><button type="button" role="radio" data-how="you">You drive</button><button type="button" role="radio" data-how="auto">Autodrive</button></div><ul role="listbox"></ul><p hidden></p>`;
     const inp = boxEl.querySelector("input"), ul = boxEl.querySelector("ul"), note = boxEl.querySelector("p");
     // You drive (the line shows the way) or Autodrive (the car takes you there, like a hoon): remembered for next time
     // (Autodrive unless you pick You drive: Ash, 3 December 2026, "In gps make autodrive the default". A new name, so You drive, which was
