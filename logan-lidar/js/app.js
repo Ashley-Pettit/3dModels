@@ -66,9 +66,10 @@ const settings =
   names: saved.names !== false,
   over: ["sat", "heat", "wet", "change"].includes(saved.over) ? saved.over : "",   // (a flood isn't brought back: its notice comes first)
   svc: new Set(Array.isArray(saved.svc) ? saved.svc : []),
+  here: saved.here === true,
   survey: (P.get("survey") ?? "").replace(/\D/g, "").slice(0, 4)
 };
-const keepSettings = () => { try { localStorage.setItem("llv-settings", JSON.stringify({ colour: settings.colour, exag: settings.exag, quality: settings.quality, names: settings.names, over: settings.over, since: settings.since, svc: [...(settings.svc || [])] })); } catch (e) { /* private mode */ } };
+const keepSettings = () => { try { localStorage.setItem("llv-settings", JSON.stringify({ colour: settings.colour, exag: settings.exag, quality: settings.quality, names: settings.names, over: settings.over, since: settings.since, svc: [...(settings.svc || [])], here: !!settings.here })); } catch (e) { /* private mode */ } };
 const ex = () => settings.exag;
 
 // Auto picks Balanced on a phone and Sharp on a computer, then the resolution follows the frame rate; if even the lowest resolution
@@ -425,11 +426,12 @@ function flyTo(to, ms = 1100)
 const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// Controls: Explore Logan's Free view (Ash, 12 December 2026: "Use controls like from Logan 3d"). Drag the view to move, pinch (or
-// scroll) to zoom and two fingers to turn, both about the ground in the middle of the view, two fingers up or down together to tilt;
-// on a computer right-drag (or Ctrl-drag) looks round from where you are, W A S D move, Space and C go up and down, Shift is faster.
-// (A Fly mode with Explore's sticks came out first: "Map and fly don't seem useful".) Every listener is passive (the rule Explore's
-// sticks keep: CLAUDE.md), and each finger is followed by its own id.
+// Controls: Explore Logan's Free view (Ash, 12 December 2026: "Use controls like from Logan 3d", then "controls like Logan 3d free
+// view plz. For mobile aswell"). Drag the view to move, pinch (or scroll) to zoom and two fingers to turn, both about the ground in
+// the middle of the view. A phone has Free view's Look stick (bottom left: turn and tilt where you are) and Up and Down (bottom
+// right); two fingers up or down no longer tilt, as in Explore, where that's off unless it's switched on. On a computer right-drag
+// (or Ctrl-drag) looks round from where you are, W A S D move, Space and C go up and down, Q E turn, R F tilt, Shift is faster.
+// Every listener is passive (the rule Explore's sticks keep: CLAUDE.md), and each finger is followed by its own id.
 const keys = new Set();
 addEventListener("keydown", (e) =>
 {
@@ -445,6 +447,60 @@ addEventListener("keydown", (e) =>
 addEventListener("keyup", (e) => keys.delete(e.code), PASSIVE);
 addEventListener("blur", () => keys.clear(), PASSIVE);
 
+// the Look stick and Up and Down, on a phone. An iPhone can cancel a thumb that's still down and hand it straight back as a new touch
+// (Explore's sticks, 7 December 2026: CLAUDE.md), so a cancelled stick waits 0.4 s where it was, and a new touch within 48 px of the
+// thumb (before or after the cancel) carries on holding it; the view ignores a touch the stick has taken back.
+const STICK_KEEP = 400, STICK_NEAR = 48;
+const look = { id: null, x: 0, y: 0, keep: 0, cx: 0, cy: 0 };
+const claimed = new Set();
+let updown = 0;
+if (touch)
+{
+  document.body.classList.add("sticks");
+  $("lookJoy").hidden = false; $("udPad").hidden = false;
+  const el = $("lookJoy"), knob = el.querySelector("b");
+  const at = (e) =>
+  {
+    const r = el.getBoundingClientRect(), rad = r.width / 2;
+    let x = (e.clientX - r.left - rad) / rad, y = (e.clientY - r.top - rad) / rad;
+    const l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; }
+    look.x = x; look.y = y; look.cx = e.clientX; look.cy = e.clientY; knob.style.transform = `translate(${(x * 33).toFixed(1)}px, ${(y * 33).toFixed(1)}px)`;
+  };
+  look.take = (id, e) => { look.id = id; look.keep = 0; claimed.add(id); try { el.setPointerCapture(id); } catch (err) { /* ok */ } if (e) at(e); fling = null; trip = null; letGo(); };
+  const reset = () => { look.id = null; look.keep = 0; look.x = look.y = 0; knob.style.transform = ""; };
+  el.addEventListener("pointerdown", (e) => { if (look.id !== null) return; look.take(e.pointerId, e); }, PASSIVE);
+  el.addEventListener("pointermove", (e) => { if (e.pointerId === look.id) at(e); }, PASSIVE);
+  el.addEventListener("pointerup", (e) => { if (e.pointerId === look.id) { claimed.delete(e.pointerId); reset(); } }, PASSIVE);
+  const cancel = (e) =>
+  {
+    if (e.pointerId !== look.id) return;
+    claimed.delete(e.pointerId);
+    // a new touch that came just before the cancel, near the thumb, on the view: it's the same thumb
+    for (const [id, q] of ptrs) if (performance.now() - q.t0 < STICK_KEEP && Math.hypot(q.sx - look.cx, q.sy - look.cy) < STICK_NEAR) { ptrs.delete(id); grab = null; gest = null; look.take(id); return; }
+    look.id = null; look.keep = performance.now() + STICK_KEEP;
+    setTimeout(() => { if (look.id === null && look.keep) reset(); }, STICK_KEEP + 20);
+  };
+  el.addEventListener("pointercancel", cancel, PASSIVE);
+  el.addEventListener("lostpointercapture", (e) => { if (e.pointerId === look.id && look.keep === 0) cancel(e); }, PASSIVE);
+  // ...and one that comes just after it
+  document.addEventListener("pointerdown", (e) =>
+  {
+    if (look.id === null && look.keep > performance.now() && Math.hypot(e.clientX - look.cx, e.clientY - look.cy) < STICK_NEAR) look.take(e.pointerId);
+  }, { capture: true, passive: true });
+  for (const b of document.querySelectorAll(".ud"))
+  {
+    const d = +b.dataset.ud;
+    let id = null;
+    b.addEventListener("pointerdown", (e) => { id = e.pointerId; updown = d; b.classList.add("on"); fling = null; trip = null; letGo(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } }, PASSIVE);
+    const up = (e) => { if (e.pointerId !== id) return; id = null; if (updown === d) updown = 0; b.classList.remove("on"); };
+    b.addEventListener("pointerup", up, PASSIVE);
+    b.addEventListener("pointercancel", up, PASSIVE);
+    b.addEventListener("lostpointercapture", up, PASSIVE);
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+}
+
 // the view itself
 const ptrs = new Map();
 let grab = null, gest = null, fling = null, track = [];
@@ -455,6 +511,7 @@ function twoFingers()
 }
 canvas.addEventListener("pointerdown", (e) =>
 {
+  if (claimed.has(e.pointerId)) return;                        // the Look stick's thumb, given back by the phone
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: performance.now(), button: e.button, turn: e.button === 2 || e.ctrlKey || (e.shiftKey && e.pointerType === "mouse") });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
   fling = null; trip = null; zoomAnim = null; turnAnim = null; track = []; letGo();
@@ -493,10 +550,6 @@ canvas.addEventListener("pointermove", (e) =>
       let da = g.ang - gest.ang;
       if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
       if (Math.abs(da) < 0.5) turnAround(c, da);
-      // both fingers sliding up or down tilt (each finger's move comes as its own event, so a pinch or twist moves the midpoint
-      // up and back again and its tilt cancels out)
-      const dmy = g.my - gest.my;
-      if (dmy) tiltAround(pivot(), -dmy * 0.007);
       gest = g;
     }
   }
@@ -563,7 +616,9 @@ function tick(now)
     const mf = k("KeyW", "ArrowUp") - k("KeyS", "ArrowDown"), ms = k("KeyD", "ArrowRight") - k("KeyA", "ArrowLeft");
     const turn = k("KeyE", "KeyE") - k("KeyQ", "KeyQ"), tilt = k("KeyR", "KeyR") - k("KeyF", "KeyF"), up = k("Space", "Space") - k("KeyC", "KeyC");
     const zoom = k("Equal", "NumpadAdd") - k("Minus", "NumpadSubtract") + k("PageUp", "PageUp") - k("PageDown", "PageDown");
-    if (mf || ms || up) { const v = Math.max(20, above()) * 0.9 * fast * dt, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.x += (-s * mf + c * ms) * v; cam.z += (-c * mf - s * ms) * v; cam.y += up * v; }
+    if (mf || ms || up || updown) { const v = Math.max(20, above()) * 0.9 * fast * dt, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.x += (-s * mf + c * ms) * v; cam.z += (-c * mf - s * ms) * v; cam.y += (up + updown * 0.6) * v; }
+    // the Look stick turns and tilts where you are, faster the further it's pushed (Explore's Free view)
+    if (look.x || look.y) { cam.yaw -= look.x * Math.abs(look.x) * 2.4 * dt; cam.pitch = clampPitch(cam.pitch - look.y * Math.abs(look.y) * 1.6 * dt); needsDraw = true; }
     if (turn || tilt || zoom)
     {
       const p = pivot();
@@ -625,7 +680,7 @@ function tick(now)
     if (kNow < Q.k && busyN < (touch ? 3 : 6) && !trip) { kNow = Math.min(Q.k, kNow + Q.k * (touch ? 0.3 : 0.6) * dt); needsPlan = true; }
   }
   if (needsPlan && baseReady && now - planT > (moved ? 120 : 60)) { planT = now; needsPlan = false; choose(); }
-  if (moved || needsDraw) { overlay(now); drawMini(); svcMove(); }
+  if (moved || needsDraw) { overlay(now); drawMini(); svcMove(); hereTick(); }
 
   if (needsDraw)
   {
@@ -712,7 +767,7 @@ function overlay(now)
   }
 }
 
-// ---- bottom left: colour the ground by Photo, Height or Change, and the survey (Ash, 12 December 2026: "Add height and delta height.
+// ---- bottom left: colour the ground by Photo, Height or Delta height (was Change: Ash, "Change should be delta height"), and the survey (Ash, 12 December 2026: "Add height and delta height.
 // Allow me to change the survey"), with a key for Height and Change
 let groundKey = "", surveyYears = [];
 const sinceYear = () => settings.since || String(surveyYears[surveyYears.length - 1] || 2009);
@@ -737,13 +792,13 @@ function groundUi()
   key.hidden = !(settings.colour === 1 || change);
   key.innerHTML = settings.colour === 1
     ? `<i class="ramp"></i><span class="ends"><span>${Math.round(range[0])} m</span><span>height above sea level</span><span>${Math.round(range[1])} m</span></span>`
-    : change ? `<i class="ramp change"></i><span class="ends"><span>Lower</span><span>within 0.3 m: no clear change</span><span>Higher</span></span>` : "";
+    : change ? `<i class="ramp change"></i><span class="ends"><span>−2.5 m</span><span>height change since ${sinceYear()} (±0.3 m pale)</span><span>+2.5 m</span></span>` : "";
 }
 function setColour(v)
 {
   const was = settings.colour;
   settings.colour = v; keepSettings(); needsPlan = true; needsDraw = true; groundKey = "";
-  // Change needs an earlier survey's heights for every square: start the squares again
+  // Delta height needs an earlier survey's heights for every square: start the squares again
   if ((was === 3) !== (v === 3)) restart();
   groundUi();
 }
@@ -758,7 +813,7 @@ $("since").addEventListener("change", (e) => { settings.since = e.target.value; 
 
 function hintText()
 {
-  const help = touch ? ["Drag the view to move", "Pinch to zoom, two fingers to turn", "Two fingers up or down together to tilt", "Double-tap to go closer"]
+  const help = touch ? ["Drag the view to move", "Pinch to zoom, two fingers to turn", "The Look stick turns and tilts the view", "Hold Up or Down to rise or sink", "Double-tap to go closer"]
     : ["Drag the view to move", "Scroll to zoom, double-click to go closer", "Right-drag (or Ctrl-drag) to look round", "W A S D to move, Space up, C down, Shift faster", "Q E turn, R F tilt, + − zoom"];
   $("help").innerHTML = help.concat(touch ? [] : ["J jumps to a place, L opens Layers, I taps to view a spot, N faces north"]).map((t) => `<li>${t}</li>`).join("");
 }
@@ -929,9 +984,10 @@ $("installHow").textContent = desk ? `You're using the PC app (version ${desk.ve
 if (desk) { $("pcApp").closest("p").hidden = true; $("pcApp").closest("p").nextElementSibling.hidden = true; }
 
 // updates: the website checks version.json; the PC app hears from its updater
-const verText = desk ? `PC app ${desk.version} · ${COMMIT}` : `Version ${COMMIT}`;
+// small and bottom right, without the word (Ash, 12 December 2026: "Make version number small and bottom right. Drop word version")
+const verText = desk ? `${desk.version} · ${COMMIT}` : COMMIT;
 $("ver").textContent = verText;
-$("aboutVer").textContent = `${verText} (build ${BUILD}).`;
+$("aboutVer").textContent = `${desk ? `PC app ${desk.version}, version ${COMMIT}` : `Version ${COMMIT}`} (build ${BUILD}).`;
 let updateGo = null;
 function offerUpdate(text, go)
 {
@@ -1140,7 +1196,7 @@ async function showOverlay(kind)
 {
   const my = ++ovGen;
   OV.kind = kind; settings.over = kind; keepSettings();
-  document.querySelectorAll('input[name="over"]').forEach((r) => { r.checked = r.value === kind; });
+  layerList();
   $("floodBanner").hidden = kind !== "flood";
   if (!kind) { view.setOverlay(null); $("ovCard").hidden = true; needsDraw = true; return; }
   ovBusy = true; status();
@@ -1179,7 +1235,7 @@ function ovCard(kind, info, list, d)
   else if (kind === "change") { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#C22026,#F6DEDE 45%,#fff 50%,#E1EDF6 55%,#003F75)"></i><span class="ends"><span>Lower</span><span>Higher</span></span>`; note = "How far the ground rose or fell between the two LiDAR surveys, 13 m averages. Under 0.4 m isn't shown."; }
   else if (kind === "sat") note = "True colour, 10 m (Copernicus Sentinel-2).";
   else { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#6FB7D7,#003F75)"></i><span class="ends"><span>Shallow</span><span>3 m and deeper</span></span>`; note = esc(d.note || ""); }
-  const credit = kind === "flood" ? "Explore Logan's flood layers: a guide only." : esc(info.layers[kind].credit);
+  const credit = kind === "flood" ? "Explore Logan's flood layers." : esc(info.layers[kind].credit);
   $("ovCard").innerHTML = `<div class="ov-head"><b>${names[kind]}</b><button type="button" class="x" id="ovOff" aria-label="Turn ${names[kind].toLowerCase()} off">×</button></div>
     <label class="ov-pick"><span class="vh">${kind === "flood" ? "Which flood" : "Which date"}</span><select id="ovWhen">${opts}</select></label>
     ${keyHtml ? `<div class="ov-key">${keyHtml}</div>` : ""}<p class="ov-note">${note}</p>
@@ -1202,14 +1258,13 @@ function askFlood()
     d.querySelector('[data-warn="no"]').onclick = () => done(false);
   });
 }
-document.querySelectorAll('input[name="over"]').forEach((r) => r.addEventListener("change", async () =>
+async function pickOver(k)
 {
-  if (!r.checked) return;
-  const k = r.value;
-  if (k === "flood" && !(await askFlood())) { document.querySelectorAll('input[name="over"]').forEach((q) => { q.checked = q.value === OV.kind; }); return; }
+  if (OV.kind === k) { showOverlay(""); return; }
+  if (k === "flood" && !(await askFlood())) { layerList(); return; }
   if (touch) closeSheet(false);
   showOverlay(k);
-}, PASSIVE));
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Inspect (Explore Logan's evidence for a spot): tap the ground for every LiDAR survey's height there and the change between them,
@@ -1221,6 +1276,7 @@ function setInspect(on)
 {
   inspecting = on;
   $("inspectBtn").setAttribute("aria-pressed", String(on));
+  layerList();
   document.body.classList.toggle("inspecting", on);
   if (on) toast(touch ? "Tap a spot on the ground to see it." : "Click a spot on the ground to see it.", 3000);
   else pin("spot", null);
@@ -1238,12 +1294,25 @@ async function inspectAt(sx, sy)
   box.innerHTML = `<p class="ev-where"><span id="evAddr">Finding the address…</span><br><small>${lat.toFixed(5)}, ${lon.toFixed(5)}${g !== null ? ` · ground ${g.toFixed(2)} m` : ""}</small></p>
     <h3>Ground height from LiDAR</h3><div id="evLidar"><p class="note">Asking Queensland's elevation service…</p></div>
     <h3>Aerial photos of this spot</h3><div id="evPhotos"><p class="note">Finding photos…</p></div>
+    ${svc.on.has("l") ? `<h3>The lot</h3><div id="evLot"><p class="note">Finding the lot…</p></div>` : ""}
     ${svc.on.size ? `<h3>Services here</h3><div id="evSvc"></div>` : ""}`;
   openSheet("evidence", true);
+  if (svc.on.has("l"))
+  {
+    svc.report(p.x, p.z).then((h) =>
+    {
+      const box2 = $("evLot");
+      if (!box2 || !h) return;
+      const head = h.report.find((r) => r[0] === "h");
+      box2.innerHTML = h.card.length ? `<ul class="ev-list">${h.card.map((r) => `<li>${esc(r.text)}${r.right ? ` <small>${esc(r.right)}</small>` : ""}</li>`).join("")}</ul><p class="note">${esc(svc.sources())}</p>`
+        : `<p>${esc(h.title || "No lot here")}</p>`;
+      if (head) evidence.push(["Lot", [h.title, ...h.card.map((r) => r.text + (r.right ? " (" + r.right + ")" : ""))].filter(Boolean).join("; ")]);
+    }).catch(() => { if ($("evLot")) $("evLot").innerHTML = "<p>The lots didn't load. Try again in a moment.</p>"; });
+  }
   if (svc.on.size)
   {
     const near = svc.nearest(p.x, p.z).slice(0, 8);
-    $("evSvc").innerHTML = near.length ? `<ul class="ev-list">${near.map((n) => `<li>${esc(n.text)}${n.url ? ` <a href="${esc(n.url)}" target="_blank" rel="noopener">council's page</a>` : ""}</li>`).join("")}</ul><p class="note">From open data: a guide only. Use Before You Dig Australia before any digging.</p>` : "<p>None of the services shown are within 40 m (fly closer for the fittings).</p>";
+    $("evSvc").innerHTML = near.length ? `<ul class="ev-list">${near.map((n) => `<li>${esc(n.text)}${n.url ? ` <a href="${esc(n.url)}" target="_blank" rel="noopener">council's page</a>` : ""}</li>`).join("")}</ul><p class="note">From open data. Use Before You Dig Australia before any digging.</p>` : "<p>None of the services shown are within 40 m (fly closer for the fittings).</p>";
     if (near.length) evidence.push(["Services here", near.map((n) => n.text).join("; ")]);
   }
   const ll = JSON.stringify({ x: lon, y: lat, spatialReference: { wkid: 4326 } });
@@ -1303,59 +1372,144 @@ async function inspectAt(sx, sy)
 $("evCopy").addEventListener("click", async () =>
 {
   const text = evidence.map(([h, t], i) => (i ? `- ${h}: ${t}` : `${h}: ${t}`)).join("\n")
-    + "\n\nSources: Queensland LiDAR ground models (DEM time series) and aerial photos, © State of Queensland, CC BY 4.0; Queensland's address finder (QldLocator). A guide only, not endorsed by Logan City Council.";
+    + "\n\nSources: Queensland LiDAR ground models (DEM time series) and aerial photos, © State of Queensland, CC BY 4.0; Queensland's address finder (QldLocator). Not endorsed by Logan City Council.";
   try { if (desk && desk.copy) await desk.copy(text); else await navigator.clipboard.writeText(text); toast("Evidence copied."); }
   catch (err) { toast("The evidence couldn't be copied."); }
 }, PASSIVE);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// Who you are: Ash's own layers (the Services) show for Ash, as in Explore Logan (its player name, or the news app's, on this website;
-// in the PC app, the name in About)
-function myName()
-{
-  let n = "";
-  try
-  {
-    n = localStorage.getItem("llv-name") || localStorage.getItem("an-player") || "";
-    if (!n) for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.endsWith("brief.settings")) { const v = JSON.parse(localStorage.getItem(k) || "{}"); if (v && v.name) { n = v.name; break; } } }
-  }
-  catch (err) { /* private mode */ }
-  return String(n).trim();
-}
-const isAsh = () => /^ash(ley)?$/i.test(myName());
-$("myName").value = myName();
-$("myName").addEventListener("change", (e) => { try { localStorage.setItem("llv-name", e.target.value.trim()); } catch (err) { /* ok */ } svcUi(); }, PASSIVE);
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-// Services: Explore Logan's pipes and the rest (js/services.js), Ash's only
-svc = createServices({ view, base: DATA + "services/", touch, changed: () => { needsDraw = true; status(); svcCard(); } });
+// Services: Explore Logan's pipes and the rest (js/services.js), for everyone (Ash, 12 December 2026: "Anyone to see services", as
+// in Explore Logan since 10 December)
+svc = createServices({ view, base: DATA + "services/", touch, changed: () => { needsDraw = true; status(); svcCard(); hereTick(true); } });
 function svcUi()
 {
-  const ash = isAsh(), box = $("svcPick");
-  box.hidden = !ash; $("svcNote").hidden = !ash;
-  if (!ash) { for (const id of [...svc.on]) svc.set(id, false); svcCard(); return; }
-  if (!box.querySelector("input"))
-  {
-    for (const t of svc.THEMES)
-    {
-      const l = document.createElement("label");
-      l.innerHTML = `<input type="checkbox" value="${t.id}"><span><i class="dot" style="background:${svc.KEY[t.id]}"></i>${esc(t.name)}</span>`;
-      const cb = l.querySelector("input");
-      cb.checked = settings.svc.has(t.id);
-      cb.addEventListener("change", () => { if (cb.checked) settings.svc.add(t.id); else settings.svc.delete(t.id); keepSettings(); svc.set(t.id, cb.checked); svcMove(true); svcCard(); }, PASSIVE);
-      box.append(l);
-    }
-    for (const id of settings.svc) svc.set(id, true);
-  }
-  svcCard();
+  for (const id of settings.svc) svc.set(id, true);
+  layerList(); svcCard(); hereTick(true);
 }
+// ---- Layers: a list as Explore Logan's Services and Satellite lists (Ash, 12 December 2026: "Make those btns more like Logan 3d"
+// and "I can't see temperature or some of the other things needed"): each a button with its colour, its name and what's in it
+const OVER_LIST =
+[
+  ["sat", "Satellite", "linear-gradient(135deg,#6FB7D7,#7FA43F 60%,#5A4A1C)", "Sentinel-2 satellite photo, 10 m. Pick the date on its card"],
+  ["heat", "Heat (temperature)", "linear-gradient(90deg,#3A8AC3,#FEE8A3 50%,#C22026)", "Landsat surface temperature on a clear day, about 30 m. Red is hotter than the rest of Logan that day"],
+  ["wet", "Moisture", "linear-gradient(90deg,#5A4A1C,#CCD877 50%,#3A8AC3)", "Moisture in plants and soil (NDMI) from Sentinel-2, 20 m. Brown dry, green healthy, blue wet"],
+  ["change", "Ground change", "linear-gradient(90deg,#C22026,#fff 50%,#003F75)", "How far the ground rose or fell between Queensland's LiDAR surveys: earthworks, cut and fill, erosion"],
+  ["flood", "Flood", "linear-gradient(90deg,#6FB7D7,#003F75)", "Explore Logan's floods: past floods and the 1 in 100 year and others. Not official"]
+];
+const SVC_WHAT =
+{
+  w: "Mains, hydrants and valves, reservoirs and pump stations", s: "Gravity sewers, rising mains (Mulberry) and maintenance holes",
+  d: "Pipes and culverts, open drains, pits, headwalls and treatment devices", e: "Transmission lines, substations, power stations and pipeline licences",
+  m: "Mobile phone towers, with their networks", k: "Footpaths, streetlights, bus stops and traffic signals", p: "Bike and walking trails, and public toilets",
+  l: "Lot boundaries, with easements dashed. What's here gives a lot's zone and planning overlays", a: "The applications council is assessing, without applicants' names"
+};
+const GROUPS = [["Pipes", ["w", "s", "d"]], ["Property", ["l", "a", "here"]], ["Around town", ["e", "m", "k", "p"]]];
+let listHtml = "";
+function layerList()
+{
+  if (!svc) return;
+  const item = (key, on, swatch, name, what) => `<button type="button" class="li" role="menuitemcheckbox" aria-checked="${on}" data-l="${key}"><i class="sw" style="background:${swatch}"></i><span><b>${esc(name)}</b><small>${esc(what)}</small></span></button>`;
+  let h = `<p class="lh">Inspect a spot</p>` + item("inspect", inspecting, "#fff", "Tap to view", "Tap any spot for its address, its height in every LiDAR survey, its aerial photos year by year and its lot");
+  h += `<p class="lh">Over the ground <small>(one at a time)</small></p>` + OVER_LIST.map(([k, n, sw, w]) => item("over:" + k, OV.kind === k, sw, n, w)).join("");
+  for (const [g, ids] of GROUPS)
+  {
+    h += `<p class="lh">${g}</p>`;
+    for (const id of ids)
+    {
+      if (id === "here") { h += item("here", !!settings.here, "#FEC95A", "What's here", "The lot under the + in the middle of the view: its zone, overlays and easements, and the applications and services near"); continue; }
+      const t = svc.THEMES.find((x) => x.id === id);
+      if (t) h += item("svc:" + id, svc.on.has(id), svc.KEY[id], t.name, SVC_WHAT[id] || "");
+    }
+  }
+  if (h !== listHtml) { listHtml = h; $("layerList").innerHTML = h; }
+}
+$("layerList").addEventListener("click", (e) =>
+{
+  const b = e.target.closest("[data-l]");
+  if (!b) return;
+  const k = b.dataset.l;
+  if (k === "inspect") { setInspect(!inspecting); if (inspecting) closeSheet(false); }
+  else if (k === "here") setHere(!settings.here);
+  else if (k.startsWith("over:")) pickOver(k.slice(5));
+  else if (k.startsWith("svc:"))
+  {
+    const id = k.slice(4), yes = !svc.on.has(id);
+    if (yes) settings.svc.add(id); else settings.svc.delete(id);
+    keepSettings(); svc.set(id, yes); svcMove(true); svcCard();
+    if (id === "l" && !yes && settings.here) setHere(false);   // What's here names the lots: it goes with them
+  }
+  layerList();
+}, PASSIVE);
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// What's here, as Explore Logan's (Ash, 12 December 2026, "Add those 2 things": the lots and What's here): the lot under the cross in
+// the middle of the view, its zone, overlays and easements, the applications on it or near and the services nearest, kept short on
+// the card; Full report has all of it, to copy. For everyone, with the rest of the services.
+let hereAt = 0, hereHtml = "", hereRep = [], hereName = "";
+function setHere(yes)
+{
+  settings.here = yes; keepSettings();
+  if (yes && !svc.on.has("l")) { settings.svc.add("l"); keepSettings(); svc.set("l", true); svcCard(); }
+  layerList();
+  if (!yes) { svc.clearPick(); if (openId === "siteReport") closeSheet(); }
+  svcMove(true); hereTick(true);
+}
+function hereTick(force)
+{
+  const on = !!(settings.here && svc);
+  $("hereCard").hidden = !on; $("cross").hidden = !on;
+  if (!on) { hereHtml = ""; return; }
+  const t = performance.now();
+  if (!force && t - hereAt < 450) return;
+  hereAt = t;
+  // the spot: the middle of the view, or on a phone (where the cards fill the bottom) the middle of the view that's left above them
+  let sx = innerWidth / 2, sy = innerHeight / 2;
+  if (touch)
+  {
+    const top = $("proto").getBoundingClientRect().bottom, bottom = Math.min(innerHeight, $("dock").getBoundingClientRect().top);
+    if (bottom - top > 80) sy = (top + bottom) / 2;
+  }
+  const cross = $("cross");
+  if (cross.style.top !== sy + "px") cross.style.top = sy + "px";
+  const p = groundPoint(sx, sy) || pivot(), h = svc.here(p.x, p.z);
+  if (h.state === "ok") { hereRep = h.report; hereName = h.title; }
+  const rows = h.state === "far" ? `<p class="here-msg">Fly lower to see the lots here.</p>`
+    : h.state === "wait" ? `<p class="here-msg">Loading the lots…</p>`
+    : h.card.length ? `<ul class="here-list">${h.card.slice(0, touch ? 3 : 5).map((r) => `<li><i class="dot"${r.dot ? ` style="background:${r.dot}"` : ' style="visibility:hidden"'}></i><span>${esc(r.text)}</span>${r.right ? `<b>${esc(r.right)}</b>` : ""}</li>`).join("")}</ul>`
+    : `<p class="here-msg">${esc(h.title)}</p>`;
+  const dig = `<p class="here-dig">Never dig or design from this: use Before You Dig Australia.</p>`;
+  const html = `<div class="here-head"><b>What's here</b><span class="sub">under the +</span><button type="button" class="here-rep" data-here="report"${h.state === "ok" ? "" : " disabled"}>Full report</button><button type="button" class="x" data-here="off" aria-label="Stop What's here">×</button></div>${rows}${dig}`;
+  if (html !== hereHtml) { hereHtml = html; $("hereCard").innerHTML = html; }
+  if (openId === "siteReport") fillReport();
+}
+$("hereCard").addEventListener("click", (e) =>
+{
+  const b = e.target.closest("[data-here]");
+  if (!b) return;
+  if (b.dataset.here === "off") setHere(false);
+  else { fillReport(); openSheet("siteReport", true); }
+}, PASSIVE);
+let reportHtml = "";
+function fillReport()
+{
+  const html = hereRep.map((r) => r[0] === "h" ? `<p class="sr-h">${esc(r[1])}</p>` : `<p>${esc(r[1])}${r[0] === "a" && r[2] ? ` <a href="${esc(r[2])}" target="_blank" rel="noopener">Open on council's site</a>` : ""}</p>`).join("");
+  if (html !== reportHtml) { reportHtml = html; $("srBody").innerHTML = html || "<p>Fly lower, over a lot.</p>"; }
+  $("srNote").textContent = svc.sources();
+}
+const reportText = (rep) => rep.map((r) => r[0] === "h" ? "\n" + r[1] : "- " + r[1] + (r[0] === "a" && r[2] ? " " + r[2] : "")).join("\n").trim() + "\n\n" + svc.sources();
+$("srCopy").addEventListener("click", async () =>
+{
+  const text = reportText(hereRep);
+  try { if (desk && desk.copy) await desk.copy(text); else await navigator.clipboard.writeText(text); toast("Site report copied."); }
+  catch (err) { toast("The report couldn't be copied."); }
+}, PASSIVE);
 function svcCard()
 {
   const card = $("svcCard"), on = [...svc.on];
   card.hidden = !on.length;
   if (!on.length) return;
   card.innerHTML = `<div class="svc-keys">${on.map((id) => `<span><i class="dot" style="background:${svc.KEY[id]}"></i>${esc(svc.THEMES.find((t) => t.id === id).name)}</span>`).join("")}</div>`
-    + `<p>A guide only, from open data. Never dig or design from this: use Before You Dig Australia.</p>`;
+    + `<p>From open data. Never dig or design from this: use Before You Dig Australia.</p>`;
 }
 let svcAt = 0;
 function svcMove(now)
@@ -1445,6 +1599,7 @@ function drawMap(cv, w, h, big)
 let miniName = "";
 function drawMini(force)
 {
+  if (touch) return;   // (not on a phone: Ash, "Remove the suburb top left on phones")
   const t = performance.now();
   if (!force && t - miniAt < (touch ? 150 : 90)) return;
   miniAt = t;
