@@ -103,6 +103,10 @@ test('Moorooka: Queensland\'s surveys, each 1 m grid asked for over the square, 
   L.here(); await until(() => L.info()?.points);
   assert.deepEqual(L.info().years, ['2009', '2014', '2019'], 'the 1 m surveys, not the 30 m SRTM'); assert.equal(L.info().note, '2019, 600 m square'); assert.equal(L.info().points, 360000);
   assert.ok(asked.some(u => /DEM_TimeSeries_AllUsers\/ImageServer\/exportImage/.test(u) && /lockRasterIds%22%3A%5B70%5D/.test(u)), 'the 2019 grid');
+  // the survey slider to 2014: Photo becomes Change (as Logan's), and 2014's grid and the first survey's are asked for
+  const n0 = L.info().painted; card.children[0].onchange({ target: { matches: () => true, value: '1' } });
+  await until(() => L.info()?.painted > n0); assert.equal(L.info().col, 'change'); assert.equal(L.info().year, '2014');
+  for (const id of [68, 69]) assert.ok(asked.some(u => u.includes(`lockRasterIds%22%3A%5B${id}%5D`)), 'survey ' + id);
   L.dispose();
   const toasts = [], old = create({ m: { fromLatLon: m.fromLatLon }, toast: t => toasts.push(t), esc: s => String(s), touch: false, card: page() }, { here: () => [0, 0], changed: () => {} }, { src: 'qld', at: o });
   old.here(); assert.equal(old.state().on, false); assert.match(toasts[0], /reload/);
@@ -125,4 +129,7 @@ test("Inverloch's Satellite module and Moorooka's What's here answer the LiDAR b
   assert.ok(eo.includes('import(new URL("../../lidar/lidar.mjs?v=1", root).href)') && eo.includes('{ src: "vic", at: [-38.6335, 145.7277], yScale: 1.5,') && /sat: L\.sat\?\.dates\?\.length \? \{ url: new URL\(/.test(eo));
   assert.ok(council.includes('import(new URL("../../lidar/lidar.mjs?v=1", base).href)') && council.includes('{ src: "qld", at: [-27.5345, 153.0245] }'));
   for (const s of [eo, council]) { assert.ok(s.includes('lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null')); assert.ok(/active: \(\) => [^\n]*lid\?\.active\(\)/.test(s)); }
+  // (where the LiDAR has its own button, as in Logan's, the Satellite list doesn't repeat it)
+  assert.ok(eo.includes('(lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")'));
+  assert.ok(read('app.html').includes('lidarButton: !!(cfg.lidar || cfg.place === "logan")'));
 });

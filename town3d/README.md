@@ -4022,6 +4022,23 @@ Ash, 12 December 2026, late afternoon: "more more! :)".
   way to place each shop yet); the Rocklea Hotel's name sign (Street View wouldn't load clearly); a house whose back room the model
   had and whose front it hadn't now overlaps that room, as the real house does.
 
+## Moorooka: 91 more pools from the photo, and a tarp that was a pool (12 December 2026)
+
+Ash, 12 December 2026: "more!".
+
+- **Pools** (`tools/ground/lidar/pools_more.py`). Pools are the one thing on Moorooka's ground read off the aerial photograph, and
+  the first pass had found 336. A sweep of Queensland's latest photo for pool water (two colour rules: the blue, and the pale
+  turquoise the first pass missed) found 205 blobs more than 4 m from any of the model's pools. Each was checked by eye: 120 are
+  pools (blue tarps, shade sails, blue roofs and sports courts were left out), 91 of them inside the model. Each was measured on the
+  photo at 0.1 m (grown out over the same colour to its edges) to its length, width and angle; one that fills under 80% of its box
+  (oval, kidney, freeform) is a rounded pool. They go in `yards.bin` like the others, with the 0.8 m concrete surround on lawn.
+  The clothes lines (21), trampolines (6), outdoor settings, barbecues, sheds, a cubby and three dogs that the yard maker had put
+  where a pool is (1 m round it) came out, and a tree standing in one.
+- **Not a pool:** of the model's pools with no water found near them, all but one are there (in shade, or a paler blue). That one,
+  in a wrecking yard on Station Road, is a blue tarp, and it's gone.
+
+The ground pictures are repainted where the plan changed and saved no bigger than before.
+
 ## LiDAR in Moorooka and Inverloch (12 December 2026)
 
 Ash: "check if moorooka and inverloch models already have lidar or not. I want the lidar to work like it does in logan". Neither

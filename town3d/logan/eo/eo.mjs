@@ -120,7 +120,8 @@ export async function create(ctx, host) {
         + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
       + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="photo" aria-pressed="${LID.col === "photo"}">Photo</button><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}">Height</button>`
       + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}"${n > 1 ? "" : " disabled"}>Change</button></div>`
-      + (LID.col === "change" && n > 1 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : ""))
+      + (LID.col === "change" && n > 1 && LID.yi === 0 ? `<small class="bs-eo-ends"><span>${LID.years[0].year} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
+      + (LID.col === "change" && n > 1 && LID.yi > 0 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : ""))
       + (LID.away ? `<button type="button" class="bs-eo-go" data-dock="reload">Load the LiDAR here</button>` : "") + `</section>`; };
   // drawn again when what's on changes (not while a slider is held: its own label follows it)
   const dock = () => { pressed(); if (dead) return; const html = (on ? layerHtml() : "") + (LID.on ? lidarHtml() : "") + (pick ? pickHtml() : "");
@@ -141,7 +142,10 @@ export async function create(ctx, host) {
     if (el.matches("[data-dock-year]")) { const y = LID.years[+el.value]; const t = panel.querySelector("[data-lid-year]"); if (t && y) t.textContent = y.year; } };
   panel.onchange = e => { const el = e.target;
     if (el.matches("[data-dock-date]") && on) { at[on] = +el.value; lay(); }
-    if (el.matches("[data-dock-year]")) { LID.yi = +el.value; lidarYear(); } };
+    // (coloured by the photo, every survey looks the same: the photo is one picture and the heights differ by centimetres. So moving
+    // the survey slider colours the points by Change, which shows what each survey moved since the first. Ash, 12 December 2026:
+    // "the suvey dragger doesn't appear to be doing anything")
+    if (el.matches("[data-dock-year]")) { LID.yi = +el.value; if (LID.col === "photo" && LID.years.length > 1) LID.col = "change"; lidarYear(); } };
 
   // ---- the list (the Satellite button's): it turns things on; what's on is changed and turned off on the screen ----
   const freeView = () => !T?.walk;
@@ -149,8 +153,8 @@ export async function create(ctx, host) {
     + `<button type="button" role="menuitemcheckbox" aria-checked="${pick}" data-eo="pick" class="bs-eo-main"><i class="q">⌖</i>Inspect<small>Tap any spot on the ground for its evidence: LiDAR heights, aerial photos year by year, heat, moisture, ground change and floods. Or Here, for where you stand or look</small></button>`
     + `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
-    + `<p class="bs-eo-hd">In 3D</p>`
-    + (LIDAR ? `<button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"><i class="q">∴</i>LiDAR here<small>Queensland's 1 m LiDAR ground, a ${SIDE} m square where you are, over the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change</small></button>` : "")
+    // (no LiDAR here where it has a button of its own: Logan's top bar, 12 December 2026)
+    + (LIDAR && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p><button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"><i class="q">∴</i>LiDAR here<small>Queensland's 1 m LiDAR ground, a ${SIDE} m square where you are, over the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change</small></button>` : "")
     + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR in the evidence and in 3D come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
   // returns whether the list should be drawn again
   const click = id => {

@@ -91,8 +91,9 @@ export async function create(ctx, host) {
   const freeView = () => !T?.walk;
   const menu = () => `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
-    + (lid ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")
-    + `<p>${esc([L.sat.credit, L.heat.credit, L.wet.credit, ...(lid ? [lid.credit] : [])].join(". "))}. A guide only.</p>`;
+    // (no LiDAR here where it has a button of its own, as in Logan's: Inverloch's has, since 12 December 2026)
+    + (lid && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p>` + lid.menu() : "")
+    + `<p>${esc([L.sat.credit, L.heat.credit, L.wet.credit, ...(lid && !ctx.lidarButton ? [lid.credit] : [])].join(". "))}. A guide only.</p>`;
   const click = id => {
     if (id === "lidar" && lid) { lid.toggle(); return true; }
     if (!LAYERS.includes(id)) return false;

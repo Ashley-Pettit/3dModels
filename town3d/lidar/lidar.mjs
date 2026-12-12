@@ -140,7 +140,8 @@ export function create(ctx, host, opts) {
           + `<small class="bs-lid-ends"><span>${esc(LID.years[0].label)}</span><span>${esc(LID.years[n - 1].label)}</span></small>` : "")
         + `<div class="bs-lid-seg" role="group" aria-label="Colour the points by"><button type="button" data-lid="photo" aria-pressed="${LID.col === "photo"}">${S.photo}</button><button type="button" data-lid="height" aria-pressed="${LID.col === "height"}">Height</button>`
         + (years ? `<button type="button" data-lid="change" aria-pressed="${LID.col === "change"}">Change</button>` : "") + `</div>`
-        + (LID.col === "change" && years ? `<i class="bs-lid-bar"></i><small class="bs-lid-ends"><span>lower</span><span>since ${esc(LID.years[0].label)}</span><span>higher</span></small>` : ""))
+        + (LID.col === "change" && years && LID.yi === 0 ? `<small class="bs-lid-ends"><span>${esc(LID.years[0].label)} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
+        + (LID.col === "change" && years && LID.yi > 0 ? `<i class="bs-lid-bar"></i><small class="bs-lid-ends"><span>lower</span><span>since ${esc(LID.years[0].label)}</span><span>higher</span></small>` : ""))
       + (more ? `<small class="bs-lid-credit">${esc(credit)}. A guide only.</small>` : "")
       + (LID.away ? `<button type="button" class="bs-lid-go" data-lid="reload">Load the LiDAR here</button>` : "") + `</section>`; };
   // drawn again when what's on changes (not while the slider is held: its own label follows it)
@@ -153,7 +154,9 @@ export function create(ctx, host, opts) {
     else if (id === "more") { LID.more = !(!touch || LID.more); dock(); panel.querySelector('[data-lid="more"]')?.focus({ preventScroll: true }); }
     host.changed?.(); };
   panel.oninput = e => { const el = e.target; if (el.matches("[data-lid-years]")) { const y = LID.years[+el.value], t = panel.querySelector("[data-lid-year]"); if (t && y) t.textContent = y.label; } };
-  panel.onchange = e => { const el = e.target; if (el.matches("[data-lid-years]")) { LID.yi = +el.value; year(); } };
+  // (coloured by the photo every survey looks the same, the photo being one picture, so moving the survey slider colours the points by
+  // Change, as Logan's does: Ash, 12 December 2026, "the suvey dragger doesn't appear to be doing anything")
+  panel.onchange = e => { const el = e.target; if (el.matches("[data-lid-years]")) { LID.yi = +el.value; if (LID.col === "photo" && LID.years.length > 1) { LID.col = "change"; dock(); } year(); } };
 
   // ---- on, off, and a square fetched ----
   const lidarOn = (hx, hz) => { if (typeof m.setPoints !== "function") { toast("The LiDAR needs the newest town: reload the page."); return; }
