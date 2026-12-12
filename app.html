@@ -18052,6 +18052,7 @@ const handle = async (m, post) => {
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("home6")) try { T.home6 = townHome6(T, m); } catch (e) { console.warn("Town model: Ash and Arlo couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("locals")) try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the locals couldn't start", e); }
+        if (cfg.place === "logan" && !OFF.has("locals")) try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: Logan's postie couldn't start", e); }  // (just the postie, for letters)
         // Inverloch's pharmacist, for a love potion as in Moorooka (Ash, 6 December 2026: "I want to be able to buy a love potion at the
         // Inverloch chemist. Same as moorooka"): once the town centre is built and knows where the chemist is
         if (inv && !OFF.has("locals")) { const goLocals = (n = 0) => { if (BS.town !== T || T.dead || T.locals) return; if (!T.invChemist) { if (n < 120) setTimeout(() => goLocals(n + 1), 1000); return; }
@@ -21337,10 +21338,12 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The postie, by the clock", "Letters can be picked up and sent here now, as at the Moorooka Post Office: walk up to the postie (a green mark shows when one is waiting for you)", -183.5, -348.3, -0.574, 0.02],
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
     ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["The postie, out the front of the council", "Letters can be picked up and sent here now, as at the Moorooka Post Office: a few steps from the Mayor (a green mark shows when one is waiting for you)", 5851.4, -13206.3, -0.829, 0.02],
     ["The Entertainment Centre's car park", "Moved to where the aerial photo and the 1 m LiDAR put it: four double rows and a single row each side, trees down the middle of each double row, and the gap where Democracy Way comes in", 5750, -13120, 1.634, -0.04],
     ["Roofs from the aerial photo", "Every house's roof colour read from Queensland's latest aerial photo, red and brown ones drawn as tiles, solar panels where the photo shows them, and walls to suit the suburb", 5513.6, -13336.9, 0, 0.12],
   ];
@@ -28411,6 +28414,10 @@ const handle = async (m, post) => {
       // where Inverloch's pharmacist stands: 2 m out from the middle of TerryWhite Chemmart's front, facing the street (townLocals)
       { const ch = (W.invRetailUnits || D.u).find(u => /CHEMMART/.test(u[9] || "")); if (ch) { const mx = (ch[0] + ch[2]) / 2, mz = (ch[1] + ch[3]) / 2, [x, z] = block.at(mx + ch[4] * 2, mz + ch[5] * 2), [fx, fz] = block.at(mx, mz);
           T.invChemist = { x, z, yaw: Math.atan2(x - fx, z - fz) }; } }
+      // where Inverloch's postie stands (Ash, 12 December 2026: letters picked up in every town, not only at the Moorooka Post Office): on the
+      // plaza by the clock, a little to the side of the spot you see it from, facing the car park. Just the postie: no post office is drawn
+      { const [sx, sz] = [11.5, 33.5], ux = TOWN_CLOCK[0] - sx, uz = TOWN_CLOCK[1] - sz, ul = Math.hypot(ux, uz) || 1, px = sx + ux * 0.4 - uz / ul * 3, pz = sz + uz * 0.4 + ux / ul * 3;
+        const [x, z] = block.at(px, pz), [cx, cz] = block.at(TOWN_CLOCK[0], TOWN_CLOCK[1]); T.invPostie = { x, z, yaw: Math.atan2(x - cx, z - cz) }; }
       if (pie) { const mx = (pie[0] + pie[2]) / 2, mz = (pie[1] + pie[3]) / 2; standAt("the bakery", mx + pie[4] * 27, mz + pie[5] * 27, (pie2[0] + pie2[2]) / 2, (pie2[1] + pie2[3]) / 2, 0.06); }
       standAt("the war memorial", TOWN_MEMORIAL[0] + 1.5, TOWN_MEMORIAL[1] - 11, TOWN_MEMORIAL[0], TOWN_MEMORIAL[1], 0.05);
       // the library, from out the front of it; and the shops, from the middle of A'Beckett Street looking along both rows past the bakery
@@ -48930,7 +48937,14 @@ const handle = async (m, post) => {
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();
-    const LOCALS = T.cfg?.place === "inv" ? (T.invChemist ? [{ id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", ...T.invChemist }] : []) : MOO_LOCALS;
+    // (the postie in every town, for letters: Ash, 12 December 2026. Inverloch's by the clock, Logan's out the front of the council, a few
+    // steps from the Mayor; Moorooka's at its post office, in MOO_LOCALS)
+    const POSTIE = { id: "post", name: "Postie", kind: "person", top: "#d71920" };
+    const loganPostie = () => { const s = m.spots?.().find(q => /democracy/i.test(q.name || "")); if (!s) return [];
+      let dx = (s.stand?.x ?? s.tx - 9.5) - s.tx, dz = (s.stand?.z ?? s.tz + 8.7) - s.tz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      return [{ ...POSTIE, x: s.tx + dx * 2.7 - dz * 4, z: s.tz + dz * 2.7 + dx * 4, yaw: Math.atan2(dx, dz) }]; };  // (the Mayor stands 1.4 m the other way)
+    const LOCALS = T.cfg?.place === "inv" ? [...(T.invChemist ? [{ id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", ...T.invChemist }] : []), ...(T.invPostie ? [{ ...POSTIE, ...T.invPostie }] : [])]
+      : T.cfg?.place === "logan" ? loganPostie() : MOO_LOCALS;
     const folk = LOCALS.map(q => ({ ...q, look: q.yaw || 0, shown: false, parts: null, tag: Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: q.name, hidden: true }), near: false }));
     T.folk = () => folk;  // (the pigeon's game aims at them)
     // a spot opened only by a tap on its label (the letterbox): a click, so the sticks are never touched
@@ -49238,7 +49252,9 @@ const handle = async (m, post) => {
     const me = () => playerName().trim().toLowerCase(), store = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
     let readSet = null; const read = () => readSet || (readSet = new Set(store("an3d-mail-read", []))), markRead = ids => { const s = read(); ids.forEach(i => s.add(i)); put("an3d-mail-read", [...s].slice(-300)); };
     P.unread = () => { const s = read(); let n = 0; for (const l of P.letters) if (!s.has(l.id)) n++; return n; };  // (the green mark over the postie and the letterbox)
-    const where = () => isAsh() ? "at the Moorooka Post Office, and in your letterbox at number 6" : "at the Moorooka Post Office";
+    // (where to pick them up, in the town you're in: every town has a postie since 12 December 2026)
+    const WHERE = { moo: "at the Moorooka Post Office", inv: "with the postie by the clock in the town centre", logan: "with the postie out the front of the council" };
+    const where = () => { const pl = T.cfg?.place, w = WHERE[pl] || WHERE.moo; return isAsh() && pl === "moo" ? `${w}, and in your letterbox at number 6` : w; };
     const add = ev => { let b; try { b = typeof ev.message === "string" ? JSON.parse(ev.message) : null; } catch { return null; }
       if (!b || b.k !== "mail" || typeof b.to !== "string" || typeof b.text !== "string" || b.to.trim().toLowerCase() !== me()) return null;
       const id = String(b.id || ev.id); if (P.letters.some(l => l.id === id)) return null; const l = { id, from: String(b.from || "Someone").slice(0, 24), text: b.text.slice(0, 280), t: +ev.time || 0 }; P.letters.push(l); return l; };
@@ -49264,7 +49280,7 @@ const handle = async (m, post) => {
       lt.append("To", to, dl); lx.append("Letter", text); const note = document.createElement("small"); note.textContent = "Three letters every 5 minutes. Letters aren't private: keep it friendly."; box.append(lt, lx, note);
       return ["Send it", () => { P.send(to.value, text.value).then(err => { if (err) toast(err, 3200); else { const who = to.value.trim(); toast(`\ud83d\udcee Posted to ${who}. If they're not about, they'll hear there's a letter waiting.`, 3800);
           // then: share the app with them? (Ash, 16 November 2026: "after sending a letter ask if they want to share the app with the person")
-          show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in 3D Moorooka! Open Awesome News, go to Explore and walk up to the Moorooka Post Office to read it.`;
+          show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in 3D ${({ inv: "Inverloch", logan: "Logan" })[T.cfg?.place] || "Moorooka"}! Open this, then walk up to ${({ inv: "the postie by the clock in the town centre", logan: "the postie out the front of the council" })[T.cfg?.place] || "the Moorooka Post Office"} to read it.`;
             if (navigator.share) navigator.share({ title: "Awesome News", text, url }).catch(() => {}); else navigator.clipboard?.writeText(`${text} ${url}`).then(() => toast("Link copied. Paste it to them.", 2600), () => {}); }, "ok"], ["No thanks", () => {}]]); } }); return "keep"; }, "ok"]; };
     // the post office card: your letters, and a new one to send
     P.card = (q, show, shut) => { const box = document.createElement("div"); box.className = "bs-mail"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 6);
