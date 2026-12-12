@@ -7225,6 +7225,12 @@ const handle = async (m, post) => {
         " col+=vec3(uFlash*0.7); float dist=length(cameraPosition.xz-vW.xz); col=mix(col,uHorizon,smoothstep(90.0,480.0,dist));",
         " gl_FragColor=vec4(col,0.86); }"].join("\n") }));
     water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water); W.water = water;
+    // On this 3D site with no news, each town's page builds only its own town's weather view: the others were built and then let go
+    // straight away by bsLite (Ash, 13 December 2026: "Fix. Every page spends 0.6 to 1.2 seconds at start-up building weather views for all
+    // three towns"). Listen's drives and Moorooka's bowls club aren't built either (build.py also leaves them out of each town's Explore
+    // page). Brisbane is always built: the others borrow its tree and its month. (BS.exploreOnly is set by townModelOpen before three.js
+    // is in and this runs; without it, as in the app with news, everything is built)
+    const onlyTown = NO_NEWS && BS.exploreOnly, want = k => !onlyTown || onlyTown === k;
     // ---- Brisbane: the river, the CBD, the Story Bridge, the Wheel ----
     const bris = new THREE.Group(); scene.add(bris); W.bris = bris;
     // banks and the Kangaroo Point cliffs
@@ -7283,6 +7289,7 @@ const handle = async (m, post) => {
     // surf beach seen from the sand (driftwood teepees with people, shade tents, the surf club's flags, dunes and scrub, the Bunurong cliffs), with the green South Gippsland hills behind both.
     const inv = new THREE.Group(); inv.visible = false; scene.add(inv); W.inv = inv;
     const bch = new THREE.Group(), twn = new THREE.Group(); inv.add(bch, twn); W.invBeach = bch; W.invTown = twn;
+    if (want("inv")) {  // (what's in it: only on Inverloch's page, or the app with news. Its groups stay, empty, for bsPlace and bsLite)
     const beachLights = [], townLights = [];
     const sand = new THREE.MeshStandardMaterial({ color: 0xd8c7a0, roughness: 1 }), grass = new THREE.MeshStandardMaterial({ color: 0x4c7a3c, roughness: 1 });
     const rock = new THREE.MeshStandardMaterial({ color: 0x9a7650, roughness: 1, flatShading: true }), rockDark = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 1, flatShading: true });
@@ -7521,10 +7528,27 @@ const handle = async (m, post) => {
       const pts2 = f => { const a = []; for (let i = 0; i < f.length; i += 2) a.push([f[i], f[i + 1]]); return a; };
       // everything of one kind goes into one mesh (vertex colours), so the whole town is a handful of draws
       const bag = () => ({ p: [], n: [], c: [] }), col = new THREE.Color();
-      const put = (A, geo, colour, m, roofColour) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m);  // a copy: shapes like the car body are reused
+      const putCopy = (A, geo, colour, m, roofColour) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m);  // a copy: shapes like the car body are reused
         const p = g.attributes.position.array, n = g.attributes.normal.array;
         for (let i = 0; i < p.length; i += 3) { A.p.push(p[i], p[i + 1], p[i + 2]); A.n.push(n[i], n[i + 1], n[i + 2]);
           col.setHex(roofColour != null && n[i + 1] > 0.5 ? roofColour : colour); A.c.push(col.r, col.g, col.b); } g.dispose(); };
+      // the same numbers as putCopy, without the copy: each corner is moved as it's read, its two colours worked out once, not once a
+      // corner (about a third of Inverloch's weather build went here. Ash, 13 December 2026: "Fix. Every page spends 0.6 to 1.2 seconds at
+      // start-up building weather views"). Math.fround keeps every number what the copy's Float32Array made it, so the roof test and the
+      // town come out exactly the same. Anything unusual (no normals, packed or whole-number attributes) still goes the old way
+      const nmx = new THREE.Matrix3(), fr = Math.fround;
+      const put = (A, geo, colour, m, roofColour) => { const pa = geo.attributes.position, na = geo.attributes.normal, ix = geo.index;
+        if (!(pa?.array instanceof Float32Array) || !(na?.array instanceof Float32Array) || pa.isInterleavedBufferAttribute || na.isInterleavedBufferAttribute
+          || pa.itemSize !== 3 || na.itemSize !== 3 || pa.normalized || na.normalized || pa.count !== na.count) return putCopy(A, geo, colour, m, roofColour);
+        const P = pa.array, N = na.array, I = ix ? ix.array : null, cnt = I ? I.length : pa.count, roof = roofColour != null;
+        col.setHex(colour); const cr = col.r, cg = col.g, cb = col.b; let rr = cr, rg = cg, rb = cb; if (roof) { col.setHex(roofColour); rr = col.r; rg = col.g; rb = col.b; }
+        const e = m ? m.elements : null, q = m ? nmx.getNormalMatrix(m).elements : null;  // (three's own sums, in its order: Vector3.applyMatrix4 and applyNormalMatrix)
+        for (let k = 0; k < cnt; k++) { const j = (I ? I[k] : k) * 3; let x = P[j], y = P[j + 1], z = P[j + 2], nx = N[j], ny = N[j + 1], nz = N[j + 2];
+          if (e) { const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+            const X = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w, Y = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w, Z = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+            const NX = q[0] * nx + q[3] * ny + q[6] * nz, NY = q[1] * nx + q[4] * ny + q[7] * nz, NZ = q[2] * nx + q[5] * ny + q[8] * nz, s = 1 / (Math.sqrt(NX * NX + NY * NY + NZ * NZ) || 1);
+            x = fr(X); y = fr(Y); z = fr(Z); nx = fr(NX * s); ny = fr(NY * s); nz = fr(NZ * s); }
+          A.p.push(x, y, z); A.n.push(nx, ny, nz); if (roof && ny > 0.5) A.c.push(rr, rg, rb); else A.c.push(cr, cg, cb); } };
       // (once a bag is a mesh its numbers are let go: the town stays alive, and with it every bag, so they were held, 34 MB of them.
       // Ash, 12 December 2026: "Inverloch is slightly laggy, what is using mem". A bag is never added to once it's done)
       const SPENT = Object.freeze({ length: 0, push() {} });
@@ -8788,10 +8812,12 @@ const handle = async (m, post) => {
     }
     W.invLights = new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
     [[bch, houseLights], [bch, beachLights], [twn, townLights]].forEach(([g, pts]) => { const hl = new THREE.BufferGeometry(); hl.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.Points(hl, W.invLights)); });
+    }  // (end of want("inv"))
 
     // ---- Logan (shown for Logan news): the Logan River with gum trees on the bank and a koala in one,
     // the motorway bridge, the council's building at Logan Central, suburbs of tin roofs over the hills,
     // and Tamborine Mountain and the Scenic Rim behind.
+    if (want("logan")) {  // (Logan's own weather view: only on Logan's page, or the app with news)
     const lgn = new THREE.Group(); lgn.visible = false; scene.add(lgn); W.logan = lgn;
     const lgGrass = new THREE.MeshStandardMaterial({ color: 0x5b7f45, roughness: 1 }), bankMat2 = new THREE.MeshStandardMaterial({ color: 0x3f5a35, roughness: 1 });
     const lgFar = new THREE.Mesh(new THREE.BoxGeometry(900, 1.4, 200), bankMat2); lgFar.position.set(0, 0.6, -158); lgn.add(lgFar);
@@ -8835,6 +8861,8 @@ const handle = async (m, post) => {
     const llg = new THREE.BufferGeometry(); llg.setAttribute("position", new THREE.Float32BufferAttribute(lgLights, 3));
     W.loganLights = new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
     lgn.add(new THREE.Points(llg, W.loganLights));
+    }  // (end of want("logan"))
+    if (!onlyTown) {  // (Listen's drives and Moorooka's bowls club: only in the app with news. On this site bsLite let them go as soon as they were built, on every town's page)
     // BEGIN LISTEN_AND_BOWLS_WEATHER_SCENES
     // ---- Your drive (shown during the traffic part of Listen): the motorway from just above it, cars as busy
     // as the traffic is, the overhead sign with your time, and any crash or roadworks on the way. Same sky, time and weather. ----
@@ -9243,9 +9271,11 @@ const handle = async (m, post) => {
       };
     }
     // END LISTEN_AND_BOWLS_WEATHER_SCENES
+    }  // (end of !onlyTown)
     // ---- Moorooka, its landmarks in one view (seen from a little higher up): the Beaudesert Road roundabout with cars going
     // round, "Little Africa" shops and Ethiopian restaurants up Beaudesert Road, the Magic Mile of Motors car yards with
     // bunting and pylon signs, Queenslanders and jacarandas, Toohey Forest on the ridge, the city far off ----
+    if (want("moo")) {  // (Moorooka's own weather view: only on Moorooka's page, or the app with news)
     const moo = new THREE.Group(); moo.visible = false; scene.add(moo); W.moo = moo;
     const mooLights = [], mStd = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .9 }, o || {}));
     const mTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -9460,6 +9490,7 @@ const handle = async (m, post) => {
     moo.add(new THREE.Points(mlg, W.mooLights));
     W.mooFolkSync = instancePeople(moo, mooFolk.map(f => f.p));
     mergeStatic(moo, new Set([W.mooRing, W.mooTraffic, ...mooFolk.map(f => f.p)]), new Set(W.mooGlow || []));
+    }  // (end of want("moo"))
     // clouds: one instanced billboard draw call
     const puffs = 240, cg = new THREE.InstancedBufferGeometry(), base = new THREE.PlaneGeometry(1, 1);
     cg.index = base.index; cg.setAttribute("position", base.attributes.position); cg.setAttribute("uv", base.attributes.uv);
