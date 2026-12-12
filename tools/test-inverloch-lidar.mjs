@@ -58,7 +58,7 @@ const invModel = () => { const o = [-38.63351, 145.72774], kx = 111320 * Math.co
     setPoints: p => calls.points.push(p), setCut: c => calls.cut.push(c) }; };
 const until = async ok => { for (let i = 0; i < 400 && !ok(); i++) await new Promise(r => setTimeout(r, 5)); assert.ok(ok(), 'in time'); };
 
-test('Inverloch: the 5 m ground fetched, drawn a point a metre on the model, the model cut away round it, and off', async () => {
+test('Inverloch: the 5 m ground fetched, drawn a point every 2 m on the model, the model cut away round it, and off', async () => {
   const card = page(), m = invModel(), asked = [];
   // the coverage service: a 120 x 120 grid rising 1 m every 100 m east (as the stand-in model's ground does), with a 10-cell gap
   globalThis.fetch = async url => { asked.push(String(url)); const u = new URL(url); const [w, , e] = u.searchParams.get('bbox').split(',').map(Number);
@@ -72,7 +72,7 @@ test('Inverloch: the 5 m ground fetched, drawn a point a metre on the model, the
   await until(() => L.info()?.points);
   const I = L.info(), P = m.calls.points.at(-1);
   assert.equal(I.src, 'vic'); assert.equal(I.col, 'height', 'coloured by height to start'); assert.deepEqual(globalThis.loaded, [], 'no picture fetched for it'); assert.deepEqual(I.years, ['5 m']); assert.equal(I.note, '5 m, 600 m square, 92% covered');
-  assert.equal(I.points, 600 * 550, 'a point a metre, none in the gap'); assert.equal(P.pos.length, I.points * 3); assert.equal(P.col.length, I.points * 3);
+  assert.equal(I.points, 300 * 275, 'a point every 2 m (Inverloch: 90,000 at most, 12 December 2026), none in the gap'); assert.equal(P.pos.length, I.points * 3); assert.equal(P.col.length, I.points * 3);
   assert.ok(Math.abs(I.lift - 0.3) < 0.05, 'fitted to the model ground: ' + I.lift);
   // every point on the stand-in model's ground (1.5 times the survey, and its 0.3 m)
   for (let i = 0; i < I.points; i += 997) { const x = P.pos[i * 3] + P.origin[0], y = P.pos[i * 3 + 1] + P.origin[1], z = P.pos[i * 3 + 2] + P.origin[2]; assert.ok(Math.abs(y - m.groundAt(x, z)) < 0.06, `point ${i}: ${y} vs ${m.groundAt(x, z)}`); }

@@ -14,24 +14,25 @@ which the model's streets fit to 0.3 m): an offset in the imagery it was traced 
 by a smooth shift worked out from its streets against the model's (each model street every 2 m against the nearest parallel
 OpenStreetMap street, weighted least squares within about 250 m, robust to outliers).
 
-Then, on every street side (class 3 or less, not a bridge):
-- where OpenStreetMap has a footpath along it: the plan's own path strips along that side are grassed over (concrete running 6 m
-  or more along the street, under 2.4 m across: driveways, front paths and paved shop fronts that cross the verge stay), and
-  OpenStreetMap's path is drawn: at its distance from the kerb smoothed over 30 m (so it runs straight, parallel to the kerb), at
-  least 0.75 m to its middle and inside the verge (street land, kerb to property line), 1.3 m wide (a shared path 2.5 m, or its
-  mapped width), round the corners on OpenStreetMap's own line, on lawn only: never over a road, a driveway, a roof, a pool or into
-  a property;
-- where OpenStreetMap says that side has none (and has no path along it): the plan's path strips along it are grassed over (not on
-  a one-way carriageway, whose side with none is its median);
-- in the verges worked on, concrete left lying loose (not reaching a property, not on the path drawn: an old path's stub between
-  two driveways) is grass, and so is a piece under 2.4 m across that leaves the path for 5 m or more, off the street's line or past
-  its end, without reaching a property (an old corner path running off into the grass where a junction has gone, as at the end of
-  Bramston Street, whose junction with Fernvale Road came out this morning); kerb ramps, driveways and paved fronts stay. Lone
-  pixels left by all this take their neighbours' kind;
-- anywhere else nothing is changed.
-- town.json footpaths (each side's path distance from the kerb, used by the far view, the walkers and the street lights) is set
-  to OpenStreetMap's where it covers half the side or more, and to none where it says there is none.
-Paths away from the streets (in parks, schools, between houses) are left as they are.
+Then, on every street side (class 3 or less, not a bridge; a one-way carriageway's side facing the other one, its median, is left):
+- the path is known where OpenStreetMap has one along it, or, where OpenStreetMap hasn't mapped the street, where the aerial photo
+  plainly shows one (Ash said yes to the photo for those, 12 December 2026); it is known not to be there where OpenStreetMap says the
+  side has none, or the photo plainly shows grass. The photo is read across the verge a row every 0.2 m (see photo_side: tested on
+  streets OpenStreetMap has mapped, it is right when it calls a path or grass, but under street trees and shade it can only call
+  about one stretch in seven). No path is made from the plan's own strips (Ash: "plz don't make paths just from this. They are super
+  messy"); where neither source can tell, the plan is left as it was.
+- where it is known, the verge is rebuilt: grass from the kerb to the property line, the driveway crossovers kept (paving across 70%
+  or more of the verge for 2.4 m or more, with a driveway or car park carrying on past the property line) and paved verges kept (8 m
+  or more), and the path drawn on the grass: at its distance from the kerb smoothed over 30 m (so it runs straight), at least 0.75 m
+  to its middle and inside the verge, 1.3 m wide (a shared path 2.5 m, or its mapped width), never over a road, a driveway, a roof, a
+  pool or into a property;
+- OpenStreetMap's lines are drawn only where they run beside a street: round a corner (up to 30 m between two street sides) as a
+  smooth curve from one side's path to the next, unless that curve would cross the street; a short end (to a crossing) runs straight
+  on to where it ended. Its crossing stubs, paths round roundabouts and connectors into parks aren't drawn;
+- round every junction where a reworked street meets another (20 m), and in every verge, loose concrete under 2.4 m across that
+  doesn't reach paving on a property is grass (a junction's, under 8 m long in any verge): old corner paths, stubs and bars;
+- town.json footpaths (each side's path distance from the kerb, used by the far view, the walkers and the street lights) is set to
+  match where the path covers half the side or more, and to none where it is known not to be there.
 OpenStreetMap data (c) OpenStreetMap contributors, ODbL."""
 import base64, json, math, os, subprocess, sys, time
 from collections import defaultdict, Counter
@@ -42,7 +43,7 @@ from scipy.spatial import cKDTree
 from scipy.interpolate import RegularGridInterpolator
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lidar_common import WORK, xz
-REPO = sys.argv[1]; WRITE = '--write' in sys.argv
+REPO = sys.argv[1]; WRITE = '--write' in sys.argv; PHOTO = '--no-photo' not in sys.argv
 DEBUG = [sys.argv[i + 1:i + 6] for i, a in enumerate(sys.argv) if a == '--debug']   # one or more boxes
 TOWN = f'{REPO}/town3d/moorooka/town.json'; SURF = f'{REPO}/town3d/moorooka/surface'; YARDS = f'{REPO}/town3d/moorooka/yards.bin'
 T = json.loads(open(TOWN, encoding='utf-8').read()); R = T['roads']; FP = T['footpaths']
@@ -180,7 +181,7 @@ for w in ways:
     for k in range(len(Q)):
         jj = j[k]; v = Q[k] - rp[jj]; side = 0 if v @ rn[jj] > 0 else 1; tk = abs(float(v @ rn[jj])) - rhw[jj]
         if np.abs(Q[k]).max() > 1645: continue
-        if abs(float(D[k] @ rd[jj])) > 0.85 and -2 < tk < 12:
+        if abs(float(D[k] @ rd[jj])) > 0.85 and -2 < tk < 12 and abs(float(v @ rd[jj])) < 0.5:   # beside the street, not past its end
             w['road'][k] = rid[jj]; w['side'][k] = side; w['s'][k] = rs[jj]; along[(int(rid[jj]), side)].append((float(rs[jj]), tk))
 print(len(ways), 'footways;', len(along), 'street sides with one along them')
 
@@ -230,21 +231,98 @@ for p in Y[np.isin(Y[:, 0], (1, 2))]:
 def at(mask, x, z):
     q = np.round((np.stack([x, z], -1) + 1650) / G4).astype(int); q = np.clip(q, 0, NG - 1); return mask[q[..., 1], q[..., 0]] > 0
 
-# ---- street side by street side: grass over the plan's strips where OpenStreetMap has a path or says none; the smoothed distance
-zone = {}; drawn = {}   # per plan block: the verges worked on, and the path drawn
+# ---- the aerial photo (Queensland's latest, 0.2 m), for the street sides OpenStreetMap hasn't mapped
+import lidar_common as LC
+def photo_side(X, Z, vok):
+    """The verge across a street side, a row every 0.2 m along it. Footpath: a pale band 0.8 to 2.8 m wide (its middle 0.6 m or more
+    from the kerb, clear of the gutter) where 45% or more of the verge is pale over the 20 m round it, holding its distance (within
+    0.6 m) for 24 m or more. Grass: no band pale on even 20% of it, and 35% or less of it in tree shade, for 24 m or more. Anything
+    else (trees, shade, cars) is left to the plan. Tested against streets OpenStreetMap has mapped: where it calls a path, it is one
+    (99%); where it calls grass, 96% are; but it can only call about one stretch in seven, the rest being under trees or unclear."""
+    n, m = X.shape; rgb = LC.aer_at(X.ravel(), Z.ravel()); c = LC.aer_class(rgb).reshape(n, m); br = (rgb.max(1) / 255.0).reshape(n, m)
+    pale = (c == 2) & vok; cnt = vok.sum(1); drive = (cnt > 0) & (pale.sum(1) >= 0.7 * np.maximum(cnt, 1)); use = vok & ~drive[:, None]
+    dark = (br < 0.25) & use
+    def win(a):
+        cs = np.cumsum(np.vstack([np.zeros((1, a.shape[1])), a]), 0); lo = np.clip(np.arange(n) - 50, 0, n); hi = np.clip(np.arange(n) + 51, 0, n); return cs[hi] - cs[lo]
+    U = win(use.astype(float)); Pw = np.where(U >= 20, win((pale & use).astype(float)) / np.maximum(U, 1), 0); Dk = win(dark.astype(float)).sum(1) / np.maximum(U.sum(1), 1)
+    pres = np.zeros(n, bool); off = np.full(n, np.nan); col = Pw >= 0.45
+    for r in range(n):
+        best = None; j = 0
+        while j < m:
+            if col[r, j]:
+                k = j
+                while k + 1 < m and col[r, k + 1]: k += 1
+                wd = (k - j + 1) * 0.2; ctr = TK[j] + (wd - 0.2) / 2
+                if 0.8 <= wd <= 2.8 and ctr >= 0.6:
+                    sc = Pw[r, j:k + 1].mean()
+                    if best is None or sc > best[0]: best = (sc, ctr)
+                j = k + 1
+            else: j += 1
+        if best: pres[r] = True; off[r] = best[1]
+    keep = np.zeros(n, bool)
+    for a0, a1 in runs(pres):
+        if (a1 - a0) * 0.2 < 24: continue
+        md = np.nanmedian(off[a0:a1])
+        if (np.abs(off[a0:a1] - md) <= 0.6).mean() >= 0.7: keep[a0:a1] = True
+    grass = np.zeros(n, bool)
+    for a0, a1 in runs(~keep & (Pw.max(1) < 0.2) & (Dk <= 0.35)):
+        if (a1 - a0) * 0.2 >= 24: grass[a0:a1] = True
+    return keep, off, grass
+def runs(m):
+    m = np.asarray(m, bool); d = np.diff(np.concatenate([[0], m.astype(int), [0]])); return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]))
+def fill_gaps(pres, off, grass):
+    """Paths don't stop for a tree or a parked car: a gap the photo can't read, up to 40 m between two stretches of path at the same
+    distance (within 1.2 m), or a gap up to 6 m of any kind, carries the path through; a stretch of path under 8 m on its own goes."""
+    pres = pres.copy(); off = off.copy(); R_ = runs(pres)
+    for (a0, a1), (b0, b1) in zip(R_[:-1], R_[1:]):
+        gap = (b0 - a1) * 0.2; o0 = np.nanmedian(off[max(a0, a1 - 25):a1]); o1 = np.nanmedian(off[b0:min(b1, b0 + 25)])
+        if (gap <= 10 and not grass[a1:b0].any()) or (gap <= 40 and abs(o0 - o1) <= 1.2 and not grass[a1:b0].any()):
+            pres[a1:b0] = True; off[a1:b0] = np.linspace(o0, o1, b0 - a1)
+    for a0, a1 in runs(pres):
+        if (a1 - a0) * 0.2 < 8: pres[a0:a1] = False
+    return pres, off
+
+# ---- street side by street side. Where the path is known (OpenStreetMap's, or the photo's where OpenStreetMap hasn't mapped the
+# street) or known not to be there, the verge is rebuilt: grass from the kerb to the property line, the path drawn on it, and the
+# driveway crossovers, car park entries and paved fronts kept as they were (rows where paving already ran 70% of the way across)
+TK = np.arange(0.2, 12.01, 0.2); stats = defaultdict(float); newfp = {}; smooth = {}; sidestat = {}
+zone = {}; drawn = {}; photo_lines = []
 def mark(dct, x, z):
     r, c = px(x, z)
     for key in set(zip((r // RES).ravel().tolist(), (c // RES).ravel().tolist())):
         if not (0 <= key[0] < 16 and 0 <= key[1] < 16): continue
         m = (r // RES == key[0]) & (c // RES == key[1])
         dct.setdefault(key, np.zeros((RES, RES), bool))[r[m] % RES, c[m] % RES] = True
-TK = np.arange(0.2, 12.01, 0.2); stats = defaultdict(float); newfp = {}; smooth = {}; sidestat = {}
+def get0(x, z):   # the plan as it was
+    r, c = px(x, z); out = np.zeros(np.shape(r), np.uint8)
+    for key in set(zip((r // RES).ravel().tolist(), (c // RES).ravel().tolist())):
+        bl = block(*key)
+        if bl is None: continue
+        m = (r // RES == key[0]) & (c // RES == key[1]); out[m] = bl[0][r[m] % RES, c[m] % RES]
+    return out
+def cells(Pq, Nq, sg, hw, gs, gt, f):   # each 0.2 m cell at four points, so no plan pixel is missed
+    for ds_ in (-0.06, 0.06):
+        for dt_ in (-0.06, 0.06):
+            u = Pq[gs] + (Nq[gs] @ np.array([[0, 1], [-1, 0]])) * ds_ * sg
+            f(u[:, 0] + sg * Nq[gs, 0] * (hw + TK[gt] + dt_), u[:, 1] + sg * Nq[gs, 1] * (hw + TK[gt] + dt_))
+ends = {}   # street end points, to tell junctions from dead ends
+for i in set(rid.tolist()):
+    c = np.array(R[i][5], float).reshape(-1, 2) / 10; ends[i] = (c[0], c[-1])
+allends = np.array([e for i in ends for e in ends[i]]); KE = cKDTree(allends)
 for i in sorted(set(rid.tolist())):
     sel = np.where(rid == i)[0]
     if len(sel) < 10: continue
-    S = rs[sel]; Pq = rp[sel]; Nq = rn[sel]; hw = rhw[sel][0]
+    S = rs[sel]; Pq = rp[sel]; Nq = rn[sel]; hw = rhw[sel][0]; oneway = bool(R[i][2] & 4)
     for side in (0, 1):
         sg = 1 if side == 0 else -1
+        median = False
+        if oneway:   # the side facing the other carriageway of a divided road, within 25 m and running alongside, is its median
+            hits = 0; probes = sel[::50]
+            for jj in probes:
+                q = rp[jj] + sg * rn[jj] * (rhw[jj] + 12.0)
+                for kk in KR.query_ball_point(q, 13.0):
+                    if rid[kk] != i and (R[rid[kk]][2] & 4) and abs(rd[kk] @ rd[jj]) > 0.8 and sg * ((rp[kk] - rp[jj]) @ rn[jj]) > rhw[jj]: hits += 1; break
+            median = hits >= 0.5 * len(probes)
         osm = np.array(along.get((i, side), []), float).reshape(-1, 2)
         cov = np.zeros(len(S), bool); tko = np.full(len(S), np.nan)
         if len(osm):
@@ -254,69 +332,163 @@ for i in sorted(set(rid.tolist())):
             lo = np.searchsorted(os_, S - 15); hi = np.searchsorted(os_, S + 15)
             for jj in np.where(cov)[0]: tko[jj] = float(np.median(osm[lo[jj]:hi[jj], 1]))
         tags = tagside.get(i, [[], []])[side]
-        none = bool(tags) and sum(1 for x in tags if x == 'no') >= 0.6 * len(tags) and cov.mean() < 0.1
-        if R[i][2] & 4: none = False   # a one-way carriageway's side with none is its median: left as it is
-        sidestat[(i, side)] = 'osm' if cov.mean() >= 0.1 else 'none' if none else 'unknown'
-        if not cov.any() and not none: continue
+        none = bool(tags) and sum(1 for x in tags if x == 'no') >= 0.6 * len(tags) and cov.mean() < 0.1 and not median
+        status = 'osm' if cov.mean() >= 0.1 else 'none' if none else 'unknown'
+        if median: sidestat[(i, side)] = 'median'; continue
+        if status == 'unknown' and not PHOTO: sidestat[(i, side)] = 'left'; continue
         # the verge: s along the street, t out from the kerb; points nearest this street, on street land up to the first lot pixel
         X = Pq[:, None, 0] + sg * Nq[:, None, 0] * (hw + TK[None, :]); Z = Pq[:, None, 1] + sg * Nq[:, None, 1] * (hw + TK[None, :])
         _, jn = KR.query(np.stack([X.ravel(), Z.ravel()], 1)); mine = (rid[jn] == i).reshape(X.shape)
         street = ~at(lot, X, Z); first = np.argmax(~street, 1); first[street.all(1)] = len(TK)
         vw = np.where(first < len(TK), TK[np.minimum(first, len(TK) - 1)], 99.0)
-        verge = TK[None, :] < vw[:, None]
-        zs_, zt_ = np.nonzero(verge & mine & (cov[:, None] if not none else True))
-        for ds_ in (-0.06, 0.06):
-            for dt_ in (-0.06, 0.06):
-                u = Pq[zs_] + (Nq[zs_] @ np.array([[0, 1], [-1, 0]])) * ds_ * sg
-                mark(zone, u[:, 0] + sg * Nq[zs_, 0] * (hw + TK[zt_] + dt_), u[:, 1] + sg * Nq[zs_, 1] * (hw + TK[zt_] + dt_))
-        K = get(X, Z); C = (K == CONC) & mine & verge
-        run = np.zeros(C.shape)   # concrete running along the street at that distance
-        for jt in range(C.shape[1]):
-            lab, n = ndi.label(C[:, jt])
-            if n: run[:, jt] = np.where(lab > 0, ndi.sum(C[:, jt], lab, range(1, n + 1))[lab - 1], 0) * 0.2
-        acr = np.zeros(C.shape)   # and its width across the verge there
-        for js in range(C.shape[0]):
-            lab, n = ndi.label(C[js])
-            if n: acr[js] = np.where(lab > 0, ndi.sum(C[js], lab, range(1, n + 1))[lab - 1], 0) * 0.2
-        strip = C & (run >= 6) & (acr < 2.4)
-        gone = strip & cov[:, None] if cov.any() else strip
-        if gone.any():   # each 0.2 m cell at four points, so no plan pixel is missed
-            gs, gt = np.nonzero(gone); n = 0
-            for ds_ in (-0.06, 0.06):
-                for dt_ in (-0.06, 0.06):
-                    u = Pq[gs] + (Nq[gs] @ np.array([[0, 1], [-1, 0]])) * ds_ * sg
-                    xq = u[:, 0] + sg * Nq[gs, 0] * (hw + TK[gt] + dt_); zq = u[:, 1] + sg * Nq[gs, 1] * (hw + TK[gt] + dt_)
-                    n += put(xq, zq, LAWN, only=CONC)
-            stats['grassed_osm_m2' if cov.any() else 'grassed_none_m2'] += n * MX * MZ
-        if none:
-            stats['none_sides'] += 1; old = FP.get(str(i))
-            if old and old[side] != 0: newfp.setdefault(str(i), list(old))[side] = 0; stats['fp_none'] += 1
+        verge = TK[None, :] < np.minimum(vw, 12.0)[:, None]; vok = verge & mine
+        if status == 'unknown':
+            pres, off, grass = photo_side(X, Z, vok)
+            # where the photo can't tell, the plan's own path along this side: its strips (6 m or more along, under 2.4 m across)
+            K0_ = get0(X, Z); C0 = (K0_ == CONC) & vok; run0 = np.zeros(C0.shape)
+            for jt in range(C0.shape[1]):
+                lab, n_ = ndi.label(C0[:, jt])
+                if n_: run0[:, jt] = np.where(lab > 0, ndi.sum(C0[:, jt], lab, range(1, n_ + 1))[lab - 1], 0) * 0.2
+            acr0 = np.zeros(C0.shape)
+            for js in range(C0.shape[0]):
+                lab, n_ = ndi.label(C0[js])
+                if n_: acr0[js] = np.where(lab > 0, ndi.sum(C0[js], lab, range(1, n_ + 1))[lab - 1], 0) * 0.2
+            st0 = C0 & (run0 >= 6) & (acr0 < 2.4); has0 = np.zeros(len(S), bool)   # not used: no paths made from the plan's own strips
+            off0 = np.where(has0, (st0 * TK[None, :]).sum(1) / np.maximum(st0.sum(1), 1), np.nan)
+            stats['photo_path_m'] += pres.sum() * 0.2; stats['photo_grass_m'] += grass.sum() * 0.2; stats['plan_path_m'] += has0.sum() * 0.2
+            pres = pres | has0; off = np.where(np.isnan(off), off0, off)
+            pres, off = fill_gaps(pres, off, grass)
+            cov = pres; tko = off.copy()
+            ii_ = np.where(cov)[0]
+            for jj in ii_:   # the photo's distance over 30 m, like OpenStreetMap's
+                lo_, hi_ = np.searchsorted(S[ii_], [S[jj] - 15, S[jj] + 15]); tko[jj] = np.nanmedian(off[ii_[lo_:hi_]])
+            done = cov | (grass & ~cov)
+            status = 'photo' if cov.mean() >= 0.1 else 'photo none' if grass.mean() >= 0.5 else 'photo unclear'
+            if not cov.any() and not grass.any(): sidestat[(i, side)] = status; continue
+        elif status == 'osm': done = cov.copy()
+        else: done = np.ones(len(S), bool)
+        sidestat[(i, side)] = status
+        # rows where paving or asphalt already ran 70% of the way across (crossovers, entries, paved fronts), and a little either side
+        K0 = get0(X, Z); cnt = vok.sum(1)
+        cross = (cnt > 0) & ((((K0 == CONC) | (K0 == ASPH)) & vok).sum(1) >= 0.7 * np.maximum(cnt, 1))
+        # and only where a driveway or car park carries on past the property line (a bar of concrete up to a park's fence is not one)
+        vb = np.minimum(vw, 12.0)
+        behind = np.zeros(len(S), bool)
+        for d_ in (0.4, 1.0, 1.6):
+            kb = get0(Pq[:, 0] + sg * Nq[:, 0] * (hw + vb + d_), Pq[:, 1] + sg * Nq[:, 1] * (hw + vb + d_)); behind |= (kb == CONC) | (kb == ASPH)
+        keep_ = np.zeros(len(S), bool)   # a crossover is 2.4 m or more along with a driveway behind it; 8 m or more is a paved verge
+        for a0, a1 in runs(cross):
+            Lr = (a1 - a0) * 0.2
+            if Lr >= 8 or (Lr >= 2.4 and (behind[a0:a1] | (vw[a0:a1] > 12)).mean() >= 0.3): keep_[a0:a1] = True
+        cross = ndi.binary_dilation(keep_, iterations=2)
+        rb = vok & done[:, None] & ~cross[:, None]
+        gs, gt = np.nonzero(rb)
+        if len(gs):
+            n0 = [0]
+            def _grass(x, z): n0[0] += put(x, z, LAWN, only=CONC)
+            cells(Pq, Nq, sg, hw, gs, gt, _grass)
+            stats['grassed_m2'] += n0[0] * MX * MZ
+            cells(Pq, Nq, sg, hw, gs, gt, lambda x, z: mark(zone, x, z))
+        if not cov.any():
+            old = FP.get(str(i))
+            if old and old[side] != 0 and (status == 'none' or (status == 'photo none' and not cov.any())):
+                newfp.setdefault(str(i), list(old))[side] = 0; stats['fp_none'] += 1
             continue
-        # the smoothed distance, kept inside the verge
+        # the path's distance: smoothed over 30 m, kept inside the verge, eased over 5 m
         ii = np.where(cov)[0]; sm = np.full(len(S), np.nan)
         for jj in ii:
-            lo_, hi_ = np.searchsorted(S[ii], [S[jj] - 15, S[jj] + 15]); sm[jj] = np.median(tko[ii[lo_:hi_]])
-        vws = ndi.median_filter(vw, size=51, mode='nearest')   # the verge's width over 10 m, so a lot corner doesn't kink the path
+            lo_, hi_ = np.searchsorted(S[ii], [S[jj] - 15, S[jj] + 15]); sm[jj] = np.nanmedian(tko[ii[lo_:hi_]])
+        vws = ndi.median_filter(vw, size=51, mode='nearest')
         sm = np.minimum(np.maximum(sm, 0.75), np.maximum(np.minimum(vw + 0.4, vws) - 0.65 - 0.1, 0.75))
-        ok_ = ~np.isnan(sm); sm[ok_] = ndi.uniform_filter1d(sm[ok_], 25, mode='nearest')   # and eased over 5 m
+        ok_ = ~np.isnan(sm); sm[ok_] = ndi.uniform_filter1d(sm[ok_], 25, mode='nearest')
         smooth[(i, side)] = (sel, sm)
         if cov.mean() >= 0.5:
             old = FP.get(str(i), [0, 0]); new = int(round(float(np.nanmedian(sm[cov])) * 10))
             if old[side] != new: newfp.setdefault(str(i), list(old))[side] = new; stats['fp_set'] += 1
+        if status == 'photo':   # the photo's path as a line along the street, one per stretch
+            for a0, a1 in runs(cov):
+                k_ = np.arange(a0, a1, 2); k_ = np.append(k_, a1 - 1)
+                L_ = rp[sel[k_]] + sg * rn[sel[k_]] * (rhw[sel[k_]] + sm[k_])[:, None]
+                photo_lines.append(dict(id=f'photo-{i}-{side}-{a0}', t={}, P=L_, line=L_, wd=1.3, road=i, ends=(a0 == 0 or S[a0] < 14, a1 == len(S) or S[-1] - S[a1 - 1] < 14)))
 print(Counter(sidestat.values()), 'street sides')
+km = defaultdict(float)
+for (i, side), v in sidestat.items():
+    c = np.array(R[i][5], float).reshape(-1, 2) / 10; km[v] += float(np.hypot(*np.diff(c, axis=0).T).sum()) / 1000
+print({k: round(v, 1) for k, v in km.items()}, 'km of street side')
 
-# ---- each footway's line: snapped to its street side's smoothed distance where it runs along one, OpenStreetMap's own line elsewhere
+# ---- OpenStreetMap's footways as drawn: where one runs along a street side, at that side's smoothed distance; a short piece round a
+# corner (under 15 m, between two street sides) is a smooth curve from one to the other; a short end (under 10 m, to a crossing) runs
+# straight on to where it ended; anything longer (round a roundabout, across a reserve) is OpenStreetMap's own line, eased into the
+# street sides it meets over 8 m, so nothing jogs
+def bez(p0, d0, p2, d2):
+    A = np.array([d0, -d2]).T
+    try: t_ = np.linalg.solve(A, p2 - p0)
+    except np.linalg.LinAlgError: t_ = None
+    ch = float(np.hypot(*(p2 - p0)))
+    if t_ is None or not (0 < t_[0] < 1.5 * ch + 1 and 0 < t_[1] < 1.5 * ch + 1): ctrl = (p0 + p2) / 2
+    else: ctrl = p0 + d0 * t_[0]
+    u = np.linspace(0, 1, max(3, int(ch / 0.4)))[:, None]; return (1 - u) ** 2 * p0 + 2 * u * (1 - u) * ctrl + u ** 2 * p2
+def unit(v): return v / max(float(np.hypot(*v)), 1e-9)
 for w in ways:
-    Q = w['P']; tgt = Q.copy(); a = np.zeros(len(Q))
-    for k in range(len(Q)):
+    Q = w['P']; n = len(Q); tgt = np.full((n, 2), np.nan)
+    for k in range(n):
         rr = int(w['road'][k]); key = (rr, int(w['side'][k]))
         if rr < 0 or key not in smooth: continue
         sel, sm = smooth[key]; j = int(np.clip(np.searchsorted(rs[sel], w['s'][k]), 0, len(sel) - 1))
         if np.isnan(sm[j]): continue
-        jj = sel[j]; sg = 1 if key[1] == 0 else -1
-        tgt[k] = rp[jj] + sg * rn[jj] * (rhw[jj] + sm[j]); a[k] = 1
-    a = ndi.uniform_filter1d(a, 13, mode='nearest')   # blend over about 3 m where it leaves or joins a street side
-    w['line'] = Q + (tgt - Q) * a[:, None]
+        jj = sel[j]; sg = 1 if key[1] == 0 else -1; tgt[k] = rp[jj] + sg * rn[jj] * (rhw[jj] + sm[j])
+    al = ~np.isnan(tgt[:, 0])
+    if not al.any(): w['line'] = np.full((2, 2), np.nan); stats['raw_dropped_m'] += 0.5 * n; continue   # not beside any street: not drawn
+    segs = runs(al) ; out = []; parts = []
+    # pieces in order: (start, end, along?)
+    edges = sorted(set([0, n] + [a for a, b in segs] + [b for a, b in segs])); pieces = []
+    for a0, a1 in zip(edges[:-1], edges[1:]):
+        if a1 > a0: pieces.append((a0, a1, bool(al[a0])))
+    for pi, (a0, a1, isal) in enumerate(pieces):
+        if isal: out.append(tgt[a0:a1]); continue
+        L = 0.5 * (a1 - a0); prev = pieces[pi - 1] if pi > 0 else None; nxt = pieces[pi + 1] if pi + 1 < len(pieces) else None
+        if prev and nxt and prev[2] and nxt[2] and L <= 30:
+            p0 = tgt[prev[1] - 1]; d0 = unit(tgt[prev[1] - 1] - tgt[max(prev[0], prev[1] - 6)]); p2 = tgt[nxt[0]]; d2 = unit(tgt[min(nxt[1] - 1, nxt[0] + 5)] - tgt[nxt[0]])
+            bz = bez(p0, d0, p2, d2)[1:-1]
+            if len(bz) and (get(bz[:, 0], bz[:, 1]) == ASPH).mean() > 0.2: out.append(np.full((1, 2), np.nan)); stats['crossings_skipped'] += 1
+            else: out.append(bz); stats['corners'] += 1
+        elif nxt and nxt[2] and not prev and L <= 10:
+            p2 = tgt[nxt[0]]; d2 = unit(tgt[min(nxt[1] - 1, nxt[0] + 5)] - tgt[nxt[0]]); ln = max(0.0, float((p2 - Q[a0]) @ d2))
+            out.append(p2 - d2 * np.linspace(ln, 0.5, max(2, int(ln / 0.5)))[:, None])
+        elif prev and prev[2] and not nxt and L <= 10:
+            p0 = tgt[prev[1] - 1]; d0 = unit(tgt[prev[1] - 1] - tgt[max(prev[0], prev[1] - 6)]); ln = max(0.0, float((Q[a1 - 1] - p0) @ d0))
+            out.append(p0 + d0 * np.linspace(0.5, ln, max(2, int(ln / 0.5)))[:, None])
+        elif True:   # anything else of OpenStreetMap's line (crossing approaches, paths round a roundabout, across a reserve) isn't drawn
+            out.append(np.full((1, 2), np.nan)); stats['raw_dropped_m'] += L; continue
+        else:
+            seg = Q[a0:a1].copy(); dist = 0.5 * np.arange(a1 - a0)
+            D_ = np.gradient(Q, axis=0)[a0:a1]; D_ /= np.maximum(np.hypot(D_[:, 0], D_[:, 1]), 1e-9)[:, None]
+            dq, kq = KR.query(seg); xing = (dq < rhw[kq] + 6.0) & (np.abs(np.einsum("ij,ij->i", D_, rd[kq])) < 0.6)
+            if prev and prev[2]:
+                dlt = tgt[prev[1] - 1] - Q[a0 - 1]; seg += dlt[None] * np.clip(1 - dist / 8, 0, 1)[:, None]
+            if nxt and nxt[2]:
+                dlt = tgt[nxt[0]] - Q[a1]; seg += dlt[None] * np.clip(1 - dist[::-1] / 8, 0, 1)[:, None]
+            seg[xing] = np.nan; stats['crossing_pts'] += int(xing.sum())
+            out.append(seg)
+    w['line'] = np.concatenate([o for o in out if len(o)]) if out else Q
+# ---- the photo's paths at a junction run straight on to the cross street's path, or to its kerb (at most 15 m)
+for w in photo_lines:
+    L_ = w['line']
+    for at_end in (0, 1):
+        if not w['ends'][at_end]: continue
+        p0 = L_[-1] if at_end else L_[0]; d0 = unit((L_[-1] - L_[-4]) if at_end else (L_[0] - L_[3])) if len(L_) >= 4 else None
+        if d0 is None: continue
+        e_ = ends[w['road']][1 if at_end else 0]; nb = KE.query_ball_point(e_, 15.0)
+        if len(nb) < 2: continue   # a dead end: the path stops where the photo has it
+        ext = []
+        for k in range(1, 31):
+            q = p0 + d0 * 0.5 * k
+            if at(lot, q[0:1], q[1:2])[0] or get(q[0:1], q[1:2])[0] == ASPH: break
+            ext.append(q)
+        else: ext = []   # 15 m without reaching a kerb or a property: leave it
+        if ext:
+            w['line'] = L_ = (np.vstack([L_, ext]) if at_end else np.vstack([np.array(ext[::-1]), L_])); stats['photo_ends'] += 1
+ways += photo_lines
 # ---- draw them: on lawn, on street land, never on a roof or a pool
 def plan_mask(polys, br, bc):
     m = np.zeros((RES, RES), np.uint8); x0 = bc * RES * MX - SX / 2; z0 = br * RES * MZ - SZ / 2
@@ -325,76 +497,82 @@ def plan_mask(polys, br, bc):
         q = np.round(np.stack([(P[:, 0] - x0) / MX, (P[:, 1] - z0) / MZ], 1) * 16).astype(np.int32)
         cv2.fillPoly(m, [q], 1, cv2.LINE_8, 4)
     return m
+_lotm = {}; _roofm = {}
+def lotm(k):
+    if not (0 <= k[0] < 16 and 0 <= k[1] < 16): return None
+    if k not in _lotm: _lotm[k] = plan_mask(lotpolys, *k) > 0
+    return _lotm[k]
+def roofm(k):
+    if k not in _roofm: _roofm[k] = plan_mask(roofpolys, *k) > 0
+    return _roofm[k]
+def parts(L_):
+    ok = ~np.isnan(L_[:, 0]); return [L_[a:b] for a, b in runs(ok) if b - a >= 2]
 touched = defaultdict(dict)
 for n_, w in enumerate(ways):
-    r, c = px(w['line'][:, 0], w['line'][:, 1])
+    L_ = w['line'][~np.isnan(w['line'][:, 0])]
+    if len(L_) < 2: continue
+    r, c = px(L_[:, 0], L_[:, 1])
     for key in set(zip((r // RES).tolist(), (c // RES).tolist())): touched[key][n_] = w
 for key, ws in touched.items():
     bl = block(*key)
     if bl is None: continue
     br, bc = key; x0 = bc * RES * MX - SX / 2; z0 = br * RES * MZ - SZ / 2; m = np.zeros((RES, RES), np.uint8)
     for w in ws.values():
-        q = np.round(np.stack([(w['line'][:, 0] - x0) / MX, (w['line'][:, 1] - z0) / MZ], 1) * 16).astype(np.int32)
-        cv2.polylines(m, [q], False, 1, max(1, int(round(w['wd'] / MPP))), cv2.LINE_8, 4)
+        for pl in parts(w['line']):
+            q = np.round(np.stack([(pl[:, 0] - x0) / MX, (pl[:, 1] - z0) / MZ], 1) * 16).astype(np.int32)
+            cv2.polylines(m, [q], False, 1, max(1, int(round(w['wd'] / MPP))), cv2.LINE_8, 4)
     if not m.any(): continue
-    m &= (plan_mask(lotpolys, br, bc) == 0); m &= (plan_mask(roofpolys, br, bc) == 0)
-    new = (m > 0) & (bl[1] == LAWN); bl[1][new] = CONC; stats['laid_m2'] += new.sum() * MX * MZ
-    drawn[key] = m > 0
-# ---- tidy the verges worked on: concrete left lying in them that doesn't reach a property (driveways, front paths and shop fronts
-# do) is grass when it isn't on the path drawn (an old path's stub between two driveways), or when it leaves the path for 5 m or more
-# and is under 2.4 m across (an old corner path that runs off into the grass where a junction has gone); kerb ramps stay. Then lone
-# pixels of either take their neighbours' kind.
+    m = (m > 0) & ~lotm(key) & ~roofm(key)
+    new = m & (bl[1] == LAWN); bl[1][new] = CONC; stats['laid_m2'] += new.sum() * MX * MZ
+    drawn[key] = m
+# ---- junctions: street land within 14 m of where a reworked street meets another (and Bramston Street's old junction with Fernvale
+# Road, which came out this morning: bramston_end.py) is tidied too. There and in the verges reworked, concrete under 2.4 m across
+# that doesn't reach a property and isn't the path drawn is grass: old corner paths, stubs, and paths round a roundabout that the
+# street's path no longer meets
+jn_pts = []
+for (i, side), v in sidestat.items():
+    if v in ('osm', 'none', 'photo', 'photo none'):
+        for e_ in ends[i]:
+            if len(KE.query_ball_point(e_, 15.0)) >= 2: jn_pts.append(e_)
+OLD_ENDS = [(1063.2, -676.0)]
+for (cx, cz) in [tuple(p) for p in jn_pts] + OLD_ENDS:
+    rad = 20.0 if (cx, cz) not in OLD_ENDS else 12.0
+    xs_ = np.arange(cx - rad, cx + rad, 0.1); X_, Z_ = np.meshgrid(xs_, np.arange(cz - rad, cz + rad, 0.1))
+    m_ = (np.hypot(X_ - cx, Z_ - cz) < rad) & ~at(lot, X_, Z_); mark(zone, X_[m_], Z_[m_])
 def padded(get_, key, pad, fill):
     out = np.full((RES + 2 * pad, RES + 2 * pad), fill, dtype=type(fill))
     for dr in (-1, 0, 1):
         for dc in (-1, 0, 1):
-            a = get_((key[0] + dr, key[1] + dc))
-            if a is None: continue
+            a_ = get_((key[0] + dr, key[1] + dc))
+            if a_ is None: continue
             ys = slice(pad + dr * RES, pad + dr * RES + RES); xs = slice(pad + dc * RES, pad + dc * RES + RES)
             y0_, y1_ = max(0, ys.start), min(out.shape[0], ys.stop); x0_, x1_ = max(0, xs.start), min(out.shape[1], xs.stop)
-            out[y0_:y1_, x0_:x1_] = a[y0_ - ys.start:y1_ - ys.start, x0_ - xs.start:x1_ - xs.start]
+            out[y0_:y1_, x0_:x1_] = a_[y0_ - ys.start:y1_ - ys.start, x0_ - xs.start:x1_ - xs.start]
     return out
-# street land where a junction was taken out this morning (Bramston Street's with Fernvale Road, bramston_end.py): its corner paths
-# were left lying in the grass, so it is tidied as a verge too
-OLD_ENDS = [(1063.2, -676.0, 12.0)]
-for (cx, cz, rad) in OLD_ENDS:
-    xs_ = np.arange(cx - rad, cx + rad, 0.1); X_, Z_ = np.meshgrid(xs_, np.arange(cz - rad, cz + rad, 0.1))
-    m_ = (np.hypot(X_ - cx, Z_ - cz) < rad) & ~at(lot, X_, Z_); mark(zone, X_[m_], Z_[m_])
-PAD = 160; _lotm = {}; removed = []
-def lotm(k):
-    if not (0 <= k[0] < 16 and 0 <= k[1] < 16): return None
-    if k not in _lotm: _lotm[k] = plan_mask(lotpolys, *k) > 0
-    return _lotm[k]
-for key in sorted(zone):
+PAD = 160; removed = []
+for key in sorted(set(zone) | {(r_, c_) for r_ in range(16) for c_ in range(16)}):
     bl = block(*key)
     if bl is None: continue
     Kb = padded(lambda k: (block(*k) or [None, None])[1], key, PAD, np.uint8(OTHER))
     Zb = padded(lambda k: zone.get(k), key, PAD, False); Db = padded(lambda k: drawn.get(k), key, PAD, False)
-    Lb = ndi.binary_dilation(padded(lotm, key, PAD, False), iterations=2)
+    Sb = padded(lambda k: (~lotm(k)) if lotm(k) is not None else None, key, PAD, False)   # street land
+    Lb = ndi.binary_dilation(padded(lotm, key, PAD, False) & ((Kb == CONC) | (Kb == ASPH)), iterations=2)   # reaches paving on a property
     Dd = ndi.binary_dilation(Db, iterations=2)
     C = (Kb == CONC) & ~Dd; lab, n = ndi.label(C, structure=np.ones((3, 3), bool))
     if not n: continue
     idx = np.arange(1, n + 1); tot = ndi.sum(np.ones_like(lab), lab, idx); inz = ndi.sum(Zb, lab, idx); onl = ndi.sum(Lb, lab, idx)
-    ond = ndi.sum(ndi.binary_dilation(Dd, iterations=1), lab, idx)
-    thick = 2 * ndi.maximum(ndi.distance_transform_edt(C), lab, idx) * MPP; length = tot * MPP * MPP / np.maximum(thick, MPP)
+    thick = 2 * ndi.maximum(ndi.distance_transform_edt(C), lab, idx) * MPP
     edge = np.zeros(n + 1, bool); edge[np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))] = True
-    cand = (inz >= 0.9 * tot) & (onl == 0) & ~edge[1:] & (thick < 2.4)
-    # a spur runs away from the street (30 degrees or more off it); one running alongside the path is part of a wider pavement
-    yy_, xx_ = np.mgrid[0:lab.shape[0], 0:lab.shape[1]].astype(np.float64)
-    mx_ = ndi.mean(xx_, lab, idx); my_ = ndi.mean(yy_, lab, idx)
-    cxx = ndi.mean(xx_ * xx_, lab, idx) - mx_ ** 2; cyy = ndi.mean(yy_ * yy_, lab, idx) - my_ ** 2; cxy = ndi.mean(xx_ * yy_, lab, idx) - mx_ * my_
-    ang = 0.5 * np.arctan2(2 * cxy, cxx - cyy); ax_ = np.stack([np.cos(ang), np.sin(ang)], 1)   # (x, z) of each piece's long axis
-    wx_ = (mx_ - PAD + key[1] * RES) * MX - SX / 2; wz_ = (my_ - PAD + key[0] * RES) * MZ - SZ / 2
-    _, jn_ = KR.query(np.stack([wx_, wz_], 1)); off_street = np.abs(np.einsum('ij,ij->i', ax_, rd[jn_])) < 0.87
-    off_street |= np.abs(np.einsum('ij,ij->i', np.stack([wx_, wz_], 1) - rp[jn_], rd[jn_])) > 0.35   # or lies past the street's end
-    loose = cand & (ond == 0); spur = cand & (ond > 0) & (length >= 5) & off_street
-    if not (loose | spur).any(): continue
-    kill = np.isin(lab, idx[loose | spur])[PAD:-PAD, PAD:-PAD] & (bl[1] == CONC)
+    loose = (inz >= 0.6 * tot) & (onl == 0) & ~edge[1:] & (thick < 2.4)
+    length = tot * MPP * MPP / np.maximum(thick, MPP)
+    loose |= (onl == 0) & ~edge[1:] & (thick < 2.4) & (length < 8) & (ndi.sum(Sb, lab, idx) >= 0.6 * tot)   # bits in any verge
+    if not loose.any(): continue
+    kill = np.isin(lab, idx[loose])[PAD:-PAD, PAD:-PAD] & (bl[1] == CONC)
     bl[1][kill] = LAWN; stats['loose_m2'] += kill.sum() * MX * MZ
-    for q in idx[loose | spur]:   # for the review sheet
+    for q in idx[loose]:
         yy, xx = np.nonzero(lab[PAD:-PAD, PAD:-PAD] == q)
-        if len(yy): removed.append(((xx.mean() + key[1] * RES) * MX - SX / 2, (yy.mean() + key[0] * RES) * MZ - SZ / 2, len(yy) * MX * MZ, 'spur' if spur[q - 1] else 'loose'))
-for key in set(zone) | set(drawn):
+        if len(yy): removed.append(((xx.mean() + key[1] * RES) * MX - SX / 2, (yy.mean() + key[0] * RES) * MZ - SZ / 2, len(yy) * MX * MZ, 'loose'))
+for key in set(zone) | set(drawn):   # lone pixels take their neighbours' kind
     bl = block(*key)
     if bl is None: continue
     ch = ndi.binary_dilation(bl[0] != bl[1], iterations=3)
@@ -402,8 +580,8 @@ for key in set(zone) | set(drawn):
     Kb = padded(lambda k: (block(*k) or [None, None])[1], key, 3, np.uint8(OTHER))
     nl = cv2.boxFilter((Kb == LAWN).astype(np.uint8), cv2.CV_16U, (5, 5), normalize=False)[3:-3, 3:-3]
     nc = cv2.boxFilter((Kb == CONC).astype(np.uint8), cv2.CV_16U, (5, 5), normalize=False)[3:-3, 3:-3]
-    k = bl[1]; a = ch & (k == CONC) & (nl >= 17); b = ch & (k == LAWN) & (nc >= 17)
-    k[a] = LAWN; k[b] = CONC; stats['specks'] += int(a.sum() + b.sum())
+    k = bl[1]; a_ = ch & (k == CONC) & (nl >= 17); b_ = ch & (k == LAWN) & (nc >= 17)
+    k[a_] = LAWN; k[b_] = CONC; stats['specks'] += int(a_.sum() + b_.sum())
 print({k: round(v) for k, v in stats.items()})
 if '--removed' in sys.argv: json.dump(removed, open(sys.argv[sys.argv.index('--removed') + 1], 'w'))
 changed = [k for k, bl in blocks.items() if (bl[0] != bl[1]).any()]
@@ -430,7 +608,7 @@ for dbg in DEBUG:   # a picture of a box: plan before | plan after, OpenStreetMa
                 P = w['P']
                 if P[:, 0].max() < x0 or P[:, 0].min() > x1 or P[:, 1].max() < z0 or P[:, 1].min() > z1: continue
                 cv2.polylines(im, [tp(P)], False, (230, 40, 40), 1, cv2.LINE_AA, 4)
-                cv2.polylines(im, [tp(w['line'])], False, (40, 60, 230), 1, cv2.LINE_AA, 4)
+                for pl in parts(w['line']): cv2.polylines(im, [tp(pl)], False, (40, 60, 230), 1, cv2.LINE_AA, 4)
         out.append(im)
         if v: out.insert(1, pal[K].copy())
     sep = np.full((out[0].shape[0], 6, 3), 255, np.uint8)
