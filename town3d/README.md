@@ -4078,3 +4078,23 @@ footpaths. It isn't good enough to distinguish grass from concrete. Is there a b
 - **The ground pictures** are repainted where the plan changed (`ground_sync.py`) and saved no bigger than before.
 - **Credit:** OpenStreetMap (c) OpenStreetMap contributors, ODbL, in `town.json`'s sources and the app's About text (with
   Microsoft's building footprints, added earlier today).
+
+## Moorooka: footpaths redone cleanly (12 December 2026, evening)
+
+Ash, after the OpenStreetMap footpaths went live: "Lots of issues with broken paths or don't look correct" (a path in a grass strip
+too narrow for it by the motel on Ipswich Road, a wavy path with blobs round the Koala Road and Vendale Avenue roundabout, a path
+that jogged sideways before a corner), "Yes" to using the aerial photo for streets OpenStreetMap hasn't mapped, and of the ground
+plan's own paths, "plz don't make paths just from this. They are super messy". `tools/ground/lidar/footpaths_osm.py` (its notes
+say how) now runs from the plan as it was before the first OpenStreetMap pass:
+
+- **Verges rebuilt** wherever the path is known: grass from the kerb to the property line, the path drawn on it, and only real
+  driveway crossovers (with a driveway behind them) and paved verges kept. The old strips, stubs and bars go.
+- **Corners** are a smooth curve from one street's path to the next, not OpenStreetMap's own corner line eased in (which made the
+  jog). OpenStreetMap's crossing stubs, paths round roundabouts and short connectors aren't drawn any more (they were the bars).
+- **The photo** for streets OpenStreetMap hasn't mapped: paths on 3.5 km where it plainly shows one, grass on 12.8 km where it plainly
+  shows none. Under street trees and shade it can't tell, so most of those streets (68 km of street side) are left as they were:
+  no paths are made from the plan's own strips.
+- Loose concrete bits under 8 m long lying in a verge (not part of a driveway) are grass, and round every junction reworked.
+- In all, on 102 km of street side with OpenStreetMap's path, 34 km it says have none, and 20 km read from the photo: about
+  100,000 m2 of path drawn and 96,000 m2 of old strips grassed; `town.json` footpaths set to match (782 sides, 127 to none).
+- The ground pictures are repainted where the plan changed, no bigger than before.
