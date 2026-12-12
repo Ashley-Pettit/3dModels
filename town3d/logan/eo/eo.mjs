@@ -115,8 +115,7 @@ export async function create(ctx, host) {
   const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi], more = !touch || LID.more;
     return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
       + (touch ? `<button type="button" class="bs-eo-btn" data-dock="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `${x("lidar", "Turn LiDAR off")}</div>`
-      + (!more ? "" : `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar" && !LID.through}" title="The LiDAR in place of the model, the town round it">LiDAR</button>`
-      + `<button type="button" data-dock="through" aria-pressed="${LID.view === "lidar" && LID.through}" title="The LiDAR points over the model">See through</button></div>`
+      + (!more ? "" : `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar"}" title="The LiDAR in place of the model, the town round it">LiDAR</button></div>`
       + (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
         + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
       + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="photo" aria-pressed="${LID.col === "photo"}">Photo</button><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}">Height</button>`
@@ -131,7 +130,7 @@ export async function create(ctx, host) {
     else if (id === "pick") { pick = false; pickWatch(false); dock(); }
     else if (id === "here") { const [hx, hz] = host.here(); open(hx, hz, "where you are"); }
     else if (id === "lidar") lidarOff();
-    else if (id === "model" || id === "points" || id === "through") { LID.view = id === "model" ? "model" : "lidar"; LID.through = id === "through"; lidarShow(); dock(); }
+    else if (id === "model" || id === "points") { LID.view = id === "model" ? "model" : "lidar"; lidarShow(); dock(); }
     else if (id === "photo" || id === "height" || id === "change") { LID.col = id; lidarPaint(); }
     else if (id === "reload") { const [hx, hz] = host.here(); lidarLoad(hx, hz); }
     else if (id === "more") { LID.more = !(!touch || LID.more); dock(); panel.querySelector('[data-dock="more"]')?.focus({ preventScroll: true }); }
@@ -292,11 +291,12 @@ export async function create(ctx, host) {
   // by how far it has changed since the first survey: 360,000 points. What it costs (12 December 2026): one 1.4 MB download of
   // heights and a 768 px photo; about 17 MB held (the points 5.4 MB, sent to the phone's graphics once; up to three surveys' heights,
   // 1.4 MB each; the photo's pixels, 2.4 MB), beside the town's 180 MB; and the points built 60 rows at a time, a frame apart, so
-  // the game doesn't stop while they're made. The model (logan-model.js, tools/logan/lidar.py) draws them over itself, a little
-  // above its ground so they show (See through); LiDAR on its own hides the model. Only what's asked for is fetched, and only two
+  // the game doesn't stop while they're made. The model (logan-model.js, tools/logan/lidar.py) draws them, and cuts itself away
+  // inside the square (tools/logan/lidar_cut.py). See through, the points over the model, went on 12 December 2026 (Ash: "remove see
+  // through for lidar thats not useful"). Only what's asked for is fetched, and only two
   // surveys' heights are kept. (It was a 1 km square in place of the model, 800 m on a phone: too much for an iPhone holding the town)
-  const SIDE = 600, N = 600, PX = 768, LIFT = 0.35;
-  const LID = { on: false, view: "lidar", through: false, col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
+  const SIDE = 600, N = 600, PX = 768;
+  const LID = { on: false, view: "lidar", col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
   // (square in Web Mercator, which the heights and photo are asked for in: there a degree of latitude is 1/cos(lat) times a degree of
   // longitude, so the service has nothing to widen)
   const boxAt = (x, z) => { const [lat, lon] = toLL(x, z), half = SIDE / 2, c = Math.cos(lat * Math.PI / 180), dLon = half / (111320 * c), dLat = dLon * c;
@@ -408,7 +408,6 @@ export async function create(ctx, host) {
       LID.cut = [Math.min(xa, xb), oy + y0 - 40, Math.min(za, zb), Math.max(xa, xb), oy + y1 + 400, Math.max(za, zb)]; }
     const share = Math.round(n / (N * N) * 100);
     note(`${y.year}, ${SIDE >= 1000 ? (SIDE / 1000) + " km" : SIDE + " m"} square${share < 95 ? `, ${share}% covered` : ""}`); lidarShow(); dock(); };
-  // (over the model, the points sit LIFT above the LiDAR's own ground, so the model's ground doesn't cover them where it's a little higher)
   // (Ash, 12 December 2026: "What I want it to see the lidar piece in place of the model". LiDAR on its own used to hide the whole
   // model, leaving the square alone in the dark; now the model is cut away only inside the square: the ground, roads, buildings,
   // trees and street life, not you, the traffic or the sky)
@@ -416,10 +415,7 @@ export async function create(ctx, host) {
   let cutOn = false;
   const lidarShow = () => { bareNow = null; if (LID.pts) LID.loading = false;
     if (!LID.on || !LID.pts || LID.view !== "lidar") { m.setPoints?.(null); if (cutOn) { m.setCut?.(null); cutOn = false; } bare(); return; }
-    const o = LID.pts.origin;
-    // (See through: smaller dots with the model between them, and, walking, where they're seen side on, a quarter as much for the phone to draw)
-    if (LID.through) { if (cutOn) { m.setCut?.(null); cutOn = false; } m.setPoints?.({ ...LID.pts, origin: [o[0], o[1] + LIFT, o[2]], size: LID.pts.size * 0.55, only: false }); }
-    else { m.setPoints?.({ ...LID.pts, only: false }); const pl = cutPlanes(); if (pl && m.setCut) { m.setCut(pl); cutOn = true; } }
+    m.setPoints?.({ ...LID.pts, only: false }); const pl = cutPlanes(); if (pl && m.setCut) { m.setCut(pl); cutOn = true; }
     bare(); };
   // the LiDAR stays on in Explore as well as Free view now (it's a small block): going between them only redraws the list
   // (Explore marks the page bswalk; its frame loop rests when nothing moves)
@@ -439,7 +435,7 @@ export async function create(ctx, host) {
     isOn: id => LAYERS.includes(id) ? on === id : id === "pick" ? pick : id === "lidar" ? LID.on : false,
     esc: () => { if (ev) { close(); return true; } return false; },
     swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); bare(); },
-    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away, through: !!LID.through, centre: LID.centre, cut: LID.cut, cutOn } : null }),
+    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away, centre: LID.centre, cut: LID.cut, cutOn } : null }),
     open, close,
     // Explore's LiDAR mode (Logan's third choice beside Explore and Free view): on where you look, in Free view; the prefetch; and where
     // it's at, for the button (ready: the square where you look is fetched; loading: it's on and not drawn yet)
