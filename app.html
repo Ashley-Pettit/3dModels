@@ -7526,9 +7526,13 @@ const handle = async (m, post) => {
         const p = g.attributes.position.array, n = g.attributes.normal.array;
         for (let i = 0; i < p.length; i += 3) { A.p.push(p[i], p[i + 1], p[i + 2]); A.n.push(n[i], n[i + 1], n[i + 2]);
           col.setHex(roofColour != null && n[i + 1] > 0.5 ? roofColour : colour); A.c.push(col.r, col.g, col.b); } g.dispose(); };
+      // (once a bag is a mesh its numbers are let go: the town stays alive, and with it every bag, so they were held, 34 MB of them.
+      // Ash, 12 December 2026: "Inverloch is slightly laggy, what is using mem". A bag is never added to once it's done)
+      const SPENT = Object.freeze({ length: 0, push() {} });
       const done = (A, opts) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(A.p, 3));
         g.setAttribute("normal", new THREE.Float32BufferAttribute(A.n, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(A.c, 3));
-        const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9 }, opts || {}))); TG.add(mesh); return mesh; };
+        const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9 }, opts || {}))); TG.add(mesh);
+        A.p = A.n = A.c = SPENT; return mesh; };
       const mtx = (x, y, z, ry, sx = 1, sy = 1, sz = 1, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, "YXZ")), new THREE.Vector3(sx, sy, sz));
       const flatDown = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
       // a street-facing slot along an edge: position at t, the edge's direction (yaw) and its outward normal
@@ -11056,7 +11060,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v75-06cde45e.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=29",
@@ -11066,7 +11070,7 @@ const handle = async (m, post) => {
       // the model's setPoints and setCut are tools/lidar/model_lidar.py's: ?v=74 is v73 with them, ?v=75 with setBare as well, for the
       // Layers button's pictures on the bare ground)
       lidar: "5 m LiDAR ground" },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=93", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=94", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21437,12 +21441,19 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
+    ["Footpaths along A'Beckett Street", "A'Beckett and Reilly Streets have a footpath each side, their whole length, matching the town centre's: they used to stop dead at its edges against grass (west of Alma Street here)", -328.4, -369.8, -1.701, -0.12],
+    ["Footpaths along Reilly Street", "Reilly Street's footpaths carry on from the town centre to Bayview Avenue", -150.0, -470.0, 3.0, -0.1],
+    ["One black road at the Esplanade Hotel", "The town centre's streets are the same black asphalt as the rest, with the same centre lines; the three grey islands at the hotel junction are road, and no lines across the road where streets meet", -40.0, -380.0, 2.761, -0.12],
+    ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in", -150.0, -470.0, 3.0, -0.1],
     ["People on the footpaths", "Six to ten people (fewer on a phone) stroll the footpaths along the shopfronts of the town centre, as in Moorooka", -100.9, -333.0, 1.470, 0.02],
     ["The postie, by the clock", "Letters can be picked up and sent here now, as at the Moorooka Post Office: walk up to the postie (a green mark shows when one is waiting for you)", -183.5, -348.3, -0.574, 0.02],
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
     ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
+    ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
     ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
     ["The postie, out the front of the council", "Letters can be picked up and sent here now, as at the Moorooka Post Office: a few steps from the Mayor (a green mark shows when one is waiting for you)", 5851.4, -13206.3, -0.829, 0.02],
     ["The Entertainment Centre's car park", "Moved to where the aerial photo and the 1 m LiDAR put it: four double rows and a single row each side, trees down the middle of each double row, and the gap where Democracy Way comes in", 5750, -13120, 1.634, -0.04],
@@ -21453,6 +21464,15 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
+    ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
+    ["Drive me there keeps left", "In every town Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (Sherley Street here)", -142.6, 114.7, 1.398, -0.12],
+    ["Andrew Avenue and Pope Street", "A plain crossroads now: the map had it as a box of ten short pieces, each with its own centre line criss-crossing the middle", 1440.0, -711.8, 1.411, -0.15],
+    ["The Clifton Street hall", "Stands on grass with its garden and sandy yard, as the photo has it, not in a 1,750 m2 car park that wasn't there", 40.0, -1262.0, 2.395, -0.08],
+    ["Roundabouts redesigned", "All 13 roundabouts drawn as a whole: grass round the kerb, each footpath carried round the corner to the next street's, one clean crossover per driveway (Koala Road and Vendale Avenue, by Moolabin Park)", -29.4, -615.3, -0.023, -0.12],
+    ["Footpaths redone", "Footpaths from OpenStreetMap moved onto the model, with clean corners, and the photo used only where it's plain; path ends at junctions joined up (Durack Street here)", -496.8, -494.2, 1.375, -0.12],
+    ["Omoda Jaecoo and more on Ipswich Road", "Six businesses that weren't in the model, from Street View: Omoda Jaecoo's showroom and car yard, Fire Service Professionals, COM-PAK, Brisbane Mowers, Redspot Car Rentals, Go With The Gecko, and Moorvale Pharmacy on Ranchhod Arcade's board", -797.0, -384.3, -1.768, 0.02],
+    ["Tarragindi's shops", "Cracknell Road's row (BNE Baracca, Ochre Organic Grocer, Affinity Hair, The Local Agent, SkinSpirit), Windmill Street's (Georgies, Windmill Grocer, the hot bread shop and more) and Storage King on Evans Road, from Street View", 1479.8, -1600.3, -0.163, 0.04],
     ["Slipstream Brewing Co", "More like the real thing: the red Slipstream script high on its black iron front, no windows, and its beer garden filling the front yard behind the creeper-covered steel fence, with picnic tables, red umbrellas, a pergola and a palm (the car park that was there is gone)", -1185.6, -858.2, -1.587, 0.1],
     ["New units at their real height", "Unit blocks on Wilkie, Stamford and Livingstone Streets at Yeerongpilly now stand three storeys tall in white, as in Street View, with Keats Street's units and a red shed on Davey Street, Salisbury", -1166.9, -954.1, -2.185, 0.12],
     ["Salisbury's factories", "Ten more grey buildings in their real colours from Street View: the old textile mill's white sawtooth sheds on Textile Crescent, this ochre factory on Tarragindi Road, EGR's office and its neighbours on Standish Street, Commerce and Raynham Streets, and the warehouses on Ethel and Pulle Streets at Yeerongpilly", 523.6, 727.9, 2.074, 0.05],
@@ -55141,7 +55161,7 @@ const handle = async (m, post) => {
     // ---- what's in its way (Ash, 27 November 2026: "With autodrive, there is collision now so we need to avoid things like other cars.
     // If you get stuck auto use unstuck"): the traffic (it bumps now, in Inverloch) and whatever the car can't fit past (in Inverloch the
     // parked cars, posts, seats and walls too). It follows a car going its way, stops short of one that's stopped, then goes round it:
-    // out past it on the right when nothing's coming, else the kerb side. Stuck there a few seconds (or pushing and not moving), it
+    // out past it on the right when nothing's coming, else it waits (never the kerb side round a parked car). Stuck there a few seconds (or pushing and not moving), it
     // uses Unstick itself: on along its own way, past what's in the way
     // a point on the way, by how far along it is from the start (A.s), and which way the way goes there
     const autoPt = (A, sd) => { const n = A.x.length; sd = bsClamp(sd, 0, A.s[n - 1]); let i = Math.min(A.i, n - 2); while (i > 0 && A.s[i] > sd) i--; while (i < n - 2 && A.s[i + 1] < sd) i++;
@@ -55312,8 +55332,12 @@ const handle = async (m, post) => {
       A.blk = {...first, free};
       // Smallest safe displacement first, keeping an established passing line through a row.
       const rightPass = right+width+margin, leftPass = left-width-margin;
-      const options = A.dTgt > 0 ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
-        : [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b));
+      // Keep left, pass on the right, as in Australia (Ash, 13 December 2026: "Autodrive seems like it might be American ... overtaking
+      // on the footpath to the left of cars. Instead fang it around to the right of them"): the kerb side only for something standing
+      // out in the road, right of the car's own line, never round a car at the kerb or one stopped in the lane
+      const kerbOk = (left+right)/2 > 0.5;
+      const options = A.dTgt > 0 || (A.dTgt < 0 && !kerbOk) ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
+        : kerbOk ? [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b)) : [rightPass];
       const maxOffset = car.bus ? 4.8 : A.click ? 6.5 : 4.2;
       // A long vehicle can already be farther out than its target. Check the path that
       // holds that line before braking for an inward turn that would clip a parked car.
@@ -55418,9 +55442,10 @@ const handle = async (m, post) => {
         return true; };
       A.cap = cap; A.blk = blk;
       // going round: when what's in the way is stopped (or, hooning, slow and going its way), close, and the way round is clear
+      // (the kerb side, -2.6 m, only round something standing out right of the car's line: keep left, pass on the right)
       const ways = car.bus ? [0, 3.8, 4.8, -2.8] : [0, 3.3, 4.2, -2.6];
       if (blk && (blk.still || (H && blk.slow)) && blk.free < 16) {
-        const to = blk.al + blk.ext + hlS + 5, o = ways.find(w => w !== A.dTgt && (blk.wall || Math.abs(w - blk.lat) >= hwS + blk.across + 1) && clear(w, blk.free, to, blk.D));
+        const to = blk.al + blk.ext + hlS + 5, o = ways.find(w => w !== A.dTgt && (w >= 0 || (!blk.wall && blk.lat > 0.5)) && (blk.wall || Math.abs(w - blk.lat) >= hwS + blk.across + 1) && clear(w, blk.free, to, blk.D));
         if (o != null && (!A.dTgt || performance.now() > A.dAt)) { A.dTgt = o; A.dTil = A.odo + to; A.dAt = performance.now() + 1200; } }
       // past it: back over to its own side, once that's clear
       if (A.dTgt && A.odo > A.dTil) { if (clear(0, 0, 12)) A.dTgt = 0; else A.dTil = A.odo + 2; } };

@@ -10631,7 +10631,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=93", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=94", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20445,6 +20445,14 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
+    ["Drive me there keeps left", "In every town Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (Sherley Street here)", -142.6, 114.7, 1.398, -0.12],
+    ["Andrew Avenue and Pope Street", "A plain crossroads now: the map had it as a box of ten short pieces, each with its own centre line criss-crossing the middle", 1440.0, -711.8, 1.411, -0.15],
+    ["The Clifton Street hall", "Stands on grass with its garden and sandy yard, as the photo has it, not in a 1,750 m2 car park that wasn't there", 40.0, -1262.0, 2.395, -0.08],
+    ["Roundabouts redesigned", "All 13 roundabouts drawn as a whole: grass round the kerb, each footpath carried round the corner to the next street's, one clean crossover per driveway (Koala Road and Vendale Avenue, by Moolabin Park)", -29.4, -615.3, -0.023, -0.12],
+    ["Footpaths redone", "Footpaths from OpenStreetMap moved onto the model, with clean corners, and the photo used only where it's plain; path ends at junctions joined up (Durack Street here)", -496.8, -494.2, 1.375, -0.12],
+    ["Omoda Jaecoo and more on Ipswich Road", "Six businesses that weren't in the model, from Street View: Omoda Jaecoo's showroom and car yard, Fire Service Professionals, COM-PAK, Brisbane Mowers, Redspot Car Rentals, Go With The Gecko, and Moorvale Pharmacy on Ranchhod Arcade's board", -797.0, -384.3, -1.768, 0.02],
+    ["Tarragindi's shops", "Cracknell Road's row (BNE Baracca, Ochre Organic Grocer, Affinity Hair, The Local Agent, SkinSpirit), Windmill Street's (Georgies, Windmill Grocer, the hot bread shop and more) and Storage King on Evans Road, from Street View", 1479.8, -1600.3, -0.163, 0.04],
     ["Rooka Acai", "Redone from the photos on Google: the white awning and grey fascia with the ROOKA ACAI sign, the shop open to the street (green wall, hanging vines, menu board, counter and coffee machine), neon that glows at night, the blade sign, and tables and chairs out front", -92.9, -204.3, -0.543, 0.06],
     ["Houses out of the dirt, part 2", "The next 100 sunk houses rebuilt on their slope: floors above the uphill ground, lower levels, stumps, stairs and garage doors (this one is on Glendale Grove)", 367.9, -1041.5, -1.727, 0.071],
     ["Houses out of the dirt, part 1", "The 100 most sunk houses rebuilt on their slope: the floor above the uphill ground, a lower level or stumps under it, stairs to the front door, a garage door where the drive meets the house (this one, on Northview Outlook)", 569.2, -874.6, -2.136, 0.183],
@@ -52621,7 +52629,7 @@ const handle = async (m, post) => {
     // ---- what's in its way (Ash, 27 November 2026: "With autodrive, there is collision now so we need to avoid things like other cars.
     // If you get stuck auto use unstuck"): the traffic (it bumps now, in Inverloch) and whatever the car can't fit past (in Inverloch the
     // parked cars, posts, seats and walls too). It follows a car going its way, stops short of one that's stopped, then goes round it:
-    // out past it on the right when nothing's coming, else the kerb side. Stuck there a few seconds (or pushing and not moving), it
+    // out past it on the right when nothing's coming, else it waits (never the kerb side round a parked car). Stuck there a few seconds (or pushing and not moving), it
     // uses Unstick itself: on along its own way, past what's in the way
     // a point on the way, by how far along it is from the start (A.s), and which way the way goes there
     const autoPt = (A, sd) => { const n = A.x.length; sd = bsClamp(sd, 0, A.s[n - 1]); let i = Math.min(A.i, n - 2); while (i > 0 && A.s[i] > sd) i--; while (i < n - 2 && A.s[i + 1] < sd) i++;
@@ -52792,8 +52800,12 @@ const handle = async (m, post) => {
       A.blk = {...first, free};
       // Smallest safe displacement first, keeping an established passing line through a row.
       const rightPass = right+width+margin, leftPass = left-width-margin;
-      const options = A.dTgt > 0 ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
-        : [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b));
+      // Keep left, pass on the right, as in Australia (Ash, 13 December 2026: "Autodrive seems like it might be American ... overtaking
+      // on the footpath to the left of cars. Instead fang it around to the right of them"): the kerb side only for something standing
+      // out in the road, right of the car's own line, never round a car at the kerb or one stopped in the lane
+      const kerbOk = (left+right)/2 > 0.5;
+      const options = A.dTgt > 0 || (A.dTgt < 0 && !kerbOk) ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
+        : kerbOk ? [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b)) : [rightPass];
       const maxOffset = car.bus ? 4.8 : 4.2;
       // A long vehicle can already be farther out than its target. Check the path that
       // holds that line before braking for an inward turn that would clip a parked car.
@@ -52898,9 +52910,10 @@ const handle = async (m, post) => {
         return true; };
       A.cap = cap; A.blk = blk;
       // going round: when what's in the way is stopped (or, hooning, slow and going its way), close, and the way round is clear
+      // (the kerb side, -2.6 m, only round something standing out right of the car's line: keep left, pass on the right)
       const ways = car.bus ? [0, 3.8, 4.8, -2.8] : [0, 3.3, 4.2, -2.6];
       if (blk && (blk.still || (H && blk.slow)) && blk.free < 16) {
-        const to = blk.al + blk.ext + hlS + 5, o = ways.find(w => w !== A.dTgt && (blk.wall || Math.abs(w - blk.lat) >= hwS + blk.across + 1) && clear(w, blk.free, to, blk.D));
+        const to = blk.al + blk.ext + hlS + 5, o = ways.find(w => w !== A.dTgt && (w >= 0 || (!blk.wall && blk.lat > 0.5)) && (blk.wall || Math.abs(w - blk.lat) >= hwS + blk.across + 1) && clear(w, blk.free, to, blk.D));
         if (o != null && (!A.dTgt || performance.now() > A.dAt)) { A.dTgt = o; A.dTil = A.odo + to; A.dAt = performance.now() + 1200; } }
       // past it: back over to its own side, once that's clear
       if (A.dTgt && A.odo > A.dTil) { if (clear(0, 0, 12)) A.dTgt = 0; else A.dTil = A.odo + 2; } };
