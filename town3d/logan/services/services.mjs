@@ -167,12 +167,21 @@ export async function create(ctx) {
   // ---- what's drawn: units, each one small enough to make inside a frame. A unit is some rows of one layer in one tile, a slice of
   // the trunk mains, a theme's facilities, or the power and gas. `sig` says what it was made for (the width step, and for power
   // and gas close up, whereabouts): when that changes, it is made again. ----
+  // over the LiDAR (Ash, 12 December 2026: "When I have lidar on and I move the pipes disappear. Plz keep pipes ontop of the lidar in all
+  // models"): while its square shows, everything drawn here goes up LID_UP m by its matrix, over the points (they stand on the survey's own
+  // ground, which can be higher than the model's). A part moved that way is also one the model's cut leaves whole (Moorooka's and
+  // Inverloch's, tools/lidar/model_lidar.py: lgMoved), so tiles made as you move aren't cut away either. Back down when it goes
+  const LID_UP = 1.2, UPM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, LID_UP, 0, 1];
+  let lifted = false, liftAt = 0;
+  // (each goes to where it was first, then up: the model counts a part as moved, and leaves it whole, only once a later matrix is half a
+  // metre or more from its first)
+  const lift = u => { if (!u?.parts?.setMatrix) return; for (let i = 0; i < (u.np || 0); i++) try { if (lifted) u.parts.setMatrix(i, I4); u.parts.setMatrix(i, lifted ? UPM : I4); } catch {} };
   const units = new Map();    // key -> { parts, n, sig, k, out }: `k` is the width step it was made at, `out` when it stopped being asked for
   const stat = { points: 0, worst: 0, slowest: "", made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms) and which; how many made
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, groups, k) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; u.k = k; u.out = 0; const parts = []; let n = 0;
     for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...(more || {}) }); n += arr.length / 3; }
-    if (parts.length) { u.parts = m.addParts(parts); u.n = n; stat.points += n; } stat.made++; };
+    if (parts.length) { u.parts = m.addParts(parts); u.n = n; u.np = parts.length; stat.points += n; if (lifted) lift(u); } stat.made++; };
   const CHUNK = { line: 240, point: 1200, over: 900, lot: 120, da: 120 };
   const makers = {
     // t:<theme>/<tx>_<tz>:<layer>:<slice> — some rows of one layer of one tile
@@ -249,7 +258,9 @@ export async function create(ctx) {
     return { lot: best, ease: G.ease.filter(e => x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1 && inRings(x, z, e.rings)) }; };
 
   // ---- where you are, and what that asks for ----
-  const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
+  // (where you are: you or your car, except in Free view holding the car Drive me there took you in, where it's where you look. Ash,
+  // 12 December 2026, "I can't see the button to see lidar here. I had it rendered at a different spot": the car was still "here")
+  const view = () => { const c = m.getCamera(), car = T.car?.in && !T.car.held?.() ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
     const h = Math.max(0, c.y - ground(c.x, c.z)); let fx = foot ? (car?.x ?? F.pos.x) : c.x, fz = foot ? (car?.z ?? F.pos.z) : c.z, aimed = false;
     if (!foot && c.pitch < -0.05) {  // flying: the ground the middle of the screen is on
       const cp = Math.cos(c.pitch), dx = -Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = -Math.cos(c.yaw) * cp, far = Math.min(6000, 3 * h + 400);
@@ -265,6 +276,7 @@ export async function create(ctx) {
   let flush = false, busySince = 0;
   const held = () => !!(F.joys?.some(j => j.held?.()) || F.touches?.size);  // a thumb on a stick or the view (a phone)
   const frame = () => { if (dead) return; eo?.frame?.(); const now = performance.now();
+    if (now - liftAt > 400) { liftAt = now; const want = !!eo?.lidarState?.()?.shown; if (want !== lifted) { lifted = want; for (const u of units.values()) lift(u); } }  // (the LiDAR: see LID_UP)
     if (!on.size) { if (tiles.size || units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
@@ -486,18 +498,19 @@ export async function create(ctx) {
   const powerNote = () => index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`;
   const siteNote = () => !site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`;
   // Logan's Layers: the flood (Ash's alone there, as before), the property, the street and the rest of what isn't a pipe, then the satellite part
-  const layersHtml = () => { const fl = flood?.state?.() || "";
+  const layersHtml = () => { const fl = flood?.state?.() || "", around = themes(t => !PIPES.includes(t));
     return (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
       + (!site ? "" : sec("Property")
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here" data-here="site"><i class="q">?</i>What's here<small>The lot where you stand or look: its zone, overlays and easements, and the applications near</small></button><div data-svc-report></div>`)
-      + sec("Around town") + themes(t => !PIPES.includes(t))
-      + (eo ? eo.menu() : noEo) + powerNote() + siteNote(); };
+      + (around ? sec("Around town") + around : "")  // (Inverloch has none: its Layers are the satellite part)
+      + (eo ? eo.menu() : noEo) + (around && !index.notes ? powerNote() : "") + siteNote(); };
   const draw = () => { if (only === "eo") { list.innerHTML = LAYERS ? layersHtml() : eo ? eo.menu() : noEo; filled = ""; if (LAYERS) fill(); return; }
     if (LAYERS) { list.innerHTML = (AR ? arItem : "") + sec("Pipes") + themes(t => PIPES.includes(t))
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
-      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`;
+      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
+      + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : "");  // (Inverloch's: what its water data is, and what isn't published)
       filled = ""; fill(); return; }
     list.innerHTML = (AR ? arItem : "") + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
       + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(t.what || THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
@@ -525,7 +538,7 @@ export async function create(ctx) {
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // (if it can't load, Services works as before without it)
-  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=12", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=17", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
     .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
 

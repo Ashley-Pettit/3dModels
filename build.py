@@ -14,6 +14,8 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from tools.explore_collision import sync_preview
 
@@ -29,21 +31,28 @@ repo = os.environ.get("GITHUB_REPOSITORY", "Ashley-Pettit/awesome-news")
 owner, name = repo.split("/", 1)
 site_url = os.environ.get("SITE_URL", f"https://{owner.lower()}.github.io/{name}/")
 desc = "News that's all about you and what you're interested in. Customise your news feed, full articles, TV and listen modes. Optionally decrease negative news."
-body = re.sub(r"<title>.*?</title>\s*", "", app, count=1)
-body = re.sub(r'<meta name="claude:[^"]+"[^>]*>\s*', "", body)
-body = re.sub(r'<meta name="theme-color"[^>]*>\s*', "", body)  # the head sets light and dark colours
-# Awesome News shows the same Local news as the local apps when you pick their area (Moorooka, Inverloch), community feed and all.
-if os.path.exists(os.path.join(here, "local", "brands.json")):
-    _areas = {b["region"]: {k: v for k, v in b["local"].items() if v and k != "only"}
-              for b in json.load(open(os.path.join(here, "local", "brands.json"), encoding="utf-8")).values() if b["region"] in ("moo", "inv")}
-    assert body.count("const AREA_FEEDS = {};") == 1
-    body = body.replace("const AREA_FEEDS = {};", f"const AREA_FEEDS = {json.dumps(_areas)};")
+def app_body(source):
+    body = re.sub(r"<title>.*?</title>\s*", "", source, count=1)
+    body = re.sub(r'<meta name="claude:[^"]+"[^>]*>\s*', "", body)
+    body = re.sub(r'<meta name="theme-color"[^>]*>\s*', "", body)  # the head sets light and dark colours
+    # Awesome News shows the same Local news as the local apps when you pick their area (Moorooka, Inverloch).
+    brands_file = Path(here) / "local" / "brands.json"
+    if brands_file.is_file():
+        areas = {b["region"]: {k: v for k, v in b["local"].items() if v and k != "only"}
+                 for b in json.loads(brands_file.read_text(encoding="utf-8")).values() if b["region"] in ("moo", "inv")}
+        assert body.count("const AREA_FEEDS = {};") == 1
+        body = body.replace("const AREA_FEEDS = {};", f"const AREA_FEEDS = {json.dumps(areas)};")
 
-# The weather and drive views an admin kept from Explore in the private copy ("Use this view for everyone"), for every app.
-_cams = os.path.join(here, "local", "wxcams.json")
-if os.path.exists(_cams):
-    assert body.count("const WX_CAMS = {};") == 1
-    body = body.replace("const WX_CAMS = {};", f"const WX_CAMS = {json.dumps(json.load(open(_cams, encoding='utf-8')), separators=(',', ':'))};")
+    # The weather and drive views an admin kept from Explore ("Use this view for everyone").
+    cams_file = Path(here) / "local" / "wxcams.json"
+    if cams_file.is_file():
+        assert body.count("const WX_CAMS = {};") == 1
+        cams = json.loads(cams_file.read_text(encoding="utf-8"))
+        body = body.replace("const WX_CAMS = {};", f"const WX_CAMS = {json.dumps(cams, separators=(',', ':'))};")
+    return body
+
+
+body = app_body(app)
 
 # AN_COMMIT can identify the checked-out files more accurately than the original
 # workflow trigger. Resolve it once for both the version label and patch notes.
@@ -245,6 +254,50 @@ if os.path.isdir(os.path.join(here, "balcony", "explore")):
 if os.path.isdir(os.path.join(here, "council", "img")):
     shutil.copytree(os.path.join(here, "council", "img"), os.path.join(site, "council", "img"), dirs_exist_ok=True)
 # The local news apps ("Moorooka News", "The Logan Wire"): copies of Awesome News with their own name, icon and
+def local_app_body(body, brand, icon):
+    body = body.replace("Awesome News", brand["name"])
+    cfg = {"extra": brand["local"].get("extra", "")}
+    cfg.update({k: v for k, v in brand["local"].items() if k != "extra" and v})
+    for original, replacement in [
+        ('const DEFAULT_REGION = "qld";', f'const DEFAULT_REGION = {json.dumps(brand["region"])};'),
+        ("const LOCAL_APP = null;", f"const LOCAL_APP = {json.dumps(cfg)};"),
+        ('const OPEN_KEY = "";', f'const OPEN_KEY = {json.dumps(brand["open_key"])};'),
+        ('const KEY_PREFIX = "";', f'const KEY_PREFIX = {json.dumps(brand["prefix"])};'),
+    ]:
+        assert body.count(original) == 1, original
+        body = body.replace(original, replacement)
+    body = re.sub(r'const APP_ICON = "data:image/png;base64,[^"]+";', lambda m: f'const APP_ICON = "{icon}";', body, count=1)
+    return body.replace(patch_notes_marker, patch_notes_script, 1)
+
+
+def write_florida_review_pages(explore_head, brand, icon):
+    patch = Path(here) / "beta" / "florida-north.patch"
+    if not patch.is_file():
+        return
+    # Use the v63 production host (Publish run 47750677504) for both routes. Keep the regular beta independent.
+    base_commit = "4094a60827d850409b28bb8c5757b36de7a332ee"
+    base = subprocess.check_output(["git", "show", f"{base_commit}:app.html"], cwd=here)
+    with TemporaryDirectory() as tmp:
+        host = Path(tmp) / "app.html"
+        host.write_bytes(base)
+        patch_bytes = patch.read_text(encoding="utf-8").encode("utf-8")
+        subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--unidiff-zero"],
+                       cwd=tmp, input=patch_bytes, check=True)
+        candidate = host.read_bytes()
+
+    review_head = explore_head.replace('<base href="../../">', '<base href="../../../../">', 1)
+    review_head = review_head.replace("<head>\n", '<head>\n<meta name="robots" content="noindex">\n', 1)
+    for directory, source in (("florida-north-base", base), ("florida-north", candidate)):
+        page_body = local_app_body(app_body(source.decode("utf-8")), brand, icon)
+        route_body = direct_inverloch_body(page_body)
+        page_head = review_head.replace('<base href="../../../../">',
+                                        '<base href="../../../../">\n' + inverloch_preloads(page_body), 1)
+        folder = Path(site) / "beta" / directory / "inverloch" / "explore"
+        folder.mkdir(parents=True, exist_ok=True)
+        page = stamped(page_head, route_body, folder) + route_body.strip() + "\n</body>\n</html>\n"
+        (folder / "index.html").write_text(page, encoding="utf-8")
+
+
 # install details, whose Local news is tailored to the area (local/brands.json; LOCAL_APP in app.html). Each sits in its own
 # folder but reads the same news, voice and pictures as the main app (<base href="../">), like the beta.
 if os.path.exists(os.path.join(here, "local", "brands.json")):
@@ -256,17 +309,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
         os.makedirs(out, exist_ok=True)
         url = f"{site_url}{d}/"
         icon = "data:image/png;base64," + base64.b64encode(open(os.path.join(here, "local", slug, "icon-120.png"), "rb").read()).decode()
-        lbody = body.replace("Awesome News", nm)
-        cfg = {"extra": b["local"].get("extra", "")}
-        cfg.update({k: v for k, v in b["local"].items() if k != "extra" and v})
-        for a, z in [('const DEFAULT_REGION = "qld";', f'const DEFAULT_REGION = {json.dumps(b["region"])};'),
-                     ("const LOCAL_APP = null;", f"const LOCAL_APP = {json.dumps(cfg)};"),
-                     ('const OPEN_KEY = "";', f'const OPEN_KEY = {json.dumps(b["open_key"])};'),
-                     ('const KEY_PREFIX = "";', f'const KEY_PREFIX = {json.dumps(b["prefix"])};')]:
-            assert lbody.count(a) == 1, a
-            lbody = lbody.replace(a, z)
-        lbody = re.sub(r'const APP_ICON = "data:image/png;base64,[^"]+";', lambda m: f'const APP_ICON = "{icon}";', lbody, count=1)
-        lbody = lbody.replace(patch_notes_marker, patch_notes_script, 1)
+        lbody = local_app_body(body, b, icon)
         lhead = (head.replace("<head>\n", '<head>\n<base href="../">\n', 1)
                      .replace(f"<title>{title}</title>", f"<title>{nm}</title>")
                      .replace(f'content="{title}"', f'content="{nm}"')
@@ -320,6 +363,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                     'font:750 1.3rem/1.25 system-ui,-apple-system,sans-serif}@keyframes exboot{to{transform:rotate(360deg)}}</style>\n')
             ehead = ehead.replace("<head>\n", "<head>\n" + boot, 1)
             if slug == "inv":
+                write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
                 route_body = direct_inverloch_body(lbody) if slug == "inv" else lbody
@@ -439,5 +483,11 @@ if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):
 # The iPhone app's privacy and support pages (App Store Connect links to them): /inverloch-3d/privacy/ and /inverloch-3d/support/
 if os.path.isdir(os.path.join(here, "app-ios", "pages")):
     shutil.copytree(os.path.join(here, "app-ios", "pages"), os.path.join(site, "inverloch-3d"), dirs_exist_ok=True)
+# Logan LiDAR Viewer (Ash, 12 December 2026: "Create me a new app called Logan lidar viewer ... Remove the base model and just let
+# me move around a lidar map"): its own installable app at /logan-lidar/, only Queensland's LiDAR ground. logan-lidar/README.md says
+# how it stays light on a phone; desktop/logan-lidar/ is the PC app made from the same files.
+if os.path.isdir(os.path.join(here, "logan-lidar")):
+    from tools.logan.lidar_viewer import stage as stage_lidar_viewer
+    stage_lidar_viewer(os.path.join(site, "logan-lidar"), revision or "", f"{site_url}logan-lidar/")
 open(os.path.join(site, ".nojekyll"), "w").close()
 print(f"Built {site}/index.html")

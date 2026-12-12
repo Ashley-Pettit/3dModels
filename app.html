@@ -1581,6 +1581,8 @@ body.bsdizzy #bsTown canvas { animation: bsDizzy 0.8s ease-in-out infinite; }
 .bs-fly-x.bs-edit::after { content: "OFF"; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font: 800 0.66rem var(--ui); letter-spacing: 0.04em; }
 .bs-fly-x.bs-edit[aria-pressed="true"]::after { content: "ON"; background: #3fb950; color: #fff; }
 .bs-fly-x.bs-edit[hidden], body.bsdrive .bs-fly-x.bs-edit, body.flypeek .bs-fly-x.bs-edit { display: none; }
+/* the pencil over the Kit where a town has both (Inverloch, Logan: the Kit sits where the pencil does on a phone) */
+body.bskitpen .bs-fly-x.bs-edit { bottom: calc(378px + env(safe-area-inset-bottom)); }
 .bs-fly-x.bs-edit[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-fly-x.bs-hand.on { background: #fff; color: #1b1830; }
 body.bsdrive:not(.bsplane) .bs-fly-x.bs-boost { bottom: calc(254px + env(safe-area-inset-bottom)); }  /* a little apart, to hit easily (Ash, 15 November 2026) */
@@ -2061,7 +2063,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
   .bs-gps, .bs-race { left: 16px; right: 16px; width: auto; max-width: none; transform: none; }
   .bs-gps > div { flex: 1 1 auto; }
 }
-.bs-me { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(108px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 128px - env(safe-area-inset-top)); overflow: auto; box-sizing: border-box;
+.bs-me { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(108px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 128px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
   padding: 14px; border-radius: 18px; background: rgba(22, 24, 34, 0.86); color: #fff; font: 500 0.8rem/1.4 var(--ui); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 14px; }
 @media (min-width: 1000px) { .bs-me { top: calc(62px + env(safe-area-inset-top)); } }
@@ -2112,6 +2114,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-role button { min-height: 38px; padding: 4px 6px; border: 0; border-radius: 9px; background: none; color: inherit; font: 650 0.78rem/1.15 var(--ui); cursor: pointer; }
 .bs-me-role button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-me-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.84rem var(--ui); text-align: left; cursor: pointer; }
+.bs-me-life { display: grid; gap: 8px; }
 .bs-me-show i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.22); transition: background 0.15s; }
 .bs-me-show i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 .bs-me-show[aria-checked="true"] i { background: #3a9d5d; }
@@ -2124,7 +2127,8 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-key { display: flex; gap: 6px; } .bs-me-key input { flex: 1; min-width: 0; } .bs-me-key .bs-me-go { flex: none; padding: 0 14px; }
 .bs-me-towns a { color: #ffd36b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 /* each town a button with its own little picture (Ash, 10 December 2026: "polish the buttons inside other towns with little icons for the towns") */
-.bs-me-towns .bs-me-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bs-me-towns .bs-me-tg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }  /* (minmax: a long name can't push the menu sideways. Ash, 12 December 2026: "Settings is doing strange horizontal drags on mobile") */
+.bs-me > * { min-width: 0; }
 .bs-me-towns a.bs-me-tb { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font: 700 0.86rem/1.2 var(--ui); text-decoration: none; }
 .bs-me-towns a.bs-me-tb:hover, .bs-me-towns a.bs-me-tb:focus-visible { background: rgba(255, 255, 255, 0.18); }
 .bs-me-towns a.bs-me-tb small { display: block; font: 500 0.7rem/1.3 var(--ui); opacity: 0.72; }
@@ -2282,22 +2286,24 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   /* (bottom middle on a phone: Ash, 11 December 2026, "Move drive me there in explore down in the middle on mobile only". It was bottom left, or
      above the Look stick. With the Look stick showing, it sits in the middle of the room between the stick and Up and Down, so it never covers
      either; and when Chat is showing, which is in the middle too, it goes up above it) */
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive,
-  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive {
     left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); padding: 0 14px; }
-  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(112px + env(safe-area-inset-bottom)); }
+  /* (Drive me there stays at the bottom and Chat goes above it, the same middle: Ash, 12 December 2026, "Move chat above 'drive me there'. Drive me
+     there was better where is was before on mobile". It went up above Chat) */
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fly-x.bs-chat { left: calc((max(18px, env(safe-area-inset-left)) + 132px + 100% - max(16px, env(safe-area-inset-right)) - 58px) / 2); bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive):has(#bsChatBtn:not([hidden])) .bs-fvjoy.bs-fvdrive { bottom: calc(56px + env(safe-area-inset-bottom)); }  /* (on its side Chat is lower, at the bottom edge) */
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fly-x.bs-chat { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }  /* (on its side too: Chat above Drive me there) */
 }
 @media (pointer: coarse) {
   body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-fvjoy.bs-fvdrive[aria-pressed="true"] { background: #ffd36b; color: #12324d; border-color: #ffd36b; box-shadow: 0 0 0 3px rgba(255, 211, 107, 0.35); }
-  /* Camera: just the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera joystick") */
-  body.bstown.bsgmap.bsfvjoy:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
-  /* Moorooka: no Camera button, the Look stick is always there (Ash, 11 December 2026: "In moorooka on mobile I don't want the camera button,
-     just always show the joystick". The other towns keep the button) */
-  body.bstown.bsmoo #bsFvJoy { display: none !important; }
-  body.bstown.bsgmap.bsmoo:not(.bswalk):not(.bsheld):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  /* Free view: the Look stick, bottom left, to turn and tilt the view (Ash, 6 December 2026: "Rather than sticks, make this just the camera
+     joystick"), always there and no Camera button to turn it on and off: Moorooka's since 11 December 2026 ("In moorooka on mobile I don't
+     want the camera button, just always show the joystick"), every town's since 12 December 2026 ("In all models remove the camera on off
+     button and make the look joystick just always show") */
+  body.bstown #bsFvJoy { display: none !important; }
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool):not(.bsdrive) .bs-joy[data-joy="look"] { display: block; left: max(18px, env(safe-area-inset-left)); right: auto; }
+  /* (and while Free view is holding the car Drive me there took you in, where it was hidden: Ash, 12 December 2026, "Add the joystick back to free view") */
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
 .bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
@@ -2332,6 +2338,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-findme { pointer-events: auto; position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); top: calc(118px + env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
   background: #fff; color: #1a73e8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer; }
 .bs-findme svg { width: 24px; height: 24px; } .bs-findme:hover { background: #eef3fe; } .bs-findme[hidden], body.bswalk .bs-findme, body.bscam .bs-findme { display: none; }
+.bs-findme { display: none !important; }  /* (gone, the blue dot stays: Ash, 12 December 2026, "Remove the you are here btn") */
 @media (prefers-reduced-motion: reduce) { .bs-streets span { transition: none; } }
 #bsTown.bs-nonames .lgn-label--road { display: none !important; }  /* Logan's own chips for its main roads go with the rest */
 .bs-town-list.bs-town-floods { top: calc(106px + env(safe-area-inset-top)); }
@@ -2363,9 +2370,16 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 .bs-ar iframe { display: block; width: 100%; height: 100%; border: 0; }
 .bs-town-list.bs-svc-list { z-index: 3; }  /* over Get in the car, which sits where its last lines come to on a phone */
 #bsSvcBtn.busy, #bsEoBtn.busy { opacity: 0.6; }
+.bs-svc-list .bs-eo-hd { margin: 10px 0 2px; padding: 0 12px; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.7); }  /* (the Layers and Pipes lists' headings: eo.mjs has the same, for Logan's and Inverloch's; Moorooka has no eo.mjs) */
 #bsLidBtn.busy svg { animation: bsLidPulse 1s ease-in-out infinite alternate; }  /* (fetching the LiDAR: the dots pulse) */
 @keyframes bsLidPulse { from { opacity: 1; } to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { #bsLidBtn.busy svg { animation: none; opacity: 0.5; } }
+/* (Inverloch's: a spinner in place of the dots from the moment it's pressed till the points are drawn. Ash, 12 December 2026: "In Inverloch
+   lidar is too laggy. Leave how it is in the other towns but in Inverloch consider other options including a loading spinner if lidar is pressed") */
+#bsLidBtn.spin.busy svg { display: none; }
+#bsLidBtn.spin.busy::before { content: ""; display: block; flex: none; width: 17px; height: 17px; box-sizing: border-box; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: bsLidSpin .8s linear infinite; }
+@keyframes bsLidSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #bsLidBtn.spin.busy::before { animation-duration: 2.4s; } }
 /* Logan's Satellite button (townServices): gold until it's first opened, so it's found (Ash, 7 December 2026: "make these features more prominent") */
 .bs-fly .bs-slides > #bsEoBtn { position: relative; inset: auto; }  /* (relative only to carry the New tag: the row's buttons are absolute elsewhere) */
 #bsEoBtn.bs-eo-new { box-shadow: 0 0 0 2px #ffd36b; }
@@ -2373,6 +2387,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
 @media (max-width: 430px) { #bsEoBtn span, #bsLidBtn span { display: none; } #bsEoBtn, #bsLidBtn { padding-left: 10px; padding-right: 10px; } }  /* (a phone's top row: the dish alone) */
 .bs-svc-card { position: absolute; left: 50%; transform: translateX(-50%); top: calc(106px + env(safe-area-inset-top)); z-index: 1; box-sizing: border-box; width: min(430px, calc(100% - 32px)); padding: 6px 10px; border-radius: 10px;
   pointer-events: none; background: rgba(16, 18, 34, 0.86); color: #fff; font: 500 0.72rem/1.35 var(--ui); }
+.bs-svc-card:has(.bs-eo-dock:not([hidden]) [data-sec="lidar"], .bs-lid-dock:not([hidden])) { z-index: 3; }  /* (the LiDAR in front of the speed and the perk chips: Ash, 12 December 2026, "When the lidar box is on bring it to the front so it goes over 0 km ph and fast accel") */
 .bs-svc-card[hidden], .bs-svc-card [hidden], .bs-svc-x[hidden] { display: none; }
 .bs-svc-card p { margin: 0; }
 .bs-svc-card > p { color: #ffd36b; font-weight: 650; font-size: 0.66rem; text-align: center; }
@@ -5111,7 +5126,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
         <button class="field danger" type="button" id="clearSaved">Clear saved stories <span class="sub" style="color:var(--muted)">${state.saved.length} saved</span></button>
       </div><p class="hint">Everything you set here stays on this device.</p></div>
       ${commuteOK() ? commuteHTML() : ""}
-      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. Its Services layers are open data from Logan City Council (water, sewer and stormwater), Geoscience Australia (National Electricity Infrastructure, CC BY 4.0) and the Queensland Government (petroleum pipeline licences, CC BY 4.0): a guide only, never for digging. Its lots, zones, overlays and easements are Logan City Council's published property report and easement map data, and its development applications are Logan City Council open data (CC BY 3.0 AU): a guide only. Its streetlights, bus stops, traffic signals, footpaths, toilets and trails are Logan City Council's published map data. Phone towers, in Logan and Moorooka, are based on Australian Communications and Media Authority information. Moorooka's What's here is Brisbane City Council open data (CC BY 4.0), with water and sewer from Urban Utilities. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
+      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. Its Services layers are open data from Logan City Council (water, sewer and stormwater), Geoscience Australia (National Electricity Infrastructure, CC BY 4.0) and the Queensland Government (petroleum pipeline licences, CC BY 4.0): a guide only, never for digging. Its lots, zones, overlays and easements are Logan City Council's published property report and easement map data, and its development applications are Logan City Council open data (CC BY 3.0 AU): a guide only. Its streetlights, bus stops, traffic signals, footpaths, toilets and trails are Logan City Council's published map data. Phone towers, in Logan and Moorooka, are based on Australian Communications and Media Authority information. Moorooka's What's here is Brisbane City Council open data (CC BY 4.0), with water and sewer from Urban Utilities. Moorooka's footpaths are partly from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (&copy; OpenStreetMap contributors, ODbL), and some of its newer houses from Microsoft's Global ML Building Footprints (ODbL). ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
 `,
     };
     $("sBody").innerHTML = `
@@ -7510,9 +7525,13 @@ const handle = async (m, post) => {
         const p = g.attributes.position.array, n = g.attributes.normal.array;
         for (let i = 0; i < p.length; i += 3) { A.p.push(p[i], p[i + 1], p[i + 2]); A.n.push(n[i], n[i + 1], n[i + 2]);
           col.setHex(roofColour != null && n[i + 1] > 0.5 ? roofColour : colour); A.c.push(col.r, col.g, col.b); } g.dispose(); };
+      // (once a bag is a mesh its numbers are let go: the town stays alive, and with it every bag, so they were held, 34 MB of them.
+      // Ash, 12 December 2026: "Inverloch is slightly laggy, what is using mem". A bag is never added to once it's done)
+      const SPENT = Object.freeze({ length: 0, push() {} });
       const done = (A, opts) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(A.p, 3));
         g.setAttribute("normal", new THREE.Float32BufferAttribute(A.n, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(A.c, 3));
-        const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9 }, opts || {}))); TG.add(mesh); return mesh; };
+        const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9 }, opts || {}))); TG.add(mesh);
+        A.p = A.n = A.c = SPENT; return mesh; };
       const mtx = (x, y, z, ry, sx = 1, sy = 1, sz = 1, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, "YXZ")), new THREE.Vector3(sx, sy, sz));
       const flatDown = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
       // a street-facing slot along an edge: position at t, the edge's direction (yaw) and its outward normal
@@ -7681,8 +7700,13 @@ const handle = async (m, post) => {
         // one dark asphalt for every street, and a dashed centre line on the narrower ones too (Ash, 6 December 2026: "Different colours. I
         // prefer the darker one. White line missing")
         lay(road, deck, -w / 2, w / 2, .10, 0x3a3d42, true, st === reilly ? trimReilly : undefined);
-        if (w < 10) { for (let i = 1; i < frame.length; i++) { const a = frame[i - 1], b = frame[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (!L) continue; const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, r = Math.atan2(ux, uz);
-            for (let s = (i === 1 ? 3 : 1.5); s < L - 1.5; s += 7) { const x = a.x + ux * s, z = a.z + uz * s; if (!nearOther(x, z, st, 0.5)) put(mark, new THREE.BoxGeometry(0.15, 0.03, 3), 0xeeeadc, mtx(x, G0 + .115, z, r)); } }
+        // (the town centre's centre lines are the model's: 3 m every 12 m, 0.32 m wide, in its white, counted along the whole street so
+        // the rhythm carries on round its bends and into the model's streets. Ash, 12 December 2026: "Fix the roads in Inverloch. Proper
+        // lines". They were 0.15 m wide every 7 m, and a different white)
+        if (w < 10) { let run = 0, next = 3;
+          for (let i = 1; i < frame.length; i++) { const a = frame[i - 1], b = frame[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (!L) continue; const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, r = Math.atan2(ux, uz);
+            for (; next < run + L; next += INV_DASH_EVERY) { const s = next - run, x = a.x + ux * s, z = a.z + uz * s; if (!nearOther(x, z, st, 0.5)) put(mark, new THREE.BoxGeometry(INV_DASH_WIDTH, 0.03, 3), INV_LINE, mtx(x, G0 + .115, z, r)); }
+            run += L; }
           return; }
         const sides = [-1, 1].map(sign => ({ sign, walk: [], kerb: [] }));
         const flush = (run, sign, from, to, y, colour) => {
@@ -7691,7 +7715,7 @@ const handle = async (m, post) => {
         const walk = side => flush(side.walk, side.sign, w / 2, w / 2 + 4, .18, 0xc9c1b2);
         const kerb = side => flush(side.kerb, side.sign, w / 2 - .075, w / 2 + .175, .20, 0xe3ded3);
         const append = (run, a, b) => { if (!run.length) run.push(a); run.push(b); };
-        let dashRun = 0, dashNext = 6;  // (Reilly's dashes, counted along the whole street: its frames are 2 m apart)
+        let dashRun = 0, dashNext = 6;  // (the dashes, counted along the whole street: Reilly's frames are 2 m apart)
         // (where Reilly's give-way line goes: 1.2 m on from where it leaves A'Beckett Street; its centre line starts a little after)
         let gwI = 0, gwS = 0; if (st === reilly) { while (gwI < frame.length - 1 && nearOther(frame[gwI].x, frame[gwI].z, st, 0)) { gwS += Math.hypot(frame[gwI + 1].x - frame[gwI].x, frame[gwI + 1].z - frame[gwI].z); gwI++; }
           for (let g = 0; gwI < frame.length - 1 && g < 1.2; gwI++) { const d = Math.hypot(frame[gwI + 1].x - frame[gwI].x, frame[gwI + 1].z - frame[gwI].z); g += d; gwS += d; } }
@@ -7724,9 +7748,9 @@ const handle = async (m, post) => {
             }
           }
           // a dashed centre line
-          const dashes = []; if (st === reilly) { for (; dashNext < dashRun + L; dashNext += 7) if (dashNext > gwS + 1) dashes.push(dashNext - dashRun); dashRun += L; } else for (let s = 2; s < L - 2; s += 7) dashes.push(s);
+          const dashes = []; for (; dashNext < dashRun + L; dashNext += INV_DASH_EVERY) if (st !== reilly || dashNext > gwS + 1) dashes.push(dashNext - dashRun); dashRun += L;
           for (const s of dashes) { const g = at(s), x = ax + ux * s + (g.div ? g.nx * g.div : 0), z = az + uz * s + (g.div ? g.nz * g.div : 0); if (!(st === ab && Math.abs(x - crossingX) < 5) && !nearOther(x, z, st, 0)) {
-            put(mark, new THREE.BoxGeometry(0.15, 0.03, 3), 0xeeeadc, mtx(x, G0 + .115 + (st === ab ? .04 * abTaper(x) : 0), z, r));
+            put(mark, new THREE.BoxGeometry(INV_DASH_WIDTH, 0.03, 3), INV_LINE, mtx(x, G0 + .115 + (st === ab ? .04 * abTaper(x) : 0), z, r));
           } }
           // angle parking bays along A'Beckett
           if (w === 20) for (let s = 1.5; s < L - 1; s += 2.9) [-1, 1].forEach(sd => { const x = ax + ux * s - uz * (w / 2 - 2.5) * sd, z = az + uz * s + ux * (w / 2 - 2.5) * sd;
@@ -7811,20 +7835,10 @@ const handle = async (m, post) => {
       }
 
       // One repeating aggregate texture for the bitumen. World-space UVs keep it aligned through the junction.
-      const paving = done(road, { roughness: .95 });
+      // (the model's roughness, and no grain picture: the model's asphalt has none, and with it the town centre's read as a different,
+      // speckled grey. Ash, 12 December 2026)
+      const paving = done(road, { roughness: .92 });
       if (paving) {
-        const canvas = document.createElement("canvas"); canvas.width = canvas.height = 128;
-        const g = canvas.getContext("2d"), pixels = g.createImageData(128, 128); let seed = 811;
-        for (let i = 0; i < pixels.data.length; i += 4) {
-          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-          const value = 215 + (seed >>> 26) * .60;
-          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value; pixels.data[i + 3] = 255;
-        }
-        g.putImageData(pixels, 0, 0);
-        const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        const pos = paving.geometry.attributes.position, uv = new Float32Array(pos.count * 2);
-        for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i) / 3; uv[i * 2 + 1] = pos.getZ(i) / 3; }
-        paving.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); paving.material.map = tex;
         paving.material.name = "Inverloch bitumen";
         if (ab) paving.material.userData.asphaltEnds = {
           points: abJoins.map(x => [x, streetAt(x, 0).z]), distance: abTaperLength, halfWidth: ab.w / 2 + 4,
@@ -10029,6 +10043,9 @@ const handle = async (m, post) => {
   // Computer: drag the scene to look, WASD or the arrow keys to move, Space up,
   // C down, Shift to go faster, R back to the start. Phone: drag on the left half to move, the right half to look.
   // Inverloch's town: Explore starts on A'Beckett Street looking across at the clock (set when the town is built: W.invSpot)
+  // Inverloch's streets, as the model draws them (ai-forge src/features/inverloch3d/roads.ts: ROAD_ASPHALT, LINE, DASH_PERIOD, roadPaint's
+  // HALF_WIDTH), for the town centre's own streets to match: the asphalt, and centre lines 3 m long every 12 m, 0.32 m wide
+  const INV_ASPHALT = 0x44484d, INV_LINE = 0xf2f0e6, INV_DASH_EVERY = 12, INV_DASH_WIDTH = 0.32;
   const INV_TOWN = {"note":"Inverloch town centre. Map data (c) OpenStreetMap contributors, ODbL; business locations from Google Maps.","b":[[5.8,4,[53.0,-57.6,77.2,-54.8,100.1,-52.2,103.7,-82.8,56.6,-88.3]],[4.6,0,[-147.3,-2.0,-137.6,-0.6,-135.1,-17.3,-144.8,-18.7]],[4.6,0,[56.5,52.8,54.3,69.3,78.3,72.5,77.2,84.0,83.9,85.3,64.3,116.3,83.4,120.7,119.8,64.0,118.5,59.5,82.2,54.9]],[4.6,0,[-100.0,-1.8,-85.3,0.3,-83.1,-15.4,-78.5,-14.8,-75.6,-35.2,-94.8,-37.9]],[5.0,0,[47.86,-10.93,42.46,25.37,46.6,29.02,62.5,31.2,62.7,30.5,63.1,28.3,66.8,28.8,83.5,30.8,82.9,32.7,82.7,33.4,90.3,35.4,90.6,33.7,94.1,14.0,91.2,13.4,93.9,-3.4,71.3,-7.1]],[4.6,0,[42.2,51.6,27.6,49.9,22.8,82.8,38.6,85.8,40.1,72.2]],[4.6,0,[27.6,49.9,10.5,47.7,8.1,65.9,17.1,67.3,15.0,81.6,22.8,82.8]],[4.6,0,[10.5,47.7,-32.3,42.1,-34.8,60.5,-23.7,61.9,-25.1,71.9,6.7,76.0,8.1,65.9]],[4.6,0,[56.5,52.8,42.2,51.6,40.1,72.2,53.7,74.0,54.3,69.3]],[4.6,0,[123.2,14.8,109.3,12.6,107.9,25.8,104.2,24.8,102.8,32.9,133.6,37.6,139.4,32.9,142.9,12.3,123.7,10.2]],[6.2,1,[-39.1,-38.5,-28.0,-37.2,19.1,-30.0,23.3,-29.0,25.1,-40.7,11.7,-42.7,13.7,-55.6,-35.3,-63.0]],[7.6,1,[-28.0,-37.2,-28.9,-33.0,-32.2,-11.2,-29.3,-10.7,-0.2,-6.3,15.0,-3.9,18.1,-23.3,19.1,-30.0]],[5.6,1,[-0.2,-6.3,-29.3,-10.7,-31.4,3.0,-6.3,6.7,-5.9,3.6,-1.5,4.2,13.2,6.4,15.0,-3.9]],[4.6,0,[154.4,74.7,177.5,77.8,178.8,67.7,173.7,67.0,174.7,59.5,168.8,58.7,170.6,45.5,158.5,43.9]],[7.5,3,[113.7,-25.3,137.0,-21.9,138.2,-29.5,132.5,-30.4,133.2,-35.5,115.6,-38.1]],[4.6,0,[103.5,-11.6,140.4,-6.2,142.1,-17.8,105.2,-23.1]],[3.4,2,[98.5,8.3,118.1,9.8,118.6,4.1,98.9,2.6]],[4.6,0,[142.0,131.4,123.0,118.0,113.9,111.6,106.2,123.3,119.2,132.1,113.5,140.2,120.5,144.8,119.3,146.5,128.6,153.1,135.5,143.5,140.0,146.6,136.9,151.0,141.8,154.4,155.6,135.1,144.8,127.4]],[4.6,0,[-51.7,56.6,-35.8,58.7,-33.6,41.4,-49.4,39.4]],[7.6,0,[187.5,-9.2,189.8,-24.6,173.9,-26.6,171.7,-11.6]],[4.6,0,[167.8,8.5,189.2,11.4,191.8,-7.1,170.4,-10.0]],[4.6,0,[168.6,10.0,167.0,21.5,174.4,22.5,173.8,27.4,180.9,28.4,183.2,12.1]],[3.4,2,[-69.3,39.7,-70.4,49.8,-63.0,50.5,-61.9,40.5]],[4.6,0,[-120.9,-15.0,-121.4,-9.4,-123.9,-9.6,-124.5,-1.5,-107.3,0.0,-106.5,-7.8,-106.0,-13.9]],[3.6,5,[-107.3,0.0,-103.6,0.4,-101.2,0.7,-100.4,-7.2,-102.8,-7.4,-106.5,-7.8]],[4.4,1,[-117.0,-31.6,-126.9,-32.8,-128.0,-23.1,-106.9,-20.7,-102.4,-59.2,-92.7,-58.1,-91.5,-67.8,-112.4,-70.2]],[3.6,5,[79.6,174.1,87.9,168.3,85.3,164.6,77.0,170.4]],[4.6,0,[64.1,121.4,62.0,132.2,64.4,132.7,64.1,134.3,71.5,135.7,72.6,129.8,75.1,130.3,76.4,123.7]],[4.6,0,[110.3,-83.7,150.6,-78.8,152.2,-91.4,111.9,-96.3]],[4.6,0,[121.7,-68.9,144.7,-66.0,146.2,-77.8,123.2,-80.7]],[4.6,0,[66.2,-106.9,75.8,-105.8,76.2,-109.4,87.3,-108.1,88.4,-117.4,67.7,-119.8]],[4.6,0,[64.3,-90.3,86.6,-87.2,88.1,-98.0,65.7,-101.0]],[4.6,0,[65.9,-125.1,86.6,-122.3,88.3,-134.0,67.5,-136.8]]],"u":[[56.6,-88.3,55.7,-80.6,-0.993,-0.116,4.9,0,0,""],[55.7,-80.6,54.8,-73.0,-0.993,-0.116,5.1,5,1,"FOODWORKS"],[54.8,-73.0,53.9,-65.3,-0.993,-0.116,5.4,1,2,"FOODWORKS"],[53.9,-65.3,53.0,-57.6,-0.993,-0.116,6.6,6,0,""],[-147.3,-2.0,-137.6,-0.6,-0.144,0.99,6.0,3,1,""],[83.4,120.7,87.4,114.4,0.842,0.54,6.6,6,2,"MK THAI"],[87.4,114.4,91.5,108.1,0.842,0.54,6.0,2,0,"INVERLOCH FISH & CHIPS"],[91.5,108.1,95.5,101.8,0.842,0.54,4.9,7,1,""],[95.5,101.8,99.6,95.5,0.842,0.54,5.1,3,2,"PARADISE PIZZA"],[99.6,95.5,103.6,89.2,0.842,0.54,5.4,8,0,""],[103.6,89.2,107.7,82.9,0.842,0.54,6.6,4,1,""],[107.7,82.9,111.7,76.6,0.842,0.54,6.0,0,2,""],[111.7,76.6,115.8,70.3,0.842,0.54,4.9,5,0,""],[115.8,70.3,119.8,64.0,0.842,0.54,5.1,1,1,""],[119.8,64.0,118.5,59.5,0.962,-0.272,5.4,0,0,""],[118.5,59.5,111.2,58.6,0.124,-0.992,5.1,3,1,""],[111.2,58.6,104.0,57.7,0.124,-0.992,5.4,8,2,""],[104.0,57.7,96.7,56.7,0.124,-0.992,6.6,4,0,""],[96.7,56.7,89.5,55.8,0.124,-0.992,6.0,0,1,""],[89.5,55.8,82.2,54.9,0.124,-0.992,4.9,5,2,""],[82.2,54.9,73.6,54.2,0.082,-0.997,4.9,6,2,""],[73.6,54.2,65.1,53.5,0.082,-0.997,5.1,2,0,"BARRY PLANT"],[65.1,53.5,56.5,52.8,0.082,-0.997,5.4,7,1,"THAT ECO PLACE"],[47.86,-10.93,46.76,-3.63,-0.989,-0.146,6.0,0,0,"THE LARDER"],[46.76,-3.63,45.66,3.57,-0.989,-0.146,4.9,5,1,""],[45.66,3.57,44.66,10.87,-0.989,-0.146,5.1,1,2,""],[44.66,10.87,43.56,18.07,-0.989,-0.146,5.4,6,0,"BLISS"],[43.56,18.07,42.46,25.37,-0.989,-0.146,6.6,2,1,"TERRYWHITE CHEMMART"],[46.6,29.02,49.4,29.4,-0.134,0.991,6.6,3,1,""],[49.4,29.4,55.9,30.3,-0.134,0.991,6.0,8,2,""],[55.9,30.3,62.5,31.2,-0.134,0.991,4.9,4,0,"HOMES & ACREAGE"],[66.8,28.8,75.2,29.8,-0.119,0.993,5.4,6,2,""],[75.2,29.8,83.5,30.8,-0.119,0.993,6.6,2,0,""],[82.7,33.4,90.3,35.4,-0.252,0.968,5.1,0,0,"PAPERPLAY"],[42.2,51.6,19.1,48.8,0.12,-0.993,6.4,1,0,"PAUL THE PIEMAN"],[19.1,48.8,10.5,47.7,0.128,-0.992,4.9,2,0,"BENNY'S"],[10.5,47.7,3.4,46.8,0.129,-0.992,6.6,0,0,""],[3.4,46.8,-3.8,45.8,0.129,-0.992,6.0,5,1,"BEACHSIDE BARGAINS"],[-3.8,45.8,-10.9,44.9,0.129,-0.992,4.9,1,2,""],[-10.9,44.9,-18.0,44.0,0.129,-0.992,5.1,6,0,"DOT & LU"],[-18.0,44.0,-25.2,43.0,0.129,-0.992,5.4,2,1,"DOT & LU"],[-25.2,43.0,-32.3,42.1,0.129,-0.992,6.6,7,2,"TEEPEES"],[56.5,52.8,49.4,52.2,0.088,-0.996,5.4,3,1,""],[49.4,52.2,42.2,51.6,0.088,-0.996,6.6,8,2,"SALT & SAND CLOTHING"],[102.8,32.9,110.5,34.1,-0.149,0.989,5.1,6,2,""],[110.5,34.1,118.2,35.2,-0.149,0.989,5.4,2,0,"INLET FISH & CHIPS"],[118.2,35.2,125.9,36.4,-0.149,0.989,6.6,7,1,""],[125.9,36.4,133.6,37.6,-0.149,0.989,6.0,3,2,""],[133.6,37.6,139.4,32.9,0.622,0.783,4.9,0,0,"STOCKDALE & LEGGO"],[139.4,32.9,140.6,26.0,0.986,0.167,6.0,3,1,""],[140.6,26.0,141.7,19.2,0.986,0.167,4.9,8,2,"SLICE OF PARADISE"],[141.7,19.2,142.9,12.3,0.986,0.167,5.1,4,0,"SLICE OF PARADISE"],[168.8,58.7,169.7,52.1,-0.991,-0.134,6.6,6,2,""],[169.7,52.1,170.6,45.5,-0.991,-0.134,6.0,2,0,""],[158.5,43.9,157.5,51.6,-0.991,-0.134,5.4,0,0,"THE LOCAL"],[157.5,51.6,156.4,59.3,-0.991,-0.134,6.6,5,1,""],[156.4,59.3,155.4,67.0,-0.991,-0.134,6.0,1,2,"SUNNI RAE"],[155.4,67.0,154.4,74.7,-0.991,-0.134,4.9,6,0,""],[140.4,-6.2,141.2,-12.0,0.989,0.146,5.1,3,1,"SERIOUS SURF STUFF"],[141.2,-12.0,142.1,-17.8,0.989,0.146,5.4,8,2,"SERIOUS SURF STUFF"],[113.9,111.6,110.1,117.4,-0.836,-0.549,4.9,6,2,""],[110.1,117.4,106.2,123.3,-0.836,-0.549,5.1,2,0,""],[-33.6,41.4,-41.5,40.4,0.128,-0.992,6.0,0,0,""],[-41.5,40.4,-49.4,39.4,0.128,-0.992,4.9,5,1,""],[174.8,-46.2,174.0,-39.7,-0.993,-0.12,6.6,3,1,""],[174.0,-39.7,173.3,-33.2,-0.993,-0.12,6.0,8,2,""],[173.3,-33.2,172.5,-26.7,-0.993,-0.12,4.9,4,0,""],[173.9,-26.6,172.8,-19.1,-0.989,-0.147,5.4,6,2,""],[172.8,-19.1,171.7,-11.6,-0.989,-0.147,6.6,2,0,""],[170.4,-10.0,169.1,-0.8,-0.99,-0.138,5.1,0,0,"GATHER & DEVOUR"],[169.1,-0.8,167.8,8.5,-0.99,-0.138,5.4,5,1,""],[168.6,10.0,167.8,15.8,-0.99,-0.142,4.9,3,1,"DRIFT INVERLOCH"],[167.8,15.8,167.0,21.5,-0.99,-0.142,5.1,8,2,"DRIFT INVERLOCH"],[71.5,135.7,72.6,129.8,0.982,0.19,6.0,6,2,"BEACH BOX CAFE"],[75.1,130.3,76.4,123.7,0.982,0.19,6.6,0,0,""],[150.6,-78.8,151.4,-85.1,0.992,0.122,5.4,3,1,""],[151.4,-85.1,152.2,-91.4,0.992,0.122,6.6,8,2,""],[67.7,-119.8,67.0,-113.3,-0.993,-0.117,5.1,6,2,""],[67.0,-113.3,66.2,-106.9,-0.993,-0.117,5.4,2,0,""],[65.7,-101.0,64.3,-90.3,-0.991,-0.136,4.9,0,0,""],[67.5,-136.8,66.7,-130.9,-0.99,-0.138,6.0,3,1,""],[66.7,-130.9,65.9,-125.1,-0.99,-0.138,4.9,8,2,""]],"r":[[10,0,[31.7,37.4,32.1,32.5,32.9,26.8,38.7,-17.1,39.1,-20.0,43.2,-51.1,44.2,-59.3,65.8,-230.4,66.1,-238.7]],[8,0,[164.5,-61.4,175.2,-60.0,388.0,-31.2,528.2,-11.1]],[8,0,[63.8,164.6,56.9,163.2,48.6,161.8,24.8,158.3,-44.1,149.3,-89.2,144.2,-92.2,143.9,-248.0,124.3]],[4.5,2,[-219.2,-91.8,-165.1,-84.2,-156.2,-83.0,-127.9,-79.0,-102.9,-75.4,-76.5,-71.5,-46.4,-67.0,-42.8,-65.9,-40.1,-64.6,-38.8,-62.7,-38.3,-60.5,-41.8,-38.3,-40.8,-36.2,-38.1,-33.2,-37.5,-26.8,-39.5,-14.3,-44.5,28.6]],[2.4,1,[128.6,186.5,125.7,187.3,104.5,197.4,90.3,210.3,91.8,238.0,91.8,238.1,75.8,252.0,62.8,259.5,59.9,261.8,55.0,264.9,42.8,266.8,36.9,268.8,18.6,284.1,13.8,291.1,-24.1,333.3,-40.9,344.3,-47.3,350.6,-62.9,373.6]],[8,0,[-92.2,143.9,-83.0,73.8,-77.7,32.7,-76.7,24.7]],[4.5,2,[-212.9,-146.9,-169.6,-141.0,-156.6,-139.1,-155.4,-146.1,-158.1,-158.7,-163.4,-172.0,-165.5,-184.1,-164.9,-192.3,-162.6,-203.8,-156.4,-214.8,-147.9,-224.3,-135.8,-233.2,-119.7,-240.1,-73.8,-238.5,-51.4,-232.5,-19.9,-220.2,-1.9,-200.7,10.2,-172.0,5.5,-142.6,-8.5,-123.4,-46.7,-102.3,-81.7,-100.0,-101.8,-93.0,-111.4,-94.5,-149.4,-112.4,-153.9,-116.9,-159.6,-125.2,-169.6,-141.0]],[13,0,[63.8,164.6,-16.0,275.4,-43.1,313.0,-55.0,329.0,-62.9,339.5,-67.6,346.9,-72.6,356.0,-76.7,364.3,-80.3,373.6,-83.6,382.7,-90.3,403.1,-97.1,423.2,-101.8,435.2,-109.9,453.5,-116.7,466.5,-124.3,479.5,-128.5,485.6,-130.6,488.6,-136.9,495.7,-140.1,498.7,-142.0,500.0,-143.5,500.8]],[13,0,[96.5,118.5,100.4,111.8,103.6,105.7,106.4,100.1,108.7,96.0,110.4,92.9,112.8,89.0,116.3,83.8,123.2,75.0]],[8,0,[377.7,62.0,235.5,43.4,168.9,34.7,159.8,33.5,155.7,32.9]],[13,0,[96.5,118.5,89.1,129.0,79.1,143.1,63.8,164.6]],[11,0,[364.0,176.6,340.4,183.6,334.1,185.5,326.5,187.0,318.9,188.0,310.6,187.5,300.0,185.3,292.7,183.4,285.4,180.3,277.5,176.6,268.9,171.8,268.2,171.3,259.9,166.2,219.6,140.4,198.0,126.4,186.1,118.6,151.0,95.7]],[13,0,[155.7,32.9,155.9,36.6,155.6,39.5,155.2,42.4,154.7,44.9,153.9,48.0,153.1,50.3,151.5,54.5,149.9,57.6]],[4.5,2,[219.6,140.4,206.6,145.9,201.7,147.6,197.6,148.1,194.4,147.6,190.1,145.9,148.8,118.1,147.7,116.1,147.3,114.0,147.6,111.3,151.0,95.7]],[13,0,[182.6,-182.2,164.5,-61.4]],[4.5,2,[-44.1,149.3,-47.0,168.0,-50.6,176.5]],[4.5,2,[24.8,158.3,31.8,107.4,33.5,90.6,-33.9,80.7,-73.3,75.4,-83.0,73.8]],[9,0,[155.7,32.9,151.0,32.2]],[13,0,[149.9,57.6,148.8,59.9,147.6,62.0,145.7,65.2,143.0,69.1,139.2,74.0,136.6,77.0,134.0,79.5,131.1,82.1]],[13,0,[141.4,50.9,144.0,47.1,147.2,42.2,148.3,40.2,149.6,36.6,151.0,32.2]],[9,0,[131.1,82.1,127.3,78.9,123.2,75.0]],[4.5,2,[89.1,129.0,96.9,134.4,114.8,146.5,105.1,160.7,101.7,158.4,87.2,148.6,79.1,143.1]],[20,0,[139.0,54.3,136.1,52.8,133.1,51.6,130.1,50.7,125.7,49.8,40.3,38.4,31.7,37.4,-4.6,33.2,-44.5,28.6,-76.7,24.7,-80.6,24.2,-105.6,20.9,-227.8,4.9,-233.1,4.1]],[11,0,[151.0,95.7,137.9,87.2,133.2,83.9,131.1,82.1]],[13,0,[164.5,-61.4,154.6,14.4]],[2.4,1,[-304.0,469.0,-296.3,470.3,-288.1,471.1,-285.6,475.1,-278.1,477.1,-237.1,481.5,-198.1,487.1,-163.6,490.8,-157.5,489.0,-150.8,484.1,-150.1,476.0,-147.3,468.3,-141.1,457.2,-133.9,448.4,-126.0,442.6,-116.4,433.1,-111.5,426.2,-105.2,414.1,-102.7,405.6,-100.5,396.1,-96.5,388.7,-92.9,383.6,-90.9,379.0,-87.9,372.2,-77.9,352.3,-61.1,331.7,-39.2,300.6,-28.4,283.5,-27.4,281.9,-22.7,274.5,-14.2,262.0,0.3,242.1,23.8,211.3,51.7,171.9,56.9,163.2,71.6,142.7,87.5,122.8,100.3,101.7,125.0,62.8,123.6,58.2,130.1,50.7,139.9,38.3,148.3,40.2,155.2,42.4,169.6,44.5,168.9,34.7,165.7,25.3,164.6,16.5,167.2,-1.4,169.6,-21.7,172.2,-36.8,175.2,-60.0]],[2.4,1,[148.8,118.1,136.7,118.8,113.8,110.4,107.7,116.3,97.7,133.2,96.9,134.4,87.2,148.6,79.8,159.4,74.9,173.7,50.9,209.9]],[4.5,2,[-80.6,24.2,-72.4,-39.3,-79.8,-41.5,-76.5,-71.5]],[4.5,2,[-33.9,80.7,-36.1,98.0,31.8,107.4]],[4.5,2,[-97.1,200.2,-89.2,144.2]],[7.5,0,[154.7,44.9,151.5,66.4,150.2,78.5,150.0,84.4,150.1,88.9,151.0,95.7]],[7.5,0,[141.4,50.9,143.0,50.9,144.2,51.0,145.4,51.3,146.3,51.8,147.2,52.5,148.2,53.5,148.9,54.8,149.5,56.3,149.9,57.6]],[7.5,0,[147.6,62.0,145.8,61.8,144.0,61.4,141.8,60.7,140.3,59.9,139.0,59.0,138.1,58.2,137.1,57.2]],[7.5,0,[149.9,57.6,150.5,60.4,151.5,66.4]],[13,0,[131.1,82.1,127.4,85.1,124.2,87.9,120.5,91.0,117.4,93.9,114.4,97.1,106.3,106.5,96.5,118.5]],[13,0,[154.6,14.4,154.4,19.1,154.5,22.5,154.9,26.2,155.3,29.4,155.7,32.9]],[13,0,[123.2,75.0,133.9,61.6,137.1,57.2,139.0,54.3,141.4,50.9]],[13,0,[151.0,32.2,152.7,25.8,153.6,21.2,154.6,14.4]],[2.4,1,[-34.6,4.7,-9.6,11.9,-2.3,12.1,12.3,12.6,20.6,5.9,21.6,-3.6,24.0,-17.3,24.3,-20.7,18.1,-23.3]],[2.4,1,[24.3,-20.7,39.1,-20.0]],[2.4,1,[-2.3,12.1,-3.1,19.8,-4.6,33.2]],[4.5,2,[38.7,-17.1,72.1,-12.9,97.5,-9.8,99.4,-27.6,101.1,-43.4,76.1,-46.7,55.8,-49.5,43.2,-51.1]],[4.5,2,[55.8,-49.5,54.1,-33.1,74.2,-30.6,99.4,-27.6]],[2.4,1,[71.3,-7.1,72.1,-12.9,74.2,-30.6,76.1,-46.7,77.2,-54.8]],[2.4,1,[139.9,38.3,90.6,33.7]],[2.4,1,[82.9,32.7,66.6,30.9,66.8,28.8]],[2.4,1,[90.6,33.7,82.9,32.7]],[2.4,1,[42.9,27.9,32.9,26.8,-3.1,19.8]],[2.4,1,[62.7,30.5,42.9,27.9]],[2.4,1,[66.6,30.9,62.7,30.5]],[2.4,1,[-2.3,12.1,-1.5,4.2]],[4.5,2,[-127.9,-79.0,-128.9,-72.6,-131.8,-46.4]],[4.5,2,[-105.6,20.9,-103.6,0.4]],[4.5,2,[-103.6,0.4,-102.8,-7.4]],[4.5,2,[-102.8,-7.4,-97.3,-53.8]],[4.5,2,[-156.2,-83.0,-161.4,-40.3]],[4.5,2,[-165.1,-84.2,-167.9,-55.9]],[2.4,1,[125.7,187.3,140.6,202.1]],[2.4,1,[94.9,164.9,121.7,182.2,128.6,186.5]],[2.4,1,[144.0,200.6,128.6,186.5]],[2.4,1,[94.9,164.9,91.6,165.4,90.0,168.8,81.8,174.9]],[4.5,2,[204.1,87.4,216.8,89.0]],[4.5,2,[198.0,126.4,204.1,87.4]],[2.4,1,[228.7,157.0,210.7,162.9,200.8,162.1,195.1,162.9,186.8,163.2,137.2,183.5,128.6,186.5]],[2.4,1,[101.7,158.4,96.3,161.9,94.9,164.9]]],"a":[[0,[-76.6,377.9,-96.2,433.7,-110.6,468.6,-128.3,494.0,-141.0,506.5,-121.5,517.7,165.5,259.2,179.1,260.9,292.5,275.1,501.2,253.0,500.5,249.3,496.6,225.7,490.7,190.0,443.3,178.7,337.9,201.3,291.6,194.9,204.5,162.2,197.4,156.2,128.1,182.6,87.1,153.1]],[0,[80.0,204.8,85.3,201.2,88.0,204.3,98.1,197.7,103.0,192.1,97.0,181.6,89.7,185.5,76.4,200.0]],[2,[106.8,-48.9,101.3,-6.2,44.1,-13.3,49.5,-56.0]],[1,[-147.8,-220.5,-131.9,-230.7,-110.9,-234.4,-88.5,-235.3,-64.7,-232.0,-32.9,-223.3,-12.0,-209.9,1.1,-189.0,6.7,-171.4,5.3,-156.1,1.6,-143.2,-7.3,-132.9,-20.4,-122.3,-38.6,-116.2,-56.3,-112.2,-72.2,-111.6,-92.2,-115.4,-113.2,-124.6,-131.8,-136.7,-143.6,-148.7,-152.0,-162.5,-159.4,-179.3,-161.2,-194.1,-157.5,-205.6]],[0,[-193.0,-262.4,-166.8,-256.0,49.1,-230.9,52.8,-214.7,30.5,-68.7,-207.0,-94.7,-200.5,-160.5]],[2,[-73.3,75.4,-33.9,80.7,45.6,92.4,42.0,110.7,27.9,109.9,-45.6,100.3,-44.4,88.7,-74.3,84.8]],[2,[43.0,34.4,127.9,44.2,129.3,41.4,46.1,31.4]],[2,[105.5,124.8,117.6,132.5,112.0,140.5,119.0,144.8,106.3,164.3,86.2,151.1]],[2,[-90.8,-67.9,-94.8,-37.9,-75.6,-35.2,-70.0,-34.6,-66.1,-64.7]],[2,[-44.8,-35.4,-50.7,3.8,-34.8,6.1,-34.6,4.7,-32.2,-11.2,-28.9,-33.0]],[2,[159.6,112.5,149.7,127.5,183.4,149.4,193.3,134.4]],[2,[-97.0,155.3,-83.2,157.5,-91.1,205.8,-104.9,203.6]],[2,[-29.5,18.2,-36.8,23.1,5.3,29.5,10.3,22.6]],[1,[18.2,-63.9,16.0,-46.2,31.1,-44.5,32.9,-61.9]],[2,[-138.9,-73.8,-128.9,-72.6,-121.6,-71.8,-125.0,-41.8,-142.3,-43.7]],[2,[-163.6,-77.0,-151.3,-75.6,-156.1,-36.6,-168.3,-38.0]],[2,[202.4,81.5,221.7,84.2,220.8,96.1,205.8,94.4,200.4,93.7]],[2,[161.5,96.8,167.5,93.8,197.9,113.8,190.2,116.6]],[2,[183.0,-97.5,177.6,-100.0,174.8,-78.5,179.6,-77.0]],[2,[133.4,-111.1,161.1,-107.9,159.6,-95.1,131.9,-98.3]]],"s":[[-16.6,41.0,3.012,3.5,"DOT & LU",8,1],[40.96,14.07,-1.717,3.5,"BLISS",7,1],[59.7,49.9,3.06,5.9,"THAT ECO PLACE",8,1],[46.3,48.8,3.053,7.5,"SALT & SAND CLOTHING",7,1],[2.3,43.4,3.012,7.5,"BEACHSIDE BARGAINS",2,1],[87.7,38.0,-0.255,3.8,"PAPERPLAY",8,1],[44.06,-6.63,-1.717,4.2,"THE LARDER",1,1],[-26.9,39.7,3.012,3.5,"TEEPEES",1,1],[15.2,45.1,3.014,3.5,"BENNY'S",6,1],[154.9,47.1,-1.705,3.8,"THE LOCAL",1,1],[30.0,46.9,3.028,22.3,"PAUL THE PIEMAN",1,1],[166.7,-6.2,-1.71,6.3,"GATHER & DEVOUR",1,1],[75.2,133.1,1.379,5.4,"BEACH BOX CAFE",1,1],[153.1,60.6,-1.705,3.8,"SUNNI RAE",7,1],[144.4,-11.3,1.424,7.5,"SERIOUS SURF STUFF",7,1],[145.0,18.7,1.403,7.1,"SLICE OF PARADISE",0,1],[145.1,-67.9,1.445,3.8,"INVY CAFE",1,0],[39.96,21.27,-1.717,7.5,"TERRYWHITE CHEMMART",3,1],[51.6,-73.3,-1.687,3.8,"FOODWORKS",4,1],[138.7,37.5,0.671,6.8,"STOCKDALE & LEGGO",5,1],[68.5,50.6,3.06,4.6,"BARRY PLANT",4,1],[59.0,33.9,-0.135,6.3,"HOMES & ACREAGE",5,1],[112.6,37.6,-0.149,7.5,"INLET FISH & CHIPS",2,1],[100.0,100.7,1.001,5.9,"PARADISE PIZZA",1,1],[93.2,111.3,1.001,7.5,"INVERLOCH FISH & CHIPS",2,1],[164.6,15.7,-1.713,6.3,"DRIFT INVERLOCH",6,1],[87.4,120.3,1.001,3.5,"MK THAI",1,1]],"v":[[56.6,-88.3,53.0,-57.6,-0.993,-0.116],[-147.3,-2.0,-137.6,-0.6,-0.144,0.99],[83.4,120.7,119.8,64.0,0.842,0.54],[119.8,64.0,118.5,59.5,0.962,-0.272],[118.5,59.5,82.2,54.9,0.124,-0.992],[82.2,54.9,56.5,52.8,0.082,-0.997],[47.86,-10.93,42.46,25.37,-0.989,-0.146],[46.6,29.02,62.5,31.2,-0.134,0.991],[66.8,28.8,83.5,30.8,-0.119,0.993],[82.7,33.4,90.3,35.4,-0.252,0.968],[42.2,51.6,27.6,49.9,0.114,-0.994],[27.6,49.9,10.5,47.7,0.128,-0.992],[10.5,47.7,-32.3,42.1,0.129,-0.992],[56.5,52.8,42.2,51.6,0.088,-0.996],[102.8,32.9,133.6,37.6,-0.149,0.989],[133.6,37.6,139.4,32.9,0.622,0.783],[139.4,32.9,142.9,12.3,0.986,0.167],[168.8,58.7,170.6,45.5,-0.991,-0.134],[158.5,43.9,154.4,74.7,-0.991,-0.134],[140.4,-6.2,142.1,-17.8,0.989,0.146],[113.9,111.6,106.2,123.3,-0.836,-0.549],[-33.6,41.4,-49.4,39.4,0.128,-0.992],[174.8,-46.2,172.5,-26.7,-0.993,-0.12],[173.9,-26.6,171.7,-11.6,-0.989,-0.147],[170.4,-10.0,167.8,8.5,-0.99,-0.138],[168.6,10.0,167.0,21.5,-0.99,-0.142],[71.5,135.7,72.6,129.8,0.982,0.19],[75.1,130.3,76.4,123.7,0.982,0.19],[150.6,-78.8,152.2,-91.4,0.992,0.122],[67.7,-119.8,66.2,-106.9,-0.993,-0.117],[65.7,-101.0,64.3,-90.3,-0.991,-0.136],[67.5,-136.8,65.9,-125.1,-0.99,-0.138]],"h":[[41.9,145.7,10,11,-1.717,3],[37.5,175.3,12,14,-1.717,4],[17.8,142.3,14,12,-1.701,5],[13.9,172.0,11,15,-1.701,6],[-3.0,139.5,13,13,-1.701,0],[-6.9,169.3,10,11,-1.701,1],[-23.8,136.8,12,14,-1.701,2],[-27.7,166.6,14,12,-1.701,3],[-54.7,163.2,13,13,-1.683,5],[-99.3,127.9,14,12,-1.696,1],[-76.2,136.9,11,15,3.011,3],[-103.2,112.2,12,14,3.011,6],[-100.4,91.4,11,15,3.011,1],[-96.7,63.0,10,11,3.013,3],[186.9,21.9,14,12,-1.701,3],[183.0,51.7,11,15,-1.701,4],[59.6,140.3,12,14,-0.618,2],[170.0,88.4,11,15,-2.149,0],[-117.3,40.6,11,15,-1.701,4],[-138.1,37.8,10,11,-1.701,6]],"t":[[95.5,34.1,1],[27.0,25.3,1],[1.2,22.3,1],[-9.2,21.1,1],[-35.0,18.1,1],[-49.1,16.5,1],[-74.9,13.3,1],[-77.7,36.2,1],[-85.0,12.0,1],[-88.0,34.8,1],[-110.1,8.7,1],[-113.1,31.5,1],[-135.9,5.4,1],[-138.9,28.2,1]],"g":[[56.6,-88.3,53.0,-57.6,-0.993,-0.116,4],[-147.3,-2.0,-137.6,-0.6,-0.144,0.99,0],[54.3,69.3,78.3,72.5,0.134,-0.991,0],[83.9,85.3,64.3,116.3,0.846,0.534,0],[64.3,116.3,83.4,120.7,-0.224,0.975,0],[83.4,120.7,119.8,64.0,0.842,0.54,0],[119.8,64.0,118.5,59.5,0.962,-0.272,0],[118.5,59.5,82.2,54.9,0.124,-0.992,0],[82.2,54.9,56.5,52.8,0.082,-0.997,0],[-100.0,-1.8,-85.3,0.3,-0.141,0.99,0],[-83.1,-15.4,-78.5,-14.8,-0.14,0.99,0],[47.86,-10.93,42.46,25.37,-0.989,-0.146,0],[46.6,29.02,62.5,31.2,-0.134,0.991,0],[66.8,28.8,83.5,30.8,-0.119,0.993,0],[82.7,33.4,90.3,35.4,-0.252,0.968,0],[42.2,51.6,27.6,49.9,0.114,-0.994,0],[27.6,49.9,10.5,47.7,0.128,-0.992,0],[10.5,47.7,-32.3,42.1,0.129,-0.992,0],[56.5,52.8,42.2,51.6,0.088,-0.996,0],[102.8,32.9,133.6,37.6,-0.149,0.989,0],[133.6,37.6,139.4,32.9,0.622,0.783,0],[139.4,32.9,142.9,12.3,0.986,0.167,0],[123.7,10.2,123.2,14.8,0.993,0.118,0],[23.3,-29.0,25.1,-40.7,0.988,0.153,1],[11.7,-42.7,13.7,-55.6,0.988,0.153,1],[-29.3,-10.7,-0.2,-6.3,-0.151,0.988,1],[15.0,-3.9,18.1,-23.3,0.988,0.154,1],[18.1,-23.3,19.1,-30.0,0.988,0.153,1],[-31.4,3.0,-6.3,6.7,-0.146,0.989,1],[-5.9,3.6,-1.5,4.2,-0.146,0.989,1],[-1.5,4.2,13.2,6.4,-0.145,0.989,1],[13.2,6.4,15.0,-3.9,0.985,0.172,1],[154.4,74.7,177.5,77.8,-0.132,0.991,0],[168.8,58.7,170.6,45.5,-0.991,-0.134,0],[158.5,43.9,154.4,74.7,-0.991,-0.134,0],[140.4,-6.2,142.1,-17.8,0.989,0.146,0],[113.9,111.6,106.2,123.3,-0.836,-0.549,0],[119.2,132.1,113.5,140.2,-0.821,-0.57,0],[-33.6,41.4,-49.4,39.4,0.128,-0.992,0],[174.8,-46.2,172.5,-26.7,-0.993,-0.12,0],[173.9,-26.6,171.7,-11.6,-0.989,-0.147,0],[170.4,-10.0,167.8,8.5,-0.99,-0.138,0],[168.6,10.0,167.0,21.5,-0.99,-0.142,0],[-124.5,-1.5,-107.3,0.0,-0.09,0.996,0],[-128.0,-23.1,-106.9,-20.7,-0.115,0.993,1],[64.1,134.3,71.5,135.7,-0.187,0.982,0],[71.5,135.7,72.6,129.8,0.982,0.19,0],[75.1,130.3,76.4,123.7,0.982,0.19,0],[150.6,-78.8,152.2,-91.4,0.992,0.122,0],[144.7,-66.0,146.2,-77.8,0.992,0.126,0],[67.7,-119.8,66.2,-106.9,-0.993,-0.117,0],[65.7,-101.0,64.3,-90.3,-0.991,-0.136,0],[67.5,-136.8,65.9,-125.1,-0.99,-0.138,0]],"lib":[-1.5,4.2,13.2,6.4,-0.145,0.989],"ho":[99.9,72.6,2.554],"c":[17.2,16.6,-2.356],"nr":{"home":[-1393.6,794.9,0.45,-0.893],"c":[-1392.3,792.1],"r":[[7.5,[-1258.7,1046.6,-1334.2,1040.0,-1367.5,1037.1,-1477.4,1020.8,-1586.6,1004.7],"Veronica Street"],[7.5,[-1586.6,1004.7,-1563.8,837.8,-1545.2,702.0,-1526.6,557.3,-1515.9,470.7,-1499.7,343.6,-1487.3,250.1,-1482.7,241.8,-1478.6,174.3,-1474.8,159.2,-1472.0,149.5],"Florida Avenue"],[7.5,[-1296.5,823.1,-1330.5,924.3,-1367.5,1037.1],"Ebor Avenue"],[7.5,[-1563.8,837.8,-1484.2,848.2,-1454.2,863.0,-1330.5,924.3],"Overlook Drive"],[7.5,[-1175.2,638.5,-1234.0,715.9,-1301.1,808.1,-1305.0,818.3],"Evergreen Avenue"],[7.5,[-1139.3,390.4,-1154.0,517.5,-1165.5,616.2,-1175.2,638.5],"Evergreen Avenue"],[7.5,[-1563.8,837.8,-1664.8,826.0],"Veronica Street"],[7.5,[-1664.8,826.0,-1666.9,817.1,-1666.9,806.3,-1665.1,797.0,-1663.3,787.0,-1656.9,736.8,-1652.5,707.4,-1649.6,679.8,-1648.0,670.7,-1643.1,652.2,-1640.2,634.7,-1639.3,619.8,-1639.8,603.2,-1637.3,592.5,-1630.6,564.7,-1626.3,544.9,-1622.8,510.4,-1616.7,463.5,-1617.0,442.1,-1622.7,432.2,-1629.7,424.3,-1640.0,418.7,-1650.7,415.4,-1689.6,411.2,-1695.4,410.6,-1700.0,409.3,-1704.6,406.3,-1707.2,402.3,-1707.8,396.9,-1707.3,386.3,-1706.2,372.9],"Tamara Crescent"],[7.5,[-1586.6,1004.7,-1687.8,992.2,-1831.1,974.4,-1835.8,968.3,-1835.5,954.2,-1834.0,942.9,-1823.2,859.0,-1818.2,849.9,-1807.5,848.3,-1762.5,854.6,-1741.7,855.8,-1672.4,828.9,-1664.8,826.0],"Veronica Street"],[7.5,[-1797.5,656.2,-1801.9,668.7,-1813.0,758.8,-1811.3,764.1,-1808.0,767.3,-1738.9,776.0,-1730.7,777.2,-1682.7,784.2,-1663.3,787.0],"Regatta Place"],[7.5,[-1996.4,1200.4,-1950.2,1197.2,-1865.0,1191.1,-1822.7,1187.7,-1807.0,1186.4,-1799.0,1185.7,-1748.6,1181.2,-1745.9,1181.0,-1733.2,1180.2,-1702.0,1177.4,-1686.7,1173.3,-1673.4,1167.5,-1655.8,1159.1,-1643.1,1149.4,-1622.8,1130.0,-1612.1,1114.9,-1597.8,1085.7,-1586.6,1004.7],"Ripple Drive"],[7.5,[-1545.2,702.0,-1534.7,702.4,-1305.0,818.3,-1296.5,823.1,-1206.7,868.5],"Norman Road"],[4,[-1031.3,731.9,-1035.8,727.6,-1044.2,727.6,-1054.0,728.9,-1062.7,730.0,-1070.9,731.7,-1080.0,734.0,-1090.2,737.0,-1096.9,740.4,-1102.4,744.9,-1106.7,749.7,-1138.0,788.5,-1155.2,810.5,-1163.9,821.6,-1166.7,824.8,-1167.7,826.2,-1168.2,827.4,-1169.1,829.0,-1170.2,830.5,-1176.1,837.7],""],[7.5,[-1626.3,544.9,-1588.7,549.2,-1526.6,557.3],"Cedar Street"],[7.5,[-1637.3,592.5,-1644.6,591.8,-1691.5,587.2],"Louisa Court"],[7.5,[-1175.2,638.5,-974.2,584.4],"Beacon Court"],[7.5,[-1234.0,715.9,-1409.9,619.8,-1391.4,486.8],"Fern Street"],[7.5,[-1477.4,1020.8,-1454.2,863.0],"Waterview Avenue"],[1.6,[-1091.4,874.9,-1095.1,876.1],"38"],[1.6,[-1176.1,837.7,-1178.9,844.0,-1181.6,850.5,-1185.6,857.0,-1190.8,862.0,-1198.9,868.8,-1204.0,870.9,-1207.7,875.3,-1223.9,904.5],""],[2.4,[-102.4,466.2,-108.2,477.4,-125.0,502.6,-128.7,510.5,-135.1,520.5,-141.6,528.6,-151.1,539.0,-160.0,547.8,-165.9,551.9,-174.2,557.1,-181.6,561.4,-185.9,563.3,-192.0,565.1,-195.0,566.1,-197.5,567.5,-200.2,569.5,-203.8,572.8,-207.7,575.3,-211.9,577.0,-215.8,578.6,-219.7,578.6,-223.3,577.9,-232.2,576.5,-237.5,576.3,-247.2,576.5,-254.9,576.1,-258.9,576.3,-262.3,577.0,-266.4,578.3,-270.6,580.2,-274.2,580.9,-279.5,581.8,-292.0,582.8,-304.0,582.8,-321.5,583.7,-352.4,586.0,-366.1,586.9,-370.5,587.8,-376.2,588.8,-383.0,590.2,-391.7,593.4,-417.3,599.9,-455.4,608.0,-458.3,609.4,-461.0,611.9,-463.2,614.3,-465.9,615.2,-470.0,615.7,-505.1,618.9,-509.5,619.1,-513.2,618.6,-516.5,617.3,-519.1,617.3,-523.1,618.0,-526.9,619.6,-536.5,621.9,-542.3,622.1,-547.7,622.6,-553.1,621.9,-561.3,620.5,-566.4,619.3,-570.3,617.7,-573.6,616.3,-577.4,615.6,-580.9,615.9,-584.5,616.8,-598.8,619.8,-627.0,625.6,-631.9,627.7,-634.9,630.3,-637.4,633.3,-639.6,636.0,-642.0,637.4,-645.0,639.0,-650.4,639.9,-671.6,645.7,-680.2,648.5,-685.8,651.1,-691.1,653.6,-704.6,660.4,-710.8,662.4,-715.4,663.1,-721.0,663.1,-729.4,662.2,-738.2,661.5,-741.9,661.3,-746.8,662.0,-750.8,663.1,-780.6,671.5,-790.0,672.9,-796.1,673.3,-803.4,672.8,-808.0,672.6,-811.2,672.9,-814.1,673.3,-818.3,674.7,-824.4,676.5,-827.8,678.6,-834.3,682.8,-838.6,684.4,-845.3,686.3,-873.1,692.5,-899.1,697.7,-926.6,706.8,-956.7,713.9,-991.4,721.8,-1016.9,731.0,-1032.9,739.5,-1064.6,762.8,-1088.1,789.9,-1100.0,811.3,-1106.0,823.1,-1113.1,839.3,-1115.0,849.9,-1113.9,862.6,-1117.7,871.5,-1118.8,873.4,-1119.6,875.0,-1133.1,886.4,-1155.3,906.4,-1179.8,935.2,-1196.8,957.6,-1218.6,985.9,-1231.2,1003.2,-1238.6,1015.1,-1250.9,1047.7,-1260.3,1078.7,-1262.9,1087.9,-1272.2,1105.7,-1286.5,1124.8,-1309.9,1147.3,-1330.3,1165.9,-1341.8,1177.3,-1392.6,1227.0,-1421.0,1253.0,-1440.4,1269.4,-1450.2,1274.7,-1455.5,1277.4,-1466.0,1282.4,-1501.3,1295.8,-1513.4,1300.4,-1540.7,1314.9,-1574.7,1334.2,-1606.9,1352.2,-1621.6,1358.5,-1636.1,1362.5,-1650.3,1364.4,-1683.5,1367.6,-1706.4,1369.0,-1708.3,1361.3],"Inverloch Wonthaggi Trail"],[4,[-1223.9,904.5,-1231.3,918.8,-1235.8,930.3,-1239.9,944.5,-1243.7,958.1,-1245.3,966.5,-1245.9,972.9,-1245.6,979.5,-1243.2,986.1,-1236.1,997.5],""],[4,[-1155.2,810.5,-1156.5,814.6,-1157.5,818.3,-1158.1,822.3,-1158.8,825.9,-1159.7,828.4,-1161.2,830.6,-1162.6,831.6,-1164.1,832.0,-1165.7,831.7,-1166.6,831.2,-1167.6,830.4,-1168.1,829.0,-1168.2,827.4],""],[1.6,[-1206.7,868.5,-1204.0,870.9],"Norman Road"],[1.6,[-1799.7,376.7,-1792.7,377.8,-1785.5,378.5,-1784.1,371.1,-1779.6,369.2,-1749.5,373.4,-1723.5,376.9,-1717.3,378.5,-1714.5,381.9,-1716.4,390.3,-1715.9,406.0,-1710.5,412.2,-1645.7,422.5,-1641.3,424.3,-1635.7,428.5,-1628.3,435.0,-1622.2,444.5,-1621.3,457.5,-1623.6,467.2,-1627.1,488.5,-1628.0,503.1,-1629.5,509.5,-1632.2,531.6,-1633.9,549.2,-1638.1,563.3,-1638.8,571.6,-1641.8,581.8,-1644.6,591.8,-1646.7,609.4,-1648.3,626.1,-1647.9,639.5,-1649.3,652.2,-1653.7,668.0,-1656.3,678.7,-1661.9,721.5,-1663.7,727.0,-1663.7,744.2,-1666.8,756.2,-1667.2,772.0,-1670.5,775.9,-1681.0,778.4,-1682.7,784.2,-1680.7,790.0],""],[4,[-1649.6,679.8,-1656.3,678.7,-1683.1,674.2],""],[1.6,[-1732.1,782.8,-1680.7,790.0,-1673.5,790.9,-1669.6,794.4,-1673.8,825.0,-1672.4,828.9,-1670.0,835.6,-1738.1,863.2,-1785.9,857.2,-1808.1,855.6,-1812.3,857.6,-1821.9,911.1,-1827.2,960.9,-1826.1,968.6,-1817.9,972.7,-1687.1,986.4,-1642.5,993.3],""],[4,[-1124.0,843.1,-1122.2,846.9,-1119.4,852.9,-1130.7,873.0,-1138.2,875.1,-1144.4,877.2],""],[1.6,[-1099.3,876.0,-1105.6,873.5,-1118.8,873.4,-1124.8,873.3],"38"],[1.6,[-1095.1,876.1,-1099.3,876.0],"38"],[4,[-1334.2,1040.0,-1342.7,1056.4,-1342.3,1062.3,-1346.1,1072.9],""],[9,[-969.8,707.5,-992.3,714.6,-1012.6,721.4,-1031.3,731.9,-1043.8,739.8,-1054.4,747.4,-1066.7,757.6,-1075.6,765.7,-1082.2,772.3,-1087.6,778.7,-1094.3,788.4,-1098.8,795.7,-1104.0,806.0,-1124.0,843.1,-1131.6,858.9,-1136.2,866.3,-1141.5,873.5,-1144.4,877.2,-1160.7,898.2,-1193.9,941.4,-1219.6,975.2,-1230.5,989.7,-1236.1,997.5,-1241.5,1005.9,-1246.0,1014.0,-1250.5,1024.5,-1255.7,1038.2,-1258.7,1046.6,-1261.2,1057.3,-1263.5,1065.5,-1266.8,1076.4,-1271.1,1087.1,-1277.7,1099.4,-1285.8,1110.9,-1293.1,1120.4,-1306.5,1133.6,-1308.3,1135.2,-1342.2,1166.6,-1386.2,1209.1,-1425.0,1245.3,-1453.9,1269.1,-1470.5,1278.4,-1526.9,1298.8,-1544.2,1308.6,-1627.7,1352.6,-1652.7,1357.3,-1683.0,1359.0,-1708.3,1361.3],"Surf Parade"]],"b":[[-1649.6,842.7,-1640.7,843.7,-1642.9,861.5,-1651.8,860.5,-1649.6,842.7],[-1550.0,854.3,-1542.5,857.5,-1548.5,871.5,-1556.0,868.3,-1550.0,854.3],[-1539.1,855.6,-1530.9,855.5,-1530.6,877.4,-1538.8,877.5,-1539.1,855.6],[-1493.5,865.9,-1484.8,866.7,-1485.7,875.7,-1494.3,874.9,-1493.5,865.9],[-1510.5,869.3,-1502.0,869.5,-1502.3,882.0,-1510.8,881.8,-1510.5,869.3],[-1537.7,932.4,-1537.9,939.8,-1557.1,939.2,-1556.9,931.8,-1537.7,932.4],[-1460.3,982.1,-1452.2,983.2,-1454.4,1000.1,-1462.6,999.1,-1460.3,982.1],[-1541.0,984.3,-1531.5,985.1,-1532.2,992.9,-1541.7,992.1,-1541.0,984.3],[-1416.0,1045.0,-1408.3,1045.9,-1410.6,1065.4,-1418.3,1064.5,-1416.0,1045.0]],"beach":[-3202.5,1893.6,-3198.0,1858.9,-3047.5,1770.1,-2894.6,1661.7,-2797.5,1604.9,-2689.4,1557.4,-2572.5,1522.4,-2469.3,1505.5,-2431.9,1487.6,-2429.8,1480.3,-2418.0,1467.9,-2405.3,1460.3,-2385.8,1468.6,-2378.9,1471.4,-2347.7,1476.9,-2282.3,1464.7,-2263.6,1460.7,-2257.3,1462.8,-2250.2,1461.7,-2200.6,1452.5,-2127.4,1450.3,-2075.8,1449.6,-2041.1,1447.9,-1938.4,1449.2,-1843.2,1454.5,-1780.9,1448.2,-1720.4,1442.0,-1687.7,1439.7,-1631.9,1435.7,-1458.7,1376.7,-1436.4,1355.3,-1349.6,1287.0,-1282.9,1237.0,-1245.0,1202.7,-1222.8,1166.4,-1189.6,1087.2,-1188.6,1044.8,-1158.7,968.6,-1128.1,920.5,-1143.1,1009.2,-1218.4,1232.7,-1360.2,1362.4,-1404.8,1443.9,-1322.9,1532.8,-1307.9,1614.3,-1430.9,1640.2,-1755.6,1588.4,-1998.1,1588.4,-2364.5,1600.6,-2376.8,1601.0,-2442.2,1603.2,-2692.3,1632.8,-2854.0,1720.4,-3028.1,1829.2,-3163.8,1879.3,-3202.5,1893.6],"coast":[-1143.1,1009.2,-1015.5,879.0,-940.9,860.5,-860.7,762.3,-697.8,712.2,-614.4,671.5,-458.9,673.3,-317.7,645.6,-222.0,678.9,-147.3,669.6,-69.5,515.9,27.5,369.5,156.3,289.9,292.5,275.1,501.2,253.0,492.7,260.1,541.1,249.8,543.9,218.8],"h":[[-1428.5,1047.3,0.147,-0.989,804],[-1410.4,1011.5,-0.147,0.989,225],[-1492.2,999.4,-0.146,0.989,952],[-1338.4,1020.6,-0.087,0.996,838],[-1380.8,1015.9,-0.147,0.989,577],[-1322.2,1022.0,-0.087,0.996,579],[-1442.2,1006.8,-0.147,0.989,121],[-1520.4,995.3,-0.146,0.989,763],[-1394.1,1013.9,-0.147,0.989,760],[-1505.7,997.4,-0.146,0.989,795],[-1427.8,1009.0,-0.147,0.989,781],[-1551.2,990.7,-0.146,0.989,368],[-1445.1,1044.8,0.147,-0.989,934],[-1460.0,1042.6,0.147,-0.989,453],[-1397.9,1051.8,0.147,-0.989,177],[-1277.4,670.5,-0.479,0.878,705],[-1291.1,663.0,-0.479,0.878,113],[-1536.1,775.4,-0.991,-0.136,959],[-1263.0,721.7,0.479,-0.878,669],[-1335.8,880.6,0.948,0.318,470],[-1632.3,697.4,-0.995,-0.104,659],[-1634.2,713.3,-0.989,-0.148,388],[-1636.5,729.1,-0.989,-0.148,352],[-1638.8,744.9,-0.992,-0.126,297],[-1640.8,760.7,-0.992,-0.126,139],[-1642.8,776.5,-0.992,-0.126,553],[-1644.9,792.3,-0.984,-0.177,757],[-1647.9,807.9,-0.982,-0.19,340],[-1384.2,876.5,-0.444,0.896,39],[-1517.8,824.7,-0.13,0.992,500],[-1411.5,863.0,-0.444,0.896,438],[-1425.1,856.2,-0.444,0.896,670],[-1538.8,794.9,-0.991,-0.136,322],[-1375.8,761.3,-0.45,0.893,69],[-1474.6,754.0,0.45,-0.893,723],[-1512.7,734.8,0.45,-0.893,684],[-1529.9,726.1,0.45,-0.893,554],[-1628.1,849.4,0.116,-0.993,938],[-1198.4,637.7,0.796,0.605,759],[-1211.2,654.5,0.796,0.605,981],[-1278.3,744.5,0.809,0.588,410],[-1239.0,691.0,0.796,0.605,261],[-1492.3,745.1,0.45,-0.893,349],[-1540.3,806.0,-0.991,-0.136,860],[-1538.5,821.9,-0.13,0.992,678],[-1549.5,586.5,0.992,0.127,421],[-1551.5,601.9,0.992,0.127,170],[-1553.4,617.0,0.992,0.127,394],[-1555.3,631.9,0.992,0.127,295],[-1557.3,647.0,0.992,0.127,512],[-1559.8,666.6,0.992,0.127,181],[-1565.7,711.7,0.991,0.136,981],[-1567.9,727.5,0.991,0.136,879],[-1572.6,761.8,0.991,0.136,667],[-1574.6,776.5,0.991,0.136,350],[-1576.4,789.5,0.991,0.136,586],[-1578.7,806.3,0.991,0.136,581],[-1580.3,818.0,0.991,0.136,966],[-1584.9,852.2,0.991,0.135,21],[-1586.9,866.7,0.991,0.135,20],[-1589.0,882.0,0.991,0.135,553],[-1591.1,897.4,0.991,0.135,937],[-1592.8,910.0,0.991,0.135,801],[-1594.9,924.9,0.991,0.135,236],[-1597.0,940.2,0.991,0.135,489],[-1267.3,676.0,-0.479,0.878,40],[-1252.6,684.1,-0.479,0.878,798],[-1311.4,652.0,-0.479,0.878,557],[-1329.4,642.1,-0.479,0.878,735],[-1347.4,632.3,-0.479,0.878,805],[-1365.4,622.5,-0.479,0.878,124],[-1387.0,592.8,-0.99,-0.138,936],[-1285.3,709.5,0.479,-0.878,508],[-1304.3,699.1,0.479,-0.878,880],[-1322.0,689.5,0.479,-0.878,569],[-1341.1,679.1,0.479,-0.878,326],[-1360.2,668.6,0.479,-0.878,3],[-1379.9,657.8,0.479,-0.878,816],[-1426.7,602.7,0.99,0.138,217],[-1423.6,580.7,0.99,0.138,923],[-1420.9,560.8,0.99,0.138,357],[-1509.7,574.8,-0.992,-0.127,472],[-1512.4,595.9,-0.992,-0.127,832],[-1515.1,616.9,-0.992,-0.127,653],[-1517.8,637.9,-0.992,-0.127,908],[-1521.8,669.0,-0.992,-0.127,785],[-1511.4,692.9,-0.45,0.893,343],[-1483.5,706.9,-0.45,0.893,395],[-1464.8,716.4,-0.45,0.893,396],[-1446.2,725.7,-0.45,0.893,145],[-1427.6,735.2,-0.45,0.893,972],[-1316.5,791.2,-0.45,0.893,483],[-1410.2,743.9,-0.45,0.893,81],[-1394.7,751.8,-0.45,0.893,308],[-1348.2,775.2,-0.45,0.893,124],[-1332.8,783.0,-0.45,0.893,715],[-1435.5,773.7,0.45,-0.893,485],[-1421.6,780.7,0.45,-0.893,66],[-1408.2,787.5,0.45,-0.893,68],[-1351.8,816.0,0.45,-0.893,864],[-1320.4,834.5,0.948,0.318,875],[-1324.6,847.2,0.948,0.318,288],[-1329.6,862.0,0.948,0.318,638],[-1352.6,892.2,-0.444,0.896,152],[-1369.2,883.9,-0.444,0.896,176],[-1397.8,869.7,-0.444,0.896,302],[-1438.7,849.5,-0.444,0.896,590],[-1452.3,842.7,-0.442,0.897,762],[-1466.0,836.0,-0.442,0.897,763],[-1483.1,829.2,-0.13,0.992,262],[-1428.7,617.4,0.992,0.126,601],[-1422.8,633.7,0.679,-0.734,849],[-1409.1,641.9,0.479,-0.878,484],[-1395.3,649.4,0.479,-0.878,929],[-1570.5,747.0,0.991,0.136,412],[-1643.1,847.7,0.116,-0.993,286],[-1338.5,899.2,-0.444,0.896,635],[-1499.1,827.1,-0.13,0.992,830],[-1368.2,807.7,0.45,-0.893,396],[-1455.7,763.5,0.45,-0.893,5],[-1226.3,837.3,-0.451,0.892,444],[-1162.8,869.9,0.79,0.613,324],[-1360.8,955.8,0.95,0.312,407],[-1364.6,967.2,0.95,0.312,845],[-1442.8,915.9,-0.989,-0.145,559],[-1416.7,902.8,0.444,-0.896,23],[-1101.8,766.1,0.764,0.645,603],[-1180.1,676.4,-0.796,-0.605,433],[-1219.1,727.7,-0.809,-0.588,840],[-1229.8,742.4,-0.809,-0.588,852],[-1241.6,758.6,-0.809,-0.588,578],[-1265.1,790.9,-0.809,-0.588,958],[-1278.2,809.0,-0.809,-0.588,871],[-1189.8,689.1,-0.796,-0.605,169],[-1253.4,774.8,-0.809,-0.588,813],[-1204.8,708.8,-0.796,-0.605,605],[-1406.0,908.1,0.444,-0.896,216],[-1431.7,895.3,0.444,-0.896,783],[-1260.4,1000.9,0.874,0.486,533],[-1266.6,1013.7,0.919,0.394,722],[-1545.3,859.4,0.13,-0.992,209],[-1532.7,861.0,0.13,-0.992,815],[-1517.7,863.0,0.13,-0.992,360],[-1502.6,865.0,0.13,-0.992,687],[-1480.5,910.9,0.989,0.145,545],[-1482.8,927.2,0.989,0.145,646],[-1485.2,943.4,0.989,0.145,107],[-1487.6,959.6,0.989,0.145,538],[-1559.9,949.3,-0.991,-0.135,458],[-1557.4,931.3,-0.991,-0.135,3],[-1554.9,913.2,-0.991,-0.135,963],[-1552.5,895.2,-0.991,-0.135,621],[-1387.9,917.1,0.444,-0.896,846],[-1354.7,937.0,0.95,0.312,759],[-1450.0,965.0,-0.989,-0.145,475],[-1447.8,950.0,-0.989,-0.145,198],[-1445.5,934.2,-0.989,-0.145,390],[-1210.4,931.8,0.796,0.605,697],[-1219.2,943.3,0.796,0.605,630],[-1229.4,956.7,0.796,0.605,329],[-1236.7,966.3,0.799,0.601,380],[-1245.4,977.9,0.799,0.601,731],[-1253.2,988.9,0.841,0.541,916],[-1271.6,1026.5,0.935,0.355,472],[-1328.1,977.8,-0.95,-0.312,290],[-1323.3,963.3,-0.95,-0.312,446],[-1318.4,948.4,-0.95,-0.312,485],[-1313.6,933.7,-0.95,-0.312,166],[-1308.7,919.0,-0.948,-0.318,901],[-1303.8,904.4,-0.948,-0.318,520],[-1298.8,889.7,-0.948,-0.318,785],[-1279.1,853.2,0.451,-0.892,789],[-1118.2,792.0,0.893,0.451,352],[-1126.2,807.1,0.88,0.475,18],[-1139.0,830.9,0.88,0.475,524],[-1150.1,852.6,0.849,0.528,257],[-1444.3,889.1,0.444,-0.896,787],[-1489.8,866.6,0.442,-0.897,361]]}};
   function bsFlyOn() {
     const B = BS.B; if (!B || BS.fly) return;
@@ -10957,11 +10974,20 @@ const handle = async (m, post) => {
   const BS_EMPTY = { g: null };
   function bsLite() { const W = BS.W, B = BS.B; if (!NO_NEWS || !B || !W || BS.liteFor) return; const keep = BS.exploreOnly; if (!keep) return;
     const empty = BS_EMPTY.g || (BS_EMPTY.g = new B.THREE.BufferGeometry());
-    const free = o => { if (!o) return; o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
+    const gone = [], free = o => { if (!o) return; gone.push(o); o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
     [W.drive, W.driveInv, W.mooTraffic].forEach(free);
     if (keep !== "moo") free(W.moo); free(W.mooBowls);  // (the bowls club is only ever a weather view)
     if (keep !== "logan") free(W.logan);
     if (keep !== "inv") free(W.inv); else free(W.invBeach);
+    // and their pictures: the signs and shopfronts they were drawn on, unless something still shown uses the same one (Ash, 13 December
+    // 2026: "Look to do other improvements to the other towns. mark them high risk": on Logan's page, Moorooka's and Inverloch's
+    // weather views held their canvases after their shapes were let go)
+    try { const pics = o => { const out = []; o.traverse(m => { for (const mat of [m.material].flat()) for (const v of Object.values(mat || {})) if (v?.isTexture) out.push(v); }); return out; };
+      const off = new Set(gone), kept = new Set(), keptImg = new Set();
+      const keepOn = o => { if (off.has(o)) return; for (const t of pics({ traverse: f => f(o) })) { kept.add(t); if (t.image) keptImg.add(t.image); } o.children.forEach(keepOn); };
+      keepOn(B.scene);
+      for (const o of gone) for (const t of pics(o)) if (!kept.has(t)) { t.dispose(); const im = t.image; if (im instanceof HTMLCanvasElement && !keptImg.has(im)) im.width = im.height = 1; }
+    } catch (e) { console.warn("Explore: couldn't let the weather views' pictures go", e); }
     BS.liteFor = keep; }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
@@ -10985,13 +11011,18 @@ const handle = async (m, post) => {
     addEventListener("error", e => err(e.message || e.error || "error"));
     addEventListener("unhandledrejection", e => err("rejection: " + (e.reason?.message || e.reason)));
     addEventListener("pagehide", () => { if (c && !c.clean) { c.clean = 1; put(); } });
+    // (not a crash: the app put away or switched from, which a phone can then close without a pagehide, and a town played past its first
+    // minute, where the watch stops (the time stopped at 60 s, so swiping the app away later read as "closed by itself after 60 s"). Ash,
+    // 13 December 2026, on his iPhone's home-screen app: "It's giving me the crashed message when it didn't crash, I just loaded the game";
+    // nine of the night's 13 notes said 59 to 60 s. A note from before this (no away mark) still counts only under 57 s)
+    addEventListener("visibilitychange", () => { if (!c || c.clean) return; if (document.hidden) c.away = 1; else delete c.away; put(); });
     try { const o = JSON.parse(localStorage.getItem("an3d-crumb") || "null"); localStorage.removeItem("an3d-crumb");
-      if (o && !o.clean && o.t - o.t0 < 90000 && Date.now() - o.t < 30 * 60000) {
+      if (o && !o.clean && !o.away && o.t - o.t0 < 57000 && Date.now() - o.t < 30 * 60000) {
         const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
         setTimeout(() => { fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); }, 4000); BS.lastCrash = o; } } catch {}
     const f = stage => { const now = Date.now();
       if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0 };
-        let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); return; } c.t = Date.now(); n++;
+        let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); if (c && !c.clean) { c.clean = 1; put(); } return; } c.t = Date.now(); n++;
           try { if (performance.memory) c.h = Math.round(performance.memory.usedJSHeapSize / 1e6); } catch {}
           // (what the 3D scene holds: Safari has no memory figures, so these say what was filling the phone. Ash's iPhone, 11 December 2026,
           // died 12 s in, while Logan was drawing, with no script error)
@@ -11022,13 +11053,19 @@ const handle = async (m, post) => {
   // were Logan's whatever the town ("sewer, stormwater, power and gas, lots and zoning, development applications"; "ground change, LiDAR
   // and evidence"). Inverloch's Pipes are South Gippsland Water's mains and hydrants, and its Satellite the photo, heat and moisture
   // (Ash, 12 December 2026, when Inverloch's Pipes and Satellite were out after the roll back: "they'll need Inverloch's own button labels")
-  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Satellite: the satellite photo, heat and moisture" },
+  const LAYERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>';
+  // (and the same in every town, each with its own things in it: Ash, 12 December 2026, "do apply the same in all towns making the necessary
+  // adjustments to make it suit the local town". Inverloch's Layers are its satellite photo, heat and moisture, its Pipes South Gippsland
+  // Water's mains and hydrants, and Tide keeps its own button, being a slider; Moorooka's Layers are the flood, the property and the street,
+  // its Pipes the stormwater, sewer and water, where it had a Flood button and What's here)
+  const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Layers: phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
+    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
     // Logan's top bar (Ash, 12 December 2026: "Restructure this menu in logan to make as much sense as possible", then "Flood could be
     // moved into a menu. Satitile is okay but could be better. The pipes contains things that aren't pipes. So we need some kind of a menu
     // that contains things"): Pipes is the pipes (water, sewer, stormwater); Layers, the Satellite button renamed, holds the rest (the
     // flood, the property, the street things, power and phone towers, and the satellite part), with L for its key as well as 8
     logan: { svc: "Pipes: water, sewer and stormwater, and what's under where you are", eo: "Layers: flood, property, street lights and stops, power and phone towers, satellite and inspecting a spot",
-      eoText: "Layers", eoKey: "L", eoIcon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg>' } };
+      eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON } };
   const FLOOD_LAYERS_BCC = [
     { id: "fpa", name: "Flood planning areas", colour: "#2b6cd6", what: "City Plan flood overlay: Brisbane River and creek flood planning areas 1 to 5. Brisbane City Council open data" },
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
@@ -11036,13 +11073,17 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v73-1622cfcf.js?v=73", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=22",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=29",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
-      eo: true, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=91", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+      eo: true, air: [300, 620, 2350, 0.04, -0.4],
+      // the LiDAR button: Geoscience Australia's 5 m LiDAR ground where you are (town3d/lidar/lidar.mjs, through the Satellite module;
+      // the model's setPoints and setCut are tools/lidar/model_lidar.py's: ?v=74 is v73 with them, ?v=75 with setBare as well, for the
+      // Layers button's pictures on the bare ground)
+      lidar: "5 m LiDAR ground" },
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=94", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -11055,11 +11096,11 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=12", svcAll: true, svcText: "What's here", svcLabel: "What's here: stormwater, sewer, water, lots, zoning, heritage, power, the street, parks and phone towers (L)", floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=19", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=68"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=22", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=74"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=29", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -11503,7 +11544,7 @@ const handle = async (m, post) => {
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
     const driven = cfg.place === "inv" ? new Map() : null;
     let replaying = null;
-    const log = [], last = {}, LAST = ["setLabelObstacles", "setTide", "setFlood", "setFloodLevel", "setMinutes", "setCamera", "setGroundEdits", "setRemoved", "setMore", "driveCar", "setControlledCar"];
+    const log = [], last = {}, LAST = ["setLabelObstacles", "setTide", "setFlood", "setFloodLevel", "setMinutes", "setCamera", "setGroundEdits", "setRemoved", "setStreetLife", "setMore", "driveCar", "setControlledCar"];
     const movementKeys = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyC", "ShiftLeft", "ShiftRight"];
     const waitForControls = async signal => {
       const start = performance.now();
@@ -16482,6 +16523,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet49(T, m, BS.B.THREE);
         if (inv && m.addParts) invTheCrescent7And9(T, m, BS.B.THREE);
         const OFF = exOff(); document.body.classList.toggle("bsnoplaces", OFF.has("places"));
+        T.lifeOff = cfg.place === "logan" && exLifeOff();  // Logan without its cars, people, planes and helicopters (townLifeOff)
         if (inv && m.addParts) invUllathornesRoad69And71(T, m, BS.B.THREE);
         if (inv && m.addParts) invPowlettStreet36Unit1(T, m, BS.B.THREE);
         if (inv && m.addParts) invClaireCourt3(T, m, BS.B.THREE);
@@ -16531,7 +16573,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHopetounStreet2Lawn(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount51(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad11(T, m, BS.B.THREE);
-        const rides = m.addParts ? TOWN_RIDES[cfg.place] : null;
+        const rides = m.addParts && !T.lifeOff ? TOWN_RIDES[cfg.place] : null;
         if (inv && m.addParts) invAcaciaCourt4And6(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbertRuttle159(T, m, BS.B.THREE);
         // golden ones only for Ash (Ash, 15 November 2026: "Only show the teleport to the golden objects if user name is ash or Ashley")
@@ -16644,6 +16686,8 @@ const handle = async (m, post) => {
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
+        // where you are in Explore: there, where you stand; in Free view, where you left Explore (F.home), else where Explore opens
+        T.exploreAt = () => { if (T.walk) return [F.pos.x, F.pos.z]; if (F.home) return [F.home.x, F.home.z]; const fw = T.firstWalk(); return fw ? [fw.x, fw.z] : [F.pos.x, F.pos.z]; };
         if (inv && m.addParts) invPaperbarkPlace24(T, m, BS.B.THREE);
         // ---- the LiDAR beta (Logan): the LiDAR on a page of its own, so the phone isn't holding the town at the same time (Ash, 11 December
         // 2026, after the LiDAR inside Explore crashed his iPhone: "rendering that much lidar is a memory problem. Can you think of a better
@@ -16727,9 +16771,10 @@ const handle = async (m, post) => {
         // computer (Ash, 6 December 2026: "If I'm in free view, add a btn called drive me there which is a toggle ... the player can quick tap and it
         // auto gets into a car and drives them there")
         let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
-        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; dtBtn.textContent = "Drive me there"; dtBtn.setAttribute("aria-pressed", String(driveTap));
-        dtBtn.onclick = () => { driveTap = !driveTap; dtBtn.setAttribute("aria-pressed", String(driveTap)); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me there is on: tap a road." : "Drive me there is on: click a road.") : "Drive me there is off.", 2200, true); dtBtn.blur(); };
-        dtBtn.title = "Drive me there: on, a click on a road drives you there";
+        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; // (it says whether it's on: Ash, 12 December 2026, "Make drive me there - drive me (status). With on or off as a variable. Also dropping there")
+        const dtSay = () => { dtBtn.textContent = `Drive me (${driveTap ? "on" : "off"})`; dtBtn.setAttribute("aria-pressed", String(driveTap)); }; dtSay();
+        dtBtn.onclick = () => { driveTap = !driveTap; dtSay(); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me is on: tap a road." : "Drive me is on: click a road.") : "Drive me is off.", 2200, true); dtBtn.blur(); };
+        dtBtn.title = "Drive me: on, a click on a road drives you there";
         $("bsFly")?.append(dtBtn);
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         // (Free view no longer gets you into a car you tap or click, on any town: Ash, 9 December 2026, "On free view remove the feature where I
@@ -16740,7 +16785,9 @@ const handle = async (m, post) => {
           // (no car within 300 m: the nearest one anywhere, and you're straight in it. Ash, 6 December 2026: "If there is no car near me and I use
           // this, just teleport me to the nearest car and drive". Into Explore at once, stood beside it: a car can't be got into while the view
           // is still gliding down, which is why it said there was no car: "Says couldn't find a car to drive, meant to teleport me to closest")
-          if (!T.car.in) { const n = T.car.carNear?.(F.pos.x, F.pos.z, 300) || T.car.carNear?.(F.pos.x, F.pos.z, 20000);
+          // (the car nearest where you stand in Explore, not where the Free view camera is, in every town: Ash, 12 December 2026, "When I use
+          // drive me there is is meant to teleport me to the closest vehicle. It needs to use my position as per explore not free view on all models")
+          if (!T.car.in) { const [ex, ez] = T.exploreAt(), n = T.car.carNear?.(ex, ez, 20000);
             if (n) { const h = n.heading ?? 0, bx = n.x - Math.sin(h) * 7, bz = n.z - Math.cos(h) * 7; F.home = null; T.tween = null; setMode(true); T.tween = null; F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; }
             if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive.", 3200, true); return; } }
           else toMode(true);
@@ -17216,7 +17263,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHoltCourt7Garage(T, m, BS.B.THREE);
         // Settings' Admin section (Ash only): the golden rides, and New to check
         T.adminJumps = () => ({ gold: goldOnes().map((g, i, all) => { const k = all.slice(0, i).filter(o => o.name === g.name).length; return { name: k ? `${g.name} (${k + 1})` : g.name, what: g.what, run: () => toGold(i) }; }),
-          news: cfg.place === "moo" ? MOO_NEW.map(q => ({ name: q[0], what: q[1], run: () => { T.tween = null; if (!T.walk) setMode(true); F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } })) : [] });
+          news: (TOWN_NEW[cfg.place] || []).map(q => ({ name: q[0], what: q[1], run: () => { T.tween = null; if (!T.walk) setMode(true); F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } })) });  // (every town since 12 December 2026)
         list.onclick = e => { if (e.target.closest("[data-town-fly]")) { openList(false); flyTo(); jump.focus({ preventScroll: true }); return; }
           if (e.target.closest("[data-town-race]")) { openList(false); T.race?.fromJump ? T.race.fromJump() : T.race?.open(); return; }
           if (e.target.closest("[data-town-gps]")) { openList(false); T.gps?.open(); return; }
@@ -17232,7 +17279,7 @@ const handle = async (m, post) => {
           }
           if (e.target.closest("[data-town-unstick]")) { openList(false); T.car?.unstick?.(); return; }
           if (e.target.closest("[data-town-boss]")) { openList(false); T.car?.bossGo?.(); return; }
-          const nw = e.target.closest("[data-town-new]"); if (nw) { const q = MOO_NEW[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
+          const nw = e.target.closest("[data-town-new]"); if (nw) { const q = (TOWN_NEW[cfg.place] || [])[+nw.dataset.townNew]; openList(false); if (q) { T.tween = null; if (!T.walk) setMode(true);
             F.pos.set(q[2], ground(q[2], q[3]) + F.eye, q[3]); F.yaw = q[4]; F.pitch = q[5]; } return; }
           const gd = e.target.closest("[data-town-gold]"); if (gd) { openList(false); toGold(+gd.dataset.townGold); jump.focus({ preventScroll: true }); return; }
           const pl = e.target.closest("[data-town-player]"); if (pl) { openList(false); toPlayer(pl.dataset.townPlayer); jump.focus({ preventScroll: true }); return; }
@@ -17289,8 +17336,8 @@ const handle = async (m, post) => {
               T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: lookFrom(...cfg.floodLook), t0: performance.now(), ms: 1800 }; };
             ask.querySelector('[data-ask="yes"]').focus({ preventScroll: true }); };
           // Logan's floods are for Ash only for now (Ash, 13 November 2026: "Just for logan hide the flood btn unless the users name is Ash or Ashley")
-          // (and Logan's is in its Layers list, Ash, 12 December 2026: "Flood could be moved into a menu")
-          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (cfg.place === "logan" && !!cfg.eo && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
+          // (and it's in the Layers list where there is one, Ash, 12 December 2026: "Flood could be moved into a menu")
+          fb.hidden = (cfg.place === "logan" && !isAsh()) || !!cfg.floodInMenu || (!!SVC_WORDS[cfg.place]?.eoText && !!cfg.services && !OFF.has("services")); fb.setAttribute("aria-pressed", "false"); openFloods(false);
           // the notice: Cancel has the focus to start with, Escape cancels, Tab stays inside it
           const closeWarn = () => { warn.hidden = true; warn.onclick = warn.onkeydown = null; fb.focus({ preventScroll: true }); };
           const openWarn = then => { openList(false); warn.hidden = false; const [no, yes] = warn.querySelectorAll("button"); no.focus({ preventScroll: true });
@@ -17835,7 +17882,8 @@ const handle = async (m, post) => {
           }
           invHeadlandWay3(T, m, BS.B.THREE);
         }
-        if (!OFF.has("admin")) try { T.admin = townAdmin(T, cfg, box, m, { ptrs }); } catch (e) { console.warn("Town model: admin mode couldn't start", e); }
+        if (!OFF.has("admin")) try { T.admin = townAdmin(T, cfg, box, m.setGroundEdits ? m : townEditsShim(T, m, cfg), { ptrs }); } catch (e) { console.warn("Town model: admin mode couldn't start", e); }  // (Inverloch and Logan: the pencil through townEditsShim)
+        document.body.classList.toggle("bskitpen", !!(T.kit && T.admin?.refresh));
         // driving: Enter, or the Get in button, when a parked car is close (townCar)
         function invLohrAvenue85(town, model, THREE) {
           const [x0,z0] = [-2274,886];
@@ -17958,7 +18006,8 @@ const handle = async (m, post) => {
         if (TOWN_TOGETHER.includes(cfg.place) && !OFF.has("players")) try { T.peers = townPeers(T, m, F, ground, cfg.place, box); } catch (e) { console.warn("Town model: other players couldn't start", e); }
         if (!OFF.has("me")) try { T.me = townMe(T, m, F, ground); } catch (e) { console.warn("Town model: the construction worker couldn't start", e); }
         try { T.here = townHere(T, m); } catch (e) { console.warn("Town model: You are here couldn't start", e); }
-        if (!OFF.has("traffic")) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
+        if (T.lifeOff) try { m.setStreetLife?.(false); } catch (e) { console.warn("Town model: Logan's street life couldn't be switched off", e); }
+        if (!OFF.has("traffic") && !T.lifeOff) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
         if (inv && m.addParts) {
           // Rotary Centenary Park amenities roof. Keep the path-side eave above the clear trail.
           function invRotaryCentenaryAmenities(T, model, THREE) {
@@ -18027,13 +18076,14 @@ const handle = async (m, post) => {
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("home6")) try { T.home6 = townHome6(T, m); } catch (e) { console.warn("Town model: Ash and Arlo couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("locals")) try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the locals couldn't start", e); }
+        if (cfg.place === "logan" && !OFF.has("locals")) try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: Logan's postie couldn't start", e); }  // (just the postie, for letters)
         // Inverloch's pharmacist, for a love potion as in Moorooka (Ash, 6 December 2026: "I want to be able to buy a love potion at the
         // Inverloch chemist. Same as moorooka"): once the town centre is built and knows where the chemist is
         if (inv && !OFF.has("locals")) { const goLocals = (n = 0) => { if (BS.town !== T || T.dead || T.locals) return; if (!T.invChemist) { if (n < 120) setTimeout(() => goLocals(n + 1), 1000); return; }
             try { T.locals = townLocals(T, m); } catch (e) { console.warn("Town model: the pharmacist couldn't start", e); } }; goLocals(); }
         if (cfg.place === "moo" && !OFF.has("yards")) try { T.yards = townMagicMile(T, m); } catch (e) { console.warn("Town model: the Magic Mile couldn't start", e); }
         if (cfg.place === "moo" && !OFF.has("yards")) try { T.bowls = townBowls(T, m); } catch (e) { console.warn("Town model: the bowls club couldn't start", e); }
-        if (cfg.place === "moo" && !OFF.has("walkers")) try { T.walkers = townWalkers(T, m, cfg); } catch (e) { console.warn("Town model: the walkers couldn't start", e); }
+        if (!OFF.has("walkers")) try { T.walkers = townWalkers(T, m, cfg); } catch (e) { console.warn("Town model: the walkers couldn't start", e); }  // (every town since 12 December 2026)
         if (inv && m.addParts) {
           // 90 and 92 Ripple Drive. Separate roofs and walls around the shared legacy stock.
           function invRippleDrive90And92(town, model, THREE) {
@@ -21288,6 +21338,9 @@ const handle = async (m, post) => {
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
     m.addParts(parts);
+    // (the lists go once they're the model's: the shops' tags and Jump to spots keep this function alive, and with it 9.5 MB of
+    // numbers. Ash, 13 December 2026: "Look to do other improvements to the other towns. mark them high risk")
+    P.length = Nn.length = Cc.length = 0;
     return out;
   }
   // ---- 6 Beaudesert Road's street, from Ash's photos (Ash, 15 November 2026: "improve the model near 6 Beaudesert rd for
@@ -21309,10 +21362,38 @@ const handle = async (m, post) => {
   // 10's ground floor) and the chainwire another, so two draw calls and about 2,900 triangles; both are moved out of sight
   // when the view is more than 420 m away or 320 m up. Load: nothing to download; built from the numbers here (17 ms on a
   // slow test machine).
+  // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
+  // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
+  const INV_NEW = [
+    ["Footpaths along A'Beckett Street", "A'Beckett and Reilly Streets have a footpath each side, their whole length, matching the town centre's: they used to stop dead at its edges against grass (west of Alma Street here)", -328.4, -369.8, -1.701, -0.12],
+    ["Footpaths along Reilly Street", "Reilly Street's footpaths carry on from the town centre to Bayview Avenue", -150.0, -470.0, 3.0, -0.1],
+    ["One black road at the Esplanade Hotel", "The town centre's streets are the same black asphalt as the rest, with the same centre lines; the three grey islands at the hotel junction are road, and no lines across the road where streets meet", -40.0, -380.0, 2.761, -0.12],
+    ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in", -150.0, -470.0, 3.0, -0.1],
+    ["People on the footpaths", "Six to ten people (fewer on a phone) stroll the footpaths along the shopfronts of the town centre, as in Moorooka", -100.9, -333.0, 1.470, 0.02],
+    ["The postie, by the clock", "Letters can be picked up and sent here now, as at the Moorooka Post Office: walk up to the postie (a green mark shows when one is waiting for you)", -183.5, -348.3, -0.574, 0.02],
+    ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
+    ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
+  ];
+  const LOGAN_NEW = [
+    ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
+    ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
+    ["The postie, out the front of the council", "Letters can be picked up and sent here now, as at the Moorooka Post Office: a few steps from the Mayor (a green mark shows when one is waiting for you)", 5851.4, -13206.3, -0.829, 0.02],
+    ["The Entertainment Centre's car park", "Moved to where the aerial photo and the 1 m LiDAR put it: four double rows and a single row each side, trees down the middle of each double row, and the gap where Democracy Way comes in", 5750, -13120, 1.634, -0.04],
+    ["Roofs from the aerial photo", "Every house's roof colour read from Queensland's latest aerial photo, red and brown ones drawn as tiles, solar panels where the photo shows them, and walls to suit the suburb", 5513.6, -13336.9, 0, 0.12],
+  ];
+  const TOWN_NEW = { inv: INV_NEW, logan: LOGAN_NEW };  // (Moorooka's joins it once MOO_NEW is made, below)
   // ---- New (Ash only): the newest things in Moorooka, each where to stand to see it [name, what, x, z, yaw, pitch]. Newest first; add to the
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
+    ["Drive me there keeps left", "In every town Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (Sherley Street here)", -142.6, 114.7, 1.398, -0.12],
+    ["Andrew Avenue and Pope Street", "A plain crossroads now: the map had it as a box of ten short pieces, each with its own centre line criss-crossing the middle", 1440.0, -711.8, 1.411, -0.15],
+    ["The Clifton Street hall", "Stands on grass with its garden and sandy yard, as the photo has it, not in a 1,750 m2 car park that wasn't there", 40.0, -1262.0, 2.395, -0.08],
+    ["Roundabouts redesigned", "All 13 roundabouts drawn as a whole: grass round the kerb, each footpath carried round the corner to the next street's, one clean crossover per driveway (Koala Road and Vendale Avenue, by Moolabin Park)", -29.4, -615.3, -0.023, -0.12],
+    ["Footpaths redone", "Footpaths from OpenStreetMap moved onto the model, with clean corners, and the photo used only where it's plain; path ends at junctions joined up (Durack Street here)", -496.8, -494.2, 1.375, -0.12],
+    ["Omoda Jaecoo and more on Ipswich Road", "Six businesses that weren't in the model, from Street View: Omoda Jaecoo's showroom and car yard, Fire Service Professionals, COM-PAK, Brisbane Mowers, Redspot Car Rentals, Go With The Gecko, and Moorvale Pharmacy on Ranchhod Arcade's board", -797.0, -384.3, -1.768, 0.02],
+    ["Tarragindi's shops", "Cracknell Road's row (BNE Baracca, Ochre Organic Grocer, Affinity Hair, The Local Agent, SkinSpirit), Windmill Street's (Georgies, Windmill Grocer, the hot bread shop and more) and Storage King on Evans Road, from Street View", 1479.8, -1600.3, -0.163, 0.04],
     ["Slipstream Brewing Co", "More like the real thing: the red Slipstream script high on its black iron front, no windows, and its beer garden filling the front yard behind the creeper-covered steel fence, with picnic tables, red umbrellas, a pergola and a palm (the car park that was there is gone)", -1185.6, -858.2, -1.587, 0.1],
     ["New units at their real height", "Unit blocks on Wilkie, Stamford and Livingstone Streets at Yeerongpilly now stand three storeys tall in white, as in Street View, with Keats Street's units and a red shed on Davey Street, Salisbury", -1166.9, -954.1, -2.185, 0.12],
     ["Salisbury's factories", "Ten more grey buildings in their real colours from Street View: the old textile mill's white sawtooth sheds on Textile Crescent, this ochre factory on Tarragindi Road, EGR's office and its neighbours on Standish Street, Commerce and Raynham Streets, and the warehouses on Ethel and Pulle Streets at Yeerongpilly", 523.6, 727.9, 2.074, 0.05],
@@ -21363,6 +21444,7 @@ const handle = async (m, post) => {
     ["Friendly Autocare", "Moved back off Baldock Street, its name on its wall", -1061.5, -340.4, -1.139, 0.05],
     ["Kustomize It", "New, in the olive green units on Chrome Street", 373.0, 971.7, 0.696, 0.06],
   ];
+  TOWN_NEW.moo = MOO_NEW;
   // ---- houses drawn the light way (Ash, 19 November 2026: "Do an example how in lower res", "That level is good", "aim for .5kb max per
   // house"): what makes a house recognisable from the street, from Street View (September 2026) and the satellite view, squared to its lot.
   // Its roof and wall colours and the right number of storeys are in MOO_STYLE (no memory at all); here, its front fence and its driveway,
@@ -26102,6 +26184,7 @@ const handle = async (m, post) => {
     parts.push({ positions: new Float32Array(wire.P), normals: new Float32Array(wire.N), uvs: new Float32Array(wire.U), map: chain, matrix: I, color: [1, 1, 1], opacity: 0.98, roughness: 0.5, metalness: 0.3, doubleSide: true });
     const h = m.addParts(parts), FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
     T.no6Cost = { triangles: (P.length + wire.P.length) / 9, calls: 2 };  // what it adds, for measuring
+    P.length = Nn.length = Cc.length = Uv.length = wire.P.length = wire.N.length = wire.U.length = 0;  // (and the lists go, as the shops' do)
     let shown = true, n = 0;
     return { frame() { if (n++ % 15) return; const F = BS.fly; if (!F) return;
       const far = Math.hypot(F.pos.x - S.centre[0], F.pos.z - S.centre[1]) > 420 || F.pos.y - g(F.pos.x, F.pos.z) > 320;
@@ -28364,6 +28447,15 @@ const handle = async (m, post) => {
       flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) > 7) whole(f, block.place(v.x, v.z)); });  // (the memorial has its own two)
       // somewhere to stand for the bakery (out in the mouth of Reilly Street, across from it) and for the war memorial (in front of it)
       const standAt = (name, fx, fz, tx, tz, pitch) => { const [x, z] = block.at(fx, fz), [ax, az] = block.at(tx, tz); jumps.push({ name, target: [ax, az], walk: { x, z, yaw: Math.atan2(x - ax, z - az), pitch } }); };
+      // where people stroll in the town centre (townWalkers; Ash, 12 December 2026: walkers in Inverloch, as in Moorooka): along each run of
+      // shopfronts that join end to end, 2.2 m out from the shop windows (the footpath under the verandahs), in the model's metres
+      try { const U = W.invRetailUnits || D.u, key = (x, z) => Math.round(x * 2) + "," + Math.round(z * 2), next = new Map(), ends = new Set(), used = new Set(), runs = [];
+        for (const u of U) { next.set(key(u[0], u[1]), u); ends.add(key(u[2], u[3])); }
+        const out = (u, e) => [u[e] + u[4] * 2.2, u[e + 1] + u[5] * 2.2];
+        for (const pass of [0, 1]) for (const u0 of U) { if (used.has(u0) || (!pass && ends.has(key(u0[0], u0[1])))) continue;  // (chains from their first front; then any left, in a loop)
+          const pts = [...out(u0, 0)]; let u = u0, L = 0; while (u && !used.has(u)) { used.add(u); pts.push(...out(u, 2)); L += Math.hypot(u[2] - u[0], u[3] - u[1]); u = next.get(key(u[2], u[3])); }
+          if (L > 12) runs.push(pts); }
+        T.invShopWalks = runs.map(r => { const q = []; for (let k = 0; k < r.length; k += 2) q.push(...block.at(r[k], r[k + 1])); return q; }); } catch (e) { console.warn("Town model: the shopfront walks couldn't be worked out", e); }
       if (ownCars) try { const cars = W.invParked.filter(([x, z]) => townInBlock(x, z) && !townOnPlaza(x, z) && Math.hypot(x - TOWN_CLOCK[0], z - TOWN_CLOCK[1]) > 5.5)
         .map(([x, z, yaw, colour, kind]) => { const [X, Z] = block.at(x, z); return { x: X, z: Z, heading: yaw, colour, kind }; });
         m.addCars(cars); if (!m.parkedCarBlockers) collision.addCars(cars); } catch (e) { console.warn("Town model: the town centre's parked cars couldn't be added", e); }
@@ -28374,6 +28466,10 @@ const handle = async (m, post) => {
       // where Inverloch's pharmacist stands: 2 m out from the middle of TerryWhite Chemmart's front, facing the street (townLocals)
       { const ch = (W.invRetailUnits || D.u).find(u => /CHEMMART/.test(u[9] || "")); if (ch) { const mx = (ch[0] + ch[2]) / 2, mz = (ch[1] + ch[3]) / 2, [x, z] = block.at(mx + ch[4] * 2, mz + ch[5] * 2), [fx, fz] = block.at(mx, mz);
           T.invChemist = { x, z, yaw: Math.atan2(x - fx, z - fz) }; } }
+      // where Inverloch's postie stands (Ash, 12 December 2026: letters picked up in every town, not only at the Moorooka Post Office): on the
+      // plaza by the clock, a little to the side of the spot you see it from, facing the car park. Just the postie: no post office is drawn
+      { const [sx, sz] = [11.5, 33.5], ux = TOWN_CLOCK[0] - sx, uz = TOWN_CLOCK[1] - sz, ul = Math.hypot(ux, uz) || 1, px = sx + ux * 0.4 - uz / ul * 3, pz = sz + uz * 0.4 + ux / ul * 3;
+        const [x, z] = block.at(px, pz), [cx, cz] = block.at(TOWN_CLOCK[0], TOWN_CLOCK[1]); T.invPostie = { x, z, yaw: Math.atan2(x - cx, z - cz) }; }
       if (pie) { const mx = (pie[0] + pie[2]) / 2, mz = (pie[1] + pie[3]) / 2; standAt("the bakery", mx + pie[4] * 27, mz + pie[5] * 27, (pie2[0] + pie2[2]) / 2, (pie2[1] + pie2[3]) / 2, 0.06); }
       standAt("the war memorial", TOWN_MEMORIAL[0] + 1.5, TOWN_MEMORIAL[1] - 11, TOWN_MEMORIAL[0], TOWN_MEMORIAL[1], 0.05);
       // the library, from out the front of it; and the shops, from the middle of A'Beckett Street looking along both rows past the bakery
@@ -29715,7 +29811,7 @@ const handle = async (m, post) => {
     const zx0 = Math.min(...TOWN_BLOCK.flat().map(p => p[0])), zx1 = Math.max(...TOWN_BLOCK.flat().map(p => p[0])), zz0 = Math.min(...TOWN_BLOCK.flat().map(p => p[1])), zz1 = Math.max(...TOWN_BLOCK.flat().map(p => p[1]));
 
     const rel = new THREE.Matrix4(), nm = new THREE.Matrix3(), q = new THREE.Vector3(), R2 = REACH * REACH;
-    const edgeC = new THREE.Color(0x2e3236), roofC = new THREE.Color(0x9aa3ab), isEdge = p => Math.abs(p[6] - edgeC.r) + Math.abs(p[7] - edgeC.g) + Math.abs(p[8] - edgeC.b) < 0.003;
+    const asphC = new THREE.Color(INV_ASPHALT), edgeC = new THREE.Color(0x2e3236), roofC = new THREE.Color(0x9aa3ab), isEdge = p => Math.abs(p[6] - edgeC.r) + Math.abs(p[7] - edgeC.g) + Math.abs(p[8] - edgeC.b) < 0.003;
     TG.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.visible || skip.has(o) || !o.geometry?.attributes?.position) return;
       const g = o.geometry, P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv, ix = g.index, n = P.count, nTri = Math.floor((ix ? ix.count : n) / 3);
       const mats = Array.isArray(o.material) ? o.material : [o.material]; if (!mats.some(plain)) return;
@@ -29767,10 +29863,11 @@ const handle = async (m, post) => {
           // gets its own: main streets on top, lanes (a lighter grey) just under, paths (paler still) under those.
           if (C && Math.abs(sh.y1 - G0 - 0.1) < 0.006) { const p = tri[0], lum = 0.2126 * p[6] + 0.7152 * p[7] + 0.0722 * p[8], sink = lum < 0.055 ? 0 : lum < 0.2 ? 0.02 : 0.04;
             if (sink) tri.forEach(q2 => { q2[1] -= sink; }); }
-          // The street photos show weathered grey bitumen. Keep the dark source colours above for junction layering.
-          if (mat.name === "Inverloch bitumen") {
-            for (const p of tri) { p[6] += .091; p[7] += .091; p[8] += .083; }
-          }
+          // The town centre's bitumen is the model's asphalt, the same black as every other street (Ash, 12 December 2026: "Remove this
+          // grey stuff that is out of place, should be black road"). It was lightened to a weathered grey, from the street photos, and
+          // showed as a grey patch with a line across the road where it met the model's streets. The dark source colours above still
+          // decide the junction layering
+          if (mat.name === "Inverloch bitumen") for (const p of tri) { p[6] = asphC.r; p[7] = asphC.g; p[8] = asphC.b; }
           for (const piece of TOWN_BLOCK) joinAsphalt(bk, trim(tri, piece));
           continue; }
         if (drop?.(mx, mz, false, 0)) continue;  // (a piece of something the model builds afresh, joined to something it keeps)
@@ -43347,7 +43444,37 @@ const handle = async (m, post) => {
     ]);
   }
 
+  // ---- the pencil's ground in a town whose model can't paint its own (Inverloch and Logan; Ash, 12 December 2026: the construction
+  // worker's pencil and the town planner's review in every town, as in Moorooka). The model as townAdmin uses it, with what it lacks done
+  // here: each stroke (1 lawn, 2 asphalt, 3 concrete, its width) a flat ribbon laid just over the ground, remaking only the strokes that
+  // changed; where a tap meets the ground (townClickAt); and nothing of the model's own to pick up or take out (its cars, trees, people
+  // and fences stay: the pencil takes out only what was put in)
+  function townEditsShim(T, m, cfg) {
+    const COL = { 1: [0.30, 0.50, 0.22], 2: [0.15, 0.15, 0.16], 3: [0.62, 0.61, 0.57] }, drape = cfg.place === "inv", LIFT = cfg.place === "logan" ? 0.36 : 0.06;
+    const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], have = new Map();
+    const y = (x, z) => (m.groundAt?.(x, z) ?? 0) + LIFT;  // (Inverloch's model lays them over its ground and its roads itself: roadOverlay, as the GPS's line)
+    const ribbon = st => { const p = st.p, w = st.w / 2, pts = [], pos = [];
+      if (p.length < 4) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2, x = p[0], z = p[1];  // a tap: a round patch
+          pos.push(x, y(x, z), z, x + Math.cos(a) * w, y(x + Math.cos(a) * w, z + Math.sin(a) * w), z + Math.sin(a) * w, x + Math.cos(b) * w, y(x + Math.cos(b) * w, z + Math.sin(b) * w), z + Math.sin(b) * w); } }
+      else { for (let k = 0; k + 1 < p.length; k += 2) { if (k) { const ax = p[k - 2], az = p[k - 1], bx = p[k], bz = p[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));  // (a point every 2 m, so it follows the ground)
+            for (let i = 1; i < n; i++) pts.push(ax + (bx - ax) * i / n, az + (bz - az) * i / n); } pts.push(p[k], p[k + 1]); }
+        const N = pts.length / 2, side = [];
+        for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1); let dx = pts[b * 2] - pts[a * 2], dz = pts[b * 2 + 1] - pts[a * 2 + 1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+          const x = pts[i * 2], z = pts[i * 2 + 1], lx = x + dz * w, lz = z - dx * w, rx = x - dz * w, rz = z + dx * w; side.push([lx, y(lx, lz), lz, rx, y(rx, rz), rz]); }
+        for (let i = 0; i + 1 < N; i++) { const [a, b] = [side[i], side[i + 1]]; pos.push(a[0], a[1], a[2], a[3], a[4], a[5], b[0], b[1], b[2], a[3], a[4], a[5], b[3], b[4], b[5], b[0], b[1], b[2]); } }
+      return { positions: new Float32Array(pos), color: COL[st.k] || COL[1], roughness: 0.95, doubleSide: true, matrix: I.slice(), ...(drape ? { roadOverlay: true } : {}) }; };
+    const shim = {
+      setGroundEdits: list => { if (!m.addParts) return; const want = new Map(); for (const st of list || []) if (st?.p?.length >= 2) want.set(JSON.stringify(st), st);
+        for (const [k, h] of have) if (!want.has(k)) { try { h.remove(); } catch {} have.delete(k); }
+        for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts([ribbon(st)])); } catch {} },
+      setRemoved: () => {}, setMore: () => {}, pickThing: () => null, fenceSegs: () => null,
+      groundUnder: (cx, cy) => { const g = townClickAt(m, BS.fly, cx, cy, 4000); return g ? { x: g.x, z: g.z } : null; } };
+    T.groundEditsDrawn = () => have.size;  // (for checking)
+    return new Proxy({}, { get: (_, k) => k in shim ? shim[k] : m[k] });
+  }
   function townAdmin(T, cfg, box, m, nav) {
+    // (where the town's edits.json is: its model's folder, or Inverloch's own, town3d/inverloch/, since its model's folder is town3d/ itself)
+    const EDIR = cfg.place === "inv" ? TOWN3D + "inverloch/" : cfg.assets;
     const A = { tool: null, down: () => false, move: () => false, up: () => false, dispose() {} };
     if (!m.setGroundEdits) return A;
     const key = "an3d-edits-" + cfg.place, r2 = v => Math.round(v * 100) / 100;
@@ -43394,7 +43521,7 @@ const handle = async (m, post) => {
       m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
-    fetch(cfg.assets + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
+    fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
       const same = (a, b) => { const has = new Set(b.map(x => JSON.stringify(x))); return a.filter(x => !has.has(JSON.stringify(x))); };
       for (const e of [mine, sent, asked]) { e.paint = same(e.paint, pub.paint); for (const kind of KINDS) e.gone[kind] = same(e.gone[kind], pub.gone[kind]); }
       // saved a while ago and still not published: that save did not get through, so they are waiting again
@@ -43555,7 +43682,7 @@ const handle = async (m, post) => {
     // Send (a construction worker who is not Ash): to the town planner, through a public ntfy.sh topic (no account), whole strokes
     // in messages of up to about 3,300 characters (a long stroke in pieces), all with the same id. The hourly chat job keeps them.
     const suggest = async () => { if (saving) return; if (!all(mine)) return say("Nothing to send yet. Pick a tool and draw on the ground.", 3000);
-      const town = cfg.assets.replace(/\/$/, "").split("/").pop(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), items = [];
+      const town = EDIR.replace(/\/$/, "").split("/").pop(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), items = [];
       for (const st of mine.paint) { if (JSON.stringify(st).length < 3000) items.push(["p", st]); else for (let i = 0; i < st.p.length - 2; i += 240) items.push(["p", { k: st.k, w: st.w, p: st.p.slice(i, i + 242) }]); }
       for (const kind of KINDS) for (const g of mine.gone[kind]) items.push(["g", kind, g]);
       const lots = [blank()]; let size = 0;
@@ -43569,7 +43696,7 @@ const handle = async (m, post) => {
       toast("Sent! Everyone sees it for 3 hours, and the town planner can make it permanent.", 6000); loadFresh(); };
     // Suggestions (Ash): what construction workers have sent for this town, newest first. Show takes you there and draws it
     // over the model (on this device only); Add to mine puts it with your own edits, to change or Save as usual; Dismiss hides it.
-    const plans = new Map(), town0 = cfg.assets.replace(/\/$/, "").split("/").pop(), doneKey = "an3d-plans-done";
+    const plans = new Map(), town0 = EDIR.replace(/\/$/, "").split("/").pop(), doneKey = "an3d-plans-done";
     let done0 = []; try { done0 = JSON.parse(localStorage.getItem(doneKey) || "[]") || []; } catch {}
     const doneSet = new Set(done0), keepDone = () => { try { localStorage.setItem(doneKey, JSON.stringify([...doneSet].slice(-300))); } catch {} };
     // approved or denied on one device counts on all of them (Ash, 6 December 2026: "that is showing changes that on pc I already approved
@@ -43702,7 +43829,7 @@ const handle = async (m, post) => {
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const tok = store.get("brief.ghToken", "");
       if (!tok) return say("To save for everyone, first save the GitHub key in Admin (in Settings), then tap Save again. Or Copy, and paste to Claude.", 9000);
-      const town = cfg.assets.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
+      const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
@@ -43731,7 +43858,7 @@ const handle = async (m, post) => {
       else if (b.id === "bsAdminUndo") undo();
       else if (b === saveBtn) send();
       else if (b.id === "bsAdminCopy") {  // words for whoever it is pasted to, then the edits themselves
-        const town = cfg.assets.replace(/\/$/, "").split("/").pop(), text = `Awesome News map edits for ${town}, from admin mode. Claude: add these to town3d/${town}/edits.json with tools/town/add_edits.py and publish them.\n` + JSON.stringify({ town, v: 1, paint: mine.paint, gone: mine.gone });
+        const town = EDIR.replace(/\/$/, "").split("/").pop(), text = `Awesome News map edits for ${town}, from admin mode. Claude: add these to town3d/${town}/edits.json with tools/town/add_edits.py and publish them.\n` + JSON.stringify({ town, v: 1, paint: mine.paint, gone: mine.gone });
         if (!all(mine)) return say("Nothing to copy yet.", 2500);
         const ok = () => { toast("Edits copied. Paste them to Claude to make them live for everyone (or tap Save)."); say("Copied. Paste them to Claude.", 4000); };
         const old = () => { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); let did = false; try { did = document.execCommand("copy"); } catch {} ta.remove(); if (did) ok(); else say("Couldn't copy on this browser.", 4000); };
@@ -45171,7 +45298,7 @@ const handle = async (m, post) => {
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
-          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (T.kit ? "Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you." : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
+          if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (T.kit ? `Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you${T.admin?.refresh ? (isAsh() ? "; the pencil (bottom right) edits the ground and Saves for everyone" : "; the pencil (bottom right) changes the ground, then Send it to the town planner") : ""}.` : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
       as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
         : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
@@ -45250,8 +45377,9 @@ const handle = async (m, post) => {
           inv: ["#1f9bb8", '<path d="M12 3v11"/><path d="M12 4l6 8h-6"/><path d="M12 6l-5 7h5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>'],
           logan: ["#c2410c", '<path d="M3 21h18"/><path d="M5 21V9h5v12"/><path d="M10 21V4h6v17"/><path d="M16 21v-9h4v9"/><path d="M12.5 8h1M12.5 12h1M12.5 16h1"/>'] };
         const tb = (k, name, sub, href) => { const a = el("a", "bs-me-tb"); a.href = href; const [bg, d] = TI[k]; const ic = el("span", "bs-me-ti"); ic.style.background = bg; ic.setAttribute("aria-hidden", "true");
-          ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); t.append(el("small", "", sub)); a.append(ic, t); return a; };
-        const SUB = { moo: "Brisbane's 4105", inv: "On the Bass Coast", logan: "The City of Logan" };
+          ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; const t = el("span", "", name); if (sub) t.append(el("small", "", sub)); a.append(ic, t); return a; };
+        // (no line under each name now: Ash, 12 December 2026, "On the bass coast under the icon for towns. Remove this subtext and same for other towns")
+        const SUB = {};
         [["moo", "moorooka", "Moorooka"], ["inv", "inverloch", "Inverloch"], ["logan", "logan", "Logan"]].filter(([k]) => k !== T.cfg?.place).forEach(([k, dir, name]) => {
           const a = tb(k, name, SUB[k], `${root}${dir}/explore/`);
           // swapped in place, not a new page (Ash, 15 November 2026: "When I click to another town I get the url at the top. I don't
@@ -45314,6 +45442,13 @@ const handle = async (m, post) => {
       const sg = place !== "inv" && T.pair?.setQuality && T.pair.best !== "low" ? el("button", "bs-me-show bs-me-smooth") : null;
       if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
         sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
+      // Logan's cars, people, planes and helicopters, one switch (Ash, 12 December 2026). Off lets them go now; on brings them back when
+      // Logan next opens, with a button to reopen it straight away
+      let life = null; if (place === "logan") { const on = !exLifeOff(); life = el("div", "bs-me-life"); const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on));
+        const lab = el("span", "", "Cars, people, planes and helicopters"); lab.append(el("small", "", on ? (T.lifeOff ? "On from the next time Logan opens" : "Turn off to save memory on your phone") : "Off, saving memory. The Mayor and the postie stay")); sw.append(lab, el("i")); life.append(sw);
+        sw.onclick = () => { if (on) { try { localStorage.setItem("an3d-logan-life", "off"); } catch {} townLifeOff(T); toast("Cars, people, planes and helicopters are off, and their memory freed.", 2800); }
+          else { try { localStorage.removeItem("an3d-logan-life"); } catch {} toast("They'll be back the next time Logan opens.", 2600); } meDraw(); };
+        if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
       const GI = { you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', others: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.5 2.4 3.5 5.2"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
@@ -45329,7 +45464,7 @@ const handle = async (m, post) => {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       meBox.append(head, ...[flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, life, place === "inv" ? graphicsSection() : null, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
@@ -47629,7 +47764,7 @@ const handle = async (m, post) => {
     const btn = $("bsSvcBtn"), list = $("bsSvcList"), card = $("bsSvcCard"), base = new URL(cfg.services, new URL(cfg.assets, document.baseURI));
     // Logan's Satellite button (cfg.eo): the satellite, heat, moisture, ground change, LiDAR and evidence part of the same list, on a button
     // of its own beside Services (Ash, 7 December 2026: "On logan only, make these features more prominent on explore")
-    const eoBtn = cfg.eo ? $("bsEoBtn") : null; let via = null;
+    const eoBtn = cfg.eo || SVC_WORDS[cfg.place]?.eoText ? $("bsEoBtn") : null; let via = null;  // (and any town's Layers: Moorooka's has no satellite part)
     let lib = null, loading = null, dead = false;
     // (Moorooka's What's here menu is the same button with words on it: as it was, Logan's pipe icon, when you leave)
     const was = { html: btn.innerHTML, cls: btn.className, label: btn.getAttribute("aria-label"), title: btn.title, key: btn.dataset.key };
@@ -47679,7 +47814,7 @@ const handle = async (m, post) => {
         if (box) box.style.visibility = ""; };
       addEventListener("message", msg); f.focus?.(); };
     const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
-      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, layers: !!words?.eoText, lidarButton: cfg.place === "logan", list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), floodLayers: cfg.floodLayers }))
+      .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, layers: !!words?.eoText, lidarButton: !!(cfg.lidar || cfg.place === "logan"), list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), floodLayers: cfg.floodLayers }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
     document.addEventListener("pointerdown", out, { capture: true, passive: true });
@@ -47692,7 +47827,7 @@ const handle = async (m, post) => {
       if (!dead && lib) { lib.view?.(b === eoBtn ? "eo" : null); open(true); } };
     btn.onclick = () => press(btn);
     if (eoBtn) { eoBtn.hidden = false; eoBtn.setAttribute("aria-pressed", "false");
-      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen);
+      let seen = false; try { seen = !!localStorage.getItem("an-eo-seen"); } catch {} eoBtn.classList.toggle("bs-eo-new", !seen && !!cfg.eo);  // (New: the satellite part)
       eoBtn.onclick = () => { eoBtn.classList.remove("bs-eo-new"); try { localStorage.setItem("an-eo-seen", "1"); } catch {} press(eoBtn); }; }
     // (if it ever throws, it is turned off rather than left to stop Explore's own frame)
     const frame = () => { if (!lib) return; try { lib.frame(); tags.update(); if (hereBtn) { const now = performance.now(); if (now - hereT > 300) { hereT = now; hereUi(); } } }
@@ -47703,21 +47838,31 @@ const handle = async (m, post) => {
     // lidar and then the rest of the app in explore mode. I should have a button to load lidar where I am"). Nothing is fetched until
     // it's pressed (services.mjs and eo.mjs, then the square: a 1.4 MB download, 360,000 points). Pressed again on the square, it goes;
     // pressed once you've walked off it, it comes again where you are. Only a click: no touch or pointer listener (the sticks, CLAUDE.md).
-    // How it looks follows the LiDAR in frame() above, a few times a second
-    const hereBtn = cfg.eo && cfg.place === "logan" ? $("bsLidBtn") : null; let hereBusy = false, hereT = 0;
-    function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on, busy = hereBusy || !!st?.loading;
+    // How it looks follows the LiDAR in frame() above, a few times a second. Moorooka and Inverloch have it too, as Logan's (cfg.lidar, the
+    // words for their ground: Ash, 12 December 2026, "I want the lidar to work like it does in logan"): Moorooka's What's here and
+    // Inverloch's Satellite module answer lidarHere and lidarState from town3d/lidar/lidar.mjs
+    const hereBtn = cfg.lidar || (cfg.eo && cfg.place === "logan") ? $("bsLidBtn") : null, lidWhat = cfg.lidar || "1 m LiDAR ground"; let hereBusy = false, hereT = 0;
+    // (Inverloch's spins from the moment it's pressed to turn it on, before its module has said it's loading: herePress, for up to 4 s)
+    const hereSpin = cfg.place === "inv"; let herePress = 0;
+    function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on;
+      if (herePress && (st?.loading || st?.shown || performance.now() - herePress > 4000)) herePress = 0;
+      const busy = hereBusy || !!st?.loading || !!herePress;
       if (hereBtn.getAttribute("aria-pressed") !== String(on)) hereBtn.setAttribute("aria-pressed", String(on));
       if (hereBtn.classList.contains("busy") !== busy) hereBtn.classList.toggle("busy", busy);
-      const label = busy ? "LiDAR: loading" : on && st.away ? "LiDAR: load it again where you are" : on ? "LiDAR: on here. Press to turn it off" : "LiDAR: load a 600 m square of the 1 m LiDAR ground where you are";
+      const label = busy ? "LiDAR: loading" : on && st.away ? "LiDAR: load it again where you are" : on ? "LiDAR: on here. Press to turn it off" : `LiDAR: load a 600 m square of the ${lidWhat} where you are`;
       if (hereBtn.getAttribute("aria-label") !== label) { hereBtn.setAttribute("aria-label", label); hereBtn.title = label + " (0)"; } }
-    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false");
+    if (hereBtn) { hereBtn.hidden = false; hereBtn.setAttribute("aria-pressed", "false"); hereBtn.classList.toggle("spin", hereSpin); hereUi();
       hereBtn.onclick = async () => { if (hereBusy || dead) return;
+        // pressed in Explore mode, it goes to Free view first, to look at the square from above (Ash, 12 December 2026: "If i press lidar,
+        // I should automatically go to free view"). Not when it's turning the LiDAR off, where it is
+        { const st = lib?.lidarState?.(); if (T.walk && !(st?.on && !st.away)) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
+          if (hereSpin && !(st?.on && !st.away)) { herePress = performance.now(); hereUi(); } }
         if (!lib) { hereBusy = true; hereUi();
           try { await start(); } catch (e) { loading = null; console.warn("Town model: the LiDAR couldn't load", e); toast("The LiDAR couldn't load. Check your connection and try again."); return; }
           finally { hereBusy = false; hereUi(); }
           if (dead || !lib) return; }
         // (and while it loads, its look is checked twice a second as well: Explore's frame rests when nothing moves)
-        lib.lidarHere?.(); const tick = () => { hereUi(); if (!dead && lib?.lidarState?.()?.loading) setTimeout(tick, 500); }; tick(); }; }
+        lib.lidarHere?.(); const tick = () => { hereUi(); if (!dead && (lib?.lidarState?.()?.loading || herePress)) setTimeout(tick, 500); }; tick(); }; }
     // ---- LiDAR, Logan's third mode (cfg.eo): the button beside Explore and Free view, dimmed until the LiDAR where you look is fetched,
     // with a spinner while it's fetching or being drawn. In Free view, once the view has been still a moment, the square where you look is
     // fetched ahead (eo.mjs prefetch: Ash, 10 December 2026, "it should [prefetch] and show inactive until ready"). Never in Explore mode:
@@ -48077,10 +48222,11 @@ const handle = async (m, post) => {
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
+        const [ex, ez] = T.exploreAt?.() ?? [F.pos.x, F.pos.z];  // (where you stand in Explore, before the view glides down: Ash, 12 December 2026)
         if (!T.walk) T.toMode?.(true);
         // Autodrive: into the nearest car first (within 300 m) if you're on foot
         if (lastPick.auto && T.car?.in && T.car.flyTo?.(x, z, lastPick.label)) { lastPick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
-        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(F.pos.x, F.pos.z, 300);
+        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
           if (!c || !C.enterCar(c)) { lastPick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
         start(lastPick); }
       catch { say("Couldn't look that up just now. Check you're online and try again."); } };
@@ -48251,9 +48397,22 @@ const handle = async (m, post) => {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, K = matchMedia("(pointer: coarse)").matches ? 6 : 10;
-    const ZONES = [[-180, -400, 380], [-700, -450, 330], [-470, -760, 220]], TOPS = ["#c0392b", "#2e86ab", "#f2c200", "#3f7f3a", "#8e44ad", "#e67e22", "#f4f4f2", "#1d1f24", "#d35b8a", "#5c6670"];
+    // (where they walk: round Moorooka's shops; since 12 December 2026 Inverloch's town centre and Logan Central, round the council and
+    // along Wembley Road too. Ash: walkers in Inverloch and Logan)
+    const ZS = { moo: [[-180, -400, 380], [-700, -450, 330], [-470, -760, 220]], inv: [[-180, -350, 300]], logan: [[5850, -13330, 450]] };
+    const ZONES = ZS[cfg.place] || ZS.moo, TOPS = ["#c0392b", "#2e86ab", "#f2c200", "#3f7f3a", "#8e44ad", "#e67e22", "#f4f4f2", "#1d1f24", "#d35b8a", "#5c6670"];
     let dead = false, walkers = [], last = performance.now();
-    townStreetData(cfg).then(d => { if (dead) return; const want = /^(Beaudesert Road|Moorooka Road|Ipswich Road|Sherley Street|Evesham Street|Lucy Street|Station Road|Mayfield Road)$/i;
+    const spawn = ways => { if (dead || !ways.length) return;
+      for (let i = 0; i < K; i++) { const wy = ways[Math.floor(Math.random() * ways.length)], n = wy.p.length / 2, seg = Math.floor(Math.random() * (n - 1));
+        const parts = townPlaneParts(TOPS[i % TOPS.length], "person"); walkers.push({ wy, seg, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: wy.side, sp: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, zone: i % ZONES.length,
+          h: m.addParts(parts.map(q => ({ ...q, matrix: FAR.slice() }))), n: parts.length, on: false }); } };
+    // Inverloch: the shopfront walks the town centre works out (T.invShopWalks), once it's built
+    if (cfg.place === "inv") { const wait = (n = 0) => { if (dead) return; if (!T.invShopWalks) { if (n < 120) setTimeout(() => wait(n + 1), 1000); return; } spawn(T.invShopWalks.map(p => ({ p, off: 0, side: 1 }))); }; wait(); }
+    // Logan: the council precinct's own footpaths round Logan Central, as lines worked out ahead (town3d/logan/walks.json, 22 KB, from
+    // tools/walkers/logan_walks.py): nothing to work out here, and not map.json, the memory the GPS waits to spend until it's used
+    else if (cfg.place === "logan") fetch(cfg.assets + "walks.json?v=1").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); })
+      .then(j => spawn((j.lines || []).filter(q => q.length >= 4).map(q => ({ p: Float32Array.from(q), off: 0, side: 1 })))).catch(() => {});
+    else townStreetData(cfg).then(d => { if (dead) return; const want = /^(Beaudesert Road|Moorooka Road|Ipswich Road|Sherley Street|Evesham Street|Lucy Street|Station Road|Mayfield Road)$/i;
       // every road's segments in a 40 m grid, with half its width, so a footpath can be told from a road (a divided road's two
       // carriageways are two roads: the footpath is only on the outer side of each)
       const grid = new Map(), cell = (x, z) => Math.floor(x / 40) + "," + Math.floor(z / 40);
@@ -48267,10 +48426,7 @@ const handle = async (m, post) => {
           for (let k = 0; k + 3 < p.length; k += 2) { const L = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) || 1, ux = (p[k + 2] - p[k]) / L, uz = (p[k + 3] - p[k + 1]) / L;
             for (let s = 0; s < L; s += 8) { const x = p[k] + ux * s + uz * off * side, z = p[k + 1] + uz * s - ux * off * side; n++; if (onRoad(x, z) || m.solidAt?.(x, z)) bad++; } }
           if (n && bad / n < 0.25) ways.push({ p, off, side }); } });
-      if (!ways.length) return;
-      for (let i = 0; i < K; i++) { const wy = ways[Math.floor(Math.random() * ways.length)], n = wy.p.length / 2, seg = Math.floor(Math.random() * (n - 1));
-        const parts = townPlaneParts(TOPS[i % TOPS.length], "person"); walkers.push({ wy, seg, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: wy.side, sp: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, zone: i % ZONES.length,
-          h: m.addParts(parts.map(q => ({ ...q, matrix: FAR.slice() }))), n: parts.length, on: false }); } }).catch(() => {});
+      spawn(ways); }).catch(() => {});
     const place = w => { const p = w.wy.p, i = w.seg * 2, ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L;
       return { x: ax + (bx - ax) * w.t + uz * w.off * w.side, z: az + (bz - az) * w.t - ux * w.off * w.side, L, h: Math.atan2(ux * w.dir, uz * w.dir) }; };
     P.frame = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const cam = m.getCamera?.(); if (!cam || !walkers.length) return;
@@ -48881,7 +49037,14 @@ const handle = async (m, post) => {
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();
-    const LOCALS = T.cfg?.place === "inv" ? (T.invChemist ? [{ id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", ...T.invChemist }] : []) : MOO_LOCALS;
+    // (the postie in every town, for letters: Ash, 12 December 2026. Inverloch's by the clock, Logan's out the front of the council, a few
+    // steps from the Mayor; Moorooka's at its post office, in MOO_LOCALS)
+    const POSTIE = { id: "post", name: "Postie", kind: "person", top: "#d71920" };
+    const loganPostie = () => { const s = m.spots?.().find(q => /democracy/i.test(q.name || "")); if (!s) return [];
+      let dx = (s.stand?.x ?? s.tx - 9.5) - s.tx, dz = (s.stand?.z ?? s.tz + 8.7) - s.tz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      return [{ ...POSTIE, x: s.tx + dx * 2.7 - dz * 4, z: s.tz + dz * 2.7 + dx * 4, yaw: Math.atan2(dx, dz) }]; };  // (the Mayor stands 1.4 m the other way)
+    const LOCALS = T.cfg?.place === "inv" ? [...(T.invChemist ? [{ id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", ...T.invChemist }] : []), ...(T.invPostie ? [{ ...POSTIE, ...T.invPostie }] : [])]
+      : T.cfg?.place === "logan" ? loganPostie() : MOO_LOCALS;
     const folk = LOCALS.map(q => ({ ...q, look: q.yaw || 0, shown: false, parts: null, tag: Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: q.name, hidden: true }), near: false }));
     T.folk = () => folk;  // (the pigeon's game aims at them)
     // a spot opened only by a tap on its label (the letterbox): a click, so the sticks are never touched
@@ -49189,7 +49352,9 @@ const handle = async (m, post) => {
     const me = () => playerName().trim().toLowerCase(), store = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
     let readSet = null; const read = () => readSet || (readSet = new Set(store("an3d-mail-read", []))), markRead = ids => { const s = read(); ids.forEach(i => s.add(i)); put("an3d-mail-read", [...s].slice(-300)); };
     P.unread = () => { const s = read(); let n = 0; for (const l of P.letters) if (!s.has(l.id)) n++; return n; };  // (the green mark over the postie and the letterbox)
-    const where = () => isAsh() ? "at the Moorooka Post Office, and in your letterbox at number 6" : "at the Moorooka Post Office";
+    // (where to pick them up, in the town you're in: every town has a postie since 12 December 2026)
+    const WHERE = { moo: "at the Moorooka Post Office", inv: "with the postie by the clock in the town centre", logan: "with the postie out the front of the council" };
+    const where = () => { const pl = T.cfg?.place, w = WHERE[pl] || WHERE.moo; return isAsh() && pl === "moo" ? `${w}, and in your letterbox at number 6` : w; };
     const add = ev => { let b; try { b = typeof ev.message === "string" ? JSON.parse(ev.message) : null; } catch { return null; }
       if (!b || b.k !== "mail" || typeof b.to !== "string" || typeof b.text !== "string" || b.to.trim().toLowerCase() !== me()) return null;
       const id = String(b.id || ev.id); if (P.letters.some(l => l.id === id)) return null; const l = { id, from: String(b.from || "Someone").slice(0, 24), text: b.text.slice(0, 280), t: +ev.time || 0 }; P.letters.push(l); return l; };
@@ -49215,7 +49380,7 @@ const handle = async (m, post) => {
       lt.append("To", to, dl); lx.append("Letter", text); const note = document.createElement("small"); note.textContent = "Three letters every 5 minutes. Letters aren't private: keep it friendly."; box.append(lt, lx, note);
       return ["Send it", () => { P.send(to.value, text.value).then(err => { if (err) toast(err, 3200); else { const who = to.value.trim(); toast(`\ud83d\udcee Posted to ${who}. If they're not about, they'll hear there's a letter waiting.`, 3800);
           // then: share the app with them? (Ash, 16 November 2026: "after sending a letter ask if they want to share the app with the person")
-          show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in 3D Moorooka! Open Awesome News, go to Explore and walk up to the Moorooka Post Office to read it.`;
+          show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in 3D ${({ inv: "Inverloch", logan: "Logan" })[T.cfg?.place] || "Moorooka"}! Open this, then walk up to ${({ inv: "the postie by the clock in the town centre", logan: "the postie out the front of the council" })[T.cfg?.place] || "the Moorooka Post Office"} to read it.`;
             if (navigator.share) navigator.share({ title: "Awesome News", text, url }).catch(() => {}); else navigator.clipboard?.writeText(`${text} ${url}`).then(() => toast("Link copied. Paste it to them.", 2600), () => {}); }, "ok"], ["No thanks", () => {}]]); } }); return "keep"; }, "ok"]; };
     // the post office card: your letters, and a new one to send
     P.card = (q, show, shut) => { const box = document.createElement("div"); box.className = "bs-mail"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 6);
@@ -52018,7 +52183,7 @@ const handle = async (m, post) => {
     { const near = roam.length > 1 ? [] : homes.flatMap(q => [18, -18].map(d => [q.x + Math.cos(q.h) * d, q.z - Math.sin(q.h) * d])), all = [...roam, ...near]
         .filter(([x, z]) => (!spot || Math.hypot(x - spot[0], z - spot[1]) > 40) && ground(x, z) - ground.bed(x, z) < 0.35 && inside(x, z) && fits(CAR, x, z, 0) && fits(CAR, x, z, Math.PI / 2));
       if (all.length) { const [x, z] = all[Math.floor(Math.random() * all.length)]; homes.push({ x, z, h: Math.random() * Math.PI * 2, heli: true, gold: true, name: "The golden helicopter", at: "" }); } }
-    const planes = homes.map(home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
+    const planes = (T.lifeOff ? [] : homes).map(home => { const P = { home, x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, v: 0, air: false, spin: 0, turn: 0, ang: 0 };
       const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
       P.gold = !!home.gold; P.k = P.gold ? GOLD : 1;  // the golden one: a fifth more push, speed and quickness on the controls, and the only one with a boost
       P.heli = !!home.heli;
@@ -52063,7 +52228,7 @@ const handle = async (m, post) => {
         T.hideCars = [c.id]; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: [], people: [] });
         return { ...home, x: c.x, z: c.z, h: c.heading }; }
       T.hideCars = [[home.x, home.z]]; return home; };  // (where it stands then is a parked car of the model's: that one goes)
-    const owns = RIDES.cars.filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, ses: !!home.ses, dino: !!home.dino, home0: [home.x, home.z, home.h] };
+    const owns = (T.lifeOff ? [] : RIDES.cars).filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, ses: !!home.ses, dino: !!home.dino, home0: [home.x, home.z, home.h] };
       const [y, p, r] = G.bus ? lie(G, 3.6, 1.1) : G.ses ? lie(G, 2.5, 0.95) : lie(G, 1.3, 0.8); G.y = y; G.p = p; G.r = r;
       { const L = G.ses ? [...townSesParts("truck"), ...townSesParts("boat")] : G.dino ? townQantyParts() : G.hotrod ? townHotrodParts() : G.bus ? townPlaneParts("#2f7fc4", "bus") : townPlaneParts(G.gold ? "#e8b923" : "#c8322b", true); if (G.hotrod) { G.wheels = L.wheels; G.spin = [0, 0]; G.steer = 0; }  // (the red car keeps its older shape: Ash, 27 November 2026, "Revert my red car back to how it was")
         G.np = L.length; G.parts = m.addParts(L.map(q => ({ ...q, matrix: M.identity().elements.slice() }))); } showOwn(G); return G; });
@@ -54240,9 +54405,8 @@ const handle = async (m, post) => {
         showRing(boosting || charge < 0.999, boosting);
         if (camBack && a > 2) camBack = Math.max(0, camBack - dt * 2.6);  // (off the line, it glides in to the usual view in a couple of seconds)
         o = car; D = (car.bus ? 15 : car.ses ? 11 : car.hotrod ? 7.5 + rodBack() : 7.5) + Math.min(5, a / 9) + camBack;  /* (the SES boat and truck: 7 to 9 m long, so further back) */  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
-        // The model faces south at zero yaw. Compass bearings start at north and run clockwise.
-        const bearing = place === "inv" ? " \u00b7 " + compass(180 - car.h * 180 / Math.PI) : "";
-        text = Math.round(a * 3.6) + " km/h" + bearing + autoText();
+        // (no compass bearing beside the speed: Inverloch's, the only one, came off. Ash, 12 December 2026: "Remove compass from speedo")
+        text = Math.round(a * 3.6) + " km/h" + autoText();
       } else if (veh === "possum") { findCarTops(pos.x, pos.z); const P = pos, run = !!P.gold && (has("ShiftLeft", "ShiftRight") || !!F.hand), top = R.possumTop / 3.6 * (run ? 1 + R.possumBoost / 100 : 1) * (C.hcK || 1) * (C.turboTil > performance.now() ? 1.9 : 1) * (C.slowTil > performance.now() ? 0.5 : 1), jump = has("Space") || !!F.boost, drop = has("KeyC");  // (Boost: the button over Jump, or Shift)  // walking is 11 m/s: three times that, less a fifth (Ash, 15 November 2026: "speed down by 20%"); no boost, the button is Jump
         P.t += dt;
         // riding on top of a car that moves (the traffic, or one of the app's own being driven): it goes where the car goes, turning
@@ -54868,6 +55032,8 @@ const handle = async (m, post) => {
     // drive 20% faster and try to go around cars better, if necessary ignore road rules to get around")
     const AUTO_CLICK_K = 1.2, autoTopV = () => AUTO_V * (auto?.click ? AUTO_CLICK_K : 1);
     const AUTO_PASS_HORIZON = 185;
+    // (how near the end of the way being held up counts as there, and how far on it may back off for room again: Ash, 12 December 2026)
+    const AUTO_NEAR_END = 25, AUTO_BACK_AGAIN = 30;
     // Predict how long it takes to reach a station along a pass. A GPS car approaching
     // a moving lead can accelerate without boost; allow for that run-up in its merge.
     const autoPassMotion = (v, movingLead) => {
@@ -54891,7 +55057,7 @@ const handle = async (m, post) => {
     // ---- what's in its way (Ash, 27 November 2026: "With autodrive, there is collision now so we need to avoid things like other cars.
     // If you get stuck auto use unstuck"): the traffic (it bumps now, in Inverloch) and whatever the car can't fit past (in Inverloch the
     // parked cars, posts, seats and walls too). It follows a car going its way, stops short of one that's stopped, then goes round it:
-    // out past it on the right when nothing's coming, else the kerb side. Stuck there a few seconds (or pushing and not moving), it
+    // out past it on the right when nothing's coming, else it waits (never the kerb side round a parked car). Stuck there a few seconds (or pushing and not moving), it
     // uses Unstick itself: on along its own way, past what's in the way
     // a point on the way, by how far along it is from the start (A.s), and which way the way goes there
     const autoPt = (A, sd) => { const n = A.x.length; sd = bsClamp(sd, 0, A.s[n - 1]); let i = Math.min(A.i, n - 2); while (i > 0 && A.s[i] > sd) i--; while (i < n - 2 && A.s[i + 1] < sd) i++;
@@ -55062,8 +55228,12 @@ const handle = async (m, post) => {
       A.blk = {...first, free};
       // Smallest safe displacement first, keeping an established passing line through a row.
       const rightPass = right+width+margin, leftPass = left-width-margin;
-      const options = A.dTgt > 0 ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
-        : [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b));
+      // Keep left, pass on the right, as in Australia (Ash, 13 December 2026: "Autodrive seems like it might be American ... overtaking
+      // on the footpath to the left of cars. Instead fang it around to the right of them"): the kerb side only for something standing
+      // out in the road, right of the car's own line, never round a car at the kerb or one stopped in the lane
+      const kerbOk = (left+right)/2 > 0.5;
+      const options = A.dTgt > 0 || (A.dTgt < 0 && !kerbOk) ? [Math.max(A.dTgt,rightPass)] : A.dTgt < 0 ? [Math.min(A.dTgt,leftPass)]
+        : kerbOk ? [rightPass,leftPass].sort((a,b) => Math.abs(a)-Math.abs(b)) : [rightPass];
       const maxOffset = car.bus ? 4.8 : A.click ? 6.5 : 4.2;
       // A long vehicle can already be farther out than its target. Check the path that
       // holds that line before braking for an inward turn that would clip a parked car.
@@ -55168,18 +55338,23 @@ const handle = async (m, post) => {
         return true; };
       A.cap = cap; A.blk = blk;
       // going round: when what's in the way is stopped (or, hooning, slow and going its way), close, and the way round is clear
+      // (the kerb side, -2.6 m, only round something standing out right of the car's line: keep left, pass on the right)
       const ways = car.bus ? [0, 3.8, 4.8, -2.8] : [0, 3.3, 4.2, -2.6];
       if (blk && (blk.still || (H && blk.slow)) && blk.free < 16) {
-        const to = blk.al + blk.ext + hlS + 5, o = ways.find(w => w !== A.dTgt && (blk.wall || Math.abs(w - blk.lat) >= hwS + blk.across + 1) && clear(w, blk.free, to, blk.D));
+        const to = blk.al + blk.ext + hlS + 5, o = ways.find(w => w !== A.dTgt && (w >= 0 || (!blk.wall && blk.lat > 0.5)) && (blk.wall || Math.abs(w - blk.lat) >= hwS + blk.across + 1) && clear(w, blk.free, to, blk.D));
         if (o != null && (!A.dTgt || performance.now() > A.dAt)) { A.dTgt = o; A.dTil = A.odo + to; A.dAt = performance.now() + 1200; } }
       // past it: back over to its own side, once that's clear
       if (A.dTgt && A.odo > A.dTil) { if (clear(0, 0, 12)) A.dTgt = 0; else A.dTil = A.odo + 2; } };
     // Unstick, done for it: the car put down further along its own way, past what's in the way, where it fits. Nowhere along the way:
     // the Unstick button's own (the nearest clear bit of road), and it sets off again from there
+    // (out to 70 m, and the end of the way as the last try: a street lined with parked cars on both sides, Reilly Street's north end
+    // in Inverloch, had nowhere clear within 40 m, and the drive gave up 49 m short)
     const autoHop = A => { const n = A.x.length, at = A.s[A.i] + ((A.s[A.i + 1] ?? A.s[A.i]) - A.s[A.i]) * A.t, total = A.s[n - 1];
-      for (const d of [8, 12, 16, 22, 30, 40]) { if (at + d > total - 2) break; const [x, z, ux, uz] = autoDir(A, at + d), h = Math.atan2(ux, uz);
-        if (!autoFree(A, x, z, h)) continue; if (place === "inv" && !vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95)) continue;
-        if (T.traffic?.occupied?.(car.bus ? "bus" : "car", x, z, h, ground(x, z))) continue;
+      for (let d of [8, 12, 16, 22, 30, 40, 55, 70]) { const last = at + d > total - 2; if (last) { d = total - 2 - at; if (d < 8) break; }
+        const [x, z, ux, uz] = autoDir(A, at + d), h = Math.atan2(ux, uz);
+        const clear = autoFree(A, x, z, h) && !(place === "inv" && !vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95))
+          && !T.traffic?.occupied?.(car.bus ? "bus" : "car", x, z, h, ground(x, z));
+        if (!clear) { if (last) break; continue; }
         car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = car.teamTil = 0;
         car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.steer = 0; if (place === "inv") { sit(0); A.cursorX = x; A.cursorZ = z; }
         const [, , i, f] = autoPt(A, at + d); A.i = i; A.t = f; A.slow = A.rev = A.waitT = 0; A.tries = 0; A.dTgt = A.dCur = 0; A.lookT = 0; A.hopAt = A.odo;
@@ -55222,7 +55397,7 @@ const handle = async (m, post) => {
       if (place === "inv") invAdvanceRoute(A);
       else {
         let best = Infinity, bi = A.i, bt = A.t;
-        for (let i = A.i; i < Math.min(n - 1, A.i + (A.hoon || A.userBoost ? 12 : 5)); i++) { const ax = A.x[i], az = A.z[i], dx = A.x[i + 1] - ax, dz = A.z[i + 1] - az, L2 = dx * dx + dz * dz || 1;
+        for (let i = A.i; i < Math.min(n - 1, A.i + (A.hoon || A.userBoost || A.click ? 12 : 5)); i++) { const ax = A.x[i], az = A.z[i], dx = A.x[i + 1] - ax, dz = A.z[i + 1] - az, L2 = dx * dx + dz * dz || 1;
           const t = bsClamp(((car.x - ax) * dx + (car.z - az) * dz) / L2, i === A.i ? A.t : 0, 1), d = Math.hypot(car.x - ax - dx * t, car.z - az - dz * t); if (d < best - 0.01) { best = d; bi = i; bt = t; } }
         A.i = bi; A.t = bt;
       }
@@ -55232,7 +55407,9 @@ const handle = async (m, post) => {
       // there (or as near as the way goes), or told to stop: brake to a stop, and it is yours again
       // (while you hold Boost it drives as the GPS's Autodrive does, flat out to the boost's top speed and braking in time for each corner,
       // so the boost isn't braked away to its usual 50 km/h: Ash, 26 November 2026, "Boosting during drive for me keeps getting cancelled")
-      const H = (!!A.hoon || !!A.userBoost) && !car.bus;
+      // (and Drive me there, at the car's own top speed, braking in time for each corner, without the boost, the handbrake or the skid: Ash,
+      // 12 December 2026, "Make sure drive me there isn't super slow". It kept to 60 km/h, and to 32 km/h getting past a car)
+      const H = (!!A.hoon || !!A.userBoost || !!A.click) && !car.bus;
       if (A.done || rem < 1.6 || (rem < 7 && toEnd < 2.6)) { if (!A.done) { A.done = true; ezShow(); if (A.cruise) toast("That's as far as this street goes.", 2800); } if (Math.abs(v) < 0.6) { autoEnd(); return [0, 0]; } return [v > 0 ? -1 : 1, 0, 0, !!A.hoon && !car.bus && v > 4]; }
       const big = car.bus ? 1.6 : 1, look = bsClamp(4.5 + Math.abs(v) * 0.75, 5, H ? 26 : 15) * big;
       // what's in the way, ten times a second; and over across the road (to go round something) a little at a time, as it goes along
@@ -55251,18 +55428,23 @@ const handle = async (m, post) => {
       const e = wrap(Math.atan2(tx - car.x, tz - car.z) - car.h);
       // backing off something it has run into: a second or so in reverse, the wheel the other way, then on again
       if (A.rev > 0) { A.rev -= dt; return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
+      // setting off facing away from its way (nose in to a kerb, as cars are parked): out backwards first, turning to face the way, as
+      // a driver backs out of a bay, not forwards into the kerb and Unstick (Ash, 12 December 2026: "Try to dodge around cars better so
+      // unstick isn't needed as much"). Up to 14 m or 4 seconds, once a drive
+      if (A.odo < 2 && !A.backedOut && Math.abs(e) > 1.9 && !car.boat) { A.backedOut = true; A.backOut = 4; }
+      if (A.backOut > 0) { A.backOut -= dt; if (Math.abs(e) < 1.1 || A.odo > 14) A.backOut = 0; else return [-0.7, bsClamp(e * 2.2, -1, 1)]; }
       if (A.odo - A.triedAt > 25) A.tries = 0; if (A.hops && A.odo - (A.hopAt || 0) > 60) A.hops = 0;
       // the bend coming: how far round the way 10 and 24 m on is from the way the car points
       const [ax, az] = pt(10 * big), [bx, bz] = pt(24 * big), bend = rem > 12 ? Math.abs(wrap(Math.atan2(bx - ax, bz - az) - car.h)) : 0;
       let vt = Math.max(4.2, autoTopV() / (1 + 2.2 * bend)) / (car.bus ? 1.3 : 1) * (car.boat ? 1.3 : 1), hoonB = false, hoonH = false;  // (a boat 30% quicker: Ash, 3 December 2026, "speed up the boats autodrive by 30%")
       if (H) { // flat out, but slow enough at each corner coming to get round it: looked for up to 90 m ahead, braking at HOON_A
-        const top = (A.hoon ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
+        const top = (A.hoon || (A.click && !A.userBoost) ? R.carTop : R.carBoostTop) / 3.6 * (car.gold ? GOLD : 1) * (C.autoTil > performance.now() ? 2.4 * (C.spdK || 1) : A.hoon ? AUTO_HOON_K : 1); vt = top; let worst = 0;  /* (the race's Autodrive cannon: aiming for 2.4 times as fast; 1.6 till 24 November 2026) */
         for (const d of [8, 20, 34, 50, 70, 90]) { if (d > rem - 6) break; const [px, pz] = pt(d), [qx, qz] = pt(d + 12), b = Math.abs(wrap(Math.atan2(qx - px, qz - pz) - car.h)); if (d <= 20) worst = Math.max(worst, b);
           vt = Math.min(vt, Math.sqrt((Math.max(7.5, top / (1 + 2.1 * b))) ** 2 + 2 * HOON_A * Math.max(0, d - 6))); }
         vt = Math.min(vt, Math.sqrt(2 * HOON_A * Math.max(0, rem - 3)) + 1.2); if (Math.abs(e) > 0.8) vt = Math.min(vt, 6.5);
         // the boost down a clear straight; the handbrake flicked on (a third of a second, then not again for a while) going into a
         // sharp corner quick, so the back swings round
-        hoonB = worst < 0.12 && Math.abs(e) < 0.12 && v > 4 && v < vt - 1.5 && rem > 80;
+        hoonB = (!!A.hoon || !!A.userBoost) && worst < 0.12 && Math.abs(e) < 0.12 && v > 4 && v < vt - 1.5 && rem > 80;
         A.hc = Math.max(0, (A.hc || 0) - dt); A.ht = Math.max(0, (A.ht || 0) - dt);
         if (A.hoon && !A.ht && !A.hc && v > 9 && worst > 0.9 && Math.abs(e) > 0.35 && rem > 25) { A.ht = 0.32; A.hc = 1.8; }
         hoonH = A.ht > 0; }
@@ -55271,13 +55453,22 @@ const handle = async (m, post) => {
       if (A.cap < 0.3) hoonB = hoonH = false;
       let go = bsClamp((vt - v) * (H ? 1.4 : 0.6), -1, 1); if (go < 0 && v < 0.8) go = 0;
       // stopped behind something that isn't going anywhere, with no way round it, for 4 seconds: Unstick, done for it (three goes,
-      // then it's left with the driver)
-      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (A.click ? 2 : 4)) { A.waitT = 0;
+      // then it's left with the driver). Less often now (Ash, 12 December 2026: "Try to dodge around cars better so unstick isn't needed
+      // as much"): held up within AUTO_NEAR_END of the end of the way, that's as near as it gets, so it stops there, after a second; and
+      // before an Unstick it backs off once (and again after AUTO_BACK_AGAIN metres on), for the room to steer round what's in the way
+      const nearEnd = !A.cruise && rem < AUTO_NEAR_END;
+      if (A.blk?.still && !A.blk.waitForTraffic && A.cap < 0.6 && Math.abs(v) < 0.6) { if ((A.waitT += dt) > (nearEnd ? 1 : A.click ? 2 : 4)) { A.waitT = 0;
+          if (nearEnd) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }
+          // (setting off, where it's often close to a kerb or a parked car, twice and further: the way out of a tight spot)
+          const setOff = A.odo < 30, backs = A.backs || 0;
+          if (!(A.odo - (A.backAt ?? -Infinity) < AUTO_BACK_AGAIN) || (setOff && backs < 2)) { A.backAt = A.odo; A.backs = backs + 1; A.rev = setOff ? 2 : 1.4; A.revE = Math.abs(e) > 0.15 ? e : (A.blk.lat ?? 0) > 0 ? -0.6 : 0.6; return [0, 0]; }
           if (++A.hops > 3 || !autoUnstick(A)) { autoEnd("The car can't get past. Drive round it yourself, or try Unstick."); return [0, 0]; } return [0, 0]; } }
       else if (Math.abs(v) > 1 || A.blk?.waitForTraffic) A.waitT = 0;
       // stuck against something: back off and try again; stuck again, Unstick, done for it; and after that, leave it with the driver
       A.slow = Math.abs(v) < 0.5 && go > 0.2 ? A.slow + dt : 0;
-      if (A.slow > 0.9) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > 1) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
+      if (A.slow > 0.9 && nearEnd && A.tries) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }  // (pushed, backed off and pushed again, near the end: there)
+      // (setting off, one more go backing out first)
+      if (A.slow > 0.9) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > (A.odo < 30 ? 2 : 1)) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
       if (v >= -0.2 && rem > 7) {
         const lead = bsClamp(10 + v * 1.5, 12, 28);
         const incoming = Math.atan2(A.x[bi + 1] - A.x[bi], A.z[bi + 1] - A.z[bi]);
@@ -55301,10 +55492,15 @@ const handle = async (m, post) => {
     // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
     // through, within 14 m along it and 2 m of you (Ash, 11 December 2026: "Make 2m"; it was 7 m), measured to the car's sides and ends,
     // not its middle. Passive, on the window, so it holds nothing up
+    // (and a tap on a phone too: Ash, 12 December 2026, "In all towns if I'm in explore mode and I tap or left click on a car within 2m of
+    // the car. Get into the car". A quick tap on the view, one finger: not a thumb a stick has just taken back, not a drag to look round)
     const clickIn = { down: null };
-    const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
-    const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
-      if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
+    const clickDown = e => { const touch = e.pointerType === "touch" || e.pointerType === "pen";
+      clickIn.down = (touch || (e.pointerType === "mouse" && e.button === 0)) && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target))
+        && !(touch && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !touch && !!document.pointerLockElement, touch, id: e.pointerId } : null; };
+    const clickUp = e => { const d = clickIn.down; if (!d || e.pointerId !== d.id) return; clickIn.down = null;
+      if (!T.walk || veh || document.body.classList.contains("bsracing")) return;
+      if (performance.now() - d.t > (d.touch ? 350 : 450) || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > (d.touch ? 10 : 6))) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
       if (!C.carNear?.(F.pos.x, F.pos.z, 5)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
       // (how far you are from the car's body: about 4.6 m long and 1.9 m wide, facing its heading; a car with no heading, its middle less 1.5 m)
@@ -55866,6 +56062,12 @@ const handle = async (m, post) => {
         want = { possum: true }; try { C.enter(); } finally { want = null; } showPossum(); return veh === "possum"; }
     } catch (e) { console.warn("Town model: the race couldn't change rides", e); } return false; };  // a number changed in Settings: the ones read as it goes (turning) apply straight away
     C.planes = planes; C.owns = owns; C.gold = gold; C.goldHeli = planes.find(P => P.heli && P.gold) || null;
+    // Logan's street life switched off (townLifeOff): every plane, helicopter and car nobody is in goes, its parts let go now; the one
+    // you're in stays until you get out of it, and other players' stay with them
+    C.quiet = () => { let n = 0;
+      for (const P of [...planes]) if (P !== plane && !P.takenBy) { try { P.parts.remove(); } catch {} planes.splice(planes.indexOf(P), 1); n++; }
+      for (const G of [...owns]) if (car?.own !== G && !G.takenBy) { try { G.parts.remove(); } catch {} owns.splice(owns.indexOf(G), 1); n++; }
+      C.goldHeli = planes.find(P => P.heli && P.gold) || null; return n; };
     // to the golden plane (a key of Ash's own, not shown anywhere)
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
@@ -56425,6 +56627,16 @@ const handle = async (m, post) => {
     model.addParts(parts);
   }
 
+  // Logan without its street life, now (Ash, 12 December 2026: "In Logan I want settings to turn off cars, people, planes, heli a single
+  // toggle. Free up memory if off"): the moving cars and bus, every parked car, plane and helicopter nobody is in, the model's kerbside
+  // cars and the council precinct's walkers go, and what they held is let go straight away. The Mayor and the postie stay (talking to the
+  // Mayor and the letters need them), as do other players. Switched back on, they return the next time Logan opens.
+  function townLifeOff(T) {
+    if (!T || T.dead) return; T.lifeOff = true;
+    try { T.traffic?.dispose(); } catch {} T.traffic = null;
+    try { T.car?.quiet?.(); } catch (e) { console.warn("Town model: the rides couldn't be put away", e); }
+    try { T.model?.setStreetLife?.(false); } catch (e) { console.warn("Town model: Logan's street life couldn't be switched off", e); }
+  }
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
@@ -56437,7 +56649,7 @@ const handle = async (m, post) => {
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
-    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
+    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
@@ -57080,6 +57292,8 @@ const handle = async (m, post) => {
     ["players", "Other players and the Settings gear"], ["me", "Construction worker view"], ["no6", "6 Beaudesert Road's street detail"], ["bal6", "Number 6's house and balcony concept"], ["home6", "Ash, Arlo and Pandy on Beaudesert Road"], ["streets", "Street names"], ["places", "Place names on the model"]];
   try { if (!localStorage.getItem("an3d-off-reset-1")) { localStorage.removeItem("an3d-off"); localStorage.setItem("an3d-off-reset-1", "1"); } } catch {}
   const exOff = () => { try { return new Set(JSON.parse(localStorage.getItem("an3d-off") || "[]")); } catch { return new Set(); } };
+  // Logan's cars, people, planes and helicopters, on or off on this device (Explore's Settings > Time and graphics)
+  const exLifeOff = () => { try { return localStorage.getItem("an3d-logan-life") === "off"; } catch { return false; } };
   // Ash's own Explore settings, in Explore's Settings panel (Ash, 15 November 2026: "Move the settings for explore into the
   // settings for explore rather than in the main awesome news"): the cars and planes numbers (RIDE_DEF) and Explore's parts.
   // On this device only; a model reads them when it opens.

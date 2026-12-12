@@ -1,0 +1,85 @@
+name: Logan LiDAR Viewer PC app
+
+# Builds the Windows PC app (desktop/logan-lidar/) from the viewer (logan-lidar/) and puts it on the "logan-lidar-latest" release:
+# Logan-LiDAR-Viewer-Setup.exe for people to download, and latest.yml, which installed apps check to update themselves.
+# Runs when the viewer, the PC app or their tools change on main, or by hand. Each build is version 1.0.<run number>.
+#
+# The PC app carries its own ready-made squares: levels 12 to 15 over the whole city (tools/logan/lidar_bake.py). They're baked
+# from Queensland's services once and kept in the Actions cache, so later builds don't ask Queensland again.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "logan-lidar/**"
+      - "desktop/logan-lidar/**"
+      - "tools/logan/lidar_viewer.py"
+      - "tools/logan/lidar_bake.py"
+      - ".github/workflows/logan-lidar-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: logan-lidar-desktop
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: desktop/logan-lidar/package-lock.json
+
+      - name: Ready-made squares from the cache
+        uses: actions/cache@v4
+        with:
+          path: desktop/logan-lidar/pack
+          key: logan-lidar-pack-v1-${{ hashFiles('tools/logan/lidar_bake.py') }}
+          restore-keys: logan-lidar-pack-v1-
+
+      - name: Bake the squares (levels 12 to 15; only what isn't cached)
+        run: |
+          pip install pillow
+          mkdir -p desktop/logan-lidar/pack
+          cp -rn logan-lidar/base/. desktop/logan-lidar/pack/ || true
+          python tools/logan/lidar_bake.py --out desktop/logan-lidar/pack --levels 12 13 14 15 --workers 4
+
+      - name: Put the viewer in the app
+        run: python tools/logan/lidar_viewer.py --out desktop/logan-lidar/web --desktop --base desktop/logan-lidar/pack --commit "${{ github.sha }}"
+
+      - name: Build the installer
+        working-directory: desktop/logan-lidar
+        run: |
+          npm ci --no-audit --no-fund
+          npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+          npx electron-builder --win nsis --x64 --publish never
+          ls -la dist
+
+      - name: Publish to the logan-lidar-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${{ github.run_number }}"
+          C="$(echo "${{ github.sha }}" | cut -c1-7)"
+          NOTES="Logan LiDAR Viewer PC app $V (commit $C). Download Logan-LiDAR-Viewer-Setup.exe and run it: it installs for you only, no admin needed. Installed apps update themselves. Windows may say it doesn't know the publisher: choose More info, then Run anyway. LiDAR and aerial photo (c) State of Queensland, CC BY 4.0. A rapid prototype, not endorsed by Council."
+          if ! gh release view logan-lidar-latest >/dev/null 2>&1; then
+            gh release create logan-lidar-latest --title "Logan LiDAR Viewer (PC app)" --notes "$NOTES" --latest=false
+          fi
+          cd desktop/logan-lidar/dist
+          gh release upload logan-lidar-latest Logan-LiDAR-Viewer-Setup.exe Logan-LiDAR-Viewer-Setup.exe.blockmap latest.yml --clobber
+          gh release edit logan-lidar-latest --title "Logan LiDAR Viewer (PC app) $V" --notes "$NOTES"
+          echo "Published $V ($C)"

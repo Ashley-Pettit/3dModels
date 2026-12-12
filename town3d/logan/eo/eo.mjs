@@ -115,11 +115,15 @@ export async function create(ctx, host) {
   const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi], more = !touch || LID.more;
     return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
       + (touch ? `<button type="button" class="bs-eo-btn" data-dock="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `${x("lidar", "Turn LiDAR off")}</div>`
-      + (!more ? "" : `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar"}" title="The LiDAR in place of the model, the town round it">LiDAR</button></div>`
-      + (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
+      + (!more ? "" : (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
         + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
-      + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="photo" aria-pressed="${LID.col === "photo"}">Photo</button><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}">Height</button>`
-      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}"${n > 1 ? "" : " disabled"}>Change</button></div>`
+      // (no Model and LiDAR switch, and no Photo button: Height and Δ (the change since the first survey) each on or off, one at a time, the
+      // photo's colours when both are off. Ash, 12 December 2026: "Remove the model lidar switch. Always lidar on lidar mode", "Rather than
+      // change call this delta (use symbol) height there is no need for the photo btn and rather height can be turned on or off, change can be
+      // turned on or off. If I turn change on it automatically turns height off and vice versa"); "Δ height", not just "Δ" (same day: "On
+      // mobile and desktop right delta height not just delta")
+      + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}" title="Colour by height">Height</button>`
+      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}" aria-label="Δ height: how far the ground has moved since the first survey" title="Δ height: how far the ground has moved since the first survey"${n > 1 ? "" : " disabled"}>Δ height</button></div>`
       + (LID.col === "change" && n > 1 && LID.yi === 0 ? `<small class="bs-eo-ends"><span>${LID.years[0].year} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
       + (LID.col === "change" && n > 1 && LID.yi > 0 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : ""))
       + (LID.away ? `<button type="button" class="bs-eo-go" data-dock="reload">Load the LiDAR here</button>` : "") + `</section>`; };
@@ -132,7 +136,7 @@ export async function create(ctx, host) {
     else if (id === "here") { const [hx, hz] = host.here(); open(hx, hz, "where you are"); }
     else if (id === "lidar") lidarOff();
     else if (id === "model" || id === "points") { LID.view = id === "model" ? "model" : "lidar"; lidarShow(); dock(); }
-    else if (id === "photo" || id === "height" || id === "change") { LID.col = id; lidarPaint(); }
+    else if (id === "height" || id === "change") { LID.col = LID.col === id ? "photo" : id; dock(); lidarPaint(); }  // (on, or off to the photo; one turns the other off)
     else if (id === "reload") { const [hx, hz] = host.here(); lidarLoad(hx, hz); }
     else if (id === "more") { LID.more = !(!touch || LID.more); dock(); panel.querySelector('[data-dock="more"]')?.focus({ preventScroll: true }); }
     host.changed?.(); };

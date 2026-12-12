@@ -4038,3 +4038,194 @@ Ash, 12 December 2026: "more!".
   in a wrecking yard on Station Road, is a blue tarp, and it's gone.
 
 The ground pictures are repainted where the plan changed and saved no bigger than before.
+
+## LiDAR in Moorooka and Inverloch (12 December 2026)
+
+Ash: "check if moorooka and inverloch models already have lidar or not. I want the lidar to work like it does in logan". Neither
+had it. Both now have Logan's LiDAR button (the dots, key 0): a 600 m square of LiDAR ground where you are, in place of the model,
+with the town round it, from `lidar/lidar.mjs` (its README has the detail).
+
+- **Moorooka:** Queensland's 1 m LiDAR ground (Brisbane 2009, 2014 and 2019), live, coloured by the latest aerial photo, by height
+  or by change, as Logan's. In the What's here card (`moorooka/council/council.mjs`).
+- **Inverloch:** Geoscience Australia's 5 m LiDAR ground, live, drawn a point a metre on a smooth curve, coloured by height or by
+  the latest Satellite picture. Victoria's 1 m LiDAR and Vicmap's aerial photos are licensed, so it isn't as sharp as Logan's. In
+  the Satellite module (`inverloch/eo/eo.mjs`) and its list. Its heights are drawn 1.5 times, as the model draws its ground.
+- **The models** draw the points and cut themselves away in the square: `setPoints` and `setCut`, patched into the built bundles by
+  `tools/lidar/model_lidar.py` (`moorooka-model.js ?v=92`, `inverloch-model-v73-1622cfcf.js ?v=74`). Run it again after a rebuild.
+  Unlike Logan's cut, the vehicles stay (the car you drive shares their paint), as does anything the app moves about, but the app's
+  still parts go with the town (Inverloch's clock among them).
+
+## Moorooka: footpaths from OpenStreetMap (12 December 2026)
+
+Ash, 12 December 2026: "The footpaths all over moorooka need work plz", and "Lidar by itself isn't enough to build proper
+footpaths. It isn't good enough to distinguish grass from concrete. Is there a better way you can make paths accurate?"
+
+- **Where they come from.** OpenStreetMap has many of the area's footpaths mapped by people: each path a line on its own side of
+  the street, joined up round the corners, and many streets tagged with which sides have none. Its lines sit about 2 m south of
+  the model here (an offset in the imagery they were traced from; the model's streets fit the council's lot lines to 0.3 m), so
+  they are moved onto the model first, by a smooth shift worked out from OpenStreetMap's streets against the model's.
+- **What changed** (`tools/ground/lidar/footpaths_osm.py`). On the 102 km of street side where OpenStreetMap has a path, the
+  old strips laid by rule are grassed over and OpenStreetMap's path is drawn in the ground plan: straight and parallel to the kerb
+  at its mapped distance (smoothed over 30 m), inside the verge, 1.3 m wide (shared paths 2.5 m), round the corners on its own
+  line, on grass only, so driveways, front paths and paved shop fronts that cross the verge stay. On the 34 km it says have none,
+  the old strips are grassed over. Concrete left lying loose in those verges (an old path's stub between two driveways) is grass
+  too. In all, about 77,000 m2 of path drawn and 52,000 m2 of old strips grassed. Each side's path distance in `town.json`
+  (footpaths: the far view, the walkers and the street lights use it) is set to match: 765 sides, and 120 set to none.
+- **Bramston Street's old corner.** The curved path left behind where Bramston Street used to meet Fernvale Road (the junction came
+  out this morning, see above) is grass, and Fernvale Road's path runs straight past.
+- **Not changed.** Most of Moorooka's own local streets aren't mapped in OpenStreetMap yet (116 km of street side), so their
+  paths are as they were. So are a one-way carriageway's median side and paths away from the streets (parks, schools).
+- **The ground pictures** are repainted where the plan changed (`ground_sync.py`) and saved no bigger than before.
+- **Credit:** OpenStreetMap (c) OpenStreetMap contributors, ODbL, in `town.json`'s sources and the app's About text (with
+  Microsoft's building footprints, added earlier today).
+
+## Inverloch's satellite layers on the bare ground, and the LiDAR card folding away (12 December 2026)
+
+Ash: "Check how lidar and sat works in inverloch. feels buggy". The pictures on the Layers button (the Satellite button until #1147, the same day: satellite, heat, moisture) are laid
+on the model's ground, and in town the roads, paving and buildings stood over them, so a layer barely changed anything there. Now,
+as Logan's, the model goes while one is on in Free view and comes back in Explore, when the layer goes, or while the LiDAR is on:
+`setBare` in `inverloch-model-v73-1622cfcf.js ?v=75` (`tools/lidar/model_lidar.py`), used by `inverloch/eo/eo.mjs`. On a phone, the
+LiDAR card's options fold away going into Explore. The satellite picture is Sentinel-2's 10 m, so it's soft from close up.
+
+## Moorooka: footpaths redone cleanly (12 December 2026, evening)
+
+Ash, after the OpenStreetMap footpaths went live: "Lots of issues with broken paths or don't look correct" (a path in a grass strip
+too narrow for it by the motel on Ipswich Road, a wavy path with blobs round the Koala Road and Vendale Avenue roundabout, a path
+that jogged sideways before a corner), "Yes" to using the aerial photo for streets OpenStreetMap hasn't mapped, and of the ground
+plan's own paths, "plz don't make paths just from this. They are super messy". `tools/ground/lidar/footpaths_osm.py` (its notes
+say how) now runs from the plan as it was before the first OpenStreetMap pass:
+
+- **Verges rebuilt** wherever the path is known: grass from the kerb to the property line, the path drawn on it, and only real
+  driveway crossovers (with a driveway behind them) and paved verges kept. The old strips, stubs and bars go.
+- **Corners** are a smooth curve from one street's path to the next, not OpenStreetMap's own corner line eased in (which made the
+  jog). OpenStreetMap's crossing stubs, paths round roundabouts and short connectors aren't drawn any more (they were the bars).
+- **The photo** for streets OpenStreetMap hasn't mapped: paths on 3.5 km where it plainly shows one, grass on 12.8 km where it plainly
+  shows none. Under street trees and shade it can't tell, so most of those streets (68 km of street side) are left as they were:
+  no paths are made from the plan's own strips.
+- Loose concrete bits under 8 m long lying in a verge (not part of a driveway) are grass, and round every junction reworked.
+- In all, on 102 km of street side with OpenStreetMap's path, 34 km it says have none, and 20 km read from the photo: about
+  100,000 m2 of path drawn and 96,000 m2 of old strips grassed; `town.json` footpaths set to match (782 sides, 127 to none).
+- The ground pictures are repainted where the plan changed, no bigger than before.
+
+## Inverloch's roads: one black asphalt, proper lines, no grey islands (12 December 2026)
+
+Ash: "Fix the roads in Inverloch. Proper lines", then "Remove this grey stuff that is out of place, should be black road. There are
+also these random lines on roads where roads connect or meet".
+
+- **The town centre's bitumen is the model's asphalt.** `townModelGuests` used to lighten the block's bitumen to a "weathered grey"
+  from the street photos and gave it a speckled grain picture, so A'Beckett and Reilly Streets in the town centre were a grey patch
+  with a line across the road where they met the model's streets. It's now the model's `ROAD_ASPHALT` (`INV_ASPHALT`), no grain, the
+  model's roughness, and it still darkens in the rain with the rest.
+- **The town centre's centre lines are the model's:** 3 m every 12 m, 0.32 m wide, its white (`INV_DASH_EVERY`, `INV_DASH_WIDTH`,
+  `INV_LINE`), counted along the whole street so the rhythm carries on into the model's streets. They were 0.15 m wide every 7 m.
+- **The model, `inverloch-model-v74-80e31f28.js`** (ai-forge `claude/inv-proper-roads`, pull request 87 into
+  `claude/inverloch-combined`; before it, a build from combined with `tools/lidar/model_lidar.py` is byte-identical to v73):
+  - the three small paved (grey) islands at the Esplanade Hotel junction are road, the whole gap each stood in filled with asphalt;
+    the two planted islands stay;
+  - a skin under each street's last 14 m where it meets another (6 cm under, uncut), so the gaps and steps between streets cut
+    against each other show asphalt, not pale ground;
+  - centre lines stop 6 m short of a junction, so no dash runs into it at the angle of the street's last bend.
+
+## Inverloch's footpaths: carried on past the town centre (12 December 2026, night)
+
+Ash: "Also fix the footpaths, and pavements in Inverloch". The town centre round the clock (`TOWN_BLOCK`) lays its own footpaths, 4 m
+of concrete from each kerb, and they stopped dead at its edges, against grass: west on A'Beckett Street by Alma Street, east by the
+Esplanade Hotel, and north on Reilly Street. The model's own streets had no footpaths, and its mapped paths were mostly gravel, so the
+path along the shops by the hotel was a brown strip with grass between it and the road.
+
+- **The model, `inverloch-model-v75-06cde45e.js`** (ai-forge `claude/inv-footpaths`, pull request 88 into `claude/inverloch-combined`,
+  merged as a692d77; a build from combined is byte-identical, then `tools/lidar/model_lidar.py`):
+  - A'Beckett and Reilly Streets have a footpath each side, their whole length, as the town centre's: a kerb rising 7 cm over 20 cm
+    from the road's edge, then 4 m of the same concrete (`0xc9c1b2`), its last 30 cm easing down to the ground. They're laid through
+    the model's pavement coverage once the streets are, so they stop at every street they meet and at the town centre's edge (where
+    the town centre's own footpaths take over), and driveways and paths are cut to them. None through a building or a house.
+  - A mapped footway running beside them (within 5.5 m, the same way) is left out, and the footpath reaches over where it was: by
+    the hotel, one paved way from the kerb to the building.
+  - Every path within 260 m of the corner of A'Beckett and Reilly Streets is that concrete, not gravel.
+- Only the two shop streets get footpaths. Other streets keep their mapped paths, now concrete in the town.
+
+## Moorooka's memory on a phone (13 December 2026, high risk)
+
+Ash: "Look to do other improvements to the other towns. mark them high risk". Measured as Inverloch's was, at iPhone 13 size at
+medium, walking about 600 m each way round the suburb: graphics textures 434 MB, 227 MB of it close-up ground pictures. The model
+keeps the ones you've walked away from (6 detail tiles of 2048 px, 26.7 MB each, and 10 sharp ground blocks of 1024 px, 6.7 MB
+each), so they kept growing the longer you walked.
+
+- **`tools/moorooka/phone_tiles.py`** patches `moorooka-model.js` (`?v=94`; the centre lines' patch, `?v=93`, stays in it): on a phone (`window.anSmallGround`) it keeps 1 detail
+  tile and 2 sharp blocks it has walked away from, not 4 and 6. Same walk: 3 tiles and 6 blocks (120 MB), textures 352 MB. Walking
+  back loads a picture again from the browser's cache: the ground looks the same. Run it again after the bundle is rebuilt.
+- **`app.html`:** `townShops` and `townNo6` let go of their plain lists once the model has them (`P.length = 0` and so on): the
+  shops' tags and Jump to spots keep the functions alive, and with them 10 MB of numbers.
+- Still there: about 170 MB of signs, shopfronts and the square drawn on canvases, and 1.3 million triangles of buildings.
+
+## Inverloch's memory on a phone (13 December 2026)
+
+Ash: "Inverloch is slightly laggy, what is using mem". Measured at iPhone 13 size at medium quality (what an iPhone runs), with
+tracking of every WebGL buffer and texture and Chrome's sampling heap profiler. Before:
+
+- Graphics memory about 260 MB: textures 174 MB (the designed ground's nine 1024 px blocks 60 MB, the town centre's 2048 px close-up
+  picture 27 MB, the whole-town ground picture 23 MB, the 2048 px shadow map 32 MB, the town centre's signs and pictures about 30 MB),
+  shapes 70 MB (buildings 26 MB, the town centre 10.5 MB, terrain, roads), the screen 15 MB.
+- The page's JavaScript 121 MB, plus 96 MB of shape arrays: the collision map 23 MB, and 34 MB of the town centre's geometry bags,
+  kept after they'd become meshes.
+
+Changed (the page's process 538 -> 451 MB, graphics textures 174 -> 141 MB):
+
+- **The model, `inverloch-model-v76-792edb36.js`** (ai-forge pull request 89 into `claude/inverloch-combined`, merged as 098de1b; a build
+  from combined is byte-identical, then `tools/lidar/model_lidar.py`): the designed ground's blocks and the close-up pictures let go of
+  their decoded picture once it's on the graphics card (a lost context rebuilds the model anyway), and a phone holds the 4 nearest
+  designed-ground blocks, not 9. iOS doesn't report its memory, so an iPhone counted as roomy.
+- **`app.html`:** the town centre's geometry bags give up their numbers once they're meshes (`SPENT` in `done`). The town stays alive,
+  and every bag with it.
+
+Still there if it's still laggy: about 1.2 million triangles in about 280 draws a frame at medium (buildings 437,000, terrain 350,000,
+the town centre 272,000, roads 175,000), and the shadow map.
+
+## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
+
+Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
+over the place like this, wipe it typically with grass and create a path that makes sense connecting them in a way that feels
+correct. Dont use lidar for this as it's too inaccurate." `tools/ground/lidar/footpaths_osm.py` now does this, after drawing
+everything else:
+
+- **Each of the 13 roundabouts is designed as a whole** (the rings in `app.html`'s `MOO_RINGS`). Within 20 m of its outer kerb, all
+  paving on street land is grass (paving 4 m or more across, like a forecourt, stays, and so do the islands). Each street side's
+  path, as drawn just outside that, is carried in and round the corner to the next street's, following the kerb, easing from one
+  street's distance to the next's and kept inside the verge. A side with no path gets none: the path from the side that has one
+  goes about halfway round the corner and turns in to the kerb, where people would cross.
+- Driveways that reach the property line there get one clean crossover each, 3 m wide, straight to the kerb (not a car park's or
+  a yard's long edge).
+- The park paths that meet a roundabout (Moolabin Park's, by Koala Road) are drawn again, straight in to the footpath.
+- Paths across a ring's middle go; a concrete apron round a mini roundabout's middle stays.
+- **Path ends at junctions joined up:** a path end within 20 m of a junction that doesn't meet another path now runs straight on,
+  up to 12 m, to the next path or the kerb (401 of them). They're drawn after the tidy, so a new piece never cuts an old path into
+  bits the tidy would take, and never into a roundabout.
+- Nothing is read from the LiDAR: the paths come from OpenStreetMap and the photo, and follow the model's own kerb.
+- About 2,700 m2 wiped and 2,250 m2 of path drawn round the roundabouts; the ground pictures repainted, no bigger than before.
+
+## Moorooka: Andrew Avenue and Pope Street as a plain crossroads, and no car park at the Clifton Street hall (12 December 2026)
+
+Ash, with a screenshot of a junction: "Neaten up things like this by inferring correctness. Moorooka. The road intersection is ugly".
+
+- **Andrew Avenue and Pope Street** (`tools/town/moorooka_junction_box.py`, town.json). OpenStreetMap draws it as a divided road: a
+  carriageway each way round painted islands, Pope Street joining each by its own short link. town.json had all ten pieces as 7.2 m
+  two-way streets, so the model drew a centre line down each, crossing at angles in the middle of the junction, and the links never
+  joined one side of Andrew Avenue to the other. It is now four arms meeting where the two streets' lines cross, each as wide as the
+  street it carries on from, with its footpaths. The six spare places in the street list are left empty (no points), so no other
+  street's place moves. The ground plan already drew a plain crossroads there.
+- **Andrew Avenue and Prior Street** is drawn the same way in OpenStreetMap, but its pieces are already one-way 4.6 m carriageways
+  with no centre lines and look right, so it is left as it is. The other small loops in the street list are real islands (Homestead
+  and Woodlea Streets, Currey Avenue and Fegen Drive) or main-road junctions, also left.
+- **Clifton Street at Franklin Street** (`tools/ground/lidar/phantom_asphalt.py`, the ground plan and pictures): a 1,754 m2 asphalt
+  wedge on the south side, as if the hall stood in a car park, is lawn; the photo has the hall on grass with a garden and a sandy
+  yard. It came from the first ground plan.
+- Still to look at: a sweep for plan asphalt off the streets where the photo is mostly green found 292 patches of 200 m2 or more.
+  Many are backyards and rings round houses painted as asphalt; some are car parks under trees, so each needs checking on the photo.
+
+## Moorooka: centre lines on the narrow streets too (13 December 2026)
+
+Ash: "Some roads are missing their painted white lines", "Moorooka was missing lines". The model drew a street's dashed centre line
+only when one of its pieces was 6.5 m wide or more, so the 33 half-chain streets brought in to their real width (about 6 m: Kiltie,
+Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes and more) had none, nor did some 6 m stretches of Fernvale, Toohey
+and Evans Roads. Now any street the model marks (5.5 m or more) gets its line; lanes under 5.5 m still have none
+(`tools/ground/moorooka_lines.py`, `moorooka-model.js?v=93`).
