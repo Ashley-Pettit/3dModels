@@ -3937,3 +3937,39 @@ front keeps its place:
 Left out, as nothing on the street names them in Street View: Playful Paediatrics (a house at 94 Beaudesert Road), the Play
 Matters Toy Library (the hall at 112 Vendale Avenue) and Ezy Decking (991 Ipswich Road). Cash Converters (124 Beaudesert Road)
 has left Moorooka. Hey Moorooka's list, which is built from the model, goes from 362 businesses to 368.
+
+## Moorooka: the centre lines join up, street ends out of buildings, car parks that were grass, things off the footpaths (12 December 2026)
+
+Ash, 12 December 2026, after the morning's fixes: "keep going!" (the same request: "roads that don't make sense, road lines that
+need connecting, fences on footpaths, footpaths missing, businesses not yet added").
+
+- **Centre lines** (`moorooka-model.js ?v=89`). A street's dashed centre line was drawn piece by piece: it stopped 4 m short of each
+  end of every piece of the street, so it broke at every side street; a piece under 20 m had none; a piece narrower than 6.5 m had none
+  even with lined pieces either side (26 streets had a gap like that, Hansen, Vale and Forest Streets among them, from the morning's
+  narrowing). The pieces of a street that run on from one another (same name, and less than 35 degrees off straight) are now one
+  line with its dashes evenly spaced along the whole street, carried over a narrower piece (5.5 m or more) that a lined piece runs
+  into. A side street that ends at the street no longer stops its line; a crossing still does (a street that goes on past it, or two
+  that end at the same point from either side), so the box of a crossroads stays clear. Checked from above at T junctions on Mayfield
+  Road, Hansen and Vale Streets, a crossroads of equals (Cracknell Road and Shaftesbury Street), Beaudesert Road at Durack Street and at
+  Mayfield Road, and Evans Road at McCarthy Road (its divided carriageways now have their lane lines).
+- **Street ends in buildings** (`tools/ground/lidar/road_ends.py`): a sweep of every dead end whose rounded end runs into a building.
+  Six came back 1 to 6 m to clear it (Playfair Street's end was in the garage at its turning circle, Tees Street's in the
+  townhouses, a lane off Somerset Street in the last house; Dexter and Abel Streets too). Jaybel Street, Salisbury, ran on 26 m past
+  its turning loop, through a car park and into a factory: it ends at the loop's island now. A service road from Beaudesert Road
+  ran 40 m across a sports ground and through the club's shed; the photo and the LiDAR show grass, so it is a 6 m driveway and the rest
+  is grass in the plan.
+- **Car parks drawn as grass** (`tools/ground/lidar/car_parks.py`): a sweep of the plan against the aerial photo for grass where the
+  photo has asphalt and no building. Of the 36 biggest patches, 18 were car parks or yards by eye (a new-car storage yard in Salisbury,
+  hotel, pub and works car parks, a wrecking yard, a caravan yard, car yards on Ipswich Road): 37,800 m2 of grass is asphalt now,
+  closed over the parked cars and filled in, leaving what the photo has green. Earthworks along the railway, a dirt lot and a
+  trotting track were left.
+- **Things on the footpaths** (`tools/ground/lidar/things_off_paths.py`): 20 letterboxes moved to just behind their path, 7 wheelie
+  bins onto the verge, 19 trees whose trunks stood on a path onto the grass beside it, and 4 shrubs taken out (two on a path, two in
+  the road). Nothing stood on a road otherwise: no trees, parked cars or fences, and no parked car on grass or a footpath.
+- **Checked and left:** no street the photo doesn't back up except the sports ground's (tree-covered streets show in the LiDAR);
+  McCarthy Road's east side ends short of Evans Road, and it does in the photo (a grass island between them); buildings 1 to 2.7 m
+  over a road's edge (awnings and narrow lanes, mostly) were left.
+- **Two car yards** on Ipswich Road from Google Maps and Street View: OzCar Moorooka (1210) and Brizzy Car Guys (1065), with their
+  yards' cars and flags.
+
+The ground pictures (`detail/`, `ground*.webp`) are repainted where the plan changed (`ground_sync.py`) and saved no bigger than before.

@@ -10855,7 +10855,7 @@ const handle = async (m, post) => {
     { id: "over", name: "Overland flow", colour: "#18a8e0", what: "City Plan flood overlay: the overland flow flood planning area. Brisbane City Council open data" }];
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v70-0dcb410c.js?v=70", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=88", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=89", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -18966,6 +18966,18 @@ const handle = async (m, post) => {
     // Go With The Gecko: the hire yard's red band
     { kind: "sign", addr: "1057 Ipswich Road", a: [-950.1, -218.0], b: [-945.7, -225.3], n: [0.8565, 0.5162], kerb: 9.3, across: 18.9, eave: 13.8, wall: "#e4e2dc", band: true, sy: [2.45, 3.3],
       shops: [{ n: "Go With The Gecko", sub: "CAR, VAN & TRUCK HIRE", w: 8.5, c: ["#d42a22", "#ffffff"], what: "Car, van and truck hire", jump: true }] },
+    // ---- Two more car yards on Ipswich Road (12 December 2026, the second sweep: Google Maps' car businesses in Moorooka, checked in
+    // Street View, September 2026). Both yards were grass in the ground plan; they're asphalt now (tools/ground/lidar/car_parks.py).
+    // OzCar: its showroom's dark front with the white OzCar panels over the glass, and the yard in front of it, out to the grass strip
+    // along the footpath (read from the ground plan every 2 m: it narrows to the north where a lawn patch comes in)
+    { kind: "sign", addr: "1210 Ipswich Road", a: [-1156.5, 477.3], b: [-1159.8, 511.4], n: [-0.9954, -0.0963], kerb: 37.0, across: 46.6, eave: 23.5, wall: "#2f3642", glass: "#25313b", bw: 9,
+      yardFront: [21.5, 22.5, 33.0, 31.5, 28.0, 26.5, 27.5, 28.5, 29.5, 30.5, 31.5, 32.5, 33.5, 33.5, 34.0, 34.0, 34.5, 34.5, 35.0, 34.5], flags: [-2, 36, ["#1f5fae", "#e2412f"], 21.0],
+      shops: [{ n: "OzCar Moorooka", t: "OzCar", sub: "MOOROOKA", w: 34.3, c: ["#ffffff", "#d22a2a"], what: "Used car dealer", jump: true }] },
+    // Brizzy Car Guys: its black and yellow name on the Ipswich Road side, and its yard full of cars out to the footpath (its lime green office
+    // is part of Prestige's building in the model, 2 Baldock Street, which keeps its colour in MOO_STYLE)
+    { kind: "sign", addr: "1065 Ipswich Road", a: [-985.1, -185.3], b: [-978.0, -196.7], n: [0.8488, 0.5287], kerb: 20.6, across: 30.2, eave: 13.9, wall: "#7cc242", bw: 8,
+      yardFront: [17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0, 17.0], flags: [-6, 20, ["#7cc242", "#ffffff"], 16.0],
+      shops: [{ n: "Brizzy Car Guys", t: "BRIZZY CAR GUYS", sub: "1065 IPSWICH RD", w: 13.4, c: ["#151515", "#f2d21b"], what: "Used car dealer (QLD Roadworthy is in its yard too)", jump: true }] },
   ];
   // Moorooka's cafes and restaurants, a little more of each (Ash, 25 November 2026: "Add a bit more detail to the cafes and restaurants
   // in moorooka. Lowish res based off google maps"), by the shop's name in MOO_FRONTS. What Google Maps shows of each: out, table sets on
@@ -19382,6 +19394,7 @@ const handle = async (m, post) => {
     { at: [-1089.81, -935.41], kind: 2, flat: true, wall: [226, 226, 222], eave: 24.6, ridge: 25.2 },   // 8 Livingstone Street: three storeys of units in white and charcoal (September 2026)
     { at: [-1013.93, 149.29], kind: 2, flat: true, wall: [232, 230, 224] },                 // 24 Keats Street: two-storey white units (May 2024)
     { at: [436.37, 749.53], kind: 2, wall: [160, 62, 56] },                                 // 37 Davey Street, Salisbury: a long red iron shed (May 2024)
+    { at: [-1149.1, 499.01], wall: [47, 54, 66] },  // OzCar (1210 Ipswich Road): its dark grey-blue showroom (Street View, September 2026)
   ];
   // ---- houses set on their slope (Ash, 22 November 2026: "a lot of the houses are in the ground. If they are I want you to rebuild them in
   // low res ... make the houses like the real thing but in low res"). A house's floor is the ground at its middle, so on a slope its
