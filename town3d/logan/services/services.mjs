@@ -167,12 +167,21 @@ export async function create(ctx) {
   // ---- what's drawn: units, each one small enough to make inside a frame. A unit is some rows of one layer in one tile, a slice of
   // the trunk mains, a theme's facilities, or the power and gas. `sig` says what it was made for (the width step, and for power
   // and gas close up, whereabouts): when that changes, it is made again. ----
+  // over the LiDAR (Ash, 12 December 2026: "When I have lidar on and I move the pipes disappear. Plz keep pipes ontop of the lidar in all
+  // models"): while its square shows, everything drawn here goes up LID_UP m by its matrix, over the points (they stand on the survey's own
+  // ground, which can be higher than the model's). A part moved that way is also one the model's cut leaves whole (Moorooka's and
+  // Inverloch's, tools/lidar/model_lidar.py: lgMoved), so tiles made as you move aren't cut away either. Back down when it goes
+  const LID_UP = 1.2, UPM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, LID_UP, 0, 1];
+  let lifted = false, liftAt = 0;
+  // (each goes to where it was first, then up: the model counts a part as moved, and leaves it whole, only once a later matrix is half a
+  // metre or more from its first)
+  const lift = u => { if (!u?.parts?.setMatrix) return; for (let i = 0; i < (u.np || 0); i++) try { if (lifted) u.parts.setMatrix(i, I4); u.parts.setMatrix(i, lifted ? UPM : I4); } catch {} };
   const units = new Map();    // key -> { parts, n, sig, k, out }: `k` is the width step it was made at, `out` when it stopped being asked for
   const stat = { points: 0, worst: 0, slowest: "", made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms) and which; how many made
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, groups, k) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; u.k = k; u.out = 0; const parts = []; let n = 0;
     for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...(more || {}) }); n += arr.length / 3; }
-    if (parts.length) { u.parts = m.addParts(parts); u.n = n; stat.points += n; } stat.made++; };
+    if (parts.length) { u.parts = m.addParts(parts); u.n = n; u.np = parts.length; stat.points += n; if (lifted) lift(u); } stat.made++; };
   const CHUNK = { line: 240, point: 1200, over: 900, lot: 120, da: 120 };
   const makers = {
     // t:<theme>/<tx>_<tz>:<layer>:<slice> — some rows of one layer of one tile
@@ -267,6 +276,7 @@ export async function create(ctx) {
   let flush = false, busySince = 0;
   const held = () => !!(F.joys?.some(j => j.held?.()) || F.touches?.size);  // a thumb on a stick or the view (a phone)
   const frame = () => { if (dead) return; eo?.frame?.(); const now = performance.now();
+    if (now - liftAt > 400) { liftAt = now; const want = !!eo?.lidarState?.()?.shown; if (want !== lifted) { lifted = want; for (const u of units.values()) lift(u); } }  // (the LiDAR: see LID_UP)
     if (!on.size) { if (tiles.size || units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);

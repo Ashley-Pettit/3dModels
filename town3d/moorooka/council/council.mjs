@@ -144,9 +144,18 @@ export async function create(ctx) {
 
   // ---- what's drawn: units, each made inside one frame. `sig` is the window and band it was made for ----
   const units = new Map(), stat = { points: 0, worst: 0, made: 0, by: {} };
+  // over the LiDAR (Ash, 12 December 2026: "When I have lidar on and I move the pipes disappear. Plz keep pipes ontop of the lidar in all
+  // models"): while its square shows, everything drawn here goes up LID_UP m by its matrix, over the points (they stand on the survey's own
+  // ground, which can be higher than the model's). A part moved that way is also one the model's cut leaves whole (tools/lidar/model_lidar.py:
+  // lgMoved), so the pipes made as you move aren't cut away with the town. Back down when it goes
+  const LID_UP = 1.2, UPM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, LID_UP, 0, 1];
+  let lifted = false, liftAt = 0;
+  // (each goes to where it was first, then up: the model counts a part as moved, and leaves it whole, only once a later matrix is half a
+  // metre or more from its first)
+  const lift = u => { if (!u?.parts?.setMatrix) return; for (let i = 0; i < (u.np || 0); i++) try { if (lifted) u.parts.setMatrix(i, I4); u.parts.setMatrix(i, lifted ? UPM : I4); } catch {} };
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, parts) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; const ok = parts.filter(p => p.positions.length); let n = 0; for (const p of ok) n += p.positions.length / 3;
-    if (ok.length) { u.parts = m.addParts(ok); u.n = n; stat.points += n; } stat.made++; };
+    if (ok.length) { u.parts = m.addParts(ok); u.n = n; u.np = ok.length; stat.points += n; if (lifted) lift(u); } stat.made++; };
   const flat = (hex, arr, more) => ({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more });
   const near = (q, W) => q.b[2] >= W.x0 && q.b[0] <= W.x1 && q.b[3] >= W.z0 && q.b[1] <= W.z1;
   const CHUNK = { storm: 300, lots: 150, sewer: 300, water: 300 };
@@ -251,6 +260,7 @@ export async function create(ctx) {
   const windowAt = (B, V) => { const S = B.S, q = S / 4, cl = v => Math.max(-HALF - S / 4, Math.min(HALF + S / 4, Math.round(v / q) * q)), cx = cl(V.fx), cz = cl(V.fz);
     return { x0: cx - S / 2, x1: cx + S / 2, z0: cz - S / 2, z1: cz + S / 2, key: `${S}:${cx}:${cz}` }; };
   const frame = () => { if (dead) return; lid?.frame(); const now = performance.now();
+    if (now - liftAt > 400) { liftAt = now; const want = !!lid?.state?.()?.shown; if (want !== lifted) { lifted = want; for (const u of units.values()) lift(u); } }  // (the LiDAR: see LID_UP)
     if (now - lastRelease > 1000) { lastRelease = now; release(now); }
     if (!on.size && !info) { if (units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
