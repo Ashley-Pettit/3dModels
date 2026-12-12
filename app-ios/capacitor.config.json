@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.ashleypettit.inverloch3d",
+  "appName": "Inverloch 3D",
+  "webDir": "www",
+  "backgroundColor": "#12324d",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#12324d",
+    "preferredContentMode": "mobile"
+  }
+}

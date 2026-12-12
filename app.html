@@ -43590,7 +43590,7 @@ const handle = async (m, post) => {
     // a player's edits show for everyone for 3 hours (Ash, 15 November 2026: "If a player makes an edit keep that change for just
     // 3 hours, but keep in the admin log to decide if to make a permanent change"); ntfy's own last 3 hours, looked at on opening and every 5 minutes
     let freshKey = "";
-    const showFresh = () => { const cut = Date.now() / 1000 - 3 * 3600, e = blank(), ids = [];
+    const showFresh = () => { if (window.EXPLORE_APP) return; const cut = Date.now() / 1000 - 3 * 3600, e = blank(), ids = [];
       for (const P of plans.values()) if (P.time > cut && !doneSet.has(P.id) && e.paint.length < 600) { ids.push(P.id + ":" + P.got.size); e.paint.push(...P.e.paint); for (const kind of KINDS) e.gone[kind].push(...P.e.gone[kind]); }
       const k = ids.join(","); if (k === freshKey) return; freshKey = k; fresh = e; apply(); };  // the ground is only redrawn when something changed
     const loadFresh = async () => { try { const r = await fetch(TOWN_PLANS + "/json?poll=1&since=3h"); if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") planAdd(ev); } catch {} }); } catch {}
@@ -44241,7 +44241,7 @@ const handle = async (m, post) => {
   // world but instead they submit the edits to the town planner"). Kept on this device for every town: "explorer" or "builder".
   // (or "ses", an SES volunteer in the orange shirt: Rod's, unless he picks another. Ash, 3 December 2026: "add another model, an ses person in
   // low res, if I play as rod make me the ses person by default". Anyone can pick it in Settings)
-  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" ? "builder" : v === "worker" && isAsh() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
+  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" && !window.EXPLORE_APP ? "builder" : v === "worker" && isAsh() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
   // ---- Rod's own keys (Ash, 18 November 2026: "If players name is rod, add more settings in the menu. Rod is my dad and he wants to
   // create custom keys that feel good to him. We'll need to save his layout so that in the future we can consider merging into the
   // main game. Take rod through walking and driving a car, ask him what key he'd like to do it, then store that key to do that action.
@@ -44851,7 +44851,8 @@ const handle = async (m, post) => {
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
     const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
-    P.chat = () => { if (emoteBtn.hidden && chatBtn.hidden) return false; chatBar.hidden = false; emoteBox.hidden = true; chatIn.value = ""; chatIn.focus(); return true; };
+    P.chat = () => { if (window.EXPLORE_APP || (emoteBtn.hidden && chatBtn.hidden)) return false;  // (the iPhone app has no free-text chat: App Store guideline 1.2)
+    chatBar.hidden = false; emoteBox.hidden = true; chatIn.value = ""; chatIn.focus(); return true; };
     const chatClose = () => { chatBar.hidden = true; chatIn.blur(); };
     chatBtn.onclick = () => { if (chatBar.hidden) P.chat(); else chatClose(); };
     chatIn.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") chatClose(); else if (e.key === "Enter") { e.preventDefault(); chatSend(); } }; chatIn.onkeyup = e => e.stopPropagation();
@@ -44860,7 +44861,7 @@ const handle = async (m, post) => {
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
       if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
-    const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
+    const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and read out, in Emma's voice, when they're within 40 m of you (Settings: Read out what people near me say)
       const s = q.shown || q.b, me = F.home || F.pos; if (readOut && s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
@@ -44970,7 +44971,7 @@ const handle = async (m, post) => {
         if (dt < 1.2 && Math.hypot(vx, vz) < 140) { const e = 0.6; s.vx = (pv.vx || 0) + (vx - (pv.vx || 0)) * e; s.vy = (pv.vy || 0) + (vy - (pv.vy || 0)) * e; s.vz = (pv.vz || 0) + (vz - (pv.vz || 0)) * e; s.vh = bsClamp((pv.vh || 0) + (vh - (pv.vh || 0)) * e, -6, 6); } }
       q.a = q.b && now - q.b.t < 1500 ? (q.shown || q.b) : s; q.b = s; q.from = now; };
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
-      const q = peers.get(id), name = String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor"); if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
+      const q = peers.get(id), name = window.EXPLORE_APP ? exSay("Player ", "Visitor ") + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor");  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
     // ---- My player (Ash, 15 November 2026: "In multiplayer I want a settings btn where the person can control their player"):
     // a button on the right edge opens the player's name, the colour of their top, and whether others see them. A change goes
     // to everyone at once. Hidden, this device says nothing of where it is (and does not join at all if it opens that way).
@@ -45166,7 +45167,7 @@ const handle = async (m, post) => {
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 2.2)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
       const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow, el("p", "", "How tall you stand when you walk. Up and Down still change it as you go."));
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
-      for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"], ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
+      for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
@@ -45190,7 +45191,7 @@ const handle = async (m, post) => {
       tr.oninput = () => { const ti = $("bsFlyTime"); if (!ti) return; ti.value = tr.value; ti.dispatchEvent(new Event("input")); tout.textContent = $("bsFlyTimeOut").textContent; };
       th.append(tl, tout); tm.append(th, tr); tm.hidden = true;  // (always day now, for everyone: Ash, 19 November 2026)
       // make the 3D model an app on the phone's home screen, from its own page (/<suburb>/explore/), which has its own manifest
-      const app = el("div", "bs-me-sec"); app.append(el("span", "bs-me-lbl", "Make it an app"));
+      const app = el("div", "bs-me-sec bs-me-mkapp"); app.append(el("span", "bs-me-lbl", "Make it an app"));
       // (Ash, 15 November 2026: "The make it an app instructions don't work". On an iPhone it has to be added from Safari itself,
       // from the 3D model's own page; from inside the news app on the home screen there is no Share button, and on iOS 26 Share
       // sits under the ••• button.)
@@ -45262,7 +45263,7 @@ const handle = async (m, post) => {
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
-      const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}`);
+      const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
       const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, and how long it was open. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
       // suggested map changes from construction workers, one at a time on the map (Ash only)
@@ -56750,8 +56751,8 @@ const handle = async (m, post) => {
       app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
     const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
-    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}
-      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
+    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}  // (the iPhone app sends no name)
+      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
       try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
       fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
     const vis = () => { if (document.hidden) { if (shown) { spent += performance.now() - shown; shown = 0; } send(); } else if (!shown) shown = performance.now(); };
