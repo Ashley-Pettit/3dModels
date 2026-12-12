@@ -3875,3 +3875,40 @@ Destroy after use."
   news (helicopters, planes, the possum, the golden ones) stays Moorooka's.
 - **One at a time, gone once used,** in both towns: the pharmacist won't sell a second while you have one ("Use it first"), Emotes shows
   "Love potion" (no count) only while you have it, and giving it takes it away. A device that had several before keeps just one.
+
+## Moorooka: streets to their real kerbs from the LiDAR, footpaths where the photo has them, fences out of the paths (12 December 2026)
+
+Ash, 12 December 2026: "go through the moorooka model and look for errors. Things like roads that don't make sense, road lines
+that need connecting, fences on footpaths, footpaths missing, businesses not yet added. Use lidar for the road. If you do a piece of
+road check it and make sure it looks correct". The tools are in `tools/ground/lidar/` (see its section in `tools/ground/README.md`).
+
+- **Streets drawn too wide.** Most local streets were drawn at 52% of their road reserve (up to 10.6 m), not measured. The 2019
+  LiDAR ground (Brisbane 2019, 1 m, Queensland's elevation service) shows each kerb as a gutter with a step up beside it.
+  `road_fit.py` finds the gutters along every street (cross-sections averaged over 12 m) and keeps a side only where the aerial
+  photograph shows verge (grass, a path, a driveway) between the real kerb and the model's along most of it. 71 stretches of 51
+  streets were 1.5 to 3 m too wide on one side (Kipling Street 2.2 m on its east side, La Monte Street 3 m, Goodwin Terrace 2 m) and
+  are brought in to the LiDAR's kerb (`lidar_streets.py`): 16,450 m2 of asphalt is verge again (grass, or concrete where a driveway
+  crosses it), 185 parked cars moved in to the new kerb, the footpaths stay where they were, and the kerb points with asphalt behind
+  them are checked again (`kerbOff`). The other kerb and the junctions are as they were (the centre line tapers back over 12 m).
+  Checked on each street's LiDAR and photo, and in the model (Kipling, La Monte, Goodwin, Bramston).
+- **Bramston Street ran into Fernvale Road.** It ends in a turning circle short of Fernvale Road (a bank with trees between them in
+  the LiDAR and the photo); the model drew a junction there, and the street 2 m north of where it is and 10.6 m wide. It now ends at
+  its turning circle, 8 m wide on its real line, with grass where the junction was (`bramston_end.py`).
+- **Footpaths.** They were laid by rule (the wider verge's side of a local street), so many were on the wrong side, or along the
+  property line under the front fences. `footpaths_photo.py` reads the aerial photo across every verge, from the kerb to the
+  property line (council's lots), in 40 m stretches: where the photo has a footpath for 60 m or more and the plan has none, a 1.3 m
+  path is laid at the photo's distance from the kerb (8.9 km, 115 stretches, on 77 streets); where the plan has one and the photo
+  has open grass and no paving across the whole verge, it is grassed over, keeping every driveway and front path that crosses it
+  (8.8 km, 195 stretches, 86 streets). Where trees, shade or cars hide the verge nothing is changed. Each side's path distance in
+  `town.json` (footpaths: the far view, the walkers and the street lights use it) is set to match (148 sides). Kipling Street had
+  its path on the west side: it is on the east, as in the photo.
+- **Fences in footpaths** (`fences_off_paths.py`, after the above): a fence with path paving on both sides of it, where the paving
+  runs along the street: 10 house fronts moved back onto their lots to just behind the path (8 more are left: the house is right
+  behind), one low front fence from the backyards file taken out, and 42 boundary fences cut back out of the path.
+- **The ground pictures** (`detail/`, `ground.webp`, `ground-2k.webp`, `ground-1k.webp`: what shows from further off and while the
+  plan loads) are repainted where the plan changed, each pixel from its nearest unchanged pixel of the same kind
+  (`ground_sync.py`), and saved no bigger than before.
+
+Not changed: the main roads (Beaudesert, Ipswich, Fairfield, Evans and the rest of class 0 and 1, and the one-way carriageways),
+whose medians and lanes were drawn from the photo before; streets the LiDAR shows too narrow (often a parking bay or a driveway
+apron, not the street); turning circles at the end of other courts (the model draws a round end, not a bulb).
