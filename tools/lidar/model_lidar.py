@@ -25,6 +25,12 @@ The bundles are built elsewhere (Inverloch's from ai-forge, claude/inverloch-com
 three.js's own classes in each by their code: run it again after either is rebuilt, and raise its ?v= in app.html (and
 beta/app.html, for Moorooka's).
 
+Inverloch's also gets `setBare(on)`, as Logan's has from tools/logan/bare.py, for its Satellite button (heat and moisture too): the
+ground alone, with the sky and the lights, so the picture laid on it shows whole in Free view (Ash, 12 December 2026, about
+Inverloch's: "Check how lidar and sat works in inverloch. feels buggy": in town the picture was under the roads, the paving and the
+buildings, so a layer barely changed anything). It works with the camera's layers: the ground, the lights and the sky are also on
+layer 2, and the camera looks at layer 2 alone; the sun's shadows too, so the buildings that have gone leave no shadow.
+
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
@@ -96,6 +102,27 @@ METHODS = (
 )
 
 
+BARE_MARK = "/*lgBare1*/"
+BARE = (BARE_MARK +
+        "setBare(t){this.lgBare=!!t;this.scene.traverse(o=>{(o.isLight||o.name===\"terrain\")&&o.layers.enable(2);"
+        "o.isLight&&o.shadow&&o.shadow.camera&&o.shadow.camera.layers.set(t?2:0)});"
+        "this.atmosphere&&this.atmosphere.sky&&this.atmosphere.sky.layers.enable(2);this.camera.layers.set(t?2:0);"
+        "this.renderer.shadowMap.needsUpdate=!0;this.dirty=!0}")
+
+
+def apply_bare(b):
+    """setBare, before setPoints, and on the handle (Inverloch's)."""
+    if BARE_MARK in b:
+        return b
+    if b.count(MARK + "setPoints(t){") != 1:
+        raise SystemExit("setBare goes beside setPoints: apply the LiDAR patch first.")
+    b = b.replace(MARK + "setPoints(t){", BARE + MARK + "setPoints(t){")
+    ad = re.compile(r"setPoints:([\w$]+)=>([\w$]+)\.setPoints\(\1\),")
+    if len(ad.findall(b)) != 1:
+        raise SystemExit("Can't find setPoints on the model's handle.")
+    return ad.sub(lambda q: q.group(0) + "setBare:%s=>%s.setBare(%s)," % (q.group(1), q.group(2), q.group(1)), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -129,6 +156,8 @@ def main():
     for path in bundles():
         b = path.read_text(encoding="utf8")
         out = apply(b)
+        if "inverloch" in path.name:
+            out = apply_bare(out)
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
@@ -139,7 +168,7 @@ def main():
             print("%s already holds the LiDAR patch." % name)
             continue
         path.write_text(out, encoding="utf8")
-        print("%s: %d -> %d bytes (setPoints, setCut)" % (name, len(b), len(out)))
+        print("%s: %d -> %d bytes" % (name, len(b), len(out)))
     if missing:
         raise SystemExit(1)
 
