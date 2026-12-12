@@ -9,10 +9,11 @@
 //   a smooth curve through the heights round it, coloured by height (to start) or by Inverloch's latest Sentinel-2 satellite picture
 //   (10 m, Copernicus, the one its Satellite button lays on the ground). One survey, so no Survey slider and no Change.
 // What it costs is Logan's: one download of heights (Moorooka's 1.4 MB, Inverloch's 66 kB) and a 768 px photo (Inverloch: its
-// satellite picture, from this site), about 10 MB held, and 360,000 points built 60 rows a frame. Nothing is fetched until the LiDAR
+// satellite picture, from this site), about 10 MB held, and 360,000 points built 60 rows a frame (Inverloch's: 90,000, a point every
+// 2 m, 40 rows a frame, with a spinner while it loads: see SOURCES.vic). Nothing is fetched until the LiDAR
 // button (app.html, #bsLidBtn) or the list asks. The model draws the points and cuts itself away inside the square: setPoints and
 // setCut, from tools/lidar/model_lidar.py. No touch or pointer listeners: the card's buttons are clicks (the sticks, CLAUDE.md).
-const SIDE = 600, N = 600, PX = 768;
+const SIDE = 600, PX = 768;
 const QLD = "https://spatial-img.information.qld.gov.au/arcgis/rest/services/";
 const canvasOf = (im, crop, px) => { const cv = document.createElement("canvas"); cv.width = cv.height = px; const c2 = cv.getContext("2d", { willReadFrequently: true });
   c2.drawImage(im, ...crop, 0, 0, px, px); const d = c2.getImageData(0, 0, px, px).data; im.src = ""; return { px, d }; };
@@ -62,6 +63,7 @@ const SOURCES = {
     what: "1 m LiDAR ground",
     blurb: `Queensland's 1 m LiDAR ground, a ${SIDE} m square where you are, in place of the model, live: every survey since 2009, coloured by the latest aerial photo, by height or by change`,
     credit: "LiDAR and aerial photo: © State of Queensland",
+    n: 600, rows: 60,  // (a point a metre, 360,000, built 60 rows a frame)
     async surveys(B) {
       // (the service's samples at nine spots over the square, about 15 kB: its catalogue sends every survey's outline, 2.7 MB)
       const [w, s, e, n] = B.bb, spots = []; for (const fy of [0.02, 0.5, 0.98]) for (const fx of [0.02, 0.5, 0.98]) spots.push([w + (e - w) * fx, s + (n - s) * fy]);
@@ -72,7 +74,7 @@ const SOURCES = {
         if (!(f.year > 2005) || !(f.res_value <= 2)) continue; if (!by.has(f.year)) by.set(f.year, []); by.get(f.year).push(id); }
       return [...by.keys()].sort((p, q2) => p - q2).map(y => ({ year: y, label: String(y), ids: by.get(y) })); },
     // (asked for in Web Mercator: in degrees the service keeps its pixels square and widens the square north and south)
-    async heights(B, y) { const u = new URL(QLD + "Elevation/DEM_TimeSeries_AllUsers/ImageServer/exportImage");
+    async heights(B, y, N) { const u = new URL(QLD + "Elevation/DEM_TimeSeries_AllUsers/ImageServer/exportImage");
       u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${N},${N}`, format: "bsq", pixelType: "F32", noData: "-9999",
         interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
       return clean(new Float32Array((await fetchBuf(u)).slice(0, N * N * 4))); },  // (after the heights comes a mask: not needed)
@@ -86,9 +88,14 @@ const SOURCES = {
     blurb: `Geoscience Australia's 5 m LiDAR ground, a ${SIDE} m square where you are, in place of the model, live: coloured by height or by the satellite picture`,
     credit: "LiDAR ground: Geoscience Australia's 5 m DEM from LiDAR, CC BY 4.0",
     col: "height", photo: "Satellite",
+    // a point every 2 m, 90,000, built 40 rows a frame, where it was a point a metre, 360,000, 60 rows a frame (Ash, 12 December 2026: "In
+    // Inverloch lidar is too laggy. Leave how it is in the other towns but in Inverloch consider other options including a loading spinner
+    // if lidar is pressed"). Its ground is a 5 m grid, so a point every 2 m still draws it finer than it was measured; and spin: the card
+    // and the button spin while it loads (eo.mjs and app.html)
+    n: 300, rows: 40, spin: true,
     async surveys() { return [{ year: 0, label: "5 m", ids: [] }]; },
     // (its 5 m grid over the square, from the coverage service in degrees, GDA94: 120 x 120 floats, 66 kB, then a point a metre)
-    async heights(B) { const [w, s, e, n] = B.bb, cells = Math.round(SIDE / 5), u = new URL("https://services.ga.gov.au/gis/services/DEM_LiDAR_5m_2025/MapServer/WCSServer");
+    async heights(B, y, N) { const [w, s, e, n] = B.bb, cells = Math.round(SIDE / 5), u = new URL("https://services.ga.gov.au/gis/services/DEM_LiDAR_5m_2025/MapServer/WCSServer");
       u.search = new URLSearchParams({ service: "WCS", version: "1.0.0", request: "GetCoverage", coverage: "1", crs: "EPSG:4283", bbox: [w, s, e, n].map(d => d.toFixed(7)).join(","),
         width: String(cells), height: String(cells), format: "GeoTIFF" });
       const g = readTiff(await fetchBuf(u)); clean(g.h); return finer(g, N); },
@@ -106,6 +113,7 @@ const SOURCES = {
 export function create(ctx, host, opts) {
   const { src, at, yScale = 1 } = opts, { m, toast, esc, touch, card } = ctx, S = SOURCES[src];
   if (!S) throw new Error("No LiDAR source " + src);
+  const N = S.n, ROWS = S.rows;  // (points a side, and rows built a frame)
   // the model's x, z and latitude, longitude: fromLatLon is a straight scale, so two points give it both ways (asked once the model
   // has its map: before then it answers 0, 0)
   const [la0, lo0] = at; let K = null;
@@ -133,7 +141,7 @@ export function create(ctx, host, opts) {
   // ---- the card's LiDAR part (on a phone, walking, one row, and Options opens the rest) ----
   const x = (what, label) => `<button type="button" class="bs-lid-x" data-lid="${what}" aria-label="${esc(label)}" title="${esc(label)}">×</button>`;
   const html = () => { if (!LID.on) return ""; const n = LID.years.length, y = LID.years[LID.yi], more = !touch || LID.more, years = n > 1;
-    return `<section><div class="bs-lid-row"><i>∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
+    return `<section><div class="bs-lid-row">${S.spin && LID.loading ? `<i class="bs-lid-spin" role="img" aria-label="Loading"></i>` : "<i>∴</i>"}<b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
       + (touch ? `<button type="button" class="bs-lid-btn" data-lid="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `${x("off", "Turn LiDAR off")}</div>`
       + (!more ? "" : (years ? `<label class="bs-lid-year"><span>Survey</span><b data-lid-year>${y ? esc(y.label) : ""}</b><input type="range" data-lid-years min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? esc(y.label) : ""}"></label>`
           + `<small class="bs-lid-ends"><span>${esc(LID.years[0].label)}</span><span>${esc(LID.years[n - 1].label)}</span></small>` : "")
@@ -165,16 +173,16 @@ export function create(ctx, host, opts) {
   const lidarOff = () => { LID.run++; LID.on = false; LID.loading = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; LID.cut = null;
     m.setPoints?.(null); if (cutOn) { m.setCut?.(null); cutOn = false; } dock(); };
   const lidarLoad = async (hx, hz) => {
-    const run = ++LID.run; LID.centre = [hx, hz]; LID.away = false; LID.grids.clear(); LID.photo = null; LID.loading = true; LID.years = []; note("Finding the surveys here…");
+    const run = ++LID.run; LID.centre = [hx, hz]; LID.away = false; LID.grids.clear(); LID.photo = null; LID.loading = true; LID.years = []; LID.note = "Finding the surveys here…"; dock();
     try { const B = LID.box = boxAt(hx, hz), years = await S.surveys(B); if (run !== LID.run) return; LID.years = years; LID.yi = years.length - 1;
-      if (!years.length) { LID.loading = false; LID.pts = null; show(); note("No LiDAR survey covers here"); return; }
+      if (!years.length) { LID.loading = false; LID.pts = null; show(); LID.note = "No LiDAR survey covers here"; dock(); return; }
       note(`Reading ${years[LID.yi].label}…`);
-      const [h] = await Promise.all([S.heights(B, years[LID.yi]), LID.col === "photo" ? photo(run).catch(e => { console.warn("LiDAR: the photo", e); return null; }) : null]);
+      const [h] = await Promise.all([S.heights(B, years[LID.yi], N), LID.col === "photo" ? photo(run).catch(e => { console.warn("LiDAR: the photo", e); return null; }) : null]);
       if (run !== LID.run) return; LID.grids.set(years[LID.yi].year, h); dock(); paint(); }
-    catch (e) { if (run !== LID.run) return; LID.loading = false; console.warn("LiDAR:", e); note("The elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
+    catch (e) { if (run !== LID.run) return; LID.loading = false; console.warn("LiDAR:", e); LID.note = "The elevation service didn't answer"; dock(); toast("The LiDAR couldn't load. Check your connection and try again."); } };
   // one survey's heights (kept: the one shown and the first, which Change needs)
   const grid = async (yi, run) => { const y = LID.years[yi]; if (!y) return null; if (LID.grids.has(y.year)) return LID.grids.get(y.year);
-    const h = await S.heights(LID.box, y); if (run !== LID.run) return null;
+    const h = await S.heights(LID.box, y, N); if (run !== LID.run) return null;
     for (const k of [...LID.grids.keys()]) if (k !== LID.years[0].year && k !== y.year && k !== LID.years[LID.yi]?.year) LID.grids.delete(k);
     LID.grids.set(y.year, h); return h; };
   // the photo over the square, as pixels
@@ -184,7 +192,7 @@ export function create(ctx, host, opts) {
     catch (e) { console.warn("LiDAR:", e); if (run === LID.run) note("That survey couldn't load"); } };
 
   // ---- the points: one a metre over the square, at the model's x, z for its latitude and longitude, coloured by the photo, by height
-  // (with hill shading, light from the north-west) or by change; built 60 rows a frame so the game doesn't stop ----
+  // (with hill shading, light from the north-west) or by change; built ROWS rows a frame so the game doesn't stop ----
   const paint = async () => { const run = LID.run, y = LID.years[LID.yi]; if (!y || !LID.box) return;
     const h = LID.grids.get(y.year); if (!h) { await year(); return; }
     let h0 = null; if (LID.col === "change" && LID.years.length > 1) { h0 = LID.grids.get(LID.years[0].year);
@@ -196,7 +204,7 @@ export function create(ctx, host, opts) {
     for (let i = 0; i < h.length; i += 97) if (h[i] === h[i]) vals.push(h[i]); vals.sort((p, q) => p - q);
     if (vals.length) { lo = vals[Math.floor(vals.length * 0.02)]; hi = vals[Math.floor(vals.length * 0.98)]; }
     for (let i = 0; i < h.length; i++) if (h[i] === h[i]) n++;
-    if (!n) { LID.loading = false; LID.pts = null; show(); note(`${y.label} doesn't cover this square`); return; }
+    if (!n) { LID.loading = false; LID.pts = null; show(); LID.note = `${y.label} doesn't cover this square`; dock(); return; }
     const pos = new Float32Array(n * 3), col = new Uint8Array(n * 3), dx = (lon1 - lon0) / N, dy = (lat1 - lat0) / N, spacing = SIDE / N;
     const xs = new Float32Array(N); for (let i = 0; i < N; i++) xs[i] = xOf(lon0 + (i + 0.5) * dx) - ox;
     // heights as the model draws them: yScale times, and moved up or down by the middle of the gaps between the two over the square
@@ -211,7 +219,7 @@ export function create(ctx, host, opts) {
         if (sxx / fit.length > 16 && Math.abs(sxy / sxx - sc) > 0.15 * sc) console.warn(`LiDAR: the model's ground rises ${(sxy / sxx).toFixed(2)} m a metre of the survey here, not ${sc}`); } }
     const yOf = v => sc * v + lift, oy = Math.round(yOf((lo + hi) / 2));
     let k = 0;
-    for (let j = 0; j < N; j++) { if (j && j % 60 === 0) { await new Promise(r => requestAnimationFrame(() => r())); if (run !== LID.run) return; }
+    for (let j = 0; j < N; j++) { if (j && j % ROWS === 0) { await new Promise(r => requestAnimationFrame(() => r())); if (run !== LID.run) return; }
       const z = zOf(lat1 - (j + 0.5) * dy), py = P ? Math.min(P.px - 1, Math.floor((j + 0.5) / N * P.px)) : 0;
       for (let i = 0; i < N; i++) { const v = h[j * N + i]; if (v !== v) continue;
         pos[k * 3] = xs[i]; pos[k * 3 + 1] = yOf(v) - oy; pos[k * 3 + 2] = z - oz;
@@ -291,4 +299,7 @@ const CSS = `
 .bs-lid-bar { display: block; height: 7px; margin: 2px 0 0; border-radius: 4px; background: linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe); }
 .bs-lid-ends { display: flex; justify-content: space-between; gap: 6px; color: rgba(255,255,255,.75); font-size: 0.66rem; }
 .bs-lid-credit { color: rgba(255,255,255,.6); font-size: 0.62rem; line-height: 1.3; }
+.bs-lid-row > i.bs-lid-spin { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid rgba(255,211,107,.3); border-top-color: #ffd36b; border-radius: 50%; animation: bsLidSpin .8s linear infinite; }
+@keyframes bsLidSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bs-lid-row > i.bs-lid-spin { animation-duration: 2.4s; } }
 `;

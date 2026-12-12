@@ -31,8 +31,8 @@ source. Logan keeps its own copy for now.
 Victoria's own 1 m LiDAR ground (the Vicmap Elevation 1 m DEM, and the 2022 Inverloch survey in it) is only for licensed government
 users, the coastal 2.5 m DEM is a download, not a service, and Vicmap's aerial photos (Vicmap Basemaps) are a licensed product with
 fees for a website, so Inverloch has the national 5 m ground and the open 10 m satellite picture. The ground is read as a 5 m grid
-(120 by 120, 66 kB) and drawn a point a metre, each on a smooth curve through the heights round it, so the hill shading has no 5 m
-steps. If Ash gets a Vicmap licence, its 1 m DEM and aerial photo would make Inverloch's as sharp as Logan's.
+(120 by 120, 66 kB) and drawn a point every 2 m (a metre till 12 December 2026), each on a smooth curve through the heights round it,
+so the hill shading has no 5 m steps. If Ash gets a Vicmap licence, its 1 m DEM and aerial photo would make Inverloch's as sharp as Logan's.
 
 Inverloch's model stands its ground 1.5 times as tall as life (`Mn` in its bundle), so the LiDAR's heights are drawn 1.5 times too
 (`yScale` in `town3d/inverloch/eo/eo.mjs`). Each square is then moved up or down by the middle of the gaps between it and the model's
@@ -47,7 +47,12 @@ Copernicus Sentinel data (Sentinel-2), via Microsoft Planetary Computer. A guide
 As Logan's: nothing until the button is pressed. Then this file (about 25 kB), one download of heights (Moorooka 1.4 MB a survey;
 Inverloch 66 kB) and a photo (Moorooka a 768 px one from Queensland, about 250 kB; Inverloch its own satellite picture, only once
 Satellite is chosen), about 10 MB held, 360,000 points built 60 rows a frame, and the model's shaders compiled once more with the
-cut.
+cut. Inverloch's is lighter (Ash, 12 December 2026: "In Inverloch lidar is too laggy. Leave how it is in the other towns but in Inverloch
+consider other options including a loading spinner if lidar is pressed"): a point every 2 m, 90,000, built 40 rows a frame (its ground
+is a 5 m grid, so that's still finer than it was measured; `n` and `rows` in `SOURCES.vic`), and a spinner on the button from the moment
+it's pressed and in the card till the points are drawn (`spin`; `#bsLidBtn.spin` in `app.html`). In headless Chrome its frames with the
+LiDAR on went from 200 to 167 ms (133 to 150 without it), the build from about 1 s of work to a quarter of it. What's left is the
+shaders compiling once with the cut (about 0.4 s there), while the spinner shows.
 
 ## The models
 
