@@ -3998,3 +3998,26 @@ Ash, 12 December 2026, in the afternoon: "more updates" (the same sweep again).
   sign, Boxpark on Railway Parade, the Workstores on Toohey Road, whose building has Bailey Print Group's sign).
 
 The ground pictures are repainted where the plan changed and saved no bigger than before.
+
+## Moorooka: 74 houses and buildings that weren't in the model, sheds drawn twice (12 December 2026)
+
+Ash, 12 December 2026, late afternoon: "more more! :)".
+
+- **Buildings the photo has and the model hasn't** (`tools/ground/lidar/missing_buildings.py`). The model's buildings are the
+  State's outlines, and what has been built since was missing: new houses in old yards, units, a big shed on Fairfield
+  Road, a factory in Salisbury. Microsoft's Global ML Building Footprints (ODbL, from imagery to about 2024) were set against the
+  model's buildings: 205 footprints of 40 m2 or more and 2.5 m or taller had less than a fifth of them under a model building. All 205
+  were checked on Queensland's latest aerial photo. 116 straddle the model's edge (the model leaves out buildings across its edge,
+  so they stay out), and 15 aren't a building now (lots where the house has gone, grass, car parks, yards of containers or wrecks, a
+  station footbridge). The other 74 are added after the model's own buildings, so none of those changes its place or its colours:
+  the outline from the footprint, the eave its height less 0.6 m (2.6 m at least) above the LiDAR ground, a pitched roof, its colour
+  from the photo. A shed, a water tank, a tree and 16 pieces of fence that stood inside them came out. `meta.sources` in town.json
+  names Microsoft's footprints alongside the State's.
+- **Sheds drawn twice** (`tools/ground/lidar/tidy_overlaps.py`): eight small sheds were in the State's outlines twice, one after the
+  other, one grey and one in its roof colour, so the two roofs flickered. The grey copy keeps its place in the list (a building's
+  place sets its random colours) but sits 10 cm smaller and 30 cm lower, inside the other.
+- **Yard things inside buildings**: 26 shrubs, 22 garden fences and a bin that the yard maker had put 0.5 m or more inside a building
+  are gone (yard things are seeded by where they stand, so the rest look the same).
+- **Checked and left:** Yeerongpilly Green's newer shops (Street View there is from 2022, while it was being built, so there is no
+  way to place each shop yet); the Rocklea Hotel's name sign (Street View wouldn't load clearly); a house whose back room the model
+  had and whose front it hadn't now overlaps that room, as the real house does.
