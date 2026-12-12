@@ -3912,3 +3912,28 @@ road check it and make sure it looks correct". The tools are in `tools/ground/li
 Not changed: the main roads (Beaudesert, Ipswich, Fairfield, Evans and the rest of class 0 and 1, and the one-way carriageways),
 whose medians and lanes were drawn from the photo before; streets the LiDAR shows too narrow (often a parking bay or a driveway
 apron, not the street); turning circles at the end of other courts (the model draws a round end, not a bulb).
+
+## Moorooka: businesses that weren't in the model yet (12 December 2026)
+
+The same request (Ash, 12 December 2026: "businesses not yet added. ... Use street view and or lidar if improving a business").
+The candidates were OpenStreetMap's shops and offices in Moorooka that no `MOO_FRONTS` entry named. Each was looked up on Google
+Maps (still trading, where it is) and then in Street View (August and September 2026) for where its sign is and what it looks
+like. Its wall is the one `tools/ground/shop_wall.py` picks for Google's point. Added at the end of `MOO_FRONTS`, so every other
+front keeps its place:
+
+- **Omoda Jaecoo, 1014 Ipswich Road:** the navy band with both names across the showroom's glass, the navy totem by the footpath,
+  and its yard (cars, bollards, flags). Ipswich Road runs off at an angle to its front, so the yard's front (where the footpath
+  starts) goes from 21 m out at its north end to 33 m at its south end, read every 2 m from the ground plan.
+- **Fire Service Professionals, 952 Ipswich Road:** its long red board, kept under the low eave.
+- **COM-PAK, 999 Ipswich Road:** its white band, next to the tattoo studio.
+- **Brisbane Mowers and Power Equipment, 1019 Ipswich Road:** the north end of the Pro Honda building has its navy board; Pro
+  Honda's band stops where its own front does.
+- **Redspot Car Rentals, 1015 Ipswich Road:** its office at the back of the yard between Brisbane Mowers and Pedders, and its
+  white sign by the driveway.
+- **Go With The Gecko, 1057 Ipswich Road:** the hire yard's red band.
+- **Moorvale Pharmacy** is in Ranchhod Arcade (201 Beaudesert Road): it's on the arcade's board, its lines a little closer so the
+  board stays the same height.
+
+Left out, as nothing on the street names them in Street View: Playful Paediatrics (a house at 94 Beaudesert Road), the Play
+Matters Toy Library (the hall at 112 Vendale Avenue) and Ezy Decking (991 Ipswich Road). Cash Converters (124 Beaudesert Road)
+has left Moorooka. Hey Moorooka's list, which is built from the model, goes from 362 businesses to 368.
