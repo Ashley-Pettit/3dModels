@@ -4144,6 +4144,20 @@ path along the shops by the hotel was a brown strip with grass between it and th
   - Every path within 260 m of the corner of A'Beckett and Reilly Streets is that concrete, not gravel.
 - Only the two shop streets get footpaths. Other streets keep their mapped paths, now concrete in the town.
 
+## Moorooka's memory on a phone (13 December 2026, high risk)
+
+Ash: "Look to do other improvements to the other towns. mark them high risk". Measured as Inverloch's was, at iPhone 13 size at
+medium, walking about 600 m each way round the suburb: graphics textures 434 MB, 227 MB of it close-up ground pictures. The model
+keeps the ones you've walked away from (6 detail tiles of 2048 px, 26.7 MB each, and 10 sharp ground blocks of 1024 px, 6.7 MB
+each), so they kept growing the longer you walked.
+
+- **`tools/moorooka/phone_tiles.py`** patches `moorooka-model.js` (`?v=93`): on a phone (`window.anSmallGround`) it keeps 1 detail
+  tile and 2 sharp blocks it has walked away from, not 4 and 6. Same walk: 3 tiles and 6 blocks (120 MB), textures 352 MB. Walking
+  back loads a picture again from the browser's cache: the ground looks the same. Run it again after the bundle is rebuilt.
+- **`app.html`:** `townShops` and `townNo6` let go of their plain lists once the model has them (`P.length = 0` and so on): the
+  shops' tags and Jump to spots keep the functions alive, and with them 10 MB of numbers.
+- Still there: about 170 MB of signs, shopfronts and the square drawn on canvases, and 1.3 million triangles of buildings.
+
 ## Inverloch's memory on a phone (13 December 2026)
 
 Ash: "Inverloch is slightly laggy, what is using mem". Measured at iPhone 13 size at medium quality (what an iPhone runs), with
