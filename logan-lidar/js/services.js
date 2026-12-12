@@ -12,7 +12,7 @@
 
   The site check, as Explore Logan's (Ash, 12 December 2026, "Add those 2 things": the lots and What's here): the lot boundaries
   (white, easements Jacaranda), drawn when the picture is under about 2.6 km across (about 370 m up), and What's here, which names
-  the lot in the middle of the view (Wattle Yellow) with its address, area, zone, division, overlays and easements, the
+  the lot in the middle of the view (yellow) with its address, area, zone, division, overlays and easements, the
   applications on it or near, and the nearest services, with the whole of it as a report. Council's Property Report and
   Easements layers and its applications, as town3d/logan/services/README.md ("The site check") describes.
 */
@@ -30,22 +30,23 @@ const THEMES =
   { id: "a", name: "Development applications" }
 ];
 const LOTS_W = 2600;  // the lots are drawn, and named, while the picture is under this many metres across
-const LOT = { line: "#FFFFFF", halo: "rgba(0, 63, 117, 0.55)", ease: "#858DC6", pick: "#FEC95A" };
-// a dot for the zone in What's here, by the words in its name (brand colours)
-const ZONE_DOT = [[/residential/i, "#C6246B"], [/centre|mixed/i, "#3A8AC3"], [/industry/i, "#858DC6"], [/recreation|environment|open space/i, "#7FA43F"], [/rural/i, "#FEC95A"], [/emerging|priority/i, "#F27E35"]];
-// brand colours: Olympic Blue water, Ruby sewer (Mulberry rising mains), Matcha stormwater (Avocado open drains), Citrus Orange power
-// (Wattle Yellow pipelines), Aqua towers, Hibiscus Orange footpaths, Jacaranda trails
-const LINE = { wp: "#3A8AC3", sg: "#C22026", sr: "#A2257F", dp: "#7FA43F", ds: "#2A5D2D", kf: "#F7A042", pr: "#858DC6" };
-const POINT = { wh: "#6FB7D7", wv: "#003F75", sm: "#EDBCBE", di: "#BFD29F", dh: "#2A5D2D", kl: "#FEC95A", kc: "#FEE8A3", kb: "#003F75", kg: "#C6246B", pt: "#420A42" };
-const FAC = { wr: "#3A8AC3", wf: "#3A8AC3", sf: "#C22026", dg: "#7FA43F", dw: "#7FA43F" };
-const KEY = { w: "#3A8AC3", s: "#C22026", d: "#7FA43F", e: "#F27E35", m: "#73C9BD", k: "#F7A042", p: "#858DC6", l: "#FFFFFF", a: "#C6246B" };
+// Explore Logan's colours (town3d/logan/services/services.mjs THEME, LOOK and SITE), so it looks like Logan 3D (Ash, 13 December 2026:
+// "Aim for the look and feel of that app")
+const LOT = { line: "#FFFFFF", halo: "rgba(16, 18, 34, 0.55)", ease: "#c9a0ff", pick: "#fff36b" };
+// a dot for the zone in What's here, by the words in its name (Explore's ZONE_CHIP)
+const ZONE_DOT = [[/residential/i, "#ff9ec4"], [/centre|mixed/i, "#7fb7ff"], [/industry/i, "#b08cff"], [/recreation|environment|open space/i, "#4fd07a"], [/rural/i, "#d9c08a"], [/emerging|priority/i, "#ffb347"]];
+// the lines' and points' colours: Explore Logan's LOOK
+const LINE = { wp: "#2f8fff", sg: "#f0483e", sr: "#ff9bd0", dp: "#22b563", ds: "#8fe3ae", kf: "#cfd8dc", pr: "#c8a27a" };
+const POINT = { wh: "#b9e0ff", wv: "#0a3f9c", sm: "#ffd0cc", di: "#d9fbe4", dh: "#0b6e37", kl: "#ffe680", kc: "#fff6c8", kb: "#ffca28", kg: "#ff6e40", pt: "#ce93d8" };
+const FAC = { wr: "#2f8fff", wf: "#2f8fff", sf: "#f0483e", dg: "#22b563", dw: "#22b563" };
+const KEY = { w: "#2f8fff", s: "#f0483e", d: "#22b563", e: "#ff9d1c", m: "#22d3ee", k: "#ffca28", p: "#9ccc65", l: "#ffffff", a: "#ff4fd8" };
 
 export function createServices({ view, base, touch, changed })
 {
   const on = new Set();
   const tiles = new Map();            // "w/3_-5" -> { data } or { loading }
   let index = null, overview = null, energy = null, towers = null, facs = null, das = null, site = null, loading = 0, dead = false;
-  let picked = null;                  // the lot What's here names, drawn in Wattle Yellow
+  let picked = null;                  // the lot What's here names, drawn yellow
   const PX = touch ? 2048 : 3072;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = PX;
@@ -145,7 +146,7 @@ export function createServices({ view, base, touch, changed })
     };
     const unit = index ? 1 / index.scale : 0.1;
     const close = w.W <= 1500, base = (close ? 2.6 : 2) * s;
-    // the lots (white, with a thin City Blue edge so they read on the photo and the height colours), the easements over them, and the
+    // the lots (white, with a thin dark edge so they read on the photo and the height colours), the easements over them, and the
     // lot What's here names
     if (on.has("l") && w.W <= LOTS_W)
     {
@@ -209,9 +210,9 @@ export function createServices({ view, base, touch, changed })
       const pl = new Path2D(), pp = new Path2D();
       for (const l of energy.lines || []) if (l.p) lineTo(pl, l.p, 0, 0, unit);
       for (const l of energy.pipes || []) if (l.p) lineTo(pp, l.p, 0, 0, unit);
-      stroke(pl, "#F27E35", base * 1.6);
-      g.setLineDash([6 * s, 4 * s]); stroke(pp, "#FEC95A", base * 1.4); g.setLineDash([]);
-      for (const q of [...(energy.subs || []), ...(energy.plants || [])]) box(X(q.x), Z(q.z), 7 * s, "#F27E35");
+      stroke(pl, "#ff9d1c", base * 1.6);
+      g.setLineDash([6 * s, 4 * s]); stroke(pp, "#ffd84a", base * 1.4); g.setLineDash([]);
+      for (const q of [...(energy.subs || []), ...(energy.plants || [])]) box(X(q.x), Z(q.z), 7 * s, "#ff9d1c");
     }
     // fittings and lights, close in only
     if (close && near())
@@ -237,21 +238,21 @@ export function createServices({ view, base, touch, changed })
     if (facs && w.W <= 9000) for (const f of facs.fac || [])
     {
       const t = f.k[0];
-      if ((t === "w" && on.has("w")) || (t === "s" && on.has("s")) || (t === "d" && on.has("d"))) box(X(f.x), Z(f.z), 6 * s, FAC[f.k] || "#003F75");
+      if ((t === "w" && on.has("w")) || (t === "s" && on.has("s")) || (t === "d" && on.has("d"))) box(X(f.x), Z(f.z), 6 * s, FAC[f.k] || "#1b1830");
     }
     // phone towers, from anywhere
     if (on.has("m") && towers) for (const q of towers.sites || [])
     {
       const px = X(q[0] * unit), pz = Z(q[1] * unit);
       if (px < -8 || pz < -8 || px > PX + 8 || pz > PX + 8) continue;
-      g.beginPath(); g.arc(px, pz, 4.5 * s, 0, 6.2832); g.fillStyle = "#73C9BD"; g.fill(); g.lineWidth = 1.5 * s; g.strokeStyle = "#003F75"; g.stroke();
+      g.beginPath(); g.arc(px, pz, 4.5 * s, 0, 6.2832); g.fillStyle = "#22d3ee"; g.fill(); g.lineWidth = 1.5 * s; g.strokeStyle = "#1b1830"; g.stroke();
     }
     // the development applications council is assessing (Waratah Pink)
     if (on.has("a") && das) for (const q of das)
     {
       const px = X(q.x), pz = Z(q.z);
       if (px < -8 || pz < -8 || px > PX + 8 || pz > PX + 8) continue;
-      g.beginPath(); g.arc(px, pz, 5 * s, 0, 6.2832); g.fillStyle = "#C6246B"; g.fill(); g.lineWidth = 1.5 * s; g.strokeStyle = "#fff"; g.stroke();
+      g.beginPath(); g.arc(px, pz, 5 * s, 0, 6.2832); g.fillStyle = "#ff4fd8"; g.fill(); g.lineWidth = 1.5 * s; g.strokeStyle = "#fff"; g.stroke();
     }
     view.setLines(canvas, [x0, z0, x0 + w.W, z0 + w.W]);
   }
@@ -359,7 +360,7 @@ export function createServices({ view, base, touch, changed })
       const of = (k) => flags.map((i) => site.overlays[i]).filter((o) => o && o.k === k), om = of("om"), lgip = of("lgip");
       out.title = name;
       out.card.push({ dot: LOT.pick, text: [adrs[0] ? adrs[0] + (adr[0] > 1 ? ` (and ${adr[0] - 1} more)` : "") : "No street address", name].join(", "), right: area(m2) });
-      out.card.push({ dot: (ZONE_DOT.find(([re]) => re.test(zname)) || [0, "#D9E2EA"])[1], text: zoning, right: div ? "Division " + div : "" });
+      out.card.push({ dot: (ZONE_DOT.find(([re]) => re.test(zname)) || [0, "#c8c6d4"])[1], text: zoning, right: div ? "Division " + div : "" });
       out.card.push({ text: !om.length && !lgip.length ? "No overlays recorded" : `${om.length} planning overlay${om.length === 1 ? "" : "s"}${lgip.length ? `, ${lgip.length} infrastructure plan item${lgip.length === 1 ? "" : "s"}` : ""}` });
       rep.push(["h", "Site report: " + name]);
       if (adrs.length) rep.push(["p", `Address${adr[0] > 1 ? "es" : ""}: ${adrs.join("; ")}${extra > 0 ? ` (and ${extra} more)` : ""}`]);
@@ -409,7 +410,7 @@ export function createServices({ view, base, touch, changed })
     getDas.p = get("da.json").then((d) => { das = d.da || []; changed(); }).catch(() => { getDas.p = null; });
     return getDas.p;
   }
-  // the lot What's here names: drawn again in Wattle Yellow when it changes
+  // the lot What's here names: drawn again in yellow when it changes
   function pickLot(L)
   {
     if ((L || null) === picked) return;

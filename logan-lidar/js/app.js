@@ -59,7 +59,7 @@ const P = new URLSearchParams(location.search);
 const saved = (() => { try { return JSON.parse(localStorage.getItem("llv-settings") || "{}"); } catch (e) { return {}; } })();
 const settings =
 {
-  colour: [0, 1, 2, 3].includes(+(P.get("colour") ?? saved.colour ?? 0)) ? +(P.get("colour") ?? saved.colour ?? 0) : 0,
+  colour: [0, 1, 3].includes(+(P.get("colour") ?? saved.colour ?? 0)) ? +(P.get("colour") ?? saved.colour ?? 0) : 0,
   since: (P.get("since") ?? saved.since ?? "").toString().replace(/\D/g, "").slice(0, 4),
   exag: [1, 2, 4].includes(+(P.get("exag") ?? saved.exag)) ? +(P.get("exag") ?? saved.exag) : 2,
   quality: ["auto", "low", "balanced", "high"].includes(saved.quality) ? saved.quality : "auto",
@@ -441,7 +441,9 @@ addEventListener("keydown", (e) =>
   keys.add(e.code); letGo();
   if (e.code === "KeyN") faceNorth();
   else if (e.code === "KeyJ" || e.code === "KeyG") openSheet("goto");
-  else if (e.code === "KeyL") openSheet("layers");
+  else if (e.code === "KeyL") openList("eo");
+  else if (e.code === "KeyP") openList("svc");
+  else if (e.code === "KeyH") { lidMore = !lidMore; drawCard(); }
   else if (e.code === "KeyI") setInspect(!inspecting);
 }, PASSIVE);
 addEventListener("keyup", (e) => keys.delete(e.code), PASSIVE);
@@ -685,7 +687,7 @@ function tick(now)
   if (needsDraw)
   {
     needsDraw = false;
-    view.draw(drawn, cam3, { ex: ex(), mode: settings.colour, hr: range, fogFar, overMix: OV.see ? 0.5 : 1 });
+    view.draw(drawn, cam3, { ex: ex(), mode: settings.colour, hr: range, fogFar, overMix: ({ heat: 0.85, wet: 0.85, change: 0.95 })[OV.kind] || 1 });
     if (!firstGround && drawn.length) { firstGround = Math.round(now); try { performance.mark("llv-first-ground"); } catch (err) { /* ok */ } }
     // the resolution follows the frame rate while you're moving (Detail: Auto)
     if (prevDrawn)
@@ -767,40 +769,29 @@ function overlay(now)
   }
 }
 
-// ---- bottom left: colour the ground by Photo, Height or Delta height (was Change: Ash, "Change should be delta height"), and the survey (Ash, 12 December 2026: "Add height and delta height.
-// Allow me to change the survey"), with a key for Height and Change
-let groundKey = "", surveyYears = [];
-const sinceYear = () => settings.since || String(surveyYears[surveyYears.length - 1] || 2009);
-function groundUi()
-{
-  const k = settings.colour + "|" + Math.round(range[0]) + "|" + Math.round(range[1]) + "|" + settings.survey + "|" + sinceYear() + "|" + surveyYears.join(",");
-  if (k === groundKey) return;
-  groundKey = k;
-  document.querySelectorAll("#ground [data-colour]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.colour === settings.colour)));
-  document.querySelectorAll('input[name="colour"]').forEach((r) => { r.checked = +r.value === settings.colour; });
-  const change = settings.colour === 3;
-  $("sincePick").hidden = !change;
-  $("surveyWord").textContent = change ? "To" : "Survey";
-  const yrs = surveyYears.slice();
-  if (settings.survey && !yrs.includes(+settings.survey)) yrs.push(+settings.survey);
-  yrs.sort((a, b) => b - a);
-  $("survey").innerHTML = '<option value="">Latest</option>' + yrs.map((y) => `<option value="${y}">${y}</option>`).join("");
-  $("survey").value = settings.survey;
-  $("since").innerHTML = yrs.slice().reverse().map((y) => `<option value="${y}">${y}</option>`).join("") || `<option value="${sinceYear()}">${sinceYear()}</option>`;
-  $("since").value = sinceYear();
-  const key = $("gkey");
-  key.hidden = !(settings.colour === 1 || change);
-  key.innerHTML = settings.colour === 1
-    ? `<i class="ramp"></i><span class="ends"><span>${Math.round(range[0])} m</span><span>height above sea level</span><span>${Math.round(range[1])} m</span></span>`
-    : change ? `<i class="ramp change"></i><span class="ends"><span>−2.5 m</span><span>height change since ${sinceYear()} (±0.3 m pale)</span><span>+2.5 m</span></span>` : "";
-}
+// ---- the LiDAR, as Explore Logan's LiDAR card (Ash, 13 December 2026: "Make photo delta hight temperature work like the Logan 3d
+// app"): a Survey slider over the surveys here, and Height and Δ height, each on or off, one at a time, the aerial photo when both are
+// off. Δ height is how far the ground has moved since the first survey (the selected survey's heights minus the first's). Moving the
+// survey slider on the photo turns Δ height on, as Explore's does ("the suvey dragger doesn't appear to be doing anything").
+let surveyYears = [], lidMore = !touch;                       // the surveys round here, newest first; the options open (a phone: Options)
+const firstYear = () => String(surveyYears[surveyYears.length - 1] || 2009);
+const sinceYear = firstYear;
+const yearsUp = () => { const y = surveyYears.slice().reverse(); if (settings.survey && !y.includes(+settings.survey)) { y.push(+settings.survey); y.sort((a, b) => a - b); } return y; };
+const shownYear = () => settings.survey || String(surveyYears[0] || "");
 function setColour(v)
 {
   const was = settings.colour;
-  settings.colour = v; keepSettings(); needsPlan = true; needsDraw = true; groundKey = "";
-  // Delta height needs an earlier survey's heights for every square: start the squares again
+  settings.colour = v; keepSettings(); needsPlan = true; needsDraw = true;
+  // Δ height needs an earlier survey's heights for every square: start the squares again
   if ((was === 3) !== (v === 3)) restart();
-  groundUi();
+  drawCard();
+}
+function setSurvey(year)
+{
+  const latest = String(surveyYears[0] || "");
+  settings.survey = year === latest ? "" : year; keepSettings();
+  if (settings.colour === 0 && surveyYears.length > 1 && year !== firstYear()) settings.colour = 3;
+  restart(); drawCard();
 }
 function restart()
 {
@@ -808,14 +799,29 @@ function restart()
   for (const t of [...tiles.values()]) drop(t);
   drawn = []; queue = []; arrived.length = 0; needsPlan = true; needsDraw = true; kNow = kStart();
 }
-document.querySelectorAll("#ground [data-colour]").forEach((b) => b.addEventListener("click", () => setColour(+b.dataset.colour), PASSIVE));
-$("since").addEventListener("change", (e) => { settings.since = e.target.value; keepSettings(); restart(); groundUi(); }, PASSIVE);
+function lidarHtml()
+{
+  const ys = yearsUp(), n = ys.length, now = shownYear(), at = Math.max(0, ys.indexOf(+now)), first = ys[0], more = !touch || lidMore;
+  const where = suburbAt(pivot().x, pivot().z);
+  const note = [now || "Latest survey", where].filter(Boolean).join(" · ");
+  let h = `<section data-sec="lidar"><div class="row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(note)}</span>`
+    + (touch ? `<button type="button" class="cbtn" data-c="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `</div>`;
+  if (!more) return h + `</section>`;
+  if (n > 1) h += `<label class="year"><span>Survey</span><b data-lid-year>${esc(String(ys[at]))}</b><input type="range" data-c-year min="0" max="${n - 1}" step="1" value="${at}" aria-label="LiDAR survey year" aria-valuetext="${esc(String(ys[at]))}"></label>`
+    + `<small class="ends"><span>${first}</span><span>${ys[n - 1]}</span></small>`;
+  h += `<div class="cseg" role="group" aria-label="Colour the ground by"><button type="button" data-c="height" aria-pressed="${settings.colour === 1}" title="Colour by height">Height</button>`
+    + `<button type="button" data-c="change" aria-pressed="${settings.colour === 3}" aria-label="Δ height: how far the ground has moved since the first survey" title="Δ height: how far the ground has moved since the first survey"${n > 1 ? "" : " disabled"}>Δ height</button></div>`;
+  if (settings.colour === 1) h += `<i class="bar" style="background:linear-gradient(90deg,rgb(38,115,77),rgb(120,170,90) 30%,rgb(222,206,128) 55%,rgb(176,124,82) 80%,rgb(245,242,235))"></i><small class="ends"><span>${Math.round(range[0])} m</span><span>height above sea level</span><span>${Math.round(range[1])} m</span></small>`;
+  if (settings.colour === 3 && n > 1 && String(ys[at]) === String(first)) h += `<small class="ends"><span>${first} is the first survey: slide to a later one to see what's changed since</span></small>`;
+  else if (settings.colour === 3 && n > 1) h += `<i class="bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="ends"><span>lower</span><span>since ${first}</span><span>higher</span></small>`;
+  return h + `</section>`;
+}
 
 function hintText()
 {
   const help = touch ? ["Drag the view to move", "Pinch to zoom, two fingers to turn", "The Look stick turns and tilts the view", "Hold Up or Down to rise or sink", "Double-tap to go closer"]
     : ["Drag the view to move", "Scroll to zoom, double-click to go closer", "Right-drag (or Ctrl-drag) to look round", "W A S D to move, Space up, C down, Shift faster", "Q E turn, R F tilt, + − zoom"];
-  $("help").innerHTML = help.concat(touch ? [] : ["J jumps to a place, L opens Layers, I taps to view a spot, N faces north"]).map((t) => `<li>${t}</li>`).join("");
+  $("help").innerHTML = help.concat(touch ? [] : ["J jumps to a place, L opens Layers, P the Pipes, H the LiDAR's options, I inspects a spot, N faces north"]).map((t) => `<li>${t}</li>`).join("");
 }
 let lastStatus = "";
 let svc = null;
@@ -838,7 +844,7 @@ function status()
   lastStatus = s;
   el.hidden = !text; $("statusText").textContent = text; el.querySelector(".spin").hidden = !spin;
 }
-setInterval(() => { if (!document.hidden) { groundUi(); status(); } }, 400);
+setInterval(() => { if (!document.hidden) { drawCard(); status(); } }, 400);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The sheets: Go to, Layers, About
@@ -876,15 +882,19 @@ function radios(name, value, on)
     r.addEventListener("change", () => { if (r.checked) on(r.value); }, PASSIVE);
   });
 }
-radios("colour", settings.colour, (v) => setColour(+v));
 radios("exag", settings.exag, (v) =>
 {
   const a = above();
   settings.exag = +v; cam.y = groundHere() * ex() + a; keepSettings(); needsPlan = true; needsDraw = true;
 });
 radios("quality", settings.quality, (v) => { settings.quality = v; if (v === "auto") autoLevel = autoStart; keepSettings(); applyQuality(); });
-$("names").checked = settings.names;
-$("names").addEventListener("change", (e) => { settings.names = e.target.checked; keepSettings(); lastOverlay = 0; overlay(performance.now()); }, PASSIVE);
+// the names button, as Explore's street names
+$("namesBtn").setAttribute("aria-pressed", String(settings.names));
+$("namesBtn").addEventListener("click", () =>
+{
+  settings.names = !settings.names; keepSettings(); $("namesBtn").setAttribute("aria-pressed", String(settings.names));
+  lastOverlay = 0; overlay(performance.now()); toast(settings.names ? "Suburb names on" : "Suburb names off", 1400);
+}, PASSIVE);
 
 // the surveys there are round a spot (Queensland's list of surveys)
 let surveyAt = null;
@@ -901,11 +911,10 @@ async function refreshSurveys(lat, lon)
     }).toString();
     const r = await (await fetch(q, { credentials: "omit" })).json();
     const years = [...new Set((r.features || []).map((f) => f.attributes).filter((a) => a.year > 2005 && a.res_value <= 2).map((a) => a.year))].sort((a, b) => b - a);
-    if (years.length) { surveyYears = years; groundKey = ""; groundUi(); }
+    if (years.length && years.join() !== surveyYears.join()) { surveyYears = years; drawCard(); }
   }
   catch (err) { /* the list stays as it was */ }
 }
-$("survey").addEventListener("change", (e) => { settings.survey = e.target.value; restart(); groundUi(); }, PASSIVE);
 
 // About: the saved map
 function showUsage(m)
@@ -1150,12 +1159,17 @@ $("gotoSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { co
 // 1 m LiDAR at every pixel, so the edge of the water is as sharp as the survey. One at a time, only fetched when picked.
 // The PC app carries the same files inside it (data/logan/).
 const DATA = desk ? "data/logan/" : "../town3d/logan/";
+// Explore Logan's colours (town3d/logan/eo/eo.mjs RAMP and COLOUR)
 const KEYS =
 {
-  // brand colours: Olympic Blue, Carolina Blue, Cream Cheese, Hibiscus Orange, Ruby
-  heat: [[0, [58, 138, 195]], [0.25, [111, 183, 215]], [0.5, [254, 232, 163]], [0.75, [247, 160, 66]], [1, [194, 32, 38]]],
-  // Pine Bark (dry), Wattle Yellow, Pistachio, Avocado, Olympic Blue (wet)
-  wet: [[-0.3, [90, 74, 28]], [-0.1, [254, 201, 90]], [0.1, [204, 216, 119]], [0.3, [42, 93, 45]], [0.5, [58, 138, 195]]]
+  heat: [[0, [44, 123, 182]], [0.25, [171, 217, 233]], [0.5, [255, 255, 191]], [0.75, [253, 174, 97]], [1, [215, 25, 28]]],
+  wet: [[-0.3, [140, 81, 10]], [-0.1, [223, 194, 125]], [0.1, [166, 217, 106]], [0.3, [26, 150, 65]], [0.5, [33, 102, 172]]]
+};
+const SWATCH = { sat: "#7fa7c9", heat: "#f46d43", wet: "#1a9641", change: "#3182bd", flood: "#1e88e5" };
+const BAR =
+{
+  heat: `linear-gradient(90deg,${KEYS.heat.map((q) => `rgb(${q[1]})`).join(",")})`, wet: `linear-gradient(90deg,${KEYS.wet.map((q) => `rgb(${q[1]})`).join(",")})`,
+  change: "linear-gradient(90deg,#d7301f,#f4a582 40%,rgba(255,255,255,.15) 50%,#92c5de 60%,#2b8cbe)", flood: "linear-gradient(90deg,#9fd3ff,#1e88e5 50%,#0b3d91)"
 };
 const valueOf = { heat: (g) => (g - 1) / 4, wet: (g) => (g - 1) / 127 - 1, change: (g) => (g - 128) / 10 };
 const rampAt = (stops, v) =>
@@ -1174,9 +1188,9 @@ function keyFor(kind, d)
     else if (kind === "wet") { c = rampAt(KEYS.wet, valueOf.wet(g)); a = 200; }
     else
     {
-      // lower: Ruby; higher: Olympic Blue to City Blue; changes under 0.4 m not drawn (as Explore Logan)
-      const v = valueOf.change(g), m = Math.min(1, Math.abs(v) / 4);
-      c = v < 0 ? [194, 32 + 60 * (1 - m), 38 + 60 * (1 - m)] : [58 * (1 - m), 138 - 75 * m, 195 - 78 * m];
+      // lower red, higher blue, as Explore Logan's bar; changes under 0.4 m not drawn
+      const v = valueOf.change(g), m = Math.min(1, Math.abs(v) / 4), mix = (a, b) => a.map((x, i) => x + (b[i] - x) * m);
+      c = v < 0 ? mix([244, 165, 130], [215, 48, 31]) : mix([146, 197, 222], [43, 140, 190]);
       a = 240 * Math.max(0, Math.min(1, (Math.abs(v) - 0.4) / 1.2));
     }
     k.set([c[0], c[1], c[2], a], g * 4);
@@ -1198,7 +1212,7 @@ async function showOverlay(kind)
   OV.kind = kind; settings.over = kind; keepSettings();
   layerList();
   $("floodBanner").hidden = kind !== "flood";
-  if (!kind) { view.setOverlay(null); $("ovCard").hidden = true; needsDraw = true; return; }
+  if (!kind) { view.setOverlay(null); OV.list = null; drawCard(); needsDraw = true; return; }
   ovBusy = true; status();
   try
   {
@@ -1219,31 +1233,28 @@ async function showOverlay(kind)
   catch (err)
   {
     console.warn("Over the ground:", err);
-    if (my === ovGen) { toast("Couldn't load that layer just now."); OV.kind = ""; view.setOverlay(null); $("ovCard").hidden = true; }
+    if (my === ovGen) { toast("Couldn't load that layer just now."); OV.kind = ""; view.setOverlay(null); drawCard(); }
   }
-  finally { if (my === ovGen) { ovBusy = false; status(); needsDraw = true; } }
+  finally { if (my === ovGen) { ovBusy = false; status(); needsDraw = true; drawCard(); } }
 }
 const overLogan = () => { const [lat, lon] = toLL(cam.x, cam.z); return lon > LOGAN_BOX[0] && lon < LOGAN_BOX[2] && lat > LOGAN_BOX[1] && lat < LOGAN_BOX[3]; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function ovCard(kind, info, list, d)
+const NAMES = { sat: "Satellite", heat: "Heat", wet: "Moisture", change: "Ground change", flood: "Flood" };
+const ovLabel = (kind, e) => !e ? "" : kind === "flood" ? e.name : kind === "change" ? e.d : day(e.d);
+function ovCard(kind, info, list, d) { OV.info = info; OV.list = list; drawCard(); }
+function layerHtml()
 {
-  const names = { sat: "Satellite photo", heat: "Heat", wet: "Moisture", change: "Ground change", flood: "Flood" };
-  const opts = list.map((e, i) => `<option value="${i}"${i === OV.at[kind] ? " selected" : ""}>${esc(kind === "flood" ? e.name : kind === "change" ? e.d : day(e.d))}</option>`).join("");
-  let keyHtml = "", note = "";
-  if (kind === "heat") { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#3A8AC3,#6FB7D7 25%,#FEE8A3 50%,#F7A042 75%,#C22026)"></i><span class="ends"><span>${d.p5} °C</span><span>${d.p95} °C</span></span>`; note = `The ground's surface temperature about 10 am that day (${esc(d.sensor || "Landsat")}, 30 m).`; }
-  else if (kind === "wet") { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#5A4A1C,#FEC95A 25%,#CCD877 50%,#2A5D2D 75%,#3A8AC3)"></i><span class="ends"><span>Dry</span><span>Wet</span></span>`; note = "Moisture in plants and soil (NDMI, Sentinel-2, 20 m)."; }
-  else if (kind === "change") { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#C22026,#F6DEDE 45%,#fff 50%,#E1EDF6 55%,#003F75)"></i><span class="ends"><span>Lower</span><span>Higher</span></span>`; note = "How far the ground rose or fell between the two LiDAR surveys, 13 m averages. Under 0.4 m isn't shown."; }
-  else if (kind === "sat") note = "True colour, 10 m (Copernicus Sentinel-2).";
-  else { keyHtml = `<i class="ramp" style="background:linear-gradient(90deg,#6FB7D7,#003F75)"></i><span class="ends"><span>Shallow</span><span>3 m and deeper</span></span>`; note = esc(d.note || ""); }
-  const credit = kind === "flood" ? "Explore Logan's flood layers." : esc(info.layers[kind].credit);
-  $("ovCard").innerHTML = `<div class="ov-head"><b>${names[kind]}</b><button type="button" class="x" id="ovOff" aria-label="Turn ${names[kind].toLowerCase()} off">×</button></div>
-    <label class="ov-pick"><span class="vh">${kind === "flood" ? "Which flood" : "Which date"}</span><select id="ovWhen">${opts}</select></label>
-    ${keyHtml ? `<div class="ov-key">${keyHtml}</div>` : ""}<p class="ov-note">${note}</p>
-    <label class="check small"><input type="checkbox" id="ovSee"${OV.see ? " checked" : ""}><span>See through</span></label><p class="ov-credit">${credit}</p>`;
-  $("ovCard").hidden = false;
-  $("ovOff").addEventListener("click", () => showOverlay(""), PASSIVE);
-  $("ovWhen").addEventListener("change", (e) => { OV.at[kind] = +e.target.value; showOverlay(kind); }, PASSIVE);
-  $("ovSee").addEventListener("change", (e) => { OV.see = e.target.checked; needsDraw = true; }, PASSIVE);
+  const kind = OV.kind, list = OV.list;
+  if (!kind || !list) return "";
+  const i = OV.at[kind], d = list[i], n = list.length;
+  let h = `<section data-sec="layer"><div class="row"><i style="background:${SWATCH[kind]}"></i><b>${NAMES[kind]}</b><span data-c-day>${esc(ovLabel(kind, d))}${ovBusy ? " · Loading…" : ""}</span>`
+    + `<button type="button" class="cx" data-c="off" aria-label="Turn ${NAMES[kind].toLowerCase()} off" title="Turn ${NAMES[kind].toLowerCase()} off">×</button></div>`;
+  if (n > 1) h += `<div class="row"><input type="range" data-c-date min="0" max="${n - 1}" step="1" value="${i}" aria-label="${kind === "flood" ? "Which flood" : NAMES[kind] + " date"}" aria-valuetext="${esc(ovLabel(kind, d))}"></div>`
+    + `<small class="ends"><span>${esc(ovLabel(kind, list[0]))}</span><span>${esc(ovLabel(kind, list[n - 1]))}</span></small>`;
+  const ends = kind === "heat" ? [`${(+d.p5).toFixed(0)}°C`, `${(+d.p95).toFixed(0)}°C`] : kind === "wet" ? ["dry", "wet"] : kind === "change" ? ["lower", "higher"] : kind === "flood" ? ["shallow", "3 m and deeper"] : null;
+  if (ends) h += `<i class="bar" style="background:${BAR[kind]}"></i><small class="ends"><span>${ends[0]}</span>${kind === "heat" && d.p50 !== undefined ? `<span>${esc(d.sensor || "Landsat")}, Logan's median ${(+d.p50).toFixed(0)}°C</span>` : ""}<span>${ends[1]}</span></small>`;
+  if (kind === "flood" && d.note) h += `<small class="credit">${esc(d.note)}</small>`;
+  return h + `</section>`;
 }
 // the floods: not official, so a notice to accept first (once a session) and a banner while one shows, as in Explore Logan
 function askFlood()
@@ -1262,7 +1273,7 @@ async function pickOver(k)
 {
   if (OV.kind === k) { showOverlay(""); return; }
   if (k === "flood" && !(await askFlood())) { layerList(); return; }
-  if (touch) closeSheet(false);
+  if (touch) closeList();
   showOverlay(k);
 }
 
@@ -1275,13 +1286,11 @@ let inspecting = false, evidence = [];
 function setInspect(on)
 {
   inspecting = on;
-  $("inspectBtn").setAttribute("aria-pressed", String(on));
-  layerList();
+  layerList(); drawCard();
   document.body.classList.toggle("inspecting", on);
   if (on) toast(touch ? "Tap a spot on the ground to see it." : "Click a spot on the ground to see it.", 3000);
   else pin("spot", null);
 }
-$("inspectBtn").addEventListener("click", () => setInspect(!inspecting), PASSIVE);
 const signed = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2) + " m";
 async function inspectAt(sx, sy)
 {
@@ -1380,115 +1389,128 @@ $("evCopy").addEventListener("click", async () =>
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Services: Explore Logan's pipes and the rest (js/services.js), for everyone (Ash, 12 December 2026: "Anyone to see services", as
 // in Explore Logan since 10 December)
-svc = createServices({ view, base: DATA + "services/", touch, changed: () => { needsDraw = true; status(); svcCard(); hereTick(true); } });
+svc = createServices({ view, base: DATA + "services/", touch, changed: () => { needsDraw = true; status(); hereTick(true); drawCard(); } });
 function svcUi()
 {
   for (const id of settings.svc) svc.set(id, true);
-  layerList(); svcCard(); hereTick(true);
+  layerList(); hereTick(true); drawCard();
 }
-// ---- Layers: a list as Explore Logan's Services and Satellite lists (Ash, 12 December 2026: "Make those btns more like Logan 3d"
-// and "I can't see temperature or some of the other things needed"): each a button with its colour, its name and what's in it
-const OVER_LIST =
-[
-  ["sat", "Satellite", "linear-gradient(135deg,#6FB7D7,#7FA43F 60%,#5A4A1C)", "Sentinel-2 satellite photo, 10 m. Pick the date on its card"],
-  ["heat", "Heat (temperature)", "linear-gradient(90deg,#3A8AC3,#FEE8A3 50%,#C22026)", "Landsat surface temperature on a clear day, about 30 m. Red is hotter than the rest of Logan that day"],
-  ["wet", "Moisture", "linear-gradient(90deg,#5A4A1C,#CCD877 50%,#3A8AC3)", "Moisture in plants and soil (NDMI) from Sentinel-2, 20 m. Brown dry, green healthy, blue wet"],
-  ["change", "Ground change", "linear-gradient(90deg,#C22026,#fff 50%,#003F75)", "How far the ground rose or fell between Queensland's LiDAR surveys: earthworks, cut and fill, erosion"],
-  ["flood", "Flood", "linear-gradient(90deg,#6FB7D7,#003F75)", "Explore Logan's floods: past floods and the 1 in 100 year and others. Not official"]
-];
+// ---- the lists, as Explore Logan's (Ash, 13 December 2026: "Aim for the look and feel of that app"; and before, 12 December, "Make
+// those btns more like Logan 3d", "I can't see temperature or some of the other things needed"). Layers: the flood, the property,
+// around town, then Inspect and what goes over the ground (Satellite, Heat, Moisture, Ground change). Pipes: the water, sewer and
+// stormwater, and What's here. Each a button with its colour, its name and what's in it, as Explore's say it.
+const EO_WHAT =
+{
+  sat: "Sentinel-2 satellite photo, 10 m. Slide through the dates to see what's changed",
+  heat: "Landsat surface temperature on a clear day, about 30 m (100 m sensor). Red is hotter than the rest of Logan that day",
+  wet: "Moisture index (NDMI) from Sentinel-2, 20 m. Brown is dry ground or stressed plants, green healthy, blue wet",
+  change: "How far the ground rose or fell between Queensland's LiDAR surveys. Red lower, blue higher: earthworks, cut and fill, erosion"
+};
 const SVC_WHAT =
 {
-  w: "Mains, hydrants and valves, reservoirs and pump stations", s: "Gravity sewers, rising mains (Mulberry) and maintenance holes",
-  d: "Pipes and culverts, open drains, pits, headwalls and treatment devices", e: "Transmission lines, substations, power stations and pipeline licences",
-  m: "Mobile phone towers, with their networks", k: "Footpaths, streetlights, bus stops and traffic signals", p: "Bike and walking trails, and public toilets",
-  l: "Lot boundaries, with easements dashed. What's here gives a lot's zone and planning overlays", a: "The applications council is assessing, without applicants' names"
+  w: "Mains, hydrants, valves, reservoirs, pump stations", s: "Sewers, rising mains, maintenance holes, pump stations", d: "Pipes, culverts, open drains, pits, treatment devices",
+  e: "Transmission lines, substations, pipeline licences", k: "Streetlights (Energex's and council's), bus stops, traffic signals (2018) and footpaths",
+  p: "Public toilets, and the bike and walking trails council manages", m: "Mobile and nbn towers, and which networks are on each. Based on Australian Communications and Media Authority information",
+  l: "Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays", a: "The applications council is assessing, without applicants' names"
 };
-const GROUPS = [["Pipes", ["w", "s", "d"]], ["Property", ["l", "a", "here"]], ["Around town", ["e", "m", "k", "p"]]];
-let listHtml = "";
+let openList_ = "", listKeys = { eo: "", svc: "" };
 function layerList()
 {
   if (!svc) return;
-  const item = (key, on, swatch, name, what) => `<button type="button" class="li" role="menuitemcheckbox" aria-checked="${on}" data-l="${key}"><i class="sw" style="background:${swatch}"></i><span><b>${esc(name)}</b><small>${esc(what)}</small></span></button>`;
-  let h = `<p class="lh">Inspect a spot</p>` + item("inspect", inspecting, "#fff", "Tap to view", "Tap any spot for its address, its height in every LiDAR survey, its aerial photos year by year and its lot");
-  h += `<p class="lh">Over the ground <small>(one at a time)</small></p>` + OVER_LIST.map(([k, n, sw, w]) => item("over:" + k, OV.kind === k, sw, n, w)).join("");
-  for (const [g, ids] of GROUPS)
-  {
-    h += `<p class="lh">${g}</p>`;
-    for (const id of ids)
-    {
-      if (id === "here") { h += item("here", !!settings.here, "#FEC95A", "What's here", "The lot under the + in the middle of the view: its zone, overlays and easements, and the applications and services near"); continue; }
-      const t = svc.THEMES.find((x) => x.id === id);
-      if (t) h += item("svc:" + id, svc.on.has(id), svc.KEY[id], t.name, SVC_WHAT[id] || "");
-    }
-  }
-  if (h !== listHtml) { listHtml = h; $("layerList").innerHTML = h; }
+  const item = (key, on, sw, name, what, cls = "") => `<button type="button" role="menuitemcheckbox" aria-checked="${on}" data-l="${key}"><i${cls ? ` class="${cls}"` : ""}${sw ? ` style="background:${sw}"` : ""}>${cls === "q" ? "?" : cls === "g" ? "⌖" : ""}</i>${esc(name)}<small>${esc(what)}</small></button>`;
+  const theme = (id) => { const t = svc.THEMES.find((x) => x.id === id); return t ? item("svc:" + id, svc.on.has(id), svc.KEY[id], t.name, SVC_WHAT[id]) : ""; };
+  const hd = (t) => `<p class="hd">${t}</p>`;
+  const eo = item("over:flood", OV.kind === "flood", SWATCH.flood, OV.kind === "flood" && OV.list ? ovLabel("flood", OV.list[OV.at.flood]) : "Flood", OV.kind === "flood" ? "Showing now. Choose it again for no flood" : "Past floods, and the 1 in 100 year and others. Not official")
+    + hd("Property") + theme("l") + theme("a")
+    + item("here", !!settings.here, "", "What's here", "The lot under the + in the view: its zone, overlays and easements, and the applications near", "q")
+    + hd("Around town") + theme("e") + theme("k") + theme("p") + theme("m")
+    + hd("Inspect a spot") + item("inspect", inspecting, "", "Inspect", "Tap any spot on the ground for its evidence: LiDAR heights in every survey, aerial photos year by year, its lot and the services near", "g")
+    + hd("Over the ground") + ["sat", "heat", "wet", "change"].map((k) => item("over:" + k, OV.kind === k, SWATCH[k], k === "heat" ? "Heat (temperature)" : NAMES[k], EO_WHAT[k])).join("")
+    + `<p>Satellite: contains modified Copernicus Sentinel-2 data. Heat: Landsat 8 and 9, courtesy of the U.S. Geological Survey. Aerial photos and LiDAR come live from the Queensland Government. Not endorsed by Logan City Council.</p>`;
+  const pipes = hd("Pipes") + theme("w") + theme("s") + theme("d")
+    + item("here", !!settings.here, "", "What's here", "The lot and the nearest pipes under the + in the view: size, material, age", "q")
+    + `<p><b>Never dig or design from this.</b> It's from open data, and not endorsed by Logan City Council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`;
+  if (eo !== listKeys.eo) { listKeys.eo = eo; $("eoList").innerHTML = eo; }
+  if (pipes !== listKeys.svc) { listKeys.svc = pipes; $("svcList").innerHTML = pipes; }
+  // the buttons: pressed while something of theirs is on (Explore's)
+  $("eoBtn").setAttribute("aria-pressed", String(!!OV.kind || inspecting || ["l", "a", "e", "k", "p", "m"].some((id) => svc.on.has(id))));
+  $("svcBtn").setAttribute("aria-pressed", String(["w", "s", "d"].some((id) => svc.on.has(id))));
 }
-$("layerList").addEventListener("click", (e) =>
+function openList(which)
+{
+  const was = openList_;
+  closeList();
+  if (was === which) return;
+  closeSheet(false);
+  openList_ = which; layerList();
+  $(which + "List").hidden = false; $(which + "Btn").setAttribute("aria-expanded", "true");
+  $(which + "List").querySelector("button")?.focus({ preventScroll: true });
+}
+function closeList()
+{
+  if (!openList_) return;
+  $(openList_ + "List").hidden = true; $(openList_ + "Btn").setAttribute("aria-expanded", "false"); openList_ = "";
+}
+$("eoBtn").addEventListener("click", () => openList("eo"), PASSIVE);
+$("svcBtn").addEventListener("click", () => openList("svc"), PASSIVE);
+$("lidBtn").addEventListener("click", () => { lidMore = !lidMore || !touch; drawCard(); }, PASSIVE);
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeList(); }, PASSIVE);
+canvas.addEventListener("pointerdown", () => closeList(), PASSIVE);
+for (const id of ["eoList", "svcList"]) $(id).addEventListener("click", (e) =>
 {
   const b = e.target.closest("[data-l]");
   if (!b) return;
   const k = b.dataset.l;
-  if (k === "inspect") { setInspect(!inspecting); if (inspecting) closeSheet(false); }
+  if (k === "inspect") { setInspect(!inspecting); if (inspecting) closeList(); }
   else if (k === "here") setHere(!settings.here);
   else if (k.startsWith("over:")) pickOver(k.slice(5));
   else if (k.startsWith("svc:"))
   {
-    const id = k.slice(4), yes = !svc.on.has(id);
-    if (yes) settings.svc.add(id); else settings.svc.delete(id);
-    keepSettings(); svc.set(id, yes); svcMove(true); svcCard();
-    if (id === "l" && !yes && settings.here) setHere(false);   // What's here names the lots: it goes with them
+    const t = k.slice(4), yes = !svc.on.has(t);
+    if (yes) settings.svc.add(t); else settings.svc.delete(t);
+    keepSettings(); svc.set(t, yes); svcMove(true);
+    if (t === "l" && !yes && settings.here) setHere(false);   // What's here names the lots: it goes with them
   }
-  layerList();
+  layerList(); drawCard();
 }, PASSIVE);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // What's here, as Explore Logan's (Ash, 12 December 2026, "Add those 2 things": the lots and What's here): the lot under the cross in
-// the middle of the view, its zone, overlays and easements, the applications on it or near and the services nearest, kept short on
-// the card; Full report has all of it, to copy. For everyone, with the rest of the services.
-let hereAt = 0, hereHtml = "", hereRep = [], hereName = "";
+// the view, its zone, overlays and easements, the applications on it or near and the services nearest, in the card; Full report has
+// all of it, to copy.
+let hereAt = 0, hereSec = "", hereRep = [], hereName = "";
 function setHere(yes)
 {
   settings.here = yes; keepSettings();
-  if (yes && !svc.on.has("l")) { settings.svc.add("l"); keepSettings(); svc.set("l", true); svcCard(); }
+  if (yes && !svc.on.has("l")) { settings.svc.add("l"); keepSettings(); svc.set("l", true); }
   layerList();
-  if (!yes) { svc.clearPick(); if (openId === "siteReport") closeSheet(); }
-  svcMove(true); hereTick(true);
+  if (!yes) { svc.clearPick(); hereSec = ""; if (openId === "siteReport") closeSheet(); }
+  svcMove(true); hereTick(true); drawCard();
 }
 function hereTick(force)
 {
   const on = !!(settings.here && svc);
-  $("hereCard").hidden = !on; $("cross").hidden = !on;
-  if (!on) { hereHtml = ""; return; }
+  $("cross").hidden = !on;
+  if (!on) { if (hereSec) { hereSec = ""; drawCard(); } return; }
   const t = performance.now();
   if (!force && t - hereAt < 450) return;
   hereAt = t;
-  // the spot: the middle of the view, or on a phone (where the cards fill the bottom) the middle of the view that's left above them
-  let sx = innerWidth / 2, sy = innerHeight / 2;
-  if (touch)
-  {
-    const top = $("proto").getBoundingClientRect().bottom, bottom = Math.min(innerHeight, $("dock").getBoundingClientRect().top);
-    if (bottom - top > 80) sy = (top + bottom) / 2;
-  }
+  // the spot: in the middle of the view that's left between the card and the bottom (a phone's Look stick and Up and Down)
+  const top = Math.max($("card").getBoundingClientRect().bottom, $("slides").getBoundingClientRect().bottom), bottom = innerHeight - (touch ? 170 : 20);
+  const sx = innerWidth / 2, sy = bottom - top > 80 ? (top + bottom) / 2 : innerHeight / 2;
   const cross = $("cross");
   if (cross.style.top !== sy + "px") cross.style.top = sy + "px";
   const p = groundPoint(sx, sy) || pivot(), h = svc.here(p.x, p.z);
   if (h.state === "ok") { hereRep = h.report; hereName = h.title; }
-  const rows = h.state === "far" ? `<p class="here-msg">Fly lower to see the lots here.</p>`
-    : h.state === "wait" ? `<p class="here-msg">Loading the lots…</p>`
-    : h.card.length ? `<ul class="here-list">${h.card.slice(0, touch ? 3 : 5).map((r) => `<li><i class="dot"${r.dot ? ` style="background:${r.dot}"` : ' style="visibility:hidden"'}></i><span>${esc(r.text)}</span>${r.right ? `<b>${esc(r.right)}</b>` : ""}</li>`).join("")}</ul>`
-    : `<p class="here-msg">${esc(h.title)}</p>`;
-  const dig = `<p class="here-dig">Never dig or design from this: use Before You Dig Australia.</p>`;
-  const html = `<div class="here-head"><b>What's here</b><span class="sub">under the +</span><button type="button" class="here-rep" data-here="report"${h.state === "ok" ? "" : " disabled"}>Full report</button><button type="button" class="x" data-here="off" aria-label="Stop What's here">×</button></div>${rows}${dig}`;
-  if (html !== hereHtml) { hereHtml = html; $("hereCard").innerHTML = html; }
+  const rows = h.state === "far" ? `<small class="dim">Fly lower to see the lots here.</small>`
+    : h.state === "wait" ? `<small class="dim">Loading the lots…</small>`
+    : h.card.length ? `<ul class="lines">${h.card.slice(0, touch ? 3 : 5).map((r) => `<li><i${r.dot ? ` style="background:${r.dot}"` : ' style="visibility:hidden"'}></i><span>${esc(r.text)}</span>${r.right ? `<b>${esc(r.right)}</b>` : ""}</li>`).join("")}</ul>`
+    : `<small class="dim">${esc(h.title)}</small>`;
+  const sec = `<section data-sec="here"><div class="row"><i class="q">?</i><b>What's here</b><span>under the +</span>`
+    + `<button type="button" class="cbtn" data-c="report"${h.state === "ok" ? "" : " disabled"}>Full report</button><button type="button" class="cx" data-c="hereoff" aria-label="Stop What's here" title="Stop What's here">×</button></div>${rows}</section>`;
+  if (sec !== hereSec) { hereSec = sec; drawCard(); }
   if (openId === "siteReport") fillReport();
 }
-$("hereCard").addEventListener("click", (e) =>
-{
-  const b = e.target.closest("[data-here]");
-  if (!b) return;
-  if (b.dataset.here === "off") setHere(false);
-  else { fillReport(); openSheet("siteReport", true); }
-}, PASSIVE);
 let reportHtml = "";
 function fillReport()
 {
@@ -1503,14 +1525,60 @@ $("srCopy").addEventListener("click", async () =>
   try { if (desk && desk.copy) await desk.copy(text); else await navigator.clipboard.writeText(text); toast("Site report copied."); }
   catch (err) { toast("The report couldn't be copied."); }
 }, PASSIVE);
-function svcCard()
+// the services showing: their colours and the Before You Dig line
+function svcHtml()
 {
-  const card = $("svcCard"), on = [...svc.on];
-  card.hidden = !on.length;
-  if (!on.length) return;
-  card.innerHTML = `<div class="svc-keys">${on.map((id) => `<span><i class="dot" style="background:${svc.KEY[id]}"></i>${esc(svc.THEMES.find((t) => t.id === id).name)}</span>`).join("")}</div>`
-    + `<p>From open data. Never dig or design from this: use Before You Dig Australia.</p>`;
+  const on = svc ? [...svc.on] : [];
+  if (!on.length) return "";
+  return `<section data-sec="svc"><div class="keys">${on.map((id) => `<span><i style="background:${svc.KEY[id]}"></i>${esc(svc.THEMES.find((t) => t.id === id).name)}</span>`).join("")}${svc.busy ? `<span class="dim">Loading…</span>` : ""}</div>`
+    + `<small class="dim">From open data. Never dig or design from this: use Before You Dig Australia.</small></section>`;
 }
+// Inspect's part
+const pickHtml = () => !inspecting ? "" : `<section data-sec="pick"><div class="row"><i class="q">⌖</i><b>Inspect</b><span>Tap the ground for its evidence</span>`
+  + `<button type="button" class="cbtn" data-c="pickhere" title="Evidence for the spot in the middle of the view">Here</button><button type="button" class="cx" data-c="pickoff" aria-label="Stop inspecting" title="Stop inspecting">×</button></div></section>`;
+
+// ---- the card: what's on, as Explore's (the layer, the LiDAR, Inspect, What's here, the services), drawn again when it changes; not
+// while a slider is held (its own label follows it)
+let cardHtml = "", sliding = false;
+function drawCard()
+{
+  if (sliding) return;
+  const html = layerHtml() + lidarHtml() + pickHtml() + (settings.here ? hereSec : "") + svcHtml();
+  if (html !== cardHtml) { cardHtml = html; $("card").innerHTML = html; }
+  $("lidBtn").setAttribute("aria-pressed", String(settings.colour === 1 || settings.colour === 3));
+}
+$("card").addEventListener("click", (e) =>
+{
+  const b = e.target.closest("[data-c]");
+  if (!b) return;
+  const id = b.dataset.c;
+  if (id === "off") showOverlay("");
+  else if (id === "more") { lidMore = !lidMore; drawCard(); $("card").querySelector('[data-c="more"]')?.focus({ preventScroll: true }); }
+  else if (id === "height") setColour(settings.colour === 1 ? 0 : 1);   // (on, or off to the photo; one turns the other off)
+  else if (id === "change") setColour(settings.colour === 3 ? 0 : 3);
+  else if (id === "report") { fillReport(); openSheet("siteReport", true); }
+  else if (id === "hereoff") setHere(false);
+  else if (id === "pickoff") setInspect(false);
+  else if (id === "pickhere") inspectAt(innerWidth / 2, innerHeight / 2);
+}, PASSIVE);
+$("card").addEventListener("input", (e) =>
+{
+  const el = e.target;
+  sliding = true;
+  if (el.matches("[data-c-date]") && OV.kind) { const d = OV.list[+el.value], t = $("card").querySelector("[data-c-day]"); if (t) t.textContent = ovLabel(OV.kind, d); el.setAttribute("aria-valuetext", ovLabel(OV.kind, d)); }
+  if (el.matches("[data-c-year]")) { const y = yearsUp()[+el.value], t = $("card").querySelector("[data-lid-year]"); if (t && y) t.textContent = y; el.setAttribute("aria-valuetext", String(y)); }
+}, PASSIVE);
+// (a slider pressed and let go without moving sends no change: the card is drawn again once the finger or mouse is up)
+for (const k of ["pointerup", "pointercancel"]) $("card").addEventListener(k, () => { if (sliding) setTimeout(() => { if (sliding) { sliding = false; drawCard(); } }, 300); }, PASSIVE);
+$("card").addEventListener("change", (e) =>
+{
+  const el = e.target;
+  sliding = false;
+  if (el.matches("[data-c-date]") && OV.kind) { OV.at[OV.kind] = +el.value; showOverlay(OV.kind); }
+  else if (el.matches("[data-c-year]")) { const y = yearsUp()[+el.value]; if (y) setSurvey(String(y)); }
+  else drawCard();
+}, PASSIVE);
+
 let svcAt = 0;
 function svcMove(now)
 {
@@ -1568,9 +1636,11 @@ function drawMap(cv, w, h, big)
   cv._map = { k, ox, oz, bx0, bz0 };
   g.clearRect(0, 0, cv.width, cv.height);
   const ring = (r) => { g.moveTo(X(r[0]), Z(r[1])); for (let i = 2; i < r.length; i += 2) g.lineTo(X(r[i]), Z(r[i + 1])); g.closePath(); };
-  g.beginPath(); outline.boundary.forEach(ring); g.fillStyle = "#EBF0F4"; g.fill();
-  g.beginPath(); outline.suburbs.forEach((sb) => sb.r.forEach(ring)); g.strokeStyle = "#B2C5D6"; g.lineWidth = 0.8 * pr; g.stroke();
-  g.beginPath(); outline.boundary.forEach(ring); g.strokeStyle = "#003F75"; g.lineWidth = 1.5 * pr; g.stroke();
+  // (the small one on dark glass, the big one on white, as Explore's)
+  const ink = big ? "#1b1830" : "#fff";
+  g.beginPath(); outline.boundary.forEach(ring); g.fillStyle = big ? "#f1f0f6" : "rgba(255, 255, 255, 0.12)"; g.fill();
+  g.beginPath(); outline.suburbs.forEach((sb) => sb.r.forEach(ring)); g.strokeStyle = big ? "#c9c6d6" : "rgba(255, 255, 255, 0.25)"; g.lineWidth = 0.8 * pr; g.stroke();
+  g.beginPath(); outline.boundary.forEach(ring); g.strokeStyle = ink; g.lineWidth = 1.5 * pr; g.stroke();
   if (big)
   {
     // the suburb names that fit without touching another, the one you're over first and in bold
@@ -1584,17 +1654,17 @@ function drawMap(cv, w, h, big)
       const tw = g.measureText(p.n).width, th = 13 * pr, bx = X(x) - tw / 2 - 2 * pr, by = Z(z) - th / 2;
       if (taken.some((t) => bx < t[2] && bx + tw + 4 * pr > t[0] && by < t[3] && by + th > t[1])) continue;
       taken.push([bx, by, bx + tw + 4 * pr, by + th]);
-      g.fillStyle = mine ? "#003F75" : "#4F4C4D";
+      g.fillStyle = mine ? "#1b1830" : "#5d5a6e";
       g.fillText(p.n, X(x), Z(z));
     }
   }
   // what you're looking at, and where you are
   const fp = footprint();
   g.beginPath(); fp.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.closePath();
-  g.fillStyle = "rgba(111, 183, 215, 0.45)"; g.fill(); g.strokeStyle = "#3A8AC3"; g.lineWidth = 1.2 * pr; g.stroke();
+  g.fillStyle = "rgba(255, 211, 107, 0.4)"; g.fill(); g.strokeStyle = "#ffd36b"; g.lineWidth = 1.2 * pr; g.stroke();
   const cx = X(cam.x), cz = Z(cam.z), r = (big ? 6 : 4) * pr;
-  g.beginPath(); g.moveTo(cx - Math.sin(cam.yaw) * r * 2.4, cz - Math.cos(cam.yaw) * r * 2.4); g.lineTo(cx, cz); g.strokeStyle = "#003F75"; g.lineWidth = 2 * pr; g.stroke();
-  g.beginPath(); g.arc(cx, cz, r, 0, 6.2832); g.fillStyle = "#003F75"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1.5 * pr; g.stroke();
+  g.beginPath(); g.moveTo(cx - Math.sin(cam.yaw) * r * 2.4, cz - Math.cos(cam.yaw) * r * 2.4); g.lineTo(cx, cz); g.strokeStyle = ink; g.lineWidth = 2 * pr; g.stroke();
+  g.beginPath(); g.arc(cx, cz, r, 0, 6.2832); g.fillStyle = "#ffd36b"; g.fill(); g.strokeStyle = big ? "#1b1830" : "#fff"; g.lineWidth = 1.5 * pr; g.stroke();
 }
 let miniName = "";
 function drawMini(force)
@@ -1635,7 +1705,7 @@ $("bigCanvas").addEventListener("click", (e) =>
 applyQuality();
 kNow = kStart();
 svcUi();
-groundUi();
+drawCard();
 if (settings.over) showOverlay(settings.over);
 hintText();
 refreshSurveys(startAt.lat, startAt.lon);
