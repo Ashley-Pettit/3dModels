@@ -1,0 +1,114 @@
+// The Glade comes in only once you're near it (app.html, invGladeLoad). Run with node --test tools/test-inverloch-glade-lazy.mjs.
+// No renderer or network: the Glade's own modules are read for their numbers, and the loader runs with stand-ins.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import vm from 'node:vm';
+import { clearings, gladeJumps } from '../town3d/glade-foreshore.mjs';
+
+const host = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
+const literal = name => { const m = host.match(new RegExp(`const ${name} = (\\[.*?\\]);\\n`)); assert.ok(m, name + ' is in app.html'); return JSON.parse(m[1]); };
+
+test("app.html's copies of the Glade's clearings and Jump to places match its modules", () => {
+  assert.deepEqual(literal('INV_GLADE_CLEARINGS'), clearings);
+  const jumps = literal('INV_GLADE_JUMPS').map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } }));
+  assert.deepEqual(jumps, gladeJumps);
+  const at = host.match(/const INV_GLADE_AT = \[([-\d.]+), ([-\d.]+)\]/);
+  assert.deepEqual([+at[1], +at[2]], gladeJumps[0].target, 'the distance is measured from the Soundshell');
+});
+
+test('the town no longer waits for the Glade on the way in', () => {
+  assert.ok(host.includes('Promise.all([townModelLoad(cfg)]).then(([lib]) => {'));
+  assert.ok(!/const glade = inv \? import\(/.test(host));
+  assert.ok(host.includes('if (inv) clearLatLon.push(...INV_GLADE_CLEARINGS);'));
+});
+
+// the loader, with a world of stand-ins
+const source = host.slice(host.indexOf('  function invGladeLoad('), host.indexOf('  function invGladeMarketButton('));
+const setup = ({ fail = false } = {}) => {
+  let now = 10000; const calls = { get: 0, install: [], removed: 0, button: 0, warn: 0 };
+  const T = { on: true, pair: { cur: { id: 'model' } }, gladeShelter: { remove: () => { calls.removed++; } } };
+  const BS = { town: T, B: { THREE: {} }, fly: { pos: { x: 0, y: 6, z: 0 } } };
+  const layout = { install: model => calls.install.push(model), market: {} };
+  const ctx = {
+    BS, exLoad: null, INV_GLADE_AT: [18.6, -178.55], INV_GLADE_NEAR: 250, URL, document: { baseURI: 'https://example.test/inverloch/explore/' },
+    performance: { now: () => now }, requestAnimationFrame: f => setImmediate(f),
+    console: { warn: () => { calls.warn++; } },
+    invCivicCollision: () => ({ grid: true }),
+    invGladeMarketButton: () => { calls.button++; return { frame() {} }; },
+  };
+  const make = vm.runInNewContext(source + ';invGladeLoad', ctx);
+  const get = async () => { calls.get++; if (fail) throw new Error('offline'); return { loadGlade: async () => ({ kit: true }), installGlade: () => layout }; };
+  const load = make(T, {}, { assets: 'town3d/' }, get);
+  const at = (x, z, y = 6) => Object.assign(BS.fly.pos, { x, y, z });
+  const tick = ms => { now += ms; load.near(); };
+  const settle = () => new Promise(ok => setTimeout(ok, 20));
+  return { T, ctx, load, at, tick, settle, calls, layout };
+};
+
+test('the Glade is fetched within 250 m of the Soundshell, once the loading screen has gone', async () => {
+  const w = setup();
+  w.ctx.exLoad = {}; w.at(20, -180); w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 0, 'not while the loading screen is up');
+  w.ctx.exLoad = null; w.at(-185, -354); w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 0, 'not from the clock, 269 m away');
+  w.at(20, -178.55, 400); w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 0, 'not from high above it');
+  w.at(-120, -320); w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 1, 'within 200 m');
+  assert.equal(w.T.glade, w.layout);
+  assert.deepEqual(w.calls.install, [w.T.pair.cur]);
+  assert.equal(w.calls.removed, 1, 'the stand-in shelter goes');
+  assert.equal(w.T.gladeShelter, null);
+  assert.equal(w.calls.button, 1);
+  w.tick(600); w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 1, 'only once');
+});
+
+test('it waits for a race or a T-rex fight to finish', async () => {
+  const w = setup(); w.at(20, -190);
+  w.T.race = { active: () => true }; w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 0);
+  w.T.race = { active: () => false }; w.T.car = { rexInfo: () => ({ live: true }) }; w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 0);
+  w.T.car = { rexInfo: () => ({ live: false }) }; w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 1);
+});
+
+test("if it can't be fetched, the shelter stays and it tries again a minute later", async () => {
+  const w = setup({ fail: true }); w.at(20, -190);
+  w.tick(600); await w.settle();
+  assert.equal(w.calls.get, 1); assert.equal(w.calls.removed, 0); assert.equal(w.T.glade, undefined); assert.equal(w.calls.warn, 1);
+  w.tick(30000); await w.settle();
+  assert.equal(w.calls.get, 1, 'not again within the minute');
+  w.tick(31000); await w.settle();
+  assert.equal(w.calls.get, 2);
+});
+
+test('Market day (T.gladeLoad()) fetches it from anywhere, and a town that closed meanwhile is left alone', async () => {
+  const w = setup(); w.at(-2000, 900);
+  assert.equal(await w.load(), true); assert.equal(w.T.glade, w.layout);
+  const v = setup(); v.at(20, -190); v.T.dead = true;
+  assert.equal(await v.load(), false); assert.equal(v.T.glade, undefined); assert.equal(v.calls.removed, 0);
+});
+
+test('the Soundshell mesh unpacks to the same numbers as the old, slower way', async () => {
+  const text = readFileSync(new URL('../town3d/glade-soundshell-mesh.json', import.meta.url), 'utf8');
+  const { loadGlade } = await import('../town3d/glade-soundshell.mjs');
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => JSON.parse(text) });
+  let kit; try { kit = await loadGlade(new URL('../town3d/', import.meta.url)); } finally { globalThis.fetch = real; }
+  // the way it was unpacked before 12 December 2026
+  const toBytes = e => Uint8Array.from(atob(e), c => c.charCodeAt(0));
+  const unpack16 = (e, signed) => { const b = toBytes(e), v = new DataView(b.buffer);
+    return signed ? Float32Array.from({ length: b.length / 2 }, (_, i) => v.getInt16(i * 2, true) * .002) : Uint16Array.from({ length: b.length / 2 }, (_, i) => v.getUint16(i * 2, true)); };
+  const data = JSON.parse(text);
+  for (const name of ['shell', 'stone', 'timber']) data[name].forEach(({ positions, normals, indices, colors, ...material }, i) => {
+    const got = kit[name][i];
+    assert.deepEqual(Array.from(got.positions), Array.from(unpack16(positions, true)), `${name} ${i} positions`);
+    assert.deepEqual(Array.from(got.indices), Array.from(unpack16(indices, false)), `${name} ${i} indices`);
+    assert.deepEqual(Array.from(got.normals), Array.from(Float32Array.from(toBytes(normals), n => (n > 127 ? n - 256 : n) / 127)), `${name} ${i} normals`);
+    if (colors) assert.deepEqual(Array.from(got.colors), Array.from(Float32Array.from(toBytes(colors), n => n / 255)), `${name} ${i} colours`);
+    for (const k in material) assert.deepEqual(got[k], material[k]);
+  });
+});
