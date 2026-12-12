@@ -3973,3 +3973,28 @@ need connecting, fences on footpaths, footpaths missing, businesses not yet adde
   yards' cars and flags.
 
 The ground pictures (`detail/`, `ground*.webp`) are repainted where the plan changed (`ground_sync.py`) and saved no bigger than before.
+
+## Moorooka: more car parks that were grass, and Tarragindi's two rows of local shops (12 December 2026)
+
+Ash, 12 December 2026, in the afternoon: "more updates" (the same sweep again).
+
+- **Car parks drawn as grass, the rest** (`tools/ground/lidar/car_parks.py`, the second list). The morning's pass took the 36 biggest
+  patches of grass that the photo shows as paving. This one went through the other 153 (down to 250 m2), leaving out those within 40 m
+  of the railway (earthworks), bare earth and the ones mostly green in the photo, and checked the 86 left by eye on the photo: 51 were
+  car parks, car and truck yards, wrecking yards and works yards. 28,600 m2 of grass is asphalt now, closed over the parked cars
+  the same way. Driveways along a building, sports courts and patches under trees were left; so were five where the photo has a
+  building the model hasn't (a shed, houses).
+- **Businesses that weren't in the model** (Google Maps, December 2026: a search of the model's square for 60 kinds of business,
+  set against the fronts the model has; what was missing checked on Street View):
+  - the Windmill Street shops, Tarragindi (96 to 106): Georgies (burgers and seafood), Your Hairdresser, L.P.O. (the old newsagency,
+    a wine bar now), Windmill Grocer, Professionals Style Real Estate and Tarragindi Hot Bread on the corner, under an awning along
+    the front;
+  - the Cracknell Road shops, Tarragindi (212): BNE Baracca, the old trophy shop (no name), Ochre Organic Grocer, Affinity Hair, The
+    Local Agent and SkinSpirit Day Spa, on a fascia along the wall (the model's two buildings reach the kerb here). The two
+    buildings are shops in the model now (`MOO_STYLE`), not houses: their window hoods poked through the shopfronts;
+  - Storage King, 148 Evans Road, Salisbury: its blue name high on the front.
+- **Checked and left:** business parks along Station Road, Yeerongpilly, and office suites, home businesses and the like; Moorooka
+  Square's shops (Ash's photos, not Street View); and a few whose sign couldn't be read on Street View yet (the Rocklea Hotel's name
+  sign, Boxpark on Railway Parade, the Workstores on Toohey Road, whose building has Bailey Print Group's sign).
+
+The ground pictures are repainted where the plan changed and saved no bigger than before.
