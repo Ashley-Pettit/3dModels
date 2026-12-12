@@ -36,6 +36,8 @@ const LAYERS = [
 // parking signs by what they say: no stopping or parking (red), parking (green), a zone for buses, taxis, loading or mail (blue)
 const SIGN_COLOUR = ["#ff5252", "#66bb6a", "#42a5f5"], SIGN_NAME = ["No stopping or parking", "Parking", "Bus, taxi, loading or mail zone"];
 const FILLS = ["zone", "fpa", "over", "char", "power"];
+// what This spot reads, and the files big enough to let go of once nothing on uses them (tools/council/sizes.md)
+const HERE = ["lots", "zones", "overlays", "storm", "planning"], HEAVY = new Set(["lots", "uu", "storm", "overlays", "planning"]);
 // how wide, how high up and how far round things are drawn, by how high the camera is over the ground (metres)
 const BANDS = [
   { below: 70, k: 1, S: 520, points: true },
@@ -64,10 +66,25 @@ export async function create(ctx) {
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });
   const UNIT = 1 / index.scale;
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
-  const data = {}, loading = {};
+  const data = {}, loading = {}, failedAt = {}, idle = {};
   const fail = () => { if (!warned) { warned = true; toast("Some of the services couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
-  const need = name => { if (data[name] || loading[name]) return; loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
-    .then(d => { if (!dead) { data[name] = prep[name] ? prep[name](d) : d; stamp = 0; } }, () => { fail(); }).finally(() => { loading[name] = null; }); };
+  // Each file is fetched the first time a layer that uses it is turned on, with a spinner on that layer in the list until it's in
+  // (Ash, 10 December 2026: "Review the size of features in moorooka under what's here. If any are large or memory intense, move to lazy
+  // load with spinner"). After a failure it waits 10 s before trying again, rather than every 200 ms.
+  const need = name => { if (data[name]) return Promise.resolve(true); if (loading[name]) return loading[name];
+    if (performance.now() - (failedAt[name] ?? -Infinity) < 10000) return Promise.resolve(false);
+    loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
+      .then(d => { if (dead) return false; data[name] = prep[name] ? prep[name](d) : d; delete failedAt[name]; stamp = 0; return true; }, () => { failedAt[name] = performance.now(); fail(); return false; })
+      .finally(() => { loading[name] = null; if (!dead && !list.hidden) { const f = list.contains?.(document.activeElement) && document.activeElement.dataset?.svc; draw(); if (f) list.querySelector(`[data-svc="${f}"]`)?.focus({ preventScroll: true }); } });
+    return loading[name]; };
+  const filesOf = id => id === "here" ? HERE : LAYERS.find(L => L.id === id)?.files || [];
+  const pending = id => filesOf(id).some(f => !data[f]);
+  // The big ones (measured 10 December 2026, tools/council/sizes.md): their unpacked data is let go 30 s after nothing on uses it, and
+  // fetched again (from the browser's cache) next time. The small ones stay: they cost next to nothing to keep.
+  const release = now => { const used = new Set(); for (const L of LAYERS) if (on.has(L.id)) for (const f of L.files) used.add(f); if (info) for (const f of HERE) used.add(f);
+    for (const f of Object.keys(data)) { if (!HEAVY.has(f) || used.has(f)) { delete idle[f]; continue; } idle[f] ??= now; if (now - idle[f] < 30000) continue;
+      delete data[f]; delete idle[f]; if (f === "lots") { delete grids.lots; delete grids.strata; delete grids.eas; } if (W) { delete W.lots; delete W.uu_sewer; delete W.uu_water; } } };
+  let lastRelease = 0;
 
   // ---- the data, unpacked: lines and rings in metres, each with the box round it ----
   const line = flat => { const p = new Float64Array(flat.length); let x = 0, z = 0; for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; p[i] = x * UNIT; p[i + 1] = z * UNIT; } return p; };
@@ -228,12 +245,13 @@ export async function create(ctx) {
   const windowAt = (B, V) => { const S = B.S, q = S / 4, cl = v => Math.max(-HALF - S / 4, Math.min(HALF + S / 4, Math.round(v / q) * q)), cx = cl(V.fx), cz = cl(V.fz);
     return { x0: cx - S / 2, x1: cx + S / 2, z0: cz - S / 2, z1: cz + S / 2, key: `${S}:${cx}:${cz}` }; };
   const frame = () => { if (dead) return; const now = performance.now();
+    if (now - lastRelease > 1000) { lastRelease = now; release(now); }
     if (!on.size && !info) { if (units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
     if (now - lastTag > 250) { lastTag = now; ctx.tags?.set(tagsNow(V)); }
     if (now - stamp > 200) { stamp = now; const Wn = windowAt(B, V); if (!W || W.key !== Wn.key) W = Wn; wanted = new Map(); const sig = W.key + ":" + B.k;
-      for (const L of shown) if (on.has(L.id)) for (const f of L.files) need(f);
+      for (const L of LAYERS) if (on.has(L.id)) for (const f of L.files) need(f);
       if (on.has("storm") && data.storm) { const n = Math.max(1, Math.ceil(data.storm.pipes.filter(q => near(q, W)).length / CHUNK.storm)); for (let i = 0; i < n; i++) wanted.set("storm:" + i, sig); }
       if (on.has("lots") && data.lots) { const n = Math.max(1, Math.ceil(lotsNear(W, B).length / CHUNK.lots)); for (let i = 0; i < n; i++) wanted.set("lots:" + i, sig); }
       if (on.has("power") && data.power) wanted.set("power:0", sig);
@@ -242,7 +260,7 @@ export async function create(ctx) {
       for (const w of ["sewer", "water"]) if (on.has(w) && data.uu) { const n = Math.max(1, Math.ceil(uuNear(w, W, B).length / CHUNK[w])); for (let i = 0; i < n; i++) wanted.set(w + ":" + i, sig); }
       const fills = FILLS.filter(id => on.has(id)); if (fills.length) wanted.set("drape:0", sig + ":" + fills.join(",") + ":" + Object.keys(data).join(","));
       for (const [key, u] of units) if (!wanted.has(key)) { drop(u); units.delete(key); }
-      if (info) for (const f of ["lots", "zones", "overlays"]) need(f); }
+      if (info) for (const f of HERE) need(f); }
     // make, or make again, one unit a frame: never a long stall
     for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { const [what, i] = key.split(":"); const t0 = performance.now(), made = makers[what](+i, W, B, sig);
       if (made) put(key, sig, made); const ms = performance.now() - t0; stat.worst = Math.max(stat.worst, ms); stat.by[what] = Math.max(stat.by[what] || 0, Math.round(ms)); if (what === "drape") legendDraw(); break; }
@@ -398,8 +416,8 @@ export async function create(ctx) {
       // See the pipes (Ash, 2 December 2026: "I want to add an ar feature where I can use my camera to see where pipes are in the real
       // world"): its own page, /moorooka/ar/ (ar/index.html), from the same data. It opens where you are here, for its preview. Second in the list, after Flood, so it's seen without scrolling
       + `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`
-      + shown.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button>`
+      + shown.map(L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"${info && pending("here") ? ' class="busy" aria-busy="true"' : ""}><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button>`
       + `<div data-svc-report></div>`;
     filled = ""; fill(); };
   // (the three notes that ended the list, "Never dig or design from this", the Urban Utilities note and what isn't published, are gone:
@@ -415,12 +433,12 @@ export async function create(ctx) {
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
       const url = new URL("../../../moorooka/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
-    if (id === "here") { info = !info; if (info) for (const f of ["lots", "zones", "overlays", "storm", "planning"]) need(f); else report = []; }
+    if (id === "here") { info = !info; if (!info) report = []; }
     else if (on.has(id)) on.delete(id); else on.add(id);
-    stamp = 0; lastInfo = 0; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
+    stamp = 0; lastInfo = 0; draw(); showCard(); if (id === "here" ? info : on.has(id)) for (const f of filesOf(id)) need(f); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
   // from the Flood list: a flood layer on or off (returns whether it's on now)
   const toggle = (id, want) => { if (!LAYERS.some(L => L.id === id)) return false; const now = want ?? !on.has(id); if (now) on.add(id); else on.delete(id);
-    stamp = 0; lastInfo = 0; if (!list.hidden) draw(); showCard(); return now; };
+    stamp = 0; lastInfo = 0; if (!list.hidden) draw(); showCard(); return now ? Promise.all(filesOf(id).map(need)).then(() => now) : now; };
   draw(); showCard();
 
   return {
