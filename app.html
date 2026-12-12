@@ -55341,10 +55341,15 @@ const handle = async (m, post) => {
     // are looking about); where the mouse is locked, the click is the middle of the screen. The car: the first one the click's line goes
     // through, within 14 m along it and 2 m of you (Ash, 11 December 2026: "Make 2m"; it was 7 m), measured to the car's sides and ends,
     // not its middle. Passive, on the window, so it holds nothing up
+    // (and a tap on a phone too: Ash, 12 December 2026, "In all towns if I'm in explore mode and I tap or left click on a car within 2m of
+    // the car. Get into the car". A quick tap on the view, one finger: not a thumb a stick has just taken back, not a drag to look round)
     const clickIn = { down: null };
-    const clickDown = e => { clickIn.down = e.pointerType === "mouse" && e.button === 0 && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target)) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !!document.pointerLockElement } : null; };
-    const clickUp = e => { const d = clickIn.down; clickIn.down = null; if (!d || e.pointerType !== "mouse" || !T.walk || veh || document.body.classList.contains("bsracing")) return;
-      if (performance.now() - d.t > 450 || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6)) return;
+    const clickDown = e => { const touch = e.pointerType === "touch" || e.pointerType === "pen";
+      clickIn.down = (touch || (e.pointerType === "mouse" && e.button === 0)) && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target))
+        && !(touch && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !touch && !!document.pointerLockElement, touch, id: e.pointerId } : null; };
+    const clickUp = e => { const d = clickIn.down; if (!d || e.pointerId !== d.id) return; clickIn.down = null;
+      if (!T.walk || veh || document.body.classList.contains("bsracing")) return;
+      if (performance.now() - d.t > (d.touch ? 350 : 450) || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > (d.touch ? 10 : 6))) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
       if (!C.carNear?.(F.pos.x, F.pos.z, 5)) return; const ray = townRayAt(m, F, sx, sy, 60); if (!ray) return;
       // (how far you are from the car's body: about 4.6 m long and 1.9 m wide, facing its heading; a car with no heading, its middle less 1.5 m)
