@@ -12,7 +12,7 @@ reject without filtering, reporting and blocking:
 - No free-text chat (preset emotes still work).
 - Other players show as "Player ABC", never the name they typed.
 - No Construction worker role, and other players' unapproved map changes aren't shown.
-- Usage notes leave out the player's name.
+- The player's own name is never sent, to other players or in usage notes.
 - Settings shows `Version <commit> · iPhone app 1.0 (build)`.
 
 The website is unchanged.
@@ -21,6 +21,7 @@ The website is unchanged.
 
 - `prepare_www.py` copies the built Inverloch page and only the files it needs into `www/`.
 - `ios/` is the Xcode project (Swift Package Manager, iPhone only, iOS 15 and up).
+- `pages/` holds the privacy and support pages, published at https://ashley-pettit.github.io/3dModels/inverloch-3d/privacy/ and https://ashley-pettit.github.io/3dModels/inverloch-3d/support/ once merged.
 - `VERSION` is the version people see on the App Store. The build number is the GitHub run number.
 - `screenshots/shoot.cjs` takes App Store screenshots at 1206 x 2622 and 1320 x 2868.
 - `../.github/workflows/ios-app.yml` builds it on GitHub's Mac computers.

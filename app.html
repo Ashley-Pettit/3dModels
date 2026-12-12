@@ -44976,7 +44976,7 @@ const handle = async (m, post) => {
     // a button on the right edge opens the player's name, the colour of their top, and whether others see them. A change goes
     // to everyone at once. Hidden, this device says nothing of where it is (and does not join at all if it opens that way).
     const meBtn = $("bsMeBtn"), meBox = $("bsMe"), myColour = () => { let c = NaN; try { c = parseInt(localStorage.getItem("an-player-colour"), 10); } catch {} return c >= 0 && c < TOPS.length ? c : -1; };
-    const tell = id => { if (off) return; try { sendName?.([playerName(), myColour()], id); } catch {} };  // hidden: your name isn't sent either
+    const tell = id => { if (off) return; try { sendName?.([window.EXPLORE_APP ? "" : playerName(), myColour()], id); } catch {} };  // hidden: your name isn't sent either (and the iPhone app never sends it)
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const patchNotes = () => {
       const section = el("details", "bs-me-patches");

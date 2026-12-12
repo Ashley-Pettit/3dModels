@@ -1,0 +1,6 @@
+body { font: 17px/1.55 -apple-system, system-ui, "Segoe UI", sans-serif; color: #12324d; background: #f4f8fb; margin: 0; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+.lede { color: #3d5a73; margin-top: 0; } a { color: #0a6fb8; } li { margin: 4px 0; }
+header { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; } header img { width: 64px; height: 64px; border-radius: 14px; }
+footer { margin-top: 36px; font-size: 0.9rem; color: #5a748a; }
