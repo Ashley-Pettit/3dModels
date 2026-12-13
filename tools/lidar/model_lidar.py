@@ -35,6 +35,8 @@ Inverloch's also takes its power poles' place from the app: `globalThis.anPoleOu
 and `globalThis.anPoleM` (how close to a street's pavement one may stand, 0.7 m as built), set before the model is made. The app
 stands them 0.6 m behind the kerb (Ash, 13 December 2026: "Move power poles out of footpaths").
 
+Inverloch's also draws its painted grass at Low graphics, as at Medium and up (apply_grass_low).
+
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
@@ -151,6 +153,24 @@ def apply_poles(b):
     return call.sub(c, b, count=1)
 
 
+GRASS_MARK = "/*anGrassLow1*/"
+
+
+def apply_grass_low(b):
+    """Inverloch's painted grass (the designed ground, town3d/inverloch-surface) at Low graphics too, not only Medium and up. As built,
+    Low turned it off, leaving the blurry aerial photo, so a phone that Auto had put on Low lost its grass (Ash, 14 December 2026: "we
+    lost the grass, add back the grass": a crash note on Medium had held his iPhone's Inverloch on Low). Still off under 4 GB."""
+    if GRASS_MARK in b:
+        return b
+    made = re.compile(r'(this\.surfaceStreaming=new [\w$]+\(this\.opts\.assets\.surface,)this\.quality!=="low"&&([\w$]+)>4,')
+    moved = re.compile(r'(surfaceStreaming\)==null\|\|[\w$]+\.setOn\()([\w$]+)!=="low"&&([\w$]+)>4\)')
+    for r, what in ((made, "where the painted ground is made"), (moved, "where a new level turns it on or off")):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, len(r.findall(b))))
+    b = made.sub(lambda q: q.group(1) + GRASS_MARK + q.group(2) + ">4,", b, count=1)
+    return moved.sub(lambda q: q.group(1) + q.group(3) + ">4)", b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -185,7 +205,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_poles(apply_bare(out))
+            out = apply_grass_low(apply_poles(apply_bare(out)))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
