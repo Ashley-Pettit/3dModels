@@ -2075,6 +2075,23 @@ body:not(.bstown) .bs-share-btn { display: none; }
 .bs-invite-card p.bs-invite-sub { margin-bottom: 4px; font-weight: 500; font-size: 0.8rem; color: rgba(255, 255, 255, 0.8); }
 .bs-invite-card button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 750 0.85rem var(--ui); cursor: pointer; }
 .bs-invite-card button.ok { flex: 1 1 auto; background: #ffd166; color: #1b1830; }
+/* Under a love potion (Ash, 13 December 2026: "Make a lightweight animation and a notification if affected by love potion"): a pink card at
+   the top (whose potion, the seconds left, a bar running down) and hearts drifting up the sides of the screen over a soft pink glow at
+   the edges. Transform and opacity only, a dozen small hearts, nothing in the 3D view; with Reduce Motion the hearts stay put */
+.bs-potion { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }  /* (straight after the 3D view, so the buttons and sticks stay over the glow) */
+.bs-potion[hidden] { display: none; }
+.bs-potion::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255, 92, 168, 0) 55%, rgba(255, 92, 168, 0.34) 100%); animation: bs-potion-glow 2.4s ease-in-out infinite alternate; }
+@keyframes bs-potion-glow { from { opacity: 0.55; } to { opacity: 1; } }
+.bs-potion-hearts i { position: absolute; bottom: -40px; left: var(--x); font-style: normal; font-size: var(--z, 22px); line-height: 1; opacity: 0; animation: bs-potion-up var(--t, 5s) linear var(--d, 0s) infinite; will-change: transform, opacity; }
+@keyframes bs-potion-up { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-8deg); } 12% { opacity: 0.95; } 50% { transform: translate3d(14px, -32vh, 0) rotate(8deg); } 85% { opacity: 0.8; } 100% { opacity: 0; transform: translate3d(-6px, -64vh, 0) rotate(-6deg); } }
+.bs-potion-card { position: absolute; z-index: 5; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(340px, calc(100% - 32px)); box-sizing: border-box; padding: 10px 14px 12px; border-radius: 16px; background: rgba(60, 12, 42, 0.94); color: #fff; font: 600 0.84rem/1.35 var(--ui); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 0 2px #ff6fb5; animation: bs-potion-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@media (max-width: 999px) { body.bstown .bs-potion-card { top: calc(108px + env(safe-area-inset-top)); } }
+@keyframes bs-potion-in { from { opacity: 0; transform: translate(-50%, -10px) scale(0.92); } to { opacity: 1; transform: translateX(-50%); } }
+.bs-potion-card b { display: block; font-size: 0.95rem; }
+.bs-potion-card span { display: block; color: rgba(255, 255, 255, 0.85); }
+.bs-potion-card s { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: #ff6fb5; text-decoration: none; transform-origin: left center; animation: bs-potion-bar var(--left, 30s) linear forwards; }
+@keyframes bs-potion-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .bs-potion::before, .bs-potion-card { animation: none; } .bs-potion-hearts i { animation: none; opacity: 0.7; bottom: var(--y, 20%); } .bs-potion-card s { animation: none; } }
 body.bsracing .bs-invite-btn, body.bsracing .bs-invite-pick { display: none !important; }
 body.bsme #bsFlyX, body.bsme #bsTimeBtn, body.bsme #bsFlyTimeBox { display: none !important; }
 body.bsfly #bsTimeBtn, body.bsfly #bsFlyTimeBox { display: none !important; }  /* always day in Explore (Ash, 19 November 2026) */
@@ -6468,7 +6485,7 @@ const handle = async (m, post) => {
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
     if (document.body.classList.contains("bsfly")) { let top = 0; const W = innerWidth, H = innerHeight;
-      for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card")) { if (e.hidden || e.closest("[hidden]")) continue;
+      for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card, .bs-potion-card")) { if (e.hidden || e.closest("[hidden]")) continue;
         const r = e.getBoundingClientRect(); if (!r.height || r.top < 70 || r.top > H * 0.45 || r.right < W * 0.3 || r.left > W * 0.7) continue; top = Math.max(top, r.bottom + 8); }
       t.style.top = top ? Math.min(top, H * 0.55) + "px" : ""; } else t.style.top = "";
     t.textContent = msg;
@@ -21738,6 +21755,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -183.5, -348.3, -0.574, 0.02],
     ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -183.5, -348.3, -0.574, 0.02],
     ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["Lamps and trees off the footpaths", "In the town centre the teal lamps and the gums stand off the footpaths now: back on the lawn in front of The Hub, and out past the kerb in a little bed in front of the shops, where no car parks", -200.8, -349.4, 0.0, 0.05],
@@ -21768,6 +21786,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", 5851.4, -13206.3, -0.829, 0.02],
     ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", 5851.4, -13206.3, -0.829, 0.02],
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
@@ -21783,6 +21802,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -142.6, 114.7, 1.398, -0.12],
     ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -142.6, 114.7, 1.398, -0.12],
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
     ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 30% more speed and the pink Boost. The golden possum: turbo rockets, 60% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
@@ -45468,7 +45488,21 @@ const handle = async (m, post) => {
       if (!best) { toast("No one on foot close enough. Get within 40 m of another player.", 2600); return false; }
       try { sendPotion?.(1, best[0]); } catch {} townPerkSet("potions", n - 1 || null); toast(`\ud83d\udc98 ${best[1].name || "They"} can't help following you for 30 seconds!`, 3000); return true; };
     // given one: walked after them for 30 seconds, however you steer
-    const smitten = (d, id) => { const q = peers.get(id); if (!q) return; F.smitten = { id, until: performance.now() + 30000 }; toast(`\ud83d\udc98 ${q.name || "Someone"} gave you a love potion. You can't help following them for 30 seconds!`, 4000); };
+    const smitten = (d, id) => { const q = peers.get(id); if (!q) return; F.smitten = { id, until: performance.now() + 30000 }; potShow(q.name || "Someone", 30000); };
+    // what it looks like to you (Ash, 13 December 2026: "Make a lightweight animation and a notification if affected by love potion"): the pink
+    // card at the top, whose potion and the seconds left with a bar running down, and hearts drifting up the sides over a pink glow at the
+    // edges (CSS: .bs-potion). Made the first time one hits you; the seconds are written only when they change
+    let potFx = null, potLeft = null, potSec = -1;
+    const potShow = (who, ms) => { if (!potFx) { potFx = document.createElement("div"); potFx.className = "bs-potion"; const hearts = document.createElement("div"); hearts.className = "bs-potion-hearts"; hearts.setAttribute("aria-hidden", "true");
+        const H = ["\ud83d\udc97", "\ud83d\udc95", "\u2764\ufe0f", "\ud83d\udc96"];
+        for (let i = 0; i < 12; i++) { const h = document.createElement("i"), side = i % 2; h.textContent = H[i % H.length];
+          h.style.cssText = `--x:${side ? 84 + (i * 37 % 12) : 2 + (i * 29 % 12)}%;--d:${(i * 0.41) % 4.6}s;--t:${4.2 + (i * 0.53) % 2.2}s;--z:${18 + (i * 7) % 14}px;--y:${12 + (i * 13) % 60}%`; hearts.append(h); }
+        const card = document.createElement("div"); card.className = "bs-potion-card"; card.setAttribute("role", "status"); card.setAttribute("aria-live", "polite"); potFx.append(hearts, card); const town = $("bsTown"); if (town?.parentNode === $("bsFly")) town.after(potFx); else $("bsFly")?.append(potFx); }
+      const card = potFx.querySelector(".bs-potion-card"), b = document.createElement("b"), sp = document.createElement("span"), bar = document.createElement("s");
+      b.textContent = `\ud83d\udc98 ${who}'s love potion`; sp.textContent = `You can't help following them \u00b7 ${Math.ceil(ms / 1000)} s`; bar.style.setProperty("--left", ms / 1000 + "s");
+      card.replaceChildren(b, sp, bar); potLeft = sp; potSec = Math.ceil(ms / 1000); potFx.hidden = false; try { T.snd?.pop?.(); } catch {} };
+    const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
+    const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
     let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
@@ -46046,8 +46080,9 @@ const handle = async (m, post) => {
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
       // under a love potion: you walk after whoever gave it to you, 2.5 m behind, facing them, until it wears off
       if (F.smitten) { const S = F.smitten, q = peers.get(S.id), s2 = q?.shown, dt = Math.min(0.1, (now - (smitLast || now)) / 1000);
-        if (now > S.until || !s2) { F.smitten = null; toast("\ud83d\udc98 The love potion has worn off.", 2200); }
-        else if (T.walk && !T.car?.in) { const dx = s2.x - F.pos.x, dz = s2.z - F.pos.z, d = Math.hypot(dx, dz); F.yaw = Math.atan2(-dx, -dz);
+        if (now > S.until || !s2) { F.smitten = null; potHide(); toast("\ud83d\udc98 The love potion has worn off.", 2200, true); }
+        else potTick(S.until - now);
+        if (F.smitten && T.walk && !T.car?.in) { const dx = s2.x - F.pos.x, dz = s2.z - F.pos.z, d = Math.hypot(dx, dz); F.yaw = Math.atan2(-dx, -dz);
           if (d > 2.5) { const st = Math.min(d - 2.5, Math.max(7, d / 3) * dt); F.pos.x += dx / d * st; F.pos.z += dz / d * st; } } }
       smitLast = now;
       // (your name again every 20 s, so a name message lost on the way doesn't leave you as "A player" on someone's screen: Ash, 16 November
@@ -46149,7 +46184,7 @@ const handle = async (m, post) => {
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
             edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } } };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); invRO?.disconnect(); removeEventListener("resize", invPlace); $("bsFly")?.style.removeProperty("--bs-invl"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); invRO?.disconnect(); removeEventListener("resize", invPlace); $("bsFly")?.style.removeProperty("--bs-invl"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
