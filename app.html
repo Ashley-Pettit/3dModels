@@ -55297,10 +55297,12 @@ const handle = async (m, post) => {
       if (!sesFolk) { const parts = [cube("#1f6fd6", 0.42, 0.62, 0.26, 0, [[0, 1.12, 0]]), cube("#e0b48f", 0.24, 0.26, 0.24, 0, [[0, 1.6, 0], [-0.3, 1.66, 0], [0.3, 1.66, 0]]), cube("#2b2f36", 0.16, 0.8, 0.2, 0, [[-0.11, 0.4, 0], [0.11, 0.4, 0]]), cube("#1f6fd6", 0.12, 0.5, 0.14, 0, [[-0.3, 1.38, 0], [0.3, 1.38, 0]])];
         const P = [], N = [], K = []; for (const q of parts) { P.push(...q.positions); N.push(...q.normals); K.push(...q.colors); }
         sesFolk = m.addParts([{ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], unlit: true, matrix: NONE }]); }
-      // where: 3.5 m in front of you (the truck, or you on foot), on the ground
-      // (off the water: on the top of the boat ramp)
-      const h = Number.isFinite(me.h) ? me.h : F.yaw, fx = -Math.sin(h), fz = -Math.cos(h), wet = J.job.wet, x = wet ? SES_RAMP.x : me.x + fx * 3.5, z = wet ? SES_RAMP.z : me.z + fz * 3.5;
-      sesFolkAt = { x, z, y: ground(x, z), face: Math.atan2(me.x - x, me.z - z) }; sesFolkT = 6; };
+      // where the camera sees them: between you and the camera, a little to the left (clear of the buttons up the right). After a water rescue on the boat's deck, 1.6 m
+      // from its middle; from the truck on the ground 3.2 m out; on foot 2.5 m out
+      const cam = m.getCamera?.(), h = Number.isFinite(me.h) ? me.h : F.yaw, toward = cam ? Math.atan2(cam.x - me.x, cam.z - me.z) : Math.atan2(-Math.sin(h), -Math.cos(h)), a = toward - 0.7;
+      const boat = !!me.boat || (J.job.wet && !me.foot), D = boat ? 1.6 : me.foot ? 2.5 : 3.2, x = me.x + Math.sin(a) * D, z = me.z + Math.cos(a) * D;
+      const y = boat ? (Number.isFinite(me.y) ? me.y : (m.waterAt ? m.waterAt(x, z) : ground(x, z))) + 0.45 : ground(x, z);
+      sesFolkAt = { x, z, y, face: cam ? Math.atan2(cam.x - x, cam.z - z) : Math.atan2(me.x - x, me.z - z) }; sesFolkT = 6; };
     let sesFolkLast = 0;
     const sesFolkTick = () => { if (!sesFolk || sesFolkT <= 0) return; const now = performance.now(), dt = sesFolkLast ? Math.min(0.25, (now - sesFolkLast) / 1000) : 0; sesFolkLast = now; sesFolkT -= dt; const A = sesFolkAt;
       if (sesFolkT <= 0) sesFolkLast = 0;
@@ -55381,6 +55383,7 @@ const handle = async (m, post) => {
       const now = performance.now(), dt = sesFoot ? Math.min(0.25, (now - sesFoot.t) / 1000) : 0, v = dt > 0 ? Math.hypot(F.pos.x - sesFoot.x, F.pos.z - sesFoot.z) / dt : 0;
       sesFoot = { t: now, x: F.pos.x, z: F.pos.z, v: sesFoot ? sesFoot.v * 0.7 + v * 0.3 : 0 }; if (dt > 0) sesJobTick(dt); };
     C.sesJob = k => sesStart(k);  // (to try one: BS.town.car.sesJob("tree"), then BS.town.car.sesRespond())
+    C.sesCheer = k => { const me = sesMe(); if (!me) return false; sesCheer({ job: SES_JOBS.find(j => j.k === k) || SES_JOBS[4] }, me); return true; };  // (to see the cheer: BS.town.car.sesCheer("tree"))
     C.sesRespond = () => sesRespond(); C.sesPass = () => sesPass();
     C.sesClock = v => v == null ? sesMin : (sesMin = v);  // (the roll's 20 s clock, to try it)
     C.sesRadio = on => { if (on == null) return { on: sesRadio, soon: sesSoon }; sesRadioSet(on); return sesRadio; };  // (BS.town.car.sesRadio(true))
