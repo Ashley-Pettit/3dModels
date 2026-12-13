@@ -136,4 +136,4 @@ if WRITE:
     Y[keep].tofile(YARDS)
     T['fences'] = base64.b64encode(F.astype('<i2').tobytes()).decode(); open(TOWN, 'w', encoding='utf-8').write(json.dumps(T, separators=(',', ':')))
 print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in log.items()}))
-print(json.dumps(log['house fronts moved back'][:30]))
+print(json.dumps(log['house fronts moved back'][:30])); print(json.dumps(log['house fronts left (house behind)'][:30]))

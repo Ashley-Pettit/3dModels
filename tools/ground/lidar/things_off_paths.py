@@ -59,7 +59,7 @@ def in_road(x, z):
     for r in T['roads']:
         if r[0] > 4 or (r[2] & 3): continue
         p = np.array(r[5], float).reshape(-1, 2) / 10
-        if np.hypot(p[:, 0] - x, p[:, 1] - z).min() > 400: continue
+        if len(p) < 2 or np.hypot(p[:, 0] - x, p[:, 1] - z).min() > 400: continue   # (a street taken out: its points emptied)
         for a, b in zip(p[:-1], p[1:]):
             e = b - a; t = np.clip(((x - a[0]) * e[0] + (z - a[1]) * e[1]) / (float(e @ e) or 1), 0, 1)
             if np.hypot(x - a[0] - e[0] * t, z - a[1] - e[1] * t) < r[3] / 20 - 0.8: return True
