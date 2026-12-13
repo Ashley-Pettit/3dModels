@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +48,28 @@ jobs:
         with:
           path: _site
 
+      # GitHub sometimes can't see the pages it has just been handed ("Found 0 artifact(s)" ... No artifacts named
+      # "github-pages"), twice on 13 December 2026, each time fixed by a fresh run. So a failed deploy waits and tries
+      # again, twice (Ash, 13 December 2026, asked whether to add an automatic retry: "Yes").
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait, then try the deploy again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait longer, then try the deploy a last time
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: sleep 90
+
+      - id: deployment3
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   # Copies the same built pages to Ash's own hosting (cPanel, over FTPS), so it takes every update automatically.
@@ -123,8 +144,13 @@ jobs:
         if: steps.ready.outputs.go == 'true'
         run: mkdir -p _site && tar -xf pages/artifact.tar -C _site && echo "$(find _site -type f | wc -l) files"
 
+      # The host sometimes doesn't answer ("Timeout (control socket)", 13 December 2026: a re-run a minute later went through),
+      # so a failed copy waits a minute and tries once more. (The list of what was sent is only saved at the end, so the second
+      # try sends everything that changed since the last good copy, even files the first try got across.)
       - name: Copy the changed files to ${{ matrix.url }}
+        id: copy
         if: steps.ready.outputs.go == 'true'
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ env.FTP_HOST }}
@@ -133,6 +159,22 @@ jobs:
           protocol: ftps
           # Still encrypted. "loose" skips checking the certificate's name, because shared cPanel hosts often show
           # their own server's certificate rather than one for the FTP name you connect with.
+          security: loose
+          local-dir: ./_site/
+          server-dir: ./
+
+      - name: Wait a minute, then try the copy again
+        if: steps.copy.outcome == 'failure'
+        run: sleep 60
+
+      - name: Copy the changed files to ${{ matrix.url }} (second try)
+        if: steps.copy.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ secrets[format('{0}_FTP_PASSWORD', matrix.site)] }}
+          protocol: ftps
           security: loose
           local-dir: ./_site/
           server-dir: ./
