@@ -3,8 +3,12 @@ const THETA = -.22557;
 const COS = Math.cos(THETA), SIN = Math.sin(THETA);
 const SOURCE_SHELL = [9.348, 12.882];
 const WORLD_SHELL = [18.6, -178.55];
-const STAIRS_TOP = [14.28, -222.51];
-const STAIRS_FOOT = [14.9, -212.12];
+// The Esplanade steps climb the bank itself, where Ash's 0.2 m contours leave a 1.3 m gap from 3.6 m to 5.2 m AHD (Ash, 6 December 2026:
+// "Those stairs are normal stairs (as in step up height)"). The handoff had them on the level ground above, from the footpath, with
+// 9 cm risers and the bank below as a slope. A level path now runs from the footpath junction to their top.
+const STAIRS_TOP = [16.95, -211.8];
+const STAIRS_FOOT = [16.95, -206.3];
+const UPPER_PATH = [[14.23, -223.45], STAIRS_TOP];
 const NATIVE_PATH = [2.7, -184.9];
 const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
@@ -19,7 +23,7 @@ export function gladeWorld(x, z) {
 
 const START = [13.9, -198.8];
 const access = [NATIVE_PATH, [8.7, -188.7], [17.03, -190.32], [28.16, -190.51], [39.01, -191.42]];
-const lowerTrail = [STAIRS_FOOT, [17.2, -208.4], [17.6, -204.4], START, [17.03, -191]];
+const lowerTrail = [STAIRS_FOOT, [17.4, -204.4], START, [17.03, -191]];
 const apronLink = [[17.03, -189.65], [16.59, -187.36]];
 const shellShape = { anchor: SOURCE_SHELL, yaw: -.015, floor: .207 };
 const stone = { anchor: [-27.816, -13.566], yaw: -.15, floor: .08 };
@@ -42,15 +46,33 @@ function rectangle(shape, x, z, w, d) {
     .map(([i, j]) => planar(shape, x + i * w / 2, z + j * d / 2));
 }
 
+// The mesh is unpacked with plain loops over typed arrays: the same numbers as Array.from with a function for every byte, about ten
+// times faster. Explore fetches the Glade in the middle of a game now, once you come near it, so this has to be light.
+// tools/test-inverloch-glade-lazy.mjs checks the numbers against the old way.
+const LITTLE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;  // (every phone and computer is; the old way is kept for any that isn't)
 function toBytes(encoded) {
-  return Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const text = atob(encoded), bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes;
 }
 
 function unpack16(encoded, signed) {
-  const bytes = toBytes(encoded), view = new DataView(bytes.buffer);
-  return signed
-    ? Float32Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) * .002)
-    : Uint16Array.from({ length: bytes.length / 2 }, (_, i) => view.getUint16(i * 2, true));
+  const bytes = toBytes(encoded), n = bytes.length >> 1;
+  if (!LITTLE) {
+    const view = new DataView(bytes.buffer);
+    return signed ? Float32Array.from({ length: n }, (_, i) => view.getInt16(i * 2, true) * .002)
+      : Uint16Array.from({ length: n }, (_, i) => view.getUint16(i * 2, true));
+  }
+  if (!signed) return new Uint16Array(bytes.buffer, 0, n);
+  const raw = new Int16Array(bytes.buffer, 0, n), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = raw[i] * .002;
+  return out;
+}
+
+function unitBytes(encoded, signed, scale) {
+  const bytes = toBytes(encoded), raw = signed ? new Int8Array(bytes.buffer) : bytes, out = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw[i] / scale;
+  return out;
 }
 
 export async function loadGlade(assets) {
@@ -62,8 +84,8 @@ export async function loadGlade(assets) {
     ...material,
     positions: unpack16(positions, true),
     indices: unpack16(indices, false),
-    normals: Float32Array.from(toBytes(normals), n => (n > 127 ? n - 256 : n) / 127),
-    ...(colors ? { colors: Float32Array.from(toBytes(colors), n => n / 255) } : {}),
+    normals: unitBytes(normals, true, 127),
+    ...(colors ? { colors: unitBytes(colors, false, 255) } : {}),
   }));
   return { shell: decode("shell"), stone: decode("stone"), timber: decode("timber") };
 }
@@ -212,11 +234,13 @@ function pathParts(model, points, width, heights, color) {
 function stairs(model, heights, THREE) {
   const a = STAIRS_TOP, b = STAIRS_FOOT;
   const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz), ux = dx / length, uz = dz / length;
-  const width = 1.63 * SCALE, steps = 12, tread = length / steps;
+  const width = 1.63 * SCALE;
   const at = (s, x = 0) => [a[0] + ux * s + uz * x, a[1] + uz * s - ux * x];
   const concrete = [], draw = panels(concrete, heights);
   const high = Math.max(model.roadSurfaceAt?.(...a) ?? -Infinity, groundHeight(model, a) + .06);
   const low = groundHeight(model, b) + .05;
+  // ordinary risers, about 17 cm each (the model's ground is 1.5 times the real height, so there are more of them than on the bank)
+  const steps = Math.max(6, Math.round((high - low) / .17)), tread = length / steps;
   const levels = Array.from({ length: steps }, (_, i) => {
     const start = i * tread;
     return Math.max(high + (low - high) * i / steps, ...[-width / 2, 0, width / 2]
@@ -271,6 +295,16 @@ function shelterEntry(model, heights, shape, floor, edge, z) {
   return [part(mesh, [.365, .355, .308]), part(sides, [.249, .254, .199])];
 }
 
+// Jump to's two Soundshell places. Explore lists them before the Glade is fetched (app.html's INV_GLADE_JUMPS, which
+// tools/test-inverloch-glade-lazy.mjs checks against these), so a change here goes there too.
+const jump = (name, stand, target) => ({
+  name, target, walk: { x: stand[0], z: stand[1], yaw: Math.atan2(stand[0] - target[0], stand[1] - target[1]), pitch: -.05 },
+});
+export const soundshellJumps = [
+  jump("Inverloch Soundshell", START, WORLD_SHELL),
+  jump("The Glade · Esplanade steps", [12.5, -223.45], STAIRS_FOOT),
+];
+
 export function installGlade(THREE, kit, collision, details) {
   const levels = new WeakMap();
   const solid = (shape, x, z, w, d) => collision.polygon(rectangle(shape, x, z, w, d));
@@ -314,7 +348,7 @@ export function installGlade(THREE, kit, collision, details) {
     solids.push({ outline: shellOutline, y: deck });
     const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights, details?.apronMask),
       ...stairs(model, heights, THREE), pathParts(model, access, 1.35, heights, [.344, .30, .224]),
-      pathParts(model, lowerTrail, 1.6, heights, [.391, .363, .292]),
+      pathParts(model, lowerTrail, 1.6, heights, [.391, .363, .292]), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292]),
       pathParts(model, apronLink, 1.36, heights, [.344, .30, .224])];
     for (const { shape, geometry, w, d, edgeSide, entryZ, tie } of shelters) {
       const outline = rectangle(shape, 0, 0, w, d);
@@ -338,11 +372,5 @@ export function installGlade(THREE, kit, collision, details) {
     for (const { outline, y } of data.solids) if (polygonContains(outline, x, z)) base = Math.max(base, y);
     return data.heights.at(x, z, base);
   }
-  const jump = (name, stand, target) => ({
-    name, target, walk: { x: stand[0], z: stand[1], yaw: Math.atan2(stand[0] - target[0], stand[1] - target[1]), pitch: -.05 },
-  });
-  return { install, heightAt, jumps: [
-    jump("Inverloch Soundshell", START, WORLD_SHELL),
-    jump("The Glade · Esplanade steps", [12.5, -223.45], STAIRS_FOOT),
-  ] };
+  return { install, heightAt, jumps: soundshellJumps };
 }

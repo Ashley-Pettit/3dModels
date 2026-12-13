@@ -87,13 +87,26 @@ Bangerz (GitHub @Bangerz) is Ash's brother and works on Inverloch.
 
 The bullet points are Claude's reading of those instructions; if Ash words it differently, their wording wins.
 
+## New to check: add what you change
+
+Settings > Admin > New to check (Ash only) lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
+`LOGAN_NEW` in `app.html` (`MOO_NEW` in `beta/app.html` too). With every pull request that changes something you can see or try in a
+town, add an entry at the top of that town's list, in the same pull request: `[name, what, x, z, yaw, pitch]`, where you stand (eye
+height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)` looks at the target). Jump to it once to check
+the thing is in view. A change to every town gets an entry in each.
+
+Where this comes from: on 13 December 2026 Ash said "New to check not loading the new things. Make sure works and is in all 3
+towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
+differently, their wording wins.
+
 ## Inverloch's 3D model: build it from the full source only
 
 `town3d/inverloch-model.js` is built from ai-forge branch `claude/inverloch-combined` (`src/features/inverloch3d/`,
 `npm run build:inverloch-embed`). Do not build it from `claude/drive-any-car` or any other branch's `town3d` copy of
 Inverloch: that copy lacks what stands the town centre in the model, and a build from it hides the bakery, the
 shops, the war memorial and the library under plain grey buildings. Put new Inverloch model work on top of
-`claude/inverloch-combined`.
+`claude/inverloch-combined`. After building it, run `python3 tools/lidar/model_lidar.py` (the LiDAR button's `setPoints` and
+`setCut`, patched into the built bundle, as Moorooka's are) and raise its `?v=`; without them the LiDAR button says to reload.
 
 For survey and photo-based changes, use the [Inverloch streetscapes skill](.agents/skills/inverloch-streetscapes/SKILL.md)
 and its [survey-to-model workflow](.agents/skills/inverloch-streetscapes/references/survey-to-model.md).
@@ -163,6 +176,17 @@ has broken three times. Before any change that touches Explore's input, loading 
     it says: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
     changes under the thumb); "Explore closed or restarted" means `bsFlyOff` ran mid-game.
   - Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts.
+- **7 December 2026: an iPhone can cancel a thumb that's still down and give it straight back as a new touch.** Ash, with nothing
+  changed on the page: "the phone cancelled the touch (0 other fingers down) (held 0.6 s)". iOS does this to every finger (for example
+  when the other thumb moves hard), sending the new touch just before or just after the cancel, often landing on the view because the
+  thumb is past the stick's edge. Keep all of these:
+  - *The sticks follow touches by id on the document* (`F.stickDoc`: passive, capture), not with touchmove/touchend/touchcancel on the
+    stick itself, so a thumb that's left the stick still counts.
+  - *A cancel waits 0.4 s* (`STICK_KEEP`) with the stick where it was; a new touch within 48 px of the thumb (`STICK_NEAR`), or anywhere
+    on the stick, carries on holding it, whether it comes before or after the cancel. Only then does it let go and toast.
+  - *The view ignores a touch a stick has taken back* (`claims` in the view's pointerdown), so it doesn't look round or steer as well.
+  - Test it with `node` and synthetic `TouchEvent`s (cancel then a new touch; a new touch then the cancel; nothing coming back; both
+    sticks at once): Chrome can't make the phone do it.
 
 Where this comes from: on 16 November 2026 Ash said "Okay this works. Now do a full report for yourself and never break this again",
 after the #168 revert brought the stick back. The bullet points are Claude's reading of what went wrong; if Ash words it

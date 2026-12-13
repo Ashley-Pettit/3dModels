@@ -34,6 +34,41 @@ Wembley Road is in detail:
 - **Houses across the whole city:** each keeps its surveyed size and heights; close up it also has overhanging
   eaves, a hipped or gabled roof in tiles or ribbed sheet metal, window frames, a front door, a garage door and,
   on about four in ten, solar panels. Those additions are generated, not surveyed.
+- **Cars, people, planes and helicopters, one switch** (12 December 2026, `logan-model.js?v=74`; Ash: "In Logan I want settings to turn off
+  cars, people, planes, heli a single toggle. Free up memory if off"): Explore's Settings > Time and graphics. Off, the moving cars and bus,
+  every parked car, plane and helicopter nobody is in, the kerbside cars and the council precinct's walkers go and their memory is let go
+  straight away (`townLifeOff`, the model's `setStreetLife` from `tools/logan/life.py`), and Logan opens without them from then on
+  (`an3d-logan-life` on the device). The Mayor and the postie stay. On again, they return the next time Logan opens, or straight away with
+  Reopen Logan now. Tested at iPhone 13 size: 212 geometries on the graphics card with them, 173 after switching off, 136 opened without them.
+- **Roofs from the aerial photo, and walls for the suburb** (9 December 2026, `logan-model.js?v=54`; Ash: "Redo the Logan
+  houses, I want realistic houses for the area. Low res sat based. But try to make house placement accurate"):
+  - *Roof colours read from Queensland's latest aerial photo*, at about 0.5 m a pixel, for 170,132 of the 170,409 houses
+    and sheds and 2,932 of the 2,934 big buildings: the colour of each roof's lit side, clear of trees, shadow and panels.
+    Red and brown roofs are drawn as tiles. The rest of a house is still generated.
+  - *Solar panels where the photo shows them*, on light roofs (where panels stand out): seen on 18,150 of the 117,817 it
+    could tell, and none drawn on the rest of those. On darker roofs, where a shaded face or a tree's shadow looks the
+    same as panels, the model still puts them on about four houses in ten.
+  - *Walls for the suburb:* brick (red-brown, orange, cream, dark brown), white weatherboard, pale yellow fibro and pale
+    paint in the older suburbs; white, grey, charcoal and sand render, and some light brick, in the newer. Close up, brick
+    shows its courses and weatherboard its boards. Generated: no wall is surveyed.
+  - *Placement checked:* each kilometre's boxes against the photo's edges: 95% sit within about a metre (a pixel), so
+    they stay where they are. The LiDAR in Free view had been up to 55 m out at the north and south of its square, which
+    is fixed (`eo/eo.mjs` v4).
+  - *No grey base* (`v=55`; Ash: "I don't like that the houses have this random grey thing at the base to raise them"). On a
+    slope, the wall itself carries on down from the floor to the ground (the same brick, boards or render, a shade darker),
+    and the floor sits 5 cm above the highest ground under the house, not 15. Nothing is buried, as before.
+  - *Floors back at the ground* (10 December 2026, `v=56`; Ash: "I still don't like this, perhaps best is just revert and
+    leave houses in the dirt for now"). A house's floor is at the ground under its middle again, as before 9 December:
+    on a slope its uphill side is in the ground. No raised base, no garage let into the slope, no front steps; on the
+    downhill side the wall carries on down to the ground.
+  - Adds 341 KB to `buildings.bin`. To read the roofs again from a newer photo: `tools/logan/roofs/` ([notes](../../tools/logan/README.md)).
+- **Houses on slopes and trees off roads** (9 December 2026, `logan-model.js?v=52`; Ash: "a lot of houses are in the dirt
+  atm. With their windows half shown. Looks silly" and "Remove trees that are on roads unless it's right in the middle of
+  a road where a tree should be"). Each house's floor was at the highest ground under it, with a base down the
+  slope (the wall itself from `v=55`), the garage let into it where the ground falls to the street and steps up to the front door: about two houses in
+  three had their uphill wall buried by more than 0.3 m. Taken back out in `v=56` (see above): the houses are in the dirt again. Bush trees now keep off the roads and out of the houses as the
+  street trees did, while a median or roundabout island wide enough keeps its trees. The council precinct and Browns
+  Plains' detailed block are drawn on their own and are unchanged. Generated, not surveyed.
 - **Buildings from the air** (2 December 2026, `logan-model.js?v=48`; Ash: "Keep the app small but make the buildings
   at least from high level look realistic"). No new data and nothing more to download but about 6 KB of script:
   - *L-shaped houses.* A building's box is the smallest rectangle round its surveyed outline, which most houses do not
@@ -44,7 +79,7 @@ Wembley Road is in detail:
   - *Roof colours by suburb.* Older suburbs (Woodridge, Kingston, Slacks Creek) get more terracotta and brown tiles and
     more bare, cream and green iron; newer estates (Yarrabilba, Flagstone, Park Ridge) are mostly grey, charcoal and
     off-white. The age of each suburb is a rough guess from when it was mostly built, not from any data set (`lgEras` in
-    `tools/logan/buildings-section.js`), with pockets of older and newer streets. No roof's colour is surveyed.
+    `tools/logan/buildings-section.js`), with pockets of older and newer streets. (Since `v=54` the roof's colour comes from the aerial photo where it could be read; this is what's drawn where it couldn't.)
   - *Solar panels seen from any height* (they used to fade out 330 m off), on the side of the roof that faces north
     where one does, clear of the hips and the wing.
   - *Sheds and shops* (boxes of 650 m² and up): most have a low gable, in bare metal, off-white, light grey and pale
@@ -76,6 +111,14 @@ Wembley Road is in detail:
   have their lights on at night).
 - **Car parks:** every bay, wheel stops, arrows in the aisles, accessible bays, planted islands with a tree at
   the ends of the rows, light poles.
+- **The Entertainment Centre's car park, moved to where it is** (12 December 2026; Ash: "Fix this carpark in Logan, review
+  the lidar"). It had been drawn about 10 m south and 5 m west of the real one and turned 8 degrees off, so it ran out over the
+  access road and trees on its west side and left the survey's own aisles round it as a loop of road on the grass. Measured
+  again from Queensland's latest aerial photo and its 1 m LiDAR: a single row each side and four double rows between, 82 m
+  across and 72 m along, rows heading 69 degrees off east, sealed through to the aisles at both ends, small trees down the
+  middle of each double row (as in the photo), and a gap in the east row where Democracy Way comes in. The ground under it
+  already matched the LiDAR (median 0.2 m), so no heights changed. `tools/logan/carpark.py` makes the change in `map.json`
+  ([notes](../../tools/logan/README.md)); ai-forge's `precinct.py` should get the same `CARPARKS` entry.
 - **Trees:** where the vegetation survey and the imagery put them, as gums, broadleaf trees, palms, jacarandas
   in flower and conifers.
 - **Houses:** each surveyed house with its roof, windows, doors and fences, on a lawn, with a porch, front path,
@@ -128,7 +171,8 @@ the playground in Forestglen Park. **Fly to Browns Plains**, first in Jump to, f
 
 Where the buildings, streets and trees are is surveyed. The vehicles, road markings, signs, what kind each tree
 is, and everything on and around the houses beyond their outline and height are generated to look right, not
-surveyed: nothing here says a particular house has solar panels.
+surveyed. Across the rest of the city, each roof's colour, and on light roofs whether it has solar panels, is read from
+the aerial photo; elsewhere nothing says a particular house has solar panels.
 
 | File | What it is |
 | --- | --- |
@@ -244,3 +288,31 @@ State of Queensland's petroleum pipeline licences (CC BY 4.0). The site check: L
 property report and easement map layers (no licence stated on them) and its Undecided Development Applications open
 data (CC BY 3.0 AU). The app shows these credits in Settings, under About (the map's own credit line is hidden,
 as Inverloch's is).
+
+## Satellite, LiDAR and evidence (7 December 2026)
+
+In Services (Ash's only): Sentinel-2 satellite photos, Landsat heat, Sentinel-2 moisture and LiDAR ground change laid over the
+ground through the ground's own shader (`tools/logan/overlay.py`, `logan-model.js?v=51`), with dates to slide through; evidence
+for any spot you tap; and a LiDAR viewer for Logan Central and Woodridge (`lidar/`). See [`eo/README.md`](eo/README.md).
+
+
+## The LiDAR page (beta, 11 December 2026)
+
+`lidar/index.html` is the LiDAR on a page of its own, for anywhere in the city. It replaced the LiDAR drawn inside Explore,
+which crashed Ash's iPhone ("rendering that much lidar is a memory problem"): with Explore gone while it's open, the phone
+holds only the LiDAR.
+
+- **Ground, not points.** One shared grid is bent by each square's height texture in the vertex shader, with the aerial
+  photo as its colour. A square costs about 0.3 to 0.5 MB. At phone size the first view is about 35 squares, 8 MB fetched
+  and 13 MB of JS memory.
+- **Squares are web map tiles.** They run from zoom 12 (about 8 km) down to zoom 17 (about 270 m, a height every metre),
+  split as you get close. A square still loading is covered by the one above it, and the least recently seen are let go
+  past 56 (phone) or 110.
+- **Nothing is cut ahead.** Heights come live from Queensland's `DEM_TimeSeries_AllUsers` `exportImage` (Web Mercator,
+  the box widened half a step so the edge heights fall on the square's edges; `res_value <= 2`, newest survey first, or
+  `year <= N` for an older one). The photo comes from the `LatestStateProgram_AllUsers` tile cache (about 1 s a tile).
+- **Explore's Free view controls.** Move and look sticks and Up and Down on a phone; W A S D, drag, Space, C and the wheel
+  on a computer. Every listener is passive and each stick follows its own finger.
+- **How it joins Explore.** Explore Logan's third mode button (shown with `?lidar`, hidden with `?lidar=0`, kept on the
+  device as `an-lidar-beta`) opens it with `?lat=&lon=&alt=&yaw=&pitch=&y=`. Back to Explore writes `an3d-here` with
+  `from: "lidar"`, so Explore opens in Free view where you were looking, with "Back from the LiDAR".

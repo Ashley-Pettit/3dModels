@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Let Moorooka's and Inverloch's models show the LiDAR square in place of themselves: setPoints and setCut.
+
+Ash, 12 December 2026: "check if moorooka and inverloch models already have lidar or not. I want the lidar to work like it does
+in logan". Logan's model has these two from tools/logan/lidar.py and tools/logan/lidar_cut.py; this gives Moorooka's and
+Inverloch's the same, for town3d/lidar/lidar.mjs (the LiDAR button, app.html #bsLidBtn):
+
+- `setPoints({ pos, col, origin, size })` draws the LiDAR's points (pos their x, y, z in metres from origin, a Float32Array; col
+  their colours, a Uint8Array, three to a point; size how far apart they are, so each is drawn about that wide at any distance).
+  `setPoints(null)` takes them away. They're drawn as three.js points by a mesh told it is points, with a small shader of their
+  own (the bundles have no Points class), on the default layer, so whichever camera draws the town draws them. Their colours are
+  turned into the town's light and back out the way the town's are, so they look the same drawn straight to the screen or through
+  Inverloch's driving anti-aliasing.
+- `setCut(planes)` cuts the model away inside a box: six [nx, ny, nz, c], each a side with its normal outward, a point cut when
+  n.p + c < 0 for all six (three.js clipping, clipIntersection). `setCut(null)` cuts nothing without compiling anything again. The
+  first cut gives each material its planes (its shaders are compiled again once); a later cut moves them, and gives parts added
+  since their planes too. Not cut: the points, the lights, a shader without three.js's clipping (the sky, Inverloch's sea), the
+  model's vehicles (parked, in traffic, and the one you drive, which shares their paint: Logan's cuts them, so a car you drive there
+  goes when it's in the square), and anything the app moves about (a part addParts made that setMatrix has taken more than half a
+  metre from where its first setMatrix put it: you, other players, the app's cars and animals). Logan's leaves every app part whole,
+  but in these towns the app adds hundreds of buildings, and sets some still ones every frame (Inverloch's clock, whose hands turn on
+  the spot), which have to go with the rest of the town.
+
+The bundles are built elsewhere (Inverloch's from ai-forge, claude/inverloch-combined), so this patches them in place, finding
+three.js's own classes in each by their code: run it again after either is rebuilt, and raise its ?v= in app.html (and
+beta/app.html, for Moorooka's).
+
+Inverloch's also gets `setBare(on)`, as Logan's has from tools/logan/bare.py, for its Satellite button (heat and moisture too): the
+ground alone, with the sky and the lights, so the picture laid on it shows whole in Free view (Ash, 12 December 2026, about
+Inverloch's: "Check how lidar and sat works in inverloch. feels buggy": in town the picture was under the roads, the paving and the
+buildings, so a layer barely changed anything). It works with the camera's layers: the ground, the lights and the sky are also on
+layer 2, and the camera looks at layer 2 alone; the sun's shadows too, so the buildings that have gone leave no shadow.
+
+    python3 tools/lidar/model_lidar.py            # patches both
+    python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MARK = "/*lgLidar3*/"
+
+
+def bundles():
+    """Moorooka's model, and whichever Inverloch model app.html loads."""
+    app = (ROOT / "app.html").read_text(encoding="utf8")
+    inv = re.findall(r'"(inverloch-model-v\d+-[0-9a-f]+\.js)\?v=', app)
+    if len(set(inv)) != 1:
+        raise SystemExit("app.html names %d Inverloch models (%s): expected one." % (len(set(inv)), ", ".join(sorted(set(inv)))))
+    return [ROOT / "town3d" / "moorooka" / "moorooka-model.js", ROOT / "town3d" / inv[0]]
+
+
+def one(pattern, text, what):
+    found = re.findall(pattern, text)
+    if len(found) != 1:
+        raise SystemExit("Can't find %s: %d matches for %r." % (what, len(found), pattern))
+    return found[0]
+
+
+def classes(b):
+    """three.js's BufferGeometry, BufferAttribute, ShaderMaterial and Mesh, by name in this bundle."""
+    n = r"([\w$]+)"
+    return {
+        "G": one(r"class " + n + r" extends [\w$]+\{constructor\(\)\{super\(\),this\.isBufferGeometry=!0", b, "BufferGeometry"),
+        "A": one(r"class " + n + r" extends [\w$]+\{constructor\([\w$]+,[\w$]+,[\w$]+=!1\)\{if\(super\(\),Array\.isArray\([\w$]+\)\)"
+                 r"throw new TypeError\(\"THREE\.BufferAttribute: array should be a Typed Array\.\"\);this\.isBufferAttribute=!0", b, "BufferAttribute"),
+        "S": one(r"class " + n + r" extends [\w$]+\{constructor\([\w$]*\)\{super\(\),this\.isShaderMaterial=!0", b, "ShaderMaterial"),
+        "M": one(r"class " + n + r" extends [\w$]+\{constructor\([^)]*\)\{super\(\),this\.isMesh=!0,this\.type=\"Mesh\"", b, "Mesh"),
+    }
+
+
+VERT = ("attribute vec3 aCol;\\nuniform float uSize;\\nuniform float uScale;\\nvarying vec3 vCol;\\nvoid main() {\\n  vCol = aCol;\\n"
+        "  vec4 mv = modelViewMatrix * vec4(position, 1.0);\\n  gl_Position = projectionMatrix * mv;\\n"
+        "  gl_PointSize = clamp(uSize * uScale / max(-mv.z, 0.1), 1.0, 48.0);\\n}")
+FRAG = ("varying vec3 vCol;\\nvoid main() {\\n"
+        "  vec3 c = mix(pow((vCol + 0.055) / 1.055, vec3(2.4)), vCol / 12.92, step(vCol, vec3(0.04045)));\\n"
+        "  gl_FragColor = linearToOutputTexel(vec4(c, 1.0));\\n}")
+
+METHODS = (
+    MARK +
+    # the points
+    "setPoints(t){const e=this.lgPts;if(e){this.scene.remove(e),e.geometry.dispose(),e.material.dispose(),this.lgPts=null}"
+    "if(t&&t.pos&&t.pos.length){const n=new {G};n.setAttribute(\"position\",new {A}(t.pos,3)),n.setAttribute(\"aCol\",new {A}(t.col,3,!0)),n.computeBoundingSphere();"
+    "const s=new {S}({uniforms:{uSize:{value:t.size||1},uScale:{value:1}},vertexShader:\"" + VERT + "\",fragmentShader:\"" + FRAG + "\"}),r=new {M}(n,s);"
+    "r.isMesh=!1,r.isPoints=!0,r.name=\"lidar-points\",r.raycast=()=>{},r.position.set(...(t.origin||[0,0,0])),"
+    "r.onBeforeRender=(o,a,l)=>{const g=o.getRenderTarget&&o.getRenderTarget();s.uniforms.uScale.value=(g?g.height:o.domElement.height)/(2*Math.tan((l.fov||50)*Math.PI/360))},"
+    "this.scene.add(r),this.lgPts=r}this.dirty=!0}"
+    # the cut
+    "setCut(t){const P=this.lgCutP||(this.lgCutP=[0,1,2,3,4,5].map(()=>({normal:{x:1,y:0,z:0},constant:1e9})));"
+    "if(!t||t.length!==6){P[0].normal.x=1,P[0].normal.y=0,P[0].normal.z=0,P[0].constant=1e9;this.dirty=!0;return}"
+    "for(let k=0;k<6;k++){const q=t[k];P[k].normal.x=q[0],P[k].normal.y=q[1],P[k].normal.z=q[2],P[k].constant=q[3]}"
+    "this.renderer.localClippingEnabled=!0;const L=this.life,K=new Set([].concat(this.carMat||[],L&&L.carMat||[],L&&L.carGlass||[])),V=/car|traffic|vehicle/;"
+    "const w=o=>{if(o.lgMv||V.test(o.name))return;for(const m of[].concat(o.material||[])){if(!m||m.clippingPlanes===P||K.has(m))continue;"
+    "if(m.isShaderMaterial&&!/clipping_planes_fragment/.test(m.fragmentShader||\"\"))continue;"
+    "m.clippingPlanes=P,m.clipIntersection=!0,m.needsUpdate=!0}for(const c of o.children)w(c)};"
+    "for(const c of this.scene.children)c.name===\"lidar-points\"||c.isLight||w(c);this.dirty=!0}"
+    # a part the app moves about stays whole: one taken more than half a metre from where its first setMatrix put it
+    "lgMoved(o,r){if(o.lgMv||!r)return;const p=o.lgP;if(!p){o.lgP=[r[12],r[13],r[14]];return}"
+    "if(Math.abs(r[12]-p[0])+Math.abs(r[13]-p[1])+Math.abs(r[14]-p[2])<.5)return;o.lgMv=!0;"
+    "const P=this.lgCutP;if(P)for(const m of[].concat(o.material||[]))m&&m.clippingPlanes===P&&(m.clippingPlanes=null,m.needsUpdate=!0)}"
+)
+
+
+BARE_MARK = "/*lgBare1*/"
+BARE = (BARE_MARK +
+        "setBare(t){this.lgBare=!!t;this.scene.traverse(o=>{(o.isLight||o.name===\"terrain\")&&o.layers.enable(2);"
+        "o.isLight&&o.shadow&&o.shadow.camera&&o.shadow.camera.layers.set(t?2:0)});"
+        "this.atmosphere&&this.atmosphere.sky&&this.atmosphere.sky.layers.enable(2);this.camera.layers.set(t?2:0);"
+        "this.renderer.shadowMap.needsUpdate=!0;this.dirty=!0}")
+
+
+def apply_bare(b):
+    """setBare, before setPoints, and on the handle (Inverloch's)."""
+    if BARE_MARK in b:
+        return b
+    if b.count(MARK + "setPoints(t){") != 1:
+        raise SystemExit("setBare goes beside setPoints: apply the LiDAR patch first.")
+    b = b.replace(MARK + "setPoints(t){", BARE + MARK + "setPoints(t){")
+    ad = re.compile(r"setPoints:([\w$]+)=>([\w$]+)\.setPoints\(\1\),")
+    if len(ad.findall(b)) != 1:
+        raise SystemExit("Can't find setPoints on the model's handle.")
+    return ad.sub(lambda q: q.group(0) + "setBare:%s=>%s.setBare(%s)," % (q.group(1), q.group(2), q.group(1)), b, count=1)
+
+
+def apply(b):
+    if MARK in b:
+        return b
+    c = classes(b)
+    start = b.find("addParts(t){const e=new ")
+    if start < 0 or b.count("addParts(t){const e=new ") != 1:
+        raise SystemExit("Can't find the model's addParts method (once).")
+    # setMatrix in addParts' handle: mark the part as moved where its matrix is set
+    sm = re.compile(r"(setMatrix:\(([\w$]+),([\w$]+)\)=>\{const ([\w$]+)=[\w$]+\[\2\];[^{}]*?\()(\4\.matrix\.fromArray\()")
+    m = sm.search(b, start)
+    if not m or m.start() - start > 4000:
+        raise SystemExit("Can't find setMatrix in addParts' handle.")
+    b = b[:m.start()] + m.group(1) + "this.lgMoved(%s,%s)," % (m.group(4), m.group(3)) + m.group(5) + b[m.end():]
+    # the methods, before addParts
+    methods = METHODS
+    for k, v in c.items():
+        methods = methods.replace("{" + k + "}", v)
+    b = b[:start] + methods + b[start:]
+    # the handle Explore holds
+    ad = re.compile(r"addParts:([\w$]+)=>([\w$]+)\.addParts\(\1\),")
+    found = ad.findall(b)
+    if len(found) != 1:
+        raise SystemExit("Can't find the model handle's addParts (%d matches)." % len(found))
+    a, o = found[0]
+    b = ad.sub(lambda q: "setPoints:%s=>%s.setPoints(%s),setCut:%s=>%s.setCut(%s)," % (a, o, a, a, o, a) + q.group(0), b, count=1)
+    return b
+
+
+def main():
+    missing = []
+    for path in bundles():
+        b = path.read_text(encoding="utf8")
+        out = apply(b)
+        if "inverloch" in path.name:
+            out = apply_bare(out)
+        name = path.relative_to(ROOT)
+        if "--check" in sys.argv:
+            print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
+            if out != b:
+                missing.append(name)
+            continue
+        if out == b:
+            print("%s already holds the LiDAR patch." % name)
+            continue
+        path.write_text(out, encoding="utf8")
+        print("%s: %d -> %d bytes" % (name, len(b), len(out)))
+    if missing:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-// Moorooka AI service worker: lets the home-screen app open when the phone is offline.
+// Hey Moorooka service worker: lets the home-screen app open when the phone is offline.
 // Online, the page always comes fresh from the network (so a new version shows straight away); a copy is kept for offline.
 const CACHE = "moorooka-ai-v2";
 

@@ -1,4 +1,4 @@
-"""Builds Moorooka AI (the chat guide to Moorooka) into a folder of the site.
+"""Builds Hey Moorooka (the chat guide to Moorooka) into a folder of the site.
 
   python3 moorooka-ai/build.py --out _site/moorooka-ai [--endpoint https://worker-url] [--artifact]
 
@@ -272,6 +272,7 @@ def main():
         return t
     directory = "\n".join(line(b) for b in sorted(biz, key=lambda x: (x["c"], x["n"].lower())))
     knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D).replace("{{DIRECTORY}}", directory or "(not available)")
+    knowledge = knowledge.replace("{{JOB_CATS}}", ", ".join(JOBS["cats"])).replace("{{JOB_SUBURBS}}", ", ".join(MEET["suburbs"]))
     kjson = json.dumps(knowledge)
     mjson = json.dumps(MEET, ensure_ascii=False, separators=(",", ":"))
     jjson = json.dumps(JOBS, ensure_ascii=False, separators=(",", ":"))
@@ -294,7 +295,7 @@ def main():
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
         for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg"): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
-        json.dump({"id": "./", "name": "Moorooka AI", "short_name": "Moorooka AI",
+        json.dump({"id": "./", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
                    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
                    "background_color": "#FFFFFF", "theme_color": "#FFFFFF", "categories": ["lifestyle", "travel"],
@@ -302,7 +303,7 @@ def main():
                              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                              {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
                   open(os.path.join(a.out, "manifest.webmanifest"), "w"), indent=1)
-    print(f"Moorooka AI {build}: {len(biz)} businesses -> {a.out}")
+    print(f"Hey Moorooka {build}: {len(biz)} businesses -> {a.out}")
 
 
 if __name__ == "__main__":

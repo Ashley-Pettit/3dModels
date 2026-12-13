@@ -11,6 +11,9 @@
 // How it draws: lines are flat ribbons laid just over the ground, points small shapes, and areas (zones, overlays) one picture laid
 // over the ground round where you are. All of it is made again when you've gone a quarter of the way to its edge, one piece a
 // frame. Nothing here listens for touches or the mouse: it reads where you are once a frame, so the sticks are untouched.
+//
+// The LiDAR button (app.html, #bsLidBtn) comes here too (Ash, 12 December 2026: "I want the lidar to work like it does in logan"):
+// Queensland's 1 m LiDAR ground, a 600 m square where you are in place of the model, from town3d/lidar/lidar.mjs, in this card.
 
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -36,6 +39,8 @@ const LAYERS = [
 // parking signs by what they say: no stopping or parking (red), parking (green), a zone for buses, taxis, loading or mail (blue)
 const SIGN_COLOUR = ["#ff5252", "#66bb6a", "#42a5f5"], SIGN_NAME = ["No stopping or parking", "Parking", "Bus, taxi, loading or mail zone"];
 const FILLS = ["zone", "fpa", "over", "char", "power"];
+// what This spot reads, and the files big enough to let go of once nothing on uses them (tools/council/sizes.md)
+const HERE = ["lots", "zones", "overlays", "storm", "planning"], HEAVY = new Set(["lots", "uu", "storm", "overlays", "planning"]);
 // how wide, how high up and how far round things are drawn, by how high the camera is over the ground (metres)
 const BANDS = [
   { below: 70, k: 1, S: 520, points: true },
@@ -56,14 +61,34 @@ const CHAR_COLOUR = { "State heritage place": "#c0392b", "Local heritage area": 
 
 export async function create(ctx) {
   const { T, m, F, ground, base, list, card, toast, esc, flood } = ctx;
-  const shown = LAYERS.filter(L => !L.ash || ctx.ash?.());
+  // the City Plan's flood planning areas and overland flow are in the Flood list now, with the floods (Ash, 9 December 2026: "Move the
+  // flood related stuff into flood. Overland flow and flood planning areas. Leave stormwater pipes where they are"): this file still
+  // draws them, turned on and off from there (toggle, isOn)
+  const FLOODS = new Set(ctx.floodLayers ? ["fpa", "over"] : []);
+  const shown = LAYERS.filter(L => (!L.ash || ctx.ash?.()) && !FLOODS.has(L.id));
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });
   const UNIT = 1 / index.scale;
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0, warned = false;
-  const data = {}, loading = {};
+  let lid = null;  // the LiDAR (made at the end)
+  const data = {}, loading = {}, failedAt = {}, idle = {};
   const fail = () => { if (!warned) { warned = true; toast("Some of the services couldn't load. Check your connection."); setTimeout(() => { warned = false; }, 20000); } };
-  const need = name => { if (data[name] || loading[name]) return; loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
-    .then(d => { if (!dead) { data[name] = prep[name] ? prep[name](d) : d; stamp = 0; } }, () => { fail(); }).finally(() => { loading[name] = null; }); };
+  // Each file is fetched the first time a layer that uses it is turned on, with a spinner on that layer in the list until it's in
+  // (Ash, 10 December 2026: "Review the size of features in moorooka under what's here. If any are large or memory intense, move to lazy
+  // load with spinner"). After a failure it waits 10 s before trying again, rather than every 200 ms.
+  const need = name => { if (data[name]) return Promise.resolve(true); if (loading[name]) return loading[name];
+    if (performance.now() - (failedAt[name] ?? -Infinity) < 10000) return Promise.resolve(false);
+    loading[name] = fetch(new URL(name + ".json?v=" + index.built, base)).then(r => { if (!r.ok) throw new Error(name + " " + r.status); return r.json(); })
+      .then(d => { if (dead) return false; data[name] = prep[name] ? prep[name](d) : d; delete failedAt[name]; stamp = 0; return true; }, () => { failedAt[name] = performance.now(); fail(); return false; })
+      .finally(() => { loading[name] = null; if (!dead && !list.hidden) { const f = list.contains?.(document.activeElement) && document.activeElement.dataset?.svc; draw(); if (f) list.querySelector(`[data-svc="${f}"]`)?.focus({ preventScroll: true }); } });
+    return loading[name]; };
+  const filesOf = id => id === "here" ? HERE : LAYERS.find(L => L.id === id)?.files || [];
+  const pending = id => filesOf(id).some(f => !data[f]);
+  // The big ones (measured 10 December 2026, tools/council/sizes.md): their unpacked data is let go 30 s after nothing on uses it, and
+  // fetched again (from the browser's cache) next time. The small ones stay: they cost next to nothing to keep.
+  const release = now => { const used = new Set(); for (const L of LAYERS) if (on.has(L.id)) for (const f of L.files) used.add(f); if (info) for (const f of HERE) used.add(f);
+    for (const f of Object.keys(data)) { if (!HEAVY.has(f) || used.has(f)) { delete idle[f]; continue; } idle[f] ??= now; if (now - idle[f] < 30000) continue;
+      delete data[f]; delete idle[f]; if (f === "lots") { delete grids.lots; delete grids.strata; delete grids.eas; } if (W) { delete W.lots; delete W.uu_sewer; delete W.uu_water; } } };
+  let lastRelease = 0;
 
   // ---- the data, unpacked: lines and rings in metres, each with the box round it ----
   const line = flat => { const p = new Float64Array(flat.length); let x = 0, z = 0; for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; p[i] = x * UNIT; p[i + 1] = z * UNIT; } return p; };
@@ -119,9 +144,18 @@ export async function create(ctx) {
 
   // ---- what's drawn: units, each made inside one frame. `sig` is the window and band it was made for ----
   const units = new Map(), stat = { points: 0, worst: 0, made: 0, by: {} };
+  // over the LiDAR (Ash, 12 December 2026: "When I have lidar on and I move the pipes disappear. Plz keep pipes ontop of the lidar in all
+  // models"): while its square shows, everything drawn here goes up LID_UP m by its matrix, over the points (they stand on the survey's own
+  // ground, which can be higher than the model's). A part moved that way is also one the model's cut leaves whole (tools/lidar/model_lidar.py:
+  // lgMoved), so the pipes made as you move aren't cut away with the town. Back down when it goes
+  const LID_UP = 1.2, UPM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, LID_UP, 0, 1];
+  let lifted = false, liftAt = 0;
+  // (each goes to where it was first, then up: the model counts a part as moved, and leaves it whole, only once a later matrix is half a
+  // metre or more from its first)
+  const lift = u => { if (!u?.parts?.setMatrix) return; for (let i = 0; i < (u.np || 0); i++) try { if (lifted) u.parts.setMatrix(i, I4); u.parts.setMatrix(i, lifted ? UPM : I4); } catch {} };
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, parts) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; const ok = parts.filter(p => p.positions.length); let n = 0; for (const p of ok) n += p.positions.length / 3;
-    if (ok.length) { u.parts = m.addParts(ok); u.n = n; stat.points += n; } stat.made++; };
+    if (ok.length) { u.parts = m.addParts(ok); u.n = n; u.np = ok.length; stat.points += n; if (lifted) lift(u); } stat.made++; };
   const flat = (hex, arr, more) => ({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...more });
   const near = (q, W) => q.b[2] >= W.x0 && q.b[0] <= W.x1 && q.b[3] >= W.z0 && q.b[1] <= W.z1;
   const CHUNK = { storm: 300, lots: 150, sewer: 300, water: 300 };
@@ -214,7 +248,9 @@ export async function create(ctx) {
       W.cv = null; W.painted = null; return [{ positions: P, uvs: U, indices: I, map: cv, color: [1, 1, 1], unlit: true, doubleSide: true, opacity: 0.999, matrix: I4 }]; };
 
   // ---- where you are, and what that asks for ----
-  const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
+  // (where you are: you or your car, except in Free view holding the car Drive me there took you in, where it's where you look. Ash,
+  // 12 December 2026, "I can't see the button to see lidar here. I had it rendered at a different spot": the car was still "here")
+  const view = () => { const c = m.getCamera(), car = T.car?.in && !T.car.held?.() ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
     const h = Math.max(0, c.y - ground(c.x, c.z)); let fx = foot ? (car?.x ?? F.pos.x) : c.x, fz = foot ? (car?.z ?? F.pos.z) : c.z, aimed = false;
     if (!foot && c.pitch < -0.05) { const cp = Math.cos(c.pitch), dx = -Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = -Math.cos(c.yaw) * cp, far = Math.min(6000, 3 * h + 400);
       for (let d = 0, st = 2; d < far; d += st, st = Math.max(2, d * 0.04)) { const x = c.x + dx * d, z = c.z + dz * d; if (c.y + dy * d <= ground(x, z)) { fx = x; fz = z; aimed = true; break; } } }
@@ -223,13 +259,15 @@ export async function create(ctx) {
   let W = null, wanted = new Map();
   const windowAt = (B, V) => { const S = B.S, q = S / 4, cl = v => Math.max(-HALF - S / 4, Math.min(HALF + S / 4, Math.round(v / q) * q)), cx = cl(V.fx), cz = cl(V.fz);
     return { x0: cx - S / 2, x1: cx + S / 2, z0: cz - S / 2, z1: cz + S / 2, key: `${S}:${cx}:${cz}` }; };
-  const frame = () => { if (dead) return; const now = performance.now();
+  const frame = () => { if (dead) return; lid?.frame(); const now = performance.now();
+    if (now - liftAt > 400) { liftAt = now; const want = !!lid?.state?.()?.shown; if (want !== lifted) { lifted = want; for (const u of units.values()) lift(u); } }  // (the LiDAR: see LID_UP)
+    if (now - lastRelease > 1000) { lastRelease = now; release(now); }
     if (!on.size && !info) { if (units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
     if (now - lastTag > 250) { lastTag = now; ctx.tags?.set(tagsNow(V)); }
     if (now - stamp > 200) { stamp = now; const Wn = windowAt(B, V); if (!W || W.key !== Wn.key) W = Wn; wanted = new Map(); const sig = W.key + ":" + B.k;
-      for (const L of shown) if (on.has(L.id)) for (const f of L.files) need(f);
+      for (const L of LAYERS) if (on.has(L.id)) for (const f of L.files) need(f);
       if (on.has("storm") && data.storm) { const n = Math.max(1, Math.ceil(data.storm.pipes.filter(q => near(q, W)).length / CHUNK.storm)); for (let i = 0; i < n; i++) wanted.set("storm:" + i, sig); }
       if (on.has("lots") && data.lots) { const n = Math.max(1, Math.ceil(lotsNear(W, B).length / CHUNK.lots)); for (let i = 0; i < n; i++) wanted.set("lots:" + i, sig); }
       if (on.has("power") && data.power) wanted.set("power:0", sig);
@@ -238,7 +276,7 @@ export async function create(ctx) {
       for (const w of ["sewer", "water"]) if (on.has(w) && data.uu) { const n = Math.max(1, Math.ceil(uuNear(w, W, B).length / CHUNK[w])); for (let i = 0; i < n; i++) wanted.set(w + ":" + i, sig); }
       const fills = FILLS.filter(id => on.has(id)); if (fills.length) wanted.set("drape:0", sig + ":" + fills.join(",") + ":" + Object.keys(data).join(","));
       for (const [key, u] of units) if (!wanted.has(key)) { drop(u); units.delete(key); }
-      if (info) for (const f of ["lots", "zones", "overlays"]) need(f); }
+      if (info) for (const f of HERE) need(f); }
     // make, or make again, one unit a frame: never a long stall
     for (const [key, sig] of wanted) if (units.get(key)?.sig !== sig) { const [what, i] = key.split(":"); const t0 = performance.now(), made = makers[what](+i, W, B, sig);
       if (made) put(key, sig, made); const ms = performance.now() - t0; stat.worst = Math.max(stat.worst, ms); stat.by[what] = Math.max(stat.by[what] || 0, Math.round(ms)); if (what === "drape") legendDraw(); break; }
@@ -389,40 +427,68 @@ export async function create(ctx) {
   if (note) note.textContent = "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.";
   let legendBox = card.querySelector("[data-svc-legend]"); if (!legendBox) { legendBox = document.createElement("ul"); legendBox.dataset.svcLegend = ""; card.insertBefore(legendBox, card.firstChild); }
   const legendDraw = () => { const rows = W?.legend || []; legendBox.hidden = !rows.length || info; const html = rows.map(([n, c]) => li(c, n)).join(""); if (legendBox.innerHTML !== html) legendBox.innerHTML = html; };
+  // Layers and Pipes (Ash, 12 December 2026, after Logan's: "do apply the same in all towns making the necessary adjustments to make it suit
+  // the local town"): with ctx.layers the one list is drawn as two, Pipes (the stormwater, sewer and water, on the Services button) and
+  // Layers (the flood, the property, and the rest, on the Layers button), as Logan's are. view() says which
+  const LAYERED = !!ctx.layers, PIPED = new Set(["storm", "sewer", "water"]), PROPERTY = new Set(["lots", "zone", "char"]); let only = null;
+  const sec = t => `<p class="bs-eo-hd">${esc(t)}</p>`;
+  const item = L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; };
+  const floodItem = fl => `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation" + (ctx.floodLayers ? ", and the City Plan's flood overlays" : "")}</small></button>`;
+  const arItem = `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`;
+  const spotItem = () => `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"${info && pending("here") ? ' class="busy" aria-busy="true"' : ""}><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button><div data-svc-report></div>`;
   const draw = () => { const fl = flood?.state?.() || "";
-    list.innerHTML = `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation"}</small></button>`
+    if (LAYERED) { list.innerHTML = only === "layers"
+        ? (flood ? floodItem(fl) : "") + sec("Property") + shown.filter(L => PROPERTY.has(L.id)).map(item).join("") + spotItem()
+          + sec("Around town") + shown.filter(L => !PIPED.has(L.id) && !PROPERTY.has(L.id)).map(item).join("")
+        : arItem + sec("Pipes") + shown.filter(L => PIPED.has(L.id)).map(item).join("") + spotItem();
+      filled = ""; fill(); return; }
+    list.innerHTML = (ctx.floodLayers ? "" : `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation"}</small></button>`)
       // See the pipes (Ash, 2 December 2026: "I want to add an ar feature where I can use my camera to see where pipes are in the real
       // world"): its own page, /moorooka/ar/ (ar/index.html), from the same data. It opens where you are here, for its preview. Second in the list, after Flood, so it's seen without scrolling
       + `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Moorooka street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`
-      + shown.map(L => { const s = index.sources[asAt[L.id]]; return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button>`
+      + shown.map(L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; }).join("")
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"${info && pending("here") ? ' class="busy" aria-busy="true"' : ""}><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button>`
       + `<div data-svc-report></div>`;
     filled = ""; fill(); };
   // (the three notes that ended the list, "Never dig or design from this", the Urban Utilities note and what isn't published, are gone:
   // Ash, 2 December 2026, "remove the bottom 3 disclaimers from whats here as it's already a disclaimer anyway when being used". The card
   // under the buttons still says it for as long as a layer is showing, and See the pipes says it before the camera starts)
-  const showCard = () => { card.hidden = !on.size && !info;
+  const showCard = () => { card.hidden = !on.size && !info && !lid?.active(); if (note) note.hidden = !on.size && !info;  // (the LiDAR alone: no services warning)
     if (note) note.textContent = (on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
       : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.")
       + (on.has("towers") ? " Phone towers: based on Australian Communications and Media Authority information." : ""); card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
-    legendDraw(); ctx.btn.setAttribute("aria-pressed", String(on.size > 0 || info)); };
+    legendDraw(); ctx.btn.setAttribute("aria-pressed", String(LAYERED ? [...on].some(id => PIPED.has(id)) : [...on].some(id => !FLOODS.has(id)) || info));  // (the flood layers press Flood)
+    // (Layers: pressed for anything of its own that's on, the flood and its overlays included)
+    if (LAYERED && ctx.eoBtn) ctx.eoBtn.setAttribute("aria-pressed", String([...on].some(id => !PIPED.has(id)) || info || !!flood?.state?.())); };
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
       const url = new URL("../../../moorooka/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
-    if (id === "here") { info = !info; if (info) for (const f of ["lots", "zones", "overlays", "storm", "planning"]) need(f); else report = []; }
+    if (id === "here") { info = !info; if (!info) report = []; }
     else if (on.has(id)) on.delete(id); else on.add(id);
-    stamp = 0; lastInfo = 0; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
+    stamp = 0; lastInfo = 0; draw(); showCard(); if (id === "here" ? info : on.has(id)) for (const f of filesOf(id)) need(f); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
+  // from the Flood list: a flood layer on or off (returns whether it's on now)
+  const toggle = (id, want) => { if (!LAYERS.some(L => L.id === id)) return false; const now = want ?? !on.has(id); if (now) on.add(id); else on.delete(id);
+    stamp = 0; lastInfo = 0; if (!list.hidden) draw(); showCard(); return now ? Promise.all(filesOf(id).map(need)).then(() => now) : now; };
+  // the LiDAR (if its module can't load, What's here works as before without it)
+  lid = await import(new URL("../../lidar/lidar.mjs?v=5", base).href)
+    .then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => { if (!dead) showCard(); } }, { src: "qld", at: [-27.5345, 153.0245] }))
+    .catch(e => { console.warn("What's here: the LiDAR couldn't load", e); return null; });
   draw(); showCard();
 
   return {
     frame,
+    // the LiDAR button (app.html, #bsLidBtn): the square where you are, and where it's at
+    lidarHere: () => lid ? lid.here() : null, lidarState: () => lid?.state() ?? null,
     redraw: draw,  // (the flood's name in the list, when one is turned on or off)
+    refresh: () => { if (!dead) showCard(); },  // (a flood on or off: Layers shows it)
+    view: v => { only = v === "eo" ? "layers" : null; draw(); },  // (which list: the Layers button's, or the Services button's)
+    toggle, isOn: id => on.has(id),
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
-    swapped: () => { for (const u of units.values()) u.sig = null; },
-    active: () => on.size > 0 || info,
-    dispose: () => { dead = true; clear(); cross.remove(); legendBox.remove(); if (note && oldNote != null) note.textContent = oldNote; list.onclick = null; list.innerHTML = ""; card.hidden = true; },
-    state: () => ({ on: [...on], info, band: band?.k, window: W?.key, loaded: Object.keys(data), units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, ...stat, worst: Math.round(stat.worst) }),
+    swapped: () => { for (const u of units.values()) u.sig = null; lid?.swapped(); },
+    active: () => on.size > 0 || info || !!lid?.active(),
+    dispose: () => { dead = true; lid?.dispose(); clear(); cross.remove(); legendBox.remove(); if (note && oldNote != null) note.textContent = oldNote; if (note) note.hidden = false; list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    state: () => ({ lidar: lid?.info() ?? null, on: [...on], info, band: band?.k, window: W?.key, loaded: Object.keys(data), units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, ...stat, worst: Math.round(stat.worst) }),
   };
 }

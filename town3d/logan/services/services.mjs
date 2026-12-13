@@ -66,7 +66,7 @@ const MATERIAL = { DI: "ductile iron", AC: "asbestos cement", MS: "mild steel", 
 // enough together that the thinnest pipe is never under about four pixels wide at the top of one (it was under two, on a phone).
 // `near` to `radius` is how far out the tiles are read: it grows with your height (REACH) between the two.
 const BANDS = [
-  { below: 45, k: 1, near: 300, radius: 300, piece: 12, points: true },
+  { below: 45, k: 1, near: 300, radius: 300, piece: 6, points: true },
   { below: 90, k: 1.6, near: 300, radius: 500, piece: 16, points: true },
   { below: 180, k: 2.6, near: 440, radius: 760, piece: 24, points: true },
   { below: 320, k: 4, near: 760, radius: 760, piece: 32, points: true },
@@ -76,7 +76,10 @@ const BANDS = [
   { below: 7500, k: 32, far: true, piece: 400, min: 0 },
   { below: Infinity, k: 75, far: true, piece: 900, min: 1 },
 ];
-const LIFT = 0.7;  // metres over the ground, close up (the model draws its roads a little over the terrain)
+const LIFT = 0.38;  // metres over the ground, close up: just over the model's streets (0.22 m since logan-model.js v57), so the pipes lie
+// along the street like a locator's paint rather than floating at knee height (Ash, 10 December 2026: "In Logan the pipes render above the
+// ground. Can you do it along the ground?"). It was 0.7, over the streets at 0.45 m. Close up the pieces are shorter, so a pipe follows
+// the ground's rises and dips between its points
 const REACH = 5.5;  // how far out the pipes are drawn, as a multiple of your height (between its width step's `near` and `radius`)
 const KEEP = 6000;  // the longest something no longer asked for is left on the map while what replaces it is still coming (ms)
 const SPARE = 3;    // after a frame's first piece, more are laid only while the frame has spent less than this on them (ms)
@@ -85,13 +88,23 @@ const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 export async function create(ctx) {
   const { T, m, F, ground, base, list, card, toast, esc, touch } = ctx;
+  // Logan's two lists (ctx.layers; Ash, 12 December 2026: "The pipes contains things that aren't pipes. So we need some kind of a menu
+  // that contains things"): Pipes, the pipes alone (water, sewer, stormwater, and seeing them through the camera); Layers (the Satellite
+  // button renamed), the rest: the flood, the property, the street things, power and gas, phone towers, and the satellite part.
+  // Elsewhere (Inverloch) the lists are as they were
+  const LAYERS = !!ctx.layers, flood = ctx.flood;
   const get = async name => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(name + " " + r.status); return r.json(); };
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });  // (always the latest: it names the build the rest belong to)
   const TILE = index.tile, UNIT = 1 / index.scale;
+  // whose network it is (Logan's own; Inverloch's index.json names South Gippsland Water), and whether there's a See the pipes page
+  const ORG = index.org || "Logan City Council", AR = index.ar !== false;
+  { const w = card.querySelector(":scope > p:not(.bs-svc-h)"); if (w) w.textContent = `A guide only, from open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by ${ORG}.`; }  // (the card's warning names whose it is)
   // (the site check's own list: if it can't be read, the pipes still work and its two layers aren't offered)
   const site = await fetch(new URL("site.json", base), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const has = Object.fromEntries(TILED.map(t => [t, new Set(index.tiles[t] || [])])); has.l = new Set(site?.tile === TILE ? site.tiles : []);
   const fieldAt = {}; for (const [id, L] of Object.entries(index.layers)) fieldAt[id] = Object.fromEntries(L.fields.map((f, i) => [f, i]));
+  let eo = null;  // satellite, heat, moisture, ground change and spot evidence (../eo/eo.mjs), made at the end
+  let only = null;  // "eo" while the list was opened from Logan's Satellite button: then it shows that part, and Services the rest
   const on = new Set(); let info = false, dead = false, band = null, stamp = 0, lastInfo = 0;
   const tiles = new Map();     // "w/3_-12" -> { data, want, loading, failed }: the tiles' data (what's drawn of them is in `units`)
   let overview = null, facs = null, energy = null, loadingOver = null, loadingFacs = null, loadingEnergy = null, inflight = 0, warned = false;
@@ -154,12 +167,21 @@ export async function create(ctx) {
   // ---- what's drawn: units, each one small enough to make inside a frame. A unit is some rows of one layer in one tile, a slice of
   // the trunk mains, a theme's facilities, or the power and gas. `sig` says what it was made for (the width step, and for power
   // and gas close up, whereabouts): when that changes, it is made again. ----
+  // over the LiDAR (Ash, 12 December 2026: "When I have lidar on and I move the pipes disappear. Plz keep pipes ontop of the lidar in all
+  // models"): while its square shows, everything drawn here goes up LID_UP m by its matrix, over the points (they stand on the survey's own
+  // ground, which can be higher than the model's). A part moved that way is also one the model's cut leaves whole (Moorooka's and
+  // Inverloch's, tools/lidar/model_lidar.py: lgMoved), so tiles made as you move aren't cut away either. Back down when it goes
+  const LID_UP = 1.2, UPM = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, LID_UP, 0, 1];
+  let lifted = false, liftAt = 0;
+  // (each goes to where it was first, then up: the model counts a part as moved, and leaves it whole, only once a later matrix is half a
+  // metre or more from its first)
+  const lift = u => { if (!u?.parts?.setMatrix) return; for (let i = 0; i < (u.np || 0); i++) try { if (lifted) u.parts.setMatrix(i, I4); u.parts.setMatrix(i, lifted ? UPM : I4); } catch {} };
   const units = new Map();    // key -> { parts, n, sig, k, out }: `k` is the width step it was made at, `out` when it stopped being asked for
   const stat = { points: 0, worst: 0, slowest: "", made: 0 };  // points of triangles on the map now; the longest one unit took to make (ms) and which; how many made
   const drop = u => { if (u?.parts) { try { u.parts.remove(); } catch {} u.parts = null; stat.points -= u.n || 0; u.n = 0; } };
   const put = (key, sig, groups, k) => { let u = units.get(key); if (!u) units.set(key, u = {}); drop(u); u.sig = sig; u.k = k; u.out = 0; const parts = []; let n = 0;
     for (const [hex, arr, more] of groups) if (arr.length) { parts.push({ positions: new Float32Array(arr), color: lin(hex), unlit: true, matrix: I4, ...(more || {}) }); n += arr.length / 3; }
-    if (parts.length) { u.parts = m.addParts(parts); u.n = n; stat.points += n; } stat.made++; };
+    if (parts.length) { u.parts = m.addParts(parts); u.n = n; u.np = parts.length; stat.points += n; if (lifted) lift(u); } stat.made++; };
   const CHUNK = { line: 240, point: 1200, over: 900, lot: 120, da: 120 };
   const makers = {
     // t:<theme>/<tx>_<tz>:<layer>:<slice> — some rows of one layer of one tile
@@ -236,7 +258,9 @@ export async function create(ctx) {
     return { lot: best, ease: G.ease.filter(e => x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1 && inRings(x, z, e.rings)) }; };
 
   // ---- where you are, and what that asks for ----
-  const view = () => { const c = m.getCamera(), car = T.car?.in ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
+  // (where you are: you or your car, except in Free view holding the car Drive me there took you in, where it's where you look. Ash,
+  // 12 December 2026, "I can't see the button to see lidar here. I had it rendered at a different spot": the car was still "here")
+  const view = () => { const c = m.getCamera(), car = T.car?.in && !T.car.held?.() ? T.car.where?.() : null, foot = !!T.walk || !!(car && car.x != null);
     const h = Math.max(0, c.y - ground(c.x, c.z)); let fx = foot ? (car?.x ?? F.pos.x) : c.x, fz = foot ? (car?.z ?? F.pos.z) : c.z, aimed = false;
     if (!foot && c.pitch < -0.05) {  // flying: the ground the middle of the screen is on
       const cp = Math.cos(c.pitch), dx = -Math.sin(c.yaw) * cp, dy = Math.sin(c.pitch), dz = -Math.cos(c.yaw) * cp, far = Math.min(6000, 3 * h + 400);
@@ -251,7 +275,8 @@ export async function create(ctx) {
   let wanted = new Map();     // unit key -> sig, as of the last look round, nearest the middle of the view first
   let flush = false, busySince = 0;
   const held = () => !!(F.joys?.some(j => j.held?.()) || F.touches?.size);  // a thumb on a stick or the view (a phone)
-  const frame = () => { if (dead) return; const now = performance.now();
+  const frame = () => { if (dead) return; eo?.frame?.(); const now = performance.now();
+    if (now - liftAt > 400) { liftAt = now; const want = !!eo?.lidarState?.()?.shown; if (want !== lifted) { lifted = want; for (const u of units.values()) lift(u); } }  // (the LiDAR: see LID_UP)
     if (!on.size) { if (tiles.size || units.size) clear(); return; }
     if (document.hidden || document.body.classList.contains("bsboss") || document.body.classList.contains("bsracing")) { if (lastTag) { lastTag = 0; ctx.tags?.set([]); } return; }  // not while there's a fight or a race on
     const V = view(), B = band = pickBand(V.h);
@@ -310,7 +335,7 @@ export async function create(ctx) {
   const low = t => String(t || "").replace(/\b[A-Z][a-z]+\b/g, w => w.toLowerCase());  // "Maintenance Hole" to "maintenance hole"; "TEP" and "PVC-U" as they are
   const head = (...a) => a.filter(Boolean).join(" ");
   const size = r => r("dia") ? r("dia") + " mm" : "", mat = r => MATERIAL[r("mat")] || r("mat"), laid = r => r("year") ? "laid " + r("year") : "";
-  const whose = r => r("own") && r("own") !== "Logan City Council" ? (r("own") === "Private" ? "private" : r("own")) : "";
+  const whose = r => r("own") && r("own") !== ORG ? (r("own") === "Private" ? "private" : r("own")) : "";
   // a level is only given when it could be one there: within reach of the model's ground at that spot (a few records hold something else)
   const fits = (cm, g) => cm != null && cm / 100 < g + 4 && cm / 100 > g - 40;
   const inverts = (us, ds, g) => { const a = fits(us, g) ? us : null, b = fits(ds, g) ? ds : null;
@@ -464,33 +489,109 @@ export async function create(ctx) {
   // see where pipes are in the real world"): its own page, /logan/ar/ (ar/index.html), from these same tiles. It opens where you are
   // here, for its preview. First in the list, so it's seen without scrolling
   const arItem = `<button type="button" role="menuitem" data-svc="ar"><i class="q"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1.2" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="6.5" r="1.6" fill="#fff"/></svg></i>See the pipes through your camera<small>Stand in a Logan street and point your phone at the ground: the pipes under it show on the camera (AR)</small></button>`;
-  const draw = () => { list.innerHTML = arItem + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
+  // (the Satellite button's list and the Services button's no longer share anything: Ash, 9 December 2026, "Pipes and satitile
+  // repeat features")
+  const themeBtn = t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(t.what || THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`;
+  const themes = keep => index.themes.filter(t => THEME[t.id] && keep(t.id)).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(themeBtn).join("");
+  const sec = t => `<p class="bs-eo-hd">${esc(t)}</p>`;
+  const noEo = `<p>The satellite and evidence layers couldn't load. Check your connection and try again.</p>`;
+  const powerNote = () => index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`;
+  const siteNote = () => !site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`;
+  // Logan's Layers: the flood (Ash's alone there, as before), the property, the street and the rest of what isn't a pipe, then the satellite part
+  const layersHtml = () => { const fl = flood?.state?.() || "", around = themes(t => !PIPES.includes(t));
+    return (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
+      + (!site ? "" : sec("Property")
+        + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
+        + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`
+        + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here" data-here="site"><i class="q">?</i>What's here<small>The lot where you stand or look: its zone, overlays and easements, and the applications near</small></button><div data-svc-report></div>`)
+      + (around ? sec("Around town") + around : "")  // (Inverloch has none: its Layers are the satellite part)
+      + (eo ? eo.menu() : noEo) + (around && !index.notes ? powerNote() : "") + siteNote(); };
+  const draw = () => { if (only === "eo") { list.innerHTML = LAYERS ? layersHtml() : eo ? eo.menu() : noEo; filled = ""; if (LAYERS) fill(); return; }
+    if (LAYERS) { list.innerHTML = (AR ? arItem : "") + sec("Pipes") + themes(t => PIPES.includes(t))
+      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
+      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
+      + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : "");  // (Inverloch's: what its water data is, and what isn't published)
+      filled = ""; fill(); return; }
+    list.innerHTML = (AR ? arItem : "") + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
+      + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(t.what || THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
       + (!site ? "" : `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`)
       + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>${site ? "The lot, and the nearest pipes, where you stand or look" : "The nearest pipes to where you stand or look: size, material, age and levels"}</small></button>`
       + `<div data-svc-report></div>`
-      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by Logan City Council. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
-      + `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`
+      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
+      + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`)
       + (!site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`);
     filled = ""; fill(); };
-  const showCard = () => { card.hidden = !on.size; card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
-    ctx.btn.setAttribute("aria-pressed", String(on.size > 0)); };
-  list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
+  const showCard = () => { card.hidden = !on.size && !eo?.active(); const warn = card.querySelector(":scope > p:not(.bs-svc-h)"); if (warn) warn.hidden = !on.size;  // (the pipes' warning, with the pipes)
+    card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
+    ctx.btn.setAttribute("aria-pressed", String(LAYERS ? PIPES.some(t => on.has(t)) : on.size > 0));
+    if (LAYERS && ctx.eoBtn) { const es = eo?.state?.(); ctx.eoBtn.setAttribute("aria-pressed", String(!!(es?.on || es?.pick) || [...on].some(t => !PIPES.includes(t)) || !!flood?.state?.())); } };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
+  list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
+    // (on a phone, turning something on closes the list so it can be seen: its controls are on the screen)
+    const eb = e.target.closest("[data-eo]"); if (eb && eo) { const id = eb.dataset.eo; if (eo.click(id)) { draw(); showCard(); if (touch && eo.isOn?.(id)) ctx.closeList?.(); else list.querySelector(`[data-eo="${id}"]`)?.focus({ preventScroll: true }); } return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
       const url = new URL("../../../logan/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
-    if (id === "here") { info = !info; if (info && !on.size) for (const t of PIPES) on.add(t); }
+    if (id === "flood") { flood?.open?.(); return; }  // (Logan's Layers: the flood's own list, opened in its place)
+    if (id === "here") { info = !info; if (info && !on.size) { if (b.dataset.here === "site" && site) on.add("l"); else for (const t of PIPES) on.add(t); } }
     else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else { on.add(id); if (id === "l" || id === "a") info = true; }  // (the site check is read in What's here)
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
+  // (if it can't load, Services works as before without it)
+  if (index.eo !== false) eo = await import(new URL("../eo/eo.mjs?v=18", base).href).then(M => M.create(ctx, { here: () => { const V = view(); return [V.fx, V.fz]; }, changed: () => showCard(), redraw: () => { if (only === "eo") draw(); } }))
+    .catch(e => { console.warn("Services: the satellite and evidence layers couldn't load", e); return null; });
   draw(); showCard();
+
+  // ---- a development application: click (or tap) its pink post on the map for what it is, and a link to the real one on council's DA
+  // site (Ash, 10 December 2026: "In Logan I want to be able to click on a da to bring up the real da"). Listened for only while the
+  // Development applications layer is on, passively (they can never hold a thumb up), and only a short click with nothing else down,
+  // as Inspect's. The post is found on the screen: the line from its foot to its top within 24 px of the click.
+  let daDowns = new Map(), daWatch = false, daBox = null;
+  const daIsView = t => t?.tagName === "CANVAS" && (t.id === "bsGl" || !!ctx.box?.contains(t));
+  const daQuiet = () => !list.hidden || document.body.classList.contains("bsadmin") || !!document.querySelector(".bs-town-list:not([hidden]), .bs-eo-ev") || !!daBox || !!eo?.isOn?.("pick");
+  const daAt = (cx, cy) => { const c = m.getCamera?.(), el = ctx.box || document.getElementById("bsTown"); if (!das || !band || !c || c.yaw == null || !el) return null;
+    const r = el.getBoundingClientRect(), W = r.width, H = r.height, px = cx - r.left, py = cy - r.top, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), A = W / H;
+    const sy = Math.sin(c.yaw), cyw = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
+    const scr = (x, y, z) => { const vx = x - c.x, vy = y - c.y, vz = z - c.z, x1 = cyw * vx - sy * vz, z1 = sy * vx + cyw * vz, y2 = cp * vy + sp * z1, z2 = -sp * vy + cp * z1;
+      if (z2 > -0.5) return null; return [(x1 / -z2 / (t * A) + 1) / 2 * W, (1 - y2 / -z2 / t) / 2 * H, -z2]; };
+    const s = Math.sqrt(Math.max(1, Math.min(band.k, 24))); let best = null;
+    for (const q of das) { if (Math.abs(q.x - c.x) > 4000 || Math.abs(q.z - c.z) > 4000) continue; const y0 = ground(q.x, q.z), a = scr(q.x, y0, q.z), b = scr(q.x, y0 + 7 * s, q.z); if (!a || !b) continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; let u = L2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+      const d = Math.hypot(px - a[0] - dx * u, py - a[1] - dy * u); if (d < 24 && (!best || d < best.d - 4 || (d < best.d + 4 && a[2] < best.z))) best = { q, d, z: a[2] }; }
+    return best?.q || null; };
+  const daShut = () => { if (!daBox) return; daBox.remove(); daBox = null; };
+  const daOpen = q => { daShut(); const wrap = document.createElement("div"); wrap.className = "bs-flood-warn bs-eo-ev bs-da-ev"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", "Development application " + q.n);
+    const row = (k, v) => v ? `<li><b>${esc(k)}</b> ${esc(v)}</li>` : "";
+    wrap.innerHTML = `<div><div class="bs-eo-evtop"><h2>${esc(q.n)} ${esc(q.t)}</h2><button type="button" class="bs-eo-x" data-da-close aria-label="Close" title="Close">×</button></div>
+      <p>${esc(q.d)}</p><ul class="bs-da-facts">${row("Status:", q.s)}${row("Assessment:", q.c)}${row("Lodged:", q.l ? date(q.l) : "")}${row("Decision due:", q.due ? date(q.due) : "")}${row("Where:", q.a)}${row("Lot:", (q.lp || []).join(", "))}</ul>
+      <p class="bs-da-note">From Logan City Council's published development applications. The full application, its plans and documents are on council's DA tracker.</p>
+      <div class="bs-flood-warn-go">${q.u ? `<a class="bs-da-go" href="${esc(q.u)}" target="_blank" rel="noopener">Open the real application</a>` : ""}<button type="button" data-da-close>Close</button></div></div>`;
+    wrap.onclick = e => { if (e.target === wrap || e.target.closest("[data-da-close]")) daShut(); };
+    ctx.card.parentNode.appendChild(wrap); daBox = wrap; (wrap.querySelector(".bs-da-go") || wrap.querySelector("[data-da-close]"))?.focus({ preventScroll: true }); };
+  const daPd = e => { if (daIsView(e.target) && !daQuiet()) daDowns.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: daDowns.size }); else daDowns.delete(e.pointerId); };
+  const daPu = e => { const d = daDowns.get(e.pointerId); daDowns.delete(e.pointerId); if (!d || d.n || daDowns.size || daQuiet() || !on.has("a")) return;
+    if (performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
+    const q = daAt(e.clientX, e.clientY); if (q) daOpen(q); };
+  const daPc = e => daDowns.delete(e.pointerId);
+  const daKeys = e => { if (daBox && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); daShut(); } };
+  const daListen = yes => { if (yes === daWatch) return; daWatch = yes; const o = { capture: true, passive: true }, f = yes ? addEventListener : removeEventListener;
+    f("pointerdown", daPd, o); f("pointerup", daPu, o); f("pointercancel", daPc, o); f("keydown", daKeys, true); if (!yes) { daDowns = new Map(); daShut(); } };
+  const daFollow = () => daListen(!dead && on.has("a"));
+  { const was = list.onclick; list.onclick = e => { was(e); daFollow(); }; }
+  daFollow();
 
   return {
     frame,
     // a different model has been swapped in (the sharper one): its ground isn't quite the same, so everything is laid again
-    swapped: () => { for (const u of units.values()) u.sig = null; },
-    active: () => on.size > 0,
-    dispose: () => { dead = true; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
-    state: () => ({ on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, lot: lot?.id || "", ...stat, worst: Math.round(stat.worst) }),
+    swapped: () => { for (const u of units.values()) u.sig = null; eo?.swapped(); },
+    active: () => on.size > 0 || !!eo?.active(),
+    refresh: () => { if (!dead) showCard(); },  // (the flood changed: Logan's Layers button shows it's on)
+    // the LiDAR, for Explore's mode buttons (Logan): on or off, fetched ahead, and where it's at
+    lidarMode: want => eo?.lidarMode?.(want), lidarPrefetch: () => eo?.prefetch?.(), lidarState: () => eo?.lidarState?.() || null,
+    lidarHere: () => eo?.lidarHere?.() ?? null,  // (the LiDAR button: a small block where you are)
+    view: v => { only = v === "eo" ? "eo" : null; draw(); },  // which part the list shows (app.html: the Services button or Logan's Satellite button)
+    esc: () => { if (daBox) { daShut(); return true; } return !!eo?.esc(); },  // (a DA's card or the evidence card, before the list)
+    dispose: () => { dead = true; daListen(false); eo?.dispose(); eo = null; clear(); ctx.tags?.set([]); cross.remove(); busy.remove(); list.onclick = null; list.innerHTML = ""; card.hidden = true; },
+    state: () => ({ eo: eo?.state(), on: [...on], info, band: band?.k, tiles: [...tiles].filter(([, r]) => r.want).length, loaded: [...tiles].filter(([, r]) => r.data).length, units: units.size, waiting: [...wanted].filter(([k, sig]) => units.get(k)?.sig !== sig).length, kept: [...units.keys()].filter(k => !wanted.has(k)).length, lot: lot?.id || "", ...stat, worst: Math.round(stat.worst) }),
   };
 }

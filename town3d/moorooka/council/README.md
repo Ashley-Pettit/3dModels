@@ -21,13 +21,23 @@ disclaimer anyway when being used"): the card says it while a layer is on, and S
 
 ## What it shows
 
-**What's here** is a button in Explore Moorooka's top row, where Flood was (key L). Everyone sees it. Its list:
+**Flood** is back as its own button (Ash, 9 December 2026: "Move the flood related stuff into flood. Overland flow and flood
+planning areas. Leave stormwater pipes where they are"). Its list has the floods as before (1974, 2011, 2022, and the 1 in 100
+year and others: our own simulation, `town3d/moorooka/floods.json`, not council data, still behind its notice, which now comes
+when you choose one), then, under Brisbane City Plan flood overlay:
 
 | Item | What it is | Source (Brisbane City Council open data) |
 | --- | --- | --- |
-| Flood | The floods as before (1974, 2011, 2022, and the 1 in 100 year and others): our own simulation, behind the same notice | `town3d/moorooka/floods.json`, not council data |
 | Flood planning areas | The City Plan flood overlay's Brisbane River (1, 2a, 2b, 3, 4) and creek (1 to 5) flood planning areas, darker blue for 1 | `cp14-flood-overlay-brisbane-river-flood-planning-area`, `cp14-flood-overlay-creek-waterway-flood-planning-area` |
 | Overland flow | The City Plan flood overlay's overland flow flood planning area | `cp14-flood-overlay-overland-flow` |
+
+These two are still drawn by `council.mjs` (`toggle`, `isOn`), loaded the first time one is turned on; `cfg.floodLayers` in
+`app.html` names them. The flood overlay is still in This spot's list of overlays.
+
+**What's here** is a button in Explore Moorooka's top row (key L). Everyone sees it. Its list:
+
+| Item | What it is | Source (Brisbane City Council open data) |
+| --- | --- | --- |
 | Stormwater | 4,129 pipes (council drains green, gully connections and roof water pale green), culverts, open drains, 2,722 gullies (pale squares), 1,306 manholes (dark discs), outlets (triangles), treatment devices | `stormwater-pipe-existing`, `stormwater-gully-existing`, `stormwater-manhole-existing`, `stormwater-end-structures-existing`, `stormwater-surface-drain-existing`, `stormwater-quality-improvement-device-existing`, `structures-culvert` |
 | Sewer | 3,929 sewer mains (trunk sewers wider), 27 rising mains (pink), 3,207 manholes, pump stations, and 7,670 house connections (thin, close up only) | Urban Utilities GIS Open Data: `UU_Sewer_OpenData` layers 18, 25, 20, 27, 30 |
 | Water | 4,694 water mains (trunk mains wider, recycled purple), 1,610 hydrants (yellow), 1,378 valves, 7,148 house connections, the Toohey Mountain and Tarragindi reservoirs and pump stations | Urban Utilities GIS Open Data: `UU_Water_OpenData` layers 21, 15, 33, 28, 25, 24 |
@@ -40,6 +50,13 @@ disclaimer anyway when being used"): the card says it while a layer is on, and S
 | Phone towers | 16 sites where a mobile network has equipment (tall cyan posts, as tall as the highest antenna): which networks (Telstra, Optus, TPG, nbn), which of them have 5G there (a device in the 3.4 GHz or 26 GHz band), the highest antenna, and the register's name for the site | The ACMA's Register of Radiocommunications Licences (not council data): `tools/towers/build.py` |
 | See the pipes through your camera | Opens [See the pipes](../../../ar/README.md) over the model: the AR view of the same stormwater, water, sewer and power, at where you are | the above |
 | This spot | Where you stand (or the + in the middle of the screen when flying): the lot's address, lot and plan and area (on a road or footpath, the nearest lot), units, easements, the zone, every overlay there, and the nearest stormwater pipe, gully and manhole with their size, depth and invert levels. With Street, Parks and paths or Phone towers on, the nearest of each of those too (the nearest two towers within 2 km), each getting a turn on the card | the above |
+
+## LiDAR
+
+The LiDAR button (the dots beside What's here, key 0; Ash, 12 December 2026: "I want the lidar to work like it does in logan"):
+Queensland's 1 m LiDAR ground, a 600 m square where you are in place of the model, from every survey (Brisbane 2009, 2014 and 2019),
+coloured by the latest aerial photo, by height or by change, in this card. `council.mjs` makes it from `town3d/lidar/lidar.mjs`
+(its README has the rest). LiDAR and aerial photo: © State of Queensland.
 
 ## The site check
 
@@ -103,7 +120,7 @@ Authority information": the card says so while the towers are on, and so does Se
 
 | File | What it is |
 | --- | --- |
-| `council.mjs` | The menu and the drawing, loaded the first time What's here is pressed (`townServices` in `app.html`, with `svcMod`) |
+| `council.mjs` | The menu and the drawing, loaded the first time What's here is pressed (`townServices` in `app.html`, with `svcMod`). Each layer's file is fetched the first time it's turned on, with a spinner on it in the list until it's in; the big ones are let go 30 s after they're off (sizes in `tools/council/sizes.md`) |
 | `index.json` | The build date, and each source dataset with its date and licence |
 | `storm.json` | Pipes, drains, culverts (lines), gullies, manholes, outlets and devices (points) |
 | `lots.json` | Lots, units and easements, with address, lot, plan and area |

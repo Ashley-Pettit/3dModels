@@ -1,5 +1,6 @@
-const STAIR_LIP = [14.28, -222.51];
-const STAIR_FOOT = [14.9, -212.12];
+// (the Esplanade steps on the bank, from glade-soundshell.mjs)
+const STAIR_LIP = [16.95, -211.8];
+const STAIR_FOOT = [16.95, -206.3];
 const CROSS_PATH = [[28.16, -190.51], [39.01, -191.42]];
 const NATIVE_FORESHORE = [[33.4, -171.5], [43.3, -163], [47.4, -148.8], [57, -138.2],
   [59.6, -127.5], [100.3, -127.2], [81.7, -122.4], [73.8, -116.7]];
@@ -31,7 +32,7 @@ export const gladeWalkingRoute = {
   // Explore metres. Keep these walking corridors open during market-day placement.
   segments: [
     { id: "esplanade-steps", width: 1.55, points: [[12.5, -223.45], [14.23, -223.45], STAIR_LIP, STAIR_FOOT] },
-    { id: "soundshell-approach", width: 1.6, points: [STAIR_FOOT, [17.2, -208.4], [17.6, -204.4],
+    { id: "soundshell-approach", width: 1.6, points: [STAIR_FOOT, [17.4, -204.4],
       [13.9, -198.8], [17.03, -191], [17.03, -189.65], [16.59, -187.36]] },
     { id: "lawn-east-path", width: 1.35, points: [[16.59, -187.36], [17.03, -189.65],
       [17.03, -190.32], CROSS_PATH[0], accessCentre, connector[0]] },
