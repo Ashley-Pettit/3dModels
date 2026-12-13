@@ -291,7 +291,7 @@ def write_florida_review_pages(explore_head, brand, icon):
     review_head = review_head.replace("<head>\n", '<head>\n<meta name="robots" content="noindex">\n', 1)
     for directory, source in (("florida-north-base", base), ("florida-north", candidate)):
         page_body = local_app_body(app_body(source.decode("utf-8")), brand, icon)
-        route_body = direct_inverloch_body(page_body)
+        route_body = direct_explore_body(page_body)
         page_head = review_head.replace('<base href="../../../../">',
                                         '<base href="../../../../">\n' + inverloch_preloads(page_body), 1)
         folder = Path(site) / "beta" / directory / "inverloch" / "explore"
