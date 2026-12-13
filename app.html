@@ -2043,6 +2043,39 @@ body.bstown #weather { --bs-scrim: rgba(14, 18, 34, .66); }
 body:not(.bstown) .bs-share-btn { display: none; }
 .bs-fly-x.bs-me-btn svg { width: 19px; height: 19px; }
 .bs-fly-x.bs-me-btn[aria-expanded="true"] { background: #fff; color: #1b1830; }
+/* Invite, just right of Share (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me"). On a phone or
+   tablet the top row is full, so it's on the left of row 2, after the speed while that shows (--bs-invl: townPeers). The yellow number:
+   how many others are in town. Its list opens under it; an invite that comes in is a card across the top middle */
+.bs-fly-x.bs-invite-btn { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 108px; right: auto; bottom: auto; width: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.bs-fly-x.bs-invite-btn[hidden] { display: none; }
+.bs-fly-x.bs-invite-btn svg { width: 19px; height: 19px; }
+.bs-fly-x.bs-invite-btn[aria-expanded="true"] { background: #fff; color: #1b1830; }
+.bs-invite-btn .bs-invite-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #ffd166; color: #1b1830; font: 800 10px/16px var(--ui); text-align: center; pointer-events: none; }
+.bs-invite-btn .bs-invite-n[hidden] { display: none; }
+@media (max-width: 999px) { body.bstown .bs-fly-x.bs-invite-btn { top: calc(60px + env(safe-area-inset-top)); left: var(--bs-invl, 16px); } body.bstown .bs-fly-x.bs-invite-btn.low { top: calc(106px + env(safe-area-inset-top)); } }
+.bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(62px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 140px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding: 12px; border-radius: 18px; background: rgba(22, 24, 34, 0.92); color: #fff; font: 500 0.8rem/1.4 var(--ui); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 8px; }
+@media (max-width: 999px) { body.bstown .bs-invite-pick { top: calc(106px + env(safe-area-inset-top)); } body.bstown .bs-invite-btn.low ~ .bs-invite-pick { top: calc(152px + env(safe-area-inset-top)); } }
+.bs-invite-pick[hidden] { display: none; }
+.bs-invite-pick .bs-invite-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bs-invite-pick h3 { margin: 0; font: 750 0.95rem/1.2 var(--ui); }
+.bs-invite-pick p { margin: 0; color: rgba(255, 255, 255, 0.8); }
+.bs-invite-pick button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 0.88rem/1.2 var(--ui); text-align: left; cursor: pointer; }
+.bs-invite-pick button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-invite-pick button small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
+.bs-invite-pick button.ok { background: #ffd166; color: #1b1830; }
+.bs-invite-pick button.link { background: #fff; color: #1b1830; }
+.bs-invite-pick button.bs-invite-x { flex: none; width: 32px; min-height: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; font: 600 1.1rem/1 var(--ui); }
+.bs-invite-pick button:focus-visible, .bs-invite-card button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.bs-invite-card { pointer-events: auto; position: absolute; z-index: 5; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(360px, calc(100% - 32px)); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 14px; border-radius: 16px; background: rgba(22, 20, 40, 0.95); color: #fff; font: 600 0.88rem/1.35 var(--ui); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 0 2px #ffd166; }
+@media (max-width: 999px) { body.bstown .bs-invite-card { top: calc(108px + env(safe-area-inset-top)); } }
+.bs-invite-card[hidden] { display: none; }
+.bs-invite-card p { flex-basis: 100%; margin: 0; }
+.bs-invite-card p.bs-invite-sub { margin-bottom: 4px; font-weight: 500; font-size: 0.8rem; color: rgba(255, 255, 255, 0.8); }
+.bs-invite-card button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 750 0.85rem var(--ui); cursor: pointer; }
+.bs-invite-card button.ok { flex: 1 1 auto; background: #ffd166; color: #1b1830; }
+body.bsracing .bs-invite-btn, body.bsracing .bs-invite-pick { display: none !important; }
 body.bsme #bsFlyX, body.bsme #bsTimeBtn, body.bsme #bsFlyTimeBox { display: none !important; }
 body.bsfly #bsTimeBtn, body.bsfly #bsFlyTimeBox { display: none !important; }  /* always day in Explore (Ash, 19 November 2026) */
 body.bstown.bswalk:not(.bsdrive) .bs-ud { display: none !important; }
@@ -6435,7 +6468,7 @@ const handle = async (m, post) => {
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
     if (document.body.classList.contains("bsfly")) { let top = 0; const W = innerWidth, H = innerHeight;
-      for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call")) { if (e.hidden || e.closest("[hidden]")) continue;
+      for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card")) { if (e.hidden || e.closest("[hidden]")) continue;
         const r = e.getBoundingClientRect(); if (!r.height || r.top < 70 || r.top > H * 0.45 || r.right < W * 0.3 || r.left > W * 0.7) continue; top = Math.max(top, r.bottom + 8); }
       t.style.top = top ? Math.min(top, H * 0.55) + "px" : ""; } else t.style.top = "";
     t.textContent = msg;
@@ -10818,7 +10851,7 @@ const handle = async (m, post) => {
     // lock my camera so my mouse can click things"). However it opens (its key, its button, or the game), the mouse stops looking around
     // and comes back as a pointer; clicking the view or walking doesn't take it back while the menu is open; and when the last one shuts,
     // the mouse looks around again, if a menu was what stopped it. Watched only on a computer, and only the menus' hidden switches
-    const MENUS = "#bsTownList, #bsTownFloods, #bsSvcList, #bsMe, #bsShareBox, #bsEmotes, #bsFloodWarn, #bsTownAsk, .bs-gps-box, .bs-plantmenu, .bs-race-ask";
+    const MENUS = "#bsTownList, #bsTownFloods, #bsSvcList, #bsMe, #bsShareBox, #bsEmotes, #bsFloodWarn, #bsTownAsk, .bs-gps-box, .bs-plantmenu, .bs-race-ask, .bs-invite-pick, .bs-invite-card";
     F.menuOpen = () => { for (const el of document.querySelectorAll(MENUS)) if (!el.hidden && el.getClientRects().length) return el; return null; };
     F.menuFreed = false;
     F.menuWatch = desk ? new MutationObserver(rs => { if (!BS.town?.on || !rs.some(r => r.target.matches?.(MENUS))) return;
@@ -17481,6 +17514,11 @@ const handle = async (m, post) => {
           if (!T.walk) setMode(true); const sx = Math.sin(q.h), sz = Math.cos(q.h); let x = q.x + sx * 6, z = q.z + sz * 6;
           if (T.solid?.(x, z) || m.solidAt?.(x, z)) { x = q.x - sx * 6; z = q.z - sz * 6; }
           F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(q.x - x), -(q.z - z)); F.pitch = -0.2; toast(`You're with ${q.name}.`, 2000); };
+        // an invite to join a player, taken (townPeers: Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in
+        // as passenger"): out of whatever you're in and back to Explore, then to them as Players in town does. "ride" when you're in their
+        // car, bus, plane, helicopter or the like with them as a passenger, "with" when you're stood beside them, false when you couldn't go
+        T.joinPlayer = id => { if (T.race?.locked?.() || !(T.peers?.list?.() || []).some(v => v.id === id)) return false;
+          T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); toPlayer(id); return T.car?.riding?.() ? "ride" : "with"; };
         const openList = on => { if (on) players(); list.hidden = !on; jump.setAttribute("aria-expanded", String(on)); if (on) { T.svc?.close(); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); list.querySelector("button")?.focus({ preventScroll: true }); } };
         jump.hidden = !places.length; jump.textContent = "Jump to…"; jump.setAttribute("aria-haspopup", "menu"); openList(false);
         if (inv && m.addParts) invDianePlace2(T, m, BS.B.THREE);
@@ -21701,6 +21739,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Market day button polished", "The Market day button at the foot of the Esplanade steps: the awning sits up clear of the sign, the button goes down when you press it and glows while the market is on, bulbs along the awning light up, the sign says MARKET'S ON / Press to pack up, and it clicks and chimes", 18.0, -209.0, 2.542, -0.12],
+    ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -183.5, -348.3, -0.574, 0.02],
     ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["Lamps and trees off the footpaths", "In the town centre the teal lamps and the gums stand off the footpaths now: back on the lawn in front of The Hub, and out past the kerb in a little bed in front of the shops, where no car parks", -200.8, -349.4, 0.0, 0.05],
     ["The postie at the post office", "The postie stands out the front of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1147.5, -589.0, -0.13, -0.05],
@@ -21730,6 +21769,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", 5851.4, -13206.3, -0.829, 0.02],
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
@@ -21744,6 +21784,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -142.6, 114.7, 1.398, -0.12],
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
     ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 30% more speed and the pink Boost. The golden possum: turbo rockets, 60% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
     ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
@@ -45900,6 +45941,91 @@ const handle = async (m, post) => {
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
+    // ---- Invite someone to join you (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me. If they accept
+    // they teleport to me and if in a vehicle gets in as passenger"). A round button just right of Share (row 2 on a phone) opens a list:
+    // everyone in town by name (Everyone here too, when there's more than one) and Send an invite link. An invite ("invite": ["ask", the
+    // driver's id when you're a passenger, x, z]) gives them a card for 30 s, Join or Not now. Join (T.joinPlayer) gets them out of whatever
+    // they're in and takes them to you as the GPS's Players in town does: into your car, bus, plane, helicopter, SES vehicle or onto Qanty
+    // with you as a passenger, or stood beside you on foot. Their answer comes back ("yes", "no", "late" after 30 s, "came" by the link) as
+    // a toast. The link (?join=your id&from=your name) brings someone who isn't in town yet straight to you once they're in and can see you
+    const TOWN_NAME = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[place] || "town";
+    const SEAT = { car: "in a car", gold: "in the golden car", hotrod: "in the hotrod", ses: "in the SES vehicle", dino: "riding Qanty the dinosaur", bus: "on the bus", plane: "flying a plane", goldplane: "flying the golden plane", heli: "flying a helicopter", goldheli: "flying the golden helicopter" };
+    let sendInvite = null, inv = null, invT = 0, invN = -1, invArrive = null, invLookAt = 0; const invSent = new Map(), invHeard = new Map();
+    const invBtn = el("button", "bs-fly-x bs-invite-btn"), invNum = el("span", "bs-invite-n"), invPick = el("div", "bs-invite-pick"), invCard = el("div", "bs-invite-card");
+    invBtn.type = "button"; invBtn.hidden = true; invBtn.title = "Invite"; invBtn.setAttribute("aria-label", "Invite someone to join you"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
+    invBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></svg>';
+    invNum.hidden = true; invNum.setAttribute("aria-hidden", "true"); invBtn.append(invNum);
+    invPick.hidden = true; invPick.setAttribute("role", "menu"); invPick.setAttribute("aria-label", "Invite someone to join you");
+    invCard.hidden = true; invCard.setAttribute("role", "dialog"); invCard.setAttribute("aria-live", "assertive");
+    $("bsFly")?.append(invBtn, invPick, invCard);
+    // (on a phone, after the speed in row 2 while it shows, worked out when the speed's width changes, which is seldom. When that would run
+    // into the buttons on the right of row 2 (riding with someone with a long name, or "Bus stop: get off here"), on the left of row 3)
+    const invPlace = () => { const fly = $("bsFly"), w = $("bsHeight")?.offsetWidth || 0; if (!fly) return; let left = w ? 24 + w : 16, low = false;
+      if (w) { const r = fly.querySelector(".bs-slides")?.getBoundingClientRect(), fr = fly.getBoundingClientRect(); if (r && r.width && r.left - fr.left < left + 38 + 8) { left = 16; low = true; } }
+      fly.style.setProperty("--bs-invl", left + "px"); invBtn.classList.toggle("low", low); };
+    const invRO = typeof ResizeObserver === "function" ? new ResizeObserver(invPlace) : null; for (const e of [$("bsHeight"), $("bsFly")?.querySelector(".bs-slides")]) if (e) invRO?.observe(e); addEventListener("resize", invPlace);
+    const invWhere = () => (T.car?.in && T.car.pose?.()) || F.pos;  // (where you are: what you're in, or you)
+    const invAway = d => d == null ? "" : d < 1000 ? `${Math.round(d)} m away` : `${(d / 1000).toFixed(1)} km away`;
+    const invClose = () => { if (invPick.hidden) return; invPick.hidden = true; invBtn.setAttribute("aria-expanded", "false"); };
+    // send one: to a player, or with no one named, to everyone in town
+    const invAsk = to => { if (!sendInvite) return toast("Still connecting to the others. Try again in a moment.", 2600, true);
+      if (off) return toast(exSay("Other players can't see you, so they can't come to you. Turn on Other players can see me in Settings.", "Other people can't see you, so they can't come to you. Turn on Other people can see me in Settings."), 4200, true);
+      const now = performance.now(), key = to || "*"; if (now - (invSent.get(key) || 0) < 8000) return toast("Invite already sent. Give them a moment to answer.", 2400, true);
+      invSent.set(key, now); const w = invWhere();
+      try { sendInvite(["ask", T.car?.rideId?.() || "", Math.round(w.x * 10) / 10, Math.round(w.z * 10) / 10], to || undefined); } catch {}
+      invClose(); toast(to ? `Invite sent to ${peers.get(to)?.name || "them"}.` : `Invite sent to everyone in ${TOWN_NAME}.`, 2600, true); };
+    // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
+    const invLink = async () => { invClose(); if (off) return toast(exSay("Other players can't see you, so the link can't bring anyone to you. Turn on Other players can see me in Settings.", "Other people can't see you, so the link can't bring anyone to you. Turn on Other people can see me in Settings."), 4200, true);
+      const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
+      const url = u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
+      if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
+    const invOpen = () => { const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
+        return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
+      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
+      head.append(el("h3", "", "Invite someone to join you"), x);
+      const seat = T.car?.in || T.car?.riding?.(), items = [];
+      const item = (cls, name, sub, go) => { const b = el("button", cls); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(el("span", "", name)); if (sub) b.append(el("small", "", sub)); b.onclick = () => { b.blur(); go(); }; items.push(b); };
+      if (L.length > 1) item("ok", "Everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
+      for (const q of L) item("", q.name, invAway(q.d), () => invAsk(q.id));
+      item("link", "Send an invite link", "Not here yet?", invLink);
+      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Whoever says yes gets in with you as a passenger." : "Whoever says yes comes straight to you.") : `No one else is in ${TOWN_NAME} right now. Send a link and they'll come straight to you.`), ...items);
+      invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); items[0]?.focus({ preventScroll: true }); };
+    invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
+    invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
+    const invOut = e => { if (!invPick.hidden && !invPick.contains(e.target) && !invBtn.contains(e.target)) invClose(); }; document.addEventListener("pointerdown", invOut, { capture: true, passive: true });
+    // one for you: a card at the top for 30 s
+    const invHide = () => { invCard.hidden = true; clearTimeout(invT); inv = null; };
+    const invShow = I => { inv = I; const L = P.list(), q = L.find(v => v.id === I.id && !v.high), d = !q && I.via ? L.find(v => v.id === I.via) : null;
+      const h = el("p"), b = el("b", "", I.name); h.append(exSay("🙋 ", ""), b, " has invited you to join them");
+      const sub = el("p", "bs-invite-sub", d && SEAT[d.k] ? "They're riding with someone. You'll get in with them as a passenger." : q && SEAT[q.k] ? `They're ${SEAT[q.k]}. You'll get in with them as a passenger.` : "You'll go straight to where they are.");
+      const yes = el("button", "ok", `Join ${I.name}`), no = el("button", "", "Not now"); yes.type = no.type = "button";
+      yes.onclick = () => { yes.blur(); invAccept(); }; no.onclick = () => { no.blur(); const I2 = inv; invHide(); if (I2) try { sendInvite?.(["no"], I2.id); } catch {} };
+      invCard.setAttribute("aria-label", `Invite from ${I.name}`); invCard.replaceChildren(h, sub, yes, no); invCard.hidden = false; clearTimeout(invT);
+      invT = setTimeout(() => { if (inv !== I) return; invHide(); try { sendInvite?.(["late"], I.id); } catch {} }, 30000); try { T.snd?.pop?.(); } catch {} };
+    // Join: to them (or the driver they're riding with), else to where they said they were
+    const invAccept = () => { const I = inv; if (!I) return;
+      if (T.race?.locked?.()) return toast("You're racing: leave the race with × on the race card, then press Join.", 3200, true);
+      const L = P.list(), to = L.some(v => v.id === I.id) ? I.id : I.via && L.some(v => v.id === I.via) ? I.via : null;
+      invHide(); try { sendInvite?.(["yes"], I.id); } catch {}
+      const how = to ? T.joinPlayer?.(to) : null;
+      if (!how && I.x != null) { T.standAt?.(I.x + 2, I.z + 2, Math.atan2(2, 2), -0.1); toast(`You're where ${I.name} was.`, 2600, true); return; }
+      toast(how === "ride" ? `You're riding with ${I.name}.` : how ? `You're with ${I.name}.` : `Couldn't find ${I.name} just now. They may have left.`, 2800, true); };
+    const invited = (raw, id) => { if (!Array.isArray(raw)) return; const kind = raw[0], now = performance.now();
+      const k2 = id + "|" + kind; if (now - (invHeard.get(k2) || -1e9) < 3000) return; invHeard.set(k2, now);  // (once, though it comes through both message brokers)
+      // (by name: someone just arrived by your link may not have said theirs yet, so a moment for it)
+      const withName = f => { const n = peers.get(id)?.name; if (n) return f(n); setTimeout(() => { if (!dead) f(peers.get(id)?.name || exSay("A player", "A visitor")); }, 1500); };
+      if (kind === "ask") return withName(who => invShow({ id, name: who, via: typeof raw[1] === "string" ? raw[1].replace(/[^a-z0-9]/gi, "").slice(0, 16) : "", x: Number.isFinite(raw[2]) ? raw[2] : null, z: Number.isFinite(raw[3]) ? raw[3] : null }));
+      const say = { yes: "said yes. They're on their way.", came: "opened your invite and joined you.", no: "can't come right now.", late: "didn't answer your invite." }[kind];
+      if (say) withName(who => toast(`${who} ${say}`, 3200, true)); };
+    // here by an invite link: once you're in town and can see them, straight to them
+    try { const qs = new URLSearchParams(location.search); if (qs.has("join")) { invArrive = { id: (qs.get("join") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16), name: (qs.get("from") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16), from: 0 };
+      qs.delete("join"); qs.delete("from"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } } catch {}
+    const invLook = now => { const A = invArrive; if (!A || !room || F.waitPlay) return; if (!A.from) { A.from = now; toast(`Looking for ${A.name || "your friend"} in ${TOWN_NAME}…`, 3000, true); }
+      const L = P.list(), hit = L.find(v => v.id === A.id) || (A.name ? L.find(v => v.name.toLowerCase() === A.name.toLowerCase()) : null);
+      if (hit && now - A.from > 1500) { invArrive = null; const how = T.joinPlayer?.(hit.id); if (how) try { sendInvite?.(["came"], hit.id); } catch {}
+        return toast(how === "ride" ? `You're riding with ${hit.name}.` : how ? `You're with ${hit.name}.` : `Couldn't get you to ${hit.name}. Try the link again in a moment.`, 3200, true); }
+      if (now - A.from > 45000) { invArrive = null; toast(`Couldn't find ${A.name || "them"} in ${TOWN_NAME}. They may have left Explore.`, 5000, true); } };
     document.body.classList.add("bsme"); meBtn.hidden = false; meBtn.onclick = () => { meBox.hidden = !meBox.hidden; meBtn.setAttribute("aria-expanded", String(!meBox.hidden)); if (!meBox.hidden) meDraw(); meBtn.blur(); };
     // nothing is fetched or connected until the model has had a moment to itself
     let joining = null;
@@ -45909,6 +46035,7 @@ const handle = async (m, post) => {
         room = townRelay("awesome-news-explore-1/town-" + place);
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
         const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
+        const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
@@ -45945,6 +46072,10 @@ const handle = async (m, post) => {
     // the Emote button: while you walk, when another player is about, or for Ash (Ash, 15 November 2026: "hide them unless name is ash or another player is near")
     let smitLast = 0;
     P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
+      // Invite: in Explore (on foot or in anything), with how many others are in town on it; and here by a link, a look for them each second
+      { const on = !!T.walk; if (invBtn.hidden === on) { invBtn.hidden = !on; if (!on) invClose(); }
+        if (invN !== peers.size) { invN = peers.size; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town)` : "Invite someone to join you"); }
+        if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
       // under a love potion: you walk after whoever gave it to you, 2.5 m behind, facing them, until it wears off
       if (F.smitten) { const S = F.smitten, q = peers.get(S.id), s2 = q?.shown, dt = Math.min(0.1, (now - (smitLast || now)) / 1000);
         if (now > S.until || !s2) { F.smitten = null; toast("\ud83d\udc98 The love potion has worn off.", 2200); }
@@ -46050,7 +46181,7 @@ const handle = async (m, post) => {
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
             edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } } };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); invRO?.disconnect(); removeEventListener("resize", invPlace); $("bsFly")?.style.removeProperty("--bs-invl"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
@@ -56691,6 +56822,7 @@ const handle = async (m, post) => {
     const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && (car?.gold || car?.hotrod)) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress, { passive: BS_PASSIVE });
     const hidden = () => snd.quiet(document.hidden); document.addEventListener("visibilitychange", hidden);
     C.riding = () => veh === "ride";
+    C.rideId = () => veh === "ride" && ride && !ride.local ? ride.id : null;  // (whose ride you're in: an invite from a passenger takes the friend to the driver, townPeers)
     // (the golden possum doubles it all: twice the boost, a mega high jump, and turbo rockets on the back: Ash, 16 November 2026, "The
     // golden possum should double the effect of vehicle bonuses including a mega high jump and putting turbo rockets onto the back of
     // the vehicle")
