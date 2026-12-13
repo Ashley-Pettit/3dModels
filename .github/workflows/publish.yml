@@ -80,6 +80,7 @@ jobs:
       cancel-in-progress: false
     env:
       FTP_SERVER: ${{ secrets[format('{0}_FTP_SERVER', matrix.site)] }}
+      FTP_USERNAME: ${{ secrets[format('{0}_FTP_USERNAME', matrix.site)] }}
     steps:
       - name: Check ${{ matrix.url }} is set up
         id: ready
@@ -87,9 +88,26 @@ jobs:
           if [ -z "$FTP_SERVER" ]; then
             echo "::notice::${{ matrix.url }} isn't set up yet (no ${{ matrix.site }}_FTP_SERVER secret), so it's skipped."
             echo "go=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "go=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          # Take the server however it was pasted ("ftp://ftp.example.com:21/", " ftp.example.com ", a cPanel address
+          # with a port or path) and keep just the name. The first real run failed because the secret wasn't a bare name.
+          s="$FTP_SERVER"
+          case "$s" in *[[:space:]]*) echo "::notice::${{ matrix.site }}_FTP_SERVER had spaces or a line break; removed.";; esac
+          case "$s" in *://*) echo "::notice::${{ matrix.site }}_FTP_SERVER started with something like ftp:// ; removed.";; esac
+          host=$(printf '%s' "$s" | tr -d '[:space:]' | sed -E 's#^[A-Za-z]+://##; s#[/?].*$##; s#^.*@##')
+          case "$host" in *:*) echo "::notice::${{ matrix.site }}_FTP_SERVER had a port on the end; removed (FTPS uses 21).";; esac
+          host="${host%%:*}"
+          user=$(printf '%s' "$FTP_USERNAME" | tr -d '[:space:]')
+          if [ "$user" != "$FTP_USERNAME" ]; then echo "::notice::${{ matrix.site }}_FTP_USERNAME had spaces or a line break; removed."; fi
+          echo "::add-mask::$host"
+          echo "::add-mask::$user"
+          if [ -z "$host" ] || ! getent hosts "$host" > /dev/null; then
+            echo "::error::${{ matrix.site }}_FTP_SERVER isn't a server name that exists. Set it to just the name, for example ftp.bunurongwildlifecare.au"
+            exit 1
+          fi
+          { echo "FTP_HOST=$host"; echo "FTP_USER=$user"; } >> "$GITHUB_ENV"
+          echo "go=true" >> "$GITHUB_OUTPUT"
 
       - name: Get the pages this run built
         if: steps.ready.outputs.go == 'true'
@@ -106,8 +124,8 @@ jobs:
         if: steps.ready.outputs.go == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets[format('{0}_FTP_SERVER', matrix.site)] }}
-          username: ${{ secrets[format('{0}_FTP_USERNAME', matrix.site)] }}
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
           password: ${{ secrets[format('{0}_FTP_PASSWORD', matrix.site)] }}
           protocol: ftps
           # Still encrypted. "loose" skips checking the certificate's name, because shared cPanel hosts often show
