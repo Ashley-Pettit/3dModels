@@ -31,6 +31,10 @@ Inverloch's: "Check how lidar and sat works in inverloch. feels buggy": in town 
 buildings, so a layer barely changed anything). It works with the camera's layers: the ground, the lights and the sky are also on
 layer 2, and the camera looks at layer 2 alone; the sun's shadows too, so the buildings that have gone leave no shadow.
 
+Inverloch's also takes its power poles' place from the app: `globalThis.anPoleOut` (how far past the street's edge, 2.5 m as built)
+and `globalThis.anPoleM` (how close to a street's pavement one may stand, 0.7 m as built), set before the model is made. The app
+stands them 0.6 m behind the kerb (Ash, 13 December 2026: "Move power poles out of footpaths").
+
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
@@ -123,6 +127,30 @@ def apply_bare(b):
     return ad.sub(lambda q: q.group(0) + "setBare:%s=>%s.setBare(%s)," % (q.group(1), q.group(2), q.group(1)), b, count=1)
 
 
+POLES_MARK = "/*anPoles1*/"
+
+
+def apply_poles(b):
+    """Inverloch's power poles: how far past the street's edge they stand, and how close to any street's pavement they may come, from
+    the app (globalThis.anPoleOut and anPoleM; unset, 2.5 m and 0.7 m as built). The app stands them 0.6 m behind the kerb, in the nature
+    strip, off the footpaths (Ash, 13 December 2026: "Move power poles out of footpaths")."""
+    if POLES_MARK in b:
+        return b
+    y = re.compile(r"([\w$]+)=([\w$]+)\.width/2\+2\.5;let ([\w$]+)=")
+    va = re.compile(r"function ([\w$]+)\(([\w$]+),([\w$]+),([\w$]+)\)\{if\(\2\.roads\.onPavement\(\3,\4,\.7\)\)return!1;")
+    call = re.compile(r"if\(!([\w$]+)\(([\w$]+),([\w$]+),([\w$]+)\)&&\(\3=([\w$]+)-([\w$]+)\*([\w$]+),\4=([\w$]+)\+([\w$]+)\*\7,!\1\(\2,\3,\4\)\)\)")
+    for r, what in ((y, "the poles' distance past the street's edge"), (va, "the poles' pavement check"), (call, "the poles' two sides")):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, len(r.findall(b))))
+    b = y.sub(lambda q: "%s=%s.width/2+(globalThis.anPoleOut??2.5);let %s=" % q.groups(), b, count=1)
+    b = va.sub(lambda q: POLES_MARK + "function %s(%s,%s,%s,anM=.7){if(%s.roads.onPavement(%s,%s,anM))return!1;" % (q.group(1), q.group(2), q.group(3), q.group(4), q.group(2), q.group(3), q.group(4)), b, count=1)
+    def c(q):
+        f, i, x, z, px, fx, yy, pz, rz = q.groups()
+        m = "globalThis.anPoleM??.7"
+        return "if(!%s(%s,%s,%s,%s)&&(%s=%s-%s*%s,%s=%s+%s*%s,!%s(%s,%s,%s,%s)))" % (f, i, x, z, m, x, px, fx, yy, z, pz, rz, yy, f, i, x, z, m)
+    return call.sub(c, b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -157,7 +185,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_bare(out)
+            out = apply_poles(apply_bare(out))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
