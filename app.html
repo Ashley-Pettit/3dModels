@@ -2085,6 +2085,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-grp > summary { gap: 10px; } .bs-me-gi { display: grid; place-items: center; width: 22px; height: 22px; flex: none; opacity: 0.9; } .bs-me-gi svg { width: 20px; height: 20px; }
 .bs-me-graphics label { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
 .bs-me-graphics select { min-height: 38px; padding: 4px 10px; border-radius: 8px; font: inherit; }
+.bs-me-graphics .bs-me-now { font-weight: 600; }
 .bs-me .bs-me-go[hidden] { display: none; }
 .bs-me-mem { margin: 0; font: 600 0.78rem/1.35 var(--ui); color: rgba(255, 255, 255, 0.8); }
 /* Settings, Usage (Ash only): who visited and for how long */
@@ -11062,7 +11063,7 @@ const handle = async (m, post) => {
               m.scene.traverse(o => { objs++; const g = o.geometry; if (g && !sg.has(g)) { sg.add(g); for (const k in g.attributes) { const a2 = g.attributes[k]; gb += a2.count * a2.itemSize * 4; } if (g.index) gb += g.index.count * 4; }
                 if (o.isInstancedMesh) gb += o.count * 64; for (const x of [].concat(o.material || [])) for (const k of ["map", "emissiveMap", "normalMap", "alphaMap"]) { const t = x?.[k]; if (t && !st.has(t)) { st.add(t); const im = t.image || {}; tb += (im.width || 0) * (im.height || 0) * 4; } } });
               c.gmb = Math.round(gb / 1e6); c.tmb = Math.round(tb / 1e6); c.objs = objs; }
-            const F = BS.fly; if (F?.pos) c.at = [Math.round(F.pos.x), Math.round(F.pos.y), Math.round(F.pos.z), BS.town?.walk ? "walk" : "free"]; c.q = BS.town?.pair?.quality; } catch {}
+            const F = BS.fly; if (F?.pos) c.at = [Math.round(F.pos.x), Math.round(F.pos.y), Math.round(F.pos.z), BS.town?.walk ? "walk" : "free"]; c.q = BS.town?.pair?.pendingQuality || BS.town?.pair?.quality; } catch {}
           put(); }, 1000); put(); }
       else if (c && !c.clean) { c.s = stage; c.t = now; c[stage] = Math.round((now - c.t0) / 100) / 10; put(); } };
     // (and what the town model itself said went wrong, such as the phone taking back the graphics memory, which starts the town again)
@@ -11107,14 +11108,12 @@ const handle = async (m, post) => {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=29",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=30",
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
-      eo: true, air: [300, 620, 2350, 0.04, -0.4],
-      // the LiDAR button: Geoscience Australia's 5 m LiDAR ground where you are (town3d/lidar/lidar.mjs, through the Satellite module;
-      // the model's setPoints and setCut are tools/lidar/model_lidar.py's: ?v=74 is v73 with them, ?v=75 with setBare as well, for the
-      // Layers button's pictures on the bare ground)
-      lidar: "5 m LiDAR ground" },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=94", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+      eo: true, air: [300, 620, 2350, 0.04, -0.4] },
+      // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
+      // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=95", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -11130,8 +11129,8 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=19", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=74"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=29", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=76"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=30", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -11341,7 +11340,7 @@ const handle = async (m, post) => {
       const tick = t => { if (prev) { ft.push(t - prev); if (ft.length > 90) ft.shift(); } prev = t; raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < 90) return false; const s = [...ft].sort((a, b) => a - b), med = s[45]; return med < 70 && s[89] < Math.max(60, med * 2); };
       const done = () => { cancelAnimationFrame(raf); exLoadDone(); exCrumb("playing");
-        if (BS.lastCrash?.p === cfg.place) { const lc = BS.lastCrash; BS.lastCrash = null; setTimeout(() => toast(`Last time ${exploreName(cfg.place)} closed by itself after ${Math.max(1, Math.round((lc.t - lc.t0) / 1000))} s. A crash note was sent so it can be fixed.`, 5200, true), 2500); } };
+        if (BS.lastCrash?.p === cfg.place) { const lc = BS.lastCrash; BS.lastCrash = null; setTimeout(() => toast(`Last time ${exploreName(cfg.place)} closed by itself after ${Math.max(1, Math.round((lc.t - lc.t0) / 1000))} s. A crash note was sent so it can be fixed.${lc.unlocked ? " Graphics is back on Auto." : ""}`, 5200, true), 2500); } };
       const watch = () => {
         if (BS.town !== T || T.dead || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
         if (T.on) { const F = BS.fly, at = performance.now();
@@ -11374,10 +11373,15 @@ const handle = async (m, post) => {
   const invGraphicsPresets = ["auto", "low", "medium", "high"];
   const invGraphics = (() => {
     let saved; try { saved = JSON.parse(localStorage.getItem(invGraphicsKey)); } catch {}
-    return {
-      preset: [...invGraphicsPresets, "ultra"].includes(saved?.preset) ? saved.preset : "auto",
+    // (everyone's Detail preset back on Auto once, gv 2, as with Graphics on Auto in every town (townModelPair). Ash's iPhone had
+    // Inverloch on Ultra, so Auto never ran there: its crash notes, 13 December 2026. A preset picked since then is kept)
+    const fresh = saved?.gv !== 2;
+    const g = { gv: 2,
+      preset: !fresh && [...invGraphicsPresets, "ultra"].includes(saved?.preset) ? saved.preset : "auto",
       frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
+    if (fresh) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
+    return g;
   })();
   // parts with shared points (`indices`) laid out as plain triangles, point by point, for a model that can't take indices (Logan's)
   // 9 Cliffy Place. The fitted residence keeps the front porch and rear patio open.
@@ -11547,29 +11551,56 @@ const handle = async (m, post) => {
     } };
     const key = "an3d-" + cfg.place, mem = navigator.deviceMemory || 8, touch = matchMedia("(pointer: coarse)").matches;
     let seen = {}; try { seen = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch {}
-    // a device marked slow by the frame-rate checks (not by Smoother graphics in Settings) is tried sharp again after two days (Ash, 6 December
-    // 2026, with a blurry screenshot of Moorooka Square on his iPhone: "investigate if anti lag kicking in too early". Once marked, it stayed
-    // light, at the screen's own resolution, for good)
-    if (cfg.place !== "inv" && seen.slow && seen.auto && Date.now() - seen.auto > 2 * 864e5) seen = { ...seen, slow: false, auto: 0 };
-    // (and a mark from before that, which has no date: it was almost always the old checks', made in the first seconds while the sharp model
-    // was still loading, so it's let go. Ash, 6 December 2026, on a PC: "There is an issue with the fuzzyness in the distance i think due to lag
-    // reduction. This previously worked better". Smoother graphics chosen since then is kept, as auto: 0)
-    if (cfg.place !== "inv" && seen.slow && seen.auto === undefined) seen = { ...seen, slow: false };
-    // Logan on a phone starts smoother (Ash, 11 December 2026, on his iPhone: "Logan still feels a little laggy, if I turn on smoother
-    // graphics it's fine"): the light model only, so a sharp one is never loading beside it either. Smoother graphics turned off in
-    // Settings is remembered (pick) and loads sharp as before
-    if (cfg.place === "logan" && touch && !seen.pick) seen = { ...seen, slow: true, auto: 0 };
     let commitWaitMs = 0;
     const save = o => {
       if (o.ms !== undefined && commitWaitMs) { o.ms = Math.max(0, Math.round(o.ms - commitWaitMs)); commitWaitMs = 0; }
       seen = { ...seen, ...o }; try { localStorage.setItem(key, JSON.stringify(seen)); } catch {} };
-    const best = navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
+    // ---- Graphics, Auto or fixed (Ash, 12 December 2026: "Graphics should be auto up down monitored by the phones performance. There should
+    // be a setting to forcefully override the auto", and "I should be able to see in settings what my graphics are on as determined by the
+    // auto"). Two things move on Auto:
+    // - sharpness, how many pixels are drawn: each model drops it when frames come slowly and raises it again once they're quick (Inverloch's
+    //   own; Moorooka's and Logan's raise on a phone too since tools/town/sharpness.py, which waits longer before each raise after a drop);
+    // - detail, the Low, Medium or High model (trees, shadows, how far buildings and roads are drawn): watched here, 2 s at a time. Slow three
+    //   looks running (under 27 frames a second) with the sharpness already at its lowest, it steps down a level, and Auto leaves that level
+    //   alone on this device for two days. Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up a level. A step that needs a second
+    //   model built beside the first waits for the next visit on a phone where that would be too much memory (any step up on a phone, and
+    //   every step in Logan on one), and never happens while a stick or key is held. A town that closed by itself on a level (the crash
+    //   note) keeps Auto off that level for a week, and a fixed level it closed on goes back to Auto.
+    // Fixed (Settings > Time and graphics > Graphics) holds the level and the sharpness still. What Auto settled on is remembered per device
+    // (aq), so the next visit opens straight on it.
+    // (This replaces Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on
+    // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
+    const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" };
+    if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
+    const caps = { ...(seen.caps || {}) };
+    const lc = BS.lastCrash;
+    if (lc?.p === cfg.place && LV.indexOf(lc.q) > 0) {
+      caps[lc.q] = Date.now() + 7 * 864e5; const down = LV[LV.indexOf(lc.q) - 1];
+      if (seen.lock === lc.q) { lc.unlocked = true; save({ lock: undefined }); }
+      if (cfg.place === "inv" && invGraphics.preset === lc.q) { lc.unlocked = true; invGraphics.preset = "auto"; try { localStorage.setItem(invGraphicsKey, JSON.stringify(invGraphics)); } catch {} }
+      if (LV.indexOf(seen.aq) >= LV.indexOf(lc.q)) save({ aq: down });
+      save({ caps });
+    }
+    // the most Auto goes to on this device: High on a computer, Medium on a phone, and High in Logan on a phone (its lighter phone High,
+    // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow or closed by itself
+    const top = navigator.connection?.saveData || mem < 4 ? "low" : cfg.place === "logan" && touch && mem > 4 ? "high" : touch || mem <= 4 ? "medium" : "high";
+    const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
+    const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
+    const best = ceiling();
     const graphics = cfg.place === "inv" ? invGraphics : null;
     const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets] : invGraphicsPresets;
-    const initialPreset = presets.includes(graphics?.preset) ? graphics.preset : "auto";
-    const manual = initialPreset !== "auto";
-    const direct = manual || best === "low" || seen.slow || (seen.q === best && seen.ms < 5000);
-    const first = manual ? initialPreset : direct && !seen.slow ? best : "low";
+    const initialPreset = graphics ? (presets.includes(graphics.preset) ? graphics.preset : "auto") : LV.includes(seen.lock) ? seen.lock : "auto";
+    let lock = initialPreset !== "auto" ? initialPreset : null;
+    const manual = !!lock;
+    const known = LV.includes(seen.aq) ? clamp(seen.aq) : null;
+    // the level it opens on: the fixed one, or what Auto settled on here before, or this device's most. Light first and then that one (as
+    // before), unless it's Low, or it loaded in under 5 s last time, or it's Logan on a phone, which opens on Low the first time and on Auto's
+    // level after that, with never a second model built beside it (Ash, 11 December 2026: "Crashed Logan")
+    const loganPhone = cfg.place === "logan" && touch;
+    const target = manual ? initialPreset : known || (loganPhone ? "low" : best);
+    const direct = manual || target === "low" || loganPhone || (seen.q === target && seen.ms < 5000);
+    const first = direct ? target : "low";
+    globalThis.anResLock = !graphics && manual;
     const hiBox = $("bsHiRes");
     let cur = null, next = null, dead = false;
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
@@ -11594,6 +11625,14 @@ const handle = async (m, post) => {
       // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
       // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
       globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low";
+      // (and at high on a phone, lighter where it costs most memory and frame time, so high fits where low does: a 2048 px shadow map, not
+      // 4096 (48 MB less); the terrain at every second point (29 MB and 1.3 million triangles less); buildings and roads in full detail to
+      // 2 km, not 3; drawn at 1.5 times the screen's CSS pixels, not 2; and, as at low, no city-wide footpath strips (36 MB). Ash, 12 December
+      // 2026: "With Logan I'd prefer if newer phones start on high graphics but do memory improvements so it doesn't jitter". Measured at
+      // phone size: about 220 MB of shapes and a 16 MB shadow map, where a computer's high holds 315 MB and 64, and a phone's low 175 MB.
+      // tools/logan/phone_tune.py reads it in the model)
+      globalThis.anLoganTune = cfg.place === "logan" && touch ? { high: { shadow: 2048, pixelRatio: 1.5, step: 2, range: 2000 } } : null;
+      if (cfg.place === "logan" && touch && q === "high") globalThis.anLiteRoads = true;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
         onFloodLevel: v => { if (mm === cur) cb.onFloodLevel(v); },
@@ -11628,7 +11667,7 @@ const handle = async (m, post) => {
     const flat = cfg.place === "logan";
     const m = new Proxy({}, { get: (_, k) => {
       if (k === "ready") return ready;
-      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
+      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
       if (cur[k] == null && _[k] != null) return _[k];  // (what the app adds itself where a model has none, such as Logan's solidAt: townLoganSolid)
       const v = cur[k]; if (typeof v !== "function") return v;
       return (...a) => { if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = v.apply(cur, a);
@@ -11736,52 +11775,111 @@ const handle = async (m, post) => {
         if (currentTown()) hiBox.hidden = true;
       }
     };
+    let upgrading = false, settledAt = Infinity;
     const upgrade = async initialLoadMs => {
+      upgrading = true;
+      try {
       // wait for the view to be on screen, then see how smoothly the light one runs
       for (let i = 0; i < 600 && !T.on && !dead; i++) await new Promise(ok => setTimeout(ok, 100));
       await new Promise(ok => setTimeout(ok, 1500));
       if (dead || BS.town !== T) return;
       // Older embeds and full terrain replacements have no yield point inside the model.
-      const needsHostGate = graphics && !(best === "medium" && lib.canYieldQualityCommit && cur.setQualityInPlace);
+      const needsHostGate = graphics && !(target === "medium" && lib.canYieldQualityCommit && cur.setQualityInPlace);
       if (needsHostGate) {
         await waitForControls();
         if (dead || BS.town !== T) return;
       }
       const f = await fps(2000);
-      if (!currentTown() || (f < (graphics ? 55 : 45) && !window.__anForceUp)) return;
+      // (too slow even on Low: Auto keeps it Low, and next time opens straight on it)
+      if (!currentTown() || (f < (graphics ? 55 : 45) && !window.__anForceUp)) { if (currentTown() && !lock) save({ aq: "low" }); return; }
       if (needsHostGate) {
         await waitForControls(); // A control may have been pressed during the frame-rate sample.
         if (dead || BS.town !== T) return;
       }
+      if (lock) return;
       hiBox.hidden = false;
-      if (!await changeQuality(best, initialLoadMs)) return;
-      // the sharp one has to keep up: if it can't, back to light, and this device stays light (for two days). It gets 5 s to settle first (its
-      // first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed, and under 30
-      // frames a second is slow (it was 1.5 s, 2.5 s and 40: Ash, 6 December 2026). Inverloch, with its own Graphics, keeps the old timings
+      if (!await changeQuality(target, initialLoadMs)) return;
+      // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone on this device for two days. It gets 5 s to
+      // settle first (its first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed,
+      // and under 30 frames a second is slow (it was 1.5 s, 2.5 s and 40: Ash, 6 December 2026). Inverloch keeps the old timings
       await new Promise(ok => setTimeout(ok, graphics ? 1500 : 5000));
       if (dead || BS.town !== T) return;
       const g = await fps(graphics ? 2500 : 3000);
-      if (currentTown() && g && g < (graphics ? 40 : 30) && !window.__anForceUp) {
-        save({ slow: true, auto: Date.now() });
+      if (currentTown() && g && g < (graphics ? 40 : 30) && !window.__anForceUp && !lock) {
+        caps[target] = Date.now() + 2 * 864e5; save({ caps, aq: "low" });
         await changeQuality("low", initialLoadMs);
+      } else if (currentTown() && !lock) save({ aq: target });
+      } finally { upgrading = false; settledAt = performance.now(); }
+    };
+    // ---- Auto's watch on the detail level (see Graphics, above): it counts the frames over 2 s, rests half a second, and looks again. Moving
+    // about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
+    // how sharp it's drawn now (pixels drawn per CSS pixel of the view), and the most this level allows where the model says (Moorooka and Logan)
+    const sharpness = () => { try { const d = cur?.lgDebug?.(), c = d?.renderer?.domElement || rootOf(cur)?.querySelector("canvas"), w = c?.clientWidth;
+      return w ? { now: c.width / w, max: d?.pixelRatioMax || null } : null; } catch { return null; } };
+    // a fixed level is drawn at its full sharpness, and held there (window.anResLock, read in the model: tools/town/sharpness.py)
+    const fullSharp = () => { try { const d = cur?.lgDebug?.(); if (d?.renderer && d.pixelRatioMax && d.pixelRatio < d.pixelRatioMax) { d.pixelRatio = d.pixelRatioMax; d.upAfter = 0; d.renderer.setPixelRatio(d.pixelRatio); d.resize?.(); } } catch {} };
+    // whether a step to `to` can happen now, or only from the next visit: Inverloch's Low and Medium change in place; elsewhere a step builds a
+    // second model beside the first, which a phone only does going down (not in Logan, where two at once has closed it)
+    const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || !touch || (!loganPhone && LV.indexOf(to) < LV.indexOf(activeQuality));
+    const autoStep = async to => {
+      if (stepNow(to)) {
+        await waitForControls(); if (!currentTown() || lock || pendingQuality || next || activeQuality === to) return;
+        hiBox.hidden = false; await changeQuality(to, 0); settledAt = performance.now();
       }
     };
-    // Smoother graphics, from Settings (Moorooka and Logan; Inverloch has its own Graphics): the light model (no shadows, fewer trees, the
-    // screen's own resolution) now and from now on, or back to this device's best. (Ash, 3 December 2026: "Moorooka is a tiny bit laggy,
-    // anything we can do about that?") And a watch for a device the sharp model is too much for: a 2 s look at how smoothly it runs every
-    // 30 s; slow twice running (under 35 frames a second), it says so once, and the next visit starts light
-    const setQuality = async q => { if (!currentTown() || pendingQuality || activeQuality === q) return false; save({ slow: q === "low", auto: 0, pick: q }); return changeQuality(q, 0); };
-    if (!graphics) (async () => { let low = 0, told = false;
-      for (;;) { await new Promise(ok => setTimeout(ok, 30000)); if (!currentTown()) return;
-        if (document.hidden || !T.on || activeQuality === "low" || pendingQuality || seen.slow) { low = 0; continue; }
-        const f = await fps(2000); if (!currentTown()) return; low = f && f < 28 ? low + 1 : 0;  // (three times running under 28: it was twice under 35)
-        if (low >= 3 && !told) { told = true; save({ slow: true, auto: Date.now() }); toast("This device is finding the sharp model hard going. Settings > Smoother graphics makes it run better (and the next visit starts that way).", 6000, true); } } })().catch(() => {});
-    T.pair = { initialPreset, presets, setQuality, best, get cur() { return cur; }, get next() { return next; },
+    const poseNow = () => { const F = BS.fly; return F?.pos ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => (+v).toFixed(1)).join() : ""; };
+    (async () => { let slow = 0, fast = 0;
+      if (typeof document === "undefined") return;  // (no page: the Explore fixtures)
+      for (;;) {
+        await new Promise(ok => setTimeout(ok, 500)); if (!currentTown()) return;
+        if (lock || upgrading || document.hidden || !T.on || pendingQuality || next || performance.now() - settledAt < 8000) { slow = fast = 0; continue; }
+        const p0 = poseNow(), fr = globalThis.__anAutoFps ?? await fps(2000); if (!currentTown()) return;  // (__anAutoFps: a frame rate to pretend, for testing)
+        if (globalThis.__anAutoFps) await new Promise(ok => setTimeout(ok, 2000));
+        const moved = poseNow() !== p0;
+        if (lock || pendingQuality || next) { slow = fast = 0; continue; }
+        const r = sharpness();
+        slow = fr < 27 ? slow + 1 : 0;
+        fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
+        const i = LV.indexOf(activeQuality);
+        // (with the sharpness at its lowest; Inverloch's own sharpness doesn't say where its lowest is, so there it's 10 s slow instead)
+        if (slow >= 3 && (graphics ? slow >= 5 : !r || r.now <= 1.05) && i > 0) {
+          slow = fast = 0; caps[activeQuality] = Date.now() + 2 * 864e5; save({ caps, aq: LV[i - 1] });
+          bsNote("Auto graphics: down to " + LV[i - 1]); await autoStep(LV[i - 1]);
+        } else if (fast >= 12 && (!r || !r.max || r.now >= r.max - .05) && i >= 0 && i < LV.indexOf(ceiling())) {
+          fast = 0; const to = LV[i + 1];
+          if (seen.aq !== to) { save({ aq: to }); bsNote("Auto graphics: up to " + to); }
+          await autoStep(to);
+        }
+      } })().catch(() => {});
+    // Graphics in Settings: "auto", or a level to hold. A level other than the one showing is built now and swapped in, except in Logan on a
+    // phone, where it's from the next time Logan opens (Settings offers to reopen it). Returns "next" then
+    const setGraphics = async choice => {
+      if (!currentTown()) return false;
+      if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); settledAt = performance.now(); return true; }
+      if (!LV.includes(choice)) return false;
+      lock = choice; globalThis.anResLock = true; save({ lock: choice }); fullSharp();
+      if (activeQuality === choice && !pendingQuality) return true;
+      if (loganPhone) return "next";
+      if (pendingQuality) return false;
+      const ok = await changeQuality(choice, 0); if (ok) fullSharp(); return ok;
+    };
+    // what Settings says: the level showing and how sharp it's drawn, who set it, and what the next visit opens on where that differs
+    const graphicsNow = () => {
+      const q = pendingQuality || activeQuality, r = sharpness(), name = exploreName(cfg.place);
+      if (pendingQuality) return `Switching to ${NAMES[pendingQuality]}…`;
+      const sh = r ? r.max && r.now < r.max - .05 ? `, sharpness lowered to ${r.now.toFixed(1)}× of ${r.max.toFixed(1)}× to keep it smooth` : `, at ${r.now.toFixed(1)}× sharpness` : "";
+      if (lock && lock !== q && !graphics) return `${NAMES[q]} now${sh}. Fixed on ${NAMES[lock]} from the next time ${name} opens.`;
+      let s = lock ? `Fixed on ${NAMES[q]}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
+      const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
+      if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
+      return s;
+    };
+    T.pair = { initialPreset, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
-    const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0);
+    const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
       if (!direct) upgrade(loadMs).catch(error => { if (currentTown()) { hiBox.hidden = true; console.warn("Town quality upgrade failed", error); } });
-      else if (!manual && first === best) save({ q: best, ms: loadMs }); });
+      else if (!manual && first === target && target !== "low") save({ q: target, ms: loadMs }); });
     return m;
   }
   // 11 Oceanic Drive. The main house and its Oceanic-facing garage share one closed shell.
@@ -21396,6 +21494,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -150.0, -470.0, 3.0, -0.1],
     ["Footpaths along A'Beckett Street", "A'Beckett and Reilly Streets have a footpath each side, their whole length, matching the town centre's: they used to stop dead at its edges against grass (west of Alma Street here)", -328.4, -369.8, -1.701, -0.12],
     ["Footpaths along Reilly Street", "Reilly Street's footpaths carry on from the town centre to Bayview Avenue", -150.0, -470.0, 3.0, -0.1],
     ["One black road at the Esplanade Hotel", "The town centre's streets are the same black asphalt as the rest, with the same centre lines; the three grey islands at the hotel junction are road, and no lines across the road where streets meet", -40.0, -380.0, 2.761, -0.12],
@@ -21406,6 +21506,8 @@ const handle = async (m, post) => {
     ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
     ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
     ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
     ["The postie, out the front of the council", "Letters can be picked up and sent here now, as at the Moorooka Post Office: a few steps from the Mayor (a green mark shows when one is waiting for you)", 5851.4, -13206.3, -0.829, 0.02],
@@ -21417,6 +21519,10 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
+    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
+    ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -142.6, 114.7, 1.398, -0.12],
+    ["Yards that were asphalt", "65 yards, gardens and the rings the first ground plan painted round houses, halls and unit blocks are grass now, as the aerial photo has them; real drives, car parks and works yards stay paved", -1029.0, -1328.0, 0.0, -0.12],
     ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
     ["Drive me there keeps left", "In every town Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (Sherley Street here)", -142.6, 114.7, 1.398, -0.12],
     ["Andrew Avenue and Pope Street", "A plain crossroads now: the map had it as a box of ten short pieces, each with its own centre line criss-crossing the middle", 1440.0, -711.8, 1.411, -0.15],
@@ -43748,7 +43854,7 @@ const handle = async (m, post) => {
     // a player's edits show for everyone for 3 hours (Ash, 15 November 2026: "If a player makes an edit keep that change for just
     // 3 hours, but keep in the admin log to decide if to make a permanent change"); ntfy's own last 3 hours, looked at on opening and every 5 minutes
     let freshKey = "";
-    const showFresh = () => { const cut = Date.now() / 1000 - 3 * 3600, e = blank(), ids = [];
+    const showFresh = () => { if (window.EXPLORE_APP) return; const cut = Date.now() / 1000 - 3 * 3600, e = blank(), ids = [];
       for (const P of plans.values()) if (P.time > cut && !doneSet.has(P.id) && e.paint.length < 600) { ids.push(P.id + ":" + P.got.size); e.paint.push(...P.e.paint); for (const kind of KINDS) e.gone[kind].push(...P.e.gone[kind]); }
       const k = ids.join(","); if (k === freshKey) return; freshKey = k; fresh = e; apply(); };  // the ground is only redrawn when something changed
     const loadFresh = async () => { try { const r = await fetch(TOWN_PLANS + "/json?poll=1&since=3h"); if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") planAdd(ev); } catch {} }); } catch {}
@@ -44399,7 +44505,7 @@ const handle = async (m, post) => {
   // world but instead they submit the edits to the town planner"). Kept on this device for every town: "explorer" or "builder".
   // (or "ses", an SES volunteer in the orange shirt: Rod's, unless he picks another. Ash, 3 December 2026: "add another model, an ses person in
   // low res, if I play as rod make me the ses person by default". Anyone can pick it in Settings)
-  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" ? "builder" : v === "worker" && isAsh() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
+  const townRole = () => { let v = null; try { v = localStorage.getItem("an-player-role"); } catch {} return v === "builder" && !window.EXPLORE_APP ? "builder" : v === "worker" && isAsh() ? "worker" : v === "ses" ? "ses" : v === "explorer" ? "explorer" : townIsRod() ? "ses" : "explorer"; };
   // ---- Rod's own keys (Ash, 18 November 2026: "If players name is rod, add more settings in the menu. Rod is my dad and he wants to
   // create custom keys that feel good to him. We'll need to save his layout so that in the future we can consider merging into the
   // main game. Take rod through walking and driving a car, ask him what key he'd like to do it, then store that key to do that action.
@@ -45009,7 +45115,8 @@ const handle = async (m, post) => {
     // character for aprox 30 secs"): one line, up to 120 characters, to everyone in town; it shows over you for 30 s
     let sendChat = null, myChat = null; const CHAT_MS = 30000, meEl = document.createElement("div"); meEl.className = "bs-peer said"; meEl.hidden = true; box.appendChild(meEl);
     const clean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
-    P.chat = () => { if (emoteBtn.hidden && chatBtn.hidden) return false; chatBar.hidden = false; emoteBox.hidden = true; chatIn.value = ""; chatIn.focus(); return true; };
+    P.chat = () => { if (window.EXPLORE_APP || (emoteBtn.hidden && chatBtn.hidden)) return false;  // (the iPhone app has no free-text chat: App Store guideline 1.2)
+    chatBar.hidden = false; emoteBox.hidden = true; chatIn.value = ""; chatIn.focus(); return true; };
     const chatClose = () => { chatBar.hidden = true; chatIn.blur(); };
     chatBtn.onclick = () => { if (chatBar.hidden) P.chat(); else chatClose(); };
     chatIn.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") chatClose(); else if (e.key === "Enter") { e.preventDefault(); chatSend(); } }; chatIn.onkeyup = e => e.stopPropagation();
@@ -45018,7 +45125,7 @@ const handle = async (m, post) => {
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
       if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
-    const chatted = (t, id) => { const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
+    const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and read out, in Emma's voice, when they're within 40 m of you (Settings: Read out what people near me say)
       const s = q.shown || q.b, me = F.home || F.pos; if (readOut && s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
@@ -45128,12 +45235,12 @@ const handle = async (m, post) => {
         if (dt < 1.2 && Math.hypot(vx, vz) < 140) { const e = 0.6; s.vx = (pv.vx || 0) + (vx - (pv.vx || 0)) * e; s.vy = (pv.vy || 0) + (vy - (pv.vy || 0)) * e; s.vz = (pv.vz || 0) + (vz - (pv.vz || 0)) * e; s.vh = bsClamp((pv.vh || 0) + (vh - (pv.vh || 0)) * e, -6, 6); } }
       q.a = q.b && now - q.b.t < 1500 ? (q.shown || q.b) : s; q.b = s; q.from = now; };
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
-      const q = peers.get(id), name = String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor"); if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
+      const q = peers.get(id), name = window.EXPLORE_APP ? exSay("Player ", "Visitor ") + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor");  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
     // ---- My player (Ash, 15 November 2026: "In multiplayer I want a settings btn where the person can control their player"):
     // a button on the right edge opens the player's name, the colour of their top, and whether others see them. A change goes
     // to everyone at once. Hidden, this device says nothing of where it is (and does not join at all if it opens that way).
     const meBtn = $("bsMeBtn"), meBox = $("bsMe"), myColour = () => { let c = NaN; try { c = parseInt(localStorage.getItem("an-player-colour"), 10); } catch {} return c >= 0 && c < TOPS.length ? c : -1; };
-    const tell = id => { if (off) return; try { sendName?.([playerName(), myColour()], id); } catch {} };  // hidden: your name isn't sent either
+    const tell = id => { if (off) return; try { sendName?.([window.EXPLORE_APP ? "" : playerName(), myColour()], id); } catch {} };  // hidden: your name isn't sent either (and the iPhone app never sends it)
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const patchNotes = () => {
       const section = el("details", "bs-me-patches");
@@ -45206,7 +45313,7 @@ const handle = async (m, post) => {
         choice("Detail preset", T.pair.presets.map(p => [p, p[0].toUpperCase() + p.slice(1)]), selected, value => {
           invGraphics.preset = value;
           restart.hidden = value === T.pair.initialPreset;
-        }));
+        }), graphicsNowLine());
       if (T.pair.cur.setFrameTarget) section.append(
         choice("Frame-rate target", [["30", "30 fps"], ["60", "60 fps"]], invGraphics.frameTarget, value => {
           invGraphics.frameTarget = Number(value); T.pair.setFrameTarget(invGraphics.frameTarget);
@@ -45225,6 +45332,35 @@ const handle = async (m, post) => {
         showFallback();
       }
       section.append(el("p", "", "A new detail preset takes effect when you reopen Inverloch."), restart);
+      return section;
+    };
+    // what the graphics are on now, kept up to date while Settings is open (Ash, 12 December 2026: "I should be able to see in settings what my
+    // graphics are on as determined by the auto")
+    const graphicsNowLine = also => { const now = el("p", "bs-me-now"); now.setAttribute("aria-live", "polite");
+      const tick = () => { if (!T.pair?.graphicsNow) return; now.textContent = T.pair.graphicsNow(); also?.(); };
+      tick(); const iv = setInterval(() => { if (!now.isConnected || BS.town !== T) { clearInterval(iv); return; } if (!meBox.hidden) tick(); }, 1000);
+      return now; };
+    // Graphics for Moorooka and Logan: Auto, or Low, Medium or High held (Ash, 12 December 2026: "There should be a setting to forcefully
+    // override the auto"). A held level is built and swapped in straight away, except in Logan on a phone, where it's from the next time
+    // Logan opens (two Logans at once is too much for a phone), with a button to reopen it now
+    const graphicsLive = () => {
+      const P = T.pair, section = el("div", "bs-me-sec bs-me-graphics"), name = exploreName(place);
+      const go = el("button", "bs-me-go", `Reopen ${name} now`); go.type = "button";
+      go.onclick = () => { meClose(); townModelOff(); BS.townRestart = "preset"; setTimeout(() => townModelOpen(true, place), 60); };
+      const row = el("label", "", "Detail"), select = el("select");
+      for (const [v, n] of [["auto", "Auto"], ...P.LV.map(q => [q, P.NAMES[q]])]) select.add(new Option(n, v));
+      select.value = P.lock || "auto";
+      for (const type of ["keydown", "keyup"]) select.addEventListener(type, e => { if (e.key !== "Escape") { F.held?.delete(e.code); e.stopPropagation(); } });
+      const now = graphicsNowLine(() => { go.hidden = !(P.loganPhone && P.lock && P.lock !== (P.pendingQuality || P.quality)); });
+      select.onchange = async () => { const v = select.value; select.disabled = true;
+        if (v !== "auto" && v !== P.quality && !P.loganPhone) toast(`Switching to ${P.NAMES[v]}…`, 2600, true);
+        const r = await P.setGraphics(v); select.disabled = false; select.value = P.lock || "auto";
+        if (r === false) toast("Couldn't change the graphics just now. Try again in a moment.", 3000, true);
+        now.textContent = P.graphicsNow(); go.hidden = !(P.loganPhone && P.lock && P.lock !== (P.pendingQuality || P.quality)); };
+      row.append(select);
+      section.append(el("span", "bs-me-lbl", "Graphics"), row, now,
+        el("p", "", "Auto moves the detail and sharpness up and down to keep it smooth on this device. Pick Low, Medium or High to hold it there."), go);
+      go.hidden = !(P.loganPhone && P.lock && P.lock !== (P.pendingQuality || P.quality));
       return section;
     };
     const gladeMarketSection = () => {
@@ -45324,7 +45460,7 @@ const handle = async (m, post) => {
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 2.2)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
       const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow, el("p", "", "How tall you stand when you walk. Up and Down still change it as you go."));
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
-      for (const [v, label] of [["explorer", "Explorer"], ["builder", "Construction worker"], ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
+      for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
           lastSent = null; T.admin?.refresh?.(); meDraw();
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
@@ -45348,7 +45484,7 @@ const handle = async (m, post) => {
       tr.oninput = () => { const ti = $("bsFlyTime"); if (!ti) return; ti.value = tr.value; ti.dispatchEvent(new Event("input")); tout.textContent = $("bsFlyTimeOut").textContent; };
       th.append(tl, tout); tm.append(th, tr); tm.hidden = true;  // (always day now, for everyone: Ash, 19 November 2026)
       // make the 3D model an app on the phone's home screen, from its own page (/<suburb>/explore/), which has its own manifest
-      const app = el("div", "bs-me-sec"); app.append(el("span", "bs-me-lbl", "Make it an app"));
+      const app = el("div", "bs-me-sec bs-me-mkapp"); app.append(el("span", "bs-me-lbl", "Make it an app"));
       // (Ash, 15 November 2026: "The make it an app instructions don't work". On an iPhone it has to be added from Safari itself,
       // from the 3D model's own page; from inside the news app on the home screen there is no Share button, and on iOS 26 Share
       // sits under the ••• button.)
@@ -45421,7 +45557,7 @@ const handle = async (m, post) => {
       // admins: fly around the weather's own scene, to keep a view for the weather there ("Use this view for the weather")
       let wv = null; if (isAdmin()) { wv = el("button", "bs-me-exit", "Set the weather's view"); wv.type = "button";
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
-      const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}`);
+      const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
       const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, and how long it was open. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
       // suggested map changes from construction workers, one at a time on the map (Ash only)
@@ -45468,10 +45604,8 @@ const handle = async (m, post) => {
             ul(vs.slice(0, 15).map(v => [who(v), `${TOWN[v.p] || "?"}, ${when(v.s)}, ${span(v.d)}, ${v.m ? "phone" : "computer"}${v.a ? " (app)" : ""}`])));
         }).catch(() => body.replaceChildren(el("p", "bs-me-mem", "Couldn't load the visits. Check your connection, then open Settings again.")));
         return sec; };
-      // smoother graphics (not Inverloch, which has its own Graphics)
-      const sg = place !== "inv" && T.pair?.setQuality && T.pair.best !== "low" ? el("button", "bs-me-show bs-me-smooth") : null;
-      if (sg) { const on = (T.pair.pendingQuality || T.pair.quality) === "low"; sg.type = "button"; sg.setAttribute("role", "switch"); sg.setAttribute("aria-checked", String(on)); sg.append(el("span", "", "Smoother graphics (less detail)"), el("i"));
-        sg.onclick = () => { const to = on ? T.pair.best : "low"; toast(to === "low" ? "Switching to smoother graphics\u2026" : "Switching to sharper graphics\u2026", 2600, true); T.pair.setQuality(to).then(ok => { if (!ok && (T.pair.quality !== to)) toast("Couldn't switch the graphics just now. Try again in a moment.", 2600, true); }); meClose(); }; }
+      // Graphics: Auto or a level held (Moorooka and Logan; Inverloch's is graphicsSection), and what it's on now (townModelPair)
+      const sg = place !== "inv" && T.pair?.setGraphics ? graphicsLive() : null;
       // Logan's cars, people, planes and helicopters, one switch (Ash, 12 December 2026). Off lets them go now; on brings them back when
       // Logan next opens, with a button to reopen it straight away
       let life = null; if (place === "logan") { const on = !exLifeOff(); life = el("div", "bs-me-life"); const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on));
@@ -45494,7 +45628,7 @@ const handle = async (m, post) => {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       meBox.append(head, ...[flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, life, place === "inv" ? graphicsSection() : null, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
@@ -45658,9 +45792,9 @@ const handle = async (m, post) => {
   // sorts of settings when in as an admin"). Each is [default, name, unit, least, most]. What he sets is kept on that device
   // ("an3d-rides", shared by every town) and is read when a model opens.
   // (cars 20% faster and turning 25% quicker by default: Ash, 16 November 2026, "Car goes 20% faster naturally", "Set the cars turn to
-  // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140"; then 170%: 6 December 2026, "Increase car turning to 170")
+  // 25% faster"; car turning up to 135%: Ash, 23 November 2026, "Car turning to 135 default"; then 140%: 24 November 2026, "Turn up car turning to 140"; then 170%: 6 December 2026, "Increase car turning to 170"; then 200%: 13 December 2026, "Increase car turning to 200 in all towns")
   const RIDE_DEF = { carTop: [120, "Car top speed", "km/h", 20, 500], carAccel: [5, "Car acceleration", "m/s\u00b2", 1, 40], carBoostTop: [210, "Car top speed on boost", "km/h", 40, 900],
-    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [170, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
+    boostSecs: [4, "Boost lasts", "seconds", 1, 60], boostBack: [10, "Boost refills in", "seconds", 1, 120], carTurn: [200, "Car turning", "%", 20, 400], slideTurn: [155, "Handbrake spin", "degrees a second", 20, 720], slideSlow: [8, "Handbrake slows the car by", "km/h a second", 0, 100],
     planeTop: [223, "Plane top speed", "km/h", 120, 1500], planeBoostTop: [540, "Plane top speed on boost", "km/h", 150, 3000], planeAccel: [9, "Plane acceleration", "m/s\u00b2", 2, 80], planeLift: [94, "Plane take-off speed", "km/h", 30, 300],
     gold: [20, "Golden car, plane and helicopter are better by", "%", 0, 400],
     goldTurn: [125, "Golden car turning", "%", 20, 400], goldSlideTurn: [240, "Golden car handbrake spin", "degrees a second", 20, 1440], goldSlideSlow: [5, "Golden car handbrake slows it by", "km/h a second", 0, 100],
@@ -45676,7 +45810,8 @@ const handle = async (m, post) => {
     // (car turning at least 140 on every device, once: a number saved under it before goes up to it. Ash, 3 December 2026, "Increase def
     // car turn to 140")
     // (and at least 170, once more: Ash, 6 December 2026, "Increase car turning to 170")
-    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 3) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 170) { o.carTurn = 170; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "3"); } } catch {}
+    // (and at least 200, once more: Ash, 13 December 2026, "Increase car turning to 200 in all towns")
+    try { if (+(localStorage.getItem("an3d-rides-v") || 1) < 4) { if (o.carTurn != null && o.carTurn !== "" && Number.isFinite(+o.carTurn) && +o.carTurn < 200) { o.carTurn = 200; localStorage.setItem("an3d-rides", JSON.stringify(o)); } localStorage.setItem("an3d-rides-v", "4"); } } catch {}
     const r = {}; for (const k in RIDE_DEF) { const [d, , , lo, hi] = RIDE_DEF[k], v = o[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // The boss fight's numbers (the T-rex and Mumma), which Ash can change in Explore's Settings (Ash, 27 November 2026: "Give me an admin
   // panel where I can modify all the boss fight settings"). Each is [usual, name, unit, least, most], kept on that device ("an3d-rex").
@@ -56993,8 +57128,8 @@ const handle = async (m, post) => {
       app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
     const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
-    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}
-      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
+    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}  // (the iPhone app sends no name)
+      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
       try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
       fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
     const vis = () => { if (document.hidden) { if (shown) { spent += performance.now() - shown; shown = 0; } send(); } else if (!shown) shown = performance.now(); };

@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logan LiDAR Viewer: the ground of Logan in 3D from Queensland's LiDAR survey">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#003F75">
+<meta name="theme-color" content="#101222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/logan-brand.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="modulepreload" href="js/gl.js">
 <link rel="modulepreload" href="js/services.js">
@@ -40,26 +42,38 @@
 <canvas id="view" aria-label="Queensland's LiDAR ground in 3D. Drag to move, pinch or scroll to zoom, two fingers or right-drag to turn and tilt."></canvas>
 <div id="labels" aria-hidden="true"></div>
 
-<header class="bar">
-  <div class="title">
-    <h1>Logan LiDAR Viewer</h1>
-    <span class="sub">Queensland's 1 m LiDAR ground</span>
-  </div>
-  <nav class="tools" aria-label="Viewer tools">
-    <button type="button" class="tool" data-open="goto" aria-label="Jump to an address, place or suburb" title="Jump to (J)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Jump to</span></button>
-    <button type="button" class="tool" data-open="layers" aria-label="Layers and quality" title="Layers (L)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 12 12 17l9.5-5"/><path d="M2.5 16 12 21l9.5-5"/></svg><span>Layers</span></button>
-    <button type="button" class="tool" id="shareBtn" aria-label="Share this view" title="Share">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button>
-    <button type="button" class="tool" id="installBtn" aria-label="Install the app" title="Install" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg><span>Install</span></button>
-    <button type="button" class="tool" data-open="info" aria-label="About, help and the PC app" title="About">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg><span>About</span></button>
-  </nav>
-</header>
-<div class="proto" id="proto" role="note">Rapid prototype · not endorsed by Council</div>
+<!--
+  The look and feel of Explore Logan (Ash, 13 December 2026: "Make photo delta hight temperature work like the Logan 3d app. Aim for the
+  look and feel of that app instead of this one"): the view to the edges, dark glass buttons over it, Settings and Share top left, Jump to
+  top right (where Explore has GPS), its row of round buttons under that (names, Layers, LiDAR, Pipes), and the card under them with
+  what's on (a layer and its date slider, the LiDAR with its survey slider and Height and Δ height, Inspect, What's here).
+-->
 <div class="busy" id="busy" aria-hidden="true" hidden></div>
+<div class="tl">
+  <button type="button" class="ic" data-open="info" aria-label="Settings, help and about" title="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button type="button" class="ic" id="shareBtn" aria-label="Share this view" title="Share">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg></button>
+  <button type="button" class="ic" id="installBtn" aria-label="Install the app" title="Install" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></button>
+</div>
+<h1 class="title">Logan LiDAR</h1>
+<button type="button" class="pill go" data-open="goto" aria-label="Jump to an address, place or suburb" title="Jump to (J)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Jump to</span></button>
+<div class="slides" id="slides" role="group" aria-label="Names, layers, LiDAR and pipes">
+  <button type="button" class="ic" id="namesBtn" aria-pressed="true" aria-label="Suburb names" title="Suburb names">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button>
+  <button type="button" class="ic" id="eoBtn" aria-pressed="false" aria-expanded="false" aria-controls="eoList" aria-label="Layers: flood, property, street, power and phone towers, satellite, heat, moisture, ground change and inspecting a spot" title="Layers (L)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.4 9.5 5 9.5-5"/></svg></button>
+  <button type="button" class="ic" id="lidBtn" aria-pressed="false" aria-label="LiDAR: the survey, Height and Δ height" title="LiDAR (H)">
+    <svg viewBox="0 0 24 24" class="fill" aria-hidden="true"><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><path d="M12 3v6M9 6.5 12 9l3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="ic" id="svcBtn" aria-pressed="false" aria-expanded="false" aria-controls="svcList" aria-label="Pipes: water, sewer and stormwater, and what's under where you look" title="Pipes (P)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg></button>
+</div>
+<div class="list" id="eoList" role="menu" aria-label="Layers" hidden></div>
+<div class="list" id="svcList" role="menu" aria-label="Pipes" hidden></div>
+<!-- the card under the top buttons: what's on -->
+<div class="card" id="card" role="region" aria-label="What's on"></div>
 <p class="flood-banner" id="floodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by Logan City Council.</p>
 
 <div id="update" class="update" role="status" hidden>
@@ -70,37 +84,17 @@
 
 <div id="status" class="status" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="statusText">Loading the LiDAR…</span></div>
 
-<div class="side">
-  <button type="button" class="round" id="inspectBtn" aria-pressed="false" aria-label="Tap to view a spot: its height in every LiDAR survey and its aerial photos" title="Tap to view a spot (I)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><path d="M12 8.2v.1"/><path d="M12 10.6v3"/></svg></button>
-  <button type="button" class="round" id="compass" aria-label="Face north" title="Face north (N)"><svg viewBox="0 0 40 40" aria-hidden="true"><g id="needle"><path class="n" d="M20 5 25 20H15z"/><path class="s" d="M20 35 15 20h10z"/></g></svg></button>
-</div>
+<button type="button" class="ic compass" id="compass" aria-label="Face north" title="Face north (N)"><svg viewBox="0 0 40 40" aria-hidden="true"><g id="needle"><path class="n" d="M20 5 25 20H15z"/><path class="s" d="M20 35 15 20h10z"/></g></svg></button>
 
-<!-- where you are: Logan from above, the view's patch of it and the suburb you're over; tap it for a bigger one to go somewhere -->
+<!-- where you are, on a computer: Logan from above, the view's patch of it and the suburb you're over; tap it for a bigger one -->
 <button type="button" class="mini" id="mini" aria-label="Map of Logan showing where you're looking. Open the bigger map"><canvas id="miniCanvas" width="132" height="112" aria-hidden="true"></canvas><span id="miniWhere"></span></button>
 <div class="bigmap" id="bigMap" role="dialog" aria-modal="true" aria-labelledby="bigMapH" hidden><div>
   <div class="sheet-head"><h2 id="bigMapH">Where you are</h2><button type="button" class="x" id="bigMapX" aria-label="Close">×</button></div>
   <canvas id="bigCanvas" aria-label="Map of the City of Logan. Tap a spot to go there."></canvas>
-  <p class="note">The blue patch is what you're looking at. Tap anywhere in Logan to go there.</p>
+  <p class="note">The gold patch is what you're looking at. Tap anywhere in Logan to go there.</p>
 </div></div>
 
-<!-- bottom left: the ground's colours and survey (as Explore Logan's LiDAR card), and the card of what's over the ground -->
-<div class="dock" id="dock">
-  <div class="here-card" id="hereCard" role="region" aria-label="What's here" hidden></div>
-  <div class="ov-card" id="ovCard" role="group" aria-label="Over the ground" hidden></div>
-  <div class="svc-card" id="svcCard" role="note" hidden></div>
-  <div class="ground" id="ground" role="group" aria-label="The LiDAR ground">
-    <div class="chips" role="group" aria-label="Colour the ground by">
-      <button type="button" data-colour="0" aria-pressed="true">Photo</button><button type="button" data-colour="1" aria-pressed="false">Height</button><button type="button" data-colour="3" aria-pressed="false">Delta height</button>
-    </div>
-    <div class="surveys">
-      <label id="sincePick" hidden><span>From</span><select id="since" aria-label="The earlier survey, for Delta height"></select></label>
-      <label><span id="surveyWord">Survey</span><select id="survey" aria-label="Which survey's ground"><option value="">Latest</option></select></label>
-    </div>
-    <div class="gkey" id="gkey" hidden></div>
-  </div>
-</div>
-<!-- What's here: the spot it names, in the middle of the view -->
+<!-- What's here: the spot it names -->
 <i class="cross" id="cross" aria-hidden="true" hidden></i>
 <!-- a phone: Explore Logan's Free view Look stick (bottom left) and Up and Down (bottom right) -->
 <div class="joy" id="lookJoy" data-joy="look" aria-hidden="true" hidden><b></b><span>Look</span></div>
@@ -115,33 +109,6 @@
   <label class="field"><span>An address, place or suburb</span><input id="gotoSearch" type="search" autocomplete="off" placeholder="e.g. 3 Ammons Street, Browns Plains" aria-describedby="gotoNote"></label>
   <p class="note" id="gotoNote">Addresses from Queensland's address finder. Places from Explore Logan.</p>
   <ul class="places" id="places"></ul>
-</section>
-
-<section class="sheet" id="layers" role="dialog" aria-labelledby="layersH" hidden>
-  <div class="sheet-head"><h2 id="layersH">Layers</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
-  <!-- as Explore Logan's Services and Satellite lists: each a button with its colour, name and what's in it (js/app.js layerList) -->
-  <div class="lst" id="layerList" role="menu" aria-labelledby="layersH"></div>
-  <p class="note">Pipes, property and the rest: open data from Logan City Council and others, as in Explore Logan. <b>Never dig or design from it:</b> lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry. Not endorsed by Logan City Council.</p>
-  <p class="lh">The ground</p>
-  <fieldset class="seg"><legend>Colour the ground by</legend>
-    <label><input type="radio" name="colour" value="0" checked><span>Aerial photo</span></label>
-    <label><input type="radio" name="colour" value="1"><span>Height</span></label>
-    <label><input type="radio" name="colour" value="3"><span>Delta height</span></label>
-    <label><input type="radio" name="colour" value="2"><span>Relief</span></label>
-  </fieldset>
-  <fieldset class="seg"><legend>Stretch the heights</legend>
-    <label><input type="radio" name="exag" value="1"><span>True</span></label>
-    <label><input type="radio" name="exag" value="2" checked><span>× 2</span></label>
-    <label><input type="radio" name="exag" value="4"><span>× 4</span></label>
-  </fieldset>
-  <fieldset class="seg"><legend>Detail</legend>
-    <label><input type="radio" name="quality" value="auto" checked><span>Auto</span></label>
-    <label><input type="radio" name="quality" value="low"><span>Light</span></label>
-    <label><input type="radio" name="quality" value="balanced"><span>Balanced</span></label>
-    <label><input type="radio" name="quality" value="high"><span>Sharp</span></label>
-  </fieldset>
-  <p class="note" id="qualityNote"></p>
-  <label class="check"><input type="checkbox" id="names" checked><span>Suburb names</span></label>
 </section>
 
 <section class="sheet" id="siteReport" role="dialog" aria-labelledby="srH" hidden>
@@ -168,12 +135,25 @@
 </div></div>
 
 <section class="sheet" id="info" role="dialog" aria-labelledby="infoH" hidden>
-  <div class="sheet-head"><h2 id="infoH">About</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="sheet-head"><h2 id="infoH">Settings</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <fieldset class="seg"><legend>Stretch the heights</legend>
+    <label><input type="radio" name="exag" value="1"><span>True</span></label>
+    <label><input type="radio" name="exag" value="2" checked><span>× 2</span></label>
+    <label><input type="radio" name="exag" value="4"><span>× 4</span></label>
+  </fieldset>
+  <fieldset class="seg"><legend>Graphics</legend>
+    <label><input type="radio" name="quality" value="auto" checked><span>Auto</span></label>
+    <label><input type="radio" name="quality" value="low"><span>Light</span></label>
+    <label><input type="radio" name="quality" value="balanced"><span>Balanced</span></label>
+    <label><input type="radio" name="quality" value="high"><span>Sharp</span></label>
+  </fieldset>
+  <p class="note" id="qualityNote"></p>
+  <h3>About</h3>
   <p>The ground of the City of Logan in 3D, from Queensland's LiDAR survey: a height every metre, with buildings and trees taken away. No town model, just the survey.</p>
   <h3>Moving round</h3>
   <ul class="help" id="help"></ul>
-  <h3>From Explore Logan</h3>
-  <p><b>Jump to</b> any address, place or suburb. <b>Layers</b> lays the satellite photo, heat (temperature), moisture, ground change or a flood over the LiDAR, and the pipes, lots, applications and the rest, with What's here. <b>Tap to view</b> (the pin) shows a spot's height in every LiDAR survey and its aerial photos year by year. Bottom left: colour the ground by its <b>Height</b> or its <b>Change</b> between two surveys, and pick the survey. Top left: where you are in Logan.</p>
+  <h3>As in Explore Logan</h3>
+  <p><b>Jump to</b> any address, place or suburb. <b>Layers</b> has the flood, the property (lots, applications, What's here), the street, power and phone towers, <b>Inspect</b> (tap a spot for its height in every LiDAR survey and its aerial photos year by year) and what goes over the ground: the satellite photo, <b>heat</b> (temperature), moisture and ground change, each with its date slider. <b>LiDAR</b> has the survey slider and <b>Height</b> and <b>Δ height</b> (how far the ground has moved since the first survey); with both off it's the aerial photo. <b>Pipes</b> has the water, sewer and stormwater.</p>
   <h3>Get the app</h3>
   <p id="installHow"></p>
   <p><a class="btn" id="pcApp" href="https://github.com/Ashley-Pettit/3dModels/releases/download/logan-lidar-latest/Logan-LiDAR-Viewer-Setup.exe">Download the PC app (Windows)</a></p>

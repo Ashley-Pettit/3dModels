@@ -5,7 +5,7 @@
 
   The ground: each square's grid (u, v across it; a third value of 1 on the skirt that hangs down its edges so no gaps show
   where a sharp square meets a coarse one) is bent to its heights in the vertex shader, lit from the north-west, and coloured by
-  the aerial photo, by height (brand colours), by change since an earlier survey, or as plain relief, fading into the sky with distance.
+  the aerial photo, by height (Explore Logan's colours), by Δ height since the first survey, or as plain relief, fading into the sky with distance.
 
   Over the ground, one at a time (Explore Logan's layers): a colour picture (the satellite photo), a grey data picture coloured
   through a key (heat, moisture, ground change), or a flood: water levels on Explore Logan's 52 m grid, compared with the 1 m
@@ -35,7 +35,7 @@ void main() {
   vDist = distance(w, uEye); vXZ = w.xz;
   gl_Position = uVP * vec4(w, 1.0);
 }`;
-// Height colours from the brand palette: Aqua, Matcha, Pistachio, Wattle Yellow, Hibiscus Orange, Pine Bark 75%.
+// Height colours as Explore Logan's (green low ground, sand, brown, pale hills); Δ height as its red and blue.
 const FRAG = `#version 300 es
 precision highp float; precision highp int;
 uniform sampler2D pTex; uniform float hasP; uniform int mode; uniform vec2 hr; uniform vec3 sky; uniform float fogFar;
@@ -44,11 +44,10 @@ uniform sampler2D lTex; uniform int lOn; uniform vec4 lBox;
 in vec2 vUv; in float vBad; in vec3 vNor; in float vH; in float vDist; in vec2 vXZ; in float vD; in float vHasD;
 out vec4 fragColor;
 vec3 ramp(float t) {
+  // Explore Logan's height colours (town3d/logan/eo/eo.mjs RAMP.height): green low ground, sand, brown, pale on the hills
   t = clamp(t, 0.0, 1.0);
-  vec3 c0 = vec3(0.451, 0.788, 0.741), c1 = vec3(0.498, 0.643, 0.247), c2 = vec3(0.800, 0.847, 0.467);
-  vec3 c3 = vec3(0.996, 0.788, 0.353), c4 = vec3(0.969, 0.627, 0.259), c5 = vec3(0.514, 0.467, 0.333);
-  return t < 0.2 ? mix(c0, c1, t / 0.2) : t < 0.4 ? mix(c1, c2, (t - 0.2) / 0.2) : t < 0.6 ? mix(c2, c3, (t - 0.4) / 0.2)
-       : t < 0.8 ? mix(c3, c4, (t - 0.6) / 0.2) : mix(c4, c5, (t - 0.8) / 0.2);
+  vec3 c0 = vec3(0.149, 0.451, 0.302), c1 = vec3(0.471, 0.667, 0.353), c2 = vec3(0.871, 0.808, 0.502), c3 = vec3(0.690, 0.486, 0.322), c4 = vec3(0.961, 0.949, 0.922);
+  return t < 0.3 ? mix(c0, c1, t / 0.3) : t < 0.55 ? mix(c1, c2, (t - 0.3) / 0.25) : t < 0.8 ? mix(c2, c3, (t - 0.55) / 0.25) : mix(c3, c4, (t - 0.8) / 0.2);
 }
 // a flood's water level at a grid point (metres AHD: red and green are its high and low bytes), or -1000 where the grid is dry
 float lev(ivec2 q) {
@@ -64,11 +63,13 @@ void main() {
   if (mode == 0 && hasP > 0.5) c = texture(pTex, vUv).rgb * (0.62 + 0.55 * sh);
   else if (mode == 1) c = ramp((vH - hr.x) / max(1.0, hr.y - hr.x)) * (0.45 + 0.75 * sh);
   else if (mode == 3) {
-    // pale City Blue within 0.3 m (the surveys' own difference), Ruby where it's lower now, Olympic Blue where it's higher, stronger to 2.5 m
-    vec3 g = vec3(0.851, 0.886, 0.918) * (0.3 + 0.8 * sh);
-    float d = vHasD > 0.5 ? vD : 0.0, a = smoothstep(0.3, 2.5, abs(d));
-    vec3 k = d < 0.0 ? vec3(0.761, 0.125, 0.149) : vec3(0.227, 0.541, 0.765);
-    c = abs(d) > 0.3 ? mix(g, k * (0.7 + 0.4 * sh), 0.4 + 0.6 * a) : g;
+    // Δ height, as Explore Logan's: grey within 0.3 m (the surveys' own difference), red where it's lower now, blue where it's higher,
+    // full at 2 m (its bar: #d7301f, #f4a582, #d9d9d9, #92c5de, #2b8cbe)
+    vec3 g = vec3(0.804);
+    float d = vHasD > 0.5 ? vD : 0.0, t = clamp(abs(d) / 2.0, 0.0, 1.0);
+    vec3 k = d < 0.0 ? (t < 0.5 ? mix(g, vec3(0.957, 0.647, 0.510), t * 2.0) : mix(vec3(0.957, 0.647, 0.510), vec3(0.843, 0.188, 0.122), t * 2.0 - 1.0))
+                     : (t < 0.5 ? mix(g, vec3(0.573, 0.773, 0.871), t * 2.0) : mix(vec3(0.573, 0.773, 0.871), vec3(0.169, 0.549, 0.745), t * 2.0 - 1.0));
+    c = (abs(d) > 0.3 ? k : g) * (0.45 + 0.75 * sh);
   }
   else c = vec3(0.922, 0.941, 0.957) * (0.2 + 0.9 * sh);
   if (oKind > 0) {
@@ -85,8 +86,8 @@ void main() {
         if (ws > 0.0) {
           float level = dot(w4 * wet, vec4(l00, l10, l01, l11)) / ws, depth = level - vH;
           if (depth > 0.02) {
-            // Carolina Blue in the shallows to City Blue past 3 m
-            vec3 water = mix(vec3(0.435, 0.718, 0.843), vec3(0.0, 0.247, 0.459), smoothstep(0.0, 3.0, depth));
+            // light blue in the shallows to deep blue past 3 m (the card's bar: #9fd3ff, #1e88e5, #0b3d91)
+            vec3 water = depth < 1.5 ? mix(vec3(0.624, 0.827, 1.0), vec3(0.118, 0.533, 0.898), depth / 1.5) : mix(vec3(0.118, 0.533, 0.898), vec3(0.043, 0.239, 0.569), smoothstep(1.5, 3.0, depth));
             c = mix(c, water * (0.85 + 0.2 * sh), (0.55 + 0.3 * smoothstep(0.0, 0.6, depth)) * oMix);
           }
         }

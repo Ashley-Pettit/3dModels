@@ -4229,3 +4229,59 @@ only when one of its pieces was 6.5 m wide or more, so the 33 half-chain streets
 Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes and more) had none, nor did some 6 m stretches of Fernvale, Toohey
 and Evans Roads. Now any street the model marks (5.5 m or more) gets its line; lanes under 5.5 m still have none
 (`tools/ground/moorooka_lines.py`, `moorooka-model.js?v=93`).
+
+## Moorooka: yards that were painted as asphalt (13 December 2026)
+
+Ash said "Yes to 290 spots": the patches where the ground plan had asphalt off the streets but the aerial photo is mostly green.
+A sweep found 291 of them over 200 m2, and each was checked on the photo:
+
+- **Most are real** and stay as they are: industrial yards, car parks, depots, the railway.
+- **65 are yards, gardens and rings** that the first plan painted round houses, halls, churches and unit blocks (roof edges and
+  their shadows read as asphalt). These are now grass (`tools/ground/lidar/phantom_asphalt.py`, `PATCHES`).
+- **How each 0.2 m is decided** inside a patch:
+  - mown lawn in the photo is lawn;
+  - asphalt or concrete in the photo stays paved;
+  - where the photo can't tell (tree canopy, shade, within 2.2 m of a building) it's lawn in a yard. In a works yard it takes the
+    nearest ground the photo can see, so a drive or a car park under a tree stays paved.
+- **What stays paved is tidied** into real shapes, so a drive stays and roof-edge scraps go.
+- In all, about 55,000 m2 of asphalt is now grass. The ground pictures are repainted to match.
+
+## Moorooka: the rest of the street sides' footpaths (13 December 2026)
+
+Ash asked for Moorooka's remaining street sides to be done (about 116 km). Before, `tools/ground/lidar/footpaths_osm.py` read the
+aerial photo a stretch at a time, and under street trees and shade it often couldn't tell, so those sides were left as they were.
+
+- **A side is now read as a whole** where the stretch-by-stretch reading can't tell (`infer_side`). A footpath is laid along a whole
+  side as one thing, so the tool looks at every row of the photo it can see clearly (not shade, tree canopy, cars, roofs or
+  driveways). It asks where a pale band 0.8 to 2.8 m wide lies, and at what distance from the kerb it lies most often.
+  - **A path** along the whole side when that band shows on a fifth or more of the rows it can see. On the sides OpenStreetMap has
+    mapped, this was right 92% of the times it called a path.
+  - **Grass** when 20 m or more of the side can be seen, it's mostly mown grass and the band is on under 8% of it. This was right 34
+    times in 36.
+  - **Anything else** is left as it was.
+- **What changed:** 122 more street sides have a footpath (about 11 km), and 29 sides are grass (about 4.5 km). About 52 km of street
+  side still can't be told from the photo and is left as it was.
+- The ground pictures are repainted to match (`ground_sync.py`).
+
+## Graphics on Auto, in every town (13 December 2026)
+
+Ash, 12 December 2026: "Graphics should be auto up down monitored by the phones performance. There should be a setting to forcefully
+override the auto", and "I should be able to see in settings what my graphics are on as determined by the auto". In `app.html`,
+`townModelPair` (the comment headed "Graphics, Auto or fixed"):
+
+- Auto moves the **detail** (the Low, Medium or High model) by how smoothly the device runs: it counts the frames 2 s at a time. Slow
+  three looks running (under 27 a second) with the sharpness already at its lowest (in Inverloch, five), it steps down, and stays off
+  that level on this device for two days. Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up. A step that needs a second
+  model beside the first (any step up on a phone, every step in Logan on a phone) waits for the next visit; Inverloch's Low and Medium
+  change in place. Nothing changes while a stick or key is held. What Auto settled on is remembered per device (`an3d-<town>`, `aq`), so
+  the next visit opens straight on it. A town that closed by itself on a level (the crash note) keeps Auto off it for a week.
+- The **sharpness** (pixels drawn) is each model's own: Inverloch's already went both ways; Moorooka's and Logan's only went back up on a
+  computer. `tools/town/sharpness.py` makes them go back up on a phone too, waiting longer before each raise after a drop, holds both still
+  while `window.anResLock` is set, and hands Explore Moorooka's scene (`lgDebug`). Run it again after a rebuild of either model, and
+  raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
+- Settings > Time and graphics > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
+  up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
+  Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
+- Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
+- This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
+  once (`gv: 2`).
