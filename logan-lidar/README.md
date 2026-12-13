@@ -24,6 +24,9 @@ place of the City of Logan brand it had, and works as Explore's does:
 - **Heat (temperature), moisture and ground change** use Explore's colours and its date slider; the See through switch is gone,
   as in Explore.
 - **Services** are drawn in Explore's colours.
+- **The icon and the share card** are in Explore Logan's style too: a block of ground on a lilac sky (its top a LiDAR hill of dots in
+  Explore's height colours), and a card with the hills of Logan in 3D, the icon, the name and Explore's chips. Made with
+  headless Chrome from SVG and a screenshot of the app (13 December 2026).
 - The "Rapid prototype · not endorsed by Council" strip went with the City of Logan bar; "not endorsed by Logan City Council"
   stays in Settings, the lists and the evidence.
 
