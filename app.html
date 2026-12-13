@@ -22036,6 +22036,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The Mechanic, drive right up", "In a car, the Mechanic talks to you only when you pull up within 1.8 m (half what it was). Any car works now, not just the golden car and the bus", -236.0, -568.5, 1.750, -0.1],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", 390.5, 44.5, -2.486, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -142.6, 114.7, 1.398, -0.12],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -142.6, 114.7, 1.398, -0.12],
@@ -50279,7 +50280,9 @@ const handle = async (m, post) => {
         // (and 30% nearer again: Ash, 3 December 2026, "make the speak to vendor about 30% less radius". On foot that's 2 m)
         // (and 40% nearer again: Ash, 13 December 2026, "Vendor radius make another 40% less so I need to be really quite close to the
         // vendor". On foot that's 1.2 m)
-        const r = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus)$/.test(me.k) ? q.car : 0);
+        // (in a car, half that again: Ash, 13 December 2026, "Halve vendor radius when in car". The Mechanic: 1.8 m. And any car counts, by its
+        // kind before the "~": an ordinary car says "car~o" or "car~m", so only the golden car and the bus ever got him to talk)
+        const r = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0);
         if (r && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
         // (step back a metre and a half and they'll talk again, not eight: Ash, 18 November 2026, "When I leave a vendor and try and come
         // back, show the chat a bit faster or lower radius". The card still only shuts once you're well away)
