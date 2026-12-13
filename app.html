@@ -22095,6 +22095,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Market day button's post out of the button", "The timber post came up through the middle of the yellow button. It now stands behind the console, which sits on a bracket off its front, and the sign went up a little and the striped awning a good bit more", 16.65, -207.06, 2.549, -0.05],
     ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -1588, 408, 0.666, -0.1],
     ["Vaughan's Cafe Deli and Beaches & Cream", "The two unnamed shops beside Paperplay at 10 A'Beckett now carry their names: Vaughan's Cafe Deli in the café, Beaches & Cream in the narrow shop. Which shop is which is a best guess", -125.69, -345.24, 0, 0.18],
     ["Mookah", "Mookah's own website puts it at 11 A'Beckett, so it now has one of that row's two unnamed shops (which one is a best guess). It's behind the bus", -226.82, -362.31, -2.479, 0.06],
@@ -26109,20 +26110,25 @@ const handle = async (m, post) => {
     // it and glows while the market's on, bulbs along the awning light up, the sign says what pressing it will do, and it clicks and chimes
     const TIMBER = lin("#7a5a3c"), DARK = lin("#24272b"), GOLD = lin("#c9a227");
     const body = mesh();
-    body.box(upright, -0.3, 0.3, -0.3, 0.1, -0.3, 0.3, lin("#a9a296")); body.box(upright, -0.34, 0.34, 0.06, 0.14, -0.34, 0.34, lin("#bdb6a9"));  // the plinth and its cap
-    body.box(upright, -0.08, 0.08, 0.12, 2.62, -0.08, 0.08, TIMBER); body.box(upright, -0.11, 0.11, 2.62, 2.7, -0.11, 0.11, lin("#5e4430"));  // the post, up past the awning, capped
+    // The post stands behind the console, which hangs off its front on a bracket, and the sign and the awning went up a little with it
+    // (Ash, 14 December 2026: "Wood inside btn. Move up the roof thingo part of it": the post came up through the middle of the button;
+    // the striped awning, the roof, is the part that goes up most, so it stays clear of the sign now the sign stands further back)
+    const PZ = -0.38, UP = 0.15, ROOF = 0.45;
+    body.box(upright, -0.3, 0.3, -0.3, 0.1, PZ - 0.16, 0.3, lin("#a9a296")); body.box(upright, -0.34, 0.34, 0.06, 0.14, PZ - 0.2, 0.34, lin("#bdb6a9"));  // the plinth and its cap
+    body.box(upright, -0.08, 0.08, 0.12, 2.62 + ROOF, PZ - 0.08, PZ + 0.08, TIMBER); body.box(upright, -0.11, 0.11, 2.62 + ROOF, 2.7 + ROOF, PZ - 0.11, PZ + 0.11, lin("#5e4430"));  // the post, up past the awning, capped
+    body.box(upright, -0.1, 0.1, 0.8, 0.95, PZ + 0.06, -0.12, DARK); body.box(upright, -0.035, 0.035, 0.14, 0.82, PZ + 0.08, -0.2, lin("#3a3d40"));  // the bracket the console sits on, and its brace
     body.box(put, -0.32, 0.32, -0.07, 0.05, -0.25, 0.25, DARK);  // the console
     body.box(put, -0.34, 0.34, -0.09, -0.06, -0.27, 0.27, GOLD);  // its gold edge
     body.ring(0.215, 0.05, 0.095, lin("#e6e8ea"));  // the chrome rim
     for (const x of [-0.24, 0.24]) body.box(put, x - 0.025, x + 0.025, 0.05, 0.062, 0.13, 0.18, lin("#4fd06a"));  // two little green lamps beside it
     // the awning: red and white stripes, sloping out over the console, with a scalloped edge, high enough to leave the sign clear
-    const AW = { W: 0.7, y0: 2.4, y1: 2.12, d0: 0.1, d1: 0.66, n: 8 };
+    const AW = { W: 0.7, y0: 2.4 + ROOF, y1: 2.12 + ROOF, d0: PZ + 0.1, d1: 0.5, n: 8 };
     for (let i = 0; i < AW.n; i++) { const xa = -AW.W + 2 * AW.W * i / AW.n, xb = -AW.W + 2 * AW.W * (i + 1) / AW.n, col = lin(i % 2 ? "#f4f1e8" : "#d6333a");
       body.quad(upright(xa, AW.y0, AW.d0), upright(xb, AW.y0, AW.d0), upright(xb, AW.y1, AW.d1), upright(xa, AW.y1, AW.d1), col);
       body.tri(upright(xa, AW.y1, AW.d1), upright(xb, AW.y1, AW.d1), upright((xa + xb) / 2, AW.y1 - 0.1, AW.d1 + 0.01), col); }
     for (const x of [-AW.W, AW.W]) body.quad(upright(x, AW.y0, AW.d0), upright(x, AW.y1, AW.d1), upright(x, AW.y1 - 0.02, AW.d1), upright(x, AW.y0 - 0.02, AW.d0), lin("#b02a30"));  // (its ends)
     body.box(upright, -0.02, 0.02, AW.y1 - 0.02, AW.y0, AW.d0, AW.d0 + 0.04, TIMBER);  // (a bracket off the post)
-    body.box(upright, -0.64, 0.64, 1.37, 1.42, -0.11, 0.11, GOLD);  // (a gold rail under the sign)
+    body.box(upright, -0.64, 0.64, 1.37 + UP, 1.42 + UP, PZ - 0.11, PZ + 0.11, GOLD);  // (a gold rail under the sign)
     const cap = mesh(); cap.ring(0.18, 0.06, 0.16, lin("#ffcf2e")); cap.ring(0.125, 0.16, 0.176, lin("#ffe680"));  // the button and its shine
     const bulbs = mesh(); for (let i = 0; i <= AW.n; i++) { const x = -AW.W + 2 * AW.W * i / AW.n, y = AW.y1 - 0.035, d = AW.d1 + 0.02;
       bulbs.box(upright, x - 0.026, x + 0.026, y - 0.06, y, d - 0.026, d + 0.026, lin("#fff0c2")); }
@@ -26135,8 +26141,8 @@ const handle = async (m, post) => {
         g.fillStyle = on ? "#14492e" : "#1f5b3a"; g.fillRect(0, 0, 512, 208); g.strokeStyle = "#e8c35a"; g.lineWidth = 10; g.strokeRect(9, 9, 494, 190);
         g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.font = "900 76px Arial"; g.fillText(on ? "MARKET'S ON" : "MARKET DAY", 256, 84, 460);
         g.fillStyle = "#ffd75a"; g.font = "700 36px Arial"; g.fillText(on ? "Press to pack up" : "Press the button", 256, 156, 460); return cv; };
-      const quadUV = () => { const SP = [], UV = [], w = 0.62, ya = 1.42, yb = 1.94, dz = 0.09;
-        for (const side of [1, -1]) { const q = [[-w * side, ya, dz * side, 0, 0], [w * side, ya, dz * side, 1, 0], [w * side, yb, dz * side, 1, 1], [-w * side, yb, dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
+      const quadUV = () => { const SP = [], UV = [], w = 0.62, ya = 1.42 + UP, yb = 1.94 + UP, dz = 0.09;
+        for (const side of [1, -1]) { const q = [[-w * side, ya, PZ + dz * side, 0, 0], [w * side, ya, PZ + dz * side, 1, 0], [w * side, yb, PZ + dz * side, 1, 1], [-w * side, yb, PZ + dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
           for (const k of [0, 1, 2, 0, 2, 3]) { SP.push(...q[k][0]); UV.push(q[k][1], q[k][2]); } }
         return { positions: new Float32Array(SP), uvs: new Float32Array(UV) }; };
       sign = m.addParts([false, true].map(on => ({ ...quadUV(), map: draw(on), color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: on ? FAR.slice() : I4() })));
