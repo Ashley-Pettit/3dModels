@@ -7825,6 +7825,9 @@ const handle = async (m, post) => {
       const abJoins = [-57, 97], abTaperLength = 10, abNativeHalfWidth = 5.35;
       const abTaper = x => Math.max(0, 1 - Math.min(...abJoins.map(edge => Math.abs(x - edge))) / abTaperLength);
       const abCuts = abJoins.flatMap(x => [x - abTaperLength, x, x + abTaperLength]).sort((a, b) => b - a);
+      // A'Beckett's west end is laid afresh further down ("A'Beckett's west end"), so here the street's own footpaths (both sides) keep
+      // out from 60 to 47 west, and its south kerb from 60 to 20 west: stations, metres east along its centre line
+      const abWest = { from: -60, shops: -47, to: -20 };
       const abPoints = ab?.pts.flatMap(([x, z], i, pts) => {
         if (i === pts.length - 1) return [[x, z]];
         const [nx, nz] = pts[i + 1];
@@ -7908,7 +7911,7 @@ const handle = async (m, post) => {
           // Continuous raised footpaths and kerbs, broken at street mouths and across the ramps.
           const cuts = [0, L];
           for (let s = 3; s < L; s += 3) cuts.push(s);
-          if (st === ab && ux) for (const x of crossingEnds) {
+          if (st === ab && ux) for (const x of [...crossingEnds, abWest.from, abWest.to]) {
             const s = (x - ax) / ux; if (s > 0 && s < L) cuts.push(s);
           }
           cuts.sort((x, z) => x - z);
@@ -7920,9 +7923,10 @@ const handle = async (m, post) => {
             for (const side of sides) {
               const out = lateralOffset((w / 2 + 2) * side.sign, (p.curbShift + q.curbShift) / 2 || 0);
               const wx = st === reilly ? (p.x + q.x) / 2 + ((p.nx + q.nx) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0, wz = st === reilly ? (p.z + q.z) / 2 + ((p.nz + q.nz) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0;
-              if (ramp || (!nearOther(x - uz * out, z + ux * out, st, 2) && !(st === reilly && reillyPlaza(wx, wz)))) {
+              const west = st === ab && x > abWest.from && x < abWest.shops, westKerb = st === ab && side.sign < 0 && x > abWest.from && x < abWest.to;  // (the south side is sign -1)
+              if (!west && (ramp || (!nearOther(x - uz * out, z + ux * out, st, 2) && !(st === reilly && reillyPlaza(wx, wz))))) {
                 append(side.walk, p, q);
-                if (ramp) kerb(side); else append(side.kerb, p, q);
+                if (ramp || westKerb) kerb(side); else append(side.kerb, p, q);
               } else { walk(side); kerb(side); }
             }
           }
@@ -7981,13 +7985,75 @@ const handle = async (m, post) => {
             else streetBox(foot, x, -8.7, 2.0, 1.65, .27, .04, 0x5e5344);
           }
         }
+        // A'Beckett's west end, laid afresh (Ash, 14 December 2026: "Fix this footpath", and after three patches laid over the top of it,
+        // "Yes fix the whole footpath. But do better that's been crap"). What was wrong lay under the patches:
+        // - the last two shops on the south side (33.6 to 49.4 west) stand 11.4 m from the middle of the street, so with the kerb 10 m
+        //   out their footpath was 1.3 m wide, and their verandah, its posts and a street lamp stood over the parking bays;
+        // - past them the kerb and a 4 m footpath ran 10 m on a slant of 25 degrees to the model's narrower street at the block's edge,
+        //   where the back of its footpath stood 0.5 m out from the back of the model's (0.3 m on the north side).
+        // So now, by station (metres east along the centre line) and metres out from it:
+        // - south: the kerb is 7.6 m out along those shops, easing back to 10 m by Mookah (23 west), its parking lane with it, so there
+        //   are 3.5 m of footpath under the verandah and its posts stand just behind the kerb. West of the shops the kerb turns in to the model's
+        //   own (5.26 m), which ends the parking lane, and the footpath's back runs from the shop's corner to the back of the model's
+        //   footpath (8.88 m): the two meet edge to edge;
+        // - north: the model's footpath (5.39 to 9.09 m) carries straight on to the lane beside the Hub and ends at its corner.
+        // The street's own kerbs and footpaths keep out of these stretches (abWest, above); the bitumen is as it was, under them. The
+        // model's kerbs and edges were measured in pictures from straight above, to 2 cm: its roadSurfaceAt reads 0.3 m north of what it draws
+        const abWestEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+        const abWestKerb = s => s >= -23 ? 10 : s >= -33 ? 10 - 2.4 * abWestEase((-23 - s) / 10) : 7.6 - 2.34 * abWestEase((-50.5 - s) / 5);
+        { const YB = G0 + .10, BATTER = .3, up = [0, 1, 0], walkP = [], walkN = [], kerbP = [], kerbN = [];
+          // (where it meets the model's footpath, at the block's edge, it is the model's: 3 cm higher on the south side and 4.8 cm on the
+          // north, its kerb 0.2 m wide and level with the path. Over the first few metres those ease to the street's own: 0.25 m wide and 2 cm
+          // proud. A step there showed as a line across the footpath. SEAM is the station of the block's edge at each side's footpath)
+          const SEAM = side => side > 0 ? -55.9 : -57.6, rise = (s, side) => (side > 0 ? .03 : .048) * (1 - abWestEase((s - SEAM(side)) / 4.5)), lip = (s, side) => .02 * abWestEase((s - SEAM(side)) / 3);
+          const kerbWide = (s, side) => side > 0 ? .2 + .05 * abWestEase((s - SEAM(side)) / 3) : .2;
+          const at = (s, south) => { const q = streetAt(s, south); return [q.x, q.z]; };
+          const tri = (L, N, a, b, c, n) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+            const back = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0; for (const v of back ? [a, c, b] : [a, b, c]) { L.push(...v); N.push(...n); } };
+          // a flat top between four spots (and, for the lamps and trees, a footpath to keep off), and a wall between two that looks towards a third
+          // (a top takes the height at each of its four spots; a wall, at its two)
+          const top = (L, N, [ya, yb, yc, yd], a, b, c, d) => { const v = (q, y) => [q[0], y, q[1]]; tri(L, N, v(a, ya), v(b, yb), v(c, yc), up); tri(L, N, v(a, ya), v(c, yc), v(d, yd), up); WALKS.push([...a, ...b, ...c, ...d]); };
+          const wall = (L, N, lo, ya, yb, a, b, to) => { let nx = -(b[1] - a[1]), nz = b[0] - a[0]; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; if ((to[0] - a[0]) * nx + (to[1] - a[1]) * nz < 0) { nx = -nx; nz = -nz; }
+            const n = [nx, 0, nz]; tri(L, N, [a[0], lo(ya), a[1]], [b[0], lo(yb), b[1]], [b[0], yb, b[1]], n); tri(L, N, [a[0], lo(ya), a[1]], [b[0], yb, b[1]], [a[0], ya, a[1]], n); };
+          const stations = (from, to, also) => [...new Set([...also, ...Array.from({ length: Math.round((to - from) / 0.5) + 1 }, (_, i) => from + i * 0.5)].filter(q => q >= from && q <= to).map(q => +q.toFixed(2)))].sort((a, b) => a - b);
+          // one side's kerb and footpath between two stations: kerb(s) and back(s, the piece's middle) are metres out; side is 1 south, -1 north;
+          // the kerb's own width is square to its line, so it keeps it round the turn
+          const piece = (s0, s1, side, kerb, back, skirt) => { const m = (s0 + s1) / 2, mid = at(m, 0), far = at(m, side * 40), y0 = G0 + .18 + rise(s0, side), y1 = G0 + .18 + rise(s1, side);
+            const fall = side < 0 ? .8 : 1, z0 = G0 + .18 + rise(s0, side) * fall, z1 = G0 + .18 + rise(s1, side) * fall;  // (the model's north footpath falls 1 cm from its kerb to its back)
+            const edge = s => { const k = kerb(s), g = (kerb(s + 0.05) - kerb(s - 0.05)) / 0.1, h = Math.hypot(1, g), kw = kerbWide(s, side); return [at(s, side * k), at(s - kw * g / h, side * (k + kw / h))]; };
+            const [f0, i0] = edge(s0), [f1, i1] = edge(s1), b0 = at(s0, side * back(s0, m)), b1 = at(s1, side * back(s1, m));
+            const k0 = y0 + lip(s0, side), k1 = y1 + lip(s1, side);
+            top(kerbP, kerbN, [k0, k0, k1, k1], f0, i0, i1, f1); wall(kerbP, kerbN, () => YB, k0, k1, f0, f1, mid); wall(kerbP, kerbN, y => y - .021, k0, k1, i0, i1, far);
+            top(walkP, walkN, [y0, z0, z1, y1], i0, b0, b1, i1);
+            // (its back, where it's open to the lawn: a batter 0.3 m wide down to the grass, as the model's own footpaths have)
+            if (skirt) { const v = (q, y) => [q[0], y, q[1]], t0 = at(s0, side * (back(s0, m) + BATTER)), t1 = at(s1, side * (back(s1, m) + BATTER)), n = [(far[0] - mid[0]) / 40 * 0.55, 0.83, (far[1] - mid[1]) / 40 * 0.55];
+              tri(walkP, walkN, v(b0, z0), v(t0, G0 - .02), v(t1, G0 - .02), n); tri(walkP, walkN, v(b0, z0), v(t1, G0 - .02), v(b1, z1), n); } };
+          // south: 60 to 20 west
+          { const CORNER = [-48.04, 11.31], ST = stations(abWest.from, abWest.to, [-56, -55.5, -50.5, CORNER[0], abWest.shops, -44.5, -33, -23]);  // (the shop's north-west corner: its station, and metres out)
+            const back = (s, m) => m > abWest.shops ? 10.05 : m > CORNER[0] ? CORNER[1] + 0.3 : 8.88 + (CORNER[1] - 8.88) * Math.max(0, Math.min(1, (s + 56) / (CORNER[0] + 56)));  // (under the street's own footpath; into the shop; from the back of the model's footpath to the shop's corner)
+            for (let i = 1; i < ST.length; i++) piece(ST[i - 1], ST[i], 1, abWestKerb, back, ST[i] <= CORNER[0]); }
+          // north: 60 west to the lane's corner, where a kerb crosses its end
+          { const KERB = 5.39, BACK = 9.09, END = -47.2, KW = .2, Y = G0 + .18, YK = G0 + .20, ST = stations(abWest.from, END - KW, [-48.96, END - KW]), kerb = () => KERB, back = s => s <= -48.96 ? BACK : BACK + (10.02 - BACK) * (s + 48.96) / 1.76;  // (the back widens to the lane's corner, over the last of the street's own bitumen)
+            for (let i = 1; i < ST.length; i++) piece(ST[i - 1], ST[i], -1, kerb, back, true);
+            // (57 west, where the street's own bitumen is narrowest, 5.35 m, it stops 4 cm short of this kerb: a patch of bitumen under the gap)
+            { const y = q => G0 + .10 + .04 * abTaper(q), c0 = [-57.3, 5.28], c1 = [-57.3, 5.43], c2 = [-56.7, 5.43], c3 = [-56.7, 5.28], v = ([q, d]) => { const [x, z] = at(q, -d); return [x, y(q), z]; }, L = [], N = [];
+              tri(L, N, v(c0), v(c1), v(c2), up); tri(L, N, v(c0), v(c2), v(c3), up);
+              const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); put(road, g, 0x3a3d42, new THREE.Matrix4()); }
+            const a = at(END - KW, -KERB), b = at(END, -KERB), c = at(END, -back(END)), d = at(END - KW, -back(END - KW));
+            top(kerbP, kerbN, [YK, YK, YK, YK], a, b, c, d); wall(kerbP, kerbN, () => YB, YK, YK, b, c, at(END + 5, -8)); wall(kerbP, kerbN, () => YB, YK, YK, a, b, at(END, 0)); wall(kerbP, kerbN, () => Y, YK, YK, d, c, at(END, -40));
+            // (the batter along its back carries on to the end, and is closed there)
+            const v = (q, y) => [q[0], y, q[1]], td = at(END - KW, -(back(END - KW) + BATTER)), tc = at(END, -(back(END) + BATTER)), o = at(END, 0), f = at(END, -40), e = at(END + 40, 0);
+            const nb = [(f[0] - o[0]) / 40 * 0.55, 0.83, (f[1] - o[1]) / 40 * 0.55], ne = [(e[0] - o[0]) / 40, 0, (e[1] - o[1]) / 40];
+            tri(walkP, walkN, v(d, Y), v(td, G0 - .02), v(tc, G0 - .02), nb); tri(walkP, walkN, v(d, Y), v(tc, G0 - .02), v(c, Y), nb); tri(walkP, walkN, v(c, Y), v(c, G0 - .02), v(tc, G0 - .02), ne); }
+          const mesh = (L, N) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); return g; };
+          put(foot, mesh(walkP, walkN), 0xc9c1b2, new THREE.Matrix4()); put(foot, mesh(kerbP, kerbN), 0xe3ded3, new THREE.Matrix4()); }
         // In front of Barry Plant, the butcher and the bottle shop (the hotel's row, 56.5 to 82.2 east) the shops stand 11.5 m from the
         // middle of the street, so the 4 m footpath was 1.5 m and the verandah's posts stood in the parking lane (Ash, 13 December 2026:
         // "Fix footpath", of the road running up to the shopfronts there). The kerb comes 1.8 m out into the street along the row
         // (easing in over 6 m from the west and 4 m to the east), its parking lane with it, so there's 3.3 m of footpath under the verandah.
         // Laid as one smooth strip, its edge a straight line between metres (Ash, 13 December 2026, "Fix walkway": it was boxes a metre
         // long, a step in the kerb at every metre where it eased in)
-        const southIn = x => 1.8 * Math.max(0, Math.min(1, (x - 50) / 6, (86 - x) / 4));
+        const southIn = x => x < 0 ? 10 - abWestKerb(x) : 1.8 * Math.max(0, Math.min(1, (x - 50) / 6, (86 - x) / 4));  // (and at the west end, as above)
         { const path = [], pn = [], kerbP = [], kn = [], Y = G0 + .18, YK = G0 + .20, YB = G0 + .10;
           const pt = (x, south, y) => { const q = streetAt(x, south); return [q.x, y, q.z]; };
           const quad = (P, N, a, b2, c, d, n) => { for (const v of [a, b2, c, a, c, d]) { P.push(...v); N.push(...n); } };
@@ -8003,7 +8069,7 @@ const handle = async (m, post) => {
           let previousEnd;
           for (let x = first; x + step <= last; x += step) {
             const mid = x + step / 2, si = side > 0 ? southIn(mid) : 0, p = streetAt(mid, side < 0 ? -7.45 : 8.5 - si);
-            if (abTaper(x) || abTaper(x + step) || nearOther(p.x, p.z, ab, .8)) continue;
+            if ((side > 0 && x < 0 ? x < -50.5 : abTaper(x) || abTaper(x + step)) || nearOther(p.x, p.z, ab, .8)) continue;  // (not on the tapers at the block's edges; on the south side at the west end, not on the kerb's turn)
             if (side < 0) {
               if (x !== previousEnd) paint(x, -7.45, .10, 4.8);
               paint(x + step, -7.45, .10, 4.8);
@@ -22039,8 +22105,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A'Beckett's west end rebuilt", "The footpath on the shops' side past Teepees, done again from scratch. The last two shops had 1.3 m of footpath, with their verandah, its posts and a lamp out over the parking bays: now the kerb comes in so there are 3.5 m under the verandah and the bays sit outside it. Past the shops the kerb curves in to the kerb of the street beyond, and the footpath meets that street's footpath edge to edge, at its height. Across the road the footpath runs straight on to the lane beside the Hub. The three patches before this are gone", -259.36, -354.08, -1.727, -0.14],
     ["The bus out the front of The Hub", "The bus was parked on the shops' side of A'Beckett Street, in front of Mookah and Treat Time. It now stands at the kerb on The Hub's side, facing the way the traffic goes there, in place of two parked cars", -206.73, -351.5, 0, -0.05],
-    ["A'Beckett's footpath past the west end", "The long strip with its own kerb, laid behind the model's footpath, is gone. Instead the footpath on the shops' side runs on with one straight back edge from the side street to the shops: the grass behind the model's footpath and the slant where the town centre's widens are paved out to it, flush, with no kerb between", -258.86, -351.27, -1.708, -0.3],
     ["The Market day button turned round", "The yellow button's lectern now stands on the lawn side of the sign, facing you as you come to it across the Glade; the sign stays where it was", 13.17, -201.88, -0.593, -0.2],
     ["A'Beckett's footpath past the west end", "The town centre's footpath on the shops' side used to stop in a slant, with a jagged wedge of painted paving past it. It now carries on as one straight concrete footpath with a kerb, to the side street", -258.86, -351.27, -1.708, -0.3],
     ["The Market day button made over", "No more striped awning or single post: a farmers' market sign on two timber posts, a cream board, a little green steel roof with bunting and festoon bulbs, on a paved pad, and the yellow button on its own painted steel lectern in front", 16.65, -207.06, 2.549, -0.05],
@@ -40112,21 +40178,6 @@ const handle = async (m, post) => {
           add(face, pg, 0xffffff, x - nx * 0.03, 1.45, z - nz * 0.03, r); add(bits, box(2.0, 0.68, 0.05), 0x2b2e31, x, 1.45, z, r);
           for (const o of [-0.85, 0.85]) { add(bits, box(0.08, 1.8, 0.08), 0x2b2e31, x + Math.cos(r) * o, 0.9, z - Math.sin(r) * o, r); collision.post(x + Math.cos(r) * o, z - Math.sin(r) * o, 0.06); } });
         W.invOfficeSigns = POSTS.map(q => q[0]); }
-      // A'Beckett's south footpath where the town centre meets the model (Ash, 14 December 2026: "Fix this footpath", then of a strip
-      // laid behind the model's footpath with a kerb of its own, "This is worse not better"). The model's footpath, 5 m wide with grass
-      // behind it, stops square at the town centre's edge, where the town centre's starts narrower and widens on a slant towards the
-      // shops. So the back edge now runs straight: from the side street to where the slant meets it, every half metre, the ground behind
-      // whichever footpath is there is paved out to one line parallel to the kerb, at that footpath's own height and tucked just under
-      // its edge, with no kerb or seam between
-      { const walk = mesh({ roughness: 0.9 }), rs = (x, z) => { const [X, Z] = block.at(x, z), v = m.roadSurfaceAt?.(X, Z); return v == null ? null : v - (m.groundAt?.(X, Z) ?? 0); };
-        const back = x => 38.75 + (x + 49.3) * 0.06, ry = -Math.atan(0.06); let n = 0;
-        for (let x = -71.75; x < -45; x += 0.5) { let e = null; for (let z = 28; z < 41; z += 0.25) if (rs(x, z) == null) { e = z; break; }
-          if (e == null || rs(x, e + 1.5) != null) continue; for (let z = e - 0.25; z < e; z += 0.05) if (rs(x, z) == null) { e = z; break; }
-          const h = rs(x, e - 0.1), b = back(x); if (h == null || b - e < 0.15) continue;
-          let to = b; for (let z = e + 0.2; z <= b; z += 0.25) { const [X, Z] = block.at(x, z); if (m.solidAt?.(X, Z)) { to = z - 0.1; break; } }
-          const tuck = x < -57 ? 0.06 : 0.45, top = x < -57 ? 0.284 : 0.176, from = e - tuck;  // (one height for each, a hair under the model's footpath (0.29) and the town centre's (0.19), so it tucks under their edges without steps)
-          if (to - from < 0.3) continue; add(walk, box(0.53, top, to - from), 0xc9c1b2, x, top / 2, (from + to) / 2, ry); n++; }
-        W.invWestPath = n; }
       // A footpath along the Ramsey Boulevard shops (Ash, 13 December 2026: "Fix these shops and add the footpath"): there was grass from
       // their walls to the kerb. Every metre along, from the model's wall out to where its road starts, a concrete strip and a kerb.
       // [a spot on the wall line, the way it faces, from and to along it]: the long row from the hotel to past MK Thai, then Beach Box
