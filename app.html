@@ -26303,7 +26303,10 @@ const handle = async (m, post) => {
       catch { msg.textContent = "That didn't pin. Check your connection and try again."; } finally { $p(".pin").disabled = false; } });
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
     // a few reads a frame: on foot within 7 m of it, the button; the notes fetched the first time you come near (and each minute after, while open)
-    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
+    // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
+    // thumb. A button doing that is what made an iPhone cancel the Move stick on 7 December 2026, #bsCarBtn, and it's held back the same
+    // way. Ash, 14 December 2026, "This bug has happened before. Do it same way you fixed last time". It catches up once the thumbs are off)
+    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
       if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (near && !loaded) load(); };
     P.load = load; P.notes = () => shown();  // (for checking in the console)
     P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
