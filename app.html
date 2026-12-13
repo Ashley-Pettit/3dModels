@@ -22095,6 +22095,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Market day button made over", "No more striped awning or single post: a farmers' market sign on two timber posts, a cream board, a little green steel roof with bunting and festoon bulbs, on a paved pad, and the yellow button on its own painted steel lectern in front", 16.65, -207.06, 2.549, -0.05],
     ["Shopfronts past the town centre, rebuilt", "The 13 shops outside the main block now look like the town centre's: a rendered or brick face up to a capped parapet, a tiled riser, what's inside behind the glass (tables, shelves, racks, listings), a glazed door with its OPEN sign, a sloping lined verandah on steel posts, a blade sign under it, a footpath, and café tables out the front of the food shops", -79.71, -344.74, 0.81, 0.05],
     ["The Market day button's post out of the button", "The timber post came up through the middle of the yellow button. It now stands behind the console, which sits on a bracket off its front, and the sign went up a little and the striped awning a good bit more", 16.65, -207.06, 2.549, -0.05],
     ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -1588, 408, 0.666, -0.1],
@@ -26109,46 +26110,54 @@ const handle = async (m, post) => {
     // chunky yellow button in a chrome rim, and above it the market's own striped awning and sign. Polished (Ash, 13 December 2026: "The
     // market day btn is a good start but polish it up"): the awning's up out of the way of the sign, the button goes down when you press
     // it and glows while the market's on, bulbs along the awning light up, the sign says what pressing it will do, and it clicks and chimes
-    const TIMBER = lin("#7a5a3c"), DARK = lin("#24272b"), GOLD = lin("#c9a227");
-    const body = mesh();
-    // The post stands behind the console, which hangs off its front on a bracket, and the sign and the awning went up a little with it
-    // (Ash, 14 December 2026: "Wood inside btn. Move up the roof thingo part of it": the post came up through the middle of the button;
-    // the striped awning, the roof, is the part that goes up most, so it stays clear of the sign now the sign stands further back)
-    const PZ = -0.38, UP = 0.15, ROOF = 0.45;
-    body.box(upright, -0.3, 0.3, -0.3, 0.1, PZ - 0.16, 0.3, lin("#a9a296")); body.box(upright, -0.34, 0.34, 0.06, 0.14, PZ - 0.2, 0.34, lin("#bdb6a9"));  // the plinth and its cap
-    body.box(upright, -0.08, 0.08, 0.12, 2.62 + ROOF, PZ - 0.08, PZ + 0.08, TIMBER); body.box(upright, -0.11, 0.11, 2.62 + ROOF, 2.7 + ROOF, PZ - 0.11, PZ + 0.11, lin("#5e4430"));  // the post, up past the awning, capped
-    body.box(upright, -0.1, 0.1, 0.8, 0.95, PZ + 0.06, -0.12, DARK); body.box(upright, -0.035, 0.035, 0.14, 0.82, PZ + 0.08, -0.2, lin("#3a3d40"));  // the bracket the console sits on, and its brace
-    body.box(put, -0.32, 0.32, -0.07, 0.05, -0.25, 0.25, DARK);  // the console
-    body.box(put, -0.34, 0.34, -0.09, -0.06, -0.27, 0.27, GOLD);  // its gold edge
-    body.ring(0.215, 0.05, 0.095, lin("#e6e8ea"));  // the chrome rim
-    for (const x of [-0.24, 0.24]) body.box(put, x - 0.025, x + 0.025, 0.05, 0.062, 0.13, 0.18, lin("#4fd06a"));  // two little green lamps beside it
-    // the awning: red and white stripes, sloping out over the console, with a scalloped edge, high enough to leave the sign clear
-    const AW = { W: 0.7, y0: 2.4 + ROOF, y1: 2.12 + ROOF, d0: PZ + 0.1, d1: 0.5, n: 8 };
-    for (let i = 0; i < AW.n; i++) { const xa = -AW.W + 2 * AW.W * i / AW.n, xb = -AW.W + 2 * AW.W * (i + 1) / AW.n, col = lin(i % 2 ? "#f4f1e8" : "#d6333a");
-      body.quad(upright(xa, AW.y0, AW.d0), upright(xb, AW.y0, AW.d0), upright(xb, AW.y1, AW.d1), upright(xa, AW.y1, AW.d1), col);
-      body.tri(upright(xa, AW.y1, AW.d1), upright(xb, AW.y1, AW.d1), upright((xa + xb) / 2, AW.y1 - 0.1, AW.d1 + 0.01), col); }
-    for (const x of [-AW.W, AW.W]) body.quad(upright(x, AW.y0, AW.d0), upright(x, AW.y1, AW.d1), upright(x, AW.y1 - 0.02, AW.d1), upright(x, AW.y0 - 0.02, AW.d0), lin("#b02a30"));  // (its ends)
-    body.box(upright, -0.02, 0.02, AW.y1 - 0.02, AW.y0, AW.d0, AW.d0 + 0.04, TIMBER);  // (a bracket off the post)
-    body.box(upright, -0.64, 0.64, 1.37 + UP, 1.42 + UP, PZ - 0.11, PZ + 0.11, GOLD);  // (a gold rail under the sign)
+    // Made over again (Ash, 14 December 2026: "Market day btn still ugly. Try fixing it up", after "Wood inside btn"): the striped awning
+    // and the single post are gone. Now it's a farmers' market sign: two timber posts on footings either side of a cream board, under a
+    // little gabled roof in green steel with bunting and festoon bulbs along its eave, on a paved pad; in front, standing on its own, a
+    // painted steel lectern with a brass edge and the big yellow button on its sloping top
+    const TIMBER = lin("#8a6a48"), TIMB2 = lin("#6a4e36"), STEEL = lin("#2f5443"), STEEL2 = lin("#24413a"), BRASS = lin("#b8963e"), ROOFC = lin("#3f6150");
+    const body = mesh(), SZ = -0.62, SW = 0.8;  // (the sign's frame: how far behind the button, and half its width)
+    body.box(upright, -1.05, 1.05, -0.3, 0.035, SZ - 0.62, 0.5, lin("#8f887c")); body.box(upright, -0.98, 0.98, 0.0, 0.05, SZ - 0.55, 0.43, lin("#b9b1a3"));  // the paved pad and its edging
+    for (const x of [-SW, SW]) { body.box(upright, x - 0.12, x + 0.12, 0.05, 0.15, SZ - 0.12, SZ + 0.12, lin("#a39b8e")); body.box(upright, x - 0.065, x + 0.065, 0.15, 2.32, SZ - 0.065, SZ + 0.065, TIMBER);
+      body.box(upright, x - 0.075, x + 0.075, 2.26, 2.34, SZ - 0.075, SZ + 0.075, TIMB2); }  // the posts on their footings
+    body.box(upright, -SW, SW, 1.3, 1.37, SZ - 0.045, SZ + 0.045, TIMB2); body.box(upright, -SW, SW, 2.13, 2.2, SZ - 0.045, SZ + 0.045, TIMB2);  // (rails above and below the board)
+    body.box(upright, -SW + 0.06, SW - 0.06, 1.37, 2.13, SZ - 0.025, SZ + 0.025, TIMB2);  // (the board's backing)
+    // the roof: two slopes of green steel from a ridge, timber gables, a ridge cap and fascias
+    const RY = 2.68, EY = 2.32, RD = 0.52, RX = 1.02;
+    for (const sd of [1, -1]) { body.quad(upright(-RX, RY, SZ), upright(RX, RY, SZ), upright(RX, EY, SZ + RD * sd), upright(-RX, EY, SZ + RD * sd), ROOFC);
+      body.box(upright, -RX, RX, EY - 0.07, EY + 0.01, SZ + RD * sd - 0.025, SZ + RD * sd + 0.025, lin("#e9e3d4")); }
+    for (const x of [-SW - 0.08, SW + 0.08]) body.tri(upright(x, EY, SZ - RD + 0.04), upright(x, EY, SZ + RD - 0.04), upright(x, RY - 0.03, SZ), TIMBER);
+    body.box(upright, -RX - 0.02, RX + 0.02, RY - 0.03, RY + 0.04, SZ - 0.05, SZ + 0.05, lin("#2d473b"));
+    // bunting along the front eave
+    { const n = 9, cols = ["#c8553d", "#e9b949", "#3d8a8a", "#efe6cf", "#7a9a52"]; for (let i = 0; i < n; i++) { const x0 = -RX + 0.04 + i * (2 * RX - 0.08) / n, x1 = x0 + (2 * RX - 0.08) / n * 0.86, d = SZ + RD + 0.03;
+        body.tri(upright(x0, EY - 0.075, d), upright(x1, EY - 0.075, d), upright((x0 + x1) / 2, EY - 0.27, d), lin(cols[i % cols.length])); } }
+    // the lectern: a painted steel stand with a flange at its foot and a brass edge round its sloping top, which holds the button
+    body.box(upright, -0.25, 0.25, 0.05, 0.12, -0.2, 0.2, STEEL2); body.box(upright, -0.18, 0.18, 0.12, 0.99, -0.13, 0.13, STEEL);
+    body.box(put, -0.3, 0.3, -0.08, 0.04, -0.24, 0.24, STEEL);  // its top
+    body.box(put, -0.32, 0.32, -0.1, -0.06, -0.26, 0.26, BRASS);  // its brass edge
+    body.ring(0.215, 0.04, 0.09, lin("#e6e8ea"));  // the chrome rim
+    for (const x of [-0.24, 0.24]) body.box(put, x - 0.022, x + 0.022, 0.04, 0.052, 0.14, 0.18, lin("#4fd06a"));  // two little green lamps beside it
     const cap = mesh(); cap.ring(0.18, 0.06, 0.16, lin("#ffcf2e")); cap.ring(0.125, 0.16, 0.176, lin("#ffe680"));  // the button and its shine
-    const bulbs = mesh(); for (let i = 0; i <= AW.n; i++) { const x = -AW.W + 2 * AW.W * i / AW.n, y = AW.y1 - 0.035, d = AW.d1 + 0.02;
-      bulbs.box(upright, x - 0.026, x + 0.026, y - 0.06, y, d - 0.026, d + 0.026, lin("#fff0c2")); }
+    // festoon bulbs under the front eave, lit while the market's on
+    const bulbs = mesh(); for (let i = 0; i <= 8; i++) { const x = -RX + 0.08 + i * (2 * RX - 0.16) / 8, y = EY - 0.06 - Math.sin(i / 8 * Math.PI) * 0.03, d = SZ + RD - 0.04;
+      bulbs.box(upright, x - 0.024, x + 0.024, y - 0.055, y, d - 0.024, d + 0.024, lin("#fff0c2")); }
     const parts = m.addParts([body.done(), cap.done({ roughness: 0.3 }), bulbs.done({ roughness: 0.2 })]);
     // the button's press: down along its own tipped axis
     const p0 = put(0, 0, 0), p1 = put(0, -0.06, 0), DN = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
     // the sign under the awning, both sides: MARKET DAY / Press the button while it's off; MARKET'S ON / Press to pack up while it's on
     let sign = null; try {
-      const draw = on => { const cv = document.createElement("canvas"); cv.width = 512; cv.height = 208; const g = cv.getContext("2d");
-        g.fillStyle = on ? "#14492e" : "#1f5b3a"; g.fillRect(0, 0, 512, 208); g.strokeStyle = "#e8c35a"; g.lineWidth = 10; g.strokeRect(9, 9, 494, 190);
-        g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.font = "900 76px Arial"; g.fillText(on ? "MARKET'S ON" : "MARKET DAY", 256, 84, 460);
-        g.fillStyle = "#ffd75a"; g.font = "700 36px Arial"; g.fillText(on ? "Press to pack up" : "Press the button", 256, 156, 460); return cv; };
-      const quadUV = () => { const SP = [], UV = [], w = 0.62, ya = 1.42 + UP, yb = 1.94 + UP, dz = 0.09;
-        for (const side of [1, -1]) { const q = [[-w * side, ya, PZ + dz * side, 0, 0], [w * side, ya, PZ + dz * side, 1, 0], [w * side, yb, PZ + dz * side, 1, 1], [-w * side, yb, PZ + dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
+      const draw = on => { const cv = document.createElement("canvas"); cv.width = 512; cv.height = 248; const g = cv.getContext("2d");
+        const gr = g.createLinearGradient(0, 0, 0, 248); gr.addColorStop(0, "#f6efdc"); gr.addColorStop(1, "#e9dfc4"); g.fillStyle = gr; g.fillRect(0, 0, 512, 248);
+        g.strokeStyle = "#2f5443"; g.lineWidth = 6; g.strokeRect(14, 14, 484, 220); g.lineWidth = 2; g.strokeRect(24, 24, 464, 200);
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#8a6a48"; g.font = "italic 600 26px Georgia, serif"; g.fillText(on ? "The Glade · today" : "Inverloch · The Glade", 256, 54, 440);
+        g.fillStyle = "#24413a"; g.font = "700 64px Georgia, serif"; g.fillText(on ? "Market's On" : "Market Day", 256, 112, 450);
+        g.fillStyle = "#c8553d"; g.fillRect(156, 148, 200, 3); g.font = "600 30px Georgia, serif"; g.fillText(on ? "Press to pack up" : "Press the button", 256, 186, 440); return cv; };
+      const quadUV = () => { const SP = [], UV = [], w = SW - 0.07, ya = 1.38, yb = 2.12, dz = 0.03;
+        for (const side of [1, -1]) { const q = [[-w * side, ya, SZ + dz * side, 0, 0], [w * side, ya, SZ + dz * side, 1, 0], [w * side, yb, SZ + dz * side, 1, 1], [-w * side, yb, SZ + dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
           for (const k of [0, 1, 2, 0, 2, 3]) { SP.push(...q[k][0]); UV.push(q[k][1], q[k][2]); } }
         return { positions: new Float32Array(SP), uvs: new Float32Array(UV) }; };
       sign = m.addParts([false, true].map(on => ({ ...quadUV(), map: draw(on), color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: on ? FAR.slice() : I4() })));
     } catch (e) { console.warn("Inverloch: the market day sign couldn't be drawn", e); }
-    T.invStatic?.post?.(X, Z, 0.34);  // (you walk round the plinth, not through it)
+    T.invStatic?.post?.(X, Z, 0.3); for (const x of [-SW, SW]) { const [px, , pz] = upright(x, 0, SZ); T.invStatic?.post?.(px, pz, 0.14); }  // (you walk round the stand and the sign's posts, not through them)
     const PIN = [X, Z], PINY = H + 0.15;
     let lit = null, down = 0;
     const show = () => { const on = !!MK.enabled; if (on === lit) return; lit = on;
