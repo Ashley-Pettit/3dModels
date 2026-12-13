@@ -7994,13 +7994,20 @@ const handle = async (m, post) => {
         paint(8.025, -5.05, 5.05, .11, 0xe6c45c);
         for (let k = 0; k < 5; k++) paint(9.4, -9.25 + k * .84, 2.14, .10, 0xe6c45c, -.34);
         paint(6.875, -7.8, 1.28, 1.45, 0x426a9d);
-        const p = streetAt(6.875, -7.8), chair = mtx(p.x, G0 + .138, p.z, p.yaw);
+        // (the symbol upright to someone in the street looking into the bay, its head to the kerb: Ash, 13 December 2026, "Rotate the disabled
+        // sign correctly". It lay along the street, on its side)
+        const p = streetAt(6.875, -7.8), chair = mtx(p.x, G0 + .138, p.z, p.yaw - Math.PI / 2);
         const symbol = (geo, right, forward) => put(mark, geo, 0xf4f1e7, chair.clone().multiply(new THREE.Matrix4().makeTranslation(right, 0, forward)));
         symbol(new THREE.RingGeometry(.22, .29, 14, 1, .2, 5.5).rotateX(-Math.PI / 2), -.10, .10);
         symbol(new THREE.CircleGeometry(.10, 10).rotateX(-Math.PI / 2), -.12, -.43);
         symbol(new THREE.BoxGeometry(.09, .008, .42), -.12, -.15);
         symbol(new THREE.BoxGeometry(.34, .008, .085), .01, .01);
         symbol(new THREE.BoxGeometry(.085, .008, .30).rotateY(.38), .19, .14);
+        // the bike rack behind it, on the footpath (Ash, 13 December 2026: "Fix bike rack"): four galvanised hoops square to the kerb, 0.8 m
+        // apart, 2.4 m back from it, standing on the path (0.18 m up). It was the plaza's, low arches half in the kerb and the end of the bay
+        for (let k = 0; k < 4; k++) { const q = streetAt(5.9 + k * 0.8, -12.3), yaw = q.yaw, rx = Math.cos(yaw), rz = -Math.sin(yaw);  // (its arch across the street's line)
+          put(foot, new THREE.TorusGeometry(0.32, 0.03, 6, 14, Math.PI), 0x9aa2a6, mtx(q.x, G0 + .18 + .46, q.z, yaw));
+          for (const sd of [-1, 1]) put(foot, new THREE.CylinderGeometry(0.03, 0.03, 0.46, 6), 0x9aa2a6, mtx(q.x + rx * 0.32 * sd, G0 + .18 + .23, q.z + rz * 0.32 * sd, 0)); }
       }
 
       // One repeating aggregate texture for the bitumen. World-space UVs keep it aligned through the junction.
@@ -8805,7 +8812,7 @@ const handle = async (m, post) => {
         const [x2, z2] = cf(a, b - 0.28); put(fu, new THREE.BoxGeometry(2.2, 0.5, 0.06), 0x9a6b44, mtx(x2, G0 + 0.78, z2, cr));
         [-0.9, 0.9].forEach(o => { const [x3, z3] = cf(a + o, b); put(fu, new THREE.BoxGeometry(0.08, 0.45, 0.55), 0x2d3033, mtx(x3, G0 + 0.24, z3, cr)); }); });
       [[-8, 3.4], [8, 3.4]].forEach(([a, b]) => { const [x, z] = cf(a, b); put(fu, new THREE.CylinderGeometry(0.3, 0.27, 0.95, 10), 0x2f5a3a, mtx(x, G0 + 0.48, z, 0)); });
-      for (let k = 0; k < 4; k++) { const [x, z] = cf(10.5 + k * 0.7, 1); put(fu, new THREE.TorusGeometry(0.4, 0.035, 6, 14, Math.PI), 0x9aa2a6, mtx(x, G0 + 0.05, z, cr + Math.PI / 2)); }
+      // (the bike rack is on the A'Beckett Street footpath behind the Hub's accessible bay now, with the street's parking)
       if (ab) ab.pts.forEach((p, i) => { if (i === ab.pts.length - 1) return; const [ax, az] = p, [bx, bz] = ab.pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
         for (let s = 8; s < L; s += 24) [-1, 1].forEach(sd => { let x = ax + ux * s - uz * 10.6 * sd, z = az + uz * s + ux * 10.6 * sd;
           if (Math.hypot(x - D.c[0], z - D.c[1]) > 140 || nearOther(x, z, ab, 1)) return;
@@ -11551,7 +11558,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=2", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v77-4759554a.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -18165,6 +18172,12 @@ const handle = async (m, post) => {
             box(x + 0.415, g + 0.78, z - 0.045, x + 0.505, g + 0.95, z + 0.045, BLUE); }                 // its blue reflector
           if (!P.length) return;
           try { T.hydrants = m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), roughness: 0.75, matrix: new BS.B.THREE.Matrix4().elements }]); } catch (e) { console.warn("hydrants", e); }
+          // only when they're wanted (Ash, 13 December 2026: "Hide the fire hydrants unless I'm in the ses car or have pipes on"): in Rescue 31
+          // (the truck or the boat), or with Pipes' Water on. Checked twice a second, a couple of reads; shown or hidden by moving the one mesh
+          if (!T.hydrants) return; const THREE = BS.B.THREE, HERE = new THREE.Matrix4().elements, AWAY = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
+          let shown = null; const want = () => { let w = false; try { w = !!(T.car?.in && T.car.where?.()?.ses) || !!T.svc?.state?.()?.on?.includes("w"); } catch {} return w; };
+          const check = () => { if (T.dead || BS.town !== T) { clearInterval(T.hydrantsT); return; } const w = want(); if (w !== shown) { shown = w; try { T.hydrants.setMatrix(0, w ? HERE : AWAY); } catch {} } };
+          check(); T.hydrantsT = setInterval(check, 500); T.hydrantsShown = () => shown;
         }).catch(() => {});
         if (inv && m.addParts) invUllathornesRoad51(T, m, BS.B.THREE);
         if (inv && m.addParts) {
@@ -21988,6 +22001,10 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Fire hydrants only when you need them", "The hydrants' yellow lids and marker posts show only in Rescue 31 (the truck or the boat) or with Pipes' Water on; the rest of the time they're hidden. One is just in front of you here", -175.40, -350.60, 0.540, -0.3],
+    ["The hotel junction's islands", "The road round the islands by the Esplanade Hotel is all black (the ground's grey showed in a strip round each kerb), and the three small paved islands are grey kerbed blocks again", -46.0, -338.0, 2.590, -0.1],
+    ["The supermarket's car park, all black", "The bays are the same black asphalt as the aisles now: the ground's lighter grey showed between them", -119.97, -440.0, 3.140, -0.25],
+    ["The Hub's accessible bay and bike rack", "The wheelchair symbol in the bay reads the right way up from the street, and the bike rack stands on the footpath behind it: four galvanised hoops square to the kerb (they were low arches half in the kerb)", -189.0, -347.0, 0.0, -0.25],
     ["No cars inside cars", "A striped fast car (and the bus by The Hub) now takes its parked car's place instead of standing inside it", -127.3, -405.5, 0, -0.18],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", -1589.0, 380.0, 0.785, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -183.5, -348.3, -0.574, 0.02],
@@ -39736,6 +39753,12 @@ const handle = async (m, post) => {
         add(bits, blade, [0x8e9a4c, 0xa7a85a, 0x77853e][i % 3], x + Math.sin(a) * 0.1, 0.17 + len * 0.45, z + Math.cos(a) * 0.1, a, t, 0, 1, len, 1); } };
       const island = (u, n, k) => { const [x, z] = at(u, n); add(bits, box(1.2, 0.15, 4.4), 0xcfccc2, x, 0.075, z, H); add(bits, box(1.0, 0.05, 4.2), 0x4a3b2c, x, 0.15, z, H);
         tussock(u, n - 1.1, 1.05, k); tussock(u, n + 1.1, 0.9, k + 5); collision.box(x, z, H, 1.2, 4.4); };
+      // the bays the same black as the aisles (Ash, 13 December 2026: "In the car park there are multiple colours of concrete road. Make it
+      // all the normal black"): the ground's own grey showed between the model's black aisles. The whole of it, from the first row's bays
+      // to the last and end to end, in the streets' asphalt (the model's 0x44484d) a few centimetres up: under the lines, the islands, the
+      // path from FoodWorks and the aisles (0.16 m up)
+      const tar = mesh({ roughness: 0.92 }), [tx, tz] = at(68.5, -38.7);
+      add(tar, box(53, 0.02, 29.2), INV_ASPHALT, tx, 0.02, tz, H);
       ROWS.forEach(([n, cars], r) => {
         // a line between each two cars (a gap of two or more bays has a line at each bay), and at each end
         const lines = [cars[0] - P / 2, cars[cars.length - 1] + P / 2];
