@@ -4158,37 +4158,6 @@ each), so they kept growing the longer you walked.
   shops' tags and Jump to spots keep the functions alive, and with them 10 MB of numbers.
 - Still there: about 170 MB of signs, shopfronts and the square drawn on canvases, and 1.3 million triangles of buildings.
 
-## Moorooka's signs and buildings in less memory (13 December 2026, high risk)
-
-Ash: "Moorooka: about 170 MB of sign and shopfront pictures, plus 1.3 million triangles of buildings. Optimise if you can but don't
-remove remove buildings or signs". Nothing is removed and nothing looks different: the same pictures and shapes are held once, not
-twice, and the buildings' normals take a third of the room.
-
-- **Signs, tall signs, shopfronts and the square's signs let go once they're on the graphics card**
-  (`tools/moorooka/free_pictures.py`, `moorooka-model.js?v=97`).
-  - The model calls `window.anFreePic` (`app.html`) for each picture it makes a texture of: `addParts` maps (`townShops`' `sign`,
-    `tall` and `fronts`, about 560) and the square's `Kn` signs (14).
-  - Once a picture is on the card, its canvas goes down to 1 pixel.
-  - If the picture is needed again, it's drawn again first, exactly as before (`__redraw`: `keepDrawing` in `townShops`; `Kn`'s own
-    drawing), then let go again. That happens when a graphics change (Auto) replays the shops into a new model with the same canvases,
-    or when the phone takes the graphics back.
-  - Only canvases that can be drawn again are let go.
-  - Measured in headless Chrome at iPhone 13 size, with every texture sent to the card: canvases 185.7 MB to 16 MB, and the browser's
-    processes 1,883 MB to 1,573 MB in all. The graphics card holds the same 370.9 MB of textures as before.
-  - A graphics change (Medium to High) drew 77 signs again in 63 ms in all (the longest took 2 ms). The views looked the same before and
-    after, on main and on this.
-  - **Reading a texture's `.image` draws its picture again.** What only wants its size reads `t.anSize`, as the crash notes and the lag
-    saver's `warmOne` do. Something else reading it costs a redraw, and the canvas is let go again straight after.
-- **Normals in 4 bytes a corner, not 12** (`tools/moorooka/packed_normals.py`, the same `?v=97`).
-  - The model's builder (`se.build`, used for the buildings, street furniture and the like) has `window.anPackNormals` make the normal
-    attribute.
-  - Each axis is a whole number from -127 to 127, which the card reads back as -1 to 1. A 4th, unused byte keeps each corner on a 4-byte
-    boundary, as iPhones' graphics want.
-  - About 30 MB less for the buildings, 4 million corners counting their near and far versions, on the card and off it.
-  - In the views compared, the buildings came out the same.
-- The beta doesn't have `anFreePic` or `anPackNormals`, so its Moorooka (the same `?v=97`) keeps its pictures and float normals.
-- Run both tools again after the bundle is rebuilt from ai-forge, and raise `?v=` in `app.html` and `beta/app.html`.
-
 ## Inverloch's memory on a phone (13 December 2026)
 
 Ash: "Inverloch is slightly laggy, what is using mem". Measured at iPhone 13 size at medium quality (what an iPhone runs), with
