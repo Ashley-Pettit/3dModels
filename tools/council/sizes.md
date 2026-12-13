@@ -33,3 +33,25 @@ Sewer and Water, Stormwater, the overlays and This spot's planning data are let 
 
 To measure again: `node --expose-gc tools/council/measure.mjs town3d/moorooka/council lots high` (any layer id, or `here`; `foot`
 or `high`). Not measured: drawing time on a real GPU, and parse time on a real phone.
+
+## The floods (11 December 2026)
+
+Ash, 11 December 2026: "Moorooka is slight laggy. Lazy load flood and pipes and anything in what's here".
+
+Nothing in What's here or Flood loads when Moorooka opens: the What's here module is fetched on the first press of its button and each
+layer's data on the first time it's turned on (above). The floods are drawn by the model itself (moorooka-model.js), and it did two
+things it didn't need to. Measured with `node tools/council/flood-cost.mjs town3d/moorooka`, which runs the model's own flood loops
+on the real files (desktop CPU; a phone is slower):
+
+| | Before | After |
+| --- | --- | --- |
+| Opening the Flood list | built the water surface for the whole 660 x 660 grid (14.4 MB of arrays, about 12 ms) | reads floods.json (2 KB), builds nothing |
+| Picking a flood | fetch and decode its picture (35 to 200 ms), lay it on the surface | the same, with the surface built then, and a spinner on its row and on What's here |
+| Kept after No flood | the surface (14.4 MB in JS, 13.9 MB on the graphics card), its triangles (2 to 3.5 MB, twice) and every flood shown (2.2 MB each, 15.2 MB for all seven): up to about 50 MB | nothing: the surface is taken out of the scene and freed, arrays, buffers and material |
+| Switching floods | kept every flood decoded | keeps the one showing (switching back fetches it again from the browser's cache) |
+
+Neither costs anything per frame while no flood is showing (the surface is hidden), so with everything off the frame rate is the same
+before and after: these free memory, which on an iPhone is what makes Explore stall and the sticks drop.
+
+`tools/memory/flood_lazy.py` patches the bundle (run it again after a rebuild). It also stops a flood that was picked, then turned off
+before it had loaded, from coming up anyway.
