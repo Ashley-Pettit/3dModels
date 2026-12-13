@@ -1,0 +1,9 @@
+# 121 Tamara Crescent and the adjoining open frontage
+
+Vicmap confirms 121 is active parcel 5284819, lot 46 LP216802. The 273.7 m² licensed roof witness 10ac190317b24a24 lies wholly within its title. The matching October 2025 curb view shows a low leading roof, an open two-bay parking area, pale concrete and planted edges. The roof witness supplies the eave outline. The separation between closed walls and the canopy, garage depth, fascia and plant sizes are original approximations. Only the clashing stock tree 40489 is removed. Adjacent house slots including 651 remain assigned to the separate Nos. 117–119 draft.
+
+The primary address 123–131 (property 53048887) joins RES1 LP209234 and RES1 PS503577. The October 2025 street view shows open grass with tree cover and no occupied street frontage. The open geometry and renderer checks found no building witness or stock house for that property. Preserve it as an open gap without giving it housing coverage credit.
+
+[October 2025 curb view at No. 121](https://www.google.com/maps/@?api=1&map_action=pano&pano=_QG2DhVgx62yCmAOS5cpjw&heading=80&pitch=1) · [October 2025 reserve frontage](https://www.google.com/maps/@?api=1&map_action=pano&pano=BEYtLeKoQuC25AKUS9v3Bg&heading=86&pitch=1)
+
+Vicmap Property and Address are © State of Victoria, CC BY 4.0. [Vicmap Property and Parcel](https://discover.data.vic.gov.au/dataset/vicmap-property-rest-api) · [Vicmap Address](https://discover.data.vic.gov.au/dataset/vicmap-address). [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), Australia quadkey 311223133, November 12, 2026 distribution, CDLA-Permissive-2.0. Curb panoramas are dated visual references only. The authored geometry and colors use an original, untextured vertex-color batch. This PR changes no public road, renderer asset or terrain.

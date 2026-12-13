@@ -1,0 +1,12 @@
+# 27 Venus Street frontage
+
+The existing house and garage are fitted as two masses with one vertex-coloured mesh. The new streetward view has a light garage door, a recessed and glazed lower entry, the projecting upper veranda, warm soffits and a private driveway leading to Venus Street. Both enclosed masses have character and vehicle collision.
+
+## Sources and limits
+
+- [Vicmap Address and Property](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property) locates the front title 124870254 at 145.721858181372, -38.6374350818782. The ranked overlay's address lead cites property PFI 124870257. The front title and frontage in this change are established by the actual address-on-polygon join and parcel boundaries. The closest excluded road-side line is 471.42 m away.
+- [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), local ID ending 91bae1e890a1756f, anchors the body. The registered Vicmap aerial corroborates the garage, front title, projecting roof and separate neighboring buildings. The mosaic acquisition date is unknown.
+- [Dennis Piasente's as-built gallery](https://www.piasente.com.au/27-venus-street) corroborates the exterior massing, white garage, timber soffits and glazing. Capture date is unpublished. An [October 2025 Street View visit](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-38.63760%2C145.72186&heading=350&pitch=0) confirmed the pictured house was present. Google imagery was used only for this freshness check. No imagery is included in the payload. Heights, frame sizes and interior detail are estimates or outside the fit.
+- Masks target separately fitted house and garage stock 6013 and 501. Both stock rectangles had minor spill across the adjacent side boundary. The house, garage and private apron lie within No. 27. The stock 504 shell near No. 29 and its cross-title portion are retained, along with the public road, paths and neighboring driveways. No. 25's old listing conflicts with the redevelopment visible in the registered aerial and remains outside the fit.
+
+A short, widening crossover shifts east from the private apron across the public verge to Venus Street, following the registered Vicmap aerial. The roughly 4.5 m mouth and finish are approximate. The fitted grade meets the existing asphalt and is shared by the walking and driving surface sampler. The road and neighboring accesses retain their original geometry.
