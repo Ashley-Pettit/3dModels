@@ -7997,11 +7997,21 @@ const handle = async (m, post) => {
         // In front of Barry Plant, the butcher and the bottle shop (the hotel's row, 56.5 to 82.2 east) the shops stand 11.5 m from the
         // middle of the street, so the 4 m footpath was 1.5 m and the verandah's posts stood in the parking lane (Ash, 13 December 2026:
         // "Fix footpath", of the road running up to the shopfronts there). The kerb comes 1.8 m out into the street along the row
-        // (easing in over 4 m at each end), its parking lane with it, so there's 3.3 m of footpath under the verandah
-        const southIn = x => 1.8 * Math.max(0, Math.min(1, (x - 53) / 4, (86 - x) / 4));
-        for (let x = 53; x < 86; x += 1) { const sh = southIn(x + 0.5); if (sh <= 0.01) continue;
-          streetBox(foot, x + 0.5, 10 - sh / 2, 1.02, sh, .10, .08, 0xc9c1b2);  // the footpath, out over the street's edge
-          streetBox(foot, x + 0.5, 10 - sh + .125, 1.02, .25, .10, .10, 0xe3ded3); }  // and its kerb
+        // (easing in over 6 m from the west and 4 m to the east), its parking lane with it, so there's 3.3 m of footpath under the verandah.
+        // Laid as one smooth strip, its edge a straight line between metres (Ash, 13 December 2026, "Fix walkway": it was boxes a metre
+        // long, a step in the kerb at every metre where it eased in)
+        const southIn = x => 1.8 * Math.max(0, Math.min(1, (x - 50) / 6, (86 - x) / 4));
+        { const path = [], pn = [], kerbP = [], kn = [], Y = G0 + .18, YK = G0 + .20, YB = G0 + .10;
+          const pt = (x, south, y) => { const q = streetAt(x, south); return [q.x, y, q.z]; };
+          const quad = (P, N, a, b2, c, d, n) => { for (const v of [a, b2, c, a, c, d]) { P.push(...v); N.push(...n); } };
+          for (let x = 50; x < 86; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
+            const o0 = pt(x, 10.05, Y), o1 = pt(x + 0.5, 10.05, Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
+            quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
+            const k0 = pt(x, 10 - s0, YK), k1 = pt(x + 0.5, 10 - s1, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
+            quad(kerbP, kn, k0, t0, t1, k1, [0, 1, 0]);  // the kerb's top
+            const f0 = pt(x, 10 - s0, YB), f1 = pt(x + 0.5, 10 - s1, YB); quad(kerbP, kn, f0, k0, k1, f1, [0, 0, -1]); }  // and its face
+          const geo = (P, N) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); return g; };
+          if (path.length) { put(foot, geo(path, pn), 0xc9c1b2, new THREE.Matrix4()); put(foot, geo(kerbP, kn), 0xe3ded3, new THREE.Matrix4()); } }
         const bayRun = (first, last, step, side) => {
           let previousEnd;
           for (let x = first; x + step <= last; x += step) {
@@ -22040,6 +22050,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The footpath by Barry Plant, smoothed", "Where the footpath in front of Barry Plant's row eases out into the street, its kerb is one straight line now, easing over 6 m (it stepped out a metre at a time)", -152.73, -336.71, -1.571, -0.1],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
     ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -183.5, -348.3, -0.574, 0.0],
     ["The skate park's letters, a touch darker", "The cream of the letters and their orange stripes a little darker, so they read against the hall's cream sheeting behind", -147.8, -443.8, 1.739, 0.02],
