@@ -22095,6 +22095,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Market day button turned round", "The yellow button's lectern now stands on the lawn side of the sign, facing you as you come to it across the Glade; the sign stays where it was", 13.17, -201.88, -0.593, -0.2],
     ["A'Beckett's footpath past the west end", "The town centre's footpath on the shops' side used to stop in a slant, with a jagged wedge of painted paving past it. It now carries on as one straight concrete footpath with a kerb, to the side street", -258.86, -351.27, -1.708, -0.3],
     ["The Market day button made over", "No more striped awning or single post: a farmers' market sign on two timber posts, a cream board, a little green steel roof with bunting and festoon bulbs, on a paved pad, and the yellow button on its own painted steel lectern in front", 16.65, -207.06, 2.549, -0.05],
     ["Shopfronts past the town centre, rebuilt", "The 13 shops outside the main block now look like the town centre's: a rendered or brick face up to a capped parapet, a tiled riser, what's inside behind the glass (tables, shelves, racks, listings), a glazed door with its OPEN sign, a sloping lined verandah on steel posts, a blade sign under it, a footpath, and café tables out the front of the food shops", -79.71, -344.74, 0.81, 0.05],
@@ -26094,7 +26095,10 @@ const handle = async (m, post) => {
     const [X, Z] = at, Y = gy(X, Z), H = Y + 1.05; if (face == null) face = Math.atan2(J.x - X, J.z - Z);
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
     const s = Math.sin(face), c = Math.cos(face), tilt = -0.4, I4 = () => new BS.B.THREE.Matrix4().elements, FAR = new BS.B.THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
-    const put = (lx, ly, lz) => { const y2 = ly * Math.cos(tilt) - lz * Math.sin(tilt), z2 = ly * Math.sin(tilt) + lz * Math.cos(tilt); return [X + lx * c + z2 * s, H + y2, Z - lx * s + z2 * c]; };  // (the head's own frame: tipped, then turned)
+    // the button's lectern stands on the far side of the sign from the steps, facing away from it: the side you come to it from across
+    // the lawn (Ash, 14 December 2026: "Spin btn 180 but not stand"); LZ is where it stands, behind the sign's line in the stand's frame
+    const LZ = -1.24;
+    const put = (lx, ly, lz) => { const y2 = ly * Math.cos(tilt) - lz * Math.sin(tilt), z2 = LZ - (ly * Math.sin(tilt) + lz * Math.cos(tilt)), lx2 = -lx; return [X + lx2 * c + z2 * s, H + y2, Z - lx2 * s + z2 * c]; };  // (the head's own frame: tipped, then turned round)
     const upright = (lx, ly, lz) => [X + lx * c + lz * s, Y + ly, Z - lx * s + lz * c];
     // a few meshes of their own: the stand, the button (it goes down when pressed and lights up while the market's on) and the
     // festoon bulbs along the awning (lit while it's on)
@@ -26117,7 +26121,7 @@ const handle = async (m, post) => {
     // painted steel lectern with a brass edge and the big yellow button on its sloping top
     const TIMBER = lin("#8a6a48"), TIMB2 = lin("#6a4e36"), STEEL = lin("#2f5443"), STEEL2 = lin("#24413a"), BRASS = lin("#b8963e"), ROOFC = lin("#3f6150");
     const body = mesh(), SZ = -0.62, SW = 0.8;  // (the sign's frame: how far behind the button, and half its width)
-    body.box(upright, -1.05, 1.05, -0.3, 0.035, SZ - 0.62, 0.5, lin("#8f887c")); body.box(upright, -0.98, 0.98, 0.0, 0.05, SZ - 0.55, 0.43, lin("#b9b1a3"));  // the paved pad and its edging
+    body.box(upright, -1.05, 1.05, -0.3, 0.035, LZ - 0.55, SZ + 0.62, lin("#8f887c")); body.box(upright, -0.98, 0.98, 0.0, 0.05, LZ - 0.48, SZ + 0.55, lin("#b9b1a3"));  // the paved pad and its edging
     for (const x of [-SW, SW]) { body.box(upright, x - 0.12, x + 0.12, 0.05, 0.15, SZ - 0.12, SZ + 0.12, lin("#a39b8e")); body.box(upright, x - 0.065, x + 0.065, 0.15, 2.32, SZ - 0.065, SZ + 0.065, TIMBER);
       body.box(upright, x - 0.075, x + 0.075, 2.26, 2.34, SZ - 0.075, SZ + 0.075, TIMB2); }  // the posts on their footings
     body.box(upright, -SW, SW, 1.3, 1.37, SZ - 0.045, SZ + 0.045, TIMB2); body.box(upright, -SW, SW, 2.13, 2.2, SZ - 0.045, SZ + 0.045, TIMB2);  // (rails above and below the board)
@@ -26129,17 +26133,17 @@ const handle = async (m, post) => {
     for (const x of [-SW - 0.08, SW + 0.08]) body.tri(upright(x, EY, SZ - RD + 0.04), upright(x, EY, SZ + RD - 0.04), upright(x, RY - 0.03, SZ), TIMBER);
     body.box(upright, -RX - 0.02, RX + 0.02, RY - 0.03, RY + 0.04, SZ - 0.05, SZ + 0.05, lin("#2d473b"));
     // bunting along the front eave
-    { const n = 9, cols = ["#c8553d", "#e9b949", "#3d8a8a", "#efe6cf", "#7a9a52"]; for (let i = 0; i < n; i++) { const x0 = -RX + 0.04 + i * (2 * RX - 0.08) / n, x1 = x0 + (2 * RX - 0.08) / n * 0.86, d = SZ + RD + 0.03;
-        body.tri(upright(x0, EY - 0.075, d), upright(x1, EY - 0.075, d), upright((x0 + x1) / 2, EY - 0.27, d), lin(cols[i % cols.length])); } }
+    for (const sd of [1, -1]) { const n = 9, cols = ["#c8553d", "#e9b949", "#3d8a8a", "#efe6cf", "#7a9a52"]; for (let i = 0; i < n; i++) { const x0 = -RX + 0.04 + i * (2 * RX - 0.08) / n, x1 = x0 + (2 * RX - 0.08) / n * 0.86, d = SZ + (RD + 0.03) * sd;
+        body.tri(upright(x0, EY - 0.075, d), upright(x1, EY - 0.075, d), upright((x0 + x1) / 2, EY - 0.27, d), lin(cols[(i + (sd < 0 ? 2 : 0)) % cols.length])); } }  // (along both eaves)
     // the lectern: a painted steel stand with a flange at its foot and a brass edge round its sloping top, which holds the button
-    body.box(upright, -0.25, 0.25, 0.05, 0.12, -0.2, 0.2, STEEL2); body.box(upright, -0.18, 0.18, 0.12, 0.99, -0.13, 0.13, STEEL);
+    body.box(upright, -0.25, 0.25, 0.05, 0.12, LZ - 0.2, LZ + 0.2, STEEL2); body.box(upright, -0.18, 0.18, 0.12, 0.99, LZ - 0.13, LZ + 0.13, STEEL);
     body.box(put, -0.3, 0.3, -0.08, 0.04, -0.24, 0.24, STEEL);  // its top
     body.box(put, -0.32, 0.32, -0.1, -0.06, -0.26, 0.26, BRASS);  // its brass edge
     body.ring(0.215, 0.04, 0.09, lin("#e6e8ea"));  // the chrome rim
     for (const x of [-0.24, 0.24]) body.box(put, x - 0.022, x + 0.022, 0.04, 0.052, 0.14, 0.18, lin("#4fd06a"));  // two little green lamps beside it
     const cap = mesh(); cap.ring(0.18, 0.06, 0.16, lin("#ffcf2e")); cap.ring(0.125, 0.16, 0.176, lin("#ffe680"));  // the button and its shine
     // festoon bulbs under the front eave, lit while the market's on
-    const bulbs = mesh(); for (let i = 0; i <= 8; i++) { const x = -RX + 0.08 + i * (2 * RX - 0.16) / 8, y = EY - 0.06 - Math.sin(i / 8 * Math.PI) * 0.03, d = SZ + RD - 0.04;
+    const bulbs = mesh(); for (const sd of [1, -1]) for (let i = 0; i <= 8; i++) { const x = -RX + 0.08 + i * (2 * RX - 0.16) / 8, y = EY - 0.06 - Math.sin(i / 8 * Math.PI) * 0.03, d = SZ + (RD - 0.04) * sd;
       bulbs.box(upright, x - 0.024, x + 0.024, y - 0.055, y, d - 0.024, d + 0.024, lin("#fff0c2")); }
     const parts = m.addParts([body.done(), cap.done({ roughness: 0.3 }), bulbs.done({ roughness: 0.2 })]);
     // the button's press: down along its own tipped axis
@@ -26158,8 +26162,8 @@ const handle = async (m, post) => {
         return { positions: new Float32Array(SP), uvs: new Float32Array(UV) }; };
       sign = m.addParts([false, true].map(on => ({ ...quadUV(), map: draw(on), color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: on ? FAR.slice() : I4() })));
     } catch (e) { console.warn("Inverloch: the market day sign couldn't be drawn", e); }
-    T.invStatic?.post?.(X, Z, 0.3); for (const x of [-SW, SW]) { const [px, , pz] = upright(x, 0, SZ); T.invStatic?.post?.(px, pz, 0.14); }  // (you walk round the stand and the sign's posts, not through them)
-    const PIN = [X, Z], PINY = H + 0.15;
+    { const [lx, , lz] = upright(0, 0, LZ); T.invStatic?.post?.(lx, lz, 0.3); } for (const x of [-SW, SW]) { const [px, , pz] = upright(x, 0, SZ); T.invStatic?.post?.(px, pz, 0.14); }  // (you walk round the stand and the sign's posts, not through them)
+    const PIN = (([x, , z]) => [x, z])(upright(0, 0, LZ)), PINY = H + 0.15;
     let lit = null, down = 0;
     const show = () => { const on = !!MK.enabled; if (on === lit) return; lit = on;
       try { parts.setEmissive(1, 1, 0.55, 0.08, on ? 0.9 : 0); parts.setEmissive(2, 1, 0.8, 0.45, on ? 1.4 : 0); } catch {}
