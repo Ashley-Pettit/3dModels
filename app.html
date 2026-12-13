@@ -2043,19 +2043,19 @@ body.bstown #weather { --bs-scrim: rgba(14, 18, 34, .66); }
 body:not(.bstown) .bs-share-btn { display: none; }
 .bs-fly-x.bs-me-btn svg { width: 19px; height: 19px; }
 .bs-fly-x.bs-me-btn[aria-expanded="true"] { background: #fff; color: #1b1830; }
-/* Invite, just right of Share (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me"). On a phone or
-   tablet the top row is full, so it's on the left of row 2, after the speed while that shows (--bs-invl: townPeers). The yellow number:
-   how many others are in town. Its list opens under it; an invite that comes in is a card across the top middle */
-.bs-fly-x.bs-invite-btn { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 108px; right: auto; bottom: auto; width: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* Invite (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me"), now Share as well, in Share's place
+   just right of the gear (Ash, 13 December 2026: "Merge invite and share, use the invite btn. Place where share was"): in a town with
+   other players (body.bsinvite) Share's own button is hidden. The yellow number: how many others are in town. Its list opens under it;
+   an invite that comes in is a card across the top middle */
+.bs-fly-x.bs-invite-btn { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 62px; right: auto; bottom: auto; width: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !important; }
 .bs-fly-x.bs-invite-btn[hidden] { display: none; }
 .bs-fly-x.bs-invite-btn svg { width: 19px; height: 19px; }
 .bs-fly-x.bs-invite-btn[aria-expanded="true"] { background: #fff; color: #1b1830; }
 .bs-invite-btn .bs-invite-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #ffd166; color: #1b1830; font: 800 10px/16px var(--ui); text-align: center; pointer-events: none; }
 .bs-invite-btn .bs-invite-n[hidden] { display: none; }
-@media (max-width: 999px) { body.bstown .bs-fly-x.bs-invite-btn { top: calc(60px + env(safe-area-inset-top)); left: var(--bs-invl, 16px); } body.bstown .bs-fly-x.bs-invite-btn.low { top: calc(106px + env(safe-area-inset-top)); } }
-.bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(62px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 140px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
+.bs-invite-pick { pointer-events: auto; position: absolute; z-index: 4; left: 16px; top: calc(60px + env(safe-area-inset-top)); width: min(300px, calc(100% - 32px)); max-height: calc(100% - 140px - env(safe-area-inset-top)); overflow: hidden auto; overscroll-behavior: contain; box-sizing: border-box;
   padding: 12px; border-radius: 18px; background: rgba(22, 24, 34, 0.92); color: #fff; font: 500 0.8rem/1.4 var(--ui); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12); display: grid; gap: 8px; }
-@media (max-width: 999px) { body.bstown .bs-invite-pick { top: calc(106px + env(safe-area-inset-top)); } body.bstown .bs-invite-btn.low ~ .bs-invite-pick { top: calc(152px + env(safe-area-inset-top)); } }
 .bs-invite-pick[hidden] { display: none; }
 .bs-invite-pick .bs-invite-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bs-invite-pick h3 { margin: 0; font: 750 0.95rem/1.2 var(--ui); }
@@ -2066,7 +2066,11 @@ body:not(.bstown) .bs-share-btn { display: none; }
 .bs-invite-pick button.ok { background: #ffd166; color: #1b1830; }
 .bs-invite-pick button.link { background: #fff; color: #1b1830; }
 .bs-invite-pick button.bs-invite-x { flex: none; width: 32px; min-height: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; font: 600 1.1rem/1 var(--ui); }
-.bs-invite-pick button:focus-visible, .bs-invite-card button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.bs-invite-pick h4 { margin: 6px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); font: 750 0.85rem/1.2 var(--ui); }
+.bs-invite-pick .bs-invite-share { display: flex; flex-wrap: wrap; gap: 6px; }
+.bs-invite-pick .bs-invite-share > p { flex-basis: 100%; overflow-wrap: anywhere; }
+.bs-invite-pick .bs-invite-share > button, .bs-invite-pick .bs-invite-share > a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 0.82rem/1 var(--ui); text-decoration: none; cursor: pointer; }
+.bs-invite-pick button:focus-visible, .bs-invite-pick a:focus-visible, .bs-invite-card button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 .bs-invite-card { pointer-events: auto; position: absolute; z-index: 5; left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(360px, calc(100% - 32px)); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px;
   padding: 12px 14px; border-radius: 16px; background: rgba(22, 20, 40, 0.95); color: #fff; font: 600 0.88rem/1.35 var(--ui); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 0 2px #ffd166; }
 @media (max-width: 999px) { body.bstown .bs-invite-card { top: calc(108px + env(safe-area-inset-top)); } }
@@ -2075,7 +2079,6 @@ body:not(.bstown) .bs-share-btn { display: none; }
 .bs-invite-card p.bs-invite-sub { margin-bottom: 4px; font-weight: 500; font-size: 0.8rem; color: rgba(255, 255, 255, 0.8); }
 .bs-invite-card button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 750 0.85rem var(--ui); cursor: pointer; }
 .bs-invite-card button.ok { flex: 1 1 auto; background: #ffd166; color: #1b1830; }
-body.bsracing .bs-invite-btn, body.bsracing .bs-invite-pick { display: none !important; }
 body.bsme #bsFlyX, body.bsme #bsTimeBtn, body.bsme #bsFlyTimeBox { display: none !important; }
 body.bsfly #bsTimeBtn, body.bsfly #bsFlyTimeBox { display: none !important; }  /* always day in Explore (Ash, 19 November 2026) */
 body.bstown.bswalk:not(.bsdrive) .bs-ud { display: none !important; }
@@ -10508,7 +10511,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyX" && !e.ctrlKey && !e.metaKey && !e.repeat && BS.town?.car?.powerKey?.("X")) { e.preventDefault(); return; }  // and their 360
         if (e.code === "KeyB" && !e.ctrlKey && !e.metaKey && !e.repeat) BS.town?.car?.powerKey?.("B");  // a passenger's Boost: held, like Boost (so on into the held keys)  // a passenger's Power up and Jump or Spin
         if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && BS.town?.car?.grip?.()) { e.preventDefault(); return; }  // the possum's Grip
-        if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: "bsShareBtn", KeyL: !$("bsTownFlood").hidden ? "bsTownFlood" : $("bsEoBtn").dataset.key === "L" ? "bsEoBtn" : $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: $("bsInviteBtn") ? "bsInviteBtn" : "bsShareBtn", KeyL: !$("bsTownFlood").hidden ? "bsTownFlood" : $("bsEoBtn").dataset.key === "L" ? "bsEoBtn" : $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
         F.keys.add(e.code); if (/^(Space|Arrow)/.test(e.code) || (e.code === "Tab" && BS.town?.car?.in)) e.preventDefault();  // (Tab: the SES siren's wah wah, not the next button)
@@ -21738,7 +21741,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -183.5, -348.3, -0.574, 0.02],
+    ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -183.5, -348.3, -0.574, 0.02],
     ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["Lamps and trees off the footpaths", "In the town centre the teal lamps and the gums stand off the footpaths now: back on the lawn in front of The Hub, and out past the kerb in a little bed in front of the shops, where no car parks", -200.8, -349.4, 0.0, 0.05],
     ["The postie at the post office", "The postie stands out the front of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1147.5, -589.0, -0.13, -0.05],
@@ -21768,7 +21771,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
-    ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", 5851.4, -13206.3, -0.829, 0.02],
+    ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", 5851.4, -13206.3, -0.829, 0.02],
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
@@ -21783,7 +21786,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -142.6, 114.7, 1.398, -0.12],
+    ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -142.6, 114.7, 1.398, -0.12],
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
     ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 30% more speed and the pink Boost. The golden possum: turbo rockets, 60% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
     ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
@@ -45910,8 +45913,10 @@ const handle = async (m, post) => {
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     // ---- Invite someone to join you (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me. If they accept
-    // they teleport to me and if in a vehicle gets in as passenger"). A round button just right of Share (row 2 on a phone) opens a list:
-    // everyone in town by name (Everyone here too, when there's more than one) and Send an invite link. An invite ("invite": ["ask", the
+    // they teleport to me and if in a vehicle gets in as passenger"), and Share (Ash, 13 December 2026: "Merge invite and share, use the
+    // invite btn. Place where share was"). A round button just right of the gear, in Share's place (P, as Share was), opens a list:
+    // everyone in town by name (Everyone here too, when there's more than one), Invite a friend to join you (a link), then Share's own
+    // list (the town's link copied, the share sheet, email, WhatsApp, Facebook). An invite ("invite": ["ask", the
     // driver's id when you're a passenger, x, z]) gives them a card for 30 s, Join or Not now. Join (T.joinPlayer) gets them out of whatever
     // they're in and takes them to you as the GPS's Players in town does: into your car, bus, plane, helicopter, SES vehicle or onto Qanty
     // with you as a passenger, or stood beside you on foot. Their answer comes back ("yes", "no", "late" after 30 s, "came" by the link) as
@@ -45920,18 +45925,12 @@ const handle = async (m, post) => {
     const SEAT = { car: "in a car", gold: "in the golden car", hotrod: "in the hotrod", ses: "in the SES vehicle", dino: "riding Qanty the dinosaur", bus: "on the bus", plane: "flying a plane", goldplane: "flying the golden plane", heli: "flying a helicopter", goldheli: "flying the golden helicopter" };
     let sendInvite = null, inv = null, invT = 0, invN = -1, invArrive = null, invLookAt = 0; const invSent = new Map(), invHeard = new Map();
     const invBtn = el("button", "bs-fly-x bs-invite-btn"), invNum = el("span", "bs-invite-n"), invPick = el("div", "bs-invite-pick"), invCard = el("div", "bs-invite-card");
-    invBtn.type = "button"; invBtn.hidden = true; invBtn.title = "Invite"; invBtn.setAttribute("aria-label", "Invite someone to join you"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
+    invBtn.type = "button"; invBtn.id = "bsInviteBtn"; invBtn.dataset.key = "P"; invBtn.title = "Invite or share"; invBtn.setAttribute("aria-label", "Invite someone to join you, or share a link"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
     invBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></svg>';
     invNum.hidden = true; invNum.setAttribute("aria-hidden", "true"); invBtn.append(invNum);
     invPick.hidden = true; invPick.setAttribute("role", "menu"); invPick.setAttribute("aria-label", "Invite someone to join you");
     invCard.hidden = true; invCard.setAttribute("role", "dialog"); invCard.setAttribute("aria-live", "assertive");
-    $("bsFly")?.append(invBtn, invPick, invCard);
-    // (on a phone, after the speed in row 2 while it shows, worked out when the speed's width changes, which is seldom. When that would run
-    // into the buttons on the right of row 2 (riding with someone with a long name, or "Bus stop: get off here"), on the left of row 3)
-    const invPlace = () => { const fly = $("bsFly"), w = $("bsHeight")?.offsetWidth || 0; if (!fly) return; let left = w ? 24 + w : 16, low = false;
-      if (w) { const r = fly.querySelector(".bs-slides")?.getBoundingClientRect(), fr = fly.getBoundingClientRect(); if (r && r.width && r.left - fr.left < left + 38 + 8) { left = 16; low = true; } }
-      fly.style.setProperty("--bs-invl", left + "px"); invBtn.classList.toggle("low", low); };
-    const invRO = typeof ResizeObserver === "function" ? new ResizeObserver(invPlace) : null; for (const e of [$("bsHeight"), $("bsFly")?.querySelector(".bs-slides")]) if (e) invRO?.observe(e); addEventListener("resize", invPlace);
+    $("bsFly")?.append(invBtn, invPick, invCard); document.body.classList.add("bsinvite"); $("bsShareBox") && ($("bsShareBox").hidden = true);
     const invWhere = () => (T.car?.in && T.car.pose?.()) || F.pos;  // (where you are: what you're in, or you)
     const invAway = d => d == null ? "" : d < 1000 ? `${Math.round(d)} m away` : `${(d / 1000).toFixed(1)} km away`;
     const invClose = () => { if (invPick.hidden) return; invPick.hidden = true; invBtn.setAttribute("aria-expanded", "false"); };
@@ -45948,16 +45947,20 @@ const handle = async (m, post) => {
       const url = u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
-    const invOpen = () => { const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
+    let invOpening = false;
+    const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
+      const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
         return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
-      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
-      head.append(el("h3", "", "Invite someone to join you"), x);
+      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
+      head.append(el("h3", "", "Invite or share"), x);
       const seat = T.car?.in || T.car?.riding?.(), items = [];
       const item = (cls, name, sub, go) => { const b = el("button", cls); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(el("span", "", name)); if (sub) b.append(el("small", "", sub)); b.onclick = () => { b.blur(); go(); }; items.push(b); };
       if (L.length > 1) item("ok", "Everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
       for (const q of L) item("", q.name, invAway(q.d), () => invAsk(q.id));
-      item("link", "Send an invite link", "Not here yet?", invLink);
-      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Whoever says yes gets in with you as a passenger." : "Whoever says yes comes straight to you.") : `No one else is in ${TOWN_NAME} right now. Send a link and they'll come straight to you.`), ...items);
+      item("link", "Invite a friend to join you", "Sends a link", invLink);
+      const sh = el("div", "bs-invite-share"); sh.append(...share);
+      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Invite someone here: whoever says yes gets in with you as a passenger." : "Invite someone here: whoever says yes comes straight to you.") : `No one else is in ${TOWN_NAME} right now. Invite a friend and they'll come straight to you.`), ...items,
+        ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); items[0]?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
@@ -46040,9 +46043,8 @@ const handle = async (m, post) => {
     // the Emote button: while you walk, when another player is about, or for Ash (Ash, 15 November 2026: "hide them unless name is ash or another player is near")
     let smitLast = 0;
     P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
-      // Invite: in Explore (on foot or in anything), with how many others are in town on it; and here by a link, a look for them each second
-      { const on = !!T.walk; if (invBtn.hidden === on) { invBtn.hidden = !on; if (!on) invClose(); }
-        if (invN !== peers.size) { invN = peers.size; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town)` : "Invite someone to join you"); }
+      // Invite: how many others are in town on it; and here by a link, a look for them each second
+      { if (invN !== peers.size) { invN = peers.size; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
       // under a love potion: you walk after whoever gave it to you, 2.5 m behind, facing them, until it wears off
       if (F.smitten) { const S = F.smitten, q = peers.get(S.id), s2 = q?.shown, dt = Math.min(0.1, (now - (smitLast || now)) / 1000);
@@ -46149,7 +46151,7 @@ const handle = async (m, post) => {
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
             edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } } };
-    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); invRO?.disconnect(); removeEventListener("resize", invPlace); $("bsFly")?.style.removeProperty("--bs-invl"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
+    P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
   }
@@ -57486,17 +57488,21 @@ const handle = async (m, post) => {
   // Share (Ash, 15 November 2026: "When I click share, immediately copy the url including explore. Then also allow the person to
   // do the other things if they want to"): the tap copies the link, and a small menu under the button offers the phone's own
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
-  async function exploreShare() { const { url, name } = exploreLink(), title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
-    const box = $("bsShareBox"), btn = $("bsShareBtn"); if (!box) return;
-    if (!box.hidden) { box.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+  // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
+  // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
+  async function exploreShareKids(done) { const { url, name } = exploreLink(), title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
     const head = document.createElement("p"); head.textContent = copied ? "Link copied. Or send it with:" : url;
     const kids = [head];
-    if (navigator.share) { const b = document.createElement("button"); b.type = "button"; b.textContent = "More options…"; b.onclick = async () => { try { await navigator.share({ title, text, url }); } catch {} box.hidden = true; btn.setAttribute("aria-expanded", "false"); }; kids.push(b); }
-    for (const [label, href] of links) { const a = document.createElement("a"); a.href = href; a.textContent = label; a.target = /^https/.test(href) ? "_blank" : "_self"; a.rel = "noopener"; a.onclick = () => { setTimeout(() => { box.hidden = true; btn.setAttribute("aria-expanded", "false"); }, 0); }; kids.push(a); }
-    box.replaceChildren(...kids);
+    if (navigator.share) { const b = document.createElement("button"); b.type = "button"; b.textContent = "More options\u2026"; b.onclick = async () => { try { await navigator.share({ title, text, url }); } catch {} done(); }; kids.push(b); }
+    for (const [label, href] of links) { const a = document.createElement("a"); a.href = href; a.textContent = label; a.target = /^https/.test(href) ? "_blank" : "_self"; a.rel = "noopener"; a.onclick = () => { setTimeout(done, 0); }; kids.push(a); }
+    return kids; }
+  async function exploreShare() {
+    const box = $("bsShareBox"), btn = $("bsShareBtn"); if (!box) return;
+    if (!box.hidden) { box.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+    box.replaceChildren(...await exploreShareKids(() => { box.hidden = true; btn.setAttribute("aria-expanded", "false"); }));
     const r = btn.getBoundingClientRect(), o = $("bsFly").getBoundingClientRect();
     box.style.top = (r.bottom - o.top + 8) + "px"; box.style.left = Math.max(16, Math.min(r.left - o.left, o.width - 256)) + "px";
     box.hidden = false; btn.setAttribute("aria-expanded", "true");
