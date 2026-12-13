@@ -7173,6 +7173,9 @@ const handle = async (m, post) => {
     else if (v.mode === "rain") Object.assign(BS.target, { cover: .92, rain: .6, storm: 0 });
     else if (v.mode === "storm") Object.assign(BS.target, { cover: .98, rain: .9, storm: 1 });
     else Object.assign(BS.target, { cover: s.cover, rain: s.rain, storm: s.storm });
+    // Logan: no weather, ever (Ash, 13 December 2026: "Remove weather effects including nighttime in Logan"). A clear sky, whatever the
+    // forecast says, set straight away so no cloud or rain fades out. Its night is taken out where the time is used (bsLoop, townModelFrame).
+    if (BS.exploreOnly === "logan") { Object.assign(BS.target, { cover: .06, rain: 0, storm: 0 }); Object.assign(BS.state, { cover: .06, rain: 0, storm: 0 }); }
     BS.target.wind = s.wind ?? D.cur.wind_speed_10m ?? 15;
     // Listen: the sky moves every step, the words every 2 seconds (every 10 steps, 50 minutes), so the text doesn't flicker.
     // Playing: the sky moves smoothly, the words only change every 2 seconds (30 minutes; 50 while listening).
@@ -11256,7 +11259,8 @@ const handle = async (m, post) => {
     if (inTown || exLoad) { if (r.domElement.width > 1) r.setSize(1, 1, false); }
     else if (r.domElement.width !== Math.floor(w * r.getPixelRatio()) || r.domElement.height !== Math.floor(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 76 : 60; cam.updateProjectionMatrix(); }
     if (inTown) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone)
-      const ms = v.ms, alt = bsSun(ms).alt / bsRad, night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
+      const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms;  // (Logan: always midday, so its lights never come on)
+      const alt = bsSun(ms).alt / bsRad, night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
       const lit = bsClamp(night * 0.95 + dusk * 0.35, 0, 1) * (0.85 + 0.15 * Math.sin(t * 0.7)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       bsLights(W, lit, t);
       bsFlyTick(dt); cam.position.copy(BS.fly.pos); cam.rotation.set(BS.fly.pitch, BS.fly.yaw, 0, "YXZ");
@@ -11269,7 +11273,7 @@ const handle = async (m, post) => {
     ["cover", "rain", "storm", "wind"].forEach(n => { st[n] += (tg[n] - st[n]) * (n === "cover" || n === "wind" ? kc : k); });
     if (BS.prev && PREV_SKY[BS.prev.sky]) Object.assign(st, PREV_SKY[BS.prev.sky]);  // Try it out: the weather you picked
     // sun, moon and the light they leave
-    const ms = v.ms, sp = bsSun(ms), mp = bsMoon(ms), alt = sp.alt / bsRad, sd = bsDir(sp), md = bsDir(mp);
+    const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms, sp = bsSun(ms), mp = bsMoon(ms), alt = sp.alt / bsRad, sd = bsDir(sp), md = bsDir(mp);
     const day = bsSmooth(-6, 9, alt), night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
     let zen = bsMix(bsMix(bsHex(0x040a1e), bsHex(0x2a6fd6), day), bsHex(0x2e3c7c), dusk * 0.75);
     let hor = bsMix(bsMix(bsHex(0x12203f), bsHex(0xbfe0f7), day), bsHex(0xffa060), dusk * 0.9);
@@ -11763,7 +11767,7 @@ const handle = async (m, post) => {
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
       try { T.slowWalkingLook = localStorage.getItem("an3d-inv-slow-look") === "1"; } catch {}
     }
-    { const mine = exTimeSaved(); BS.exTimeSet = mine != null;  // (each town opens at midday, or at an admin's own time)
+    { const mine = cfg.place === "logan" ? null : exTimeSaved(); BS.exTimeSet = mine != null;  // (each town opens at midday, or at an admin's own time; Logan always at midday)
       if (mine != null && BS.view) { BS.view.ms = bsMidnight(BS.view.day || bsKey(BS.view.ms)) + mine * 60000; const ti = $("bsFlyTime"); if (ti) ti.value = mine; } }
     exLoadShow(exploreName(cfg.place));
     // the loading screen goes once the town's up, the view has held still for a moment and (where the model can say so, as
@@ -22020,6 +22024,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Always a clear day", "No weather and no night in Logan: always a clear midday sky, whatever the forecast, the clock or an admin's saved time (the other towns are unchanged)", 5851.4, -13206.3, -0.829, 0.2],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", 5851.4, -13206.3, -0.829, 0.02],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", 5851.4, -13206.3, -0.829, 0.02],
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
@@ -57682,7 +57687,9 @@ const handle = async (m, post) => {
     // midday in every town, whatever the weather view's clock is doing, until an admin moves the time in Settings (Ash, 15 November
     // 2026: "Logan was nighttime, keep it daytime unless as an admin it's changed": opening another town from Settings, or a clock
     // that carried on underneath, could give the real time of day)
-    m.setMinutes(BS.exTimeSet ? bsMins(BS.view.ms) : 12 * 60);
+    // Not in Logan, even an admin's own time: Logan has no night and no weather (Ash, 13 December 2026: "Remove weather effects including
+    // nighttime in Logan")
+    m.setMinutes(BS.exTimeSet && T.cfg?.place !== "logan" ? bsMins(BS.view.ms) : 12 * 60);
     T.streets?.update();
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
