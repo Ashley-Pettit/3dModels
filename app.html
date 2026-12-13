@@ -21972,6 +21972,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No cars inside cars", "A striped fast car (and the bus by The Hub) now takes its parked car's place instead of standing inside it", -127.3, -405.5, 0, -0.18],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", -1589.0, 380.0, 0.785, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -183.5, -348.3, -0.574, 0.02],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -183.5, -348.3, -0.574, 0.02],
@@ -44217,7 +44218,10 @@ const handle = async (m, post) => {
       setGroundEdits: list => { if (!m.addParts) return; const want = new Map(); for (const st of list || []) if (st?.p?.length >= 2) want.set(JSON.stringify(st), st);
         for (const [k, h] of have) if (!want.has(k)) { try { h.remove(); } catch {} have.delete(k); }
         for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts([ribbon(st)])); } catch {} },
-      setRemoved: () => {}, setMore: () => {}, pickThing: () => null, fenceSegs: () => null,
+      // (the cars the app puts in a parked car's place, the striped ones, the golden car, the bus, go from the model through here: T.admin.apply.
+      // It did nothing, so in Inverloch and Logan the striped cars stood inside the parked cars they replaced. Ash, 13 December 2026:
+      // "Inverloch has cars inside cars. Parked. It's the new fast cars, they spawn inside the other cars")
+      setRemoved: arg => m.setRemoved?.(arg), setMore: () => {}, pickThing: () => null, fenceSegs: () => null,
       groundUnder: (cx, cy) => { const g = townClickAt(m, BS.fly, cx, cy, 4000); return g ? { x: g.x, z: g.z } : null; } };
     T.groundEditsDrawn = () => have.size;  // (for checking)
     return new Proxy({}, { get: (_, k) => k in shim ? shim[k] : m[k] });
