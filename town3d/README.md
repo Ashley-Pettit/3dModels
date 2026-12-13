@@ -4285,3 +4285,26 @@ override the auto", and "I should be able to see in settings what my graphics ar
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
 - This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
   once (`gv: 2`).
+
+## Moorooka: footpaths that carry on along the street, and things off the new paths (13 December 2026)
+
+Ash: "Continue". After the overnight pass, about 52 km of street side still couldn't be read from the photo (trees and shade) and
+was left as the first ground plan had it: paths broken into short pieces, wandering in and out, or none.
+
+- **Each of those sides now takes after its street** (`footpaths_osm.py`, the context pass). A footpath runs on along a street, so
+  a side nothing could read takes after the next piece of the same street on the same side (same name, carrying straight on at a
+  shared end). Tested on the sides whose answer is known:
+  - a path when the next pieces have one (right 93% of the time);
+  - grass when they have none and the street's other side has none either (89%);
+  - with no next piece known, a path when the other side has one (81%).
+  - Sides decided this way count for their neighbours, so a run of them between two known pieces fills in. Anything else is left.
+  - The old plan's own strips turned out to say almost nothing (on known sides, "no path" in the old plan had a real path 54% of
+    the time), so they aren't used.
+- **What changed:** 333 more sides have a path (about 31 km), at the distance from the kerb of the street's known pieces (or its
+  other side), kept inside the verge, the verge rebuilt like any known side's (grass, real crossovers kept); 52 sides are grass
+  (about 4 km). 175 sides (17 km) still can't be told and are left as they were.
+- **Things off the new paths** (`things_off_paths.py`, `fences_off_paths.py`, run again on the new paths): 318 street trees moved
+  off a path onto the grass beside it, 17 letterboxes behind the path, 4 wheelie bins to the verge, 4 low front fences taken out, one
+  boundary fence cut, and 67A Muriel Avenue's front moved back 0.9 m (in `app.html` and `beta/app.html`). 8 house fronts on a path's
+  back edge are left: their houses are right behind.
+- The ground pictures are repainted to match (`ground_sync.py`).

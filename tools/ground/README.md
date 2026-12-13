@@ -170,4 +170,8 @@ red; asphalt is darker than 0.5 and greyish. Trees and shade read as neither, wh
    (more than one allowed) draws a box: the plan before, after, and after with OpenStreetMap's lines (red) and what was drawn
    (blue); `--removed out.json` lists the loose pieces it grassed. Then step 5 with a copy of `surface/` from before. Since the
    night of 12 December 2026 it also designs each roundabout as a whole and joins up path ends near junctions (its notes say how);
-   `FP_DUMP=file` saves the plan round the roundabouts just before that pass, to work on it alone.
+   `FP_DUMP=file` saves the plan round the roundabouts just before that pass, to work on it alone. Since 13 December 2026 a side
+   nothing can read takes after its street (the context pass), and `FP_SIDES=file` writes each side's status (`FP_SIDES_ONLY=1`
+   stops there). Run it on the plan as it is now (it redoes its own work the same way): starting from the plan before the first
+   pass would undo what came after it, like the yards that were asphalt. Then `things_off_paths.py` and `fences_off_paths.py`, so
+   trees, letterboxes, bins and fences come off any new path.
