@@ -3270,6 +3270,34 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   window.anFreeCpu = mesh => { const g = mesh?.geometry; if (!g?.attributes) return;
     g.computeBoundingSphere(); g.computeBoundingBox(); const free = function () { this.array = null; };
     for (const k in g.attributes) g.attributes[k].onUpload?.(free); g.index?.onUpload?.(free); };
+  // Moorooka's signs and shopfronts (about 560 canvases from townShops) and its square's signs stayed in memory as canvases after the
+  // graphics card had its own copy: about 150 MB held twice over (Ash, 13 December 2026: "Moorooka: about 170 MB of sign and shopfront
+  // pictures, plus 1.3 million triangles of buildings. Optimise if you can but don't remove remove buildings or signs"). moorooka-model.js
+  // ?v=96 calls this for each picture it makes a texture of (tools/moorooka/free_pictures.py). Once the picture is on the card, its canvas
+  // goes down to 1 pixel. If the picture is needed again (a graphics change replays the shops into a new model with the same canvases; the
+  // phone taking the graphics back), it's drawn again first (its __redraw), then let go again. A canvas that can't be drawn again is kept.
+  // (anSize: the picture's size on the card, for what reads it without needing the picture itself, such as the crash notes: reading .image
+  // draws it again)
+  window.anFreePic = tex => { const c = tex?.image, src = tex?.source;
+    if (!src || typeof HTMLCanvasElement === "undefined" || !(c instanceof HTMLCanvasElement) || typeof c.__redraw !== "function") return;
+    if (!c.__gone && !c.anSize) c.anSize = { width: c.width, height: c.height };
+    tex.anSize = c.anSize; let mine = true, sent = -1;  // (sent: the texture's version last sent to the card)
+    const letGo = () => { if (mine && !c.__gone) { c.width = c.height = 1; c.__gone = true; } };
+    Object.defineProperty(src, "data", { configurable: true, enumerable: true,
+      get() { if (mine && c.__gone) { c.__gone = false; try { c.__redraw(); } catch (e) { console.warn("Explore: a sign couldn't be drawn again", e); }
+          // (read by something other than a send to the card, it's let go again straight after, unless a send is still to come)
+          setTimeout(() => { if (sent === tex.version) letGo(); }, 0); }
+        return c; },
+      set(v) { mine = false; Object.defineProperty(src, "data", { configurable: true, enumerable: true, writable: true, value: v }); } });
+    const was = tex.onUpdate;
+    tex.onUpdate = t => { try { was?.(t); } catch {} sent = t.version; letGo(); }; };
+  // ...and what Moorooka's model builds (its buildings, 1.3 million triangles, the street furniture and the like) keeps each corner's normal
+  // (which way its face points) in 4 bytes, not 12: a whole number from -127 to 127 for each axis, which the card reads back as -1 to 1, and
+  // a 4th byte so each corner starts on a 4-byte boundary as iPhones' graphics want. moorooka-model.js ?v=96 calls this
+  // (tools/moorooka/packed_normals.py)
+  window.anPackNormals = (nor, Attr) => { const a = new Int8Array(nor.length / 3 * 4);
+    for (let i = 0, j = 0; i < nor.length; i += 3, j += 4) { a[j] = Math.round(nor[i] * 127); a[j + 1] = Math.round(nor[i + 1] * 127); a[j + 2] = Math.round(nor[i + 2] * 127); }
+    return new Attr(a, 4, true); };
   // When the phone reloads the page in the middle of a game (iOS does when a tab runs out of memory), come back to the town you were
   // in, not the one the address names: switching towns doesn't change the address (Ash, 16 November 2026: "Logan just crashed then
   // reload as moorooka"). The town is kept for this tab only, from opening a town until you leave Explore.
@@ -11032,7 +11060,7 @@ const handle = async (m, post) => {
           try { const m0 = BS.town?.pair?.cur, m = m0?.lgDebug?.() || m0, inf = m?.renderer?.info; if (inf) { c.geo = inf.memory.geometries; c.tex = inf.memory.textures; c.tri = inf.render.triangles; c.calls = inf.render.calls; }
             if (m?.scene && n % 3 === 1) { let gb = 0, tb = 0, objs = 0; const sg = new Set(), st = new Set();
               m.scene.traverse(o => { objs++; const g = o.geometry; if (g && !sg.has(g)) { sg.add(g); for (const k in g.attributes) { const a2 = g.attributes[k]; gb += a2.count * a2.itemSize * 4; } if (g.index) gb += g.index.count * 4; }
-                if (o.isInstancedMesh) gb += o.count * 64; for (const x of [].concat(o.material || [])) for (const k of ["map", "emissiveMap", "normalMap", "alphaMap"]) { const t = x?.[k]; if (t && !st.has(t)) { st.add(t); const im = t.image || {}; tb += (im.width || 0) * (im.height || 0) * 4; } } });
+                if (o.isInstancedMesh) gb += o.count * 64; for (const x of [].concat(o.material || [])) for (const k of ["map", "emissiveMap", "normalMap", "alphaMap"]) { const t = x?.[k]; if (t && !st.has(t)) { st.add(t); const im = t.anSize || t.image || {}; tb += (im.width || 0) * (im.height || 0) * 4; } } });
               c.gmb = Math.round(gb / 1e6); c.tmb = Math.round(tb / 1e6); c.objs = objs; }
             const F = BS.fly; if (F?.pos) c.at = [Math.round(F.pos.x), Math.round(F.pos.y), Math.round(F.pos.z), BS.town?.walk ? "walk" : "free"]; c.q = BS.town?.pair?.pendingQuality || BS.town?.pair?.quality; } catch {}
           put(); }, 1000); put(); }
@@ -11084,7 +11112,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=95", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=96", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20306,7 +20334,12 @@ const handle = async (m, post) => {
     // boards came to 460 MB, and the game reloaded on Ash's iPhone, 19 November 2026, "Playing this morning the game was crashing". With
     // narrow (a board, whose plain colour is drawn behind it anyway), the canvas covers only the middle of the board, and frac says how much)
     let signM = null; const signMeasure = () => { if (!signM) { const c = document.createElement("canvas"); c.width = c.height = 1; signM = c.getContext("2d"); } return signM; };  // one tiny canvas to measure words with
-    const sign = (w, h, s, narrow) => { const H = 128, face0 = s.script ? '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive' : FONT; let W = Math.max(H, Math.round(H * w / h));
+    // (a sign's, tall sign's or shopfront's picture can be drawn again, the same, when it's needed again after being let go once it was on the
+    // graphics card: see anFreePic. The same drawing on a spare canvas, copied in)
+    const keepDrawing = draw => (...a) => { const c = draw(...a);
+      c.__redraw = () => { const n = draw(...a); c.width = n.width; c.height = n.height; c.getContext("2d").drawImage(n, 0, 0); n.width = n.height = 1; };
+      return c; };
+    const signDraw = (w, h, s, narrow) => { const H = 128, face0 = s.script ? '"Segoe Script", "Brush Script MT", "Snell Roundhand", cursive' : FONT; let W = Math.max(H, Math.round(H * w / h));
       if (narrow && !s.stripe && !s.frame && W > H * 3) { const m = signMeasure(), z = H * (s.sub ? 0.42 : 0.56) * (s.big || 1);
         m.font = `${s.wt || (s.script ? 400 : 800)} ${z}px ${face0}`; let need = m.measureText(s.parts ? s.parts.map(q => q[0]).join("") : (s.t || s.n || "")).width;
         if (s.sub) { m.font = `600 ${Math.min(z * 0.62, H * 0.26)}px ${FONT}`; need = Math.max(need, m.measureText(s.sub).width); }
@@ -20335,14 +20368,16 @@ const handle = async (m, post) => {
       const txt = s.t || s.n; fit(txt, s.wt || (s.script ? 400 : 800)); g.fillText(txt, cx, H * (two ? 0.36 : s.stripe ? 0.42 : 0.52));
       if (two) { size = Math.min(size * 0.62, H * 0.26); fit(s.sub, 600, FONT); g.fillText(s.sub, cx, H * 0.76); }
       return c; };
+    const sign = keepDrawing(signDraw);
     // a tall sign (on a pole): its lines one under the other, as big as they fit, and a panel of another colour at the foot
-    const tall = (w, h, lines, c, foot, W = 128) => { const H = Math.round(W * h / w), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const tallDraw = (w, h, lines, c, foot, W = 128) => { const H = Math.round(W * h / w), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       const g = cv.getContext("2d"); g.fillStyle = c[0]; g.fillRect(0, 0, W, H); const fh = foot ? H * 0.2 : 0;
       if (foot) { g.fillStyle = foot.c[0]; g.fillRect(W * 0.08, H - fh - W * 0.08, W * 0.84, fh); g.fillStyle = foot.c[1]; g.textAlign = "center"; g.textBaseline = "middle";
         let z = fh * 0.3; g.font = `800 ${z}px ${FONT}`; while (g.measureText(foot.n).width > W * 0.76 && z > 8) { z *= 0.94; g.font = `800 ${z}px ${FONT}`; } g.fillText(foot.n, W / 2, H - fh / 2 - W * 0.08); }
       const mg = Math.min(W, H) * 0.12, room = H - fh - 2 * mg, step = room / lines.length; g.fillStyle = c[1]; g.textAlign = "center"; g.textBaseline = "middle";
       lines.forEach((t, i) => { let z = Math.min(step * 0.7, W * 0.3); g.font = `800 ${z}px ${FONT}`; while (g.measureText(t).width > W * 0.86 && z > 8) { z *= 0.94; g.font = `800 ${z}px ${FONT}`; } g.fillText(t, W / 2, mg + step * (i + 0.5)); });
       return cv; };
+    const tall = keepDrawing(tallDraw);
     // a laser-cut screen (Snap Fitness's copper one, from Ash's photo): a sheet with leaves and dots cut out of it, the dark showing through
     const lace = (w, h, col) => { const S = 48, cv = document.createElement("canvas"); cv.width = Math.min(2048, Math.round(w * S)); cv.height = Math.round(h * S);
       const g = cv.getContext("2d"), k = cv.width / (w * S); g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "rgba(20,14,10,0.92)"; let seed = 11;
@@ -20604,7 +20639,7 @@ const handle = async (m, post) => {
       }
       g.restore();
     }
-    const fronts = (F, h, shops) => { const S = 40, c = document.createElement("canvas"); c.width = Math.round(F.len * S); c.height = Math.round(h * S);
+    const frontsDraw = (F, h, shops) => { const S = 40, c = document.createElement("canvas"); c.width = Math.round(F.len * S); c.height = Math.round(h * S);
       const g = c.getContext("2d"); g.fillStyle = F.wall; g.fillRect(0, 0, c.width, c.height);
       const Y = y => c.height - y * S; let x = 0, seed = 7;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -20682,6 +20717,7 @@ const handle = async (m, post) => {
         if (s.checks && !s.arcade) for (const px of [x0 - 0.18, x1 - 0.12]) for (let k = 0, yy = 0; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); }  // black and white tiled pillars either side (201-205, Street View October 2024)
         x += s.w; }
       return c; };
+    const fronts = keepDrawing(frontsDraw);
     const corrug = (w, d, col) => { const c = document.createElement("canvas"); c.width = Math.round(w * 24); c.height = 64; const g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, c.width, 64);
       for (let x = 0; x < c.width; x += 4) { g.fillStyle = x % 8 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.14)"; g.fillRect(x, 0, 2, 64); } return c; };
     for (const f of MOO_FRONTS) {
@@ -57915,7 +57951,7 @@ const handle = async (m, post) => {
   let rend = null; const catchR = () => { const sc = window.anScene; if (!sc || sc.userData.anCatch) return; sc.userData.anCatch = true; const prev = sc.onBeforeRender; sc.onBeforeRender = function (r, ...a) { rend = r; return prev.call(this, r, ...a); }; };
   const warmOne = () => { catchR(); const R = rend; if (!R?.initTexture || !wQ.length) return; const ci = camInfo(), D = Math.min(6000, 700 + ci.alt * 8);  /* (only what's within the draw distance: anything further isn't drawn, so would only take memory) */
     let bi = -1, bd = 1e9; for (let j = 0; j < wQ.length; j++) { const [t, c] = wQ[j]; if (warm.has(t)) { wQ[j--] = wQ[wQ.length - 1]; wQ.pop(); continue; } const d = Math.hypot(c[0] - ci.x, c[2] - ci.z); if (d < bd) { bd = d; bi = j; } }
-    if (bi < 0 || bd > D) return; const [t] = wQ[bi]; const im = t.image || t.source?.data; if (!im || !(im.width > 0) || !(t.version > 0)) return;
+    if (bi < 0 || bd > D) return; const [t] = wQ[bi]; const im = t.anSize || t.image || t.source?.data; if (!im || !(im.width > 0) || !(t.version > 0)) return;  /* (anSize: a sign's picture let go once it's on the card isn't drawn again just to be looked at: anFreePic) */
     warm.add(t); R.initTexture(t); cost.warmed++; };
   // (anything that moves isn't the lag saver's: a car, its wheels' hubcaps, a dinosaur. It judged them by where they'd been at the last
   // look, up to 5 seconds before, and hid them while they were right in front of you: the hubcaps flashed on and off (Ash, 28 November
