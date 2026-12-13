@@ -6384,7 +6384,7 @@ const handle = async (m, post) => {
   // In Explore, only the notes that matter: another player arriving, something you tried that didn't work (and why), a race someone
   // started with you in it, what others say, saving and copying, and the start of a mini game. The rest stay quiet (Ash, 26 November
   // 2026: "The toasts are often annoying. Remove them unless you think they are critical. Keep the player is here"). force: always show
-  const TOAST_KEEP = / is here\.$|couldn't|can't|could not|won't|isn't|aren't|didn't|not allowed|No way|No one|Nothing close|There's no|Not there|blocked|still loading|Check your connection|You're racing|No driving|started a race|copied|^Saved|^Sent!|^Approved|^Denied|Out of time|^Splash! The possum mission|^Sky rings!|2 minutes 15|letter from/;
+  const TOAST_KEEP = / is here\.$|couldn't|can't|could not|won't|isn't|aren't|didn't|not allowed|No way|No one|Nothing close|There's no|Not there|blocked|still loading|Check your connection|You're racing|No driving|started a race|copied|^Saved|^Sent!|^Approved|^Denied|Out of time|^Splash! The possum mission|^The gold ring! The possum mission|^Sky rings!|2 minutes 15|letter from/;
   function toast(msg, ms = 3200, force = false) {
     if (!force && document.body.classList.contains("bsfly") && !TOAST_KEEP.test(String(msg))) return;
     const t = $("toast");
@@ -54500,7 +54500,7 @@ const handle = async (m, post) => {
         // up and down, still driving like a car
         const pm = possumOn(); if (pm) C.megaTil = Math.max(C.megaTil || 0, performance.now() + 400);
         if (!!pm?.gold !== !!car.pmGold || !!pm !== !!car.pm) { car.pm = !!pm; car.pmGold = !!pm?.gold; document.body.classList.toggle("bslift", !!pm?.gold);
-          if (pm) toast(pm.gold ? (touch ? "🚀 The golden possum's on! Turbo rockets, 60% faster, the pink Boost, and Up and Down fly the car." : "🚀 The golden possum's on! Turbo rockets, 60% faster, the pink Boost, and C and V fly the car up and down.") : "🐾 The possum's on! A big exhaust, 30% faster and the pink Boost.", 4200); }
+          if (pm) toast(pm.gold ? (touch ? "🚀 The golden possum's on! Turbo rockets, 60% faster, the pink Boost, and Up and Down fly the car." : "🚀 The golden possum's on! Turbo rockets, 60% faster, the pink Boost, and C and V fly the car up and down.") : "🐾 The possum's on! A big exhaust, 30% faster and the pink Boost.", 4200, !!pm.gold); }  // (the golden one always: there's no other way to know about C and V)
         liftTick(car, dt, pm?.gold ? bsClamp((has("KeyC") ? 1 : 0) - (has("KeyV") ? 1 : 0) + F.vert, -1, 1) : null);
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
