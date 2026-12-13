@@ -13029,7 +13029,7 @@ const handle = async (m, post) => {
       const tick = t => { if (prev) { ft.push(t - prev); if (ft.length > 90) ft.shift(); } prev = t; raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < 90) return false; const s = [...ft].sort((a, b) => a - b), med = s[45]; return med < 70 && s[89] < Math.max(60, med * 2); };
       const done = () => { cancelAnimationFrame(raf); exLoadDone(); exCrumb("playing");
-        if (BS.lastCrash?.p === cfg.place) { const lc = BS.lastCrash; BS.lastCrash = null; setTimeout(() => toast(`Last time ${exploreName(cfg.place)} closed by itself after ${Math.max(1, Math.round((lc.t - lc.t0) / 1000))} s. A crash note was sent so it can be fixed.${lc.unlocked ? " Graphics is back on Auto." : ""}`, 5200, true), 2500); } };
+        if (BS.lastCrash?.p === cfg.place) { const lc = BS.lastCrash; BS.lastCrash = null; setTimeout(() => toast(`Last time ${exploreName(cfg.place)} closed by itself after ${Math.max(1, Math.round((lc.t - lc.t0) / 1000))} s. A crash note was sent so it can be fixed.`, 5200, true), 2500); } };
       const watch = () => {
         if (BS.town !== T || T.dead || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
         if (T.on) { const F = BS.fly, at = performance.now();
@@ -13253,8 +13253,8 @@ const handle = async (m, post) => {
     //   looks running (under 27 frames a second) with the sharpness already at its lowest, it steps down a level, and Auto leaves that level
     //   alone on this device for two days. Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up a level. A step that needs a second
     //   model built beside the first waits for the next visit on a phone where that would be too much memory (any step up on a phone, and
-    //   every step in Logan on one), and never happens while a stick or key is held. A town that closed by itself on a level (the crash
-    //   note) keeps Auto off that level for a week, and a fixed level it closed on goes back to Auto.
+    //   every step in Logan on one), and never happens while a stick or key is held. A town that closed by itself (the crash
+    //   note) keeps its graphics as they were.
     // Fixed (Settings > Time and graphics > Graphics) holds the level and the sharpness still. What Auto settled on is remembered per device
     // (aq), so the next visit opens straight on it.
     // (This replaces Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on
@@ -13262,16 +13262,15 @@ const handle = async (m, post) => {
     const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" };
     if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
     const caps = { ...(seen.caps || {}) };
-    const lc = BS.lastCrash;
-    if (lc?.p === cfg.place && LV.indexOf(lc.q) > 0) {
-      caps[lc.q] = Date.now() + 7 * 864e5; const down = LV[LV.indexOf(lc.q) - 1];
-      if (seen.lock === lc.q) { lc.unlocked = true; save({ lock: undefined }); }
-      if (cfg.place === "inv" && invGraphics.preset === lc.q) { lc.unlocked = true; invGraphics.preset = "auto"; try { localStorage.setItem(invGraphicsKey, JSON.stringify(invGraphics)); } catch {} }
-      if (LV.indexOf(seen.aq) >= LV.indexOf(lc.q)) save({ aq: down });
-      save({ caps });
+    // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
+    // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
+    // Inverloch sat on Low with no painted grass. The holds it left are taken off here: theirs ran 7 days, Auto's own slow ones 2, so
+    // any running past 2 days is a crash's, and Auto goes back to the level the crash took it off)
+    for (const q of LV) if (caps[q] > Date.now() + 2.05 * 864e5) {
+      delete caps[q]; if (!(LV.indexOf(seen.aq) >= LV.indexOf(q))) seen.aq = q; save({ caps, aq: seen.aq });
     }
     // the most Auto goes to on this device: High on a computer, Medium on a phone, and High in Logan on a phone (its lighter phone High,
-    // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow or closed by itself
+    // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow
     const top = navigator.connection?.saveData || mem < 4 ? "low" : cfg.place === "logan" && touch && mem > 4 ? "high" : touch || mem <= 4 ? "medium" : "high";
     const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
