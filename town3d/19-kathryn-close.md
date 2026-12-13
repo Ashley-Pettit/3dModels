@@ -1,0 +1,9 @@
+# 19 Kathryn Close
+
+Recreates the two-storey street-facing volume on the eastern side of the last Kathryn Close approach to Venus Street. The December 2020 frames show the low-pitched fascia, grey horizontal cladding, garage opening, warm stone-colored vertical pier, muted blue glazing, and an open upper rail. The roof envelope and facade alignment sit inside title 130257367. The narrow pale approach joins the existing road edge. Doors, exact heights, hidden wall openings and finish are estimates.
+
+- [KartaView frame 29](https://kartaview.org/details/3340665/29/track-info), [frame 30](https://kartaview.org/details/3340665/30/track-info), [frame 31](https://kartaview.org/details/3340665/31/track-info) and [frame 32](https://kartaview.org/details/3340665/32/track-info), contributor 111, 29 December 2020. © Grab and KartaView Contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), under the [KartaView terms](https://kartaview.org/terms). Geometry interpreting these observations is also released under CC BY-SA 4.0. Images stay with source evidence.
+- Microsoft Global ML Building Footprints, [CDLA Permissive 2.0](https://github.com/microsoft/GlobalMLBuildingFootprints), source 8099e41f89b45c05, tile 311223133. Vicmap Property and Address, State of Victoria, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), PFI 130257367. The fit follows the orthogonal outlines and trims the west overhang to title. [WGS84 fit](../tools/streetscapes/19-kathryn-close-fit.geojson).
+- Vicmap's public aerial composite shows the low roof and neighboring roofs. Its metadata includes December 2021 and January 2023 projects. Esri records a March 2022 acquisition at 0.5 m. These corroborate roof and crossover context.
+
+Generated stock house 392 is centered inside the No. 19 title and extends over adjacent lots. The model replaces that displaced approximation. The neighboring stock and the separate corner properties retain their own geometry.

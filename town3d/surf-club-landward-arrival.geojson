@@ -1,0 +1,149 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "retrieved": "2026-12-04",
+    "licence": "OpenStreetMap ODbL; photographic interpretation CC BY-SA 4.0",
+    "scope": "Mapped landward public carpark, photographed south bay row, bollards and two bins. Clubhouse, shore walls, beach access, water, trees and native cars retained.",
+    "estimates": "2019 ground details; May 2025 aerial corroborates landward layout only. Bay spacing, furniture positions \u00b13m and sizes estimated. Current furniture not field verified.",
+    "retired_trees": []
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "205424781",
+        "building": "yes",
+        "name": "Inverloch Surf Life Saving Club",
+        "website": "https://islsc.org.au/"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7018494,
+            -38.6463116
+          ],
+          [
+            145.7018633,
+            -38.6464186
+          ],
+          [
+            145.7021941,
+            -38.6463922
+          ],
+          [
+            145.7021801,
+            -38.6462853
+          ],
+          [
+            145.7018494,
+            -38.6463116
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "205424788",
+        "access": "yes",
+        "amenity": "parking",
+        "fee": "no",
+        "parking": "surface",
+        "source": "Survey and Bing background imagery"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7017752,
+            -38.6461352
+          ],
+          [
+            145.7017886,
+            -38.6462713
+          ],
+          [
+            145.7019548,
+            -38.6462655
+          ],
+          [
+            145.7021431,
+            -38.6462514
+          ],
+          [
+            145.7023428,
+            -38.6462904
+          ],
+          [
+            145.7024007,
+            -38.6462899
+          ],
+          [
+            145.7024852,
+            -38.6462827
+          ],
+          [
+            145.7025127,
+            -38.6461461
+          ],
+          [
+            145.7025181,
+            -38.6461
+          ],
+          [
+            145.7018959,
+            -38.6460262
+          ],
+          [
+            145.7017752,
+            -38.6461352
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "original estimated hardstanding; preserve grass south of bay edge",
+        "method": "Photographic proportions, mapped parking extent and retained native car-row tie; not an aerial trace",
+        "position_uncertainty_m": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.7017752,
+              -38.6461352
+            ],
+            [
+              145.70177936755755,
+              -38.64617752870019
+            ],
+            [
+              145.70248845748426,
+              -38.64626651918737
+            ],
+            [
+              145.7025127,
+              -38.6461461
+            ],
+            [
+              145.7025181,
+              -38.6461
+            ],
+            [
+              145.7018959,
+              -38.6460262
+            ],
+            [
+              145.7017752,
+              -38.6461352
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

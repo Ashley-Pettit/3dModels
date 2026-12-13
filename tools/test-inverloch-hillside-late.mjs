@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {hillsidePublicCanPlace,installHillsidePublic} from '../town3d/hillside-public.mjs';
+const bench={x:-315.6534,z:117.3027};
+const empty={nearestCar:()=>null};
+const clear={x:-280,z:35};
+const can=(player=clear,home=null,vehicle=null,traffic=[],owned=[],peers=[],model=empty)=>hillsidePublicCanPlace(model,player,home,vehicle,traffic,owned,peers);
+test('native path remains available with no furniture overlap',()=>assert(can()));
+test('local walker inside bench delays placement',()=>assert(!can(bench)));
+test('saved flying home inside furniture delays placement',()=>assert(!can(clear,bench)));
+test('remote walker inside bench delays placement',()=>assert(!can(clear,null,null,[],[],[{...bench,k:'walk'}])));
+test('approaching long bus cannot receive new furniture through its body',()=>assert(!can(clear,null,{x:bench.x,z:bench.z-5,h:0,bus:true})));
+test('passing car clear of bench allows placement',()=>assert(can(clear,null,{x:bench.x+3.5,z:bench.z,h:0})));
+test('moving traffic blocks an occupied bench',()=>assert(!can(clear,null,null,[{...bench,h:0}])));
+test('traffic marked away does not block placement',()=>assert(can(clear,null,null,[{...bench,h:0,away:true}])));
+test('owned car inside the bench delays placement',()=>assert(!can(clear,null,null,[],[{...bench,h:0}])));
+test('native parked body blocks furniture',()=>assert(!can(clear,null,null,[],[],[],{nearestCar:()=>({...bench,h:0})})));
+test('nearby parked bay is allowed when actual rectangles are disjoint',()=>assert(can(clear,null,null,[],[],[],{nearestCar:()=>({x:bench.x+2,z:bench.z,h:0})})));
+test('layout construction has no collision side effect; registration is idempotent',()=>{
+ const layout=installHillsidePublic({});let calls=0;const collision={worldBox:()=>calls++};
+ assert.equal(calls,0);layout.registerCollision(collision);assert.equal(calls,15);layout.registerCollision(collision);assert.equal(calls,15);
+});
