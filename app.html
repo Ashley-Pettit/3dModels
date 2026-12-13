@@ -46569,7 +46569,18 @@ const handle = async (m, post) => {
               t2 = (right ? "" : "\u25c0 ") + (q.name || exSay("A player", "A visitor")) + " " + (dist < 1000 ? Math.round(dist / 10) * 10 + " m" : (dist / 1000).toFixed(1) + " km") + (right ? " \u25b6" : "");
             if (edge.textContent !== t2) edge.textContent = t2; edge.hidden = false;
             const ey = Math.round(bsClamp(depth < 1 ? h * 0.4 : sy, h * 0.22, h * 0.62));
-            edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } } };
+            edge.dataset.side = right ? "r" : "l"; edge.dataset.ey = ey; edge.dataset.nm = q.name || ""; edge.dataset.at = Math.round(s.x) + "," + Math.round(s.z);
+            edge.style.transform = right ? `translate(${w - 8}px, ${ey}px) translate(-100%, -50%)` : `translate(8px, ${ey}px) translate(0, -50%)`; } } }
+      // the edge pills, once each and never on top of one another (Ash, 13 December 2026: "There is an issue with the player indicator
+      // showing twice"): one player heard under two ids (back in before the old one timed out) shows one pill, the second hidden while
+      // they're within 25 m of each other under the same name; and on each side every pill sits at least 30 px below the one above it
+      { const E = []; for (const q of peers.values()) { const e = q.el?.edge; if (e && !e.hidden && e.dataset.ey) E.push(e); }
+        if (E.length > 1) { E.sort((a, b) => a.dataset.ey - b.dataset.ey);
+          const at = e => e.dataset.at.split(",").map(Number);
+          for (let i = 1; i < E.length; i++) { const b = E[i], [bx, bz] = at(b); for (let j = 0; j < i; j++) { const a = E[j]; if (a.hidden || a.dataset.side !== b.dataset.side || a.dataset.nm !== b.dataset.nm) continue;
+            const [ax, az] = at(a); if (Math.hypot(ax - bx, az - bz) < 25) { b.hidden = true; break; } } }
+          for (const side of ["l", "r"]) { let last = -1e9; for (const e of E) { if (e.hidden || e.dataset.side !== side) continue; const y = Math.max(+e.dataset.ey, last + 30); last = y;
+            if (y !== +e.dataset.ey) e.style.transform = side === "r" ? `translate(${w - 8}px, ${y}px) translate(-100%, -50%)` : `translate(8px, ${y}px) translate(0, -50%)`; } } } } };
     P.dispose = () => { try { askWrap?.remove(); } catch {} ["keydown", "keyup"].forEach(t => window.removeEventListener(t, askKeys, true)); document.removeEventListener("pointerdown", meOut, true); document.removeEventListener("pointerdown", invOut, true); clearTimeout(invT); potFx?.remove(); document.body.classList.remove("bsinvite"); invBtn.remove(); invPick.remove(); invCard.remove(); document.body.classList.remove("bsme"); meBtn.hidden = true; meBox.hidden = true; meBtn.onclick = null; clearTimeout(joining); emoteBtn.hidden = true; emoteBox.hidden = true; emoteBtn.onclick = null; chatBtn.hidden = true; chatBar.hidden = true; chatBtn.onclick = null; chatBar.onsubmit = null; meEl.remove(); askBox?.remove(); dead = true; for (const id of [...peers.keys()]) drop(id); try { room?.leave(); } catch {} room = null; sendPose = null; };
     P.tellName = () => tell();
     return P;
