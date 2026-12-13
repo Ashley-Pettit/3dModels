@@ -1712,6 +1712,7 @@ body:has(.bs-ses:not([hidden])) .bs-upchip, body:has(.bs-ses-call:not([hidden]))
 .bs-ses-call p { margin: 0; }
 .bs-ses-call .hd { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: #ffb36b; font: 800 0.72rem/1.3 var(--ui); letter-spacing: 0.06em; text-transform: uppercase; }
 .bs-ses-call .hd span { color: #fff; opacity: 0.85; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bs-ses-call .pg { margin: 0 0 6px; padding: 4px 7px; border-radius: 6px; background: #0d1a12; color: #7dff9c; font: 700 0.72rem/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.02em; }
 .bs-ses-call .what { font: 800 0.98rem/1.3 var(--ui); }
 .bs-ses-call .sub { margin: 5px 0 10px; opacity: 0.85; font-size: 0.8rem; }
 .bs-ses-call .row { display: flex; gap: 8px; }
@@ -46905,6 +46906,22 @@ const handle = async (m, post) => {
         f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.45); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
         n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.6); this.tone(500, 1400, 0.4, 0.05, "triangle"); },
       boing() { this.tone(180, 620, 0.35, 0.1, "sine"); },
+      // Rescue 31's radio (Ash, 13 December 2026: "If I turn on the radio add a bit of soft radio chatter. Don't use much memory for it"):
+      // made as it plays, no recordings. A squelch, a second or two of muffled voice (a buzzing note through a narrow band, its level and
+      // pitch stepping like syllables), and the squelch at the end. Soft: under the engine
+      chatter(k = 1) { const a = ctx(); if (!a || !vol) return; const t = a.currentTime, len = 0.8 + Math.random() * 1.7, o = a.createOscillator(), wob = a.createOscillator(), wg = a.createGain(),
+          bp = a.createBiquadFilter(), g = a.createGain(), n = noise(), hp = a.createBiquadFilter(), ng = a.createGain(), L = 0.045 * k, f0 = 120 + Math.random() * 90;
+        o.type = "sawtooth"; o.frequency.setValueAtTime(f0, t); wob.frequency.value = 4 + Math.random() * 3; wg.gain.value = f0 * 0.06; wob.connect(wg); wg.connect(o.frequency);
+        bp.type = "bandpass"; bp.frequency.value = 1100 + Math.random() * 500; bp.Q.value = 1.6; g.gain.setValueAtTime(0.0001, t);
+        let at = t + 0.09; while (at < t + len) { const d = 0.08 + Math.random() * 0.14, on = Math.random() < 0.82; g.gain.linearRampToValueAtTime(on ? L * (0.55 + Math.random() * 0.45) : L * 0.05, at + d * 0.35);
+          o.frequency.linearRampToValueAtTime(f0 * (0.8 + Math.random() * 0.45), at + d); at += d; }
+        g.gain.linearRampToValueAtTime(0.0001, at + 0.04);
+        hp.type = "highpass"; hp.frequency.value = 1800; ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(L * 0.7, t + 0.015); ng.gain.linearRampToValueAtTime(L * 0.12, t + 0.09);
+        ng.gain.setValueAtTime(L * 0.12, at); ng.gain.linearRampToValueAtTime(L * 0.8, at + 0.03); ng.gain.linearRampToValueAtTime(0.0001, at + 0.17);
+        o.connect(bp); bp.connect(g); g.connect(master); n.connect(hp); hp.connect(ng); ng.connect(master);
+        for (const x of [o, wob]) { x.start(t); x.stop(at + 0.1); } n.start(t); n.stop(at + 0.2); },
+      // someone you've saved, cheering: a few rising whoops and a clap or two
+      cheer() { [0, 230, 470].forEach((ms, i) => setTimeout(() => this.tone(420 + i * 60, 900 + i * 120, 0.32, 0.07, "triangle"), ms)); [600, 760, 900, 1050].forEach(ms => setTimeout(() => hit(0.05, 2600, 0.09, 0), ms)); },
       // the T-rex (townCar): a roar, two growling notes wobbling down through a closing filter with breath under them (k: how big), and
       // the crunch of a bite or a hit
       roar(k = 1) { const a = ctx(); if (!a) return; const t = a.currentTime, len = 0.6 + 1.1 * k, o = a.createOscillator(), o2 = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain();
@@ -55224,15 +55241,31 @@ const handle = async (m, post) => {
     // says the next thing to do in plain words, with an arrow pointing the way: on land along the streets (the GPS's blue line, with its
     // turns in the card, not a GPS card of its own), on the water straight to the beam. In the wrong one for the job (the boat for a job
     // on land, the truck for one on the water) it first sends you to the boat ramp to change over. The speedo says "On call" meanwhile
+    // (the pager's line as VICSES's read: the type of job, what it is, where. Ash, 13 December 2026: "Make it a bit more ses like with the
+    // text. Try to make the quests a little better": the lines, three more jobs, and the people you help thank you: `thanks`)
     const SES_JOBS = [
-      { k: "swimmer", wet: true, title: "Swimmer in trouble", go: "the swimmer", act: "Pulling them aboard", say: at => `Swimmer in difficulty ${at}. Get to them, then back to the boat ramp.`, hold: 3, prop: "#ffd23f" },
-      { k: "kayak", wet: true, title: "Kayak capsized", go: "the kayak", act: "Getting the paddler aboard", say: at => `Kayak capsized ${at}, paddler in the water. Pick them up and bring them to the boat ramp.`, hold: 4, prop: "#2fb9d8" },
-      { k: "boat", wet: true, title: "Boat broken down", go: "the broken-down boat", act: "Getting a tow line on", say: at => `Boat broken down ${at}, drifting. Get a line on it and tow it to the boat ramp (55% speed on the tow).`, hold: 5, tow: 0.55, prop: "#f2f2f2" },
-      { k: "kite", wet: true, title: "Kitesurfer down", go: "the kitesurfer", act: "Cutting them free of the lines", say: at => `Kitesurfer down ${at}, tangled in the lines. Get them out and back to the boat ramp.`, hold: 4, prop: "#e8457a" },
-      { k: "tree", title: "Tree down", go: "the fallen tree", act: "Chainsawing the tree clear", say: at => `Tree down across ${at}. Code 1, then stop beside it 8 seconds to chainsaw it clear.`, hold: 8, code1: true, prop: "#6b4a2b" },
-      { k: "roof", title: "Storm damage", go: "the damaged house", act: "Getting a tarp on the roof", say: at => `Roof torn off a house on ${at}. Code 1, then stop 10 seconds to get a tarp on it.`, hold: 10, code1: true, prop: "#2f6fd6" },
-      { k: "sandbags", title: "Flooding", go: "the flooding", act: "Laying the sandbags", say: at => `Water coming into houses on ${at}. Load sandbags at the SES shed on Bear Street, then get them there under Code 1.`, hold: 6, code1: true, pre: true, prop: "#c9a86a" },
-      { k: "crash", title: "Road rescue", go: "the crash", act: "Getting them out of the car", say: at => `Car off the road on ${at}, someone trapped. Code 1, then stop 6 seconds to get them out.`, hold: 6, code1: true, prop: "#d23b2f" }];
+      { k: "swimmer", wet: true, title: "Swimmer in trouble", pg: "MARINE RESCUE - PERSON IN WATER", go: "the swimmer", act: "Pulling them aboard", say: at => `Swimmer in difficulty ${at}. Launch, get them aboard, then back to the boat ramp.`, hold: 3, prop: "#ffd23f",
+        thanks: ["Thank you! I couldn't touch the bottom.", "You legends! The rip just kept pulling me out."] },
+      { k: "kayak", wet: true, title: "Kayak capsized", pg: "MARINE RESCUE - KAYAK CAPSIZED", go: "the kayak", act: "Getting the paddler aboard", say: at => `Kayak capsized ${at}, paddler in the water. Pick them up and bring them to the boat ramp.`, hold: 4, prop: "#2fb9d8",
+        thanks: ["Thanks heaps! I'm never going out on an ebb tide again.", "Cheers, Rescue 31! The water's freezing."] },
+      { k: "boat", wet: true, title: "Boat broken down", pg: "MARINE - VESSEL DISABLED, TOW REQUIRED", go: "the broken-down boat", act: "Getting a tow line on", say: at => `Boat broken down ${at}, drifting. Get a line on it and tow it to the boat ramp (55% speed on the tow).`, hold: 5, tow: 0.55, prop: "#f2f2f2",
+        thanks: ["Thank you! Flat battery, of all things.", "You saved our day out. Thanks, crew!"] },
+      { k: "kite", wet: true, title: "Kitesurfer down", pg: "MARINE RESCUE - KITESURFER ENTANGLED", go: "the kitesurfer", act: "Cutting them free of the lines", say: at => `Kitesurfer down ${at}, tangled in the lines. Get them out and back to the boat ramp.`, hold: 4, prop: "#e8457a",
+        thanks: ["Thank you! The wind just dropped out on me.", "Legends! I was wrapped up like a parcel out there."] },
+      { k: "tree", title: "Tree down", pg: "STORM - TREE DOWN, ROAD BLOCKED", go: "the fallen tree", act: "Chainsawing the tree clear", say: at => `Tree down across ${at}, road blocked. Respond Code 1, then stop beside it 8 seconds to chainsaw it clear.`, hold: 8, code1: true, prop: "#6b4a2b",
+        thanks: ["Thanks! I can get the car out now.", "Good on you! That gum's been leaning for years."] },
+      { k: "roof", title: "Storm damage", pg: "STORM - ROOF DAMAGE, TARP REQUIRED", go: "the damaged house", act: "Getting a tarp on the roof", say: at => `Roof torn off a house on ${at}. Respond Code 1, then stop 10 seconds to get a tarp on it.`, hold: 10, code1: true, prop: "#2f6fd6",
+        thanks: ["Thank you so much! The kids' room was getting soaked.", "You're angels, the lot of you!"] },
+      { k: "sandbags", title: "Flooding", pg: "FLOOD - WATER ENTERING HOMES", go: "the flooding", act: "Laying the sandbags", say: at => `Water coming into houses on ${at}. Load sandbags at the SES shed on Bear Street, then get them there Code 1.`, hold: 6, code1: true, pre: true, prop: "#c9a86a",
+        thanks: ["Thank you! That's kept it out of the lounge.", "Bless you! We'd have lost the carpets."] },
+      { k: "crash", title: "Road rescue", pg: "RESCUE - ROAD CRASH, PERSON TRAPPED", go: "the crash", act: "Getting them out of the car", say: at => `Car off the road on ${at}, one person trapped. Respond Code 1, then stop 6 seconds to get them out.`, hold: 6, code1: true, prop: "#d23b2f",
+        thanks: ["Thank you! I thought I'd be stuck in there all night.", "You got me out! Thank you, thank you."] },
+      { k: "lost", title: "Missing person", pg: "SEARCH - MISSING PERSON", go: "the search area", act: "Searching the area", say: at => `Elderly man missing, last seen near ${at}. Respond Code 1, then stop 8 seconds to search the area.`, hold: 8, code1: true, prop: "#7a5cff",
+        thanks: ["Oh, thank goodness! I got turned around on the walking track.", "Thank you! My wife will be so relieved."] },
+      { k: "lift", title: "Ambulance assist", pg: "AGENCY ASSIST - AMBULANCE VICTORIA, LIFT", go: "the house", act: "Helping the paramedics lift", say: at => `Ambulance Victoria needs a lift assist on ${at}. Respond Code 1, then stop 5 seconds to help them.`, hold: 5, code1: true, prop: "#2fa84f",
+        thanks: ["Thanks for the help, Rescue 31!", "Cheers, crew. Couldn't have done that with two of us."] },
+      { k: "animal", title: "Animal rescue", pg: "RESCUE - ANIMAL, HORSE BOGGED", go: "the bogged horse", act: "Getting the horse out of the mud", say: at => `Horse bogged in mud off ${at}. Respond Code 1, then stop 7 seconds to get it out.`, hold: 7, code1: true, prop: "#8a5a3c",
+        thanks: ["Thank you! She's been stuck since lunchtime.", "You beauty! Thanks for getting her out."] }];
     const SES_SHED = { x: -996.0, z: -876.5, name: "the SES shed on Bear Street" }, SES_RAMP = { x: TOWN_SES_HOME.x, z: TOWN_SES_HOME.z, name: "the boat ramp" };
     const SES_ANSWER = 30;  // (seconds to answer the pager)
     let sesSoon = 0;  // (seconds to the call-out the radio promised when it was turned on)
@@ -55268,8 +55301,10 @@ const handle = async (m, post) => {
     const sesTap = (b, go) => { b.addEventListener("pointerdown", () => { go(); b.blur(); }, { passive: true }); b.addEventListener("click", e => { if (!e.detail) { go(); b.blur(); } }); };
     const sesUi = () => { if (sesCallEl) return; const fly = $("bsFly"); if (!fly) return;
       sesCallEl = document.createElement("div"); sesCallEl.className = "bs-ses-call"; sesCallEl.hidden = true; sesCallEl.setAttribute("role", "dialog"); sesCallEl.setAttribute("aria-label", "Rescue 31 call-out");
-      sesCallEl.innerHTML = '<p class="hd">📟 Rescue 31 call-out <span></span></p><p class="what"></p><p class="sub"></p><div class="row"><button type="button" class="ok" data-key="2">Respond</button><button type="button" class="no">Pass</button></div><p class="how"></p>';
-      sesTap(sesCallEl.querySelector(".ok"), () => sesRespond()); sesTap(sesCallEl.querySelector(".no"), () => sesPass());
+      sesCallEl.innerHTML = '<p class="hd">📟 VICSES Inverloch · Rescue 31 <span></span></p><p class="pg"></p><p class="what"></p><p class="sub"></p><div class="row"><button type="button" class="ok" data-key="2">Code 1: respond</button><button type="button" class="no">Pass</button></div><p class="how"></p>';
+      // (a job's taken by turning Code 1 on: Ash, 13 December 2026, "To accept a job I should turn code 1 on". So the pager's button is Code 1:
+      // the job, and the lights and siren on with it, as the truck's own Code 1 button does with a call waiting)
+      sesTap(sesCallEl.querySelector(".ok"), () => sesCode1()); sesTap(sesCallEl.querySelector(".no"), () => sesPass());
       sesCardEl = document.createElement("div"); sesCardEl.className = "bs-ses"; sesCardEl.hidden = true; sesCardEl.setAttribute("role", "status");
       sesCardEl.innerHTML = '<div class="top"><span class="hd"></span><span class="c1" hidden></span><em></em><button type="button" class="x" aria-label="Hand the job to another crew">×</button></div><div class="main"><div class="way" aria-hidden="true">' + BS_UTURN_SVG + '<svg class="arr" viewBox="0 0 64 64"><path d="M32 3 L57 30 L42 30 L42 61 L22 61 L22 30 L7 30 Z" fill="#ff7a1a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><svg class="spot" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#ff7a1a" stroke-width="7"/><circle cx="32" cy="32" r="9" fill="#fff"/></svg></div><div class="txt"><b></b><span class="sb"></span><i class="bar" hidden><i></i></i></div></div>';
       sesTap(sesCardEl.querySelector(".x"), () => { if (sesJob && !sesJob.call) sesEnd("📟 Handed back: another crew's taking it.", 3000); });
@@ -55278,14 +55313,15 @@ const handle = async (m, post) => {
     // the pager: what, where, how far and how long you'll have, and Respond or Pass
     const sesCallShow = () => { sesUi(); const J = sesJob, me = sesMe(); if (!sesCallEl || !J || !me) return; const L = J.legs[0], d = Math.hypot(L.x - me.x, L.z - me.z);
       const change = J.job.wet && !me.boat ? " Into the water at the boat ramp first: Rescue 31 is the boat there." : !J.job.wet && me.boat ? " Ashore at the boat ramp first: Rescue 31 is the truck on land." : "";
+      sesSetText(sesCallEl.querySelector(".pg"), `${J.job.pg} - ${String(J.at).replace(/^off /, "").toUpperCase()}${J.job.code1 ? " - CODE 1" : ""}`);
       sesSetText(sesCallEl.querySelector(".what"), J.job.say(J.at));
       sesSetText(sesCallEl.querySelector(".sub"), `${sesFmt(d)} away · ${L.t} s to get there once you respond.${change}`);
-      const how = sesCallEl.querySelector(".how"); sesSetText(how, touch ? "" : "Respond, or press 2 for Code 1, to take the job."); how.hidden = touch;
+      sesSetText(sesCallEl.querySelector(".how"), touch ? "Turn Code 1 on to take the job" : "Code 1 (2) takes the job");
       sesCallTick(); sesCallEl.hidden = false; if (sesCardEl) sesCardEl.hidden = true; };
     const sesCallTick = () => { if (sesCallEl && sesJob) sesSetText(sesCallEl.querySelector(".hd span"), `${Math.max(0, Math.ceil(sesJob.call))} s to answer`); };
     // the job, once taken: the call's gone, the clock starts and the beam goes up
     const sesRespond = () => { const J = sesJob; if (!J?.call || !sesMe()) return false; J.call = 0; sesTimes(); if (sesCallEl) sesCallEl.hidden = true;
-      sesMarkShow(); snd.tone?.(660, 990, 0.2, 0.1, "triangle"); sesUiAt = 0; return true; };
+      sesMarkShow(); snd.tone?.(660, 990, 0.2, 0.1, "triangle"); sesUiAt = 0; toast(`📻 "VICSES Inverloch, Rescue 31 responding${J.job.code1 ? ", Code 1" : ""}." "Rescue 31, roger."`, 3500, true); return true; };
     const sesPass = () => { if (!sesJob?.call) return false; sesEnd("📟 Passed: another crew's taking it.", 2600); return true; };
     const sesStart = k => { if (!car?.ses || sesJob) return false; sesLoad(); if (!sesStreets?.length) return false;
       const job = k != null ? SES_JOBS.find(j => j.k === k) : SES_JOBS[Math.floor(Math.random() * SES_JOBS.length)], at = sesSpot(job, car.x, car.z); if (!at) return false;
@@ -55295,6 +55331,28 @@ const handle = async (m, post) => {
       sesJob = { job, at: at.at, legs, i: 0, left: 0, held: 0, call: SES_ANSWER, rang: 0 }; sesTimes(); sesMark?.remove(); sesMark = null;  // (its own colour for the thing: a new set of parts each job)
       sesPage(); sesCallShow(); return true; };
     const sesRouteOff = () => { sesRouteKey = ""; try { if (T.gps?.sesOn?.()) T.gps.stop(); } catch {} };
+    // the one you've helped, cheering beside you for 6 s: jumping with their arms up, facing you (Ash, 13 December 2026: "If I save someone
+    // have them cheer and thank me"). One small part, made the first time and moved after; a horse's owner for the horse, a skipper for the boat
+    let sesFolk = null, sesFolkT = 0, sesFolkAt = null;
+    const sesCheer = (J, me) => { try { snd.cheer?.(); } catch {}
+      if (!sesFolk) { const parts = [cube("#1f6fd6", 0.42, 0.62, 0.26, 0, [[0, 1.12, 0]]), cube("#e0b48f", 0.24, 0.26, 0.24, 0, [[0, 1.6, 0], [-0.3, 1.66, 0], [0.3, 1.66, 0]]), cube("#2b2f36", 0.16, 0.8, 0.2, 0, [[-0.11, 0.4, 0], [0.11, 0.4, 0]]), cube("#1f6fd6", 0.12, 0.5, 0.14, 0, [[-0.3, 1.38, 0], [0.3, 1.38, 0]])];
+        const P = [], N = [], K = []; for (const q of parts) { P.push(...q.positions); N.push(...q.normals); K.push(...q.colors); }
+        sesFolk = m.addParts([{ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(K), color: [1, 1, 1], unlit: true, matrix: NONE }]); }
+      // where the camera sees them: between you and the camera, a little to the left (clear of the buttons up the right). After a water rescue on the boat's deck, 1.6 m
+      // from its middle; from the truck on the ground 3.2 m out; on foot 2.5 m out
+      const cam = m.getCamera?.(), h = Number.isFinite(me.h) ? me.h : F.yaw, toward = cam ? Math.atan2(cam.x - me.x, cam.z - me.z) : Math.atan2(-Math.sin(h), -Math.cos(h)), a = toward - 0.7;
+      const boat = !!me.boat || (J.job.wet && !me.foot), D = boat ? 1.6 : me.foot ? 2.5 : 3.2, x = me.x + Math.sin(a) * D, z = me.z + Math.cos(a) * D;
+      const y = boat ? (Number.isFinite(me.y) ? me.y : (m.waterAt ? m.waterAt(x, z) : ground(x, z))) + 0.45 : ground(x, z);
+      sesFolkAt = { x, z, y, face: cam ? Math.atan2(cam.x - x, cam.z - z) : Math.atan2(me.x - x, me.z - z) }; sesFolkT = 6; };
+    let sesFolkLast = 0;
+    const sesFolkTick = () => { if (!sesFolk || sesFolkT <= 0) return; const now = performance.now(), dt = sesFolkLast ? Math.min(0.25, (now - sesFolkLast) / 1000) : 0; sesFolkLast = now; sesFolkT -= dt; const A = sesFolkAt;
+      if (sesFolkT <= 0) sesFolkLast = 0;
+      if (sesFolkT <= 0 || !A) { sesFolk.setMatrix(0, NONE); return; }
+      const t = performance.now() / 1000, hop = Math.abs(Math.sin(t * 7)) * 0.35;
+      M.compose(V.set(A.x, A.y + hop, A.z), Q.setFromEuler(E.set(0, A.face + 0.15 * Math.sin(t * 3.5), 0, "YXZ")), RKS.set(1, 1, 1)); sesFolk.setMatrix(0, M.elements.slice()); };
+    // the radio's chatter while it's on: a few seconds apart, not while the pager's going
+    let sesChat = 3;
+    const sesChatter = dt => { if ((sesChat -= dt) > 0) return; sesChat = 6 + Math.random() * 9; if (sesJob?.call || document.hidden) return; try { snd.chatter?.(); } catch {} };
     const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); sesRouteOff(); if (sesCallEl) sesCallEl.hidden = true; if (sesCardEl) sesCardEl.hidden = true; if (msg) toast(msg, Math.max(ms, 8000), true, true); };  // (held up to be read: other notes wait behind it, see toast)
     // the beam over where to go (orange, 120 m tall and 2.4 m across, to be seen from a kilometre off), a ring round it the size of where you need to stop, and the thing itself
     const sesMarkShow = () => { const on = !!sesJob && !sesJob.call; if (!sesMark) { if (!on) return; sesMark = m.addParts([{ ...ringMesh([1, 0.45, 0.05], { emissive: [0.9, 0.35, 0.02], emissiveIntensity: 1 }), matrix: NONE }, cube("#ff7a1a", 2.4, 120, 2.4, 0, [[0, 60, 0]]), cube(sesJob.job.prop, sesJob.job.wet ? 1.0 : 1.6, 0.6, sesJob.job.wet ? 2.4 : 4.2, 0, [[0, 0.3, 0]])]); }
@@ -55341,7 +55399,7 @@ const handle = async (m, post) => {
       sesCardEl.classList.toggle("behind", behind);
       if (sesCardEl.hidden) sesCardEl.hidden = false; };
     // each tick in Rescue 31: the one-in-five roll each minute; the pager waiting for an answer; then the job's clock, its legs and its hold
-    const sesTick = dt => { if (!car?.ses) return ""; sesLoad();
+    const sesTick = dt => { if (!car?.ses) return ""; sesLoad(); if (sesRadio) sesChatter(dt);
       if (!sesJob) { if (sesOnCall >= 0 && (sesOnCall += dt) > 4) { sesOnCall = -1; let n = 0; try { n = +(localStorage.getItem("an-ses-oncall") || 0); localStorage.setItem("an-ses-oncall", n + 1); } catch {}
           if (n < 3) toast(sesRadio ? "📟 Rescue 31 is on call. A job can come over the pager any minute: Respond to take it. Radio turns call-outs off." : "📻 Rescue 31's radio is off. Turn it on for call-outs.", 5000, true); }  // (the first three times you get in, 4 s in: after a phone's note about the sticks)
         if (!sesRadio) return "📻 Radio off · ";
@@ -55358,7 +55416,8 @@ const handle = async (m, post) => {
       const foot = !!me.foot, here = d < L.r + (foot ? 2 : 0), still = Math.abs(me.v) < (foot ? 2.5 : 1.5), lit = !L.code1 || !!sesWail || foot;
       if (here && still && lit && !(foot && L.wet)) { J.held += dt; if (J.held >= L.hold) { J.i++; J.held = 0; sesRouteKey = ""; snd.tone?.(660, 990, 0.2, 0.1, "triangle");
           if (J.i >= J.legs.length) { let n = 0; try { n = +(localStorage.getItem("an-ses-jobs") || 0) + 1; localStorage.setItem("an-ses-jobs", n); } catch {}
-            sesEnd(`✅ Job done with ${Math.ceil(J.left)} s to spare! ${J.job.wet ? "They're safe at the boat ramp." : "Good work, crew."}${n ? ` That's ${n} job${n === 1 ? "" : "s"}.` : ""}`, 6000); return ""; }
+            const th = J.job.thanks?.[Math.floor(Math.random() * J.job.thanks.length)], spare = Math.ceil(J.left); sesCheer(J, me);
+            sesEnd(`🙌 "${th || "Thank you, Rescue 31!"}" Job complete with ${spare} s to spare.${n ? ` That's ${n} job${n === 1 ? "" : "s"}.` : ""} 📻 "Rescue 31, clear and available."`, 7000); return ""; }
           const N = J.legs[J.i]; J.left += N.t; sesUiAt = 0; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 7000, true, true); } }
       else J.held = Math.max(0, J.held - dt * 2);
       sesCard(L, d, here, still, lit, me); return ""; };
@@ -55369,6 +55428,7 @@ const handle = async (m, post) => {
       const now = performance.now(), dt = sesFoot ? Math.min(0.25, (now - sesFoot.t) / 1000) : 0, v = dt > 0 ? Math.hypot(F.pos.x - sesFoot.x, F.pos.z - sesFoot.z) / dt : 0;
       sesFoot = { t: now, x: F.pos.x, z: F.pos.z, v: sesFoot ? sesFoot.v * 0.7 + v * 0.3 : 0 }; if (dt > 0) sesJobTick(dt); };
     C.sesJob = k => sesStart(k);  // (to try one: BS.town.car.sesJob("tree"), then BS.town.car.sesRespond())
+    C.sesCheer = k => { const me = sesMe(); if (!me) return false; sesCheer({ job: SES_JOBS.find(j => j.k === k) || SES_JOBS[4] }, me); return true; };  // (to see the cheer: BS.town.car.sesCheer("tree"))
     C.sesRespond = () => sesRespond(); C.sesPass = () => sesPass();
     C.sesClock = v => v == null ? sesMin : (sesMin = v);  // (the roll's 20 s clock, to try it)
     C.sesRadio = on => { if (on == null) return { on: sesRadio, soon: sesSoon }; sesRadioSet(on); return sesRadio; };  // (BS.town.car.sesRadio(true))
@@ -57035,7 +57095,7 @@ const handle = async (m, post) => {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride the Qantassaurus, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick();
+    C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
