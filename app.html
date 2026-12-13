@@ -21465,6 +21465,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["SES call-outs in Rescue 31", "Each minute in Rescue 31 (boat or truck) there's a one in five chance of a call-out: a swimmer, kayak, broken-down boat or kitesurfer on the water, back to the boat ramp after; a tree down, a roof off, sandbags or a car off the road on land, under Code 1. Against the clock: follow the orange beam, then stop beside it to do the job", 329.35, -144.08, -2.697, -0.08],
     ["The possum, on Norman Road", "Be the possum (it climbs the trees and the houses here). Run through the gold ring beside it for the golden possum mission: six rings over the roofs in a minute. Grip a car, then get in it: the possum gives you a big exhaust, 30% more speed and the pink Boost; the golden possum turbo rockets, 60% and C and V (Up and Down) to fly the car", -1589.0, 380.0, 0.785, -0.12],
     ["The pigeon at The Glade", "Be the pigeon, on the grass by the soundshell, and fly over Inverloch", 24.4, -208.7, 2.415, -0.25],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
@@ -54291,6 +54292,75 @@ const handle = async (m, post) => {
       if (!show) { if (gripFxOn) { gripFxOn = false; if (veh !== "car") { rockets(false); exhaust(false); } } return; }
       gripFxOn = true; const v = { x: r.x, y: r.y ?? ground(r.x, r.z) + 0.05, z: r.z, p: r.p || 0, r: r.r || 0 };
       if (pos.gold) { if (exOn) exhaust(false); rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75); } else { if (rkOn) rockets(false); exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } };
+    // ---- SES jobs (Ash, 13 December 2026: "If I get in the ses boat roll me a random mission 20% very minute I'm in it. Make them
+    // challenging. Same as ses car same missions"): every minute you're in Rescue 31, boat or truck, there's a one in five chance of a
+    // call-out, picked at random from the same eight jobs either way (on the water: a swimmer, a kayak, a boat broken down, a kitesurfer;
+    // on land: a tree down, a roof off, sandbags, a car off the road). Each is a leg or two, every leg against the clock (58 km/h
+    // as the crow flies on land, 86 on the water): get there, then stop beside it for a few seconds to do the job. The rescues on the
+    // water bring whoever it is back to the boat ramp after (a broken-down boat on a tow line, at 55% of your speed); the jobs on land
+    // only count under Code 1 (lights and siren); sandbags start at the SES shed on Bear Street. A tall orange beam marks where to go,
+    // and the speedo says how far, which way and how long is left. Getting out hands the job to another crew
+    const SES_JOBS = [
+      { k: "swimmer", wet: true, title: "Swimmer in trouble", say: at => `Swimmer in difficulty ${at}. Get to them, then back to the boat ramp.`, hold: 3, prop: "#ffd23f" },
+      { k: "kayak", wet: true, title: "Kayak capsized", say: at => `Kayak capsized ${at}, paddler in the water. Pick them up and bring them to the boat ramp.`, hold: 4, prop: "#2fb9d8" },
+      { k: "boat", wet: true, title: "Boat broken down", say: at => `Boat broken down ${at}, drifting. Get a line on it and tow it to the boat ramp (55% speed on the tow).`, hold: 5, tow: 0.55, prop: "#f2f2f2" },
+      { k: "kite", wet: true, title: "Kitesurfer down", say: at => `Kitesurfer down ${at}, tangled in the lines. Get them out and back to the boat ramp.`, hold: 4, prop: "#e8457a" },
+      { k: "tree", title: "Tree down", say: at => `Tree down across ${at}. Code 1, then stop beside it 8 seconds to chainsaw it clear.`, hold: 8, code1: true, prop: "#6b4a2b" },
+      { k: "roof", title: "Storm damage", say: at => `Roof torn off a house on ${at}. Code 1, then stop 10 seconds to get a tarp on it.`, hold: 10, code1: true, prop: "#2f6fd6" },
+      { k: "sandbags", title: "Flooding", say: at => `Water coming into houses on ${at}. Load sandbags at the SES shed on Bear Street, then get them there under Code 1.`, hold: 6, code1: true, pre: true, prop: "#c9a86a" },
+      { k: "crash", title: "Road rescue", say: at => `Car off the road on ${at}, someone trapped. Code 1, then stop 6 seconds to get them out.`, hold: 6, code1: true, prop: "#d23b2f" }];
+    const SES_SHED = { x: -996.0, z: -876.5, name: "the SES shed on Bear Street" }, SES_RAMP = { x: TOWN_SES_HOME.x, z: TOWN_SES_HOME.z, name: "the boat ramp" };
+    let sesJob = null, sesMin = 0, sesStreets = null, sesMark = null;
+    // (the streets to send you to, and to name a spot on the water by: town.json's named roads you can drive, a point every 20 m or so)
+    const sesLoad = () => { if (sesStreets) return; sesStreets = []; townStreetData(T.cfg).then(d => { const t = d.town, N = t?.names || [];
+      for (const r of t?.roads || []) { if (!(r[0] >= 1 && r[0] <= 4) || typeof N[r[4]] !== "string") continue; const P = r[5]; for (let i = 0; i + 1 < P.length; i += 4) sesStreets.push({ x: P[i] / 10, z: P[i + 1] / 10, name: N[r[4]] }); } }).catch(() => {}); };
+    const sesWetAt = (x, z) => { const w = m.waterAt ? m.waterAt(x, z) : m.waterLevel?.(); if (!(w > -1e4)) return false; const dk = T.deckAt?.(x, z); return !(dk != null && dk > w) && w - ground.bed(x, z) > 1.0; };
+    const sesNear = (x, z) => { let b = null, bd = 1e9; for (const q of sesStreets || []) { const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; b = q; } } return b; };
+    const sesSpot = (job, cx, cz) => { for (let i = 0; i < 600; i++) {
+        if (job.wet) { const a = Math.random() * 2 * Math.PI, d = 300 + Math.random() * 600, x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d;
+          if (!inside(x, z) || !sesWetAt(x, z)) continue; let ok = true; for (let k = 0; k < 8 && ok; k++) ok = sesWetAt(x + Math.sin(k * 0.785) * 30, z + Math.cos(k * 0.785) * 30);  // (open water: not a pond)
+          if (!ok) continue; const n = sesNear(x, z); return { x, z, at: n && Math.hypot(n.x - x, n.z - z) < 1500 ? `off ${n.name}` : "out on the water" }; }
+        const q = sesStreets?.[Math.floor(Math.random() * sesStreets.length)]; if (!q) return null; const d = Math.hypot(q.x - cx, q.z - cz);
+        if (d < 350 || d > 1100 || !inside(q.x, q.z) || m.solidAt?.(q.x, q.z) || sesWetAt(q.x, q.z)) continue; return { x: q.x, z: q.z, at: q.name }; }
+      return null; };
+    // the time for a leg, tight: 58 km/h on land as the crow flies (the roads go round, so faster than that on them), 86 on the water
+    // (Rescue 31 does about 117 flat out), plus a little to get going
+    const sesTime = (leg, x, z) => Math.round(10 + Math.hypot(leg.x - x, leg.z - z) / ((leg.wet ? 24 : 16) * (leg.tow || 1)));  // (a tow: its slower speed)
+    const sesStart = k => { if (!car?.ses || sesJob) return false; sesLoad(); if (!sesStreets?.length) return false;
+      const job = k != null ? SES_JOBS.find(j => j.k === k) : SES_JOBS[Math.floor(Math.random() * SES_JOBS.length)], at = sesSpot(job, car.x, car.z); if (!at) return false;
+      const legs = []; if (job.pre) legs.push({ ...SES_SHED, r: 9, hold: 4, say: "Loading sandbags", wet: false });
+      legs.push({ x: at.x, z: at.z, r: job.wet ? 11 : 10, hold: job.hold, say: job.title, wet: !!job.wet, code1: !!job.code1, prop: true });
+      if (job.wet) legs.push({ ...SES_RAMP, r: 12, hold: 2, say: "Back to the boat ramp", wet: true, tow: job.tow || 0 });
+      let px = car.x, pz = car.z; for (const L of legs) { L.t = sesTime(L, px, pz); px = L.x; pz = L.z; }
+      sesJob = { job, at: at.at, legs, i: 0, left: legs[0].t, held: 0, nag: 0 }; sesMark?.remove(); sesMark = null; sesMarkShow();  // (its own colour for the thing: a new set of parts each job)
+      [0, 180, 360].forEach(ms => setTimeout(() => snd.tone?.(1180, 1180, 0.11, 0.09, "square"), ms));
+      toast(`📟 RESCUE 31: ${job.say(at.at)} ${legs[0].t} s.`, 7000, true); return true; };
+    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); if (msg) toast(msg, ms, true); };
+    // the beam over where to go (orange, 120 m tall and 2.4 m across, to be seen from a kilometre off), a ring round it the size of where you need to stop, and the thing itself
+    const sesMarkShow = () => { if (!sesMark) { if (!sesJob) return; sesMark = m.addParts([{ ...ringMesh([1, 0.45, 0.05], { emissive: [0.9, 0.35, 0.02], emissiveIntensity: 1 }), matrix: NONE }, cube("#ff7a1a", 2.4, 120, 2.4, 0, [[0, 60, 0]]), cube(sesJob.job.prop, sesJob.job.wet ? 1.0 : 1.6, 0.6, sesJob.job.wet ? 2.4 : 4.2, 0, [[0, 0.3, 0]])]); }
+      if (!sesJob) { for (let i = 0; i < 3; i++) sesMark.setMatrix(i, NONE); return; }
+      const L = sesJob.legs[sesJob.i], y = L.wet && sesWetAt(L.x, L.z) ? (m.waterAt ? m.waterAt(L.x, L.z) : ground(L.x, L.z)) : ground(L.x, L.z), t = performance.now() / 1000;
+      M.compose(V.set(L.x, y + 0.15, L.z), Q.setFromEuler(E.set(-Math.PI / 2, 0, t * 0.5, "YXZ")), RKS.set(L.r / 1.6, L.r / 1.6, 1)); sesMark.setMatrix(0, M.elements.slice());
+      const far = car ? Math.max(1, Math.hypot(L.x - car.x, L.z - car.z) / 150) : 1;  // (wider the further off it is, so it's a few pixels across from a kilometre away)
+      M.compose(V.set(L.x, y, L.z), Q.set(0, 0, 0, 1), RKS.set(far, 1, far)); sesMark.setMatrix(1, M.elements.slice());
+      if (L.prop) { M.compose(V.set(L.x, y + 0.1 + 0.08 * Math.sin(t * 2.4), L.z), Q.setFromEuler(E.set(0, t * 0.3, 0.1 * Math.sin(t * 1.7), "YXZ")), RKS.set(1, 1, 1)); sesMark.setMatrix(2, M.elements.slice()); } else sesMark.setMatrix(2, NONE); };
+    const SES_ARROWS = ["↑", "↖", "←", "↙", "↓", "↘", "→", "↗"];
+    // each tick in Rescue 31: the one-in-five roll each minute, then the job's clock, its legs and its hold
+    const sesTick = dt => { if (!car?.ses) return ""; sesLoad();
+      if (!sesJob) { sesMin += dt; if (sesMin >= 60) { sesMin -= 60; if (Math.random() < 0.2) sesStart(); } return ""; }
+      const J = sesJob, L = J.legs[J.i], d = Math.hypot(L.x - car.x, L.z - car.z); J.left -= dt; sesMarkShow();
+      if (J.left <= 0) { sesEnd(`⏱ Out of time: ${J.job.title.toLowerCase()} ${J.at} has gone to another crew.`); return ""; }
+      const here = d < L.r, still = Math.abs(car.v) < 1.5, lit = !L.code1 || sesWail;
+      if (here && still && lit) { J.held += dt; if (J.held >= L.hold) { J.i++; J.held = 0; snd.tone?.(660, 990, 0.2, 0.1, "triangle");
+          if (J.i >= J.legs.length) { let n = 0; try { n = +(localStorage.getItem("an-ses-jobs") || 0) + 1; localStorage.setItem("an-ses-jobs", n); } catch {}
+            sesEnd(`✅ Job done with ${Math.ceil(J.left)} s to spare! ${J.job.wet ? "They're safe at the boat ramp." : "Good work, crew."}${n ? ` That's ${n} job${n === 1 ? "" : "s"}.` : ""}`, 6000); return ""; }
+          const N = J.legs[J.i]; J.left += N.t; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 3600, true); } }
+      else { J.held = Math.max(0, J.held - dt * 2); if (here && !lit && (J.nag -= dt) <= 0) { J.nag = 6; toast("Code 1 on (lights and siren: 2) to work the job.", 2600, true); } }
+      const rel = wrap(Math.atan2(L.x - car.x, L.z - car.z) - car.h), arrow = SES_ARROWS[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8];
+      return `🚨 ${here ? (lit ? (still ? `${L.say}: ${Math.max(0, Math.ceil(L.hold - J.held))} s` : "Stop here") : "Code 1 on") : `${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"} ${arrow}`} · ${Math.max(0, Math.ceil(J.left))} s · `; };
+    C.sesJob = k => sesStart(k);  // (to try one: BS.town.car.sesJob("tree"))
+    C.sesClock = v => v == null ? sesMin : (sesMin = v);  // (the minute's clock, to try the roll)
+    C.sesJobNow = () => sesJob && { k: sesJob.job.k, at: sesJob.at, i: sesJob.i, left: sesJob.left, legs: sesJob.legs.map(L => ({ x: L.x, z: L.z, r: L.r, t: L.t, hold: L.hold })) };
     // what's on the roof of the car you're driving: your possum (gripping it when you got in) or another player's, holding on. Gold if
     // either is the golden possum (theirs says so in its ride message)
     const possumOn = () => { if (veh !== "car" || !car) return null; if (pos?.grip?.ref === car) return { gold: !!pos.gold }; const L = T.peers?.possums?.() || []; return L.length ? { gold: L.some(r => r.gold) } : null; };
@@ -54394,7 +54464,7 @@ const handle = async (m, post) => {
           // you stand just behind it (on the ground below, if it's up on a roof), clear of any building, facing it
           let sx = P.x - Math.sin(P.h) * 1.4, sz = P.z - Math.cos(P.h) * 1.4; for (let k = 0; (solid(sx, sz) || !inside(sx, sz)) && k < 64; k++) { const r = 1.4 + Math.floor(k / 8) * 2.5, a = P.h + k * Math.PI / 4; sx = P.x + Math.sin(a) * r; sz = P.z + Math.cos(a) * r; }
           F.pos.x = sx; F.pos.z = sz; F.yaw = Math.atan2(F.pos.x - P.x, F.pos.z - P.z); F.pitch = -0.08; } }
-      else if (was === "car") { car.v = 0; car.flip = null; car.hop = 0; if (car.lift) car.lift = liftFloor(car); car.pm = car.pmGold = false; document.body.classList.remove("bslift"); exhaust(false); sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
+      else if (was === "car") { if (sesJob) sesEnd("\ud83d\udcdf You've left Rescue 31: the job's gone to another crew.", 3600); car.v = 0; car.flip = null; car.hop = 0; if (car.lift) car.lift = liftFloor(car); car.pm = car.pmGold = false; document.body.classList.remove("bslift"); exhaust(false); sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
       else if (keep) { const P = plane; P.ap = null; plane = null; showPlane(P); }  // (a seat swap: it flies on, for whoever has it now)
       else { const P = plane; if (P.air) { P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; }  // left in the air (you flew off as the camera, or jumped somewhere): it is back where it lives
         P.v = 0; P.spin = 0; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
@@ -54505,7 +54575,7 @@ const handle = async (m, post) => {
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
-        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.dino ? 0.75 /* (Qanty: a dinosaur's pace, not a car's) */ : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? 1.6 : 1.3) : 1), vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.dino ? 0.75 /* (Qanty: a dinosaur's pace, not a car's) */ : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? 1.6 : 1.3) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
@@ -54634,7 +54704,7 @@ const handle = async (m, post) => {
         if (camBack && a > 2) camBack = Math.max(0, camBack - dt * 2.6);  // (off the line, it glides in to the usual view in a couple of seconds)
         o = car; D = (car.bus ? 15 : car.ses ? 11 : car.hotrod ? 7.5 + rodBack() : 7.5) + Math.min(5, a / 9) + camBack;  /* (the SES boat and truck: 7 to 9 m long, so further back) */  // (the usual view in the boss fight too, not pulled back or swung round to the dinosaur: Ash, 1 December 2026, "Go back to standard 3rd person view logic for cars when in the boss fight")
         // (no compass bearing beside the speed: Inverloch's, the only one, came off. Ash, 12 December 2026: "Remove compass from speedo")
-        text = Math.round(a * 3.6) + " km/h" + autoText();
+        text = sesTick(dt) + Math.round(a * 3.6) + " km/h" + autoText();
       } else if (veh === "possum") { findCarTops(pos.x, pos.z); const P = pos, run = !!P.gold && (has("ShiftLeft", "ShiftRight") || !!F.hand), top = R.possumTop / 3.6 * (run ? 1 + R.possumBoost / 100 : 1) * (C.hcK || 1) * (C.turboTil > performance.now() ? 1.9 : 1) * (C.slowTil > performance.now() ? 0.5 : 1), jump = has("Space") || !!F.boost, drop = has("KeyC");  // (Boost: the button over Jump, or Shift)  // walking is 11 m/s: three times that, less a fifth (Ash, 15 November 2026: "speed down by 20%"); no boost, the button is Jump
         P.t += dt;
         // riding on top of a car that moves (the traffic, or one of the app's own being driven): it goes where the car goes, turning
