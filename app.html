@@ -54341,7 +54341,8 @@ const handle = async (m, post) => {
       if (!sesJob) { for (let i = 0; i < 3; i++) sesMark.setMatrix(i, NONE); return; }
       const L = sesJob.legs[sesJob.i], y = L.wet && sesWetAt(L.x, L.z) ? (m.waterAt ? m.waterAt(L.x, L.z) : ground(L.x, L.z)) : ground(L.x, L.z), t = performance.now() / 1000;
       M.compose(V.set(L.x, y + 0.15, L.z), Q.setFromEuler(E.set(-Math.PI / 2, 0, t * 0.5, "YXZ")), RKS.set(L.r / 1.6, L.r / 1.6, 1)); sesMark.setMatrix(0, M.elements.slice());
-      M.compose(V.set(L.x, y, L.z), Q.set(0, 0, 0, 1), RKS.set(1, 1, 1)); sesMark.setMatrix(1, M.elements.slice());
+      const far = car ? Math.max(1, Math.hypot(L.x - car.x, L.z - car.z) / 150) : 1;  // (wider the further off it is, so it's a few pixels across from a kilometre away)
+      M.compose(V.set(L.x, y, L.z), Q.set(0, 0, 0, 1), RKS.set(far, 1, far)); sesMark.setMatrix(1, M.elements.slice());
       if (L.prop) { M.compose(V.set(L.x, y + 0.1 + 0.08 * Math.sin(t * 2.4), L.z), Q.setFromEuler(E.set(0, t * 0.3, 0.1 * Math.sin(t * 1.7), "YXZ")), RKS.set(1, 1, 1)); sesMark.setMatrix(2, M.elements.slice()); } else sesMark.setMatrix(2, NONE); };
     const SES_ARROWS = ["↑", "↖", "←", "↙", "↓", "↘", "→", "↗"];
     // each tick in Rescue 31: the one-in-five roll each minute, then the job's clock, its legs and its hold
