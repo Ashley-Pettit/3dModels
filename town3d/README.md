@@ -4308,3 +4308,19 @@ was left as the first ground plan had it: paths broken into short pieces, wander
   boundary fence cut, and 67A Muriel Avenue's front moved back 0.9 m (in `app.html` and `beta/app.html`). 8 house fronts on a path's
   back edge are left: their houses are right behind.
 - The ground pictures are repainted to match (`ground_sync.py`).
+
+## Logan: only the streets near you drawn (13 December 2026)
+
+Ash, 13 December 2026: "Logan: about 2.4 million triangles a frame. Roads alone are 591,000, because every road in the whole city is
+drawn all the time, wherever you are. Fix".
+
+- `tools/logan/roads_near.py` patches `logan-model.js` (`?v=77`): with `window.anRoadTile` set (app.html sets 2000 for Logan), the local
+  streets and lanes (classes 4 to 7, 422,000 of the roads' 591,000 triangles on a phone at Low) are built in 2 km squares, and each
+  frame the roads' update shows only the squares within 3 km plus three times the camera's height of you. The main roads stay whole.
+- Each square is drawn once at load, whatever the view, so it goes to the graphics card and lets go of its copy in JavaScript, as the
+  whole-city ribbons did; the same two builders are used for every square, so loading makes no more to clear away than before.
+- Measured at phone size on Low, walking at the council: roads drawn 591,000 to 227,000 triangles; the frame 2.42 million to 1.63
+  million triangles, 322 to 349 draw calls; memory the same (JavaScript 177 to 185 MB after a clear-out, within its usual spread).
+  Street level and Free view at 300 m, 1.5 km and 4 km look the same as before.
+- The LiDAR Viewer and the beta don't set `anRoadTile`, so their Logan is as before.
+- Run it again after a rebuild of `logan-model.js` from ai-forge (with `phone_tune.py` and `tools/town/sharpness.py`).
