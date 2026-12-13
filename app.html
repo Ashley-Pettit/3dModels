@@ -1387,7 +1387,7 @@ body.bspowers.bspossum .bs-fly-x.bs-boost, body.bspowers.bspossum .bs-fly-x.bs-h
 .bs-fly-x.bs-arlo[hidden] { display: none; }
 body.bsdrive:not(.bsplane) .bs-ud { display: none; }  /* in the helicopter and the drone, Up and Down lift and lower it */
 body.bsdrive.bslift:not(.bsplane) .bs-ud { display: flex; }  /* and in a car with the golden possum on: up and down (C and V) */
-body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; top: auto !important; bottom: calc(50% + 10px) !important; }  /* (on the right, above Boost: Chat and Get out are in the middle) */
+body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; top: calc(96px + env(safe-area-inset-top)) !important; bottom: auto !important; }  /* (top right, under GPS and clear of Boost and the SES buttons: Chat and Get out are in the middle) */
 /* (the plane on a phone: its left stick climbs and dives (23 November 2026), and the two buttons are Faster and Slower, the power,
    since Ash, 24 November 2026: "I now have no real way to slow down on phone ... I now can't adjust throttle". The bar beside them is the
    power, full to empty, while it flies) */
