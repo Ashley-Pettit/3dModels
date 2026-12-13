@@ -1,0 +1,50 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Recreation Reserve \u00b7 netball courts",
+        "role": "Approximate original visual-model surface envelope; not a surveyed/legal access boundary",
+        "source_date": "2022-03-26",
+        "absolute_source_accuracy_m": 5,
+        "world_origin": [
+          -182.62,
+          -481.56
+        ],
+        "rotation_radians": 0.177,
+        "estimated_dimensions_m": [
+          40,
+          37.2
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.72771416195351,
+              -38.63246529369376
+            ],
+            [
+              145.72816637453778,
+              -38.63252874009332
+            ],
+            [
+              145.72809114859407,
+              -38.632858613934935
+            ],
+            [
+              145.7276389360098,
+              -38.63279516753538
+            ],
+            [
+              145.72771416195351,
+              -38.63246529369376
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
