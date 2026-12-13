@@ -11251,7 +11251,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v76-792edb36.js?v=2", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -11783,6 +11783,10 @@ const handle = async (m, post) => {
       // all the time, the whole city's, 394,000 of its roads' 591,000 triangles. Ash, 13 December 2026: "Roads alone are 591,000,
       // because every road in the whole city is drawn all the time, wherever you are. Fix". tools/logan/roads_near.py reads it)
       globalThis.anRoadTile = cfg.place === "logan" ? 2000 : 0;
+      // (Inverloch's power poles 0.6 m behind the kerb, in the nature strip, not 2.5 m out where the footpaths run; one may come within
+      // 0.3 m of a street's pavement, not 0.7, so they still stand there. Ash, 13 December 2026: "Move power poles out of footpaths".
+      // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
+      globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       globalThis.anLoganTune = cfg.place === "logan" && touch ? { high: { shadow: 2048, pixelRatio: 1.5, step: 2, range: 2000 } } : null;
       if (cfg.place === "logan" && touch && q === "high") globalThis.anLiteRoads = true;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
@@ -21658,6 +21662,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["The postie at the post office", "The postie stands out the front of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1147.5, -589.0, -0.13, -0.05],
     ["Popular places on the GPS", "Open the GPS: Popular places lists the pier, the boat ramp, the surf beach, the Glade, the Environment Centre, the Hub, the Espy, FoodWorks, the post office, the skate park and more, nearest first", 340.0, -150.0, -0.6, -0.05],
     ["No upside-down boards outside the shops", "The sandwich boards out the front of the shops on A'Beckett Street are gone: they leant the wrong way, like upside-down Vs. Vendors talk only when you're right up close now (1.2 m on foot), and the hydrants in Pipes are a tenth the size", -150.0, -347.5, 3.14, -0.02],
