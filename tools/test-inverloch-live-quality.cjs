@@ -65,9 +65,10 @@ test('Auto promotes and rolls back on the same model when the native tiers are c
   assert.deepEqual(demoted.changes, ['medium', 'low']);
   assert.equal(demoted.models.length, 1);
   assert.equal(demoted.pair.quality, 'low');
-  // (Auto keeps it Low and leaves Medium alone on this device for two days: the slow mark it replaced, app.html's Graphics)
+  // (Auto keeps it Low and leaves Medium alone for 2 minutes this visit; nothing held is stored for the next visit, so it can go
+  // back up: Ash, 14 December 2026, "make sure it goes auto up or down", app.html's Graphics)
   assert.equal(demoted.saved.aq, 'low');
-  assert.ok(demoted.saved.caps.medium > Date.now());
+  assert.equal(demoted.saved.caps, undefined);
 });
 
 test('replacement fits the destination grade before publishing its walking surface', async () => {

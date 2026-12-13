@@ -13250,10 +13250,10 @@ const handle = async (m, post) => {
     // - sharpness, how many pixels are drawn: each model drops it when frames come slowly and raises it again once they're quick (Inverloch's
     //   own; Moorooka's and Logan's raise on a phone too since tools/town/sharpness.py, which waits longer before each raise after a drop);
     // - detail, the Low, Medium or High model (trees, shadows, how far buildings and roads are drawn): watched here, 2 s at a time. Slow three
-    //   looks running (under 27 frames a second) with the sharpness already at its lowest, it steps down a level, and Auto leaves that level
-    //   alone on this device for two days. Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up a level. A step that needs a second
-    //   model built beside the first waits for the next visit on a phone where that would be too much memory (any step up on a phone, and
-    //   every step in Logan on one), and never happens while a stick or key is held. A town that closed by itself (the crash
+    //   looks running (under 27 frames a second) with the sharpness already at its lowest, it steps down a level, and leaves that level
+    //   alone for 2 minutes (then 4, 8 and so on this visit). Quick for 12 looks of moving about (51 or more, about 30 s) at full sharpness, it steps up a level. A step that needs a second
+    //   model built beside the first waits for the next visit only in Logan on a phone, where two at once closed it; elsewhere it happens
+    //   there and then, up or down. It never starts, or swaps in, while a stick or key is held. A town that closed by itself (the crash
     //   note) keeps its graphics as they were.
     // Fixed (Settings > Time and graphics > Graphics) holds the level and the sharpness still. What Auto settled on is remembered per device
     // (aq), so the next visit opens straight on it.
@@ -13261,14 +13261,19 @@ const handle = async (m, post) => {
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
     const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" };
     if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
-    const caps = { ...(seen.caps || {}) };
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
-    // Inverloch sat on Low with no painted grass. The holds it left are taken off here: theirs ran 7 days, Auto's own slow ones 2, so
-    // any running past 2 days is a crash's, and Auto goes back to the level the crash took it off)
-    for (const q of LV) if (caps[q] > Date.now() + 2.05 * 864e5) {
-      delete caps[q]; if (!(LV.indexOf(seen.aq) >= LV.indexOf(q))) seen.aq = q; save({ caps, aq: seen.aq });
+    // Inverloch sat on Low with no painted grass. A crash's hold ran 7 days, Auto's own slow ones 2, so any running past 2 days is a
+    // crash's, and Auto goes back to the level the crash took it off)
+    // (and no hold is kept from one visit to the next any more: Ash, 14 December 2026, "make sure it goes auto up or down". A slow
+    // spell held Auto off a level for two days, so it went down and not back up. Now a level it came down from waits 2 minutes this
+    // visit before Auto tries it again, then 4, 8 and so on if it has to come down again, so it doesn't see-saw)
+    if (seen.caps) {
+      for (const q of LV) if (seen.caps[q] > Date.now() + 2.05 * 864e5 && !(LV.indexOf(seen.aq) >= LV.indexOf(q))) seen.aq = q;
+      save({ caps: undefined, aq: seen.aq });
     }
+    const caps = {}, downs = {};
+    const holdOff = q => { downs[q] = (downs[q] || 0) + 1; caps[q] = Date.now() + 2 * 60000 * 2 ** (downs[q] - 1); };
     // the most Auto goes to on this device: High on a computer, Medium on a phone, and High in Logan on a phone (its lighter phone High,
     // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow
     const top = navigator.connection?.saveData || mem < 4 ? "low" : cfg.place === "logan" && touch && mem > 4 ? "high" : touch || mem <= 4 ? "medium" : "high";
@@ -13429,7 +13434,7 @@ const handle = async (m, post) => {
     let activeQuality = first, pendingQuality = null;
     const currentTown = () => !dead && BS.town === T;
     // Compatible Inverloch tiers keep the scene, guest handles and player-owned vehicle on one canvas.
-    const changeQuality = async (target, initialLoadMs) => {
+    const changeQuality = async (target, initialLoadMs, calm) => {
       pendingQuality = target;
       try {
         if (graphics && (target === "medium" || target === "low") && cur.setQualityInPlace) {
@@ -13453,6 +13458,8 @@ const handle = async (m, post) => {
           if (next === n && currentTown() && T.normanGrade) n.normanGrade = T.normanGrade.fit(n);
         } catch { if (next === n) drop(); return false; }
         if (next !== n || !currentTown()) return false;
+        // (an Auto step mid-game swaps in once no stick or key is held, so the view doesn't change under a thumb)
+        if (calm) { await waitForControls(); if (next !== n || !currentTown()) { if (next === n) drop(); return false; } }
         try { T.fitMuseumFrontage?.(n); } catch { drop(); return false; }
         const loadMs = Math.round(performance.now() - n.t0);
         try { await swapTo(n, target); } catch (error) {
@@ -13494,14 +13501,14 @@ const handle = async (m, post) => {
       if (lock) return;
       hiBox.hidden = false;
       if (!await changeQuality(target, initialLoadMs)) return;
-      // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone on this device for two days. It gets 5 s to
+      // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone for 2 minutes this visit. It gets 5 s to
       // settle first (its first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed,
       // and under 30 frames a second is slow (it was 1.5 s, 2.5 s and 40: Ash, 6 December 2026). Inverloch keeps the old timings
       await new Promise(ok => setTimeout(ok, graphics ? 1500 : 5000));
       if (dead || BS.town !== T) return;
       const g = await fps(graphics ? 2500 : 3000);
       if (currentTown() && g && g < (graphics ? 40 : 30) && !window.__anForceUp && !lock) {
-        caps[target] = Date.now() + 2 * 864e5; save({ caps, aq: "low" });
+        holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
       } finally { upgrading = false; settledAt = performance.now(); }
@@ -13514,12 +13521,12 @@ const handle = async (m, post) => {
     // a fixed level is drawn at its full sharpness, and held there (window.anResLock, read in the model: tools/town/sharpness.py)
     const fullSharp = () => { try { const d = cur?.lgDebug?.(); if (d?.renderer && d.pixelRatioMax && d.pixelRatio < d.pixelRatioMax) { d.pixelRatio = d.pixelRatioMax; d.upAfter = 0; d.renderer.setPixelRatio(d.pixelRatio); d.resize?.(); } } catch {} };
     // whether a step to `to` can happen now, or only from the next visit: Inverloch's Low and Medium change in place; elsewhere a step builds a
-    // second model beside the first, which a phone only does going down (not in Logan, where two at once has closed it)
-    const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || !touch || (!loganPhone && LV.indexOf(to) < LV.indexOf(activeQuality));
+    // second model beside the first, as the opening step up does, which a phone does up or down (not in Logan, where two at once has closed it)
+    const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || !loganPhone;
     const autoStep = async to => {
       if (stepNow(to)) {
         await waitForControls(); if (!currentTown() || lock || pendingQuality || next || activeQuality === to) return;
-        hiBox.hidden = false; await changeQuality(to, 0); settledAt = performance.now();
+        hiBox.hidden = false; await changeQuality(to, 0, true); settledAt = performance.now();
       }
     };
     const poseNow = () => { const F = BS.fly; return F?.pos ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => (+v).toFixed(1)).join() : ""; };
@@ -13538,7 +13545,7 @@ const handle = async (m, post) => {
         const i = LV.indexOf(activeQuality);
         // (with the sharpness at its lowest; Inverloch's own sharpness doesn't say where its lowest is, so there it's 10 s slow instead)
         if (slow >= 3 && (graphics ? slow >= 5 : !r || r.now <= 1.05) && i > 0) {
-          slow = fast = 0; caps[activeQuality] = Date.now() + 2 * 864e5; save({ caps, aq: LV[i - 1] });
+          slow = fast = 0; holdOff(activeQuality); save({ aq: LV[i - 1] });
           bsNote("Auto graphics: down to " + LV[i - 1]); await autoStep(LV[i - 1]);
         } else if (fast >= 12 && (!r || !r.max || r.now >= r.max - .05) && i >= 0 && i < LV.indexOf(ceiling())) {
           fast = 0; const to = LV[i + 1];
