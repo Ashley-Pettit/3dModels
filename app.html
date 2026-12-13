@@ -11581,7 +11581,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v77-4759554a.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -22024,6 +22024,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["People out walking", "About two in three of the people round town stroll a few metres up and back, along the footpaths, the jetty, the sand and the grass, instead of standing still. Here, on the surf beach", -2566.0, 1154.0, 0.785, -0.15],
     ["Fire hydrants only when you need them", "The hydrants' yellow lids and marker posts show only in Rescue 31 (the truck or the boat) or with Pipes' Water on; the rest of the time they're hidden. One is just in front of you here", -175.40, -350.60, 0.540, -0.3],
     ["The hotel junction's islands", "The road round the islands by the Esplanade Hotel is all black (the ground's grey showed in a strip round each kerb), and the three small paved islands are grey kerbed blocks again", -46.0, -338.0, 2.590, -0.1],
     ["The supermarket's car park, all black", "The bays are the same black asphalt as the aisles now: the ground's lighter grey showed between them", -119.97, -440.0, 3.140, -0.25],
