@@ -10576,17 +10576,14 @@ const handle = async (m, post) => {
     const start = kd ? { pos: new B.THREE.Vector3(...kept.b), yaw: Math.atan2(-kd.x, -kd.z), pitch: Math.asin(bsClamp(kd.y, -1, 1)) }
       : inv && BS.W.invSpot ? { pos: new B.THREE.Vector3(...BS.W.invSpot.pos), yaw: BS.W.invSpot.yaw, pitch: BS.W.invSpot.pitch }
       : { pos: cam.position.clone(), yaw: Math.atan2(-dir.x, -dir.z), pitch: Math.asin(bsClamp(dir.y, -1, 1)) };
-    // The time stands still while exploring, at midday: always daytime unless an admin changes it in Settings (Ash, 15 November 2026:
-    // "Let's make the time stay daytime unless as an admin I change it")
-    // (an admin's own time, once moved, is kept for next time: Ash, 15 November 2026, "When I adjust a setting, make that the default
-    // for next time the app opens")
-    BS.flyView = BS.view; { const v = BS.view, day = v.day || bsKey(v.ms), mine = null, m2 = 12 * 60; BS.exTimeSet = false;  // always midday, for admins too (Ash, 19 November 2026: "Make it always day. So we don't need to render nighttime models")
-      BS.view = { mode: "day", day, ms: bsMidnight(day) + m2 * 60000, play: false }; bsApply(true);
-      const ti = $("bsFlyTime"), to = $("bsFlyTimeOut"); ti.value = m2; to.textContent = bsTime(BS.view.ms);
-      const tb = $("bsTimeBtn"), tbox = $("bsFlyTimeBox"); $("bsTimeBtnT").textContent = bsTime(BS.view.ms); tbox.hidden = true; tb.setAttribute("aria-expanded", "false");
-      $("bsShareBtn").onclick = exploreShare;
-      tb.onclick = () => { tbox.hidden = !tbox.hidden; tb.setAttribute("aria-expanded", String(!tbox.hidden)); };
-      ti.oninput = () => { BS.exTimeSet = true; if (isAdmin()) try { localStorage.setItem("an3d-time", String(+ti.value)); } catch {} BS.view.ms = bsMidnight(BS.view.day) + (+ti.value) * 60000; to.textContent = bsTime(BS.view.ms); $("bsTimeBtnT").textContent = to.textContent; bsApply(true); }; }
+    // The time stands still while exploring, at midday, in every town and for everyone, admins too: there is no day and night in
+    // Explore (Ash, 19 November 2026: "Make it always day. So we don't need to render nighttime models"; 13 December 2026: "Remove
+    // day and night from all the 3d models. Should be already out of Logan. Free up the memory"). Nothing can set another time, and
+    // the models keep nothing for the dark (tools/town/no_night.py).
+    BS.flyView = BS.view; { const v = BS.view, day = v.day || bsKey(v.ms);
+      BS.view = { mode: "day", day, ms: bsMidnight(day) + 432e5, play: false }; bsApply(true);
+      $("bsFlyTimeBox").hidden = true;
+      $("bsShareBtn").onclick = exploreShare; }
     const F = BS.fly = { ...start, pos: start.pos.clone(), start, keys: new Set(), stick: { x: 0, y: 0 }, lookStick: { x: 0, y: 0 }, vert: 0, touches: new Map(), drag: null };
     const canvas = $("bsGl"), touch = matchMedia("(pointer: coarse)").matches;
     document.body.classList.add("bsfly"); $("bsFly").hidden = false;
@@ -11181,8 +11178,6 @@ const handle = async (m, post) => {
   const bsNote = what => { const n = (BS.notes ||= []), now = performance.now(); if (n.length && n[n.length - 1][1] === what && now - n[n.length - 1][0] < 1000) { n[n.length - 1][0] = now; return; } n.push([now, what]); if (n.length > 20) n.shift(); };
   // Esc in Explore, after Settings, sharing, Jump to, the flood list and the ask card: emotes, chat, the time, a suggestion being
   // looked at, then the map-editing bar
-  // the time of day an admin last set in Explore (kept on the device), or nothing: midday
-  function exTimeSaved() { if (!isAdmin()) return null; let v = null; try { v = localStorage.getItem("an3d-time"); } catch {} const n = v == null ? NaN : +v; return Number.isFinite(n) && n >= 0 && n < 1440 ? n : null; }
   function exCam(on = !document.body.classList.contains("bscam")) { document.body.classList.toggle("bscam", on); const t = $("bsCamTip");
     if (t) { t.hidden = !on; t.classList.remove("fade"); clearTimeout(exCam.t); if (on) exCam.t = setTimeout(() => t.classList.add("fade"), 2500); } }
   // Camera mode by tap or click as well as by ?: the line under the controls list turns it on, and the tip at the bottom (the only
@@ -11310,7 +11305,7 @@ const handle = async (m, post) => {
     if (inTown || exLoad) { if (r.domElement.width > 1) r.setSize(1, 1, false); }
     else if (r.domElement.width !== Math.floor(w * r.getPixelRatio()) || r.domElement.height !== Math.floor(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 76 : 60; cam.updateProjectionMatrix(); }
     if (inTown) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone)
-      const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms;  // (Logan: always midday, so its lights never come on)
+      const ms = bsMidnight(v.day || bsKey(v.ms)) + 432e5;  // (every town: always midday, so no lights ever come on. Ash, 13 December 2026)
       const alt = bsSun(ms).alt / bsRad, night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
       const lit = bsClamp(night * 0.95 + dusk * 0.35, 0, 1) * (0.85 + 0.15 * Math.sin(t * 0.7)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       bsLights(W, lit, t);
@@ -11324,7 +11319,7 @@ const handle = async (m, post) => {
     ["cover", "rain", "storm", "wind"].forEach(n => { st[n] += (tg[n] - st[n]) * (n === "cover" || n === "wind" ? kc : k); });
     if (BS.prev && PREV_SKY[BS.prev.sky]) Object.assign(st, PREV_SKY[BS.prev.sky]);  // Try it out: the weather you picked
     // sun, moon and the light they leave
-    const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms, sp = bsSun(ms), mp = bsMoon(ms), alt = sp.alt / bsRad, sd = bsDir(sp), md = bsDir(mp);
+    const ms = BS.exploreOnly ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms, sp = bsSun(ms), mp = bsMoon(ms), alt = sp.alt / bsRad, sd = bsDir(sp), md = bsDir(mp);
     const day = bsSmooth(-6, 9, alt), night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
     let zen = bsMix(bsMix(bsHex(0x040a1e), bsHex(0x2a6fd6), day), bsHex(0x2e3c7c), dusk * 0.75);
     let hor = bsMix(bsMix(bsHex(0x12203f), bsHex(0xbfe0f7), day), bsHex(0xffa060), dusk * 0.9);
@@ -11597,7 +11592,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=1", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=2", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -11607,7 +11602,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=97", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=98", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -11623,7 +11618,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=19", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=77"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=78"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=31", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -11818,8 +11813,9 @@ const handle = async (m, post) => {
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
       try { T.slowWalkingLook = localStorage.getItem("an3d-inv-slow-look") === "1"; } catch {}
     }
-    { const mine = cfg.place === "logan" ? null : exTimeSaved(); BS.exTimeSet = mine != null;  // (each town opens at midday, or at an admin's own time; Logan always at midday)
-      if (mine != null && BS.view) { BS.view.ms = bsMidnight(BS.view.day || bsKey(BS.view.ms)) + mine * 60000; const ti = $("bsFlyTime"); if (ti) ti.value = mine; } }
+    // every town opens at midday, and stays there (no day and night: Ash, 13 December 2026). An admin's old time of day, saved on the
+    // device before the time setting went, is cleared so nothing reads it again.
+    try { localStorage.removeItem("an3d-time"); } catch {}
     exLoadShow(exploreName(cfg.place));
     // the loading screen goes once the town's up, the view has held still for a moment and (where the model can say so, as
     // Logan's does) everything around you is in, so nothing pops in as it lifts (or if it didn't start)
@@ -12060,7 +12056,7 @@ const handle = async (m, post) => {
     //   model built beside the first waits for the next visit on a phone where that would be too much memory (any step up on a phone, and
     //   every step in Logan on one), and never happens while a stick or key is held. A town that closed by itself on a level (the crash
     //   note) keeps Auto off that level for a week, and a fixed level it closed on goes back to Auto.
-    // Fixed (Settings > Time and graphics > Graphics) holds the level and the sharpness still. What Auto settled on is remembered per device
+    // Fixed (Settings > Graphics) holds the level and the sharpness still. What Auto settled on is remembered per device
     // (aq), so the next visit opens straight on it.
     // (This replaces Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
@@ -22041,6 +22037,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Drift and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
+    ["Always midday", "No day and night any more: Inverloch is always at midday, for everyone, admins too (an old saved time of day is cleared). What was kept only for the dark is gone, so the town takes less memory: the lit windows and the glow under the street lamps. It should look the same", 339.76, -102.63, -0.709, 0.2],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
     ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -183.5, -348.3, -0.574, 0.0],
     ["The skate park's letters, a touch darker", "The cream of the letters and their orange stripes a little darker, so they read against the hall's cream sheeting behind", -147.8, -443.8, 1.739, 0.02],
@@ -22082,7 +22079,7 @@ const handle = async (m, post) => {
     ["SES call-outs in Rescue 31", "Each minute in Rescue 31 (boat or truck) there's a one in five chance of a call-out: a swimmer, kayak, broken-down boat or kitesurfer on the water, back to the boat ramp after; a tree down, a roof off, sandbags or a car off the road on land, under Code 1. Against the clock: follow the orange beam, then stop beside it to do the job", 329.35, -144.08, -2.697, -0.08],
     ["The possum, on Norman Road", "Be the possum (it climbs the trees and the houses here). Run through the gold ring beside it for the golden possum mission: six rings over the roofs in a minute. Grip a car, then get in it: the possum gives you a big exhaust, 21% more speed and the pink Boost; the golden possum turbo rockets, 42% and C and V (Up and Down) to fly the car", -1589.0, 380.0, 0.785, -0.12],
     ["The pigeon at The Glade", "Be the pigeon, on the grass by the soundshell, and fly over Inverloch", 24.4, -208.7, 2.415, -0.25],
-    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
+    ["Graphics on Auto", "Settings > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -150.0, -470.0, 3.0, -0.1],
     ["Footpaths along A'Beckett Street", "A'Beckett and Reilly Streets have a footpath each side, their whole length, matching the town centre's: they used to stop dead at its edges against grass (west of Alma Street here)", -328.4, -369.8, -1.701, -0.12],
     ["Footpaths along Reilly Street", "Reilly Street's footpaths carry on from the town centre to Bayview Avenue", -150.0, -470.0, 3.0, -0.1],
@@ -22094,11 +22091,12 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Less memory: no night kept", "Logan no longer keeps anything for the night: the city lights picture (about 19 MB on the graphics card) and the lit windows are gone. It should look the same, a clear midday", 5851.4, -13206.3, -0.829, 0.2],
     ["Always a clear day", "No weather and no night in Logan: always a clear midday sky, whatever the forecast, the clock or an admin's saved time (the other towns are unchanged)", 5851.4, -13206.3, -0.829, 0.2],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", 5851.4, -13206.3, -0.829, 0.02],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", 5851.4, -13206.3, -0.829, 0.02],
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
-    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
+    ["Graphics on Auto", "Settings > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
     ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
     ["People on the footpaths", "People walk Logan Central's footpaths round the council and along Wembley Road, on the precinct's own paths (town3d/logan/walks.json)", 5947.6, -13325.4, 0.313, 0.02],
@@ -22111,6 +22109,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Always midday", "No day and night any more: Moorooka is always at midday, for everyone, admins too (an old saved time of day is cleared). What was kept only for the dark is gone, so the town takes less memory: the lit windows and the glow under the street lamps. It should look the same", 390.5, 44.5, -2.486, 0.2],
     ["Possum: back in, holds on, less speed", "Your possum holds on to a car and you've hopped out? A Be the possum button sits above Get in the car, so you can get back into the possum. It holds on to the car you leave, and lets go and drops to the ground if that car's gone (no more possum floating in the air). Its extra speed is 30% less: 21% faster (golden 42%), and a gentler pink Boost", 390.5, 44.5, -2.486, -0.12],
     ["The Mechanic, drive right up", "In a car, the Mechanic talks to you only when you pull up within 1.8 m (half what it was). Any car works now, not just the golden car and the bus", -236.0, -568.5, 1.750, -0.1],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", 390.5, 44.5, -2.486, -0.12],
@@ -22119,7 +22118,7 @@ const handle = async (m, post) => {
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
     ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 21% more speed and the pink Boost. The golden possum: turbo rockets, 42% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
     ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
-    ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
+    ["Graphics on Auto", "Settings > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -142.6, 114.7, 1.398, -0.12],
     ["Yards that were asphalt", "65 yards, gardens and the rings the first ground plan painted round houses, halls and unit blocks are grass now, as the aerial photo has them; real drives, car parks and works yards stay paved", -1029.0, -1328.0, 0.0, -0.12],
     ["Centre lines on the narrow streets", "The 6 m streets brought in to their real width (Kiltie Street here, and Ellen, Carson, Coin and Hansen Streets, Radburn and Cam Lanes) had lost their dashed centre line: it's back on every street 5.5 m wide or more", -205.3, -841.5, 2.971, -0.12],
@@ -46245,11 +46244,6 @@ const handle = async (m, post) => {
       const here = el("p", "", peers.size ? exSay(`${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.`, `${peers.size} other ${peers.size === 1 ? "person is" : "people are"} in town now.`)
         : room ? exSay("No other players in town right now.", "No one else is in town right now.") : exSay("Looking for other players\u2026", "Looking for other people\u2026"));
       sw.onclick = () => { off = !off; try { if (off) localStorage.setItem("an-player-off", "1"); else localStorage.removeItem("an-player-off"); } catch {} if (!off) tell(); lastSent = null; meDraw(); meBox.querySelector(".bs-me-show")?.focus(); toast(off ? exSay("Other players can't see you now.", "Other people can't see you now.") : exSay("Other players can see you.", "Other people can see you."), 2500); };
-      // the time of day (it was a button on the top bar)
-      const tm = el("div", "bs-me-sec"), th = el("div", "bs-me-time"), tl = el("label", "bs-me-lbl", "Time of day"), tout = el("output", "", BS.exTimeSet ? $("bsFlyTimeOut")?.textContent || "" : "12:00 pm"), tr = el("input");
-      tr.type = "range"; tr.id = "bsMeTime"; tl.htmlFor = "bsMeTime"; tr.min = "0"; tr.max = "1439"; tr.step = "5"; tr.value = BS.exTimeSet ? $("bsFlyTime")?.value || "720" : "720";
-      tr.oninput = () => { const ti = $("bsFlyTime"); if (!ti) return; ti.value = tr.value; ti.dispatchEvent(new Event("input")); tout.textContent = $("bsFlyTimeOut").textContent; };
-      th.append(tl, tout); tm.append(th, tr); tm.hidden = true;  // (always day now, for everyone: Ash, 19 November 2026)
       // make the 3D model an app on the phone's home screen, from its own page (/<suburb>/explore/), which has its own manifest
       const app = el("div", "bs-me-sec bs-me-mkapp"); app.append(el("span", "bs-me-lbl", "Make it an app"));
       // (Ash, 15 November 2026: "The make it an app instructions don't work". On an iPhone it has to be added from Safari itself,
@@ -46410,7 +46404,7 @@ const handle = async (m, post) => {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       meBox.append(head, ...[isAsh() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Graphics", [sg, place === "inv" ? graphicsSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
@@ -57896,12 +57890,9 @@ const handle = async (m, post) => {
       F.pos.set(L(w.a.x, w.b.x), L(w.a.y, w.b.y) + (w.arc || 0) * Math.sin(Math.PI * e), L(w.a.z, w.b.z)); F.yaw = w.a.yaw + Math.atan2(Math.sin(dy), Math.cos(dy)) * e; F.pitch = L(w.a.pitch, w.b.pitch);
       if (k >= 1) T.tween = null; }
     const cine = T.car?.cine?.(); if (cine) m.setCamera(...cine); else m.setCamera(F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch);  // (the nuke coming in, in the T-rex fight)
-    // midday in every town, whatever the weather view's clock is doing, until an admin moves the time in Settings (Ash, 15 November
-    // 2026: "Logan was nighttime, keep it daytime unless as an admin it's changed": opening another town from Settings, or a clock
-    // that carried on underneath, could give the real time of day)
-    // Not in Logan, even an admin's own time: Logan has no night and no weather (Ash, 13 December 2026: "Remove weather effects including
-    // nighttime in Logan")
-    m.setMinutes(BS.exTimeSet && T.cfg?.place !== "logan" ? bsMins(BS.view.ms) : 12 * 60);
+    // midday in every town, always, whatever the weather view's clock is doing (Ash, 15 November 2026: "Logan was nighttime"; 13 December
+    // 2026: "Remove day and night from all the 3d models"). The model only does anything when the time changes, so this costs nothing.
+    m.setMinutes(12 * 60);
     T.streets?.update();
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
@@ -58740,7 +58731,7 @@ const handle = async (m, post) => {
     ["players", "Other players and the Settings gear"], ["me", "Construction worker view"], ["no6", "6 Beaudesert Road's street detail"], ["bal6", "Number 6's house and balcony concept"], ["home6", "Ash, Arlo and Pandy on Beaudesert Road"], ["streets", "Street names"], ["places", "Place names on the model"]];
   try { if (!localStorage.getItem("an3d-off-reset-1")) { localStorage.removeItem("an3d-off"); localStorage.setItem("an3d-off-reset-1", "1"); } } catch {}
   const exOff = () => { try { return new Set(JSON.parse(localStorage.getItem("an3d-off") || "[]")); } catch { return new Set(); } };
-  // Logan's cars, people, planes and helicopters, on or off on this device (Explore's Settings > Time and graphics)
+  // Logan's cars, people, planes and helicopters, on or off on this device (Explore's Settings > Graphics)
   const exLifeOff = () => { try { return localStorage.getItem("an3d-logan-life") === "off"; } catch { return false; } };
   // Ash's own Explore settings, in Explore's Settings panel (Ash, 15 November 2026: "Move the settings for explore into the
   // settings for explore rather than in the main awesome news"): the cars and planes numbers (RIDE_DEF) and Explore's parts.
