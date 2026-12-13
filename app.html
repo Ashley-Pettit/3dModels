@@ -1427,6 +1427,11 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-kit[hidden] { display: none; }
 .bs-kit button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #ff7a12; color: #fff; font: 700 0.85rem var(--ui); }
 .bs-kit button.bs-kit-x { background: rgba(255, 255, 255, 0.14); } .bs-kit button:disabled { opacity: 0.45; }
+.bs-kit button.bs-kit-back { grid-column: 1 / -1; background: #fff; color: #1b1830; }
+/* (on a phone the kit sits left of the buttons up the right, so it covers neither them nor Kit itself, and Back closes it: Ash, 13 December
+   2026, "Kit doesn't work properly on phone. I think I can't see back and other btns". It was in the middle, over Kit and the column) */
+@media (pointer: coarse) { .bs-kit { left: max(16px, env(safe-area-inset-left)); right: calc(max(34px, env(safe-area-inset-right)) + 96px); width: auto; transform: none; bottom: calc(216px + env(safe-area-inset-bottom)); }
+  .bs-kit button { min-height: 40px; padding: 2px 6px; font-size: 0.8rem; line-height: 1.15; } }
 @media (hover: hover) and (pointer: fine) { .bs-kit { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 .bs-fly-x.bs-ladderb::before { content: ""; width: 12px; height: 16px; flex: none; background: linear-gradient(currentColor, currentColor) 0 0 / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 100% 0 / 2px 100% no-repeat, repeating-linear-gradient(to bottom, transparent 0 3px, currentColor 3px 5px) 0 0 / 100% 100%; opacity: 0.95; }
 .bs-fly-x.bs-flip.bs-seslt { background: #5a2226; color: #fff; }
@@ -1435,16 +1440,17 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-fly-x.bs-flip.bs-sessn[aria-pressed="true"] { background: #2a6bff; box-shadow: 0 0 14px #4f8cff; }
 .bs-fly-x.bs-flip.bs-sesrd { right: auto; left: max(34px, env(safe-area-inset-left)); background: #3a3f3a; color: #fff; }  /* (the SES radio: Ash, 13 December 2026) */
 .bs-fly-x.bs-flip.bs-sesrd[aria-pressed="true"] { background: #1f8a4c; box-shadow: 0 0 12px #3fd27d; }
-/* Rescue 31 on a phone held upright: all its buttons up the right, two by two, a little closer together (Ash, 13 December 2026: "Move
-   radio on ses onto the right side on phones", then "Put these side by side on phone: Code 1 lights, Radio ladder. A tiny bit less vert
-   padding between btns here"): Handbrake, Boost, then Code 1 and Lights, then Radio and the Ladder */
+/* Rescue 31 on a phone held upright: all its buttons in one column up the right, a little closer together (Ash, 13 December 2026: "Move
+   radio on ses onto the right side on phones" and "A tiny bit less vert padding between btns here"; two by two for a while, then "I
+   changed my mind. Keep the buttons all on the right"): Handbrake, Boost, Lights, Code 1, the Ladder (on land), the Radio, 48 px apart, clear of the job card */
 @media (pointer: coarse) and (orientation: portrait) {
-  body.bsdrive:has(.bs-sessn:not([hidden])) .bs-fly-x.bs-boost { bottom: calc(246px + env(safe-area-inset-bottom)); }
-  .bs-fly-x.bs-flip.bs-seslt, .bs-fly-x.bs-flip.bs-sessn, .bs-fly-x.bs-flip.bs-sesrd { min-width: 96px; box-sizing: border-box; justify-content: center; }
-  .bs-fly-x.bs-flip.bs-seslt { right: max(34px, env(safe-area-inset-right)); bottom: calc(300px + env(safe-area-inset-bottom)); }
-  .bs-fly-x.bs-flip.bs-sessn { right: calc(max(34px, env(safe-area-inset-right)) + 104px); bottom: calc(300px + env(safe-area-inset-bottom)); }
-  .bs-fly-x.bs-flip.bs-sesrd { left: auto; right: calc(max(34px, env(safe-area-inset-right)) + 104px); bottom: calc(354px + env(safe-area-inset-bottom)); }
-  body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; min-width: 96px; box-sizing: border-box; right: max(34px, env(safe-area-inset-right)) !important; bottom: calc(354px + env(safe-area-inset-bottom)) !important; }
+  body.bsdrive:has(.bs-sessn:not([hidden])) .bs-fly-x.bs-boost { bottom: calc(240px + env(safe-area-inset-bottom)); }
+  .bs-fly-x.bs-flip.bs-seslt, .bs-fly-x.bs-flip.bs-sessn, .bs-fly-x.bs-flip.bs-sesrd { min-width: 96px; box-sizing: border-box; justify-content: center; right: max(34px, env(safe-area-inset-right)); left: auto; }
+  .bs-fly-x.bs-flip.bs-seslt { bottom: calc(288px + env(safe-area-inset-bottom)); }
+  .bs-fly-x.bs-flip.bs-sessn { bottom: calc(336px + env(safe-area-inset-bottom)); }
+  .bs-fly-x.bs-flip.bs-sesrd { bottom: calc(384px + env(safe-area-inset-bottom)); }
+  body:has(.bs-ladderb.veh:not([hidden])) .bs-fly-x.bs-flip.bs-sesrd { bottom: calc(432px + env(safe-area-inset-bottom)); }
+  body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; min-width: 96px; box-sizing: border-box; right: max(34px, env(safe-area-inset-right)) !important; bottom: calc(384px + env(safe-area-inset-bottom)) !important; }
 }
 /* a car's hit on Mumma once it's time for the choppa: a 0 that floats up off her */
 .bs-zero { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; font: 900 2.1rem var(--ui); color: #fff; -webkit-text-stroke: 2px #b3261e; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); animation: bsZero 0.9s ease-out forwards; }
@@ -1721,13 +1727,11 @@ body:has(.bs-ses:not([hidden])) .bs-upchip, body:has(.bs-ses-call:not([hidden]))
 .bs-ses .x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font: 700 1rem/1 var(--ui); cursor: pointer; }
 .bs-ses .main { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .bs-ses .way { flex: none; width: 40px; height: 40px; }
-/* turning round for a target behind you (bsUturn): under the job card and the pointer, four little drawings */
-.bs-uturn { pointer-events: none; position: absolute; z-index: 4; left: 50%; top: calc(214px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(360px, calc(100% - 32px)); box-sizing: border-box; padding: 8px 10px 9px; border-radius: 14px; background: rgba(20, 24, 30, 0.86); color: #fff; font: 700 0.74rem/1.25 var(--ui); text-align: center; }
-.bs-uturn[hidden] { display: none; } .bs-uturn p { margin: 0 0 6px; }
-.bs-uturn .w { display: flex; justify-content: space-between; gap: 6px; } .bs-uturn span { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 650 0.66rem/1.15 var(--ui); opacity: 0.95; }
-.bs-uturn svg { width: 44px; height: 44px; border-radius: 8px; background: #59616b; }
+/* the U-turn symbol (BS_UTURN_SVG) in place of the arrow while the target is behind you */
 .bs-ses .way svg { display: block; width: 100%; height: 100%; }
 .bs-ses .way .arr { transition: transform 0.25s; } .bs-ses .way .spot { display: none; }
+.bs-ses .way .ut, .bs-ses.behind .way .arr { display: none; } .bs-ses.behind:not(.here) .way .ut { display: block; }
+.bs-ptr .ut { display: none; width: 22px; height: 22px; } .bs-ptr.behind .ut { display: block; } .bs-ptr.behind .bs-ptr-a { display: none; }
 .bs-ses.here .way .arr { display: none; } .bs-ses.here .way .spot { display: block; }
 .bs-ses .txt { flex: 1 1 auto; min-width: 0; }
 .bs-ses b { display: block; font: 800 1rem/1.25 var(--ui); }
@@ -22002,7 +22006,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["Rescue 31's buttons, two by two", "On a phone the truck's buttons sit up the right in pairs, a little closer together: Code 1 beside Lights, the Radio beside the Ladder above them, then Boost and the Handbrake. Sideways the same, clear of the buttons along the top", 339.76, -102.63, -0.709, -0.1],
+    ["Rescue 31's buttons up the right", "On a phone the truck's buttons are one column up the right, a little closer together: Handbrake, Boost, Lights, Code 1, the Ladder (on land) and the Radio. On a job, when the target's behind you in the truck, a U-turn symbol takes the arrow's place on the job card, and the arrow follows the way you're looking", 339.76, -102.63, -0.709, -0.1],
     ["No cars inside cars", "A striped fast car (and the bus by The Hub) now takes its parked car's place instead of standing inside it", -127.3, -405.5, 0, -0.18],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", -1589.0, 380.0, 0.785, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -183.5, -348.3, -0.574, 0.02],
@@ -26119,7 +26123,8 @@ const handle = async (m, post) => {
     const fill = () => { menu.replaceChildren(); for (const k of ORDER) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = KINDS[k].label; b.addEventListener("click", e => { e.stopPropagation(); b.blur(); put(k); }); menu.append(b); }
       const u = document.createElement("button"); u.type = "button"; u.className = "bs-kit-x"; u.textContent = "Undo"; u.disabled = !items.length; u.addEventListener("click", e => { e.stopPropagation(); if (!items.length) return; items.pop(); lift(); keep(); fill(); toast("Taken back.", 1400, true); });
       const c = document.createElement("button"); c.type = "button"; c.className = "bs-kit-x"; c.textContent = "Clear all"; c.disabled = !items.length; c.addEventListener("click", e => { e.stopPropagation(); while (shown.length) lift(); items = []; keep(); fill(); toast("All cleared away.", 1400, true); });
-      menu.append(u, c); };
+      const back = document.createElement("button"); back.type = "button"; back.className = "bs-kit-back"; back.textContent = "Back"; back.addEventListener("click", e => { e.stopPropagation(); open(false); btn.focus({ preventScroll: true }); });
+      menu.append(u, c, back); };
     const open = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) fill(); };
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(menu.hidden); });
     const host = $("bsFly") || document.body; host.append(btn, menu);
@@ -50186,7 +50191,7 @@ const handle = async (m, post) => {
     const jumpB = document.createElement("button"); jumpB.type = "button"; jumpB.className = "bs-fly-x bs-sprint bs-jumpb"; jumpB.textContent = "Jump"; jumpB.hidden = true; ($("bsFly") || box).append(jumpB);
     const jhold = on => e => { BS.fly.jumpBtn = on; e.preventDefault(); }; jumpB.addEventListener("pointerdown", jhold(true), { passive: BS_PASSIVE }); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpB.addEventListener(ev, jhold(false), { passive: BS_PASSIVE });
     // while drunk: a pointer to the doctor at the Moorooka Medical Hub, with how far (Ash, 16 November 2026: "If I get drunk show a pointer to the dr")
-    const ptr = document.createElement("div"); ptr.className = "bs-ptr"; ptr.hidden = true; ptr.innerHTML = '<span class="bs-ptr-a" aria-hidden="true">\u27a4</span> <span class="bs-ptr-t"></span>'; box.appendChild(ptr);
+    const ptr = document.createElement("div"); ptr.className = "bs-ptr"; ptr.hidden = true; ptr.innerHTML = '<span class="bs-ptr-a" aria-hidden="true">\u27a4</span>' + BS_UTURN_SVG + ' <span class="bs-ptr-t"></span>'; box.appendChild(ptr);
     const DOC = MOO_LOCALS.find(q => q.id === "doc");
     const touch = matchMedia("(pointer: coarse)").matches;
     const cordialLeft = () => { const c = perks().cordial; return typeof c === "number" ? Math.max(0, c - Date.now()) : 0; }; let cordialSaid = false, cordialAt = 0;
@@ -50264,9 +50269,11 @@ const handle = async (m, post) => {
           else { toast(guide.found, 4500); guide = null; } } }
       const aim = F.drunk && DOC ? { x: DOC.x, z: DOC.z, label: "Doctor", near: 4 } : aimPt ? { ...aimPt, near: 0 } : guide ? { ...(guide.decoy || guide), label: guide.label, near: 0 } : null;
       if (aim) { const dx = aim.x - me.x, dz = aim.z - me.z, d = Math.hypot(dx, dz), yaw = pose ? (m.getCamera?.()?.yaw ?? F.yaw) : F.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-        const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz); bsUturn("ptr", !!pose && /^(car|bus|gold|hotrod|dino|ses)/.test(pose.k || "") && !/^ses~b/.test(pose.k || "") && d > 30 && d >= aim.near && Math.abs(ang) > 2.1);  // (in something you drive on the road: not the boat, a plane or the possum)
+        const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz), hd = Number.isFinite(pose?.h) ? pose.h : yaw, back = Math.atan2(Math.sin(Math.atan2(-dx, -dz) - hd), Math.cos(Math.atan2(-dx, -dz) - hd));
+        const ut = !!pose && /^(car|bus|gold|hotrod|dino|ses)/.test(pose.k || "") && !/^ses~b/.test(pose.k || "") && d > 30 && d >= aim.near && Math.abs(back) > 2.1;  // (in something you drive on the road: not the boat, a plane or the possum)
+        if (ptr.classList.contains("behind") !== ut) ptr.classList.toggle("behind", ut);
         if (d < aim.near) ptr.hidden = true; else { ptr.hidden = false; ptr.firstChild.style.transform = `rotate(${(ang * 180 / Math.PI - 90).toFixed(0)}deg)`; ptr.lastChild.textContent = `${aim.label} \u00b7 ${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"}`; } }
-      else { if (!ptr.hidden) ptr.hidden = true; bsUturn("ptr", false); }
+      else if (!ptr.hidden) ptr.hidden = true;
       if (F.giant && now > F.giant.until) { F.giant = null; toast("You've shrunk back to your usual size.", 2400); }
       if (F.drunk) { const D = F.drunk;
         if (walking) { const w = 0.5 + D.level * 0.5; F.yaw += Math.sin(t * 0.8) * 0.32 * w * dt; F.pitch = bsClamp(F.pitch + Math.sin(t * 1.3) * 0.12 * w * dt, -1.4, 1.4);
@@ -53046,25 +53053,10 @@ const handle = async (m, post) => {
     for(const ring of outlines) grid.polygon(ring);
   }
 
-  // ---- turning round to face a quest's target that's behind you (Ash, 13 December 2026: "With the arrow to targets, just for the
-  // quests, don't arrow along streets. Just as the bird flies direct to the target. If it's behind me show a couple of different U-turns
-  // maybe 3-5 of how to U-turn correctly to face the target as the bird flies"). Four little drawings, each from where you are (bottom,
-  // heading up the left of the road) round to heading back the way you came, towards the target: a U-turn, a three-point turn, round a
-  // roundabout, and round the block. bsUturn(key, on): shown while any caller (the SES job card, a local's pointer) wants it
-  const BS_UTURN = new Set(); let bsUturnEl = null;
-  function bsUturn(key, on) { if (on) BS_UTURN.add(key); else BS_UTURN.delete(key); const want = BS_UTURN.size > 0;
-    if (!bsUturnEl) { if (!want) return; const fly = $("bsFly"); if (!fly) return; bsUturnEl = document.createElement("div"); bsUturnEl.className = "bs-uturn"; bsUturnEl.setAttribute("role", "status");
-      const road = '<rect x="7" y="0" width="26" height="40" fill="#3a3f47"/><path d="M20 2v36" stroke="#f2f2f2" stroke-width="1.2" stroke-dasharray="3 3"/>',
-        tip = (x, y) => `<path d="M${x - 3.5} ${y - 4}L${x} ${y + 1}L${x + 3.5} ${y - 4}" fill="none" stroke="#ff9a3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
-        line = (d, dash) => `<path d="${d}" fill="none" stroke="#ff9a3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"${dash ? ' stroke-dasharray="2.5 3"' : ""}/>`,
-        car = '<rect x="11" y="32" width="6" height="7" rx="1.5" fill="#fff"/>';
-      const ways = [["U-turn", road + line("M14 32V17a6 6 0 0 1 12 0V34") + tip(26, 35) + car],
-        ["3-point turn", road + line("M14 32V22L28 12") + line("M28 12L17 19", true) + line("M17 19Q26 22 26 34") + tip(26, 35) + car],
-        ["Roundabout", '<rect x="7" y="14" width="26" height="26" fill="#3a3f47"/><rect x="0" y="0" width="40" height="18" fill="#3a3f47"/><circle cx="20" cy="10" r="4.5" fill="#5f8f4e"/>' + line("M14 32V16a7.5 7.5 0 1 1 12 0V34") + tip(26, 35) + car],
-        ["Round the block", '<path d="M7 40V0h26v40" fill="none" stroke="#3a3f47" stroke-width="7"/><path d="M0 22h40M0 4h40" stroke="#3a3f47" stroke-width="6"/>' + line("M14 32V22H5V5h30v17h-9v12") + tip(26, 35) + car]];
-      bsUturnEl.innerHTML = '<p>Your target is behind you. Turn round where it’s safe and legal:</p><div class="w">' + ways.map(([t, g]) => `<span><svg viewBox="0 0 40 40" aria-hidden="true">${g}</svg>${t}</span>`).join("") + "</div>";
-      fly.append(bsUturnEl); }
-    if (bsUturnEl.hidden === want) bsUturnEl.hidden = !want; }
+  // The U-turn (Ash, 13 December 2026: "If it's behind me show a couple of different U-turns", then, of a panel of four drawings, "The
+  // U-turn symbols are not what I wanted. I wanted them here to the left of the word head"): where the arrow is, beside the words, a
+  // U-turn symbol takes its place while the target is behind you in something you drive on the road. To the right, as Australians turn.
+  const BS_UTURN_SVG = '<svg class="ut" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 58V28a12 12 0 0 1 24 0v14" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M20 58V28a12 12 0 0 1 24 0v14" fill="none" stroke="#ff7a1a" stroke-width="8" stroke-linecap="round"/><path d="M30 38L44 56L58 38Z" fill="#ff7a1a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
   function townCar(T, m, F, ground, place) {
     const C = { in: false, enter() {}, frame() {}, dispose() {} };
     const RIDES = TOWN_RIDES[place]; if (!RIDES || !m.addParts) return C;
@@ -55230,7 +55222,7 @@ const handle = async (m, post) => {
       sesCallEl.innerHTML = '<p class="hd">📟 Rescue 31 call-out <span></span></p><p class="what"></p><p class="sub"></p><div class="row"><button type="button" class="ok" data-key="2">Respond</button><button type="button" class="no">Pass</button></div><p class="how"></p>';
       sesTap(sesCallEl.querySelector(".ok"), () => sesRespond()); sesTap(sesCallEl.querySelector(".no"), () => sesPass());
       sesCardEl = document.createElement("div"); sesCardEl.className = "bs-ses"; sesCardEl.hidden = true; sesCardEl.setAttribute("role", "status");
-      sesCardEl.innerHTML = '<div class="top"><span class="hd"></span><span class="c1" hidden></span><em></em><button type="button" class="x" aria-label="Hand the job to another crew">×</button></div><div class="main"><div class="way" aria-hidden="true"><svg class="arr" viewBox="0 0 64 64"><path d="M32 3 L57 30 L42 30 L42 61 L22 61 L22 30 L7 30 Z" fill="#ff7a1a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><svg class="spot" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#ff7a1a" stroke-width="7"/><circle cx="32" cy="32" r="9" fill="#fff"/></svg></div><div class="txt"><b></b><span class="sb"></span><i class="bar" hidden><i></i></i></div></div>';
+      sesCardEl.innerHTML = '<div class="top"><span class="hd"></span><span class="c1" hidden></span><em></em><button type="button" class="x" aria-label="Hand the job to another crew">×</button></div><div class="main"><div class="way" aria-hidden="true">' + BS_UTURN_SVG + '<svg class="arr" viewBox="0 0 64 64"><path d="M32 3 L57 30 L42 30 L42 61 L22 61 L22 30 L7 30 Z" fill="#ff7a1a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><svg class="spot" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#ff7a1a" stroke-width="7"/><circle cx="32" cy="32" r="9" fill="#fff"/></svg></div><div class="txt"><b></b><span class="sb"></span><i class="bar" hidden><i></i></i></div></div>';
       sesTap(sesCardEl.querySelector(".x"), () => { if (sesJob && !sesJob.call) sesEnd("📟 Handed back: another crew's taking it.", 3000); });
       fly.append(sesCallEl, sesCardEl); };
     const sesSetText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
@@ -55254,7 +55246,7 @@ const handle = async (m, post) => {
       sesJob = { job, at: at.at, legs, i: 0, left: 0, held: 0, call: SES_ANSWER, rang: 0 }; sesTimes(); sesMark?.remove(); sesMark = null;  // (its own colour for the thing: a new set of parts each job)
       sesPage(); sesCallShow(); return true; };
     const sesRouteOff = () => { sesRouteKey = ""; try { if (T.gps?.sesOn?.()) T.gps.stop(); } catch {} };
-    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); sesRouteOff(); bsUturn("ses", false); if (sesCallEl) sesCallEl.hidden = true; if (sesCardEl) sesCardEl.hidden = true; if (msg) toast(msg, Math.max(ms, 8000), true, true); };  // (held up to be read: other notes wait behind it, see toast)
+    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); sesRouteOff(); if (sesCallEl) sesCallEl.hidden = true; if (sesCardEl) sesCardEl.hidden = true; if (msg) toast(msg, Math.max(ms, 8000), true, true); };  // (held up to be read: other notes wait behind it, see toast)
     // the beam over where to go (orange, 120 m tall and 2.4 m across, to be seen from a kilometre off), a ring round it the size of where you need to stop, and the thing itself
     const sesMarkShow = () => { const on = !!sesJob && !sesJob.call; if (!sesMark) { if (!on) return; sesMark = m.addParts([{ ...ringMesh([1, 0.45, 0.05], { emissive: [0.9, 0.35, 0.02], emissiveIntensity: 1 }), matrix: NONE }, cube("#ff7a1a", 2.4, 120, 2.4, 0, [[0, 60, 0]]), cube(sesJob.job.prop, sesJob.job.wet ? 1.0 : 1.6, 0.6, sesJob.job.wet ? 2.4 : 4.2, 0, [[0, 0.3, 0]])]); }
       if (!on) { for (let i = 0; i < 3; i++) sesMark.setMatrix(i, NONE); return; }
@@ -55290,10 +55282,14 @@ const handle = async (m, post) => {
       const needC1 = !!L.code1 && !lit && !here; if (c1.hidden === needC1) c1.hidden = !needC1; sesSetText(c1, touch ? "Code 1 needed" : "Code 1 needed: 2");
       const left = Math.max(0, Math.ceil(J.left)); sesSetText(em, `${left} s`); em.classList.toggle("low", left <= 15);
       sesCardEl.classList.toggle("here", here && !(me.foot && L.wet));
+      // (the arrow by the way you're looking: in Rescue 31 that's the camera's way, not F.yaw, which stays where you looked on foot. Ash,
+      // 13 December 2026: "On the ses mission it directed me to the wrong thing". The U-turn by the way the truck is heading)
       let behind = false;
-      if (!here || (me.foot && L.wet)) { const want = Math.atan2(-(tx - me.x), -(tz - me.z)), rel = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)); sesCardEl.querySelector(".arr").style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`;
-        behind = !me.foot && !me.boat && Math.abs(rel) > 2.1 && Math.hypot(tx - me.x, tz - me.z) > 30; }
-      bsUturn("ses", behind);
+      if (!here || (me.foot && L.wet)) { const want = Math.atan2(-(tx - me.x), -(tz - me.z)), look = me.foot ? F.yaw : (m.getCamera?.()?.yaw ?? F.yaw), rel = Math.atan2(Math.sin(want - look), Math.cos(want - look));
+        sesCardEl.querySelector(".arr").style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`;
+        const head = Number.isFinite(me.h) ? me.h : look, back = Math.atan2(Math.sin(want - head), Math.cos(want - head));
+        behind = !me.foot && !me.boat && Math.abs(back) > 2.1 && Math.hypot(tx - me.x, tz - me.z) > 30; }
+      sesCardEl.classList.toggle("behind", behind);
       if (sesCardEl.hidden) sesCardEl.hidden = false; };
     // each tick in Rescue 31: the one-in-five roll each minute; the pager waiting for an answer; then the job's clock, its legs and its hold
     const sesTick = dt => { if (!car?.ses) return ""; sesLoad();
