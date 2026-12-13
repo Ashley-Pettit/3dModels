@@ -1414,6 +1414,7 @@ body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc
 @media (hover: hover) and (pointer: fine) { body.bstown .bs-fly-x.bs-ladderb { bottom: calc(20px + env(safe-area-inset-bottom)) !important; } }  /* (a computer: bottom middle, where nothing else sits) */
 .bs-fly-x.bs-ladderb[aria-pressed="true"] { background: #b8480d; box-shadow: 0 0 0 3px #fff inset; } .bs-fly-x.bs-ladderb[hidden], body.bsdrive .bs-fly-x.bs-ladderb:not(.veh) { display: none !important; }
 @media (pointer: coarse) { body.bstown .bs-fly-x.bs-ladderb.veh { left: auto !important; transform: none !important; right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(242px + env(safe-area-inset-bottom)) !important; } }  /* (in the SES truck: above Siren) */
+@media (pointer: coarse) and (orientation: portrait) and (min-height: 640px) { body.bstown .bs-fly-x.bs-ladderb.veh { right: max(34px, env(safe-area-inset-right)) !important; bottom: calc(430px + env(safe-area-inset-bottom)) !important; } }  /* (the right-hand column, above Code 1: Ash, 13 December 2026, "Move the ladder btn onto right side on mobile". A short phone keeps it where it was) */
 /* on foot on a phone held upright: Ladder on the right, on top of Sprint and Jump, the same size and shape, with a little ladder
    (Ash, 6 December 2026: "Move ladder btn styled nicely for mobile, right side of") */
 @media (pointer: coarse) and (orientation: portrait) {
@@ -1432,6 +1433,8 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-fly-x.bs-flip.bs-sessn { bottom: calc(378px + env(safe-area-inset-bottom)); background: #1c2f5c; color: #fff; }
 .bs-fly-x.bs-flip.bs-seslt[aria-pressed="true"] { background: #e0242c; box-shadow: 0 0 14px #ff3b3b; }
 .bs-fly-x.bs-flip.bs-sessn[aria-pressed="true"] { background: #2a6bff; box-shadow: 0 0 14px #4f8cff; }
+.bs-fly-x.bs-flip.bs-sesrd { right: auto; left: max(34px, env(safe-area-inset-left)); background: #3a3f3a; color: #fff; }  /* (the SES radio: Ash, 13 December 2026) */
+.bs-fly-x.bs-flip.bs-sesrd[aria-pressed="true"] { background: #1f8a4c; box-shadow: 0 0 12px #3fd27d; }
 /* a car's hit on Mumma once it's time for the choppa: a 0 that floats up off her */
 .bs-zero { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; font: 900 2.1rem var(--ui); color: #fff; -webkit-text-stroke: 2px #b3261e; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); animation: bsZero 0.9s ease-out forwards; }
 @keyframes bsZero { from { translate: 0 -6px; opacity: 1; scale: 1.3; } to { translate: 0 -70px; opacity: 0; scale: 1; } }
@@ -1442,7 +1445,7 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.bs-roll { bottom: calc(114px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-flip.bs-hboost { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 .bs-boss.safe .bs-boss-me .bs-boss-bar i { background: linear-gradient(90deg, #7fd3ff, #e8fbff); }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip { right: auto; left: calc(50% + 190px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
-@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.rod, .bs-fly-x.bs-flip.bs-sessn { bottom: calc(122px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.rod, .bs-fly-x.bs-flip.bs-sessn { bottom: calc(122px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-flip.bs-sesrd { left: calc(50% + 190px); bottom: calc(176px + env(safe-area-inset-bottom)); } }
 /* The hotrod's T-rex fight (Inverloch; townCar): the Spuds button where the golden car's 180 goes, the two health bars along the top
    and the big words in the middle. Only the button takes a tap */
 .bs-fly-x.bs-spud { background: #ff6a1c; color: #fff; min-width: 70px; }
@@ -1714,7 +1717,7 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(116px + env(safe-are
 .bs-ses .sb { display: block; margin-top: 1px; font: 600 0.76rem/1.3 var(--ui); opacity: 0.9; }
 .bs-ses .bar { display: block; height: 6px; margin-top: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .bs-ses .bar[hidden] { display: none; } .bs-ses .bar i { display: block; width: 0; height: 100%; background: #4be08a; transition: width 0.15s linear; }
-@media (max-width: 999px) { .bs-ses { top: calc(152px + env(safe-area-inset-top)); } .bs-ses-call { top: calc(108px + env(safe-area-inset-top)); } }
+@media (max-width: 999px) { .bs-ses, .bs-ses-call { top: calc(108px + env(safe-area-inset-top)); } }  /* (under the top bar, clear of the Ladder in the truck's right-hand column) */
 .bs-race[hidden], .bs-race-n[hidden], .bs-race-ask[hidden] { display: none; }
 .bs-race div { min-width: 0; }
 .bs-race b { display: block; font: 800 0.95rem/1.2 var(--ui); white-space: nowrap; }
@@ -2559,7 +2562,8 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   body.bstown .bs-fly-x.bs-spud { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's Spuds, above Boost) */
   body.bstown .bs-fly-x.bs-flip.rod { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's 180, above Spuds) */
   body.bstown .bs-fly-x.bs-flip.bs-seslt { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the SES Lights, above Boost) */
-  body.bstown .bs-fly-x.bs-flip.bs-sessn { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (and Siren above it) */
+  body.bstown .bs-fly-x.bs-flip.bs-sessn { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
+  body.bstown .bs-fly-x.bs-flip.bs-sesrd { left: auto !important; right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(296px + env(safe-area-inset-bottom)) !important; }  /* (and the Radio above the Ladder) */  /* (and Siren above it) */
   body.bstown .bs-fly-x.bs-roll { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the helicopter's Roll and Boost, under Rockets) */
   body.bstown .bs-fly-x.bs-hboost { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
   body.bstown.bspossum:has(#bsHandBtn[hidden]) .bs-fly-x.bs-boost { bottom: calc(26px + env(safe-area-inset-bottom)) !important; }  /* (the plain possum: down one each) */
@@ -5197,7 +5201,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
         <button class="field danger" type="button" id="clearSaved">Clear saved stories <span class="sub" style="color:var(--muted)">${state.saved.length} saved</span></button>
       </div><p class="hint">Everything you set here stays on this device.</p></div>
       ${commuteOK() ? commuteHTML() : ""}
-      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. Its Services layers are open data from Logan City Council (water, sewer and stormwater), Geoscience Australia (National Electricity Infrastructure, CC BY 4.0) and the Queensland Government (petroleum pipeline licences, CC BY 4.0): a guide only, never for digging. Its lots, zones, overlays and easements are Logan City Council's published property report and easement map data, and its development applications are Logan City Council open data (CC BY 3.0 AU): a guide only. Its streetlights, bus stops, traffic signals, footpaths, toilets and trails are Logan City Council's published map data. Phone towers, in Logan and Moorooka, are based on Australian Communications and Media Authority information. Moorooka's What's here is Brisbane City Council open data (CC BY 4.0), with water and sewer from Urban Utilities. Moorooka's footpaths are partly from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (&copy; OpenStreetMap contributors, ODbL), and some of its newer houses from Microsoft's Global ML Building Footprints (ODbL). ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
+      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). The Recreation Reserve court detail uses original geometry with <a href="https://kartaview.org/details/1203649669" target="_blank" rel="noopener">Grab / KartaView, December 2020</a> reference (CC BY-SA 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. Its Services layers are open data from Logan City Council (water, sewer and stormwater), Geoscience Australia (National Electricity Infrastructure, CC BY 4.0) and the Queensland Government (petroleum pipeline licences, CC BY 4.0): a guide only, never for digging. Its lots, zones, overlays and easements are Logan City Council's published property report and easement map data, and its development applications are Logan City Council open data (CC BY 3.0 AU): a guide only. Its streetlights, bus stops, traffic signals, footpaths, toilets and trails are Logan City Council's published map data. Phone towers, in Logan and Moorooka, are based on Australian Communications and Media Authority information. Moorooka's What's here is Brisbane City Council open data (CC BY 4.0), with water and sewer from Urban Utilities. Moorooka's footpaths are partly from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (&copy; OpenStreetMap contributors, ODbL), and some of its newer houses from Microsoft's Global ML Building Footprints (ODbL). ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
 `,
     };
     $("sBody").innerHTML = `
@@ -11884,6 +11888,7 @@ const handle = async (m, post) => {
         if (staged) replacements.get(H)[fn](...a); else try { H.real[fn](...a); } catch {}
       }
       T.glade?.install(to);
+      T.reserveNetball?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -16449,6 +16454,10 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634214177, lon: 145.704055954, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3776.
     if (inv) clearLatLon.push({ lat: -38.634261471, lon: 145.704208127, r: .16 }); // 26 Albert Ruttle Drive: displaced packed building 3777.
     if (inv) clearLatLon.push({ lat: -38.634211925, lon: 145.703969818, r: .16 }); // 26 Albert Ruttle Drive: interior trunk 37941.
+    if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
+    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
+    let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
     if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
     if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
@@ -16568,6 +16577,13 @@ const handle = async (m, post) => {
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
         if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
+        // Bangerz's netball courts at the Recreation Reserve (#969): placed now if their module is in (it always is by now), or when it comes
+        const placeReserve = asset => { if (!asset || T.reserveNetball || !T.pair) return null; try {
+            const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+            const layout = asset.installReserve(BS.B.THREE, grid);
+            layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
+          } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
+        if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); }
@@ -21678,6 +21694,8 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Invite someone to join you", "The round button just right of Share (row 2 on a phone) invites someone in town, or everyone here, to join you, or sends a link to someone who isn't here yet. They get a card: Join brings them to you, into your car, bus, plane or helicopter as a passenger if you're in one", -183.5, -348.3, -0.574, 0.02],
+    ["Netball courts at the Recreation Reserve (Bangerz)", "Bangerz's two blue netball courts by Reilly Street, with their markings, four goals and the fence on the Reilly side", -160.0, -470.0, 1.096, -0.12],
+    ["Rescue 31: radio, ladder, jobs on foot", "Get in Rescue 31. Radio (3) turns call-outs on or off: on, a job comes in about 10 s later, then a roll every 20 s. Get out at a job and walk to it: the job carries on. The ladder goes up while you drive (on a phone its button is in the right-hand column), and every job gives you more time", 329.35, -144.08, -2.697, -0.08],
     ["Rescue 31: the pager and the job card", "Get in Rescue 31 (the speedo says On call). When the pager goes, a card says the job and where: Respond (or Code 1) takes it, Pass gives it away. Then a card across the top says what to do next, with an arrow: the GPS's blue line along the streets on land, straight to the beam on the water, and to the boat ramp first if you're in the boat for a job on land (or the truck for one on the water)", 329.35, -144.08, -2.697, -0.08],
     ["Qantassaurus facts, checked", "Ride the Qantassaurus (its real name now, no made-up one): 12 facts checked against the Australian Museum, Museums Victoria and the 2019 Galleonosaurus paper, including why it's named after Qantas. Each stays up 12 to 16 s, and other notes wait behind it", -66.5, -270, 0.785, 0.05],
     ["Rescue 31's call-outs stay up", "Drive Rescue 31 until a call-out comes: each step's note after it stays up 7 s, and the job's end 8 s, with other notes waiting behind instead of wiping it (the call-out itself is the pager card now)", 329.35, -144.08, -2.697, -0.08],
@@ -53302,15 +53320,24 @@ const handle = async (m, post) => {
       sesLtBtn.setAttribute("aria-pressed", String(sesLit && !sesWail)); sesSnBtn.setAttribute("aria-pressed", String(!!sesWail));
       sesLtBtn.setAttribute("aria-label", sesLit && !sesWail ? "Lights on. Press to turn them off (1)" : "Lights only (1)");
       sesSnBtn.setAttribute("aria-label", sesWail === 2 ? "Code 1: wah wah while Tab is held" : sesWail ? "Code 1 on. Press to turn it off (2). Hold Tab for wah wah" : "Code 1: siren and lights (2)"); if (car?.own?.ses) showOwn(car.own); };
+    let sesRadio = true; try { sesRadio = localStorage.getItem("an-ses-radio") !== "off"; } catch {}
+    const sesRadioShow = () => { sesRdBtn.setAttribute("aria-pressed", String(sesRadio)); sesRdBtn.setAttribute("aria-label", sesRadio ? "SES radio on: call-outs coming in. Press to turn it off (3)" : "SES radio off: no call-outs. Press to turn it on (3)"); };
+    const sesRadioSet = on => { sesRadio = !!on; try { localStorage.setItem("an-ses-radio", sesRadio ? "on" : "off"); } catch {} sesRadioShow(); snd.tone?.(sesRadio ? 520 : 780, sesRadio ? 780 : 520, 0.12, 0.08, "square");
+      if (sesRadio) { sesSoon = 10; sesMin = 0; toast("📻 Radio on. A call-out's coming through in about 10 s.", 3200, true); }
+      else { sesSoon = 0; if (sesJob?.call) sesEnd("📻 Radio off. The call's gone to another crew, and no more will come until it's back on.", 4000); else toast(sesJob ? "📻 Radio off. Finish this job: no more will come until it's back on." : "📻 Radio off. No call-outs until you turn it back on.", 3200, true); } };
     const sesLights = () => sesSet(!(sesLit && !sesWail), 0), sesCode1 = () => { if (sesJob?.call) { sesRespond(); if (!sesWail) sesSet(true, 1); return; } if (sesWail) sesSet(false, 0); else { sesSet(true, 1); if (!touch) toast("Code 1. Hold Tab for wah wah.", 1800, true); } };
     C.sesLadder = () => { if (veh !== "car" || !car?.ses || car.boat || !car.own) return false; const G = car.own;
-      if (!G.ladUp && Math.abs(car.v) > 1.5) { toast("Stop the truck first.", 1600, true); return true; }
+      // (up while you drive too: Ash, 13 December 2026, "I want to be able to put the ladder up when driving ses". Only the water brings it down)
       G.ladUp = !G.ladUp; toast(G.ladUp ? "Ladder going up. 9 or Ladder brings it down." : "Ladder coming down.", 2000, true); return true; };
     C.sesLadderUp = () => !!(veh === "car" && car?.ses && !car.boat && car.own?.ladUp);
     const sesLtBtn = sesBtn("bs-seslt", "Lights", "1", "Lights only (1)", () => { if (veh === "car" && car?.ses) sesLights(); });
     // (Siren: on and off, the wail. With it on, hold Tab for wah wah, the yelp, and let go for the wail again: Ash, 3 December 2026, "when the
     // siren is on I press and hold tab to go Wah Wah then goes back to normal")
     const sesSnBtn = sesBtn("bs-sessn", "Code 1", "2", "Code 1: siren and lights (2)", () => { if (veh === "car" && car?.ses) sesCode1(); });
+    // the radio (Ash, 13 December 2026: "In the ses vehicle I want to be able to turn the radio on or off which starts or stops jobs coming in.
+    // If I turn it on, give me a job roughly 10secs later"): on, call-outs come in (one about 10 s after you turn it on, then the one-in-five
+    // roll each minute); off, none do, and a pager that's ringing stops. A job you're already on carries on. Remembered between visits
+    const sesRdBtn = sesBtn("bs-sesrd", "Radio", "3", "SES radio: call-outs on or off (3)", () => { if (veh === "car" && car?.ses) sesRadioSet(!sesRadio); });
     const spudBtn = document.createElement("button"); spudBtn.type = "button"; spudBtn.className = "bs-fly-x bs-flip bs-spud"; spudBtn.textContent = "Spuds"; spudBtn.dataset.key = "Z"; spudBtn.hidden = true; spudBtn.setAttribute("aria-label", "Fire the spud gun (Z or L)");
     const spudPress = on => e => { spudHeld = on; e.preventDefault(); }, spudOn = { pointerdown: spudPress(true), pointerup: spudPress(false), pointercancel: spudPress(false), pointerleave: spudPress(false), contextmenu: e => e.preventDefault() };
     Object.entries(spudOn).forEach(([k, f]) => spudBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(spudBtn);
@@ -54623,7 +54650,7 @@ const handle = async (m, post) => {
       gripFxOn = true; const v = { x: r.x, y: r.y ?? ground(r.x, r.z) + 0.05, z: r.z, p: r.p || 0, r: r.r || 0 };
       if (pos.gold) { if (exOn) exhaust(false); rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75); } else { if (rkOn) rockets(false); exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } };
     // ---- SES jobs (Ash, 13 December 2026: "If I get in the ses boat roll me a random mission 20% very minute I'm in it. Make them
-    // challenging. Same as ses car same missions"): every minute you're in Rescue 31, boat or truck, there's a one in five chance of a
+    // challenging. Same as ses car same missions"): every 20 s (it was a minute) you're in Rescue 31, boat or truck, with its radio on, there's a one in five chance of a
     // call-out, picked at random from the same eight jobs either way (on the water: a swimmer, a kayak, a boat broken down, a kitesurfer;
     // on land: a tree down, a roof off, sandbags, a car off the road). Each is a leg or two, every leg against the clock (58 km/h
     // as the crow flies on land, 86 on the water): get there, then stop beside it for a few seconds to do the job. The rescues on the
@@ -54647,6 +54674,13 @@ const handle = async (m, post) => {
       { k: "crash", title: "Road rescue", go: "the crash", act: "Getting them out of the car", say: at => `Car off the road on ${at}, someone trapped. Code 1, then stop 6 seconds to get them out.`, hold: 6, code1: true, prop: "#d23b2f" }];
     const SES_SHED = { x: -996.0, z: -876.5, name: "the SES shed on Bear Street" }, SES_RAMP = { x: TOWN_SES_HOME.x, z: TOWN_SES_HOME.z, name: "the boat ramp" };
     const SES_ANSWER = 30;  // (seconds to answer the pager)
+    let sesSoon = 0;  // (seconds to the call-out the radio promised when it was turned on)
+    // where you are for the job: in Rescue 31, or on foot once you've got out to do it (Ash, 13 December 2026: "I got out of the truck to save
+    // someone in the ses van but it ended the mission, fix that"). On foot the clock keeps going: walk to a job on land close by and stand
+    // there to do it (no Code 1 needed out of the truck); a job on the water needs the boat
+    let sesFoot = null;
+    const sesMe = () => veh === "car" && car?.ses ? car : !veh && sesJob && F.pos ? { x: F.pos.x, z: F.pos.z, v: sesFoot?.v || 0, boat: false, foot: true } : null;
+    const sesHome = () => owns.find(o => o.ses) || null;  // (Rescue 31 where it was left)
     let sesJob = null, sesMin = 0, sesStreets = null, sesMark = null, sesRouteKey = "", sesUiAt = 0, sesCallEl = null, sesCardEl = null, sesOnCall = 0;
     // (the streets to send you to, and to name a spot on the water by: town.json's named roads you can drive, a point every 20 m or so)
     const sesLoad = () => { if (sesStreets) return; sesStreets = []; townStreetData(T.cfg).then(d => { const t = d.town, N = t?.names || [];
@@ -54660,11 +54694,11 @@ const handle = async (m, post) => {
         const q = sesStreets?.[Math.floor(Math.random() * sesStreets.length)]; if (!q) return null; const d = Math.hypot(q.x - cx, q.z - cz);
         if (d < 350 || d > 1100 || !inside(q.x, q.z) || m.solidAt?.(q.x, q.z) || sesWetAt(q.x, q.z)) continue; return { x: q.x, z: q.z, at: q.name }; }
       return null; };
-    // the time for a leg, tight: 58 km/h on land as the crow flies (the roads go round, so faster than that on them), 86 on the water
-    // (Rescue 31 does about 117 flat out), plus a little to get going
-    const sesTime = (leg, x, z) => Math.round(10 + Math.hypot(leg.x - x, leg.z - z) / ((leg.wet ? 24 : 16) * (leg.tow || 1)));  // (a tow: its slower speed)
+    // the time for a leg: 40 km/h on land as the crow flies (the roads go round), 61 on the water (Rescue 31 does about 117 flat out), plus
+    // 20 s to get going. (It was 58 and 86 and 10 s: Ash, 13 December 2026, "The ses missions give me more time. A bit too hard")
+    const sesTime = (leg, x, z) => Math.round(20 + Math.hypot(leg.x - x, leg.z - z) / ((leg.wet ? 17 : 11) * (leg.tow || 1)));  // (a tow: its slower speed)
     // every leg's time from where you are now (at the call, and again when you respond)
-    const sesTimes = () => { const J = sesJob; if (!J || !car) return; let px = car.x, pz = car.z; for (const L of J.legs) { L.t = sesTime(L, px, pz); px = L.x; pz = L.z; } J.left = J.legs[J.i].t; };
+    const sesTimes = () => { const J = sesJob, me = sesMe(); if (!J || !me) return; let px = me.x, pz = me.z; for (const L of J.legs) { L.t = sesTime(L, px, pz); px = L.x; pz = L.z; } J.left = J.legs[J.i].t; };
     const sesFmt = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
     const sesPage = () => [0, 180, 360].forEach(ms => setTimeout(() => snd.tone?.(1180, 1180, 0.11, 0.09, "square"), ms));  // (the pager's three beeps)
     // the call card's buttons and the job card's ×: pointerdown like the game's other buttons (a thumb on the Drive stick and a tap
@@ -54681,15 +54715,15 @@ const handle = async (m, post) => {
       fly.append(sesCallEl, sesCardEl); };
     const sesSetText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
     // the pager: what, where, how far and how long you'll have, and Respond or Pass
-    const sesCallShow = () => { sesUi(); const J = sesJob; if (!sesCallEl || !J) return; const L = J.legs[0], d = Math.hypot(L.x - car.x, L.z - car.z);
-      const change = J.job.wet && !car.boat ? " Into the water at the boat ramp first: Rescue 31 is the boat there." : !J.job.wet && car.boat ? " Ashore at the boat ramp first: Rescue 31 is the truck on land." : "";
+    const sesCallShow = () => { sesUi(); const J = sesJob, me = sesMe(); if (!sesCallEl || !J || !me) return; const L = J.legs[0], d = Math.hypot(L.x - me.x, L.z - me.z);
+      const change = J.job.wet && !me.boat ? " Into the water at the boat ramp first: Rescue 31 is the boat there." : !J.job.wet && me.boat ? " Ashore at the boat ramp first: Rescue 31 is the truck on land." : "";
       sesSetText(sesCallEl.querySelector(".what"), J.job.say(J.at));
       sesSetText(sesCallEl.querySelector(".sub"), `${sesFmt(d)} away · ${L.t} s to get there once you respond.${change}`);
       const how = sesCallEl.querySelector(".how"); sesSetText(how, touch ? "" : "Respond, or press 2 for Code 1, to take the job."); how.hidden = touch;
       sesCallTick(); sesCallEl.hidden = false; if (sesCardEl) sesCardEl.hidden = true; };
     const sesCallTick = () => { if (sesCallEl && sesJob) sesSetText(sesCallEl.querySelector(".hd span"), `${Math.max(0, Math.ceil(sesJob.call))} s to answer`); };
     // the job, once taken: the call's gone, the clock starts and the beam goes up
-    const sesRespond = () => { const J = sesJob; if (!J?.call || !car?.ses) return false; J.call = 0; sesTimes(); if (sesCallEl) sesCallEl.hidden = true;
+    const sesRespond = () => { const J = sesJob; if (!J?.call || !sesMe()) return false; J.call = 0; sesTimes(); if (sesCallEl) sesCallEl.hidden = true;
       sesMarkShow(); snd.tone?.(660, 990, 0.2, 0.1, "triangle"); sesUiAt = 0; return true; };
     const sesPass = () => { if (!sesJob?.call) return false; sesEnd("📟 Passed: another crew's taking it.", 2600); return true; };
     const sesStart = k => { if (!car?.ses || sesJob) return false; sesLoad(); if (!sesStreets?.length) return false;
@@ -54706,24 +54740,27 @@ const handle = async (m, post) => {
       if (!on) { for (let i = 0; i < 3; i++) sesMark.setMatrix(i, NONE); return; }
       const L = sesJob.legs[sesJob.i], y = L.wet && sesWetAt(L.x, L.z) ? (m.waterAt ? m.waterAt(L.x, L.z) : ground(L.x, L.z)) : ground(L.x, L.z), t = performance.now() / 1000;
       M.compose(V.set(L.x, y + 0.15, L.z), Q.setFromEuler(E.set(-Math.PI / 2, 0, t * 0.5, "YXZ")), RKS.set(L.r / 1.6, L.r / 1.6, 1)); sesMark.setMatrix(0, M.elements.slice());
-      const far = car ? Math.max(1, Math.hypot(L.x - car.x, L.z - car.z) / 150) : 1;  // (wider the further off it is, so it's a few pixels across from a kilometre away)
+      const me = sesMe(), far = me ? Math.max(1, Math.hypot(L.x - me.x, L.z - me.z) / 150) : 1;  // (wider the further off it is, so it's a few pixels across from a kilometre away)
       M.compose(V.set(L.x, y, L.z), Q.set(0, 0, 0, 1), RKS.set(far, 1, far)); sesMark.setMatrix(1, M.elements.slice());
       if (L.prop) { M.compose(V.set(L.x, y + 0.1 + 0.08 * Math.sin(t * 2.4), L.z), Q.setFromEuler(E.set(0, t * 0.3, 0.1 * Math.sin(t * 1.7), "YXZ")), RKS.set(1, 1, 1)); sesMark.setMatrix(2, M.elements.slice()); } else sesMark.setMatrix(2, NONE); };
     // the way on land: the GPS's line along the streets to it (once per place: a route that can't be found isn't asked for again)
     const sesRoute = (x, z, label) => { const key = `${Math.round(x)},${Math.round(z)}`; if (sesRouteKey === key) { const h = T.gps?.hint?.(); return h && Math.hypot(h.x - x, h.z - z) < 1 ? h : null; } sesRouteKey = key;
       try { T.gps?.to?.(x, z, label)?.catch?.(() => {}); } catch {} return null; };
     // the job card, a few times a second: the job and its clock, the next thing to do, and the arrow (or the ring once you're there)
-    const sesCard = (L, d, here, still, lit) => { sesUi(); const J = sesJob; if (!sesCardEl || !J) return; const now = performance.now();
+    const sesCard = (L, d, here, still, lit, me) => { sesUi(); const J = sesJob; if (!sesCardEl || !J || !me) return; const now = performance.now();
       const bar = sesCardEl.querySelector(".bar"); if (here && still && lit) { bar.hidden = false; bar.firstChild.style.width = `${Math.min(100, J.held / L.hold * 100).toFixed(0)}%`; } else if (!bar.hidden) bar.hidden = true;
       if (now - sesUiAt < 200 && !sesCardEl.hidden) return; sesUiAt = now;
-      const wet = !!car.boat, ramp = !!L.wet !== wet && !here, hd = sesCardEl.querySelector(".hd"), c1 = sesCardEl.querySelector(".c1"), em = sesCardEl.querySelector("em");
+      const wet = !!me.boat, ramp = !!L.wet !== wet && !here && !me.foot, hd = sesCardEl.querySelector(".hd"), c1 = sesCardEl.querySelector(".c1"), em = sesCardEl.querySelector("em");
       let main, sub, tx = L.x, tz = L.z;
-      if (here) {
+      if (me.foot && (L.wet || !here)) { const G = sesHome(), back = L.wet || d > 80; sesRouteOff();
+        if (back && G) { tx = G.x; tz = G.z; main = "Back to Rescue 31"; sub = L.wet ? `A job on the water: you need the boat. ${sesFmt(Math.hypot(G.x - me.x, G.z - me.z))} to it` : `${sesFmt(d)} to ${L.go}: quicker to drive`; }
+        else { main = `Walk to ${L.go}`; sub = `${sesFmt(d)}. Follow the arrow to the orange beam`; } }
+      else if (here) {
         if (!lit) { main = touch ? "Tap Code 1 to start the job" : "Press 2 for Code 1 to start the job"; sub = "Jobs on land only count with lights and siren on"; }
-        else if (!still) { main = "Stop inside the orange ring"; sub = `Then hold still ${L.hold} s`; }
+        else if (!still) { main = me.foot ? "Stand still inside the orange ring" : "Stop inside the orange ring"; sub = `Then hold still ${L.hold} s`; }
         else { main = `${L.act}…`; sub = `${Math.max(0, Math.ceil(L.hold - J.held))} s more. Stay still`; } }
       else if (ramp) { [tx, tz] = TOWN_SES_STAND;
-        if (wet) { main = "Head for the boat ramp"; sub = `${sesFmt(Math.hypot(tx - car.x, tz - car.z))}. Ashore, Rescue 31 is the truck`; sesRouteOff(); }
+        if (wet) { main = "Head for the boat ramp"; sub = `${sesFmt(Math.hypot(tx - me.x, tz - me.z))}. Ashore, Rescue 31 is the truck`; sesRouteOff(); }
         else { const h = sesRoute(tx, tz, "the boat ramp"), turn = !!h?.b && !/^Arrive/.test(h.b); main = turn ? h.b : "Drive into the water at the boat ramp";
           sub = turn ? `${h.s}. Then into the water: Rescue 31 is the boat there` : "On the water, Rescue 31 is the boat"; if (h?.aim) [tx, tz] = h.aim; } }
       else if (!wet) { const h = sesRoute(L.x, L.z, L.go === J.job.go ? J.at : L.go), turn = !!h?.b && !/^Arrive/.test(h.b);
@@ -54732,29 +54769,41 @@ const handle = async (m, post) => {
       sesSetText(hd, `🚨 ${J.job.title} · ${J.at}`); sesSetText(sesCardEl.querySelector("b"), main); sesSetText(sesCardEl.querySelector(".sb"), sub);
       const needC1 = !!L.code1 && !lit && !here; if (c1.hidden === needC1) c1.hidden = !needC1; sesSetText(c1, touch ? "Code 1 needed" : "Code 1 needed: 2");
       const left = Math.max(0, Math.ceil(J.left)); sesSetText(em, `${left} s`); em.classList.toggle("low", left <= 15);
-      sesCardEl.classList.toggle("here", here);
-      if (!here) { const want = Math.atan2(-(tx - car.x), -(tz - car.z)), rel = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)); sesCardEl.querySelector(".arr").style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`; }
+      sesCardEl.classList.toggle("here", here && !(me.foot && L.wet));
+      if (!here || (me.foot && L.wet)) { const want = Math.atan2(-(tx - me.x), -(tz - me.z)), rel = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)); sesCardEl.querySelector(".arr").style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`; }
       if (sesCardEl.hidden) sesCardEl.hidden = false; };
     // each tick in Rescue 31: the one-in-five roll each minute; the pager waiting for an answer; then the job's clock, its legs and its hold
     const sesTick = dt => { if (!car?.ses) return ""; sesLoad();
       if (!sesJob) { if (sesOnCall >= 0 && (sesOnCall += dt) > 4) { sesOnCall = -1; let n = 0; try { n = +(localStorage.getItem("an-ses-oncall") || 0); localStorage.setItem("an-ses-oncall", n + 1); } catch {}
-          if (n < 3) toast("📟 Rescue 31 is on call. A job can come over the pager any minute: Respond to take it.", 5000, true); }  // (the first three times you get in, 4 s in: after a phone's note about the sticks)
-        sesMin += dt; if (sesMin >= 60) { sesMin -= 60; if (Math.random() < 0.2) sesStart(); } return "📟 On call · "; }
-      const J = sesJob;
+          if (n < 3) toast(sesRadio ? "📟 Rescue 31 is on call. A job can come over the pager any minute: Respond to take it. Radio turns call-outs off." : "📻 Rescue 31's radio is off. Turn it on for call-outs.", 5000, true); }  // (the first three times you get in, 4 s in: after a phone's note about the sticks)
+        if (!sesRadio) return "📻 Radio off · ";
+        if (sesSoon > 0 && (sesSoon -= dt) <= 0) { if (!sesStart()) sesSoon = 2; return sesJob ? "📟 Pager! · " : "📟 On call · "; }  // (the streets still loading: again in 2 s)
+        // (the one-in-five roll every 20 s, not every minute: Ash, 13 December 2026, "Roll jobs x3 more often")
+        sesMin += dt; if (sesMin >= 20) { sesMin -= 20; if (Math.random() < 0.2) sesStart(); } return "📟 On call · "; }
+      return sesJobTick(dt); };
+    // the pager and the job, in Rescue 31 or on foot
+    const sesJobTick = dt => { const me = sesMe(); if (!me || !sesJob) return ""; const J = sesJob;
       if (J.call) { J.call -= dt; if (J.call <= 0) { sesEnd("📟 No answer, so another crew's taken the job.", 4000); return "📟 On call · "; }
         if (!J.rang && J.call < SES_ANSWER / 2) { J.rang = 1; sesPage(); } sesCallTick(); return "📟 Pager! · "; }
-      const L = J.legs[J.i], d = Math.hypot(L.x - car.x, L.z - car.z); J.left -= dt; sesMarkShow();
+      const L = J.legs[J.i], d = Math.hypot(L.x - me.x, L.z - me.z); J.left -= dt; sesMarkShow();
       if (J.left <= 0) { sesEnd(`⏱ Out of time: ${J.job.title.toLowerCase()} ${J.at} has gone to another crew.`); return ""; }
-      const here = d < L.r, still = Math.abs(car.v) < 1.5, lit = !L.code1 || sesWail;
-      if (here && still && lit) { J.held += dt; if (J.held >= L.hold) { J.i++; J.held = 0; sesRouteKey = ""; snd.tone?.(660, 990, 0.2, 0.1, "triangle");
+      const foot = !!me.foot, here = d < L.r + (foot ? 2 : 0), still = Math.abs(me.v) < (foot ? 2.5 : 1.5), lit = !L.code1 || !!sesWail || foot;
+      if (here && still && lit && !(foot && L.wet)) { J.held += dt; if (J.held >= L.hold) { J.i++; J.held = 0; sesRouteKey = ""; snd.tone?.(660, 990, 0.2, 0.1, "triangle");
           if (J.i >= J.legs.length) { let n = 0; try { n = +(localStorage.getItem("an-ses-jobs") || 0) + 1; localStorage.setItem("an-ses-jobs", n); } catch {}
             sesEnd(`✅ Job done with ${Math.ceil(J.left)} s to spare! ${J.job.wet ? "They're safe at the boat ramp." : "Good work, crew."}${n ? ` That's ${n} job${n === 1 ? "" : "s"}.` : ""}`, 6000); return ""; }
           const N = J.legs[J.i]; J.left += N.t; sesUiAt = 0; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 7000, true, true); } }
       else J.held = Math.max(0, J.held - dt * 2);
-      sesCard(L, d, here, still, lit); return ""; };
+      sesCard(L, d, here, still, lit, me); return ""; };
+    // on foot with a job (the vehicle's own tick doesn't run): its clock and the card, every frame; your speed from how far you've moved.
+    // Into anything but Rescue 31 and it goes to another crew
+    const sesFootTick = () => { if (!sesJob) { sesFoot = null; return; }
+      if (veh) { sesFoot = null; if (!(veh === "car" && car?.ses)) sesEnd("📟 You've left Rescue 31 for another ride: the job's gone to another crew.", 4000); return; }
+      const now = performance.now(), dt = sesFoot ? Math.min(0.25, (now - sesFoot.t) / 1000) : 0, v = dt > 0 ? Math.hypot(F.pos.x - sesFoot.x, F.pos.z - sesFoot.z) / dt : 0;
+      sesFoot = { t: now, x: F.pos.x, z: F.pos.z, v: sesFoot ? sesFoot.v * 0.7 + v * 0.3 : 0 }; if (dt > 0) sesJobTick(dt); };
     C.sesJob = k => sesStart(k);  // (to try one: BS.town.car.sesJob("tree"), then BS.town.car.sesRespond())
     C.sesRespond = () => sesRespond(); C.sesPass = () => sesPass();
-    C.sesClock = v => v == null ? sesMin : (sesMin = v);  // (the minute's clock, to try the roll)
+    C.sesClock = v => v == null ? sesMin : (sesMin = v);  // (the roll's 20 s clock, to try it)
+    C.sesRadio = on => { if (on == null) return { on: sesRadio, soon: sesSoon }; sesRadioSet(on); return sesRadio; };  // (BS.town.car.sesRadio(true))
     C.sesJobNow = () => sesJob && { k: sesJob.job.k, at: sesJob.at, i: sesJob.i, left: sesJob.left, call: sesJob.call, legs: sesJob.legs.map(L => ({ x: L.x, z: L.z, r: L.r, t: L.t, hold: L.hold })) };
     // what's on the roof of the car you're driving: your possum (gripping it when you got in) or another player's, holding on. Gold if
     // either is the golden possum (theirs says so in its ride message)
@@ -54837,7 +54886,7 @@ const handle = async (m, post) => {
       return n; };
     const tidyDay = () => { const d = new Date(Date.now() - 4 * 3600e3); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };  // (the day, turning over at 4 am)
     let tidyOn = tidyDay(); const tidyT = setInterval(() => { const k = tidyDay(); if (k === tidyOn) return; tidyOn = k; try { C.tidy(); } catch (e) { console.warn("Explore: the daily tidy-up", e); } }, 60000);
-    const leave = (step, door, keep) => { if (!veh) return; if (auto) autoEnd(); if (sesLit || sesWail) sesSet(false, false); sesLtBtn.hidden = sesSnBtn.hidden = true; if (car?.boat && !car.ses) { car.boat = false; boatDraw(false); } /* (the SES boat stays a boat: showOwn) */ mySpin?.hide(); mySig?.remove(); mySig = null; skyNavShow(null); const was = veh; if (was === "possum" && pos?.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; }  // (it stayed stuck to the driver: Ash, 18 November 2026)
+    const leave = (step, door, keep) => { if (!veh) return; if (auto) autoEnd(); if (sesLit || sesWail) sesSet(false, false); sesLtBtn.hidden = sesSnBtn.hidden = sesRdBtn.hidden = true; if (car?.boat && !car.ses) { car.boat = false; boatDraw(false); } /* (the SES boat stays a boat: showOwn) */ mySpin?.hide(); mySig?.remove(); mySig = null; skyNavShow(null); const was = veh; if (was === "possum" && pos?.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; }  // (it stayed stuck to the driver: Ash, 18 November 2026)
       // (the comment above once ran on over the rest of this line, so leaving never stopped the engine, the rockets or the sparks: Ash, 19 November
       // 2026, "when i use jump to often the sound of the car or something is still playing")
       if (held) { document.body.classList.remove("bsheld"); held = null; } rockets(false); if (sky) { skyEnd(); skyTried = false; } for (let i = 0; i < FXN; i++) if (sparks[i]) { sparks[i] = null; fx.setMatrix(i, NONE); } for (let i = 0; i < GFXN; i++) if (glit[i]) { glit[i] = null; gfx.setMatrix(i, NONE); } if (was !== "possum" && was !== "pigeon" && was !== "drone" && was !== "ride") snd.door(); snd.stop();
@@ -54859,7 +54908,7 @@ const handle = async (m, post) => {
           // you stand just behind it (on the ground below, if it's up on a roof), clear of any building, facing it
           let sx = P.x - Math.sin(P.h) * 1.4, sz = P.z - Math.cos(P.h) * 1.4; for (let k = 0; (solid(sx, sz) || !inside(sx, sz)) && k < 64; k++) { const r = 1.4 + Math.floor(k / 8) * 2.5, a = P.h + k * Math.PI / 4; sx = P.x + Math.sin(a) * r; sz = P.z + Math.cos(a) * r; }
           F.pos.x = sx; F.pos.z = sz; F.yaw = Math.atan2(F.pos.x - P.x, F.pos.z - P.z); F.pitch = -0.08; } }
-      else if (was === "car") { if (sesJob) sesEnd("\ud83d\udcdf You've left Rescue 31: the job's gone to another crew.", 3600); sesOnCall = 0; car.v = 0; car.flip = null; car.hop = 0; if (car.lift) car.lift = liftFloor(car); car.pm = car.pmGold = false; document.body.classList.remove("bslift"); exhaust(false); sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
+      else if (was === "car") { if (sesJob && !sesJob.call && car?.ses) toast("\ud83d\udcdf Out of Rescue 31: the job's still yours. Walk to it if it's close, or get back in. The clock's still going.", 4500, true); sesOnCall = 0; car.v = 0; car.flip = null; car.hop = 0; if (car.lift) car.lift = liftFloor(car); car.pm = car.pmGold = false; document.body.classList.remove("bslift"); exhaust(false); sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
       else if (keep) { const P = plane; P.ap = null; plane = null; showPlane(P); }  // (a seat swap: it flies on, for whoever has it now)
       else { const P = plane; if (P.air) { P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; }  // left in the air (you flew off as the camera, or jumped somewhere): it is back where it lives
         P.v = 0; P.spin = 0; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
@@ -54951,9 +55000,9 @@ const handle = async (m, post) => {
         const teamOn = car.teamTil > performance.now() && !boosting && !brake && thr > -0.05, go = boosting ? (back ? -1 : 1) : teamOn ? 1 : thr;
         // (the golden car has its own boost, handbrake spin and handbrake drag: Settings > Admin > Cars and planes)
         const xk = has("KeyX"), xNew = xk && !C.xWas; C.xWas = xk;
-        { const k1 = has("Digit1", "Numpad1"), k2 = has("Digit2", "Numpad2"); if (car.ses && car.own?.ladUp && (car.boat || Math.abs(car.v) > 3)) { car.own.ladUp = false; if (!car.boat) toast("Ladder down to drive.", 1600, true); }
-          if (car.ses) { if (k1 && !C.k1Was) sesLights(); if (k2 && !C.k2Was) sesCode1();
-          if (sesWail) { const want = has("Tab") ? 2 : 1; if (sesWail !== want) sesSet(sesLit, want); } } C.k1Was = k1; C.k2Was = k2; }  // (the SES lights and siren)
+        { const k1 = has("Digit1", "Numpad1"), k2 = has("Digit2", "Numpad2"), k3 = has("Digit3", "Numpad3"); if (car.ses && car.own?.ladUp && car.boat) car.own.ladUp = false;
+          if (car.ses) { if (k1 && !C.k1Was) sesLights(); if (k2 && !C.k2Was) sesCode1(); if (k3 && !C.k3Was) sesRadioSet(!sesRadio);
+          if (sesWail) { const want = has("Tab") ? 2 : 1; if (sesWail !== want) sesSet(sesLit, want); } } C.k1Was = k1; C.k2Was = k2; C.k3Was = k3; }  // (the SES lights, siren and radio)
         // (the potato hotrod has it too, every 5 s: Ash, 29 November 2026, "Add the 180 spin to the potato car with a 5 sec cd")
         const rodWait = car.hotrod ? Math.max(0, ROD_FLIP_CD - (performance.now() - (C.rodFlipAt || -1e9))) : 0;
         if ((xNew || F.flip) && (car.gold || car.hotrod) && !car.flip) { F.flip = false; if (rodWait > 0) toast(`180 ready in ${Math.ceil(rodWait / 1000)} s`, 900);
@@ -56408,14 +56457,14 @@ const handle = async (m, post) => {
       idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
-      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || (veh === "car" && car?.dino) ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && !!car?.ses); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
+      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || (veh === "car" && car?.dino) ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); sesLtBtn.hidden = sesSnBtn.hidden = sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
       boostBtn.textContent = veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" ? "Space" : "Shift";
       if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh === "car" && car.dino) snd.thud?.(0.5); /* (Qanty: no door and no engine) */ else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone") { snd.door(); snd.start(veh === "plane" && plane.heli ? "heli" : veh); } showKeys(veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride the Qantassaurus, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick();
+    C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -56773,7 +56822,7 @@ const handle = async (m, post) => {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); sesSnBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
     // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
