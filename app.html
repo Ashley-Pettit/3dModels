@@ -8150,7 +8150,9 @@ const handle = async (m, post) => {
       registerFront([10.5,47.7],[3.4,46.8], [[1,{...sawtooth, name:"SOUTHERN BAZAAR", label:"Southern Bazaar", sign:0x292824, ink:"#e0c99c"}]]);
       registerFront([3.4,46.8],[-3.8,45.8], [[1,{...sawtooth, name:"BEACHSIDE BARGAINS", label:"BEACHSIDE BARGAINS", sign:0x6c9693}]]);
       registerFront([-3.8,45.8],[-10.9,44.9], [[1,{...sawtooth, name:"TREAT TIME", label:"Treat Time", sign:0xf1e7d4, ink:"#9d3976"}]]);
-      registerFront([-10.9,44.9],[-18.0,44.0], [[1,sawtooth]]);
+      // Mookah's website puts it at 11 A'Beckett, this row; which of its two unnamed shops is a best guess (Ash, 14 December 2026:
+      // "place the other A'Beckett businesses where they most likely are")
+      registerFront([-10.9,44.9],[-18.0,44.0], [[1,{...sawtooth, name:"MOOKAH", label:"Mookah", sign:0x3b3733, ink:"#efe9de"}]]);
       registerFront([-18.0,44.0],[-25.2,43.0], [[1,sawtooth]]);
       registerFront([-25.2,43.0],[-32.3,42.1], [[1,{name:"TEEPEES", label:"TEEPEES", trim:0x434745, wall:0xc9bda4}]]);
       registerFront([49.4,52.2],[42.2,51.6], [[1,{name:"SALT & SAND CLOTHING", label:"Salt & Sand", trim:0x8f8a85, wall:0xe1dacf}]]);
@@ -8169,8 +8171,9 @@ const handle = async (m, post) => {
       registerFront([49.82,26.33],[56.32,27.23], [[1,{...pharma, name:"", label:""}]]);
       registerFront([56.32,27.23],[62.92,28.13], [[1,{name:"HOMES & ACREAGE", label:"Homes & Acreage", trim:0xe4dbc7, sign:0x51483c, wall:0x905d49}]]);
       const arcade = { trim:0xddd4be, wall:0x9d7059, fabric:"brick", height:5.05 };
-      registerFront([66.8,28.8],[75.2,29.8], [[1,arcade]]);
-      registerFront([78.6,30.21],[83.5,30.8], [[1,arcade]]);
+      // 10 A'Beckett: Vaughan's Cafe Deli is its shop H and Beaches & Cream is there too, so best guesses for its café and its narrow shop
+      registerFront([66.8,28.8],[75.2,29.8], [[1,{...arcade,name:"VAUGHAN'S CAFE DELI",label:"Vaughan's Cafe Deli",sign:0x2f3b33,ink:"#efe4c8"}]]);
+      registerFront([78.6,30.21],[83.5,30.8], [[1,{...arcade,name:"BEACHES & CREAM",label:"Beaches & Cream",sign:0xf3ece0,ink:"#2b6f8f"}]]);
       registerFront([83.48,30.4],[91.08,32.4], [[1,{...arcade,name:"PAPERPLAY",label:"Paperplay",sign:0x474443}]]);
       const renderFront = (x1,z1,x2,z2,nx,nz,shop) => {
         const width = Math.hypot(x2-x1,z2-z1), yaw = Math.atan2(x2-x1,z2-z1), height = shop.height || 4.7;
@@ -8387,7 +8390,7 @@ const handle = async (m, post) => {
           }
         });
         const map = new THREE.CanvasTexture(c); if ("colorSpace" in map) map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-        const KIND = (n, i) => /PIEMAN|BAKERY/.test(n) ? 0 : /LARDER|CAFE|PIZZA|SLICE|BENNY|FISH|THAI|DEVOUR|LOCAL/.test(n) ? 1 : /CLOTH|BLISS|DOT|SUNNI|DRIFT|TEEPEES/.test(n) ? 2 : /BARRY|STOCKDALE|HOMES|ALEX/.test(n) ? 3 : /CHEM|PHARM/.test(n) ? 4
+        const KIND = (n, i) => /PIEMAN|BAKERY/.test(n) ? 0 : /LARDER|CAFE|PIZZA|SLICE|BENNY|FISH|THAI|DEVOUR|LOCAL|CREAM|PALACE/.test(n) ? 1 : /CLOTH|BLISS|DOT|SUNNI|DRIFT|TEEPEES|MOOKAH/.test(n) ? 2 : /BARRY|STOCKDALE|HOMES|ALEX/.test(n) ? 3 : /CHEM|PHARM/.test(n) ? 4
           : /SURF|BARGAIN|ECO/.test(n) ? 5 : /FOODWORKS/.test(n) ? 6 : /PAPER/.test(n) ? 7 : [2, 7, 1, 5, 3, 4, 2, 1][i % 8];
         const P3 = [], N3 = [], UV = [], EU = 3 / 2048, EV = 3 / 768, ROW = 1 / 3, FLIP = [2, 4, 5, 8];  // (the ones with nothing to read can be mirrored, so neighbours differ)
         const pane = (x, z, nx, nz, w, y0, y1, u0, u1, v0, v1) => { const rx = nz, rz = -nx, a = [x - rx * w / 2, z - rz * w / 2], b = [x + rx * w / 2, z + rz * w / 2];  // left to right as you face it
@@ -22092,6 +22095,10 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Vaughan's Cafe Deli and Beaches & Cream", "The two unnamed shops beside Paperplay at 10 A'Beckett now carry their names: Vaughan's Cafe Deli in the café, Beaches & Cream in the narrow shop. Which shop is which is a best guess", -125.69, -345.24, 0, 0.18],
+    ["Mookah", "Mookah's own website puts it at 11 A'Beckett, so it now has one of that row's two unnamed shops (which one is a best guess). It's behind the bus", -226.82, -362.31, -2.479, 0.06],
+    ["Inverloch Palace", "The grey wall between Inlet Fish & Chips and Stockdale & Leggo is 2 A'Beckett, where Inverloch Palace is listed, so it now has a shopfront with its name", -73.62, -340.22, -0.227, 0],
+    ["Offices up A'Beckett", "Signs on posts out the front for Ian Symonds & Associates (23 A'Beckett) and the A'Beckett St Medical Centre (25). Their spots are estimates, about 22 m a lot on from 11 A'Beckett", -335.74, -364.57, 3.012, 0],
     ["The wildlife van, to drive", "Bunurong Wildlife Care's van in the driveway of 11 Norman Road is yours to drive now: get in, back it out, and press Lights (1) for its flashing yellow lights, a bar on the roof and two at the back. Other players see them flash too", -1589.9, 392.3, 2.675, -0.08],
     ["A footpath along the Ramsey Boulevard shops", "From the hotel past Paradise Pizza, Inverloch Fish & Chips and MK Thai to Beach Box there was grass between the shops and the kerb. Now it is a concrete footpath with a kerb", -91.91, -292.79, 2.502, -0.15],
     ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Drift and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
@@ -40044,7 +40051,10 @@ const handle = async (m, post) => {
     // Serious Surf Stuff have their own, above
     { const OWN = /^(FOODWORKS|SERIOUS SURF STUFF)$/, PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"]];
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
-      const shops = (D.s || []).filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
+      // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
+      // the weather's town has no sign for
+      const EXTRA = [[125.5, 36.2, -0.149, 6.5, "INVERLOCH PALACE", 0]];
+      const shops = [...(D.s || []), ...EXTRA].filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
         const nx = Math.sin(a), nz = Math.cos(a); let k = 0;
         if (solid(x, z)) { while (k < 6 && solid(x + nx * k, z + nz * k)) k += 0.25; } else { while (k > -6 && !solid(x + nx * k, z + nz * k)) k -= 0.25; k += 0.25; }
         if (Math.abs(k) >= 6) return null;  // (no wall of the model's near it: nothing to put it on)
@@ -40070,6 +40080,23 @@ const handle = async (m, post) => {
             const [hx, hz] = at(0, 0.09); add(fronts, box(gw, 0.08, 0.08), 0x1e2023, hx, 2.36, hz, r); add(fronts, box(gw, 0.25, 0.08), 0x1e2023, hx, 0.15, hz, r);
             const [dx, dz] = at(gw / 2 - 0.9, 0.1); add(fronts, box(1.0, 2.1, 0.05), 0x55616b, dx, 1.07, dz, r); add(fronts, box(0.06, 0.3, 0.06), 0xc8c8c8, dx - 0.35 * Math.cos(r), 1.05, dz + 0.35 * Math.sin(r), r); } });
         W.invOuterShops = shops.map(q => q.name); }
+      // Offices further up A'Beckett's odd side, where the model has houses and no shopfronts: a sign on two posts at the front of the
+      // lot. Their spots are estimates: about 22 m a lot on from 11 A'Beckett, so 23 and 25 (Ash, 14 December 2026: "place the other
+      // A'Beckett businesses where they most likely are")
+      { const POSTS = [["IAN SYMONDS & ASSOCIATES", "Lawyers", -138], ["A'BECKETT ST MEDICAL CENTRE", "Doctors", -160]];
+        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 160 * POSTS.length; const g = cv.getContext("2d");
+        POSTS.forEach(([name, sub], i) => { const y = i * 160; g.fillStyle = "#f4f2ec"; g.fillRect(0, y, 512, 160); g.fillStyle = "#1f3f5c"; g.fillRect(0, y + 132, 512, 28);
+          g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1f3f5c"; let fs = 46; const font = () => `800 ${fs}px "Bricolage Grotesque", system-ui, sans-serif`; g.font = font();
+          while (g.measureText(name).width > 480 && fs > 16) { fs -= 2; g.font = font(); } g.fillText(name, 256, y + 52); g.font = '600 32px system-ui, sans-serif'; g.fillStyle = "#4d5862"; g.fillText(sub, 256, y + 100); });
+        const face = mesh({ map: cv, roughness: 0.55 }), [ax, az, bx, bz] = [-106, 21, -228, 5], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = tz, nz = -tx;  // (nx, nz: out to the odd side, +z)
+        POSTS.forEach(([name], i) => { const x0 = POSTS[i][2], d = (x0 - ax) / tx, cx = ax + tx * d, cz = az + tz * d; let k = 12.6;
+          while (k > 10.6) { const [X, Z] = block.at(cx + nx * k, cz + nz * k); if (!m.solidAt?.(X, Z)) break; k -= 0.25; }
+          const x = cx + nx * k, z = cz + nz * k, r = Math.atan2(-nx, -nz);  // facing the street
+          const pg = new THREE.PlaneGeometry(1.9, 0.6), uv = pg.attributes.uv, v1 = 1 - i * 160 / cv.height, v0 = 1 - (i + 1) * 160 / cv.height;
+          for (let j = 0; j < uv.count; j++) uv.setY(j, v0 + uv.getY(j) * (v1 - v0));
+          add(face, pg, 0xffffff, x - nx * 0.03, 1.45, z - nz * 0.03, r); add(bits, box(2.0, 0.68, 0.05), 0x2b2e31, x, 1.45, z, r);
+          for (const o of [-0.85, 0.85]) { add(bits, box(0.08, 1.8, 0.08), 0x2b2e31, x + Math.cos(r) * o, 0.9, z - Math.sin(r) * o, r); collision.post(x + Math.cos(r) * o, z - Math.sin(r) * o, 0.06); } });
+        W.invOfficeSigns = POSTS.map(q => q[0]); }
       // A footpath along the Ramsey Boulevard shops (Ash, 13 December 2026: "Fix these shops and add the footpath"): there was grass from
       // their walls to the kerb. Every metre along, from the model's wall out to where its road starts, a concrete strip and a kerb.
       // [a spot on the wall line, the way it faces, from and to along it]: the long row from the hotel to past MK Thai, then Beach Box
