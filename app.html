@@ -8410,6 +8410,10 @@ const handle = async (m, post) => {
         side(0, 0, 5.0, 1, 0x4a3128, "brick"); side(4.5, 0, 13, -1, 0x4a3128, "brick");
         const sign = (s0, s1, y0, y1, text, bg, ink) => printedFronts.push({ pos: at((s0 + s1) / 2, 0.09), nx: N.nx, nz: N.nz, y: (y0 + y1) / 2, w: s1 - s0, h: y1 - y0, text, bg, ink });
         sign(0.75, 3.25, 2.35, 3.2, "Soleil  skin and beauty", 0xf6f5f1, "#8a6a2f");
+        // CAUTION WATCH FOR PEDESTRIANS painted in yellow on the asphalt in front of Soleil, by the yard's mouth (Ash's photo), read
+        // from the car park towards the wall, the tops of the letters to the east
+        // (one line, one tile: each new tile can double the atlas's height)
+        { const [x, z] = at(6.0, 1.4); printedFronts.push({ pos: [x, z], nx: 0.592, nz: 0.806, y: 0.075, w: 3.5, h: 0.4, text: "CAUTION  WATCH FOR PEDESTRIANS", bg: 0x4b4e51, ink: "#e6b422", flat: true }); }
         printedFronts.push({ pos: yard(3.55, 12.9), nx: N.nx, nz: N.nz, y: 3.05, w: 2.0, h: 0.4, text: "HA  HOMES & ACREAGE", bg: 0x1d1f21, ink: "#f2f2f0" });
         sign(15.5, 23.7, 3.45, 4.55, "THE Larder INVERLOCH", 0x16181a, "#e9e7e1");
         sign(40.3, 43.3, 3.6, 4.1, "FRAMED INVERLOCH", 0xe6e3dc, "#2b2b2b");
@@ -8491,8 +8495,10 @@ const handle = async (m, post) => {
           const u0=(p.index%2*cellW+2)/canvas.width, u1=u0+(cellW-4)/canvas.width;
           const v1=1-(Math.floor(p.index/2)*cellH+2)/canvas.height, v0=v1-(cellH-4)/canvas.height;
           for (const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]) {
-            positions.push(p.pos[0]+s*p.nz*p.w/2,G0+p.y+t*p.h/2,p.pos[1]-s*p.nx*p.w/2);
-            normals.push(p.nx,0,p.nz); uv.push(s<0?u0:u1,t<0?v0:v1);
+            if (p.flat) {  // painted on the ground: (nx, nz) is the way the tops of the letters point
+              positions.push(p.pos[0]-s*p.nz*p.w/2+t*p.nx*p.h/2,G0+p.y,p.pos[1]+s*p.nx*p.w/2+t*p.nz*p.h/2); normals.push(0,1,0);
+            } else { positions.push(p.pos[0]+s*p.nz*p.w/2,G0+p.y+t*p.h/2,p.pos[1]-s*p.nx*p.w/2); normals.push(p.nx,0,p.nz); }
+            uv.push(s<0?u0:u1,t<0?v0:v1);
           }
         }
         const map=new THREE.CanvasTexture(canvas); map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
@@ -22059,6 +22065,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Watch for pedestrians", "CAUTION WATCH FOR PEDESTRIANS painted in yellow on the asphalt in front of Soleil, by Homes & Acreage's yard, as in Ash's photo", -141.2, -406.4, 2.98, -0.35],
     ["Homes & Acreage's yard", "From Ash's photos: the open yard between Soleil and The Larder, back to Homes & Acreage's grey shed and black sign, with the green garden shed, a small skip, wheelie bins along both sides, TerryWhite's cream block and the meters and air conditioners on The Larder's wall (it was drawn as a shopfront)", -137.77, -405.63, 2.98, 0.04],
     ["Always midday", "No day and night any more: Inverloch is always at midday, for everyone, admins too (an old saved time of day is cleared). What was kept only for the dark is gone, so the town takes less memory: the lit windows and the glow under the street lamps. It should look the same", 339.76, -102.63, -0.709, 0.2],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
