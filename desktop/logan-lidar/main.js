@@ -46,7 +46,7 @@ function createWindow()
 {
   win = new BrowserWindow(
   {
-    width: 1440, height: 900, minWidth: 760, minHeight: 520, backgroundColor: "#D4E9F3", title: "Logan LiDAR Viewer",
+    width: 1440, height: 900, minWidth: 760, minHeight: 520, backgroundColor: "#cfe3f1", title: "Logan LiDAR Viewer",
     icon: path.join(__dirname, "build", "icon.png"), autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });
