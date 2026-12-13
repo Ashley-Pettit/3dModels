@@ -46223,7 +46223,14 @@ const handle = async (m, post) => {
           label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day)",
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
-        if (A.news.length) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `New to check (${A.news.length})`)); for (const q of A.news) { const b = btn(q, "bs-me-newi"); b.append(el("small", "", q.what)); d.append(b); } sec.append(d); }
+        // (New to check is at the top of Settings now: newsSec)
+        return sec; };
+      // New to check, at the top of Settings and open (Ash, 13 December 2026: "In menu move the new stuff up so I can see easily"): the newest
+      // five, then the rest folded up. Each jumps to where to see it
+      const newsSec = () => { const A = T.adminJumps(); if (!A.news?.length) return null; const sec = el("div", "bs-me-sec bs-me-newtop");
+        const btn = q => { const b = el("button", "bs-me-newi", q.name); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); }; b.append(el("small", "", q.what)); return b; };
+        for (const q of A.news.slice(0, 5)) sec.append(btn(q));
+        if (A.news.length > 5) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `${A.news.length - 5} more`)); for (const q of A.news.slice(5)) d.append(btn(q)); sec.append(d); }
         return sec; };
       // Usage (Ash only; Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"): read when Settings opens
       const usageSec = () => { const sec = el("div", "bs-me-sec bs-me-usage"), body = el("div", "bs-me-usebox"); sec.append(el("span", "bs-me-lbl", "Usage (just you)"), body);
@@ -46261,7 +46268,7 @@ const handle = async (m, post) => {
         if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
-      const GI = { you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', others: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.5 2.4 3.5 5.2"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
+      const GI = { new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', others: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.5 2.4 3.5 5.2"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
       const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; sm.append(ic, el("span", "", title));
         d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
@@ -46273,7 +46280,7 @@ const handle = async (m, post) => {
       const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
-      meBox.append(head, ...[flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
+      meBox.append(head, ...[isAsh() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
