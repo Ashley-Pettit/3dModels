@@ -18,7 +18,10 @@ test("app.html's copies of the Glade's clearings and Jump to places match its mo
 });
 
 test('the town no longer waits for the Glade on the way in', () => {
-  assert.ok(host.includes('Promise.all([townModelLoad(cfg)]).then(([lib]) => {'));
+  // (the model's load waits for its small Inverloch modules, Bangerz's foreshore, shelters and paths, but never the Glade)
+  const all = host.match(/Promise\.all\(\[townModelLoad\(cfg\)([^\]]*)\]\)\.then\(\(\[lib([^\]]*)\]\) => \{/);
+  assert.ok(all, 'the town model load is there');
+  assert.ok(!/glade/i.test(all[1] + all[2]), 'and the Glade is not in it');
   assert.ok(!/const glade = inv \? import\(/.test(host));
   assert.ok(host.includes('if (inv) clearLatLon.push(...INV_GLADE_CLEARINGS);'));
 });

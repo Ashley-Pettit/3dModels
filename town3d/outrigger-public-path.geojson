@@ -1,0 +1,151 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "retrieved": "2026-12-04",
+    "licence": "OpenStreetMap ODbL; photographic interpretation CC BY-SA 4.0",
+    "scope": "Existing public 1.8m path approach and reserve-side branches, photographed side posts, two small broadleaf trees in public reserve. Playground, private hedges/frontages and native path/collision retained.",
+    "estimates": "September 2020 ground views; mapped route and May 2025 aerial corroboration. Post locations \u00b12m, tree species/crowns and 5\u20135.4m heights estimated. No 2024 equipment reconstruction.",
+    "retired_trees": [
+      [
+        41017,
+        -2088.75,
+        380
+      ],
+      [
+        41056,
+        -2086.75,
+        389.75
+      ],
+      [
+        43167,
+        -2088.25,
+        380
+      ]
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "838064430",
+        "highway": "footway",
+        "lit": "no",
+        "source": "survey and bing",
+        "source_ref": "https://www.openstreetmap.org/user/Beager/traces/3396553",
+        "surface": "concrete"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7059981,
+            -38.6401268
+          ],
+          [
+            145.7059719,
+            -38.6402783
+          ],
+          [
+            145.705929,
+            -38.6404606
+          ],
+          [
+            145.7058673,
+            -38.6405926
+          ],
+          [
+            145.7058479,
+            -38.6406045
+          ],
+          [
+            145.7057603,
+            -38.6406581
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "838064432",
+        "highway": "footway",
+        "lit": "no",
+        "source": "survey and bing",
+        "source_ref": "https://www.openstreetmap.org/user/Beager/traces/3396553",
+        "surface": "concrete"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7066187,
+            -38.6404355
+          ],
+          [
+            145.7062509,
+            -38.6403914
+          ],
+          [
+            145.706216,
+            -38.6404082
+          ],
+          [
+            145.7061972,
+            -38.6404522
+          ],
+          [
+            145.7061677,
+            -38.6404794
+          ],
+          [
+            145.7060765,
+            -38.6404752
+          ],
+          [
+            145.705929,
+            -38.6404606
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "839789771",
+        "leisure": "park",
+        "name": "Outrigger Reserve",
+        "source": "VicPlan, Bing and survey",
+        "source_ref": "https://www.openstreetmap.org/user/Beager/traces/3391294"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7064226,
+            -38.6402663
+          ],
+          [
+            145.7063743,
+            -38.640552
+          ],
+          [
+            145.7059371,
+            -38.6405792
+          ],
+          [
+            145.7058567,
+            -38.6405247
+          ],
+          [
+            145.7059506,
+            -38.6402105
+          ],
+          [
+            145.7064226,
+            -38.6402663
+          ]
+        ]
+      }
+    }
+  ]
+}
