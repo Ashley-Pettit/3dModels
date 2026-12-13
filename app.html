@@ -22036,6 +22036,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A footpath along the Ramsey Boulevard shops", "From the hotel past Paradise Pizza, Inverloch Fish & Chips and MK Thai to Beach Box there was grass between the shops and the kerb. Now it is a concrete footpath with a kerb", -91.91, -292.79, 2.502, -0.15],
     ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Drift and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
     ["Always midday", "No day and night any more: Inverloch is always at midday, for everyone, admins too (an old saved time of day is cleared). What was kept only for the dark is gone, so the town takes less memory: the lit windows and the glow under the street lamps. It should look the same", 339.76, -102.63, -0.709, 0.2],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
@@ -39910,7 +39911,19 @@ const handle = async (m, post) => {
             for (const s2 of [-gw / 2, gw / 2, -gw / 6, gw / 6]) { const [px, pz] = at(s2, 0.09); add(fronts, box(0.08, 2.2, 0.08), 0x1e2023, px, 1.27, pz, r); }
             const [hx, hz] = at(0, 0.09); add(fronts, box(gw, 0.08, 0.08), 0x1e2023, hx, 2.36, hz, r); add(fronts, box(gw, 0.25, 0.08), 0x1e2023, hx, 0.15, hz, r);
             const [dx, dz] = at(gw / 2 - 0.9, 0.1); add(fronts, box(1.0, 2.1, 0.05), 0x55616b, dx, 1.07, dz, r); add(fronts, box(0.06, 0.3, 0.06), 0xc8c8c8, dx - 0.35 * Math.cos(r), 1.05, dz + 0.35 * Math.sin(r), r); } });
-        W.invOuterShops = shops.map(q => q.name); } }
+        W.invOuterShops = shops.map(q => q.name); }
+      // A footpath along the Ramsey Boulevard shops (Ash, 13 December 2026: "Fix these shops and add the footpath"): there was grass from
+      // their walls to the kerb. Every metre along, from the model's wall out to where its road starts, a concrete strip and a kerb.
+      // [a spot on the wall line, the way it faces, from and to along it]: the long row from the hotel to past MK Thai, then Beach Box
+      { const walk = mesh({ roughness: 0.9 }); let n = 0;
+        for (const [x0, z0, a, s0, s1] of [[100, 100.7, 1.001, -27, 41], [75.2, 133.1, 1.379, -3, 9]]) { const nx = Math.sin(a), nz = Math.cos(a), tx = Math.cos(a), tz = -Math.sin(a);
+          for (let s2 = s0; s2 < s1; s2 += 1) { const x = x0 + tx * (s2 + 0.5), z = z0 + tz * (s2 + 0.5); let wall = null, road = null;
+            for (let k = -10; k <= 9; k += 0.25) { const [X, Z] = block.at(x + nx * k, z + nz * k); if (m.solidAt?.(X, Z)) { wall = k; road = null; } else if (wall != null && road == null && m.roadSurfaceAt?.(X, Z)) road = k; }
+            if (wall == null || road == null || road - wall < 1.5) continue;
+            for (let k = road - 0.25; k < road; k += 0.05) { const [X, Z] = block.at(x + nx * k, z + nz * k); if (m.roadSurfaceAt?.(X, Z)) { road = k; break; } }  // (to 5 cm, so the kerb runs straight)
+            const k0 = wall + 0.2, k1 = Math.min(road - 0.1, wall + 6.2), L = k1 - k0, [cx, cz] = [x + nx * (k0 + k1) / 2, z + nz * (k0 + k1) / 2];
+            add(walk, box(1.04, 0.14, L), 0xc2bcb0, cx, 0.07, cz, a); add(walk, box(1.04, 0.17, 0.16), 0xdedad0, x + nx * (k1 - 0.08), 0.085, z + nz * (k1 - 0.08), a); n++; } }
+        W.invRamseyPath = n; } }
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined, uvs: b.uv ? new Float32Array(b.uv) : undefined,
       ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     if (out.length) m.addParts(out);
