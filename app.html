@@ -1466,7 +1466,7 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
    radio on ses onto the right side on phones" and "A tiny bit less vert padding between btns here"; two by two for a while, then "I
    changed my mind. Keep the buttons all on the right"): Handbrake, Boost, Lights, Code 1, the Ladder (on land), the Radio, 48 px apart, clear of the job card */
 @media (pointer: coarse) and (orientation: portrait) {
-  body.bsdrive:has(.bs-sessn:not([hidden])) .bs-fly-x.bs-boost { bottom: calc(240px + env(safe-area-inset-bottom)); }
+  body.bsdrive:has(.bs-sessn:not([hidden])) .bs-fly-x.bs-boost, body.bsdrive:has(.bs-vanlt:not([hidden])) .bs-fly-x.bs-boost { bottom: calc(240px + env(safe-area-inset-bottom)); }  /* (and the wildlife van's: its Lights sat on Boost, Ash, 14 December 2026: "Btns overlapping") */
   .bs-fly-x.bs-flip.bs-seslt, .bs-fly-x.bs-flip.bs-sessn, .bs-fly-x.bs-flip.bs-sesrd { min-width: 96px; box-sizing: border-box; justify-content: center; right: max(34px, env(safe-area-inset-right)); left: auto; }
   .bs-fly-x.bs-flip.bs-seslt { bottom: calc(288px + env(safe-area-inset-bottom)); }
   .bs-fly-x.bs-flip.bs-sessn { bottom: calc(336px + env(safe-area-inset-bottom)); }
@@ -22096,6 +22096,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["The Market day button's post out of the button", "The timber post came up through the middle of the yellow button. It now stands behind the console, which sits on a bracket off its front, and the sign went up a little and the striped awning a good bit more", 16.65, -207.06, 2.549, -0.05],
+    ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -1588, 408, 0.666, -0.1],
     ["Vaughan's Cafe Deli and Beaches & Cream", "The two unnamed shops beside Paperplay at 10 A'Beckett now carry their names: Vaughan's Cafe Deli in the café, Beaches & Cream in the narrow shop. Which shop is which is a best guess", -125.69, -345.24, 0, 0.18],
     ["Mookah", "Mookah's own website puts it at 11 A'Beckett, so it now has one of that row's two unnamed shops (which one is a best guess). It's behind the bus", -226.82, -362.31, -2.479, 0.06],
     ["Inverloch Palace", "The grey wall between Inlet Fish & Chips and Stockdale & Leggo is 2 A'Beckett, where Inverloch Palace is listed, so it now has a shopfront with its name", -73.62, -340.22, -0.227, 0],
