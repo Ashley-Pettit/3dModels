@@ -240,30 +240,36 @@ list carries a full Site report for it that can be copied. The same notes cover 
 
 ## The floods
 
-- 2017: the Queensland Government mapped this flood from the air. Where that outline meets the terrain gives the
-  water level along the Logan and Albert rivers.
-- 1974 and 2022: the 2017 water surface, raised or lowered by how much higher or lower each flood peaked at each
-  river gauge (Bureau of Meteorology records).
-- 1%, 2% and 5% AEP (a 1 in 100, 1 in 50 and 1 in 20 chance in any year): estimates, each the mean of two
-  independent ones. First, for nine floods since 1947 the rain that fell on each river's catchment is set against
-  the peak recorded at its gauges, and that relation is read at the Bureau's design rainfall for each chance.
-  Second, each gauge's own recorded peaks are ranked by size and read at that chance.
+Rebuilt on 14 December 2026 (Ash: "Can you address any of these limitations in the model making it as accurate as you
+can?"). The method and its tests are written up in `scripts/logan/README.md` in `ai-forge` (`build_flood.py`,
+`flood_fine.py`, `flood_local.py`, `check_council.py`).
 
-- Creeks, 1% AEP: creeks rising in a short, heavy storm. The terrain gives each creek and its catchment; the
-  Bureau's design rainfall for a storm as long as the catchment takes to drain gives a peak flow; the shape of
-  the valley gives the depth. Rough: the model cannot see creek channels, culverts, levees or drains.
+- Everything is worked out on 10 m ground: Geoscience Australia's 5 m LiDAR at full detail (it was a 35 m grid). Logan
+  City Council's box and pipe culverts and the State's mapped watercourses are opened through road and rail
+  embankments, so water gets to where the pipes under them would let it.
+- Every gauge's zero is known in metres AHD (Bureau of Meteorology), so each recorded peak is a real water level and
+  every river flood is set to the gauges' levels.
+- Two mapped floods shape the water surface between gauges: the State's outline of the 2017 flood (mapped from the
+  air) and council's estimated extent of the 2022 flood. Before this, the 2017 surface was held flat past where its
+  outline stops, 24 km up the Albert, so the upper Albert barely flooded.
+- 1974 and 2022: their recorded peaks. 1%, 2% and 5% AEP: at each gauge the mean of an estimate from rainfall and one
+  from ranking the gauge's own recorded peaks.
+- Creeks, 1% AEP: creeks draining 0.5 km² or more, from the terrain and the Bureau's design rainfall. Rough.
 - Combined, 1% AEP: the river and creek floods laid together (they would not usually peak in the same hour).
-- Storm tide: the sea at 3.0 m above mean sea level, let in through the mouth of the Logan onto joined low
-  ground. That is the State's default level where no local study is used (highest tide plus 1.5 m).
-- Not modelled: water lying in streets and yards when drains cannot keep up.
+- Storm tide: the sea at 3.0 m AHD (the highest astronomical tide, about 1.5 m AHD at the Logan's mouth, plus 1.5 m)
+  let onto joined low ground. That is the State's default level where no local study is used.
+- Not modelled: water lying in streets and yards when drains cannot keep up; flow speed and timing.
 
-**How accurate.** Tested against the Bureau's recorded river heights with each flood held back in turn
-(`scripts/logan/check_flood.py` in `ai-forge`), the method's water levels are typically out by 1 to 1.5 m, which
-at the 1% AEP is roughly 15 to 20 km² of the city either way. No council flood study, model or map went into
-any of it, so that it can be compared with them as an independent estimate.
+The viewer files are unchanged in form (52 m grid, levels in red and green, flooded in blue); `logan-model.js` reads
+them with data version 22.
 
-They are a guide only, not Logan City Council's adopted flood mapping, and the app says so in the Flood list. The
-method and its limits are written up in `scripts/logan/README.md` in the `ai-forge` repository.
+**How accurate.** Scored against council's own 2% AEP extent, which is not used to build any of it: between the
+gauges the 2% AEP water level is within 1 m of council's along 82% of the river (51% before), half of it within 0.39 m
+(0.98 m before), and it covers 89% of council's 2% AEP flooding near the rivers (81% before). Above Maclean Bridge it
+sits about 1.6 m under council's, because our 2% AEP peak there is lower. The creek layer finds about 60% of what
+council's local studies map. Council's estimated 2022 extent is used to build the model, so it is not a test of it.
+
+They are a guide only, not Logan City Council's adopted flood mapping, and the app says so in the Flood list.
 
 ## Where it comes from
 
@@ -281,8 +287,10 @@ script puts its own version on the data files' addresses (`DATA_VERSION` in `emb
 ## Credits
 
 Map and flood data © State of Queensland, CC BY 4.0.
-Elevation © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Rainfall, design rainfall and river
-heights © Commonwealth of Australia (Bureau of Meteorology), CC BY 4.0. The Services layers: Logan City Council open
+The floods also use Logan City Council's estimated 2022 flood extent and its box and pipe culverts (its public ArcGIS
+layers, no licence stated).
+Elevation © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Rainfall, design rainfall, river
+heights and gauge datums © Commonwealth of Australia (Bureau of Meteorology), CC BY 4.0. The Services layers: Logan City Council open
 data (water, sewer, stormwater), Geoscience Australia's National Electricity Infrastructure (CC BY 4.0) and the
 State of Queensland's petroleum pipeline licences (CC BY 4.0). The site check: Logan City Council's published
 property report and easement map layers (no licence stated on them) and its Undecided Development Applications open
