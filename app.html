@@ -1358,6 +1358,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
    out while you are in it (in the car, Up and Down are away: your eyes are the car's). */
 .bs-fly-x.bs-car { top: auto; left: 50%; right: auto; bottom: calc(166px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #fff; color: #1b1830; z-index: 2; }
 .bs-fly-x.bs-car[hidden] { display: none; }
+/* Be the possum: above Get in while your possum is holding on to a car near you */
+.bs-fly-x.bs-possum-in { top: auto; left: 50%; right: auto; bottom: calc(214px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #fff; color: #1b1830; z-index: 2; }
+.bs-fly-x.bs-possum-in[hidden], body:has(#bsCarBtn[hidden]) .bs-fly-x.bs-possum-in, body.bsdrive .bs-fly-x.bs-possum-in, body.bsheld .bs-fly-x.bs-possum-in, body.bsracing .bs-fly-x.bs-possum-in { display: none; }
 /* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
 .bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
 .bs-fly-x.bs-swap[hidden] { display: none; }
@@ -2620,6 +2623,7 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   body.bstown .bs-fly-x.bs-chat, body.bstown.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(10px + env(safe-area-inset-bottom)); }
   body.bstown .bs-fly-x.bs-emote { bottom: calc(56px + env(safe-area-inset-bottom)); }
   body.bstown:not(.bsdrive) .bs-fly-x.bs-car { bottom: calc(102px + env(safe-area-inset-bottom)); }
+  body.bstown .bs-fly-x.bs-possum-in { bottom: calc(150px + env(safe-area-inset-bottom)); }
   body.bstown .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(148px + env(safe-area-inset-bottom)); }  /* (Ladder: next up the middle column) */
   body.bstown:has(#bsCarBtn[hidden]) .bs-fly-x.bs-ladderb:not(.veh) { bottom: calc(102px + env(safe-area-inset-bottom)); }
 }
@@ -22019,6 +22023,7 @@ const handle = async (m, post) => {
     ["The hotel junction's islands", "The road round the islands by the Esplanade Hotel is all black (the ground's grey showed in a strip round each kerb), and the three small paved islands are grey kerbed blocks again", -46.0, -338.0, 2.590, -0.1],
     ["The supermarket's car park, all black", "The bays are the same black asphalt as the aisles now: the ground's lighter grey showed between them", -119.97, -440.0, 3.140, -0.25],
     ["The Hub's accessible bay and bike rack", "The wheelchair symbol in the bay reads the right way up from the street, and the bike rack stands on the footpath behind it: four galvanised hoops square to the kerb (they were low arches half in the kerb)", -189.0, -347.0, 0.0, -0.25],
+    ["Possum: back in, holds on, less speed", "Your possum holds on to a car and you've hopped out? A Be the possum button sits above Get in the car, so you can get back into the possum. It holds on to the car you leave, and lets go and drops to the ground if that car's gone (no more possum floating in the air). Its extra speed is 30% less: 21% faster (golden 42%), and a gentler pink Boost", -1589.0, 380.0, 0.785, -0.12],
     ["Rescue 31's buttons, two by two", "On a phone the truck's buttons sit up the right in pairs, a little closer together: Code 1 beside Lights, the Radio beside the Ladder above them, then Boost and the Handbrake. Sideways the same, clear of the buttons along the top", 339.76, -102.63, -0.709, -0.1],
     ["No cars inside cars", "A striped fast car (and the bus by The Hub) now takes its parked car's place instead of standing inside it", -127.3, -405.5, 0, -0.18],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", -1589.0, 380.0, 0.785, -0.12],
@@ -22047,7 +22052,7 @@ const handle = async (m, post) => {
     ["The kindergarten's playground", "North of the Hub's entrance on Reilly Street: a fenced playground with a blue-roofed play tower and a slide, in front of the kindergarten", -158.8, -420.4, 1.391, -0.05],
     ["The Hub's front: flags and visitor information", "The Aboriginal and Torres Strait Islander flags in the garden east of the doors (as in Ash's photos), notice boards, the yellow wall with the big i, the i up on the corner and the yellow sign by the path", -190.8, -363.4, 0.0, 0.08],
     ["SES call-outs in Rescue 31", "Each minute in Rescue 31 (boat or truck) there's a one in five chance of a call-out: a swimmer, kayak, broken-down boat or kitesurfer on the water, back to the boat ramp after; a tree down, a roof off, sandbags or a car off the road on land, under Code 1. Against the clock: follow the orange beam, then stop beside it to do the job", 329.35, -144.08, -2.697, -0.08],
-    ["The possum, on Norman Road", "Be the possum (it climbs the trees and the houses here). Run through the gold ring beside it for the golden possum mission: six rings over the roofs in a minute. Grip a car, then get in it: the possum gives you a big exhaust, 30% more speed and the pink Boost; the golden possum turbo rockets, 60% and C and V (Up and Down) to fly the car", -1589.0, 380.0, 0.785, -0.12],
+    ["The possum, on Norman Road", "Be the possum (it climbs the trees and the houses here). Run through the gold ring beside it for the golden possum mission: six rings over the roofs in a minute. Grip a car, then get in it: the possum gives you a big exhaust, 21% more speed and the pink Boost; the golden possum turbo rockets, 42% and C and V (Up and Down) to fly the car", -1589.0, 380.0, 0.785, -0.12],
     ["The pigeon at The Glade", "Be the pigeon, on the grass by the soundshell, and fly over Inverloch", 24.4, -208.7, 2.415, -0.25],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto now moves the detail up and down as you go (Low and Medium change in place), and the line under the preset says what it's on now and how sharp", -328.4, -369.8, -1.701, -0.12],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -150.0, -470.0, 3.0, -0.1],
@@ -22078,12 +22083,13 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Possum: back in, holds on, less speed", "Your possum holds on to a car and you've hopped out? A Be the possum button sits above Get in the car, so you can get back into the possum. It holds on to the car you leave, and lets go and drops to the ground if that car's gone (no more possum floating in the air). Its extra speed is 30% less: 21% faster (golden 42%), and a gentler pink Boost", 390.5, 44.5, -2.486, -0.12],
     ["The Mechanic, drive right up", "In a car, the Mechanic talks to you only when you pull up within 1.8 m (half what it was). Any car works now, not just the golden car and the bus", -236.0, -568.5, 1.750, -0.1],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", 390.5, 44.5, -2.486, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -142.6, 114.7, 1.398, -0.12],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -142.6, 114.7, 1.398, -0.12],
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
-    ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 30% more speed and the pink Boost. The golden possum: turbo rockets, 60% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
+    ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 21% more speed and the pink Boost. The golden possum: turbo rockets, 42% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
     ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, and the line under it says what it's on now. Pick Low, Medium or High to hold it there", -142.6, 114.7, 1.398, -0.12],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", -142.6, 114.7, 1.398, -0.12],
@@ -53574,8 +53580,15 @@ const handle = async (m, post) => {
       return best; };
     // gripping a car you then drive (or that drives off) once you've hopped out of the possum: it stays on, and goes where the car goes
     // (Ash, 16 November 2026: "I gripped a car, got out of the possum. Drove the car, but the possum didn't come with me")
-    const followGrip = () => { const P = pos, g = P?.grip; if (!g || veh === "possum") return; const r = g.ref; if (!r || r.x == null || r.h == null) return;
-      const sn = Math.sin(r.h), cs = Math.cos(r.h); P.x = r.x + sn * g.along + cs * g.side; P.z = r.z + cs * g.along - sn * g.side; P.y = ground(r.x, r.z) + g.top + (r.lift || 0); P.h = r.h + g.dh; P.mode = "ground"; P.vy = 0; P.v = 0; showPossum(); };
+    // (and when there's no car there any more, it lets go and drops to the ground: a car of the traffic gone off or put back somewhere else,
+    // or a parked car someone else has driven away. It was left holding on to nothing, up in the air: Ash, 13 December 2026, "the possum
+    // floats, make him grip on". A parked car is looked for twice a second, not every frame)
+    const gripGone = (g, r, now) => { if (!r || r.x == null || r.h == null || r.away) return true; if (r === car || owns.includes(r)) return false;
+      if (r.parked) { if (now - (g.seen || 0) < 500) return false; g.seen = now; return !m.nearestCar?.(r.x, r.z, 2.5); }
+      return !!g.last && Math.hypot(r.x - g.last[0], r.z - g.last[1]) > 30; };
+    const followGrip = () => { const P = pos, g = P?.grip; if (!g || veh === "possum") return; const r = g.ref;
+      if (gripGone(g, r, performance.now())) { P.grip = null; P.ride = null; P.mode = "ground"; P.vy = 0; P.v = 0; P.p = P.r = 0; P.y = ground(P.x, P.z); showPossum(); return; }
+      const sn = Math.sin(r.h), cs = Math.cos(r.h); P.x = r.x + sn * g.along + cs * g.side; P.z = r.z + cs * g.along - sn * g.side; P.y = ground(r.x, r.z) + g.top + (r.lift || 0); P.h = r.h + g.dh; P.mode = "ground"; P.vy = 0; P.v = 0; g.last = [r.x, r.z]; showPossum(); };
     const goldPossum = () => { if (!possumMesh) return; try { possumMesh.remove(); } catch {} possumMesh = m.addParts(townPlaneParts("gold", "possum").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPossum(); };
     const possumHome = () => { Object.assign(pos, { x: PS.x, z: PS.z, h: PS.h, p: 0, r: 0, v: 0, vy: 0, mode: "ground", wall: null, sit: false }); pos.y = surf(pos.x, pos.z); showPossum(); };
     if (pos) possumHome();
@@ -55158,7 +55171,7 @@ const handle = async (m, post) => {
       ghostOff(false); gloom(false); lowOn(false); dizzyTil = 1; dizzyTick(); rescueClear(); if (scareEl) scareEl.hidden = true; rex = null; rexRole = ""; rexFid = ""; rexHost = null; rexGuests.clear(); rexOut = false; rexHide(); rexOfferHide(); nukeBtnShow(false); if (nukeFlash) nukeFlash.hidden = true;
       spudBtn.hidden = true; spudHeld = false; rexChop = false; spudBtn.textContent = "Spuds"; rollBtn.hidden = hBoostBtn.hidden = true; if (rexHud) rexHud.hidden = true; if (rexCall) rexCall.hidden = true; document.body.classList.remove("bsboss", "bscine"); rexStack(true); rexCam.d = 0; rexCam.up = 0; rexCam.shake = 0; rexMine(); mouseFire = false; if (bossNow) showKeys(keysKind); };
     // how big what a possum puts on the car is: 30% smaller than the first go (Ash, 13 December 2026)
-    const POSSUM_FX = 0.7;
+    const POSSUM_FX = 0.7, POSSUM_GO = 1.21, POSSUM_GO_GOLD = 1.42;  // (and how much faster it makes the car: 30% and 60% at first, 30% less of that since)
     // the golden possum's turbo rockets: two silver tubes on the back with flames out of them, while its boost or jump is on
     // (bigger: long flickering flames with a yellow bloom at the nozzles, and a trail of gold glitter behind. Ash, 18 November 2026)
     const rk = m.addParts([cube("#c9ced6", 0.36, 0.36, 1.3, 0, [[-0.55, 0, 0], [0.55, 0, 0]]), cube("#ff8a1c", 0.3, 0.3, 1.1, -0.55, [[-0.55, 0, 0], [0.55, 0, 0]]), cube("#ffe46b", 0.5, 0.5, 0.45, 0, [[-0.55, 0, 0], [0.55, 0, 0]])]);
@@ -55454,7 +55467,8 @@ const handle = async (m, post) => {
           // you stand just behind it (on the ground below, if it's up on a roof), clear of any building, facing it
           let sx = P.x - Math.sin(P.h) * 1.4, sz = P.z - Math.cos(P.h) * 1.4; for (let k = 0; (solid(sx, sz) || !inside(sx, sz)) && k < 64; k++) { const r = 1.4 + Math.floor(k / 8) * 2.5, a = P.h + k * Math.PI / 4; sx = P.x + Math.sin(a) * r; sz = P.z + Math.cos(a) * r; }
           F.pos.x = sx; F.pos.z = sz; F.yaw = Math.atan2(F.pos.x - P.x, F.pos.z - P.z); F.pitch = -0.08; } }
-      else if (was === "car") { if (sesJob && !sesJob.call && car?.ses) toast("\ud83d\udcdf Out of Rescue 31: the job's still yours. Walk to it if it's close, or get back in. The clock's still going.", 4500, true); sesOnCall = 0; car.v = 0; car.flip = null; car.hop = 0; if (car.lift) car.lift = liftFloor(car); car.pm = car.pmGold = false; document.body.classList.remove("bslift"); exhaust(false); sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
+      else if (was === "car") { if (pos?.grip?.ref === car) pos.grip.ref = car.own || { x: car.x, z: car.z, h: car.h, lift: car.lift ? liftFloor(car) : 0, parked: true };  // (the possum holds the car as it's left: yours, or the parked car where you left it)
+        if (sesJob && !sesJob.call && car?.ses) toast("\ud83d\udcdf Out of Rescue 31: the job's still yours. Walk to it if it's close, or get back in. The clock's still going.", 4500, true); sesOnCall = 0; car.v = 0; car.flip = null; car.hop = 0; if (car.lift) car.lift = liftFloor(car); car.pm = car.pmGold = false; document.body.classList.remove("bslift"); exhaust(false); sit(0); showRing(false); if (step) { if (door) standClear(door); else { F.pos.x = car.x - Math.cos(car.h) * (car.bus ? 2.6 : 1.8); F.pos.z = car.z + Math.sin(car.h) * (car.bus ? 2.6 : 1.8); } F.yaw = car.h + Math.PI; F.pitch = -0.04; } }  // out of the driver's door, on the right, facing the way the car does
       else if (keep) { const P = plane; P.ap = null; plane = null; showPlane(P); }  // (a seat swap: it flies on, for whoever has it now)
       else { const P = plane; if (P.air) { P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; }  // left in the air (you flew off as the camera, or jumped somewhere): it is back where it lives
         P.v = 0; P.spin = 0; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
@@ -55558,14 +55572,16 @@ const handle = async (m, post) => {
         // standard possum puts a big exhaust on the back, 30% more speed and the race's pink Boost; the golden possum doubles it (60%, as
         // the golden possum does all vehicle bonuses) with turbo rockets for the exhaust, and C and V (Up and Down on a phone) fly the car
         // up and down, still driving like a car
+        // (the extra speed 30% less than it was: 21% and 42%, not 30% and 60%, and its pink Boost pushes 2.4 times, not 3. Ash, 13 December 2026,
+        // "Dial down the extra speed by 30%. So still faster than normal just not crazy")
         const pm = possumOn(); if (pm) C.megaTil = Math.max(C.megaTil || 0, performance.now() + 400);
         if (!!pm?.gold !== !!car.pmGold || !!pm !== !!car.pm) { car.pm = !!pm; car.pmGold = !!pm?.gold; document.body.classList.toggle("bslift", !!pm?.gold);
-          if (pm) toast(pm.gold ? (touch ? "🚀 The golden possum's on! Turbo rockets, 60% faster, the pink Boost, and Up and Down fly the car." : "🚀 The golden possum's on! Turbo rockets, 60% faster, the pink Boost, and C and V fly the car up and down.") : "🐾 The possum's on! A big exhaust, 30% faster and the pink Boost.", 4200, !!pm.gold); }  // (the golden one always: there's no other way to know about C and V)
+          if (pm) toast(pm.gold ? (touch ? "🚀 The golden possum's on! Turbo rockets, 42% faster, the pink Boost, and Up and Down fly the car." : "🚀 The golden possum's on! Turbo rockets, 42% faster, the pink Boost, and C and V fly the car up and down.") : "🐾 The possum's on! A big exhaust, 21% faster and the pink Boost.", 4200, !!pm.gold); }  // (the golden one always: there's no other way to know about C and V)
         liftTick(car, dt, pm?.gold ? bsClamp((has("KeyC") ? 1 : 0) - (has("KeyV") ? 1 : 0) + F.vert, -1, 1) : null);
         const mega = C.megaTil > performance.now(); boostBtn.classList.toggle("bsmega", mega);  // (the race's Turbo: the Boost button glows pink while it lasts)
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
-        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.dino ? 0.75 /* (Qanty: a dinosaur's pace, not a car's) */ : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? 1.6 : 1.3) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : car.dino ? 0.75 /* (Qanty: a dinosaur's pace, not a car's) */ : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.striped ? 1.2 : 1) * (C.spdK || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? POSSUM_GO_GOLD : POSSUM_GO) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, vTop = R.carTop / 3.6, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K, SHAPE = car.bus ? BUS : car.ses ? TRUCK : CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
@@ -55584,7 +55600,7 @@ const handle = async (m, post) => {
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
         const slide = brake && Math.abs(v) > 3;
         if (brake) v -= Math.sign(v) * Math.min(Math.abs(v), sSlow / 3.6 * dt);
-        if (go > 0.05) v += (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? 3 : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1) * (v >= -0.2 && C.accTil > performance.now() ? 2 : 1);  // (double acceleration after the race's EMP, magnet or joke: raceFx)
+        if (go > 0.05) v += (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? (pm && !(C.megaRace > performance.now()) ? 2.4 : 3) : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1) * (v >= -0.2 && C.accTil > performance.now() ? 2 : 1);  // (double acceleration after the race's EMP, magnet or joke: raceFx)
         else if (back) v -= R.carAccel * 4 * K * (1 + Math.min(0, v) / vboost) * dt;  // boosting backwards: as hard as forwards
         else if (go < -0.05) v += (v > 0.2 ? -11 : -3 * (1 + Math.min(0, v) / VREV)) * -go * dt;
         else if (!brake) v -= Math.sign(v) * Math.min(Math.abs(v), (0.6 + Math.abs(v) * 0.08) * dt);
@@ -55724,7 +55740,7 @@ const handle = async (m, post) => {
         // (held on, only Grippy off lets go, moving or not: Ash, 16 November 2026, "if get into the car the only way to get off should be to
         // turn grippy off")
         if (P.grip && !P.cling) { const g = P.grip, r = g.ref;  // carried along: its place on the roof turns and moves with the car
-          if (!r || r.x == null || r.h == null || Math.hypot(r.x - g.last[0], r.z - g.last[1]) > 30) { P.grip = null; P.mode = "air"; P.vy = 0; toast("The car's gone. You've let go.", 2200); }  // (a car of the traffic that has been put back somewhere else)
+          if (gripGone(g, r, performance.now()) || Math.hypot(r.x - g.last[0], r.z - g.last[1]) > 30) { P.grip = null; P.mode = "air"; P.vy = 0; toast("The car's gone. You've let go.", 2200); }  // (a car of the traffic that has been put back somewhere else, or a parked car driven off)
           else { const sn = Math.sin(r.h), cs = Math.cos(r.h), x = r.x + sn * g.along + cs * g.side, z = r.z + cs * g.along - sn * g.side;
             P.v = Math.hypot(x - P.x, z - P.z) / Math.max(dt, 1e-3); P.x = x; P.z = z; P.y = ground(r.x, r.z) + g.top + (r.lift || 0); P.h = r.h + g.dh; P.mh = P.h; P.mode = "ground"; P.vy = 0; g.last = [r.x, r.z];
             // (Jump doesn't let go any more: Grippy off does. Jump says so, and the Grippy button flashes: Ash, 19 November 2026, "if i press
@@ -57011,7 +57027,7 @@ const handle = async (m, post) => {
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
     C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick();
-      if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); return; } const now = performance.now(); if (now - at < 300) return; at = now;
+      if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
         if (!possumMesh && Math.min(d, dh) < 400) wake(); if (d < 80) { loadRoofs(); loadTrees(); }
@@ -57026,8 +57042,13 @@ const handle = async (m, post) => {
       // go: the phone cancelled the touch (0 other fingers down) ... Just before: #bsCarBtn hidden; #bsCarBtn shown". It catches up as
       // soon as the thumbs are off, a third of a second at most)
       if (F.joys?.some(j => j.held())) return;
-      if (btn.hidden !== !near) btn.hidden = !near; if (near && btn.textContent !== say) btn.textContent = say; };
+      if (btn.hidden !== !near) btn.hidden = !near; if (near && btn.textContent !== say) btn.textContent = say;
+      // (and Be the possum above it while your possum is holding on to a car within 6 m: Get in gets you into the car, this into the possum.
+      // Ash, 13 December 2026: "Once the possum has gripped onto a car I can't get back into it as always tries to get in the car")
+      const pb = !!near && !!pos?.grip && !!possumMesh && !pos.takenBy && Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) < 6; if (possumIn.hidden === pb) possumIn.hidden = !pb; };
     btn.onclick = () => { C.enter(); btn.blur(); };
+    const possumIn = document.createElement("button"); possumIn.type = "button"; possumIn.className = "bs-fly-x bs-possum-in"; possumIn.textContent = "Be the possum"; possumIn.hidden = true; $("bsFly")?.append(possumIn);
+    possumIn.onclick = () => { possumIn.blur(); if (veh || !T.walk || !pos || pos.takenBy) return; want = { possum: pos, distance: 0 }; try { C.enter(); } finally { want = null; } };
     // Qanty standing waiting (nobody on it, within 120 m of you): a slow breath and its tail swaying, redrawn about 20 times a second
     let qantyAt = 0; const qantyIdle = () => { const now = performance.now(); if (now - qantyAt < 50) return; qantyAt = now;
       for (const G of owns) if (G.dino && !G.takenBy && car?.own !== G && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) < 120) { G.stride = Math.max(0, (G.stride || 0) - 0.1); showOwn(G); } };
@@ -57312,7 +57333,7 @@ const handle = async (m, post) => {
       // the race's Turbo in a car: 20 s of a mega Boost rather than a burst of speed, which got away from you (Ash, 25 November 2026:
       // "too uncontrollably fast. It should instead give me mega stats to my standard boost. 100% more power from my boost, recharge
       // 100% faster. Button glows pink while available for 20 seconds")
-      if (kind === "mega") { if (veh === "car" && car) { C.megaTil = now + ms; return true; } kind = "turbo"; ms = 3500; }
+      if (kind === "mega") { if (veh === "car" && car) { C.megaTil = C.megaRace = now + ms; return true; } kind = "turbo"; ms = 3500; }
       if (kind === "turbo" || kind === "star") { if (kind === "star") C.starTil = now + ms; C.turboTil = now + ms;
         if (kind === "turbo") { if (veh === "car" && car) { car.teamTil = now + ms; car.teamK = 3; } else if (veh === "plane" && plane) { plane.teamTil = now + ms; plane.teamK = 3; } } return true; }
       // (Ash, 11 December 2026: the homing EMP "will always hit and cause their car to spin around on the spot for 2s and then give them
