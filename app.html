@@ -54295,8 +54295,8 @@ const handle = async (m, post) => {
     // ---- SES jobs (Ash, 13 December 2026: "If I get in the ses boat roll me a random mission 20% very minute I'm in it. Make them
     // challenging. Same as ses car same missions"): every minute you're in Rescue 31, boat or truck, there's a one in five chance of a
     // call-out, picked at random from the same eight jobs either way (on the water: a swimmer, a kayak, a boat broken down, a kitesurfer;
-    // on land: a tree down, a roof off, sandbags, a car off the road). Each is a leg or two, every leg against the clock (about 40 km/h
-    // as the crow flies on land, 45 on the water): get there, then stop beside it for a few seconds to do the job. The rescues on the
+    // on land: a tree down, a roof off, sandbags, a car off the road). Each is a leg or two, every leg against the clock (58 km/h
+    // as the crow flies on land, 86 on the water): get there, then stop beside it for a few seconds to do the job. The rescues on the
     // water bring whoever it is back to the boat ramp after (a broken-down boat on a tow line, at 55% of your speed); the jobs on land
     // only count under Code 1 (lights and siren); sandbags start at the SES shed on Bear Street. A tall orange beam marks where to go,
     // and the speedo says how far, which way and how long is left. Getting out hands the job to another crew
@@ -54319,12 +54319,13 @@ const handle = async (m, post) => {
     const sesSpot = (job, cx, cz) => { for (let i = 0; i < 600; i++) {
         if (job.wet) { const a = Math.random() * 2 * Math.PI, d = 300 + Math.random() * 600, x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d;
           if (!inside(x, z) || !sesWetAt(x, z)) continue; let ok = true; for (let k = 0; k < 8 && ok; k++) ok = sesWetAt(x + Math.sin(k * 0.785) * 30, z + Math.cos(k * 0.785) * 30);  // (open water: not a pond)
-          if (!ok) continue; const n = sesNear(x, z); return { x, z, at: n && Math.hypot(n.x - x, n.z - z) < 700 ? `off ${n.name}` : "out on the water" }; }
+          if (!ok) continue; const n = sesNear(x, z); return { x, z, at: n && Math.hypot(n.x - x, n.z - z) < 1500 ? `off ${n.name}` : "out on the water" }; }
         const q = sesStreets?.[Math.floor(Math.random() * sesStreets.length)]; if (!q) return null; const d = Math.hypot(q.x - cx, q.z - cz);
         if (d < 350 || d > 1100 || !inside(q.x, q.z) || m.solidAt?.(q.x, q.z) || sesWetAt(q.x, q.z)) continue; return { x: q.x, z: q.z, at: q.name }; }
       return null; };
-    // the time for a leg: 40 km/h on land as the crow flies (the roads go round), 45 on the water, plus a little to get going
-    const sesTime = (leg, x, z) => Math.round(12 + Math.hypot(leg.x - x, leg.z - z) / (leg.wet ? 12.5 : 11));
+    // the time for a leg, tight: 58 km/h on land as the crow flies (the roads go round, so faster than that on them), 86 on the water
+    // (Rescue 31 does about 117 flat out), plus a little to get going
+    const sesTime = (leg, x, z) => Math.round(10 + Math.hypot(leg.x - x, leg.z - z) / (leg.wet ? 24 : 16));
     const sesStart = k => { if (!car?.ses || sesJob) return false; sesLoad(); if (!sesStreets?.length) return false;
       const job = k != null ? SES_JOBS.find(j => j.k === k) : SES_JOBS[Math.floor(Math.random() * SES_JOBS.length)], at = sesSpot(job, car.x, car.z); if (!at) return false;
       const legs = []; if (job.pre) legs.push({ ...SES_SHED, r: 9, hold: 4, say: "Loading sandbags", wet: false });
@@ -54333,8 +54334,8 @@ const handle = async (m, post) => {
       let px = car.x, pz = car.z; for (const L of legs) { L.t = sesTime(L, px, pz); px = L.x; pz = L.z; }
       sesJob = { job, at: at.at, legs, i: 0, left: legs[0].t, held: 0, nag: 0 }; sesMark?.remove(); sesMark = null; sesMarkShow();  // (its own colour for the thing: a new set of parts each job)
       [0, 180, 360].forEach(ms => setTimeout(() => snd.tone?.(1180, 1180, 0.11, 0.09, "square"), ms));
-      toast(`📟 RESCUE 31: ${job.say(at.at)} ${legs[0].t} s.`, 7000); return true; };
-    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); if (msg) toast(msg, ms); };
+      toast(`📟 RESCUE 31: ${job.say(at.at)} ${legs[0].t} s.`, 7000, true); return true; };
+    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); if (msg) toast(msg, ms, true); };
     // the beam over where to go (orange, 120 m tall and 2.4 m across, to be seen from a kilometre off), a ring round it the size of where you need to stop, and the thing itself
     const sesMarkShow = () => { if (!sesMark) { if (!sesJob) return; sesMark = m.addParts([{ ...ringMesh([1, 0.45, 0.05], { emissive: [0.9, 0.35, 0.02], emissiveIntensity: 1 }), matrix: NONE }, cube("#ff7a1a", 2.4, 120, 2.4, 0, [[0, 60, 0]]), cube(sesJob.job.prop, sesJob.job.wet ? 1.0 : 1.6, 0.6, sesJob.job.wet ? 2.4 : 4.2, 0, [[0, 0.3, 0]])]); }
       if (!sesJob) { for (let i = 0; i < 3; i++) sesMark.setMatrix(i, NONE); return; }
@@ -54352,8 +54353,8 @@ const handle = async (m, post) => {
       if (here && still && lit) { J.held += dt; if (J.held >= L.hold) { J.i++; J.held = 0; snd.tone?.(660, 990, 0.2, 0.1, "triangle");
           if (J.i >= J.legs.length) { let n = 0; try { n = +(localStorage.getItem("an-ses-jobs") || 0) + 1; localStorage.setItem("an-ses-jobs", n); } catch {}
             sesEnd(`✅ Job done with ${Math.ceil(J.left)} s to spare! ${J.job.wet ? "They're safe at the boat ramp." : "Good work, crew."}${n ? ` That's ${n} job${n === 1 ? "" : "s"}.` : ""}`, 6000); return ""; }
-          const N = J.legs[J.i]; J.left += N.t; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 3600); } }
-      else { J.held = Math.max(0, J.held - dt * 2); if (here && !lit && (J.nag -= dt) <= 0) { J.nag = 6; toast("Code 1 on (lights and siren: 2) to work the job.", 2600); } }
+          const N = J.legs[J.i]; J.left += N.t; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 3600, true); } }
+      else { J.held = Math.max(0, J.held - dt * 2); if (here && !lit && (J.nag -= dt) <= 0) { J.nag = 6; toast("Code 1 on (lights and siren: 2) to work the job.", 2600, true); } }
       const rel = wrap(Math.atan2(L.x - car.x, L.z - car.z) - car.h), arrow = SES_ARROWS[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8];
       return `🚨 ${here ? (lit ? (still ? `${L.say}: ${Math.max(0, Math.ceil(L.hold - J.held))} s` : "Stop here") : "Code 1 on") : `${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"} ${arrow}`} · ${Math.max(0, Math.ceil(J.left))} s · `; };
     C.sesJob = k => sesStart(k);  // (to try one: BS.town.car.sesJob("tree"))
