@@ -92,7 +92,7 @@ export async function create(ctx) {
   // that contains things"): Pipes, the pipes alone (water, sewer, stormwater, and seeing them through the camera); Layers (the Satellite
   // button renamed), the rest: the flood, the property, the street things, power and gas, phone towers, and the satellite part.
   // Elsewhere (Inverloch) the lists are as they were
-  const LAYERS = !!ctx.layers, flood = ctx.flood;
+  const LAYERS = !!ctx.layers, flood = ctx.flood, SIZE = ctx.size || {};
   const get = async name => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(name + " " + r.status); return r.json(); };
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });  // (always the latest: it names the build the rest belong to)
   const TILE = index.tile, UNIT = 1 / index.scale;
@@ -191,7 +191,8 @@ export async function create(ctx) {
         for (const row of rows.slice(slice * CHUNK.line, (+slice + 1) * CHUNK.line)) ribbon(out, line(row[row.length - 1], ox, oz, UNIT), hw(row) * B.k, up, B.piece); }
       else if (B.points) { const step = 2 + L.fields.length, s = Math.sqrt(B.k);
         for (let i = slice * CHUNK.point * step, end = Math.min(rows.length, (+slice + 1) * CHUNK.point * step); i < end; i += step) { const x = ox + rows[i] * UNIT, z = oz + rows[i + 1] * UNIT;
-          if (look.shape === "post") post(out, x, z, look.r * B.k, look.h * s); else marker(out, x, z, look.r * B.k, up, look.shape); } }
+          const r = look.r * (SIZE[id] ?? 1) * B.k;  // (a town's own size for a layer's markers: ctx.size, Inverloch's hydrants a tenth)
+          if (look.shape === "post") post(out, x, z, r, look.h * s); else marker(out, x, z, r, up, look.shape); } }
       return [[look.c, out, look.shape === "post" ? { doubleSide: true } : null]]; },
     // o:<layer>:<slice> — a slice of the trunk mains, for the view from high up
     o: (key, B) => { const [, id, slice] = key.split(":"), out = [], look = LOOK[id], up = (LIFT + look.up) * B.k;
