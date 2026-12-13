@@ -48,9 +48,9 @@ def check(site, revision):
 
 
 def check_weather_scene_routes(site):
-    direct = ("inverloch/explore", "beta/inverloch")
-    full = ("", "beta", "inverloch", "inverloch/rex", "moorooka/explore", "logan/explore",
-            "beta/moorooka", "beta/logan")
+    # (every town's Explore page leaves them out since 13 December 2026, not only Inverloch's)
+    direct = ("inverloch/explore", "moorooka/explore", "logan/explore", "beta/inverloch")
+    full = ("", "beta", "inverloch", "inverloch/rex", "beta/moorooka", "beta/logan")
     for route in direct + full:
         body = (site / route / "index.html").read_text(encoding="utf-8")
         for constructor in ("W.drive = drv;", "W.driveInv = iv;", "W.mooBowls = bowls;"):
