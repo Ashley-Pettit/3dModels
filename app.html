@@ -1311,7 +1311,7 @@ body.bstown .bs-ud { top: auto; right: auto; left: 50%; bottom: calc(22px + env(
 .bs-keys dt.bs-key-boss kbd { background: #f97316; color: #fff; border-color: #c2410c; } .bs-keys dd.bs-key-boss { color: #fdba74; font-weight: 700; }
 /* (Simple has Lock mouse too now, as WASD does: Ash, 3 December 2026, "on simple in explore mode, change it so the mouse does lock like the wasd mode does") */
 #bsBoostBtn.bsmega { background: #ff5fb4; color: #2a0618; box-shadow: 0 0 0 3px rgba(255, 95, 180, .45), 0 0 18px 4px rgba(255, 95, 180, .75); }
-    #bsGpsBtn.bsflash { animation: bsGpsFlash 0.6s ease-in-out 3; }  /* getting into a car: the GPS flashes green three times (Ash, 25 November 2026: twice, then "one additional time") */
+    #bsGpsBtn.bsflash { animation: bsGpsFlash 0.6s ease-in-out 5; }  /* getting into a car: the GPS flashes green five times (Ash, 25 November 2026: twice, then "one additional time"; 13 December 2026: "Flash the gps green an extra 2 times when flashing") */
 @keyframes bsGpsFlash { 50% { background: #2fb34a; color: #fff; box-shadow: 0 0 12px #2fb34a; } }
 @media (prefers-reduced-motion: reduce) { #bsGpsBtn.bsflash { animation-duration: 0.9s; } }
 .bs-hires { position: absolute; top: calc(104px + env(safe-area-inset-top)); left: 16px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
@@ -56901,7 +56901,7 @@ const handle = async (m, post) => {
         if (car.dino) { car.own.factAt = performance.now() + (touch ? 6000 : 900); car.own.stride = 0; }
         // the GPS button flashes green three times, to say you can use it now (Ash, 25 November 2026: "If I get into a car flash gps green twice
         // to let the user know they can use it")
-        { const gb = $("bsGpsBtn"); if (gb) { gb.classList.remove("bsflash"); void gb.offsetWidth; gb.classList.add("bsflash"); setTimeout(() => gb.classList.remove("bsflash"), 2000); } }
+        { const gb = $("bsGpsBtn"); if (gb) { gb.classList.remove("bsflash"); void gb.offsetWidth; gb.classList.add("bsflash"); setTimeout(() => gb.classList.remove("bsflash"), 4700); } }  // (five flashes: 3 s, or 4.5 s with reduced motion)
         // and Settings flashes teal four times, where the controls style is (Ash, 25 November 2026: "When a user gets in a car flash the
         // settings button in teal 4 times")
         if (!matchMedia("(pointer: coarse)").matches) { const sb = $("bsMeBtn"); if (sb) { sb.classList.remove("bsteal"); void sb.offsetWidth; sb.classList.add("bsteal"); setTimeout(() => sb.classList.remove("bsteal"), 2600); } } }
