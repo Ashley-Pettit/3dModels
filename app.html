@@ -16420,6 +16420,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
     const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
+    let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
     if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
     if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
@@ -16430,7 +16431,7 @@ const handle = async (m, post) => {
       [-38.64317295, 145.70813591],
     ]) clearLatLon.push({ lat, lon, r: 0.16 });
     if (inv) clearLatLon.push({ lat: -38.630133409, lon: 145.706240927, r: .16 }); // False shell across the Pacific Way rear gardens.
-    Promise.all([townModelLoad(cfg), reserveDetail]).then(([lib, reserveAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg)]).then(([lib]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -16539,11 +16540,13 @@ const handle = async (m, post) => {
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
         if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
-        if (inv && reserveAsset && m.addParts) try {
-          const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-          const layout = reserveAsset.installReserve(BS.B.THREE, grid);
-          layout.install(T.pair.cur); T.reserveNetball = layout; mine.push(...layout.jumps);
-        } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); }
+        // Bangerz's netball courts at the Recreation Reserve (#969): placed now if their module is in (it always is by now), or when it comes
+        const placeReserve = asset => { if (!asset || T.reserveNetball || !T.pair) return null; try {
+            const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+            const layout = asset.installReserve(BS.B.THREE, grid);
+            layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
+          } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
+        if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); }
