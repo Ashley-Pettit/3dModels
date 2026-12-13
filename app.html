@@ -54325,7 +54325,7 @@ const handle = async (m, post) => {
       return null; };
     // the time for a leg, tight: 58 km/h on land as the crow flies (the roads go round, so faster than that on them), 86 on the water
     // (Rescue 31 does about 117 flat out), plus a little to get going
-    const sesTime = (leg, x, z) => Math.round(10 + Math.hypot(leg.x - x, leg.z - z) / (leg.wet ? 24 : 16));
+    const sesTime = (leg, x, z) => Math.round(10 + Math.hypot(leg.x - x, leg.z - z) / ((leg.wet ? 24 : 16) * (leg.tow || 1)));  // (a tow: its slower speed)
     const sesStart = k => { if (!car?.ses || sesJob) return false; sesLoad(); if (!sesStreets?.length) return false;
       const job = k != null ? SES_JOBS.find(j => j.k === k) : SES_JOBS[Math.floor(Math.random() * SES_JOBS.length)], at = sesSpot(job, car.x, car.z); if (!at) return false;
       const legs = []; if (job.pre) legs.push({ ...SES_SHED, r: 9, hold: 4, say: "Loading sandbags", wet: false });
@@ -54359,6 +54359,7 @@ const handle = async (m, post) => {
       const rel = wrap(Math.atan2(L.x - car.x, L.z - car.z) - car.h), arrow = SES_ARROWS[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8];
       return `🚨 ${here ? (lit ? (still ? `${L.say}: ${Math.max(0, Math.ceil(L.hold - J.held))} s` : "Stop here") : "Code 1 on") : `${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"} ${arrow}`} · ${Math.max(0, Math.ceil(J.left))} s · `; };
     C.sesJob = k => sesStart(k);  // (to try one: BS.town.car.sesJob("tree"))
+    C.sesClock = v => v == null ? sesMin : (sesMin = v);  // (the minute's clock, to try the roll)
     C.sesJobNow = () => sesJob && { k: sesJob.job.k, at: sesJob.at, i: sesJob.i, left: sesJob.left, legs: sesJob.legs.map(L => ({ x: L.x, z: L.z, r: L.r, t: L.t, hold: L.hold })) };
     // what's on the roof of the car you're driving: your possum (gripping it when you got in) or another player's, holding on. Gold if
     // either is the golden possum (theirs says so in its ride message)
