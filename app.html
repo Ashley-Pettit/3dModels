@@ -22040,6 +22040,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Drift and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
     ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -183.5, -348.3, -0.574, 0.0],
     ["The skate park's letters, a touch darker", "The cream of the letters and their orange stripes a little darker, so they read against the hall's cream sheeting behind", -147.8, -443.8, 1.739, 0.02],
@@ -39877,6 +39878,40 @@ const handle = async (m, post) => {
     if (larder) [0.28, 0.7].forEach(t => table(larder, t, 1.5, 0x2f7a72));
     // (no sandwich boards out the front of the shops: they leant the wrong way and stood like upside-down Vs. Ash, 13 December 2026, "There
     // are random upside down signs in Inverloch, remove them. Out the front of shops")
+    // ---- the shops outside the town centre's block (Ash, 13 December 2026: "Add the fish and chip shop at the grey blank house. Then look
+    // for more missing businesses in Inverloch", and "adding businesses in a 1km radius from the clock"). The weather's town has their
+    // signs (INV_TOWN.s, from Google Maps), but only the block comes into Explore, so here they were the model's grey boxes. Each gets
+    // a shopfront on the model's own wall: found by stepping in from the sign's spot until the model is solid there (or out, until
+    // it isn't), then a verandah with its name on the front edge, glass in a frame and a door. One picture holds every name. FoodWorks and
+    // Serious Surf Stuff have their own, above
+    { const OWN = /^(FOODWORKS|SERIOUS SURF STUFF)$/, PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"]];
+      const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
+      const shops = (D.s || []).filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
+        const nx = Math.sin(a), nz = Math.cos(a); let k = 0;
+        if (solid(x, z)) { while (k < 6 && solid(x + nx * k, z + nz * k)) k += 0.25; } else { while (k > -6 && !solid(x + nx * k, z + nz * k)) k -= 0.25; k += 0.25; }
+        if (Math.abs(k) >= 6) return null;  // (no wall of the model's near it: nothing to put it on)
+        return { x: x + nx * k, z: z + nz * k, a, nx, nz, w: Math.max(3.5, Math.min(w + 1.5, 10)), name, pal: PAL[pal] || PAL[6] }; }).filter(Boolean);
+      if (shops.length) {
+        const RH = 64, cv = document.createElement("canvas"); cv.width = 1024; cv.height = RH * shops.length; const g = cv.getContext("2d");
+        shops.forEach((q, i) => { g.fillStyle = q.pal[0]; g.fillRect(0, i * RH, 1024, RH); g.fillStyle = q.pal[1]; g.textAlign = "center"; g.textBaseline = "middle";
+          let fs = 44; const font = () => `800 ${fs}px "Bricolage Grotesque", "Schibsted Grotesk", system-ui, sans-serif`; g.font = font();
+          const room = 1024 * Math.min(0.92, q.w / 10 * 1.6); while (g.measureText(q.name).width > room && fs > 12) { fs -= 2; g.font = font(); }
+          g.fillText(q.name, 512, i * RH + RH / 2 + 1); });
+        const signs = mesh({ map: cv, roughness: 0.6 }), fronts = mesh({ roughness: 0.4 });
+        shops.forEach((q, i) => { const r = q.a, at = (along, out) => [q.x + Math.cos(r) * along + q.nx * out, q.z - Math.sin(r) * along + q.nz * out];
+          // the fascia on the verandah's front edge (out past any awning the model has of its own): the row of the picture with its name
+          { const pg = new THREE.PlaneGeometry(q.w, 0.56), uv = pg.attributes.uv, v1 = 1 - (i * RH + 2) / cv.height, v0 = 1 - ((i + 1) * RH - 2) / cv.height;
+            for (let j = 0; j < uv.count; j++) uv.setY(j, v0 + uv.getY(j) * (v1 - v0));
+            const [x, z] = at(0, 2.66); add(signs, pg, 0xffffff, x, 3.02, z, r); }
+          const [fx, fz] = at(0, 2.6); add(fronts, box(q.w + 0.1, 0.64, 0.08), 0x3a3d42, fx, 3.0, fz, r);  // (the fascia's backing)
+          // the verandah over the footpath, on two posts
+          { const [x, z] = at(0, 1.3); add(fronts, box(q.w, 0.1, 2.6), 0xb8bdc0, x, 2.75, z, r); for (const s2 of [-q.w / 2 + 0.3, q.w / 2 - 0.3]) { const [px, pz] = at(s2, 2.45); add(fronts, rod(0.05, 2.7, 8), 0x3b3e42, px, 1.35, pz); collision.post(px, pz, 0.06); } }
+          // the shopfront: glass in a dark frame, a door, a step of tiles
+          { const gw = q.w - 0.8, [x, z] = at(0, 0.06); add(fronts, box(gw, 2.15, 0.06), 0x2a3640, x, 1.27, z, r);
+            for (const s2 of [-gw / 2, gw / 2, -gw / 6, gw / 6]) { const [px, pz] = at(s2, 0.09); add(fronts, box(0.08, 2.2, 0.08), 0x1e2023, px, 1.27, pz, r); }
+            const [hx, hz] = at(0, 0.09); add(fronts, box(gw, 0.08, 0.08), 0x1e2023, hx, 2.36, hz, r); add(fronts, box(gw, 0.25, 0.08), 0x1e2023, hx, 0.15, hz, r);
+            const [dx, dz] = at(gw / 2 - 0.9, 0.1); add(fronts, box(1.0, 2.1, 0.05), 0x55616b, dx, 1.07, dz, r); add(fronts, box(0.06, 0.3, 0.06), 0xc8c8c8, dx - 0.35 * Math.cos(r), 1.05, dz + 0.35 * Math.sin(r), r); } });
+        W.invOuterShops = shops.map(q => q.name); } }
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined, uvs: b.uv ? new Float32Array(b.uv) : undefined,
       ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     if (out.length) m.addParts(out);
