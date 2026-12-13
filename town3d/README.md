@@ -4144,51 +4144,6 @@ path along the shops by the hotel was a brown strip with grass between it and th
   - Every path within 260 m of the corner of A'Beckett and Reilly Streets is that concrete, not gravel.
 - Only the two shop streets get footpaths. Other streets keep their mapped paths, now concrete in the town.
 
-## Moorooka's memory on a phone (13 December 2026, high risk)
-
-Ash: "Look to do other improvements to the other towns. mark them high risk". Measured as Inverloch's was, at iPhone 13 size at
-medium, walking about 600 m each way round the suburb: graphics textures 434 MB, 227 MB of it close-up ground pictures. The model
-keeps the ones you've walked away from (6 detail tiles of 2048 px, 26.7 MB each, and 10 sharp ground blocks of 1024 px, 6.7 MB
-each), so they kept growing the longer you walked.
-
-- **`tools/moorooka/phone_tiles.py`** patches `moorooka-model.js` (`?v=94`; the centre lines' patch, `?v=93`, stays in it): on a phone (`window.anSmallGround`) it keeps 1 detail
-  tile and 2 sharp blocks it has walked away from, not 4 and 6. Same walk: 3 tiles and 6 blocks (120 MB), textures 352 MB. Walking
-  back loads a picture again from the browser's cache: the ground looks the same. Run it again after the bundle is rebuilt.
-- **`app.html`:** `townShops` and `townNo6` let go of their plain lists once the model has them (`P.length = 0` and so on): the
-  shops' tags and Jump to spots keep the functions alive, and with them 10 MB of numbers.
-- Still there: about 170 MB of signs, shopfronts and the square drawn on canvases, and 1.3 million triangles of buildings.
-
-## Moorooka's signs and buildings in less memory (13 December 2026, high risk)
-
-Ash: "Moorooka: about 170 MB of sign and shopfront pictures, plus 1.3 million triangles of buildings. Optimise if you can but don't
-remove remove buildings or signs". Nothing is removed and nothing looks different: the same pictures and shapes are held once, not
-twice, and the buildings' normals take a third of the room.
-
-- **Signs, tall signs, shopfronts and the square's signs let go once they're on the graphics card**
-  (`tools/moorooka/free_pictures.py`, `moorooka-model.js?v=97`).
-  - The model calls `window.anFreePic` (`app.html`) for each picture it makes a texture of: `addParts` maps (`townShops`' `sign`,
-    `tall` and `fronts`, about 560) and the square's `Kn` signs (14).
-  - Once a picture is on the card, its canvas goes down to 1 pixel.
-  - If the picture is needed again, it's drawn again first, exactly as before (`__redraw`: `keepDrawing` in `townShops`; `Kn`'s own
-    drawing), then let go again. That happens when a graphics change (Auto) replays the shops into a new model with the same canvases,
-    or when the phone takes the graphics back.
-  - Only canvases that can be drawn again are let go.
-  - Measured in headless Chrome at iPhone 13 size, with every texture sent to the card: canvases 185.7 MB to 16 MB, and the browser's
-    processes 1,883 MB to 1,573 MB in all. The graphics card holds the same 370.9 MB of textures as before.
-  - A graphics change (Medium to High) drew 77 signs again in 63 ms in all (the longest took 2 ms). The views looked the same before and
-    after, on main and on this.
-  - **Reading a texture's `.image` draws its picture again.** What only wants its size reads `t.anSize`, as the crash notes and the lag
-    saver's `warmOne` do. Something else reading it costs a redraw, and the canvas is let go again straight after.
-- **Normals in 4 bytes a corner, not 12** (`tools/moorooka/packed_normals.py`, the same `?v=97`).
-  - The model's builder (`se.build`, used for the buildings, street furniture and the like) has `window.anPackNormals` make the normal
-    attribute.
-  - Each axis is a whole number from -127 to 127, which the card reads back as -1 to 1. A 4th, unused byte keeps each corner on a 4-byte
-    boundary, as iPhones' graphics want.
-  - About 30 MB less for the buildings, 4 million corners counting their near and far versions, on the card and off it.
-  - In the views compared, the buildings came out the same.
-- The beta doesn't have `anFreePic` or `anPackNormals`, so its Moorooka (the same `?v=97`) keeps its pictures and float normals.
-- Run both tools again after the bundle is rebuilt from ai-forge, and raise `?v=` in `app.html` and `beta/app.html`.
-
 ## Inverloch's memory on a phone (13 December 2026)
 
 Ash: "Inverloch is slightly laggy, what is using mem". Measured at iPhone 13 size at medium quality (what an iPhone runs), with
@@ -4328,7 +4283,7 @@ override the auto", and "I should be able to see in settings what my graphics ar
   computer. `tools/town/sharpness.py` makes them go back up on a phone too, waiting longer before each raise after a drop, holds both still
   while `window.anResLock` is set, and hands Explore Moorooka's scene (`lgDebug`). Run it again after a rebuild of either model, and
   raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
-- Settings > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
+- Settings > Time and graphics > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
   up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
   Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
@@ -4373,22 +4328,3 @@ drawn all the time, wherever you are. Fix".
   Street level and Free view at 300 m, 1.5 km and 4 km look the same as before.
 - The LiDAR Viewer and the beta don't set `anRoadTile`, so their Logan is as before.
 - Run it again after a rebuild of `logan-model.js` from ai-forge (with `phone_tune.py` and `tools/town/sharpness.py`).
-
-## No day and night in any town (13 December 2026)
-
-Ash, 13 December 2026: "Remove day and night from all the 3d models. Should be already out of Logan. Free up the memory".
-
-- **Always midday** in every town, for everyone, admins too (`app.html` and `beta/app.html`): the time slider in Settings is gone
-  (its group is now just "Graphics"), an admin's old saved time (`an3d-time`) is cleared when a town opens, and the models are
-  always given 12:00. Logan still has no weather; Moorooka and Inverloch keep theirs.
-- **Nothing kept for the dark** (`tools/town/no_night.py`, patched into the bundles Explore and the beta load; models `?v=` raised):
-  - the "glow" number on every corner of the models' meshes (the lit windows and lamp heads) is no longer uploaded, and the shader
-    reads 0. Logan and Moorooka's builders don't collect it at all. Inverloch's roads still use that channel for the asphalt's look
-    (`aAsphalt`), so its road builder alone keeps it;
-  - the light pools under Moorooka's and Inverloch's street lamps (drawn every frame at no opacity in daylight) aren't drawn;
-  - Logan's city lights picture (2048 x 1728) is no longer handed to the ground's shader, so the graphics card doesn't hold it. It's
-    still read once for where the town is built up (the bush cover needs that), then let go.
-- Measured at phone size in headless Chrome, on the first load: Logan's graphics card buffers 127.1 to 121.6 MB and textures 56.3 to
-  37.4 MB (about 24 MB less); Inverloch's buffers 68.8 to 66.1 MB. Moorooka streams its detail, so its numbers moved too much between
-  runs to call, but it drops the same per-corner number. All three towns look the same from above, before and after.
-- Run it again after a rebuild of any of these bundles from ai-forge.
