@@ -190,6 +190,24 @@ has broken three times. Before any change that touches Explore's input, loading 
   - Test it with `node` and synthetic `TouchEvent`s (cancel then a new touch; a new touch then the cancel; nothing coming back; both
     sticks at once): Chrome can't make the phone do it.
 
+- **Resolved 14 December 2026: the memory updates.** The stick dropped again on the main site, in more than one iPhone browser,
+  and the stick notes said nothing useful. Taking the memory updates back out fixed it ([#1254](https://github.com/Ashley-Pettit/3dModels/pull/1254),
+  live as [`8d700bd`](https://github.com/Ashley-Pettit/3dModels/commit/8d700bd); Ash: "Joystick resolved"). Out of the main site since:
+  - #1177: on a phone Inverloch held only the 4 nearest ground blocks (not 9), so they loaded in and out as you walked, and ground
+    pictures were closed once uploaded. Taken out of model v78 by hand.
+  - #1172: Logan's lighter high quality on a phone.
+  - #1182: Moorooka's fewer ground pictures on a phone.
+  - #1183: each town letting go of the other towns' weather-view pictures.
+  - #1194: Moorooka's signs let go once drawn, and packed normals.
+  - #1235: nothing kept for the dark (the towns still open at midday).
+
+  Which one did it isn't known. The first suspect is anything that loads, decodes or uploads pictures in the middle of a game, as
+  with the news loading mid-game on 16 November. Don't bring any of these back in a batch: one at a time, each checked on Ash's
+  iPhone first.
+- **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
+  loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
+  recording of page changes during a held stick, walking past the thing.
+
 Where this comes from: on 16 November 2026 Ash said "Okay this works. Now do a full report for yourself and never break this again",
 after the #168 revert brought the stick back. The bullet points are Claude's reading of what went wrong; if Ash words it
 differently, their wording wins.
