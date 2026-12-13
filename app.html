@@ -21988,6 +21988,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Ash at the race, drive right up", "In a car, Ash (the race host across the road from 11 Norman Road) asks you to race only when you pull up within 4.5 m of him, half what it was. On foot it's still 3.4 m", -1584.5, 393.0, -0.685, -0.1],
     ["No cars inside cars", "A striped fast car (and the bus by The Hub) now takes its parked car's place instead of standing inside it", -127.3, -405.5, 0, -0.18],
     ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", -1589.0, 380.0, 0.785, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -183.5, -348.3, -0.574, 0.02],
@@ -48107,8 +48108,9 @@ const handle = async (m, post) => {
         HR1.copy(HM).multiply(SH_L).multiply(HR2.makeRotationZ(0.06)); hostP.setMatrix(2, HR1.elements.slice()); }
       // his name over him while you're near enough to read it
       const s2 = d < 70 && up < 120 ? hostOnScreen(HO.x, ground(HO.x, HO.z) + 2.2, HO.z) : null; hostTag.hidden = !s2; if (s2) hostTag.style.transform = `translate(${s2[0]}px, ${s2[1]}px) translate(-50%, -100%)`;
-      // up beside him (3.4 m on foot, 9 m in a car), with no race on and the race panel shut: he asks, once a visit
-      const r = T.car?.in ? (w?.kind === "car" ? 9 : 0) : T.walk ? 3.4 : 0;
+      // up beside him (3.4 m on foot, 4.5 m in a car), with no race on and the race panel shut: he asks, once a visit. (In a car it was 9 m,
+      // halved like the stall holders': Ash, 13 December 2026, "In Inverloch ash talks to you in car. Do him too")
+      const r = T.car?.in ? (w?.kind === "car" ? 4.5 : 0) : T.walk ? 3.4 : 0;
       if (r && d < r && !race && panel.hidden) { if (!hostNear && !hostDone && hostCard.hidden) { hostNear = true; hostTalk(); } }
       else if (d > (r || 4) + 1.5) { hostNear = false; hostDone = false; if (!hostCard.hidden && d > (r || 4) + 6) hostShut(); }
       if (race && !hostCard.hidden) hostShut(); };
