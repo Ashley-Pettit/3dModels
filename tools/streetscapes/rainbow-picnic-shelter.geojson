@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              145.728625275634,
+              -38.63505150056077
+            ],
+            [
+              145.7287217475193,
+              -38.634999252309505
+            ],
+            [
+              145.72875160786478,
+              -38.635032583090485
+            ],
+            [
+              145.72865513597944,
+              -38.63508483134174
+            ],
+            [
+              145.728625275634,
+              -38.63505150056077
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_way": 1117561258,
+        "native_building_row": 222,
+        "source": "OpenStreetMap contributors, ODbL",
+        "imagery": "Mapillary 841711613095457, vicroads, captured 2014-01-10, CC BY-SA 4.0",
+        "current_condition": "2022 mapped roof and BBQ check; contemporary appearance unconfirmed",
+        "estimated": "ridge/eave height, post arrangement, joinery; no photo pixels",
+        "scope": "one public picnic shelter roof; park equipment/Glade/excluded frontages unchanged"
+      }
+    }
+  ]
+}
