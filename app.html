@@ -1387,6 +1387,7 @@ body.bspowers.bspossum .bs-fly-x.bs-boost, body.bspowers.bspossum .bs-fly-x.bs-h
 .bs-fly-x.bs-arlo[hidden] { display: none; }
 body.bsdrive:not(.bsplane) .bs-ud { display: none; }  /* in the helicopter and the drone, Up and Down lift and lower it */
 body.bsdrive.bslift:not(.bsplane) .bs-ud { display: flex; }  /* and in a car with the golden possum on: up and down (C and V) */
+body.bstown.bsdrive.bslift:not(.bsplane) .bs-ud { left: auto !important; right: max(16px, env(safe-area-inset-right)) !important; transform: none !important; top: auto !important; bottom: calc(50% + 10px) !important; }  /* (on the right, above Boost: Chat and Get out are in the middle) */
 /* (the plane on a phone: its left stick climbs and dives (23 November 2026), and the two buttons are Faster and Slower, the power,
    since Ash, 24 November 2026: "I now have no real way to slow down on phone ... I now can't adjust throttle". The bar beside them is the
    power, full to empty, while it flies) */
@@ -54283,6 +54284,13 @@ const handle = async (m, post) => {
       M.compose(V.set(x - sn * 0.6, y, z - cs * 0.6), Q0, RKS.set(bl, bl, bl)); ex.setMatrix(2, M.elements.slice());
       if (Math.random() < dt0Now * (hot ? 22 : 8)) fxAdd(x - sn * (1 + fl * 0.6), y, z - cs * (1 + fl * 0.6), -sn * 5 + (Math.random() - 0.5) * 2, Math.random() * 1.5, -cs * 5 + (Math.random() - 0.5) * 2, 0.3); };
     const exhaust = (on, hot) => { if (!on) { if (exOn) { exOn = false; exHide(); } return; } exOn = true; drawEx(car, car.h + (car.spinY || 0), car.bus ? 6 : 2.55, 0.32, hot); };
+    // (and on the car your possum's holding while you're out of it, walking or in something else that isn't a car: "whether or not
+    // there is someone in it". In the possum, the possum's own tick draws them; in the car it's on, the car's: possumOn)
+    let gripFxOn = false;
+    const gripFx = () => { const r = pos?.grip?.ref, show = !!(r && r.x != null && r.h != null && possumMesh && veh !== "possum" && veh !== "car");
+      if (!show) { if (gripFxOn) { gripFxOn = false; if (veh !== "car") { rockets(false); exhaust(false); } } return; }
+      gripFxOn = true; const v = { x: r.x, y: r.y ?? ground(r.x, r.z) + 0.05, z: r.z, p: r.p || 0, r: r.r || 0 };
+      if (pos.gold) { if (exOn) exhaust(false); rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75); } else { if (rkOn) rockets(false); exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } };
     // what's on the roof of the car you're driving: your possum (gripping it when you got in) or another player's, holding on. Gold if
     // either is the golden possum (theirs says so in its ride message)
     const possumOn = () => { if (veh !== "car" || !car) return null; if (pos?.grip?.ref === car) return { gold: !!pos.gold }; const L = T.peers?.possums?.() || []; return L.length ? { gold: L.some(r => r.gold) } : null; };
@@ -54968,7 +54976,7 @@ const handle = async (m, post) => {
       const rod = veh === "car" && !!car.hotrod;  // (the hotrod's own view: ROD_FLAT, above)
       const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : rod ? ROD_FLAT - 0.2 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
       D *= F.vehOut || 1;  // (Ctrl and the wheel, or + and -: further back or nearer, F.zoom)
-      if (!o.air && !high) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
+      if (!o.air && !high && !(veh === "car" && car.lift > 2)) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
       if (rod && D < 2.5) D = 2.5;  // (the hotrod's longer view steps in past 2.5 m, where a car's stops: no nearer than a car's, or it's in among the blower)
       const room = veh === "drone" && R6()?.floorAt(o.x, o.z, o.y) != null ? R6() : null;  // flying the drone indoors: the view stays in the room with it
       if (room) { D = Math.min(D, room.near(o.x, o.z)); while (D > 0.6 && room.floorAt(o.x + sx * D, o.z + sz * D, o.y) == null) D -= 0.3; }
@@ -55018,7 +55026,7 @@ const handle = async (m, post) => {
         selectCabin(other ? null : native?.id,other?.parts);
       }
       const c = G && dg < (G.bus ? 15 : G.ses ? 8 : 5.6) && (!c0 || dg < c0.distance) ? { own: G, gold: G.gold, distance: dg } : c0, [P, d] = nearPlane(), r = d < 11 && (!c || d - 2 < c.distance) ? { plane: P } : c;
-      const dp0 = possumMesh && !pos.takenBy ? Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) : Infinity, r1 = dp0 < 6 && (!r || r.plane || dp0 < r.distance) ? { possum: pos, distance: dp0 } : r;  // the possum, within 6 m
+      const dp0 = possumMesh && !pos.takenBy ? Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) : Infinity, r1 = dp0 < 6 && (!r || r.plane || (dp0 < r.distance && !pos.grip)) ? { possum: pos, distance: dp0 } : r;  // the possum, within 6 m (not the car it's gripping: E gets you into the car, with it on the roof)
       const dd0 = remoteMesh && !dr.takenBy ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
       const dq = pigeonMesh && !pg.takenBy ? Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z) : Infinity, r2 = dq < 4.5 && pg.y - ground(pg.x, pg.z) < 8 && (!r1 || r1.plane || dq < r1.distance) ? { pigeon: pg, distance: dq } : r0 || r1;  // the pigeon, within 4.5 m (or the drone's remote, within 3.5 m)
       // another player's car, bus, plane, helicopter or possum, near enough, and not up in the air (Ash, 15 November 2026: "Make it so
@@ -55942,7 +55950,7 @@ const handle = async (m, post) => {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride Qanty, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip(); stripeNear(); qantyIdle(); startRingTick();
+    C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
