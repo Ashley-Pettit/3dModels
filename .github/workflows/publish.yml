@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +48,28 @@ jobs:
         with:
           path: _site
 
+      # GitHub sometimes can't see the pages it has just been handed ("Found 0 artifact(s)" ... No artifacts named
+      # "github-pages"), twice on 13 December 2026, each time fixed by a fresh run. So a failed deploy waits and tries
+      # again, twice (Ash, 13 December 2026, asked whether to add an automatic retry: "Yes").
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait, then try the deploy again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait longer, then try the deploy a last time
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: sleep 90
+
+      - id: deployment3
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   # Copies the same built pages to Ash's own hosting (cPanel, over FTPS), so it takes every update automatically.
