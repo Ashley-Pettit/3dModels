@@ -57,7 +57,7 @@ LOGAN_LIGHTS = [
 BUNDLES = {
     "logan/logan-model.js": GLOW_SHADER + [GLOW_BUILD, GLOW_PUSH] + LOGAN_LIGHTS,
     "moorooka/moorooka-model.js": GLOW_SHADER + [GLOW_BUILD, GLOW_PUSH, POOLS],
-    "inverloch-model-v76-792edb36.js": GLOW_SHADER + [GLOW_BUILD, ASPHALT, POOLS],  # Explore's Inverloch
+    "inverloch-model-v78-13cee243.js": GLOW_SHADER + [GLOW_BUILD, ASPHALT, POOLS],  # Explore's Inverloch
     "inverloch-model-v54-f16f466a.js": GLOW_SHADER + [GLOW_BUILD, ASPHALT, POOLS],  # the beta's Inverloch
 }
 

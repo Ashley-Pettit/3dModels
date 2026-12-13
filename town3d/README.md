@@ -4212,6 +4212,24 @@ Changed (the page's process 538 -> 451 MB, graphics textures 174 -> 141 MB):
 Still there if it's still laggy: about 1.2 million triangles in about 280 draws a frame at medium (buildings 437,000, terrain 350,000,
 the town centre 272,000, roads 175,000), and the shadow map.
 
+## Inverloch: people out walking (13 December 2026, night)
+
+Ash: "Does it use a lot of memory to make the people walk around? If not much at all do that". **`inverloch-model-v78-13cee243.js`**
+(ai-forge pull request 91 into `claude/inverloch-combined`, then `tools/lidar/model_lidar.py`): about two in three of the model's people
+(life.ts `addPeople`) stroll 3 to 9 m and back (2 to 5 m on the jetty) at 1 to 1.45 m/s, along the footpath, the jetty, or any way on
+the sand and grass, each stretch checked at five points against where they may walk and halved until it fits. Memory: about 40 bytes
+a person. The cost is per frame: their two instance matrices, moved 30 times a second at most.
+
+## Inverloch: the hotel junction's islands in black road, the paved ones back (13 December 2026, night)
+
+Ash, at the junction by the Esplanade Hotel: "Make the road bit all black, there is extra grey at the road level. Also add back the
+grey block that was removed recently".
+
+- **The model, `inverloch-model-v77-4759554a.js`** (ai-forge pull request 90 into `claude/inverloch-combined`, then
+  `tools/lidar/model_lidar.py`): every island's gap is filled with the carriageways' asphalt 1.5 cm under them (`fillIslandGaps`,
+  `ISLAND_GAPS` from `scripts/inverloch/junction_islands.py`), so the ground's grey no longer shows in the 0.45 m between the asphalt
+  and a kerb; and the three small paved islands are kerbed grey blocks again (made road on 12 December, v74).
+
 ## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
 
 Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
