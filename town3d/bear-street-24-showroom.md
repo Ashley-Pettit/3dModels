@@ -1,0 +1,7 @@
+# 24 Bear Street showroom
+
+The warehouse entrance faces Bear Street in the Inverloch Industrial Estate. [Vicmap property](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property) identifies PFI 5286825. [Microsoft's open footprint](https://github.com/microsoft/GlobalMLBuildingFootprints) `microsoft-311223133-b84fa2dae877b8d6` from the November 2026 extract corroborates the packed warehouse footprint, row 6096. The extract is licensed under CDLA Permissive 2.0 and the roof acquisition date is unknown.
+
+The [agent's published exterior](https://bucket-api.domain.com.au/v1/bucket/image/2020637515_1_1_260226_122254-w1600-h1200) is linked for reference. Its asset identifier contains 26 February 2026, while the photo capture date is unknown. [The local tourism directory](https://www.visitinverloch.co/shop-play-stay-eat-guide/) links the warehouse store to 24 Bear Street. The main glazing, dark side door, grey painted brick, ribbed metal gable, concrete threshold, red paving and street number follow the photograph. The sign panel is simplified with an unlettered face. The shop interior is represented by the window shading only.
+
+The exact centre of packed row 6096 selects the shell to replace in Explore. The mapped outline remains a solid collision polygon. The smaller rear building and other lots retain their existing geometry. Roof pitch, eave height, paving extents and door dimensions are estimates.

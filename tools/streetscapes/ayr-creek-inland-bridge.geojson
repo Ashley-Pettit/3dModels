@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "862880900",
+        "object_timestamp": "2026-07-20T13:25:40Z",
+        "tags": {
+          "highway": "footway",
+          "layer": "1",
+          "source:name": "survey and OpenStreetCam"
+        },
+        "attribution": "OpenStreetMap contributors, ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7169988,
+            -38.6386825
+          ],
+          [
+            145.7168399,
+            -38.6387215
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "1540994904",
+        "object_timestamp": "2026-07-20T13:25:40Z",
+        "tags": {
+          "highway": "footway",
+          "layer": "1",
+          "source:name": "survey and OpenStreetCam"
+        },
+        "attribution": "OpenStreetMap contributors, ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7166612,
+            -38.6387658
+          ],
+          [
+            145.7165955,
+            -38.6387819
+          ],
+          [
+            145.7165365,
+            -38.6387965
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_way": "1540994905",
+        "object_timestamp": "2026-07-20T13:25:40Z",
+        "tags": {
+          "bridge": "yes",
+          "highway": "footway",
+          "layer": "1",
+          "source:name": "survey and OpenStreetCam",
+          "surface": "wood"
+        },
+        "attribution": "OpenStreetMap contributors, ODbL"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            145.7168399,
+            -38.6387215
+          ],
+          [
+            145.7166612,
+            -38.6387658
+          ]
+        ]
+      }
+    }
+  ]
+}
