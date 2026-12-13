@@ -3351,7 +3351,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Moorooka's signs and shopfronts (about 560 canvases from townShops) and its square's signs stayed in memory as canvases after the
   // graphics card had its own copy: about 150 MB held twice over (Ash, 13 December 2026: "Moorooka: about 170 MB of sign and shopfront
   // pictures, plus 1.3 million triangles of buildings. Optimise if you can but don't remove remove buildings or signs"). moorooka-model.js
-  // ?v=96 calls this for each picture it makes a texture of (tools/moorooka/free_pictures.py). Once the picture is on the card, its canvas
+  // ?v=97 calls this for each picture it makes a texture of (tools/moorooka/free_pictures.py). Once the picture is on the card, its canvas
   // goes down to 1 pixel. If the picture is needed again (a graphics change replays the shops into a new model with the same canvases; the
   // phone taking the graphics back), it's drawn again first (its __redraw), then let go again. A canvas that can't be drawn again is kept.
   // (anSize: the picture's size on the card, for what reads it without needing the picture itself, such as the crash notes: reading .image
@@ -3371,7 +3371,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     tex.onUpdate = t => { try { was?.(t); } catch {} sent = t.version; letGo(); }; };
   // ...and what Moorooka's model builds (its buildings, 1.3 million triangles, the street furniture and the like) keeps each corner's normal
   // (which way its face points) in 4 bytes, not 12: a whole number from -127 to 127 for each axis, which the card reads back as -1 to 1, and
-  // a 4th byte so each corner starts on a 4-byte boundary as iPhones' graphics want. moorooka-model.js ?v=96 calls this
+  // a 4th byte so each corner starts on a 4-byte boundary as iPhones' graphics want. moorooka-model.js ?v=97 calls this
   // (tools/moorooka/packed_normals.py)
   window.anPackNormals = (nor, Attr) => { const a = new Int8Array(nor.length / 3 * 4);
     for (let i = 0, j = 0; i < nor.length; i += 3, j += 4) { a[j] = Math.round(nor[i] * 127); a[j + 1] = Math.round(nor[i + 1] * 127); a[j + 2] = Math.round(nor[i + 2] * 127); }
