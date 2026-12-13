@@ -63,7 +63,10 @@ jobs:
   mirror:
     needs: publish
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The first copy to 3d.bunurongwildlifecare.au sent about 75 files a minute (about 0.8 s each over FTPS from GitHub's runners),
+    # so all ~5,900 files take close to 2 hours. The list of what was sent is only saved at the end, so a copy cut off by the time
+    # limit starts again from nothing next time. 350 minutes (GitHub's limit is 360) leaves room for a whole copy.
+    timeout-minutes: 350
     permissions:
       contents: read
     strategy:
