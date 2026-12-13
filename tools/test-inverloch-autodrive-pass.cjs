@@ -186,6 +186,16 @@ for (const hz of [30, 60]) {
     assert.ok(run.frames.some(f => f.target > 0), "pass on the open side");
   });
 
+  // Keep left, pass on the right (Ash, 13 December 2026: "overtaking on the footpath to the left of cars. Instead fang it around to
+  // the right of them"): a car at the kerb is passed on the right, and with the right shut it waits rather than going up the kerb side
+  test(`a parked car at the kerb is passed on the right, never on the kerb side at ${hz} Hz`, () => {
+    const open = drive(hz, {});
+    assert.ok(open.frames.some(f => f.target > 0), "pass on the right");
+    assert.ok(open.frames.every(f => f.target >= 0), "never out on the kerb side");
+    const shut = drive(hz, { wall: [-1.45, 100, 0, .2, 300], seconds: 8 });
+    assert.ok(shut.frames.every(f => f.target >= 0 && f.bump === 0), "the right shut: no pass up the kerb side");
+  });
+
   test(`drive past a long wall when the route bends away at ${hz} Hz`, () => {
     const { frames, hops } = drive(hz, { centres: [], bend: -1, wall: [1.3, 187, 0, 1, 300], roadWidth: 12 });
     assert.deepEqual(hops, [], "the outgoing street clears the long wall");

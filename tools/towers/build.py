@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Explore's Phone towers layer (Moorooka and Logan) from the ACMA's Register of Radiocommunications Licences.
 
-Usage: python3 tools/towers/build.py SPECTRA_RRL_ZIP
+Usage: python3 tools/towers/build.py SPECTRA_RRL_ZIP [TOWN ...]   (TOWN: moorooka, logan, inverloch; all three if none is named)
 
 SPECTRA_RRL_ZIP is the ACMA's daily extract of the register, spectra_rrl.zip (about 70 MB). The ACMA's own web addresses for it
 (web.acma.gov.au) may refuse a download from a server; the copy the ACMA's Offline RRL page uses is
@@ -13,6 +13,8 @@ its spectrum licences. For each site it keeps where it is, the register's name f
 ground, as registered). Nothing else is kept: no licence, client or contact details. Writes:
   town3d/moorooka/council/towers.json   (and its date into index.json there)
   town3d/logan/services/towers.json     (and the Phone towers theme into index.json there)
+  town3d/inverloch/services/towers.json (and the Phone towers theme into index.json there; Ash, 12 December 2026: Inverloch's
+                                          Layers to have the phone towers too)
 
 Licence: the ACMA's licence to use the register allows using, adapting and distributing what is made from it, with the words
 "Based on Australian Communications and Media Authority information" (both towns' apps say so wherever the towers show).
@@ -33,8 +35,10 @@ FIVE_G = {"3.4 GHz Band", "26 GHz Band"}
 def towns():
     mo = json.load(open(os.path.join(ROOT, "town3d", "moorooka", "town.json")))["meta"]
     lo = json.load(open(os.path.join(ROOT, "town3d", "logan", "map.json")))["meta"]
+    iv = json.load(open(os.path.join(ROOT, "town3d", "town.json")))["meta"]
     return [("moorooka", mo, 1650, 1650, os.path.join(ROOT, "town3d", "moorooka", "council")),
-            ("logan", lo, lo["size"][0] / 2, lo["size"][1] / 2, os.path.join(ROOT, "town3d", "logan", "services"))]
+            ("logan", lo, lo["size"][0] / 2, lo["size"][1] / 2, os.path.join(ROOT, "town3d", "logan", "services")),
+            ("inverloch", iv, iv["size"][0] / 2, iv["size"][1] / 2, os.path.join(ROOT, "town3d", "inverloch", "services"))]
 
 
 def rows(z, name):
@@ -42,9 +46,9 @@ def rows(z, name):
         yield from csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline=""))
 
 
-def main(path):
+def main(path, only=()):
     z = zipfile.ZipFile(path)
-    T = towns()
+    T = [t for t in towns() if not only or t[0] in only]
     sites = {}
     for r in rows(z, "site.csv"):
         try:
@@ -109,4 +113,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:])

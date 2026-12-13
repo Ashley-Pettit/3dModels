@@ -87,13 +87,26 @@ Bangerz (GitHub @Bangerz) is Ash's brother and works on Inverloch.
 
 The bullet points are Claude's reading of those instructions; if Ash words it differently, their wording wins.
 
+## New to check: add what you change
+
+Settings > Admin > New to check (Ash only) lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
+`LOGAN_NEW` in `app.html` (`MOO_NEW` in `beta/app.html` too). With every pull request that changes something you can see or try in a
+town, add an entry at the top of that town's list, in the same pull request: `[name, what, x, z, yaw, pitch]`, where you stand (eye
+height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)` looks at the target). Jump to it once to check
+the thing is in view. A change to every town gets an entry in each.
+
+Where this comes from: on 13 December 2026 Ash said "New to check not loading the new things. Make sure works and is in all 3
+towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
+differently, their wording wins.
+
 ## Inverloch's 3D model: build it from the full source only
 
 `town3d/inverloch-model.js` is built from ai-forge branch `claude/inverloch-combined` (`src/features/inverloch3d/`,
 `npm run build:inverloch-embed`). Do not build it from `claude/drive-any-car` or any other branch's `town3d` copy of
 Inverloch: that copy lacks what stands the town centre in the model, and a build from it hides the bakery, the
 shops, the war memorial and the library under plain grey buildings. Put new Inverloch model work on top of
-`claude/inverloch-combined`.
+`claude/inverloch-combined`. After building it, run `python3 tools/lidar/model_lidar.py` (the LiDAR button's `setPoints` and
+`setCut`, patched into the built bundle, as Moorooka's are) and raise its `?v=`; without them the LiDAR button says to reload.
 
 For survey and photo-based changes, use the [Inverloch streetscapes skill](.agents/skills/inverloch-streetscapes/SKILL.md)
 and its [survey-to-model workflow](.agents/skills/inverloch-streetscapes/references/survey-to-model.md).

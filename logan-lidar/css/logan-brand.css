@@ -1,0 +1,136 @@
+/* City of Logan brand tokens for web pages and apps.
+   Source: City of Logan Brand Guidelines, revised June 2026 (fonts p15-16, colours p18-20, logo p9-13).
+   Every colour here is one of the 18 brand colours, a tint of one (the colour mixed with white), white,
+   or the two text greys the guidelines themselves are printed in. Do not add colours of your own.
+
+   Load this file first, then logan-bootstrap.css if the page uses Bootstrap 5.3. */
+
+:root {
+    /* ── Fonts (p15-16) ─────────────────────────────────────────────────────────────────────────
+       Proxima Nova is the brand font. It is a licensed font: it only shows where it is installed, or where
+       Council's licensed web font files have been added (see logan-fonts.css). Aptos is the approved font
+       for general use, and Arial is the last fall-back. */
+    --logan-font: "Proxima Nova", "proxima-nova", "ProximaNova", Aptos, Arial, Helvetica, sans-serif;
+    --logan-weight-body: 400;        /* Regular: body text */
+    --logan-weight-subheading: 700;  /* Bold or Semibold (600): subheadings and bolder body text */
+    --logan-weight-heading: 800;     /* Extrabold or Black (900): headings */
+    --logan-min-text: 0.75rem;       /* 9 pt, the smallest body text allowed (12 px) */
+
+    /* ── Primary palette (p18) ──────────────────────────────────────────────────────────────── */
+    --logan-city-blue: #003F75;
+    --logan-citrus-orange: #F27E35;
+    --logan-cordyline-purple: #420A42;
+    --logan-hibiscus-orange: #F7A042;
+    --logan-waratah-pink: #C6246B;
+    --logan-avocado: #2A5D2D;
+    --logan-wattle-yellow: #FEC95A;
+    --logan-pistachio: #CCD877;
+
+    /* ── Secondary palette (p19) ────────────────────────────────────────────────────────────── */
+    --logan-pine-bark: #5A4A1C;
+    --logan-aqua: #73C9BD;
+    --logan-olympic-blue: #3A8AC3;
+    --logan-carolina-blue: #6FB7D7;
+    --logan-mulberry: #A2257F;
+    --logan-jacaranda: #858DC6;
+    --logan-ruby: #C22026;
+    --logan-jungle-green: #313F1A;
+    --logan-matcha: #7FA43F;
+    --logan-cream-cheese: #FEE8A3;
+
+    /* ── Tints: the colour at 75, 50, 30, 15 and 8 per cent on white ───────────────────────────
+       Tints are for backgrounds, borders and decoration. Never tint the logo. */
+    --logan-city-blue-75: #406F98; --logan-city-blue-50: #809FBA; --logan-city-blue-30: #B2C5D6; --logan-city-blue-15: #D9E2EA; --logan-city-blue-8: #EBF0F4;
+    --logan-citrus-orange-75: #F59E68; --logan-citrus-orange-50: #F8BE9A; --logan-citrus-orange-30: #FBD8C2; --logan-citrus-orange-15: #FDECE1; --logan-citrus-orange-8: #FEF5EF;
+    --logan-cordyline-purple-75: #714771; --logan-cordyline-purple-50: #A084A0; --logan-cordyline-purple-30: #C6B6C6; --logan-cordyline-purple-15: #E3DAE3; --logan-cordyline-purple-8: #F0EBF0;
+    --logan-hibiscus-orange-75: #F9B871; --logan-hibiscus-orange-50: #FBD0A0; --logan-hibiscus-orange-30: #FDE2C6; --logan-hibiscus-orange-15: #FEF1E3; --logan-hibiscus-orange-8: #FEF7F0;
+    --logan-waratah-pink-75: #D45B90; --logan-waratah-pink-50: #E292B5; --logan-waratah-pink-30: #EEBDD3; --logan-waratah-pink-15: #F6DEE9; --logan-waratah-pink-8: #FAEDF3;
+    --logan-avocado-75: #5F8662; --logan-avocado-50: #94AE96; --logan-avocado-30: #BFCEC0; --logan-avocado-15: #DFE7E0; --logan-avocado-8: #EEF2EE;
+    --logan-wattle-yellow-75: #FED683; --logan-wattle-yellow-50: #FEE4AC; --logan-wattle-yellow-30: #FFEFCE; --logan-wattle-yellow-15: #FFF7E6; --logan-wattle-yellow-8: #FFFBF2;
+    --logan-pistachio-75: #D9E299; --logan-pistachio-50: #E6ECBB; --logan-pistachio-30: #F0F3D6; --logan-pistachio-15: #F7F9EB; --logan-pistachio-8: #FBFCF4;
+    --logan-pine-bark-75: #837755; --logan-pine-bark-50: #ACA48E; --logan-pine-bark-30: #CEC9BB; --logan-pine-bark-15: #E6E4DD; --logan-pine-bark-8: #F2F1ED;
+    --logan-aqua-75: #96D6CE; --logan-aqua-50: #B9E4DE; --logan-aqua-30: #D5EFEB; --logan-aqua-15: #EAF7F5; --logan-aqua-8: #F4FBFA;
+    --logan-olympic-blue-75: #6BA7D2; --logan-olympic-blue-50: #9CC4E1; --logan-olympic-blue-30: #C4DCED; --logan-olympic-blue-15: #E1EDF6; --logan-olympic-blue-8: #EFF6FA;
+    --logan-carolina-blue-75: #93C9E1; --logan-carolina-blue-50: #B7DBEB; --logan-carolina-blue-30: #D4E9F3; --logan-carolina-blue-15: #E9F4F9; --logan-carolina-blue-8: #F3F9FC;
+    --logan-mulberry-75: #B95C9F; --logan-mulberry-50: #D092BF; --logan-mulberry-30: #E3BED9; --logan-mulberry-15: #F1DEEC; --logan-mulberry-8: #F8EEF5;
+    --logan-jacaranda-75: #A4AAD4; --logan-jacaranda-50: #C2C6E2; --logan-jacaranda-30: #DADDEE; --logan-jacaranda-15: #EDEEF6; --logan-jacaranda-8: #F5F6FA;
+    --logan-ruby-75: #D1585C; --logan-ruby-50: #E09092; --logan-ruby-30: #EDBCBE; --logan-ruby-15: #F6DEDE; --logan-ruby-8: #FAEDEE;
+    --logan-jungle-green-75: #646F53; --logan-jungle-green-50: #989F8C; --logan-jungle-green-30: #C1C5BA; --logan-jungle-green-15: #E0E2DD; --logan-jungle-green-8: #EFF0ED;
+    --logan-matcha-75: #9FBB6F; --logan-matcha-50: #BFD29F; --logan-matcha-30: #D9E4C5; --logan-matcha-15: #ECF1E2; --logan-matcha-8: #F5F8F0;
+    --logan-cream-cheese-75: #FEEEBA; --logan-cream-cheese-50: #FEF4D1; --logan-cream-cheese-30: #FFF8E3; --logan-cream-cheese-15: #FFFCF1; --logan-cream-cheese-8: #FFFDF8;
+    --logan-city-blue-4: #F5F7F9;   /* the palest wash, for page backgrounds and table heads */
+
+    /* ── Text ───────────────────────────────────────────────────────────────────────────────────
+       Only these brand colours pass WCAG 2.2 AA for regular text on white (p20):
+       City Blue, Cordyline Purple, Waratah Pink, Mulberry, Ruby, Avocado, Jungle Green, Pine Bark.
+       Olympic Blue and Jacaranda pass for large text only (18 pt, or 14 pt bold). The rest are never text
+       on white: use them as backgrounds, with the text colour given in logan-on-* below. */
+    --logan-text: #231F20;                          /* body text, as printed in the guidelines */
+    --logan-text-muted: #4F4C4D;                    /* secondary text, as printed in the guidelines (8.5:1 on white) */
+    --logan-heading: var(--logan-city-blue);
+    --logan-link: var(--logan-city-blue);
+    --logan-link-hover: var(--logan-cordyline-purple);
+
+    /* Text colour to put on each brand colour used as a background (all 4.5:1 or better) */
+    --logan-on-city-blue: #FFFFFF; --logan-on-cordyline-purple: #FFFFFF; --logan-on-waratah-pink: #FFFFFF;
+    --logan-on-avocado: #FFFFFF; --logan-on-pine-bark: #FFFFFF; --logan-on-mulberry: #FFFFFF;
+    --logan-on-ruby: #FFFFFF; --logan-on-jungle-green: #FFFFFF;
+    --logan-on-hibiscus-orange: var(--logan-city-blue); --logan-on-wattle-yellow: var(--logan-city-blue);
+    --logan-on-pistachio: var(--logan-city-blue); --logan-on-aqua: var(--logan-city-blue);
+    --logan-on-carolina-blue: var(--logan-city-blue); --logan-on-cream-cheese: var(--logan-city-blue);
+    --logan-on-citrus-orange: var(--logan-cordyline-purple); --logan-on-jacaranda: var(--logan-cordyline-purple);
+    --logan-on-matcha: var(--logan-cordyline-purple); --logan-on-olympic-blue: #000000;
+
+    /* ── Surfaces and lines ───────────────────────────────────────────────────────────────────── */
+    --logan-surface: #FFFFFF;
+    --logan-page: var(--logan-city-blue-4);          /* page background behind white cards */
+    --logan-border: var(--logan-city-blue-15);
+    --logan-border-strong: var(--logan-city-blue-50);
+    --logan-focus: var(--logan-olympic-blue);        /* focus ring: 3.75:1 on white */
+    --logan-focus-on-dark: var(--logan-wattle-yellow);
+
+    /* ── Meaning ──────────────────────────────────────────────────────────────────────────────────
+       Each has a strong colour, a soft background and a line colour. Primary palette colours are used
+       first. Errors use Waratah Pink; Ruby is there for when a true red is needed, such as in a chart. */
+    --logan-success: var(--logan-avocado);       --logan-success-soft: var(--logan-avocado-15);        --logan-success-line: var(--logan-avocado-50);
+    --logan-danger: var(--logan-waratah-pink);   --logan-danger-soft: var(--logan-waratah-pink-8);     --logan-danger-line: var(--logan-waratah-pink-50);
+    --logan-warning: var(--logan-wattle-yellow); --logan-warning-soft: var(--logan-wattle-yellow-15);  --logan-warning-line: var(--logan-hibiscus-orange);
+    --logan-warning-text: var(--logan-pine-bark);    /* warnings as text: Pine Bark, never yellow or orange */
+    --logan-info: var(--logan-carolina-blue);    --logan-info-soft: var(--logan-carolina-blue-15);     --logan-info-line: var(--logan-carolina-blue-50);
+    --logan-info-text: var(--logan-city-blue);
+    --logan-accent: var(--logan-wattle-yellow);      /* decoration only: lines, bars, highlights. Never text on white */
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────────────────────────── */
+body {
+    font-family: var(--logan-font);
+    font-weight: var(--logan-weight-body);
+    color: var(--logan-text);
+}
+
+h1, h2, .h1, .h2 { font-family: var(--logan-font); font-weight: var(--logan-weight-heading); color: var(--logan-heading); }
+h3, h4, h5, h6, .h3, .h4, .h5, .h6 { font-family: var(--logan-font); font-weight: var(--logan-weight-subheading); color: var(--logan-heading); }
+strong, b { font-weight: var(--logan-weight-subheading); }
+button, input, select, textarea { font-family: inherit; }
+a { color: var(--logan-link); }
+a:hover { color: var(--logan-link-hover); }
+
+/* ── Logo (p9-13) ───────────────────────────────────────────────────────────────────────────────
+   Use the logo files as supplied: inline first, stacked only where the inline one will not fit.
+   Full colour on white or very light backgrounds, reversed (white) on dark brand colours.
+   Set --logo-height; the clear space (half the logo's height on every side) is added for you.
+   Smallest sizes: inline 25 mm wide (95 px on screen), stacked 12 mm wide (46 px on screen).
+   Never: the flower or the words alone, stretching, shadows, angles, tints, opacity, busy backgrounds. */
+.logan-logo {
+    --logo-height: 48px;
+    display: block;
+    height: var(--logo-height);
+    width: auto;
+    margin: calc(var(--logo-height) / 2);
+    box-shadow: none;
+    filter: none;
+    opacity: 1;
+    transform: none;
+}
+.logan-logo.is-flush-left { margin-left: 0; }   /* when the page edge or padding already gives the clear space */
+.logan-logo.is-flush-top { margin-top: 0; }

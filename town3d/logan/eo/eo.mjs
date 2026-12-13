@@ -26,10 +26,13 @@ const RAMP = {
   wet: [[-0.3, [140, 81, 10]], [-0.1, [223, 194, 125]], [0.1, [166, 217, 106]], [0.3, [26, 150, 65]], [0.5, [33, 102, 172]]],
   height: [[0, [38, 115, 77]], [0.3, [120, 170, 90]], [0.55, [222, 206, 128]], [0.8, [176, 124, 82]], [1, [245, 242, 235]]],
 };
-// The LiDAR viewer, off for now (Ash, 11 December 2026: "something has really killed logan. Won't load on iphone and computer laggy. Perhaps
-// isolate out the Lidar viewer for now as that's the likely cause"): no LiDAR in the Satellite menu or the evidence card. The mode switch's
-// LiDAR button and its fetching ahead are off in app.html (LIDAR_MODE). Turn this back on once Logan is well again
-const LIDAR = false;
+// The LiDAR, back as a small block where you are, on demand (Ash, 12 December 2026: "Make it so lidar renders just a small block near
+// the view on demand. It should show a small section of lidar and then the rest of the app in explore mode. I should have a button to
+// load lidar where I am"); 600 m since later that day ("render 9 blocks rather than 1, consider impact on lag and memory"). It was off
+// from 11 December 2026 (a 1 km square in place of the model was blamed for his iPhone crashing; it was #1078): now it's a 600 m
+// square, drawn over the model, in Explore or Free view, fetched only when the LiDAR button (app.html, #bsLidBtn) or this list asks.
+// The mode switch's LiDAR button and its fetching ahead stay off in app.html (LIDAR_MODE)
+const LIDAR = true;
 const LAYERS = ["sat", "heat", "wet", "change"];
 const BLURB = {
   sat: "Sentinel-2 satellite photo, 10 m. Slide through the dates to see what's changed",
@@ -95,7 +98,7 @@ export async function create(ctx, host) {
 
   // ---- what's on, on the screen: in the card under the top buttons, each part with an X ----
   const panel = document.createElement("div"); panel.className = "bs-eo-dock"; panel.hidden = true; ctx.card.prepend(panel);
-  const pressed = () => ctx.eoBtn?.setAttribute("aria-pressed", String(!!on || pick || LID.on));
+  const pressed = () => ctx.eoBtn?.setAttribute("aria-pressed", String(!!on || pick));  // (the LiDAR has its own button: app.html, #bsLidBtn)
   const x = (what, label) => `<button type="button" class="bs-eo-x" data-dock="${what}" aria-label="${esc(label)}" title="${esc(label)}">×</button>`;
   const layerHtml = () => { const k = on, d = L[k].dates[at[k]], n = L[k].dates.length;
     const bar = k === "heat" ? `linear-gradient(90deg,${RAMP.heat.map(s => `rgb(${s[1]})`).join(",")})` : k === "wet" ? `linear-gradient(90deg,${RAMP.wet.map(s => `rgb(${s[1]})`).join(",")})`
@@ -108,15 +111,21 @@ export async function create(ctx, host) {
       + `</section>`; };
   const pickHtml = () => `<section data-sec="pick"><div class="bs-eo-row"><i class="q">⌖</i><b>Inspect</b><span>Tap the ground for its evidence</span>`
     + `<button type="button" class="bs-eo-btn" data-dock="here" title="Evidence for where you stand, or the + in the middle of the screen">Here</button>${x("pick", "Stop inspecting")}</div></section>`;
-  const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi];
-    return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>${x("lidar", "Turn LiDAR off")}</div>`
-      + `<div class="bs-eo-seg" role="group" aria-label="Show"><button type="button" data-dock="model" aria-pressed="${LID.view === "model"}">Model</button><button type="button" data-dock="points" aria-pressed="${LID.view === "lidar" && !LID.through}">LiDAR</button>`
-      + `<button type="button" data-dock="through" aria-pressed="${LID.view === "lidar" && LID.through}" title="The LiDAR points over the model">See through</button></div>`
-      + (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
+  // (on a phone, walking, the whole panel covered the top of the view: there it's one row, and Options opens the rest)
+  const lidarHtml = () => { const n = LID.years.length, y = LID.years[LID.yi], more = !touch || LID.more;
+    return `<section data-sec="lidar"><div class="bs-eo-row"><i class="q">∴</i><b>LiDAR</b><span data-lid-note>${esc(LID.note)}</span>`
+      + (touch ? `<button type="button" class="bs-eo-btn" data-dock="more" aria-expanded="${more}">${more ? "Less" : "Options"}</button>` : "") + `${x("lidar", "Turn LiDAR off")}</div>`
+      + (!more ? "" : (n > 1 ? `<label class="bs-eo-year"><span>Survey</span><b data-lid-year>${y ? y.year : ""}</b><input type="range" data-dock-year min="0" max="${n - 1}" step="1" value="${LID.yi}" aria-label="LiDAR survey year" aria-valuetext="${y ? y.year : ""}"></label>`
         + `<small class="bs-eo-ends"><span>${LID.years[0].year}</span><span>${LID.years[n - 1].year}</span></small>` : "")
-      + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="photo" aria-pressed="${LID.col === "photo"}">Photo</button><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}">Height</button>`
-      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}"${n > 1 ? "" : " disabled"}>Change</button></div>`
-      + (LID.col === "change" && n > 1 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : "")
+      // (no Model and LiDAR switch, and no Photo button: Height and Δ (the change since the first survey) each on or off, one at a time, the
+      // photo's colours when both are off. Ash, 12 December 2026: "Remove the model lidar switch. Always lidar on lidar mode", "Rather than
+      // change call this delta (use symbol) height there is no need for the photo btn and rather height can be turned on or off, change can be
+      // turned on or off. If I turn change on it automatically turns height off and vice versa"); "Δ height", not just "Δ" (same day: "On
+      // mobile and desktop right delta height not just delta")
+      + `<div class="bs-eo-seg" role="group" aria-label="Colour the points by"><button type="button" data-dock="height" aria-pressed="${LID.col === "height"}" title="Colour by height">Height</button>`
+      + `<button type="button" data-dock="change" aria-pressed="${LID.col === "change"}" aria-label="Δ height: how far the ground has moved since the first survey" title="Δ height: how far the ground has moved since the first survey"${n > 1 ? "" : " disabled"}>Δ height</button></div>`
+      + (LID.col === "change" && n > 1 && LID.yi === 0 ? `<small class="bs-eo-ends"><span>${LID.years[0].year} is the first survey: slide to a later one to see what's changed since</span></small>` : "")
+      + (LID.col === "change" && n > 1 && LID.yi > 0 ? `<i class="bs-eo-bar" style="background:linear-gradient(90deg,#d7301f,#f4a582 40%,#d9d9d9 50%,#92c5de 60%,#2b8cbe)"></i><small class="bs-eo-ends"><span>lower</span><span>since ${LID.years[0].year}</span><span>higher</span></small>` : ""))
       + (LID.away ? `<button type="button" class="bs-eo-go" data-dock="reload">Load the LiDAR here</button>` : "") + `</section>`; };
   // drawn again when what's on changes (not while a slider is held: its own label follows it)
   const dock = () => { pressed(); if (dead) return; const html = (on ? layerHtml() : "") + (LID.on ? lidarHtml() : "") + (pick ? pickHtml() : "");
@@ -126,9 +135,10 @@ export async function create(ctx, host) {
     else if (id === "pick") { pick = false; pickWatch(false); dock(); }
     else if (id === "here") { const [hx, hz] = host.here(); open(hx, hz, "where you are"); }
     else if (id === "lidar") lidarOff();
-    else if (id === "model" || id === "points" || id === "through") { LID.view = id === "model" ? "model" : "lidar"; LID.through = id === "through"; lidarShow(); dock(); }
-    else if (id === "photo" || id === "height" || id === "change") { LID.col = id; lidarPaint(); }
+    else if (id === "model" || id === "points") { LID.view = id === "model" ? "model" : "lidar"; lidarShow(); dock(); }
+    else if (id === "height" || id === "change") { LID.col = LID.col === id ? "photo" : id; dock(); lidarPaint(); }  // (on, or off to the photo; one turns the other off)
     else if (id === "reload") { const [hx, hz] = host.here(); lidarLoad(hx, hz); }
+    else if (id === "more") { LID.more = !(!touch || LID.more); dock(); panel.querySelector('[data-dock="more"]')?.focus({ preventScroll: true }); }
     host.changed?.(); };
   // a slider: its label follows as it moves; the new picture comes when it's let go
   panel.oninput = e => { const el = e.target;
@@ -136,7 +146,10 @@ export async function create(ctx, host) {
     if (el.matches("[data-dock-year]")) { const y = LID.years[+el.value]; const t = panel.querySelector("[data-lid-year]"); if (t && y) t.textContent = y.year; } };
   panel.onchange = e => { const el = e.target;
     if (el.matches("[data-dock-date]") && on) { at[on] = +el.value; lay(); }
-    if (el.matches("[data-dock-year]")) { LID.yi = +el.value; lidarYear(); } };
+    // (coloured by the photo, every survey looks the same: the photo is one picture and the heights differ by centimetres. So moving
+    // the survey slider colours the points by Change, which shows what each survey moved since the first. Ash, 12 December 2026:
+    // "the suvey dragger doesn't appear to be doing anything")
+    if (el.matches("[data-dock-year]")) { LID.yi = +el.value; if (LID.col === "photo" && LID.years.length > 1) LID.col = "change"; lidarYear(); } };
 
   // ---- the list (the Satellite button's): it turns things on; what's on is changed and turned off on the screen ----
   const freeView = () => !T?.walk;
@@ -144,8 +157,8 @@ export async function create(ctx, host) {
     + `<button type="button" role="menuitemcheckbox" aria-checked="${pick}" data-eo="pick" class="bs-eo-main"><i class="q">⌖</i>Inspect<small>Tap any spot on the ground for its evidence: LiDAR heights, aerial photos year by year, heat, moisture, ground change and floods. Or Here, for where you stand or look</small></button>`
     + `<p class="bs-eo-hd">Over the ground</p>`
     + LAYERS.map(k => `<button type="button" role="menuitemcheckbox" aria-checked="${on === k}" data-eo="${k}"><i style="background:${COLOUR[k]}"></i>${esc(L[k].name)}<small>${esc(BLURB[k])}. ${L[k].dates.length} dates, ${esc(label(k, 0))} to ${esc(label(k, L[k].dates.length - 1))}</small></button>`).join("")
-    + `<p class="bs-eo-hd">In 3D</p>`
-    + (LIDAR ? `<button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"${freeView() || LID.on ? "" : ' aria-disabled="true"'}><i class="q">∴</i>LiDAR<small>${freeView() ? "Queensland's 1 m LiDAR ground round where you look, in place of the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change" : "In Free view: switch to Free view, then turn it on"}</small></button>` : "")
+    // (no LiDAR here where it has a button of its own: Logan's top bar, 12 December 2026)
+    + (LIDAR && !ctx.lidarButton ? `<p class="bs-eo-hd">In 3D</p><button type="button" role="menuitemcheckbox" aria-checked="${LID.on}" data-eo="lidar"><i class="q">∴</i>LiDAR here<small>Queensland's 1 m LiDAR ground, a ${SIDE} m square where you are, over the model, live: every survey from 2009 to 2023, coloured by the latest aerial photo, by height or by change</small></button>` : "")
     + `<p>${esc([L.sat.credit, L.heat.credit, L.change.credit].join(". "))}. Aerial photos and LiDAR in the evidence and in 3D come live from the Queensland Government. A guide only, not endorsed by Logan City Council.</p>`;
   // returns whether the list should be drawn again
   const click = id => {
@@ -154,7 +167,7 @@ export async function create(ctx, host) {
       if (on && !freeView()) { T?.toMode?.(false); setTimeout(() => { try { if (dead || !on || !F) return; const g = ground(F.pos.x, F.pos.z); if (F.pos.y - g < 250) { T.tween = null; F.pos.y = g + 300; F.pitch = Math.min(F.pitch, -0.9); } } catch {} }, 450); }
       lay(); return true; }
     if (id === "pick") { pick = !pick; pickWatch(pick); dock(); if (pick) toast("Tap the ground for its evidence."); return true; }
-    if (id === "lidar") { if (LID.on) lidarOff(); else if (!freeView()) { toast("LiDAR shows in Free view. Switch to Free view first."); return false; } else { const [hx, hz] = host.here(); lidarOn(hx, hz); } return true; }
+    if (id === "lidar") { if (LID.on) lidarOff(); else { const [hx, hz] = host.here(); lidarOn(hx, hz); } return true; }
     return false; };
 
   // ---- Inspect: a short tap on the 3D view, with nothing else down. Passive, so it can never hold a thumb up ----
@@ -280,12 +293,17 @@ export async function create(ctx, host) {
     return { html: `<ul class="bs-eo-list">${rows.map(r => `<li><b>${esc(r[0])}</b> ${esc(r[1])}</li>`).join("")}</ul><p class="bs-eo-sub">From Explore Logan's flood layers (about 52 m cells): a guide only. Use Logan City Council's flood maps for any decision.</p>`,
       lines: ["Floods: " + rows.map(r => `${r[0]} ${r[1]}`).join("; ")] }; };
 
-  // ---- LiDAR in 3D, in Free view ----
-  // A square round where you look (1 km; 800 m on a phone), read live from Queensland's elevation service as a grid of heights
-  // (1 m apart; 2 m on a phone), each a point coloured by the latest aerial photo, by its height or by how far it has changed
-  // since the first survey. The model (logan-model.js, tools/logan/lidar.py) draws them in its own place. Only what's asked for
-  // is fetched, and only two surveys' heights are kept.
-  const SIDE = touch ? 800 : 1000, N = touch ? 600 : 1000;
+  // ---- LiDAR in 3D, a small block where you are ----
+  // A 600 m square round where you stand (or, flying, where you look: nine of the 200 m blocks it began as), read live from
+  // Queensland's elevation service as a grid of heights 1 m apart, each a point coloured by the latest aerial photo, by its height or
+  // by how far it has changed since the first survey: 360,000 points. What it costs (12 December 2026): one 1.4 MB download of
+  // heights and a 768 px photo; about 17 MB held (the points 5.4 MB, sent to the phone's graphics once; up to three surveys' heights,
+  // 1.4 MB each; the photo's pixels, 2.4 MB), beside the town's 180 MB; and the points built 60 rows at a time, a frame apart, so
+  // the game doesn't stop while they're made. The model (logan-model.js, tools/logan/lidar.py) draws them, and cuts itself away
+  // inside the square (tools/logan/lidar_cut.py). See through, the points over the model, went on 12 December 2026 (Ash: "remove see
+  // through for lidar thats not useful"). Only what's asked for is fetched, and only two
+  // surveys' heights are kept. (It was a 1 km square in place of the model, 800 m on a phone: too much for an iPhone holding the town)
+  const SIDE = 600, N = 600, PX = 768;
   const LID = { on: false, view: "lidar", col: "photo", years: [], yi: 0, box: null, centre: null, grids: new Map(), photo: null, note: "", away: false, run: 0, pts: null };
   // (square in Web Mercator, which the heights and photo are asked for in: there a degree of latitude is 1/cos(lat) times a degree of
   // longitude, so the service has nothing to widen)
@@ -293,20 +311,25 @@ export async function create(ctx, host) {
     return { lat, lon, bb: [lon - dLon, lat - dLat, lon + dLon, lat + dLat] }; };
   const note = t => { LID.note = t; const el = panel.querySelector("[data-lid-note]"); if (el) el.textContent = t; else dock(); };
   const lidarOn = (x, z) => { LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z); };
-  const lidarOff = () => { LID.run++; LID.on = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; m.setPoints?.(null); bareNow = null; bare(); dock(); };
+  const lidarOff = () => { LID.run++; LID.on = false; LID.loading = false; LID.grids.clear(); LID.photo = null; LID.pts = null; LID.box = null; LID.years = []; LID.away = false; LID.note = ""; LID.cut = null; m.setPoints?.(null); if (cutOn) { m.setCut?.(null); cutOn = false; } bareNow = null; bare(); dock(); };
   // from the evidence: into Free view if need be, LiDAR round the spot, and the view brought to look at it
   const lidarAt3d = (x, z) => {
     if (T?.walk) document.querySelector('#bsTownMode [data-town-mode="free"]')?.click();
     setTimeout(() => { if (dead) return; if (!LID.on) LID.on = true; LID.view = "lidar"; dock(); lidarLoad(x, z);
-      try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 260, z + 380); F.yaw = 0; F.pitch = -0.6; } } catch {} }, T?.walk ? 400 : 0); };
+      try { const g = ground(x, z); if (F && T) { T.tween = null; F.pos.set(x, g + 220, z + 380); F.yaw = 0; F.pitch = -0.55; } } catch {} }, T?.walk ? 400 : 0); };  // (the whole square in view: it's 600 m)
   const fetchJson = (url, ms = 30000) => fetch(url, { signal: AbortSignal.timeout?.(ms) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   // a square's surveys, its latest heights and its aerial photo, fetched (not drawn): for the LiDAR, and ahead of it (prefetch, below)
   const fetchSquare = async (x, z, say = () => {}, alive = () => true) => {
     const B = boxAt(x, z); say("Finding the surveys here…");
-    const q = new URL(DEM + "/query"); q.search = new URLSearchParams({ geometry: JSON.stringify({ xmin: B.bb[0], ymin: B.bb[1], xmax: B.bb[2], ymax: B.bb[3], spatialReference: { wkid: 4326 } }),
-      geometryType: "esriGeometryEnvelope", spatialRel: "esriSpatialRelIntersects", outFields: "objectid,name,year,res_value", returnGeometry: "false", f: "json" });
+    // (which surveys: the service's samples at nine spots over the square, about 15 kB. Its catalogue query sends every survey's whole
+    // outline whatever it's asked, 2.7 MB of JSON for a phone to read mid-game: 12 December 2026)
+    const [w, s, e, n] = B.bb, spots = []; for (const fy of [0.02, 0.5, 0.98]) for (const fx of [0.02, 0.5, 0.98]) spots.push([w + (e - w) * fx, s + (n - s) * fy]);
+    const q = new URL(DEM + "/getSamples"); q.search = new URLSearchParams({ geometry: JSON.stringify({ points: spots, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryMultipoint",
+      returnFirstValueOnly: "false", outFields: "objectid,name,year,res_value", f: "json" });
     const r = await fetchJson(q); if (!alive()) return null;
-    const by = new Map(); for (const f of (r.features || []).map(f => f.attributes)) { if (!(f.year > 2005) || !(f.res_value <= 2)) continue; if (!by.has(f.year)) by.set(f.year, []); by.get(f.year).push(f); }
+    const by = new Map(), seen = new Set();
+    for (const sm of r.samples || []) { const f = sm.attributes || {}, id = +(f.objectid ?? sm.rasterId); if (!id || seen.has(id)) continue; seen.add(id);
+      if (!(f.year > 2005) || !(f.res_value <= 2)) continue; if (!by.has(f.year)) by.set(f.year, []); by.get(f.year).push({ objectid: id, name: f.name || "" }); }
     const years = [...by.keys()].sort((p, q) => p - q).map(y => ({ year: y, ids: by.get(y).map(f => f.objectid), names: by.get(y).map(f => f.name) }));
     const S = { centre: [x, z], box: B, years, yi: years.length - 1, h: null, photo: null }; if (!years.length) return S;
     say(`Reading ${years[S.yi].year}…`);
@@ -314,14 +337,14 @@ export async function create(ctx, host) {
     if (!alive()) return null; S.h = h; S.photo = ph; return S; };
   // a fetched square becomes the LiDAR's own, and is drawn
   const adopt = S => { LID.centre = S.centre; LID.box = S.box; LID.years = S.years; LID.yi = S.yi; LID.grids = new Map(S.h && S.years.length ? [[S.years[S.yi].year, S.h]] : []); LID.photo = S.photo; LID.away = false;
-    if (!S.years.length) { note("No LiDAR survey covers here"); m.setPoints?.(null); return; } dock(); lidarPaint(); };
+    if (!S.years.length) { LID.loading = false; note("No LiDAR survey covers here"); m.setPoints?.(null); return; } dock(); lidarPaint(); };
   const lidarLoad = async (x, z) => {
-    const run = ++LID.run; LID.centre = [x, z]; LID.away = false; LID.grids.clear(); LID.photo = null;
+    const run = ++LID.run; LID.centre = [x, z]; LID.away = false; LID.grids.clear(); LID.photo = null; LID.loading = true;  // (till it's drawn: the button's spinner)
     // (ready already, from the prefetch: straight to drawing)
     const near = PRE.square && Math.hypot(PRE.square.centre[0] - x, PRE.square.centre[1] - z) < SIDE * 0.3 ? PRE.square : null;
     if (near) { adopt(near); return; }
     try { const S = await fetchSquare(x, z, note, () => run === LID.run); if (!S || run !== LID.run) return; PRE.square = S; adopt(S); }
-    catch (e) { if (run !== LID.run) return; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
+    catch (e) { if (run !== LID.run) return; LID.loading = false; console.warn("LiDAR:", e); note("Queensland's elevation service didn't answer"); toast("The LiDAR couldn't load. Check your connection and try again."); } };
   // ---- the LiDAR fetched ahead, so it shows at once (Ash, 10 December 2026: "If lidar is mem intensive it should [prefetch] and show inactive
   // until ready"). Asked for by Explore (app.html) in Free view once the view has been still a moment, for where you look; only one square
   // is kept (about 4 MB of heights on a computer, 1.4 MB on a phone, and the photo), and nothing is drawn until the LiDAR is turned on.
@@ -336,7 +359,7 @@ export async function create(ctx, host) {
       interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
     const buf = await fetch(u, { signal: AbortSignal.timeout?.(60000) }).then(r => { if (!r.ok) throw new Error("LiDAR " + r.status); return r.arrayBuffer(); }); if (!alive()) return null;
     const h = new Float32Array(buf.slice(0, N * N * 4)); for (let i = 0; i < h.length; i++) if (!(h[i] > -50 && h[i] < 2000)) h[i] = NaN; return h; };
-  const photoOf = async (B, alive = () => true) => { const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
+  const photoOf = async (B, alive = () => true) => { const px = PX, u = new URL(PHOTO + "/exportImage");
     u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${px},${px}`, format: "jpg", f: "image" });
     const im = await load(u.href); if (!alive()) { im.src = ""; return null; } const cv = document.createElement("canvas"); cv.width = cv.height = px;
     const c2 = cv.getContext("2d", { willReadFrequently: true }); c2.drawImage(im, 0, 0, px, px); const out = { px, d: c2.getImageData(0, 0, px, px).data }; im.src = ""; return out; };
@@ -353,7 +376,7 @@ export async function create(ctx, host) {
     for (const k of [...LID.grids.keys()]) if (k !== LID.years[0].year && k !== y.year && k !== LID.years[LID.yi]?.year) LID.grids.delete(k);
     LID.grids.set(y.year, h); return h; };
   // the latest aerial photo over the square, as pixels
-  const photo = async run => { if (LID.photo) return LID.photo; const px = touch ? 512 : 1024, u = new URL(PHOTO + "/exportImage");
+  const photo = async run => { if (LID.photo) return LID.photo; const px = PX, u = new URL(PHOTO + "/exportImage");
     u.search = new URLSearchParams({ bbox: LID.box.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${px},${px}`, format: "jpg", f: "image" });  // (Mercator, as the heights)
     const im = await load(u.href); if (run !== LID.run) return null; const cv = document.createElement("canvas"); cv.width = cv.height = px;
     const c2 = cv.getContext("2d", { willReadFrequently: true }); c2.drawImage(im, 0, 0, px, px); LID.photo = { px, d: c2.getImageData(0, 0, px, px).data }; im.src = ""; return LID.photo; };
@@ -370,10 +393,11 @@ export async function create(ctx, host) {
     for (let i = 0; i < h.length; i += 97) if (h[i] === h[i]) vals.push(h[i]); vals.sort((p, q) => p - q);
     if (vals.length) { lo = vals[Math.floor(vals.length * 0.02)]; hi = vals[Math.floor(vals.length * 0.98)]; }
     for (let i = 0; i < h.length; i++) if (h[i] === h[i]) n++;
-    if (!n) { note(`${y.year} doesn't cover this square`); m.setPoints?.(null); return; }
+    if (!n) { LID.loading = false; note(`${y.year} doesn't cover this square`); m.setPoints?.(null); return; }
     const pos = new Float32Array(n * 3), col = new Uint8Array(n * 3), oy = Math.round((lo + hi) / 2), dx = (lon1 - lon0) / N, dy = (lat1 - lat0) / N, spacing = SIDE / N;
     let k = 0;
-    for (let j = 0; j < N; j++) { const lat = lat1 - (j + 0.5) * dy, z = a[1] + (lat + 27.7) * kz;
+    for (let j = 0; j < N; j++) { if (j && j % 60 === 0) { await new Promise(r => requestAnimationFrame(() => r())); if (run !== LID.run) return; }
+      const lat = lat1 - (j + 0.5) * dy, z = a[1] + (lat + 27.7) * kz;
       for (let i = 0; i < N; i++) { const v = h[j * N + i]; if (v !== v) continue; const lon = lon0 + (i + 0.5) * dx, xx = a[0] + (lon - 153.0) * kx;
         pos[k * 3] = xx - ox; pos[k * 3 + 1] = v - oy; pos[k * 3 + 2] = z - oz;
         // hill shading from the next heights along and down (light from the north-west)
@@ -387,16 +411,30 @@ export async function create(ctx, host) {
         else { const c = ramp(RAMP.height, (v - lo) / Math.max(1, hi - lo)); r = c[0] * shade; g = c[1] * shade; bl = c[2] * shade; }
         col[k * 3] = Math.max(0, Math.min(255, r)); col[k * 3 + 1] = Math.max(0, Math.min(255, g)); col[k * 3 + 2] = Math.max(0, Math.min(255, bl)); k++; } }
     LID.pts = { pos, col, origin: [ox, oy, oz], size: spacing * 1.15 };
+    { let y0 = Infinity, y1 = -Infinity; for (let i = 1; i < pos.length; i += 3) { if (pos[i] < y0) y0 = pos[i]; if (pos[i] > y1) y1 = pos[i]; }
+      const xa = a[0] + (lon0 - 153.0) * kx, xb = a[0] + (lon1 - 153.0) * kx, za = a[1] + (lat0 + 27.7) * kz, zb = a[1] + (lat1 + 27.7) * kz;
+      LID.cut = [Math.min(xa, xb), oy + y0 - 40, Math.min(za, zb), Math.max(xa, xb), oy + y1 + 400, Math.max(za, zb)]; }
     const share = Math.round(n / (N * N) * 100);
     note(`${y.year}, ${SIDE >= 1000 ? (SIDE / 1000) + " km" : SIDE + " m"} square${share < 95 ? `, ${share}% covered` : ""}`); lidarShow(); dock(); };
-  const lidarShow = () => { bareNow = null; if (!LID.on || !LID.pts) { m.setPoints?.(null); bare(); return; } m.setPoints?.(LID.view === "lidar" ? { ...LID.pts, only: !LID.through } : null); bare(); };
-  // LiDAR is for Free view, so going into Explore turns it off (Explore marks the page bswalk; its frame loop rests when nothing moves)
+  // (Ash, 12 December 2026: "What I want it to see the lidar piece in place of the model". LiDAR on its own used to hide the whole
+  // model, leaving the square alone in the dark; now the model is cut away only inside the square: the ground, roads, buildings,
+  // trees and street life, not you, the traffic or the sky)
+  const cutPlanes = () => { const c = LID.cut; return c && [[-1, 0, 0, c[0]], [1, 0, 0, -c[3]], [0, -1, 0, c[1]], [0, 1, 0, -c[4]], [0, 0, -1, c[2]], [0, 0, 1, -c[5]]]; };
+  let cutOn = false;
+  const lidarShow = () => { bareNow = null; if (LID.pts) LID.loading = false;
+    if (!LID.on || !LID.pts || LID.view !== "lidar") { m.setPoints?.(null); if (cutOn) { m.setCut?.(null); cutOn = false; } bare(); return; }
+    m.setPoints?.({ ...LID.pts, only: false }); const pl = cutPlanes(); if (pl && m.setCut) { m.setCut(pl); cutOn = true; }
+    bare(); };
+  // the LiDAR stays on in Explore as well as Free view now (it's a small block): going between them only redraws the list
+  // (Explore marks the page bswalk; its frame loop rests when nothing moves)
   let walkWas = document.body.classList.contains("bswalk"), frameT = 0;
   const modes = new MutationObserver(() => { const walk = document.body.classList.contains("bswalk"); if (walk === walkWas) return; walkWas = walk;
-    bare(); if (walk && LID.on) { lidarOff(); toast("LiDAR shows in Free view, so it's off now."); } else if (list && !list.hidden && list.querySelector("[data-eo]")) host.redraw?.(); });
+    bare(); if (list && !list.hidden && list.querySelector("[data-eo]")) host.redraw?.(); });
   modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   // each frame (from Services): once you've looked well away from the LiDAR's square, it offers to load there
+  let cutT = 0;
   const frame = () => { if (!LID.on || !LID.centre) return; const now = performance.now(); if (now - frameT < 500) return; frameT = now;
+    if (cutOn && now - cutT > 2000) { cutT = now; const pl = cutPlanes(); if (pl) m.setCut?.(pl); }
     const [hx, hz] = host.here(), away = Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4; if (away !== LID.away) { LID.away = away; dock(); } };
 
   dock();
@@ -405,14 +443,18 @@ export async function create(ctx, host) {
     isOn: id => LAYERS.includes(id) ? on === id : id === "pick" ? pick : id === "lidar" ? LID.on : false,
     esc: () => { if (ev) { close(); return true; } return false; },
     swapped: () => { bareNow = null; if (on) { shownKey = ""; lay(); } if (LID.on) lidarShow(); bare(); },
-    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away } : null }),
+    state: () => ({ on, at: { ...at }, pick, evidence: !!ev, shown: shownKey, lidar: LID.on ? { view: LID.view, col: LID.col, years: LID.years.map(y => y.year), year: LID.years[LID.yi]?.year, points: LID.pts ? LID.pts.pos.length / 3 : 0, note: LID.note, away: LID.away, centre: LID.centre, cut: LID.cut, cutOn } : null }),
     open, close,
     // Explore's LiDAR mode (Logan's third choice beside Explore and Free view): on where you look, in Free view; the prefetch; and where
     // it's at, for the button (ready: the square where you look is fetched; loading: it's on and not drawn yet)
     lidarMode: want => { if (!want) { if (LID.on) lidarOff(); return; } if (LID.on) return; const [hx, hz] = host.here(); lidarOn(hx, hz); },
     prefetch: () => { const [hx, hz] = host.here(); prefetch(hx, hz); },
-    lidarState: () => { const [hx, hz] = host.here(); return { on: LID.on, shown: LID.on && !!LID.pts, ready: covers(hx, hz), fetching: !!PRE.busy }; },
-    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
+    lidarState: () => { const [hx, hz] = host.here(); return { on: LID.on, shown: LID.on && !!LID.pts && !LID.loading, loading: LID.on && !!LID.loading, ready: covers(hx, hz), fetching: !!PRE.busy, away: LID.on && !!LID.centre && Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4 }; },
+    // the LiDAR button (app.html, #bsLidBtn): the block where you are; again where you are once you've gone from it; off when you're on it
+    lidarHere: () => { const [hx, hz] = host.here();
+      if (!LID.on) lidarOn(hx, hz); else if (!LID.centre || Math.hypot(hx - LID.centre[0], hz - LID.centre[1]) > SIDE * 0.4) { LID.away = false; dock(); lidarLoad(hx, hz); } else lidarOff();
+      return LID.on; },
+    dispose: () => { dead = true; LID.run++; modes.disconnect(); pickWatch(false); close(); if (shownKey) m.setOverlay?.(null); if (LID.on) m.setPoints?.(null); if (cutOn) m.setCut?.(null); if (bareNow) m.setBare?.(false); panel.remove(); style.remove(); ctx.eoBtn?.setAttribute("aria-pressed", "false"); },
   };
 }
 

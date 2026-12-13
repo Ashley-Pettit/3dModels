@@ -46,15 +46,33 @@ function rectangle(shape, x, z, w, d) {
     .map(([i, j]) => planar(shape, x + i * w / 2, z + j * d / 2));
 }
 
+// The mesh is unpacked with plain loops over typed arrays: the same numbers as Array.from with a function for every byte, about ten
+// times faster. Explore fetches the Glade in the middle of a game now, once you come near it, so this has to be light.
+// tools/test-inverloch-glade-lazy.mjs checks the numbers against the old way.
+const LITTLE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;  // (every phone and computer is; the old way is kept for any that isn't)
 function toBytes(encoded) {
-  return Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const text = atob(encoded), bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes;
 }
 
 function unpack16(encoded, signed) {
-  const bytes = toBytes(encoded), view = new DataView(bytes.buffer);
-  return signed
-    ? Float32Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) * .002)
-    : Uint16Array.from({ length: bytes.length / 2 }, (_, i) => view.getUint16(i * 2, true));
+  const bytes = toBytes(encoded), n = bytes.length >> 1;
+  if (!LITTLE) {
+    const view = new DataView(bytes.buffer);
+    return signed ? Float32Array.from({ length: n }, (_, i) => view.getInt16(i * 2, true) * .002)
+      : Uint16Array.from({ length: n }, (_, i) => view.getUint16(i * 2, true));
+  }
+  if (!signed) return new Uint16Array(bytes.buffer, 0, n);
+  const raw = new Int16Array(bytes.buffer, 0, n), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = raw[i] * .002;
+  return out;
+}
+
+function unitBytes(encoded, signed, scale) {
+  const bytes = toBytes(encoded), raw = signed ? new Int8Array(bytes.buffer) : bytes, out = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw[i] / scale;
+  return out;
 }
 
 export async function loadGlade(assets) {
@@ -66,8 +84,8 @@ export async function loadGlade(assets) {
     ...material,
     positions: unpack16(positions, true),
     indices: unpack16(indices, false),
-    normals: Float32Array.from(toBytes(normals), n => (n > 127 ? n - 256 : n) / 127),
-    ...(colors ? { colors: Float32Array.from(toBytes(colors), n => n / 255) } : {}),
+    normals: unitBytes(normals, true, 127),
+    ...(colors ? { colors: unitBytes(colors, false, 255) } : {}),
   }));
   return { shell: decode("shell"), stone: decode("stone"), timber: decode("timber") };
 }
@@ -277,6 +295,16 @@ function shelterEntry(model, heights, shape, floor, edge, z) {
   return [part(mesh, [.365, .355, .308]), part(sides, [.249, .254, .199])];
 }
 
+// Jump to's two Soundshell places. Explore lists them before the Glade is fetched (app.html's INV_GLADE_JUMPS, which
+// tools/test-inverloch-glade-lazy.mjs checks against these), so a change here goes there too.
+const jump = (name, stand, target) => ({
+  name, target, walk: { x: stand[0], z: stand[1], yaw: Math.atan2(stand[0] - target[0], stand[1] - target[1]), pitch: -.05 },
+});
+export const soundshellJumps = [
+  jump("Inverloch Soundshell", START, WORLD_SHELL),
+  jump("The Glade · Esplanade steps", [12.5, -223.45], STAIRS_FOOT),
+];
+
 export function installGlade(THREE, kit, collision, details) {
   const levels = new WeakMap();
   const solid = (shape, x, z, w, d) => collision.polygon(rectangle(shape, x, z, w, d));
@@ -344,11 +372,5 @@ export function installGlade(THREE, kit, collision, details) {
     for (const { outline, y } of data.solids) if (polygonContains(outline, x, z)) base = Math.max(base, y);
     return data.heights.at(x, z, base);
   }
-  const jump = (name, stand, target) => ({
-    name, target, walk: { x: stand[0], z: stand[1], yaw: Math.atan2(stand[0] - target[0], stand[1] - target[1]), pitch: -.05 },
-  });
-  return { install, heightAt, jumps: [
-    jump("Inverloch Soundshell", START, WORLD_SHELL),
-    jump("The Glade · Esplanade steps", [12.5, -223.45], STAIRS_FOOT),
-  ] };
+  return { install, heightAt, jumps: soundshellJumps };
 }

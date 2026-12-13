@@ -141,3 +141,37 @@ out further as at Norman Rd the grass is not there. Anywhere except the massive 
   remade:
   `python3 inv_ground.py town3d/town.json parcels.geojson town3d/inverloch-surface <work> --norman norman.json --patch-from <old copy> --write`
   (about 20 minutes). The preview `K_<row>_<col>.png` shows the grass bit in dark green.
+
+## Moorooka: streets, footpaths and fences from the LiDAR and the photo (12 December 2026)
+
+`tools/ground/lidar/`, run from the repository root, with `MOO_WORK` a scratch folder for the downloads:
+
+1. `python3 tools/ground/lidar/fetch_lidar.py 70`: the Brisbane 2019 LiDAR ground (raster 70 of Queensland's
+   `Elevation/DEM_TimeSeries_AllUsers` service) over the model's box, on a 1e-5 degree grid (about 1 m), into `MOO_WORK/lidar/`.
+   The aerial photo is fetched in 200 m tiles at 0.2 m on first use (`lidar_common.aerial`, `aer_at`).
+2. `python3 tools/ground/lidar/road_fit.py`: per street side, 30 m windows where the LiDAR's gutter (`gutters.py`: the first valley
+   1.8 to 9 m out with a rise of 5 cm or more within a metre beyond it, in cross-sections averaged over 12 m) is 1.2 m or more from the
+   model's kerb and the photo agrees (verge between them, or asphalt). Writes `MOO_WORK/lidar/road_fit.json`. A side is changed
+   when it is 1.5 m or more too wide along half the street or more (class 2 and 3, two-way): pass those as `{road: {"r"|"l": metres}}`.
+3. `python3 tools/ground/lidar/lidar_streets.py . <selection.json> --write`: the streets brought in, as narrow_streets.py does it.
+4. `python3 tools/ground/lidar/footpaths_photo.py . <photo tiles dir> --write`, then `fences_off_paths.py . --write`.
+5. `python3 tools/ground/lidar/ground_sync.py . <copy of surface/ from before 3> --write`: the ground pictures to match.
+
+The photo's footpath test: pale paving (low saturation and bright, or the warm beige of older concrete) in a band 0.8 to 2.6 m wide
+along 40% or more of a 40 m stretch, between the kerb and the property line. Grass is green or straw-coloured with green at least
+red; asphalt is darker than 0.5 and greyish. Trees and shade read as neither, which is why a verge under trees is left alone.
+
+### Footpaths from OpenStreetMap (12 December 2026, later)
+
+6. `MOO_WORK=... python3 tools/ground/lidar/footpaths_osm.py . --write`: footpaths where OpenStreetMap has them mapped, and none
+   where it says a side has none (see the tool's own notes). It fetches OpenStreetMap's footways and streets from the Overpass API
+   into `MOO_WORK/osm/` on first use (the streets in six pieces: the whole box at once times out), moves them about 2 m north onto
+   the model (a smooth shift from OpenStreetMap's streets against the model's), then works side by side. `--debug x0 z0 x1 z1 out.png`
+   (more than one allowed) draws a box: the plan before, after, and after with OpenStreetMap's lines (red) and what was drawn
+   (blue); `--removed out.json` lists the loose pieces it grassed. Then step 5 with a copy of `surface/` from before. Since the
+   night of 12 December 2026 it also designs each roundabout as a whole and joins up path ends near junctions (its notes say how);
+   `FP_DUMP=file` saves the plan round the roundabouts just before that pass, to work on it alone. Since 13 December 2026 a side
+   nothing can read takes after its street (the context pass), and `FP_SIDES=file` writes each side's status (`FP_SIDES_ONLY=1`
+   stops there). Run it on the plan as it is now (it redoes its own work the same way): starting from the plan before the first
+   pass would undo what came after it, like the yards that were asphalt. Then `things_off_paths.py` and `fences_off_paths.py`, so
+   trees, letterboxes, bins and fences come off any new path.

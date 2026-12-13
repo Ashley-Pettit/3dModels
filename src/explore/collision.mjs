@@ -239,7 +239,8 @@ function invCivicCollision(at, inPilot) {
   }
   // A quality swap reconstructs the renderer (including the cars in their original bays).
   const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
-  return { polygon, box, worldBox, post, depth, obstacle, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+  // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
+  return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
 }
 
 // Native wall rings are already in model metres. Register individual masses so open
