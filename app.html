@@ -22095,6 +22095,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A'Beckett's footpath past the west end", "The town centre's footpath on the shops' side used to stop in a slant, with a jagged wedge of painted paving past it. It now carries on as one straight concrete footpath with a kerb, to the side street", -258.86, -351.27, -1.708, -0.3],
     ["The Market day button's post out of the button", "The timber post came up through the middle of the yellow button. It now stands behind the console, which sits on a bracket off its front, and the sign went up a little and the striped awning a good bit more", 16.65, -207.06, 2.549, -0.05],
     ["The wildlife van's buttons apart", "On a phone the van's Lights sat on top of Boost. Boost now drops down like the SES truck's, so Handbrake, Boost and Lights are evenly spaced up the right", -1588, 408, 0.666, -0.1],
     ["Vaughan's Cafe Deli and Beaches & Cream", "The two unnamed shops beside Paperplay at 10 A'Beckett now carry their names: Vaughan's Cafe Deli in the café, Beaches & Cream in the narrow shop. Which shop is which is a best guess", -125.69, -345.24, 0, 0.18],
@@ -40104,6 +40105,24 @@ const handle = async (m, post) => {
           add(face, pg, 0xffffff, x - nx * 0.03, 1.45, z - nz * 0.03, r); add(bits, box(2.0, 0.68, 0.05), 0x2b2e31, x, 1.45, z, r);
           for (const o of [-0.85, 0.85]) { add(bits, box(0.08, 1.8, 0.08), 0x2b2e31, x + Math.cos(r) * o, 0.9, z - Math.sin(r) * o, r); collision.post(x + Math.cos(r) * o, z - Math.sin(r) * o, 0.06); } });
         W.invOfficeSigns = POSTS.map(q => q[0]); }
+      // A'Beckett's south footpath past the west end of the town centre (Ash, 14 December 2026: "Fix this footpath"): the town centre's
+      // raised footpath stopped in a slant short of the block's edge, and past it the model had only paving painted on the ground, so the
+      // two met in a jagged wedge. From the side street's kerb to under the town centre's own footpath, every metre along: a concrete strip
+      // from the kerb back 4 m (short of any wall), a hair below the town centre's so it tucks under where they meet, and a kerb
+      { const walk = mesh({ roughness: 0.9 }), road = (x, z) => { const [X, Z] = block.at(x, z); return !!m.roadSurfaceAt?.(X, Z); }, K = [];
+        // the kerb: where the road stops, every metre, to 5 cm, then one straight line through them (the model's road and the town
+        // centre's don't quite meet, so the edge jogged)
+        for (let x = -72; x < -37; x += 1) { let kerb = null; for (let z = 28; z < 40; z += 0.25) if (!road(x, z)) { kerb = z; break; }
+          if (kerb == null || road(x, kerb + 1.5)) continue; for (let z = kerb - 0.25; z < kerb; z += 0.05) if (!road(x, z)) { kerb = z; break; } K.push([x, kerb]); }
+        let n = 0;
+        if (K.length > 6) { const mx = K.reduce((a, q) => a + q[0], 0) / K.length, mz = K.reduce((a, q) => a + q[1], 0) / K.length, sl = K.reduce((a, q) => a + (q[0] - mx) * (q[1] - mz), 0) / K.reduce((a, q) => a + (q[0] - mx) ** 2, 0);
+          const kerbAt = x => mz + sl * (x - mx), shopAt = x => 42.1 + (x + 32.3) * 0.1296;  // (the town centre's shopfront line, Teepees to the block's corner)
+          for (const [x] of K) { const kerb = kerbAt(x); let back = Math.max(kerb + 4, x >= -57 ? shopAt(x) - 0.05 : 0);
+            for (let z = kerb + 0.5; z <= back; z += 0.25) { const [X, Z] = block.at(x, z); if (m.solidAt?.(X, Z)) { back = z - 0.1; break; } }
+            if (back - kerb < 1) continue;
+            const ry = -Math.atan(sl);  // (each metre turned to the street, so its edges run straight rather than in steps)
+            add(walk, box(1.06, 0.17, back - kerb), 0xc9c1b2, x, 0.085, (kerb + back) / 2, ry); add(walk, box(1.06, 0.17, 0.15), 0xe3ded3, x, 0.086, kerb + 0.075, ry); n++; } }
+        W.invWestPath = n; }
       // A footpath along the Ramsey Boulevard shops (Ash, 13 December 2026: "Fix these shops and add the footpath"): there was grass from
       // their walls to the kerb. Every metre along, from the model's wall out to where its road starts, a concrete strip and a kerb.
       // [a spot on the wall line, the way it faces, from and to along it]: the long row from the hotel to past MK Thai, then Beach Box
