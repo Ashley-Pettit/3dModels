@@ -10608,7 +10608,10 @@ const handle = async (m, post) => {
         // (held 0.3 s)" with nothing found on a desktop. bsPageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
         const clue = BS.pageClues ? BS.pageClues(1000) : "", kept = caught ? ` (caught ${caught} before this, this game)` : "";
         (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
-        try { if (isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
+        // (the note is off unless switched on in Settings > Admin > Joystick notes: Ash, 13 December 2026, "Hide the joystick dropped error
+        // note, bring it back if we get the joystick error. Sometimes it shows when there is no problem". BS.stickLog still keeps them)
+        let notes = false; try { notes = localStorage.getItem("an-stick-notes") === "1"; } catch {}
+        try { if (notes && isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
       // the phone cancelled this thumb: hold on a moment for it to come back
       const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
       const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR;
@@ -46210,6 +46213,14 @@ const handle = async (m, post) => {
             : "Memory: this browser doesn't report it (iPhone Safari doesn't). Open the same town on a computer in Chrome, Settings > Admin, to see it.")); }
         for (const g of A.gold) sec.append(btn(g, "bs-me-go"));
         // the daily tidy-up, now (it runs by itself at 4 am)
+        // the Move stick's "let go" note, off unless the joystick bug is back (Ash, 13 December 2026, "Hide the joystick dropped error note,
+        // bring it back if we get the joystick error"): the drops are still kept in BS.stickLog either way
+        { const on = () => { try { return localStorage.getItem("an-stick-notes") === "1"; } catch { return false; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
+          const b = btn({ name: "", what: "Shows a note when the Move stick lets go of your thumb. Turn it on if the joystick bug comes back", run: () => {} }, "bs-me-go");
+          const label = () => { b.textContent = `Joystick notes: ${on() ? "on" : "off"}${n ? ` (${n} drop${n === 1 ? "" : "s"} this game)` : ""}`; };
+          b.onclick = () => { try { on() ? localStorage.removeItem("an-stick-notes") : localStorage.setItem("an-stick-notes", "1"); } catch {} label();
+            toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
+          label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day)",
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
         if (A.news.length) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `New to check (${A.news.length})`)); for (const q of A.news) { const b = btn(q, "bs-me-newi"); b.append(el("small", "", q.what)); d.append(b); } sec.append(d); }

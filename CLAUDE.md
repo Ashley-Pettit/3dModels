@@ -172,7 +172,9 @@ has broken three times. Before any change that touches Explore's input, loading 
     and the news render all skip while `BS.fly` is set.
   - *Don't move or rescale the game sheet while a finger is down.* #434's zoom fit did, and came out with #557; it came back in #561
     fitting only once every finger is up (without it an iPhone that zooms in anyway stays zoomed: "Regression? Zoom issue").
-  - *The Move stick says why it let go* (#558): a toast for Ash, and `BS.stickLog` for everyone. When Ash reports a drop, ask what
+  - *The Move stick says why it let go* (#558): `BS.stickLog` for everyone, and a toast for Ash only when Settings > Admin > Joystick
+    notes is on (off from 13 December 2026: "Hide the joystick dropped error note, bring it back if we get the joystick error. Sometimes
+    it shows when there is no problem"; it's `localStorage` "an-stick-notes"). When Ash reports a drop, ask him to turn it on, then ask what
     it says: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
     changes under the thumb); "Explore closed or restarted" means `bsFlyOff` ran mid-game.
   - Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts.
