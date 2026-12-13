@@ -21700,6 +21700,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Market day button polished", "The Market day button at the foot of the Esplanade steps: the awning sits up clear of the sign, the button goes down when you press it and glows while the market is on, bulbs along the awning light up, the sign says MARKET'S ON / Press to pack up, and it clicks and chimes", 18.0, -209.0, 2.542, -0.12],
     ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["Lamps and trees off the footpaths", "In the town centre the teal lamps and the gums stand off the footpaths now: back on the lawn in front of The Hub, and out past the kerb in a little bed in front of the shops, where no car parks", -200.8, -349.4, 0.0, 0.05],
     ["The postie at the post office", "The postie stands out the front of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1147.5, -589.0, -0.13, -0.05],
@@ -25649,47 +25650,72 @@ const handle = async (m, post) => {
     if (!at) at = [J.x + rx * 2.6, J.z + rz * 2.6];
     const [X, Z] = at, Y = gy(X, Z), H = Y + 1.05; if (face == null) face = Math.atan2(J.x - X, J.z - Z);
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
-    const Pp = [], Nn = [], Cc = [], s = Math.sin(face), c = Math.cos(face), tilt = -0.4;
+    const s = Math.sin(face), c = Math.cos(face), tilt = -0.4, I4 = () => new BS.B.THREE.Matrix4().elements, FAR = new BS.B.THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
     const put = (lx, ly, lz) => { const y2 = ly * Math.cos(tilt) - lz * Math.sin(tilt), z2 = ly * Math.sin(tilt) + lz * Math.cos(tilt); return [X + lx * c + z2 * s, H + y2, Z - lx * s + z2 * c]; };  // (the head's own frame: tipped, then turned)
-    const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
-      for (const q of [a, b, d]) { Pp.push(...q); Nn.push(nx / l, ny / l, nz / l); Cc.push(...col); } };
-    const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
-    const box = (p, x0, x1, y0, y1, z0, z1, col) => { const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(q => p(...q));
-      quad(v[0], v[3], v[2], v[1], col); quad(v[4], v[5], v[6], v[7], col); quad(v[0], v[1], v[5], v[4], col); quad(v[3], v[7], v[6], v[2], col); quad(v[0], v[4], v[7], v[3], col); quad(v[1], v[2], v[6], v[5], col); };
     const upright = (lx, ly, lz) => [X + lx * c + lz * s, Y + ly, Z - lx * s + lz * c];
-    // bigger and smarter (Ash, 10 December 2026: "Style it more nicely, bigger"): a stone plinth, a timber post, a dark console with a
-    // chunky yellow button in a chrome rim, and above it the market's own striped awning and sign
-    const TIMBER = lin("#7a5a3c"), DARK = lin("#24272b");
-    box(upright, -0.28, 0.28, -0.3, 0.12, -0.28, 0.28, lin("#a9a296"));  // the plinth
-    box(upright, -0.08, 0.08, 0.1, 2.55, -0.08, 0.08, TIMBER);  // the post, up past the sign
-    box(put, -0.32, 0.32, -0.07, 0.05, -0.25, 0.25, DARK);  // the console
-    box(put, -0.34, 0.34, -0.09, -0.06, -0.27, 0.27, lin("#c9a227"));  // its gold edge
-    { const YEL = lin("#ffcf2e"), RIM = lin("#e6e8ea"), ring = (r, y0, y1, col) => { for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = (i + 1) / 24 * Math.PI * 2, p = (a, y) => put(Math.cos(a) * r, y, Math.sin(a) * r);
+    // a few meshes of their own: the stand, the button (it goes down when pressed and lights up while the market's on) and the
+    // festoon bulbs along the awning (lit while it's on)
+    const mesh = () => { const Pp = [], Nn = [], Cc = [];
+      const tri = (a, b, d, col) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+        for (const q of [a, b, d]) { Pp.push(...q); Nn.push(nx / l, ny / l, nz / l); Cc.push(...col); } };
+      const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
+      const box = (p, x0, x1, y0, y1, z0, z1, col) => { const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(q => p(...q));
+        quad(v[0], v[3], v[2], v[1], col); quad(v[4], v[5], v[6], v[7], col); quad(v[0], v[1], v[5], v[4], col); quad(v[3], v[7], v[6], v[2], col); quad(v[0], v[4], v[7], v[3], col); quad(v[1], v[2], v[6], v[5], col); };
+      const ring = (r, y0, y1, col) => { for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = (i + 1) / 24 * Math.PI * 2, p = (a, y) => put(Math.cos(a) * r, y, Math.sin(a) * r);
         quad(p(a0, y0), p(a0, y1), p(a1, y1), p(a1, y0), col); tri(put(0, y1, 0), p(a1, y1), p(a0, y1), col); } };
-      ring(0.21, 0.05, 0.09, RIM); ring(0.175, 0.09, 0.16, YEL); ring(0.12, 0.16, 0.175, lin("#ffe680")); }  // chrome rim, the button, its shine
-    // the awning: red and white stripes, sloping out over the console, with a scalloped edge
-    { const W = 0.62, y0 = 2.05, y1 = 1.82, d0 = 0.1, d1 = 0.62, n = 8;
-      for (let i = 0; i < n; i++) { const xa = -W + 2 * W * i / n, xb = -W + 2 * W * (i + 1) / n, col = lin(i % 2 ? "#f4f1e8" : "#d6333a");
-        quad(upright(xa, y0, d0), upright(xb, y0, d0), upright(xb, y1, d1), upright(xa, y1, d1), col);
-        tri(upright(xa, y1, d1), upright(xb, y1, d1), upright((xa + xb) / 2, y1 - 0.09, d1 + 0.01), col); } }
-    const parts = m.addParts([{ positions: new Float32Array(Pp), normals: new Float32Array(Nn), colors: new Float32Array(Cc), color: [1, 1, 1], roughness: 0.45, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]);
-    // the sign under the awning: MARKET DAY in white on the market's green, both sides
+      return { tri, quad, box, ring, done: (o = {}) => ({ positions: new Float32Array(Pp), normals: new Float32Array(Nn), colors: new Float32Array(Cc), color: [1, 1, 1], roughness: 0.45, doubleSide: true, matrix: I4(), ...o }) }; };
+    // bigger and smarter (Ash, 10 December 2026: "Style it more nicely, bigger"): a stone plinth, a timber post, a dark console with a
+    // chunky yellow button in a chrome rim, and above it the market's own striped awning and sign. Polished (Ash, 13 December 2026: "The
+    // market day btn is a good start but polish it up"): the awning's up out of the way of the sign, the button goes down when you press
+    // it and glows while the market's on, bulbs along the awning light up, the sign says what pressing it will do, and it clicks and chimes
+    const TIMBER = lin("#7a5a3c"), DARK = lin("#24272b"), GOLD = lin("#c9a227");
+    const body = mesh();
+    body.box(upright, -0.3, 0.3, -0.3, 0.1, -0.3, 0.3, lin("#a9a296")); body.box(upright, -0.34, 0.34, 0.06, 0.14, -0.34, 0.34, lin("#bdb6a9"));  // the plinth and its cap
+    body.box(upright, -0.08, 0.08, 0.12, 2.62, -0.08, 0.08, TIMBER); body.box(upright, -0.11, 0.11, 2.62, 2.7, -0.11, 0.11, lin("#5e4430"));  // the post, up past the awning, capped
+    body.box(put, -0.32, 0.32, -0.07, 0.05, -0.25, 0.25, DARK);  // the console
+    body.box(put, -0.34, 0.34, -0.09, -0.06, -0.27, 0.27, GOLD);  // its gold edge
+    body.ring(0.215, 0.05, 0.095, lin("#e6e8ea"));  // the chrome rim
+    for (const x of [-0.24, 0.24]) body.box(put, x - 0.025, x + 0.025, 0.05, 0.062, 0.13, 0.18, lin("#4fd06a"));  // two little green lamps beside it
+    // the awning: red and white stripes, sloping out over the console, with a scalloped edge, high enough to leave the sign clear
+    const AW = { W: 0.7, y0: 2.4, y1: 2.12, d0: 0.1, d1: 0.66, n: 8 };
+    for (let i = 0; i < AW.n; i++) { const xa = -AW.W + 2 * AW.W * i / AW.n, xb = -AW.W + 2 * AW.W * (i + 1) / AW.n, col = lin(i % 2 ? "#f4f1e8" : "#d6333a");
+      body.quad(upright(xa, AW.y0, AW.d0), upright(xb, AW.y0, AW.d0), upright(xb, AW.y1, AW.d1), upright(xa, AW.y1, AW.d1), col);
+      body.tri(upright(xa, AW.y1, AW.d1), upright(xb, AW.y1, AW.d1), upright((xa + xb) / 2, AW.y1 - 0.1, AW.d1 + 0.01), col); }
+    for (const x of [-AW.W, AW.W]) body.quad(upright(x, AW.y0, AW.d0), upright(x, AW.y1, AW.d1), upright(x, AW.y1 - 0.02, AW.d1), upright(x, AW.y0 - 0.02, AW.d0), lin("#b02a30"));  // (its ends)
+    body.box(upright, -0.02, 0.02, AW.y1 - 0.02, AW.y0, AW.d0, AW.d0 + 0.04, TIMBER);  // (a bracket off the post)
+    body.box(upright, -0.64, 0.64, 1.37, 1.42, -0.11, 0.11, GOLD);  // (a gold rail under the sign)
+    const cap = mesh(); cap.ring(0.18, 0.06, 0.16, lin("#ffcf2e")); cap.ring(0.125, 0.16, 0.176, lin("#ffe680"));  // the button and its shine
+    const bulbs = mesh(); for (let i = 0; i <= AW.n; i++) { const x = -AW.W + 2 * AW.W * i / AW.n, y = AW.y1 - 0.035, d = AW.d1 + 0.02;
+      bulbs.box(upright, x - 0.026, x + 0.026, y - 0.06, y, d - 0.026, d + 0.026, lin("#fff0c2")); }
+    const parts = m.addParts([body.done(), cap.done({ roughness: 0.3 }), bulbs.done({ roughness: 0.2 })]);
+    // the button's press: down along its own tipped axis
+    const p0 = put(0, 0, 0), p1 = put(0, -0.06, 0), DN = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+    // the sign under the awning, both sides: MARKET DAY / Press the button while it's off; MARKET'S ON / Press to pack up while it's on
     let sign = null; try {
-      const cv = document.createElement("canvas"); cv.width = 512; cv.height = 192; const g = cv.getContext("2d");
-      g.fillStyle = "#1f5b3a"; g.fillRect(0, 0, 512, 192); g.strokeStyle = "#e8c35a"; g.lineWidth = 10; g.strokeRect(9, 9, 494, 174);
-      g.fillStyle = "#ffffff"; g.font = "900 78px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("MARKET DAY", 256, 82, 470);
-      g.fillStyle = "#ffd75a"; g.font = "700 34px Arial"; g.fillText("Press the button", 256, 145, 470);
-      const SP = [], UV = [], w = 0.6, ya = 1.3, yb = 1.75, dz = 0.09;
-      for (const side of [1, -1]) { const q = [[-w * side, ya, dz * side, 0, 0], [w * side, ya, dz * side, 1, 0], [w * side, yb, dz * side, 1, 1], [-w * side, yb, dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
-        for (const k of [0, 1, 2, 0, 2, 3]) { SP.push(...q[k][0]); UV.push(q[k][1], q[k][2]); } }
-      sign = m.addParts([{ positions: new Float32Array(SP), uvs: new Float32Array(UV), map: cv, color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]);
+      const draw = on => { const cv = document.createElement("canvas"); cv.width = 512; cv.height = 208; const g = cv.getContext("2d");
+        g.fillStyle = on ? "#14492e" : "#1f5b3a"; g.fillRect(0, 0, 512, 208); g.strokeStyle = "#e8c35a"; g.lineWidth = 10; g.strokeRect(9, 9, 494, 190);
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.font = "900 76px Arial"; g.fillText(on ? "MARKET'S ON" : "MARKET DAY", 256, 84, 460);
+        g.fillStyle = "#ffd75a"; g.font = "700 36px Arial"; g.fillText(on ? "Press to pack up" : "Press the button", 256, 156, 460); return cv; };
+      const quadUV = () => { const SP = [], UV = [], w = 0.62, ya = 1.42, yb = 1.94, dz = 0.09;
+        for (const side of [1, -1]) { const q = [[-w * side, ya, dz * side, 0, 0], [w * side, ya, dz * side, 1, 0], [w * side, yb, dz * side, 1, 1], [-w * side, yb, dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
+          for (const k of [0, 1, 2, 0, 2, 3]) { SP.push(...q[k][0]); UV.push(q[k][1], q[k][2]); } }
+        return { positions: new Float32Array(SP), uvs: new Float32Array(UV) }; };
+      sign = m.addParts([false, true].map(on => ({ ...quadUV(), map: draw(on), color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: on ? FAR.slice() : I4() })));
     } catch (e) { console.warn("Inverloch: the market day sign couldn't be drawn", e); }
-    T.invStatic?.post?.(X, Z, 0.3);  // (you walk round the plinth, not through it)
+    T.invStatic?.post?.(X, Z, 0.34);  // (you walk round the plinth, not through it)
     const PIN = [X, Z], PINY = H + 0.15;
-    P.press = () => { const F = BS.fly, on = !MK.enabled;
+    let lit = null, down = 0;
+    const show = () => { const on = !!MK.enabled; if (on === lit) return; lit = on;
+      try { parts.setEmissive(1, 1, 0.55, 0.08, on ? 0.9 : 0); parts.setEmissive(2, 1, 0.8, 0.45, on ? 1.4 : 0); } catch {}
+      try { sign?.setMatrix(0, on ? FAR.slice() : I4()); sign?.setMatrix(1, on ? I4() : FAR.slice()); } catch {} };
+    show();
+    const stallsUp = () => (MK.stalls || []).filter(q => q.occupied).length || stalls.length;
+    P.press = () => { const F = BS.fly, on = !MK.enabled; down = 1; T.snd?.click?.();
       if (on && (!T.walk || T.car?.in)) { toast("Get out and walk to set up the market.", 2400, true); return; }
       if (!MK.setEnabled(T.pair?.cur || m, on, F?.pos)) { toast("Move clear of the stall sites and try again.", 2400, true); return; }
-      toast(on ? "Market day! The stalls are up round the Glade." : "The market's packed away.", 2400, true); label(); };
+      const t = (f0, ms) => setTimeout(() => T.snd?.tone?.(f0, f0 * 1.01, 0.32, 0.07, "triangle"), ms);
+      if (on) { t(523, 60); t(659, 190); t(784, 320); } else { t(659, 60); t(494, 220); }  // (a rising chime for up, a falling one for packed away)
+      toast(on ? `Market day! ${stallsUp()} stalls are up round the Glade. Press it again to pack up.` : "The market's packed away. Press it again for market day.", 3200, true); show(); label(); };
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-bal6"; btn.hidden = true;
     const label = () => { btn.setAttribute("aria-label", MK.enabled ? "Pack the market away" : "Market day: put the stalls up"); btn.setAttribute("aria-pressed", String(!!MK.enabled)); }; label();
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.press(); });
@@ -25697,9 +25723,15 @@ const handle = async (m, post) => {
     const onScreen = (cam, w, h) => { const f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360), cp = Math.cos(cam.pitch), fx2 = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz2 = -Math.cos(cam.yaw) * cp, rx2 = Math.cos(cam.yaw), rz2 = -Math.sin(cam.yaw), ux = -fy * rz2, uy = rz2 * fx2 - rx2 * fz2, uz = fy * rx2;
       const ax = PIN[0] - cam.x, ay = PINY - cam.y, az = PIN[1] - cam.z, dep = ax * fx2 + ay * fy + az * fz2; if (dep < 1) return null;
       return { sx: w / 2 + (ax * rx2 + az * rz2) / dep * f * (h / 2), sy: h / 2 - (ax * ux + ay * uy + az * uz) / dep * f * (h / 2), dep, head: 0.5 / dep * f * h }; };
-    let last = "";
-    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const cam = m.getCamera?.(), box2 = $("bsTown");
+    let last = "", tick = performance.now(), hinted = false;
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const now = performance.now(), dt = Math.min(0.1, (now - tick) / 1000); tick = now;
+      show();  // (turned on or off in Settings too)
+      if (down > 0) { down = Math.max(0, down - dt / 0.22); const k = Math.sin(down * Math.PI) * (down > 0.5 ? 1 : down * 2);  // (down fast, back up a touch slower)
+        try { parts.setMatrix(1, new BS.B.THREE.Matrix4().makeTranslation(DN[0] * k, DN[1] * k, DN[2] * k).elements); } catch {} }
+      const cam = m.getCamera?.(), box2 = $("bsTown");
       if (!cam || !box2 || !T.walk || F.drive || Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) > 30) { if (!btn.hidden) btn.hidden = true; return; }
+      // the first time you walk up to it, a word on what it's for
+      if (!hinted && !MK.enabled && Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) < 7) { hinted = true; toast("Market day button: press it to put the stalls up round the Glade.", 3200); }
       const w = box2.clientWidth, h = box2.clientHeight, sc = onScreen(cam, w, h); if (!sc) { if (!btn.hidden) btn.hidden = true; return; }
       const sx = Math.round(sc.sx), sy = Math.round(sc.sy); if (sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60) { if (!btn.hidden) btn.hidden = true; return; }
       const size = Math.round(Math.max(56, Math.min(170, sc.head * 1.4))), k = sx + "," + sy + "," + size + MK.enabled; if (btn.hidden) btn.hidden = false;
