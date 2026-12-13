@@ -11100,7 +11100,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=19", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=76"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=77"), assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=30", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -11602,6 +11602,10 @@ const handle = async (m, post) => {
       // 2026: "With Logan I'd prefer if newer phones start on high graphics but do memory improvements so it doesn't jitter". Measured at
       // phone size: about 220 MB of shapes and a 16 MB shadow map, where a computer's high holds 315 MB and 64, and a phone's low 175 MB.
       // tools/logan/phone_tune.py reads it in the model)
+      // (Logan's local streets in 2 km squares, only those near you drawn: about 3 km on foot, more from the air. They were all drawn
+      // all the time, the whole city's, 394,000 of its roads' 591,000 triangles. Ash, 13 December 2026: "Roads alone are 591,000,
+      // because every road in the whole city is drawn all the time, wherever you are. Fix". tools/logan/roads_near.py reads it)
+      globalThis.anRoadTile = cfg.place === "logan" ? 2000 : 0;
       globalThis.anLoganTune = cfg.place === "logan" && touch ? { high: { shadow: 2048, pixelRatio: 1.5, step: 2, range: 2000 } } : null;
       if (cfg.place === "logan" && touch && q === "high") globalThis.anLiteRoads = true;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
@@ -21480,6 +21484,7 @@ const handle = async (m, post) => {
     ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
     ["Graphics on Auto", "Settings > Time and graphics > Graphics: Auto moves the detail and sharpness up and down by how smoothly this device runs, up to a lighter High on a phone (a step waits for the next visit there), and says what it's on now. Pick Low, Medium or High to hold it there", 5851.4, -13206.3, -0.829, 0.02],
     ["Car turning 200%", "Cars turn quicker in every town: car turning is 200% now (it was 170%). A lower number saved in Settings goes up to it once", 5808.0, -13306.0, -0.567, -0.1],
     ["Drive me there keeps left", "Drive me there passes a parked car on the right, never up the footpath, and waits when something's coming the other way. Tap a car within 2 m to get in (one's parked just here)", 5808.0, -13306.0, -0.567, -0.1],
