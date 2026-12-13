@@ -3,6 +3,7 @@ name: Publish
 # The 3D models' site (a copy of Awesome News, 16 November 2026, on its way to being the 3D models' own home).
 # Builds the pages from this repo. No news (Ash: "The new sites don't need news"), so no keys and no scheduled jobs:
 # it runs on every push to main, or by hand.
+# After GitHub Pages, the "mirror" job copies the same pages to Ash's own hosting (see below).
 on:
   push:
     branches: [main]
@@ -13,12 +14,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   publish:
+    # A newer push cancels a Pages publish still in progress. This sits on the job, not the whole workflow,
+    # so a newer push can't cancel a copy to Ash's own hosting halfway through (the mirror job has its own queue).
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -48,3 +50,100 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Copies the same built pages to Ash's own hosting (cPanel, over FTPS), so it takes every update automatically.
+  # Ash, 13 December 2026, about https://3d.bunurongwildlifecare.au/: "Working nicely. Can we set it up to auto take updates".
+  #
+  # Each site needs three repository secrets (Settings > Secrets and variables > Actions > New repository secret):
+  #   <SITE>_FTP_SERVER     the FTP server cPanel shows under FTP Accounts > Configure FTP Client
+  #   <SITE>_FTP_USERNAME   an FTP account whose Directory is the site's own folder, so it can't touch anything else
+  #   <SITE>_FTP_PASSWORD   that account's password
+  # A site without the secrets is skipped with a note. Only changed files are sent: the action keeps a list of what it
+  # sent (.ftp-deploy-sync-state.json) on the server. The first copy has no list yet, so it sends every file (slow, once).
+  mirror:
+    needs: publish
+    runs-on: ubuntu-latest
+    # The first copy to 3d.bunurongwildlifecare.au sent about 75 files a minute (about 0.8 s each over FTPS from GitHub's runners),
+    # so all ~5,900 files take close to 2 hours. The list of what was sent is only saved at the end, so a copy cut off by the time
+    # limit starts again from nothing next time. 350 minutes (GitHub's limit is 360) leaves room for a whole copy.
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: BWC
+            url: https://3d.bunurongwildlifecare.au/
+          - site: AIAPPS
+            url: https://3d.aiappsstudio.au/
+    # One copy at a time per site. A newer one waits for the current copy to finish instead of cancelling it.
+    concurrency:
+      group: mirror-${{ matrix.site }}
+      cancel-in-progress: false
+    env:
+      FTP_SERVER: ${{ secrets[format('{0}_FTP_SERVER', matrix.site)] }}
+      FTP_USERNAME: ${{ secrets[format('{0}_FTP_USERNAME', matrix.site)] }}
+    steps:
+      - name: Check ${{ matrix.url }} is set up
+        id: ready
+        run: |
+          if [ -z "$FTP_SERVER" ]; then
+            echo "::notice::${{ matrix.url }} isn't set up yet (no ${{ matrix.site }}_FTP_SERVER secret), so it's skipped."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Take the server however it was pasted ("ftp://ftp.example.com:21/", " ftp.example.com ", a cPanel address
+          # with a port or path) and keep just the name. The first real run failed because the secret wasn't a bare name.
+          s="$FTP_SERVER"
+          case "$s" in *[[:space:]]*) echo "::notice::${{ matrix.site }}_FTP_SERVER had spaces or a line break; removed.";; esac
+          case "$s" in *://*) echo "::notice::${{ matrix.site }}_FTP_SERVER started with something like ftp:// ; removed.";; esac
+          host=$(printf '%s' "$s" | tr -d '[:space:]' | sed -E 's#^[A-Za-z]+://##; s#[/?].*$##; s#^.*@##')
+          case "$host" in *:*) echo "::notice::${{ matrix.site }}_FTP_SERVER had a port on the end; removed (FTPS uses 21).";; esac
+          host="${host%%:*}"
+          user=$(printf '%s' "$FTP_USERNAME" | tr -d '[:space:]')
+          if [ "$user" != "$FTP_USERNAME" ]; then echo "::notice::${{ matrix.site }}_FTP_USERNAME had spaces or a line break; removed."; fi
+          echo "::add-mask::$host"
+          echo "::add-mask::$user"
+          if [ -z "$host" ] || ! getent hosts "$host" > /dev/null; then
+            echo "::error::${{ matrix.site }}_FTP_SERVER isn't a server name that exists. Set it to just the name, for example ftp.bunurongwildlifecare.au"
+            exit 1
+          fi
+          { echo "FTP_HOST=$host"; echo "FTP_USER=$user"; } >> "$GITHUB_ENV"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - name: Get the pages this run built
+        if: steps.ready.outputs.go == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: pages
+
+      - name: Unpack them
+        if: steps.ready.outputs.go == 'true'
+        run: mkdir -p _site && tar -xf pages/artifact.tar -C _site && echo "$(find _site -type f | wc -l) files"
+
+      - name: Copy the changed files to ${{ matrix.url }}
+        if: steps.ready.outputs.go == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ secrets[format('{0}_FTP_PASSWORD', matrix.site)] }}
+          protocol: ftps
+          # Still encrypted. "loose" skips checking the certificate's name, because shared cPanel hosts often show
+          # their own server's certificate rather than one for the FTP name you connect with.
+          security: loose
+          local-dir: ./_site/
+          server-dir: ./
+
+      - name: Check the live version
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          want="${GITHUB_SHA::7}"
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS -H 'Cache-Control: no-cache' "${{ matrix.url }}?v=$want" | grep -oE 'name="an-commit" content="[0-9a-f]+"' | grep -oE '[0-9a-f]{7,}' | head -1 || true)
+            if [ "$got" = "$want" ]; then echo "${{ matrix.url }} is on $want"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::${{ matrix.url }} shows ${got:-nothing} rather than $want. A cache may be holding the old page."

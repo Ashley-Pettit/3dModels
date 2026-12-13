@@ -4165,7 +4165,7 @@ remove remove buildings or signs". Nothing is removed and nothing looks differen
 twice, and the buildings' normals take a third of the room.
 
 - **Signs, tall signs, shopfronts and the square's signs let go once they're on the graphics card**
-  (`tools/moorooka/free_pictures.py`, `moorooka-model.js?v=96`).
+  (`tools/moorooka/free_pictures.py`, `moorooka-model.js?v=97`).
   - The model calls `window.anFreePic` (`app.html`) for each picture it makes a texture of: `addParts` maps (`townShops`' `sign`,
     `tall` and `fronts`, about 560) and the square's `Kn` signs (14).
   - Once a picture is on the card, its canvas goes down to 1 pixel.
@@ -4179,14 +4179,14 @@ twice, and the buildings' normals take a third of the room.
     after, on main and on this.
   - **Reading a texture's `.image` draws its picture again.** What only wants its size reads `t.anSize`, as the crash notes and the lag
     saver's `warmOne` do. Something else reading it costs a redraw, and the canvas is let go again straight after.
-- **Normals in 4 bytes a corner, not 12** (`tools/moorooka/packed_normals.py`, the same `?v=96`).
+- **Normals in 4 bytes a corner, not 12** (`tools/moorooka/packed_normals.py`, the same `?v=97`).
   - The model's builder (`se.build`, used for the buildings, street furniture and the like) has `window.anPackNormals` make the normal
     attribute.
   - Each axis is a whole number from -127 to 127, which the card reads back as -1 to 1. A 4th, unused byte keeps each corner on a 4-byte
     boundary, as iPhones' graphics want.
   - About 30 MB less for the buildings, 4 million corners counting their near and far versions, on the card and off it.
   - In the views compared, the buildings came out the same.
-- The beta doesn't have `anFreePic` or `anPackNormals`, so its Moorooka (the same `?v=96`) keeps its pictures and float normals.
+- The beta doesn't have `anFreePic` or `anPackNormals`, so its Moorooka (the same `?v=97`) keeps its pictures and float normals.
 - Run both tools again after the bundle is rebuilt from ai-forge, and raise `?v=` in `app.html` and `beta/app.html`.
 
 ## Inverloch's memory on a phone (13 December 2026)
@@ -4316,3 +4316,42 @@ override the auto", and "I should be able to see in settings what my graphics ar
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
 - This replaced Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on Auto
   once (`gv: 2`).
+
+## Moorooka: footpaths that carry on along the street, and things off the new paths (13 December 2026)
+
+Ash: "Continue". After the overnight pass, about 52 km of street side still couldn't be read from the photo (trees and shade) and
+was left as the first ground plan had it: paths broken into short pieces, wandering in and out, or none.
+
+- **Each of those sides now takes after its street** (`footpaths_osm.py`, the context pass). A footpath runs on along a street, so
+  a side nothing could read takes after the next piece of the same street on the same side (same name, carrying straight on at a
+  shared end). Tested on the sides whose answer is known:
+  - a path when the next pieces have one (right 93% of the time);
+  - grass when they have none and the street's other side has none either (89%);
+  - with no next piece known, a path when the other side has one (81%).
+  - Sides decided this way count for their neighbours, so a run of them between two known pieces fills in. Anything else is left.
+  - The old plan's own strips turned out to say almost nothing (on known sides, "no path" in the old plan had a real path 54% of
+    the time), so they aren't used.
+- **What changed:** 333 more sides have a path (about 31 km), at the distance from the kerb of the street's known pieces (or its
+  other side), kept inside the verge, the verge rebuilt like any known side's (grass, real crossovers kept); 52 sides are grass
+  (about 4 km). 175 sides (17 km) still can't be told and are left as they were.
+- **Things off the new paths** (`things_off_paths.py`, `fences_off_paths.py`, run again on the new paths): 318 street trees moved
+  off a path onto the grass beside it, 17 letterboxes behind the path, 4 wheelie bins to the verge, 4 low front fences taken out, one
+  boundary fence cut, and 67A Muriel Avenue's front moved back 0.9 m (in `app.html` and `beta/app.html`). 8 house fronts on a path's
+  back edge are left: their houses are right behind.
+- The ground pictures are repainted to match (`ground_sync.py`).
+
+## Logan: only the streets near you drawn (13 December 2026)
+
+Ash, 13 December 2026: "Logan: about 2.4 million triangles a frame. Roads alone are 591,000, because every road in the whole city is
+drawn all the time, wherever you are. Fix".
+
+- `tools/logan/roads_near.py` patches `logan-model.js` (`?v=77`): with `window.anRoadTile` set (app.html sets 2000 for Logan), the local
+  streets and lanes (classes 4 to 7, 422,000 of the roads' 591,000 triangles on a phone at Low) are built in 2 km squares, and each
+  frame the roads' update shows only the squares within 3 km plus three times the camera's height of you. The main roads stay whole.
+- Each square is drawn once at load, whatever the view, so it goes to the graphics card and lets go of its copy in JavaScript, as the
+  whole-city ribbons did; the same two builders are used for every square, so loading makes no more to clear away than before.
+- Measured at phone size on Low, walking at the council: roads drawn 591,000 to 227,000 triangles; the frame 2.42 million to 1.63
+  million triangles, 322 to 349 draw calls; memory the same (JavaScript 177 to 185 MB after a clear-out, within its usual spread).
+  Street level and Free view at 300 m, 1.5 km and 4 km look the same as before.
+- The LiDAR Viewer and the beta don't set `anRoadTile`, so their Logan is as before.
+- Run it again after a rebuild of `logan-model.js` from ai-forge (with `phone_tune.py` and `tools/town/sharpness.py`).
