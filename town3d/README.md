@@ -4212,6 +4212,24 @@ Changed (the page's process 538 -> 451 MB, graphics textures 174 -> 141 MB):
 Still there if it's still laggy: about 1.2 million triangles in about 280 draws a frame at medium (buildings 437,000, terrain 350,000,
 the town centre 272,000, roads 175,000), and the shadow map.
 
+## Inverloch: people out walking (13 December 2026, night)
+
+Ash: "Does it use a lot of memory to make the people walk around? If not much at all do that". **`inverloch-model-v78-13cee243.js`**
+(ai-forge pull request 91 into `claude/inverloch-combined`, then `tools/lidar/model_lidar.py`): about two in three of the model's people
+(life.ts `addPeople`) stroll 3 to 9 m and back (2 to 5 m on the jetty) at 1 to 1.45 m/s, along the footpath, the jetty, or any way on
+the sand and grass, each stretch checked at five points against where they may walk and halved until it fits. Memory: about 40 bytes
+a person. The cost is per frame: their two instance matrices, moved 30 times a second at most.
+
+## Inverloch: the hotel junction's islands in black road, the paved ones back (13 December 2026, night)
+
+Ash, at the junction by the Esplanade Hotel: "Make the road bit all black, there is extra grey at the road level. Also add back the
+grey block that was removed recently".
+
+- **The model, `inverloch-model-v77-4759554a.js`** (ai-forge pull request 90 into `claude/inverloch-combined`, then
+  `tools/lidar/model_lidar.py`): every island's gap is filled with the carriageways' asphalt 1.5 cm under them (`fillIslandGaps`,
+  `ISLAND_GAPS` from `scripts/inverloch/junction_islands.py`), so the ground's grey no longer shows in the 0.45 m between the asphalt
+  and a kerb; and the three small paved islands are kerbed grey blocks again (made road on 12 December, v74).
+
 ## Moorooka: roundabouts redesigned, path ends joined up (12 December 2026, night)
 
 Ash, of the Koala Road and Vendale Avenue roundabout by Moolabin Park once the clean redo was live: "That's bad. If paths are all
@@ -4310,7 +4328,7 @@ override the auto", and "I should be able to see in settings what my graphics ar
   computer. `tools/town/sharpness.py` makes them go back up on a phone too, waiting longer before each raise after a drop, holds both still
   while `window.anResLock` is set, and hands Explore Moorooka's scene (`lgDebug`). Run it again after a rebuild of either model, and
   raise their `?v=` in `app.html` and `beta/app.html` (`moorooka-model.js ?v=95`, `logan-model.js ?v=76`).
-- Settings > Time and graphics > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
+- Settings > Graphics: Auto, or Low, Medium or High held, and a line saying what it's on now and how sharp, kept
   up to date while Settings is open. In Logan on a phone a held level is from the next time Logan opens, with a Reopen Logan now button.
   Inverloch keeps its Detail preset (and Ultra, and the frame-rate target), which takes effect when Inverloch reopens.
 - Logan on a phone goes up to High, its lighter phone High (`tools/logan/phone_tune.py`, pull request #1172).
@@ -4355,3 +4373,22 @@ drawn all the time, wherever you are. Fix".
   Street level and Free view at 300 m, 1.5 km and 4 km look the same as before.
 - The LiDAR Viewer and the beta don't set `anRoadTile`, so their Logan is as before.
 - Run it again after a rebuild of `logan-model.js` from ai-forge (with `phone_tune.py` and `tools/town/sharpness.py`).
+
+## No day and night in any town (13 December 2026)
+
+Ash, 13 December 2026: "Remove day and night from all the 3d models. Should be already out of Logan. Free up the memory".
+
+- **Always midday** in every town, for everyone, admins too (`app.html` and `beta/app.html`): the time slider in Settings is gone
+  (its group is now just "Graphics"), an admin's old saved time (`an3d-time`) is cleared when a town opens, and the models are
+  always given 12:00. Logan still has no weather; Moorooka and Inverloch keep theirs.
+- **Nothing kept for the dark** (`tools/town/no_night.py`, patched into the bundles Explore and the beta load; models `?v=` raised):
+  - the "glow" number on every corner of the models' meshes (the lit windows and lamp heads) is no longer uploaded, and the shader
+    reads 0. Logan and Moorooka's builders don't collect it at all. Inverloch's roads still use that channel for the asphalt's look
+    (`aAsphalt`), so its road builder alone keeps it;
+  - the light pools under Moorooka's and Inverloch's street lamps (drawn every frame at no opacity in daylight) aren't drawn;
+  - Logan's city lights picture (2048 x 1728) is no longer handed to the ground's shader, so the graphics card doesn't hold it. It's
+    still read once for where the town is built up (the bush cover needs that), then let go.
+- Measured at phone size in headless Chrome, on the first load: Logan's graphics card buffers 127.1 to 121.6 MB and textures 56.3 to
+  37.4 MB (about 24 MB less); Inverloch's buffers 68.8 to 66.1 MB. Moorooka streams its detail, so its numbers moved too much between
+  runs to call, but it drops the same per-corner number. All three towns look the same from above, before and after.
+- Run it again after a rebuild of any of these bundles from ai-forge.
