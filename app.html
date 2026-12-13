@@ -21969,7 +21969,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["A smaller possum", "The possum is 30% smaller (yours, other players' and the one on a car), feet still on the ground and on the car's roof when it grips one. The giant possum stays as big as ever", -1589.0, 380.0, 0.785, -0.12],
+    ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", -1589.0, 380.0, 0.785, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -183.5, -348.3, -0.574, 0.02],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -183.5, -348.3, -0.574, 0.02],
     ["Market day button polished", "The Market day button at the foot of the Esplanade steps: the awning sits up clear of the sign, the button goes down when you press it and glows while the market is on, bulbs along the awning light up, the sign says MARKET'S ON / Press to pack up, and it clicks and chimes", 18.0, -209.0, 2.542, -0.12],
@@ -22025,7 +22025,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["A smaller possum", "The possum is 30% smaller (yours, other players' and the one on a car), feet still on the ground and on the car's roof when it grips one. The giant possum stays as big as ever", 390.5, 44.5, -2.486, -0.12],
+    ["The possum's exhaust and rockets, smaller", "The possum is back to full size. What it puts on a car is 30% smaller instead: the big pink exhaust (and its Boost flames) and the golden possum's turbo rockets, pipes, flames and sparks", 390.5, 44.5, -2.486, -0.12],
     ["Love potion: hearts and a countdown", "When someone's love potion hits you, a pink card at the top says whose it is and counts down the 30 seconds, with hearts drifting up the sides of the screen and a soft pink glow at the edges. Buy one at the pharmacy, then use it from Emote within 40 m of another player on foot", -142.6, 114.7, 1.398, -0.12],
     ["Invite and Share in one button", "The round person-plus button just right of the gear, where Share was, does both now: invite someone in town (or everyone here) to join you, invite a friend by link, or share the town's link (copied as it opens, with the share sheet, email, WhatsApp and Facebook under it)", -142.6, 114.7, 1.398, -0.12],
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
@@ -46495,9 +46495,9 @@ const handle = async (m, post) => {
         if (kind === "drone") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeRotationY(now / 25)).elements);  // its rotors
         if (kind === "pigeon" || kind === "goldpigeon") { const air = s.y - ground(s.x, s.z) > 0.4, fl = air ? 0.25 + 0.75 * Math.sin(now / 45) : -0.15;  // its wings: beating in the air, folded on the ground
           for (const [i, sx] of [[1, 1], [2, -1]]) q.parts.setMatrix(i, M.clone().multiply(new THREE.Matrix4().makeTranslation(sx * 0.07, 0.31, 0.03)).multiply(new THREE.Matrix4().makeRotationY(air ? 0 : sx * 1.45)).multiply(new THREE.Matrix4().makeRotationZ(sx * fl)).elements); }
-        if (kind === "possum") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -POSSUM_TAIL)).multiply(new THREE.Matrix4().makeRotationY(0.22 * Math.sin(now / 160))).elements);  // its tail, swaying
+        if (kind === "possum") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.27)).multiply(new THREE.Matrix4().makeRotationY(0.22 * Math.sin(now / 160))).elements);  // its tail, swaying
         // their name over them, where they are on the screen
-        const top = kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.7 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
+        const top = kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
         const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
         const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
         if (!q.name || !onScreen || depth > 1500) q.el.hidden = true;
@@ -47713,8 +47713,8 @@ const handle = async (m, post) => {
             for (const P of [A, B, C, A, C, D]) tv(P[0], P[1], k); } } }
       if (pos.length) ringsP = m.addParts([{ positions: new Float32Array(pos), normals: new Float32Array(nor), colors: new Float32Array(col), color: [1, 1, 1], roughness: 0.35, emissive: [0.12, 0.08, 0.02], doubleSide: true, matrix: new BS.B.THREE.Matrix4().makeScale(1e-4, 1e-4, 1e-4).elements }]);
       // the giant possum, about 10 m tall, in the middle of the road facing back the way you came, its nose 3 m past where you walk up to it
-      if (!CAR) try { const T3 = BS.B.THREE, Mx = new T3.Matrix4().compose(new T3.Vector3(GP.x, ground(GP.x, GP.z) - 0.1, GP.z), new T3.Quaternion().setFromEuler(new T3.Euler(0, GH + Math.PI, 0, "YXZ")), new T3.Vector3(28 * 1.35 / POSSUM_SIZE, 28 * 1.35 / POSSUM_SIZE, 28 * 1.35 / POSSUM_SIZE));  // (as big as ever: 28 times the possum as it was drawn)
-        puss = m.addParts(townPlaneParts(undefined, "possum").map((q, i) => ({ ...q, matrix: (i === 1 ? Mx.clone().multiply(new T3.Matrix4().makeTranslation(0, 0, -POSSUM_TAIL)) : Mx).elements.slice() }))); } catch {}
+      if (!CAR) try { const T3 = BS.B.THREE, Mx = new T3.Matrix4().compose(new T3.Vector3(GP.x, ground(GP.x, GP.z) - 0.1, GP.z), new T3.Quaternion().setFromEuler(new T3.Euler(0, GH + Math.PI, 0, "YXZ")), new T3.Vector3(28, 28, 28));
+        puss = m.addParts(townPlaneParts(undefined, "possum").map((q, i) => ({ ...q, matrix: (i === 1 ? Mx.clone().multiply(new T3.Matrix4().makeTranslation(0, 0, -0.27)) : Mx).elements.slice() }))); } catch {}
       // the next target's marker: a big yellow diamond turning over it (not lit by the sun, so it shows in the shade and at night)
       { const o = [], e = [[0.6, 0, 0], [0, 0, 0.6], [-0.6, 0, 0], [0, 0, -0.6]];
         for (const t of [[0, 1, 0], [0, -1, 0]]) for (let i = 0; i < 4; i++) o.push(...t, ...e[i], ...e[(i + 1) % 4]);
@@ -51403,9 +51403,6 @@ const handle = async (m, post) => {
     for (let t = 0; t < n; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; for (let q = 0; q < 3; q++) N.set([nx / l, ny / l, nz / l], a + q * 3); }
     return { positions: P, normals: N, colors: C, color: [1, 1, 1], roughness: 0.25, opacity: 0.34, doubleSide: true }; }
-  // the possum's size (townPlaneParts' possum): 1.35 times life size until 13 December 2026, now 30% smaller than that; its tail hangs from
-  // 0.2 m back, at the same scale
-  const POSSUM_SIZE = 1.35 * 0.7, POSSUM_TAIL = 0.2 * POSSUM_SIZE;
   function townPlaneParts(stripe = "#1f6fb2", car = false, look = null) {
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
     const WHITE = lin("#f3f3ee"), BLUE = lin(stripe), GLASS = lin("#1c2a36"), DARK = lin("#2a2c30"), TYRE = lin("#17181a"), GREY = lin("#b9bcc0");
@@ -51472,9 +51469,7 @@ const handle = async (m, post) => {
       return [b.part({ roughness: 0.12 }), r.part({ opacity: 0.42, unlit: true })];
     }
     if (car === "possum") {  // a common brushtail possum: silver-grey, cream underneath, big dark eyes, tall rounded ears, a bushy tail
-      // black for most of its length; about 0.45 m nose to rump and 0.4 m of tail. It was drawn a third bigger so it read from behind; now 30%
-      // smaller than that (Ash, 13 December 2026: "Possum animation is good, can you make it 30% smaller. Make sure still sticks to car"):
-      // POSSUM_SIZE, and its tail's root POSSUM_TAIL back from the middle. Feet on y = 0, facing +Z, so it still stands on a car's roof
+      // black for most of its length; about 0.45 m nose to rump and 0.4 m of tail, drawn a third bigger so it reads from behind. Feet on y = 0, facing +Z
       const G = stripe === "gold";  // the golden possum (out of number 6's pool)
       const FUR = G ? [lin("#e8b923"), lin("#d9a520"), lin("#f0c63a")] : [lin("#86827e"), lin("#77736f"), lin("#918d88")], BACK = G ? [lin("#c9961a"), lin("#b88a17")] : [lin("#6a6662"), lin("#5d5955")], CREAM = G ? [lin("#fff1c4"), lin("#f5e2a8")] : [lin("#e9dfcf"), lin("#ddd0bb")], FACE = G ? [lin("#efc23a"), lin("#e0b02a")] : [lin("#9a9691"), lin("#8b8782")],
         BLACK = G ? [lin("#a8790f"), lin("#b8860b"), lin("#946a0c")] : [lin("#1d1b1a"), lin("#282524"), lin("#151413")], DARK = lin("#3a3633"), PINK = lin("#d99a95"), EAR = lin("#c98d88"), EYE = lin("#0d0c0c");
@@ -51495,7 +51490,7 @@ const handle = async (m, post) => {
       const tail = mesh();
       for (const [y, z, r, c, sd] of [[0.15, -0.21, 0.042, FUR, 40], [0.13, -0.28, 0.045, BACK, 41], [0.11, -0.35, 0.052, BLACK, 42], [0.095, -0.42, 0.055, BLACK, 43], [0.09, -0.49, 0.052, BLACK, 44], [0.1, -0.55, 0.045, BLACK, 45], [0.13, -0.59, 0.035, BLACK, 46], [0.17, -0.6, 0.025, BLACK, 47]])
         ball(tail, 0, y, z + 0.2, r, r, r * 1.2, c, sd, 6, 3, 0.25);  // (drawn about the tail's root, 0.2 m back from the middle)
-      const big = q => { for (let i = 0; i < q.positions.length; i++) q.positions[i] *= POSSUM_SIZE; return q; };
+      const big = q => { for (let i = 0; i < q.positions.length; i++) q.positions[i] *= 1.35; return q; };
       return [big(b.part({ roughness: 0.95 })), big(tail.part({ roughness: 0.95 }))];
     }
     if (car === "pigeon") {  // a feral rock pigeon: blue-grey, a darker head, the green and purple sheen on its neck, two dark bars on each
@@ -53372,7 +53367,7 @@ const handle = async (m, post) => {
     const showPossum = () => { if (!possumMesh) return; if (pos?.takenBy) return hideAll(possumMesh, 2); const bob = pos.mode === "ground" ? Math.min(0.06, Math.abs(pos.v) / 400) * Math.abs(Math.sin(pos.t * 16)) : 0;
       M.compose(V.set(pos.x, pos.y + bob + (pos.flip != null ? 0.25 : 0), pos.z), Q.setFromEuler(E.set(-pos.p - (pos.flip != null ? pos.flip * Math.PI * 2 : 0), pos.h, pos.r, "YXZ")), ONE); possumMesh.setMatrix(0, M.elements.slice());
       const sway = pos.mode === "climb" ? 0.18 * Math.sin(pos.t * 4) : Math.min(0.45, Math.abs(pos.v) / 50) * Math.sin(pos.t * 13) + 0.1 * Math.sin(pos.t * 1.7);
-      possumMesh.setMatrix(1, M.clone().multiply(TAIL.makeTranslation(0, 0, -POSSUM_TAIL)).multiply(TURN.makeRotationY(sway)).elements.slice()); };
+      possumMesh.setMatrix(1, M.clone().multiply(TAIL.makeTranslation(0, 0, -0.27)).multiply(TURN.makeRotationY(sway)).elements.slice()); };
     // number 6's pool (the same frame as its builder, townNo6): from the middle of the house's back wall, a along, w across
     const POOL6 = (() => { const k = MOO_NO6?.sixHouse; if (!k || T.cfg?.place !== "moo") return null; const fx = k.b[0] - k.a[0], fz = k.b[1] - k.a[1], fl = Math.hypot(fx, fz), ux = -fz / fl, uz = fx / fl;
       return { ux, uz, bx: (k.a[0] + k.b[0]) / 2 + ux * k.depth, bz: (k.a[1] + k.b[1]) / 2 + uz * k.depth }; })();
@@ -55056,28 +55051,33 @@ const handle = async (m, post) => {
     const rexEnd = () => { snd.music(null); cancelAnimationFrame(rexRaf); rexRaf = 0; rexArmed = 0; lobEnd(); if (rexRole === "host" && rexFid) rexSend(["end", rexFid, "gone"]); else if (rexRole === "guest") rexSend(["out", rexFid], rexHost);
       ghostOff(false); gloom(false); lowOn(false); dizzyTil = 1; dizzyTick(); rescueClear(); if (scareEl) scareEl.hidden = true; rex = null; rexRole = ""; rexFid = ""; rexHost = null; rexGuests.clear(); rexOut = false; rexHide(); rexOfferHide(); nukeBtnShow(false); if (nukeFlash) nukeFlash.hidden = true;
       spudBtn.hidden = true; spudHeld = false; rexChop = false; spudBtn.textContent = "Spuds"; rollBtn.hidden = hBoostBtn.hidden = true; if (rexHud) rexHud.hidden = true; if (rexCall) rexCall.hidden = true; document.body.classList.remove("bsboss", "bscine"); rexStack(true); rexCam.d = 0; rexCam.up = 0; rexCam.shake = 0; rexMine(); mouseFire = false; if (bossNow) showKeys(keysKind); };
+    // how big what a possum puts on the car is: 30% smaller than the first go (Ash, 13 December 2026)
+    const POSSUM_FX = 0.7;
     // the golden possum's turbo rockets: two silver tubes on the back with flames out of them, while its boost or jump is on
     // (bigger: long flickering flames with a yellow bloom at the nozzles, and a trail of gold glitter behind. Ash, 18 November 2026)
     const rk = m.addParts([cube("#c9ced6", 0.36, 0.36, 1.3, 0, [[-0.55, 0, 0], [0.55, 0, 0]]), cube("#ff8a1c", 0.3, 0.3, 1.1, -0.55, [[-0.55, 0, 0], [0.55, 0, 0]]), cube("#ffe46b", 0.5, 0.5, 0.45, 0, [[-0.55, 0, 0], [0.55, 0, 0]])]);
     let rkOn = false; const RKS = new THREE.Vector3();
     const rkHide = () => { for (let i = 0; i < 3; i++) rk.setMatrix(i, NONE); };
-    const drawRk = (v, hd, back, yo) => { const sn = Math.sin(hd), cs = Math.cos(hd), x = v.x - sn * back, z = v.z - cs * back, y = v.y + yo, fl = 1.4 + Math.random() * 1.2, bl = 0.8 + Math.random() * 0.55;
-      M.compose(V.set(x, y, z), Q0.setFromEuler(E.set(-(v.p || 0), hd, (v.r || 0) + (v.roll || 0), "YXZ")), ONE); rk.setMatrix(0, M.elements.slice());
-      M.compose(V.set(x - sn * 0.65, y, z - cs * 0.65), Q0, RKS.set(1.1, 1.1, fl)); rk.setMatrix(1, M.elements.slice());
-      M.compose(V.set(x - sn * 0.85, y, z - cs * 0.85), Q0, RKS.set(bl, bl, bl)); rk.setMatrix(2, M.elements.slice());
-      if (Math.random() < dt0Now * 20) fxAdd(x - sn * 1.6, y, z - cs * 1.6, -sn * 6 + (Math.random() - 0.5) * 2, Math.random() * 2, -cs * 6 + (Math.random() - 0.5) * 2, 0.35);
-      if (Math.random() < dt0Now * 15) gAdd(x - sn * (1.4 + fl) + (Math.random() - 0.5) * 1.4, y + (Math.random() - 0.5) * 0.5, z - cs * (1.4 + fl) + (Math.random() - 0.5) * 1.4, -sn * 3 + (Math.random() - 0.5) * 3, 1 + Math.random() * 2.5, -cs * 3 + (Math.random() - 0.5) * 3, 0.9); };
-    const rockets = on => { if (!on) { if (rkOn) { rkOn = false; rkHide(); } return; } rkOn = true; drawRk(car, car.h + (car.spinY || 0), car.bus ? 6.2 : 2.35, 0.75); };
+    // (k: its size. POSSUM_FX when it's the golden possum's: Ash, 13 December 2026, "I wanted the animation it adds to the car a bit smaller")
+    const drawRk = (v, hd, back, yo, k = 1) => { const sn = Math.sin(hd), cs = Math.cos(hd), x = v.x - sn * back, z = v.z - cs * back, y = v.y + yo, fl = (1.4 + Math.random() * 1.2) * k, bl = (0.8 + Math.random() * 0.55) * k;
+      M.compose(V.set(x, y, z), Q0.setFromEuler(E.set(-(v.p || 0), hd, (v.r || 0) + (v.roll || 0), "YXZ")), RKS.set(k, k, k)); rk.setMatrix(0, M.elements.slice());
+      M.compose(V.set(x - sn * 0.65 * k, y, z - cs * 0.65 * k), Q0, RKS.set(1.1 * k, 1.1 * k, fl)); rk.setMatrix(1, M.elements.slice());
+      M.compose(V.set(x - sn * 0.85 * k, y, z - cs * 0.85 * k), Q0, RKS.set(bl, bl, bl)); rk.setMatrix(2, M.elements.slice());
+      if (Math.random() < dt0Now * 20) fxAdd(x - sn * 1.6 * k, y, z - cs * 1.6 * k, -sn * 6 + (Math.random() - 0.5) * 2, Math.random() * 2, -cs * 6 + (Math.random() - 0.5) * 2, 0.35);
+      if (Math.random() < dt0Now * 15) gAdd(x - sn * (1.4 * k + fl) + (Math.random() - 0.5) * 1.4 * k, y + (Math.random() - 0.5) * 0.5 * k, z - cs * (1.4 * k + fl) + (Math.random() - 0.5) * 1.4 * k, -sn * 3 + (Math.random() - 0.5) * 3, 1 + Math.random() * 2.5, -cs * 3 + (Math.random() - 0.5) * 3, 0.9); };
+    const rockets = (on, k = 1) => { if (!on) { if (rkOn) { rkOn = false; rkHide(); } return; } rkOn = true; drawRk(car, car.h + (car.spinY || 0), car.bus ? 6.2 : 2.35, 0.75, k); };
     // the standard possum's big exhaust (Ash, 13 December 2026: "put a big exhaust on my car and give me 30% extra speed and the pink boost
     // from the race"): two fat chrome pipes out under the back, with pink flames out of them (longer on the Boost) and a puff of sparks
     const ex = m.addParts([cube("#d9dde3", 0.42, 0.42, 1.0, 0, [[-0.5, 0, 0], [0.5, 0, 0]]), cube("#ff5fb4", 0.34, 0.34, 1.0, -0.5, [[-0.5, 0, 0], [0.5, 0, 0]]), cube("#ffd1ea", 0.46, 0.46, 0.4, 0, [[-0.5, 0, 0], [0.5, 0, 0]])]);
     let exOn = false;
     const exHide = () => { for (let i = 0; i < 3; i++) ex.setMatrix(i, NONE); };
-    const drawEx = (v, hd, back, yo, hot) => { const sn = Math.sin(hd), cs = Math.cos(hd), x = v.x - sn * back, z = v.z - cs * back, y = v.y + yo, fl = (hot ? 1.6 : 0.6) + Math.random() * (hot ? 1.4 : 0.5), bl = 0.7 + Math.random() * 0.5;
-      M.compose(V.set(x, y, z), Q0.setFromEuler(E.set(-(v.p || 0), hd, (v.r || 0) + (v.roll || 0), "YXZ")), ONE); ex.setMatrix(0, M.elements.slice());
-      M.compose(V.set(x - sn * 0.5, y, z - cs * 0.5), Q0, RKS.set(1, 1, fl)); ex.setMatrix(1, M.elements.slice());
-      M.compose(V.set(x - sn * 0.6, y, z - cs * 0.6), Q0, RKS.set(bl, bl, bl)); ex.setMatrix(2, M.elements.slice());
-      if (Math.random() < dt0Now * (hot ? 22 : 8)) fxAdd(x - sn * (1 + fl * 0.6), y, z - cs * (1 + fl * 0.6), -sn * 5 + (Math.random() - 0.5) * 2, Math.random() * 1.5, -cs * 5 + (Math.random() - 0.5) * 2, 0.3); };
+    // (30% smaller than it was, pipes, flames and sparks: POSSUM_FX. Ash, 13 December 2026: "I didn't want the possum shorter ... I wanted the
+    // animation it adds to the car a bit smaller")
+    const drawEx = (v, hd, back, yo, hot, k = POSSUM_FX) => { const sn = Math.sin(hd), cs = Math.cos(hd), x = v.x - sn * back, z = v.z - cs * back, y = v.y + yo, fl = ((hot ? 1.6 : 0.6) + Math.random() * (hot ? 1.4 : 0.5)) * k, bl = (0.7 + Math.random() * 0.5) * k;
+      M.compose(V.set(x, y, z), Q0.setFromEuler(E.set(-(v.p || 0), hd, (v.r || 0) + (v.roll || 0), "YXZ")), RKS.set(k, k, k)); ex.setMatrix(0, M.elements.slice());
+      M.compose(V.set(x - sn * 0.5 * k, y, z - cs * 0.5 * k), Q0, RKS.set(k, k, fl)); ex.setMatrix(1, M.elements.slice());
+      M.compose(V.set(x - sn * 0.6 * k, y, z - cs * 0.6 * k), Q0, RKS.set(bl, bl, bl)); ex.setMatrix(2, M.elements.slice());
+      if (Math.random() < dt0Now * (hot ? 22 : 8)) fxAdd(x - sn * (k + fl * 0.6), y, z - cs * (k + fl * 0.6), -sn * 5 + (Math.random() - 0.5) * 2, Math.random() * 1.5, -cs * 5 + (Math.random() - 0.5) * 2, 0.3); };
     const exhaust = (on, hot) => { if (!on) { if (exOn) { exOn = false; exHide(); } return; } exOn = true; drawEx(car, car.h + (car.spinY || 0), car.bus ? 6 : 2.55, 0.32, hot); };
     // (and on the car your possum's holding while you're out of it, walking or in something else that isn't a car: "whether or not
     // there is someone in it". In the possum, the possum's own tick draws them; in the car it's on, the car's: possumOn)
@@ -55085,7 +55085,7 @@ const handle = async (m, post) => {
     const gripFx = () => { const r = pos?.grip?.ref, show = !!(r && r.x != null && r.h != null && possumMesh && veh !== "possum" && veh !== "car");
       if (!show) { if (gripFxOn) { gripFxOn = false; if (veh !== "car") { rockets(false); exhaust(false); } } return; }
       gripFxOn = true; const v = { x: r.x, y: r.y ?? ground(r.x, r.z) + 0.05, z: r.z, p: r.p || 0, r: r.r || 0 };
-      if (pos.gold) { if (exOn) exhaust(false); rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75); } else { if (rkOn) rockets(false); exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } };
+      if (pos.gold) { if (exOn) exhaust(false); rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75, POSSUM_FX); } else { if (rkOn) rockets(false); exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } };
     // ---- SES jobs (Ash, 13 December 2026: "If I get in the ses boat roll me a random mission 20% very minute I'm in it. Make them
     // challenging. Same as ses car same missions"): every 20 s (it was a minute) you're in Rescue 31, boat or truck, with its radio on, there's a one in five chance of a
     // call-out, picked at random from the same eight jobs either way (on the water: a swimmer, a kayak, a boat broken down, a kitesurfer;
@@ -55460,7 +55460,7 @@ const handle = async (m, post) => {
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
-        rockets(teamOn && tk > 1 || !!car.trick?.gold || !!pm?.gold); exhaust(!!pm && !pm.gold, mega);
+        rockets(teamOn && tk > 1 || !!car.trick?.gold || !!pm?.gold, teamOn && tk > 1 || car.trick?.gold ? 1 : POSSUM_FX); exhaust(!!pm && !pm.gold, mega);
         // a passenger's jump (and with a possum's, a roll right round as it goes up): up off the road and down again, still driving
         // (a possum's: high up into the air, a 360 round at the top, landing facing the same way with a boost and sparks flying off it.
         // Ash, 16 November 2026: "jump the car high into the air and then do a 360 to land the same direction with a speed boost and
@@ -55637,7 +55637,7 @@ const handle = async (m, post) => {
         else if (P.grip) { /* gripping a car: carried, above */
           // (and the golden possum's rockets, or the possum's big exhaust, on the car it's holding, someone in it or not: possumOn)
           const r = P.grip.ref; if (r && r.x != null && r.h != null) { const v = { x: r.x, y: r.y ?? ground(r.x, r.z) + 0.05, z: r.z, p: r.p || 0, r: r.r || 0 };
-            if (P.gold) { rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75); } else { exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } } }
+            if (P.gold) { rkOn = true; drawRk(v, r.h, r.bus ? 6.2 : 2.35, 0.75, POSSUM_FX); } else { exOn = true; drawEx(v, r.h, r.bus ? 6 : 2.55, 0.32, false); } } }
         else if (P.mode === "climb") { const W = P.wall; P.v = 0;
           if (thr < -0.1 || drop || (jump && !P.jumped)) { P.mode = "air"; P.vy = jump ? 6 : 0; P.h += Math.PI; P.wall = null; }  // lets go (stick back, or Jump to spring off), turning round as it drops
           else if (thr > 0.1 || jump) { P.y += R.possumClimb * dt * Math.max(thr, jump ? 1 : 0);
