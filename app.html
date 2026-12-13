@@ -6380,13 +6380,17 @@ const handle = async (m, post) => {
   // ======================================================================
   // Toast
   // ======================================================================
-  let toastTimer;
+  let toastTimer, toastHeldTill = 0, toastWait = [];
   // In Explore, only the notes that matter: another player arriving, something you tried that didn't work (and why), a race someone
   // started with you in it, what others say, saving and copying, and the start of a mini game. The rest stay quiet (Ash, 26 November
   // 2026: "The toasts are often annoying. Remove them unless you think they are critical. Keep the player is here"). force: always show
   const TOAST_KEEP = / is here\.$|couldn't|can't|could not|won't|isn't|aren't|didn't|not allowed|No way|No one|Nothing close|There's no|Not there|blocked|still loading|Check your connection|You're racing|No driving|started a race|copied|^Saved|^Sent!|^Approved|^Denied|Out of time|^Splash! The possum mission|^The gold ring! The possum mission|^Sky rings!|2 minutes 15|letter from/;
-  function toast(msg, ms = 3200, force = false) {
+  // hold: a note worth reading through (the dinosaur's facts, Rescue 31's call-outs) stays up its full time. Any other note that comes
+  // meanwhile waits and shows when it's gone, instead of replacing it (Ash, 13 December 2026: "The Dino's facts and ses jobs only last
+  // like 5 secs on computer": one shared toast, so the next note, whatever it was, wiped the fact). A newer held note still replaces it.
+  function toast(msg, ms = 3200, force = false, hold = false) {
     if (!force && document.body.classList.contains("bsfly") && !TOAST_KEEP.test(String(msg))) return;
+    if (!hold && Date.now() < toastHeldTill) { toastWait = [...toastWait.filter(w => w[0] !== msg), [msg, ms, force, Date.now()]].slice(-3); return; }
     const t = $("toast");
     // in Explore, under whatever is across the top middle (the GPS's directions, the race's cards), not over it (Ash, 25 November 2026:
     // "Try to make the toasts not over other text")
@@ -6396,8 +6400,10 @@ const handle = async (m, post) => {
       t.style.top = top ? Math.min(top, H * 0.55) + "px" : ""; } else t.style.top = "";
     t.textContent = msg;
     t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), ms);
+    clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
+    toastTimer = setTimeout(() => { t.classList.remove("show"); toastHeldTill = 0;
+      // (the notes that waited behind a held one, up to three, in turn, while still fresh: under 20 s old)
+      while (toastWait.length) { const w = toastWait.shift(); if (Date.now() - w[3] < 20000) { toast(w[0], w[1], w[2]); break; } } }, ms);
   }
 
   // ======================================================================
@@ -21598,6 +21604,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Qantassaurus facts, checked", "Ride the Qantassaurus (its real name now, no made-up one): 12 facts checked against the Australian Museum, Museums Victoria and the 2019 Galleonosaurus paper, including why it's named after Qantas. Each stays up 12 to 16 s, and other notes wait behind it", -66.5, -270, 0.785, 0.05],
+    ["Rescue 31's call-outs stay up", "Drive Rescue 31 until a call-out comes: it now stays up 12 s, and each step after it 7 s, with other notes waiting behind instead of wiping it", 329.35, -144.08, -2.697, -0.08],
     ["The Hub from Reilly Street", "From Ash's photos: visitor information with its sign up high, the brushwood screen, the Community House painted with the sea (its window in brick), the entrance under the navy canopy with the Hub's name, and the cream hall above. No more foyer glass all along it", -160.0, -398.0, 1.571, 0.08],
     ["The skate park's sign", "INVERLOCH SKATE PARK in big cream letters with orange stripes, on a painted wall by the Reilly Street footpath. The hall behind it is cream sheeting now, yellow along the bottom", -153.0, -441.0, 1.488, 0.02],
     ["The kindergarten's playground", "North of the Hub's entrance on Reilly Street: a fenced playground with a blue-roofed play tower and a slide, in front of the kindergarten", -158.8, -420.4, 1.391, -0.05],
@@ -21614,7 +21622,7 @@ const handle = async (m, post) => {
     ["People on the footpaths", "Six to ten people (fewer on a phone) stroll the footpaths along the shopfronts of the town centre, as in Moorooka", -100.9, -333.0, 1.470, 0.02],
     ["The postie, by the clock", "Letters can be picked up and sent here now, as at the Moorooka Post Office: walk up to the postie (a green mark shows when one is waiting for you)", -183.5, -348.3, -0.574, 0.02],
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
-    ["Qanty at the Environment Centre", "Ride Qanty, a friendly Qantassaurus, from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
+    ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
     ["Only nearby streets drawn", "Logan's local streets are drawn in 2 km squares, only those within about 3 km of you (more from the air): a third fewer triangles a frame on a phone, so it should feel smoother. Walk or drive and they come in ahead of you", 5851.4, -13206.3, -0.829, 0.02],
@@ -44248,7 +44256,7 @@ const handle = async (m, post) => {
         { ...TOWN_SES_HOME, ses: true, name: "Rescue 31 (SES)", what: "Inverloch SES's rescue boat, beside the end of the boat ramp jetty. Drive it onto land and it's the SES truck" },
         // Qanty the Qantassaurus, a friendly dinosaur to ride (townQantyParts), on the lawn in front of the Bunurong Environment Centre's
         // door (Ash, 9 December 2026: "want to be able to ride a small friendly Dino at the environment centre")
-        { ...TOWN_QANTY_HOME, dino: true, name: "Qanty the dinosaur", what: "A friendly Qantassaurus outside the Bunurong Environment Centre. Real Qantassaurus jaws were found at Flat Rocks, near Inverloch. Hop on and ride" }],
+        { ...TOWN_QANTY_HOME, dino: true, name: "Qantassaurus", what: "A friendly Qantassaurus intrepidus outside the Bunurong Environment Centre. Real Qantassaurus jaws were found at Flat Rocks, near Inverloch. Hop on and ride" }],
       more: { planes: [{ x: -1602.1, z: 422, h: 2.6, heli: true, name: "The helicopter", at: "behind 11 Norman Road", what: "On the grass behind 11 Norman Road" }], cars: [{ x: -206.731, z: -348.385, h: -1.683, bus: true, hide: [[-203.77, -345.76]], name: "The bus", what: "In A'Beckett Street, at the kerb across the road from The Hub" }] },
       roam: [[-278, -562], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
@@ -51664,19 +51672,30 @@ const handle = async (m, post) => {
     for (let i = 0; i < parts.length; i++) { const q = parts[i], o = P.length / 3, w = at[i];
       for (let k = 0; k < q.positions.length; k += 3) P.push(q.positions[k] + (w ? w[0] : 0), q.positions[k + 1] + (w ? w[1] : 0), q.positions[k + 2] + (w ? w[2] : 0)); K.push(...q.colors); for (const x of q.indices) I.push(x + o); }
     return [{ positions: new Float32Array(P), colors: new Float32Array(K), indices: new Uint32Array(I), color: [1, 1, 1], roughness: 0.82, doubleSide: true }]; }
-  // what Qanty's rider is told along the way, one every 30 s (the real finds round Inverloch: Australian Museum, Museums Victoria,
-  // Journal of Paleontology 2019, RACV)
+  // what the Qantassaurus's rider is told along the way, one every 30 s, each held up 14 s to read. Fact-checked 13 December 2026 (Ash:
+  // "Fact check the Dino facts, make them real, don't invent a name for the Dino. Use the real name", and "Include a note about why
+  // they named after qantas - for the fossil work"), so no made-up name ("Qanty" is gone from everything a player sees). Sources:
+  // Australian Museum's Qantassaurus fact sheet (only lower jaws and teeth, short deep jaw, ten cheek teeth, Flat Rocks only, burrows on
+  // the southern Victorian coast); Wikipedia's Qantassaurus (found 27 February 1996 by Nicole Evered in Dinosaur Dreaming's third season,
+  // Monash University and Museums Victoria; Qantas carried the Great Russian Dinosaurs exhibition 1993-1996 and sponsored expeditions;
+  // "intrepidus" for the climate; 56 mm holotype NMV P199075; about 1.8 m long, 1 m high; inside the Antarctic Circle, polar nights up to
+  // three months); UNE and Journal of Paleontology, 11 March 2019 (Galleonosaurus dorisae, 125 million year old rocks, forested
+  // floodplain of the rift valley, galleon-shaped upper jaw, named for Dr Doris Seegets-Villiers); Dinosaur Dreaming and Visit
+  // Gippsland (the Cape Paterson Claw, 7 May 1903, William Ferguson, Eagles Nest about 7 km away, first thought a tooth); Bunurong
+  // Environment Centre's Dinosaur Discovery trips (Flat Rocks, The Caves, Eagles Nest)
   const TOWN_QANTY_FACTS = [
-    "🦕 Meet Qanty, a Qantassaurus intrepidus. Real Qantassaurus jaws were dug up at Flat Rocks, just along the coast from here, in 1996.",
-    "🦕 Qantassaurus was named in 1999 by Tom Rich and Patricia Vickers-Rich, after Qantas, the airline.",
-    "🦕 It was a plant-eater that walked on two legs, with an unusually short, deep jaw. Real ones were about the size of a kangaroo: Qanty's a bit bigger, so you can ride.",
-    "🦕 Only its jaws and teeth have been found, so the rest of Qanty is drawn from its close relatives.",
-    "🦕 About 125 million years ago this coast was a forested rift valley between Australia and Antarctica, far enough south for long, dark polar winters.",
-    "🦕 Qanty's cousin Galleonosaurus was found at Flat Rocks too, and named in 2019. Its upper jaw is shaped like a galleon, an old sailing ship.",
-    "🦕 Australia's first ever dinosaur bone, the Cape Paterson Claw, was found at Eagles Nest, along the coast from here, in 1903.",
-    "🦕 The Flat Rocks fossils were found by Dinosaur Dreaming, a dig run by Monash University and Museums Victoria, with lots of volunteers.",
-    "🦕 Small plant-eaters like Qanty may have dug burrows to get through the cold months. Possible dinosaur burrows have been found on Victoria's southern coast.",
-    "🦕 The Bunurong Environment Centre runs Dinosaur Discovery sessions out to the real fossil sites. You might even find a fossil yourself.",
+    "🦕 You're riding a Qantassaurus intrepidus, a real dinosaur from right here. Its first jaw was found at Flat Rocks, just along the coast, on 27 February 1996, by Nicole Evered of the Dinosaur Dreaming dig.",
+    "🦕 Why Qantas? Tom Rich and Patricia Vickers-Rich named it in 1999 to thank the airline for its fossil work: Qantas carried the Great Russian Dinosaurs exhibition around Australia from 1993 to 1996, and sponsored fossil expeditions to South America and Eastern Europe.",
+    "🦕 QANTAS is short for Queensland and Northern Territory Aerial Services, so there's no U after the Q in Qantassaurus. Intrepidus is Latin for fearless, for the tough polar climate it lived in.",
+    "🦕 Qantassaurus was a plant-eater that ran on two legs, about 1.8 m long and 1 m tall. This one's drawn bigger, so you can ride it.",
+    "🦕 Only its lower jaws and teeth have ever been found. They're unusually short and deep, with just ten cheek teeth, so the rest of this one is drawn from its close relatives.",
+    "🦕 The first jaw found is only 56 mm long. Museums Victoria looks after it.",
+    "🦕 About 125 million years ago this coast was a forested floodplain in a rift valley opening up between Australia and Antarctica. It was inside the Antarctic Circle, with polar nights up to three months long.",
+    "🦕 Its cousin Galleonosaurus dorisae was found at Flat Rocks too, and named in 2019. Its upper jaw looks like the upturned hull of a galleon, an old sailing ship.",
+    "🦕 Australia's first dinosaur bone, the Cape Paterson Claw, was found at Eagles Nest, about 7 km from here, on 7 May 1903 by geologist William Ferguson. He was looking for coal, and thought it was a tooth.",
+    "🦕 The Flat Rocks fossils come from Dinosaur Dreaming, a dig run by Monash University and Museums Victoria since 1994, with lots of volunteers.",
+    "🦕 Possible dinosaur burrows, perhaps dug by small plant-eaters like Qantassaurus, have been found on Victoria's southern coast.",
+    "🦕 The Bunurong Environment Centre, right here, runs Dinosaur Discovery trips to Flat Rocks, The Caves and Eagles Nest, where you can hunt for fossils yourself.",
   ];
   let townHotrodOne = null;  // (another player's hotrod, made once)
   function townHotrodParts(merged = false) {
@@ -52421,14 +52440,14 @@ const handle = async (m, post) => {
       M.compose(V.set(car.x, car.y + bob, car.z), Q.setFromEuler(E.set(-(car.p || 0) - bsClamp(car.v / 60, -0.05, 0.12), car.h + (car.spinY || 0), rl, "YXZ")), ONE); boatP.setMatrix(0, M.elements); };
     const boatCheck = () => { if (car.bus || !m.groundAt) return false; const w = m.waterAt ? m.waterAt(car.x, car.z) : m.waterLevel?.(); if (!(w > -1e4)) return car.boat = false;
       const dk = T.deckAt?.(car.x, car.z), d = w - ground.bed(car.x, car.z), on = dk != null && dk > w ? false : car.boat ? d > 0.15 : d > 0.5;  // (on a deck above water: still a car)
-      if (on !== !!car.boat) { car.boat = on; fxBurst(car, false); snd.whoosh?.(); if (!rexRole) toast(car.dino ? (on ? "\ud83e\udd95 Qanty's having a swim! Head back to dry land to walk again." : "\ud83e\udd95 Back on dry land.") : car.ses ? (on ? "\ud83d\udea4 Rescue 31 on the water. Drive back onto land and it's the SES truck again." : "\ud83d\ude92 The SES truck. Drive into the water for Rescue 31.") : on ? "\ud83d\udea4 Boat mode! Drive back onto land to be a car again." : "\ud83d\ude97 Back on the road.", 2200); if (!on) boatDraw(false); }
+      if (on !== !!car.boat) { car.boat = on; fxBurst(car, false); snd.whoosh?.(); if (!rexRole) toast(car.dino ? (on ? "\ud83e\udd95 The Qantassaurus is having a swim! Head back to dry land to walk again." : "\ud83e\udd95 Back on dry land.") : car.ses ? (on ? "\ud83d\udea4 Rescue 31 on the water. Drive back onto land and it's the SES truck again." : "\ud83d\ude92 The SES truck. Drive into the water for Rescue 31.") : on ? "\ud83d\udea4 Boat mode! Drive back onto land to be a car again." : "\ud83d\ude97 Back on the road.", 2200); if (!on) boatDraw(false); }
       return on; };
     // Qanty walking (townQantyParts): its legs swing once a stride (about 1.1 m a step), wider the faster it goes, a soft thud at each
     // footfall, and a fact about the real dinosaurs found round Inverloch every 30 s while you ride (not in the T-rex fight)
     const qantyStep = (G, dt) => { if (!dt) return; const v = car.v || 0, was = G.gait || 0; G.gait = was + v * dt / 0.35; G.stride = (G.stride || 0) + (Math.min(1, Math.abs(v) / 5) - (G.stride || 0)) * Math.min(1, dt * 6);
       if (Math.floor(G.gait / Math.PI) !== Math.floor(was / Math.PI) && Math.abs(v) > 0.6) snd.thud?.(0.12 + Math.min(0.25, Math.abs(v) / 40));
       // (each fact once a visit, in order, shown even in Explore, where most toasts are held back)
-      const now = performance.now(), n = G.factN || 0; if (!rexRole && n < TOWN_QANTY_FACTS.length && now >= (G.factAt || 0)) { toast(TOWN_QANTY_FACTS[n], 8000, true); G.factN = n + 1; G.factAt = now + 30000; } };
+      const now = performance.now(), n = G.factN || 0; if (!rexRole && n < TOWN_QANTY_FACTS.length && now >= (G.factAt || 0)) { toast(TOWN_QANTY_FACTS[n], Math.max(12000, TOWN_QANTY_FACTS[n].split(" ").length * 350), true, true); G.factN = n + 1; G.factAt = now + 30000; } };
     const sit = (dt, signal = 0) => { T.deckY = car.y; const [y, p, r] = car.bus ? lie(car, 3.6, 1.1) : car.ses ? lie(car, 2.5, 0.95) : lie(car, 1.3, 0.8), e = dt ? Math.min(1, dt * 12) : 1; car.y += (y + 0.05 + (car.hop || 0) + (car.lift || 0) - car.y) * (car.flip || car.trick ? 1 : e); car.p += (p - car.p) * e; car.r += (r - car.r) * e; const rd = car.r + (car.roll || 0), hd = car.h + (car.spinY || 0);
       // (a golden star: the car flashes, gone and back about five times a second, sparkling: Ash, 25 November 2026, "Flash my car while active")
       const now = performance.now(), boat = boatCheck(), cy = car.y + ((C.starTil > now && Math.floor(now / 100) % 3 === 2) || (boat && !car.ses && !car.dino) ? -60 : 0);  // (gone: 60 m under the ground. The SES one is its own boat: showOwn)
@@ -54473,8 +54492,9 @@ const handle = async (m, post) => {
       let px = car.x, pz = car.z; for (const L of legs) { L.t = sesTime(L, px, pz); px = L.x; pz = L.z; }
       sesJob = { job, at: at.at, legs, i: 0, left: legs[0].t, held: 0, nag: 0 }; sesMark?.remove(); sesMark = null; sesMarkShow();  // (its own colour for the thing: a new set of parts each job)
       [0, 180, 360].forEach(ms => setTimeout(() => snd.tone?.(1180, 1180, 0.11, 0.09, "square"), ms));
-      toast(`📟 RESCUE 31: ${job.say(at.at)} ${legs[0].t} s.`, 7000, true); return true; };
-    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); if (msg) toast(msg, ms, true); };
+      // (the call-out and what comes after it are held up to be read: other notes wait behind them, see toast)
+      toast(`📟 RESCUE 31: ${job.say(at.at)} ${legs[0].t} s.`, 12000, true, true); return true; };
+    const sesEnd = (msg, ms = 4500) => { sesJob = null; sesMarkShow(); if (msg) toast(msg, Math.max(ms, 8000), true, true); };
     // the beam over where to go (orange, 120 m tall and 2.4 m across, to be seen from a kilometre off), a ring round it the size of where you need to stop, and the thing itself
     const sesMarkShow = () => { if (!sesMark) { if (!sesJob) return; sesMark = m.addParts([{ ...ringMesh([1, 0.45, 0.05], { emissive: [0.9, 0.35, 0.02], emissiveIntensity: 1 }), matrix: NONE }, cube("#ff7a1a", 2.4, 120, 2.4, 0, [[0, 60, 0]]), cube(sesJob.job.prop, sesJob.job.wet ? 1.0 : 1.6, 0.6, sesJob.job.wet ? 2.4 : 4.2, 0, [[0, 0.3, 0]])]); }
       if (!sesJob) { for (let i = 0; i < 3; i++) sesMark.setMatrix(i, NONE); return; }
@@ -54493,7 +54513,7 @@ const handle = async (m, post) => {
       if (here && still && lit) { J.held += dt; if (J.held >= L.hold) { J.i++; J.held = 0; snd.tone?.(660, 990, 0.2, 0.1, "triangle");
           if (J.i >= J.legs.length) { let n = 0; try { n = +(localStorage.getItem("an-ses-jobs") || 0) + 1; localStorage.setItem("an-ses-jobs", n); } catch {}
             sesEnd(`✅ Job done with ${Math.ceil(J.left)} s to spare! ${J.job.wet ? "They're safe at the boat ramp." : "Good work, crew."}${n ? ` That's ${n} job${n === 1 ? "" : "s"}.` : ""}`, 6000); return ""; }
-          const N = J.legs[J.i]; J.left += N.t; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 3600, true); } }
+          const N = J.legs[J.i]; J.left += N.t; toast(N.tow ? `Line's on. Tow it to the boat ramp: ${N.t} s more.` : J.job.wet && N === J.legs[J.legs.length - 1] ? `Got them! Back to the boat ramp: ${N.t} s more.` : `Sandbags loaded. To ${J.at}: ${N.t} s more.`, 7000, true, true); } }
       else { J.held = Math.max(0, J.held - dt * 2); if (here && !lit && (J.nag -= dt) <= 0) { J.nag = 6; toast("Code 1 on (lights and siren: 2) to work the job.", 2600, true); } }
       const rel = wrap(Math.atan2(L.x - car.x, L.z - car.z) - car.h), arrow = SES_ARROWS[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8];
       return `🚨 ${here ? (lit ? (still ? `${L.say}: ${Math.max(0, Math.ceil(L.hold - J.held))} s` : "Stop here") : "Code 1 on") : `${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"} ${arrow}`} · ${Math.max(0, Math.ceil(J.left))} s · `; };
@@ -56156,7 +56176,7 @@ const handle = async (m, post) => {
       boostBtn.textContent = veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" ? "Space" : "Shift";
       if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh === "car" && car.dino) snd.thud?.(0.5); /* (Qanty: no door and no engine) */ else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone") { snd.door(); snd.start(veh === "plane" && plane.heli ? "heli" : veh); } showKeys(veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
-      if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride Qanty, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
+      if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride the Qantassaurus, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
     C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick();
@@ -56169,7 +56189,7 @@ const handle = async (m, post) => {
       if (pg) { const d = Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z), dh = Math.hypot(PG.x - F.pos.x, PG.z - F.pos.z); if (!pigeonMesh && Math.min(d, dh) < 400) wakePigeon();
         if (pigeonMesh && pg.x === PG.x && pg.z === PG.z) { const pk = T.flickFeed ? (Math.floor(now / 300) % 2 ? -0.5 : 0) : 0; if (pk !== pg.p) { pg.p = pk; showPigeon(); } }  // pecking at Flick's crumbs
         if ((pg.x !== PG.x || pg.z !== PG.z) && d > 150) pigeonHome(); }  // and the pigeon back to the shops
-      const near = T.walk && !T.tween ? reach(true) : null; if ((!T.walk || T.tween) && (cabinId || cabinHandle)) selectCabin(null); shownRide = near?.ride ? { id: near.ride.id, t: now } : null; const say = near?.ride ? `Ride with ${near.ride.name}` : near?.possum ? "Be the possum" : near?.pigeon ? "Be the pigeon" : near?.remote ? "Fly the drone" : near?.plane ? (near.plane.heli ? (near.plane.gold ? "Get in the golden helicopter" : "Get in the helicopter") : "Get in the plane") : near?.bus?.x != null ? (near.bus.v > 1.5 ? "Bus coming: wait for it to stop" : "Get on the bus") : near?.own?.bus || near?.bus ? "Get in the bus" : near?.gold ? "Get in the golden car" : near?.own?.ses ? (near.own.wet ? "Get in Rescue 31" : "Get in the SES truck") : near?.own?.dino ? "Ride Qanty the dinosaur" : "Get in the car";
+      const near = T.walk && !T.tween ? reach(true) : null; if ((!T.walk || T.tween) && (cabinId || cabinHandle)) selectCabin(null); shownRide = near?.ride ? { id: near.ride.id, t: now } : null; const say = near?.ride ? `Ride with ${near.ride.name}` : near?.possum ? "Be the possum" : near?.pigeon ? "Be the pigeon" : near?.remote ? "Fly the drone" : near?.plane ? (near.plane.heli ? (near.plane.gold ? "Get in the golden helicopter" : "Get in the helicopter") : "Get in the plane") : near?.bus?.x != null ? (near.bus.v > 1.5 ? "Bus coming: wait for it to stop" : "Get on the bus") : near?.own?.bus || near?.bus ? "Get in the bus" : near?.gold ? "Get in the golden car" : near?.own?.ses ? (near.own.wet ? "Get in Rescue 31" : "Get in the SES truck") : near?.own?.dino ? "Ride the Qantassaurus" : "Get in the car";
       // (not while a thumb is on a stick: the button comes and goes as you walk past parked cars, and twice in a row Ash's iPhone
       // cancelled the held Move stick right after it did. Ash, 7 December 2026, "Joystick bug, don't revert just fix": "Move stick let
       // go: the phone cancelled the touch (0 other fingers down) ... Just before: #bsCarBtn hidden; #bsCarBtn shown". It catches up as
