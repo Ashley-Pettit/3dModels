@@ -1,0 +1,39 @@
+name: Noticeboard
+
+# Inverloch's community noticeboard (Ash, 13 December 2026: "Any player can add something and it stays", "30 days is good"): every
+# hour, keep the notes pinned through ntfy (it only holds them for 12 hours) in board/inv.json on the `board` branch, as a single
+# commit, for 30 days. Data only: it never touches main, so it never publishes the site. See tools/board/board.py.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      hide: { description: "A note's id to take down (optional)", required: false }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: board
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the notes
+        env:
+          HIDE: ${{ inputs.hide }}
+        run: |
+          mkdir -p /tmp/board/board
+          git fetch -q origin board 2>/dev/null && git show origin/board:board/inv.json > /tmp/board/board/inv.json 2>/dev/null || true
+          if [ -n "$HIDE" ]; then python3 tools/board/board.py /tmp/board/board/inv.json hide "$HIDE"; fi
+          python3 tools/board/board.py /tmp/board/board/inv.json
+      - name: Save to the board branch
+        run: |
+          cd /tmp/board
+          git init -q -b board && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add board/inv.json && git commit -qm "Noticeboard [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" board:board

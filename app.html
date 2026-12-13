@@ -1428,6 +1428,23 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-fly-x.bs-ladderb.bs-kitb { background: #ff7a12; }
 .bs-kit { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(272px + env(safe-area-inset-bottom)); z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(320px, calc(100% - 32px)); padding: 10px; border-radius: 16px; background: rgba(20, 22, 30, 0.88); pointer-events: auto; }
 .bs-kit[hidden] { display: none; }
+/* the community noticeboard (townBoard): its button by the board, and its panel */
+.bs-fly-x.bs-boardb { top: auto; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(262px + env(safe-area-inset-bottom)); background: #7a5230; color: #fff; z-index: 2; }
+.bs-board { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(440px, calc(100% - 24px)); max-height: calc(100% - 300px - env(safe-area-inset-top)); overflow: auto; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 16px; background: rgba(24, 20, 16, 0.94); color: #fff; pointer-events: auto; font: 500 0.88rem/1.35 var(--ui); }
+.bs-board[hidden] { display: none; }
+.bs-board .bd-add { display: block; margin: 0; }
+.bs-board .hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } .bs-board .hd b { font: 800 1.02rem var(--ui); }
+.bs-board .x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.3rem; }
+.bs-board input, .bs-board textarea { width: 100%; box-sizing: border-box; margin-bottom: 6px; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 500 16px var(--ui); resize: vertical; }
+.bs-board .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .bs-board .left { opacity: 0.7; font-size: 0.75rem; }
+.bs-board .pin { min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #e0a43a; color: #1b1406; font: 800 0.9rem var(--ui); } .bs-board .pin:disabled { opacity: 0.5; }
+.bs-board .msg { min-height: 1em; margin: 6px 0; font-size: 0.8rem; opacity: 0.9; }
+.bs-board .ls { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bs-board .ls li { position: relative; padding: 7px 10px 7px 12px; border-left: 5px solid #fff7c2; border-radius: 8px; background: rgba(255, 255, 255, 0.07); }
+.bs-board .ls li p { margin: 0 0 3px; white-space: pre-wrap; overflow-wrap: anywhere; } .bs-board .ls li span { opacity: 0.65; font-size: 0.75rem; }
+.bs-board .ls li.none { border-left-color: transparent; opacity: 0.7; }
+.bs-board .rp { position: absolute; right: 8px; bottom: 6px; border: 0; background: none; color: #ffb3a8; font: 600 0.72rem var(--ui); text-decoration: underline; }
+.bs-board .note { margin: 8px 0 0; opacity: 0.6; font-size: 0.72rem; }
 .bs-kit button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #ff7a12; color: #fff; font: 700 0.85rem var(--ui); }
 .bs-kit button.bs-kit-x { background: rgba(255, 255, 255, 0.14); } .bs-kit button:disabled { opacity: 0.45; }
 .bs-kit button.bs-kit-back { grid-column: 1 / -1; background: #fff; color: #1b1830; }
@@ -8409,9 +8426,11 @@ const handle = async (m, post) => {
         sign(8.2, 11.3, 2.5, 3.0, "HA  HOMES & ACREAGE", 0x1d1f21, "#f2f2f0");
         sign(15.5, 23.7, 3.45, 4.55, "THE Larder INVERLOCH", 0x16181a, "#e9e7e1");
         sign(40.3, 43.3, 3.6, 4.1, "FRAMED INVERLOCH", 0xe6e3dc, "#2b2b2b");
-        // TerryWhite's poster on its Reilly Street brick
+        // the community noticeboard on TerryWhite's Reilly Street brick, where its REWARDS poster was (Ash, 13 December 2026: "Instead of the
+        // rewards sign near the chemist. Add a large community noticeboard"): its timber backing here; the cork and the notes are Explore's
+        // (townBoard, INV_BOARD)
         const u = [45.66, 3.57, 44.66, 10.87], L = Math.hypot(u[2] - u[0], u[3] - u[1]), t = 3.7 / L;
-        printedFronts.push({ pos: [u[0] + (u[2] - u[0]) * t - 0.989 * 0.27, u[1] + (u[3] - u[1]) * t - 0.146 * 0.27], nx: -0.989, nz: -0.146, y: 1.8, w: 2.6, h: 1.5, text: "REWARDS", bg: 0x1f7a4c, ink: "#ffffff" }); }
+        printedFronts.push({ pos: [u[0] + (u[2] - u[0]) * t - 0.989 * 0.27, u[1] + (u[3] - u[1]) * t - 0.146 * 0.27], nx: -0.989, nz: -0.146, y: 1.75, w: 3.6, h: 2.1, text: "COMMUNITY NOTICEBOARD", bg: 0x6b4a2b, ink: "#f3e6c8" }); }
       // Share the outer corner of each adjoining roof. The chamfer on the pharmacy returns onto Reilly.
       const eaveEnds = new Map();
       for (const b of awningBays) for (const [x,z] of [[b.x1,b.z1],[b.x2,b.z2]]) {
@@ -17186,6 +17205,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invHowsamPlace5(T, m, BS.B.THREE);
         if (inv && m.addParts) invSandyMount25(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive17And19(T, m, BS.B.THREE);
+        if (inv && m.addParts) try { T.board = townBoard(T, m); } catch (e) { T.board = null; console.warn("Town model: the noticeboard couldn't be made", e); }
         if (m.addParts && !m.setGroundEdits) try { T.kit = townSiteKit(T, m, cfg); } catch (e) { T.kit = null; console.warn("Town model: the construction worker's kit couldn't be made", e); }  // (Inverloch: no ground edits in its model)
         if (m.addParts) try { T.ladder = townLadder(T, m); } catch (e) { T.ladder = null; console.warn("Town model: the SES ladder couldn't be made", e); }  // (Ash, 3 December 2026: "deploy a ladder")
         if (cfg.place === "moo" && m.addParts && m.getCamera && !OFF.has("bal6")) try { T.bal6 = townBalcony6(T, m); } catch (e) { T.bal6 = null; console.warn("Town model: number 6's house and balcony couldn't be added", e); }  // number 6 as it is, or with the balcony concept
@@ -22040,6 +22060,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The community noticeboard", "On TerryWhite's Reilly Street wall, where its REWARDS poster was: a big cork noticeboard with the newest notes pinned on it. Walk up and tap Noticeboard to read them all and pin your own. Notes stay 30 days, three reports take one down, swear words come out", -156.85, -380.93, -1.717, 0.05],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
     ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -183.5, -348.3, -0.574, 0.0],
     ["The skate park's letters, a touch darker", "The cream of the letters and their orange stripes a little darker, so they read against the hall's cream sheeting behind", -147.8, -443.8, 1.739, 0.02],
@@ -26121,6 +26142,105 @@ const handle = async (m, post) => {
   // put down in front of you: road cones, a barrier, a Road work sign, a tree, a site fence, a portaloo. Undo takes the last one away, Clear
   // all the lot. They're kept on this device, for this town. Each is a part of its own, standing on the ground where you put it, and you
   // walk round it. No touch or pointer listeners: the list is plain buttons
+  // ---- Inverloch's community noticeboard (Ash, 13 December 2026: "Instead of the rewards sign near the chemist. Add a large community
+  // noticeboard. Any player can add something and it stays. Remove swear words via regex", and "30 days is good"). On TerryWhite's Reilly
+  // Street brick: cork in a timber frame with the newest notes pinned on it. Walk up to it and Noticeboard opens it: every note, and one of
+  // your own to pin. Notes go to a public ntfy.sh topic (no account), which holds them 12 hours; every hour tools/board/board.py keeps
+  // them in board/inv.json on the `board` branch for 30 days (.github/workflows/board.yml). Three reports take a note down. Swear words
+  // come out as *** (INV_BOARD_BAD), when a note is written, shown and kept. Its cork is drawn once when the notes come in, not each frame
+  const INV_BOARD = { topic: "explore-inverloch-board-v7k3q", file: "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/inv.json",
+    wall: [45.66, 3.57, 44.66, 10.87], along: 3.7, nx: -0.989, nz: -0.146 };
+  // (the swear words: whole words, with the usual tricks undone first: l33t letters, dots and repeated letters)
+  const INV_BOARD_BAD = /\b(f+u+c+k+\w*|f+u+k+(?:s|i+n+g?|e+d)?|f+c+k+\w*|f+k+n+\w*|(?:b+u+l+l+)?s+h+i+t+(?:s|t+y|t+e+r+s?|h+e+a+d+s?|e+d)?|c+u+n+t+s?|b+i+t+c+h+\w*|b+a+s+t+a+r+d+s?|d+i+c+k+(?:h+e+a+d+)?s?|p+i+s+s+(?:e+d|i+n+g)?|c+o+c+k+s?(?:u+c+k+e+r+\w*)?|w+a+n+k+(?:e+r+s?|i+n+g)?|t+w+a+t+s?|s+l+u+t+s?|w+h+o+r+e+s?|f+a+g+(?:s|g+o+t+s?)?|b+o+l+l+o+c+k+s?|a+r+s+e+(?:h+o+l+e+)?s?|a+s+s+h+o+l+e+s?|m+o+t+h+e+r+f+\w*|n+i+g+g+(?:a+|e+r+)s?|r+e+t+a+r+d+(?:s|e+d)?|p+r+i+c+k+s?|d+o+u+c+h+e+(?:b+a+g+)?s?|c+r+a+p+(?:s|p+y)?|b+u+g+g+e+r+s?|s+h+a+g+(?:s|g+e+d|g+i+n+g)?|p+u+s+s+y+|d+i+l+d+o+s?)\b/gi;
+  const invBoardClean = text => { const leet = { "@": "a", "4": "a", "3": "e", "1": "i", "!": "i", "0": "o", "$": "s", "5": "s", "7": "t" };
+    // each word checked as it reads with its l33t undone and the dots and dashes in it taken out; a bad one is ***
+    return String(text || "").replace(/[\p{L}\p{N}@$!.*_-]+/gu, w => { const plain = w.toLowerCase().replace(/[@4310!$57]/g, c => leet[c] || c).replace(/[.*_-]+/g, "");
+      INV_BOARD_BAD.lastIndex = 0; return INV_BOARD_BAD.test(plain) ? "***" : w; }); };
+  function townBoard(T, m) {
+    const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://ntfy.sh/" + B.topic;
+    const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.34, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.34;
+    const [X, Z] = m.fromLatLon(...townLL(bx, bz)), Y = m.groundAt(X, Z) + 0.18, face = Math.atan2(B.nx, B.nz);
+    P.at = { x: X, z: Z };
+    const notes = new Map(), reports = {}, gone = new Set(); let loaded = 0, part = null, mine = []; try { mine = JSON.parse(localStorage.getItem("an-board-mine") || "[]"); } catch {}
+    const add = (ev, live) => { let b = ev; if (ev.message !== undefined) { try { b = JSON.parse(ev.message); } catch { return; } } if (!b || typeof b !== "object") return;
+      const id = String(ev.id || b.id || "").slice(0, 20), time = +(ev.time || b.time) || 0, str = (k, n) => String(b[k] ?? "").trim().slice(0, n);
+      if (!id || !time || Date.now() / 1000 - time > 30 * 86400) return;
+      if (b.k === "r" && str("r", 20)) { (reports[str("r", 20)] ||= new Set()).add(id); return; }
+      if (b.k === "n" && str("t", 240)) notes.set(id, { id, time, n: invBoardClean(str("n", 20)) || "A local", t: invBoardClean(str("t", 240)), c: (+b.c || 0) % 5 }); };
+    const shown = () => [...notes.values()].filter(q => !gone.has(q.id) && (reports[q.id]?.size || 0) < 3).sort((a, b) => b.time - a.time);
+    // the cork: the heading, and the newest nine as coloured cards, each with its pin, its words and who
+    const PAPER = ["#fff7c2", "#d9f0ff", "#ffd9e6", "#dff5d3", "#ffffff"];
+    const draw = () => { if (P.dead) return; const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 544; const g = cv.getContext("2d");
+      g.fillStyle = "#c79a5f"; g.fillRect(0, 0, 1024, 544); for (let i = 0; i < 900; i++) { g.fillStyle = i % 2 ? "rgba(90,55,20,0.16)" : "rgba(255,235,190,0.14)"; g.fillRect((i * 389) % 1024, (i * 211) % 544, 3, 2); }
+      g.fillStyle = "#2b4f7a"; g.fillRect(0, 0, 1024, 58); g.fillStyle = "#fff"; g.font = "800 34px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("INVERLOCH COMMUNITY NOTICEBOARD", 512, 30);
+      const list = shown().slice(0, 9);
+      if (!list.length) { g.fillStyle = "#3a2a18"; g.font = "600 28px system-ui, sans-serif"; g.fillText(loaded ? "Nothing pinned yet. Walk up and add the first note" : "", 512, 300); }
+      list.forEach((q, i) => { const cx = 18 + (i % 3) * 336, cy = 74 + Math.floor(i / 3) * 156, w = 318, h = 142, tilt = ((i * 37) % 7 - 3) * 0.006;
+        g.save(); g.translate(cx + w / 2, cy + h / 2); g.rotate(tilt); g.fillStyle = "rgba(0,0,0,0.22)"; g.fillRect(-w / 2 + 4, -h / 2 + 5, w, h); g.fillStyle = PAPER[q.c]; g.fillRect(-w / 2, -h / 2, w, h);
+        g.fillStyle = ["#d33", "#36c", "#2a2", "#e90"][i % 4]; g.beginPath(); g.arc(0, -h / 2 + 10, 7, 0, 7); g.fill();
+        g.fillStyle = "#222"; g.textAlign = "left"; g.textBaseline = "top"; g.font = "500 21px system-ui, sans-serif";
+        const words = q.t.split(/\s+/), lines = []; let line = "";
+        for (const wd of words) { const tryL = line ? line + " " + wd : wd; if (g.measureText(tryL).width > w - 24 && line) { lines.push(line); line = wd; } else line = tryL; if (lines.length >= 4) break; }
+        if (line && lines.length < 4) lines.push(line); else if (lines.length >= 4) lines[3] = lines[3].replace(/.{0,2}$/, "…");
+        lines.forEach((l, k) => g.fillText(l, -w / 2 + 12, -h / 2 + 22 + k * 24));
+        g.font = "700 17px system-ui, sans-serif"; g.fillStyle = "#5a4630"; g.fillText("— " + q.n, -w / 2 + 12, h / 2 - 24); g.restore(); });
+      // (a new picture: the part made again with it. Not each frame: when the notes come in or you pin one)
+      const W2 = 3.2, H2 = 1.7, c = Math.cos(face), s2 = Math.sin(face), pt = (u, v) => [u * c, v, -u * s2];
+      const pos = [], uv = [], nor = []; for (const [u, v, a, bq] of [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, -1, 0, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) { pos.push(...pt(u * W2 / 2, v * H2 / 2)); uv.push(a, bq); nor.push(Math.sin(face), 0, Math.cos(face)); }
+      const M = new THREE.Matrix4().makeTranslation(X, Y + 1.75, Z).elements;
+      const next = m.addParts([{ positions: new Float32Array(pos), uvs: new Float32Array(uv), normals: new Float32Array(nor), map: cv, color: [1, 1, 1], roughness: 0.9, matrix: M }]);
+      try { part?.remove(); } catch {} part = next; };
+    // its frame: timber round the cork, on the wall (once)
+    { const W3 = 3.44, H3 = 1.94, c = Math.cos(face), s2 = Math.sin(face), P3 = [], N3 = [], C3 = [], wood = [0.24, 0.13, 0.06];
+      const box = (u0, u1, v0, v1, d0, d1) => { const corner = (u, v, d) => [u * c + d * Math.sin(face), v, -u * s2 + d * Math.cos(face)];
+        const v8 = [[u0, v0, d0], [u1, v0, d0], [u1, v1, d0], [u0, v1, d0], [u0, v0, d1], [u1, v0, d1], [u1, v1, d1], [u0, v1, d1]].map(q => corner(...q));
+        for (const [a, b2, c2, d2] of [[4, 5, 6, 7], [0, 3, 2, 1], [0, 1, 5, 4], [3, 7, 6, 2], [1, 2, 6, 5], [0, 4, 7, 3]]) for (const k of [a, b2, c2, a, c2, d2]) { P3.push(...v8[k]); N3.push(0, 1, 0); C3.push(...wood); } };
+      box(-W3 / 2, W3 / 2, H3 / 2 - 0.12, H3 / 2, -0.08, 0.06); box(-W3 / 2, W3 / 2, -H3 / 2, -H3 / 2 + 0.12, -0.08, 0.06);
+      box(-W3 / 2, -W3 / 2 + 0.12, -H3 / 2, H3 / 2, -0.08, 0.06); box(W3 / 2 - 0.12, W3 / 2, -H3 / 2, H3 / 2, -0.08, 0.06);
+      box(-W3 / 2, W3 / 2, -H3 / 2, H3 / 2, -0.1, -0.03);  // (the backing)
+      m.addParts([{ positions: new Float32Array(P3), normals: new Float32Array(N3), colors: new Float32Array(C3), color: [1, 1, 1], roughness: 0.8, matrix: new THREE.Matrix4().makeTranslation(X, Y + 1.75, Z).elements }]); }
+    const load = async force => { if (P.dead || (!force && Date.now() - loaded < 60000)) return; loaded = Date.now();
+      try { const r = await fetch(B.file + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); for (const q of d.m || []) add(q); for (const [id, by] of Object.entries(d.r || {})) for (const x of by) (reports[id] ||= new Set()).add(x); for (const h of d.h || []) gone.add(h); } } catch {}
+      try { const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" }); if (r.ok) for (const l of (await r.text()).split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") add(ev, true); } catch {} } } catch {}
+      draw(); if (!panel.hidden) list(); };
+    // the button when you're near it on foot, and the panel
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-boardb"; btn.textContent = "Noticeboard"; btn.hidden = true; btn.setAttribute("aria-label", "Open the community noticeboard");
+    const panel = document.createElement("div"); panel.className = "bs-board"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Inverloch community noticeboard");
+    panel.innerHTML = '<div class="hd"><b>Community noticeboard</b><button type="button" class="x" aria-label="Close">×</button></div>'
+      + '<form class="bd-add"><input class="nm" maxlength="20" placeholder="Your name" aria-label="Your name"><textarea class="tx" maxlength="240" rows="3" placeholder="Pin a note for Inverloch: something on, lost and found, a thank you…" aria-label="Your note"></textarea>'
+      + '<div class="row"><span class="left">240 letters</span><button type="submit" class="pin">Pin it</button></div></form><p class="msg" role="status"></p><ul class="ls"></ul><p class="note">Notes stay 30 days. Three reports take one down. Swear words come out.</p>';
+    (document.getElementById("bsFly") || document.body).append(btn, panel);
+    const $p = q => panel.querySelector(q), nm = $p(".nm"), tx = $p(".tx"), msg = $p(".msg"), ul = $p(".ls"), left = $p(".left");
+    try { nm.value = (localStorage.getItem("an-player") || "").slice(0, 20); } catch {}
+    const ago = s => { const d = Date.now() / 1000 - s; return d < 3600 ? Math.max(1, Math.round(d / 60)) + " min ago" : d < 86400 ? Math.round(d / 3600) + " h ago" : Math.round(d / 86400) + " d ago"; };
+    const list = () => { ul.replaceChildren(); const L2 = shown(); if (!L2.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "Nothing pinned yet."; ul.append(li); return; }
+      for (const q of L2) { const li = document.createElement("li"), p2 = document.createElement("p"), by = document.createElement("span"), rp = document.createElement("button");
+        p2.textContent = q.t; by.textContent = `${q.n} · ${ago(q.time)}`; rp.type = "button"; rp.className = "rp"; rp.textContent = mine.includes(q.id) ? "" : "Report"; rp.hidden = mine.includes(q.id);
+        rp.addEventListener("click", async () => { rp.disabled = true; try { await fetch(NTFY, { method: "POST", body: JSON.stringify({ k: "r", r: q.id }) }); rp.textContent = "Reported"; (reports[q.id] ||= new Set()).add("me" + Date.now()); } catch { rp.disabled = false; } });
+        li.style.borderLeftColor = PAPER[q.c] === "#ffffff" ? "#ccc" : PAPER[q.c]; li.append(p2, by, rp); ul.append(li); } };
+    const open = on => { panel.hidden = !on; if (on) { list(); load(); } };
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(panel.hidden); });
+    $p(".x").addEventListener("click", e => { e.stopPropagation(); open(false); });
+    tx.addEventListener("input", () => { left.textContent = `${240 - tx.value.length} letters left`; });
+    $p(".bd-add").addEventListener("submit", async e => { e.preventDefault(); const text = tx.value.trim(), name = nm.value.replace(/[<>]/g, "").trim();
+      if (text.length < 3) { msg.textContent = "Write a few words first."; return; }
+      const clean = invBoardClean(text), body = { k: "n", n: invBoardClean(name).slice(0, 20) || "A local", t: clean.slice(0, 240), c: Math.floor(Math.random() * 5) };
+      $p(".pin").disabled = true; msg.textContent = "Pinning…";
+      try { const r = await fetch(NTFY, { method: "POST", body: JSON.stringify(body) }); if (!r.ok) throw 0; const ev = await r.json();
+        notes.set(ev.id, { id: ev.id, time: ev.time, n: body.n, t: body.t, c: body.c }); mine.push(ev.id); try { localStorage.setItem("an-board-mine", JSON.stringify(mine.slice(-50))); } catch {}
+        tx.value = ""; left.textContent = "240 letters"; msg.textContent = clean !== text ? "Pinned, with the swear words taken out." : "Pinned. It's on the board for 30 days."; list(); draw(); }
+      catch { msg.textContent = "That didn't pin. Check your connection and try again."; } finally { $p(".pin").disabled = false; } });
+    panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
+    // a few reads a frame: on foot within 7 m of it, the button; the notes fetched the first time you come near (and each minute after, while open)
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
+      if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (near && !loaded) load(); };
+    P.load = load; P.notes = () => shown();  // (for checking in the console)
+    P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
+    P.dispose = () => { P.dead = true; btn.remove(); panel.remove(); try { part?.remove(); } catch {} };
+    draw(); setTimeout(() => load(), 4000);
+    return P;
+  }
   function townSiteKit(T, m, cfg) {
     const THREE = BS.B.THREE, P = { dead: false }, KEY = "an3d-kit-" + (cfg.place || "town");
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
@@ -57871,7 +57991,7 @@ const handle = async (m, post) => {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -58053,7 +58173,7 @@ const handle = async (m, post) => {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
