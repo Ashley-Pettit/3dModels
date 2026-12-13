@@ -10310,6 +10310,8 @@ const handle = async (m, post) => {
   const bsNote = what => { const n = (BS.notes ||= []), now = performance.now(); if (n.length && n[n.length - 1][1] === what && now - n[n.length - 1][0] < 1000) { n[n.length - 1][0] = now; return; } n.push([now, what]); if (n.length > 20) n.shift(); };
   // Esc in Explore, after Settings, sharing, Jump to, the flood list and the ask card: emotes, chat, the time, a suggestion being
   // looked at, then the map-editing bar
+  // the time of day an admin last set in Explore (kept on the device), or nothing: midday
+  function exTimeSaved() { if (!isAdmin()) return null; let v = null; try { v = localStorage.getItem("an3d-time"); } catch {} const n = v == null ? NaN : +v; return Number.isFinite(n) && n >= 0 && n < 1440 ? n : null; }
   function exCam(on = !document.body.classList.contains("bscam")) { document.body.classList.toggle("bscam", on); const t = $("bsCamTip");
     if (t) { t.hidden = !on; t.classList.remove("fade"); clearTimeout(exCam.t); if (on) exCam.t = setTimeout(() => t.classList.add("fade"), 2500); } }
   function exEscMore() {
@@ -10435,7 +10437,7 @@ const handle = async (m, post) => {
     ["cover", "rain", "storm", "wind"].forEach(n => { st[n] += (tg[n] - st[n]) * (n === "cover" || n === "wind" ? kc : k); });
     if (BS.prev && PREV_SKY[BS.prev.sky]) Object.assign(st, PREV_SKY[BS.prev.sky]);  // Try it out: the weather you picked
     // sun, moon and the light they leave
-    const ms = BS.exploreOnly ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms, sp = bsSun(ms), mp = bsMoon(ms), alt = sp.alt / bsRad, sd = bsDir(sp), md = bsDir(mp);  // (in a town: always midday)
+    const ms = v.ms, sp = bsSun(ms), mp = bsMoon(ms), alt = sp.alt / bsRad, sd = bsDir(sp), md = bsDir(mp);
     const day = bsSmooth(-6, 9, alt), night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
     let zen = bsMix(bsMix(bsHex(0x040a1e), bsHex(0x2a6fd6), day), bsHex(0x2e3c7c), dusk * 0.75);
     let hor = bsMix(bsMix(bsHex(0x12203f), bsHex(0xbfe0f7), day), bsHex(0xffa060), dusk * 0.9);
@@ -10628,8 +10630,8 @@ const handle = async (m, post) => {
   // latitude, longitude, metres back, tilt and bearing). A model with floods can also set floodOf (what its flooded area is a share
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=55", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=98", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=97", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -10641,7 +10643,7 @@ const handle = async (m, post) => {
       floodLook: [-27.5375, 153.0115, 1100, 40, 100], floodOf: "this map", noFloodSlider: true,  // Ash: no water level slider ("At the peak") in Moorooka: a flood just rises to its peak
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=78", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + "logan/logan-model.js?v=77", assets: TOWN3D + "logan/", place: "logan", lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 flood as mapped, and the others worked out from river gauge heights and rainfall over a terrain model", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -10835,9 +10837,8 @@ const handle = async (m, post) => {
     if (cfg.place === "inv" && matchMedia("(pointer: coarse)").matches) {
       try { T.slowWalkingLook = localStorage.getItem("an3d-inv-slow-look") === "1"; } catch {}
     }
-    // every town opens at midday, and stays there (no day and night: Ash, 13 December 2026, "Remove day and night from all the 3d
-    // models"). An admin's old time of day, saved on the device, is cleared so nothing reads it again.
-    BS.exTimeSet = false; try { localStorage.removeItem("an3d-time"); } catch {}
+    { const mine = exTimeSaved(); BS.exTimeSet = mine != null;  // (each town opens at midday, or at an admin's own time)
+      if (mine != null && BS.view) { BS.view.ms = bsMidnight(BS.view.day || bsKey(BS.view.ms)) + mine * 60000; const ti = $("bsFlyTime"); if (ti) ti.value = mine; } }
     exLoadShow(exploreName(cfg.place));
     // the loading screen goes once the town's up, the view has held still for a moment and (where the model can say so, as
     // Logan's does) everything around you is in, so nothing pops in as it lifts (or if it didn't start)
@@ -20453,7 +20454,6 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["Always midday", "No day and night any more: Moorooka is always at midday, for everyone, admins too (an old saved time of day is cleared). What was kept only for the dark is gone, so the town takes less memory: the lit windows and the glow under the street lamps. It should look the same", 390.5, 44.5, -2.486, 0.2],
     ["Footpaths that carry on along the street", "Street sides the photo couldn't read under trees take after the rest of their street: 333 sides (about 31 km) carry on the footpath the next stretch of the same street has (or its other side has), 52 are grass, and 318 trees, 17 letterboxes and 4 bins are moved off the new paths (Chaucer Street here)", -912.7, 106.5, -1.748, -0.12],
     ["The possum on your car", "Grip a car as the possum, then get in it (or someone's possum holds on to yours): a big exhaust, 30% more speed and the pink Boost. The golden possum: turbo rockets, 60% more, and C and V (Up and Down) fly the car up and down", 390.5, 44.5, -2.486, -0.12],
     ["Footpaths on the rest of the streets", "122 more street sides have a footpath (about 11 km) and 29 are grass, each side read from the aerial photo as a whole where trees and shade hid it stretch by stretch: this street's west side here", -1271.7, 1600.0, -0.182, -0.12],
@@ -53980,9 +53980,10 @@ const handle = async (m, post) => {
       F.pos.set(L(w.a.x, w.b.x), L(w.a.y, w.b.y) + (w.arc || 0) * Math.sin(Math.PI * e), L(w.a.z, w.b.z)); F.yaw = w.a.yaw + Math.atan2(Math.sin(dy), Math.cos(dy)) * e; F.pitch = L(w.a.pitch, w.b.pitch);
       if (k >= 1) T.tween = null; }
     const cine = T.car?.cine?.(); if (cine) m.setCamera(...cine); else m.setCamera(F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch);  // (the nuke coming in, in the T-rex fight)
-    // midday in every town, always, whatever the weather view's clock is doing (Ash, 13 December 2026: "Remove day and night from all
-    // the 3d models")
-    m.setMinutes(12 * 60);
+    // midday in every town, whatever the weather view's clock is doing, until an admin moves the time in Settings (Ash, 15 November
+    // 2026: "Logan was nighttime, keep it daytime unless as an admin it's changed": opening another town from Settings, or a clock
+    // that carried on underneath, could give the real time of day)
+    m.setMinutes(BS.exTimeSet ? bsMins(BS.view.ms) : 12 * 60);
     T.streets?.update();
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
