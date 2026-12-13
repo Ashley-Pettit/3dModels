@@ -35,7 +35,7 @@ Wembley Road is in detail:
   eaves, a hipped or gabled roof in tiles or ribbed sheet metal, window frames, a front door, a garage door and,
   on about four in ten, solar panels. Those additions are generated, not surveyed.
 - **Cars, people, planes and helicopters, one switch** (12 December 2026, `logan-model.js?v=74`; Ash: "In Logan I want settings to turn off
-  cars, people, planes, heli a single toggle. Free up memory if off"): Explore's Settings > Time and graphics. Off, the moving cars and bus,
+  cars, people, planes, heli a single toggle. Free up memory if off"): Explore's Settings > Graphics. Off, the moving cars and bus,
   every parked car, plane and helicopter nobody is in, the kerbside cars and the council precinct's walkers go and their memory is let go
   straight away (`townLifeOff`, the model's `setStreetLife` from `tools/logan/life.py`), and Logan opens without them from then on
   (`an3d-logan-life` on the device). The Mayor and the postie stay. On again, they return the next time Logan opens, or straight away with
