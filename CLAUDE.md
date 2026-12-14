@@ -117,6 +117,16 @@ we've lost tonnes of great work in design." The cause was the model being rebuil
 Ash words it differently, their wording wins.
 
 
+## Testers play as Tom, never Ash
+
+Every tester (an agent or a person running Explore to check something) sets their player name to **Tom**: type Tom when Explore
+asks for a name, or set `localStorage["an-player"] = "Tom"` before the page loads in a scripted browser. Never join as Ash (or
+Ashley): that name turns on Ash's admin tools (New to check, the stick notes, his drives), and in multiplayer it shows up as Ash
+himself.
+
+Where this comes from: on 14 December 2026 Ash said "Testers are joining with the name ash, update memory so all testers know to
+set their name as Tom". This section is Claude's reading of that; if Ash words it differently, his wording wins.
+
 For Inverloch playtests, use the [playtest guide](tools/playtest/README.md) to choose a player role or a technical protocol and record the build tested.
 
 ## Explore's touch sticks: don't break them

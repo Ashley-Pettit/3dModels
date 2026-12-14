@@ -20266,7 +20266,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=999320af" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=4c6dcb42" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // Cuttriss Street Action Court Villas LV1-LV5.
@@ -25653,6 +25653,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No painted footpaths on the streets", "The wide pale footpaths painted along the street verges all round Inverloch are grass again, as the rest of the verge is. Driveway crossovers, shop fronts, the paths in parks and on the foreshore, the town centre and the highway median keep theirs.", -1214, -550, -2.47, -0.12],
     ["The Esplanade Hotel's beer garden", "From your photo: timber planter boxes and slatted fence panels along the kerb, high tables with their black umbrellas furled, festoon lights on black posts, and POKIES on its black sign beside the porch.", -98, -347, 3.1416, -0.05],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", -1612, 371, 0, -0.45],
     ["The mouse box, tidier", "On a computer: the box under GPS now reads as two clean lines, the mouse and what it does, then the Right click key and what it swaps to (for menus or for camera), with nothing wrapping.", -1612, 371, 0, -0.45],

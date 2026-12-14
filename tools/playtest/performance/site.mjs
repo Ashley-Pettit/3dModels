@@ -26,7 +26,7 @@ function setPreferences(frameTarget) {
   localStorage.setItem('an3d-inv-graphics', JSON.stringify({preset: 'medium', frameTarget}));
   localStorage.setItem('an3d-off-reset-1', '1');
   localStorage.setItem('an3d-off', '["players"]');
-  localStorage.setItem('an-player-asked', '1');
+  localStorage.setItem('an-player', 'Tom'); localStorage.setItem('an-player-asked', '1');  // (testers play as Tom: CLAUDE.md)
   localStorage.setItem('an-tut', 'offered');
   let seed = 0x2f67;
   Math.random = () => {
