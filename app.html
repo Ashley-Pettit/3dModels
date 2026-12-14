@@ -1895,7 +1895,7 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* what the mouse does, on the right side half way down (Ash, 14 December 2026: "Move unlock mouse to the right side of the screen, is there
    alternative wording we can use so less tech savvy people know how to use the mouse either for camera or for the menus", and right
    click to switch, not K). Its two words say what the mouse does now and what a right click does. (It was "Unlock mouse" bottom right.) */
-.bs-mousebtn { display: none; position: absolute; z-index: 4; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: auto; max-width: 168px;
+.bs-mousebtn { display: none; position: absolute; z-index: 2; right: 16px; top: calc(80px + env(safe-area-inset-top)); pointer-events: auto; max-width: 168px;
   padding: 6px 10px 7px; border-radius: 12px; text-align: left; }
 /* In a car with the mouse moving the camera: a small aim in the middle of the view, where a click drives you to (Ash, 14 December 2026:
    "if my mouse is locked and im in a car, show a small cursor like thing that shows where drive me will take me to") */
@@ -1903,7 +1903,8 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* (just the yellow dot, no ring and no words: Ash, 14 December 2026, "remove the tooltip. make the curser just the yellow dot") */
 .bs-aim i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6); }
 @media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdrive:not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
-/* (a little smaller, and the right click a keycap that stands out: Ash, 14 December 2026, "a little smaller but make right click more obvious") */
+/* (under GPS, clear of its I keycap: Ash, 14 December 2026, "move that box under GPS with a bit of padding to allow a break and room for hotkey")
+   (a little smaller, and the right click a keycap that stands out: Ash, 14 December 2026, "a little smaller but make right click more obvious") */
 .bs-mousebtn b { display: block; font: 700 0.76rem/1.2 var(--ui); }
 .bs-mousebtn small { display: block; margin-top: 4px; font: 600 0.66rem/1.35 var(--ui); color: #4a4560; }
 .bs-mousebtn kbd { display: inline-block; margin-right: 4px; padding: 1px 6px 2px; border-radius: 5px; background: #1b1830; color: #ffd36b; font: 800 0.66rem/1.3 var(--ui);
