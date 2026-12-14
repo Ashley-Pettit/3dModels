@@ -1903,7 +1903,7 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* (just the yellow dot, no ring and no words: Ash, 14 December 2026, "remove the tooltip. make the curser just the yellow dot") */
 .bs-aim i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6); }
 /* (only with Drive me on: driving with the keys it isn't needed. Ash, 14 December 2026, "the cursor isn't necessary in wasd controls") */
-@media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdriveme.bsdrive:not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
+@media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdriveme.bsdrive:not(.bskeys):not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
 /* (under GPS, clear of its I keycap: Ash, 14 December 2026, "move that box under GPS with a bit of padding to allow a break and room for hotkey")
    (a little smaller, and the right click a keycap that stands out: Ash, 14 December 2026, "a little smaller but make right click more obvious") */
 .bs-mousebtn b { display: flex; align-items: center; font: 700 0.76rem/1.2 var(--ui); }
@@ -12481,6 +12481,9 @@ const handle = async (m, post) => {
     if (![0, 1, 2, 3, 4, 5, 6, 7].some(k => free(F.pos.x + Math.sin(k * Math.PI / 4) * 0.5, F.pos.z + Math.cos(k * Math.PI / 4) * 0.5))) F.noBlockTil = now + 700; }
   function bsFlyTick(dt) {
     const F = BS.fly, k = F.keys, has = (...c) => c.some(x => k.has(x));
+    // (the aim goes while you steer with the keys, and for 4 s after: Ash, 14 December 2026, "wasd still showing cursor, not necessary")
+    if (F.drive) { const now = performance.now(); if (has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight")) F.keyT = now;
+      const on = now - (F.keyT ?? -1e9) < 4000; if (on !== !!F.keyOn) { F.keyOn = on; document.body.classList.toggle("bskeys", on); } }
     if (F.drive) return F.drive(dt);  // driving a car in a town model (townCar): the car moves, and the view follows it
     // on foot, the gym makes you 10% quicker and Pandy's lime cordial lets you sprint half as fast again (Shift, or the Sprint button)
     const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) : 1;
@@ -25648,6 +25651,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", -1612, 371, 0, -0.45],
     ["The mouse box, tidier", "On a computer: the box under GPS now reads as two clean lines, the mouse and what it does, then the Right click key and what it swaps to (for menus or for camera), with nothing wrapping.", -1612, 371, 0, -0.45],
     ["The Bass Highway's ground, tidied", "Under the divided highway the ground was still the old single 9.5 m road, so asphalt and footpath scraps showed round the two lanes. Now each lane has its own asphalt, the strip between them is a pale median and the leftover bits are grass, from Cashin Street to past the roundabout.", -1030, -1000, 1.11, -0.6],
     ["A'Beckett's south side shops, from your photos", "The sawtooth row is now Mookah, Style Mantra Inverloch, Beachside Bargains, Treat Time, then Dot + Lu and the massage, gifts and interiors shop (Southern Bazaar's gone, and Mookah moved to its real spot). Gigi by Nature has That Eco Place's front, and Salt & Sand's sign is navy. Past Teepees to Alma Street: Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc in the grey row, the A'Beckett Medical Clinic and A'Beckett St Dental on the corner", -200.79, -354.28, 2.898, 0.05],
@@ -25728,6 +25732,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 6178.9, 10932.2, 2.880, 0.0],
     ["The mouse box, tidier", "On a computer: the box under GPS now reads as two clean lines, the mouse and what it does, then the Right click key and what it swaps to (for menus or for camera), with nothing wrapping.", 6178.9, 10932.2, 2.880, 0.0],
     ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", 6178.9, 10932.2, 2.880, 0.0],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", 6178.9, 10932.2, 2.880, 0.0],
@@ -25749,6 +25754,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 390.5, 44.5, -2.486, -0.12],
     ["The mouse box, tidier", "On a computer: the box under GPS now reads as two clean lines, the mouse and what it does, then the Right click key and what it swaps to (for menus or for camera), with nothing wrapping.", 390.5, 44.5, -2.486, -0.12],
     ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", 390.5, 44.5, -2.486, -0.12],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", 390.5, 44.5, -2.486, -0.12],
@@ -77958,7 +77964,7 @@ const handle = async (m, post) => {
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
-    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen", "bsdriveme"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
+    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen", "bsdriveme", "bskeys"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
