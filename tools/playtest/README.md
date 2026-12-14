@@ -10,4 +10,6 @@ Pick the run that answers the question. The two technical runners arrive in sepa
 | Does input freeze, release, or recover while content loads? | [Cold Auto upgrade and settled Norman Road imagery](input/README.md) | Actual overlap, both touch IDs, stick displacement, event delivery, frame gaps and release |
 | Did a shared input change affect the other towns or first GPS route? | [Existing three-town touch requirements](../../CLAUDE.md#explores-touch-sticks-dont-break-them) and [two-finger fixture](../sticks/two-finger.js) | Move with a second contact on the view and on Look, immediately and after 30 seconds; add a first-route check when GPS or loading changed |
 
+Play as **Tom**: set the player name to Tom (`localStorage["an-player"] = "Tom"` in a scripted browser), never Ash, which turns on Ash's admin tools and shows as him in multiplayer ([CLAUDE.md](../../CLAUDE.md#testers-play-as-tom-never-ash)).
+
 Get the town, route, URL, build stamp and test platform into the result. For comparisons, also identify both renderer versions or hashes. A beta, a local build, and the production URL can serve different bytes on the same day. Link the evidence to the PR that requests the check. Identify human sign-off separately, especially for iPhone touch changes.
