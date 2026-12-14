@@ -3,7 +3,7 @@ export function observe({ url, mode, destination }) {
   if (window.top !== window || location.href !== url) return;
   localStorage.setItem('an3d-off-reset-1', '1');
   localStorage.setItem('an3d-off', '["players"]');
-  localStorage.setItem('an-player-asked', '1');
+  localStorage.setItem('an-player', 'Tom'); localStorage.setItem('an-player-asked', '1');  // (testers play as Tom: CLAUDE.md)
   localStorage.setItem('an-tut', 'offered');
   if (mode === 'norman') localStorage.setItem('an3d-inv-graphics', '{"preset":"medium","frameTarget":60}');
   const context = window.inputPlaytest = {
