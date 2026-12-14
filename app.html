@@ -19961,6 +19961,7 @@ const handle = async (m, post) => {
     if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
     if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
     if (inv) INV_INLET_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invInletEsplanade)
+    if (inv) INV_WIL_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invWilliamsRow)
     // Toorak Road 71-77: individually matched procedural rows within the frontage group.
     if (inv) clearLatLon.push({ lat: -38.63666669219, lon: 145.70887954796, r: .16 }); // Packed houses row 248.
     if (inv) clearLatLon.push({ lat: -38.63668921299, lon: 145.70908053105, r: .16 }); // Packed houses row 252.
@@ -20829,6 +20830,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
+        if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -25655,6 +25657,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["2-4 Williams Street", "From your photos: the white rendered row with its stepped parapet, The Local at the north end with its own door and sign, then the awning on posts with its navy boards, Inver Convenience and Inver Accessories & More, OPEN 7 DAYS A WEEK on the parapet, and the black and white mural on its north wall to A'Beckett Street.", -62, -328, -1.633, -0.03],
     ["The Inlet, the vacant land and the bus stop", "From your photos, on the Esplanade by the Environment Centre: the Inlet in charcoal with THE INLET signs and its timber and glass dining deck; across the road the vacant land at 16 The Esplanade behind a black picket fence, long dry grass and the FARMERS MARKET banner; and the V/Line shelter at the kerb with its benches, tactile edging, timetable pole and bin.", -8, -248, -0.915, -0.04],
     ["The Bunurong Environment Centre", "From your photos: one storey of cream render under low grey hipped roofs, brown-framed glass, and the pale green signs: BUNURONG ENVIRONMENT CENTRE facing the car park, the Shell Museum and Discovery Room beside it, and the Conservation Society's Education Activities at the west end with its blue mosaic wall and bench. (It was a plain grey two-storey box.)", -102, -258, -1.36, -0.05],
     ["No painted footpaths on the streets", "The wide pale footpaths painted along the street verges all round Inverloch are grass again, as the rest of the verge is. Driveway crossovers, shop fronts, the paths in parks and on the foreshore, the town centre and the highway median keep theirs.", -1214, -550, -2.47, -0.12],
@@ -57920,6 +57923,69 @@ const handle = async (m, post) => {
       put(box(.12, 2.4, .12), 0x9a9fa3, 3.1, 1.2, 1.2); put(box(.5, .9, .06), 0xe8e6df, 3.1, 1.9, 1.24);
       put(box(.55, .95, .55), 0x2e6b3a, 3.4, .48, -.6); put(box(.6, .08, .6), 0xc8261e, 3.4, 1.0, -.6);
       const [x0, z0] = at(-2.1, -.9), [x1, z1] = at(2.1, -.9), [x2, z2] = at(2.1, .9), [x3, z3] = at(-2.1, .9); grid.polygon([[x0, z0], [x1, z1], [x2, z2], [x3, z3]]); }
+    const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
+      uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
+    if (out.length) m.addParts(out);
+  }
+
+  // 2-4 Williams Street, from Ash's photos of 14 December 2026: a white rendered row with a stepped parapet. Facing Williams Street,
+  // from the north: The Local's white front with its own door and sign, then a deep awning on posts with its navy fascia boards,
+  // Inver Convenience and Inver Accessories & More, with OPEN 7 DAYS A WEEK along the parapet between them. Its north wall, to
+  // A'Beckett Street, carries a big black and white mural. OpenStreetMap's outline, Explore metres; it was a grey box.
+  const INV_WIL = {
+    outline: [[-38.0, -343.4], [-25.9, -341.8], [-27.7, -328.5], [-21.9, -327.7], [-22.9, -320.2], [-17.7, -319.5], [-19.1, -309.3], [-42.2, -312.4]],
+    tris: [[[-42.2, -312.4], [-38.0, -343.4], [-27.7, -328.5]], [[-42.2, -312.4], [-27.7, -328.5], [-22.9, -320.2]], [[-42.2, -312.4], [-22.9, -320.2], [-19.1, -309.3]],
+      [[-19.1, -309.3], [-22.9, -320.2], [-17.7, -319.5]], [[-25.9, -341.8], [-27.7, -328.5], [-38.0, -343.4]], [[-27.7, -328.5], [-21.9, -327.7], [-22.9, -320.2]]],
+  };
+  const INV_WIL_CLEAR = INV_WIL.tris.map(t => t.map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]));
+  function invWilliamsRow(T, m, THREE) {
+    const E = INV_WIL, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
+    const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
+    const add = (b, geo, hex, x, y, z, ry = 0) => { const g = geo.index ? geo.toNonIndexed() : geo;
+      M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { v3.fromBufferAttribute(P, i).applyMatrix4(M4); b.pos.push(v3.x, v3.y, v3.z); v3.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); b.nor.push(v3.x, v3.y, v3.z);
+        if (b.col) b.col.push(col.r, col.g, col.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    // the signs, a row each, and the mural
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 512; const g = cv.getContext("2d"), RH = 128;
+    const row = (i, bg, parts_, font) => { const y = i * RH; g.fillStyle = bg; g.fillRect(0, y, 512, RH); g.font = font; g.textBaseline = "middle";
+      const w = parts_.reduce((a, [t]) => a + g.measureText(t).width, 0), sc = Math.min(1, 480 / w); let x = 256 - w * sc / 2;
+      g.save(); g.translate(0, y + RH / 2 + 2); g.scale(sc, 1); for (const [t, c] of parts_) { g.fillStyle = c; g.fillText(t, x / sc, 0); x += g.measureText(t).width * sc; } g.restore(); };
+    row(0, "#1d2a4a", [["Inver ", "#f2c230"], ["Convenience", "#ffffff"]], "800 58px Arial, sans-serif");
+    row(1, "#1d2a4a", [["Inver ", "#f2c230"], ["Accessories ", "#ffffff"], ["& more", "#f2c230"]], "800 50px Arial, sans-serif");
+    row(2, "#e6dccb", [["OPEN 7 DAYS A WEEK", "#3a3328"]], "700 54px Arial, sans-serif");
+    row(3, "#f3f2ee", [["Local", "#1c1c1c"]], "italic 700 78px Georgia, serif");
+    const mv = document.createElement("canvas"); mv.width = 1024; mv.height = 384; const q = mv.getContext("2d");
+    q.fillStyle = "#f2f1ed"; q.fillRect(0, 0, 1024, 384); q.strokeStyle = "#1c1c1e"; q.lineCap = "round";
+    for (let k = 0; k < 26; k++) { const a = k * 0.53, r = 60 + k * 9; q.lineWidth = 6 + (k % 5) * 4; q.beginPath();
+      q.moveTo(160 + Math.cos(a) * r, 200 + Math.sin(a) * r * .5); q.bezierCurveTo(380 + k * 12, 40 + (k % 7) * 30, 620 - k * 6, 340 - (k % 5) * 40, 880 - k * 8, 150 + Math.sin(a * 2) * 90); q.stroke(); }
+    q.fillStyle = "#1c1c1e"; q.beginPath(); q.ellipse(300, 190, 120, 54, -.2, 0, Math.PI * 2); q.fill(); q.fillStyle = "#f2f1ed"; q.beginPath(); q.arc(380, 168, 10, 0, Math.PI * 2); q.fill();
+    const sign = mesh({ map: cv, roughness: .6 }), mural = mesh({ map: mv, roughness: .85 }), plain = mesh({ roughness: .86 }), glassM = mesh({ roughness: .12, metalness: .3 });
+    const plane = (w, h, i, n = 4) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j), 1 - (i + 1) / n + uv.getY(j) / n); return pg; };
+    // along an edge of the outline, out to its left (the outside)
+    const line = ([ax, az], [bx, bz]) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, ry = Math.atan2(nx, nz);
+      return { L, put: (b, geo, hex, t, y, out) => add(b, geo, hex, ax + ux * t + nx * out, y, az + uz * t + nz * out, ry) }; };
+    const H = 4.5, WHITE = 0xf1efe9, shape = new THREE.Shape(E.outline.map(([x, z]) => new THREE.Vector2(x, -z)));
+    { const ex = new THREE.ExtrudeGeometry(shape, { depth: H + .5, bevelEnabled: false }); ex.rotateX(-Math.PI / 2); add(plain, ex, WHITE, 0, -.5, 0);
+      const cap = new THREE.ExtrudeGeometry(shape, { depth: .12, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0xd9d6cf, 0, H, 0); }
+    (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(E.outline);
+    // the Williams Street front, t from its south end (0) to the north (31.3)
+    const W = line(E.outline[7], E.outline[0]);
+    W.put(plain, box(14, .9, .3), WHITE, 17, H + .45, .1); W.put(plain, box(14.2, .1, .36), 0xd9d6cf, 17, H + .92, .1);  // the stepped parapet's raised middle
+    W.put(plain, box(7.2, .62, .06), 0xe6dccb, 17.2, H - .2, .05); W.put(sign, plane(7, .6, 2), 0xffffff, 17.2, H - .2, .09);
+    // under the awning (south 22 m): glass shopfronts in black frames, the awning on posts, its navy fascia and boards
+    for (let t = .6; t < 22; t += 2.7) { W.put(glassM, box(2.5, 2.4, .05), 0x2a3440, t + 1.25, 1.45, .03); W.put(plain, box(.1, 2.6, .1), 0x1b1c1f, t, 1.4, .06); }
+    W.put(plain, box(21.6, .1, .1), 0x1b1c1f, 11.1, 2.7, .06);
+    W.put(plain, box(22.4, .14, 2.8), 0xdcdad3, 11.2, 3.05, 1.4); W.put(plain, box(22.4, .6, .12), 0x1d2a4a, 11.2, 3.3, 2.8);
+    for (let t = .3; t <= 22.3; t += 3.7) W.put(plain, box(.1, 3.0, .1), 0x1d2a4a, t, 1.5, 2.65);
+    W.put(sign, plane(5.2, .56, 0), 0xffffff, 16.8, 3.3, 2.87); W.put(sign, plane(5.6, .56, 1), 0xffffff, 5.6, 3.3, 2.87);
+    // The Local, at the north end: its own glass front and door, timber trim and its sign
+    W.put(glassM, box(3.2, 2.2, .05), 0x2a3440, 25.2, 1.5, .03); W.put(plain, box(1.0, 2.2, .06), 0x6b4a32, 27.6, 1.1, .04); W.put(glassM, box(2.6, 2.2, .05), 0x2a3440, 29.6, 1.5, .03);
+    W.put(sign, plane(2.6, .7, 3), 0xffffff, 26.6, 3.3, .05);
+    // the mural on the north wall, to A'Beckett Street
+    { const N = line(E.outline[0], E.outline[1]); N.put(mural, new THREE.PlaneGeometry(N.L - .6, H - .7), 0xffffff, N.L / 2, (H - .7) / 2 + .2, .04); }
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     if (out.length) m.addParts(out);
