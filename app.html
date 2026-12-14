@@ -1902,10 +1902,12 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 .bs-aim { display: none; position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; }
 /* (just the yellow dot, no ring and no words: Ash, 14 December 2026, "remove the tooltip. make the curser just the yellow dot") */
 .bs-aim i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6); }
-@media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdrive:not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
+/* (only with Drive me on: driving with the keys it isn't needed. Ash, 14 December 2026, "the cursor isn't necessary in wasd controls") */
+@media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdriveme.bsdrive:not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
 /* (under GPS, clear of its I keycap: Ash, 14 December 2026, "move that box under GPS with a bit of padding to allow a break and room for hotkey")
    (a little smaller, and the right click a keycap that stands out: Ash, 14 December 2026, "a little smaller but make right click more obvious") */
 .bs-mousebtn b { display: block; font: 700 0.76rem/1.2 var(--ui); }
+.bs-mousebtn:hover { background: #fff; }  /* (white, not the buttons' yellow, as it changes under the pointer: Ash, 14 December 2026, "keep the mouse is a pointer white also when it changes") */
 .bs-mousebtn small { display: block; margin-top: 4px; font: 600 0.66rem/1.35 var(--ui); color: #4a4560; }
 .bs-mousebtn kbd { display: inline-block; margin-right: 4px; padding: 1px 6px 2px; border-radius: 5px; background: #1b1830; color: #ffd36b; font: 800 0.66rem/1.3 var(--ui);
   box-shadow: 0 2px 0 #000; letter-spacing: 0.01em; }
@@ -12118,7 +12120,7 @@ const handle = async (m, post) => {
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY);
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
-        else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
+        else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
         if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
@@ -21007,7 +21009,7 @@ const handle = async (m, post) => {
         // auto gets into a car and drives them there")
         let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
         const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; // (it says whether it's on: Ash, 12 December 2026, "Make drive me there - drive me (status). With on or off as a variable. Also dropping there")
-        const dtSay = () => { dtBtn.textContent = `Drive me (${driveTap ? "on" : "off"})`; dtBtn.setAttribute("aria-pressed", String(driveTap)); }; dtSay();
+        const dtSay = () => { dtBtn.textContent = `Drive me (${driveTap ? "on" : "off"})`; dtBtn.setAttribute("aria-pressed", String(driveTap)); document.body.classList.toggle("bsdriveme", driveTap); }; dtSay();
         dtBtn.onclick = () => { driveTap = !driveTap; dtSay(); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me is on: tap a road." : "Drive me is on: click a road.") : "Drive me is off.", 2200, true); dtBtn.blur(); };
         dtBtn.title = "Drive me: on, a click on a road drives you there";
         $("bsFly")?.append(dtBtn);
@@ -77660,7 +77662,7 @@ const handle = async (m, post) => {
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
-    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
+    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen", "bsdriveme"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
