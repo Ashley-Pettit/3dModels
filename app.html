@@ -20831,6 +20831,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
         if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
+        if (inv && m.addParts) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -25657,6 +25658,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["4 Williams Street", "From your photos: the white weatherboard cottage behind its black steel fence, gables to the Esplanade, a grey iron roof, gas bottles at the side and roses out the front. It was lawn.", -42, -296, -1.21, -0.04],
     ["2-4 Williams Street", "From your photos: the white rendered row with its stepped parapet, The Local at the north end with its own door and sign, then the awning on posts with its navy boards, Inver Convenience and Inver Accessories & More, OPEN 7 DAYS A WEEK on the parapet, and the black and white mural on its north wall to A'Beckett Street.", -62, -328, -1.633, -0.03],
     ["The Inlet, the vacant land and the bus stop", "From your photos, on the Esplanade by the Environment Centre: the Inlet in charcoal with THE INLET signs and its timber and glass dining deck; across the road the vacant land at 16 The Esplanade behind a black picket fence, long dry grass and the FARMERS MARKET banner; and the V/Line shelter at the kerb with its benches, tactile edging, timetable pole and bin.", -8, -248, -0.915, -0.04],
     ["The Bunurong Environment Centre", "From your photos: one storey of cream render under low grey hipped roofs, brown-framed glass, and the pale green signs: BUNURONG ENVIRONMENT CENTRE facing the car park, the Shell Museum and Discovery Room beside it, and the Conservation Society's Education Activities at the west end with its blue mosaic wall and bench. (It was a plain grey two-storey box.)", -102, -258, -1.36, -0.05],
@@ -57989,6 +57991,54 @@ const handle = async (m, post) => {
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     if (out.length) m.addParts(out);
+  }
+
+  // 4 Williams Street, from Ash's photos of 14 December 2026: a white weatherboard cottage behind a black steel fence, its gables to
+  // the Esplanade, a grey iron roof, gas bottles by the side, roses at the front. It stood as lawn in the model. Lot 81 LP2973's
+  // frontage (Vicmap), Explore metres; the cottage set 2.5 m back from it.
+  const INV_W4 = { front: [[-40.4, -303.9], [-16.6, -288.2]], side: [[-42.2, -312.4], [-40.4, -303.9]], at: 13, back: 2.5, w: 12, d: 7 };
+  function invWilliams4(T, m, THREE) {
+    const E = INV_W4, P = [], C = [], col = new THREE.Color();
+    const [[ax, az], [bx, bz]] = E.front, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux;  // (n: in from the frontage)
+    const W = (t, k, y) => [ax + ux * t + nx * k, y, az + uz * t + nz * k];  // t along the frontage, k in from it
+    const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); };
+    const quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
+    // a box from (t0..t1, k0..k1, y0..y1), all six faces
+    const cube = (t0, t1, k0, k1, y0, y1, hex) => { const p = (t, k, y) => W(t, k, y);
+      quad(p(t0, k0, y0), p(t1, k0, y0), p(t1, k0, y1), p(t0, k0, y1), hex); quad(p(t1, k1, y0), p(t0, k1, y0), p(t0, k1, y1), p(t1, k1, y1), hex);
+      quad(p(t0, k1, y0), p(t0, k0, y0), p(t0, k0, y1), p(t0, k1, y1), hex); quad(p(t1, k0, y0), p(t1, k1, y0), p(t1, k1, y1), p(t1, k0, y1), hex);
+      quad(p(t0, k0, y1), p(t1, k0, y1), p(t1, k1, y1), p(t0, k1, y1), hex); };
+    // a gable roof over t0..t1, k0..k1 with its ridge running in k (a gable to the frontage), eaves out 0.4 m
+    const gable = (t0, t1, k0, k1, y, h, hex, end) => { const tm = (t0 + t1) / 2, o = .4;
+      quad(W(t0 - o, k0 - o, y), W(tm, k0 - o, y + h), W(tm, k1 + o, y + h), W(t0 - o, k1 + o, y), hex);
+      quad(W(tm, k0 - o, y + h), W(t1 + o, k0 - o, y), W(t1 + o, k1 + o, y), W(tm, k1 + o, y + h), hex);
+      for (const k of [k0, k1]) tri(W(t0, k, y), W(t1, k, y), W(tm, k, y + h - .05), end); };
+    const t0 = E.at - E.w / 2, t1 = E.at + E.w / 2, k0 = E.back, k1 = E.back + E.d, WH = 0xf4f3ee, RF = 0x9aa0a4;
+    const F = .35, H = 2.9;  // the floor up on stumps, the walls
+    cube(t0, t1 - 4.6, k0, k1, -.3, F + H, WH); cube(t1 - 4.6, t1, k0 + 1.2, k1, -.3, F + H, WH);  // the main room and a wing set back
+    gable(t0, t1 - 4.6, k0, k1, F + H, 2.2, RF, WH); gable(t1 - 4.6, t1, k0 + 1.2, k1, F + H, 1.8, RF, WH);
+    // weatherboard lines, windows with white trim, the front door
+    for (let y = F + .25; y < F + H; y += .22) { quad(W(t0, k0 - .01, y), W(t1 - 4.6, k0 - .01, y), W(t1 - 4.6, k0 - .01, y + .03), W(t0, k0 - .01, y + .03), 0xdedcd4); }
+    const win = (ta, tb, k) => { quad(W(ta, k - .02, F + 1.0), W(tb, k - .02, F + 1.0), W(tb, k - .02, F + 2.3), W(ta, k - .02, F + 2.3), 0x3a4752);
+      for (const [a, b, c, d] of [[ta - .08, tb + .08, F + .92, F + 1.0], [ta - .08, tb + .08, F + 2.3, F + 2.38]]) quad(W(a, k - .03, c), W(b, k - .03, c), W(b, k - .03, d), W(a, k - .03, d), 0xffffff); };
+    win(t0 + 1.5, t0 + 3.1, k0); win(t0 + 4.3, t0 + 5.9, k0); win(t1 - 3.6, t1 - 2.2, k0 + 1.2);
+    quad(W(t1 - 1.6, k0 + 1.18, F), W(t1 - .7, k0 + 1.18, F), W(t1 - .7, k0 + 1.18, F + 2.1), W(t1 - 1.6, k0 + 1.18, F + 2.1), 0x5a6b78);
+    cube(t1 - 2.0, t1 - .3, k0 + .2, k0 + 1.2, -.3, F, 0xc9c5ba);  // the step up
+    for (const dt of [0, .45]) cube(t0 - .55 - dt, t0 - .2 - dt, k0 + 3, k0 + 3.35, 0, 1.3, 0xb9bcbf);  // gas bottles, at the side
+    // the black steel fence along the frontage and Williams Street, a gate by the door
+    const fence = ([pa, pb], gate) => { const [x0, z0] = pa, [x1, z1] = pb, LL = Math.hypot(x1 - x0, z1 - z0), vx = (x1 - x0) / LL, vz = (z1 - z0) / LL, px = -vz * .02, pz = vx * .02;
+      const at = (t, y) => [x0 + vx * t, y, z0 + vz * t];
+      for (const y of [.12, 1.55]) { const a = at(0, y), b = at(LL, y); quad([a[0] - px, y, a[2] - pz], [b[0] - px, y, b[2] - pz], [b[0] - px, y + .05, b[2] - pz], [a[0] - px, y + .05, a[2] - pz], 0x161616);
+        quad([b[0] + px, y, b[2] + pz], [a[0] + px, y, a[2] + pz], [a[0] + px, y + .05, a[2] + pz], [b[0] + px, y + .05, b[2] + pz], 0x161616); }
+      for (let t = .05; t < LL; t += .13) { if (gate && Math.abs(t - gate) < .55) continue; const [x, , z] = at(t, 0);
+        quad([x - .015, 0, z], [x + .015, 0, z], [x + .015, 1.75, z], [x - .015, 1.75, z], 0x161616); quad([x, 0, z - .015], [x, 0, z + .015], [x, 1.75, z + .015], [x, 1.75, z - .015], 0x161616); }
+      for (let t = 0; t <= LL; t += 2.4) { const [x, , z] = at(t, 0); for (const [dx, dz] of [[.04, 0], [-.04, 0], [0, .04], [0, -.04]]) quad([x + dx - dz, 0, z + dz + dx], [x - dx - dz, 0, z - dz + dx], [x - dx - dz, 1.85, z - dz + dx], [x + dx - dz, 1.85, z + dz + dx], 0x161616); } };
+    fence(E.front, E.at + E.w / 2 - 1.1); fence(E.side, 0);
+    // roses along the front, pink and white
+    for (let i = 0; i < 5; i++) { const [x, , z] = W(t0 + 1 + i * 2.3, k0 - .9, 0); for (let j = 0; j < 6; j++) { const a = j * 1.05 + i, r = .3 + (j % 2) * .12;
+      tri([x + Math.cos(a) * r, .3, z + Math.sin(a) * r], [x + Math.cos(a + .9) * r, .3, z + Math.sin(a + .9) * r], [x, .85, z], j % 3 ? 0x4e6b36 : (i % 2 ? 0xe58fb0 : 0xf2efe9)); } }
+    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .9, onGround: true, doubleSide: true }]);
+    (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon([[t0, k0], [t1, k0], [t1, k1], [t0, k1]].map(([t, k]) => { const p = W(t, k, 0); return [p[0], p[2]]; }));
   }
 
   // A'Beckett Street's south side west of Teepees to Alma Street, from Ash's photos of 14 December 2026: the grey rendered row at 23
