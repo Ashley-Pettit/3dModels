@@ -8217,16 +8217,19 @@ const handle = async (m, post) => {
       const sawtooth = { gable: true, wall: 0xb2634d, trim: 0xcacac1, height: 5.15 };
       registerFront([42.2,51.6],[19.1,48.8], [[0.52,bake],[1,agent]]);
       registerFront([19.1,48.8],[10.5,47.7], [[1,{name:"BENNY'S", label:"BENNY'S", trim:0x414449, wall:0xd4c8b4}]]);
-      registerFront([10.5,47.7],[3.4,46.8], [[1,{...sawtooth, name:"SOUTHERN BAZAAR", label:"Southern Bazaar", sign:0x292824, ink:"#e0c99c"}]]);
-      registerFront([3.4,46.8],[-3.8,45.8], [[1,{...sawtooth, name:"BEACHSIDE BARGAINS", label:"BEACHSIDE BARGAINS", sign:0x6c9693}]]);
-      registerFront([-3.8,45.8],[-10.9,44.9], [[1,{...sawtooth, name:"TREAT TIME", label:"Treat Time", sign:0xf1e7d4, ink:"#9d3976"}]]);
-      // Mookah's website puts it at 11 A'Beckett, this row; which of its two unnamed shops is a best guess (Ash, 14 December 2026:
-      // "place the other A'Beckett businesses where they most likely are")
-      registerFront([-10.9,44.9],[-18.0,44.0], [[1,{...sawtooth, name:"MOOKAH", label:"Mookah", sign:0x3b3733, ink:"#efe9de"}]]);
-      registerFront([-18.0,44.0],[-25.2,43.0], [[1,sawtooth]]);
+      // The sawtooth row, east to west, from Ash's photos (14 December 2026, 11 and 17 A'Beckett): Mookah, Style Mantra Inverloch,
+      // Beachside Bargains, Treat Time, then Dot + Lu's boutique homewares and the massage, gifts and interiors shop sharing the last.
+      // (Southern Bazaar, and Mookah as a best guess further west, came out)
+      registerFront([10.5,47.7],[3.4,46.8], [[1,{...sawtooth, name:"MOOKAH", label:"Mookah", sign:0x6f7072, ink:"#f4f2ee"}]]);
+      registerFront([3.4,46.8],[-3.8,45.8], [[1,{...sawtooth, name:"STYLE MANTRA INVERLOCH", label:"STYLE MANTRA INVERLOCH", sign:0x24272b, ink:"#ecebe6"}]]);
+      registerFront([-3.8,45.8],[-10.9,44.9], [[1,{...sawtooth, name:"BEACHSIDE BARGAINS", label:"BEACHSIDE BARGAINS", sign:0x4fa3b8}]]);
+      registerFront([-10.9,44.9],[-18.0,44.0], [[1,{...sawtooth, name:"TREAT TIME", label:"Treat Time", sign:0xf6f1f3, ink:"#d23c8e"}]]);
+      registerFront([-18.0,44.0],[-25.2,43.0], [[0.55,{...sawtooth, name:"DOT + LU", label:"DOT + LU   BOUTIQUE HOMEWARES", sign:0xe3dedb, ink:"#6e5a56"}],
+        [1,{...sawtooth, name:"MASSAGE GIFTS INTERIORS", label:"massage  gifts  interiors", sign:0x3b4452, ink:"#f1f1ee"}]]);
       registerFront([-25.2,43.0],[-32.3,42.1], [[1,{name:"TEEPEES", label:"TEEPEES", trim:0x434745, wall:0xc9bda4}]]);
-      registerFront([49.4,52.2],[42.2,51.6], [[1,{name:"SALT & SAND CLOTHING", label:"Salt & Sand", trim:0x8f8a85, wall:0xe1dacf}]]);
-      registerFront([56.5,52.8],[49.4,52.2], [[1,{name:"THAT ECO PLACE",label:"THAT ECO PLACE",trim:0x37383c,sign:0xf0ece4,ink:"#52706b",wall:0xd8d0c7}]]);
+      registerFront([49.4,52.2],[42.2,51.6], [[1,{name:"SALT & SAND CLOTHING", label:"salt&sand  clothing", trim:0x3f4a63, sign:0x3f4a63, ink:"#ffffff", wall:0xe1dacf}]]);
+      // (Gigi by Nature, clothing, lifestyle and gifts, from Ash's photo of 3A A'Beckett, 14 December 2026; it was That Eco Place)
+      registerFront([56.5,52.8],[49.4,52.2], [[1,{name:"GIGI BY NATURE",label:"Gigi by Nature",trim:0xdedbd3,sign:0xeeece6,ink:"#3a3a38",wall:0xd8d0c7}]]);
       registerFront([43.56,18.07],[42.46,25.37], [[1,pharma]]);
       // Reilly Street's row from Ash's photos (13 December 2026), north to south: Soleil, skin and beauty (its white sign on the verandah,
       // windows and a glass door), then TerryWhite Chemmart's long brick side, its posters and its gabled entrance near the corner. It
@@ -8306,6 +8309,7 @@ const handle = async (m, post) => {
       renderFront(...corner,-(corner[3]-corner[1])/cornerL,(corner[2]-corner[0])/cornerL,{...pharma,label:"OPEN 7 DAYS"});
       D.u.forEach(([x1, z1, x2, z2, nx, nz, h, c, style, name]) => {
         if (x1 === 65.1 && z1 === 53.5 && name === "THAT ECO PLACE") name = "BUTCHER";
+        replacedSigns.add("THAT ECO PLACE");  // (gone: Gigi by Nature, 3A, has its old front)
         const fronts = frontage.get([x1,z1].join(",") + "/" + [x2,z2].join(","));
         if (fronts) {
           if (name) replacedSigns.add(name);
@@ -19946,6 +19950,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64487101889, lon: 145.70114457001, r: .16 }); // Packed trees row 42374.
     if (inv) clearLatLon.push({ lat: -38.644988127, lon: 145.705017801, r: 0.16 }); // 97–99 Lohr Avenue: remove the generated lawn shell 2650.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
+    if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
     if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
     // Toorak Road 71-77: individually matched procedural rows within the frontage group.
     if (inv) clearLatLon.push({ lat: -38.63666669219, lon: 145.70887954796, r: .16 }); // Packed houses row 248.
@@ -20811,6 +20816,7 @@ const handle = async (m, post) => {
         // spot on the kerb of the nearest street (Moorooka's does), you stand there; otherwise a few steps back from the place.
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
+        if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
         if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
@@ -25638,6 +25644,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A'Beckett's south side shops, from your photos", "The sawtooth row is now Mookah, Style Mantra Inverloch, Beachside Bargains, Treat Time, then Dot + Lu and the massage, gifts and interiors shop (Southern Bazaar's gone, and Mookah moved to its real spot). Gigi by Nature has That Eco Place's front, and Salt & Sand's sign is navy. Past Teepees to Alma Street: Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc in the grey row, the A'Beckett Medical Clinic and A'Beckett St Dental on the corner", -200.79, -354.28, 2.898, 0.05],
     ["The Rocket Shed and the Ripple", "From your photos: the Rocket Shed, pale yellow weatherboard with its brown doors and white gable trim, the ketch Ripple on its gravel and tussock bed with both masts and the rigging, the boardwalk with its brown rails and history boards, the flagpole and the bollards, and the yacht club's brick shed with SGYC on its pennant", 113.5, -196, -2.77, 0.05],
     ["The Lions barbecue shelters", "Both shelters in the Glade: the timber gable with the Lions badge and a chimney, and the long one with the brick barbecue and flue in the middle, with their tables", 47, -204, -2.23, -0.02],
     ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", -1612, 371, 0, -0.45],
@@ -49048,23 +49055,8 @@ const handle = async (m, post) => {
             { const [ax, az] = at(w / 2 - 1.6, Math.min(2.2, road - 0.5)); for (const t of [-0.2, 0.2]) add(bits, box(0.56, 0.86, 0.03), 0x24292b, ax + q.nx * t * 0.4, 0.42, az + q.nz * t * 0.4, r, -t); add(bits, box(0.6, 0.05, 0.09), 0xe8e4da, ax, 0.84, az, r); } }
         });
         W.invOuterShops = shops.map(q => q.name); }
-      // Offices further up A'Beckett's odd side, where the model has houses and no shopfronts: a sign on two posts at the front of the
-      // lot. Their spots are estimates: about 22 m a lot on from 11 A'Beckett, so 23 and 25 (Ash, 14 December 2026: "place the other
-      // A'Beckett businesses where they most likely are")
-      { const POSTS = [["IAN SYMONDS & ASSOCIATES", "Lawyers", -138], ["A'BECKETT ST MEDICAL CENTRE", "Doctors", -160]];
-        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 160 * POSTS.length; const g = cv.getContext("2d");
-        POSTS.forEach(([name, sub], i) => { const y = i * 160; g.fillStyle = "#f4f2ec"; g.fillRect(0, y, 512, 160); g.fillStyle = "#1f3f5c"; g.fillRect(0, y + 132, 512, 28);
-          g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1f3f5c"; let fs = 46; const font = () => `800 ${fs}px "Bricolage Grotesque", system-ui, sans-serif`; g.font = font();
-          while (g.measureText(name).width > 480 && fs > 16) { fs -= 2; g.font = font(); } g.fillText(name, 256, y + 52); g.font = '600 32px system-ui, sans-serif'; g.fillStyle = "#4d5862"; g.fillText(sub, 256, y + 100); });
-        const face = mesh({ map: cv, roughness: 0.55 }), [ax, az, bx, bz] = [-106, 21, -228, 5], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = tz, nz = -tx;  // (nx, nz: out to the odd side, +z)
-        POSTS.forEach(([name], i) => { const x0 = POSTS[i][2], d = (x0 - ax) / tx, cx = ax + tx * d, cz = az + tz * d; let k = 12.6;
-          while (k > 10.6) { const [X, Z] = block.at(cx + nx * k, cz + nz * k); if (!m.solidAt?.(X, Z)) break; k -= 0.25; }
-          const x = cx + nx * k, z = cz + nz * k, r = Math.atan2(-nx, -nz);  // facing the street
-          const pg = new THREE.PlaneGeometry(1.9, 0.6), uv = pg.attributes.uv, v1 = 1 - i * 160 / cv.height, v0 = 1 - (i + 1) * 160 / cv.height;
-          for (let j = 0; j < uv.count; j++) uv.setY(j, v0 + uv.getY(j) * (v1 - v0));
-          add(face, pg, 0xffffff, x - nx * 0.03, 1.45, z - nz * 0.03, r); add(bits, box(2.0, 0.68, 0.05), 0x2b2e31, x, 1.45, z, r);
-          for (const o of [-0.85, 0.85]) { add(bits, box(0.08, 1.8, 0.08), 0x2b2e31, x + Math.cos(r) * o, 0.9, z - Math.sin(r) * o, r); collision.post(x + Math.cos(r) * o, z - Math.sin(r) * o, 0.06); } });
-        W.invOfficeSigns = POSTS.map(q => q[0]); }
+      // (the offices' signs on posts up A'Beckett's odd side came out on 14 December 2026: Ash's photos show 23 is Tomo Japanese, Bass
+      // Coast Legal and Inverloch Animal Doc, and the medical clinic and the dentist have their own fronts now, invABeckettWest)
       // A footpath along the Ramsey Boulevard shops (Ash, 13 December 2026: "Fix these shops and add the footpath"): there was grass from
       // their walls to the kerb. Every metre along, from the model's wall out to where its road starts, a concrete strip and a kerb.
       // [a spot on the wall line, the way it faces, from and to along it]: the long row from the hotel to past MK Thai, then Beach Box
@@ -57719,6 +57711,90 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.9}]);
     const collision = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     collision.polygon(walls.map(toWorld));
+  }
+
+  // A'Beckett Street's south side west of Teepees to Alma Street, from Ash's photos of 14 December 2026: the grey rendered row at 23
+  // (Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc, with the red gate at its east end), the A'Beckett Medical Clinic in
+  // cream block under a navy fascia (25), and A'Beckett St Dental on the corner (27), grey and glass, DENTIST along its Alma Street side.
+  // OpenStreetMap had the row as one box and the dentist as a small one; the clinic was lawn. Explore metres; fronts east to west.
+  const INV_ABW = {
+    row: [[-230.4, -345.8], [-246.3, -347.9], 16.5, 4.0],      // front's east end, west end, depth, height
+    clinic: [[-246.6, -347.9], [-258.6, -347.0], 14, 3.7],
+    dental: [[-258.8, -346.8], [-271.2, -348.1], 11.5, 4.5],
+  };
+  const INV_ABW_CLEAR = Object.values(INV_ABW).map(([[ax, az], [bx, bz], d]) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, bx2 = -uz, bz2 = ux;
+    // (bx2, bz2: back from the street, to the south)
+    const s = bz2 > 0 ? 1 : -1; return [[ax - ux * 0.4, az - uz * 0.4], [bx + ux * 0.4, bz + uz * 0.4], [bx + ux * 0.4 + s * bx2 * (d + 0.5), bz + uz * 0.4 + s * bz2 * (d + 0.5)], [ax - ux * 0.4 + s * bx2 * (d + 0.5), az - uz * 0.4 + s * bz2 * (d + 0.5)]]
+      .map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]); });
+  function invABeckettWest(T, m, THREE) {
+    const parts = [], v = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
+    const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
+    const add = (b, geo, hex, x, y, z, ry = 0, rx = 0) => { const g = geo.index ? geo.toNonIndexed() : geo;
+      M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
+      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M4); b.pos.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); b.nor.push(v.x, v.y, v.z);
+        if (b.col) b.col.push(col.r, col.g, col.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+    // the signs, one picture: each a row 128 px high
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 768; const g = cv.getContext("2d"), RH = 128;
+    const row = (i, bg, text, ink, font, extra) => { const y = i * RH; g.fillStyle = bg; g.fillRect(0, y, 1024, RH); if (extra) extra(y); g.fillStyle = ink; g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
+      let fs = +font.match(/(\d+)px/)[1]; while (g.measureText(text).width > 860 && fs > 20) { fs -= 2; g.font = font.replace(/\d+px/, fs + "px"); } g.fillText(text, 540, y + RH / 2 + 2); };
+    row(0, "#1f2433", "BASS COAST LEGAL", "#f3f1ea", "800 64px Arial, sans-serif", y => { g.strokeStyle = "#c9a44c"; g.lineWidth = 9; g.strokeRect(40, y + 22, 84, 84); g.fillStyle = "#c9a44c"; g.font = "900 62px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("b", 82, y + 66); });
+    row(1, "#161616", "Inverloch Animal Doc", "#f4f4f0", "700 70px Georgia, serif");
+    row(2, "#1d2b4d", "A'Beckett Medical Clinic", "#f5f6f8", "700 66px Arial, sans-serif", y => { g.fillStyle = "#3fae86"; for (const [dx, a] of [[-26, -0.5], [0, 0], [26, 0.5]]) { g.save(); g.translate(92 + dx, y + 70); g.rotate(a); g.beginPath(); g.ellipse(0, -18, 11, 30, 0, 0, Math.PI * 2); g.fill(); g.restore(); } });
+    row(3, "#8c9094", "A'BECKETT ST  DENTAL", "#eceeef", "600 64px Georgia, serif");
+    row(4, "#8c9094", "DENTIST", "#f1f2f2", "600 92px Georgia, serif");
+    row(5, "#2c363b", "tomo", "#f1f1ee", "700 70px Arial, sans-serif", y => { g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(0, y, 1024, 40); g.strokeStyle = "#e9e9e6"; g.lineWidth = 8; g.beginPath(); g.arc(410, y + 64, 38, 0, Math.PI * 2); g.stroke(); g.fillStyle = "#e9e9e6"; g.fillRect(392, y + 50, 36, 8); g.fillRect(392, y + 70, 36, 8); g.font = "500 30px Arial"; g.fillText("japanese", 600, y + 104); });
+    const sign = mesh({ map: cv, roughness: 0.5 }), plain = mesh({ roughness: 0.85 }), glassM = mesh({ roughness: 0.15, metalness: 0.3 });
+    const plane = (w, h, i, u0 = 0, u1 = 1) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) * (u1 - u0), 1 - (i + 1) / 6 + uv.getY(j) / 6); return pg; };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const building = ([[ax, az], [bx, bz], depth, H], fronts) => {
+      const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L; let nx = uz, nz = -ux; if (nz > 0) { nx = -nx; nz = -nz; }  // (n: out to the street, north)
+      const ry = Math.atan2(nx, nz);  // (a box's +z faces the street)
+      const at = (t, out) => [ax + ux * t + nx * out, az + uz * t + nz * out];
+      const put = (b, geo, hex, t, y, out) => { const [x, z] = at(t, out); add(b, geo, hex, x, y, z, ry); };
+      { const [x, z] = at(L / 2, -depth / 2); add(plain, box(L, H, depth), fronts.wall, x, H / 2 - 0.3, z, ry); }
+      put(plain, box(L + 0.1, 0.12, 0.25), fronts.cap ?? 0x8a8984, L / 2, H + 0.06 - 0.3, 0.02);  // the parapet's capping
+      fronts.draw({ put, at, L, H, ry });
+      const c = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); c.polygon([at(0, 0), at(L, 0), at(L, -depth), at(0, -depth)]);
+    };
+    const GLASS = 0x34424a, FRAME = 0xe9e9e6, DARK = 0x2a2c2e;
+    const window_ = (put, t0, t1, y0, y1, frame = FRAME) => { const w = t1 - t0, h = y1 - y0, t = (t0 + t1) / 2, y = (y0 + y1) / 2;
+      put(glassM, box(w, h, 0.05), GLASS, t, y, 0.03); put(plain, box(w + 0.1, 0.07, 0.1), frame, t, y0, 0.05); put(plain, box(w + 0.1, 0.07, 0.1), frame, t, y1, 0.05);
+      for (const e of [t0, t1]) put(plain, box(0.07, h, 0.1), frame, e, y, 0.05); };
+    // an awning: sloping out from the wall, its ribs across, at height y
+    const awning = (put, t0, t1, y, hex, rib) => { const w = t1 - t0, t = (t0 + t1) / 2, d = 1.3;
+      put(plain, box(w, 0.04, d), hex, t, y - 0.18, d / 2); if (rib) for (let k = 0; k <= Math.round(w / 0.75); k++) put(plain, box(0.04, 0.06, d), rib, t0 + k * (w / Math.round(w / 0.75)), y - 0.16, d / 2);
+      for (const e of [t0 + 0.1, t1 - 0.1]) put(plain, box(0.04, 0.04, 1.4), DARK, e, y - 0.55, 0.6); };
+    building(INV_ABW.row, { wall: 0xbdbbb4, draw: ({ put, at, ry }) => {
+      put(plain, box(1.1, 2.3, 0.08), 0xc4262d, 0.75, 1.15, 0.04);  // the red gate
+      // Tomo Japanese
+      window_(put, 1.6, 5.0, 0.45, 2.55); put(sign, plane(2.2, 0.55, 5, 0.3, 0.75), 0xffffff, 3.6, 1.3, 0.07); window_(put, 5.1, 6.1, 0.0, 2.35);
+      awning(put, 1.4, 6.3, 3.05, 0xece6d4, 0x2b2b2b);
+      // Bass Coast Legal: its navy sign over a striped awning
+      put(sign, plane(4.2, 0.62, 0), 0xffffff, 8.8, 3.45, 0.05); window_(put, 6.9, 9.7, 0.45, 2.55); window_(put, 9.8, 10.8, 0.0, 2.35);
+      awning(put, 6.6, 11.0, 3.0, 0xece6d4, 0x2b2b2b);
+      // Inverloch Animal Doc: a black awning with its name on the valance, a yellow disc on the glass
+      window_(put, 11.4, 14.4, 0.45, 2.55, 0x2a2a2a); window_(put, 14.6, 15.6, 0.0, 2.35, 0x2a2a2a);
+      { const [x, z] = at(12.9, 0.08); add(plain, new THREE.CylinderGeometry(0.42, 0.42, 0.02, 20), 0xe3c02e, x, 1.45, z, ry, Math.PI / 2); }  // (the disc, stood up on the glass)
+      awning(put, 11.2, 15.9, 3.15, 0x1b1b1b); put(sign, plane(4.6, 0.36, 1), 0xffffff, 13.55, 2.82, 1.33);
+    } });
+    building(INV_ABW.clinic, { wall: 0xdbcfb4, cap: 0x1d2b4d, draw: ({ put, L, H }) => {
+      put(plain, box(L + 0.05, 0.95, 0.3), 0x1d2b4d, L / 2, H - 0.75, 0.12); put(sign, plane(L * 0.62, 0.62, 2), 0xffffff, L / 2, H - 0.75, 0.28);
+      window_(put, 1.2, 4.8, 0.0, 2.6, 0x3a3f45); window_(put, 5.6, 8.2, 0.7, 2.4, 0x3a3f45); window_(put, 8.8, 11.4, 0.7, 2.4, 0x3a3f45);
+      put(plain, box(4.6, 0.75, 0.25), 0xf0efe9, 8.5, 0.07, 0.9);  // the low white wall out the front
+      for (let k = 0; k < 4; k++) put(plain, box(1.6, 0.16, 0.3), 0xc9c4b8, 0.9 - 0.0, 0.08 + k * 0.16 - 0.3, 0.4 + (3 - k) * 0.3);  // the steps
+    } });
+    building(INV_ABW.dental, { wall: 0xa7abae, cap: 0x7f8387, draw: ({ put, at, L, H, ry }) => {
+      put(plain, box(L + 0.3, 1.0, 0.35), 0x8c9094, L / 2, H - 0.85, 0.15); put(sign, plane(L * 0.6, 0.6, 3), 0xffffff, L / 2, H - 0.85, 0.34);
+      for (let k = 0; k < 5; k++) { const t0 = 0.6 + k * (L - 1.2) / 5, t1 = t0 + (L - 1.2) / 5 - 0.12; window_(put, t0, t1, 0.25, H - 1.45, 0x6f7377); }
+      // DENTIST along the Alma Street side, at the west end
+      const [x, z] = at(L + 0.18, -5.0); add(plain, box(10, 1.0, 0.35), 0x8c9094, x, H - 0.85, z, ry + Math.PI / 2);
+      const [x2, z2] = at(L + 0.37, -5.0); add(sign, plane(5.5, 0.85, 4), 0xffffff, x2, H - 0.85, z2, ry + Math.PI / 2);
+      for (let k = 0; k < 4; k++) { const [wx, wz] = at(L + 0.04, -1.2 - k * 2.4); add(glassM, box(2.1, 2.6, 0.05), GLASS, wx, 1.6, wz, ry + Math.PI / 2); }
+    } });
+    const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
+      uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
+    if (out.length) m.addParts(out);
   }
 
   // The foreshore by the Glade, from Ash's photos of 14 December 2026 (and Esri's aerial photo for where each stands): the Rocket Shed
