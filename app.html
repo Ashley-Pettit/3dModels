@@ -19959,6 +19959,7 @@ const handle = async (m, post) => {
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
     if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
+    if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
     // Toorak Road 71-77: individually matched procedural rows within the frontage group.
     if (inv) clearLatLon.push({ lat: -38.63666669219, lon: 145.70887954796, r: .16 }); // Packed houses row 248.
     if (inv) clearLatLon.push({ lat: -38.63668921299, lon: 145.70908053105, r: .16 }); // Packed houses row 252.
@@ -20825,6 +20826,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
         if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
+        if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -57750,6 +57752,84 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.9}]);
     const collision = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     collision.polygon(walls.map(toWorld));
+  }
+
+  // The Bunurong Environment Centre (1 Ramsey Boulevard), from Ash's photos of 14 December 2026: one storey of cream render under
+  // low grey hipped roofs, brown-framed glass along its fronts and pale green sign bands with dark green lettering:
+  // BUNURONG ENVIRONMENT CENTRE over the entry facing the car park, the Shell Museum and Discovery Room beside it, and the South
+  // Gippsland Conservation Society's Education Activities at the west end, with its blue mosaic wall and a bench out the front.
+  // OpenStreetMap's outline (one two-storey grey box in the model) is split into its four wings, measured along and across it.
+  const INV_BUN = { o: [-51.8, -259.4], a: 0.6194,      // the outline's south-east corner, and its turn (from east, towards south)
+    wings: [[0, 13.3, 0, 18.4], [7.3, 13.3, 18.4, 23.8], [-34.3, 0, 4.9, 18.6], [-18.1, 1.7, 18.6, 30.3]] };  // u0, u1, v0, v1 (m)
+  const INV_BUN_W = (u, v) => { const { o: [x, z], a } = INV_BUN, c = Math.cos(a), sn = Math.sin(a); return [x + u * c - v * sn, z + u * sn + v * c]; };
+  const INV_BUN_CLEAR = INV_BUN.wings.map(([u0, u1, v0, v1]) => [[u0 - .3, v0 - .3], [u1 + .3, v0 - .3], [u1 + .3, v1 + .3], [u0 - .3, v1 + .3]]
+    .map(([u, v]) => { const [x, z] = INV_BUN_W(u, v); return [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]; }));
+  function invBunurongCentre(T, m, THREE) {
+    const parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color(), RY = -INV_BUN.a;
+    const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
+    // a shape at (u, y, v): u along the building, v across it (towards the car park), y above the ground; turned with it
+    const add = (b, geo, hex, u, y, v, rot = 0) => { const g = geo.index ? geo.toNonIndexed() : geo, [x, z] = INV_BUN_W(u, v);
+      M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, RY + rot, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { v3.fromBufferAttribute(P, i).applyMatrix4(M4); b.pos.push(v3.x, v3.y, v3.z); v3.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); b.nor.push(v3.x, v3.y, v3.z);
+        if (b.col) b.col.push(col.r, col.g, col.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    // the signs: one picture, a row each
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const g = cv.getContext("2d"), RH = 128;
+    const row = (i, text, sub) => { const y = i * RH; g.fillStyle = "#a9cf93"; g.fillRect(0, y, 1024, RH); g.fillStyle = "#f4f6ef"; g.fillRect(0, y, 1024, 7); g.fillRect(0, y + RH - 7, 1024, 7);
+      g.fillStyle = "#3b8fc4"; g.beginPath(); g.arc(964, y + RH / 2, 42, 0, Math.PI * 2); g.fill(); g.fillStyle = "#e9e2c9"; g.fillRect(930, y + RH / 2 + 4, 68, 22);
+      g.fillStyle = "#1f4a2a"; g.textAlign = "center"; g.textBaseline = "middle"; let fs = sub ? 54 : 62; g.font = `800 ${fs}px Arial, sans-serif`;
+      while (g.measureText(text).width > 860 && fs > 22) { fs -= 2; g.font = `800 ${fs}px Arial, sans-serif`; } g.fillText(text, 460, y + (sub ? 50 : RH / 2 + 2));
+      if (sub) { g.font = "600 26px Arial, sans-serif"; g.fillText(sub, 460, y + 98, 860); } };
+    row(0, "BUNURONG ENVIRONMENT CENTRE", "Promoting, Protecting and Conserving the Environment of South Gippsland");
+    row(1, "Shell Museum and Discovery Room"); row(2, "South Gippsland Conservation Society"); row(3, "Education Activities");
+    const sign = mesh({ map: cv, roughness: .6 }), plain = mesh({ roughness: .88 }), glassM = mesh({ roughness: .15, metalness: .3 });
+    const plane = (w, h, i) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j), 1 - (i + 1) / 4 + uv.getY(j) / 4); return pg; };
+    const WALL = 0xdcd2b4, ROOF = 0x8e9398, FASCIA = 0xe9e4d4, FRAME = 0x6b4a32, GLASS = 0x2f3d44, H = 3.2;
+    // a hipped roof over w by d, its ridge along the longer side, eaves out 0.6 m
+    const hip = (w, d) => { let a = w / 2 + .6, b = d / 2 + .6, swap = false; if (b > a) { [a, b] = [b, a]; swap = true; } const r = a - b, h = b * .36, q = [];
+      const t = (...pp) => pp.forEach(([x, y, z]) => q.push(...(swap ? [z, y, -x] : [x, y, z])));
+      t([-a, 0, b], [a, 0, b], [r, h, 0], [-a, 0, b], [r, h, 0], [-r, h, 0], [a, 0, -b], [-a, 0, -b], [-r, h, 0], [a, 0, -b], [-r, h, 0], [r, h, 0], [a, 0, b], [a, 0, -b], [r, h, 0], [-a, 0, -b], [-a, 0, b], [-r, h, 0]);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(q, 3)); geo.computeVertexNormals(); return geo; };
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    for (const [u0, u1, v0, v1] of INV_BUN.wings) { const w = u1 - u0, d = v1 - v0, cu = (u0 + u1) / 2, cv_ = (v0 + v1) / 2;
+      add(plain, box(w, H + .4, d), WALL, cu, (H + .4) / 2 - .4, cv_);
+      add(plain, box(w + 1.2, .22, d + 1.2), FASCIA, cu, H + .05, cv_);  // the eaves' fascia
+      add(plain, hip(w, d), ROOF, cu, H + .16, cv_);
+      grid.polygon([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => INV_BUN_W(u, v))); }
+    // along a wall: t across it from (ua, va) to (ub, vb), out = metres out from it on its outer side (n: the outward unit, in u, v)
+    const face = (ua, va, ub, vb, nu, nv) => { const L = Math.hypot(ub - ua, vb - va), du = (ub - ua) / L, dv = (vb - va) / L, rot = Math.atan2(nu, nv) - 0;  // (a box's +z faces out)
+      const at = (t, out) => [ua + du * t + nu * out, va + dv * t + nv * out];
+      const put = (b, geo, hex, t, y, out) => { const [u, v] = at(t, out); add(b, geo, hex, u, y, v, rot); };
+      const glaze = (t0, t1, y0, y1) => { const ww = t1 - t0, hh = y1 - y0, t = (t0 + t1) / 2, y = (y0 + y1) / 2; put(glassM, box(ww, hh, .05), GLASS, t, y, .03);
+        for (const yy of [y0, y1]) put(plain, box(ww + .12, .09, .12), FRAME, t, yy, .06);
+        for (let k = 0; k <= Math.max(1, Math.round(ww / 1.1)); k++) put(plain, box(.08, hh, .12), FRAME, t0 + k * ww / Math.max(1, Math.round(ww / 1.1)), y, .06); };
+      return { L, put, glaze }; };
+    // the front to the car park (the long wing's south-west side, west of the museum)
+    { const f = face(-34.3, 18.6, -18.1, 18.6, 0, 1);
+      f.put(plain, box(f.L - .4, .95, .22), FASCIA, f.L / 2, H - .55, .12); f.put(sign, plane(f.L - 1.2, .85, 0), 0xffffff, f.L / 2, H - .55, .24);
+      f.glaze(1.0, 6.6, .55, 2.35); f.glaze(7.4, 9.6, 0, 2.35); f.glaze(10.4, 15.4, .55, 2.35);
+      f.put(plain, box(2.6, .12, 1.6), 0xb9b3a4, 8.5, 2.45, .8); for (const tt of [7.3, 9.7]) f.put(plain, box(.1, 2.45, .1), FRAME, tt, 1.22, 1.55);  // a small awning on posts over the door
+      for (let k = 0; k < 7; k++) { const tt = .8 + k * 2.3; if (Math.abs(tt - 8.5) < 1.6) continue; f.put(plain, new THREE.IcosahedronGeometry(.55, 0), [0x5c7a3c, 0x7d9150, 0x4e6b36][k % 3], tt, .4, 1.4); } }
+    // the Shell Museum and Discovery Room: the museum wing's west side, beside it
+    { const f = face(-18.1, 30.3, -18.1, 18.6, -1, 0);
+      f.put(plain, box(f.L - .4, .8, .22), FASCIA, f.L / 2, H - .5, .12); f.put(sign, plane(f.L - 1.2, .72, 1), 0xffffff, f.L / 2, H - .5, .24);
+      f.glaze(1.2, 5.2, .55, 2.35); f.glaze(6.2, 10.4, .55, 2.35); }
+    // the Conservation Society's end, to the west: its sign, Education Activities, the mosaic wall and a bench
+    { const f = face(-34.3, 4.9, -34.3, 18.6, -1, 0);
+      f.put(plain, box(f.L - .4, 1.3, .22), FASCIA, f.L / 2, H - .7, .12); f.put(sign, plane(f.L - 1.4, .6, 2), 0xffffff, f.L / 2, H - .45, .24); f.put(sign, plane(f.L * .55, .5, 3), 0xffffff, f.L / 2, H - 1.05, .24);
+      f.glaze(1.4, 5.6, .6, 2.1); f.glaze(8.2, 12.4, .6, 2.1);
+      for (let k = 0; k < 14; k++) f.put(plain, box(.5, 1.05, .22), [0x2f6fa8, 0x4f93c4, 0x3c5f8a, 0x6fb0c9, 0x2c8a9a][k % 5], 1.2 + k * .52, .52, 2.6);  // the mosaic wall
+      f.put(plain, box(7.4, .08, .28), 0x8a8f94, 4.6, 1.1, 2.6);
+      f.put(plain, box(1.8, .08, .45), 0x3f7ab0, 9.6, .46, 1.6); f.put(plain, box(1.8, .5, .06), 0x3f7ab0, 9.6, .7, 1.4); for (const e of [-.8, .8]) f.put(plain, box(.06, .44, .4), 0x2a2a2a, 9.6 + e, .22, 1.6); }
+    // plainer windows round the rest
+    { const f = face(-34.3, 4.9, 0, 4.9, 0, -1); for (let k = 0; k < 6; k++) f.glaze(2 + k * 5.4, 3.6 + k * 5.4, 1.0, 2.2); }
+    { const f = face(13.3, 0, 13.3, 23.8, 1, 0); for (let k = 0; k < 4; k++) f.glaze(2 + k * 5.6, 3.6 + k * 5.6, 1.0, 2.2); }
+    { const f = face(0, 0, 13.3, 0, 0, -1); f.glaze(2, 4, 1.0, 2.2); f.glaze(8, 10, 1.0, 2.2); }
+    const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
+      uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
+    if (out.length) m.addParts(out);
   }
 
   // A'Beckett Street's south side west of Teepees to Alma Street, from Ash's photos of 14 December 2026: the grey rendered row at 23
