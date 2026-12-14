@@ -76380,12 +76380,12 @@ const handle = async (m, post) => {
       else if (Math.abs(v) > 1 || A.blk?.waitForTraffic) A.waitT = 0;
       // stuck against something: back off and try again; stuck again, Unstick, done for it; and after that, leave it with the driver
       A.slow = Math.abs(v) < 0.5 && go > 0.2 ? A.slow + dt : 0;
-      // no headway along the way for 6 seconds, whatever it's doing (edging back and forth round something, or turning on the spot): Unstick
-      // (Ash, 14 December 2026: "in autodrive sometimes it gets a little stuck trying to navigate around things, use the unstuck a little
-      // faster if necessary"). Waiting for the traffic doesn't count.
-      { const st = A.s[A.i] + ((A.s[A.i + 1] ?? A.s[A.i]) - A.s[A.i]) * (A.t || 0);
-        if (!(st <= (A.progS ?? -Infinity) + 3) || A.blk?.waitForTraffic || nearEnd) { A.progS = Math.max(st, A.progS ?? -Infinity); A.progT = 0; }
-        else if ((A.progT = (A.progT || 0) + dt) > 6) { A.progT = 0; A.progS = st; if (++A.hops <= 3 && autoUnstick(A)) return [0, 0]; } }
+      // pushing on for 7 seconds without getting 4 m from where it was (edging back and forth round something, or turning on the spot):
+      // Unstick (Ash, 14 December 2026: "in autodrive sometimes it gets a little stuck trying to navigate around things, use the unstuck a
+      // little faster if necessary"). Only time it's trying to go counts: waiting for the traffic, or held back on purpose, doesn't.
+      { const W = A.pw || (A.pw = { t: 0, x: car.x, z: car.z });
+        if (Math.hypot(car.x - W.x, car.z - W.z) > 4 || A.blk?.waitForTraffic || nearEnd) { W.t = 0; W.x = car.x; W.z = car.z; }
+        else if (go > 0.2 && (W.t += dt) > 7) { W.t = 0; W.x = car.x; W.z = car.z; if (++A.hops <= 3 && autoUnstick(A)) return [0, 0]; } }
       if (A.slow > 0.9 && nearEnd && A.tries) { A.done = true; A.near = true; ezShow(); toast("That's as near as it gets: something's in the way.", 2400); return [0, 0]; }  // (pushed, backed off and pushed again, near the end: there)
       // (setting off, one more go backing out first)
       if (A.slow > 0.7) { A.slow = 0; A.triedAt = A.odo; if (++A.tries > 1) { if (A.tries <= 3 && ++A.hops <= 3 && autoUnstick(A)) return [0, 0]; if (A.tries > 4) { autoEnd("The car can't find a way there. Click somewhere else, or drive it yourself."); return [0, 0]; } } A.rev = 1.1 + 0.25 * A.tries; A.revE = Math.abs(e) > 0.15 ? e : (A.tries % 2 ? 0.6 : -0.6); return [-0.8, bsClamp(A.revE * 2.4, -1, 1)]; }
