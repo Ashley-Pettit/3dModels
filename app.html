@@ -12796,7 +12796,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=5", assets: TOWN3D, place: "inv", pre: ["town.json?v=38ab3da1", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=6", assets: TOWN3D, place: "inv", pre: ["town.json?v=eaea6713", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -25589,6 +25589,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Bass Highway into town, divided", "From west of Cashin Street to past the Powlett Street roundabout it's a divided road: each carriageway is now one lane one way, so the traffic keeps left and Drive me there and the GPS keep to the right side. It was two full-width two-way roads laid over each other, with cars both ways down both. No more cars parked on the highway either. Here, at Cashin Street looking west", -1098, -1031, 1.28, -0.08],
     ["The grass back on Low graphics", "The painted grass and paths now show on every graphics level. On Low you had only the blurry aerial photo, and your phone had been put on Low after a crash note, so the grass looked gone. Here, the path and lawn by the start", -1612, 371, 0, -0.45],
     ["Bangerz's 106 houses, shops and public places", "His drafts from 4 and 8 December, now on the main site: house and shop frontages along Florida, Bayview, Evergreen, Toorak, Lohr, Tamara, Venus, Cuttriss, Bear, Williams and more, plus the Cuttriss boardwalk, Pymble and Rainbow Park shelters, the Ayr Creek bridge, coach shelters and bus stops. This spot is Florida Avenue", -1764.9, 296, 0, -0.05],
     ["A'Beckett's west end rebuilt", "The footpath on the shops' side past Teepees, done again from scratch. The last two shops had 1.3 m of footpath, with their verandah, its posts and a lamp out over the parking bays: now the kerb comes in so there are 3.5 m under the verandah and the bays sit outside it. Past the shops the kerb curves in to the kerb of the street beyond, and the footpath meets that street's footpath edge to edge, at its height. Across the road the footpath runs straight on to the lane beside the Hub. The three patches before this are gone", -259.36, -354.08, -1.727, -0.14],

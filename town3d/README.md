@@ -4328,3 +4328,16 @@ drawn all the time, wherever you are. Fix".
   Street level and Free view at 300 m, 1.5 km and 4 km look the same as before.
 - The LiDAR Viewer and the beta don't set `anRoadTile`, so their Logan is as before.
 - Run it again after a rebuild of `logan-model.js` from ai-forge (with `phone_tune.py` and `tools/town/sharpness.py`).
+
+## Inverloch: the Bass Highway divided (14 December 2026)
+
+Ash, in Free view over the highway at Cashin Street: "Fix bass highway, cars on wrong side of the road and looks like a mess".
+
+- **`town.json`** (`tools/town/inverloch_divided.py`, now `town.json?v=eaea6713`): the 18 pieces of the divided road from west of
+  Cashin Street, past Cashin and Bear Streets and the Powlett Street roundabout, to 170 m east of it, are one-way 5.5 m carriageways
+  (flag 4). They were 9.5 m two-way roads 7 to 9 m apart, so they overlapped, the short ones at the junctions kept a centre line,
+  and the traffic, the GPS and Drive me there used both ways of both. The six splitter-island pieces at the roundabout north-east of
+  town are one-way too, at the width they had (the model already lays each as a lane).
+- **`inverloch-model-v78-13cee243.js?v=6`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
+  carriageway (`addParkedCars`; the random draws are unchanged, so every other street keeps its cars). The same change is in ai-forge
+  `src/features/inverloch3d/life.ts` for the next build.
