@@ -25651,6 +25651,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Esplanade Hotel's beer garden", "From your photo: timber planter boxes and slatted fence panels along the kerb, high tables with their black umbrellas furled, festoon lights on black posts, and POKIES on its black sign beside the porch.", -98, -347, 3.1416, -0.05],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", -1612, 371, 0, -0.45],
     ["The mouse box, tidier", "On a computer: the box under GPS now reads as two clean lines, the mouse and what it does, then the Right click key and what it swaps to (for menus or for camera), with nothing wrapping.", -1612, 371, 0, -0.45],
     ["The Bass Highway's ground, tidied", "Under the divided highway the ground was still the old single 9.5 m road, so asphalt and footpath scraps showed round the two lanes. Now each lane has its own asphalt, the strip between them is a pale median and the leftover bits are grass, from Cashin Street to past the roundabout.", -1030, -1000, 1.11, -0.6],
@@ -48565,14 +48566,38 @@ const handle = async (m, post) => {
         f.solid(f.length/2,.04,4.56,f.length+.12,.13,.25,0xece4d1);
         f.solid(.15,-.05,1.69,.43,3.38,.44,cream);
       }
-      // A few closed umbrellas and wooden planter boxes on the hotel terrace.
-      for(const s of [4.2,11.4,25.0]) {
-        hotel.solid(s,2.2,.32,2.75,.59,.64,0x896f53);
-        hotel.solid(s,2.2,.62,2.58,.13,.53,0x76804e);
-        const [x,z]=hotel.point(s,1.45);
-        add(bits,rod(.035,2.5,6),0x5a5349,x,1.26,z);
-        add(bits,new THREE.ConeGeometry(.24,1.58,6),0x484640,x,2.14,z);
+      // The beer garden along A'Beckett, from Ash's photo of 14 December 2026: a line of timber planter boxes (shrubs and grasses in
+      // them) and slatted timber fence panels along the kerb, high tables with their black umbrellas furled, festoon lights strung on
+      // black posts, and POKIES in white on a black sign to the right of the porch. (It was three planters and three umbrellas.)
+      const FENCE = 5.0, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2);
+      for (let s = g0, k = 0; s < g1 - .4; k++) { const w = Math.min(2.6, g1 - s), mid = s + w / 2;
+        if (k % 2 === 0) {
+          hotel.solid(mid, FENCE, .45, w - .06, .9, .85, 0x7a5a3e); hotel.solid(mid, FENCE, .91, w - .18, .04, .7, 0x4a4030);
+          for (let j = 0; j < 3; j++) { const [x, z] = hotel.point(s + .45 + j * (w - .9) / 2, FENCE); add(bits, new THREE.IcosahedronGeometry(.34, 0), [0x5f7a3f, 0x8f9461, 0x6f8a4a][(j + k) % 3], x, 1.1, z, j, 0, 0, 1, .75, 1); }
+        } else {
+          for (let j = 0; j < Math.floor(w / .14); j++) hotel.solid(s + .08 + j * .14, FENCE, .57, .11, 1.14, .04, j % 3 ? 0x7d5e42 : 0x6c5139);
+          hotel.solid(mid, FENCE - .03, .3, w, .07, .05, 0x5e4632); hotel.solid(mid, FENCE - .03, 1.0, w, .07, .05, 0x5e4632);
+        }
+        s += w;
       }
+      for (let s = 2.4; s < g1 - 1; s += 3.7) { if (Math.abs(s - door) < 2.2) continue;
+        hotel.solid(s, 3.1, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
+        for (const e of [-.7, .7]) hotel.solid(s + e, 3.1, .5, .05, 1.0, .5, 0x222222);
+        const [x, z] = hotel.point(s, 3.1);
+        add(bits, rod(.03, 2.6, 6), 0x2a2a2a, x, 1.3, z);
+        add(bits, new THREE.ConeGeometry(.2, 1.7, 8), 0x1c1c1e, x, 2.15, z);  // the umbrella, furled
+      }
+      // festoon lights: black posts by the planters, a wire along them and warm bulbs hanging between
+      const posts = []; for (let s = 1.2; s < g1; s += 7.0) posts.push(s);
+      for (const s of posts) { const [x, z] = hotel.point(s, FENCE - .5); add(bits, rod(.045, 3.3, 6), 0x1e1e1e, x, 1.65, z); }
+      hotel.solid((posts[0] + posts[posts.length - 1]) / 2, FENCE - .5, 3.22, posts[posts.length - 1] - posts[0], .02, .02, 0x1e1e1e);
+      for (let i = 0; i + 1 < posts.length; i++) for (let j = 1; j < 12; j++) { const t = j / 12, s = posts[i] + (posts[i + 1] - posts[i]) * t;
+        hotel.solid(s, FENCE - .5, 3.12 - .32 * Math.sin(Math.PI * t), .07, .1, .07, 0xfff0b8); }
+      { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const g = cv.getContext("2d");
+        g.fillStyle = "#151515"; g.fillRect(0, 0, 256, 64); g.fillStyle = "#ffffff"; g.font = "800 40px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("POKIES", 128, 34, 236);
+        const pk = mesh({ map: cv, roughness: .6 }), at = door - 4.3;  // (west of the porch: on its right from the street)
+        hotel.solid(at, .46, 3.4, 2.3, .64, .06, 0x151515);
+        const [x, z] = hotel.point(at, .50); add(pk, new THREE.PlaneGeometry(2.24, .6), 0xffffff, x, 3.4, z, hy + Math.PI); }
     }
 
     // FoodWorks, 10–12 Reilly Street (Ash, 6 December 2026: "Add more detail to the supermarket in Inverloch. Use street view for
