@@ -18,7 +18,7 @@ import hashlib, json, math, sys
 
 ONE_WAY = 4
 CARRIAGEWAY, TURNING_LANE = 5.5, 4.5   # metres: one traffic lane and its shoulder; a turning lane through the median
-# (name, first point, last point, width in metres, one-way)
+# (name, first point, last point, width in metres (None: as it is), one-way)
 PIECES = [
     # the divided road: the carriageway towards town on the west side, the one out of town on the east
     ("Ramsey Boulevard", (-100.2, -268.4), (-73.4, -312.1), CARRIAGEWAY, True),
@@ -39,6 +39,38 @@ PIECES = [
     (None, (-46.7, -329.5), (-45.1, -320.8), TURNING_LANE, True),
     # The Esplanade's last 24 m, up to the junction: two-way, and no wider than the two lanes it is
     ("The Esplanade", (-45.6, -291.3), (-65.6, -305.0), 7.5, False),
+    # The Bass Highway and Wonthaggi Road into town from the west: a divided road from where the highway splits west of Cashin
+    # Street, past Cashin and Bear Streets and the roundabout at Powlett Street, to where it joins again 170 m east of it, its
+    # carriageways 7 to 9 m apart. Laid as two full-width two-way roads they overlapped into one slab, a centre line down each, and
+    # the traffic drove both ways down both, half of it on the right (Ash, 14 December 2026: "Fix bass highway, cars on wrong side
+    # of the road and looks like a mess"). Eastbound, the south carriageway:
+    ("Bass Highway", (-1300.5, -1106.4), (-1119.0, -1047.4), CARRIAGEWAY, True),
+    ("Bass Highway", (-1119.0, -1047.4), (-1109.7, -1046.9), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-1109.7, -1046.9), (-1073.5, -1045.7), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-1073.5, -1045.7), (-985.7, -1053.0), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-985.7, -1053.0), (-975.4, -1054.7), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-975.4, -1054.7), (-953.8, -1059.6), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-953.8, -1059.6), (-910.2, -1069.5), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-910.2, -1069.5), (-746.2, -1119.9), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-708.6, -1129.4), (-533.9, -1149.9), CARRIAGEWAY, True),
+    # westbound, the north carriageway
+    ("Wonthaggi Road", (-533.9, -1149.9), (-699.2, -1099.9), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-733.7, -1085.1), (-820.0, -1084.7), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-820.0, -1084.7), (-944.6, -1054.0), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-944.6, -1054.0), (-973.1, -1046.9), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-973.1, -1046.9), (-1013.9, -1040.9), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-1013.9, -1040.9), (-1080.7, -1037.9), CARRIAGEWAY, True),
+    ("Wonthaggi Road", (-1080.7, -1037.9), (-1110.3, -1040.0), CARRIAGEWAY, True),
+    ("Bass Highway", (-1110.3, -1040.0), (-1143.4, -1044.1), CARRIAGEWAY, True),
+    ("Bass Highway", (-1143.4, -1044.1), (-1300.5, -1106.4), CARRIAGEWAY, True),
+    # the splitter islands into the roundabout north-east of town (the Bass Highway, Williams Street and Wonthaggi Road): one-way
+    # for the traffic, at the width they have (the model already lays each as a lane, eased out from it where the pair parts)
+    ("Bass Highway", (259.9, -1344.1), (335.6, -1442.3), None, True),
+    ("Bass Highway", (335.6, -1442.3), (270.6, -1337.9), None, True),
+    ("Williams Street", (211.7, -1255.5), (247.7, -1322.8), None, True),
+    ("Williams Street", (258.0, -1316.9), (211.7, -1255.5), None, True),
+    ("Wonthaggi Road", (166.6, -1314.4), (247.6, -1338.1), None, True),
+    ("Wonthaggi Road", (246.6, -1324.7), (166.6, -1314.4), None, True),
 ]
 
 
@@ -58,7 +90,9 @@ def patch(town):
             raise SystemExit(f"{name or 'unnamed'} {first} -> {last}: found {len(hits)} pieces, expected 1")
         road = hits[0]
         was = (road[3] / 10, bool(road[2] & ONE_WAY))
-        road[3] = round(width * 10)
+        if width is not None:
+            road[3] = round(width * 10)
+        width = road[3] / 10
         road[2] = (road[2] | ONE_WAY) if one else (road[2] & ~ONE_WAY)
         done.append((name or "unnamed", first, last, was, (width, one)))
     return done
