@@ -20249,7 +20249,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=d886376c" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=999320af" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // Cuttriss Street Action Court Villas LV1-LV5.
@@ -25633,6 +25633,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Bass Highway's ground, tidied", "Under the divided highway the ground was still the old single 9.5 m road, so asphalt and footpath scraps showed round the two lanes. Now each lane has its own asphalt, the strip between them is a pale median and the leftover bits are grass, from Cashin Street to past the roundabout.", -1030, -1000, 1.11, -0.6],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", -1612, 371, 0, -0.45],
     ["The Bass Highway into town, divided", "From west of Cashin Street to past the Powlett Street roundabout it's a divided road: each carriageway is now one lane one way, so the traffic keeps left and Drive me there and the GPS keep to the right side. It was two full-width two-way roads laid over each other, with cars both ways down both. No more cars parked on the highway either. Here, at Cashin Street looking west", -1098, -1031, 1.28, -0.08],
     ["The grass back on Low graphics", "The painted grass and paths now show on every graphics level. On Low you had only the blurry aerial photo, and your phone had been put on Low after a crash note, so the grass looked gone. Here, the path and lawn by the start", -1612, 371, 0, -0.45],
