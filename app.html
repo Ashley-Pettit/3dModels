@@ -19960,6 +19960,7 @@ const handle = async (m, post) => {
     if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
     if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
     if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
+    if (inv) INV_INLET_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invInletEsplanade)
     // Toorak Road 71-77: individually matched procedural rows within the frontage group.
     if (inv) clearLatLon.push({ lat: -38.63666669219, lon: 145.70887954796, r: .16 }); // Packed houses row 248.
     if (inv) clearLatLon.push({ lat: -38.63668921299, lon: 145.70908053105, r: .16 }); // Packed houses row 252.
@@ -20827,6 +20828,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
         if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
+        if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -25653,6 +25655,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Inlet, the vacant land and the bus stop", "From your photos, on the Esplanade by the Environment Centre: the Inlet in charcoal with THE INLET signs and its timber and glass dining deck; across the road the vacant land at 16 The Esplanade behind a black picket fence, long dry grass and the FARMERS MARKET banner; and the V/Line shelter at the kerb with its benches, tactile edging, timetable pole and bin.", -8, -248, -0.915, -0.04],
     ["The Bunurong Environment Centre", "From your photos: one storey of cream render under low grey hipped roofs, brown-framed glass, and the pale green signs: BUNURONG ENVIRONMENT CENTRE facing the car park, the Shell Museum and Discovery Room beside it, and the Conservation Society's Education Activities at the west end with its blue mosaic wall and bench. (It was a plain grey two-storey box.)", -102, -258, -1.36, -0.05],
     ["No painted footpaths on the streets", "The wide pale footpaths painted along the street verges all round Inverloch are grass again, as the rest of the verge is. Driveway crossovers, shop fronts, the paths in parks and on the foreshore, the town centre and the highway median keep theirs.", -1214, -550, -2.47, -0.12],
     ["The Esplanade Hotel's beer garden", "From your photo: timber planter boxes and slatted fence panels along the kerb, high tables with their black umbrellas furled, festoon lights on black posts, and POKIES on its black sign beside the porch.", -98, -347, 3.1416, -0.05],
@@ -57829,6 +57832,94 @@ const handle = async (m, post) => {
     { const f = face(-34.3, 4.9, 0, 4.9, 0, -1); for (let k = 0; k < 6; k++) f.glaze(2 + k * 5.4, 3.6 + k * 5.4, 1.0, 2.2); }
     { const f = face(13.3, 0, 13.3, 23.8, 1, 0); for (let k = 0; k < 4; k++) f.glaze(2 + k * 5.6, 3.6 + k * 5.6, 1.0, 2.2); }
     { const f = face(0, 0, 13.3, 0, 0, -1); f.glaze(2, 4, 1.0, 2.2); f.glaze(8, 10, 1.0, 2.2); }
+    const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
+      uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
+    if (out.length) m.addParts(out);
+  }
+
+  // The Esplanade by the Inlet Hotel, from Ash's photos of 14 December 2026. The Inlet (3-5 The Esplanade): a charcoal clad box with
+  // THE INLET in black on white sign boxes and, out the front to the road, its dining deck in a timber and glass enclosure. Across
+  // the road, the vacant land at 16 The Esplanade: black steel picket fence along its frontage, chain mesh round the rest, long dry
+  // grass, a FARMERS MARKET banner on the fence. And the V/Line stop at the kerb between: a charcoal shelter with two benches on a
+  // pad with yellow tactile edging, a timetable pole and a red-lid bin. Explore metres; outlines from OpenStreetMap and Vicmap.
+  const INV_INLET = {
+    hotel: [[9.3, -292.6], [6.2, -274.3], [9.9, -271.5], [10.6, -272.4], [17.2, -271.8], [16.8, -268.1], [21.5, -267.6], [21.1, -263.9], [30.1, -258.6], [33.6, -289.9], [24.3, -290.9]],
+    tris: [[[6.2, -274.3], [9.3, -292.6], [10.6, -272.4]], [[6.2, -274.3], [10.6, -272.4], [9.9, -271.5]], [[21.1, -263.9], [21.5, -267.6], [30.1, -258.6]], [[30.1, -258.6], [21.5, -267.6], [33.6, -289.9]],
+      [[33.6, -289.9], [21.5, -267.6], [17.2, -271.8]], [[33.6, -289.9], [17.2, -271.8], [24.3, -290.9]], [[9.3, -292.6], [24.3, -290.9], [17.2, -271.8]], [[9.3, -292.6], [17.2, -271.8], [10.6, -272.4]], [[16.8, -268.1], [17.2, -271.8], [21.5, -267.6]]],
+    deck: [[11.4, -265.8], [8.6, -261.4], [17.8, -255.5], [20.6, -259.9]],
+    front: [[-3.0, -230.3], [-38.5, -254.0]],                                    // the vacant land's frontage (picket), east to west
+    mesh: [[-3.0, -230.3], [-54.0, -210.0], [-54.8, -232.3]],                   // round the back, to the Environment Centre's wall
+    stop: [-25.3, -268.4],                                                        // the bus shelter's middle, at the Esplanade's south-west kerb
+  };
+  const INV_INLET_LL = ([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072];
+  const INV_INLET_CLEAR = [...INV_INLET.tris, INV_INLET.deck].map(t => t.map(INV_INLET_LL));
+  function invInletEsplanade(T, m, THREE) {
+    const E = INV_INLET, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
+    const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
+    const add = (b, geo, hex, x, y, z, ry = 0) => { const g = geo.index ? geo.toNonIndexed() : geo;
+      M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { v3.fromBufferAttribute(P, i).applyMatrix4(M4); b.pos.push(v3.x, v3.y, v3.z); v3.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); b.nor.push(v3.x, v3.y, v3.z);
+        if (b.col) b.col.push(col.r, col.g, col.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g = cv.getContext("2d");
+    g.fillStyle = "#f3f2ee"; g.fillRect(0, 0, 512, 128); g.fillStyle = "#1c1d20"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "800 66px Arial, sans-serif"; g.fillText("THE INLET", 256, 66, 470);
+    g.fillStyle = "#f2c230"; g.fillRect(0, 128, 512, 128); g.fillStyle = "#c8261e"; g.font = "900 58px Arial, sans-serif"; g.fillText("FARMERS MARKET", 256, 194, 480);
+    const sign = mesh({ map: cv, roughness: .6 }), plain = mesh({ roughness: .86 }), glassM = mesh({ roughness: .12, metalness: .3 });
+    const plane = (w, h, i) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j), 1 - (i + 1) / 2 + uv.getY(j) / 2); return pg; };
+    // along a line from a to b: t along it, out to its right (x east, z south) or, with -1, to its left
+    const line = ([ax, az], [bx, bz], side = 1) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * side, nz = ux * side, ry = Math.atan2(nx, nz);
+      return { L, ry, at: (t, out) => [ax + ux * t + nx * out, az + uz * t + nz * out], put: (b, geo, hex, t, y, out) => { const p = [ax + ux * t + nx * out, az + uz * t + nz * out]; add(b, geo, hex, p[0], y, p[1], ry); } }; };
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    // ---- the Inlet: charcoal walls 4.6 m up, a paler capping, the roof; glass and sign boxes on its fronts to the road
+    { const H = 4.6, CH = 0x3b3f45, shape = new THREE.Shape(E.hotel.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const ex = new THREE.ExtrudeGeometry(shape, { depth: H + .5, bevelEnabled: false }); ex.rotateX(-Math.PI / 2); add(plain, ex, CH, 0, -.5, 0);
+      const cap = new THREE.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0x55595f, 0, H, 0);
+      grid.polygon(E.hotel);
+      // (the outline runs so that out is to the right of each edge, x east and z south)
+      const fronts = [[1, 2], [3, 4], [5, 6], [7, 8]];
+      for (const [i, j] of fronts) { const f = line(E.hotel[i], E.hotel[j], 1);
+        f.put(glassM, box(Math.max(.5, f.L - .8), 2.2, .06), 0x26303a, f.L / 2, 1.45, .04); f.put(plain, box(f.L - .6, .1, .14), 0x1b1c1f, f.L / 2, 2.6, .06); f.put(plain, box(f.L - .6, .1, .14), 0x1b1c1f, f.L / 2, .32, .06);
+        for (let k = 1; k < Math.round(f.L / 1.6); k++) f.put(plain, box(.08, 2.3, .12), 0x1b1c1f, k * f.L / Math.round(f.L / 1.6), 1.45, .06); }
+      for (const [i, j] of [[7, 8], [3, 4]]) { const f = line(E.hotel[i], E.hotel[j], 1), w = Math.min(3.6, f.L - 1);
+        f.put(plain, box(w + .16, .96, .2), 0xf3f2ee, f.L / 2, 3.75, .1); f.put(sign, plane(w, .8, 0), 0xffffff, f.L / 2, 3.75, .21); } }
+    // ---- its dining deck: a timber floor, timber below and glass above in black frames, posts at each panel
+    { const D = E.deck, H0 = .22;
+      const sh = new THREE.Shape(D.map(([x, z]) => new THREE.Vector2(x, -z))), fl = new THREE.ExtrudeGeometry(sh, { depth: H0, bevelEnabled: false }); fl.rotateX(-Math.PI / 2); add(plain, fl, 0x8a5a34, 0, 0, 0);
+      for (let i = 0; i < 4; i++) { const f = line(D[i], D[(i + 1) % 4], 1); if (i === 3) continue;  // (the side against the building is open)
+        const n = Math.max(1, Math.round(f.L / 1.8));
+        for (let k = 0; k <= n; k++) f.put(plain, box(.12, 2.2, .12), 0x6b4428, k * f.L / n, H0 + 1.1, 0);
+        f.put(plain, box(f.L, .95, .06), 0x9a6a3e, f.L / 2, H0 + .48, 0); for (let y = .1; y < .95; y += .16) f.put(plain, box(f.L, .03, .08), 0x7a5232, f.L / 2, H0 + y, .01);
+        f.put(glassM, box(f.L, 1.2, .03), 0x9fb6bf, f.L / 2, H0 + 1.55, 0); f.put(plain, box(f.L + .1, .1, .12), 0x1b1c1f, f.L / 2, H0 + 2.2, 0); }
+      const [cx, cz] = [D.reduce((a, p) => a + p[0], 0) / 4, D.reduce((a, p) => a + p[1], 0) / 4];
+      for (const [dx, dz] of [[-2.2, -1], [0, .6], [2.2, 1.6]]) { add(plain, box(1.2, .05, .75), 0x2a2a2a, cx + dx, H0 + .75, cz + dz); add(plain, box(.08, .75, .08), 0x2a2a2a, cx + dx, H0 + .37, cz + dz); } }
+    // ---- the vacant land's fences: black pickets on the frontage, a gate in the middle; mesh on posts round the rest
+    { const f = line(E.front[0], E.front[1]), n = Math.round(f.L / .13);
+      for (let k = 0; k <= n; k++) { const t = k * f.L / n; if (Math.abs(t - f.L / 2) < .05) continue; f.put(plain, box(.025, 1.5, .025), 0x141414, t, .75, 0); }
+      for (const y of [.15, 1.35]) f.put(plain, box(f.L, .05, .04), 0x141414, f.L / 2, y, 0);
+      for (let t = 0; t <= f.L; t += 2.4) f.put(plain, box(.06, 1.6, .06), 0x141414, t, .8, 0);
+      f.put(sign, plane(3.2, .8, 1), 0xffffff, f.L * .3, .95, -.04); f.put(sign, plane(3.2, .8, 1), 0xffffff, f.L * .3, .95, .04);  // the banner, both faces
+      for (let i = 0; i + 1 < E.mesh.length; i++) { const q = line(E.mesh[i], E.mesh[i + 1]);
+        q.put(plain, box(q.L, 1.5, .02), 0x6f7377, q.L / 2, .8, 0); q.put(plain, box(q.L, .04, .05), 0x8c9094, q.L / 2, 1.56, 0);
+        for (let t = 0; t <= q.L; t += 3) q.put(plain, box(.05, 1.65, .05), 0x8c9094, t, .82, 0); }
+      // long dry grass, in tussocks over the block
+      const poly = [E.front[0], E.front[1], E.mesh[2], E.mesh[1]], inside = (x, z) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j];
+        if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+      for (let i = 0; i < 260; i++) { const x = -56 + ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 54, z = -256 + ((Math.sin(i * 78.233) * 12345.678) % 1 + 1) % 1 * 47;
+        if (!inside(x, z)) continue; add(plain, new THREE.ConeGeometry(.35 + (i % 3) * .1, .55 + (i % 4) * .12, 5), [0xc4b47a, 0xb3a56a, 0xa39a5e, 0xcfc08a][i % 4], x, .25, z, i); } }
+    // ---- the V/Line stop: its pad, yellow tactile edging, the shelter (back to the car park), benches, the pole and a bin
+    { const [sx, sz] = E.stop, ry = Math.atan2(-0.545, 0.838) + Math.PI;  // (its open side faces the road, to the north-east)
+      const at = (a, b) => [sx + Math.cos(ry) * a + Math.sin(ry) * b, sz - Math.sin(ry) * a + Math.cos(ry) * b];
+      const put = (geo, hex, a, y, b) => { const [x, z] = at(a, b); add(plain, geo, hex, x, y, z, ry); };
+      put(box(8, .12, 3.2), 0xb9b6ad, 0, .06, .2); put(box(8, .02, .35), 0xf2c230, 0, .125, 1.55); put(box(.35, .02, 2.6), 0xf2c230, -3.6, .125, .2);
+      put(box(4.2, .1, 1.9), 0x3a3d42, 0, 2.6, 0); put(box(4.2, 2.35, .06), 0x2f3236, 0, 1.3, -.85); put(box(.06, 2.35, 1.6), 0x2f3236, -2.05, 1.3, -.05);
+      put(box(.04, 1.6, 1.2), 0x2f3236, 2.05, 1.35, -.2);
+      for (const a of [-1.95, 1.95]) put(box(.08, 2.6, .08), 0x2f3236, a, 1.3, .85);
+      for (const a of [-1, 1]) { put(box(1.5, .05, .4), 0x8c9aa8, a, .48, -.55); put(box(1.5, .4, .05), 0x8c9aa8, a, .7, -.75); }
+      put(box(.12, 2.4, .12), 0x9a9fa3, 3.1, 1.2, 1.2); put(box(.5, .9, .06), 0xe8e6df, 3.1, 1.9, 1.24);
+      put(box(.55, .95, .55), 0x2e6b3a, 3.4, .48, -.6); put(box(.6, .08, .6), 0xc8261e, 3.4, 1.0, -.6);
+      const [x0, z0] = at(-2.1, -.9), [x1, z1] = at(2.1, -.9), [x2, z2] = at(2.1, .9), [x3, z3] = at(-2.1, .9); grid.polygon([[x0, z0], [x1, z1], [x2, z2], [x3, z3]]); }
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     if (out.length) m.addParts(out);
