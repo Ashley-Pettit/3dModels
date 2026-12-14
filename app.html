@@ -8220,16 +8220,19 @@ const handle = async (m, post) => {
       const sawtooth = { gable: true, wall: 0xb2634d, trim: 0xcacac1, height: 5.15 };
       registerFront([42.2,51.6],[19.1,48.8], [[0.52,bake],[1,agent]]);
       registerFront([19.1,48.8],[10.5,47.7], [[1,{name:"BENNY'S", label:"BENNY'S", trim:0x414449, wall:0xd4c8b4}]]);
-      registerFront([10.5,47.7],[3.4,46.8], [[1,{...sawtooth, name:"SOUTHERN BAZAAR", label:"Southern Bazaar", sign:0x292824, ink:"#e0c99c"}]]);
-      registerFront([3.4,46.8],[-3.8,45.8], [[1,{...sawtooth, name:"BEACHSIDE BARGAINS", label:"BEACHSIDE BARGAINS", sign:0x6c9693}]]);
-      registerFront([-3.8,45.8],[-10.9,44.9], [[1,{...sawtooth, name:"TREAT TIME", label:"Treat Time", sign:0xf1e7d4, ink:"#9d3976"}]]);
-      // Mookah's website puts it at 11 A'Beckett, this row; which of its two unnamed shops is a best guess (Ash, 14 December 2026:
-      // "place the other A'Beckett businesses where they most likely are")
-      registerFront([-10.9,44.9],[-18.0,44.0], [[1,{...sawtooth, name:"MOOKAH", label:"Mookah", sign:0x3b3733, ink:"#efe9de"}]]);
-      registerFront([-18.0,44.0],[-25.2,43.0], [[1,sawtooth]]);
+      // The sawtooth row, east to west, from Ash's photos (14 December 2026, 11 and 17 A'Beckett): Mookah, Style Mantra Inverloch,
+      // Beachside Bargains, Treat Time, then Dot + Lu's boutique homewares and the massage, gifts and interiors shop sharing the last.
+      // (Southern Bazaar, and Mookah as a best guess further west, came out)
+      registerFront([10.5,47.7],[3.4,46.8], [[1,{...sawtooth, name:"MOOKAH", label:"Mookah", sign:0x6f7072, ink:"#f4f2ee"}]]);
+      registerFront([3.4,46.8],[-3.8,45.8], [[1,{...sawtooth, name:"STYLE MANTRA INVERLOCH", label:"STYLE MANTRA INVERLOCH", sign:0x24272b, ink:"#ecebe6"}]]);
+      registerFront([-3.8,45.8],[-10.9,44.9], [[1,{...sawtooth, name:"BEACHSIDE BARGAINS", label:"BEACHSIDE BARGAINS", sign:0x4fa3b8}]]);
+      registerFront([-10.9,44.9],[-18.0,44.0], [[1,{...sawtooth, name:"TREAT TIME", label:"Treat Time", sign:0xf6f1f3, ink:"#d23c8e"}]]);
+      registerFront([-18.0,44.0],[-25.2,43.0], [[0.55,{...sawtooth, name:"DOT + LU", label:"DOT + LU   BOUTIQUE HOMEWARES", sign:0xe3dedb, ink:"#6e5a56"}],
+        [1,{...sawtooth, name:"MASSAGE GIFTS INTERIORS", label:"massage  gifts  interiors", sign:0x3b4452, ink:"#f1f1ee"}]]);
       registerFront([-25.2,43.0],[-32.3,42.1], [[1,{name:"TEEPEES", label:"TEEPEES", trim:0x434745, wall:0xc9bda4}]]);
-      registerFront([49.4,52.2],[42.2,51.6], [[1,{name:"SALT & SAND CLOTHING", label:"Salt & Sand", trim:0x8f8a85, wall:0xe1dacf}]]);
-      registerFront([56.5,52.8],[49.4,52.2], [[1,{name:"THAT ECO PLACE",label:"THAT ECO PLACE",trim:0x37383c,sign:0xf0ece4,ink:"#52706b",wall:0xd8d0c7}]]);
+      registerFront([49.4,52.2],[42.2,51.6], [[1,{name:"SALT & SAND CLOTHING", label:"salt&sand  clothing", trim:0x3f4a63, sign:0x3f4a63, ink:"#ffffff", wall:0xe1dacf}]]);
+      // (Gigi by Nature, clothing, lifestyle and gifts, from Ash's photo of 3A A'Beckett, 14 December 2026; it was That Eco Place)
+      registerFront([56.5,52.8],[49.4,52.2], [[1,{name:"GIGI BY NATURE",label:"Gigi by Nature",trim:0xdedbd3,sign:0xeeece6,ink:"#3a3a38",wall:0xd8d0c7}]]);
       registerFront([43.56,18.07],[42.46,25.37], [[1,pharma]]);
       // Reilly Street's row from Ash's photos (13 December 2026), north to south: Soleil, skin and beauty (its white sign on the verandah,
       // windows and a glass door), then TerryWhite Chemmart's long brick side, its posters and its gabled entrance near the corner. It
@@ -8309,6 +8312,7 @@ const handle = async (m, post) => {
       renderFront(...corner,-(corner[3]-corner[1])/cornerL,(corner[2]-corner[0])/cornerL,{...pharma,label:"OPEN 7 DAYS"});
       D.u.forEach(([x1, z1, x2, z2, nx, nz, h, c, style, name]) => {
         if (x1 === 65.1 && z1 === 53.5 && name === "THAT ECO PLACE") name = "BUTCHER";
+        replacedSigns.add("THAT ECO PLACE");  // (gone: Gigi by Nature, 3A, has its old front)
         const fronts = frontage.get([x1,z1].join(",") + "/" + [x2,z2].join(","));
         if (fronts) {
           if (name) replacedSigns.add(name);
@@ -19949,6 +19953,8 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.64487101889, lon: 145.70114457001, r: .16 }); // Packed trees row 42374.
     if (inv) clearLatLon.push({ lat: -38.644988127, lon: 145.705017801, r: 0.16 }); // 97–99 Lohr Avenue: remove the generated lawn shell 2650.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
+    if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
+    if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
     // Toorak Road 71-77: individually matched procedural rows within the frontage group.
     if (inv) clearLatLon.push({ lat: -38.63666669219, lon: 145.70887954796, r: .16 }); // Packed houses row 248.
     if (inv) clearLatLon.push({ lat: -38.63668921299, lon: 145.70908053105, r: .16 }); // Packed houses row 252.
@@ -20255,7 +20261,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=d886376c" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=999320af" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // Cuttriss Street Action Court Villas LV1-LV5.
@@ -20813,6 +20819,8 @@ const handle = async (m, post) => {
         // spot on the kerb of the nearest street (Moorooka's does), you stand there; otherwise a few steps back from the place.
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
+        if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
+        if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -25639,6 +25647,10 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Bass Highway's ground, tidied", "Under the divided highway the ground was still the old single 9.5 m road, so asphalt and footpath scraps showed round the two lanes. Now each lane has its own asphalt, the strip between them is a pale median and the leftover bits are grass, from Cashin Street to past the roundabout.", -1030, -1000, 1.11, -0.6],
+    ["A'Beckett's south side shops, from your photos", "The sawtooth row is now Mookah, Style Mantra Inverloch, Beachside Bargains, Treat Time, then Dot + Lu and the massage, gifts and interiors shop (Southern Bazaar's gone, and Mookah moved to its real spot). Gigi by Nature has That Eco Place's front, and Salt & Sand's sign is navy. Past Teepees to Alma Street: Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc in the grey row, the A'Beckett Medical Clinic and A'Beckett St Dental on the corner", -200.79, -354.28, 2.898, 0.05],
+    ["The Rocket Shed and the Ripple", "From your photos: the Rocket Shed, pale yellow weatherboard with its brown doors and white gable trim, the ketch Ripple on its gravel and tussock bed with both masts and the rigging, the boardwalk with its brown rails and history boards, the flagpole and the bollards, and the yacht club's brick shed with SGYC on its pennant", 113.5, -196, -2.77, 0.05],
+    ["The Lions barbecue shelters", "Both shelters in the Glade: the timber gable with the Lions badge and a chimney, and the long one with the brick barbecue and flue in the middle, with their tables", 47, -204, -2.23, -0.02],
     ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", -1612, 371, 0, -0.45],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", -1612, 371, 0, -0.45],
     ["The Bass Highway into town, divided", "From west of Cashin Street to past the Powlett Street roundabout it's a divided road: each carriageway is now one lane one way, so the traffic keeps left and Drive me there and the GPS keep to the right side. It was two full-width two-way roads laid over each other, with cars both ways down both. No more cars parked on the highway either. Here, at Cashin Street looking west", -1098, -1031, 1.28, -0.08],
@@ -49047,23 +49059,8 @@ const handle = async (m, post) => {
             { const [ax, az] = at(w / 2 - 1.6, Math.min(2.2, road - 0.5)); for (const t of [-0.2, 0.2]) add(bits, box(0.56, 0.86, 0.03), 0x24292b, ax + q.nx * t * 0.4, 0.42, az + q.nz * t * 0.4, r, -t); add(bits, box(0.6, 0.05, 0.09), 0xe8e4da, ax, 0.84, az, r); } }
         });
         W.invOuterShops = shops.map(q => q.name); }
-      // Offices further up A'Beckett's odd side, where the model has houses and no shopfronts: a sign on two posts at the front of the
-      // lot. Their spots are estimates: about 22 m a lot on from 11 A'Beckett, so 23 and 25 (Ash, 14 December 2026: "place the other
-      // A'Beckett businesses where they most likely are")
-      { const POSTS = [["IAN SYMONDS & ASSOCIATES", "Lawyers", -138], ["A'BECKETT ST MEDICAL CENTRE", "Doctors", -160]];
-        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 160 * POSTS.length; const g = cv.getContext("2d");
-        POSTS.forEach(([name, sub], i) => { const y = i * 160; g.fillStyle = "#f4f2ec"; g.fillRect(0, y, 512, 160); g.fillStyle = "#1f3f5c"; g.fillRect(0, y + 132, 512, 28);
-          g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1f3f5c"; let fs = 46; const font = () => `800 ${fs}px "Bricolage Grotesque", system-ui, sans-serif`; g.font = font();
-          while (g.measureText(name).width > 480 && fs > 16) { fs -= 2; g.font = font(); } g.fillText(name, 256, y + 52); g.font = '600 32px system-ui, sans-serif'; g.fillStyle = "#4d5862"; g.fillText(sub, 256, y + 100); });
-        const face = mesh({ map: cv, roughness: 0.55 }), [ax, az, bx, bz] = [-106, 21, -228, 5], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = tz, nz = -tx;  // (nx, nz: out to the odd side, +z)
-        POSTS.forEach(([name], i) => { const x0 = POSTS[i][2], d = (x0 - ax) / tx, cx = ax + tx * d, cz = az + tz * d; let k = 12.6;
-          while (k > 10.6) { const [X, Z] = block.at(cx + nx * k, cz + nz * k); if (!m.solidAt?.(X, Z)) break; k -= 0.25; }
-          const x = cx + nx * k, z = cz + nz * k, r = Math.atan2(-nx, -nz);  // facing the street
-          const pg = new THREE.PlaneGeometry(1.9, 0.6), uv = pg.attributes.uv, v1 = 1 - i * 160 / cv.height, v0 = 1 - (i + 1) * 160 / cv.height;
-          for (let j = 0; j < uv.count; j++) uv.setY(j, v0 + uv.getY(j) * (v1 - v0));
-          add(face, pg, 0xffffff, x - nx * 0.03, 1.45, z - nz * 0.03, r); add(bits, box(2.0, 0.68, 0.05), 0x2b2e31, x, 1.45, z, r);
-          for (const o of [-0.85, 0.85]) { add(bits, box(0.08, 1.8, 0.08), 0x2b2e31, x + Math.cos(r) * o, 0.9, z - Math.sin(r) * o, r); collision.post(x + Math.cos(r) * o, z - Math.sin(r) * o, 0.06); } });
-        W.invOfficeSigns = POSTS.map(q => q[0]); }
+      // (the offices' signs on posts up A'Beckett's odd side came out on 14 December 2026: Ash's photos show 23 is Tomo Japanese, Bass
+      // Coast Legal and Inverloch Animal Doc, and the medical clinic and the dentist have their own fronts now, invABeckettWest)
       // A footpath along the Ramsey Boulevard shops (Ash, 13 December 2026: "Fix these shops and add the footpath"): there was grass from
       // their walls to the kerb. Every metre along, from the model's wall out to where its road starts, a concrete strip and a kerb.
       // [a spot on the wall line, the way it faces, from and to along it]: the long row from the hotel to past MK Thai, then Beach Box
@@ -57718,6 +57715,301 @@ const handle = async (m, post) => {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.9}]);
     const collision = town.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
     collision.polygon(walls.map(toWorld));
+  }
+
+  // A'Beckett Street's south side west of Teepees to Alma Street, from Ash's photos of 14 December 2026: the grey rendered row at 23
+  // (Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc, with the red gate at its east end), the A'Beckett Medical Clinic in
+  // cream block under a navy fascia (25), and A'Beckett St Dental on the corner (27), grey and glass, DENTIST along its Alma Street side.
+  // OpenStreetMap had the row as one box and the dentist as a small one; the clinic was lawn. Explore metres; fronts east to west.
+  const INV_ABW = {
+    row: [[-230.4, -345.8], [-246.3, -347.9], 16.5, 4.0],      // front's east end, west end, depth, height
+    clinic: [[-246.6, -347.9], [-258.6, -347.0], 14, 3.7],
+    dental: [[-258.8, -346.8], [-271.2, -348.1], 11.5, 4.5],
+  };
+  const INV_ABW_CLEAR = Object.values(INV_ABW).map(([[ax, az], [bx, bz], d]) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, bx2 = -uz, bz2 = ux;
+    // (bx2, bz2: back from the street, to the south)
+    const s = bz2 > 0 ? 1 : -1; return [[ax - ux * 0.4, az - uz * 0.4], [bx + ux * 0.4, bz + uz * 0.4], [bx + ux * 0.4 + s * bx2 * (d + 0.5), bz + uz * 0.4 + s * bz2 * (d + 0.5)], [ax - ux * 0.4 + s * bx2 * (d + 0.5), az - uz * 0.4 + s * bz2 * (d + 0.5)]]
+      .map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]); });
+  function invABeckettWest(T, m, THREE) {
+    const parts = [], v = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
+    const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
+    const add = (b, geo, hex, x, y, z, ry = 0, rx = 0) => { const g = geo.index ? geo.toNonIndexed() : geo;
+      M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
+      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M4); b.pos.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); b.nor.push(v.x, v.y, v.z);
+        if (b.col) b.col.push(col.r, col.g, col.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+    // the signs, one picture: each a row 128 px high
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 768; const g = cv.getContext("2d"), RH = 128;
+    const row = (i, bg, text, ink, font, extra) => { const y = i * RH; g.fillStyle = bg; g.fillRect(0, y, 1024, RH); if (extra) extra(y); g.fillStyle = ink; g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
+      let fs = +font.match(/(\d+)px/)[1]; while (g.measureText(text).width > 860 && fs > 20) { fs -= 2; g.font = font.replace(/\d+px/, fs + "px"); } g.fillText(text, 540, y + RH / 2 + 2); };
+    row(0, "#1f2433", "BASS COAST LEGAL", "#f3f1ea", "800 64px Arial, sans-serif", y => { g.strokeStyle = "#c9a44c"; g.lineWidth = 9; g.strokeRect(40, y + 22, 84, 84); g.fillStyle = "#c9a44c"; g.font = "900 62px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("b", 82, y + 66); });
+    row(1, "#161616", "Inverloch Animal Doc", "#f4f4f0", "700 70px Georgia, serif");
+    row(2, "#1d2b4d", "A'Beckett Medical Clinic", "#f5f6f8", "700 66px Arial, sans-serif", y => { g.fillStyle = "#3fae86"; for (const [dx, a] of [[-26, -0.5], [0, 0], [26, 0.5]]) { g.save(); g.translate(92 + dx, y + 70); g.rotate(a); g.beginPath(); g.ellipse(0, -18, 11, 30, 0, 0, Math.PI * 2); g.fill(); g.restore(); } });
+    row(3, "#8c9094", "A'BECKETT ST  DENTAL", "#eceeef", "600 64px Georgia, serif");
+    row(4, "#8c9094", "DENTIST", "#f1f2f2", "600 92px Georgia, serif");
+    row(5, "#2c363b", "tomo", "#f1f1ee", "700 70px Arial, sans-serif", y => { g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(0, y, 1024, 40); g.strokeStyle = "#e9e9e6"; g.lineWidth = 8; g.beginPath(); g.arc(410, y + 64, 38, 0, Math.PI * 2); g.stroke(); g.fillStyle = "#e9e9e6"; g.fillRect(392, y + 50, 36, 8); g.fillRect(392, y + 70, 36, 8); g.font = "500 30px Arial"; g.fillText("japanese", 600, y + 104); });
+    const sign = mesh({ map: cv, roughness: 0.5 }), plain = mesh({ roughness: 0.85 }), glassM = mesh({ roughness: 0.15, metalness: 0.3 });
+    const plane = (w, h, i, u0 = 0, u1 = 1) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) * (u1 - u0), 1 - (i + 1) / 6 + uv.getY(j) / 6); return pg; };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const building = ([[ax, az], [bx, bz], depth, H], fronts) => {
+      const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L; let nx = uz, nz = -ux; if (nz > 0) { nx = -nx; nz = -nz; }  // (n: out to the street, north)
+      const ry = Math.atan2(nx, nz);  // (a box's +z faces the street)
+      const at = (t, out) => [ax + ux * t + nx * out, az + uz * t + nz * out];
+      const put = (b, geo, hex, t, y, out) => { const [x, z] = at(t, out); add(b, geo, hex, x, y, z, ry); };
+      { const [x, z] = at(L / 2, -depth / 2); add(plain, box(L, H, depth), fronts.wall, x, H / 2 - 0.3, z, ry); }
+      put(plain, box(L + 0.1, 0.12, 0.25), fronts.cap ?? 0x8a8984, L / 2, H + 0.06 - 0.3, 0.02);  // the parapet's capping
+      fronts.draw({ put, at, L, H, ry });
+      const c = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); c.polygon([at(0, 0), at(L, 0), at(L, -depth), at(0, -depth)]);
+    };
+    const GLASS = 0x34424a, FRAME = 0xe9e9e6, DARK = 0x2a2c2e;
+    const window_ = (put, t0, t1, y0, y1, frame = FRAME) => { const w = t1 - t0, h = y1 - y0, t = (t0 + t1) / 2, y = (y0 + y1) / 2;
+      put(glassM, box(w, h, 0.05), GLASS, t, y, 0.03); put(plain, box(w + 0.1, 0.07, 0.1), frame, t, y0, 0.05); put(plain, box(w + 0.1, 0.07, 0.1), frame, t, y1, 0.05);
+      for (const e of [t0, t1]) put(plain, box(0.07, h, 0.1), frame, e, y, 0.05); };
+    // an awning: sloping out from the wall, its ribs across, at height y
+    const awning = (put, t0, t1, y, hex, rib) => { const w = t1 - t0, t = (t0 + t1) / 2, d = 1.3;
+      put(plain, box(w, 0.04, d), hex, t, y - 0.18, d / 2); if (rib) for (let k = 0; k <= Math.round(w / 0.75); k++) put(plain, box(0.04, 0.06, d), rib, t0 + k * (w / Math.round(w / 0.75)), y - 0.16, d / 2);
+      for (const e of [t0 + 0.1, t1 - 0.1]) put(plain, box(0.04, 0.04, 1.4), DARK, e, y - 0.55, 0.6); };
+    building(INV_ABW.row, { wall: 0xbdbbb4, draw: ({ put, at, ry }) => {
+      put(plain, box(1.1, 2.3, 0.08), 0xc4262d, 0.75, 1.15, 0.04);  // the red gate
+      // Tomo Japanese
+      window_(put, 1.6, 5.0, 0.45, 2.55); put(sign, plane(2.2, 0.55, 5, 0.3, 0.75), 0xffffff, 3.6, 1.3, 0.07); window_(put, 5.1, 6.1, 0.0, 2.35);
+      awning(put, 1.4, 6.3, 3.05, 0xece6d4, 0x2b2b2b);
+      // Bass Coast Legal: its navy sign over a striped awning
+      put(sign, plane(4.2, 0.62, 0), 0xffffff, 8.8, 3.45, 0.05); window_(put, 6.9, 9.7, 0.45, 2.55); window_(put, 9.8, 10.8, 0.0, 2.35);
+      awning(put, 6.6, 11.0, 3.0, 0xece6d4, 0x2b2b2b);
+      // Inverloch Animal Doc: a black awning with its name on the valance, a yellow disc on the glass
+      window_(put, 11.4, 14.4, 0.45, 2.55, 0x2a2a2a); window_(put, 14.6, 15.6, 0.0, 2.35, 0x2a2a2a);
+      { const [x, z] = at(12.9, 0.08); add(plain, new THREE.CylinderGeometry(0.42, 0.42, 0.02, 20), 0xe3c02e, x, 1.45, z, ry, Math.PI / 2); }  // (the disc, stood up on the glass)
+      awning(put, 11.2, 15.9, 3.15, 0x1b1b1b); put(sign, plane(4.6, 0.36, 1), 0xffffff, 13.55, 2.82, 1.33);
+    } });
+    building(INV_ABW.clinic, { wall: 0xdbcfb4, cap: 0x1d2b4d, draw: ({ put, L, H }) => {
+      put(plain, box(L + 0.05, 0.95, 0.3), 0x1d2b4d, L / 2, H - 0.75, 0.12); put(sign, plane(L * 0.62, 0.62, 2), 0xffffff, L / 2, H - 0.75, 0.28);
+      window_(put, 1.2, 4.8, 0.0, 2.6, 0x3a3f45); window_(put, 5.6, 8.2, 0.7, 2.4, 0x3a3f45); window_(put, 8.8, 11.4, 0.7, 2.4, 0x3a3f45);
+      put(plain, box(4.6, 0.75, 0.25), 0xf0efe9, 8.5, 0.07, 0.9);  // the low white wall out the front
+      for (let k = 0; k < 4; k++) put(plain, box(1.6, 0.16, 0.3), 0xc9c4b8, 0.9 - 0.0, 0.08 + k * 0.16 - 0.3, 0.4 + (3 - k) * 0.3);  // the steps
+    } });
+    building(INV_ABW.dental, { wall: 0xa7abae, cap: 0x7f8387, draw: ({ put, at, L, H, ry }) => {
+      put(plain, box(L + 0.3, 1.0, 0.35), 0x8c9094, L / 2, H - 0.85, 0.15); put(sign, plane(L * 0.6, 0.6, 3), 0xffffff, L / 2, H - 0.85, 0.34);
+      for (let k = 0; k < 5; k++) { const t0 = 0.6 + k * (L - 1.2) / 5, t1 = t0 + (L - 1.2) / 5 - 0.12; window_(put, t0, t1, 0.25, H - 1.45, 0x6f7377); }
+      // DENTIST along the Alma Street side, at the west end
+      const [x, z] = at(L + 0.18, -5.0); add(plain, box(10, 1.0, 0.35), 0x8c9094, x, H - 0.85, z, ry + Math.PI / 2);
+      const [x2, z2] = at(L + 0.37, -5.0); add(sign, plane(5.5, 0.85, 4), 0xffffff, x2, H - 0.85, z2, ry + Math.PI / 2);
+      for (let k = 0; k < 4; k++) { const [wx, wz] = at(L + 0.04, -1.2 - k * 2.4); add(glassM, box(2.1, 2.6, 0.05), GLASS, wx, 1.6, wz, ry + Math.PI / 2); }
+    } });
+    const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
+      uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
+    if (out.length) m.addParts(out);
+  }
+
+  // The foreshore by the Glade, from Ash's photos of 14 December 2026 (and Esri's aerial photo for where each stands): the Rocket Shed
+  // (22 The Esplanade), a pale yellow weatherboard shed, gabled, with brown double doors and a louvre under a white-trimmed gable; the
+  // ketch Ripple beside it, a two-masted wooden ketch on a gravel and tussock bed; the timber boardwalk past them with its brown rails,
+  // the history boards, a white flagpole and brown bollards; the South Gippsland Yacht Club's shed (20 The Esplanade), brick on a stone
+  // footing, white weatherboard gables and its SGYC pennant on the roof; and the two Lions barbecue shelters in the Glade (18 The
+  // Esplanade): a timber gable with the Lions badge and a chimney, and a longer one with a brick barbecue and flue in the middle.
+  // Explore metres (east, south) from the model's origin. The OSM-less spots are cleared first (INV_ESP_CLEAR).
+  const INV_ESP = {
+    shed: [122.6, -173.4, 0.05, 4.6, 6.4],           // x, z, turn (radians, from facing north), width, length
+    ketch: [120.2, -183.6, -0.07, 13.2, 3.5],        // x, z, the way its bow points (from east), length, beam
+    bed: [[110.6, -187.6], [130.2, -188.9], [130.6, -179.6], [111.0, -179.0]],
+    walk: [[110.2, -190.6], [110.0, -178.9], [119.8, -178.4]],
+    sgyc: [102.2, -187.0, -0.06, 11.0, 7.6],          // x, z, turn of its ridge (from east), length, depth
+    lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // the gable with the badge: x, z, turn (from east), length, width
+    lionsB: [103.0, -165.0, 0.02, 13.2, 5.4],        // the long one with the brick barbecue
+  };
+  const INV_ESP_LL = (x, z) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072];
+  // each footprint (turned) as four corners, so the model's trees and the house slot under the long shelter come out
+  const INV_ESP_CLEAR = (() => {
+    const rect = (x, z, ux, uz, hu, hv) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => INV_ESP_LL(x + ux * a * hu - uz * b * hv, z + uz * a * hu + ux * b * hv));
+    const E = INV_ESP, east = a => [Math.cos(a), Math.sin(a)];
+    const [sx, sz, st, sw, sl] = E.shed, [kx, kz, ka, kl, kb] = E.ketch, [gx, gz, ga, gl, gd] = E.sgyc;
+    return [rect(sx, sz, Math.sin(st), -Math.cos(st), sl / 2 + 1, sw / 2 + 1), rect(kx, kz, ...east(ka), kl / 2 + 3, kb / 2 + 1.5),
+      rect(gx, gz, ...east(ga), gl / 2 + 1, gd / 2 + 1), ...["lionsA", "lionsB"].map(k => { const [x, z, a, l, w] = E[k]; return rect(x, z, ...east(a), l / 2 + 1.2, w / 2 + 1.2); }),
+      E.bed.map(([x, z]) => INV_ESP_LL(x, z))];
+  })();
+  function invEsplanadeHeritage(T, m, THREE) {
+    const E = INV_ESP, P = [], C = [], col = new THREE.Color(), G = (x, z) => m.groundAt(x, z);
+    const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); };
+    const quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
+    // a frame: its middle, the way its u axis runs (unit), and points in it (u along, v across, y up)
+    const frame = (x0, z0, ux, uz) => (u, y, v) => [x0 + ux * u - uz * v, y, z0 + uz * u + ux * v];
+    const box = (F, u0, u1, v0, v1, y0, y1, hex, sides = hex) => {
+      const p = (u, y, v) => F(u, y, v);
+      quad(p(u0, y1, v0), p(u1, y1, v0), p(u1, y1, v1), p(u0, y1, v1), hex);  // top
+      quad(p(u0, y0, v0), p(u1, y0, v0), p(u1, y1, v0), p(u0, y1, v0), sides);
+      quad(p(u0, y0, v1), p(u1, y0, v1), p(u1, y1, v1), p(u0, y1, v1), sides);
+      quad(p(u0, y0, v0), p(u0, y0, v1), p(u0, y1, v1), p(u0, y1, v0), sides);
+      quad(p(u1, y0, v0), p(u1, y0, v1), p(u1, y1, v1), p(u1, y1, v0), sides);
+    };
+    // a stick from a to b (world points), square, w across
+    const stick = (a, b, w, hex) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1;
+      let px = -dz, pz = dx, pl = Math.hypot(px, pz); if (pl < 1e-6) { px = 1; pz = 0; pl = 1; } px *= w / 2 / pl; pz *= w / 2 / pl;
+      const qx = (dy * pz) / L, qy = (dz * px - dx * pz) / L, qz = (-dy * px) / L, ql = Math.hypot(qx, qy, qz) || 1, k = w / 2 / ql;
+      const o = [[px + qx * k, qy * k, pz + qz * k], [-px + qx * k, qy * k, -pz + qz * k], [-px - qx * k, -qy * k, -pz - qz * k], [px - qx * k, -qy * k, pz - qz * k]];
+      for (let i = 0; i < 4; i++) { const s = o[i], t = o[(i + 1) % 4]; quad([a[0] + s[0], a[1] + s[1], a[2] + s[2]], [b[0] + s[0], b[1] + s[1], b[2] + s[2]], [b[0] + t[0], b[1] + t[1], b[2] + t[2]], [a[0] + t[0], a[1] + t[1], a[2] + t[2]], hex); }
+    };
+    // a gabled roof over u0..u1, its ridge along u at v = 0: eaves at ±hv, eave height ye, ridge yr, overhanging o at the gables
+    const gableRoof = (F, u0, u1, hv, ye, yr, roof, under, o = 0.35) => {
+      for (const s of [-1, 1]) { quad(F(u0 - o, ye, s * hv), F(u1 + o, ye, s * hv), F(u1 + o, yr, 0), F(u0 - o, yr, 0), roof);
+        quad(F(u0 - o, ye - 0.04, s * hv), F(u1 + o, ye - 0.04, s * hv), F(u1 + o, yr - 0.04, 0), F(u0 - o, yr - 0.04, 0), under); }
+    };
+    const gableEnd = (F, u, hw, ye, yr, hex) => tri(F(u, ye, -hw), F(u, ye, hw), F(u, yr, 0), hex);
+
+    // ---- the Rocket Shed: its doors on the north gable, towards the ketch and the boardwalk
+    { const [x, z, turn, W, L] = E.shed, ux = Math.sin(turn), uz = -Math.cos(turn);  // u: south to north, out of its doors
+      const F = frame(x, z, ux, uz), hl = L / 2, hw = W / 2, base = Math.max(...[[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([u, v]) => G(...(([a, , b]) => [a, b])(F(u, 0, v))))) + 0.32;
+      const YE = base + 2.55, YR = YE + 1.55, cream = 0xe8d99a, board = 0xcbbb7e, white = 0xf2f0e8, roof = 0x8d969b, brown = 0x4b3626;
+      box(F, -hl, hl, -hw, hw, base - 0.8, base, 0x8e8577);  // the stumps' skirt
+      box(F, -hl, hl, -hw, hw, base, YE, cream);
+      for (let y = base + 0.22; y < YE - 0.05; y += 0.22) for (const s of [-1, 1]) quad(F(-hl - 0.004, y, s * (hw + 0.006)), F(hl + 0.004, y, s * (hw + 0.006)), F(hl + 0.004, y + 0.025, s * (hw + 0.006)), F(-hl - 0.004, y + 0.025, s * (hw + 0.006)), board);  // the weatherboards' lines
+      for (const s of [-1, 1]) gableEnd(F, s * (hl + 0.002), hw, YE, YR, cream);
+      gableRoof(F, -hl, hl, hw + 0.38, YE - 0.18, YR, roof, 0xb7ad86);
+      for (const s of [-1, 1]) { // the white bargeboards and the trim in the gable's peak, at both ends
+        const u = s * (hl + 0.38); for (const v of [-1, 1]) stick(F(u, YE - 0.2, v * (hw + 0.4)), F(u, YR + 0.03, 0), 0.16, white);
+        stick(F(u, YE + 0.55, -hw * 0.45), F(u, YE + 0.55, hw * 0.45), 0.08, white); stick(F(u, YE + 0.55, 0), F(u, YR + 0.55, 0), 0.08, white); }
+      // the doors (two leaves) and the sign above them, the louvre up in the gable
+      box(F, hl, hl + 0.06, -0.98, 0.98, base, base + 2.2, brown); quad(F(hl + 0.065, base + 0.05, -0.01), F(hl + 0.065, base + 0.05, 0.01), F(hl + 0.065, base + 2.15, 0.01), F(hl + 0.065, base + 2.15, -0.01), 0x2b1f16);
+      box(F, hl, hl + 0.05, -1.1, 1.1, base + 2.24, base + 2.5, 0xf5f5f0);
+      for (let i = 0; i < 4; i++) box(F, hl, hl + 0.07, -0.32, 0.32, YE + 0.45 + i * 0.13, YE + 0.52 + i * 0.13, 0x3a3a36);
+      box(F, -hl, -hl - 0.05, -0.5, 0.5, base + 1.0, base + 1.8, 0x6c7f88);  // a window at the back
+      const col4 = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); col4.polygon([[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([u, v]) => { const p = F(u, 0, v); return [p[0], p[2]]; })); }
+
+    // ---- the gravel and tussock bed, and the ketch Ripple on it, bow to the east
+    { const bed = E.bed, y = p => G(p[0], p[1]) + 0.05;
+      tri([bed[0][0], y(bed[0]), bed[0][1]], [bed[1][0], y(bed[1]), bed[1][1]], [bed[2][0], y(bed[2]), bed[2][1]], 0x8a7b68);
+      tri([bed[0][0], y(bed[0]), bed[0][1]], [bed[2][0], y(bed[2]), bed[2][1]], [bed[3][0], y(bed[3]), bed[3][1]], 0x8a7b68);
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 46; i++) { // tussocks: little golden fans of blades
+        const a = rnd(), b = rnd(), x = bed[0][0] + (bed[1][0] - bed[0][0]) * a + (bed[3][0] - bed[0][0]) * b, z = bed[0][1] + (bed[1][1] - bed[0][1]) * a + (bed[3][1] - bed[0][1]) * b;
+        const [kx, kz] = E.ketch; if (Math.abs(x - kx) < 7.4 && Math.abs(z - kz) < 2.3) continue;
+        const g = G(x, z), h = 0.45 + rnd() * 0.35, hue = rnd() < 0.5 ? 0xb39a5c : 0x9d8a52;
+        for (let k = 0; k < 5; k++) { const t = k / 5 * Math.PI * 2 + rnd(), r = 0.32 + rnd() * 0.18; tri([x - 0.05, g, z], [x + 0.05, g, z], [x + Math.cos(t) * r, g + h, z + Math.sin(t) * r], hue); } }
+      const [x, z, a, Lh, B] = E.ketch, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), g = G(x, z) + 0.08, half = Lh / 2;
+      // the hull: stations along it, the beam at each (full amidships, fine at the bow, a transom at the stern), its sheer rising to the bow
+      const N = 14, st = [];
+      for (let i = 0; i <= N; i++) { const s = -1 + 2 * i / N, u = s * half;
+        const beam = (s > 0 ? Math.sqrt(Math.max(0, 1 - s ** 2.2)) : 0.62 + 0.38 * Math.sqrt(Math.max(0, 1 - (s * 1.05) ** 2))) * B / 2;
+        const deck = g + 1.75 + 0.42 * Math.max(0, s) ** 2 + 0.18 * Math.max(0, -s) ** 2, keel = g + 0.12 + 0.35 * Math.max(0, s) ** 3;
+        st.push({ u, beam, deck, keel }); }
+      const HULL = 0x7b4a26, HULL2 = 0x6a3e1f, DECK = 0x9d7048, RAIL = 0x5a3820;
+      for (let i = 0; i < N; i++) { const p = st[i], q = st[i + 1];
+        for (const sd of [-1, 1]) { // each side in two strakes, then the rail along the top
+          const mid = t => t.keel + (t.deck - t.keel) * 0.45, bilge = t => t.beam * 0.78;
+          quad(F(p.u, p.keel, 0), F(q.u, q.keel, 0), F(q.u, mid(q), sd * bilge(q)), F(p.u, mid(p), sd * bilge(p)), HULL2);
+          quad(F(p.u, mid(p), sd * bilge(p)), F(q.u, mid(q), sd * bilge(q)), F(q.u, q.deck, sd * q.beam), F(p.u, p.deck, sd * p.beam), HULL);
+          quad(F(p.u, p.deck, sd * p.beam), F(q.u, q.deck, sd * q.beam), F(q.u, q.deck + 0.22, sd * q.beam), F(p.u, p.deck + 0.22, sd * p.beam), RAIL); }
+        quad(F(p.u, p.deck, -p.beam), F(q.u, q.deck, -q.beam), F(q.u, q.deck, q.beam), F(p.u, p.deck, p.beam), DECK); }
+      { const t = st[0]; quad(F(t.u, t.keel, 0), F(t.u, t.deck + 0.22, -t.beam), F(t.u, t.deck + 0.22, t.beam), F(t.u, t.keel, 0), HULL2);
+        tri(F(t.u, t.keel, 0), F(t.u, t.deck + 0.22, -t.beam), F(t.u, t.deck + 0.22, t.beam), HULL2); }  // the transom
+      box(F, -half * 0.42, half * 0.05, -B * 0.22, B * 0.22, st[5].deck, st[5].deck + 0.62, 0x86592f);  // the deckhouse
+      box(F, -half * 0.4, half * 0.03, -B * 0.23, B * 0.23, st[5].deck + 0.62, st[5].deck + 0.7, 0x5e4026);
+      // masts, booms, the bowsprit and the rigging
+      const MAST = 0x6f4d2f, mainU = half * 0.2, mizU = -half * 0.58, mainTop = g + 12.4, mizTop = g + 9.6, deckAt = u => st[Math.round((u / half + 1) * N / 2)].deck;
+      stick(F(mainU, deckAt(mainU) - 0.3, 0), F(mainU, mainTop, 0), 0.2, MAST); stick(F(mizU, deckAt(mizU) - 0.3, 0), F(mizU, mizTop, 0), 0.17, MAST);
+      stick(F(mainU, deckAt(mainU) + 1.3, 0), F(mainU - 4.3, deckAt(mainU) + 1.55, 0), 0.12, MAST);
+      stick(F(mizU, deckAt(mizU) + 1.2, 0), F(mizU - 3.2, deckAt(mizU) + 1.35, 0), 0.11, MAST);
+      const bowTip = F(half + 4.6, st[N].deck + 0.9, 0);
+      stick(F(half - 1.2, st[N].deck + 0.25, 0), bowTip, 0.16, MAST);
+      const ROPE = 0x2c2a26, w = 0.035;
+      stick(F(mainU, mainTop - 0.3, 0), bowTip, w, ROPE); stick(F(mainU, mainTop - 0.6, 0), F(half - 0.2, st[N].deck + 0.25, 0), w, ROPE);
+      stick(F(mizU, mizTop - 0.2, 0), F(mainU, mainTop - 1.5, 0), w, ROPE); stick(F(mizU, mizTop - 0.3, 0), F(-half + 0.2, st[0].deck + 0.25, 0), w, ROPE);
+      for (const sd of [-1, 1]) for (const [mu, top, du] of [[mainU, mainTop - 1.0, [-0.6, 0.5]], [mizU, mizTop - 0.8, [-0.5, 0.4]]]) for (const d of du)
+        stick(F(mu, top, 0), F(mu + d, deckAt(mu + d) + 0.2, sd * (st[Math.round(((mu + d) / half + 1) * N / 2)].beam)), w, ROPE);
+      stick(bowTip, F(half - 0.1, st[N].keel + 0.6, 0), w, ROPE);  // the bobstay
+      const cradle = 0x6f6a62; for (const u of [-half * 0.5, 0, half * 0.45]) for (const sd of [-1, 1]) stick(F(u, g - 0.05, sd * B * 0.62), F(u, st[Math.round((u / half + 1) * N / 2)].keel + 0.5, sd * B * 0.36), 0.14, cradle);
+      const c = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); c.polygon([[-half, -B / 2], [half, -B / 2], [half + 1, 0], [half, B / 2], [-half, B / 2]].map(([u, v]) => { const p = F(u, 0, v); return [p[0], p[2]]; })); }
+
+    // ---- the boardwalk: grey decking on a low frame, brown rails both sides, the history boards along it, bollards and the flagpole
+    { const W = E.walk, HALF = 0.85, DECK = 0x9a8f80, RAIL = 0x8c3f26;
+      for (let i = 1; i < W.length; i++) { const [ax, az] = W[i - 1], [bx, bz] = W[i], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, F = frame(ax, az, ux, uz);
+        const y = u => G(ax + ux * u, az + uz * u) + 0.32, e0 = i > 1 ? -HALF : 0, e1 = i < W.length - 1 ? HALF : 0;
+        for (let u = e0; u < L + e1 - 0.01; u += 1.2) { const u2 = Math.min(L + e1, u + 1.2); quad(F(u, y(u), -HALF), F(u2, y(u2), -HALF), F(u2, y(u2), HALF), F(u, y(u), HALF), DECK);
+          quad(F(u, y(u) - 0.3, -HALF), F(u2, y(u2) - 0.3, -HALF), F(u2, y(u2), -HALF), F(u, y(u), -HALF), 0x6b5d4c); quad(F(u, y(u) - 0.3, HALF), F(u2, y(u2) - 0.3, HALF), F(u2, y(u2), HALF), F(u, y(u), HALF), 0x6b5d4c); }
+        for (const sd of [-1, 1]) { if (i === 1 && sd > 0 && false) continue;
+          for (let u = e0; u <= L + e1 + 0.01; u += 1.8) box(F, u - 0.06, u + 0.06, sd * HALF - 0.06, sd * HALF + 0.06, y(u) - 0.05, y(u) + 1.02, RAIL);
+          for (const h of [0.5, 0.98]) { const u0 = e0, u1 = L + e1; stick(F(u0, y(u0) + h, sd * HALF), F(u1, y(u1) + h, sd * HALF), 0.09, RAIL); } } }
+      // the history boards: angled on two posts beside the walk, and the big one at the footpath
+      const board = (x, z, face, wd, ht, tilt = 0.55) => { const ux = Math.cos(face), uz = Math.sin(face), F = frame(x, z, ux, uz), g = G(x, z);
+        for (const s of [-1, 1]) stick(F(s * wd * 0.4, g, 0), F(s * wd * 0.4, g + 0.95, 0), 0.07, 0x6f7275);
+        const y0 = g + 0.85, y1 = y0 + ht * Math.sin(tilt + 0.5), back = ht * Math.cos(tilt + 0.5);
+        quad(F(-wd / 2, y0, 0), F(wd / 2, y0, 0), F(wd / 2, y1, back), F(-wd / 2, y1, back), 0x3e5f7d);
+        quad(F(-wd / 2 + 0.05, y0 + 0.012, -0.01), F(wd / 2 - 0.05, y0 + 0.012, -0.01), F(wd / 2 - 0.05, y1 - 0.01, back - 0.01), F(-wd / 2 + 0.05, y1 - 0.01, back - 0.01), 0xe9e2d2); };
+      board(108.6, -186.0, Math.PI / 2, 1.3, 0.75); board(108.8, -182.4, Math.PI / 2, 1.3, 0.75); board(111.6, -176.9, 0, 1.3, 0.75); board(115.4, -176.8, 0, 1.3, 0.75);
+      board(108.2, -190.6, 0.35, 1.6, 1.05, 0.7);
+      for (const [x, z] of [[111.6, -189.9], [113.2, -189.9], [114.8, -189.9], [116.4, -190.0], [118.0, -190.0], [108.6, -189.6]]) { const g = G(x, z); stick([x, g - 0.1, z], [x, g + 0.95, z], 0.2, 0x8c3f26); }
+      { const x = 108.9, z = -188.8, g = G(x, z); stick([x, g, z], [x, g + 8.2, z], 0.11, 0xf4f4f2); box(frame(x, z, 1, 0), -0.09, 0.09, -0.09, 0.09, g + 8.2, g + 8.33, 0xd8c070); } }
+
+    // ---- the yacht club's shed: brick on a stone footing, white weatherboard gables, its pennant on the roof
+    { const [x, z, a, L, D] = E.sgyc, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2, hd = D / 2;
+      const base = Math.min(...[[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); })), top = Math.max(...[[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); }));
+      const YE = top + 2.75, YR = YE + 1.75, BRICK = 0x8b6c58, BRICK2 = 0x7d604f, STONE = 0x7a7166, WHITE = 0xeeeeea, ROOF = 0xb9bec0;
+      box(F, -hl, hl, -hd, hd, base - 0.3, top + 0.55, STONE);
+      box(F, -hl, hl, -hd, hd, top + 0.55, YE, BRICK);
+      for (let y = top + 0.8; y < YE - 0.1; y += 0.42) for (const sd of [-1, 1]) quad(F(-hl, y, sd * (hd + 0.005)), F(hl, y, sd * (hd + 0.005)), F(hl, y + 0.03, sd * (hd + 0.005)), F(-hl, y + 0.03, sd * (hd + 0.005)), BRICK2);
+      for (const s of [-1, 1]) { gableEnd(F, s * (hl + 0.004), hd, YE, YR, WHITE); box(F, s * hl - 0.03, s * hl + 0.03, -hd, hd, YE - 0.12, YE, WHITE); }
+      gableRoof(F, -hl, hl, hd + 0.45, YE - 0.2, YR, ROOF, 0xe0e0dc, 0.4);
+      for (const s of [-1, 1]) for (const v of [-1, 1]) stick(F(s * (hl + 0.4), YE - 0.22, v * (hd + 0.47)), F(s * (hl + 0.4), YR + 0.02, 0), 0.14, WHITE);
+      // barred windows on the road side and the club's door and notice board under the west gable
+      for (const u of [-2.6, 1.6]) { box(F, u - 0.65, u + 0.65, -hd - 0.05, -hd, top + 1.05, top + 2.15, 0xeeeeea); box(F, u - 0.55, u + 0.55, -hd - 0.07, -hd - 0.04, top + 1.12, top + 2.08, 0x52606a);
+        for (let k = -2; k <= 2; k++) box(F, u + k * 0.22 - 0.012, u + k * 0.22 + 0.012, -hd - 0.09, -hd - 0.07, top + 1.12, top + 2.08, 0xdddddd); }
+      box(F, -hl - 0.06, -hl, -0.4, 0.6, base, base + 2.1, 0x3f3b37); box(F, -hl - 0.06, -hl, -2.6, -1.2, top + 1.0, top + 2.0, 0xf2f2f0);
+      box(F, -1.2, 1.4, hd, hd + 3.2, base - 0.2, base + 2.3, BRICK);  // the lower annex behind
+      for (const sd of [-1, 1]) quad(F(-1.45 + 0 * sd, base + 2.25, hd), F(1.65, base + 2.25, hd), F(1.65, base + 2.0, hd + 3.45), F(-1.45, base + 2.0, hd + 3.45), 0xa8aeb1);
+      // the pennant: a long white triangle edged in blue, standing on the roof's road side, and SGYC on it in blue
+      { const slope = (YR - YE) / (hd + 0.45), v0 = -hd * 0.45, y0 = YE + (hd + 0.45 + v0) * slope + 0.05, u0 = hl - 0.9, PL = 3.4, PH = 1.0;
+        // (from the road, south of it, east is on the left: so the pole is at the east end, the pennant flies west and the letters run westward)
+        const pn = (u, h) => F(u0 - u, y0 + h, v0 - 0.02);
+        stick(F(u0, y0 - 0.3, v0), F(u0, y0 + PH + 0.1, v0), 0.07, 0x9aa1a5);
+        tri(pn(0, 0), pn(PL, PH / 2), pn(0, PH), 0x2b4ea8); tri(F(u0 - 0.12, y0 + 0.1, v0 - 0.035), F(u0 - PL + 0.5, y0 + PH / 2, v0 - 0.035), F(u0 - 0.12, y0 + PH - 0.1, v0 - 0.035), 0xf7f7f2);
+        // the letters in a little blocky type, 5 by 7: each a list of strokes [x0, y0, x1, y1] in cells, x to the right as you read it
+        const S5 = { S: [[0, 6, 4, 7], [0, 3, 1, 7], [0, 3, 4, 4], [3, 0, 4, 4], [0, 0, 4, 1]], G: [[0, 6, 4, 7], [0, 0, 1, 7], [0, 0, 4, 1], [3, 0, 4, 3], [2, 2, 4, 3]],
+          Y: [[0, 4, 1, 7], [3, 4, 4, 7], [0, 3, 4, 4], [1.5, 0, 2.5, 4]], C: [[0, 6, 4, 7], [0, 0, 1, 7], [0, 0, 4, 1]] };
+        const cell = 0.075, lh = 7 * cell, start = 0.28, baseH = y0 + PH / 2 - lh / 2;
+        [..."SGYC"].forEach((ch, i) => { for (const [a0, b0, a1, b1] of S5[ch]) { const uA = u0 - start - (i * 6 + a0) * cell, uB = u0 - start - (i * 6 + a1) * cell;
+          quad(F(uA, baseH + b0 * cell, v0 - 0.05), F(uB, baseH + b0 * cell, v0 - 0.05), F(uB, baseH + b1 * cell, v0 - 0.05), F(uA, baseH + b1 * cell, v0 - 0.05), 0x2b4ea8); } }); }
+      const c = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); c.polygon([[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]].map(([u, v]) => { const p = F(u, 0, v); return [p[0], p[2]]; })); }
+
+    // ---- the Lions barbecue shelters in the Glade
+    const table = (F, u, v, g) => { const T2 = 0x6b4b30; box(F, u - 0.9, u + 0.9, v - 0.38, v + 0.38, g + 0.72, g + 0.77, T2);
+      for (const s of [-1, 1]) { box(F, u - 0.9, u + 0.9, v + s * 0.62 - 0.14, v + s * 0.62 + 0.14, g + 0.42, g + 0.46, T2); for (const e of [-0.7, 0.7]) stick(F(u + e, g, v + s * 0.55), F(u + e, g + 0.75, v - s * 0.05), 0.07, T2); } };
+    // a slab's floor: level with its highest corner (less a little, so the lawn meets it), and how far down its lowest goes
+    const floorOf = (F, hl, hw) => { const h = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); }); return [Math.max(...h) - 0.05, Math.min(...h)]; };
+    { // A: a timber gable, the Lions badge on its gable end, a chimney, the power box on a post, one barbecue and a table
+      const [x, z, a, L, W] = E.lionsA, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2 - 0.9, hw = W / 2 - 0.7, [g, low] = floorOf(F, hl + 0.4, hw + 0.4);
+      const TIMBER = 0x7f7468, YE = g + 2.45, YR = YE + 1.5;
+      box(F, -hl - 0.4, hl + 0.4, -hw - 0.4, hw + 0.4, low - 0.25, g + 0.07, 0xb9b5ac);
+      for (const u of [-hl, -hl / 3, hl / 3, hl]) for (const s of [-1, 1]) box(F, u - 0.1, u + 0.1, s * hw - 0.1, s * hw + 0.1, g, YE, TIMBER);
+      for (const s of [-1, 1]) { box(F, -hl - 0.2, hl + 0.2, s * hw - 0.12, s * hw + 0.12, YE - 0.3, YE, TIMBER); gableEnd(F, s * (hl + 0.3), hw + 0.2, YE, YR, 0x8a7e70); }
+      gableRoof(F, -hl, hl, hw + 0.7, YE - 0.25, YR, 0x7c8285, 0x6d625a, 0.5);
+      for (const s of [-1, 1]) for (const v of [-1, 1]) stick(F(s * (hl + 0.8), YE - 0.27, v * (hw + 0.72)), F(s * (hl + 0.8), YR + 0.02, 0), 0.2, 0x6e6254);
+      // the badge: a gold ring on purple with a gold L, on the west gable
+      { const u = -hl - 0.33, cy = YE + 0.62, R = 0.5, n = 20; for (let i = 0; i < n; i++) { const t0 = i / n * Math.PI * 2, t1 = (i + 1) / n * Math.PI * 2;
+          tri(F(u, cy, 0), F(u, cy + Math.sin(t0) * R, Math.cos(t0) * R), F(u, cy + Math.sin(t1) * R, Math.cos(t1) * R), 0xd9b23a);
+          tri(F(u - 0.01, cy, 0), F(u - 0.01, cy + Math.sin(t0) * R * 0.8, Math.cos(t0) * R * 0.8), F(u - 0.01, cy + Math.sin(t1) * R * 0.8, Math.cos(t1) * R * 0.8), 0x4b2f86); }
+        box(F, u - 0.03, u - 0.015, -0.16, -0.06, cy - 0.24, cy + 0.26, 0xd9b23a); box(F, u - 0.03, u - 0.015, -0.16, 0.16, cy - 0.24, cy - 0.14, 0xd9b23a); }
+      // the barbecue and its chimney through the roof at the east end, the power box, one table
+      box(F, hl - 1.3, hl - 0.1, -0.55, 0.55, g, g + 0.92, 0x8e877c); box(F, hl - 1.25, hl - 0.15, -0.5, 0.5, g + 0.92, g + 0.96, 0x2f2f2f);
+      box(F, hl + 0.05, hl + 0.55, -0.35, 0.35, g, YR + 1.2, 0x9a8f84); box(F, hl + 0.02, hl + 0.58, -0.38, 0.38, YR + 1.2, YR + 1.3, 0x5a5550);
+      box(F, hl - 0.5, hl - 0.3, hw + 0.05, hw + 0.4, g, g + 1.6, 0x7f7468); box(F, hl - 0.9, hl - 0.25, hw + 0.4, hw + 0.62, g + 0.7, g + 1.5, 0xd8d3c4);
+      table(F, -0.8, 0, g + 0.07); }
+    { // B: the long one, a low roof on posts with a brick barbecue and flue in the middle, a table each side
+      const [x, z, a, L, W] = E.lionsB, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2 - 0.9, hw = W / 2 - 0.5, [g, low] = floorOf(F, hl + 0.6, hw + 0.6);
+      const YE = g + 2.5, YR = YE + 0.75;
+      box(F, -hl - 0.6, hl + 0.6, -hw - 0.6, hw + 0.6, low - 0.25, g + 0.07, 0xbdb9b0);
+      for (const u of [-hl, -hl / 2, 0, hl / 2, hl]) for (const s of [-1, 1]) if (!(u === 0)) box(F, u - 0.09, u + 0.09, s * hw - 0.09, s * hw + 0.09, g, YE, 0x6a5f53);
+      for (const s of [-1, 1]) box(F, -hl - 0.15, hl + 0.15, s * hw - 0.1, s * hw + 0.1, YE - 0.25, YE, 0xd8d8d4);
+      // a hipped roof: two long slopes and the two ends
+      { const ov = 0.6, ru = hl - 1.4; quad(F(-hl - ov, YE - 0.1, -hw - ov), F(hl + ov, YE - 0.1, -hw - ov), F(ru, YR, 0), F(-ru, YR, 0), 0xc8cdd0);
+        quad(F(-hl - ov, YE - 0.1, hw + ov), F(hl + ov, YE - 0.1, hw + ov), F(ru, YR, 0), F(-ru, YR, 0), 0xbfc4c7);
+        tri(F(-hl - ov, YE - 0.1, -hw - ov), F(-hl - ov, YE - 0.1, hw + ov), F(-ru, YR, 0), 0xb7bcbf); tri(F(hl + ov, YE - 0.1, -hw - ov), F(hl + ov, YE - 0.1, hw + ov), F(ru, YR, 0), 0xb7bcbf);
+        quad(F(-hl - ov, YE - 0.16, -hw - ov), F(hl + ov, YE - 0.16, -hw - ov), F(hl + ov, YE - 0.16, hw + ov), F(-hl - ov, YE - 0.16, hw + ov), 0x8f8a80); }
+      box(F, -0.9, 0.9, -0.7, 0.7, g, YE - 0.1, 0x8a5a45); box(F, -0.35, 0.35, -0.35, 0.35, YE - 0.1, YR + 1.0, 0x8a5a45); box(F, -0.42, 0.42, -0.42, 0.42, YR + 1.0, YR + 1.12, 0x4d4a46);
+      box(F, -0.82, 0.82, -0.78, -0.7, g + 0.85, g + 0.92, 0x2f2f2f);
+      box(F, 0.95, 1.35, -0.3, 0.3, g, g + 0.95, 0x6b7a5c);  // the bin beside it
+      table(F, -3.0, 0, g + 0.07); table(F, 3.0, 0, g + 0.07); }
+
+    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: 0.88, doubleSide: true }]);
   }
 
   // 7 Dalmont Bay Court. Hipped roof and two-tone court facade in one untextured guest.
