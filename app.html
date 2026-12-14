@@ -1895,17 +1895,19 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* what the mouse does, on the right side half way down (Ash, 14 December 2026: "Move unlock mouse to the right side of the screen, is there
    alternative wording we can use so less tech savvy people know how to use the mouse either for camera or for the menus", and right
    click to switch, not K). Its two words say what the mouse does now and what a right click does. (It was "Unlock mouse" bottom right.) */
-.bs-mousebtn { display: none; position: absolute; z-index: 4; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: auto; max-width: 190px;
-  padding: 9px 14px 10px; border-radius: 14px; text-align: left; }
+.bs-mousebtn { display: none; position: absolute; z-index: 4; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: auto; max-width: 168px;
+  padding: 6px 10px 7px; border-radius: 12px; text-align: left; }
 /* In a car with the mouse moving the camera: a small aim in the middle of the view, where a click drives you to (Ash, 14 December 2026:
    "if my mouse is locked and im in a car, show a small cursor like thing that shows where drive me will take me to") */
 .bs-aim { display: none; position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; }
-.bs-aim i { display: block; width: 18px; height: 18px; margin: 0 auto; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55), inset 0 0 0 1.5px rgba(0, 0, 0, 0.35);
-  background: radial-gradient(circle, #ffd36b 0 2.5px, transparent 3px); }
-.bs-aim span { display: block; margin-top: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(20, 24, 36, 0.62); color: #fff; font: 700 0.7rem var(--ui); white-space: nowrap; }
+/* (just the yellow dot, no ring and no words: Ash, 14 December 2026, "remove the tooltip. make the curser just the yellow dot") */
+.bs-aim i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6); }
 @media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdrive:not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
-.bs-mousebtn b { display: block; font: 700 0.86rem/1.25 var(--ui); }
-.bs-mousebtn small { display: block; margin-top: 3px; font: 600 0.72rem/1.3 var(--ui); color: #4a4560; }
+/* (a little smaller, and the right click a keycap that stands out: Ash, 14 December 2026, "a little smaller but make right click more obvious") */
+.bs-mousebtn b { display: block; font: 700 0.76rem/1.2 var(--ui); }
+.bs-mousebtn small { display: block; margin-top: 4px; font: 600 0.66rem/1.35 var(--ui); color: #4a4560; }
+.bs-mousebtn kbd { display: inline-block; margin-right: 4px; padding: 1px 6px 2px; border-radius: 5px; background: #1b1830; color: #ffd36b; font: 800 0.66rem/1.3 var(--ui);
+  box-shadow: 0 2px 0 #000; letter-spacing: 0.01em; }
 .bs-mousebtn b::before { content: ""; display: inline-block; width: 11px; height: 15px; margin: 0 7px -2px 0; border: 2px solid currentColor; border-radius: 6px;
   box-sizing: border-box; background: linear-gradient(currentColor, currentColor) 50% 2px / 2px 4px no-repeat; }  /* (a little mouse) */
 /* always there now, with their keys (Ash, 16 November 2026: "Always show the btn o for full screen on or off. Lock or unlock mouse on
@@ -3186,8 +3188,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-car" type="button" id="bsCarBtn" data-key="E" hidden>Get in the car</button>
     <button class="bs-fly-x bs-boost" type="button" id="bsBoostBtn" data-key="Shift" hidden>Boost</button>
     <button class="bs-fly-x bs-hand" type="button" id="bsHandBtn" data-key="Space" hidden>Handbrake</button>
-    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves the camera</b><small>Right click: a pointer for the menus</small></button>
-    <div class="bs-aim" aria-hidden="true"><i></i><span>Click: drive me there</span></div>
+    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves the camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
+    <div class="bs-aim" aria-hidden="true"><i></i></div>
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
     <button class="bs-fly-x bs-flip" type="button" id="bsFlipBtn" data-key="X" aria-label="Spin round (X)" hidden>180</button>
     <button class="bs-fly-x bs-edit" type="button" id="bsEditBtn" aria-pressed="false" aria-controls="bsAdmin" aria-label="Edit the map" title="Edit the map" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
@@ -12283,8 +12285,9 @@ const handle = async (m, post) => {
       if (performance.now() - r.t > 350 || r.moved > 8 || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 6 || F.mdOn || BS.town?.car?.bossKind?.()) return;
       F.on.swapLock(); };
     const lockLabel = () => { const b = $("bsLockBtn"); if (!b) return; const looking = document.pointerLockElement === canvas;
-      const top = looking ? "Mouse moves the camera" : "Mouse is a pointer", sub = looking ? "Right click: a pointer for the menus" : "Right click (or click here): the mouse moves the camera";
-      if (b.dataset.t !== top) { b.dataset.t = top; b.querySelector("b").textContent = top; b.querySelector("small").textContent = sub; b.setAttribute("aria-label", top + ". " + sub); } };
+      const top = looking ? "Mouse moves the camera" : "Mouse is a pointer", sub = looking ? "pointer for menus" : "camera";
+      if (b.dataset.t !== top) { b.dataset.t = top; b.querySelector("b").textContent = top; const sm = b.querySelector("small"), k = document.createElement("kbd"); k.textContent = "Right click";
+        sm.replaceChildren(k, sub); b.setAttribute("aria-label", top + ". Right click for the " + (looking ? "pointer for the menus" : "mouse to move the camera")); } };
     lockLabel();
     $("bsLockBtn").onclick = () => { if (!BS.town?.on) return; F.on.swapLock(); $("bsLockBtn").blur(); };
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -25633,6 +25636,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", -1612, 371, 0, -0.45],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", -1612, 371, 0, -0.45],
     ["The Bass Highway into town, divided", "From west of Cashin Street to past the Powlett Street roundabout it's a divided road: each carriageway is now one lane one way, so the traffic keeps left and Drive me there and the GPS keep to the right side. It was two full-width two-way roads laid over each other, with cars both ways down both. No more cars parked on the highway either. Here, at Cashin Street looking west", -1098, -1031, 1.28, -0.08],
     ["The grass back on Low graphics", "The painted grass and paths now show on every graphics level. On Low you had only the blurry aerial photo, and your phone had been put on Low after a crash note, so the grass looked gone. Here, the path and lawn by the start", -1612, 371, 0, -0.45],
@@ -25707,6 +25711,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", 6178.9, 10932.2, 2.880, 0.0],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", 6178.9, 10932.2, 2.880, 0.0],
     ["Floods on 10 m ground", "Flood > 1% AEP: the upper Albert floods now (it barely did before). Every flood is rebuilt on 10 m LiDAR ground with culverts, set to the river gauges' levels in metres AHD, and shaped by the mapped 2017 and 2022 floods. Against council's 2% AEP the water level is within 1 m in 82% of the river between gauges (was 51%)", 6178.9, 10932.2, 2.880, 0.0],
     ["Always a clear day", "No weather and no night in Logan: always a clear midday sky, whatever the forecast, the clock or an admin's saved time (the other towns are unchanged)", 5851.4, -13206.3, -0.829, 0.2],
@@ -25726,6 +25731,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", 390.5, 44.5, -2.486, -0.12],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", 390.5, 44.5, -2.486, -0.12],
     ["Possum: back in, holds on, less speed", "Your possum holds on to a car and you've hopped out? A Be the possum button sits above Get in the car, so you can get back into the possum. It holds on to the car you leave, and lets go and drops to the ground if that car's gone (no more possum floating in the air). Its extra speed is 30% less: 21% faster (golden 42%), and a gentler pink Boost", 390.5, 44.5, -2.486, -0.12],
     ["The Mechanic, drive right up", "In a car, the Mechanic talks to you only when you pull up within 1.8 m (half what it was). Any car works now, not just the golden car and the bus", -236.0, -568.5, 1.750, -0.1],
