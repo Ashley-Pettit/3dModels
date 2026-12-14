@@ -25658,6 +25658,11 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No cars parked in the street or at corners", "88 parked cars came out: any on a street's asphalt within 12 m of where streets meet, out in a travel lane, or turned across the street. Here, A'Beckett Street at Alma Street", -255, -372, 2.04, -0.06],
+    ["The Local's footpath and shop windows", "2-4 Williams Street stands 2 m further back, so there's a concrete footpath from its wall to the kerb (at The Local the wall was a metre from the road). The Local, Inver Convenience and Inver Accessories have the town centre's shopfronts: a tiled riser, what's inside behind the glass, aluminium framing, a glazed door and a transom", -44, -347, -2.40, -0.04],
+    ["The dentist off Alma Street", "A'Beckett St Dental is 8.5 m wide, not 12.4: its west wall was a metre out on Alma Street. It now stands 2.7 m back from the road", -276, -356, -2.39, -0.04],
+    ["The walkway past the pokies", "The Esplanade Hotel's beer garden keeps to the terrace, its planters and fence 3 m from the wall, so the footpath runs outside it to the kerb, and it's open at the porch", -98, -347, 3.1416, -0.05],
+    ["The Inlet, lighter", "The Inlet's charcoal is a shade lighter, so it doesn't read as black", -8, -248, -0.915, -0.04],
     ["4 Williams Street", "From your photos: the white weatherboard cottage behind its black steel fence, gables to the Esplanade, a grey iron roof, gas bottles at the side and roses out the front. It was lawn.", -42, -296, -1.21, -0.04],
     ["2-4 Williams Street", "From your photos: the white rendered row with its stepped parapet, The Local at the north end with its own door and sign, then the awning on posts with its navy boards, Inver Convenience and Inver Accessories & More, OPEN 7 DAYS A WEEK on the parapet, and the black and white mural on its north wall to A'Beckett Street.", -62, -328, -1.633, -0.03],
     ["The Inlet, the vacant land and the bus stop", "From your photos, on the Esplanade by the Environment Centre: the Inlet in charcoal with THE INLET signs and its timber and glass dining deck; across the road the vacant land at 16 The Esplanade behind a black picket fence, long dry grass and the FARMERS MARKET banner; and the V/Line shelter at the kerb with its benches, tactile edging, timetable pole and bin.", -8, -248, -0.915, -0.04],
@@ -29642,6 +29647,20 @@ const handle = async (m, post) => {
 
   const INV_CAR_TIDY = [[-1336.6,-539.52],[-236.18,-837.34],[-2646.91,808.34],[-2991.95,1042.74],[-1725.75,174.88],[-2012.7,357.3],[-480.09,-23.67],[227.61,-1283.7],[1364.62,-2490.03],[995.97,-714.6],[1083.21,-627.87],[-212.44,-113.48],[639.39,-530.18],[-1761.84,-794.44],[-1166.26,-622.1],[-926.98,-422.33],[-582.83,-1141.21],[-809.67,-1082.26],[-1785.9,624.17],[-1607.2,232.63],[-1505.76,750.11],[-439.83,-262.07],[62.15,-1041.2],[134.59,-749.82],[1193.84,-2328.75],[-239.55,-80.07],[187.03,-419.33],[-1178.95,-509.18],[-669.11,-1028.27],[-749.9,-872.08],[-2093.48,85.69],[-2289.33,287.27],[-942.97,-293.28],[-660.91,77.07],[266.8,-1339.69],[2606.86,-795.37],[-200.11,-361.46],
     [-608.499373,76.254422],  // 37 Venus Street driveway mouth
+    // and 88 more (Ash, 15 December 2026: "Fix parked cars, don't park cars in middle of roads or near intersections"): every car on a
+    // street's asphalt that's within 12 m of where streets meet, in a travel lane (more than 1.9 m in from the kerb side of its half),
+    // or turned across the street, found against the street list's centre lines and widths
+    [-1160.26,-600.42],[-1351.39,-596.05],[-1204.48,-322.54],[-724.13,-1148.52],[-383.22,-761.72],[-703.54,-664.87],[-606.92,-524.43],[-431.5,-338.5],
+    [-429.75,-421.25],[-265,-365.75],[-2632.47,815.09],[-2117.89,402.73],[-1865.78,407.24],[-1947.88,796.22],[-1678.65,-218.09],[-552.28,90.85],
+    [-300,-240],[56.22,-1009.85],[-29.01,-614.05],[89.22,-595.31],[328.34,-1326.12],[306.65,-1318.95],[396.73,-1068.39],[1600.33,-2300.61],
+    [959.26,-1148.74],[1170.58,-967.63],[765.87,-916.66],[1125.81,-576.75],[1939.73,-776.54],[-3695.05,-1413.54],[-2051.66,-569.17],[-1952.92,-682.02],
+    [-1800.37,-701.71],[-1514.08,-780.94],[-1031.2,-578.42],[-726.65,-1203.09],[-729.75,-1186.35],[-720.92,-1079.36],[-684.5,-813.05],[-714.67,-408.54],
+    [-430.75,-344.25],[-429.75,-350.75],[-417.5,-439.75],[-2736.33,806.62],[-2291.25,-202.41],[-2285.65,684.39],[-2159.74,903.96],[-1686.38,-44.56],
+    [-1857.53,440.02],[-1873.8,448.8],[-1244.19,5.45],[53.27,-857.0],[-135.25,-617.5],[355.69,-712.18],[1232.63,-678.14],[1644.18,-986.55],
+    [172.27,-214.86],[1298.81,-503.66],[-3452.88,-1391.54],[-3263.15,-552.37],[-1849.17,-715.27],[-1545.71,-556.95],[-1844.61,-477.82],[-1795.96,-463.43],
+    [-1311.96,-265.87],[-667.62,-1029.18],[-1904.06,15.09],[-2343.42,653.41],[-1847.77,765.03],[-1884.79,881.32],[-299,-248.5],[-278,-246],
+    [-12.04,-1047.21],[11.34,-804.63],[55.04,-903.68],[70.71,-984.57],[222.04,-1256.34],[1264.42,-2336.44],[1694.36,-989.59],[-266,-357.5],
+    [-123.5,-226.5],[-37,-291.25],[334.29,-563.06],[441.62,-544.06],[535.38,-536.07],[549.01,-531.26],[661.93,-418.4],[3934.26,-532.64],
   ];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
   // ---- the Glade's market day button (Ash, 3 December 2026: "In the glade I want a button that turns on market day. Like the balcony button"):
   // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
@@ -48581,8 +48600,10 @@ const handle = async (m, post) => {
       // The beer garden along A'Beckett, from Ash's photo of 14 December 2026: a line of timber planter boxes (shrubs and grasses in
       // them) and slatted timber fence panels along the kerb, high tables with their black umbrellas furled, festoon lights strung on
       // black posts, and POKIES in white on a black sign to the right of the porch. (It was three planters and three umbrellas.)
-      const FENCE = 5.0, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2);
-      for (let s = g0, k = 0; s < g1 - .4; k++) { const w = Math.min(2.6, g1 - s), mid = s + w / 2;
+      // The garden keeps to the terrace, as the planters before it did, 3 m out from the wall, so the footpath runs outside it to the kerb,
+      // open at the porch (Ash, 15 December 2026: "redo the walkway near the pokies sign": the fence stood at the kerb, no way past)
+      const FENCE = 3.0, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2), gate = [door - 1.75, door + 1.75];
+      for (let s = g0, k = 0; s < g1 - .4; k++) { let w = Math.min(2.6, g1 - s); if (s < gate[1] && s + w > gate[0]) { if (s < gate[0] - .3) w = gate[0] - s; else { s = gate[1]; continue; } } const mid = s + w / 2;
         if (k % 2 === 0) {
           hotel.solid(mid, FENCE, .45, w - .06, .9, .85, 0x7a5a3e); hotel.solid(mid, FENCE, .91, w - .18, .04, .7, 0x4a4030);
           for (let j = 0; j < 3; j++) { const [x, z] = hotel.point(s + .45 + j * (w - .9) / 2, FENCE); add(bits, new THREE.IcosahedronGeometry(.34, 0), [0x5f7a3f, 0x8f9461, 0x6f8a4a][(j + k) % 3], x, 1.1, z, j, 0, 0, 1, .75, 1); }
@@ -48593,18 +48614,18 @@ const handle = async (m, post) => {
         s += w;
       }
       for (let s = 2.4; s < g1 - 1; s += 3.7) { if (Math.abs(s - door) < 2.2) continue;
-        hotel.solid(s, 3.1, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
-        for (const e of [-.7, .7]) hotel.solid(s + e, 3.1, .5, .05, 1.0, .5, 0x222222);
-        const [x, z] = hotel.point(s, 3.1);
+        hotel.solid(s, 1.85, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
+        for (const e of [-.7, .7]) hotel.solid(s + e, 1.85, .5, .05, 1.0, .5, 0x222222);
+        const [x, z] = hotel.point(s, 1.85);
         add(bits, rod(.03, 2.6, 6), 0x2a2a2a, x, 1.3, z);
         add(bits, new THREE.ConeGeometry(.2, 1.7, 8), 0x1c1c1e, x, 2.15, z);  // the umbrella, furled
       }
       // festoon lights: black posts by the planters, a wire along them and warm bulbs hanging between
       const posts = []; for (let s = 1.2; s < g1; s += 7.0) posts.push(s);
-      for (const s of posts) { const [x, z] = hotel.point(s, FENCE - .5); add(bits, rod(.045, 3.3, 6), 0x1e1e1e, x, 1.65, z); }
-      hotel.solid((posts[0] + posts[posts.length - 1]) / 2, FENCE - .5, 3.22, posts[posts.length - 1] - posts[0], .02, .02, 0x1e1e1e);
+      for (const s of posts) { const [x, z] = hotel.point(s, FENCE + .05); add(bits, rod(.045, 3.3, 6), 0x1e1e1e, x, 1.65, z); }
+      hotel.solid((posts[0] + posts[posts.length - 1]) / 2, FENCE + .05, 3.22, posts[posts.length - 1] - posts[0], .02, .02, 0x1e1e1e);
       for (let i = 0; i + 1 < posts.length; i++) for (let j = 1; j < 12; j++) { const t = j / 12, s = posts[i] + (posts[i + 1] - posts[i]) * t;
-        hotel.solid(s, FENCE - .5, 3.12 - .32 * Math.sin(Math.PI * t), .07, .1, .07, 0xfff0b8); }
+        hotel.solid(s, FENCE + .05, 3.12 - .32 * Math.sin(Math.PI * t), .07, .1, .07, 0xfff0b8); }
       { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const g = cv.getContext("2d");
         g.fillStyle = "#151515"; g.fillRect(0, 0, 256, 64); g.fillStyle = "#ffffff"; g.font = "800 40px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("POKIES", 128, 34, 236);
         const pk = mesh({ map: cv, roughness: .6 }), at = door - 4.3;  // (west of the porch: on its right from the street)
@@ -49027,7 +49048,8 @@ const handle = async (m, post) => {
     // a shopfront on the model's own wall: found by stepping in from the sign's spot until the model is solid there (or out, until
     // it isn't), then a verandah with its name on the front edge, glass in a frame and a door. One picture holds every name. FoodWorks and
     // Serious Surf Stuff have their own, above
-    { const OWN = /^(FOODWORKS|SERIOUS SURF STUFF)$/, PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"]];
+    { const OWN = /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow)
+       PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"]];
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
       // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
       // the weather's town has no sign for
@@ -57877,10 +57899,10 @@ const handle = async (m, post) => {
     const line = ([ax, az], [bx, bz], side = 1) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * side, nz = ux * side, ry = Math.atan2(nx, nz);
       return { L, ry, at: (t, out) => [ax + ux * t + nx * out, az + uz * t + nz * out], put: (b, geo, hex, t, y, out) => { const p = [ax + ux * t + nx * out, az + uz * t + nz * out]; add(b, geo, hex, p[0], y, p[1], ry); } }; };
     const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    // ---- the Inlet: charcoal walls 4.6 m up, a paler capping, the roof; glass and sign boxes on its fronts to the road
-    { const H = 4.6, CH = 0x3b3f45, shape = new THREE.Shape(E.hotel.map(([x, z]) => new THREE.Vector2(x, -z)));
+    // ---- the Inlet: charcoal walls 4.6 m up (a mid charcoal: the darker one read as black, Ash 15 December 2026 "a bit dark"), a paler capping, the roof; glass and sign boxes on its fronts to the road
+    { const H = 4.6, CH = 0x80868d, shape = new THREE.Shape(E.hotel.map(([x, z]) => new THREE.Vector2(x, -z)));
       const ex = new THREE.ExtrudeGeometry(shape, { depth: H + .5, bevelEnabled: false }); ex.rotateX(-Math.PI / 2); add(plain, ex, CH, 0, -.5, 0);
-      const cap = new THREE.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0x55595f, 0, H, 0);
+      const cap = new THREE.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0x9a9fa5, 0, H, 0);
       grid.polygon(E.hotel);
       // (the outline runs so that out is to the right of each edge, x east and z south)
       const fronts = [[1, 2], [3, 4], [5, 6], [7, 8]];
@@ -57934,12 +57956,17 @@ const handle = async (m, post) => {
   // from the north: The Local's white front with its own door and sign, then a deep awning on posts with its navy fascia boards,
   // Inver Convenience and Inver Accessories & More, with OPEN 7 DAYS A WEEK along the parapet between them. Its north wall, to
   // A'Beckett Street, carries a big black and white mural. OpenStreetMap's outline, Explore metres; it was a grey box.
+  // (its Williams Street front stands 2 m further back than OpenStreetMap's outline, so there's a footpath between it and the road: at The
+  // Local the wall was a metre from the kerb, and the awning reached over the road. Ash, 15 December 2026: "fix the footpath in front of
+  // the local, you may need to move the building back slightly to allow for the road")
   const INV_WIL = {
-    outline: [[-38.0, -343.4], [-25.9, -341.8], [-27.7, -328.5], [-21.9, -327.7], [-22.9, -320.2], [-17.7, -319.5], [-19.1, -309.3], [-42.2, -312.4]],
-    tris: [[[-42.2, -312.4], [-38.0, -343.4], [-27.7, -328.5]], [[-42.2, -312.4], [-27.7, -328.5], [-22.9, -320.2]], [[-42.2, -312.4], [-22.9, -320.2], [-19.1, -309.3]],
-      [[-19.1, -309.3], [-22.9, -320.2], [-17.7, -319.5]], [[-25.9, -341.8], [-27.7, -328.5], [-38.0, -343.4]], [[-27.7, -328.5], [-21.9, -327.7], [-22.9, -320.2]]],
+    outline: [[-36.02, -343.13], [-25.9, -341.8], [-27.7, -328.5], [-21.9, -327.7], [-22.9, -320.2], [-17.7, -319.5], [-19.1, -309.3], [-40.22, -312.13]],
+    tris: [[[-40.22, -312.13], [-36.02, -343.13], [-27.7, -328.5]], [[-40.22, -312.13], [-27.7, -328.5], [-22.9, -320.2]], [[-40.22, -312.13], [-22.9, -320.2], [-19.1, -309.3]],
+      [[-19.1, -309.3], [-22.9, -320.2], [-17.7, -319.5]], [[-25.9, -341.8], [-27.7, -328.5], [-36.02, -343.13]], [[-27.7, -328.5], [-21.9, -327.7], [-22.9, -320.2]]],
   };
-  const INV_WIL_CLEAR = INV_WIL.tris.map(t => t.map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]));
+  // (what OpenStreetMap had, cleared of the model's own building too)
+  const INV_WIL_OSM = [[[-42.2, -312.4], [-38.0, -343.4], [-36.02, -343.13], [-40.22, -312.13]]];
+  const INV_WIL_CLEAR = [...INV_WIL.tris, ...INV_WIL_OSM].map(t => t.map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]));
   function invWilliamsRow(T, m, THREE) {
     const E = INV_WIL, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
     const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
@@ -57968,7 +57995,7 @@ const handle = async (m, post) => {
     const plane = (w, h, i, n = 4) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j), 1 - (i + 1) / n + uv.getY(j) / n); return pg; };
     // along an edge of the outline, out to its left (the outside)
     const line = ([ax, az], [bx, bz]) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, ry = Math.atan2(nx, nz);
-      return { L, put: (b, geo, hex, t, y, out) => add(b, geo, hex, ax + ux * t + nx * out, y, az + uz * t + nz * out, ry) }; };
+      return { L, at: (t, out) => [ax + ux * t + nx * out, az + uz * t + nz * out], put: (b, geo, hex, t, y, out) => add(b, geo, hex, ax + ux * t + nx * out, y, az + uz * t + nz * out, ry) }; };
     const H = 4.5, WHITE = 0xf1efe9, shape = new THREE.Shape(E.outline.map(([x, z]) => new THREE.Vector2(x, -z)));
     { const ex = new THREE.ExtrudeGeometry(shape, { depth: H + .5, bevelEnabled: false }); ex.rotateX(-Math.PI / 2); add(plain, ex, WHITE, 0, -.5, 0);
       const cap = new THREE.ExtrudeGeometry(shape, { depth: .12, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0xd9d6cf, 0, H, 0); }
@@ -57977,15 +58004,47 @@ const handle = async (m, post) => {
     const W = line(E.outline[7], E.outline[0]);
     W.put(plain, box(14, .9, .3), WHITE, 17, H + .45, .1); W.put(plain, box(14.2, .1, .36), 0xd9d6cf, 17, H + .92, .1);  // the stepped parapet's raised middle
     W.put(plain, box(7.2, .62, .06), 0xe6dccb, 17.2, H - .2, .05); W.put(sign, plane(7, .6, 2), 0xffffff, 17.2, H - .2, .09);
-    // under the awning (south 22 m): glass shopfronts in black frames, the awning on posts, its navy fascia and boards
-    for (let t = .6; t < 22; t += 2.7) { W.put(glassM, box(2.5, 2.4, .05), 0x2a3440, t + 1.25, 1.45, .03); W.put(plain, box(.1, 2.6, .1), 0x1b1c1f, t, 1.4, .06); }
-    W.put(plain, box(21.6, .1, .1), 0x1b1c1f, 11.1, 2.7, .06);
+    // The shopfronts, built like the town centre's (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal
+    // pattern"): a tiled riser under the glass, the town centre's pictures of what's inside (shelves of small things at Inver Convenience,
+    // gifts and things hung up at Inver Accessories, a café's counter and tables at The Local), aluminium framing and mullions, a glazed
+    // door with its OPEN sign, a transom over it all, and a pilaster between each shop. One small picture holds the lot
+    const AT = BS.W?.invShopWin?.map?.image, wv = document.createElement("canvas"); wv.width = 1024; wv.height = 512; { const q2 = wv.getContext("2d");
+      if (AT) { for (const [k, x, y] of [[4, 0, 0], [5, 512, 0], [1, 0, 256]]) q2.drawImage(AT, (k & 3) * 512, (k >> 2) * 256, 512, 256, x, y, 512, 256);
+        q2.drawImage(AT, 1024, 512, 256, 256, 512, 256, 256, 256); }  // (the windows, then two of the four doors)
+      else { q2.fillStyle = "#33414a"; q2.fillRect(0, 0, 1024, 512); } }
+    const win = mesh({ map: wv, roughness: .3 });
+    const wplane = (w, h, [u0, u1, v0, v1]) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) * (u1 - u0), v0 + uv.getY(j) * (v1 - v0)); return pg; };
+    const R = (px, py, pw, ph) => [px / 1024, (px + pw) / 1024, 1 - (py + ph) / 512, 1 - py / 512];
+    const ALU = 0x8f9599, TILE = 0x3a3f44, TRIM = 0xd9d6cf;
+    // a shopfront from t0 to t1 along the front: windows either side of the door (dAt: the door's middle), tile (x, y) its picture
+    const front = (t0, t1, dAt, [tx, ty], door) => { const dw = 1.0, d0 = dAt - dw / 2, d1 = dAt + dw / 2;
+      for (const [a, b] of [[t0 + .2, d0 - .08], [d1 + .08, t1 - .2]]) { const ww = b - a; if (ww < .6) continue; const c = (a + b) / 2;
+        W.put(plain, box(ww, .45, .16), TILE, c, .225, .2);
+        const n = Math.max(1, Math.round(ww / 3.2)), sw = ww / n;
+        for (let j = 0; j < n; j++) { const [u0, u1, v0, v1] = R(tx + 3, ty + 3, 506, 250), mir = j % 2;
+          W.put(win, wplane(sw, 1.95, mir ? [u1, u0, v0, v1] : [u0, u1, v0, v1]), 0xffffff, a + (j + .5) * sw, 1.43, .17); }
+        for (let j = 0; j <= n; j++) W.put(plain, box(.07, 2.0, .09), ALU, a + j * sw, 1.42, .22); }
+      W.put(win, wplane(dw, 2.25, R(512 + door * 128 + 3, 259, 122, 250)), 0xffffff, dAt, 1.15, .17);
+      for (const e of [d0 - .04, d1 + .04]) W.put(plain, box(.08, 2.4, .1), ALU, e, 1.2, .22);
+      const gw = t1 - t0 - .4, gc = (t0 + t1) / 2;
+      W.put(plain, box(gw, .08, .1), ALU, gc, 2.43, .22); W.put(plain, box(gw, .42, .05), 0x2b3a44, gc, 2.68, .15); W.put(plain, box(gw, .07, .1), ALU, gc, 2.9, .22); };
+    front(.2, 11.2, 8.9, [512, 0], 0);    // Inver Accessories
+    front(11.2, 22.4, 13.6, [0, 0], 1);   // Inver Convenience
+    front(23.5, 31.1, 27.6, [0, 256], 0); // The Local
+    for (const t of [.12, 11.2, 22.45, 23.45, 31.18]) W.put(plain, box(.3, 2.95, .2), TRIM, t, 1.47, .1);  // the pilasters
+    // the awning (south 22 m) on posts, its navy fascia and boards
     W.put(plain, box(22.4, .14, 2.8), 0xdcdad3, 11.2, 3.05, 1.4); W.put(plain, box(22.4, .6, .12), 0x1d2a4a, 11.2, 3.3, 2.8);
     for (let t = .3; t <= 22.3; t += 3.7) W.put(plain, box(.1, 3.0, .1), 0x1d2a4a, t, 1.5, 2.65);
     W.put(sign, plane(5.2, .56, 0), 0xffffff, 16.8, 3.3, 2.87); W.put(sign, plane(5.6, .56, 1), 0xffffff, 5.6, 3.3, 2.87);
-    // The Local, at the north end: its own glass front and door, timber trim and its sign
-    W.put(glassM, box(3.2, 2.2, .05), 0x2a3440, 25.2, 1.5, .03); W.put(plain, box(1.0, 2.2, .06), 0x6b4a32, 27.6, 1.1, .04); W.put(glassM, box(2.6, 2.2, .05), 0x2a3440, 29.6, 1.5, .03);
+    // The Local, at the north end: its timber-trimmed door and its sign
+    for (const e of [27.03, 28.17]) W.put(plain, box(.1, 2.45, .14), 0x6b4a32, e, 1.22, .26);
     W.put(sign, plane(2.6, .7, 3), 0xffffff, 26.6, 3.3, .05);
+    // the footpath along the front, wall to kerb: concrete a little up from the ground, its kerb at the road (the model's ground there was
+    // grass and a strip of path between the wall and the road)
+    { const fp = [], step = 1.0;
+      for (let t = -1.5; t <= W.L + 2.5; t += step) { let road = 6; for (let k = .3; k < 6; k += .2) { const p = W.at(t, k); if (m.roadSurfaceAt?.(p[0], p[1]) != null) { road = k; break; } } fp.push([t, Math.max(1.2, road - .1)]); }
+      for (let i = 0; i < fp.length - 1; i++) { const [ta, da] = fp[i], [tb, db] = fp[i + 1], d = Math.min(da, db), t = (ta + tb) / 2;
+        W.put(plain, box(step + .02, .1, d), 0xc4beb2, t, .05, d / 2); if (Math.max(da, db) < 5.8) W.put(plain, box(step + .02, .14, .15), 0xdedad0, t, .07, d - .07); } }
     // the mural on the north wall, to A'Beckett Street
     { const N = line(E.outline[0], E.outline[1]); N.put(mural, new THREE.PlaneGeometry(N.L - .6, H - .7), 0xffffff, N.L / 2, (H - .7) / 2 + .2, .04); }
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
@@ -58048,7 +58107,9 @@ const handle = async (m, post) => {
   const INV_ABW = {
     row: [[-230.4, -345.8], [-246.3, -347.9], 16.5, 4.0],      // front's east end, west end, depth, height
     clinic: [[-246.6, -347.9], [-258.6, -347.0], 14, 3.7],
-    dental: [[-258.8, -346.8], [-271.2, -348.1], 11.5, 4.5],
+    // (8.5 m wide, not 12.4: its west wall was a metre out on Alma Street's asphalt. Now it stands back 2.7 m from the road, room for a
+    // footpath. Ash, 15 December 2026: "the dentist is on the road, check its size and positioning so it's no longer on road")
+    dental: [[-258.8, -346.8], [-267.3, -347.69], 11.5, 4.5],
   };
   const INV_ABW_CLEAR = Object.values(INV_ABW).map(([[ax, az], [bx, bz], d]) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, bx2 = -uz, bz2 = ux;
     // (bx2, bz2: back from the street, to the south)
@@ -58114,7 +58175,7 @@ const handle = async (m, post) => {
     } });
     building(INV_ABW.dental, { wall: 0xa7abae, cap: 0x7f8387, draw: ({ put, at, L, H, ry }) => {
       put(plain, box(L + 0.3, 1.0, 0.35), 0x8c9094, L / 2, H - 0.85, 0.15); put(sign, plane(L * 0.6, 0.6, 3), 0xffffff, L / 2, H - 0.85, 0.34);
-      for (let k = 0; k < 5; k++) { const t0 = 0.6 + k * (L - 1.2) / 5, t1 = t0 + (L - 1.2) / 5 - 0.12; window_(put, t0, t1, 0.25, H - 1.45, 0x6f7377); }
+      for (let k = 0; k < 4; k++) { const t0 = 0.6 + k * (L - 1.2) / 4, t1 = t0 + (L - 1.2) / 4 - 0.12; window_(put, t0, t1, 0.25, H - 1.45, 0x6f7377); }
       // DENTIST along the Alma Street side, at the west end
       const [x, z] = at(L + 0.18, -5.0); add(plain, box(10, 1.0, 0.35), 0x8c9094, x, H - 0.85, z, ry + Math.PI / 2);
       const [x2, z2] = at(L + 0.37, -5.0); add(sign, plane(5.5, 0.85, 4), 0xffffff, x2, H - 0.85, z2, ry + Math.PI / 2);
