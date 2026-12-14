@@ -3188,7 +3188,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x bs-car" type="button" id="bsCarBtn" data-key="E" hidden>Get in the car</button>
     <button class="bs-fly-x bs-boost" type="button" id="bsBoostBtn" data-key="Shift" hidden>Boost</button>
     <button class="bs-fly-x bs-hand" type="button" id="bsHandBtn" data-key="Space" hidden>Handbrake</button>
-    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves the camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
+    <div class="bs-deskbtns"><button class="bs-lockbtn" id="bsFullBtn" type="button" data-key="O">Full screen</button></div><button class="bs-lockbtn bs-mousebtn" id="bsLockBtn" type="button"><b>Mouse moves camera</b><small><kbd>Right click</kbd>pointer for menus</small></button>
     <div class="bs-aim" aria-hidden="true"><i></i></div>
     <p class="bs-locktip" id="bsLockTip" hidden>The mouse looks around. <kbd>Esc</kbd> gives it back. <kbd>M</kbd> Settings <kbd>J</kbd> Jump to <kbd>P</kbd> Share <kbd>L</kbd> Flood</p>
     <button class="bs-fly-x bs-flip" type="button" id="bsFlipBtn" data-key="X" aria-label="Spin round (X)" hidden>180</button>
@@ -12285,7 +12285,7 @@ const handle = async (m, post) => {
       if (performance.now() - r.t > 350 || r.moved > 8 || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 6 || F.mdOn || BS.town?.car?.bossKind?.()) return;
       F.on.swapLock(); };
     const lockLabel = () => { const b = $("bsLockBtn"); if (!b) return; const looking = document.pointerLockElement === canvas;
-      const top = looking ? "Mouse moves the camera" : "Mouse is a pointer", sub = looking ? "pointer for menus" : "camera";
+      const top = looking ? "Mouse moves camera" : "Mouse is a pointer", sub = looking ? "pointer for menus" : "camera";
       if (b.dataset.t !== top) { b.dataset.t = top; b.querySelector("b").textContent = top; const sm = b.querySelector("small"), k = document.createElement("kbd"); k.textContent = "Right click";
         sm.replaceChildren(k, sub); b.setAttribute("aria-label", top + ". Right click for the " + (looking ? "pointer for the menus" : "mouse to move the camera")); } };
     lockLabel();
