@@ -7683,8 +7683,14 @@ const handle = async (m, post) => {
         const mm = new THREE.MeshStandardMaterial({ map: mt, roughness: .4, metalness: .1 });
         [1, -1].forEach(sd => { const pnl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.05), mm); pnl.position.set(b.position.x, 0.3 + 0.72, -2.6 + sd * 0.385); pnl.rotation.set(-sd * tilt, sd > 0 ? 0 : Math.PI, 0); clk.add(pnl); }); });
       clk.scale.setScalar(1.45); W.invClock = clk;  // placed with the town, below
+      // Inverloch's offset from UTC (+11 in summer, +10 in winter), worked out once a minute
+      const melOff = () => { const n = Date.now(); if (!(n - (melOff.t || 0) < 6e4)) { melOff.t = n;
+        try { const q = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Melbourne", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(n)), g = k => +q.find(x => x.type === k).value;
+          melOff.v = Math.round((Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - n) / 6e4) * 60; } catch { melOff.v = 39600; } }
+        return melOff.v; };
       W.invClockTick = (ms, dt, lit, still) => {
-        const off = (state.wx?.d?.utc_offset_seconds ?? 39600) * 1000, d = new Date(ms + off), m = d.getUTCMinutes() + d.getUTCSeconds() / 60, h = (d.getUTCHours() % 12) + m / 60;
+        const off = melOff() * 1000, d = new Date(Date.now() + off),  // (the real time, Inverloch's: the scene's own time is held at midday when a town opens, and the hands stood still at it. Ash, 15 December 2026: "The clock used to tell the time but doesn't anymore")
+        m = d.getUTCMinutes() + d.getUTCSeconds() / 60, h = (d.getUTCHours() % 12) + m / 60;
         hands.forEach(([hh, mm]) => { hh.rotation.z = -h / 12 * Math.PI * 2; mm.rotation.z = -m / 60 * Math.PI * 2; });
         faceMat.emissiveIntensity = lit * 0.85;
         if (W.invGlass) W.invGlass.emissiveIntensity = lit * 0.55;
@@ -7963,7 +7969,7 @@ const handle = async (m, post) => {
             for (const side of sides) {
               const out = lateralOffset((w / 2 + 2) * side.sign, (p.curbShift + q.curbShift) / 2 || 0);
               const wx = st === reilly ? (p.x + q.x) / 2 + ((p.nx + q.nx) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0, wz = st === reilly ? (p.z + q.z) / 2 + ((p.nz + q.nz) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0;
-              const west = st === ab && x > abWest.from && x < abWest.shops, westKerb = st === ab && side.sign < 0 && (x > abWest.from && x < abWest.to || x > 82 && x < 108);  // (and along the Esplanade Hotel, where the kerb comes in: below)  // (the south side is sign -1)
+              const west = st === ab && x > abWest.from && x < abWest.shops, westKerb = st === ab && side.sign < 0 && (x > abWest.from && x < abWest.to || x > 82 && x < 120);  // (and along the Esplanade Hotel, where the kerb comes in: below)  // (the south side is sign -1)
               if (!west && (ramp || (!nearOther(x - uz * out, z + ux * out, st, 2) && !(st === reilly && reillyPlaza(wx, wz))))) {
                 append(side.walk, p, q);
                 if (ramp || westKerb) kerb(side); else append(side.kerb, p, q);
@@ -8098,12 +8104,19 @@ const handle = async (m, post) => {
         // carries on: 2.3 m of footpath outside the garden, laid the same way. No parking along the hotel (Ash, 15 December 2026, "We need
         // to do the footpath here", and of the ways to fit it, a shallower beer garden)
         const abEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-        const southIn = x => x < 0 ? 10 - abWestKerb(x) : x <= 82 ? 1.8 * Math.max(0, Math.min(1, (x - 50) / 6)) : 1.8 + (4.65 - 1.8) * abEase((x - 82) / 10);  // (and at the west end, as above)
+        // (Ash, 15 December 2026: "Back to 5m. The footpath doesn't reach the building yet so there is more space": the garden is 5 m deep
+        // again, the footpath reaches the hotel's wall, and the kerb comes in to 3.6 m from the middle along the garden, a single lane, so
+        // 1.7 m of footpath runs outside it)
+        const southIn = x => x < 0 ? 10 - abWestKerb(x) : x <= 82 ? 1.8 * Math.max(0, Math.min(1, (x - 50) / 6))
+          : x <= 112 ? 1.8 + (6.4 - 1.8) * abEase((x - 82) / 8) : 6.4 - (6.4 - 4.65) * abEase((x - 112) / 6);  // (and at the west end, as above)
+        // how far south of the middle the hotel's wall is (its face, 82.2 to 118.5 east): the footpath runs up to it
+        const hotelWall = x => { const zc = streetAt(x, 0).z, zh = 54.9 + (x - 82.2) * (59.5 - 54.9) / (118.5 - 82.2); return (zh - zc) * .991; };
+        const pathBack = x => x < 82.2 || x > 118.5 ? 10.05 : hotelWall(x) + 2;  // (on under the wall: its ground floor stands a metre or so back from the upstairs face)
         { const path = [], pn = [], kerbP = [], kn = [], Y = G0 + .18, YK = G0 + .20, YB = G0 + .10;
           const pt = (x, south, y) => { const q = streetAt(x, south); return [q.x, y, q.z]; };
           const quad = (P, N, a, b2, c, d, n) => { for (const v of [a, b2, c, a, c, d]) { P.push(...v); N.push(...n); } };
-          for (let x = 50; x < 106; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
-            const o0 = pt(x, 10.05, Y), o1 = pt(x + 0.5, 10.05, Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
+          for (let x = 50; x < 120; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
+            const o0 = pt(x, pathBack(x + .25), Y), o1 = pt(x + 0.5, pathBack(x + .25), Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
             quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
             const k0 = pt(x, 10 - s0, YK), k1 = pt(x + 0.5, 10 - s1, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
             quad(kerbP, kn, k0, t0, t1, k1, [0, 1, 0]);  // the kerb's top
@@ -12859,7 +12872,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=6", assets: TOWN3D, place: "inv", pre: ["town.json?v=eaea6713", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=7", assets: TOWN3D, place: "inv", pre: ["town.json?v=eaea6713", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -25663,7 +25676,10 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["The footpath past the pokies", "Along the Esplanade Hotel the kerb comes in to the road's own line, as at A'Beckett's west end, so a raised footpath with its kerb runs the length of the hotel outside the beer garden. The garden's planters and fence stand 2.8 m from the wall, open at the porch, and there's no parking along the hotel", -112, -344, -2.29, -0.08],
+    ["No cars near corners", "127 more parked cars came out: none within 20 m of where streets meet, counting streets that cross or end against another's side. Here, Freda Street at Golf Street", -716, -436, -0.48, -0.06],
+    ["The Rotary clock tells the time", "Its hands show Inverloch's time again: they'd stood still at the hour the scene opens at", -183.5, -348.3, -0.574, 0.0],
+    ["Branches on the park trees", "The gums and scrub away from the road have branches up from the trunk into each clump of leaves, as the roadside ones do, so the leaves don't float. Here, Rainbow Park", 24.4, -208.7, 2.415, 0.05],
+    ["The footpath past the pokies", "The Esplanade Hotel's beer garden is 5 m deep again. The footpath now runs right up to the hotel's wall, and the kerb comes in to a single lane along the garden, so a raised footpath with its kerb runs outside the planters the length of the hotel", -112, -344, -2.29, -0.08],
     ["No cars parked in the street or at corners", "88 parked cars came out: any on a street's asphalt within 12 m of where streets meet, out in a travel lane, or turned across the street. Here, A'Beckett Street at Alma Street", -255, -372, 2.04, -0.06],
     ["The Local's footpath and shop windows", "2-4 Williams Street stands 2 m further back, so there's a concrete footpath from its wall to the kerb (at The Local the wall was a metre from the road). The Local, Inver Convenience and Inver Accessories have the town centre's shopfronts: a tiled riser, what's inside behind the glass, aluminium framing, a glazed door and a transom", -44, -347, -2.40, -0.04],
     ["The dentist off Alma Street", "A'Beckett St Dental is 8.5 m wide, not 12.4: its west wall was a metre out on Alma Street. It now stands 2.7 m back from the road", -276, -356, -2.39, -0.04],
@@ -29667,6 +29683,24 @@ const handle = async (m, post) => {
     [-12.04,-1047.21],[11.34,-804.63],[55.04,-903.68],[70.71,-984.57],[222.04,-1256.34],[1264.42,-2336.44],[1694.36,-989.59],[-266,-357.5],
     [-123.5,-226.5],[-37,-291.25],[334.29,-563.06],[441.62,-544.06],[535.38,-536.07],[549.01,-531.26],[661.93,-418.4],[3934.26,-532.64],
     [-98.25,-336.75],  // (at the kerb by the Esplanade Hotel's porch: no parking along the hotel now its footpath's laid)
+    // and 127 more (Ash, 15 December 2026, a ute on Freda Street 17 m from Golf Street: "Example of car still inappropriately parked"): any car
+    // on a street within 20 m of where streets meet, counting a street that ends against another's side or crosses it between its points
+    [-2173.44,-420.67],[-1138.4,-795.52],[-1565.42,-467.67],[-1713.42,-372.45],[-1212.32,-266.88],[-970.69,-1021.17],[-374.37,-950.23],[-932.36,-572.54],
+    [-964.34,-484.03],[-436.25,-373.25],[-423.25,-399.25],[-421.25,-413.5],[-420.25,-386.25],[-258.25,-365],[-2429.21,508.72],[-1984.6,-226.43],
+    [-2277.77,-61.47],[-2182.76,288.6],[-1925.95,390.92],[-2231.95,550.05],[-1739.83,306.14],[-1477.91,444.76],[-1657.57,479.99],[-1684.25,633.76],
+    [-984.31,-55.52],[-808.21,56.68],[-494.31,-23.78],[-274.88,-27.32],[-122.85,-900.69],[135.22,-1174.04],[382.19,-1067.19],[233.05,-736.49],
+    [1662.31,-1107.99],[704.23,-933.13],[2425.6,-871.74],[-17.25,-451.25],[-147,-220.5],[-119.75,-231.75],[-36.75,-279.75],[-31.5,-287.75],
+    [-2037.62,-637.26],[-2031.12,-731.71],[-1691.92,-493.98],[-1500.43,-333.36],[-1183.86,-489.31],[-349.9,-964.87],[-360.95,-870.85],[-709.6,-448.38],
+    [-575.11,-622.34],[-428.75,-358],[-425.75,-447.75],[-414.25,-377],[-413.25,-385.25],[-280.25,-345],[-2783.23,708.0],[-2448.92,534.42],
+    [-2428.09,793.87],[-1694.26,-53.78],[-1835.93,223.79],[-1757.44,435.98],[-1538.41,533.11],[-997.35,145.81],[-984.08,56.88],[-971.1,-44.2],
+    [-954.67,-58.46],[-468.08,-115.39],[-307,-241],[847.91,-2407.61],[113.17,-1082.73],[-93.67,-1059.55],[62.3,-921.5],[840.13,-894.11],
+    [11.76,-876.04],[38.56,-821.4],[-136.25,-610.25],[206.75,-586.75],[244.64,-719.9],[802.67,-562.29],[927.33,-919.28],[974.39,-719.89],
+    [1278.96,-854.99],[1864.84,-897.27],[-279.25,-351.5],[-259.25,-356.75],[-18.5,-443],[-272,-245.25],[27,-249.75],[128.43,-194.2],
+    [2759.18,2054.7],[-2226.11,-432.66],[-2266.33,-423.36],[-1120.05,-982.81],[-749.85,-885.34],[-967.43,-576.71],[-938.66,-305.77],[-452.39,-345.18],
+    [-445.85,-304.86],[-438.25,-359.25],[-430.5,-414.75],[-428,-364.75],[-406.64,-518.24],[-2867.1,573.24],[-2006.32,86.02],[-2306.86,375.17],
+    [-2215.74,569.86],[-2166.1,813.19],[-1421.37,-212.17],[-1881.58,-61.52],[-1350.37,138.7],[-1230.16,-102.49],[-1225.24,-170.91],[-757.01,-132.3],
+    [-495.84,79.0],[-338.86,-19.15],[267.87,-1299.32],[482.91,-944.8],[603.05,-925.19],[688.74,-920.07],[1252.41,-2411.22],[942.69,-930.67],
+    [1390.37,-1102.5],[-273,-237],[-69.5,-341.5],[330.31,-408.18],[-155.6,-388.11],[-163.96,-395.29],[-154.72,-394.07],
   ];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
   // ---- the Glade's market day button (Ash, 3 December 2026: "In the glade I want a button that turns on market day. Like the balcony button"):
   // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
@@ -48606,10 +48640,9 @@ const handle = async (m, post) => {
       // The beer garden along A'Beckett, from Ash's photo of 14 December 2026: a line of timber planter boxes (shrubs and grasses in
       // them) and slatted timber fence panels along the kerb, high tables with their black umbrellas furled, festoon lights strung on
       // black posts, and POKIES in white on a black sign to the right of the porch. (It was three planters and three umbrellas.)
-      // Its planters and fence stand 2.8 m out from the wall, so the footpath runs outside them to the kerb (laid with the street, by
-      // southIn), and the fence is open at the porch (Ash, 15 December 2026: at 5 m they stood where the kerb should be)
-      const FENCE = 2.8, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2), gate = [door - 1.8, door + 1.8];
-      for (let s = g0, k = 0; s < g1 - .4; k++) { let w = Math.min(2.6, g1 - s); if (s + w > gate[0] && s < gate[1]) { if (s < gate[0] - .4) w = gate[0] - s; else { s = gate[1]; continue; } } const mid = s + w / 2;
+      // (5 m deep, as Ash wants it: the street's kerb comes in to leave a footpath outside it, southIn)
+      const FENCE = 5.0, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2);
+      for (let s = g0, k = 0; s < g1 - .4; k++) { const w = Math.min(2.6, g1 - s), mid = s + w / 2;
         if (k % 2 === 0) {
           hotel.solid(mid, FENCE, .45, w - .06, .9, .85, 0x7a5a3e); hotel.solid(mid, FENCE, .91, w - .18, .04, .7, 0x4a4030);
           for (let j = 0; j < 3; j++) { const [x, z] = hotel.point(s + .45 + j * (w - .9) / 2, FENCE); add(bits, new THREE.IcosahedronGeometry(.34, 0), [0x5f7a3f, 0x8f9461, 0x6f8a4a][(j + k) % 3], x, 1.1, z, j, 0, 0, 1, .75, 1); }
@@ -48620,18 +48653,18 @@ const handle = async (m, post) => {
         s += w;
       }
       for (let s = 2.4; s < g1 - 1; s += 3.7) { if (Math.abs(s - door) < 2.2) continue;
-        hotel.solid(s, 1.6, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
-        for (const e of [-.7, .7]) hotel.solid(s + e, 1.6, .5, .05, 1.0, .5, 0x222222);
-        const [x, z] = hotel.point(s, 1.6);
+        hotel.solid(s, 3.1, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
+        for (const e of [-.7, .7]) hotel.solid(s + e, 3.1, .5, .05, 1.0, .5, 0x222222);
+        const [x, z] = hotel.point(s, 3.1);
         add(bits, rod(.03, 2.6, 6), 0x2a2a2a, x, 1.3, z);
         add(bits, new THREE.ConeGeometry(.2, 1.7, 8), 0x1c1c1e, x, 2.15, z);  // the umbrella, furled
       }
       // festoon lights: black posts by the planters, a wire along them and warm bulbs hanging between
       const posts = []; for (let s = 1.2; s < g1; s += 7.0) posts.push(s);
-      for (const s of posts) { const [x, z] = hotel.point(s, FENCE); add(bits, rod(.045, 3.3, 6), 0x1e1e1e, x, 1.65, z); }
-      for (let i = 0; i + 1 < posts.length; i++) { if (posts[i] < gate[1] && posts[i + 1] > gate[0]) continue;  // (none across the porch)
-        hotel.solid((posts[i] + posts[i + 1]) / 2, FENCE, 3.22, posts[i + 1] - posts[i], .02, .02, 0x1e1e1e);
-        for (let j = 1; j < 12; j++) { const t = j / 12, s = posts[i] + (posts[i + 1] - posts[i]) * t; hotel.solid(s, FENCE, 3.12 - .32 * Math.sin(Math.PI * t), .07, .1, .07, 0xfff0b8); } }
+      for (const s of posts) { const [x, z] = hotel.point(s, FENCE - .5); add(bits, rod(.045, 3.3, 6), 0x1e1e1e, x, 1.65, z); }
+      hotel.solid((posts[0] + posts[posts.length - 1]) / 2, FENCE - .5, 3.22, posts[posts.length - 1] - posts[0], .02, .02, 0x1e1e1e);
+      for (let i = 0; i + 1 < posts.length; i++) for (let j = 1; j < 12; j++) { const t = j / 12, s = posts[i] + (posts[i + 1] - posts[i]) * t;
+        hotel.solid(s, FENCE - .5, 3.12 - .32 * Math.sin(Math.PI * t), .07, .1, .07, 0xfff0b8); }
       { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const g = cv.getContext("2d");
         g.fillStyle = "#151515"; g.fillRect(0, 0, 256, 64); g.fillStyle = "#ffffff"; g.font = "800 40px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("POKIES", 128, 34, 236);
         const pk = mesh({ map: cv, roughness: .6 }), at = door - 4.3;  // (west of the porch: on its right from the street)
