@@ -1895,8 +1895,8 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 /* what the mouse does, on the right side half way down (Ash, 14 December 2026: "Move unlock mouse to the right side of the screen, is there
    alternative wording we can use so less tech savvy people know how to use the mouse either for camera or for the menus", and right
    click to switch, not K). Its two words say what the mouse does now and what a right click does. (It was "Unlock mouse" bottom right.) */
-.bs-mousebtn { display: none; position: absolute; z-index: 2; right: 16px; top: calc(80px + env(safe-area-inset-top)); pointer-events: auto; max-width: 168px;
-  padding: 6px 10px 7px; border-radius: 12px; text-align: left; }
+.bs-mousebtn { display: none; position: absolute; z-index: 2; right: 16px; top: calc(80px + env(safe-area-inset-top)); pointer-events: auto;
+  padding: 7px 11px 8px; border-radius: 12px; text-align: left; white-space: nowrap; }
 /* In a car with the mouse moving the camera: a small aim in the middle of the view, where a click drives you to (Ash, 14 December 2026:
    "if my mouse is locked and im in a car, show a small cursor like thing that shows where drive me will take me to") */
 .bs-aim { display: none; position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; }
@@ -1906,12 +1906,13 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 @media (hover: hover) and (pointer: fine) { body.bstown.bslocked.bsdriveme.bsdrive:not(.bsplane):not(.bsheli):not(.bsdrone):not(.bspossum):not(.bsheld) .bs-aim { display: block; } }
 /* (under GPS, clear of its I keycap: Ash, 14 December 2026, "move that box under GPS with a bit of padding to allow a break and room for hotkey")
    (a little smaller, and the right click a keycap that stands out: Ash, 14 December 2026, "a little smaller but make right click more obvious") */
-.bs-mousebtn b { display: block; font: 700 0.76rem/1.2 var(--ui); }
+.bs-mousebtn b { display: flex; align-items: center; font: 700 0.76rem/1.2 var(--ui); }
 .bs-mousebtn:hover { background: #fff; }  /* (white, not the buttons' yellow, as it changes under the pointer: Ash, 14 December 2026, "keep the mouse is a pointer white also when it changes") */
-.bs-mousebtn small { display: block; margin-top: 4px; font: 600 0.66rem/1.35 var(--ui); color: #4a4560; }
-.bs-mousebtn kbd { display: inline-block; margin-right: 4px; padding: 1px 6px 2px; border-radius: 5px; background: #1b1830; color: #ffd36b; font: 800 0.66rem/1.3 var(--ui);
+.bs-mousebtn small { display: flex; align-items: center; gap: 6px; margin-top: 6px; font: 600 0.68rem/1 var(--ui); color: #4a4560; }
+/* (one tidy line each, nothing wrapping, the keycap level with its words: Ash, 14 December 2026, "bit ugly") */
+.bs-mousebtn kbd { display: inline-block; padding: 3px 7px 4px; border-radius: 5px; background: #1b1830; color: #ffd36b; font: 800 0.66rem/1 var(--ui);
   box-shadow: 0 2px 0 #000; letter-spacing: 0.01em; }
-.bs-mousebtn b::before { content: ""; display: inline-block; width: 11px; height: 15px; margin: 0 7px -2px 0; border: 2px solid currentColor; border-radius: 6px;
+.bs-mousebtn b::before { content: ""; display: inline-block; flex: none; width: 11px; height: 15px; margin: 0 7px 0 0; border: 2px solid currentColor; border-radius: 6px;
   box-sizing: border-box; background: linear-gradient(currentColor, currentColor) 50% 2px / 2px 4px no-repeat; }  /* (a little mouse) */
 /* always there now, with their keys (Ash, 16 November 2026: "Always show the btn o for full screen on or off. Lock or unlock mouse on
    desktop should always be shown") */
@@ -12292,7 +12293,7 @@ const handle = async (m, post) => {
       if (performance.now() - r.t > 350 || r.moved > 8 || Math.hypot(e.clientX - r.x, e.clientY - r.y) > 6 || F.mdOn || BS.town?.car?.bossKind?.()) return;
       F.on.swapLock(); };
     const lockLabel = () => { const b = $("bsLockBtn"); if (!b) return; const looking = document.pointerLockElement === canvas;
-      const top = looking ? "Mouse moves camera" : "Mouse is a pointer", sub = looking ? "pointer for menus" : "camera";
+      const top = looking ? "Mouse moves camera" : "Mouse is a pointer", sub = looking ? "for menus" : "for camera";
       if (b.dataset.t !== top) { b.dataset.t = top; b.querySelector("b").textContent = top; const sm = b.querySelector("small"), k = document.createElement("kbd"); k.textContent = "Right click";
         sm.replaceChildren(k, sub); b.setAttribute("aria-label", top + ". Right click for the " + (looking ? "pointer for the menus" : "mouse to move the camera")); } };
     lockLabel();
