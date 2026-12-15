@@ -56,6 +56,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg></button>
   <button type="button" class="ic" id="installBtn" aria-label="Install the app" title="Install" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></button>
+  <!-- a computer only, as in Explore Logan (Ash, 15 December 2026: "Yep to same btn on lidar viewer") -->
+  <button type="button" class="proto-btn" id="protoBtn" aria-haspopup="dialog" aria-label="Prototype information" title="Prototype information">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Prototype information</span></button>
 </div>
 <h1 class="title">Logan LiDAR</h1>
 <button type="button" class="pill go" data-open="goto" aria-label="Jump to an address, place or suburb" title="Jump to (J)">
@@ -132,6 +135,13 @@
   <li>It is <b>not endorsed by Logan City Council (LCC)</b> or anyone else.</li><li>Do not use it to decide whether a property floods, or what to do in a flood.</li></ul>
   <p>For real flood information use Logan City Council's flood maps, and follow the Bureau of Meteorology's warnings in an emergency.</p></div>
   <div class="warn-go"><button type="button" class="btn ghost" data-warn="no">Cancel</button><button type="button" class="btn" data-warn="yes">I understand. Show the floods</button></div>
+</div></div>
+
+<div class="warn proto" id="protoInfo" role="dialog" aria-modal="true" aria-labelledby="protoInfoH" hidden><div tabindex="-1">
+  <h2 id="protoInfoH">Prototype information</h2>
+  <ul><li>Built purely from <b>publicly available information</b>.</li><li>This model is a <b>rapid AI prototype pending review</b>.</li><li>This model is <b>not endorsed by Logan City Council</b>.</li><li><b>Do not rely</b> on this model.</li><li>Do not use this model for <b>commercial purposes</b>.</li><li>Do not enter <b>company data</b>, or personal or confidential information.</li></ul>
+  <p class="more">It may be incomplete, out of date or wrong, and comes as is, with no warranty. Do not use it for property, planning, engineering, navigation, flood or emergency decisions: check official sources. Never dig from it: lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry first.</p>
+  <div class="warn-go"><button type="button" class="btn">Close</button></div>
 </div></div>
 
 <section class="sheet" id="info" role="dialog" aria-labelledby="infoH" hidden>
