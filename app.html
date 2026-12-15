@@ -12894,7 +12894,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=7", assets: TOWN3D, place: "inv", pre: ["town.json?v=eaea6713", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=8", assets: TOWN3D, place: "inv", pre: ["town.json?v=eaea6713", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -25705,6 +25705,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No red bar under the pub's sign", "Ramsey Boulevard, from the Esplanade Hotel to MK Thai: the old red awning that stuck out below the new signs is gone, and the posts reach up to the verandah", -68.6, -309.1, 1.33, -0.03],
     ["The Hub's hall stands back", "From Reilly Street: the Community House (the sea wall) and the entrance under the navy canopy are single storey with a flat roof, and the hall's cream sheeting stands 5 m back behind them, not straight up from their front wall", -154.7, -403.5, 1.53, -0.03],
     ["A normal footpath across from the pub", "A'Beckett's north side, to the corner looking at The Local: a footpath under the verandahs, then a kerbed nature strip out to the road, where it was 8 m of plain paving. The same round the corner past the bakery in Williams Street", -96.7, -344.2, -1.41, -0.03],
     ["The shops from the pub round to MK Thai", "Ramsey Boulevard's row has a front on every metre of wall, in street order: the Esplanade Hotel's own bistro and sports bar side (cream and mustard, with its upstairs windows), Hotondo Homes and the cash machine, Paradise Pizza, Inverloch Fish & Chips in red-brown brick with red posts, and MK Thai under its blue sign. Each has its own window: a fish shop's counter, a pizza oven, a Thai dining room, pictures of houses. No long grey wall over them and no rows of the same shelves", -68.6, -309.1, 1.33, -0.03],
