@@ -873,6 +873,20 @@ document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("cli
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); }, PASSIVE);
 canvas.addEventListener("pointerdown", () => { if (openId && touch && !(inspecting && openId === "evidence")) closeSheet(false); }, PASSIVE);
 
+// Prototype information (a computer only, by its CSS): Close, Esc or a click outside the card shuts it, and Tab stays inside
+{
+  const btn = $("protoBtn"), box = $("protoInfo"), close = box.querySelector("button"), link = box.querySelector("a");
+  const shut = () => { box.hidden = true; btn.focus(); };
+  btn.addEventListener("click", () => { closeSheet(false); closeList(); box.hidden = false; close.focus(); }, PASSIVE);
+  box.addEventListener("click", (e) => { if (e.target === box || e.target === close) shut(); }, PASSIVE);
+  box.addEventListener("keydown", (e) =>
+  {
+    e.stopPropagation();
+    if (e.key === "Escape") shut();
+    else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === close ? link : close).focus(); }
+  });
+}
+
 // Layers
 function radios(name, value, on)
 {

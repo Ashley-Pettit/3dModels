@@ -243,6 +243,25 @@ body.inspecting #view { cursor: crosshair; }
 .warn ul { padding-left: 18px; }
 .warn-go { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
+/* Prototype information, on a computer only (a mouse): the button beside Share and the notice it opens, as Explore Logan's */
+.proto-btn { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .proto-btn {
+    display: inline-flex; align-items: center; align-self: center; gap: 6px; height: 32px; padding: 0 12px 0 9px; border: 0; border-radius: 999px; white-space: nowrap;
+    background: var(--glass); color: #fff; font: 650 0.76rem/1 var(--ui); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+  .proto-btn svg { flex: none; width: 16px; height: 16px; stroke-width: 2.2; color: var(--gold); }
+  .proto-btn:hover { background: #2b3047; }
+  .proto-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+}
+@media (max-width: 899px) { .proto-btn { width: 32px; padding: 0; justify-content: center; } .proto-btn span { display: none; } }  /* (a narrow window: the i alone, clear of the title) */
+.warn.proto > div { max-width: 440px; border-top: 6px solid #f5b301; outline: none; font-size: 0.9rem; line-height: 1.45; }
+.warn.proto h2 { color: var(--text); }
+.warn.proto ul { margin: 0; }
+.warn.proto li { margin-bottom: 4px; }
+.warn.proto .more { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); color: #4a4760; font-size: 0.8rem; }
+.warn.proto .more a { color: #1b4fb8; font-weight: 650; }
+
 /* ---- a phone ---- */
 @media (max-width: 720px) {
   .sheet {
