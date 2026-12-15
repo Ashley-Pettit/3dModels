@@ -8128,11 +8128,16 @@ const handle = async (m, post) => {
         // to do the footpath here", and of the ways to fit it, a shallower beer garden)
         const abEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
         const southIn = x => x < 0 ? 10 - abWestKerb(x) : x <= 82 ? 1.8 * Math.max(0, Math.min(1, (x - 50) / 6)) : 1.8 + (4.65 - 1.8) * abEase((x - 82) / 10);  // (and at the west end, as above)
+        // The footpath runs on under the hotel's wall (Ash, 15 December 2026: "The footpath doesn't reach the building yet"): how far south of
+        // the middle its face is (82.2 to 118.5 east), and a couple of metres past it. The kerb keeps to the model's own curve (the same day:
+        // "It's meant to curve like it did before", of #1283's straight kerb 3.6 m out, which is gone)
+        const hotelWall = x => { const zc = streetAt(x, 0).z, zh = 54.9 + (x - 82.2) * (59.5 - 54.9) / (118.5 - 82.2); return (zh - zc) * .991; };
+        const pathBack = x => x < 82.2 || x > 118.5 ? 10.05 : hotelWall(x) + 2;
         { const path = [], pn = [], kerbP = [], kn = [], Y = G0 + .18, YK = G0 + .20, YB = G0 + .10;
           const pt = (x, south, y) => { const q = streetAt(x, south); return [q.x, y, q.z]; };
           const quad = (P, N, a, b2, c, d, n) => { for (const v of [a, b2, c, a, c, d]) { P.push(...v); N.push(...n); } };
           for (let x = 50; x < 106; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
-            const o0 = pt(x, 10.05, Y), o1 = pt(x + 0.5, 10.05, Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
+            const o0 = pt(x, pathBack(x + .25), Y), o1 = pt(x + 0.5, pathBack(x + .25), Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
             quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
             const k0 = pt(x, 10 - s0, YK), k1 = pt(x + 0.5, 10 - s1, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
             quad(kerbP, kn, k0, t0, t1, k1, [0, 1, 0]);  // the kerb's top
@@ -25699,10 +25704,12 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The shops from the pub round to MK Thai", "Ramsey Boulevard's row has a front on every metre of wall, in street order: the Esplanade Hotel's own bistro and sports bar side (cream and mustard, with its upstairs windows), Hotondo Homes and the cash machine, Paradise Pizza, Inverloch Fish & Chips in red-brown brick with red posts, and MK Thai under its blue sign. Each has its own window: a fish shop's counter, a pizza oven, a Thai dining room, pictures of houses. No long grey wall over them and no rows of the same shelves", -68.6, -309.1, 1.33, -0.03],
+    ["A'Beckett's shops across from the pub", "The north side from the west: 6-8 (to let), Inlet Fish & Chips, Inverloch Palace with its lanterns, Stockdale & Leggo round the corner, then A Slice of Paradise's bakery on Williams Street. The fronts go wall to wall and up over the grey", -79.6, -339.2, -0.08, -0.03],
+    ["The kerb past the pokies curves again", "The straight kerb out in the lane is gone: the kerb eases in from Barry Plant's to the road's own curving line, as it did. The beer garden is 3.6 m deep, the deepest that leaves a footpath (1.5 m) outside the planters, and the footpath runs up to the hotel's wall", -112, -344, -2.29, -0.08],
     ["No cars near corners", "127 more parked cars came out: none within 20 m of where streets meet, counting streets that cross or end against another's side. Here, Freda Street at Golf Street", -716, -436, -0.48, -0.06],
     ["The Rotary clock tells the time", "Its hands show Inverloch's time again: they'd stood still at the hour the scene opens at", -183.5, -348.3, -0.574, 0.0],
     ["Branches on the park trees", "The gums and scrub away from the road have branches up from the trunk into each clump of leaves, as the roadside ones do, so the leaves don't float. Here, Rainbow Park", 24.4, -208.7, 2.415, 0.05],
-    ["The footpath past the pokies", "Along the Esplanade Hotel the kerb comes in to the road's own line, as at A'Beckett's west end, so a raised footpath with its kerb runs the length of the hotel outside the beer garden. The garden's planters and fence stand 2.8 m from the wall, open at the porch, and there's no parking along the hotel", -112, -344, -2.29, -0.08],
     ["No cars parked in the street or at corners", "88 parked cars came out: any on a street's asphalt within 12 m of where streets meet, out in a travel lane, or turned across the street. Here, A'Beckett Street at Alma Street", -255, -372, 2.04, -0.06],
     ["The Local's footpath and shop windows", "2-4 Williams Street stands 2 m further back, so there's a concrete footpath from its wall to the kerb (at The Local the wall was a metre from the road). The Local, Inver Convenience and Inver Accessories have the town centre's shopfronts: a tiled riser, what's inside behind the glass, aluminium framing, a glazed door and a transom", -44, -347, -2.40, -0.04],
     ["The dentist off Alma Street", "A'Beckett St Dental is 8.5 m wide, not 12.4: its west wall was a metre out on Alma Street. It now stands 2.7 m back from the road", -276, -356, -2.39, -0.04],
@@ -48664,9 +48671,10 @@ const handle = async (m, post) => {
       // The beer garden along A'Beckett, from Ash's photo of 14 December 2026: a line of timber planter boxes (shrubs and grasses in
       // them) and slatted timber fence panels along the kerb, high tables with their black umbrellas furled, festoon lights strung on
       // black posts, and POKIES in white on a black sign to the right of the porch. (It was three planters and three umbrellas.)
-      // Its planters and fence stand 2.8 m out from the wall, so the footpath runs outside them to the kerb (laid with the street, by
-      // southIn), and the fence is open at the porch (Ash, 15 December 2026: at 5 m they stood where the kerb should be)
-      const FENCE = 2.8, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2), gate = [door - 1.8, door + 1.8];
+      // Its planters and fence stand 3.6 m out from the wall, the deepest that leaves 1.5 m of footpath outside them to the curving kerb
+      // (laid with the street, by southIn), and the fence is open at the porch (Ash, 15 December 2026: at 5 m they stood where the kerb
+      // should be; then "Back to 5m", which took a straight kerb out in the lane; then "It's meant to curve like it did before")
+      const FENCE = 3.6, g0 = .6, g1 = Wd - 7.2, hy = -Math.atan2(59.5 - 54.9, 118.5 - 82.2), gate = [door - 1.8, door + 1.8];
       for (let s = g0, k = 0; s < g1 - .4; k++) { let w = Math.min(2.6, g1 - s); if (s + w > gate[0] && s < gate[1]) { if (s < gate[0] - .4) w = gate[0] - s; else { s = gate[1]; continue; } } const mid = s + w / 2;
         if (k % 2 === 0) {
           hotel.solid(mid, FENCE, .45, w - .06, .9, .85, 0x7a5a3e); hotel.solid(mid, FENCE, .91, w - .18, .04, .7, 0x4a4030);
@@ -48678,9 +48686,9 @@ const handle = async (m, post) => {
         s += w;
       }
       for (let s = 2.4; s < g1 - 1; s += 3.7) { if (Math.abs(s - door) < 2.2) continue;
-        hotel.solid(s, 1.6, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
-        for (const e of [-.7, .7]) hotel.solid(s + e, 1.6, .5, .05, 1.0, .5, 0x222222);
-        const [x, z] = hotel.point(s, 1.6);
+        hotel.solid(s, 2.2, 1.02, 1.7, .05, .62, 0xd9d6cf);  // a high table, pale top on black legs
+        for (const e of [-.7, .7]) hotel.solid(s + e, 2.2, .5, .05, 1.0, .5, 0x222222);
+        const [x, z] = hotel.point(s, 2.2);
         add(bits, rod(.03, 2.6, 6), 0x2a2a2a, x, 1.3, z);
         add(bits, new THREE.ConeGeometry(.2, 1.7, 8), 0x1c1c1e, x, 2.15, z);  // the umbrella, furled
       }
@@ -49117,13 +49125,49 @@ const handle = async (m, post) => {
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
       // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
       // the weather's town has no sign for
-      const EXTRA = [[125.5, 36.2, -0.149, 6.5, "INVERLOCH PALACE", 0]];
-      const shops = [...(D.s || []), ...EXTRA].filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
-        const nx = Math.sin(a), nz = Math.cos(a); let k = 0;
+      // The rows round the Esplanade Hotel, redone wall to wall (Ash, 15 December 2026, of long grey walls, the same shelves behind every
+      // window and bare fronts from the pub round to MK Thai: "This is still no good ... rerun"). A front went up only at each sign's spot,
+      // so the model's own grey wall, red awning and shelves showed between and above them. Now every metre of each wall has a front, in
+      // street order, each real business with a face, a fascia and a window of its own. Who is where: OpenStreetMap's address points and
+      // the businesses' own listings (December 2026). Ramsey Boulevard, from the pub south: the hotel's own bistro and sports bar side,
+      // 2 Hotondo Homes (and the ANZ cash machine), 2A Paradise Pizza, 4 Inverloch Fish & Chips (red-brown brick, a white sign with red
+      // letters, red posts), 4A MK Thai (its sign is blue). A'Beckett's north side from the west: 6-8 (to let: its tenants aren't
+      // listed anywhere), 4 Inlet Fish & Chips, 2 Inverloch Palace, 2A Stockdale & Leggo on the corner, then A Slice of Paradise's
+      // bakery on Williams Street. [wall from, wall to, its outward normal, [from, to along it (m), name, fascia, ink, face, window, more]]
+      const ESPY = { face: 0xe0d7bb, dado: 0xb28d4f, riser: 0xb28d4f, noPath: true, noBlade: true };
+      const ROWS = [
+        [[119.8, 64.0], [83.4, 120.7], [0.842, 0.54], [
+          [0, 15.5, "ESPLANADE HOTEL  BISTRO", "#3d4a35", "#efe6c8", 0, 4, ESPY], [15.5, 30, "SPORTS BAR  TAB", "#3d4a35", "#efe6c8", 0, 7, ESPY],
+          [30, 37.6, "HOTONDO HOMES", "#1f5fa8", "#ffffff", 0xf1efe8, 3, { noPath: true, atm: true }],
+          [37.6, 46.4, "PARADISE PIZZA", "#1f3f2c", "#f6c945", 0xdccfb0, 1, { noPath: true, tables: true }],
+          [46.4, 58.2, "INVERLOCH FISH & CHIPS", "#f4f1ea", "#c7342c", 0x8a4a38, 0, { noPath: true, tables: true, post: 0xb8322a, riser: 0x7b4430 }],
+          [58.2, 67.4, "MK THAI", "#1d5c9e", "#ffffff", 0xcdbda5, 2, { noPath: true, tables: true }]], 7.1],
+        [[118.5, 59.5], [119.8, 64.0], [0.962, -0.272], [[0, 4.7, "", "#3d4a35", "#efe6c8", 0, 4, { ...ESPY, noDoor: true, bare: true }]], 3.2],
+        [[102.8, 32.9], [133.6, 37.6], [-0.149, 0.989], [
+          [0, 7.8, "FOR LEASE", "#e9e6dc", "#2b2e31", 0xc9c4b8, 6, { noBlade: true }],
+          [7.8, 15.8, "INLET FISH & CHIPS", "#c7342c", "#ffffff", 0xf1efe8, 0, { tables: true }],
+          [15.8, 25.2, "INVERLOCH PALACE", "#7a1f1f", "#f6c945", 0xe9e1cd, 5, {}],
+          [25.2, 31.2, "STOCKDALE & LEGGO", "#1f3f7a", "#ffffff", 0xf1efe8, -3, { noDoor: true }]], 5.7],
+        [[133.6, 37.6], [139.4, 32.9], [0.622, 0.783], [[0, 7.47, "STOCKDALE & LEGGO", "#1f3f7a", "#ffffff", 0xf1efe8, -3, {}]], 5.7],
+        [[139.4, 32.9], [142.9, 12.3], [0.986, 0.167], [
+          [0, 6.6, "STOCKDALE & LEGGO", "#1f3f7a", "#ffffff", 0xf1efe8, -3, { noDoor: true }],
+          [6.6, 20.9, "A SLICE OF PARADISE BAKERY", "#c7342c", "#ffffff", 0xdccfb0, -1, { tables: true }]], 5.7],
+      ];
+      const INROW = /^(PARADISE PIZZA|INVERLOCH FISH & CHIPS|MK THAI|INLET FISH & CHIPS|STOCKDALE & LEGGO|SLICE OF PARADISE)$/;
+      const onWall = (x, z, nx, nz) => { let k = 0;
         if (solid(x, z)) { while (k < 6 && solid(x + nx * k, z + nz * k)) k += 0.25; } else { while (k > -6 && !solid(x + nx * k, z + nz * k)) k -= 0.25; k += 0.25; }
         if (Math.abs(k) >= 6) return null;  // (no wall of the model's near it: nothing to put it on)
         for (let t = k - 0.25; t < k; t += 0.05) if (!solid(x + nx * t, z + nz * t)) { k = t; break; }  // (to 5 cm, so its face sits on the wall)
-        return { x: x + nx * k, z: z + nz * k, a, nx, nz, w: Math.max(3.5, Math.min(w + 1.5, 10)), name, pal: PAL[pal] || PAL[6] }; }).filter(Boolean);
+        return k; };
+      const rowShops = ROWS.flatMap(([[ax, az], [bx, bz], [nx, nz], bays, top]) => { const L = Math.hypot(bx - ax, bz - az), a = Math.atan2(nx, nz);
+        // one distance out for the whole wall (the furthest any bay's middle finds it), so the row's fronts stand in one line
+        const ks = bays.map(([t0, t1]) => onWall(ax + (bx - ax) * (t0 + t1) / 2 / L, az + (bz - az) * (t0 + t1) / 2 / L, nx, nz)).filter(k => k != null); if (!ks.length) return [];
+        const k = Math.max(...ks);
+        return bays.map(([t0, t1, name, bg, fg, face, win, more]) => { const t = (t0 + t1) / 2 / L;
+          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, top, face, win, ...more }; }); });
+      const shops = [...(D.s || [])].filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !INROW.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
+        const nx = Math.sin(a), nz = Math.cos(a), k = onWall(x, z, nx, nz); if (k == null) return null;
+        return { x: x + nx * k, z: z + nz * k, a, nx, nz, w: Math.max(3.5, Math.min(w + 1.5, 10)), name, pal: PAL[pal] || PAL[6] }; }).filter(Boolean).concat(rowShops);
       if (shops.length) {
         // Built like the town centre's own fronts (Ash, 14 December 2026: "Those shops look b grade. Try again to make them look more
         // realistic"): a rendered or brick face of its own up to a capped parapet, with pilasters each side; a tiled stall riser under the
@@ -49132,12 +49176,57 @@ const handle = async (m, post) => {
         // lined soffit on round steel posts, its fascia carrying the name, and a blade sign hanging under it; a concrete footpath under
         // the verandah where there wasn't one, and café tables and an A-frame board out the front of the ones that serve food.
         // One picture holds the lot: the town's window pictures, the doors, the blade signs and the fascias
-        const AT = W.invShopWin?.map?.image, CW = 2048, FR = 56, BW = 192, BH = 80, CH = 512 + Math.ceil(shops.length / 2) * FR;
+        const AT = W.invShopWin?.map?.image, CW = 2048, FR = 56, BW = 192, BH = 80, XT = 512 + Math.ceil(shops.length / 2) * FR, XW = 256, XH = 160, CH = XT + XH;  // (XT: where the rows' own window pictures start)
         const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const g = cv.getContext("2d");
         const KIND = n => /SLICE|BAKE|PIEMAN/.test(n) ? 0 : /SUNNI|DRIFT|CLOTH/.test(n) ? 2 : /STOCKDALE|ESTATE|BARRY/.test(n) ? 3 : 1, FOOD = n => KIND(n) < 2;
         if (AT) { for (let k = 0; k < 4; k++) g.drawImage(AT, k * 512, 0, 512, 256, k * 512, 0, 512, 256); g.drawImage(AT, 1024, 512, 512, 256, 0, 256, 512, 256); }  // (the window tiles, then the four doors)
         else { g.fillStyle = "#26323b"; g.fillRect(0, 0, CW, 512); }
-        const nice = n => n.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\bMk\b/, "MK").replace(/'S\b/, "'s");
+        // The rows' own windows, eight small pictures in one strip (a quarter of the town centre's size each, so the whole strip is 1.3 MB
+        // on the phone): 0 a fish and chip shop, 1 a pizza shop, 2 a Thai restaurant, 3 a builder's display office, 4 the hotel's
+        // bistro, 5 a Chinese restaurant, 6 a shop to let, 7 the sports bar
+        { const B = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, O = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+          const T = (x, y, text, c, font) => { g.fillStyle = c; g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, x, y); };
+          const tableSet = (x, cloth, chair) => { B(x - 26, 236, 52, 6, cloth); B(x - 3, 242, 6, 50, "#2a2a2a"); for (const sd of [-1, 1]) { B(x + sd * 44 - 9, 222, 18, 34, chair); B(x + sd * 44 - 11, 254, 22, 5, chair); B(x + sd * 44 - 9, 259, 3, 34, "#2a2a2a"); B(x + sd * 44 + 6, 259, 3, 34, "#2a2a2a"); } };
+          const lamp = (x, y, c) => { B(x - 1, 0, 2, y, "#1c1c1c"); O(x, y + 10, 15, 11, c); const gr = g.createRadialGradient(x, y + 12, 2, x, y + 12, 70); gr.addColorStop(0, "rgba(255,226,163,.4)"); gr.addColorStop(1, "rgba(255,226,163,0)"); g.fillStyle = gr; g.fillRect(x - 70, y - 50, 140, 140); };
+          const tile = (k, top, bot, floor, draw) => { g.save(); g.translate(k * XW, XT); g.scale(XW / 512, XH / 320); g.beginPath(); g.rect(0, 0, 512, 320); g.clip();
+            const bg = g.createLinearGradient(0, 0, 0, 320); bg.addColorStop(0, top); bg.addColorStop(1, bot); g.fillStyle = bg; g.fillRect(0, 0, 512, 320); B(0, 290, 512, 30, floor); draw();
+            const sky = g.createLinearGradient(0, 0, 0, 150); sky.addColorStop(0, "rgba(176,208,236,.3)"); sky.addColorStop(1, "rgba(176,208,236,0)"); g.fillStyle = sky; g.fillRect(0, 0, 512, 150);
+            g.fillStyle = "rgba(255,255,255,.07)"; g.beginPath(); g.moveTo(270, 0); g.lineTo(360, 0); g.lineTo(175, 320); g.lineTo(85, 320); g.fill(); g.restore(); };
+          tile(0, "#f1eee6", "#d9d4c8", "#8d8a82", () => {  // white tiles, the menu boards, the orange-tiled counter and its warmer, a drinks fridge
+            for (let x = 0; x < 512; x += 32) B(x, 0, 1, 200, "rgba(0,0,0,.06)"); for (let y = 0; y < 200; y += 32) B(0, y, 512, 1, "rgba(0,0,0,.06)");
+            for (let i = 0; i < 3; i++) { B(24 + i * 112, 22, 100, 70, "#1f2326"); T(74 + i * 112, 36, ["FISH", "BURGERS", "CHIPS"][i], "#f6c945", "800 15px Arial"); for (let r = 0; r < 4; r++) { B(34 + i * 112, 50 + r * 10, 52 - (r % 2) * 12, 3, "#e9e6dc"); B(100 + i * 112, 50 + r * 10, 14, 3, "#e9a23b"); } }
+            B(0, 196, 372, 94, "#e07a2c"); for (let x = 0; x < 372; x += 24) B(x, 196, 1, 94, "rgba(0,0,0,.18)"); for (let y = 196; y < 290; y += 24) B(0, y, 372, 1, "rgba(0,0,0,.18)"); B(0, 188, 380, 10, "#d8d5cc");
+            B(30, 138, 150, 50, "rgba(190,220,230,.55)"); B(30, 138, 150, 4, "#8f9599"); for (let i = 0; i < 6; i++) O(48 + i * 23, 176, 9, 6, ["#d9a441", "#c98a2e", "#e0b860"][i % 3]);
+            B(388, 60, 104, 230, "#2a3238"); B(394, 66, 92, 218, "#bfe0ea"); for (let r = 0; r < 4; r++) { B(394, 112 + r * 46, 92, 4, "#8f9599"); for (let i = 0; i < 6; i++) B(398 + i * 15, 84 + r * 46, 10, 28, ["#c7342c", "#f6c945", "#2e8b57", "#1f5fa8", "#e07a2c"][(i + r) % 5]); }
+            lamp(250, 96, "#f4f1ea"); });
+          tile(1, "#5a2420", "#3a1714", "#2b2422", () => {  // a brick oven with its fire, boxes stacked on the counter, the menu
+            B(40, 70, 190, 220, "#8a4a38"); for (let y = 70; y < 290; y += 14) B(40, y, 190, 1, "rgba(0,0,0,.3)"); O(135, 200, 66, 52, "#1a1210"); B(69, 200, 132, 60, "#1a1210"); O(135, 236, 44, 20, "#f08a24"); O(135, 240, 26, 11, "#ffd166");
+            B(250, 206, 262, 84, "#2e3b33"); B(244, 198, 268, 10, "#d8c9a8"); for (let i = 0; i < 6; i++) B(300, 192 - i * 9, 84, 8, i % 2 ? "#e9e1cd" : "#d6cbb0");
+            B(290, 30, 190, 92, "#16181a"); T(385, 48, "PIZZA  PASTA", "#f6c945", "800 20px Arial"); for (let r = 0; r < 5; r++) { B(304, 64 + r * 11, 110 - (r % 2) * 24, 3, "#e9e6dc"); B(446, 64 + r * 11, 20, 3, "#c7342c"); }
+            for (let i = 0; i < 3; i++) O(420 + i * 30, 180, 12, 5, ["#c7342c", "#2e8b57", "#f6c945"][i]); lamp(250, 110, "#c7342c"); });
+          tile(2, "#2f6f7a", "#1f4a55", "#4a3626", () => {  // lanterns, gold frames, tables laid with white cloths
+            for (let i = 0; i < 3; i++) { B(50 + i * 170, 60, 78, 96, "#c9a24a"); B(57 + i * 170, 67, 64, 82, ["#7a1f3a", "#1d5c9e", "#2e6b45"][i]); O(89 + i * 170, 108, 18, 26, "#e9c46a"); }
+            for (const x of [110, 260, 410]) { tableSet(x, "#f4f1ea", "#6b3f2a"); O(x, 230, 6, 4, "#c7342c"); } for (const x of [180, 340]) lamp(x, 40, "#f0a23a"); });
+          tile(3, "#f4f4f1", "#dfe3e6", "#9aa3aa", () => {  // big pictures of houses, a desk, the plans on a board
+            for (let i = 0; i < 2; i++) { const x = 30 + i * 236; B(x, 34, 214, 138, "#ffffff"); B(x + 6, 40, 202, 126, "#9cc7e6"); B(x + 6, 122, 202, 44, "#7fae62");
+              B(x + 40, 92, 126, 46, i ? "#d9d2c3" : "#eceae4"); g.fillStyle = i ? "#4a4f55" : "#7b5a44"; g.beginPath(); g.moveTo(x + 30, 94); g.lineTo(x + 103, 62); g.lineTo(x + 176, 94); g.fill(); B(x + 92, 110, 22, 28, "#3a3f44"); B(x + 54, 104, 24, 18, "#bfe0ea"); B(x + 128, 104, 24, 18, "#bfe0ea"); }
+            B(0, 184, 512, 26, "#1f5fa8"); T(256, 198, "NEW HOMES  ·  HOUSE & LAND  ·  KNOCKDOWN REBUILD", "#ffffff", "700 15px Arial");
+            B(150, 244, 210, 8, "#d8c9a8"); B(160, 252, 8, 40, "#8f9599"); B(342, 252, 8, 40, "#8f9599"); B(214, 218, 46, 28, "#2a2e33"); B(100, 232, 30, 60, "#3a3f44"); B(386, 232, 30, 60, "#3a3f44"); });
+          tile(4, "#6b4a33", "#3d2b20", "#2a211c", () => {  // the bistro: timber, pendant lights, the bar and its bottles at the back
+            B(0, 0, 512, 130, "#4a3626"); B(300, 120, 212, 12, "#2a211c"); for (let r = 0; r < 2; r++) { B(310, 50 + r * 36, 190, 4, "#c79a62"); for (let i = 0; i < 12; i++) B(316 + i * 15, 26 + r * 36 + (i % 3) * 3, 8, 24 - (i % 3) * 3, ["#3f6b3a", "#b9772e", "#e9e6dc", "#7a1f1f"][(i + r) % 4]); }
+            B(290, 150, 222, 140, "#7b5a44"); B(284, 142, 228, 10, "#2a211c"); for (const x of [80, 210]) tableSet(x, "#c79a62", "#2f3b33"); for (const x of [80, 210, 400]) lamp(x, 70, "#ffe2a3"); });
+          tile(5, "#8a1f1f", "#5a1414", "#3a2a22", () => {  // red and gold: round tables, red lanterns, a fretwork screen
+            B(0, 28, 512, 10, "#c9a24a"); for (let i = 0; i < 9; i++) { g.strokeStyle = "#c9a24a"; g.lineWidth = 3; g.strokeRect(20 + i * 54, 56, 40, 40); g.strokeRect(30 + i * 54, 66, 20, 20); }
+            for (const x of [120, 300, 450]) { O(x, 238, 46, 9, "#f4f1ea"); B(x - 4, 240, 8, 50, "#2a2a2a"); for (const sd of [-1, 1]) { B(x + sd * 62 - 9, 224, 18, 32, "#2a1a16"); B(x + sd * 62 - 9, 256, 3, 34, "#2a1a16"); B(x + sd * 62 + 6, 256, 3, 34, "#2a1a16"); } }
+            for (const x of [70, 210, 380]) { B(x - 1, 0, 2, 120, "#1c1c1c"); O(x, 140, 22, 26, "#d8312b"); B(x - 12, 112, 24, 5, "#c9a24a"); B(x - 12, 163, 24, 5, "#c9a24a"); B(x - 1, 168, 2, 18, "#c9a24a"); } });
+          tile(6, "#c9b48f", "#b8a27c", "#a8926c", () => {  // papered over, the agent's board on the glass
+            for (let i = 0; i < 6; i++) B(i * 88, 0, 2, 320, "rgba(0,0,0,.1)"); for (let j = 0; j < 4; j++) B(0, 60 + j * 78, 512, 2, "rgba(0,0,0,.08)");
+            B(146, 84, 220, 150, "#ffffff"); B(146, 84, 220, 46, "#1f3f7a"); T(256, 108, "FOR LEASE", "#ffffff", "800 30px Arial"); T(256, 158, "RETAIL SHOP", "#2b2e31", "700 22px Arial"); for (let r = 0; r < 3; r++) B(176, 182 + r * 14, 160 - r * 30, 5, "#8f9599"); });
+          tile(7, "#22262b", "#15181b", "#2a211c", () => {  // the sports bar: screens on the wall, the TAB's green, stools at a bench
+            for (let i = 0; i < 3; i++) { B(26 + i * 164, 40, 132, 78, "#0c0d0f"); B(32 + i * 164, 46, 120, 66, ["#2e8b57", "#1f5fa8", "#3f7a3a"][i]); B(32 + i * 164, 92, 120, 20, "rgba(0,0,0,.35)"); for (let r = 0; r < 3; r++) B(40 + i * 164, 54 + r * 11, 70 - r * 14, 4, "rgba(255,255,255,.75)"); }
+            B(0, 138, 512, 30, "#1b7a3e"); T(256, 154, "TAB   ·   SPORTS BAR   ·   KENO", "#ffffff", "800 18px Arial");
+            B(40, 226, 432, 8, "#7b5a44"); for (let i = 0; i < 6; i++) { O(76 + i * 72, 252, 16, 5, "#2a2e33"); B(74 + i * 72, 256, 4, 34, "#8f9599"); } for (const x of [130, 380]) lamp(x, 190, "#ffe2a3"); }); }
+        const nice = n => n.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\bMk\b/, "MK").replace(/\bTab\b/, "TAB").replace(/'S\b/, "'s");
         const fit = (text, wpx, size, weight) => { let fs = size; const f = () => `${weight} ${fs}px "Bricolage Grotesque", "Schibsted Grotesk", system-ui, sans-serif`; g.font = f(); while (g.measureText(text).width > wpx && fs > 10) { fs -= 1; g.font = f(); } return fs; };
         const rect = (px, py, pw, ph) => [px / CW, (px + pw) / CW, 1 - (py + ph) / CH, 1 - py / CH];  // u0, u1, v0, v1
         shops.forEach((q, i) => { const [bg, fg] = q.pal, label = nice(q.name);
@@ -49146,7 +49235,7 @@ const handle = async (m, post) => {
             g.textAlign = "center"; g.textBaseline = "middle"; fit(label, 1024 * Math.min(0.86, q.w / 10 * 1.5), 36, 800); g.fillStyle = "rgba(0,0,0,.28)"; g.fillText(label, px + 513, py + FR / 2 + 2); g.fillStyle = fg; g.fillText(label, px + 512, py + FR / 2);
             q.fasc = rect(px + 2, py + 2, 1020, FR - 4); }
           // the blade sign
-          { const px = 512 + (i % 8) * BW, py = 256 + (i >> 3) * BH; g.fillStyle = fg; g.fillRect(px, py, BW, BH); g.fillStyle = bg; g.fillRect(px + 5, py + 5, BW - 10, BH - 10);
+          if (q.name && !q.noBlade) { const px = 512 + (i % 8) * BW, py = 256 + (i >> 3) * BH; g.fillStyle = fg; g.fillRect(px, py, BW, BH); g.fillStyle = bg; g.fillRect(px + 5, py + 5, BW - 10, BH - 10);
             g.textAlign = "center"; g.textBaseline = "middle"; const words = label.split(" "), half = Math.ceil(words.length / 2), lines = label.length > 13 && words.length > 1 ? [words.slice(0, half).join(" "), words.slice(half).join(" ")] : [label];
             g.fillStyle = fg; lines.forEach((t, j) => { fit(t, BW - 24, lines.length > 1 ? 24 : 30, 800); g.fillText(t, px + BW / 2, py + BH / 2 + (j - (lines.length - 1) / 2) * 26); });
             q.blade = rect(px + 2, py + 2, BW - 4, BH - 4); } });
@@ -49154,36 +49243,48 @@ const handle = async (m, post) => {
         const plane = (w, h, [u0, u1, v0, v1]) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) * (u1 - u0), v0 + uv.getY(j) * (v1 - v0)); return pg; };
         const FACE = [0xe9e1cd, 0xf1efe8, 0xb9c3ae, 0xcdbda5, 0x9a5a45, 0x9aa6ae, 0xdccfb0], RISER = [0x3a3f44, 0x7b4430, 0x2f4a3a, 0x4a4a4f];
         const hash = t => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-        const RAMSEY = /^(PARADISE PIZZA|INVERLOCH FISH & CHIPS|MK THAI|BEACH BOX CAFE)$/;
+        const RAMSEY = /^(BEACH BOX CAFE)$/, VD = 3.9;
         shops.forEach((q, i) => { const r = q.a, w = q.w, at = (along, out) => [q.x + Math.cos(r) * along + q.nx * out, q.z - Math.sin(r) * along + q.nz * out];
-          const h = hash(q.name), face = FACE[h % FACE.length], trim = new THREE.Color(face).offsetHSL(0, -0.04, face === 0x9a5a45 ? 0.22 : -0.16).getHex(), riser = RISER[(h >> 3) % RISER.length];
+          const h = hash(q.name + (q.row ? q.x.toFixed(0) : "")), face = q.face || FACE[h % FACE.length], trim = new THREE.Color(face).offsetHSL(0, -0.04, face === 0x9a5a45 ? 0.22 : -0.16).getHex(), riser = q.riser || RISER[(h >> 3) % RISER.length];
           const put2 = (b, geo, col, along, y, out, rx = 0, ry = r) => { const [x, z] = at(along, out); add(b, geo, col, x, y, z, ry, rx); };
-          // its own face, up to a capped parapet, with a pilaster each side
-          put2(fronts, box(w + 0.3, 4.5, 0.12), face, 0, 2.25, 0.06); put2(fronts, box(w + 0.42, 0.16, 0.26), trim, 0, 4.55, 0.1);
-          for (const s2 of [-w / 2 - 0.02, w / 2 + 0.02]) put2(fronts, box(0.3, 2.85, 0.2), trim, s2, 1.42, 0.14);
+          // its own face, up to a capped parapet, with a pilaster each side. A row's goes up the whole of the model's wall behind it (q.top),
+          // so no grey shows over it: the hotel's side with its upstairs windows, a shop's with its name painted on a band
+          const top = q.top || 4.5, espy = !!q.dado;
+          put2(fronts, box(w + (q.row ? 0.02 : 0.3), top, 0.12), face, 0, top / 2, 0.06); put2(fronts, box(w + (q.row ? 0.06 : 0.42), 0.16, 0.26), trim, 0, top + 0.05, 0.1);
+          if (q.dado) put2(fronts, box(w + 0.02, 1.0, 0.14), q.dado, 0, 0.5, 0.07);
+          if (q.top && espy) { const n = Math.max(1, Math.round(w / 3.4)); for (let j = 0; j < n; j++) { const s2 = -w / 2 + (j + 0.5) * w / n;
+            put2(fronts, box(1.25, 1.55, 0.05), 0x3f5257, s2, 5.2, 0.13); put2(fronts, box(1.41, 0.09, 0.1), 0xcfc7a6, s2, 4.38, 0.14); put2(fronts, box(1.33, 0.05, 0.06), 0x2f3b3e, s2, 5.2, 0.15); } }
+          else if (q.top && q.name) { const bw = Math.min(w * 0.78, 7.5), bh = bw * 52 / 1020 * 1.6; put2(fronts, box(w - 0.5, 0.09, 0.1), trim, 0, 4.25, 0.13);
+            put2(fronts, box(bw + 0.3, bh + 0.3, 0.05), trim, 0, 5.35, 0.13); put2(pic, plane(bw, bh, q.fasc), 0xffffff, 0, 5.35, 0.165); }
+          if (q.bare) return;
+          for (const s2 of [-w / 2 - 0.02, w / 2 + 0.02]) put2(fronts, box(0.3, 2.85, 0.2), trim, s2 + (q.row ? Math.sign(-s2) * 0.15 : 0), 1.42, 0.14);
           // the shopfront: a tiled riser, what's inside behind the glass, aluminium framing, a transom, and the door
-          const gw = w - 0.4, dw = 1.0, ww = gw - dw - 0.1, wc = -gw / 2 + ww / 2, dc = gw / 2 - dw / 2, k = KIND(q.name);
+          const gw = w - 0.4, dw = q.noDoor ? 0 : 1.0, ww = gw - dw - (dw ? 0.1 : 0), wc = -gw / 2 + ww / 2, dc = gw / 2 - dw / 2, k = q.win < 0 ? (q.win === -1 ? 0 : 3) : KIND(q.name);
+          const own = q.win >= 0, tileUV = own ? rect(q.win * XW + 2, XT + 2, XW - 4, XH - 4) : rect(k * 512 + 3, 3, 506, 250), wh = own ? 2.0 : 1.95;
           put2(fronts, box(ww, 0.45, 0.16), riser, wc, 0.225, 0.2);
-          { const n = Math.max(1, Math.round(ww / 3.2)), sw = ww / n; for (let j = 0; j < n; j++) { const mir = (i + j) % 2 && k !== 3, [u0, u1, v0, v1] = rect(k * 512 + 3, 3, 506, 250);
-              put2(pic, plane(sw, 1.95, mir ? [u1, u0, v0, v1] : [u0, u1, v0, v1]), 0xffffff, wc - ww / 2 + (j + 0.5) * sw, 1.43, 0.17); }
+          { const n = Math.max(1, Math.round(ww / 3.2)), sw = ww / n; for (let j = 0; j < n; j++) { const mir = own ? [2, 4, 5].includes(q.win) && j % 2 : (i + j) % 2 && k !== 3, [u0, u1, v0, v1] = tileUV;
+              put2(pic, plane(sw, wh, mir ? [u1, u0, v0, v1] : [u0, u1, v0, v1]), 0xffffff, wc - ww / 2 + (j + 0.5) * sw, 1.43, 0.17); }
             for (let j = 0; j <= n; j++) put2(fronts, box(0.07, 2.0, 0.09), 0x8f9599, wc - ww / 2 + j * sw, 1.42, 0.22); }
-          put2(pic, plane(dw, 2.25, rect((i % 4) * 128 + 3, 256 + 3, 122, 250)), 0xffffff, dc, 1.15, 0.17);
-          put2(fronts, box(0.08, 2.4, 0.1), 0x8f9599, dc + dw / 2 + 0.02, 1.2, 0.22); put2(fronts, box(0.08, 2.4, 0.1), 0x8f9599, dc - dw / 2 - 0.05, 1.2, 0.22);
+          if (dw) { put2(pic, plane(dw, 2.25, rect((i % 4) * 128 + 3, 256 + 3, 122, 250)), 0xffffff, dc, 1.15, 0.17);
+            put2(fronts, box(0.08, 2.4, 0.1), 0x8f9599, dc + dw / 2 + 0.02, 1.2, 0.22); put2(fronts, box(0.08, 2.4, 0.1), 0x8f9599, dc - dw / 2 - 0.05, 1.2, 0.22); }
           put2(fronts, box(gw, 0.08, 0.1), 0x8f9599, 0, 2.43, 0.22); put2(fronts, box(gw, 0.42, 0.05), 0x2b3a44, 0, 2.68, 0.15); put2(fronts, box(gw, 0.07, 0.1), 0x8f9599, 0, 2.9, 0.22);  // (the transom over it)
-          // the verandah: sloping down to the street, lined underneath, on round steel posts, the fascia with the name, a blade sign under it
-          const vd = 2.7, slope = Math.atan2(0.22, vd);
-          put2(fronts, box(w + 0.3, 0.05, vd), 0x9aa1a6, 0, 3.1, vd / 2, slope); put2(fronts, box(w + 0.26, 0.02, vd - 0.1), 0xece7db, 0, 3.06, vd / 2, slope);
-          put2(fronts, box(w + 0.34, 0.6, 0.07), 0x2b2e31, 0, 2.78, vd + 0.02); put2(pic, plane(w + 0.3, 0.52, q.fasc), 0xffffff, 0, 2.78, vd + 0.06);
-          put2(fronts, box(w + 0.36, 0.05, 0.1), 0xdedad2, 0, 3.1, vd + 0.04); put2(fronts, box(w + 0.36, 0.04, 0.1), 0xdedad2, 0, 2.47, vd + 0.04);  // (its trims)
-          { const np = Math.max(2, Math.ceil(w / 3.6) + 1); for (let j = 0; j < np; j++) { const s2 = -w / 2 + 0.25 + j * (w - 0.5) / (np - 1), [px, pz] = at(s2, vd - 0.12);
-              add(fronts, rod(0.045, 2.97, 10), 0x2f3236, px, 1.485, pz); add(fronts, box(0.2, 0.04, 0.2), 0x2f3236, px, 0.02, pz, r); collision.post(px, pz, 0.07); } }
-          { const s2 = -w / 2 + 0.75; put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2, 2.25, 1.45, 0, r + Math.PI / 2); put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2 - 0.03, 2.25, 1.45, 0, r - Math.PI / 2);
+          if (q.atm) { put2(fronts, box(0.9, 1.5, 0.1), 0x0b5aa0, -w / 2 + 0.95, 1.35, 0.24); put2(fronts, box(0.5, 0.36, 0.04), 0x1c2226, -w / 2 + 0.95, 1.5, 0.3); put2(fronts, box(0.5, 0.12, 0.04), 0xd9dde0, -w / 2 + 0.95, 1.14, 0.3); }  // (the cash machine in the wall)
+          // the verandah: sloping down to the street, lined underneath, on round steel posts, the fascia with the name, a blade sign under it.
+          // (A row's stands over the model's own awning and hides it: deeper and a little higher, on the model's posts)
+          const vd = q.row ? VD : 2.7, vy = q.row ? 3.36 : 3.1, fh = q.row ? 0.9 : 0.6, fy = vy - 0.02 - fh / 2, slope = Math.atan2(0.22, vd), vw = q.row ? w : w + 0.3;
+          put2(fronts, box(vw, 0.05, vd), 0x9aa1a6, 0, vy, vd / 2, slope); put2(fronts, box(vw - 0.04, 0.02, vd - 0.1), 0xece7db, 0, vy - 0.04, vd / 2, slope);
+          put2(fronts, box(vw + 0.04, fh, 0.07), 0x2b2e31, 0, fy, vd + 0.02); put2(pic, plane(vw, fh - 0.08, q.fasc), 0xffffff, 0, fy, vd + 0.06);
+          put2(fronts, box(vw + 0.06, 0.05, 0.1), 0xdedad2, 0, fy + fh / 2 + 0.02, vd + 0.04); put2(fronts, box(vw + 0.06, 0.04, 0.1), 0xdedad2, 0, fy - fh / 2 - 0.01, vd + 0.04);  // (its trims)
+          if (q.row) for (const e of [-vw / 2, vw / 2]) put2(fronts, box(0.07, fh, vd), new THREE.Color(q.pal[0]).getHex(), e, fy + 0.11, vd / 2, slope);  // (boards down its ends, so the model's awning doesn't show at the end of a row)
+          if (!q.row || q.post) { const np = Math.max(2, Math.ceil(w / 3.6) + 1); for (let j = 0; j < np; j++) { const s2 = -w / 2 + 0.25 + j * (w - 0.5) / (np - 1), [px, pz] = at(s2, vd - 0.12);
+              add(fronts, rod(0.045, 2.97, 10), q.post || 0x2f3236, px, 1.485, pz); add(fronts, box(0.2, 0.04, 0.2), q.post || 0x2f3236, px, 0.02, pz, r); collision.post(px, pz, 0.07); } }
+          if (q.name && !q.noBlade) { const s2 = -w / 2 + 0.75; put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2, 2.25, 1.45, 0, r + Math.PI / 2); put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2 - 0.03, 2.25, 1.45, 0, r - Math.PI / 2);
             put2(fronts, box(0.02, 0.35, 0.84), 0x2f3236, s2 - 0.015, 2.25, 1.45); for (const o of [1.15, 1.75]) put2(fronts, box(0.02, 0.55, 0.02), 0x2f3236, s2 - 0.015, 2.68, o); }  // (its frame, and the two rods it hangs from)
           // the footpath under it, where the model has none, and café tables and an A-frame board for the ones that serve food
           let road = 9; for (const s2 of [-w / 2, 0, w / 2]) for (let kk = 0.3; kk < road; kk += 0.25) { const [X, Z] = block.at(...at(s2, kk)); if (m.roadSurfaceAt?.(X, Z)) { road = kk; break; } }
-          const deep = Math.min(vd + 0.4, road - 0.15);
-          if (!RAMSEY.test(q.name) && deep > 1.2) { put2(fronts, box(w + 0.6, 0.12, deep), 0xc4beb2, 0, 0.06, deep / 2); if (road < vd + 0.6) put2(fronts, box(w + 0.6, 0.16, 0.15), 0xdedad0, 0, 0.08, deep - 0.07); }
-          if (FOOD(q.name) && Math.min(deep, road - 0.15) > 2.3 || FOOD(q.name) && RAMSEY.test(q.name)) {
+          const deep = Math.min(vd + 0.4, road - 0.15), food = q.row ? !!q.tables : FOOD(q.name);
+          if (!RAMSEY.test(q.name) && !q.noPath && deep > 1.2) { put2(fronts, box(w + (q.row ? 0.02 : 0.6), 0.12, deep), 0xc4beb2, 0, 0.06, deep / 2); if (road < vd + 0.6) put2(fronts, box(w + (q.row ? 0.02 : 0.6), 0.16, 0.15), 0xdedad0, 0, 0.08, deep - 0.07); }
+          if (food && Math.min(deep, road - 0.15) > 2.3 || food && (q.noPath || RAMSEY.test(q.name))) {
             for (const s2 of w > 6 ? [-w / 2 + 1.2, -w / 2 + 2.9] : [-w / 2 + 1.2]) { const [cx, cz] = at(s2, 1.55);
               add(bits, rod(0.36, 0.035, 14), 0x2d3033, cx, 0.74, cz); add(bits, rod(0.035, 0.72), 0x3a3d40, cx, 0.36, cz); add(bits, rod(0.22, 0.03, 12), 0x3a3d40, cx, 0.015, cz); collision.post(cx, cz, 0.38);
               for (const cs of [-0.62, 0.62]) { const [qx, qz] = at(s2 + cs, 1.55), [bx2, bz2] = at(s2 + cs * 1.3, 1.55), c2 = [0x6b7b6e, 0xb0603a, 0x3e5f7a][(h + i) % 3];
