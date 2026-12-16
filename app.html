@@ -8272,7 +8272,11 @@ const handle = async (m, post) => {
       registerFront([49.4,52.2],[42.2,51.6], [[1,{name:"SALT & SAND CLOTHING", label:"salt&sand  clothing", trim:0x3f4a63, sign:0x3f4a63, ink:"#ffffff", wall:0xe1dacf}]]);
       // (Gigi by Nature, clothing, lifestyle and gifts, from Ash's photo of 3A A'Beckett, 14 December 2026; it was That Eco Place)
       registerFront([56.5,52.8],[49.4,52.2], [[1,{name:"GIGI BY NATURE",label:"Gigi by Nature",trim:0xdedbd3,sign:0xeeece6,ink:"#3a3a38",wall:0xd8d0c7}]]);
-      registerFront([43.56,18.07],[42.46,25.37], [[1,pharma]]);
+      // the last 9.7 m of Reilly Street before the corner is brick, with the Lions' notice board between two big posters, not a glazed
+      // front (photo looking east at it, 14 December 2026, its GPS 6 m out from this wall and A'Beckett Street showing past its end; its
+      // brick courses give the sizes). The board and the posters are Explore's (townBoard, INV_BOARD)
+      const pharmaWall = { ...pharma, name:"", label:"", blank:true, mortar:0x85796b };
+      registerFront([43.56,18.07],[42.46,25.37], [[1,{...pharmaWall, label:"TerryWhite Chemmart"}]]);
       // Reilly Street's row from Ash's photos (13 December 2026), north to south: Soleil, skin and beauty (its white sign on the verandah,
       // windows and a glass door), then TerryWhite Chemmart's long brick side, its posters and its gabled entrance near the corner. It
       // was The Larder, two blanks and Bliss: The Larder is round the back, facing the supermarket's car park (below)
@@ -8281,7 +8285,7 @@ const handle = async (m, post) => {
       registerFront([47.86,-10.93],[46.76,-3.63], [[1,soleil]]);
       registerFront([46.76,-3.63],[45.66,3.57], [[0.55,soleil2],[1,terrySide]]);
       registerFront([45.66,3.57],[44.66,10.87], [[1,terrySide]]);
-      registerFront([44.66,10.87],[43.56,18.07], [[1,{...pharma, label:"", gable:true}]]);  // (its own name, so its windows show the chemist's shelves and the pharmacist stands at this door)
+      registerFront([44.66,10.87],[43.56,18.07], [[0.684,{...pharma, label:"", gable:true}],[1,pharmaWall]]);  // (its own name, so its windows show the chemist's shelves and the pharmacist stands at this door)
       registerFront([47.02,25.95],[49.82,26.33], [[1,pharma]]);
       registerFront([49.82,26.33],[56.32,27.23], [[1,{...pharma, name:"", label:""}]]);
       registerFront([56.32,27.23],[62.92,28.13], [[1,{name:"HOMES & ACREAGE", label:"Homes & Acreage", trim:0xe4dbc7, sign:0x51483c, wall:0x905d49}]]);
@@ -8306,7 +8310,10 @@ const handle = async (m, post) => {
         const recessed = shop === bake || shop === agent;
         box(fac,.5,recessed ? -.13 : .04,height/2,.35,height,width,wall);
         const foot = shop.fabric === "stone" ? .55 : .4;
-        if (shop.fabric) {
+        if (shop.blank) {  // (a blank front is brick from the footpath to the parapet, in tiles about 5 m by 0.5, so the bricks keep their size)
+          const cols = Math.max(1,Math.round(width/5)), rows = Math.round((height-.05)/.49), h = (height-.05)/rows;
+          for (let c=0;c<cols;c++) for (let r=0;r<rows;r++) panel((c+.5)/cols,.226,h*(r+.5),width/cols,h,"",shop.mortar || 0x4a3128,"","brick");
+        } else if (shop.fabric) {
           const sillWidth = shop === bake ? width-1.45 : width, sillAt = sillWidth/(2*width);
           if (shop === bake) box(fac,sillAt,.11,foot/2,.22,foot,sillWidth,wall);
           panel(sillAt,.225,foot/2,sillWidth,foot,"",wall,"",shop.fabric);
@@ -8341,7 +8348,7 @@ const handle = async (m, post) => {
           panel(.56,3.26,4.28,width*.65,.58,"ALEX SCOTT & STAFF",shop.trim,"#fff4e6");
         }
         if (shop.fabric === "brick") {
-          panel(.5,.226,4.43,width,1.13,"",wall,"","brick");
+          if (!shop.blank) panel(.5,.226,4.43,width,1.13,"",wall,"","brick");
           box(fac,.5,.04,height+.12,.35,.24,width*.5,wall);
         }
         awningBays.push({x1,z1,x2,z2,nx,nz,shop});
@@ -8543,8 +8550,7 @@ const handle = async (m, post) => {
           put(vb, new THREE.CylinderGeometry(0.06, 0.07, 2.95, 8), 0x2f7a72, mtx(x, G0 + 1.48, z, 0));
           put(vb, new THREE.BoxGeometry(0.05, 0.4, 0.6), 0x2f7a72, mtx(x - nx * 0.3, G0 + 2.8, z - nz * 0.3, r + Math.PI / 2, 1, 1, 1)); }
         lights(mx + nx * 2, G0 + 2.9, mz + nz * 2); });
-      // The backs of the shops on the supermarket's car park, and TerryWhite's poster on Reilly Street, printed in the fascias' atlas (one
-      // picture for all of them): brick in rows of panels, and the signs (Ash's photos, 13 December 2026; the rest is drawn further down)
+      // The backs of the shops on the supermarket's car park, printed in the fascias' atlas (one picture for all of them): brick in rows of panels, and the signs (Ash's photos, 13 December 2026; the rest is drawn further down)
       { const N = { x: 47.86, z: -10.93, ux: 0.987, uz: 0.161, nx: 0.161, nz: -0.987 }, at = (s, out) => [N.x + N.ux * s + N.nx * out, N.z + N.uz * s + N.nz * out];
         const brick = (s0, s1, y0, y1) => { const cols = Math.max(1, Math.round((s1 - s0) / 5)), rows = Math.max(1, Math.round((y1 - y0) / 0.49));
           for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const a = s0 + (s1 - s0) * c / cols, b = s0 + (s1 - s0) * (c + 1) / cols, h = (y1 - y0) / rows;
@@ -8560,12 +8566,7 @@ const handle = async (m, post) => {
         sign(0.75, 3.25, 2.35, 3.2, "Soleil  skin and beauty", 0xf6f5f1, "#8a6a2f");
         printedFronts.push({ pos: yard(3.55, 12.9), nx: N.nx, nz: N.nz, y: 3.05, w: 2.0, h: 0.4, text: "HA  HOMES & ACREAGE", bg: 0x1d1f21, ink: "#f2f2f0" });
         sign(15.5, 23.7, 3.45, 4.55, "THE Larder INVERLOCH", 0x16181a, "#e9e7e1");
-        sign(40.3, 43.3, 3.6, 4.1, "FRAMED INVERLOCH", 0xe6e3dc, "#2b2b2b");
-        // the community noticeboard on TerryWhite's Reilly Street brick, where its REWARDS poster was (Ash, 13 December 2026: "Instead of the
-        // rewards sign near the chemist. Add a large community noticeboard"): its timber backing here; the cork and the notes are Explore's
-        // (townBoard, INV_BOARD)
-        const u = [45.66, 3.57, 44.66, 10.87], L = Math.hypot(u[2] - u[0], u[3] - u[1]), t = 3.7 / L;
-        printedFronts.push({ pos: [u[0] + (u[2] - u[0]) * t - 0.989 * 0.27, u[1] + (u[3] - u[1]) * t - 0.146 * 0.27], nx: -0.989, nz: -0.146, y: 1.75, w: 3.6, h: 2.1, text: "COMMUNITY NOTICEBOARD", bg: 0x6b4a2b, ink: "#f3e6c8" }); }
+        sign(40.3, 43.3, 3.6, 4.1, "FRAMED INVERLOCH", 0xe6e3dc, "#2b2b2b"); }
       // Share the outer corner of each adjoining roof. The chamfer on the pharmacy returns onto Reilly.
       const eaveEnds = new Map();
       for (const b of awningBays) for (const [x,z] of [[b.x1,b.z1],[b.x2,b.z2]]) {
@@ -9333,7 +9334,7 @@ const handle = async (m, post) => {
       // face the car park: Soleil's brick end with its sign and curtained window, the lane to Homes & Acreage's shed, then The Larder's
       // long brick front under a verandah hung with vines, tables out, its black sign, and the gabled way into the arcade. The arcade
       // walks through to A'Beckett Street (Ash: "There is a footpath and a walkthrough arcade"), where it has a gable of its own. And
-      // TerryWhite's side on Reilly Street: small green windows high up and a poster on the brick
+      // TerryWhite's side on Reilly Street: small green windows high up
       { const sp = bag();
         const wallAt = ([x1, z1, x2, z2, nx, nz]) => { const L = Math.hypot(x2 - x1, z2 - z1), ux = (x2 - x1) / L, uz = (z2 - z1) / L, r = Math.atan2(ux, uz);
           const at = (s, out) => [x1 + ux * s + nx * out, z1 + uz * s + nz * out];
@@ -9410,7 +9411,7 @@ const handle = async (m, post) => {
           put(sp, new THREE.BoxGeometry(span * 2 + 0.2, 0.18, 0.16), 0xeeeeea, mtx(x, G0 + 3.2, z, 0)); };
         gable(76.9, 31.6, true); gable(76.9, -7.6, false);
         put(sp, new THREE.BoxGeometry(3.6, 0.1, 3.2), 0xbdbbb0, mtx(76.9, G0 + 3.12, 31.6, 0)); put(sp, new THREE.BoxGeometry(3.6, 0.1, 2.7), 0xbdbbb0, mtx(76.9, G0 + 3.12, -7.6, 0));
-        // TerryWhite's side on Reilly Street: the row of small green windows high up (its poster is in the fascias' atlas)
+        // TerryWhite's side on Reilly Street: the row of small green windows high up
         const R2 = wallAt([46.76, -3.63, 45.66, 3.57, -0.989, -0.146]);
         for (let k = 0; k < 5; k++) { const s = 4.3 + k * 0.58; R2.box(0x2f5f45, s, s + 0.46, 2.45, 2.9, 0.22, 0.04); }
         done(sp, { roughness: .8 }); }
@@ -25704,6 +25705,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Lions' notice board, from the photo", "The noticeboard is the real one now: the Inverloch & District Lions Club's white board behind glass, on its two legs under the yellow sign, at its real size and spot near the A'Beckett corner (it was a big cork board 11 m up the street). The chemist's wall there is brick with a big poster either side, not windows. Your notes are still on it: walk up and tap Noticeboard to read them or pin one", -158.7, -367.62, -1.717, -0.07],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", -87.47, -330.37, 1.444, -0.12],
     ["The Espy's beer garden and its footpath", "Redone from Rod's photos. The footpath is the walkway beside the hotel's wall, as it is there: concrete with a red-brick band, under the porch (its posts on mustard pedestals) and past the POKIES sign, from the corner verandah to the bottle shop, and it reaches the wall the whole way. The garden is outside it, out to the kerb: green turf, bench tables with black umbrellas, and one unbroken line of planters and slatted fence along the kerb, which curves in with it at the bottle shop end. Festoon lights zig-zag overhead. No footpath outside the planters", -87.47, -330.37, 1.444, -0.12],
     ["The Hub's hall stands back", "From Reilly Street: the Community House (the sea wall) and the entrance under the navy canopy are single storey with a flat roof, and the hall's cream sheeting stands 5 m back behind them, not straight up from their front wall", -154.7, -403.5, 1.53, -0.03],
@@ -25751,7 +25753,6 @@ const handle = async (m, post) => {
     ["A footpath along the Ramsey Boulevard shops", "From the hotel past Paradise Pizza, Inverloch Fish & Chips and MK Thai to Beach Box there was grass between the shops and the kerb. Now it is a concrete footpath with a kerb", -91.91, -292.79, 2.502, -0.15],
     ["Shopfronts past the town centre", "The shops outside the main block were plain grey boxes. Inlet Fish & Chips, The Local, Gather & Devour, Beach Box Cafe, Sunni Rae, Slice of Paradise, Invy Cafe, Stockdale & Leggo, Paradise Pizza, Inverloch Fish & Chips, Drift and MK Thai now have a verandah with their name on it, glass and a door", -85.67, -338.74, -0.149, 0.1],
     ["The footpath by Barry Plant, smoothed", "Where the footpath in front of Barry Plant's row eases out into the street, its kerb is one straight line now, easing over 6 m (it stepped out a metre at a time)", -152.73, -336.71, -1.571, -0.1],
-    ["The community noticeboard", "On TerryWhite's Reilly Street wall, where its REWARDS poster was: a big cork noticeboard with the newest notes pinned on it. Walk up and tap Noticeboard to read them all and pin your own. Notes stay 30 days, three reports take one down, swear words come out", -156.85, -380.93, -1.717, 0.05],
     ["Homes & Acreage's yard", "From Ash's photos: the open yard between Soleil and The Larder, back to Homes & Acreage's grey shed and black sign, with the green garden shed, a small skip, wheelie bins along both sides, TerryWhite's cream block and the meters and air conditioners on The Larder's wall (it was drawn as a shopfront)", -137.77, -405.63, 2.98, 0.04],
     ["A footpath in front of Barry Plant", "In front of Barry Plant, the butcher and the bottle shop the kerb comes out 1.8 m, its parking lane with it, so there's a proper footpath under the verandah (the parking lane ran up to the shopfronts, the verandah posts in it)", -127.69, -344.24, 3.142, -0.15],
     ["The clock in the clear", "The gum right beside the Rotary clock is gone, so its crown no longer hangs over the clock face", -183.5, -348.3, -0.574, 0.0],
@@ -29897,13 +29898,16 @@ const handle = async (m, post) => {
   // all the lot. They're kept on this device, for this town. Each is a part of its own, standing on the ground where you put it, and you
   // walk round it. No touch or pointer listeners: the list is plain buttons
   // ---- Inverloch's community noticeboard (Ash, 13 December 2026: "Instead of the rewards sign near the chemist. Add a large community
-  // noticeboard. Any player can add something and it stays. Remove swear words via regex", and "30 days is good"). On TerryWhite's Reilly
-  // Street brick: cork in a timber frame with the newest notes pinned on it. Walk up to it and Noticeboard opens it: every note, and one of
+  // noticeboard. Any player can add something and it stays. Remove swear words via regex", and "30 days is good"). On TerryWhite's
+  // Reilly Street brick, and since 16 December 2026 the real one, from a photo of it (14 December 2026): the Inverloch & District Lions
+  // Club's Community Notice Board, a white board behind sliding glass in an aluminium frame on two legs, 1.84 m wide, 2 m to its top,
+  // under its yellow sign, between two big pharmacy posters. Its sizes are counted off the brick courses (86 mm each). What's pinned on
+  // it are stand-ins for the real notices, in their places, and players' newest eight notes go in its gaps. Walk up to it and Noticeboard opens it: every note, and one of
   // your own to pin. Notes go to a public ntfy.sh topic (no account), which holds them 12 hours; every hour tools/board/board.py keeps
   // them in board/inv.json on the `board` branch for 30 days (.github/workflows/board.yml). Three reports take a note down. Swear words
-  // come out as *** (INV_BOARD_BAD), when a note is written, shown and kept. Its cork is drawn once when the notes come in, not each frame
+  // come out as *** (INV_BOARD_BAD), when a note is written, shown and kept. It's drawn once when the notes come in, not each frame
   const INV_BOARD = { topic: "explore-inverloch-board-v7k3q", file: "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/inv.json",
-    wall: [45.66, 3.57, 44.66, 10.87], along: 3.7, nx: -0.989, nz: -0.146 };
+    wall: [43.56, 18.07, 42.46, 25.37], along: 2.43, nx: -0.989, nz: -0.146 };  // (along: the board's middle, metres from the wall's north end)
   // (the swear words: whole words, with the usual tricks undone first: l33t letters, dots and repeated letters)
   const INV_BOARD_BAD = /\b(f+u+c+k+\w*|f+u+k+(?:s|i+n+g?|e+d)?|f+c+k+\w*|f+k+n+\w*|(?:b+u+l+l+)?s+h+i+t+(?:s|t+y|t+e+r+s?|h+e+a+d+s?|e+d)?|c+u+n+t+s?|b+i+t+c+h+\w*|b+a+s+t+a+r+d+s?|d+i+c+k+(?:h+e+a+d+)?s?|p+i+s+s+(?:e+d|i+n+g)?|c+o+c+k+s?(?:u+c+k+e+r+\w*)?|w+a+n+k+(?:e+r+s?|i+n+g)?|t+w+a+t+s?|s+l+u+t+s?|w+h+o+r+e+s?|f+a+g+(?:s|g+o+t+s?)?|b+o+l+l+o+c+k+s?|a+r+s+e+(?:h+o+l+e+)?s?|a+s+s+h+o+l+e+s?|m+o+t+h+e+r+f+\w*|n+i+g+g+(?:a+|e+r+)s?|r+e+t+a+r+d+(?:s|e+d)?|p+r+i+c+k+s?|d+o+u+c+h+e+(?:b+a+g+)?s?|c+r+a+p+(?:s|p+y)?|b+u+g+g+e+r+s?|s+h+a+g+(?:s|g+e+d|g+i+n+g)?|p+u+s+s+y+|d+i+l+d+o+s?)\b/gi;
   const invBoardClean = text => { const leet = { "@": "a", "4": "a", "3": "e", "1": "i", "!": "i", "0": "o", "$": "s", "5": "s", "7": "t" };
@@ -29912,7 +29916,7 @@ const handle = async (m, post) => {
       INV_BOARD_BAD.lastIndex = 0; return INV_BOARD_BAD.test(plain) ? "***" : w; }); };
   function townBoard(T, m) {
     const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://ntfy.sh/" + B.topic;
-    const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.34, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.34;
+    const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.23, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.23;  // (on the face of the brick)
     const [X, Z] = m.fromLatLon(...townLL(bx, bz)), Y = m.groundAt(X, Z) + 0.18, face = Math.atan2(B.nx, B.nz);
     P.at = { x: X, z: Z };
     const notes = new Map(), reports = {}, gone = new Set(); let loaded = 0, part = null, mine = []; try { mine = JSON.parse(localStorage.getItem("an-board-mine") || "[]"); } catch {}
@@ -29922,42 +29926,86 @@ const handle = async (m, post) => {
       if (b.k === "r" && str("r", 20)) { (reports[str("r", 20)] ||= new Set()).add(id); return; }
       if (b.k === "n" && str("t", 240)) notes.set(id, { id, time, n: invBoardClean(str("n", 20)) || "A local", t: invBoardClean(str("t", 240)), c: (+b.c || 0) % 5 }); };
     const shown = () => [...notes.values()].filter(q => !gone.has(q.id) && (reports[q.id]?.size || 0) < 3).sort((a, b) => b.time - a.time);
-    // the cork: the heading, and the newest nine as coloured cards, each with its pin, its words and who
-    const PAPER = ["#fff7c2", "#d9f0ff", "#ffd9e6", "#dff5d3", "#ffffff"];
-    const draw = () => { if (P.dead) return; const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 544; const g = cv.getContext("2d");
-      g.fillStyle = "#c79a5f"; g.fillRect(0, 0, 1024, 544); for (let i = 0; i < 900; i++) { g.fillStyle = i % 2 ? "rgba(90,55,20,0.16)" : "rgba(255,235,190,0.14)"; g.fillRect((i * 389) % 1024, (i * 211) % 544, 3, 2); }
-      g.fillStyle = "#2b4f7a"; g.fillRect(0, 0, 1024, 58); g.fillStyle = "#fff"; g.font = "800 34px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText("INVERLOCH COMMUNITY NOTICEBOARD", 512, 30);
-      const list = shown().slice(0, 9);
-      if (!list.length) { g.fillStyle = "#3a2a18"; g.font = "600 28px system-ui, sans-serif"; g.fillText(loaded ? "Nothing pinned yet. Walk up and add the first note" : "", 512, 300); }
-      list.forEach((q, i) => { const cx = 18 + (i % 3) * 336, cy = 74 + Math.floor(i / 3) * 156, w = 318, h = 142, tilt = ((i * 37) % 7 - 3) * 0.006;
-        g.save(); g.translate(cx + w / 2, cy + h / 2); g.rotate(tilt); g.fillStyle = "rgba(0,0,0,0.22)"; g.fillRect(-w / 2 + 4, -h / 2 + 5, w, h); g.fillStyle = PAPER[q.c]; g.fillRect(-w / 2, -h / 2, w, h);
-        g.fillStyle = ["#d33", "#36c", "#2a2", "#e90"][i % 4]; g.beginPath(); g.arc(0, -h / 2 + 10, 7, 0, 7); g.fill();
-        g.fillStyle = "#222"; g.textAlign = "left"; g.textBaseline = "top"; g.font = "500 21px system-ui, sans-serif";
-        const words = q.t.split(/\s+/), lines = []; let line = "";
-        for (const wd of words) { const tryL = line ? line + " " + wd : wd; if (g.measureText(tryL).width > w - 24 && line) { lines.push(line); line = wd; } else line = tryL; if (lines.length >= 4) break; }
-        if (line && lines.length < 4) lines.push(line); else if (lines.length >= 4) lines[3] = lines[3].replace(/.{0,2}$/, "…");
-        lines.forEach((l, k) => g.fillText(l, -w / 2 + 12, -h / 2 + 22 + k * 24));
-        g.font = "700 17px system-ui, sans-serif"; g.fillStyle = "#5a4630"; g.fillText("— " + q.n, -w / 2 + 12, h / 2 - 24); g.restore(); });
+    // what's on the wall, in metres: across from the board's middle (right, towards the corner, is +), up from the footpath, out from the brick
+    const sn = Math.sin(face), cs = Math.cos(face), spot = (a, y, d) => [a * cs + d * sn, y, -a * sn + d * cs], AT = new THREE.Matrix4().makeTranslation(X, Y, Z).elements;
+    // pictures on it: each [left, right, bottom, top, out, its piece of the canvas x0, y0, x1, y1 in pixels]
+    const faces = (list, cv, extra) => { const pos = [], uv = [], nor = [];
+      for (const [a0, a1, y0, y1, d, x0, v0, x1, v1] of list) for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { pos.push(...spot(i ? a1 : a0, j ? y1 : y0, d)); uv.push((i ? x1 : x0) / cv.width, 1 - (j ? v0 : v1) / cv.height); nor.push(sn, 0, cs); }
+      return m.addParts([{ positions: new Float32Array(pos), uvs: new Float32Array(uv), normals: new Float32Array(nor), map: cv, color: [1, 1, 1], roughness: 0.85, matrix: AT, ...extra }]); };
+    const UI = "system-ui, 'Segoe UI', Arial, sans-serif";
+    // words wrapped to a width, at the biggest size from `big` down to `small` that fits the height
+    const fit = (g, text, w, h, big, small, weight = 600, font = UI) => { let out = { size: small, lines: [] };
+      for (let size = big; size >= small; size -= 1) { g.font = `${weight} ${size}px ${font}`; const lines = []; let line = "", wide = false;
+        for (const part of text.split("\n")) { for (const wd of part.split(/\s+/)) { if (g.measureText(wd).width > w) wide = true; const tl = line ? line + " " + wd : wd; if (line && g.measureText(tl).width > w) { lines.push(line); line = wd; } else line = tl; } lines.push(line); line = ""; }
+        out = { size, lines }; if (!wide && lines.length * size * 1.18 <= h) return out; }
+      const room = Math.max(1, Math.floor(h / (small * 1.18))); if (out.lines.length > room) { out.lines.length = room; out.lines[room - 1] = out.lines[room - 1].replace(/.{0,2}$/, "…"); }
+      out.lines = out.lines.map(l => { while (l.length > 2 && g.measureText(l).width > w) l = l.slice(0, -2) + "…"; return l; }); return out; };
+    const words = (g, text, x, y, w, h, big, small, col, weight, font, align = "center") => { const f = fit(g, text, w, h, big, small, weight, font); g.fillStyle = col; g.textAlign = align; g.textBaseline = "middle";
+      const y0 = align === "left" ? y + f.size * 0.59 : y + (h - f.lines.length * f.size * 1.18) / 2 + f.size * 0.59; f.lines.forEach((l, i) => g.fillText(l, align === "left" ? x : x + w / 2, y0 + i * f.size * 1.18)); return f; };
+    const disc = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    const rows = (g, x, y, w, n, gap, col, seed = 0) => { g.fillStyle = col; for (let i = 0; i < n; i++) { const q = w * (0.62 + ((i * 37 + seed * 13) % 36) / 100); g.fillRect(x + (w - q) / 2, y + i * gap, q, Math.max(2, gap * 0.34)); } };  // small print
+    // the notices that are always up, stand-ins of our own for the real ones, each where it hangs (the glass is 1280 x 640)
+    const pinned = g => {
+      const sheet = (x, y, w, h, col, pins = 1) => { g.fillStyle = "rgba(30,40,50,0.16)"; g.fillRect(x + 2, y + 3, w, h); g.fillStyle = col; g.fillRect(x, y, w, h); if (pins) { disc(g, x + 8, y + 7, 3, "#333"); disc(g, x + w - 8, y + 7, 3, "#333"); } };
+      const crowd = (x, y, w, h, cols) => { for (let i = 0; i < w * h / 130; i++) disc(g, x + ((i * 53) % 97) / 97 * w, y + ((i * 31) % 89) / 89 * h, 4 + i % 3, cols[i % cols.length]); };
+      sheet(4, 4, 150, 220, "#f4f6f2"); g.fillStyle = "#bcdcf0"; g.fillRect(4, 14, 150, 88); words(g, "COMMUNITY PANTRY", 10, 18, 138, 80, 30, 16, "#1c4f86", 900); g.fillStyle = "#f3d94c"; g.fillRect(4, 104, 150, 32); words(g, "Free, all welcome", 10, 104, 138, 32, 17, 11, "#2a4a2f", 700); rows(g, 14, 148, 130, 6, 12, "#7b93aa");
+      sheet(462, 4, 158, 212, "#4b6a80"); g.fillStyle = "#9fc0d4"; g.fillRect(462, 4, 158, 70); g.fillStyle = "#31505f"; g.beginPath(); g.moveTo(462, 82); g.quadraticCurveTo(520, 44, 560, 66); g.quadraticCurveTo(600, 80, 620, 62); g.lineTo(620, 110); g.lineTo(462, 110); g.fill(); words(g, "INVERLOCH", 468, 84, 146, 30, 25, 14, "#fff", 800); g.fillStyle = "#e9eef0"; g.fillRect(462, 122, 158, 94); g.fillStyle = "#d8c9a2"; g.fillRect(540, 122, 80, 94); rows(g, 470, 134, 62, 6, 12, "#5b7380");
+      sheet(655, 8, 134, 204, "#c4342c"); g.fillStyle = "#4a2a1c"; g.fillRect(663, 20, 118, 78); crowd(672, 32, 100, 58, ["#e6a04a", "#8f5230", "#f0d5a0"]); rows(g, 667, 112, 110, 7, 12, "#f5d8d0", 2);
+      sheet(809, 4, 142, 206, "#df6a80"); words(g, "40 years", 818, 18, 124, 58, 40, 20, "#fff", 800); rows(g, 822, 88, 116, 7, 13, "#f9d5dc", 4); for (let i = 0; i < 4; i++) disc(g, 832 + i * 32, 192, 10, "#f9e3e7");
+      sheet(966, 8, 143, 204, "#f5f5f2"); g.fillStyle = "#17453a"; g.fillRect(966, 8, 143, 72); words(g, "Learn to play bridge", 974, 12, 127, 64, 25, 14, "#fff", 700, "Georgia, serif"); g.fillStyle = "#3a2c22"; g.fillRect(966, 80, 143, 62); crowd(974, 88, 126, 46, ["#c99a6c", "#7c3434", "#e8dccb"]); rows(g, 976, 150, 123, 4, 11, "#777", 1); g.fillStyle = "#a82f2c"; g.fillRect(966, 194, 143, 18);
+      // (the Lions' own notices, on their red strip at the end)
+      g.fillStyle = "#c22a2a"; g.fillRect(1116, 4, 18, 560); sheet(1128, 4, 148, 96, "#f7f7f5"); rows(g, 1136, 18, 100, 6, 13, "#666", 3); disc(g, 1254, 56, 15, "#24407a"); disc(g, 1254, 56, 11, "#e9b83a");
+      sheet(1128, 106, 148, 214, "#2f8fd0"); words(g, "Farmers Market in the Glade", 1134, 114, 136, 78, 27, 14, "#fff", 800); g.fillStyle = "#5fa14a"; g.fillRect(1128, 200, 148, 120); for (let i = 0; i < 4; i++) { g.fillStyle = ["#fff", "#e84c3d", "#f4c430", "#fff"][i]; g.beginPath(); g.moveTo(1132 + i * 36, 236); g.lineTo(1150 + i * 36, 212); g.lineTo(1168 + i * 36, 236); g.fill(); } crowd(1134, 246, 136, 66, ["#d9453c", "#2d4f8f", "#f2d7b6", "#fff", "#333"]);
+      sheet(1128, 328, 148, 216, "#5b3a8e"); words(g, "Summer Twilight Markets", 1134, 340, 136, 92, 28, 14, "#ffd75e", 800, "Georgia, serif"); g.fillStyle = "#e6ddf4"; g.fillRect(1136, 446, 132, 40); rows(g, 1144, 454, 116, 3, 11, "#5b3a8e", 5); rows(g, 1140, 498, 124, 4, 10, "#cdb9ea", 2);
+      sheet(630, 235, 154, 193, "#f0e9f3"); words(g, "Invitation to Dance", 636, 246, 142, 46, 21, 13, "#8b2c62", 700, "Georgia, serif"); rows(g, 644, 300, 126, 5, 12, "#a98bb0", 1); for (let i = 0; i < 6; i++) { disc(g, 656 + i * 21, 384, 5, "#5b3a4b"); g.fillStyle = ["#c94a62", "#3f6ea8", "#e0a43a"][i % 3]; g.fillRect(650 + i * 21, 390, 12, 22); }
+      sheet(809, 226, 150, 167, "#f8f8f6"); g.fillStyle = "#b9c7d2"; g.fillRect(817, 246, 134, 46); for (let i = 0; i < 3; i++) { g.fillStyle = ["#fff", "#c9463c", "#eee"][i]; g.fillRect(828 + i * 42, 254, 28, 30); } rows(g, 820, 304, 128, 7, 11, "#888", 4);
+      sheet(4, 442, 154, 194, "#fafaf8"); rows(g, 14, 458, 134, 5, 14, "#888", 2); g.fillStyle = "#c9a27a"; g.fillRect(14, 540, 62, 86); g.fillStyle = "#8f6a4a"; g.fillRect(84, 548, 64, 78); g.fillStyle = "#e6ddd0"; g.fillRect(20, 590, 50, 30);
+      sheet(164, 461, 148, 175, "#fffdf2"); for (let i = 0; i < 18; i++) disc(g, 172 + (i % 9) * 16.5, i < 9 ? 470 : 628, 5, ["#e2574c", "#f4b93e", "#4aa36c", "#4a86c5"][i % 4]); words(g, "PLAYGROUP", 172, 480, 132, 40, 24, 13, "#b5532c", 900); rows(g, 178, 530, 120, 7, 12, "#8a7a55", 6);
+      sheet(755, 519, 54, 96, "#f4f4f1", 0); rows(g, 760, 530, 44, 7, 11, "#888", 1); sheet(818, 524, 96, 76, "#cfe6c8", 0); g.fillStyle = "#3f8a4a"; g.fillRect(818, 524, 96, 18); rows(g, 824, 550, 84, 4, 11, "#5c7f58", 3);
+      sheet(920, 447, 191, 143, "#f5f5f3"); g.fillStyle = "#5d7d4a"; g.fillRect(926, 453, 88, 88); g.fillStyle = "#6d6a5f"; g.fillRect(1018, 453, 88, 88); crowd(930, 486, 80, 50, ["#e06a28", "#f0c9a0", "#333"]); crowd(1022, 480, 80, 56, ["#e06a28", "#e06a28", "#f0c9a0"]); rows(g, 930, 552, 130, 3, 11, "#999", 2); };
+    // the gaps between them, where players' newest notes go
+    const GAPS = [[162, 8], [310, 8], [162, 234], [314, 234], [8, 234], [466, 234], [320, 446], [466, 446]], PAPER = ["#fff7c2", "#d9f0ff", "#ffd9e6", "#dff5d3", "#ffffff"];
+    const draw = () => { if (P.dead) return; const cv = document.createElement("canvas"); cv.width = 1280; cv.height = 640; const g = cv.getContext("2d");
+      { const q = g.createLinearGradient(0, 0, 0, 640); q.addColorStop(0, "#dfe7ec"); q.addColorStop(1, "#eef2f4"); g.fillStyle = q; g.fillRect(0, 0, 1280, 640); } pinned(g);
+      const list = shown().slice(0, GAPS.length);
+      const card = (x, y, col, pin, tilt, text, by) => { const w = 142, h = y > 400 ? 184 : 198; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); g.fillStyle = "rgba(30,40,50,0.25)"; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
+        disc(g, 0, -h / 2 + 9, 6, pin); words(g, text, -w / 2 + 8, -h / 2 + 20, w - 16, h - (by ? 48 : 28), 40, 14, "#222", 600); if (by) words(g, "— " + by, -w / 2 + 8, h / 2 - 26, w - 16, 20, 16, 10, "#5a4630", 700); g.restore(); };
+      if (!list.length && loaded) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
+      list.forEach((q, i) => card(...GAPS[i], PAPER[q.c], ["#d33", "#36c", "#2a2", "#e90"][i % 4], ((i * 37) % 7 - 3) * 0.006, q.t, q.n));
+      // the glass: two sliding panes that overlap in the middle, the lock, and a pale streak of the street across it
+      g.fillStyle = "rgba(70,90,100,0.14)"; g.fillRect(618, 0, 7, 640); g.fillStyle = "rgba(255,255,255,0.30)"; g.fillRect(625, 0, 3, 640); g.fillStyle = "#6d7479"; g.fillRect(580, 618, 34, 18);
+      g.fillStyle = "rgba(255,255,255,0.10)"; for (const [a, w2] of [[180, 120], [340, 40], [860, 150]]) { g.beginPath(); g.moveTo(a + 200, 0); g.lineTo(a + 200 + w2, 0); g.lineTo(a + w2, 640); g.lineTo(a, 640); g.fill(); }
       // (a new picture: the part made again with it. Not each frame: when the notes come in or you pin one)
-      const W2 = 3.2, H2 = 1.7, c = Math.cos(face), s2 = Math.sin(face), pt = (u, v) => [u * c, v, -u * s2];
-      const pos = [], uv = [], nor = []; for (const [u, v, a, bq] of [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, -1, 0, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) { pos.push(...pt(u * W2 / 2, v * H2 / 2)); uv.push(a, bq); nor.push(Math.sin(face), 0, Math.cos(face)); }
-      const M = new THREE.Matrix4().makeTranslation(X, Y + 1.75, Z).elements;
-      const next = m.addParts([{ positions: new Float32Array(pos), uvs: new Float32Array(uv), normals: new Float32Array(nor), map: cv, color: [1, 1, 1], roughness: 0.9, matrix: M }]);
+      const next = faces([[-0.873, 0.873, 1.057, 1.93, 0.07, 0, 0, 1280, 640]], cv, { emissive: [0.2, 0.2, 0.2], glowMap: true });
       try { part?.remove(); } catch {} part = next; };
-    // its frame: timber round the cork, on the wall (once)
-    { const W3 = 3.44, H3 = 1.94, c = Math.cos(face), s2 = Math.sin(face), P3 = [], N3 = [], C3 = [], wood = [0.24, 0.13, 0.06];
-      const box = (u0, u1, v0, v1, d0, d1) => { const corner = (u, v, d) => [u * c + d * Math.sin(face), v, -u * s2 + d * Math.cos(face)];
-        const v8 = [[u0, v0, d0], [u1, v0, d0], [u1, v1, d0], [u0, v1, d0], [u0, v0, d1], [u1, v0, d1], [u1, v1, d1], [u0, v1, d1]].map(q => corner(...q));
-        for (const [a, b2, c2, d2] of [[4, 5, 6, 7], [0, 3, 2, 1], [0, 1, 5, 4], [3, 7, 6, 2], [1, 2, 6, 5], [0, 4, 7, 3]]) for (const k of [a, b2, c2, a, c2, d2]) { P3.push(...v8[k]); N3.push(0, 1, 0); C3.push(...wood); } };
-      box(-W3 / 2, W3 / 2, H3 / 2 - 0.12, H3 / 2, -0.08, 0.06); box(-W3 / 2, W3 / 2, -H3 / 2, -H3 / 2 + 0.12, -0.08, 0.06);
-      box(-W3 / 2, -W3 / 2 + 0.12, -H3 / 2, H3 / 2, -0.08, 0.06); box(W3 / 2 - 0.12, W3 / 2, -H3 / 2, H3 / 2, -0.08, 0.06);
-      box(-W3 / 2, W3 / 2, -H3 / 2, H3 / 2, -0.1, -0.03);  // (the backing)
-      m.addParts([{ positions: new Float32Array(P3), normals: new Float32Array(N3), colors: new Float32Array(C3), color: [1, 1, 1], roughness: 0.8, matrix: new THREE.Matrix4().makeTranslation(X, Y + 1.75, Z).elements }]); }
+    // what doesn't change (once): the aluminium frame on its two legs, the yellow sign, and the pharmacy's two big posters either side of it
+    // with the brick ledge under the right one. The posters are the photo's sizes, places and colours with plain words of our own
+    { const P3 = [], N3 = [], C3 = [], lin = hex => [16, 8, 0].map(b2 => Math.pow(((hex >> b2) & 255) / 255, 2.2));
+      const box = (a0, a1, y0, y1, d0, d1, hex) => { const col = lin(hex), v8 = [[a0, y0, d0], [a1, y0, d0], [a1, y1, d0], [a0, y1, d0], [a0, y0, d1], [a1, y0, d1], [a1, y1, d1], [a0, y1, d1]].map(q => spot(...q));
+        for (const [q, n] of [[[4, 5, 6, 7], [sn, 0, cs]], [[3, 7, 6, 2], [0, 1, 0]], [[0, 1, 5, 4], [0, -1, 0]], [[1, 2, 6, 5], [cs, 0, -sn]], [[0, 4, 7, 3], [-cs, 0, sn]]]) for (const k of [0, 1, 2, 0, 2, 3]) { P3.push(...v8[q[k]]); N3.push(...n); C3.push(...col); } };
+      const ALU = 0xd5d9db;
+      for (const e of [-1, 1]) box(Math.min(e * 0.92, e * 0.873), Math.max(e * 0.92, e * 0.873), 0, 1.99, 0, 0.1, ALU);
+      box(-0.873, 0.873, 1.93, 1.99, 0, 0.1, ALU); box(-0.873, 0.873, 0.98, 1.057, 0, 0.115, ALU); box(-0.873, 0.873, 1.057, 1.93, 0, 0.06, 0xbfc6ca);  // (the tray the glass slides in, and the case behind it)
+      box(-0.615, 0.615, 1.99, 2.17, 0.01, 0.03, 0xe8b90a); box(-4.5, -1.02, 0.03, 3.07, 0, 0.03, 0xe8ebee); box(1.02, 4.15, 0.57, 2.97, 0, 0.03, 0xe8ebee); box(1.0, 4.17, 0.42, 0.565, 0, 0.09, 0x70402f);
+      m.addParts([{ positions: new Float32Array(P3), normals: new Float32Array(N3), colors: new Float32Array(C3), color: [1, 1, 1], roughness: 0.55, metalness: 0.1, matrix: AT }]);
+      const cv = document.createElement("canvas"); cv.width = 1130; cv.height = 680; const g = cv.getContext("2d"), cross = (x, y, r, col) => { g.fillStyle = col; g.fillRect(x - r, y - r * 0.34, r * 2, r * 0.68); g.fillRect(x - r * 0.34, y - r, r * 0.68, r * 2); };
+      // the left poster: white, with discs of green and orange
+      { const q = g.createLinearGradient(0, 0, 0, 517); q.addColorStop(0, "#f4f6f7"); q.addColorStop(1, "#dbe6f2"); g.fillStyle = q; g.fillRect(0, 0, 592, 517); }
+      words(g, "Your local pharmacy", 34, 30, 524, 64, 56, 30, "#1b7a48", 800, UI, "left"); words(g, "Scripts, advice and a friendly hello", 36, 108, 520, 40, 30, 18, "#7fae2a", 700, UI, "left");
+      for (const [x, y, r, col, t2] of [[150, 290, 92, "#1b7a48", "Ask the pharmacist"], [318, 340, 82, "#86b82c", "Scripts filled"], [470, 270, 84, "#ee8327", "Health checks"]]) { disc(g, x, y, r, col); words(g, t2, x - r * 0.78, y - r * 0.5, r * 1.56, r, 32, 16, "#fff", 700); }
+      cross(66, 466, 24, "#1b7a48"); words(g, "Pharmacy", 104, 440, 260, 52, 42, 24, "#1b7a48", 800, UI, "left");
+      // the right one: green, with white words, and a white end with a shelf of bottles
+      g.fillStyle = "#1c8a4b"; g.fillRect(598, 0, 532, 408); g.fillStyle = "#f1f3f1"; g.fillRect(864, 0, 266, 408); words(g, "OPEN\n7 DAYS", 622, 110, 226, 190, 62, 30, "#fff", 800, UI, "left"); cross(650, 56, 24, "#fff");
+      for (let r = 0; r < 3; r++) { const y = 130 + r * 112; g.fillStyle = "#b9c2bc"; g.fillRect(884, y, 226, 7); for (let i = 0; i < 6; i++) { const h = 48 + (i * 29 + r * 17) % 34; g.fillStyle = ["#1c8a4b", "#ee8327", "#86b82c", "#4a90b8", "#d9dedb", "#c9564a"][(i * 5 + r * 2) % 6]; g.fillRect(892 + i * 36, y - h, 26, h); g.fillStyle = "#fff"; g.fillRect(896 + i * 36, y - h * 0.6, 18, h * 0.28); } }
+      // the Lions' yellow sign (its two emblems have stickers over them in the photo: plain discs here)
+      g.fillStyle = "#f5cf10"; g.fillRect(0, 524, 1024, 150); words(g, "INVERLOCH & DISTRICT LIONS CLUB", 134, 530, 756, 72, 60, 30, "#1a1a1a", 700, "Georgia, 'Times New Roman', serif"); words(g, "Community  Notice  Board", 134, 604, 756, 64, 56, 30, "#8e1b1b", 900, "italic Georgia, serif".replace("italic ", ""));
+      for (const x of [72, 952]) { disc(g, x, 600, 46, "#24407a"); disc(g, x, 600, 37, "#f0c23a"); disc(g, x, 600, 26, "#24407a"); }
+      faces([[-4.5, -1.02, 0.03, 3.07, 0.033, 0, 0, 592, 517], [1.02, 4.15, 0.57, 2.97, 0.033, 598, 0, 1130, 408], [-0.615, 0.615, 1.99, 2.17, 0.033, 0, 524, 1024, 674]], cv); }
     const load = async force => { if (P.dead || (!force && Date.now() - loaded < 60000)) return; loaded = Date.now();
       try { const r = await fetch(B.file + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); for (const q of d.m || []) add(q); for (const [id, by] of Object.entries(d.r || {})) for (const x of by) (reports[id] ||= new Set()).add(x); for (const h of d.h || []) gone.add(h); } } catch {}
       try { const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" }); if (r.ok) for (const l of (await r.text()).split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") add(ev, true); } catch {} } } catch {}
-      draw(); if (!panel.hidden) list(); };
+      if (BS.fly?.joys?.some(j => j.held())) P.due = true; else draw();  // (not under a held thumb: P.frame draws it once the sticks are let go)
+      if (!panel.hidden) list(); };
     // the button when you're near it on foot, and the panel
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-boardb"; btn.textContent = "Noticeboard"; btn.hidden = true; btn.setAttribute("aria-label", "Open the community noticeboard");
     const panel = document.createElement("div"); panel.className = "bs-board"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Inverloch community noticeboard");
@@ -29990,7 +30038,7 @@ const handle = async (m, post) => {
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
     // thumb. A button doing that is what made an iPhone cancel the Move stick on 7 December 2026, #bsCarBtn, and it's held back the same
     // way. Ash, 14 December 2026, "This bug has happened before. Do it same way you fixed last time". It catches up once the thumbs are off)
-    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
+    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
       if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (near && !loaded) load(); };
     P.load = load; P.notes = () => shown();  // (for checking in the console)
     P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
