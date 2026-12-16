@@ -1,0 +1,105 @@
+name: Awesome News to prime3d.au
+
+# Copies Awesome News to https://prime3d.au/awesome-news/ (Ash, 16 December 2026: "i also want to push awesome news into the same ftp,
+# under a subfolder of awesome news"). It takes the pages the awesome-news repo has already built and published, so nothing is built
+# or fetched here. It lives in this repo because the FTP keys (FTP_SERVER_PRIME, FTP_USERNAME_PRIME, FTP_PASSWORD_PRIME) are here.
+#
+# Three folders aren't copied, because they're about 33,000 of its 33,800 files and 760 of its 845 MB, and the server takes about 75
+# files a minute (over 7 hours; GitHub stops a job at 6). A .htaccess in the folder sends requests for them to GitHub Pages instead:
+#   data/voice   the ready-made audio for Listen
+#   s            the share-link pages (the app's share links go to GitHub Pages anyway)
+#   listen       the news for smart speakers
+on:
+  schedule:
+    - cron: "20 20-23,0-12 * * *"   # hourly, 6:20am to 10:20pm Brisbane: half an hour after Awesome News starts its own hourly run
+  workflow_dispatch:
+  push: { branches: [claude/news-to-prime3d] }  # TEMPORARY: first run from the branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-prime-news
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SITE: https://prime3d.au/awesome-news/
+      NEWS: Ashley-Pettit/awesome-news
+      FTP_SERVER: ${{ secrets.FTP_SERVER_PRIME }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME_PRIME }}
+    steps:
+      - name: Check it's set up
+        id: ready
+        run: |
+          # (tidied as publish.yml does, in case a key is pasted with ftp:// or a space)
+          host=$(printf '%s' "$FTP_SERVER" | tr -d '[:space:]' | sed -E 's#^[A-Za-z]+://##; s#[/?].*$##; s#^.*@##; s#:.*$##')
+          user=$(printf '%s' "$FTP_USERNAME" | tr -d '[:space:]')
+          if [ -z "$host" ] || [ -z "$user" ]; then
+            echo "::notice::$SITE isn't set up (no FTP_SERVER_PRIME or FTP_USERNAME_PRIME), so it's skipped."
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::add-mask::$host"; echo "::add-mask::$user"
+          { echo "FTP_HOST=$host"; echo "FTP_USER=$user"; } >> "$GITHUB_ENV"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - name: Get the newest Awesome News
+        if: steps.ready.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh run list -R "$NEWS" --workflow pages.yml --status success --limit 6 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$id" -R "$NEWS" -n github-pages -D pages; then echo "From run $id"; break; fi
+            rm -rf pages
+          done
+          mkdir -p _news
+          tar -xf pages/artifact.tar -C _news --exclude='./data/voice' --exclude='./s' --exclude='./listen'
+          rm -rf pages
+          test -s _news/index.html && test -s _news/data/feeds/headlines.json   # (never sync a half-empty site: it would delete the rest)
+          cat > _news/.htaccess <<'EOF'
+          # Made by .github/workflows/awesome-news.yml in the 3dModels repo: these folders are on GitHub Pages, not here.
+          RedirectMatch 302 ^/awesome-news/((?:data/voice|s|listen)/.*)$ https://ashley-pettit.github.io/awesome-news/$1
+          EOF
+          echo "$(find _news -type f | wc -l) files, $(du -sh _news | cut -f1)"
+
+      - name: Copy the changed files
+        id: copy
+        if: steps.ready.outputs.go == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD_PRIME }}
+          protocol: ftps
+          security: loose   # (still encrypted: see publish.yml)
+          local-dir: ./_news/
+          server-dir: ./awesome-news/
+
+      - name: Wait a minute, then try the copy again
+        if: steps.copy.outcome == 'failure'
+        run: sleep 60
+
+      - name: Copy the changed files (second try)
+        if: steps.copy.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ env.FTP_HOST }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD_PRIME }}
+          protocol: ftps
+          security: loose
+          local-dir: ./_news/
+          server-dir: ./awesome-news/
+
+      - name: Check it's live
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "${SITE}data/feeds/headlines.json?v=$GITHUB_RUN_ID" | cmp -s - _news/data/feeds/headlines.json; then echo "$SITE has the newest headlines"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::$SITE isn't showing the newest headlines. A cache may be holding the old ones."
