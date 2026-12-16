@@ -1976,6 +1976,13 @@ body.bstown:has(#bsKeys:not([hidden])) #bsFlyTip { display: none !important; }
    of grow atm on desktop") */
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-grip { right: auto; left: calc(50% + 8px); transform: none; bottom: calc(116px + env(safe-area-inset-bottom)); }
   body.bspossum .bs-fly-x.bs-plant { left: calc(50% - 8px); transform: translateX(-100%); } }
+/* and Chat stands between them when someone's about: Plant and Grippy (the pigeon's Coo and Nest too) move out to either side of it. It sat
+   under both (Ash, 16 December 2026: "fix btns") */
+@media (hover: hover) and (pointer: fine) { body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-grip { left: calc(50% + 38px); }
+  body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-plant, body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-coo { left: calc(50% - 38px); } }
+/* on a phone Chat takes Plant's place, in the middle above Human, so with someone about Plant goes up one, to where its own choices open (a
+   phone on its side has Chat at the bottom edge, clear of it already) */
+@media (pointer: coarse) and (orientation: portrait), (pointer: coarse) and (min-height: 501px) { body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-plant { bottom: calc(166px + env(safe-area-inset-bottom)); } }
 .bs-plantmenu { pointer-events: auto; position: absolute; z-index: 5; left: 50%; bottom: calc(166px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(340px, calc(100% - 32px)); }
 .bs-plantmenu button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(22, 24, 34, 0.86); color: #fff; font: 700 0.84rem var(--ui); cursor: pointer; }
 .bs-plantmenu button:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
@@ -12069,7 +12076,7 @@ const handle = async (m, post) => {
         if (e.code === "KeyV" && !e.ctrlKey && !e.metaKey && BS.town?.car?.powerKey?.("V")) { e.preventDefault(); return; }  // a passenger's Jump or Spin
         if (e.code === "KeyX" && !e.ctrlKey && !e.metaKey && !e.repeat && BS.town?.car?.powerKey?.("X")) { e.preventDefault(); return; }  // and their 360
         if (e.code === "KeyB" && !e.ctrlKey && !e.metaKey && !e.repeat) BS.town?.car?.powerKey?.("B");  // a passenger's Boost: held, like Boost (so on into the held keys)  // a passenger's Power up and Jump or Spin
-        if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && BS.town?.car?.grip?.()) { e.preventDefault(); return; }  // the possum's Grip
+        if (e.code === "KeyQ" && !e.ctrlKey && !e.metaKey && (e.repeat ? BS.town?.car?.gripKey?.() : BS.town?.car?.grip?.() || BS.town?.car?.bePossum?.())) { e.preventDefault(); return; }  // the possum's Grippy (one press a go: held down, the key's repeat took hold and let go over and over), and Be the possum while that button is up
         if (!e.ctrlKey && !e.metaKey && !e.altKey && /^Key[MPL]$/.test(e.code)) { const b = $({ KeyM: "bsMeBtn", KeyP: $("bsInviteBtn") ? "bsInviteBtn" : "bsShareBtn", KeyL: !$("bsTownFlood").hidden ? "bsTownFlood" : $("bsEoBtn").dataset.key === "L" ? "bsEoBtn" : $("bsSvcBtn").dataset.key === "L" ? "bsSvcBtn" : "bsTownFlood" }[e.code]);
           if (b && !b.hidden && b.getClientRects().length) { F.on.freeFor?.(); b.click(); e.preventDefault(); return; } }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyZ" && F.hot?.undo?.()) { e.preventDefault(); return; }  // admin mode, with its bar open: undo the last edit
@@ -25705,6 +25712,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", -1589.0, 380.0, 0.785, -0.12],
     ["The Lions' notice board, from the photo", "The noticeboard is the real one now: the Inverloch & District Lions Club's white board behind glass, on its two legs under the yellow sign, at its real size and spot near the A'Beckett corner (it was a big cork board 11 m up the street). The chemist's wall there is brick with a big poster either side, not windows. Your notes are still on it: walk up and tap Noticeboard to read them or pin one", -158.7, -367.62, -1.717, -0.07],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", -87.47, -330.37, 1.444, -0.12],
     ["The Espy's beer garden and its footpath", "Redone from Rod's photos. The footpath is the walkway beside the hotel's wall, as it is there: concrete with a red-brick band, under the porch (its posts on mustard pedestals) and past the POKIES sign, from the corner verandah to the bottle shop, and it reaches the wall the whole way. The garden is outside it, out to the kerb: green turf, bench tables with black umbrellas, and one unbroken line of planters and slatted fence along the kerb, which curves in with it at the bottle shop end. Festoon lights zig-zag overhead. No footpath outside the planters", -87.47, -330.37, 1.444, -0.12],
@@ -25830,6 +25838,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", 390.5, 44.5, -2.486, -0.12],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", 390.5, 44.5, -2.486, -0.12],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 390.5, 44.5, -2.486, -0.12],
     ["The mouse box, tidier", "On a computer: the box under GPS now reads as two clean lines, the mouse and what it does, then the Right click key and what it swaps to (for menus or for camera), with nothing wrapping.", 390.5, 44.5, -2.486, -0.12],
@@ -73942,7 +73951,12 @@ const handle = async (m, post) => {
     // Either way should run up walls and trees. Turning grippy off should get off the car. Jump should not exit the possum"): on, it
     // holds on to what it gets on (the car beside it, a car roof it's on, someone's plane, the top of a tree or a light); off, it holds
     // on to nothing, and turning it off gets it off the car. It climbs either way. Jump no longer lets go. Kept on this device.
-    let grippy = true; try { grippy = localStorage.getItem("an-possum-grippy") !== "0"; } catch {}
+    // A one-off grip now (Ash, 16 December 2026: "Make grippy just a one off grip. turn off to ungrip"): pressing it takes hold of what is
+    // in reach right then (the car it's on or beside, or someone's car, plane or helicopter), and it shows on for as long as the possum
+    // holds on; pressing it again, turning it off, lets go. It is not a setting any more and nothing is kept: off, the possum takes hold
+    // of nothing by itself, so running against a car, over its roof or into a plane doesn't stick to it. With nothing in reach it says
+    // so and stays off. It climbs as before, and stops on top of a light or a tree as it did with Grippy on. Jump still doesn't let go.
+    const gripOn = P => !!(P && (P.grip || P.cling));
     // getting off a car it holds on to: it hops off the side it's on, clear of the car, down on to the road. Before, it let go straight
     // up and landed back on the roof, and rode on there (Ash, 16 November 2026: "When gripped onto the car as the possum I couldn't get
     // off. Make it so get off works")
@@ -74194,11 +74208,11 @@ const handle = async (m, post) => {
       // (and in Free view, the possum and the pigeon too, so there's always a list bottom left: Ash, 3 December 2026, "Keep the controls
       // bottom left all the time on pc")
       free: [[["Drag"], "Move over the town"], [["Right drag"], "Turn and tilt"], [["Scroll", "+", "-"], "Zoom in and out"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
-      possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy on or off"], [["E"], "Get out"]],
+      possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy: hold on, or let go"], [["E"], "Get out"]],
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
     KEYS.bus = KEYS.car; KEYS.gold = [...KEYS.car.slice(0, 4), [["X"], "180: hop and spin round, still going"], ...KEYS.car.slice(4)];
-    KEYS.possum = [[["W", "A", "S", "D"], "Run that way, from where you're looking (the arrows too)"], [["W"], "Into a street light or a wall: climb it"], [["S"], "Walk backwards (on a wall: let go)"], [["Space"], "Jump (off a wall too)"], [["Shift"], "Boost"], [["Q"], "Grippy on or off: holds on to cars, planes and tree tops (on or against a car you hold on; only Grippy off lets go)"], [["Drag"], "Look around"], [["E"], "Human again"]];
+    KEYS.possum = [[["W", "A", "S", "D"], "Run that way, from where you're looking (the arrows too)"], [["W"], "Into a street light or a wall: climb it"], [["S"], "Walk backwards (on a wall: let go)"], [["Space"], "Jump (off a wall too)"], [["Shift"], "Boost"], [["Q"], "Grippy: takes hold of the car, plane or helicopter you're on or beside. Press it again (Grippy off) to let go"], [["Drag"], "Look around"], [["E"], "Human again"]];
     KEYS.drone = [[["W", "S"], "Forward, back (\u2191 and \u2193 too)"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["Space", "C"], "Up, down"], [["Shift"], "Boost"], [["Q"], "A 360"], [["Drag"], "Look around"], [["E"], "Put the remote down: back to you"]];
     KEYS_FEW.drone = [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn"], [["Space", "C"], "Up, down"]];
     KEYS.pigeon = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and fly up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]];
@@ -76284,18 +76298,17 @@ const handle = async (m, post) => {
         // moving, and is carried wherever that car goes; someone getting in and driving off takes it with them (their car is where
         // the parked one was, so it grabs on to theirs). Grip again, or Jump, lets go (Ash, 16 November 2026: "Add a thing to the
         // possum called grip so even if not on the side of the car I can hold onto a car no one is driving yet")
-        if (gripAsk) { gripAsk = false; grippy = !grippy; try { localStorage.setItem("an-possum-grippy", grippy ? "1" : "0"); } catch {} gripLook = 0; snd.click(); snd.squeak(grippy ? 1.3 : 0.8);
-          if (!grippy) { P.sit = false; P.ride = null; }
-          if (!grippy && !P.grip && !P.cling) toast("Grippy off: you won't hold on to anything. You still climb.", 2200);
-          else if (!grippy) { const g = P.grip, c = P.cling, q = c && (T.peers?.list?.() || []).find(v => v.id === c.id);
+        if (gripAsk) { gripAsk = false; gripLook = 0; snd.click();
+          if (gripOn(P)) { const g = P.grip, c = P.cling, q = c && (T.peers?.list?.() || []).find(v => v.id === c.id); snd.squeak(0.8);  // on: off lets go
             if (c) T.peers?.ride?.(c.id, false);
             if (g?.ref?.x != null) hopOff(P, g.ref.x, g.ref.z, g.ref.h, g.hw, g.side); else if (q) hopOff(P, q.x, q.z, q.h, q.k === "bus" ? 1.25 : 1.7, c.side);
-            else { P.grip = P.cling = null; P.mode = "air"; P.vy = 3; toast("You've got off.", 1800); } }
-          else { const best = gripFind(P);
-            if (!best) toast("Grippy on: you hold on to cars, planes and the tops of trees.", 2200);
-            else if (best.peer) { const q = best.peer; P.cling = { id: q.id, name: q.name, along: bsClamp(best.along, -2.4, 2.4), side: bsClamp(best.side, -0.5, 0.5), dh: wrap(P.h - q.h) }; P.v = 0; P.ride = null;
+            else { P.grip = P.cling = null; P.mode = "air"; P.vy = 3; toast("You've got off.", 1800); }
+            P.sit = false; P.ride = null; }
+          else { const best = gripFind(P);  // off: one grip, of what's in reach now
+            if (!best) toast("Nothing to hold on to here. Get on or beside a car, or right up to a plane, then Grippy.", 2600);
+            else if (best.peer) { const q = best.peer; P.cling = { id: q.id, name: q.name, along: bsClamp(best.along, -2.4, 2.4), side: bsClamp(best.side, -0.5, 0.5), dh: wrap(P.h - q.h) }; P.v = 0; P.ride = null; P.wall = null; snd.squeak(1.3);
               T.peers?.ride?.(q.id, 2, [P.cling.along, P.cling.side, P.cling.dh].map(v => Math.round(v * 100) / 100).concat(P.gold ? 1 : 0)); toast(`Holding on to ${q.name}! Turn Grippy off to let go.`, 2600); }
-            else { P.grip = { ref: best.ref, top: best.top, hw: best.hw, along: bsClamp(best.along, 0.5 - best.hl, best.hl - 0.5), side: bsClamp(best.side, 0.35 - best.hw, best.hw - 0.35), dh: wrap(P.h - best.h), last: [best.x, best.z] }; P.ride = null; P.v = 0; snd.squeak(1.1);
+            else { P.grip = { ref: best.ref, top: best.top, hw: best.hw, along: bsClamp(best.along, 0.5 - best.hl, best.hl - 0.5), side: bsClamp(best.side, 0.35 - best.hw, best.hw - 0.35), dh: wrap(P.h - best.h), last: [best.x, best.z] }; P.ride = null; P.v = 0; P.wall = null; snd.squeak(1.1);
               toast(best.ref.parked || best.ref === gold || owns.includes(best.ref) ? "Gripping the car. When someone drives it away, you go too. Turn Grippy off to let go." : "Gripping the car! Turn Grippy off to let go.", 3200); } } }
         // (held on, only Grippy off lets go, moving or not: Ash, 16 November 2026, "if get into the car the only way to get off should be to
         // turn grippy off")
@@ -76327,7 +76340,7 @@ const handle = async (m, post) => {
           if (thr < -0.1 || drop || (jump && !P.jumped)) { P.mode = "air"; P.vy = jump ? 6 : 0; P.h += Math.PI; P.wall = null; }  // lets go (stick back, or Jump to spring off), turning round as it drops
           else if (thr > 0.1 || jump) { P.y += R.possumClimb * dt * Math.max(thr, jump ? 1 : 0);
             if (P.y >= W.top - 0.05) { P.mode = "ground"; P.wall = null;  // over the top: on to the light, or a step on to the roof
-              if (W.pole) { P.x = W.pole.x; P.z = W.pole.z; P.sit = grippy; } else { P.x += Math.sin(P.h) * 0.7; P.z += Math.cos(P.h) * 0.7; } P.mh = P.h;
+              if (W.pole) { P.x = W.pole.x; P.z = W.pole.z; P.sit = true; } else { P.x += Math.sin(P.h) * 0.7; P.z += Math.cos(P.h) * 0.7; } P.mh = P.h;
               P.y = surf(P.x, P.z); } } }
         else {
           if (P.sit && thr < 0.1) P.sit = false;  // on top of a light it sits until W (or the stick) is let go and pushed again
@@ -76369,16 +76382,10 @@ const handle = async (m, post) => {
             // possum mission which should be jumping across houses through rings. It should be fairly easy ... 1 min easy challenge")
             if (a > 2.4 && a < 6 && w > -3.6 && w < 4.2 && !mission && performance.now() > missionWait) startMission(); }
           else if (!P.gold && !POOL6 && MS0 && !mission && performance.now() > missionWait && Math.hypot(P.x - MS0.x, P.y + 0.3 - (ground(MS0.x, MS0.z) + 1.7), P.z - MS0.z) < 2.0) startMission(); }
-        // Grippy on: standing still on a car's roof, or right up against it, the possum takes hold, so the car driving off carries it
-        // (Ash, 16 November 2026: "Grippy on didn't grip to the car properly, it drove off without him"). Before, it only took hold
-        // when Grippy was switched on beside the car
-        // (and climbing a car counts as holding on to it: Ash, 16 November 2026, "If I'm climbing the car considered me gripped to it")
-        if (grippy && (P.mode === "ground" || P.mode === "climb") && !P.cling && !P.grip && P.t > (P.gripWait || 0)) { const best = gripFind(P);
-          if (best && !best.peer && best.along != null && Math.hypot(Math.max(0, Math.abs(best.along) - best.hl), Math.max(0, Math.abs(best.side) - best.hw)) < (P.mode === "climb" ? 0.6 : 0.35)) {
-            P.grip = { ref: best.ref, top: best.top, hw: best.hw, along: bsClamp(best.along, 0.5 - best.hl, best.hl - 0.5), side: bsClamp(best.side, 0.35 - best.hw, best.hw - 0.35), dh: wrap(P.h - best.h), last: [best.x, best.z] }; P.ride = null; P.v = 0; P.wall = null;
-            if (!P.gripTold) { P.gripTold = true; snd.squeak(0.9); toast("Holding on to the car. If it drives off, you go too. Turn Grippy off to let go.", 3400); } } }
-        { let on = null; if (grippy && P.mode === "ground" && !P.cling && !P.grip) for (const t of carTops) { const dx = P.x - t.x, dz = P.z - t.z; if (t.ref && Math.abs(P.y - t.top) < 0.4 && Math.abs(dx * t.s + dz * t.c) < t.hl && Math.abs(dx * t.c - dz * t.s) < t.hw) { on = t.ref; break; } }
-          if (!on) P.ride = null; else if (P.ride?.ref !== on) P.ride = { ref: on, last: [on.x, on.z, on.h] }; }
+        // (Grippy on used to take hold by itself: of a car it stood still on or right up against, or was climbing, and it rode along on a
+        // roof it stood on. Ash, 16 November 2026: "Grippy on didn't grip to the car properly, it drove off without him". A one-off grip
+        // now: only the press, above, takes hold)
+        P.ride = null;
         // its sounds: a patter of feet as it runs, claws as it climbs, a squeak as it jumps
         // (softer and fewer, and none while it's carried: the car's speed was making its feet tap. Ash, 16 November 2026: "Relax the possum
         // sounds, esp when gripping a vehicle, there is a random tapping")
@@ -76387,17 +76394,12 @@ const handle = async (m, post) => {
         if (P.pat >= 1) { P.pat %= 1; if (P.mode === "climb") snd.scratch(0.5); else snd.step(0.3 + Math.random() * 0.2); }
         if (jump && !P.jumped && P.mode === "air" && P.vy > R.possumJump - 1) snd.squeak();
         P.jumped = jump;  // (one jump a press)
-        // touching a plane or helicopter someone's flying (running into it, or landing on it): it grabs on
-        if (grippy && !P.cling && P.mode !== "climb") for (const q of T.peers?.list?.() || []) { if (!CLING[q.k]) continue;
-          const dx = P.x - q.x, dz = P.z - q.z, along = dx * Math.sin(q.h) + dz * Math.cos(q.h), side = dx * Math.cos(q.h) - dz * Math.sin(q.h);
-          if (Math.abs(along) < 3.4 && Math.abs(side) < 1.7 && P.y > q.y - 0.6 && P.y < q.y + CLING[q.k] + 1.5) {
-            const was = !!P.grip; P.cling = { id: q.id, name: q.name, along: bsClamp(along, -2.4, 2.4), side: bsClamp(side, -0.5, 0.5), dh: wrap(P.h - q.h) }; P.v = 0; P.grip = P.ride = null;
-            T.peers?.ride?.(q.id, 2, [P.cling.along, P.cling.side, P.cling.dh].map(v => Math.round(v * 100) / 100).concat(P.gold ? 1 : 0)); toast(was ? `${q.name} is driving off with you! Turn Grippy off to let go.` : `Holding on to ${q.name}! Turn Grippy off to let go.`, 2800); break; } }
+        // (touching a plane or helicopter someone's flying used to grab on by itself, with Grippy on: the press does that now)
         P.p += ((P.mode === "climb" ? 1.45 : P.mode === "air" ? bsClamp(P.vy * 0.03, -0.35, 0.35) : 0) - P.p) * Math.min(1, dt * 12); showPossum();
         const up = P.y - ground(P.x, P.z);
         hint("");
         if (mission) tickMission(dt);
-        if ((gripLook -= dt) <= 0) { gripLook = 0.25; gripBtn.hidden = false; const tx = grippy ? "Grippy: on" : "Grippy: off"; if (gripBtn.textContent !== tx) gripBtn.textContent = tx; gripBtn.classList.toggle("on", grippy); }
+        if ((gripLook -= dt) <= 0) { gripLook = 0.25; gripBtn.hidden = false; const on = gripOn(P), tx = on ? "Grippy: on" : "Grippy: off"; if (gripBtn.textContent !== tx) gripBtn.textContent = tx; gripBtn.classList.toggle("on", on); }
         o = P; D = P.cling || P.grip ? 9 : 3.4 + Math.min(3, Math.abs(P.v) / 12); text = P.cling ? `Holding on to ${P.cling.name} \u00b7 ${Math.round(P.v * 3.6)} km/h` : P.grip ? `Gripping the car \u00b7 ${Math.round(P.v * 3.6)} km/h` : P.mode === "climb" ? "Climbing \u00b7 " + Math.round(up) + " m" : Math.round(Math.abs(P.v) * 3.6) + " km/h" + (up > 1.5 ? " \u00b7 " + Math.round(up) + " m up" : "");
         if (mission) text = `\ud83d\udfe1 ${mission.got}/${mission.rings.length} rings \u00b7 ${Math.max(0, Math.ceil(mission.t))} s \u00b7 ` + text;
       } else if (veh === "drone") { const Dr = dr, vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
@@ -77613,8 +77615,9 @@ const handle = async (m, post) => {
       // Ash, 13 December 2026: "Once the possum has gripped onto a car I can't get back into it as always tries to get in the car")
       const pb = !!near && !!pos?.grip && !!possumMesh && !pos.takenBy && Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) < 6; if (possumIn.hidden === pb) possumIn.hidden = !pb; };
     btn.onclick = () => { C.enter(); btn.blur(); };
-    const possumIn = document.createElement("button"); possumIn.type = "button"; possumIn.className = "bs-fly-x bs-possum-in"; possumIn.textContent = "Be the possum"; possumIn.hidden = true; $("bsFly")?.append(possumIn);
+    const possumIn = document.createElement("button"); possumIn.type = "button"; possumIn.className = "bs-fly-x bs-possum-in"; possumIn.textContent = "Be the possum"; possumIn.dataset.key = "Q"; possumIn.hidden = true; $("bsFly")?.append(possumIn);  /* (Q: Ash, 16 December 2026, "Add hotkey". The possum's own key, and free on foot) */
     possumIn.onclick = () => { possumIn.blur(); if (veh || !T.walk || !pos || pos.takenBy) return; want = { possum: pos, distance: 0 }; try { C.enter(); } finally { want = null; } };
+    C.bePossum = () => { if (veh || possumIn.hidden || !possumIn.getClientRects().length) return false; possumIn.click(); return true; };
     // Qanty standing waiting (nobody on it, within 120 m of you): a slow breath and its tail swaying, redrawn about 20 times a second
     let qantyAt = 0; const qantyIdle = () => { const now = performance.now(); if (now - qantyAt < 50) return; qantyAt = now;
       for (const G of owns) if (G.dino && !G.takenBy && car?.own !== G && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) < 120) { G.stride = Math.max(0, (G.stride || 0) - 0.1); showOwn(G); } };
@@ -77839,13 +77842,14 @@ const handle = async (m, post) => {
       pwBtn.style.setProperty("--charge", Math.round(pwCharge * 100) + "%"); pwBtn.classList.toggle("ready", !pwSpent);
       const air = /plane|heli/.test(to.k || ""), name = rexRole && rex?.live && veh === "ride" ? "Roll" : air ? "Spin" : "Jump", tx = tkWait > 0 ? `${name} ${Math.ceil(tkWait)}` : name; if (tkBtn.textContent !== tx) tkBtn.textContent = tx; tkBtn.classList.toggle("ready", tkWait <= 0);
       if (!spBtn.hidden) { const sx = spWait > 0 ? `360 ${Math.ceil(spWait)}` : "360"; if (spBtn.textContent !== sx) spBtn.textContent = sx; spBtn.classList.toggle("ready", spWait <= 0); } };
-    const gripBtn = document.createElement("button"); gripBtn.type = "button"; gripBtn.className = "bs-fly-x bs-grip"; gripBtn.textContent = grippy ? "Grippy: on" : "Grippy: off"; gripBtn.dataset.key = "Q"; gripBtn.hidden = true;
+    const gripBtn = document.createElement("button"); gripBtn.type = "button"; gripBtn.className = "bs-fly-x bs-grip"; gripBtn.textContent = "Grippy: off"; gripBtn.dataset.key = "Q"; gripBtn.hidden = true;
     gripBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (veh === "possum") gripAsk = true; else if (veh === "pigeon" || veh === "drone") nestAsk = true; }, { passive: BS_PASSIVE }); $("bsFly")?.append(gripBtn);
     // the pigeon's Coo (X): everyone near hears it
     const cooBtn = document.createElement("button"); cooBtn.type = "button"; cooBtn.className = "bs-fly-x bs-coo"; cooBtn.textContent = "Coo"; cooBtn.dataset.key = "X"; cooBtn.hidden = true; let cooAt = 0;
     C.coo = () => { if (veh !== "pigeon") return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
     cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(cooBtn);
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };
+    C.gripKey = () => veh === "possum" || veh === "pigeon" || veh === "drone";  // (Q is theirs: its repeat, held down, does nothing more)
     // what the possum is riding on or gripping: a car of the traffic does not stop for it (it was stopping for the possum on its roof)
     C.carrying = () => veh === "possum" && pos ? pos.grip?.ref || pos.ride?.ref || null : null;
     const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && (car?.gold || car?.hotrod)) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress, { passive: BS_PASSIVE });
@@ -77955,7 +77959,7 @@ const handle = async (m, post) => {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
     // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
