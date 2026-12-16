@@ -1,0 +1,38 @@
+name: Remove the trial awesome-news folder (one-off)
+# Ash, 16 December 2026: dropped the news copy, and said yes to deleting the half-finished folder. Branch only: never merge this.
+on:
+  push: { branches: [claude/news-to-prime3d] }
+permissions: {}
+concurrency: { group: mirror-prime-news, cancel-in-progress: false }
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: npm i --silent --ignore-scripts basic-ftp@5.0.5
+      - name: Remove awesome-news and nothing else
+        env:
+          H: ${{ secrets.FTP_SERVER_PRIME }}
+          U: ${{ secrets.FTP_USERNAME_PRIME }}
+          P: ${{ secrets.FTP_PASSWORD_PRIME }}
+        run: |
+          cat > rm.js <<'J'
+          const ftp = require('basic-ftp'), DIR = 'awesome-news';
+          const OURS = new Set(['.htaccess', '.nojekyll', '.ftp-deploy-sync-state.json', '404.html', 'index.html', 'manifest.webmanifest', 'sw.js', 'version.json', 'beta', 'data', 'icons', 'inverloch', 'logan', 'moorooka', 'town3d']);
+          (async () => {
+            const c = new ftp.Client(60000);
+            const host = process.env.H.trim().replace(/^[a-z]+:\/\//i, '').replace(/[\/?:].*$/, '');
+            await c.access({ host, user: process.env.U.trim(), password: process.env.P, secure: true, secureOptions: { rejectUnauthorized: false } });
+            const names = async d => (await c.list(d)).map(f => f.name).filter(n => n !== '.' && n !== '..').sort();
+            const before = await names();
+            if (!before.includes(DIR)) { console.log('RESULT already gone'); c.close(); return; }
+            const home = await c.pwd(); await c.cd(DIR); const inside = await names(), here = await c.pwd();
+            if (!here.endsWith('/' + DIR)) throw new Error('not in the folder expected');
+            const odd = inside.filter(n => !OURS.has(n)); console.log('RESULT inside:', inside.join(', '));
+            if (odd.length) throw new Error('RESULT stopped, not ours: ' + odd.join(', '));
+            await c.cd(home); await c.removeDir(DIR); await c.cd(home);
+            const after = await names(), lost = before.filter(n => !after.includes(n));
+            console.log('RESULT removed from the top folder:', lost.join(', '), '| still there:', after.length, 'of', before.length); c.close();
+          })().catch(e => { console.error(e.message); process.exit(1); });
+          J
+          node rm.js
