@@ -13383,9 +13383,11 @@ const handle = async (m, post) => {
     }
     const caps = {}, downs = {};
     const holdOff = q => { downs[q] = (downs[q] || 0) + 1; caps[q] = Date.now() + 2 * 60000 * 2 ** (downs[q] - 1); };
-    // the most Auto goes to on this device: High on a computer, Medium on a phone, and High in Logan on a phone (its lighter phone High,
-    // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow
-    const top = navigator.connection?.saveData || mem < 4 ? "low" : cfg.place === "logan" && touch && mem > 4 ? "high" : touch || mem <= 4 ? "medium" : "high";
+    // the most Auto goes to on this device: High on a computer, Medium on a phone (Logan's too); Low with data saver on or under 4 GB. Below
+    // any level that was too slow. (Logan on a phone went to High for its lighter phone High, tools/logan/phone_tune.py, #1172. That came
+    // out on 14 December 2026 with the other memory updates, which left a phone on Logan's full computer High: Ash, 18 December 2026,
+    // "Logan feels a bit laggy". Fixed High in Settings still works)
+    const top = navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
     const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
     const best = ceiling();
@@ -25814,6 +25816,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", 6178.9, 10932.2, 2.880, 0.0],
     ["Prototype information", "On a computer: a small button beside Share, top left, opens the disclaimer (publicly available information, a rapid AI prototype pending review, not endorsed by Logan City Council, don't rely on it, no commercial use, no company data). Close, Esc or a click outside shuts it. Not shown on a phone.", 6178.9, 10932.2, 2.880, 0.0],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 6178.9, 10932.2, 2.880, 0.0],
