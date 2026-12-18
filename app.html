@@ -2284,6 +2284,7 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-me-tops button { aspect-ratio: 1; width: 100%; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
 .bs-me-tops button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
 .bs-me-role { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
+.bs-me-role.bs-me-3 { grid-template-columns: repeat(3, 1fr); }  /* (the controls style on a computer: WASD, Simple and Google Earth) */
 .bs-me-role button { min-height: 38px; padding: 4px 6px; border: 0; border-radius: 9px; background: none; color: inherit; font: 650 0.78rem/1.15 var(--ui); cursor: pointer; }
 .bs-me-role button[aria-pressed="true"] { background: #fff; color: #1b1830; }
 .bs-me-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.84rem var(--ui); text-align: left; cursor: pointer; }
@@ -2484,6 +2485,9 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   display: grid; gap: 10px; padding: 18px 18px 16px; border-radius: 18px; background: rgba(22, 24, 38, 0.95); color: #fff; font: 500 0.9rem/1.35 var(--ui); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 .bs-welcome h2 { margin: 0 0 2px; font: 800 1.2rem/1.2 var(--ui); }
 .bs-welcome .bs-wel-lbl { margin: 4px 0 -4px; font: 700 0.78rem var(--ui); color: #ffd166; }
+.bs-welcome .bs-wel-note { margin: 0; font: 500 0.9rem/1.35 var(--ui); }
+.bs-welcome .bs-wel-err { margin: -4px 0 0; font: 700 0.84rem/1.3 var(--ui); color: #ffb4a8; } .bs-welcome .bs-wel-err[hidden] { display: none; }
+.bs-welcome input[aria-invalid="true"] { box-shadow: 0 0 0 3px #ff8a75; }
 .bs-welcome input[type=text] { min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 1rem var(--ui); }
 .bs-wel-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .bs-wel-seg button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 2px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; font: 500 0.76rem/1.25 var(--ui); }
@@ -2513,6 +2517,22 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   background: #fff; color: #1a73e8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer; }
 .bs-findme svg { width: 24px; height: 24px; } .bs-findme:hover { background: #eef3fe; } .bs-findme[hidden], body.bswalk .bs-findme, body.bscam .bs-findme { display: none; }
 .bs-findme { display: none !important; }  /* (gone, the blue dot stays: Ash, 12 December 2026, "Remove the you are here btn") */
+/* Google Earth style's buttons in Free view, bottom right as in Google Earth: the compass, 2D/3D and (on a computer) + and -. Above Full screen
+   on a computer, and above Up and Down on a phone (Ash, 18 December 2026: the third controls style, "settings only not at start") */
+.bs-earthnav { display: none; }
+body.bstown.bsearth:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { pointer-events: auto; position: absolute; z-index: 3; right: max(20px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: 8px; }
+@media (pointer: coarse) { body.bstown.bsearth:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { right: max(16px, env(safe-area-inset-right)); bottom: calc(160px + env(safe-area-inset-bottom)); } }
+.bs-earthnav button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #1b1830; font: 800 0.9rem/1 var(--ui);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer; touch-action: manipulation; }
+.bs-earthnav button:hover { background: #eef3fe; } .bs-earthnav button:focus-visible { outline: 3px solid #7ed0ff; outline-offset: 2px; }
+.bs-earthnav .bs-en-comp svg { width: 30px; height: 30px; transition: transform 0.08s linear; }
+.bs-earthnav .bs-en-zoom { font-size: 1.35rem; font-weight: 700; border-radius: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.bs-earthnav .bs-en-zoom + .bs-en-zoom { margin-top: -8px; border-top: 1px solid #dfe3ea; border-radius: 0 0 22px 22px; }
+.bs-earthnav .bs-en-dim + .bs-en-zoom { border-radius: 22px 22px 0 0; }
+@media (prefers-reduced-motion: reduce) { .bs-earthnav .bs-en-comp svg { transition: none; } }
+/* and the mouse is always a pointer in Google Earth style, so no button to swap it */
+body.bsearth #bsLockBtn { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .bs-streets span { transition: none; } }
 #bsTown.bs-nonames .lgn-label--road { display: none !important; }  /* Logan's own chips for its main roads go with the rest */
 .bs-town-list.bs-town-floods { top: calc(106px + env(safe-area-inset-top)); }
@@ -7132,6 +7152,10 @@ const handle = async (m, post) => {
   // Simple controls unless you've picked WASD (Ash, 3 December 2026: "Make the simple controls default"). Kept under a new name, so the
   // WASD everyone was given before it (an3d-style) doesn't count as a choice
   const bsSimpleCtl = () => { try { return localStorage.getItem("an3d-ctl") !== "std"; } catch { return true; } };
+  // Google Earth, the third controls style (Ash, 18 December 2026: "for the 3d models add a 3rd controls style ... settings only not at start",
+  // with Google Earth's own mouse and touch controls). It's Simple underneath (bsSimpleCtl is true for it too) with the mouse never taken over,
+  // and Free view works like Google Earth: see townModelOn, "Google Earth style"
+  const bsEarthCtl = () => { try { return localStorage.getItem("an3d-ctl") === "earth"; } catch { return false; } };
   // the town that's open, for the Lighter Moorooka code at the end of the page, which is outside this scope: it asked for BS itself and threw
   // "BS is not defined" four times a second, so it never ran (Ash, 27 November 2026, passing on what was seen while filming)
   window.anTownNow = () => BS.town;
@@ -12312,7 +12336,7 @@ const handle = async (m, post) => {
     // forwards and the scroll wheel steps you forwards and back
     // (then just Mixed, no choosing: Ash, 17 November 2026, "Remove the options but instead just keep mixed. Make scroll wheel up and down
     // always bound to w s so that they work the same in cars and helicopters. At the start offer players a short tutorial")
-    F.ctl = desk ? "mix" : "gamer"; F.simple = false; F.mix = desk; F.rmb = false;
+    F.ctl = desk ? "mix" : "gamer"; F.simple = desk && bsEarthCtl(); F.mix = desk; F.rmb = false;  // (F.simple: Google Earth style, where the mouse is never taken over)
     F.goTo = null;
     // (never with Google Maps controls: you drag to look, and the mouse stays free for the menus. Ash, 21 November 2026, "the mouse unlock
     // kicks in so i cant use the menu easily")
@@ -12368,7 +12392,7 @@ const handle = async (m, post) => {
           const needFs = fsOk && !fsEl();
           const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" && townRole() !== "worker" ? v : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
            startIn = v => { if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };
-          if (!needName && !needTut && !needFs) { F.waitPlay = false; BS.mapStyle?.(bsSimpleCtl(), true); startIn(startPref()); return; }  // nothing to ask: straight in, in your style and where you like to start
+          if (!needName && !needTut && !needFs) { F.waitPlay = false; BS.mapStyle?.(bsEarthCtl() ? "earth" : bsSimpleCtl(), true); startIn(startPref()); return; }  // nothing to ask: straight in, in your style and where you like to start
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
@@ -12376,14 +12400,21 @@ const handle = async (m, post) => {
           // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
           // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
           // asking me for my name. On desktop combine name with the other initial stuff")
-          let inp = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.placeholder = exSay("So other players know you", "So other people know who you are"); inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
-            inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp); }
+          // (and a name is needed to start: Start won't go with the box empty, on a phone or a computer. Ash, 18 December 2026, "Make it so a
+          // person must type in their name at the start")
+          let inp = null, nameErr = null; if (needName || desk) { const lab = el("label", "bs-wel-lbl", exSay("Your player name", "Your name")); inp = el("input"); inp.type = "text"; inp.maxLength = 16; inp.value = saved; inp.autocomplete = "off"; inp.required = true; inp.setAttribute("aria-required", "true"); inp.placeholder = "Type your name to start"; inp.id = "bsWelName"; lab.htmlFor = "bsWelName";
+            nameErr = el("p", "bs-wel-err", "Type your name to start."); nameErr.id = "bsWelNameErr"; nameErr.setAttribute("role", "alert"); nameErr.hidden = true;
+            inp.oninput = () => { if (inp.value.replace(/[<>]/g, "").trim()) { nameErr.hidden = true; inp.removeAttribute("aria-invalid"); inp.removeAttribute("aria-describedby"); } };
+            inp.onkeydown = inp.onkeyup = e => e.stopPropagation(); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); play(); } }); card.append(lab, inp, nameErr); }
           let gm = bsSimpleCtl(); const seg = el("div", "bs-wel-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Controls style");
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
           const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: the mouse looks round, scroll to walk. Press K to free the mouse, then click to walk there");
-          seg.append(std, gmb); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
+          // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
+          // picked, the card says so and keeps it, rather than offering WASD or Simple)
+          const earth = bsEarthCtl();
+          seg.append(std, gmb); if (earth) card.append(el("p", "bs-wel-lbl", "Controls style"), el("p", "bs-wel-note", "Google Earth. Change it in Settings.")); else if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           // where to start, just like the controls choice and below it (Ash, 3 December 2026: "add a thing just like the wsd and simple below it for
           // Explore or free"): on foot in the street, or Free view over the town. It starts on the town's own (Free view in Moorooka, Explore
           // in the others), or what you picked last time, and on a phone too
@@ -12411,20 +12442,22 @@ const handle = async (m, post) => {
           ["keydown", "keyup"].forEach(t => addEventListener(t, keys, true));
           const poke = e => { if (!card.contains(e.target)) nudge(); };  // (passive, and only while the card's up: it never holds up a finger on the sticks)
           ["pointerdown", "wheel"].forEach(t => document.addEventListener(t, poke, { capture: true, passive: true }));
-          const play = () => { if (!wrap.isConnected) return; ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
+          const play = () => { if (!wrap.isConnected) return;
+            if (inp && !(inp.value || "").replace(/[<>]/g, "").trim()) { nameErr.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", nameErr.id); try { inp.focus({ preventScroll: true }); } catch {} return; }  // (no name yet: not without one)
+            ["keydown", "keyup"].forEach(t => removeEventListener(t, keys, true)); ["pointerdown", "wheel"].forEach(t => document.removeEventListener(t, poke, { capture: true })); wrap.remove();
             if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
             if (needTut) try { if (!ls("an-tut")) localStorage.setItem("an-tut", "offered"); } catch {}
-            BS.mapStyle?.(gm, true); F.waitPlay = false;
+            BS.mapStyle?.(earth ? "earth" : gm, true); F.waitPlay = false;
             try { localStorage.setItem("an3d-start2", sv); } catch {} startIn(sv);
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
             // press play unlock the mouse if I'm on standard controls"). Asked before full screen, which uses up the click (and again once
             // full screen is on, in case going full screen let it go)
-            F.lookAfterFs = desk && !F.userLocked; if (F.lookAfterFs) grab();  // (Simple too now: Ash, 3 December 2026)
+            F.lookAfterFs = desk && !F.userLocked && !earth; if (F.lookAfterFs) grab();  // (Simple too now: Ash, 3 December 2026. Not Google Earth: its mouse is always a pointer)
             if (fsC?.checked && !fsEl()) fb.click(); else F.lookAfterFs = false;
             const tut = tutC?.checked && !tutL.hidden;
             if (tut) setTimeout(() => F.on?.tutorial?.(), 500);
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
-          card.onsubmit = e => { e.preventDefault(); play(); };
+          card.noValidate = true; card.onsubmit = e => { e.preventDefault(); play(); };  // (the name's check is play's own message, not the browser's)
           wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
     F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap") || F.menuOpen()) return;
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
@@ -20924,6 +20957,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSomersetPlace46(T, m, BS.B.THREE);
         const endMapPointer = id => { if (ptrs.delete(id)) pinch = null; };
         if (inv && m.addParts) invPearsallsRoad10(T, m, BS.B.THREE);
+        const EARTH_TIP = "Free view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt. Double tap and hold, then slide, to zoom.";  // (Google Earth style on a phone)
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
           T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
@@ -20931,7 +20965,8 @@ const handle = async (m, post) => {
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
-          if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Free view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Free view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.");
+          if (touch && !walk && document.body.classList.contains("bsearth")) tip.textContent = EARTH_TIP;
+          else if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Free view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Free view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.");
           else bsTip("? for camera mode (hides the buttons)");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
@@ -20995,14 +21030,17 @@ const handle = async (m, post) => {
         // (a phone is always Simple, which keeps the quick tap to walk there: Ash, 25 November 2026, "On mobile remove gamer and simple control
         // toggle. On mobile just use simple so it keeps the quick tap auto move". Its sticks stay as they are)
         if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
-        BS.mapStyle = (on, start) => { if (matchMedia("(pointer: coarse)").matches) on = true;
+        // (and "earth" for Google Earth style, Settings' third: Ash, 18 December 2026. On a phone too, where it's the one other than Simple)
+        BS.mapStyle = (on, start) => { const earth = on === "earth"; if (earth || matchMedia("(pointer: coarse)").matches) on = true;
+          F.simple = earth && !matchMedia("(pointer: coarse)").matches; document.body.classList.toggle("bsearth", earth);
           if (on && !start && !matchMedia("(pointer: coarse)").matches) { const cv = document.getElementById("bsGl"); if (document.pointerLockElement === cv) { if (BS.fly) BS.fly.userLocked = true; document.exitPointerLock?.(); } if (cv) cv.style.cursor = "pointer"; }  // (Simple, picked mid-game: the mouse free, its pointer showing. Ash, 4 December 2026)
-          try { localStorage.setItem("an3d-ctl", on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on); T.car?.keysRedraw?.();  // (the controls list bottom left follows: Ash, 3 December 2026, "update this based on the controls selected")
+          try { localStorage.setItem("an3d-ctl", earth ? "earth" : on ? "gmaps" : "std"); } catch {} document.body.classList.toggle("bsgmap", on); T.car?.keysRedraw?.();  // (the controls list bottom left follows: Ash, 3 December 2026, "update this based on the controls selected")
           // (Simple no longer goes up to Free view by itself: Ash, 25 November 2026, "Google map style controls don't go to free view
           // automatically". It used to drop the mouse look; since 3 December 2026 Simple locks the mouse as WASD does)
-          if (!T.on || BS.town !== T) return; if (!on && !T.walk && !start) toMode(true); };
+          if (!T.on || BS.town !== T) return; if (!on && !T.walk && !start) toMode(true); if (earth && T.walk && !start && !T.car?.in) toMode(false);
+          else if (earth && !T.walk && touch) { tip.textContent = EARTH_TIP; tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000); } };  // (already in Free view: its tip says how)  // (Google Earth, picked mid-game: up to Free view, where it works)
         if (inv && m.addParts) invTheCove9(T, m, BS.B.THREE);
-        document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || bsSimpleCtl());
+        document.body.classList.toggle("bsgmap", matchMedia("(pointer: coarse)").matches || bsSimpleCtl()); document.body.classList.toggle("bsearth", bsEarthCtl()); F.simple = bsEarthCtl() && !matchMedia("(pointer: coarse)").matches;
 
         if (inv && m.addParts) invHoneyeaterCircuit4(T, m, BS.B.THREE);
         // ---- flying: drag the view to move, pinch (or scroll) to zoom, two fingers (or right-drag) to turn ----
@@ -21099,21 +21137,57 @@ const handle = async (m, post) => {
           const r = box.getBoundingClientRect(); driveAt = { hit }; driveBtn.textContent = "Drive me there";
           driveBtn.style.left = (sx - r.left) + "px"; driveBtn.style.top = (sy - r.top) + "px"; driveBtn.hidden = false; clearTimeout(driveT); driveT = setTimeout(driveHide, 8000); };
         if (inv && m.addParts) invTamaraCrescent95(T, m, BS.B.THREE);
+        // ---- Google Earth style (Ash, 18 December 2026: "for the 3d models add a 3rd controls style ... settings only not at start", with
+        // Google Earth's controls). In Free view, on a computer: drag to move; scroll (or +, -, or a right drag, down to come in) to zoom, towards
+        // the mouse; a double click zooms in there and a right double click out; Shift and drag, or the middle button, tilts and turns round the
+        // middle of the view; Ctrl (or Cmd) and drag looks round from where you are; the compass faces north, R faces north looking straight
+        // down, and 2D/3D swaps straight down and the usual angle. On a phone: one finger moves, pinch zooms, a double tap and hold then a slide
+        // zooms (down to come in), two fingers twist to turn and slide up or down to tilt, and the compass faces north. Its buttons are made
+        // below (T.earthNav)
+        const earthOn = () => document.body.classList.contains("bsearth") && !T.admin?.tool;
+        const TOP = -1.45, ANGLED = -0.69;  // straight down (as near as Free view goes), and the usual Free view angle (above)
+        const midGround = () => { const R = reach(), d = look3(); return { R, c: { x: F.pos.x + d[0] * R, y: F.pos.y + d[1] * R, z: F.pos.z + d[2] * R } }; };
+        // tilt and turn round the ground in the middle of the view (pitch kept looking down, so there's ground to turn round)
+        const orbit = (dyaw, dpitch) => { const { R, c } = midGround(); F.yaw += dyaw; F.pitch = bsClamp(F.pitch + dpitch, TOP, -0.1); const e = look3(); F.pos.set(c.x - e[0] * R, c.y - e[1] * R, c.z - e[2] * R); keepIn(); };
+        // the same, gliding there (the compass, R, 2D/3D): the frame's tween turns round c (townModelFrame)
+        const orbitTo = (yaw, pitch, ms = 650) => { const g = midGround(), c = g.c, R = Math.max(6, Math.min(g.R, (F.ceil - c.y) / Math.max(0.05, -Math.sin(F.pitch), -Math.sin(bsClamp(pitch, TOP, -0.1))))); T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: { yaw, pitch: bsClamp(pitch, TOP, -0.1) }, c, R, t0: performance.now(), ms }; };
+        // towards (or away from) the ground under a spot on the screen, keeping that spot under the mouse or finger; ms glides there
+        const zoomAt = (sx, sy, scale, ms) => { const hit = townClickAt(m, F, sx, sy, far * 1.2, false); if (!hit) return zoomTurn(scale, 0);
+          const hy = ground(hit.x, hit.z), vx = F.pos.x - hit.x, vy = F.pos.y - hy, vz = F.pos.z - hit.z, d = Math.hypot(vx, vy, vz) || 1;
+          if (d * scale < 6) return zoomTurn(scale, 0);  // (right in at the ground: as ever, so squeezing on in puts you on foot)
+          const k = Math.min(d * scale, out) / d, x = bsClamp(hit.x + vx * k, F.lim[0], F.lim[1]), z = bsClamp(hit.z + vz * k, F.lim[2], F.lim[3]), y = bsClamp(hy + vy * k, ground(x, z) + 3, F.ceil);
+          if (ms) T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: { x, y, z, yaw: F.yaw, pitch: F.pitch }, t0: performance.now(), ms };
+          else { F.pos.set(x, y, z); keepIn(); } };
+        T.earth = { north: () => orbitTo(0, F.pitch), reset: () => orbitTo(0, TOP), flat: () => orbitTo(F.yaw, F.pitch < -1.25 ? ANGLED : TOP) };
+        let lastTap = null;  // (the last quick click or tap: a second one soon after, near it, is a double click, or a double tap and hold)
         const gest = {
           pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
-            ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim"); e.preventDefault(); },
+            ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim");
+            if (e.pointerType !== "mouse" && ptrs.size === 1 && earthOn() && lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) ptrs.get(e.pointerId).dz = true;  // (Google Earth: double tap and hold)
+            e.preventDefault(); },
           pointermove: e => { if (T.admin?.move(e)) return; const p = ptrs.get(e.pointerId); if (!p || T.walk) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-            if (ptrs.size === 1) { if (e.pointerType === "mouse" && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
+            if (ptrs.size === 1) { const E = earthOn(), mouse = e.pointerType === "mouse";
+              if (E && p.dz) zoomAt(p.sx, p.sy, Math.exp(-dy * 0.01));  // Google Earth: double tap and hold, then slide down to come in, up to go out
+              else if (E && mouse && (e.buttons & 2)) zoomAt(p.sx, p.sy, Math.exp(-dy * 0.006));  // a right drag zooms: down to come in
+              else if (E && mouse && ((e.buttons & 4) || e.shiftKey)) orbit(-dx * 0.005, dy * 0.005);  // Shift and drag, or the middle button: tilt and turn
+              else if (E && mouse && (e.ctrlKey || e.metaKey)) { F.yaw -= dx * 0.004; F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4); }  // Ctrl and drag: look round from where you are
+              else if (mouse && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
-              if (!T.admin?.tool && bsTilt2()) F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
+              if (!T.admin?.tool && earthOn()) orbit(0, -dy * 0.004);  // (Google Earth: two fingers up or down tilt, round the middle of the view)
+              else if (!T.admin?.tool && bsTilt2()) F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4);  // two fingers up or down together tilt, like Google Maps (pinching moves them apart, so it cancels out): the phone's pivot (Ash, 6 December 2026, "a pivot camera for mobile")
               if (T.admin?.tool) pan(dx / 2, dy / 2); }  // with an editing tool on, two fingers drag the map as well
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
+            // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
+            if (p && p.one && e.type === "pointerup" && earthOn() && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
+              if (!quick) lastTap = null;
+              else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
+              else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY, b: p.b }; }
             // (a computer as a phone: the Drive me there switch, and with it on a click drives you there. Ash, 10 December 2026: "With drive me
             // there on pc make it a toggle like on mobile". It was a Drive me there button by every click)
             if (driveTap && p && p.one && e.type === "pointerup" && (e.pointerType === "mouse" ? p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800 : Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && e.timeStamp - p.t < 450)) { mapClick(e.clientX, e.clientY); if (driveAt) driveBtn.onclick({ stopPropagation() {} }); } },
-          wheel: e => { if (T.walk) return; T.tween = null; zoomTurn(Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015), 0); e.preventDefault(); },
+          wheel: e => { if (T.walk) return; T.tween = null; const s = Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015); if (earthOn()) zoomAt(e.clientX, e.clientY, s); else zoomTurn(s, 0); e.preventDefault(); },  // (Google Earth: towards the mouse)
           contextmenu: e => e.preventDefault(),
         };
         gest.pointercancel = gest.pointerup; T.freeWheel = gest.wheel;  // (the view's wheel in Free view, with the mouse held: F.on.wheel)
@@ -21173,6 +21247,21 @@ const handle = async (m, post) => {
         for (const event of ["pointerup", "pointercancel"]) document.addEventListener(event, releaseOutside, { capture: true, passive: true });
         if (inv && m.addParts) invPaperbarkPlace41(T, m, BS.B.THREE);
         Object.entries(gest).forEach(([k, f]) => box.addEventListener(k, f, { passive: k === "lostpointercapture" || (BS_PASSIVE && /^pointer/.test(k)) }));
+        // Google Earth style's buttons in Free view (bottom right, as Google Earth has them): the compass (it turns with the view; pressed, it
+        // faces north), 2D/3D (straight down, or the usual angle) and, on a computer, + and - (a phone pinches). Plain buttons with clicks only,
+        // beside the map rather than on it, so they start no drag of the map and add no touch listener. The middle button's drag on the map
+        // mustn't start the browser's own scrolling, on a computer
+        const middle = e => { if (e.button === 1 && earthOn()) e.preventDefault(); }; if (!touch) box.addEventListener("mousedown", middle);
+        const nav = document.createElement("div"); nav.className = "bs-earthnav"; nav.setAttribute("role", "group"); nav.setAttribute("aria-label", "Map view");
+        const navBtn = (cls, label, inner, go) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.title = label; b.setAttribute("aria-label", label); b.innerHTML = inner; b.onclick = () => { go(); b.blur(); }; nav.append(b); return b; };
+        const comp = navBtn("bs-en-comp", "Face north", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15.6 12H8.4z" fill="#e8453c"/><path d="M12 21.5 8.4 12h7.2z" fill="#8a94a0"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg>', () => T.earth.north());
+        const dim = navBtn("bs-en-dim", "Look straight down (2D)", "2D", () => T.earth.flat());
+        if (!touch) { navBtn("bs-en-zoom", "Zoom in (+)", "+", () => { T.tween = null; T.zoomBy(0.6); }); navBtn("bs-en-zoom", "Zoom out (-)", "\u2212", () => { T.tween = null; T.zoomBy(1.65); }); }
+        $("bsFly")?.append(nav);
+        // (the compass needle and 2D/3D follow the view each frame, written only when they change)
+        let navYaw = NaN, navFlat = null; T.earthNav = { frame: () => { if (T.walk || !document.body.classList.contains("bsearth")) return;
+          const y = Math.round(F.yaw * 100) / 100; if (y !== navYaw) { navYaw = y; comp.firstChild.style.transform = `rotate(${y}rad)`; const off = Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) > 0.02; comp.classList.toggle("off", off); }
+          const flat = F.pitch < -1.25; if (flat !== navFlat) { navFlat = flat; dim.textContent = flat ? "3D" : "2D"; const t = flat ? "Tilt the view (3D)" : "Look straight down (2D)"; dim.title = t; dim.setAttribute("aria-label", t); } } };
         // Public asphalt and gravel crossover at 95 Tamara Crescent, fitted to the existing road edge.
         function invTamaraCrescentTurnaround(model, THREE) {
           const [x0, z0] = [-1807.162, 25.474];
@@ -21261,7 +21350,7 @@ const handle = async (m, post) => {
         }
         if (inv && m.addParts) invTamaraCrescentTurnaround(m, BS.B.THREE);
         T.ungest = () => {
-          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); driveBtn.remove(); dtBtn.remove();
+          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); driveBtn.remove(); dtBtn.remove(); box.removeEventListener("mousedown", middle); nav.remove(); T.earthNav = null;
           window.removeEventListener("blur", clearMapGesture);
           document.removeEventListener("visibilitychange", mapHidden);
           for (const event of ["pointerup", "pointercancel"]) document.removeEventListener(event, releaseOutside, true);
@@ -22536,7 +22625,8 @@ const handle = async (m, post) => {
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
           esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
-          r: () => { T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
+          r: () => { if (!T.walk && document.body.classList.contains("bsearth")) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
+            T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         // Logan's Prototype information (a computer only, by its CSS): Close, Esc or a click outside the card shuts it, and Tab stays inside
@@ -25712,6 +25802,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", -1589.0, 380.0, 0.785, -0.12],
+    ["A name to start", "The welcome card won't start without a name now: Start with the box empty says Type your name to start. Test it with a fresh browser (no name saved)", -1589.0, 380.0, 0.785, -0.12],
     ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", -1589.0, 380.0, 0.785, -0.12],
     ["The Lions' notice board, from the photo", "The noticeboard is the real one now: the Inverloch & District Lions Club's white board behind glass, on its two legs under the yellow sign, at its real size and spot near the A'Beckett corner (it was a big cork board 11 m up the street). The chemist's wall there is brick with a big poster either side, not windows. Your notes are still on it: walk up and tap Noticeboard to read them or pin one", -158.7, -367.62, -1.717, -0.07],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", -87.47, -330.37, 1.444, -0.12],
@@ -25814,6 +25906,8 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 6178.9, 10932.2, 2.880, 0.0],
+    ["A name to start", "The welcome card won't start without a name now: Start with the box empty says Type your name to start. Test it with a fresh browser (no name saved)", 6178.9, 10932.2, 2.880, 0.0],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", 6178.9, 10932.2, 2.880, 0.0],
     ["Prototype information", "On a computer: a small button beside Share, top left, opens the disclaimer (publicly available information, a rapid AI prototype pending review, not endorsed by Logan City Council, don't rely on it, no commercial use, no company data). Close, Esc or a click outside shuts it. Not shown on a phone.", 6178.9, 10932.2, 2.880, 0.0],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 6178.9, 10932.2, 2.880, 0.0],
@@ -25838,6 +25932,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 390.5, 44.5, -2.486, -0.12],
+    ["A name to start", "The welcome card won't start without a name now: Start with the box empty says Type your name to start. Test it with a fresh browser (no name saved)", 390.5, 44.5, -2.486, -0.12],
     ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", 390.5, 44.5, -2.486, -0.12],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", 390.5, 44.5, -2.486, -0.12],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 390.5, 44.5, -2.486, -0.12],
@@ -62251,12 +62347,16 @@ const handle = async (m, post) => {
       // Standard or Google Maps style, here too, for once the welcome card has gone (Ash, 19 November 2026). Standard is "Play as explorer"
       // now (Ash, 24 November 2026: "Make play as explorer - relabel standard. This should be the default"), and the welcome card starts on it
       const st = el("div", "bs-me-sec");
-      if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
-        const gmNow = bsSimpleCtl();
-        for (const [v, label] of [[false, "WASD"], [true, "Simple"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(gmNow === v));
-          bn.onclick = () => { if (gmNow === v) return; meClose(); BS.mapStyle?.(v); toast(v ? (touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.") : "WASD controls: walk with the W, A, S and D keys.", 2800); }; sr.append(bn); }
-        st.append(el("span", "bs-me-lbl", "Controls style"), sr);
-      } else if (place === "inv") {
+      // (and a third, Google Earth, here only and on a phone too, where it's the one other than Simple: Ash, 18 December 2026, "add a 3rd
+      // controls style ... settings only not at start")
+      { const sr = el("div", touch ? "bs-me-role" : "bs-me-role bs-me-3"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
+        const now = bsEarthCtl() ? "earth" : touch || bsSimpleCtl() ? "gmaps" : "std";
+        const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.",
+          earth: touch ? "Google Earth controls in Free view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt." : "Google Earth controls in Free view: drag to move, scroll to zoom, Shift and drag to tilt and turn, Ctrl and drag to look round." };
+        for (const [v, label] of [...(touch ? [] : [["std", "WASD"]]), ["gmaps", "Simple"], ["earth", "Google Earth"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
+          bn.onclick = () => { if (now === v) return; meClose(); BS.mapStyle?.(v === "earth" ? "earth" : v === "gmaps"); toast(say[v], 3200); }; sr.append(bn); }
+        st.append(el("span", "bs-me-lbl", "Controls style"), sr); }
+      if (touch && place === "inv") {
         const label = el("label", "bs-wel-tick"), slow = el("input");
         slow.type = "checkbox"; slow.checked = !!T.slowWalkingLook;
         slow.onchange = () => {
@@ -62265,7 +62365,7 @@ const handle = async (m, post) => {
         };
         label.append(slow, "Turn more slowly with the Look stick");
         st.append(el("span", "bs-me-lbl", "Walking controls"), label);
-      } else st.hidden = true;  // phones always use Simple controls
+      }
       // your height (Ash, 29 November 2026: "Add a btn in settings where the person can choose their height from 1m - 2.4m. Default to 2.2")
       const ht = el("div", "bs-me-sec"), htIn = el("input"), htOut = el("output", "", townEyeHeight().toFixed(1) + " m"), htLbl = el("label", "bs-me-lbl", "Your height");
       htIn.type = "range"; htIn.min = "1"; htIn.max = "2.4"; htIn.step = "0.1"; htIn.value = String(townEyeHeight()); htIn.id = "bsMeHeight"; htLbl.htmlFor = "bsMeHeight"; htOut.htmlFor = "bsMeHeight";
@@ -74199,6 +74299,9 @@ const handle = async (m, post) => {
     KEYS.walk = [[["W", "A", "S", "D"], "Walk (the arrows too)"], [["Shift"], "Run"], [["Mouse"], "Look around"], [["Right click"], "The mouse as a pointer for the menus, or back to looking around"], [["O"], "Full screen"], [["E"], "Get in the car, plane or possum nearby"], [["F"], exSay("Free view on or off (your player stays put)", "Free view on or off (you stay put)")], [["Enter"], "Chat"], [["Space"], "Jump"], [["?"], "Hide the buttons, for a clean view"]];
     // a few keys back, bottom left: only the ones without a button on the screen (Ash, 17 November 2026: "Add back here a few key
     // controls, don't include those that are already on the screen"); none for the possum
+    // Free view in Google Earth style on a computer (Ash, 18 December 2026)
+    const KEYS_EARTH = [[["Drag"], "Move over the town"], [["Scroll", "+", "-"], "Zoom in and out (or right drag)"], [["Double click"], "Zoom in there (right double click: out)"], [["Shift", "Drag"], "Tilt and turn (or the middle button)"], [["Ctrl", "Drag"], "Look round from here"],
+      [["R"], "Reset: north up, straight down"], [["F"], "Back to Explore"]];
     const KEYS_FEW = { walk: [[["W", "A", "S", "D"], "Walk"], [["Right click"], "Walk forwards"], [["Scroll"], "Forwards and back"], [["Shift"], "Run"], [["Space"], "Jump"], [["Mouse"], "Look around"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]],
       car: [[["W", "S"], "Go, brake or reverse (scroll too)"], [["A", "D"], "Steer"]],
       // (the plane's and the helicopter's in full, keys on one side and what they do on the other: Ash, 27 November 2026, "Polish up the
@@ -74236,7 +74339,8 @@ const handle = async (m, post) => {
       return [...(simple ? [[["Click the dino"], shot + (k === "heli" ? "" : ". You still drive")], [["Z"], shot]] : [[["Z", "Click"], shot]]),
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
-      keysList.replaceChildren(...[...(kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
+      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
@@ -74244,7 +74348,7 @@ const handle = async (m, post) => {
       // in a car, in teal: M for Settings, to change the controls style (Ash, 25 November 2026: "In the controls panel show in teal the user
       // can click m to change to a different driving style")
       if (kind === "car" && inHotrod()) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
-      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = exSay("Controls style: Gamer or Simple", "Controls style: WASD or Simple"); keysList.append(dt, dd); }
+      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = exSay("Controls style: Gamer, Simple or Google Earth", "Controls style: WASD, Simple or Google Earth"); keysList.append(dt, dd); }
       // the stick and the Up and Down buttons say what they do in it
       if (joyName) joyName.textContent = kind === "plane" ? "Fly: up, down, turn" : kind === "heli" ? "Go and turn" : kind === "car" ? "Drive" : kind === "possum" ? "Run and turn" : "Move";
       // (the plane's are Faster and Slower, its power: Ash, 24 November 2026, "I now can't adjust throttle". The helicopter's stay Up and Down)
@@ -78411,7 +78515,10 @@ const handle = async (m, post) => {
     if (T.capturingStill) return;
     // gliding between walking and flying
     if (T.tween) { const w = T.tween, k = Math.min(1, (performance.now() - w.t0) / w.ms), e = k * k * (3 - 2 * k), L = (a, b) => a + (b - a) * e, dy = w.b.yaw - w.a.yaw;
-      F.pos.set(L(w.a.x, w.b.x), L(w.a.y, w.b.y) + (w.arc || 0) * Math.sin(Math.PI * e), L(w.a.z, w.b.z)); F.yaw = w.a.yaw + Math.atan2(Math.sin(dy), Math.cos(dy)) * e; F.pitch = L(w.a.pitch, w.b.pitch);
+      F.yaw = w.a.yaw + Math.atan2(Math.sin(dy), Math.cos(dy)) * e; F.pitch = L(w.a.pitch, w.b.pitch);
+      // (round a spot on the ground, w.c, w.R away: Google Earth style's compass, R and 2D/3D, townModelOn)
+      if (w.c) { const cp = Math.cos(F.pitch); F.pos.set(w.c.x + Math.sin(F.yaw) * cp * w.R, bsClamp(w.c.y - Math.sin(F.pitch) * w.R, F.floor ? F.floor() : -Infinity, F.ceil || Infinity), w.c.z + Math.cos(F.yaw) * cp * w.R); }
+      else F.pos.set(L(w.a.x, w.b.x), L(w.a.y, w.b.y) + (w.arc || 0) * Math.sin(Math.PI * e), L(w.a.z, w.b.z));
       if (k >= 1) T.tween = null; }
     const cine = T.car?.cine?.(); if (cine) m.setCamera(...cine); else m.setCamera(F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch);  // (the nuke coming in, in the T-rex fight)
     // midday in every town, whatever the weather view's clock is doing, until an admin moves the time in Settings (Ash, 15 November
@@ -78424,7 +78531,7 @@ const handle = async (m, post) => {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -78611,7 +78718,7 @@ const handle = async (m, post) => {
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
-    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsmoo", "bskitpen", "bsdriveme", "bskeys"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
+    document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsearth", "bsmoo", "bskitpen", "bsdriveme", "bskeys"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
