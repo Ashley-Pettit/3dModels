@@ -25712,6 +25712,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", -87.47, -330.37, 1.444, -0.12],
     ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", -1589.0, 380.0, 0.785, -0.12],
     ["The Lions' notice board, from the photo", "The noticeboard is the real one now: the Inverloch & District Lions Club's white board behind glass, on its two legs under the yellow sign, at its real size and spot near the A'Beckett corner (it was a big cork board 11 m up the street). The chemist's wall there is brick with a big poster either side, not windows. Your notes are still on it: walk up and tap Noticeboard to read them or pin one", -158.7, -367.62, -1.717, -0.07],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", -87.47, -330.37, 1.444, -0.12],
@@ -25814,6 +25815,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 6178.9, 10932.2, 2.880, 0.0],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", 6178.9, 10932.2, 2.880, 0.0],
     ["Prototype information", "On a computer: a small button beside Share, top left, opens the disclaimer (publicly available information, a rapid AI prototype pending review, not endorsed by Logan City Council, don't rely on it, no commercial use, no company data). Close, Esc or a click outside shuts it. Not shown on a phone.", 6178.9, 10932.2, 2.880, 0.0],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 6178.9, 10932.2, 2.880, 0.0],
@@ -25838,6 +25840,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 390.5, 44.5, -2.486, -0.12],
     ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", 390.5, 44.5, -2.486, -0.12],
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", 390.5, 44.5, -2.486, -0.12],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", 390.5, 44.5, -2.486, -0.12],
@@ -61255,7 +61258,7 @@ const handle = async (m, post) => {
   function exSay(usual, serious) { return exSerious() ? serious : usual; }
   const playerName = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim().slice(0, 16); } catch {}
     if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = exSay("Player ", "Visitor ") + id; } return n; };
-  // Yourself, seen from behind, while you walk as a construction worker: your figure (hi-vis and a hard hat) stands where you
+  // Yourself, seen from behind, once you zoom out on foot (and as a giant): your figure (hi-vis and a hard hat) stands where you
   // are, arms swinging as you go, and the view sits about 5 m behind and just over head height, looking the same way (pulled
   // in closer when a building is behind you). Driving, flying the camera or exploring puts the view back in your eyes.
   const TOWN_ME_TOP = "#2e86ab";  // your own top in third person, when your clothes are your own
@@ -61316,7 +61319,11 @@ const handle = async (m, post) => {
     let lc = "", lc0 = null, showUntil = 0, showFrom = 0, showYaw = 0;
     // new clothes or a new hairdo: 7 seconds in third person with the view going round you, to show it off (Ash, 18 November 2026: "When
     // I buy new clothes go 3rd person and spin the camera around me for 7 seconds and show new outfit!")
-    P.third = () => ((townRole() === "builder" || townRole() === "worker" || townRole() === "ses" || (lc && townLookOf(lc).giant)) || performance.now() < showUntil || F.camOut > 0.05) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
+    // the construction worker, the town worker and the SES volunteer walk in first person too now, and see themselves from behind only once
+    // they zoom out (+ and -, or Ctrl and the wheel: F.camOut) (Ash, 18 December 2026: "with the ses and construction worker, stay in 1st person
+    // unless the user zooms out"). Their hi-vis hides new clothes, so no show round them either
+    const kitRole = () => { const r = townRole(); return r === "builder" || r === "worker" || r === "ses"; };
+    P.third = () => ((lc && townLookOf(lc).giant) || (performance.now() < showUntil && !kitRole()) || F.camOut > 0.05) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
     P.frame = () => { const t0 = performance.now(); if (t0 - perkAt > 500) { perkAt = t0; chef = !!townPerks().chef; lc = townLookCode(); const lk = JSON.stringify(townPerks().look || {}); if (lc0 !== null && lk !== lc0) { showFrom = t0; showUntil = t0 + 7000; showYaw = F.yaw; } lc0 = lk; }
       if (!P.third()) { if (shown) { for (let i = 0; i < 3; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
       const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
@@ -61329,7 +61336,7 @@ const handle = async (m, post) => {
       M.compose(V.set(x, y + em.up * big + (F.jumpH || 0), z), Q.setFromEuler(E.set(em.lean, F.yaw + Math.PI + em.turn, 0, "YXZ")), big > 1 ? new THREE.Vector3(big, big, big) : ONE); parts.setMatrix(0, M.elements.slice());
       const a = Math.sin(swing) * amp; parts.setMatrix(1, M.clone().multiply(SH[0]).multiply(R.makeRotationZ(-em.armR)).multiply(new THREE.Matrix4().makeRotationX(a - em.fwdR)).elements);
       parts.setMatrix(2, M.clone().multiply(SH[1]).multiply(R.makeRotationZ(em.armL)).multiply(new THREE.Matrix4().makeRotationX(-a - em.fwdL)).elements); shown = true;
-      if (now < showUntil && townRole() !== "builder" && townRole() !== "ses") { const k = (now - showFrom) / 7000, ang = showYaw + k * Math.PI * 4, r0 = 3.4 * big, ccx = x - Math.sin(ang) * r0, ccz = z - Math.cos(ang) * r0;  // (the show: round you twice, from in front: "Make the hair thing spin faster", Ash, 18 November 2026)
+      if (now < showUntil && !kitRole()) { const k = (now - showFrom) / 7000, ang = showYaw + k * Math.PI * 4, r0 = 3.4 * big, ccx = x - Math.sin(ang) * r0, ccz = z - Math.cos(ang) * r0;  // (the show: round you twice, from in front: "Make the hair thing spin faster", Ash, 18 November 2026)
         const cy0 = y + 1.7 * big; m.setCamera(ccx, Math.max(cy0, ground(ccx, ccz) + 1), ccz, Math.atan2(-(x - ccx), -(z - ccz)), -0.16); return; }
       const out = F.camOut > 0.05 ? F.camOut : 4.8, fx = -Math.sin(F.yaw), fz = -Math.cos(F.yaw); let d = out * big;  // (zoomed out: F.zoom)
       if (m.solidAt) for (; d > 1.2; d -= 0.4) if (!m.solidAt(x - fx * d, z - fz * d) && !T.solid?.(x - fx * d, z - fz * d)) break;
@@ -62247,7 +62254,7 @@ const handle = async (m, post) => {
         }
         you.prepend(effects);
       }
-      // play as an explorer or a construction worker (who sees themselves from behind and can suggest changes to the ground)
+      // play as an explorer or a construction worker (who can suggest changes to the ground)
       // Standard or Google Maps style, here too, for once the welcome card has gone (Ash, 19 November 2026). Standard is "Play as explorer"
       // now (Ash, 24 November 2026: "Make play as explorer - relabel standard. This should be the default"), and the welcome card starts on it
       const st = el("div", "bs-me-sec");
@@ -62279,7 +62286,7 @@ const handle = async (m, post) => {
           if (v !== "worker") toast(v === "ses" ? "You're an SES volunteer. Everyone sees the orange." : v === "builder" ? (T.kit ? `Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you${T.admin?.refresh ? (isAsh() ? "; the pencil (bottom right) edits the ground and Saves for everyone" : "; the pencil (bottom right) changes the ground, then Send it to the town planner") : ""}.` : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
       as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
-        : isAsh() ? "You see yourself from behind, and the pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
+        : isAsh() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model."));
       // whether other players see you
       const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", exSay("Other players can see me", "Other people can see me")), el("i"));
