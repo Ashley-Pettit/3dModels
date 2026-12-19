@@ -4368,3 +4368,17 @@ Ash, with phone screenshots: "Remove these 3-4 parked cars", "Fix this carpark u
   edges, a 1.8 m paling fence at the far end and low timber posts along the grass. Five more cars stand in the bays (`m.addCars`).
 - **Ramsey Boulevard in front of the centre:** Street View shows kerbside bays there. They're painted on the road (`roadOverlay`), 2.3 m
   in from the kerb, which is found with `roadSurfaceAt`. The three cars that stood on the lawn beside it are in `INV_CAR_TIDY`.
+
+## The arcade at 7 A'Beckett (19 December 2026)
+
+Ash sent photos of the walkway between Paul the Pieman and Alex Scott and Staff: the front on A'Beckett Street, inside, and out
+the back to the car park. Built in the town centre (app.html, after The Larder's arcade), so it comes into Explore with the block:
+- The two buildings' outlines in `INV_TOWN.b` are pulled apart to leave a way through about 3.6 m wide and 33 m deep, and the
+  shopfronts along A'Beckett leave the gap (`registerFront` with `{ gap: true }`).
+- Brick paving, red steel portal frames about every 3.3 m, a corrugated iron roof with a clear skylight along the ridge, a glazed
+  gable at each end. Cream block with the agency's red-framed listings on the bakery's side; white render with the agency's windows
+  of listings and other shop windows on the other.
+- Out the back: Chop's white hair studio with its blue sign and pointed window, five wheelie bins and a timber bench, the grey
+  block next door with the gallery's sign. Two timber tables and benches at the front, the agency's red A-frame on the footpath.
+- Estimated: the frame spacing, eave (3.1 m) and ridge (4.75 m) heights, the width, and where the shops' windows and doors fall.
+  Street View was used only to place it (7 A'Beckett), not for any shape or picture.
