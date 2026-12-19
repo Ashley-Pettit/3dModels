@@ -58351,17 +58351,18 @@ const handle = async (m, post) => {
     wall([-34.2, 18.8], [-18.1, 18.8], y0, 3.05, CREAM);            // the toilets, to the car park
     wall([-32.6, 16.6], [-32.6, 18.8], y0, 2.6, CREAM); wall([-34.2, 17.95], [-34.2, 18.8], y0, 2.6, CREAM);
     // the corner pillars at the band line: grey block at the north-west corner, cream at the south end of the west front
-    for (const [u0, u1, v0, v1, c] of [[-34.2, -33.75, N, 5.35, DARKGREY], [-34.2, -33.75, 17.4, 17.95, CREAM], [-13.95, -13.55, 6.0, 6.4, DARKGREY], [-6.7, -6.3, N, 5.3, GREY]]) {
-      wall([u1, v0], [u0, v0], y0, 2.8, c); wall([u1, v1], [u1, v0], y0, 2.8, c); wall([u0, v1], [u1, v1], y0, 2.8, c); wall([u0, v0], [u0, v1], y0, 2.8, c); solidBox(u0, u1, v0, v1); }
+    for (const [u0, u1, v0, v1, c, top] of [[-34.2, -33.75, N, 5.35, DARKGREY, 2.6], [-34.2, -33.75, 17.4, 17.95, CREAM, 2.6], [-13.95, -13.55, 6.0, 6.4, DARKGREY, 1.15], [-6.7, -6.3, N, 5.3, GREY, 2.8]]) {
+      wall([u1, v0], [u0, v0], y0, top, c); wall([u1, v1], [u1, v0], y0, top, c); wall([u0, v1], [u1, v1], y0, top, c); wall([u0, v0], [u0, v1], y0, top, c); solidBox(u0, u1, v0, v1);
+      if (top < 2.6) box(P, u0, u1, top, top + .04, v0, v1, c); }
     // ---- the roofs: flat behind the bands and fascias, the toilets' raised lantern with its hipped green roof
-    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, 0, 13.3, 0, 18.4, 3.3, ROOF); lay(P, 7.3, 13.3, 18.4, 23.8, 3.3, ROOF); lay(P, -18.1, 1.7, 18.4, 28.5, 3.28, ROOF); lay(P, -9.7, 1.7, 28.5, 30.3, 3.28, ROOF);
+    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, 0, 13.3, 0, 18.4, 3.3, ROOF); lay(P, 7.3, 13.3, 18.4, 23.8, 3.3, ROOF); lay(P, -18.1, 0, 18.8, 28.5, 3.28, ROOF); lay(P, 0, 1.7, 18.4, 28.5, 3.28, ROOF); lay(P, -9.7, 1.7, 28.5, 30.3, 3.28, ROOF);
     soffit(U, Wu, -13.5, N, 7.9, 2.75, SOFFIT); soffit(U, Wu, -32.6, 7.9, 18.8, 2.6, SOFFIT); soffit(U, -13.5, 0, N, 6.6, 2.9, SOFFIT);
     // fascias (dark green) round the edges that have no sign band
     box(P, -13.5, 0, 2.88, 3.36, N - .06, N, FASCIA);
     for (const [u0, u1, v0, v1] of [[0, 13.3, -.06, 0], [-.06, 0, 0, N], [7.3, 13.3, 23.8, 23.86], [7.24, 7.3, 18.4, 23.8], [1.7, 7.3, 18.4, 18.46],
       [1.7, 1.76, 18.4, 30.3], [-9.7, 1.7, 30.3, 30.36], [-9.76, -9.7, 28.5, 30.3], [-18.1, -9.7, 28.5, 28.56], [-18.16, -18.1, 18.8, 28.5], [Wu, -18.1, 18.8, 18.86]])
       box(P, u0, u1, 3.0, 3.36, v0, v1, FASCIA);
-    box(P, 13.3, 13.48, 3.74, 3.82, -.05, 23.85, 0xc9cbc6); box(P, 13.18, 13.3, 3.2, 3.78, -.05, 23.85, GREY);   // the parapet's capping
+    box(P, 13.1, 13.36, 3.78, 3.84, -.05, 23.85, 0xc9cbc6); box(P, 13.12, 13.28, 3.2, 3.78, -.02, 23.82, GREY);   // the parapet's capping, and its inside
     // the lantern over the toilets: white walls with louvres, a pale green hipped roof
     { const u0 = -24.5, u1 = -17.5, v0 = 9.5, v1 = 15, yE = 4.35;
       wall([u1, v0], [u0, v0], 3.2, yE, WHITE); wall([u0, v1], [u1, v1], 3.2, yE, WHITE); wall([u0, v0], [u0, v1], 3.2, yE, WHITE); wall([u1, v1], [u1, v0], 3.2, yE, WHITE);
@@ -58392,9 +58393,9 @@ const handle = async (m, post) => {
       box(P, u0, u1, -.12, dk - .01, N, 7.9, 0x5e3f33); quad(A, [[u0, dk, 7.9], [u1, dk, 7.9], [u1, dk, N], [u0, dk, N]], 0, [[512.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 832.5 / 1024], [512.5 / 1024, 1 - 832.5 / 1024]]);
       for (const u of [-25.05, -21.65, -17.2, -13.75]) { box(P, u - .07, u + .07, 0, 2.52, N + .04, N + .18, TIMBER); solidBox(u - .09, u + .09, N + .02, N + .2); }
       for (const [ua, ub] of [[-24.98, -21.72], [-17.13, -13.82]]) { const L = ub - ua, cu = (ua + ub) / 2;
-        box(P, ua, ub, dk, dk + .98, N + .06, N + .1, 0x7c3f2b); pic(cu, dk + .5, N + .06, L, .96, 0, -1, [512, 512, 512, 64], .005); box(P, ua, ub, dk + .98, dk + 1.04, N + .02, N + .16, TIMBER);
+        box(P, ua, ub, dk, dk + .98, N + .06, N + .1, 0x7c3f2b); pic(cu, dk + .5, N + .06, L, .96, 0, -1, [512, 512, 512, 64], .015); box(P, ua, ub, dk + .98, dk + 1.04, N + .02, N + .16, TIMBER);
         box(P, ua, ub, dk - .02, dk + .03, N + .02, N + .16, 0xb9a98a); solidBox(ua, ub, N + .03, N + .14); }
-      pic(-22.25, dk + .55, N + .06, .55, .82, 0, -1, [256, 832, 64, 96], .02);   // the Equinox Festival poster on the west rail
+      pic(-22.25, dk + .55, N + .06, .55, .82, 0, -1, [256, 832, 64, 96], .03);   // the Equinox Festival poster on the west rail
       // the way in: a concrete ramp from the path up to the deck
       { const ua = -21.55, ub = -17.3, vt = N, vb = N - 2.4, C = 0xbab3a7;
         quad(P, [[ua, .05, vb], [ua, dk, vt], [ub, dk, vt], [ub, .05, vb]], C); quad(P, [[ua, -.05, vt], [ua, dk, vt], [ua, .05, vb], [ua, -.05, vb]], 0xa9a296);
@@ -58414,7 +58415,7 @@ const handle = async (m, post) => {
     box(P, -9.4, -8.4, 0, 2.1, 6.5, 6.58, 0x6f7473); box(P, -4.6, -2.4, 1.5, 2.3, 6.5, 6.58, GLASS);
     // ---- the west front, to Ramsey Boulevard: the band, the Society's windows in stained timber, and out the front the fish panel, the
     // albatross bench on its grass-mosaic wall and the tree mural; the flower mosaic wall round the corner, with a white rail
-    box(P, Wu, Wu + .14, 2.6, 3.32, N, 18.8, BANDBACK); pic(Wu, 2.96, 11.85, 13.9, .68, -1, 0, [0, 128, 1024, 128]);
+    box(P, Wu, Wu + .14, 2.6, 3.32, N, 18.77, BANDBACK); pic(Wu, 2.96, 11.835, 13.87, .68, -1, 0, [0, 128, 1024, 128]);
     { const ug = -32.6, v0 = 7.9, v1 = 16.6, n = 7, step = (v1 - v0) / n;
       quad(G, [[ug, 0, v0], [ug, 0, v1], [ug, 2.6, v1], [ug, 2.6, v0]], GLASS);
       for (let i = 0; i <= n; i++) box(P, ug - .1, ug - .01, 0, 2.6, v0 + i * step - .06, v0 + i * step + .06, FRAMEBROWN);
@@ -58422,14 +58423,14 @@ const handle = async (m, post) => {
       box(P, ug - .12, ug - .02, 0, 2.0, 11.65, 11.75, FRAMEBROWN); box(P, ug - .12, ug - .02, 0, 2.0, 12.55, 12.65, FRAMEBROWN);   // the door's frame
       pic(ug, 1.35, 10.6, .9, 1.45, -1, 0, [768, 576, 128, 256], .02); pic(ug, 1.05, 13.6, .95, 1.4, -1, 0, [896, 576, 128, 192], .02); pic(ug, 1.05, 14.65, .95, 1.4, -1, 0, [896, 768, 128, 192], .02); }
     { const uf = Wu - .03;
-      box(P, uf - .12, uf + .12, 0, 1.45, 6.7, 8.7, 0x9fbfd8); pic(uf - .12, .74, 7.7, 2.0, 1.42, -1, 0, [0, 576, 256, 192], .005);              // the fish panel
-      box(P, uf - .12, uf + .12, 0, .5, 8.7, 12.4, 0x8f8a6c); pic(uf - .12, .25, 10.55, 3.7, .48, -1, 0, [0, 512, 512, 64], .005);              // the grass-mosaic wall
+      box(P, uf - .12, uf + .12, 0, 1.45, 6.7, 8.7, 0x9fbfd8); pic(uf - .12, .74, 7.7, 2.0, 1.42, -1, 0, [0, 576, 256, 192], .015);              // the fish panel
+      box(P, uf - .12, uf + .12, 0, .5, 8.7, 12.4, 0x8f8a6c); pic(uf - .12, .25, 10.55, 3.7, .48, -1, 0, [0, 512, 512, 64], .015);              // the grass-mosaic wall
       box(P, uf - .12, uf + .12, .5, .55, 8.7, 12.4, PALEBLUE);
-      box(P, uf - .12, uf + .12, 0, 1.05, 12.4, 17.4, PALEBLUE); pic(uf - .12, .53, 14.9, 5.0, 1.04, -1, 0, [0, 384, 640, 128], .005);          // the tree mural
+      box(P, uf - .12, uf + .12, 0, 1.05, 12.4, 17.4, PALEBLUE); pic(uf - .12, .53, 14.9, 5.0, 1.04, -1, 0, [0, 384, 640, 128], .015);          // the tree mural
       box(P, uf - .12, uf + .12, 1.05, 1.1, 12.4, 17.4, 0x86a9c6);
       solidBox(uf - .14, uf + .14, 6.7, 17.4);
       // the bench: a blue seat on its timber legs, the albatross spreading its wings along the back
-      { const bu = uf - .5, va = 9.15, vb = 11.75; box(P, bu - .22, bu + .22, .42, .48, va, vb, 0x3fa9d8); box(P, bu + .2, bu + .26, .5, .95, va, vb, 0x3fa9d8);
+      { const bu = uf - .5, va = 9.15, vb = 11.75; box(P, bu - .22, bu + .18, .42, .48, va, vb, 0x3fa9d8); box(P, bu + .2, bu + .26, .5, .95, va, vb, 0x3fa9d8);
         for (const v of [va + .15, vb - .15]) { box(P, bu - .2, bu - .12, 0, .42, v - .05, v + .05, 0x5a3a28); box(P, bu + .14, bu + .22, 0, .95, v - .05, v + .05, 0x5a3a28); }
         const mid = (va + vb) / 2; shape(P, new THREE.SphereGeometry(.15, 6, 4), 0xf2f2ee, fr(bu + .25, 1.02, mid), .6, 2.1, 1); shape(P, new THREE.SphereGeometry(.1, 6, 4), 0xf2f2ee, fr(bu + .25, 1.38, mid));
         for (const s of [-1, 1]) { quad(D, [[bu + .2, .98, mid + s * .1], [bu + .2, 1.0, mid + s * 1.32], [bu + .2, 1.24, mid + s * 1.24], [bu + .2, 1.22, mid + s * .1]], 0xf4f4f0);
@@ -58437,11 +58438,14 @@ const handle = async (m, post) => {
         shape(P, new THREE.ConeGeometry(.04, .18, 5), 0xe8b85a, fr(bu + .25, 1.5, mid)); solidBox(bu - .25, bu + .28, va, vb); }
       // round the corner: the flower mosaic wall facing north, a white rail along it, the walk in between it and the fish panel
       // (it runs on to the footpath; the town's footpath here is drawn closer to the building than it is, so it stops a metre out)
-      box(P, Wu - 1.0, Wu, 0, 1.0, N + .05, N + .3, PALEBLUE); pic(Wu - .5, .5, N + .05, 1.0, 1.0, 0, -1, [640, 384, 120, 128], .005); box(P, Wu - 1.0, Wu, 1.0, 1.05, N + .03, N + .32, 0x86a9c6);
-      box(P, Wu - 1.0, Wu - .96, 0, 1.0, N + .05, N + .3, 0x9fbfd8); solidBox(Wu - 1.0, Wu, N + .05, N + .3);
+      box(P, Wu - 1.0, Wu, 0, 1.0, N + .05, N + .3, PALEBLUE); pic(Wu - .5, .5, N + .05, 1.0, 1.0, 0, -1, [640, 384, 120, 128], .015); box(P, Wu - 1.0, Wu, 1.0, 1.05, N + .03, N + .32, 0x86a9c6);
+      solidBox(Wu - 1.0, Wu, N + .05, N + .3);
       rail(P, [[Wu + .2, .92, N - .35], [Wu - .9, .92, N - .35], [Wu - 1.02, .78, N - .35], [Wu - 1.02, -.1, N - .35]], 0, .03, WHITE); }
     // ---- the car park side: the toilets, their sign, doors and a barred window; the grey cabinet by the footpath and its yellow bollards
-    { const v = 18.8; pic(-27.6, 2.35, v, 1.25, .48, 0, 1, [768, 271, 256, 98], .03); box(P, -28.25, -26.95, 2.08, 2.62, v, v + .03, 0xffffff);
+    // (no two faces in one plane, here or anywhere in this building: a phone can't tell which is in front, and they flash. The TOILETS
+    // sign's picture sat on its own board's face, and the parapet's inside on the east wall's: Ash, 19 December 2026, "Toilets sign is
+    // bugged flashing", and the top of the east wall "Same here")
+    { const v = 18.8; pic(-27.97, 2.35, v, 1.25, .48, 0, 1, [768, 271, 256, 98], .035); box(P, -28.62, -27.32, 2.08, 2.62, v, v + .02, 0xffffff);
       box(P, -31.9, -30.9, 1.2, 2.2, v, v + .04, 0x3a3f3e); for (let k = 0; k < 6; k++) box(P, -31.85 + k * .18, -31.82 + k * .18, 1.2, 2.2, v + .04, v + .07, 0x8c9090);
       for (const [u, c] of [[-26.2, 0x5e8f8f], [-24.3, 0x3e4a4c], [-22.4, 0x5e8f8f], [-20.1, 0x3e4a4c]]) { box(P, u - .48, u + .48, 0, 2.1, v, v + .05, c); box(P, u - .54, u + .54, 2.1, 2.18, v, v + .06, 0xd9d3bc); }
       pic(-24.3, 1.65, v + .05, .22, .3, 0, 1, [320, 832, 64, 64], .01);
@@ -58452,12 +58456,12 @@ const handle = async (m, post) => {
     // the bays: two green bays for the charger with the EV mark, then the shared zone striped yellow with its blue bollard, and the
     // accessible bay's blue square; white lines for the rest (ground paint)
     { const v0 = 20.6, v1 = 26.0, Y = .06, LINE = 0xf2f2ee, YEL = 0xe9c22c;
-      lay(P, -34.9, -20.1, v0, 31.0, Y - .008, 0x56585a);   // (the town drew this row in pale paving; the photos show asphalt)
-      lay(P, -29.6, -24.4, v0, v1, Y, 0x4f8f74); for (const u of [-28.3, -25.7]) flat(u, v1 - 1.4, 1.6, 1.6, [0, 896, 128, 128], Y + .005);
+      lay(P, -34.9, -20.1, v0, 31.0, Y - .01, 0x56585a);   // (the town drew this row in pale paving; the photos show asphalt)
+      lay(P, -29.6, -24.4, v0, v1, Y, 0x4f8f74); for (const u of [-28.3, -25.7]) flat(u, v1 - 1.4, 1.6, 1.6, [0, 896, 128, 128], Y + .01);
       for (const u of [-29.6, -27.0, -24.4, -21.8, -19.2]) lay(P, u - .05, u + .05, v0, v1, Y + .004, LINE);
       lay(P, -32.0, -29.6, v0, v0 + .1, Y + .004, YEL); lay(P, -32.0, -29.6, v1 - .1, v1, Y + .004, YEL); lay(P, -32.1, -32.0, v0, v1, Y + .004, YEL);
       for (let k = 0; k < 7; k++) { const vb = v0 + .5 + k * .7; quad(P, [[-32.0, Y + .004, vb + .7], [-31.86, Y + .004, vb + .7], [-29.6, Y + .004, vb - .4], [-29.74, Y + .004, vb - .4]], YEL); }
-      lay(P, -34.6, -34.5, v0, v1, Y + .004, YEL); flat(-33.3, v1 - 1.3, 1.5, 1.5, [128, 896, 128, 128], Y + .005);
+      lay(P, -34.6, -34.5, v0, v1, Y + .004, YEL); flat(-33.3, v1 - 1.3, 1.5, 1.5, [128, 896, 128, 128], Y + .01);
       shape(P, new THREE.CylinderGeometry(.11, .11, 1.0, 10), 0x1f5fb0, fr(-30.8, .5, v1 - .8)); shape(P, new THREE.SphereGeometry(.11, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0x1f5fb0, fr(-30.8, 1.0, v1 - .8));
       grid.post(...INV_BUN_W(-30.8, v1 - .8), .13, (x, z) => [x, z]);
       box(P, -34.4, -32.3, 0, .1, v0 + .25, v0 + .4, 0x222222); }
@@ -58473,13 +58477,15 @@ const handle = async (m, post) => {
       for (const [u, v] of [[-25.4, 5.6], [-13.9, 5.6], [11.9, 2.2]]) { box(P, u - .42, u + .42, 3.28, 3.9, v - .17, v + .17, 0xeceeea); quad(P, [[u + .1, 3.4, v - .175], [u - .3, 3.4, v - .175], [u - .3, 3.8, v - .175], [u + .1, 3.8, v - .175]], 0x6a6e70); } }
     // ---- the gardens: mulch beds along the north front and the west planter, lomandra, tussocks, westringia, a banksia, a bottlebrush
     { const Y = .045;
-      lay(P, -33.75, -21.6, 2.6, N, Y, MULCH); lay(P, -17.2, -0.2, 2.6, N, Y, MULCH); lay(P, Wu + .1, -32.7, 7.9, 16.6, Y, MULCH); lay(P, -20, -18.2, 19.0, 28.3, Y, MULCH);
+      // (the town's footpath crosses in front of the corner, so the bed narrows with it: from 2.3 m deep by the ramp to half a metre at the corner)
+      quad(P, [[-33.75, Y, N], [-21.6, Y, N], [-21.6, Y, 2.6], [-33.75, Y, 4.4]], MULCH); lay(P, -17.2, -0.2, 2.6, N, Y, MULCH);
+      const pathEdge = u => Math.max(2.6, -1.63 + (-11.65 - u) / 23.55 * 6.38 + .3);   // just inside the bed, south of the footpath lay(P, Wu + .1, -32.7, 7.9, 16.6, Y, MULCH); lay(P, -20, -18.2, 19.0, 28.3, Y, MULCH);
       const tuft = (u, v, h, hex, n = 9) => { for (let k = 0; k < n; k++) { const t = k * 2.4 + u * 3.1, r = h * .55;
         quad(D, [[u - .03 * Math.sin(t), 0, v + .03 * Math.cos(t)], [u + .03 * Math.sin(t), 0, v - .03 * Math.cos(t)], [u + r * Math.cos(t) + .02, h * (.75 + .25 * ((k * 7) % 3) / 2), v + r * Math.sin(t)], [u + r * Math.cos(t) - .02, h * (.75 + .25 * ((k * 7) % 3) / 2), v + r * Math.sin(t)]], hex); } };
       const bush = (u, v, r, h, hex) => shape(P, new THREE.IcosahedronGeometry(1, 0), hex, fr(u, h * .55, v, u), r, h * .55, r);
-      for (const u of [-33.0, -28.6, -23.6, -16.3, -11.2, -7.6, -3.4, -1.2]) tuft(u, 3.4 + (u % 2 ? .3 : 0), .85, 0x4f8a3a);
+      for (const u of [-33.0, -28.6, -23.6, -16.3, -11.2, -7.6, -3.4, -1.2]) tuft(u, Math.max(pathEdge(u) + .25, 3.4 + (u % 2 ? .3 : 0)), .85, 0x4f8a3a);
       for (const u of [-22.4, -16.0, -14.2, -10.0]) tuft(u, 3.7, .75, 0xbfae72, 12);
-      bush(-30.0, 4.1, 1.1, 1.5, 0x6f8c62); bush(-27.0, 3.8, .7, .9, 0x7f9a70); bush(-12.6, 3.6, .9, 1.4, 0x3f5e3a); bush(-5.2, 3.5, .8, 1.1, 0x56744a);
+      bush(-30.0, 4.35, .85, 1.5, 0x6f8c62); bush(-27.0, 3.95, .7, .9, 0x7f9a70); bush(-12.6, 3.6, .9, 1.4, 0x3f5e3a); bush(-5.2, 3.5, .8, 1.1, 0x56744a);
       for (const v of [8.6, 11.2, 14.2, 16.0]) bush(-33.3, v, .75, 1.35 + (v % 3) * .1, v > 12 ? 0x7d9a6e : 0x6a8a5c);
       for (let k = 0; k < 6; k++) tuft(-19.1, 19.6 + k * 1.45, .8, 0x4f8a3a);
       // a banksia in front of the shop's east end, with its yellow candles
