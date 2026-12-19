@@ -4382,3 +4382,9 @@ the back to the car park. Built in the town centre (app.html, after The Larder's
   block next door with the gallery's sign. Two timber tables and benches at the front, the agency's red A-frame on the footpath.
 - Estimated: the frame spacing, eave (3.1 m) and ridge (4.75 m) heights, the width, and where the shops' windows and doors fall.
   Street View was used only to place it (7 A'Beckett), not for any shape or picture.
+
+## The arcade at 7 A'Beckett, off the footpath (19 December 2026)
+
+Ash: "Arcade not bad but remove the start as to free up the footpath". The arcade ran 3 m out over the A'Beckett footpath (`F0 = -3.0`):
+a frame, the front gable, roof, paving and one table stood on it, and the agency's A-frame was out in front of the agency. Now `F0 = 0`,
+so it starts at the shopfronts; both tables are inside (1.3 and 3.8 m in) and the A-frame stands just inside the way in.

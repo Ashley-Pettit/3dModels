@@ -9494,7 +9494,7 @@ const handle = async (m, post) => {
       // with its blue sign and pointed window, a row of wheelie bins and a timber bench, and the gallery's sign on the grey block next
       // door. Its walls are the two buildings' outlines (INV_TOWN.b, pulled apart to leave the way through); the frame spacing, heights
       // and roof pitch are estimated from the photos
-      { const ar = bag(), ar2 = bag(), O = [28.4, 49.985], DX = -0.144, DZ = 0.9896, EX = 0.9896, EZ = 0.144, RY = Math.atan2(DX, DZ), RW = 1.78, LEN = 33.3, F0 = -3.0;
+      { const ar = bag(), ar2 = bag(), O = [28.4, 49.985], DX = -0.144, DZ = 0.9896, EX = 0.9896, EZ = 0.144, RY = Math.atan2(DX, DZ), RW = 1.78, LEN = 33.3, F0 = 0;  // (F0: it starts at the shopfronts, so the footpath is clear: Ash, 19 December 2026)
         const P = (u, w) => [O[0] + EX * u + DX * w, O[1] + EZ * u + DZ * w];
         const box = (col, u, y, w, sx, sy, sz, rz = 0) => { const [x, z] = P(u, w); put(ar, new THREE.BoxGeometry(sx, sy, sz), col, rz ? mtx(x, G0 + y, z, RY).multiply(new THREE.Matrix4().makeRotationZ(rz)) : mtx(x, G0 + y, z, RY)); };
         const RED = 0xa8233a, EAVE = 3.1, RIDGE = 4.75, SP = RW - 0.12, SLOPE = Math.atan2(RIDGE - EAVE, SP), SL = Math.hypot(RIDGE - EAVE, SP);
@@ -9539,8 +9539,8 @@ const handle = async (m, post) => {
         // the bins in a row in front of Chop, a timber bench behind them
         box(0x8a6a48, -5.0, 0.45, LEN + 0.58, 3.9, 0.08, 0.45); for (const u of [-6.8, -3.2]) box(0x6b5236, u, 0.22, LEN + 0.58, 0.08, 0.44, 0.4);
         [0xe2b82a, 0xc0392f, 0xe2b82a, 0xe2b82a, 0xc0392f].forEach((lid, i) => { const u = -6.6 + i * 0.75; box(0x2f5b3b, u, 0.5, LEN + 1.3, 0.58, 1.0, 0.7); box(lid, u, 1.03, LEN + 1.27, 0.62, 0.06, 0.76); });
-        // two timber tables with their benches inside the front, and the agency's A-frame out on the footpath
-        for (const w of [-1.9, 0.6]) { box(0x9a9186, 0.75, 0.76, w, 0.72, 0.05, 1.8); for (const s of [-1, 1]) { box(0x9a9186, 0.75 + s * 0.6, 0.45, w, 0.3, 0.04, 1.8); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w - 0.75, 0.05, 0.44, 0.05); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w + 0.75, 0.05, 0.44, 0.05); }
+        // two timber tables with their benches inside the front, and the agency's A-frame just inside the way in (off the footpath)
+        for (const w of [1.3, 3.8]) { box(0x9a9186, 0.75, 0.76, w, 0.72, 0.05, 1.8); for (const s of [-1, 1]) { box(0x9a9186, 0.75 + s * 0.6, 0.45, w, 0.3, 0.04, 1.8); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w - 0.75, 0.05, 0.44, 0.05); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w + 0.75, 0.05, 0.44, 0.05); }
           for (const e of [-0.75, 0.75]) box(0x1e1f21, 0.75, 0.37, w + e, 0.6, 0.74, 0.05); }
         done(ar, { roughness: .8 });
         // the pictures: listings in the windows and on the wall, the agency's boards, Chop's sign, the gallery's sign
@@ -9572,7 +9572,7 @@ const handle = async (m, post) => {
         { const [x, z] = P(2.6, LEN + 0.9); put(ar2, new THREE.BoxGeometry(1.0, 1.5, 0.08), 0x1c1d20, mtx(x, G0 + 1.4, z, RY)); put(ar2, new THREE.BoxGeometry(0.06, 0.7, 0.06), 0x2a2a2a, mtx(x, G0 + 0.35, z, RY)); }
         pic(2.6, 1.4, LEN + 0.95, 0.94, 1.42, 0, GAL);
         // the A-frame: two red boards leant together, the listing picture on each face
-        { const [x, z] = P(-3.6, -2.1); for (const s of [-1, 1]) { const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.03), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: .6 }));
+        { const [x, z] = P(-1.15, 0.7); for (const s of [-1, 1]) { const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.03), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: .6 }));
             m2.position.set(x + DX * s * 0.14, G0 + 0.46, z + DZ * s * 0.14); m2.rotation.order = "YXZ"; m2.rotation.y = RY; m2.rotation.x = -s * 0.2; TG.add(m2); } }
         done(ar2, { roughness: .8 }); }
       // the Rotary clock on its garden bed at the corner of A'Beckett and Reilly, library side; it reads from both sides (north-west and south-east). Explore starts in front of it.
@@ -26085,6 +26085,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The arcade off the footpath", "The arcade at 7 A'Beckett starts at the shopfronts now, so the footpath past it is clear: no frame, roof or table out over it, and the agency's A-frame stands just inside the way in", -167.05, -346.17, 2.997, 0.1],
     ["Bunurong car park, from Street View", "The Environment Centre's car park is one asphalt lot now: painted bays down the middle (the cars no longer stand on grass), a paling fence at the far end, posts along the grass, and the kerbside bays on Ramsey Boulevard. The cars on the lawn are gone", -104, -262, 3.3, -0.1],
     ["The arcade at 7 A'Beckett", "The walkway between Paul the Pieman and Alex Scott and Staff, from Ash's photos: brick paving, red steel frames under a skylight, the agency's listings on both sides, tables at the front, and out the back Chop's hair studio, the bins and the gallery's sign. Walk through to the car park", -167.05, -346.17, 2.997, 0.1],
     ["Bass Highway into Inverloch", "Follow the painted median past Bear Street towards the concrete islands and grass at Powlett Street. Traffic keeps to its own side on the approaches.", -921, -1067, -1.29, -.125],
