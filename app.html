@@ -8330,10 +8330,15 @@ const handle = async (m, post) => {
       const retailUnits = W.invRetailUnits = [];
       const registerFront = (start, finish, shops) => frontage.set(start.join(",") + "/" + finish.join(","), shops);
       const bake = { name: "PAUL THE PIEMAN", label: "PRIZE WINNING PIES & PASTRIES", trim: 0x343438, ink: "#efede1", fabric: "stone", height: 4.7, face: 0.87 };
-      const agent = { name: "ALEX SCOTT & STAFF", label: "Real Estate     ALEX SCOTT AND STAFF", trim: 0xb72936, wall: 0xe4dfd6, height: 4.6, face: 1.05 };
+      // (Alex Scott and Staff's signs are drawn after the verandahs, further down, not printed on the fascia: "Real Estate" over the arcade's mouth, the
+      // logo over the agency, the raised sign with Est. 1886 on the roof. A brighter red and a deeper fascia, as the real ones are, from
+      // the view of the front Ash sent, 20 December 2026)
+      const agent = { name: "ALEX SCOTT & STAFF", label: "", trim: 0xd8222b, wall: 0xe4dfd6, height: 4.6, face: 1.45 };
+      // the arcade's mouth: no front of its own, but the verandah carries on across it with the agency's red fascia on red posts
+      const arcadeMouth = { gap: true, trim: agent.trim, face: agent.face };
       const pharma = { name: "TERRYWHITE CHEMMART", label: "TerryWhite Chemmart", trim: 0xf0e6cc, sign: 0x23774d, wall: 0x925d48, fabric: "brick", height: 5.15 };
       const sawtooth = { gable: true, wall: 0xb2634d, trim: 0xcacac1, height: 5.15 };
-      registerFront([42.2,51.6],[19.1,48.8], [[0.52,bake],[0.676,{ gap: true }],[1,agent]]);  // (the arcade at 7 A'Beckett between them)
+      registerFront([42.2,51.6],[19.1,48.8], [[0.52,bake],[0.676,arcadeMouth],[1,agent]]);  // (the arcade at 7 A'Beckett between them)
       registerFront([19.1,48.8],[10.5,47.7], [[1,{name:"BENNY'S", label:"BENNY'S", trim:0x414449, wall:0xd4c8b4}]]);
       // The sawtooth row, east to west, from Ash's photos (14 December 2026, 11 and 17 A'Beckett): Mookah, Style Mantra Inverloch,
       // Beachside Bargains, Treat Time, then Dot + Lu's boutique homewares and the massage, gifts and interiors shop sharing the last.
@@ -8419,10 +8424,6 @@ const handle = async (m, post) => {
         for (let j=0;j<=panes;j++) box(frame,(.18+display*j/panes)/width,recessed ? .20 : .29,1.62,recessed ? .18 : .08,2.45,.065,frameCol);
         box(frame,.5,.29,2.86,.085,.09,width-.14,frameCol);
         }
-        if (shop === agent) {
-          box(fac,.56,3.19,4.28,.10,.67,width*.67,shop.trim);
-          panel(.56,3.26,4.28,width*.65,.58,"ALEX SCOTT & STAFF",shop.trim,"#fff4e6");
-        }
         if (shop.fabric === "brick") {
           if (!shop.blank) panel(.5,.226,4.43,width,1.13,"",wall,"","brick");
           box(fac,.5,.04,height+.12,.35,.24,width*.5,wall);
@@ -8440,7 +8441,9 @@ const handle = async (m, post) => {
           if (name) replacedSigns.add(name);
           let from = 0;
           for (const [end,shop] of fronts) {
-            if (!shop.gap) renderFront(...along(x1,z1,x2,z2,from,0,nx,nz),...along(x1,z1,x2,z2,end,0,nx,nz),nx,nz,shop);
+            const [ax,az] = along(x1,z1,x2,z2,from,0,nx,nz), [bx,bz] = along(x1,z1,x2,z2,end,0,nx,nz);
+            if (!shop.gap) renderFront(ax,az,bx,bz,nx,nz,shop);
+            else if (shop.face) awningBays.push({x1:ax,z1:az,x2:bx,z2:bz,nx,nz,shop});  // (a way through with the verandah over it)
             from=end;
           }
           return;
@@ -8659,7 +8662,7 @@ const handle = async (m, post) => {
         const {x1,z1,x2,z2,shop} = b, p = eaveEnd(b,x1,z1), q = eaveEnd(b,x2,z2);
         const roof = new THREE.Shape([[x1,z1],[x2,z2],q,p].map(([x,z])=>new THREE.Vector2(x,-z)));
         const slab = new THREE.ExtrudeGeometry(roof,{depth:.11,bevelEnabled:false}); slab.applyMatrix4(flatDown);
-        if (shop === bake || shop === agent) {
+        if (shop === bake || shop === agent || shop === arcadeMouth) {
           // Pitch both adjoining sheets down to their existing shared fascia and posts.
           const pos = slab.attributes.position;
           for (let i = 0; i < pos.count; i++) {
@@ -8672,12 +8675,67 @@ const handle = async (m, post) => {
         const dx=q[0]-p[0], dz=q[1]-p[1], w=Math.hypot(dx,dz), yaw=Math.atan2(dx,dz), nx=-dz/w, nz=dx/w;
         const mx=(p[0]+q[0])/2, mz=(p[1]+q[1])/2, h=shop.face || .36, y=3.12+h/2;
         put(vb,new THREE.BoxGeometry(.15,h,w),shop.trim,mtx(mx,G0+y,mz,yaw));
-        const post = shop.fabric === "brick" ? 0x624336 : shop === agent ? shop.trim : 0xa2a299;
+        const post = shop.fabric === "brick" ? 0x624336 : shop === agent || shop === arcadeMouth ? shop.trim : 0xa2a299;
         const px = p[0]+.14*dx/w, pz = p[1]+.14*dz/w;
         civicPosts.push([px,pz,.06]);
         put(vb,new THREE.BoxGeometry(.105,3.14,.105),post,mtx(px,G0+1.58,pz,yaw));
         if (shop.label) printedFronts.push({pos:[mx+nx*.09,mz+nz*.09], nx,nz,y,w:w-.12,h:h-.02,text:shop.label,bg:shop.sign || shop.trim,ink:shop.ink || "#fbf5e7"});
+        b.fascia = {p,nx,nz,ux:dx/w,uz:dz/w,w,h,y};
       }
+      // ---- Alex Scott and Staff's signs, from the view of the front Ash sent (20 December 2026): "Real Estate" in white on two lines
+      // on the red fascia over the arcade's mouth; the agency's own fascia starting with its logo (ALEX SCOTT over AND STAFF, narrow
+      // slanted capitals in a white-ruled lozenge); and the raised sign standing on the verandah roof behind them, the same logo with
+      // "Est. 1886", its ends slanted like the logo. The lettering is drawn here (Arial, Georgia), nothing traced; sizes, the fascia's
+      // height and the raised sign's place are estimated from the photo. One 512 x 512 picture, one material
+      { const mouthBay = awningBays.find(b => b.shop === arcadeMouth), agentBay = awningBays.find(b => b.shop === agent);
+        if (mouthBay?.fascia && agentBay?.fascia) {
+          // (the red a shade darker in the picture, as its material isn't metallic like the fascia's: the same red side by side, and white
+          // that reads white)
+          const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, srgb = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
+          const red = "rgb(" + [16, 8, 0].map(k => Math.round(255 * srgb(0.75 * lin((agent.trim >> k & 255) / 255)))).join(",") + ")";
+          const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d");
+          const lozenge = (x, y, w, h, k, r) => { const c = [[x + k, y], [x + w, y], [x + w - k, y + h], [x, y + h]]; g.beginPath(); g.moveTo(x + k / 2, y + h / 2);
+            for (let i = 0; i < 4; i++) g.arcTo(c[i][0], c[i][1], c[(i + 1) % 4][0], c[(i + 1) % 4][1], r); g.closePath(); };
+          // white capitals, narrowed (sq) and slanted forward, from x along the baseline
+          const caps = (text, x, base, size, sq) => { g.save(); g.translate(x, base); g.transform(sq, 0, -0.22, 1, 0, 0); g.font = `bold ${size}px Arial, Helvetica, sans-serif`; g.fillText(text, 0, 0); g.restore(); };
+          // the logo, H tall with its left corner at x: ALEX SCOTT, AND STAFF under it, the lozenge round them
+          const logo = (x, top, H) => { const W = 1.95 * H, k = 0.22 * H; g.fillStyle = "#ffffff"; g.strokeStyle = "#ffffff"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+            g.lineWidth = Math.max(2, H * 0.055); lozenge(x, top, W, H, k, H * 0.14); g.stroke();
+            g.font = `bold ${H * 0.48}px Arial, Helvetica, sans-serif`; const sq = (W - 0.46 * H) / g.measureText("ALEX SCOTT").width;
+            caps("ALEX SCOTT", x + 0.21 * H, top + 0.53 * H, H * 0.48, sq); caps("AND STAFF", x + 0.15 * H, top + 0.83 * H, H * 0.25, sq * 1.05); return x + W; };
+          g.fillStyle = red; g.fillRect(0, 0, 512, 400);
+          // 0..200: "Real Estate"
+          g.fillStyle = "#ffffff"; g.font = "bold 90px Arial, Helvetica, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+          { const ex = (512 - g.measureText("Estate").width) / 2; g.fillText("Real", ex, 92); g.fillText("Estate", ex, 178); }
+          // 200..400: the logo at the near end of the agency's fascia
+          logo(22, 222, 156);
+          // 400..512, 272 wide: the raised sign, a red slant-ended board (its picture cut to the same shape below) with the logo and Est. 1886
+          { g.fillStyle = red; g.fillRect(0, 400, 512, 112);
+            logo(24, 418, 74); g.fillStyle = "#ffffff"; g.font = "italic 19px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.fillText("Est. 1886", 207, 491); }
+          const map = new THREE.CanvasTexture(cv); if ("colorSpace" in map) map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+          const P3 = [], N3 = [], UV = [];
+          // a picture flat on a face: its middle at (cx, cz), y up from the ground, facing (nx, nz), left to right along (ux, uz). Its corners
+          // (bottom left, bottom right, top right, top left) are [across, up, canvas x, canvas y]: a rectangle, or the raised sign's slant
+          const face = (cx, cz, y, nx, nz, ux, uz, c) => { for (const i of [0, 1, 2, 0, 2, 3]) { const [a, b, px, py] = c[i];
+            P3.push(cx + a * ux, G0 + y + b, cz + a * uz); N3.push(nx, 0, nz); UV.push(px / 512, 1 - py / 512); } };
+          const quad = (cx, cz, y, nx, nz, ux, uz, w, h, [x0, y0, x1, y1]) => face(cx, cz, y, nx, nz, ux, uz,
+            [[-w / 2, -h / 2, x0, y1], [w / 2, -h / 2, x1, y1], [w / 2, h / 2, x1, y0], [-w / 2, h / 2, x0, y0]]);
+          // the two fascia pictures, a hair proud of the red fascias
+          { const f = mouthBay.fascia, w = f.w - 0.1, h = f.h - 0.08, d = f.w / 2;
+            quad(f.p[0] + f.ux * d + f.nx * 0.08, f.p[1] + f.uz * d + f.nz * 0.08, f.y, f.nx, f.nz, f.ux, f.uz, w, h, [0, 0, 512, 200]); }
+          { const f = agentBay.fascia, h = f.h - 0.08, w = h * 2.56, d = 0.06 + w / 2;
+            quad(f.p[0] + f.ux * d + f.nx * 0.08, f.p[1] + f.uz * d + f.nz * 0.08, f.y, f.nx, f.nz, f.ux, f.uz, w, h, [0, 200, 512, 400]); }
+          // the raised sign: on the verandah roof 1.6 m in from the fascia, its near end over the arcade's side of the agency, about
+          // 2.9 m by 1.2, the lower edge just behind the fascia from across the street. Two steel legs down to the roof
+          { const b = agentBay, L = Math.hypot(b.x2 - b.x1, b.z2 - b.z1), ux = (b.x2 - b.x1) / L, uz = (b.z2 - b.z1) / L, W = 2.92, H = 1.2, K = W * 28 / 272;
+            const out = 1.6, along0 = 0.12 + W / 2, cx = b.x1 + ux * along0 + b.nx * out, cz = b.z1 + uz * along0 + b.nz * out, y = 4.62 + 0.12 + H / 2;
+            face(cx + b.nx * 0.005, cz + b.nz * 0.005, y, b.nx, b.nz, ux, uz, [[-W / 2, -H / 2, 0, 512], [W / 2 - K, -H / 2, 244, 512], [W / 2, H / 2, 272, 400], [-W / 2 + K, H / 2, 28, 400]]);
+            const board = new THREE.ExtrudeGeometry(new THREE.Shape([[-W / 2, -H / 2], [W / 2 - K, -H / 2], [W / 2, H / 2], [-W / 2 + K, H / 2]].map(([x, v]) => new THREE.Vector2(x, v))), { depth: 0.08, bevelEnabled: false });
+            board.translate(0, 0, -0.085); put(vb, board, agent.trim, mtx(cx, G0 + y, cz, Math.atan2(b.nx, b.nz)));
+            const roofY = 3.15 + 0.24 * (1 - out / 3.2) + 0.11, legH = y - H / 2 - roofY + 0.05;
+            for (const s of [-W / 2 + 0.45, W / 2 - 0.75]) put(vb, new THREE.BoxGeometry(0.07, legH, 0.07), 0x3c3d3f, mtx(cx + ux * s - b.nx * 0.13, G0 + roofY + legH / 2, cz + uz * s - b.nz * 0.13, Math.atan2(ux, uz))); }
+          const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(N3, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2));
+          TG.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: .6, metalness: 0 }))); } }
       done(vb, { roughness: .6, metalness: .25 });
       // One daylight atlas for the printed fascias and sills; the existing emissive window atlas still serves the interiors.
       {
@@ -26101,6 +26159,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Alex Scott's signs as they are", "Real Estate in white over the arcade's way in, the agency's slanted ALEX SCOTT AND STAFF logo on its own red fascia, and the raised sign on the verandah roof behind them with Est. 1886, from the view of the front Ash sent. The verandah carries on over the arcade's mouth on red posts, as it does there", -167.24, -352.27, 2.893, 0.17],
+    ["The arcade's way in on Ultra", "No white line, beams or see-through strip across the arcade's mouth: on Ultra the agency's close-up window and verandah detail ran straight across it. It stops at the arcade now", -167.92, -340.62, 2.997, 0.03],
     ["Highway lines at any distance", "The painted lines on the Bass Highway into Inverloch (edge lines, the median lines and the chevrons) stay whole from far off now, not breaking up past a few metres. Fly along it to check", -1250, -1075, -1.47, -0.2],
     ["Qanty walks like a person", "Ride the Qantassaurus: it turns on the spot at any speed, goes the way it faces with no sliding, stops when you let go of the stick and walks slowly backwards, not like a car", -66.5, -270, 0.785, -0.1],
     ["Smaller dinosaur facts", "Ride the Qantassaurus: the main facts show as before, the in-between ones as a small strip for less time, and the last few don't show on a phone, so they take up less of the screen", -66.5, -270, 0.785, -0.1],
