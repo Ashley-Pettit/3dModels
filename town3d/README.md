@@ -4388,3 +4388,10 @@ the back to the car park. Built in the town centre (app.html, after The Larder's
 Ash: "Arcade not bad but remove the start as to free up the footpath". The arcade ran 3 m out over the A'Beckett footpath (`F0 = -3.0`):
 a frame, the front gable, roof, paving and one table stood on it, and the agency's A-frame was out in front of the agency. Now `F0 = 0`,
 so it starts at the shopfronts; both tables are inside (1.3 and 3.8 m in) and the A-frame stands just inside the way in.
+
+## Inverloch: the highway islands from any distance (20 December 2026)
+
+Ash, of the concrete splitter islands at Powlett Street on the Bass Highway (#1302): green shards through the concrete, "it's to do with
+view distance ... at certain views it's correct at others it's wrong". The tops (`invBassHighway`) stood only about 3 cm over the ground
+in places, so from further off the ground won the depth test and showed through. They're 0.25 m higher now (0.18 m still let a corner
+through on the Wonthaggi Road nose). Tested in headless Chrome from 12 m to 160 m off and at eye height.

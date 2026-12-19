@@ -24665,9 +24665,12 @@ const handle = async (m, post) => {
        [-807.2,-1094.3]]
     ];
     // The old tops bridge dips in the ground by up to 17, 20, 8 and 11 cm respectively.
-    // Allow 3 cm clearance over each and return the outer faces down to the bitumen.
+    // Allow 3 cm clearance over each and return the outer faces down to the bitumen. Then 25 cm more: with only a few centimetres
+    // over the ground, from further off the ground won and came through the concrete as green shards that changed with the view
+    // (Ash, 20 December 2026: "it's to do with view distance ... at certain views it's correct at others it's wrong"); 0.18 m still
+    // let a corner of the Wonthaggi Road nose through, 0.25 m cleared every view tried.
     splitters.forEach((ring,k) => {
-      const top = .49 + [.20,.23,.11,.14][k];
+      const top = .49 + [.20,.23,.11,.14][k] + .25;
       const points = ring.map(([x,z]) => new THREE.Vector2(x,z));
       for (const face of THREE.ShapeUtils.triangulateShape(points, []))
         for (const i of face) concrete.push(ring[i][0], top, ring[i][1]);
@@ -26091,6 +26094,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Highway islands stay concrete from any distance", "The concrete islands at the Powlett Street roundabout on the Bass Highway no longer show green shards of grass through them from further off. Fly up and back over them to check", -728, -1095, 0, -0.62],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
     ["The arcade off the footpath", "The arcade at 7 A'Beckett starts at the shopfronts now, so the footpath past it is clear: no frame, roof or table out over it, and the agency's A-frame stands just inside the way in", -167.05, -346.17, 2.997, 0.1],
     ["Bunurong car park, from Street View", "The Environment Centre's car park is one asphalt lot now: painted bays down the middle (the cars no longer stand on grass), a paling fence at the far end, posts along the grass, and the kerbside bays on Ramsey Boulevard. The cars on the lawn are gone", -104, -262, 3.3, -0.1],
