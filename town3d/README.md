@@ -4428,3 +4428,23 @@ broken centre line. What was missing or wrong:
 Checked with `tools/test-inverloch-road-paint.cjs`, from above at every one of the 124 places, and at eye height at the Bayview
 Avenue roundabout, Alma, Reilly, Hopetoun and Scarborough Streets, Sandy Mount Avenue and Ramsey Boulevard.
 
+## Inverloch: edge lines along the rest of the Bass Highway (20 December 2026)
+
+The second part of "Go throughout all on Inverloch fixing up roads, add lines". The highway had an edge line each side only where
+`invBassHighway` paints its way into town from the west; a few metres further out it was bare again, and so was the rest of it. Now
+`invRoadPaintPlan` gives every two-way length of highway (class 0, 9.5 m) an unbroken line 0.75 m in from each edge, 0.16 m wide as
+those are: 12.2 km of line in 964 strokes of up to 12 m, in the same part as the give way lines.
+
+- The model lays a street as its points set out to each side and mitred at the bends, so the lines are worked out the same way and
+  stay the same distance from the edge round a bend.
+- A gap where a street or a service road (classes 1 to 4) comes in, on the side it comes in from: its width and 3.5 m each way.
+  Tracks and paths don't break the line.
+- None where `invBassHighway` has its own (`INV_PAINT_EDGED`), but for the first 3 m, which joins the two up (its lines start square
+  to the map, not to the road, so one side started 2 m late). None beside the roundabouts' splitter islands or on the one-way lanes.
+- Main roads out of town (the Venus Bay, Kongwak and Cape Paterson roads) are left with their centre line only: there is nothing
+  to say what paint they have.
+
+Laying the 964 strokes on the road takes about 40 ms on a PC, once, as the town is built. Checked from above at Katrina Street,
+Ullathornes Road, the top of Sandy Mount Avenue, both ends of the roundabout north-east of town and a bend, from the road, and far
+out west and east.
+

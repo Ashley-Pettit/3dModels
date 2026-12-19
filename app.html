@@ -24636,15 +24636,19 @@ const handle = async (m, post) => {
   // - the give way and stop lines OpenStreetMap has signs for on the back streets (INV_PAINT_SIGNED);
   // - a painted median where a street forks into two one-way lanes round an island the model doesn't raise (Sandy Mount Avenue each
   //   side of Powlett Street, Ramsey Boulevard's fork at Venus Street): an unbroken line 1.85 m off the middle of each lane, one line
-  //   where they close up, hatching where it is wide enough. The measures are the Bass Highway's (invBassHighway).
+  //   where they close up, hatching where it is wide enough. The measures are the Bass Highway's (invBassHighway);
+  // - the highway's edge lines where invBassHighway hasn't painted them: unbroken, 0.75 m in from each edge of the two-way highway
+  //   (class 0), with a gap where a street or a service road comes in on that side.
   // Left alone: the Esplanade Hotel's junction (the model paints its own two, and its turning lanes are too short to want more) and
   // Reilly Street's line at the clock (the town centre's own). invRoadPaintPlan only works the lines out, so it can be tested.
   const INV_PAINT_SIGNED = [[-274.6, -354.6, 0], [-139.9, -223.6, 0], [-36.8, -353.7, 0], [-130.9, -618.8, 1]];  // [x, z, a stop line?]: Alma, Scarborough and Hopetoun Streets; Reilly Street's stop at Bayview Avenue
   const INV_PAINT_OWN = [[-57, -322, 34], [-164.6, -354.8, 9]];  // [x, z, within this many metres]: the hotel junction, Reilly Street at the clock
   const INV_PAINT_ISLANDS = [[-57, -322, 60]];  // forks that have islands of their own (so no painted median): the hotel junction's three
+  const INV_PAINT_EDGED = [[-1767.4, -1356.8, -1300.5, -1106.4], [-330.6, -1193.6, -533.9, -1149.9]];  // the two-way lengths of highway invBassHighway gives edge lines: [x, z, x, z], from the end where the plain highway carries on
   function invRoadPaintPlan(roads, names) {
     const RING = 2, ONE = 4, CELL = 30;
-    const R = roads.map(([cls, surf, flags, w, name, p]) => ({ cls, surf, flags, w: w / 10, name: names[name] || "", p: p.map(v => v / 10) })).filter(r => r.cls <= 3 && r.p.length >= 4);
+    const A = roads.filter(q => q[0] <= 4 && q[5].length >= 4).map(([cls, surf, flags, w, name, p]) => ({ cls, surf, flags, w: w / 10, name: names[name] || "", p: p.map(v => v / 10) }));
+    const R = A.filter(r => r.cls <= 3);  // the streets; A has the service roads too
     const lengthOf = r => { let L = 0; for (let k = 0; k + 3 < r.p.length; k += 2) L += Math.hypot(r.p[k + 2] - r.p[k], r.p[k + 3] - r.p[k + 1]); return L; };
     const grid = new Map(), key = (i, j) => i * 4096 + j;
     for (const r of R) for (let k = 0; k + 3 < r.p.length; k += 2) { const s = { r, ax: r.p[k], az: r.p[k + 1], bx: r.p[k + 2], bz: r.p[k + 3] };
@@ -24668,7 +24672,7 @@ const handle = async (m, post) => {
         let x = 0, z = 0, n = 0; for (const r of group) for (let k = 0; k < r.p.length; k += 2) { x += r.p[k]; z += r.p[k + 1]; n++; } x /= n; z /= n;
         let rad = 0; for (const r of group) for (let k = 0; k < r.p.length; k += 2) rad += Math.hypot(r.p[k] - x, r.p[k + 1] - z) / n;
         rings.push({ x, z, r: rad, w: Math.max(...group.map(r => r.w)), set: new Set(group) }); } }
-    const out = { bars: [], lines: [], spots: [] };  // bars and lines: [x0, z0, x1, z1, width]; spots: [x, z, street, kind, how far back]: where each line is, for checking
+    const out = { bars: [], lines: [], edges: [], spots: [] };  // bars, lines and edges: [x0, z0, x1, z1, width]; spots: [x, z, street, kind, how far back or how long]: where each is, for checking
     const atRing = r => rings.some(g => [0, 1].some(e => { const E = endOf(r, e); return Math.abs(Math.hypot(E.x - g.x, E.z - g.z) - g.r) < 2.5; }));
     // the two one-way lanes of a fork: the same street, one's start at the other's end, their other ends a junction's width apart
     const own = r => [0, 1].some(e => { const E = endOf(r, e); return INV_PAINT_ISLANDS.some(([x, z, d]) => Math.hypot(E.x - x, E.z - z) < d); });
@@ -24738,6 +24742,37 @@ const handle = async (m, post) => {
       nose(last);
       const A = endOf(a, 0), B = endOf(a, 1); out.spots.push([Math.round((A.x + B.x) * 5) / 10, Math.round((A.z + B.z) * 5) / 10, a.name, "median", Math.round(far * 10) / 10]);
     }
+    // The highway's edge lines. The model lays a street as its points set out to each side, mitred at the bends, so the lines are too
+    for (const h of R) { if (h.cls !== 0 || h.flags & (RING | ONE) || h.surf !== 0) continue; const n = h.p.length / 2, off = h.w / 2 - .75;
+      const cum = [0]; for (let k = 1; k < n; k++) cum.push(cum[k - 1] + Math.hypot(h.p[k * 2] - h.p[k * 2 - 2], h.p[k * 2 + 1] - h.p[k * 2 - 1]));
+      const L = cum[n - 1]; if (L < 30) continue;
+      const dir = k => { const dx = h.p[k * 2 + 2] - h.p[k * 2], dz = h.p[k * 2 + 3] - h.p[k * 2 + 1], d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };  // of the length from point k to the next
+      // each point's step out to the driver's left of the way the points run, per metre of offset
+      const out1 = []; for (let k = 0; k < n; k++) { const a = dir(Math.max(0, k - 1)), b = dir(Math.min(n - 2, k)); let tx = a[0] + b[0], tz = a[1] + b[1]; const t = Math.hypot(tx, tz) || 1; tx /= t; tz /= t;
+        const mitre = 1 / Math.max(.6, a[0] * tx + a[1] * tz); out1.push([tz * mitre, -tx * mitre]); }
+      const along = (x, z) => { let best = null; for (let k = 0; k + 1 < n; k++) { const ax = h.p[k * 2], az = h.p[k * 2 + 1], dx = h.p[k * 2 + 2] - ax, dz = h.p[k * 2 + 3] - az, len = cum[k + 1] - cum[k];
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (len * len || 1))), d = Math.hypot(x - ax - dx * t, z - az - dz * t); if (!best || d < best.d) best = { d, s: cum[k] + t * len, tx: dx / len, tz: dz / len }; } return best; };
+      // where a street or a service road meets it: [how far along, half the gap, which side (1 the left of the way the points run, -1 the right, 0 both)]
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let k = 0; k < n; k++) { x0 = Math.min(x0, h.p[k * 2]); x1 = Math.max(x1, h.p[k * 2]); z0 = Math.min(z0, h.p[k * 2 + 1]); z1 = Math.max(z1, h.p[k * 2 + 1]); }
+      const gaps = [];
+      for (const o of A) { if (o === h || o.cls === 0) continue; const m = o.p.length / 2;
+        for (let q = 0; q < m; q++) { const x = o.p[q * 2], z = o.p[q * 2 + 1]; if (x < x0 - 2 || x > x1 + 2 || z < z0 - 2 || z > z1 + 2) continue;
+          const at = along(x, z); if (at.d > 1.5) continue;
+          let side = 0; if (q === 0 || q === m - 1) { const j = q ? m - 2 : 1; side = (o.p[j * 2] - x) * at.tz - (o.p[j * 2 + 1] - z) * at.tx > 0 ? 1 : -1; }  // (it ends here: the side it leaves by)
+          gaps.push([at.s, o.w / 2 + 3.5, side]); } }
+      const point = (s, side) => { let k = 0; while (k < n - 2 && cum[k + 1] < s) k++; const t = (s - cum[k]) / (cum[k + 1] - cum[k] || 1), x = h.p[k * 2] + (h.p[k * 2 + 2] - h.p[k * 2]) * t, z = h.p[k * 2 + 1] + (h.p[k * 2 + 3] - h.p[k * 2 + 1]) * t;
+        return [x + (out1[k][0] + (out1[k + 1][0] - out1[k][0]) * t) * off * side, z + (out1[k][1] + (out1[k + 1][1] - out1[k][1]) * t) * off * side, x, z]; };
+      let painted = 0;
+      for (const side of [1, -1]) for (let k = 0; k + 1 < n; k++) { let from = null;  // a length at a time, in 2 m steps, strokes of up to 12 m
+        const steps = Math.max(1, Math.round((cum[k + 1] - cum[k]) / 2)), ds = (cum[k + 1] - cum[k]) / steps;
+        const flush = to => { if (from !== null && to - from > .5) { const a = point(from, side), b = point(to, side); out.edges.push([a[0], a[1], b[0], b[1], .16]); painted += to - from; } from = null; };
+        for (let i = 0; i < steps; i++) { const s = cum[k] + (i + .5) * ds, c = point(s, 0);
+          const keep = !gaps.some(g => Math.abs(s - g[0]) < g[1] && (!g[2] || g[2] === side)) && !INV_PAINT_EDGED.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz), t = ((c[2] - ax) * dx + (c[3] - az) * dz) / len; return t > 3 && t < len + 1 && Math.abs((c[2] - ax) * dz - (c[3] - az) * dx) / len < 6; })  // (3 m into the near end of those, whose lines start square to the map, not to the road)
+            && !rings.some(g => Math.hypot(c[2] - g.x, c[3] - g.z) < g.r + g.w / 2 + 3);
+          if (!keep) flush(s - ds / 2); else { if (from === null) from = s - ds / 2; if (s + ds / 2 - from >= 12 - 1e-6) { flush(s + ds / 2); } } }
+        flush(cum[k + 1]); }
+      if (painted) out.spots.push([Math.round(h.p[0] * 10) / 10, Math.round(h.p[1] * 10) / 10, h.name, "edge", Math.round(painted)]);
+    }
     return out;
   }
   function invRoadPaint(T, m, cfg) {
@@ -24746,7 +24781,7 @@ const handle = async (m, post) => {
     (T.invStreets = townStreetData(cfg)).then(d => { setTimeout(() => { T.invStreets = null; }, 20000);
       if (T.dead || BS.town !== T || !d.town?.roads || !m.addParts) return;
       const plan = invRoadPaintPlan(d.town.roads, d.names), pos = [];
-      for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines]) { const L = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / L * w / 2, nz = (x1 - x0) / L * w / 2;
+      for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines, ...plan.edges]) { const L = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / L * w / 2, nz = (x1 - x0) / L * w / 2;
         for (const [x, z] of [[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 + nx, z0 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]) pos.push(x, 0, z); }
       if (pos.length) m.addParts([{ positions: new Float32Array(pos), color: new THREE.Color(INV_LINE).toArray(), unlit: true, roadOverlay: true, doubleSide: true, matrix: new THREE.Matrix4().elements }]);
     }).catch(e => console.warn("Inverloch: the road lines couldn't be painted", e));
@@ -26284,6 +26319,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Edge lines along the Bass Highway", "The highway has an unbroken white line down each edge all the way through now, not just on the way into town from Wonthaggi: out to the west, past the top of Sandy Mount Avenue to the roundabout, and north-east towards Leongatha. They break where a street comes in on that side", -2100, -1528.5, 1.08, -0.1],
     ["Give way lines at junctions and roundabouts", "Every way into the six roundabouts has a broken line across the lane coming in, and about a hundred side streets have a give way line, with a length of unbroken centre line, where they meet a main road. Reilly Street has a stop line at Bayview Avenue. Here: Williams Street coming into the Bayview Avenue roundabout, where the traffic keeps to its own lane each side of the islands now", -14.6, -576, 0.038, -0.16],
     ["Sandy Mount Avenue's painted median", "Where Sandy Mount Avenue splits each side of Powlett Street it was one wide bare slab with cars using both halves both ways. It has a painted median with hatching now, a lane each side, and the traffic keeps left of it. The same where Ramsey Boulevard forks at Venus Street", -398.6, -625, -0.159, -0.2],
     ["Alex Scott's signs as they are", "Real Estate in white over the arcade's way in, the agency's slanted ALEX SCOTT AND STAFF logo on its own red fascia, and the raised sign on the verandah roof behind them with Est. 1886, from the view of the front Ash sent. The verandah carries on over the arcade's mouth on red posts, as it does there", -167.24, -352.27, 2.893, 0.17],
