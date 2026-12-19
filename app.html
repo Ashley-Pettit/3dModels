@@ -20918,7 +20918,7 @@ const handle = async (m, post) => {
             // a place the model marks with a pin (Logan: 704 Waterford Tamborine Road) is always shown from the air, where its pin
             // and red boundary can be seen (on foot you could land behind a tree: Ash, 13 November 2026, "I can't tell where 704 is")
             if (s.marker) return { id: s.id, name: s.name, water: true, fly: s };
-            // (Inverloch: the Environment Centre's door and Qanty face the lawn to the south, and its spot a few steps back was behind the building)
+            // (Inverloch: the Environment Centre's own spot is on the lawn by its front, its deck and doors and Qanty in view: INV_PLACE_STAND)
             const own = inv && INV_PLACE_STAND[s.id];
             if (own) return { id: s.id, name: s.name, water: false, fly: s, walk: { x: own[0], z: own[1], yaw: Math.atan2(own[0] - s.tx, own[1] - s.tz), pitch: 0.02 } };
             return { id: s.id, name: s.name, water: s.kind === "water", fly: s, clear: inv && !s.stand ? [s.tx, s.tz] : null, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
@@ -25802,6 +25802,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Bunurong Environment Centre, all the way round", "From your photos of 19 December. The front faces the lawn now: the shop's glass doors behind a timber deck under BUNURONG ENVIRONMENT CENTRE, the Shell Museum and Discovery Room beside it, and round the corner on Ramsey Boulevard the Education Activities front with the fish panel, the albatross bench and the tree mural. Out the back: the toilets with the charger and its two green bays, and a plain grey block wall to the vacant land, with its water tanks and sign pole. Solar panels and the green lantern roof on top", -64.49, -279.5, 2.523, 0.06],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", -1589.0, 380.0, 0.785, -0.12],
     ["A name to start", "The welcome card won't start without a name now: Start with the box empty says Type your name to start. Test it with a fresh browser (no name saved)", -1589.0, 380.0, 0.785, -0.12],
     ["Possum: one grip, a key to get back in, buttons apart", "Grippy is one grip now: press it on or beside a car (or right up to someone's plane) and the possum takes hold, and the button shows on while it holds. Press it again (Grippy off) to let go. It doesn't grab things by itself any more, so running past a car won't stick you to it. On foot, with your possum holding a car beside you, Q is Be the possum. And with someone about, Chat no longer sits under Plant and Grippy: on a computer it's between them, on a phone Plant is above it", -1589.0, 380.0, 0.785, -0.12],
@@ -25823,7 +25824,6 @@ const handle = async (m, post) => {
     ["4 Williams Street", "From your photos: the white weatherboard cottage behind its black steel fence, gables to the Esplanade, a grey iron roof, gas bottles at the side and roses out the front. It was lawn.", -42, -296, -1.21, -0.04],
     ["2-4 Williams Street", "From your photos: the white rendered row with its stepped parapet, The Local at the north end with its own door and sign, then the awning on posts with its navy boards, Inver Convenience and Inver Accessories & More, OPEN 7 DAYS A WEEK on the parapet, and the black and white mural on its north wall to A'Beckett Street.", -62, -328, -1.633, -0.03],
     ["The Inlet, the vacant land and the bus stop", "From your photos, on the Esplanade by the Environment Centre: the Inlet in charcoal with THE INLET signs and its timber and glass dining deck; across the road the vacant land at 16 The Esplanade behind a black picket fence, long dry grass and the FARMERS MARKET banner; and the V/Line shelter at the kerb with its benches, tactile edging, timetable pole and bin.", -8, -248, -0.915, -0.04],
-    ["The Bunurong Environment Centre", "From your photos: one storey of cream render under low grey hipped roofs, brown-framed glass, and the pale green signs: BUNURONG ENVIRONMENT CENTRE facing the car park, the Shell Museum and Discovery Room beside it, and the Conservation Society's Education Activities at the west end with its blue mosaic wall and bench. (It was a plain grey two-storey box.)", -102, -258, -1.36, -0.05],
     ["No painted footpaths on the streets", "The wide pale footpaths painted along the street verges all round Inverloch are grass again, as the rest of the verge is. Driveway crossovers, shop fronts, the paths in parks and on the foreshore, the town centre and the highway median keep theirs.", -1214, -550, -2.47, -0.12],
     ["The Esplanade Hotel's beer garden", "From your photo: timber planter boxes and slatted fence panels along the kerb, high tables with their black umbrellas furled, festoon lights on black posts, and POKIES on its black sign beside the porch.", -98, -347, 3.1416, -0.05],
     ["No aim when you drive with the keys", "On a computer, in a car: the yellow aim dot hides while you steer with W A S D or the arrows (and for 4 seconds after). It only shows with Drive me on, for where a click will take you.", -1612, 371, 0, -0.45],
@@ -32936,10 +32936,11 @@ const handle = async (m, post) => {
   }
 
   function townMuseumFrontage(m, THREE, grid) {
-    // Charger node 12869788102 beside the north edge of car-park way 768985478.
-    const [x,z] = m.fromLatLon(-38.6346880,145.7289911);
-    const [a,b] = [[-38.6346392,145.7289537],[-38.6347083,145.7290923]].map(ll => m.fromLatLon(...ll));
-    const heading = -Math.atan2(b[1]-a[1], b[0]-a[0]);
+    // The Chargefox charger (OpenStreetMap node 12869788102: one CHAdeMO and one CCS lead, 60 kW), as Ash's photos of 19 December 2026 show
+    // it: on the footpath along the toilets, at the head of its two green bays, its screen to them (INV_BUN_CHARGER). The node itself is
+    // 2.6 m out in the car park, where a car parks. (The museum's own entrance that stood here is invBunurongCentre's deck now.)
+    const [x,z] = INV_BUN_W(INV_BUN_CHARGER.u, INV_BUN_CHARGER.v);
+    const heading = -INV_BUN.a;   // its screen (+z) towards the bays
     const pose = new THREE.Matrix4().makeRotationY(heading);
     pose.setPosition(x, m.groundAt(x,z) + 0.025, z);
     const body = [], colours = [];
@@ -32970,35 +32971,6 @@ const handle = async (m, post) => {
     }
     grid?.worldBox(x,z,heading,1.05,0.65);
 
-    // Main entrance node 11897542004 and its adjoining north-west wall end on way 472789980.
-    // The glazing and shallow canopy follow the historical Travel Victoria exterior view.
-    const [ex,ez] = m.fromLatLon(-38.6345773,145.7291541);
-    const [wx,wz] = m.fromLatLon(-38.6345195,145.7290502);
-    const facing = -Math.atan2(wz-ez,wx-ex), base = m.groundAt(ex,ez);
-    pose.makeRotationY(facing).setPosition(ex,base,ez);
-    // The paved landing under the canopy follows the slope and ends at the porch.
-    const landing = [[-2.52,.05],[2.52,.05],[2.52,1.36],[-2.52,1.36]]
-      .map(([u,v]) => new THREE.Vector3(u,0,v).applyMatrix4(pose));
-    const paving = new THREE.Color(0xb9b8a9);
-    for (const i of [0,2,1,0,3,2]) {
-      const p = landing[i];
-      body.push(p.x,m.groundAt(p.x,p.z)+.025,p.z);
-      colours.push(paving.r,paving.g,paving.b);
-    }
-    // A shallow insert on the solid native building. Keep the entrance and sidelights visually distinct.
-    box(0,1.14,0.12,4.6,2.28,0.18,0x53554f);
-    for (const u of [-1.71,-0.57,0.57,1.71]) {
-      box(u,1.15,0.23,1.06,2.1,0.06,Math.abs(u)<1 ? 0x34484e : 0x50656a);
-      box(u,1.76,0.28,1.06,0.045,0.035,0x9d9f95);
-    }
-    for (const u of [-0.13,0.13]) box(u,1.02,0.285,0.035,0.30,0.06,0xb4b6ac);
-    box(0,2.41,0.62,5.05,0.15,1.26,0xb8b9a8);
-    for (const u of [-2.32,2.32]) {
-      const foot = new THREE.Vector3(u,0,1.11).applyMatrix4(pose);
-      const bottom = m.groundAt(foot.x,foot.z) - base - 0.025;
-      box(u,(2.36+bottom)/2,1.11,0.10,2.36-bottom,0.10,0x747767);
-      grid?.worldBox(foot.x,foot.z,facing,0.10,0.10);
-    }
     m.addParts([{ positions: new Float32Array(body), colors: new Float32Array(colours),
       matrix: new THREE.Matrix4().elements, roughness: 0.77 }]);
   }
@@ -58174,81 +58146,364 @@ const handle = async (m, post) => {
     collision.polygon(walls.map(toWorld));
   }
 
-  // The Bunurong Environment Centre (1 Ramsey Boulevard), from Ash's photos of 14 December 2026: one storey of cream render under
-  // low grey hipped roofs, brown-framed glass along its fronts and pale green sign bands with dark green lettering:
-  // BUNURONG ENVIRONMENT CENTRE over the entry facing the car park, the Shell Museum and Discovery Room beside it, and the South
-  // Gippsland Conservation Society's Education Activities at the west end, with its blue mosaic wall and a bench out the front.
-  // OpenStreetMap's outline (one two-storey grey box in the model) is split into its four wings, measured along and across it.
-  const INV_BUN = { o: [-51.8, -259.4], a: 0.6194,      // the outline's south-east corner, and its turn (from east, towards south)
+  // The Bunurong Environment Centre (1 Ramsey Boulevard). First built from Ash's photos of 14 December 2026, then rebuilt all the way
+  // round from his 21 photos of 19 December 2026 (taken 8:40 to 8:59 am on a Samsung phone, each with its GPS spot and compass bearing).
+  // Those put the front on the other side: the shop's glazed doors stand back behind a timber deck on the north face, to the lawn and the
+  // Esplanade, under BUNURONG ENVIRONMENT CENTRE (OpenStreetMap's main entrance node is on that face too), with the Shell Museum and
+  // Discovery Room beside it to the west over a covered walk. The South Gippsland Conservation Society's Education Activities is the west
+  // end, to Ramsey Boulevard, with the fish panel, the albatross bench and the tree mural out the front and the flower mosaic wall round the
+  // corner. The car park side is the public toilets under a raised lantern roof, and the EV charging bays. The side to the vacant land at
+  // 16 The Esplanade is a plain grey block wall, 19 courses (3.8 m) to its parapet. Solar panels, a hot water panel and a flue on the roof.
+  // OpenStreetMap's outline (way 472789980), measured along it (u, east-south-east) and across it (v, south-south-west) from the step in
+  // its north side. Lengths along the fronts come off the photos (sign bands, posts and doors against each other): estimates, as are heights.
+  const INV_BUN = { o: [-51.8, -259.4], a: 0.6194,      // the step in the outline's north side, and its turn (from east, towards south)
     wings: [[0, 13.3, 0, 18.4], [7.3, 13.3, 18.4, 23.8], [-34.3, 0, 4.9, 18.6], [-18.1, 1.7, 18.6, 30.3]] };  // u0, u1, v0, v1 (m)
   const INV_BUN_W = (u, v) => { const { o: [x, z], a } = INV_BUN, c = Math.cos(a), sn = Math.sin(a); return [x + u * c - v * sn, z + u * sn + v * c]; };
   const INV_BUN_CLEAR = INV_BUN.wings.map(([u0, u1, v0, v1]) => [[u0 - .3, v0 - .3], [u1 + .3, v0 - .3], [u1 + .3, v1 + .3], [u0 - .3, v1 + .3]]
     .map(([u, v]) => { const [x, z] = INV_BUN_W(u, v); return [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]; }));
+  // where the charger stands (Bangerz's townMuseumFrontage draws it): on the footpath at the head of its two green bays, facing them
+  // (OpenStreetMap's node put it 2.6 m out in the car park, where a car parks)
+  const INV_BUN_CHARGER = { u: -27, v: 20.25 };
+  // the centre's signs and murals, one 1024 px picture (rows for the long sign bands, then tiles), and a 1.6 m square of block coursing
+  function invBunurongPaint(cv, blk) {
+    const g = cv.getContext("2d"), TAU = Math.PI * 2;
+    let seed = 7; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const rect = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const disc = (c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+    const oval = (c, x, y, rx, ry, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
+    const text = (s, x, y, size, c, w = 700, max, align = "center", font = "Arial, Helvetica, sans-serif") => { g.fillStyle = c; g.textAlign = align; g.textBaseline = "middle";
+      let fs = size; g.font = `${w} ${fs}px ${font}`; while (max && g.measureText(s).width > max && fs > 8) { fs--; g.font = `${w} ${fs}px ${font}`; } g.fillText(s, x, y); };
+    const clip = (x, y, w, h, paint) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); paint(w, h); g.restore(); };
+    // a round painted badge, as on the sign bands: a blue rim and a little scene inside
+    const badge = (x, y, r, scene) => { disc("#2f78a8", x, y, r); disc("#eef3f1", x, y, r - 3); g.save(); g.beginPath(); g.arc(x, y, r - 5, 0, TAU); g.clip();
+      g.translate(x - r, y - r); scene(2 * r); g.restore(); };
+    const sky = (s, top = "#5ea9d8", low = "#cfe7f2") => { const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, top); gr.addColorStop(1, low); g.fillStyle = gr; g.fillRect(0, 0, s, s); };
+    const banksia = s => { sky(s); for (let i = 0; i < 9; i++) { g.save(); g.translate(s * .5, s * .62); g.rotate(-1.3 + i * .32); oval(i % 2 ? "#3f7a45" : "#2f6438", 0, -s * .2, s * .05, s * .22); g.restore(); }
+      g.save(); g.translate(s * .52, s * .4); g.rotate(.15); const gr = g.createLinearGradient(-s * .08, 0, s * .08, 0); gr.addColorStop(0, "#c98a1c"); gr.addColorStop(.5, "#f2c443"); gr.addColorStop(1, "#c98a1c");
+      g.fillStyle = gr; g.beginPath(); g.roundRect(-s * .08, -s * .2, s * .16, s * .4, s * .07); g.fill(); g.strokeStyle = "rgba(150,90,20,.5)"; g.lineWidth = 1;
+      for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(-s * .08, k * s * .05); g.lineTo(s * .08, k * s * .05 + s * .02); g.stroke(); } g.restore(); };
+    const shells = s => { const gr = g.createLinearGradient(0, 0, s, s); gr.addColorStop(0, "#f6e2c2"); gr.addColorStop(1, "#d9a66e"); g.fillStyle = gr; g.fillRect(0, 0, s, s);
+      g.save(); g.translate(s * .62, s * .58); g.fillStyle = "#e7763a"; g.beginPath(); g.moveTo(0, s * .2); for (let k = 0; k <= 8; k++) { const t = Math.PI + k * Math.PI / 8; g.lineTo(Math.cos(t) * s * .22, Math.sin(t) * s * .2 - s * .02); } g.closePath(); g.fill();
+      g.strokeStyle = "#b44f20"; g.lineWidth = 1.5; for (let k = 1; k < 8; k++) { const t = Math.PI + k * Math.PI / 8; g.beginPath(); g.moveTo(0, s * .2); g.lineTo(Math.cos(t) * s * .21, Math.sin(t) * s * .19 - s * .02); g.stroke(); } g.restore();
+      g.save(); g.translate(s * .34, s * .45); g.rotate(-.5); oval("#f7f2e6", 0, 0, s * .1, s * .2); g.strokeStyle = "#b9a07a"; g.lineWidth = 1.5; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(0, -s * .05 + k * s * .045, s * .09 - k * s * .012, s * .03, 0, 0, Math.PI); g.stroke(); } g.restore();
+      oval("#e9b7b0", s * .4, s * .75, s * .1, s * .06); };
+    const plover = s => { sky(s, "#6fb7df", "#bfe2f2"); rect("#4b9fd0", 0, s * .55, s, s * .1); rect("#e4cf9e", 0, s * .63, s, s * .4); oval("#d6be88", s * .5, s * .8, s * .5, s * .06);
+      oval("#f4f1ea", s * .5, s * .58, s * .22, s * .12); oval("#a8875f", s * .55, s * .52, s * .18, s * .07); disc("#111", s * .32, s * .46, s * .08); rect("#111", s * .3, s * .5, s * .12, s * .05);
+      g.fillStyle = "#e2572b"; g.beginPath(); g.moveTo(s * .24, s * .45); g.lineTo(s * .14, s * .47); g.lineTo(s * .24, s * .49); g.fill(); disc("#e2572b", s * .3, s * .44, s * .015);
+      rect("#d2783a", s * .45, s * .68, s * .015, s * .12); rect("#d2783a", s * .55, s * .68, s * .015, s * .12); };
+    const parrots = s => { sky(s, "#3d8fc6", "#9fd0ec"); g.strokeStyle = "#6a4a2c"; g.lineWidth = s * .05; g.beginPath(); g.moveTo(0, s * .78); g.quadraticCurveTo(s * .5, s * .62, s, s * .7); g.stroke();
+      for (const [x, y, f] of [[.36, .5, 1], [.66, .44, -1]]) { g.save(); g.translate(s * x, s * y); g.scale(f, 1); oval("#3e9b3f", 0, 0, s * .1, s * .17, .2); oval("#f0a12c", s * .03, s * .06, s * .05, s * .07);
+        oval("#2f6fb8", -s * .05, -s * .02, s * .04, s * .12, .3); disc("#4caa45", s * .02, -s * .16, s * .07); disc("#111", s * .05, -s * .18, s * .012); g.fillStyle = "#e8b04a"; g.beginPath(); g.moveTo(s * .08, -s * .17); g.lineTo(s * .12, -s * .13); g.lineTo(s * .07, -s * .12); g.fill();
+        g.fillStyle = "#2c7a3c"; g.beginPath(); g.moveTo(-s * .02, s * .14); g.lineTo(-s * .06, s * .34); g.lineTo(s * .03, s * .15); g.fill(); g.restore(); } };
+    const robin = s => { sky(s, "#5aaede", "#b5def2"); g.strokeStyle = "#7a5a3a"; g.lineWidth = s * .05; g.beginPath(); g.moveTo(s * .05, s * .78); g.lineTo(s * .95, s * .7); g.stroke();
+      oval("#8c96a0", s * .5, s * .46, s * .2, s * .14, -.3); oval("#f5d12c", s * .55, s * .54, s * .14, s * .12, -.2); disc("#7d8892", s * .36, s * .36, s * .09); disc("#111", s * .33, s * .34, s * .015);
+      g.fillStyle = "#222"; g.beginPath(); g.moveTo(s * .27, s * .35); g.lineTo(s * .2, s * .37); g.lineTo(s * .27, s * .39); g.fill(); g.fillStyle = "#6c7680"; g.beginPath(); g.moveTo(s * .66, s * .5); g.lineTo(s * .9, s * .62); g.lineTo(s * .68, s * .58); g.fill(); };
+    // the sign bands: pale green boards with charcoal lettering, the joins between boards showing. Each is drawn in the world's centimetres
+    // (W by H) and squeezed into its strip of the picture, so its letters and round badges come out the right shape on the long band
+    const band = (px, py, pw, ph, W, H, paint) => clip(px, py, pw, ph, () => { g.scale(pw / W, ph / H); rect("#a8cd9a", 0, 0, W, H);
+      g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(0, 0, W, H * .45); for (let x = 240; x < W; x += 240) rect("rgba(70,100,70,.2)", x, 0, 2, H); rect("rgba(60,80,60,.25)", 0, H - 3, W, 3); paint(W, H); });
+    const INK = "#48454f", disk = (x, y, r, scene) => badge(x, y, r, scene);
+    band(0, 0, 1024, 128, 1160, 80, (W, H) => { // BUNURONG ENVIRONMENT CENTRE, the Society's bird mark at the east end, the banksia at the west
+      g.strokeStyle = "#2a2a2e"; g.lineWidth = 6; g.beginPath(); g.arc(52, 40, 28, 2.3, 6.1); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(58, 16); g.quadraticCurveTo(88, 32, 66, 68); g.stroke();
+      disc("#2a2a2e", 42, 34, 5); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(72 + k * 4, 40 + k * 7); g.lineTo(84 + k * 4, 44 + k * 7); g.stroke(); }
+      text("BUNURONG ENVIRONMENT CENTRE", 572, 30, 46, INK, 700, 840); text("Protecting, Promoting and Conserving the Environment of South Gippsland", 572, 64, 18, INK, 700, 760);
+      disk(1112, 40, 39, banksia); });
+    band(0, 256, 768, 128, 855, 80, (W, H) => { disk(46, 40, 38, shells); text("Shell Museum and Discovery Room", 470, 42, 34, INK, 700, 740); });
+    band(0, 128, 1024, 128, 1390, 68, (W, H) => { // South Gippsland Conservation Society, the bce mark, Education Activities, the plover and the parrots
+      disk(40, 34, 33, plover); text("South Gippsland Conservation Society", 450, 36, 30, INK, 700, 700);
+      text("b", 860, 31, 34, "#e38b2f", 800); text("c", 884, 31, 34, "#2f9eaa", 800); g.strokeStyle = "#5f5c6c"; g.lineWidth = 3.5; g.beginPath(); g.arc(912, 28, 13, 0, TAU); g.stroke();
+      text("e", 912, 27, 22, "#5f5c6c", 800); g.lineWidth = 5; g.beginPath(); g.moveTo(922, 38); g.lineTo(938, 52); g.stroke(); text("bunurong coast education", 888, 58, 8, INK, 600);
+      text("Education Activities", 1150, 36, 30, INK, 700, 330); disk(1350, 34, 32, parrots); });
+    clip(768, 256, 256, 128, (w, h) => { rect("#ffffff", 0, 6, w, 116); rect("#8fc4a1", 6, 12, w - 12, 104); text("TOILETS", w / 2, 46, 46, "#26302a", 800, 220);
+      g.fillStyle = "#26302a"; rect("#26302a", 70, 86, 96, 8); g.beginPath(); g.moveTo(166, 76); g.lineTo(190, 90); g.lineTo(166, 104); g.fill(); });
+    // the tree mural on the low wall out the front: pale sky, a big spreading moonah, a darter drying its wings, swallows
+    clip(0, 384, 640, 128, (w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#b8d0e6"); gr.addColorStop(1, "#d2e1ec"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      rect("#9c9a86", 0, h * .78, w, h * .22); rect("#b4b29a", 0, h * .78, w, 3); for (let i = 0; i < 6; i++) rect("#c9d8de", 40 + i * 110, h * .86 + (i % 2) * 6, 26, 3);
+      g.strokeStyle = "#5a5246"; g.lineWidth = 5; for (const dx of [-30, -8, 14, 34]) { g.beginPath(); g.moveTo(w * .5 + dx * .3, h * .8); g.quadraticCurveTo(w * .5 + dx, h * .55, w * .5 + dx * 2.2, h * .38); g.stroke(); }
+      for (let i = 0; i < 520; i++) { const t = rnd() * TAU, r = Math.sqrt(rnd()), x = w * .5 + Math.cos(t) * r * 150, y = h * .38 + Math.sin(t) * r * 34 - (1 - r) * 8; disc(["#a7b39d", "#8f9c87", "#c5cdbd", "#b9c0ae"][i % 4], x, y, 2.2 + rnd() * 2); }
+      g.fillStyle = "#1c1c1c"; g.beginPath(); g.moveTo(98, 92); g.lineTo(80, 70); g.lineTo(96, 82); g.lineTo(104, 62); g.lineTo(108, 84); g.lineTo(124, 72); g.lineTo(110, 94); g.fill(); rect("#1c1c1c", 104, 92, 3, 10);
+      for (const [x, y] of [[200, 30], [460, 22], [520, 48], [560, 28]]) { g.strokeStyle = "#3a3a3a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 8, y - 4); g.lineTo(x, y); g.lineTo(x + 8, y - 5); g.stroke(); }
+      oval("#f2f2f0", 600, 70, 7, 4); rect("#f2f2f0", 598, 60, 2, 10); });
+    // the flower mosaic round the corner: dark green rosettes with pale hearts on yellow-green tiles
+    clip(640, 384, 384, 128, (w, h) => { rect("#c9c36a", 0, 0, w, h); for (let i = 0; i < 160; i++) rect(["#d8d48a", "#b9b55a", "#e0dcae"][i % 3], rnd() * w, rnd() * h, 6, 6);
+      for (let y = 14, row = 0; y < h; y += 26, row++) for (let x = (row % 2) * 14 + 12; x < w; x += 28) { for (let k = 0; k < 8; k++) { const t = k * TAU / 8; oval("#2f6b3b", x + Math.cos(t) * 6, y + Math.sin(t) * 6, 5, 2.6, t); }
+        disc("#e6e6cf", x, y, 3.6); } });
+    // the low wall's grass mosaic: olive with green and pale strokes
+    clip(0, 512, 512, 64, (w, h) => { rect("#8f8a6c", 0, 0, w, h); for (let i = 0; i < 700; i++) rect(["#3d5b34", "#56703f", "#a9b27f", "#6b6a4c"][i % 4], rnd() * w, rnd() * h, 1.6, 5 + rnd() * 7); rect("#7a9ab4", 0, 0, w, 4); });
+    // red-brown hardwood boards (the deck's rails), upright
+    clip(512, 512, 512, 64, (w, h) => { for (let x = 0, i = 0; x < w; x += 13, i++) { rect(["#7c3f2b", "#8d4b31", "#6f3625", "#954f36", "#843f2a"][i % 5], x, 0, 12, h); rect("rgba(30,10,5,.55)", x + 12, 0, 1, h); } });
+    // the fish panel: weathered dark blue with white fish drawn on it
+    clip(0, 576, 256, 192, (w, h) => { rect("#355a72", 0, 0, w, h); for (let i = 0; i < 400; i++) rect(["#3f6a84", "#2c4c62", "#4b7690"][i % 3], rnd() * w, rnd() * h, 3 + rnd() * 8, 2);
+      rect("#8fb3d0", 0, 0, w, 4); rect("#8fb3d0", 0, 0, 4, h); rect("#8fb3d0", w - 4, 0, 4, h);
+      g.strokeStyle = "#e9eef0"; g.lineWidth = 1.6; for (let i = 0; i < 34; i++) { const x = 18 + (i % 6) * 38 + rnd() * 12, y = 18 + Math.floor(i / 6) * 30 + rnd() * 8, s = 6 + rnd() * 7, f = rnd() < .5 ? 1 : -1;
+        g.beginPath(); g.ellipse(x, y, s, s * .45, 0, 0, TAU); g.moveTo(x - f * s, y); g.lineTo(x - f * (s + 6), y - 4); g.lineTo(x - f * (s + 6), y + 4); g.closePath(); g.stroke(); disc("#e9eef0", x + f * s * .55, y - 1, 1.2);
+        if (i % 3 === 0) { g.beginPath(); g.moveTo(x - s * .4, y - s * .4); g.lineTo(x, y - s * .9); g.lineTo(x + s * .3, y - s * .4); g.stroke(); } } });
+    // the notice board at the deck's east end: the South Gippsland map, its glass case, posters along the bottom
+    clip(256, 576, 256, 128, (w, h) => { rect("#dcd9cf", 0, 0, w, h); rect("#3b4a4d", 6, 6, w * .45, h - 34); g.fillStyle = "rgba(255,255,255,.18)"; for (let k = 0; k < 4; k++) g.fillRect(16 + k * 26, 6, 9, h - 34);
+      rect("#2f9aa9", w * .47, 6, w * .53 - 6, h - 34); g.fillStyle = "#a9be58"; g.beginPath(); g.moveTo(w * .47, 20); g.lineTo(w * .7, 14); g.lineTo(w * .98, 26); g.lineTo(w * .98, 40); g.lineTo(w * .9, 52);
+      g.lineTo(w * .86, 76); g.lineTo(w * .8, 64); g.lineTo(w * .7, 50); g.lineTo(w * .55, 52); g.lineTo(w * .47, 44); g.fill(); g.fillStyle = "#86a046"; g.beginPath(); g.ellipse(w * .76, 34, 22, 9, .2, 0, TAU); g.fill();
+      text("South Gippsland", w * .66, 66, 12, "#f4f4f0", 600, 90, "center", "Georgia, serif"); rect("#e6e4dc", 6, h - 26, w - 12, 20);
+      for (let k = 0; k < 9; k++) rect(["#f4f1e8", "#f2d34a", "#2e86c1", "#f4f1e8", "#e8743a", "#f4f1e8", "#5aa65a", "#f4f1e8", "#d94c3c"][k], 10 + k * 27, h - 24, 22, 16); });
+    // "50 things you can do to conserve resources", on the lattice at the deck's west end
+    clip(512, 576, 128, 256, (w, h) => { rect("#6e4c2f", 0, 0, w, h); rect("#f2f0e6", 6, 6, w - 12, h - 12); text("50 things you can do", w / 2, 16, 11, "#333", 700, w - 16);
+      const sec = ["#cfe6ea", "#e3ecc8", "#f2ebc4", "#cfe6ea", "#e3ecc8"], tit = ["In the home...", "In the garden...", "On holidays...", "At work...", "Lead by example..."];
+      for (let k = 0; k < 5; k++) { const y = 26 + k * 44; rect(sec[k], 9, y, w - 18, 41); text(tit[k], 14, y + 7, 8, "#1f5a8a", 700, 70, "left"); for (let l = 0; l < 6; l++) rect("#8a8f92", 46, y + 6 + l * 6, 40 + rnd() * 30, 1.6); rect("#5d8a3a", 14, y + 16, 22, 14); } });
+    // the Shell Museum's upright sign: a yellow robin, then what's inside
+    clip(640, 576, 128, 256, (w, h) => { rect("#ffffff", 0, 0, w, h); rect("#79c3a1", 4, 4, w - 8, h - 8); badge(w / 2, 62, 46, robin);
+      text("Education Room", w / 2, 138, 14, "#2d3a33", 700, w - 14); text("Dinosaur Display", w / 2, 160, 14, "#2d3a33", 700, w - 14); text("Gift Shop", w / 2, 182, 14, "#2d3a33", 700, w - 14); });
+    // the white poster in the Education Activities window
+    clip(768, 576, 128, 256, (w, h) => { rect("#f4f4f0", 0, 0, w, h); ["Shell & Marine Display", "Dinosaur Display", "Books", "Gifts", "Toys", "Educational Activities", "Plus much more"].forEach((s, k) => {
+      disc("#222", 10, 30 + k * 30, 2.5); text(s, 16, 30 + k * 30, 12, "#222", 700, w - 22, "left"); if (k < 2) rect("#c0392b", 16, 40 + k * 30, 70, 1.5); }); });
+    // STOP MINING OUR WOODLANDS posters: a frog, and a scarlet robin
+    for (const [y, frog] of [[576, true], [768, false]]) clip(896, y, 128, 192, (w, h) => { rect("#f3f0e8", 0, 0, w, h); rect(frog ? "#2c3a2c" : "#2c5aa8", 0, 34, w, h - 70);
+      if (frog) { oval("#8a7a4a", 60, 100, 34, 22); oval("#a99a5e", 60, 92, 26, 14); disc("#d8c070", 48, 82, 7); disc("#d8c070", 74, 82, 7); disc("#222", 48, 82, 3); disc("#222", 74, 82, 3); rect("#6a5032", 0, 122, w, 7); }
+      else { oval("#222", 64, 96, 26, 22); oval("#e2471f", 64, 106, 22, 18); disc("#222", 56, 74, 14); disc("#fff", 52, 68, 3.5); rect("#7a5636", 0, 124, w, 6); }
+      text("STOP MINING OUR", w / 2, 18, 14, "#d0342c", 800, w - 8); text("WOODLANDS", w / 2, h - 20, 17, "#d0342c", 800, w - 8); });
+    // the shop seen through its glass: cream shelving with mugs, jars and carvings, the light off the glass
+    clip(0, 768, 256, 128, (w, h) => { rect("#5d5b52", 0, 0, w, h); for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { const x = c * 32, y = 14 + r * 28; rect("#ece5cc", x + 1, y, 30, 27); rect("#77736a", x + 3, y + 2, 26, 22);
+        const n = 1 + Math.floor(rnd() * 2); for (let k = 0; k < n; k++) { const ih = 9 + rnd() * 8; rect(["#f4f2ec", "#3a6fb0", "#e9d8a8", "#f4f2ec", "#c9483a", "#d9c7a0"][Math.floor(rnd() * 6)], x + 6 + k * 11, y + 24 - ih, 9, ih); } }
+      g.fillStyle = "rgba(190,215,230,.22)"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(k * 60, 0); g.lineTo(k * 60 + 26, 0); g.lineTo(k * 60 - 20, h); g.lineTo(k * 60 - 46, h); g.fill(); } });
+    // the Shell Museum's display window: dark glass, posters inside
+    clip(256, 704, 256, 128, (w, h) => { rect("#cfcfca", 0, 0, w, h); rect("#24312f", 6, 6, w - 12, h - 12); rect("#3f8a5e", 40, 20, 120, 80); rect("#f1f1ea", 52, 30, 96, 26); rect("#2e6fb0", 170, 24, 36, 50);
+      rect("#f1f1ea", 214, 30, 26, 36); rect("#e9b43c", 16, 60, 18, 40); g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(0, h); g.lineTo(80, 0); g.lineTo(120, 0); g.lineTo(40, h); g.fill(); });
+    // the bays' paint: an EV symbol on green, the wheelchair on blue
+    clip(0, 896, 128, 128, (w, h) => { rect("#4f8f74", 0, 0, w, h); g.strokeStyle = "#f4f6f2"; g.lineWidth = 7; g.beginPath(); g.roundRect(22, 44, 70, 34, 10); g.stroke(); disc("#f4f6f2", 38, 84, 9); disc("#f4f6f2", 76, 84, 9);
+      g.beginPath(); g.moveTo(32, 44); g.lineTo(42, 28); g.lineTo(72, 28); g.lineTo(82, 44); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(92, 60); g.quadraticCurveTo(112, 62, 108, 90); g.stroke(); rect("#f4f6f2", 100, 90, 16, 12); });
+    clip(128, 896, 128, 128, (w, h) => { rect("#2f63b0", 4, 4, w - 8, h - 8); g.strokeStyle = "#f4f6f2"; g.lineWidth = 8; disc("#f4f6f2", 58, 26, 10); g.beginPath(); g.moveTo(56, 40); g.lineTo(58, 74); g.lineTo(88, 74); g.lineTo(98, 100); g.stroke();
+      g.beginPath(); g.arc(56, 84, 24, .6, 5.2); g.stroke(); g.beginPath(); g.moveTo(58, 54); g.lineTo(82, 54); g.stroke(); });
+    // the Equinox Festival poster on the deck's rail, and the AED box
+    clip(256, 832, 64, 96, (w, h) => { rect("#1d2450", 0, 0, w, h); text("INVERLOCH", w / 2, 10, 9, "#f2b84a", 800, w - 4); text("EQUINOX", w / 2, 24, 8, "#f4f4f4", 700, w - 6); text("FESTIVAL", w / 2, 34, 8, "#f4f4f4", 700, w - 6);
+      for (let k = 0; k < 6; k++) rect(k === 3 ? "#e8743a" : "#c9cbe0", 8, 46 + k * 6, w - 16, 2); rect("#f4f4f4", w - 22, h - 20, 14, 14); });
+    clip(320, 832, 64, 64, (w, h) => { rect("#f4f4f0", 0, 0, w, h); rect("#1f8a4c", 4, 4, w - 8, h - 8); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(32, 46); g.bezierCurveTo(8, 30, 18, 10, 32, 22); g.bezierCurveTo(46, 10, 56, 30, 32, 46); g.fill();
+      text("AED", 32, 55, 10, "#fff", 800); });
+    // the deck: weathered red-brown boards, laid along the building
+    clip(512, 832, 256, 128, (w, h) => { for (let y = 0, i = 0; y < h; y += 8, i++) { rect(["#6a4436", "#5e3c31", "#734a3a", "#634035"][i % 4], 0, y, w, 7); rect("rgba(20,10,8,.6)", 0, y + 7, w, 1); }
+      for (let i = 0; i < 40; i++) rect("rgba(20,10,8,.5)", rnd() * w, Math.floor(rnd() * 16) * 8, 1, 7); });
+    // the block coursing: 4 blocks by 8 courses in 128 px (1.6 m), mortar lines, the blocks a touch uneven; tinted by the wall's colour
+    const k = blk.getContext("2d"); k.fillStyle = "#ececea"; k.fillRect(0, 0, 128, 128);
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 5; c++) { const x = c * 32 + (r % 2) * 16, y = r * 16, t = 226 + Math.floor(rnd() * 22); k.fillStyle = `rgb(${t},${t},${t - 2})`; k.fillRect(x + 1, y + 1, 30, 14); }
+    k.fillStyle = "#b9b9b6"; for (let r = 0; r < 8; r++) { k.fillRect(0, r * 16, 128, 1.4); for (let c = 0; c < 5; c++) k.fillRect(c * 32 + (r % 2) * 16, r * 16, 1.4, 16); }
+  }
   function invBunurongCentre(T, m, THREE) {
-    const parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color(), RY = -INV_BUN.a;
-    const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
-    // a shape at (u, y, v): u along the building, v across it (towards the car park), y above the ground; turned with it
-    const add = (b, geo, hex, u, y, v, rot = 0) => { const g = geo.index ? geo.toNonIndexed() : geo, [x, z] = INV_BUN_W(u, v);
-      M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, RY + rot, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
-      if (!g.attributes.normal) g.computeVertexNormals();
-      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
-      for (let i = 0; i < P.count; i++) { v3.fromBufferAttribute(P, i).applyMatrix4(M4); b.pos.push(v3.x, v3.y, v3.z); v3.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); b.nor.push(v3.x, v3.y, v3.z);
-        if (b.col) b.col.push(col.r, col.g, col.b); else b.uv.push(U.getX(i), U.getY(i)); } };
-    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-    // the signs: one picture, a row each
-    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const g = cv.getContext("2d"), RH = 128;
-    const row = (i, text, sub) => { const y = i * RH; g.fillStyle = "#a9cf93"; g.fillRect(0, y, 1024, RH); g.fillStyle = "#f4f6ef"; g.fillRect(0, y, 1024, 7); g.fillRect(0, y + RH - 7, 1024, 7);
-      g.fillStyle = "#3b8fc4"; g.beginPath(); g.arc(964, y + RH / 2, 42, 0, Math.PI * 2); g.fill(); g.fillStyle = "#e9e2c9"; g.fillRect(930, y + RH / 2 + 4, 68, 22);
-      g.fillStyle = "#1f4a2a"; g.textAlign = "center"; g.textBaseline = "middle"; let fs = sub ? 54 : 62; g.font = `800 ${fs}px Arial, sans-serif`;
-      while (g.measureText(text).width > 860 && fs > 22) { fs -= 2; g.font = `800 ${fs}px Arial, sans-serif`; } g.fillText(text, 460, y + (sub ? 50 : RH / 2 + 2));
-      if (sub) { g.font = "600 26px Arial, sans-serif"; g.fillText(sub, 460, y + 98, 860); } };
-    row(0, "BUNURONG ENVIRONMENT CENTRE", "Promoting, Protecting and Conserving the Environment of South Gippsland");
-    row(1, "Shell Museum and Discovery Room"); row(2, "South Gippsland Conservation Society"); row(3, "Education Activities");
-    const sign = mesh({ map: cv, roughness: .6 }), plain = mesh({ roughness: .88 }), glassM = mesh({ roughness: .15, metalness: .3 });
-    const plane = (w, h, i) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j), 1 - (i + 1) / 4 + uv.getY(j) / 4); return pg; };
-    const WALL = 0xdcd2b4, ROOF = 0x8e9398, FASCIA = 0xe9e4d4, FRAME = 0x6b4a32, GLASS = 0x2f3d44, H = 3.2;
-    // a hipped roof over w by d, its ridge along the longer side, eaves out 0.6 m
-    const hip = (w, d) => { let a = w / 2 + .6, b = d / 2 + .6, swap = false; if (b > a) { [a, b] = [b, a]; swap = true; } const r = a - b, h = b * .36, q = [];
-      const t = (...pp) => pp.forEach(([x, y, z]) => q.push(...(swap ? [z, y, -x] : [x, y, z])));
-      t([-a, 0, b], [a, 0, b], [r, h, 0], [-a, 0, b], [r, h, 0], [-r, h, 0], [a, 0, -b], [-a, 0, -b], [-r, h, 0], [a, 0, -b], [-r, h, 0], [r, h, 0], [a, 0, b], [a, 0, -b], [r, h, 0], [-a, 0, -b], [-a, 0, b], [-r, h, 0]);
-      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(q, 3)); geo.computeVertexNormals(); return geo; };
+    const { o: [ox, oz], a } = INV_BUN, cs = Math.cos(a), sn = Math.sin(a), col = new THREE.Color(), parts = [];
+    const atlas = document.createElement("canvas"); atlas.width = atlas.height = 1024; const blk = document.createElement("canvas"); blk.width = blk.height = 128;
+    invBunurongPaint(atlas, blk);
+    const mk = (spec, tint) => { const b = { pos: [], nor: [], col: tint ? [] : null, uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
+    const A = mk({ map: atlas, roughness: .62 }, false), K = mk({ map: blk, roughness: .93 }, true), P = mk({ roughness: .86 }, true),
+      D = mk({ roughness: .9, doubleSide: true }, true), G = mk({ roughness: .14, metalness: .35 }, true), U = mk({ unlit: true }, true);   // (U: ceilings, lit by what bounces up)
+    // (u, y, v) to the model: u along the building, v across it, y above the ground (each part is laid on the ground, onGround)
+    const vx = (b, [u, y, v], nu, ny, nv, s, t) => { b.pos.push(ox + u * cs - v * sn, y, oz + u * sn + v * cs); b.nor.push(nu * cs - nv * sn, ny, nu * sn + nv * cs);
+      if (b.col) b.col.push(col.r, col.g, col.b); if (b.uv) b.uv.push(s, t); };
+    // a flat four-cornered face, its corners anticlockwise seen from the front
+    const quad = (b, p, hex, uv) => { const [p0, p1, p2] = p, ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2], bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+      let nu = ay * bz - az * by, ny = az * bx - ax * bz, nv = ax * by - ay * bx; const l = Math.hypot(nu, ny, nv) || 1; nu /= l; ny /= l; nv /= l; if (b.col) col.setHex(hex);
+      for (const i of [0, 1, 2, 0, 2, 3]) vx(b, p[i], nu, ny, nv, uv ? uv[i][0] : 0, uv ? uv[i][1] : 0); };
+    const tri = (b, p, hex) => { const [p0, p1, p2] = p, ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2], bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+      let nu = ay * bz - az * by, ny = az * bx - ax * bz, nv = ax * by - ay * bx; const l = Math.hypot(nu, ny, nv) || 1; if (b.col) col.setHex(hex); for (const q of p) vx(b, q, nu / l, ny / l, nv / l, 0, 0); };
+    // a frame: centre (u, y, v), turned r about the upright (from u towards v) and tipped t about its own width
+    const fr = (cu, cy, cv, r = 0, t = 0) => (x, y, z) => { const y1 = y * Math.cos(t) - z * Math.sin(t), z1 = y * Math.sin(t) + z * Math.cos(t);
+      return [cu + x * Math.cos(r) - z1 * Math.sin(r), cy + y1, cv + x * Math.sin(r) + z1 * Math.cos(r)]; };
+    const boxF = (b, f, w, h, d, hex, top = hex, bottom = false) => { const c = (i, j, k) => f(i * w / 2, j * h / 2, k * d / 2);
+      quad(b, [c(1, -1, -1), c(-1, -1, -1), c(-1, 1, -1), c(1, 1, -1)], hex); quad(b, [c(-1, -1, 1), c(1, -1, 1), c(1, 1, 1), c(-1, 1, 1)], hex);
+      quad(b, [c(-1, -1, -1), c(-1, -1, 1), c(-1, 1, 1), c(-1, 1, -1)], hex); quad(b, [c(1, -1, 1), c(1, -1, -1), c(1, 1, -1), c(1, 1, 1)], hex);
+      quad(b, [c(-1, 1, 1), c(1, 1, 1), c(1, 1, -1), c(-1, 1, -1)], top); if (bottom) quad(b, [c(-1, -1, -1), c(1, -1, -1), c(1, -1, 1), c(-1, -1, 1)], hex); };
+    const box = (b, u0, u1, y0, y1, v0, v1, hex, top) => boxF(b, fr((u0 + u1) / 2, (y0 + y1) / 2, (v0 + v1) / 2), u1 - u0, y1 - y0, v1 - v0, hex, top);
+    // a three.js shape (a shrub, a pipe), faceted
+    const shape = (b, geo, hex, f, sx = 1, sy = 1, sz = 1) => { const g = geo.index ? geo.toNonIndexed() : geo, P3 = g.attributes.position;
+      for (let i = 0; i < P3.count; i += 3) tri(b, [0, 1, 2].map(j => f(P3.getX(i + j) * sx, P3.getY(i + j) * sy, P3.getZ(i + j) * sz)), hex); };
+    // a picture from the atlas on a face: centre, size, the face's outward direction (nu, nv), and its rectangle in the atlas
+    const pic = (cu, cy, cv, w, h, nu, nv, [px, py, pw, ph], out = .012) => { const ru = nv, rv = -nu, c = [cu + nu * out, cy, cv + nv * out],
+        at = (s, t) => [c[0] + ru * s * w / 2, c[1] + t * h / 2, c[2] + rv * s * w / 2], s0 = (px + .5) / 1024, s1 = (px + pw - .5) / 1024, t1 = 1 - (py + .5) / 1024, t0 = 1 - (py + ph - .5) / 1024;
+      quad(A, [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], 0, [[s0, t0], [s1, t0], [s1, t1], [s0, t1]]); };
+    // a picture lying on the ground, its top towards -v
+    const flat = (cu, cv, w, d, [px, py, pw, ph], y = .07) => { const s0 = (px + .5) / 1024, s1 = (px + pw - .5) / 1024, t1 = 1 - (py + .5) / 1024, t0 = 1 - (py + ph - .5) / 1024;
+      quad(A, [[cu - w / 2, y, cv + d / 2], [cu + w / 2, y, cv + d / 2], [cu + w / 2, y, cv - d / 2], [cu - w / 2, y, cv - d / 2]], 0, [[s0, t0], [s1, t0], [s1, t1], [s0, t1]]); };
+    // a wall face of block coursing (tinted), from a to b left to right as seen from outside
+    const S = 1.6, wall = ([ua, va], [ub, vb], y0, y1, hex) => { const L = Math.hypot(ub - ua, vb - va);
+      quad(K, [[ua, y0, va], [ub, y0, vb], [ub, y1, vb], [ua, y1, va]], hex, [[0, y0 / S], [L / S, y0 / S], [L / S, y1 / S], [0, y1 / S]]); };
+    const lay = (b, u0, u1, v0, v1, y, hex) => quad(b, [[u0, y, v1], [u1, y, v1], [u1, y, v0], [u0, y, v0]], hex);   // a level face, up
+    const soffit = (b, u0, u1, v0, v1, y, hex) => quad(b, [[u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1]], hex); // a level face, down
+    const rail = (b, p, y, r, hex) => { for (let i = 0; i + 1 < p.length; i++) { const [ua, ya, va] = p[i], [ub, yb, vb] = p[i + 1], L = Math.hypot(ub - ua, yb - ya, vb - va);
+      const geo = new THREE.CylinderGeometry(r, r, L, 6, 1, true); geo.rotateX(Math.PI / 2);   // along its own z
+      const yaw = Math.atan2(vb - va, ub - ua), pitch = Math.asin((yb - ya) / L);
+      shape(b, geo, hex, (x, yy, z) => { const zz = z, along = zz * Math.cos(pitch) - yy * Math.sin(pitch), up = zz * Math.sin(pitch) + yy * Math.cos(pitch);
+        return [(ua + ub) / 2 + along * Math.cos(yaw) + x * Math.sin(yaw), (ya + yb) / 2 + up + y, (va + vb) / 2 + along * Math.sin(yaw) - x * Math.cos(yaw)]; }); } };
     const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    for (const [u0, u1, v0, v1] of INV_BUN.wings) { const w = u1 - u0, d = v1 - v0, cu = (u0 + u1) / 2, cv_ = (v0 + v1) / 2;
-      add(plain, box(w, H + .4, d), WALL, cu, (H + .4) / 2 - .4, cv_);
-      add(plain, box(w + 1.2, .22, d + 1.2), FASCIA, cu, H + .05, cv_);  // the eaves' fascia
-      add(plain, hip(w, d), ROOF, cu, H + .16, cv_);
-      grid.polygon([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => INV_BUN_W(u, v))); }
-    // along a wall: t across it from (ua, va) to (ub, vb), out = metres out from it on its outer side (n: the outward unit, in u, v)
-    const face = (ua, va, ub, vb, nu, nv) => { const L = Math.hypot(ub - ua, vb - va), du = (ub - ua) / L, dv = (vb - va) / L, rot = Math.atan2(nu, nv) - 0;  // (a box's +z faces out)
-      const at = (t, out) => [ua + du * t + nu * out, va + dv * t + nv * out];
-      const put = (b, geo, hex, t, y, out) => { const [u, v] = at(t, out); add(b, geo, hex, u, y, v, rot); };
-      const glaze = (t0, t1, y0, y1) => { const ww = t1 - t0, hh = y1 - y0, t = (t0 + t1) / 2, y = (y0 + y1) / 2; put(glassM, box(ww, hh, .05), GLASS, t, y, .03);
-        for (const yy of [y0, y1]) put(plain, box(ww + .12, .09, .12), FRAME, t, yy, .06);
-        for (let k = 0; k <= Math.max(1, Math.round(ww / 1.1)); k++) put(plain, box(.08, hh, .12), FRAME, t0 + k * ww / Math.max(1, Math.round(ww / 1.1)), y, .06); };
-      return { L, put, glaze }; };
-    // the front to the car park (the long wing's south-west side, west of the museum)
-    { const f = face(-34.3, 18.6, -18.1, 18.6, 0, 1);
-      f.put(plain, box(f.L - .4, .95, .22), FASCIA, f.L / 2, H - .55, .12); f.put(sign, plane(f.L - 1.2, .85, 0), 0xffffff, f.L / 2, H - .55, .24);
-      f.glaze(1.0, 6.6, .55, 2.35); f.glaze(7.4, 9.6, 0, 2.35); f.glaze(10.4, 15.4, .55, 2.35);
-      f.put(plain, box(2.6, .12, 1.6), 0xb9b3a4, 8.5, 2.45, .8); for (const tt of [7.3, 9.7]) f.put(plain, box(.1, 2.45, .1), FRAME, tt, 1.22, 1.55);  // a small awning on posts over the door
-      for (let k = 0; k < 7; k++) { const tt = .8 + k * 2.3; if (Math.abs(tt - 8.5) < 1.6) continue; f.put(plain, new THREE.IcosahedronGeometry(.55, 0), [0x5c7a3c, 0x7d9150, 0x4e6b36][k % 3], tt, .4, 1.4); } }
-    // the Shell Museum and Discovery Room: the museum wing's west side, beside it
-    { const f = face(-18.1, 30.3, -18.1, 18.6, -1, 0);
-      f.put(plain, box(f.L - .4, .8, .22), FASCIA, f.L / 2, H - .5, .12); f.put(sign, plane(f.L - 1.2, .72, 1), 0xffffff, f.L / 2, H - .5, .24);
-      f.glaze(1.2, 5.2, .55, 2.35); f.glaze(6.2, 10.4, .55, 2.35); }
-    // the Conservation Society's end, to the west: its sign, Education Activities, the mosaic wall and a bench
-    { const f = face(-34.3, 4.9, -34.3, 18.6, -1, 0);
-      f.put(plain, box(f.L - .4, 1.3, .22), FASCIA, f.L / 2, H - .7, .12); f.put(sign, plane(f.L - 1.4, .6, 2), 0xffffff, f.L / 2, H - .45, .24); f.put(sign, plane(f.L * .55, .5, 3), 0xffffff, f.L / 2, H - 1.05, .24);
-      f.glaze(1.4, 5.6, .6, 2.1); f.glaze(8.2, 12.4, .6, 2.1);
-      for (let k = 0; k < 14; k++) f.put(plain, box(.5, 1.05, .22), [0x2f6fa8, 0x4f93c4, 0x3c5f8a, 0x6fb0c9, 0x2c8a9a][k % 5], 1.2 + k * .52, .52, 2.6);  // the mosaic wall
-      f.put(plain, box(7.4, .08, .28), 0x8a8f94, 4.6, 1.1, 2.6);
-      f.put(plain, box(1.8, .08, .45), 0x3f7ab0, 9.6, .46, 1.6); f.put(plain, box(1.8, .5, .06), 0x3f7ab0, 9.6, .7, 1.4); for (const e of [-.8, .8]) f.put(plain, box(.06, .44, .4), 0x2a2a2a, 9.6 + e, .22, 1.6); }
-    // plainer windows round the rest
-    { const f = face(-34.3, 4.9, 0, 4.9, 0, -1); for (let k = 0; k < 6; k++) f.glaze(2 + k * 5.4, 3.6 + k * 5.4, 1.0, 2.2); }
-    { const f = face(13.3, 0, 13.3, 23.8, 1, 0); for (let k = 0; k < 4; k++) f.glaze(2 + k * 5.6, 3.6 + k * 5.6, 1.0, 2.2); }
-    { const f = face(0, 0, 13.3, 0, 0, -1); f.glaze(2, 4, 1.0, 2.2); f.glaze(8, 10, 1.0, 2.2); }
+    const solid = pts => grid.polygon(pts.map(([u, v]) => INV_BUN_W(u, v)));
+    const solidBox = (u0, u1, v0, v1) => solid([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+    // colours, from the photos
+    const CREAM = 0xe6dcbc, GREY = 0xbdbcb6, DARKGREY = 0xa3a29c, CHAR = 0x5d5a57, FASCIA = 0x37523f, BANDBACK = 0x3e5947, ROOF = 0xb9bdb8, LANTERN = 0x94ad99,
+      SOFFIT = 0xb9bdb3, TIMBER = 0xc9b48f, FRAMECREAM = 0xd9cfa9, FRAMEBROWN = 0x8a5428, GLASS = 0x2b3640, MULCH = 0x7a5b40, PALEBLUE = 0x9fbfd8, WHITE = 0xf1f1ec;
+    const N = 4.9, Wu = -34.2;   // the north and west sign bands' line (the outline)
+    // ---- the walls (block coursing), each face left to right seen from outside, a little below the ground
+    const y0 = -.15;
+    wall([-13.5, 7.9], [-32.6, 7.9], y0, 2.75, DARKGREY);          // the Shell Museum's wall, behind its covered walk (and the shop's back, where the glass isn't)
+    wall([0, 6.6], [-13.5, 6.6], y0, 2.9, GREY);                    // east of the shop, set back under the roof
+    wall([0, 0], [0, 6.6], y0, 3.05, CHAR);                         // the step out to the east part, then its north face
+    wall([13.3, 0], [0, 0], y0, 3.05, CHAR);
+    wall([13.3, 23.8], [13.3, 0], y0, 3.78, GREY);                  // the plain wall to the vacant land, up to its parapet
+    wall([7.3, 23.8], [13.3, 23.8], y0, 3.05, GREY); wall([7.3, 18.4], [7.3, 23.8], y0, 3.05, GREY); wall([1.7, 18.4], [7.3, 18.4], y0, 3.05, GREY);
+    wall([1.7, 30.3], [1.7, 18.4], y0, 3.05, GREY); wall([-9.7, 30.3], [1.7, 30.3], y0, 3.05, GREY); wall([-9.7, 28.5], [-9.7, 30.3], y0, 3.05, GREY);
+    wall([-18.1, 28.5], [-9.7, 28.5], y0, 3.05, CREAM); wall([-18.1, 18.8], [-18.1, 28.5], y0, 3.05, CREAM);
+    wall([-34.2, 18.8], [-18.1, 18.8], y0, 3.05, CREAM);            // the toilets, to the car park
+    wall([-32.6, 16.6], [-32.6, 18.8], y0, 2.6, CREAM); wall([-34.2, 17.95], [-34.2, 18.8], y0, 2.6, CREAM);
+    // the corner pillars at the band line: grey block at the north-west corner, cream at the south end of the west front
+    for (const [u0, u1, v0, v1, c] of [[-34.2, -33.75, N, 5.35, DARKGREY], [-34.2, -33.75, 17.4, 17.95, CREAM], [-13.95, -13.55, 6.0, 6.4, DARKGREY], [-6.7, -6.3, N, 5.3, GREY]]) {
+      wall([u1, v0], [u0, v0], y0, 2.8, c); wall([u1, v1], [u1, v0], y0, 2.8, c); wall([u0, v1], [u1, v1], y0, 2.8, c); wall([u0, v0], [u0, v1], y0, 2.8, c); solidBox(u0, u1, v0, v1); }
+    // ---- the roofs: flat behind the bands and fascias, the toilets' raised lantern with its hipped green roof
+    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, 0, 13.3, 0, 18.4, 3.3, ROOF); lay(P, 7.3, 13.3, 18.4, 23.8, 3.3, ROOF); lay(P, -18.1, 1.7, 18.4, 28.5, 3.28, ROOF); lay(P, -9.7, 1.7, 28.5, 30.3, 3.28, ROOF);
+    soffit(U, Wu, -13.5, N, 7.9, 2.75, SOFFIT); soffit(U, Wu, -32.6, 7.9, 18.8, 2.6, SOFFIT); soffit(U, -13.5, 0, N, 6.6, 2.9, SOFFIT);
+    // fascias (dark green) round the edges that have no sign band
+    box(P, -13.5, 0, 2.88, 3.36, N - .06, N, FASCIA);
+    for (const [u0, u1, v0, v1] of [[0, 13.3, -.06, 0], [-.06, 0, 0, N], [7.3, 13.3, 23.8, 23.86], [7.24, 7.3, 18.4, 23.8], [1.7, 7.3, 18.4, 18.46],
+      [1.7, 1.76, 18.4, 30.3], [-9.7, 1.7, 30.3, 30.36], [-9.76, -9.7, 28.5, 30.3], [-18.1, -9.7, 28.5, 28.56], [-18.16, -18.1, 18.8, 28.5], [Wu, -18.1, 18.8, 18.86]])
+      box(P, u0, u1, 3.0, 3.36, v0, v1, FASCIA);
+    box(P, 13.3, 13.48, 3.74, 3.82, -.05, 23.85, 0xc9cbc6); box(P, 13.18, 13.3, 3.2, 3.78, -.05, 23.85, GREY);   // the parapet's capping
+    // the lantern over the toilets: white walls with louvres, a pale green hipped roof
+    { const u0 = -24.5, u1 = -17.5, v0 = 9.5, v1 = 15, yE = 4.35;
+      wall([u1, v0], [u0, v0], 3.2, yE, WHITE); wall([u0, v1], [u1, v1], 3.2, yE, WHITE); wall([u0, v0], [u0, v1], 3.2, yE, WHITE); wall([u1, v1], [u1, v0], 3.2, yE, WHITE);
+      for (const [p, q, nu, nv] of [[[u1, v0], [u0, v0], 0, -1], [[u0, v1], [u1, v1], 0, 1]]) { const cu = (p[0] + q[0]) / 2, cv = (p[1] + q[1]) / 2; box(P, cu - 2.6, cu + 2.6, 3.65, 4.05, cv + nv * .02 - .03, cv + nv * .02 + .03, 0x8e959a); }
+      const e = .35, U0 = u0 - e, U1 = u1 + e, V0 = v0 - e, V1 = v1 + e, h = 1.15, r = (V1 - V0) / 2, mid = (V0 + V1) / 2;
+      const ridge = [[U0 + r, yE + h, mid], [U1 - r, yE + h, mid]];
+      quad(P, [[U1, yE, V0], [U0, yE, V0], ridge[0], ridge[1]], LANTERN); quad(P, [[U0, yE, V1], [U1, yE, V1], ridge[1], ridge[0]], LANTERN);
+      tri(P, [[U0, yE, V0], [U0, yE, V1], ridge[0]], LANTERN); tri(P, [[U1, yE, V1], [U1, yE, V0], ridge[1]], LANTERN);
+      soffit(U, U0, U1, V0, V1, yE - .01, 0xc9cbc4); box(P, U0, U1, yE - .12, yE, V0 - .03, V0, FASCIA); box(P, U0, U1, yE - .12, yE, V1, V1 + .03, FASCIA); }
+    // ---- the north front: the sign bands on their line, the Shell Museum (west) and the shop (middle)
+    box(P, Wu, -13.5, 2.5, 3.32, N - .14, N, BANDBACK);
+    // (seen from outside, a north face's left is east: so each band's left end, its badge, is at its east end, as in the photos)
+    pic(-29.92, 2.91, N - .14, 8.55, .8, 0, -1, [0, 256, 768, 128]); pic(-19.4, 2.91, N - .14, 11.6, .8, 0, -1, [0, 0, 1024, 128]);
+    // the Shell Museum's wall: its display window, the AED, a white handrail along the walk
+    pic(-29.4, 1.6, 7.9, 2.8, 1.25, 0, -1, [256, 704, 256, 128]); pic(-31.6, 1.45, 7.9, .36, .36, 0, -1, [320, 832, 64, 64]);
+    rail(P, [[-32.2, .9, 7.78], [-25.6, .9, 7.78]], 0, .025, WHITE);
+    // the upright sign by the corner pillar: a yellow robin, Education Room, Dinosaur Display, Gift Shop
+    box(P, -33.62, -32.68, .05, 2.0, N + .04, N + .12, 0xf4f4f0); pic(-33.15, 1.02, N + .04, .9, 1.9, 0, -1, [640, 576, 128, 256]); solidBox(-33.62, -32.68, N, N + .14);
+    // the lattice screen at the deck's west end, with "50 things you can do" on its deck side, and the pergola over the walk beside it
+    { const u = -25.38, va = N, vb = 6.25;
+      for (let v = va + .1; v < vb; v += .2) quad(D, [[u, .25, v], [u, .25, v + .045], [u, 2.72, v + .045], [u, 2.72, v]], 0x9b8b6e);
+      for (let y = .35; y < 2.72; y += .2) quad(D, [[u + .03, y, va], [u + .03, y, vb], [u + .03, y + .045, vb], [u + .03, y + .045, va]], 0x9b8b6e);
+      box(P, u - .06, u + .06, 0, 2.75, vb - .06, vb + .06, TIMBER); box(P, u + .04, u + .1, .38, 2.48, 5.0, 6.15, 0x6e4c2f); pic(u + .1, 1.43, 5.575, 1.1, 2.05, 1, 0, [512, 576, 128, 256], .01);
+      solidBox(u - .08, u + .1, va, vb + .06);
+      for (const uu of [-27.0, -26.4, -25.8]) box(P, uu - .04, uu + .04, 2.62, 2.74, N, 7.9, 0x8a6e4e); quad(G, [[-27.1, 2.76, 7.9], [-25.4, 2.76, 7.9], [-25.4, 2.76, N], [-27.1, 2.76, N]], 0xdfe6e4); }
+    // the shop: a timber deck 3 m deep behind the band, the posts holding the band, red hardwood rails either side of the way in, a ramp up
+    { const u0 = -25.25, u1 = -13.55, dk = .25;
+      box(P, u0, u1, -.12, dk - .01, N, 7.9, 0x5e3f33); quad(A, [[u0, dk, 7.9], [u1, dk, 7.9], [u1, dk, N], [u0, dk, N]], 0, [[512.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 832.5 / 1024], [512.5 / 1024, 1 - 832.5 / 1024]]);
+      for (const u of [-25.05, -21.65, -17.2, -13.75]) { box(P, u - .07, u + .07, 0, 2.52, N + .04, N + .18, TIMBER); solidBox(u - .09, u + .09, N + .02, N + .2); }
+      for (const [ua, ub] of [[-24.98, -21.72], [-17.13, -13.82]]) { const L = ub - ua, cu = (ua + ub) / 2;
+        box(P, ua, ub, dk, dk + .98, N + .06, N + .1, 0x7c3f2b); pic(cu, dk + .5, N + .06, L, .96, 0, -1, [512, 512, 512, 64], .005); box(P, ua, ub, dk + .98, dk + 1.04, N + .02, N + .16, TIMBER);
+        box(P, ua, ub, dk - .02, dk + .03, N + .02, N + .16, 0xb9a98a); solidBox(ua, ub, N + .03, N + .14); }
+      pic(-22.25, dk + .55, N + .06, .55, .82, 0, -1, [256, 832, 64, 96], .02);   // the Equinox Festival poster on the west rail
+      // the way in: a concrete ramp from the path up to the deck
+      { const ua = -21.55, ub = -17.3, vt = N, vb = N - 2.4, C = 0xbab3a7;
+        quad(P, [[ua, .05, vb], [ua, dk, vt], [ub, dk, vt], [ub, .05, vb]], C); quad(P, [[ua, -.05, vt], [ua, dk, vt], [ua, .05, vb], [ua, -.05, vb]], 0xa9a296);
+        quad(P, [[ub, -.05, vb], [ub, .05, vb], [ub, dk, vt], [ub, -.05, vt]], 0xa9a296); }
+      // the shopfront: the shop seen through cream-framed glass, two pairs of glazed doors, high lights above the transom
+      const gu0 = -25.1, gu1 = -13.7, vg = 7.9, n = 9, step = (gu1 - gu0) / n;
+      for (let i = 0; i < n; i++) { pic(gu0 + (i + .5) * step, 1.32, vg, step, 1.6, 0, -1, [i % 2 ? 128 : 0, 768, 128, 128], .01); pic(gu0 + (i + .5) * step, 2.43, vg, step, .56, 0, -1, [i % 2 ? 128 : 0, 768, 128, 30], .01); }
+      box(P, gu0, gu1, dk, .52, vg - .05, vg - .01, FRAMECREAM);
+      for (let i = 0; i <= n; i++) box(P, gu0 + i * step - .045, gu0 + i * step + .045, dk, 2.75, vg - .1, vg - .01, FRAMECREAM);
+      for (const y of [dk + .02, .52, 2.13, 2.72]) box(P, gu0, gu1, y - .045, y + .045, vg - .1, vg - .01, FRAMECREAM);
+      for (const u of [-20.95, -19.75, -18.5]) box(P, u - .03, u + .03, dk + .95, dk + 1.1, vg - .13, vg - .09, 0x9a9a92);   // the door handles
+      // the notice board at the deck's east end: the South Gippsland map in its glass case, on a grey block pillar
+      box(P, -13.62, -13.5, 1.15, 2.35, N + .15, 7.75, 0xdcd9cf); pic(-13.62, 1.75, 6.325, 2.6, 1.15, -1, 0, [256, 576, 256, 128], .01);
+      for (const v of [N + .1, 7.8]) { box(P, -13.65, -13.47, 0, 2.75, v - .06, v + .06, TIMBER); }
+      solidBox(-13.7, -13.45, N + .05, 7.85); }
+    // the covered walk east of the shop: a door and a high window in the grey wall
+    box(P, -9.4, -8.4, 0, 2.1, 6.5, 6.58, 0x6f7473); box(P, -4.6, -2.4, 1.5, 2.3, 6.5, 6.58, GLASS);
+    // ---- the west front, to Ramsey Boulevard: the band, the Society's windows in stained timber, and out the front the fish panel, the
+    // albatross bench on its grass-mosaic wall and the tree mural; the flower mosaic wall round the corner, with a white rail
+    box(P, Wu, Wu + .14, 2.6, 3.32, N, 18.8, BANDBACK); pic(Wu, 2.96, 11.85, 13.9, .68, -1, 0, [0, 128, 1024, 128]);
+    { const ug = -32.6, v0 = 7.9, v1 = 16.6, n = 7, step = (v1 - v0) / n;
+      quad(G, [[ug, 0, v0], [ug, 0, v1], [ug, 2.6, v1], [ug, 2.6, v0]], GLASS);
+      for (let i = 0; i <= n; i++) box(P, ug - .1, ug - .01, 0, 2.6, v0 + i * step - .06, v0 + i * step + .06, FRAMEBROWN);
+      for (const y of [.05, 1.95, 2.55]) box(P, ug - .1, ug - .01, y - .05, y + .05, v0, v1, FRAMEBROWN);
+      box(P, ug - .12, ug - .02, 0, 2.0, 11.65, 11.75, FRAMEBROWN); box(P, ug - .12, ug - .02, 0, 2.0, 12.55, 12.65, FRAMEBROWN);   // the door's frame
+      pic(ug, 1.35, 10.6, .9, 1.45, -1, 0, [768, 576, 128, 256], .02); pic(ug, 1.05, 13.6, .95, 1.4, -1, 0, [896, 576, 128, 192], .02); pic(ug, 1.05, 14.65, .95, 1.4, -1, 0, [896, 768, 128, 192], .02); }
+    { const uf = Wu - .03;
+      box(P, uf - .12, uf + .12, 0, 1.45, 6.7, 8.7, 0x9fbfd8); pic(uf - .12, .74, 7.7, 2.0, 1.42, -1, 0, [0, 576, 256, 192], .005);              // the fish panel
+      box(P, uf - .12, uf + .12, 0, .5, 8.7, 12.4, 0x8f8a6c); pic(uf - .12, .25, 10.55, 3.7, .48, -1, 0, [0, 512, 512, 64], .005);              // the grass-mosaic wall
+      box(P, uf - .12, uf + .12, .5, .55, 8.7, 12.4, PALEBLUE);
+      box(P, uf - .12, uf + .12, 0, 1.05, 12.4, 17.4, PALEBLUE); pic(uf - .12, .53, 14.9, 5.0, 1.04, -1, 0, [0, 384, 640, 128], .005);          // the tree mural
+      box(P, uf - .12, uf + .12, 1.05, 1.1, 12.4, 17.4, 0x86a9c6);
+      solidBox(uf - .14, uf + .14, 6.7, 17.4);
+      // the bench: a blue seat on its timber legs, the albatross spreading its wings along the back
+      { const bu = uf - .5, va = 9.15, vb = 11.75; box(P, bu - .22, bu + .22, .42, .48, va, vb, 0x3fa9d8); box(P, bu + .2, bu + .26, .5, .95, va, vb, 0x3fa9d8);
+        for (const v of [va + .15, vb - .15]) { box(P, bu - .2, bu - .12, 0, .42, v - .05, v + .05, 0x5a3a28); box(P, bu + .14, bu + .22, 0, .95, v - .05, v + .05, 0x5a3a28); }
+        const mid = (va + vb) / 2; shape(P, new THREE.SphereGeometry(.15, 6, 4), 0xf2f2ee, fr(bu + .25, 1.02, mid), .6, 2.1, 1); shape(P, new THREE.SphereGeometry(.1, 6, 4), 0xf2f2ee, fr(bu + .25, 1.38, mid));
+        for (const s of [-1, 1]) { quad(D, [[bu + .2, .98, mid + s * .1], [bu + .2, 1.0, mid + s * 1.32], [bu + .2, 1.24, mid + s * 1.24], [bu + .2, 1.22, mid + s * .1]], 0xf4f4f0);
+          quad(D, [[bu + .19, 1.0, mid + s * .95], [bu + .19, 1.0, mid + s * 1.32], [bu + .19, 1.12, mid + s * 1.3], [bu + .19, 1.1, mid + s * .95]], 0x4d6f86); }
+        shape(P, new THREE.ConeGeometry(.04, .18, 5), 0xe8b85a, fr(bu + .25, 1.5, mid)); solidBox(bu - .25, bu + .28, va, vb); }
+      // round the corner: the flower mosaic wall facing north, a white rail along it, the walk in between it and the fish panel
+      // (it runs on to the footpath; the town's footpath here is drawn closer to the building than it is, so it stops a metre out)
+      box(P, Wu - 1.0, Wu, 0, 1.0, N + .05, N + .3, PALEBLUE); pic(Wu - .5, .5, N + .05, 1.0, 1.0, 0, -1, [640, 384, 120, 128], .005); box(P, Wu - 1.0, Wu, 1.0, 1.05, N + .03, N + .32, 0x86a9c6);
+      box(P, Wu - 1.0, Wu - .96, 0, 1.0, N + .05, N + .3, 0x9fbfd8); solidBox(Wu - 1.0, Wu, N + .05, N + .3);
+      rail(P, [[Wu + .2, .92, N - .35], [Wu - .9, .92, N - .35], [Wu - 1.02, .78, N - .35], [Wu - 1.02, -.1, N - .35]], 0, .03, WHITE); }
+    // ---- the car park side: the toilets, their sign, doors and a barred window; the grey cabinet by the footpath and its yellow bollards
+    { const v = 18.8; pic(-27.6, 2.35, v, 1.25, .48, 0, 1, [768, 271, 256, 98], .03); box(P, -28.25, -26.95, 2.08, 2.62, v, v + .03, 0xffffff);
+      box(P, -31.9, -30.9, 1.2, 2.2, v, v + .04, 0x3a3f3e); for (let k = 0; k < 6; k++) box(P, -31.85 + k * .18, -31.82 + k * .18, 1.2, 2.2, v + .04, v + .07, 0x8c9090);
+      for (const [u, c] of [[-26.2, 0x5e8f8f], [-24.3, 0x3e4a4c], [-22.4, 0x5e8f8f], [-20.1, 0x3e4a4c]]) { box(P, u - .48, u + .48, 0, 2.1, v, v + .05, c); box(P, u - .54, u + .54, 2.1, 2.18, v, v + .06, 0xd9d3bc); }
+      pic(-24.3, 1.65, v + .05, .22, .3, 0, 1, [320, 832, 64, 64], .01);
+      rail(P, [[-18.6, .9, 19.0], [-18.6, .9, 21.5], [-18.6, .2, 22.6]], 0, .025, 0x222222);
+      // the electrical cabinet at the car park's corner by Ramsey Boulevard, two yellow bollards on its car park side
+      box(P, -35.6, -35.0, 0, 1.75, 20.5, 21.7, 0x86908d, 0x939c99); box(P, -35.65, -34.95, 1.75, 1.8, 20.45, 21.75, 0x6f7875); solidBox(-35.65, -34.95, 20.45, 21.75);
+      for (const [u, vv] of [[-35.6, 22.15], [-34.95, 22.15]]) { shape(P, new THREE.CylinderGeometry(.08, .08, 1.1, 8), 0xf2c230, fr(u, .55, vv)); grid.post(...INV_BUN_W(u, vv), .1, (x, z) => [x, z]); } }
+    // the bays: two green bays for the charger with the EV mark, then the shared zone striped yellow with its blue bollard, and the
+    // accessible bay's blue square; white lines for the rest (ground paint)
+    { const v0 = 20.6, v1 = 26.0, Y = .06, LINE = 0xf2f2ee, YEL = 0xe9c22c;
+      lay(P, -34.9, -20.1, v0, 31.0, Y - .008, 0x56585a);   // (the town drew this row in pale paving; the photos show asphalt)
+      lay(P, -29.6, -24.4, v0, v1, Y, 0x4f8f74); for (const u of [-28.3, -25.7]) flat(u, v1 - 1.4, 1.6, 1.6, [0, 896, 128, 128], Y + .005);
+      for (const u of [-29.6, -27.0, -24.4, -21.8, -19.2]) lay(P, u - .05, u + .05, v0, v1, Y + .004, LINE);
+      lay(P, -32.0, -29.6, v0, v0 + .1, Y + .004, YEL); lay(P, -32.0, -29.6, v1 - .1, v1, Y + .004, YEL); lay(P, -32.1, -32.0, v0, v1, Y + .004, YEL);
+      for (let k = 0; k < 7; k++) { const vb = v0 + .5 + k * .7; quad(P, [[-32.0, Y + .004, vb + .7], [-31.86, Y + .004, vb + .7], [-29.6, Y + .004, vb - .4], [-29.74, Y + .004, vb - .4]], YEL); }
+      lay(P, -34.6, -34.5, v0, v1, Y + .004, YEL); flat(-33.3, v1 - 1.3, 1.5, 1.5, [128, 896, 128, 128], Y + .005);
+      shape(P, new THREE.CylinderGeometry(.11, .11, 1.0, 10), 0x1f5fb0, fr(-30.8, .5, v1 - .8)); shape(P, new THREE.SphereGeometry(.11, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0x1f5fb0, fr(-30.8, 1.0, v1 - .8));
+      grid.post(...INV_BUN_W(-30.8, v1 - .8), .13, (x, z) => [x, z]);
+      box(P, -34.4, -32.3, 0, .1, v0 + .25, v0 + .4, 0x222222); }
+    // ---- up on the roof: the solar arrays (north-facing), the hot water panel and its tank, the flue, whirlybirds, the air conditioners
+    { const panel = (cu, cv, tilt, yb) => { const f = fr(cu, yb + .8 * Math.sin(tilt) + .05, cv, 0, -tilt); boxF(G, f, .98, .04, 1.62, 0x1d2a3d, 0x23324a); };
+      for (let i = 0; i < 8; i++) panel(-32.4 + i * 1.02, 6.95, .14, 3.28);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) panel(-16.4 + i * 1.02, 9.9 + r * 1.75, .52, 3.28 + r * .1);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) panel(2.6 + i * 1.02, 5.0 + r * 1.75, .45, 3.3 + r * .1);
+      for (const [u0, u1, v0] of [[-16.95, -10.4, 9.0], [2.05, 7.7, 4.1]]) for (const u of [u0, u1]) { box(P, u - .03, u + .03, 3.28, 4.15, v0 + .1, v0 + .16, 0x9aa0a4); box(P, u - .03, u + .03, 3.28, 3.6, v0 + 3.3, v0 + 3.36, 0x9aa0a4); }
+      boxF(G, fr(-30.3, 3.95, 12.2, 0, -.7), 1.1, .06, 2.0, 0x22303c); shape(P, new THREE.CylinderGeometry(.23, .23, 1.5, 10), 0xe9ebe8, fr(-30.3, 4.72, 13.0, Math.PI / 2, Math.PI / 2));
+      box(P, -27.8, -27.2, 3.28, 4.25, 13.0, 13.6, 0xc9ccd0); shape(P, new THREE.CylinderGeometry(.22, .3, .45, 10), 0xd9dcdf, fr(-27.5, 4.45, 13.3));
+      for (const [u, v] of [[10.6, 7.0], [10.6, 13.0]]) { shape(P, new THREE.CylinderGeometry(.06, .2, .2, 8), 0xb9bdc0, fr(u, 3.4, v)); shape(P, new THREE.SphereGeometry(.3, 10, 5), 0xd0d3d5, fr(u, 3.6, v), 1, .85, 1); }
+      for (const [u, v] of [[-25.4, 5.6], [-13.9, 5.6], [11.9, 2.2]]) { box(P, u - .42, u + .42, 3.28, 3.9, v - .17, v + .17, 0xeceeea); quad(P, [[u + .1, 3.4, v - .175], [u - .3, 3.4, v - .175], [u - .3, 3.8, v - .175], [u + .1, 3.8, v - .175]], 0x6a6e70); } }
+    // ---- the gardens: mulch beds along the north front and the west planter, lomandra, tussocks, westringia, a banksia, a bottlebrush
+    { const Y = .045;
+      lay(P, -33.75, -21.6, 2.6, N, Y, MULCH); lay(P, -17.2, -0.2, 2.6, N, Y, MULCH); lay(P, Wu + .1, -32.7, 7.9, 16.6, Y, MULCH); lay(P, -20, -18.2, 19.0, 28.3, Y, MULCH);
+      const tuft = (u, v, h, hex, n = 9) => { for (let k = 0; k < n; k++) { const t = k * 2.4 + u * 3.1, r = h * .55;
+        quad(D, [[u - .03 * Math.sin(t), 0, v + .03 * Math.cos(t)], [u + .03 * Math.sin(t), 0, v - .03 * Math.cos(t)], [u + r * Math.cos(t) + .02, h * (.75 + .25 * ((k * 7) % 3) / 2), v + r * Math.sin(t)], [u + r * Math.cos(t) - .02, h * (.75 + .25 * ((k * 7) % 3) / 2), v + r * Math.sin(t)]], hex); } };
+      const bush = (u, v, r, h, hex) => shape(P, new THREE.IcosahedronGeometry(1, 0), hex, fr(u, h * .55, v, u), r, h * .55, r);
+      for (const u of [-33.0, -28.6, -23.6, -16.3, -11.2, -7.6, -3.4, -1.2]) tuft(u, 3.4 + (u % 2 ? .3 : 0), .85, 0x4f8a3a);
+      for (const u of [-22.4, -16.0, -14.2, -10.0]) tuft(u, 3.7, .75, 0xbfae72, 12);
+      bush(-30.0, 4.1, 1.1, 1.5, 0x6f8c62); bush(-27.0, 3.8, .7, .9, 0x7f9a70); bush(-12.6, 3.6, .9, 1.4, 0x3f5e3a); bush(-5.2, 3.5, .8, 1.1, 0x56744a);
+      for (const v of [8.6, 11.2, 14.2, 16.0]) bush(-33.3, v, .75, 1.35 + (v % 3) * .1, v > 12 ? 0x7d9a6e : 0x6a8a5c);
+      for (let k = 0; k < 6; k++) tuft(-19.1, 19.6 + k * 1.45, .8, 0x4f8a3a);
+      // a banksia in front of the shop's east end, with its yellow candles
+      box(P, -12.65, -12.55, 0, 1.2, 3.55, 3.65, 0x5a4632); for (const [du, dv, dy] of [[.3, 0, 1.6], [-.35, .1, 1.9], [0, -.3, 2.2]]) { bush(-12.6 + du, 3.6 + dv, .55, .9, 0x3d5c3a); shape(P, new THREE.CylinderGeometry(.05, .05, .2, 5), 0xe8b93a, fr(-12.6 + du, dy - .2, 3.6 + dv)); }
+      // the bottlebrush by the cabinet, red flowers through it
+      box(P, -35.85, -35.75, 0, 1.3, 19.55, 19.65, 0x5a4632); bush(-35.8, 19.6, .75, 1.5, 0x4a6b3e); bush(-35.5, 19.95, .5, 1.1, 0x557a45);
+      for (let k = 0; k < 10; k++) shape(P, new THREE.CylinderGeometry(.05, .05, .16, 5), 0xc8341f, fr(-35.8 + Math.cos(k * 2.1) * .7, 1.05 + (k % 3) * .28, 19.6 + Math.sin(k * 2.1) * .7));
+      // at the north-east corner: the dead shrub gone orange, and the bottlebrush beside the east part
+      bush(12.3, -.9, .9, 2.4, 0xb66a2e); bush(9.0, -1.9, 1.6, 2.8, 0x47683e); }
+    // ---- the vacant land next door (16 The Esplanade): the tall sign pole with its blank boards and floodlight at the corner, five water
+    // tanks in their cages near the Esplanade, a mound under black plastic and a young tree near the back fence
+    { const pu = 14.5, pv = -1.4;
+      shape(P, new THREE.CylinderGeometry(.11, .11, 6.6, 8), 0xa3a8aa, fr(pu, 3.3, pv)); box(P, pu - .8, pu + .8, 5.05, 5.95, pv - .14, pv - .1, 0xeeeeea); box(P, pu - .8, pu + .8, 6.05, 6.85, pv - .14, pv - .1, 0xeeeeea);
+      box(P, pu - .8, pu + .8, 5.05, 5.95, pv - .1, pv - .06, 0xd6d7d2); box(P, pu - .8, pu + .8, 6.05, 6.85, pv - .1, pv - .06, 0xd6d7d2); box(P, pu - .1, pu + .2, 4.4, 4.62, pv - .3, pv - .12, 0xe0e2e0);
+      grid.post(...INV_BUN_W(pu, pv), .16, (x, z) => [x, z]);
+      for (const [u, v, r] of [[16.8, -.4, .1], [19.4, -1.0, -.05], [20.65, -1.05, .02], [22.9, -1.6, .08], [24.15, -1.7, -.1]]) { const f = fr(u, 0, v, r);
+        boxF(P, (x, y, z) => f(x, y + .07, z), 1.2, .14, 1.0, 0x3b3d3e); boxF(P, (x, y, z) => f(x, y + .66, z), 1.1, 1.02, .92, 0xdcdfdc, 0xe4e6e2);
+        for (const [x, z] of [[-.58, -.48], [.58, -.48], [.58, .48], [-.58, .48]]) boxF(P, (xx, y, zz) => f(xx + x, y + .66, zz + z), .04, 1.06, .04, 0x8f9597);
+        for (const y of [.42, .8, 1.16]) { boxF(P, (x, yy, z) => f(x, yy + y, z - .49), 1.18, .03, .03, 0x8f9597); boxF(P, (x, yy, z) => f(x, yy + y, z + .49), 1.18, .03, .03, 0x8f9597); }
+        shape(P, new THREE.CylinderGeometry(.14, .14, .1, 8), 0xe9ebe8, (x, y, z) => f(x, y + 1.23, z));
+        grid.worldBox(...INV_BUN_W(u, v), -a - r, 1.22, 1.04); }
+      shape(P, new THREE.IcosahedronGeometry(1, 1), 0x2b2c2e, fr(20.5, -.2, 27.0, .6), 2.4, .95, 1.6); shape(P, new THREE.IcosahedronGeometry(1, 0), 0x8a7a63, fr(18.4, -.15, 28.4), 1.0, .5, .9);
+      shape(P, new THREE.ConeGeometry(.55, 1.7, 6), 0x3f5a3a, fr(16.2, 1.1, 18.6)); box(P, 16.15, 16.25, 0, .4, 18.55, 18.65, 0x5a4632); }
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
+    // the building's own solid: the walls set back behind the deck and walks, so you can walk onto the deck and along the covered walks
+    for (const [u0, u1, v0, v1] of [[-32.6, -13.5, 7.9, 18.8], [-13.5, 0, 6.6, 18.8], [0, 13.3, 0, 18.4], [7.3, 13.3, 18.4, 23.8], [-18.1, 1.7, 18.4, 28.5], [-9.7, 1.7, 28.5, 30.3], [-34.2, -32.6, 16.6, 18.8]]) solidBox(u0, u1, v0, v1);
     if (out.length) m.addParts(out);
   }
 
@@ -60476,9 +60731,8 @@ const handle = async (m, post) => {
   // onto land and it's the unit's SES truck
   const TOWN_SES_HOME = { x: 345.76, z: -109.63, h: 0.353 }, TOWN_SES_STAND = [329.35, -144.08];  // (the top of the boat ramp, at the land end of its jetty, 38 m from Rescue 31: Ash, 4 December 2026, "Spawn rod at the top of the boat ramp facing the boat")
   const TOWN_QANTY_HOME = { x: -73.5, z: -277, h: 2.2 };
-  // where Jump to stands you for a place in Inverloch's own list (model metres), looking at it: the Environment Centre from the lawn to
-  // the south, its glazed entrance in front of you and Qanty on the grass to the right (the spot a few steps back from the place was on
-  // the building's north side, facing its blank back wall)
+  // where Jump to stands you for a place in Inverloch's own list (model metres), looking at it: the Environment Centre from the lawn on its
+  // north side, by the Esplanade, its deck and glass doors in front of you and Qanty on the grass to the right
   const INV_PLACE_STAND = { bunurong: [-60, -298] };
   // Inverloch's possum and pigeon (Ash, 13 December 2026: "Add the possum to Inverloch with a golden possum mission ... Add the pigeon
   // aswell to Inverloch"). The possum is on the front lawn across Norman Road from number 11, a few steps from the street tree it can
