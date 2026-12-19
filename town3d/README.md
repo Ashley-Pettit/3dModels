@@ -4346,3 +4346,13 @@ Ash, in Free view over the highway at Cashin Street: "Fix bass highway, cars on 
 - **`inverloch-model-v78-13cee243.js?v=6`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
   carriageway (`addParkedCars`; the random draws are unchanged, so every other street keeps its cars). The same change is in ai-forge
   `src/features/inverloch3d/life.ts` for the next build.
+
+## Inverloch: the old red awning under the pub's sign (16 December 2026)
+
+Ash: "remove the red pole underneath the esp hotel". It was the model's own red awning, along the whole Ramsey Boulevard wall from the
+Esplanade Hotel to MK Thai. It's level, from the low end's ground, and the new fronts' verandah follows the ground up, so at the hotel's
+end it hung out below the sign.
+
+- **`inverloch-model-v78-13cee243.js?v=8`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
+  loses it, so put it back): the building whose middle is within 2 m of -114.8, -309.2 gets no awning, and its posts go up 3.3 m from
+  the ground where each stands, to meet the verandah. Every other shop keeps its awning.
