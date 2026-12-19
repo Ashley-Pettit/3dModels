@@ -1,5 +1,4 @@
-"""Inverloch's street list: mark the one-way carriageways where Williams Street and Ramsey Boulevard meet A'Beckett Street
-and The Esplanade (by the Esplanade Hotel), and give each the width of what it is.
+"""Inverloch's street list: mark the one-way carriageways at the Esplanade Hotel and along the Bass Highway into town.
 
 OpenStreetMap draws that junction as it is built: Williams Street and Ramsey Boulevard are a divided road, a carriageway each
 way round a median, with short turning lanes through the median and a slip lane to The Esplanade. town.json had every one of
@@ -43,7 +42,7 @@ PIECES = [
     # Street, past Cashin and Bear Streets and the roundabout at Powlett Street, to where it joins again 170 m east of it, its
     # carriageways 7 to 9 m apart. Laid as two full-width two-way roads they overlapped into one slab, a centre line down each, and
     # the traffic drove both ways down both, half of it on the right (Ash, 14 December 2026: "Fix bass highway, cars on wrong side
-    # of the road and looks like a mess"). Eastbound, the south carriageway:
+    # of the road and looks like a mess"). Eastbound, the north carriageway:
     ("Bass Highway", (-1300.5, -1106.4), (-1119.0, -1047.4), CARRIAGEWAY, True),
     ("Bass Highway", (-1119.0, -1047.4), (-1109.7, -1046.9), CARRIAGEWAY, True),
     ("Wonthaggi Road", (-1109.7, -1046.9), (-1073.5, -1045.7), CARRIAGEWAY, True),
@@ -53,7 +52,7 @@ PIECES = [
     ("Wonthaggi Road", (-953.8, -1059.6), (-910.2, -1069.5), CARRIAGEWAY, True),
     ("Wonthaggi Road", (-910.2, -1069.5), (-746.2, -1119.9), CARRIAGEWAY, True),
     ("Wonthaggi Road", (-708.6, -1129.4), (-533.9, -1149.9), CARRIAGEWAY, True),
-    # westbound, the north carriageway
+    # westbound, the south carriageway
     ("Wonthaggi Road", (-533.9, -1149.9), (-699.2, -1099.9), CARRIAGEWAY, True),
     ("Wonthaggi Road", (-733.7, -1085.1), (-820.0, -1084.7), CARRIAGEWAY, True),
     ("Wonthaggi Road", (-820.0, -1084.7), (-944.6, -1054.0), CARRIAGEWAY, True),
@@ -63,6 +62,14 @@ PIECES = [
     ("Wonthaggi Road", (-1080.7, -1037.9), (-1110.3, -1040.0), CARRIAGEWAY, True),
     ("Bass Highway", (-1110.3, -1040.0), (-1143.4, -1044.1), CARRIAGEWAY, True),
     ("Bass Highway", (-1143.4, -1044.1), (-1300.5, -1106.4), CARRIAGEWAY, True),
+    # OSM 25995312, 315553019, 32920188 and 315553022 are single lanes. Use the 5 m width
+    # drawn at the splitters so traffic stays on each lane's centre. The closed clockwise ring
+    # (398342628) needs both the roundabout bit for the model and the one-way bit for traffic.
+    ("Powlett Street", (-699.8, -1098.8), (-651.9, -1007.2), 5, True),
+    ("Powlett Street", (-651.9, -1007.2), (-724.7, -1083.1), 5, True),
+    ("Inverloch-Kongwak Road", (-741.5, -1126.5), (-725.4, -1244.0), 5, True),
+    ("Inverloch-Kongwak Road", (-725.4, -1244.0), (-711.9, -1131.4), 5, True),
+    (None, (-712.0, -1085.6), (-712.0, -1085.6), None, True),
     # the splitter islands into the roundabout north-east of town (the Bass Highway, Williams Street and Wonthaggi Road): one-way
     # for the traffic, at the width they have (the model already lays each as a lane, eased out from it where the pair parts)
     ("Bass Highway", (259.9, -1344.1), (335.6, -1442.3), None, True),
@@ -80,7 +87,9 @@ def patch(town):
         hits = []
         for road in roads:
             cls, surface, flags, _, name_index, pts = road
-            if cls > 3 or surface != 0 or (flags & 3) or len(pts) < 4:
+            if cls > 3 or surface != 0 or (flags & 1) or len(pts) < 4:
+                continue
+            if bool(flags & 2) != (first == last):
                 continue
             if (names[name_index] if name_index >= 0 else None) != name:
                 continue

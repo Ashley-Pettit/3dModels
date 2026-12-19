@@ -12974,7 +12974,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=8", assets: TOWN3D, place: "inv", pre: ["town.json?v=eaea6713", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=8", assets: TOWN3D, place: "inv", pre: ["town.json?v=cd4b63a7", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20812,6 +20812,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
+        if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
         if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m)); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
@@ -24466,6 +24467,129 @@ const handle = async (m, post) => {
     [238.55, -1346.98, 10.88, [[-2.118, 7.2, 0], [-0.585, 6.2, 0], [0.804, 7.2, 0], [2.443, 5.8, 0]]],  // Aubigny Street / Horatio Street
   ];
   window.anRings = true;  // (read by moorooka-model.js as it builds the streets: leave the old islands out)
+  // Bass Highway into Wonthaggi Road. Model metres east, then the north and south lane centres,
+  // sampled along town.json's two directions. The Esri aerial shows a single sealed surface
+  // at Cashin and Bear, with paint between the lanes and concrete splitters nearer Powlett.
+  function invBassHighway(m, THREE) {
+    const west = [
+      [-1300.5,-1106.4,-1106.4], [-1279,-1096.9,-1093.2], [-1256,-1086.8,-1080.9], [-1234,-1077.6,-1069.5],
+      [-1213,-1069.2,-1061.4], [-1190,-1061.7,-1054.5], [-1163,-1054.2,-1047.8], [-1143,-1051.1,-1044.1],
+      [-1119,-1047.4,-1041.1], [-1110,-1046.9,-1040], [-1081,-1046,-1037.9], [-1073,-1045.7,-1038],
+      [-1044,-1046.8,-1038.2], [-1014,-1049.3,-1040.9], [-986,-1053,-1045], [-975,-1054.8,-1046.6],
+      [-944,-1061.8,-1054.2], [-910,-1069.5,-1062.5], [-871,-1080.1,-1072.1], [-842,-1087.4,-1079.3],
+      [-820,-1093.8,-1084.7], [-807,-1097.6,-1087], [-795,-1099.9,-1088.9], [-780,-1101.1,-1091.1],
+      [-772,-1102.5,-1092.1], [-764,-1105.3,-1092.6], [-759,-1107.8,-1092.2], [-753,-1112.5,-1091.5],
+    ];
+    const east = [
+      [-695,-1127,-1104.4], [-689,-1126.2,-1109.7], [-682,-1125.9,-1114], [-676,-1125.9,-1116.5],
+      [-666,-1126.8,-1118.6], [-650,-1129.4,-1120.4], [-635,-1131.8,-1123.6], [-613,-1135.8,-1129],
+      [-598,-1138.4,-1132.9], [-561,-1145,-1142.7], [-533.9,-1149.9,-1149.9],
+    ];
+    const seal = [], paint = [], concrete = [], kerbs = [];
+    const quad = (out, a, b, c, d) => out.push(...a,...b,...c,...a,...c,...d);
+    // Sample the height once at each end of a stroke. Clipping every line against the
+    // road mesh would create tens of thousands of triangles along the approach.
+    const surface = (x,z) => Math.max(m.groundAt(x,z)+.325, m.roadSurfaceAt?.(x,z) ?? -Infinity) + .06;
+    const line = (out, [x,z], [u,v], width, y = 0) => {
+      const scale = width / (2 * Math.hypot(u-x,v-z)), dx = (z-v)*scale, dz = (u-x)*scale;
+      const a = out === paint ? surface(x,z) : y, b = out === paint ? surface(u,v) : y;
+      quad(out, [x-dx,a,z-dz], [x+dx,a,z+dz], [u+dx,b,v+dz], [u-dx,b,v-dz]);
+    };
+    // Where the surveyed lines converge the renderer narrows two lanes to one. Keep the full
+    // 9.5 m seal at the joins. Lay the infill just under the .34 m carriageways, including the
+    // gap under each splitter. The wet asphalt contributes to the driving surface too.
+    // Negative is the cemetery side, positive the town side. Keep openings on the correct verge.
+    const openings = [[-1116,-1104,1],[-1078,-1069,-1],[-990,-982,-1],[-980,-966,1],[-957,-943,0],[-818,-808,1],[-627,-614,1]];
+    const opening = (x, margin = 0) => openings.find(([a,b]) => x > a-margin && x < b+margin);
+    const approach = stations => {
+      let last, nextHatch = -1098;
+      for (let i = 1; i < stations.length; i++) {
+        const [x0,n0,s0] = stations[i-1], [x1,n1,s1] = stations[i];
+        const length = x1-x0, steps = Math.ceil(length/3);
+        const scale = Math.hypot(1, (n1+s1-n0-s0)/(2*length));
+        for (let j = i === 1 ? 0 : 1; j <= steps; j++) {
+          const t = j/steps, x = x0+length*t, n = n0+(n1-n0)*t, s = s0+(s1-s0)*t;
+          const mid = (n+s)/2, half = (s-n)/2, spread = Math.max(0, half-1.85*scale);
+          const edge = Math.max(4*scale, half+2*scale);
+          const fill = half < 2.6*scale ? 4.75*scale : half-1.3;
+          const here = { x, mid, spread, edge, lo:[x,.325,mid-fill], hi:[x,.325,mid+fill] };
+          if (last) {
+            quad(seal, last.lo, last.hi, here.hi, here.lo);
+            const open = opening((x+last.x)/2);
+            if (x < -762 || x > -681) {
+              for (const side of [-1,1]) {
+                if (open?.[2] !== side) line(paint, [last.x,last.mid+side*last.edge], [x,mid+side*edge], .16);
+                if (!open && (side < 0 || spread > .08 || last.spread > .08))
+                  line(paint, [last.x,last.mid+side*last.spread], [x,mid+side*spread], .15);
+              }
+              if (spread > .95 && x >= nextHatch && x < -825 && !opening(x,2)) {
+                line(paint, [x-1.2,mid+spread-.35], [x+1.2,mid-spread+.35], .42);
+                nextHatch = x+5;
+              }
+            }
+          }
+          last = here;
+        }
+      }
+    };
+    approach(west); approach(east);
+    // The two-way road on either side already has its broken centre line.
+    for (const [[x,z],[u,v]] of [[[-1767.4,-1356.8],[-1300.5,-1106.4]],[[-533.9,-1149.9],[-330.6,-1193.6]]]) {
+      const offset = 4*Math.hypot(1,(v-z)/(u-x));
+      const n = Math.ceil((u-x)/4);
+      for (const side of [-1,1]) {
+        const at = i => [x+(u-x)*i/n, z+(v-z)*i/n+side*offset];
+        for (let i=0; i<n; i++) line(paint,at(i),at(i+1),.16);
+      }
+    }
+    // Fill the small triangles between the roundabout and the four noses of the splitters.
+    // Stop inside the circulating lane so the central lawn stays clear.
+    for (const [x,z,u,v] of [[-738,-1141,-719.4,-1147],[-712,-1074,-696,-1087],
+                             [-762,-1109,-751,-1090],[-695,-1128,-685,-1108]]) {
+      const inner = (a,b) => [-723.3+(a+723.3)*.69,.324,-1108.5+(b+1108.5)*.69];
+      quad(seal,[x,.324,z],[u,.324,v],inner(u,v),inner(x,z));
+    }
+    // Trace the outside of the model's four raised splitters. Each gets a single continuous
+    // concrete top above the intersecting green triangles, with a narrow light kerb.
+    const splitters = [
+      [[-697.3,-1125.0], [-697.4,-1124.4], [-696.9,-1122.9], [-694.5,-1118.5], [-691.5,-1114.3], [-690.4,-1113.0],
+       [-689.7,-1112.7], [-683.2,-1116.7], [-676.4,-1119.3], [-664.1,-1121.7], [-649.9,-1123.4], [-634.3,-1126.7],
+       [-618.5,-1130.6], [-618.8,-1131.8], [-634.7,-1128.9], [-664.5,-1124.1], [-673.4,-1123.1], [-685.7,-1123.3],
+       [-688.3,-1123.8]],
+      [[-698.4,-1083.3], [-699.6,-1088.8], [-700.3,-1088.7], [-703.0,-1086.2], [-706.5,-1082.0], [-708.6,-1078.5],
+       [-708.7,-1077.8], [-706.8,-1076.2], [-701.3,-1070.0], [-692.1,-1057.6], [-673.8,-1036.7], [-673.4,-1037.0],
+       [-679.2,-1046.4], [-687.2,-1057.9], [-692.5,-1066.6], [-696.7,-1076.5]],
+      [[-731.2,-1151.3], [-733.7,-1141.6], [-735.3,-1137.1], [-734.7,-1136.9], [-733.3,-1137.2], [-728.9,-1139.0],
+       [-724.7,-1141.4], [-723.4,-1142.3], [-723.0,-1143.0], [-726.9,-1153.2], [-728.1,-1159.7], [-728.3,-1167.2],
+       [-727.5,-1175.0], [-727.3,-1185.0], [-727.6,-1203.2], [-728.0,-1203.2], [-728.8,-1191.2], [-728.8,-1171.8],
+       [-729.6,-1160.2], [-730.5,-1152.8]],
+      [[-821.6,-1090.1], [-820.9,-1087.7], [-800.8,-1091.3], [-781.7,-1094.1], [-770.3,-1095.4], [-765.6,-1095.6],
+       [-759.6,-1095.2], [-752.2,-1093.7], [-749.4,-1093.0], [-749.4,-1093.6], [-751.0,-1097.1], [-754.1,-1101.6],
+       [-756.7,-1104.7], [-757.4,-1105.1], [-761.7,-1102.8], [-771.3,-1099.4], [-780.2,-1097.9], [-795.7,-1096.5],
+       [-807.2,-1094.3]]
+    ];
+    // The old tops bridge dips in the ground by up to 17, 20, 8 and 11 cm respectively.
+    // Allow 3 cm clearance over each and return the outer faces down to the bitumen.
+    splitters.forEach((ring,k) => {
+      const top = .49 + [.20,.23,.11,.14][k];
+      const points = ring.map(([x,z]) => new THREE.Vector2(x,z));
+      for (const face of THREE.ShapeUtils.triangulateShape(points, []))
+        for (const i of face) concrete.push(ring[i][0], top, ring[i][1]);
+      ring.forEach(([x,z],i) => {
+        const [u,v] = ring[(i+1)%ring.length];
+        // The native seal finishes about half a metre short of the kerb on both sides.
+        line(seal,[x,z],[u,v],1.6,.29);
+        line(kerbs,[x,z],[u,v],.19,top+.016);
+        quad(kerbs,[x,.24,z],[x,top,z],[u,top,v],[u,.24,v]);
+      });
+    });
+    const matrix = new THREE.Matrix4().elements;
+    const part = (positions, colour) => ({positions:new Float32Array(positions), color:new THREE.Color(colour).toArray(),
+      matrix, roughness:.94, doubleSide:true, onGround:true});
+    m.addParts([{...part(seal,INV_ASPHALT), wetAsphalt:true}, {...part(paint,INV_LINE), onGround:false, unlit:true},
+      part(concrete,0xc4bfb1), part(kerbs,0xeee9dc)]);
+  }
+
   // Inverloch's roundabouts, built the same way (Ash, 6 December 2026: "Look at roundabouts and fix"). The model (v58 on) draws each ring
   // as one circle and lists them, with their islands' radius, how high their asphalt sits and the streets coming in; it leaves the islands
   // to this (roundaboutIslands: false). Each: [x, z, R, streets, the island's radius, the asphalt's height over the ground, the ring's width].
@@ -24523,7 +24647,36 @@ const handle = async (m, post) => {
       // the outer kerb: white, its face from below the road to 0.15 m, a little round on top
       const k0 = ring(cx, cz, Ri, n, -0.08), k1 = ring(cx, cz, Ri, n, 0.11), k2 = ring(cx, cz, Ri - 0.05, n, 0.15), k3 = ring(cx, cz, Ri - 0.2, n, 0.15);
       band(k0, k1, KERB); band(k1, k2, KERB); band(k2, k3, KERB);
-      {
+      // Powlett Street has an open grass centre surrounded by a concrete apron.
+      if (T.cfg?.place === "inv" && Math.hypot(cx+723.3, cz+1108.5) < 1) {
+        const lawn = lin("#77984e"), Rg = Ri-1.65, centre = [cx, gy(cx,cz)+.38, cz];
+        let prev = ring(cx,cz,Rg,n,.18);
+        band(k3,prev,KERB2);
+        for (const f of [.8,.6,.4,.2]) {
+          const inner = ring(cx,cz,Rg*f,n,.38-.2*f*f);
+          band(prev,inner,lawn,.055); prev = inner;
+        }
+        for (let i = 0; i < n; i++) tri(prev[i],prev[i+1],centre,lawn);
+        // The cemetery frontage and shelterbelts north of the highway, estimated from the
+        // aerial. Leave the two cemetery entrances, the paddock gate and road shoulders clear.
+        const foliage = ["#435e37","#526b3b","#476339","#667946"].map(lin);
+        for (const [ax,az,bx,bz,count,r] of [
+          [-1250,-1096,-1165,-1064,16,3], [-1108,-1059,-1084,-1057,5,4.6],
+          [-1065,-1056,-1014,-1061,7,5.3], [-1042,-1057,-1039,-1115,7,3.1],
+          [-984,-1068,-980,-1113,7,3.3], [-944,-1074,-918,-1079,5,4.8],
+          [-910,-1081,-848,-1097,13,2.8], [-833,-1103,-795,-1112,9,2.9],
+          [-746,-1155,-745,-1210,11,3], [-685,-1138,-636,-1145,10,2.9],
+        ]) for (let k=0; k<count; k++) {
+          const t = k/(count-1), x = ax+(bx-ax)*t+rnd()*2-1, z = az+(bz-az)*t+rnd()*2-1;
+          const h = m.groundAt(x,z), size = r*(.8+rnd()*.5), tint = foliage[k%foliage.length];
+          if (r < 4) shrub(x,z,h-.15,size,size*(1+rnd()*.65),tint);
+          else {
+            band(ring(x,z,.28,6,-LIFT-.1),ring(x,z,.15,6,size-LIFT),BARK);
+            blob(x,h+size*1.5,z,size,size*1.55,tint);
+            blob(x+size*.53,h+size*1.22,z-size*.35,size*.65,size,foliage[(k+1)%foliage.length]);
+          }
+        }
+      } else {
         // the terracotta apron, for a truck's back wheels, then the second kerb and the garden on its mound
         const aw = Ri > 6 ? 1.5 : 1.0, Ra = Ri - 0.2 - aw, Rg = Ra - 0.13, mound = Math.min(0.55, Rg * 0.07), gh = (x, z) => 0.31 + mound * (1 - Math.min(1, ((x - cx) ** 2 + (z - cz) ** 2) / (Rg * Rg)));
         const a1 = ring(cx, cz, Ra, n, 0.17), b0 = ring(cx, cz, Ra, n, 0.33), b1 = ring(cx, cz, Rg, n, 0.33);
@@ -25842,6 +25995,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Bass Highway into Inverloch", "Follow the painted median past Bear Street towards the concrete islands and grass at Powlett Street. Traffic keeps to its own side on the approaches.", -921, -1067, -1.29, -.125],
     ["A clear path to the Community Hub", "The path leads up to the sliding doors beside the handrail. The footpaths meet the driveways on Reilly and A'Beckett, and the clock garden has its mulch back.", -200.29, -372.36, .056, -.34],
     ["Shop name boards up higher", "The big name boards along the verandahs (Inverloch Palace, Stockdale & Leggo, the pub's row and the rest) sit about half a metre higher, up off the shop windows, about where PaperPlay's is", -73.62, -340.22, -0.227, 0.12],
     ["No red bar under the pub's sign", "Ramsey Boulevard, from the Esplanade Hotel to MK Thai: the old red awning that stuck out below the new signs is gone, and the posts reach up to the verandah", -68.6, -309.1, 1.33, -0.03],
