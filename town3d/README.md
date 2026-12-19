@@ -4395,3 +4395,36 @@ Ash, of the concrete splitter islands at Powlett Street on the Bass Highway (#13
 view distance ... at certain views it's correct at others it's wrong". The tops (`invBassHighway`) stood only about 3 cm over the ground
 in places, so from further off the ground won the depth test and showed through. They're 0.25 m higher now (0.18 m still let a corner
 through on the Wonthaggi Road nose). Tested in headless Chrome from 12 m to 160 m off and at eye height.
+
+## Inverloch: give way lines, roundabout lines, painted medians, islands' lanes one-way (20 December 2026)
+
+Ash: "Go throughout all on Inverloch fixing up roads, add lines, look for things that look wrong and fix". The whole town was looked
+over from above (a mosaic of 141 top-down pictures at 0.4 m a pixel) and along the main streets, and its streets checked against
+OpenStreetMap. The streets themselves are sound (none through a building), and nearly every sealed street already had the model's
+broken centre line. What was missing or wrong:
+
+- **Lanes each side of an island used both ways.** `town.json` (`tools/town/inverloch_divided.py`, now `town.json?v=ade9188d`): the
+  eight splitter-island lanes at the Williams Street and Bayview Avenue roundabout, the Venus Bay Road's two at the roundabout
+  north-east of town, Sandy Mount Avenue's four each side of Powlett Street with the slip lane into it, and the two of Ramsey
+  Boulevard's fork at Venus Street are one-way now (flag 4), points in the direction of travel, at the width they had. They were
+  two-way, so the traffic, the GPS and Drive me there used either lane either way.
+- **No lines where streets meet.** `invRoadPaintPlan` (`app.html`) works the paint out from `town.json` itself, so it follows the
+  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white:
+  - a holding line (0.6 m bars, 0.3 m wide) across the lane coming in at every way into the six roundabouts, 21 of them: right
+    across the lane beside a splitter island, across the left half of a two-way street;
+  - a give way line the same across the left half of about a hundred sealed side streets where they end at a highway, main road
+    or collector (classes 0 to 2), with 8 m of unbroken centre line leading up to it;
+  - the lines OpenStreetMap has signs for on the back streets: give way on Alma, Scarborough and Hopetoun Streets, and a stop
+    line (unbroken, 0.45 m) on Reilly Street at Bayview Avenue.
+  The Esplanade Hotel junction and Reilly Street at the clock are left as they are (`INV_PAINT_OWN`).
+- **Sandy Mount Avenue was a bare 14 m slab each side of Powlett Street,** two overlapping carriageways with nothing between them.
+  A fork whose island the model doesn't raise gets a painted median: an unbroken line 1.85 m off the middle of each lane, one line
+  where the lanes close up, hatching where it is wide enough, and a blunt end where a street cuts across (the Bass Highway's
+  measures, `invBassHighway`). Two on Sandy Mount Avenue and one at Ramsey Boulevard's fork. The hotel junction's forks have islands
+  of their own (`INV_PAINT_ISLANDS`).
+- The street list is read once: the paint reads it as the town is built and the traffic takes the same read (`T.invStreets`); it
+  used to read it itself four seconds in. Working the lines out takes about 20 ms on a PC.
+
+Checked with `tools/test-inverloch-road-paint.cjs`, from above at every one of the 124 places, and at eye height at the Bayview
+Avenue roundabout, Alma, Reilly, Hopetoun and Scarborough Streets, Sandy Mount Avenue and Ramsey Boulevard.
+

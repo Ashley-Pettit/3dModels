@@ -1,0 +1,90 @@
+// Inverloch's road paint (invRoadPaintPlan in app.html) and the one-way lanes it leans on (tools/town/inverloch_divided.py).
+// Model metres: x east, z south. We drive on the left, so a driver heading (dx, dz) has (dz, -dx) on the left.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+const app = readFileSync(join(__dirname, '../app.html'), 'utf8');
+const { roads, names } = JSON.parse(readFileSync(join(__dirname, '../town3d/town.json'), 'utf8'));
+const start = app.indexOf('  const INV_PAINT_SIGNED'), end = app.indexOf('  function invRoadPaint(T, m, cfg)', start);
+assert.ok(start > 0 && end > start, 'the planner is in app.html');
+const plan = new Function(app.slice(start, end) + '; return invRoadPaintPlan;')()(roads, names);
+
+const streets = roads.filter(r => r[0] <= 3).map(r => ({ name: names[r[4]] || '', flags: r[2], surf: r[1], w: r[3] / 10, p: r[5].map(v => v / 10) }));
+const toSegment = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+const toStreet = (x, z, s) => { let d = Infinity; for (let k = 0; k + 3 < s.p.length; k += 2) d = Math.min(d, toSegment(x, z, s.p[k], s.p[k + 1], s.p[k + 2], s.p[k + 3])); return d; };
+const lane = (name, x, z, u, v) => streets.find(s => s.name === name && Math.hypot(s.p[0] - x, s.p[1] - z) < .06 && Math.hypot(s.p.at(-2) - u, s.p.at(-1) - v) < .06);
+const spots = kind => plan.spots.filter(s => s[3] === kind);
+const near = (list, x, z, d) => list.filter(s => Math.hypot(s[0] - x, s[1] - z) < d);
+
+test('every stroke is a finite, short mark on a sealed street', () => {
+  assert.ok(plan.bars.length > 250 && plan.lines.length > 150, 'there is paint to lay');
+  const sealed = streets.filter(s => s.surf === 0);
+  for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines]) {
+    assert.ok([x0, z0, x1, z1, w].every(Number.isFinite));
+    const L = Math.hypot(x1 - x0, z1 - z0);
+    assert.ok(L > .05 && L < 9 && w >= .15 && w <= .45, `a stroke ${L.toFixed(2)} m long, ${w} m wide`);
+    for (const [x, z] of [[x0, z0], [x1, z1]])
+      assert.ok(sealed.some(s => Math.abs(s.p[0] - x) < 900 && toStreet(x, z, s) <= s.w / 2 + .05), `paint off the road at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+});
+
+test('every way into the six roundabouts has a holding line', () => {
+  const rings = [[-8, -608, 4, 'Williams Street and Bayview Avenue'], [247, -1324, 4, 'Bass Highway and Venus Bay Road'], [-724, -1109, 4, 'Powlett Street'],
+    [-1875, -569, 3, 'Ullathornes Road'], [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
+  for (const [x, z, ways, name] of rings) assert.equal(near(spots('ring'), x, z, 40).length, ways, name);
+  assert.equal(spots('ring').length, 21);
+  // Williams Street and Bayview Avenue: in the lane that comes in, which is the one on the left of its splitter island
+  for (const [x, z] of [[-15.3, -594.6], [0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
+});
+
+test('side streets give way to the main roads, on the left of the street', () => {
+  assert.ok(spots('give way').length > 80);
+  const [alma] = near(spots('signed'), -274.3, -356.9, 1.5);  // Alma Street comes north into A'Beckett Street
+  assert.ok(alma && alma[2] === 'Alma Street');
+  const bars = plan.bars.filter(b => Math.hypot(b[0] - alma[0], b[1] - alma[1]) < 6);
+  assert.ok(bars.length >= 3);
+  for (const [x0, , x1] of bars) assert.ok(x0 < alma[0] && x1 < alma[0] && x0 > alma[0] - 6, 'west of the middle: the left, heading north');
+  assert.equal(near(spots('signed'), -139.5, -223.5, 1.5)[0]?.[2], 'Scarborough Street');
+  assert.equal(near(spots('signed'), -37.7, -354, 1.5)[0]?.[2], 'Hopetoun Street');
+  assert.equal(near(spots('stop'), -130.8, -620.4, 1.5)[0]?.[2], 'Reilly Street');
+  assert.equal(spots('stop').length, 1);
+});
+
+test('the Esplanade Hotel junction and the clock keep the paint they have', () => {
+  assert.equal(near(plan.spots, -57, -322, 34).length, 0);
+  assert.equal(near(plan.spots, -164.6, -354.8, 9).length, 0);
+  for (const [x0, z0, x1, z1] of [...plan.bars, ...plan.lines]) assert.ok(Math.hypot((x0 + x1) / 2 + 57, (z0 + z1) / 2 + 322) > 24, 'nothing new painted in the hotel junction');
+});
+
+test('forks round an island that is not raised get a painted median', () => {
+  assert.deepEqual(spots('median').map(s => s[2]).sort(), ['Ramsey Boulevard', 'Sandy Mount Avenue', 'Sandy Mount Avenue']);
+  for (const s of spots('median')) assert.ok(s[4] > 3.7, 'the lanes part far enough for two lines');
+  const hatches = plan.lines.filter(l => l[4] === .42);
+  assert.ok(hatches.length >= 6 && hatches.every(([x, z]) => Math.hypot(x + 393, z + 668) < 60), 'hatching on Sandy Mount Avenue only');
+});
+
+test('the lanes each side of an island are one-way and keep left', () => {
+  const pairs = [  // [street, the lane's first and last points, its other half's first and last points]
+    ['Williams Street', [-13.9, -570.4, -16.6, -601.2], [-1.5, -598.9, -13.9, -570.4]],
+    ['Williams Street', [1.9, -650.6, 0.5, -615.2], [-13.2, -617.6, 1.9, -650.6]],
+    ['Bayview Avenue', [-57.9, -617.7, -14.5, -616.7], [-17.8, -603.1, -57.9, -617.7]],
+    ['Bayview Avenue', [31.9, -606, 0.6, -600.8], [1.3, -614.1, 31.9, -606]],
+    ['Inverloch-Venus Bay Road', [365.7, -1317.2, 269.6, -1321.8], [271.8, -1335.3, 365.7, -1317.2]],
+    ['Sandy Mount Avenue', [-399.3, -614.3, -394.4, -672.6], [-388.7, -667.2, -399.3, -614.3]],
+    ['Sandy Mount Avenue', [-394.4, -672.6, -385.3, -722.7], [-385.3, -722.7, -388.7, -667.2]],
+    ['Ramsey Boulevard', [-354.3, 136.9, -345.8, 115.5], [-340.5, 115.5, -354.3, 136.9]],
+  ];
+  for (const [name, a, b] of pairs) {
+    const A = lane(name, ...a), B = lane(name, ...b);
+    assert.ok(A && B, `${name}'s two lanes at ${a[0]}, ${a[1]}`);
+    assert.ok(A.flags & 4 && B.flags & 4, `${name} is one-way each side of its island`);
+    // halfway along the wider-apart half of lane A, lane B is on the right
+    const n = A.p.length / 2, i = Math.min(n - 2, Math.floor(n / 2)), x = (A.p[i * 2] + A.p[i * 2 + 2]) / 2, z = (A.p[i * 2 + 1] + A.p[i * 2 + 3]) / 2, dx = A.p[i * 2 + 2] - A.p[i * 2], dz = A.p[i * 2 + 3] - A.p[i * 2 + 1];
+    let best = null; for (let k = 0; k < B.p.length; k += 2) { const d = Math.hypot(B.p[k] - x, B.p[k + 1] - z); if (!best || d < best.d) best = { d, x: B.p[k], z: B.p[k + 1] }; }
+    assert.ok((best.x - x) * -dz + (best.z - z) * dx > 0, `${name}: the oncoming lane is on the right`);
+  }
+  const slip = lane('Sandy Mount Avenue', -408.8, -689.8, -392, -694.7);
+  assert.ok(slip && slip.flags & 4, 'the slip lane from Powlett Street');
+});
