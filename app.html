@@ -26096,6 +26096,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Straight kerbside bay line", "The painted parking bay line on Ramsey Boulevard in front of the Bunurong Environment Centre runs straight now, not wavy", -96.3, -279.9, 2.97, -0.12],
     ["Highway islands stay concrete from any distance", "The concrete islands at the Powlett Street roundabout on the Bass Highway no longer show green shards of grass through them from further off. Fly up and back over them to check", -728, -1095, 0, -0.62],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
     ["The arcade off the footpath", "The arcade at 7 A'Beckett starts at the shopfronts now, so the footpath past it is clear: no frame, roof or table out over it, and the agency's A-frame stands just inside the way in", -167.05, -346.17, 2.997, 0.1],
@@ -58900,11 +58901,15 @@ const handle = async (m, post) => {
     if (m.roadSurfaceAt) try { const road = (u, v) => typeof m.roadSurfaceAt(...INV_BUN_W(u, v)) === "number";
       const kerb = v => { for (let u = -46; u < -35; u += .1) if (road(u, v) && !road(u + .1, v)) return u + .05; return null; };
       const paint = [], q = (a, b, c, d) => { for (const [u, v] of [a, b, c, a, c, d]) { const [x, z] = INV_BUN_W(u, v); paint.push(x, (m.groundAt?.(x, z) ?? 0) + .06, z); } };
-      let last = null;
-      for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e == null) { last = null; continue; }
-        if (last) q([last[0] - 2.35, last[1]], [e - 2.35, v], [e - 2.25, v], [last[0] - 2.25, last[1]]);
-        if (Math.abs(v / 6.5 - Math.round(v / 6.5)) < .04) q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]);
-        last = [e, v]; }
+      // (the kerb as a smooth curve fitted through where the road ends, every half metre: followed step by step it wobbled, Ash, 20
+      // December 2026: "Make the lines straight not wavey")
+      const pts = []; for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e != null) pts.push([v, e]); }
+      if (pts.length > 20) { const n = pts.length, S = k => pts.reduce((t, [v]) => t + v ** k, 0), Y = k => pts.reduce((t, [v, e]) => t + e * v ** k, 0);
+        const M = [[n, S(1), S(2)], [S(1), S(2), S(3)], [S(2), S(3), S(4)]], R = [Y(0), Y(1), Y(2)], det = A => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+        const D = det(M), c = [0, 1, 2].map(i => det(M.map((row, r) => row.map((x, j) => j === i ? R[r] : x))) / D), edge = v => c[0] + c[1] * v + c[2] * v * v;
+        const v0 = pts[0][0], v1 = pts[n - 1][0];
+        for (let v = v0; v < v1 - .01; v += 1) { const w = Math.min(v + 1, v1); q([edge(v) - 2.35, v], [edge(w) - 2.35, w], [edge(w) - 2.25, w], [edge(v) - 2.25, v]); }
+        for (let v = Math.ceil(v0 / 6.5) * 6.5; v <= v1; v += 6.5) { const e = edge(v); q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]); } }
       if (paint.length) m.addParts([{ positions: new Float32Array(paint), color: [.8, .8, .77], roughness: .9, doubleSide: true, matrix: new THREE.Matrix4().elements, roadOverlay: true }]);
     } catch (e) { console.warn("Inverloch: the kerbside bays by the Bunurong centre couldn't be painted", e); }
   }
