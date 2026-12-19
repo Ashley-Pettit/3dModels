@@ -2884,6 +2884,9 @@ body.bsearth #bsLockBtn { display: none !important; }
 /* Explore fills the bottom of the screen with its sticks, sliders and buttons: there, a message shows under the top buttons instead */
 body.bsfly .toast { top: calc(env(safe-area-inset-top, 0px) + 112px); bottom: auto !important; transform: translate(-50%, -12px); }
 body.bsfly .toast.show { transform: translate(-50%, 0); }
+/* a P2 Qantassaurus fact: a small strip, so it covers less of the game (Ash, 20 December 2026, TOWN_QANTY_FACT_P) */
+body.bsfly .toast.p2 { max-width: min(70vw, 340px); padding: 6px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 560; }
+body.bsfly .toast.p2.show { opacity: 0.94; }
 
 @media (min-width: 640px) {
   .lead .h { font-size: 1.9rem; }
@@ -6620,7 +6623,7 @@ const handle = async (m, post) => {
   // hold: a note worth reading through (the dinosaur's facts, Rescue 31's call-outs) stays up its full time. Any other note that comes
   // meanwhile waits and shows when it's gone, instead of replacing it (Ash, 13 December 2026: "The Dino's facts and ses jobs only last
   // like 5 secs on computer": one shared toast, so the next note, whatever it was, wiped the fact). A newer held note still replaces it.
-  function toast(msg, ms = 3200, force = false, hold = false) {
+  function toast(msg, ms = 3200, force = false, hold = false, small = false) {
     if (!force && document.body.classList.contains("bsfly") && !TOAST_KEEP.test(String(msg))) return;
     if (!hold && Date.now() < toastHeldTill) { toastWait = [...toastWait.filter(w => w[0] !== msg), [msg, ms, force, Date.now()]].slice(-3); return; }
     const t = $("toast");
@@ -6630,7 +6633,7 @@ const handle = async (m, post) => {
       for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card, .bs-potion-card")) { if (e.hidden || e.closest("[hidden]")) continue;
         const r = e.getBoundingClientRect(); if (!r.height || r.top < 70 || r.top > H * 0.45 || r.right < W * 0.3 || r.left > W * 0.7) continue; top = Math.max(top, r.bottom + 8); }
       t.style.top = top ? Math.min(top, H * 0.55) + "px" : ""; } else t.style.top = "";
-    t.textContent = msg;
+    t.textContent = msg; t.classList.toggle("p2", !!small);
     t.classList.add("show");
     clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
     toastTimer = setTimeout(() => { t.classList.remove("show"); toastHeldTill = 0;
@@ -13551,9 +13554,11 @@ const handle = async (m, post) => {
     }
     const caps = {}, downs = {};
     const holdOff = q => { downs[q] = (downs[q] || 0) + 1; caps[q] = Date.now() + 2 * 60000 * 2 ** (downs[q] - 1); };
-    // the most Auto goes to on this device: High on a computer, Medium on a phone, and High in Logan on a phone (its lighter phone High,
-    // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow
-    const top = navigator.connection?.saveData || mem < 4 ? "low" : cfg.place === "logan" && touch && mem > 4 ? "high" : touch || mem <= 4 ? "medium" : "high";
+    // the most Auto goes to on this device: High on a computer, Medium on a phone (Logan's too); Low with data saver on or under 4 GB. Below
+    // any level that was too slow. (Logan on a phone went to High for its lighter phone High, tools/logan/phone_tune.py, #1172. That came
+    // out on 14 December 2026 with the other memory updates, which left a phone on Logan's full computer High: Ash, 18 December 2026,
+    // "Logan feels a bit laggy". Fixed High in Settings still works)
+    const top = navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
     const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
     const best = ceiling();
@@ -26095,6 +26100,8 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Qanty walks like a person", "Ride the Qantassaurus: it turns on the spot at any speed, goes the way it faces with no sliding, stops when you let go of the stick and walks slowly backwards, not like a car", -66.5, -270, 0.785, -0.1],
+    ["Smaller dinosaur facts", "Ride the Qantassaurus: the main facts show as before, the in-between ones as a small strip for less time, and the last few don't show on a phone, so they take up less of the screen", -66.5, -270, 0.785, -0.1],
+    ["Straight kerbside bay line", "The painted parking bay line on Ramsey Boulevard in front of the Bunurong Environment Centre runs straight now, not wavy", -96.3, -279.9, 2.97, -0.12],
     ["Highway islands stay concrete from any distance", "The concrete islands at the Powlett Street roundabout on the Bass Highway no longer show green shards of grass through them from further off. Fly up and back over them to check", -728, -1095, 0, -0.62],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
     ["The arcade off the footpath", "The arcade at 7 A'Beckett starts at the shopfronts now, so the footpath past it is clear: no frame, roof or table out over it, and the agency's A-frame stands just inside the way in", -167.05, -346.17, 2.997, 0.1],
@@ -26209,6 +26216,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", 5816.9, -13318.1, 1.951, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 6178.9, 10932.2, 2.880, 0.0],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 6178.9, 10932.2, 2.880, 0.0],
@@ -58898,11 +58906,15 @@ const handle = async (m, post) => {
     if (m.roadSurfaceAt) try { const road = (u, v) => typeof m.roadSurfaceAt(...INV_BUN_W(u, v)) === "number";
       const kerb = v => { for (let u = -46; u < -35; u += .1) if (road(u, v) && !road(u + .1, v)) return u + .05; return null; };
       const paint = [], q = (a, b, c, d) => { for (const [u, v] of [a, b, c, a, c, d]) { const [x, z] = INV_BUN_W(u, v); paint.push(x, (m.groundAt?.(x, z) ?? 0) + .06, z); } };
-      let last = null;
-      for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e == null) { last = null; continue; }
-        if (last) q([last[0] - 2.35, last[1]], [e - 2.35, v], [e - 2.25, v], [last[0] - 2.25, last[1]]);
-        if (Math.abs(v / 6.5 - Math.round(v / 6.5)) < .04) q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]);
-        last = [e, v]; }
+      // (the kerb as a smooth curve fitted through where the road ends, every half metre: followed step by step it wobbled, Ash, 20
+      // December 2026: "Make the lines straight not wavey")
+      const pts = []; for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e != null) pts.push([v, e]); }
+      if (pts.length > 20) { const n = pts.length, S = k => pts.reduce((t, [v]) => t + v ** k, 0), Y = k => pts.reduce((t, [v, e]) => t + e * v ** k, 0);
+        const M = [[n, S(1), S(2)], [S(1), S(2), S(3)], [S(2), S(3), S(4)]], R = [Y(0), Y(1), Y(2)], det = A => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+        const D = det(M), c = [0, 1, 2].map(i => det(M.map((row, r) => row.map((x, j) => j === i ? R[r] : x))) / D), edge = v => c[0] + c[1] * v + c[2] * v * v;
+        const v0 = pts[0][0], v1 = pts[n - 1][0];
+        for (let v = v0; v < v1 - .01; v += 1) { const w = Math.min(v + 1, v1); q([edge(v) - 2.35, v], [edge(w) - 2.35, w], [edge(w) - 2.25, w], [edge(v) - 2.25, v]); }
+        for (let v = Math.ceil(v0 / 6.5) * 6.5; v <= v1; v += 6.5) { const e = edge(v); q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]); } }
       if (paint.length) m.addParts([{ positions: new Float32Array(paint), color: [.8, .8, .77], roughness: .9, doubleSide: true, matrix: new THREE.Matrix4().elements, roadOverlay: true }]);
     } catch (e) { console.warn("Inverloch: the kerbside bays by the Bunurong centre couldn't be painted", e); }
   }
@@ -73119,6 +73131,9 @@ const handle = async (m, post) => {
     "🦕 Possible dinosaur burrows, perhaps dug by small plant-eaters like Qantassaurus, have been found on Victoria's southern coast.",
     "🦕 The Bunurong Environment Centre, right here, runs Dinosaur Discovery trips to Flat Rocks, The Caves and Eagles Nest, where you can hunt for fossils yourself.",
   ];
+  // how much of the screen each fact gets (Ash, 20 December 2026, of the facts: "make some of them p1 and p2 maybe p3 so it takes up less of
+  // my screen"): 1 full size, as before; 2 a small strip, shown for less time; 3 not on a phone at all (a small strip on a computer)
+  const TOWN_QANTY_FACT_P = [1, 1, 2, 1, 2, 3, 2, 3, 2, 3, 3, 1];
   let townHotrodOne = null;  // (another player's hotrod, made once)
   function townHotrodParts(merged = false) {
     const body = townGeo(), chrome = townGeo(), glass = townGeo(), lamp = townGeo();
@@ -74449,7 +74464,10 @@ const handle = async (m, post) => {
     const qantyStep = (G, dt) => { if (!dt) return; const v = car.v || 0, was = G.gait || 0; G.gait = was + v * dt / 0.35; G.stride = (G.stride || 0) + (Math.min(1, Math.abs(v) / 5) - (G.stride || 0)) * Math.min(1, dt * 6);
       if (Math.floor(G.gait / Math.PI) !== Math.floor(was / Math.PI) && Math.abs(v) > 0.6) snd.thud?.(0.12 + Math.min(0.25, Math.abs(v) / 40));
       // (each fact once a visit, in order, shown even in Explore, where most toasts are held back)
-      const now = performance.now(), n = G.factN || 0; if (!rexRole && n < TOWN_QANTY_FACTS.length && now >= (G.factAt || 0)) { toast(TOWN_QANTY_FACTS[n], Math.max(12000, TOWN_QANTY_FACTS[n].split(" ").length * 350), true, true); G.factN = n + 1; G.factAt = now + 30000; } };
+      const now = performance.now(), n = G.factN || 0; if (!rexRole && n < TOWN_QANTY_FACTS.length && now >= (G.factAt || 0)) { let k = n; const phone = matchMedia("(pointer: coarse)").matches;
+        while (phone && k < TOWN_QANTY_FACTS.length && TOWN_QANTY_FACT_P[k] === 3) k++;  // (P3: skipped on a phone)
+        if (k < TOWN_QANTY_FACTS.length) { const pr = TOWN_QANTY_FACT_P[k] || 1, f = TOWN_QANTY_FACTS[k], ms = Math.max(12000, f.split(" ").length * 350); toast(f, pr > 1 ? Math.round(ms * 0.7) : ms, true, true, pr > 1); }
+        G.factN = k + 1; G.factAt = now + 30000; } };
     const sit = (dt, signal = 0) => { T.deckY = car.y; const [y, p, r] = car.bus ? lie(car, 3.6, 1.1) : car.ses ? lie(car, 2.5, 0.95) : car.van ? lie(car, 2.4, 0.9) : lie(car, 1.3, 0.8), e = dt ? Math.min(1, dt * 12) : 1; car.y += (y + 0.05 + (car.hop || 0) + (car.lift || 0) - car.y) * (car.flip || car.trick ? 1 : e); car.p += (p - car.p) * e; car.r += (r - car.r) * e; const rd = car.r + (car.roll || 0), hd = car.h + (car.spinY || 0);
       // (a golden star: the car flashes, gone and back about five times a second, sparkling: Ash, 25 November 2026, "Flash my car while active")
       const now = performance.now(), boat = boatCheck(), cy = car.y + ((C.starTil > now && Math.floor(now / 100) % 3 === 2) || (boat && !car.ses && !car.dino) ? -60 : 0);  // (gone: 60 m under the ground. The SES one is its own boat: showOwn)
