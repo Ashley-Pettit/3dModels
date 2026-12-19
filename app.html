@@ -2030,6 +2030,8 @@ body.bsreview #bsFly > *, body.bsreview #bsTown > :is(.bs-peer, .bs-news, .bs-ri
 /* Moorooka's locals: what each offers (the mechanic's and the vet's five upgrades as a list), and the post office's letters */
 .bs-drive-me { pointer-events: auto; position: absolute; z-index: 6; transform: translate(-50%, calc(-100% - 14px)); padding: 10px 16px; border: 0; border-radius: 999px; background: #ffd36b; color: #12324d; font: 700 0.95rem var(--ui); white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); cursor: pointer; }
 .bs-drive-me:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* (over a car you have clicked: its Drive button, a little above the roof) */
+.bs-car-pick { min-height: 44px; padding: 10px 22px; } .bs-car-pick[hidden] { display: none; }
 .bs-offer { max-height: calc(100% - 124px - env(safe-area-inset-top) - 300px); overflow-y: auto; overscroll-behavior: contain; }
 /* (it ends above the Boost and Handbrake buttons and the sticks, which drew over it and hid Not today: it was 300 px short of the whole
    screen, but it starts 124 px down. Ash, 25 November 2026, the mechanic's list: "Polish this, off screen, check the vet and flick for similar") */
@@ -12323,7 +12325,7 @@ const handle = async (m, post) => {
         if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; if (D.car === "possum") F.vert = 0; } return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
-        if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY);
+        if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
@@ -12383,7 +12385,7 @@ const handle = async (m, post) => {
       F.on.tutEnd = fin => { clearInterval(tick); card.remove(); F.on.tutEnd = null; if (fin) try { localStorage.setItem("an-tut", "done"); } catch {} };
       show(0); };
     // where on the ground a click lands: along the ray from the eye through the mouse, to the ground or the first wall
-    F.on.clickGo = (sx, sy) => { const T = BS.town, m = T?.model; if (!T?.on || !T.walk || !m || F.drive) return;
+    F.on.clickGo = (sx, sy, mouse = false) => { const T = BS.town, m = T?.model; if (!T?.on || !T.walk || !m || F.drive) return;
       const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, r0 = canvas.getBoundingClientRect(), w = r0.width, h = r0.height, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360);
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const nx = (sx - r0.left - w / 2) / (h / 2) / f, ny = -(sy - r0.top - h / 2) / (h / 2) / f, dx = fx + rx * nx + ux * ny, dy = fy + uy * ny, dz = fz + rz * nx + uz * ny, dl = Math.hypot(dx, dy, dz);
@@ -12405,14 +12407,16 @@ const handle = async (m, post) => {
       // A plane, a helicopter, the possum, the pigeon or a ride of yours or another player's under the click: the same, stopping as near
       // as E can get you in; and once you're that near, a click on it gets you in (Ash, 3 December 2026)
       const vh = T.car?.pickRay?.(cam, [dx / dl, dy / dl, dz / dl]);
-      if (vh && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
+      // (with a mouse, a car you're near enough to get into counts only when the click is on it, not just beside or above it: else you walk)
+      const off = (c, x, z) => mouse && Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false;
+      if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
         const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
-        if (od < vh.reach - 0.4) { T.car.getIn?.(vh.want); return; }
+        if (od < vh.reach - 0.4) { if (mouse && vh.want?.own) T.car.clickCar?.(vh.want); else T.car.getIn?.(vh.want); return; }  // (a car, on a computer: click it twice, or Drive)
         hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
-      if (th && (th.type === "car" || th.type === "person") && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
+      if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
-        if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") T.car?.getIn?.(null, th.x, th.z); return; }  // (a car near enough to get into, as for E: in you get)
+        if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { if (mouse) T.car?.clickCar?.(null, th.x, th.z); else T.car?.getIn?.(null, th.x, th.z); } return; }  // (a car near enough to get into, as for E: in you get)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
@@ -13300,7 +13304,9 @@ const handle = async (m, post) => {
       const tick = t => { if (prev) { ft.push(t - prev); if (ft.length > 90) ft.shift(); } prev = t; raf = exLoad ? requestAnimationFrame(tick) : 0; };
       const smooth = () => { if (ft.length < 90) return false; const s = [...ft].sort((a, b) => a - b), med = s[45]; return med < 70 && s[89] < Math.max(60, med * 2); };
       const done = () => { cancelAnimationFrame(raf); exLoadDone(); exCrumb("playing");
-        if (BS.lastCrash?.p === cfg.place) { const lc = BS.lastCrash; BS.lastCrash = null; setTimeout(() => toast(`Last time ${exploreName(cfg.place)} closed by itself after ${Math.max(1, Math.round((lc.t - lc.t0) / 1000))} s. A crash note was sent so it can be fixed.`, 5200, true), 2500); } };
+        // (no toast about the last visit closing by itself any more, Ash, 20 December 2026: "The crash note shows all the time, remove it".
+        // The note itself still goes quietly to ntfy, CRASH_NTFY)
+        if (BS.lastCrash?.p === cfg.place) BS.lastCrash = null; };
       const watch = () => {
         if (BS.town !== T || T.dead || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
         if (T.on) { const F = BS.fly, at = performance.now();
@@ -26086,6 +26092,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Straight kerbside bay line", "The painted parking bay line on Ramsey Boulevard in front of the Bunurong Environment Centre runs straight now, not wavy", -96.3, -279.9, 2.97, -0.12],
+    ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
     ["The arcade off the footpath", "The arcade at 7 A'Beckett starts at the shopfronts now, so the footpath past it is clear: no frame, roof or table out over it, and the agency's A-frame stands just inside the way in", -167.05, -346.17, 2.997, 0.1],
     ["Bunurong car park, from Street View", "The Environment Centre's car park is one asphalt lot now: painted bays down the middle (the cars no longer stand on grass), a paling fence at the far end, posts along the grass, and the kerbside bays on Ramsey Boulevard. The cars on the lawn are gone", -104, -262, 3.3, -0.1],
     ["The arcade at 7 A'Beckett", "The walkway between Paul the Pieman and Alex Scott and Staff, from Ash's photos: brick paving, red steel frames under a skylight, the agency's listings on both sides, tables at the front, and out the back Chop's hair studio, the bins and the gallery's sign. Walk through to the car park", -167.05, -346.17, 2.997, 0.1],
@@ -26198,6 +26205,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", 5816.9, -13318.1, 1.951, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 6178.9, 10932.2, 2.880, 0.0],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 6178.9, 10932.2, 2.880, 0.0],
     ["A name to start", "The welcome card won't start without a name now: Start with the box empty says Type your name to start. Test it with a fresh browser (no name saved)", 6178.9, 10932.2, 2.880, 0.0],
@@ -26225,6 +26233,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -224.3, -479.0, -1.405, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 390.5, 44.5, -2.486, -0.12],
     ["A name to start", "The welcome card won't start without a name now: Start with the box empty says Type your name to start. Test it with a fresh browser (no name saved)", 390.5, 44.5, -2.486, -0.12],
@@ -78122,11 +78131,58 @@ const handle = async (m, post) => {
     // not its middle. Passive, on the window, so it holds nothing up
     // (and a tap on a phone too: Ash, 12 December 2026, "In all towns if I'm in explore mode and I tap or left click on a car within 2m of
     // the car. Get into the car". A quick tap on the view, one finger: not a thumb a stick has just taken back, not a drag to look round)
+    // On a computer it takes two clicks (Ash, 16 December 2026: feedback that a left click kept getting people into cars by accident,
+    // though some like it): the first puts a yellow ring round the car and a Drive button over it, and clicking the car again, or Drive,
+    // gets you in. It lets go after 3 seconds, or when you click elsewhere or walk off. E still gets you straight in. A phone's tap is as
+    // it was: one tap, and nothing new comes up under a thumb (the stick rules)
+    const PICK_MS = 3000, PICK_AWAY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1e5, 0, 1], pick = { c: null, til: 0, key: "", ring: null, was: null, wasAt: 0 };
+    const pickBtn = document.createElement("button"); pickBtn.type = "button"; pickBtn.className = "bs-drive-me bs-car-pick"; pickBtn.hidden = true; $("bsTown")?.append(pickBtn);
+    const pickId = c => c.own || (c.id ? String(c.id) : null), pickSame = (a, b) => { const i = pickId(a), j = pickId(b); return i && j ? i === j : Math.hypot(a.x - b.x, a.z - b.z) < 1; };
+    const pickOff = () => { if (!pick.c) return; pick.c = null; pick.key = ""; pickBtn.hidden = true; try { pick.ring?.setMatrix(0, PICK_AWAY.slice()); } catch {} };
+    // (the ring: a flat band 1 m by 1 m round the middle, its corners rounded, stretched to the car; made once, the first time it's wanted)
+    const pickRing = () => { if (pick.ring || !m.addParts) return pick.ring; const P = [], N = 48, at = (i, r) => { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [Math.sign(c) * Math.abs(c) ** 0.25 * r, 0, Math.sign(s) * Math.abs(s) ** 0.25 * r]; };
+      for (let i = 0; i < N; i++) { const a = at(i, 0.5), b = at(i, 0.45), c = at(i + 1, 0.5), d = at(i + 1, 0.45); P.push(...a, ...b, ...c, ...c, ...b, ...d); }
+      try { pick.ring = m.addParts([{ positions: new Float32Array(P), normals: new Float32Array(P.length).map((v, i) => i % 3 === 1 ? 1 : 0), color: [1, 0.65, 0.15], unlit: true, doubleSide: true, matrix: PICK_AWAY.slice() }]); } catch (e) { console.warn("Town model: the ring round the car", e); } return pick.ring; };
+    const pickAt = c => c.own ? { x: c.own.x, z: c.own.z, h: c.own.h } : { x: c.x, z: c.z, h: c.heading };
+    const pickOn = c => { pickOff(); pick.c = c; pick.til = performance.now() + PICK_MS; pickRing(); pickTick(); };
+    // (each frame: the ring lies on the road under the car, moving with it, and the button stays over its roof)
+    const pickTick = () => { const c = pick.c; if (!c) return; const now = performance.now(), { x, z, h } = pickAt(c);
+      if (pickBtn.matches(":hover, :focus-visible")) pick.til = Math.max(pick.til, now + 600);
+      if (veh || !T.walk || T.tween || now > pick.til || c.own?.takenBy || c.own?.away || document.body.classList.contains("bsracing") || !(Math.hypot(x - F.pos.x, z - F.pos.z) < (c.bus || c.own?.bus ? 17 : 8))) { pickOff(); return; }
+      const key = [x, z, h].map(v => (v ?? 0).toFixed(2)).join(), g0 = Math.max(m.groundAt?.(x, z) ?? -Infinity, ground(x, z));  // (Inverloch's roads lie a little above its ground)
+      if (key !== pick.key && pick.ring) { pick.key = key; const [L, W] = c.bus || c.own?.bus ? [12.6, 3.6] : c.own?.ses ? [7.4, 3.4] : [5.6, 2.9], a = h ?? 0, sn = Math.sin(a), cs = Math.cos(a), gy = (u, v) => m.groundAt?.(x + u, z + v) ?? g0;
+        const lift = (u, v) => bsClamp(gy(u, v) - gy(-u, -v), -2, 2);
+        pick.ring.setMatrix(0, [cs * W, lift(cs * W / 2, -sn * W / 2), -sn * W, 0, 0, 1, 0, 0, sn * L, lift(sn * L / 2, cs * L / 2), cs * L, 0, x, g0 + 0.07, z, 1]); }
+      const say = document.pointerLockElement ? "Click again to drive" : c.own?.dino ? "Ride" : "Drive"; if (pickBtn.textContent !== say) pickBtn.textContent = say;
+      // where the top of the car is on the screen (townRayAt the other way round), kept on it
+      const r0 = townRayAt(m, F, 0, 0), bx = $("bsTown"), w = bx.clientWidth, hh = bx.clientHeight; if (!r0) return;
+      const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, dx = x - cam.x, dy = g0 + (c.bus || c.own?.bus ? 3.2 : 1.6) - cam.y, dz = z - cam.z;
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), fwd = -sy * cp * dx + sp * dy - cy * cp * dz;
+      const right = cy * dx - sy * dz, up = sy * sp * dx + cp * dy + cy * sp * dz;
+      if (fwd < 0.3) { pickBtn.hidden = true; return; }
+      pickBtn.style.left = bsClamp(w / 2 + right / fwd * r0.f * hh / 2, 70, w - 70).toFixed(1) + "px"; pickBtn.style.top = bsClamp(hh / 2 - up / fwd * r0.f * hh / 2, 130, hh - 180).toFixed(1) + "px"; pickBtn.hidden = false; };
+    pickBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });
+    pickBtn.onclick = e => { e.stopPropagation(); const c = pick.c; pickBtn.blur(); pickOff(); if (c) C.enterCar(c); };
+    // (with a mouse, the click has to be on the car itself: stood beside one, the start of the click's line is within 2 m of its middle
+    // whichever way you click, so a click on the road past it got you in. The car as a box on the ground, facing its heading)
+    const onCar = (k, q) => { const h = k.heading ?? k.h; if (!Number.isFinite(h)) return true; const sn = Math.sin(h), cs = Math.cos(h), ox = q.x - k.x, oz = q.z - k.z, g = m.groundAt?.(k.x, k.z) ?? 0;
+      const [A, B, H] = k.bus || k.own?.bus ? [6.2, 1.5, 3.3] : k.own?.ses ? [3.6, 1.4, 2.9] : k.own?.dino ? [1.8, 0.9, 2.2] : [2.5, 1.1, 1.7]; let lo = 0, hi = 14;
+      for (const [o, v, a, b] of [[ox * sn + oz * cs, q.dx * sn + q.dz * cs, -A, A], [ox * cs - oz * sn, q.dx * cs - q.dz * sn, -B, B], [q.y - g, q.dy, -0.3, H]]) {
+        if (Math.abs(v) < 1e-6) { if (o < a || o > b) return false; continue; } const t1 = (a - o) / v, t2 = (b - o) / v; lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2)); }
+      return lo <= hi; };
+    // (and for Simple's click to walk: whether the click's line meets car c, or the model's own parked car at x, z)
+    C.clickOn = (c, x, z, sx, sy) => { const k = c?.own ? { own: c.own, ...pickAt(c), bus: c.own.bus } : parked(x, z, 2.5), q = townRayAt(m, F, sx, sy, 60); return !k || !q || onCar(k, q); };
+    // a computer's click on car c: the second one on the same car gets you in, the first only picks it. Simple's click to walk asks this too
+    // (clickGo), for a car it finds near enough to get into, c as C.getIn has it, or the model's own parked car at x, z
+    C.clickCar = (c, x, z) => { if (veh || !T.walk) return; if (!c) { const q = parked(x, z, 2.5); if (!q) return; c = q; }
+      const was = pick.was && performance.now() - pick.wasAt < 250 ? pick.was : null; pick.was = null;
+      if (was && pickSame(was, c)) { pickOff(); C.enterCar(c); } else pickOn(c); };
     const clickIn = { down: null };
-    const clickDown = e => { const touch = e.pointerType === "touch" || e.pointerType === "pen";
+    const clickDown = e => { if (e.target === pickBtn) { clickIn.down = null; return; } const touch = e.pointerType === "touch" || e.pointerType === "pen";
       clickIn.down = (touch || (e.pointerType === "mouse" && e.button === 0)) && T.walk && !veh && (e.target === $("bsGl") || !!$("bsTown")?.contains(e.target))
         && !(touch && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) ? { x: e.clientX, y: e.clientY, t: performance.now(), lock: !touch && !!document.pointerLockElement, touch, id: e.pointerId } : null; };
     const clickUp = e => { const d = clickIn.down; if (!d || e.pointerId !== d.id) return; clickIn.down = null;
+      if (!d.touch) { pick.was = pick.c; pick.wasAt = performance.now(); } if (d.lock || Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 6) pickOff();  // (a drag to look round keeps it)
       if (!T.walk || veh || document.body.classList.contains("bsracing")) return;
       if (performance.now() - d.t > (d.touch ? 350 : 450) || (!d.lock && Math.hypot(e.clientX - d.x, e.clientY - d.y) > (d.touch ? 10 : 6))) return;
       const r0 = $("bsTown").getBoundingClientRect(), sx = d.lock ? r0.left + r0.width / 2 : e.clientX, sy = d.lock ? r0.top + r0.height / 2 : e.clientY;
@@ -78138,7 +78194,8 @@ const handle = async (m, post) => {
       let c = null;
       for (let t = 0.5; t <= 14 && !c; t += 0.3) { const x = ray.x + ray.dx * t, y = ray.y + ray.dy * t, z = ray.z + ray.dz * t, g = m.groundAt?.(x, z) ?? y;
         if (y < g - 0.2) break; if (y > g + 2) continue;  // (into the ground: nothing further; over the roofs: not yet)
-        const k = C.carNear(x, z, 2); if (k && gap(k) <= 2) c = k; }
+        const k = C.carNear(x, z, 2); if (k && gap(k) <= 2 && (d.touch || onCar(k, ray))) c = k; }
+      if (c && !d.touch) { C.clickCar(c); F.ate = e.timeStamp; return; }
       if (c && C.enterCar(c)) F.ate = e.timeStamp; };  // (the view's own pointerup then lets this click be: no walking or driving to the spot as well)
     addEventListener("pointerdown", clickDown, { capture: true, passive: true }); addEventListener("pointerup", clickUp, { capture: true, passive: true });
     // into another player's car, bus, plane or helicopter with them, from wherever you are (Jump to, on a player: Ash, 27 November 2026,
@@ -78346,7 +78403,7 @@ const handle = async (m, post) => {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride the Qantassaurus, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -78711,7 +78768,7 @@ const handle = async (m, post) => {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
     // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
