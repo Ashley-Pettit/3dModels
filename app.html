@@ -24687,7 +24687,9 @@ const handle = async (m, post) => {
     const matrix = new THREE.Matrix4().elements;
     const part = (positions, colour) => ({positions:new Float32Array(positions), color:new THREE.Color(colour).toArray(),
       matrix, roughness:.94, doubleSide:true, onGround:true});
-    m.addParts([{...part(seal,INV_ASPHALT), wetAsphalt:true}, {...part(paint,INV_LINE), onGround:false, unlit:true},
+    // (the lines laid on the road surface by the model itself, roadOverlay: set 6 cm over it at each end of a 3 m stroke, they sank into
+    // the road between and broke up further off, Ash, 20 December 2026: "Fix issue with render distance")
+    m.addParts([{...part(seal,INV_ASPHALT), wetAsphalt:true}, {...part(paint,INV_LINE), onGround:false, unlit:true, roadOverlay:true},
       part(concrete,0xc4bfb1), part(kerbs,0xeee9dc)]);
   }
 
@@ -26096,6 +26098,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Highway lines at any distance", "The painted lines on the Bass Highway into Inverloch (edge lines, the median lines and the chevrons) stay whole from far off now, not breaking up past a few metres. Fly along it to check", -1250, -1075, -1.47, -0.2],
     ["Straight kerbside bay line", "The painted parking bay line on Ramsey Boulevard in front of the Bunurong Environment Centre runs straight now, not wavy", -96.3, -279.9, 2.97, -0.12],
     ["Highway islands stay concrete from any distance", "The concrete islands at the Powlett Street roundabout on the Bass Highway no longer show green shards of grass through them from further off. Fly up and back over them to check", -728, -1095, 0, -0.62],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
