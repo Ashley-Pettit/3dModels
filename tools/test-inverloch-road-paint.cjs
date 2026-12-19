@@ -21,12 +21,12 @@ const near = (list, x, z, d) => list.filter(s => Math.hypot(s[0] - x, s[1] - z) 
 test('every stroke is a finite, short mark on a sealed street', () => {
   assert.ok(plan.bars.length > 250 && plan.lines.length > 150, 'there is paint to lay');
   const sealed = streets.filter(s => s.surf === 0);
-  for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines]) {
+  for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines, ...plan.edges]) {
     assert.ok([x0, z0, x1, z1, w].every(Number.isFinite));
     const L = Math.hypot(x1 - x0, z1 - z0);
-    assert.ok(L > .05 && L < 9 && w >= .15 && w <= .45, `a stroke ${L.toFixed(2)} m long, ${w} m wide`);
+    assert.ok(L > .05 && L < 15 && w >= .15 && w <= .45, `a stroke ${L.toFixed(2)} m long, ${w} m wide`);
     for (const [x, z] of [[x0, z0], [x1, z1]])
-      assert.ok(sealed.some(s => Math.abs(s.p[0] - x) < 900 && toStreet(x, z, s) <= s.w / 2 + .05), `paint off the road at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      assert.ok(sealed.some(s => toStreet(x, z, s) <= s.w / 2 + .05), `paint off the road at ${x.toFixed(1)}, ${z.toFixed(1)}`);
   }
 });
 
@@ -87,4 +87,28 @@ test('the lanes each side of an island are one-way and keep left', () => {
   }
   const slip = lane('Sandy Mount Avenue', -408.8, -689.8, -392, -694.7);
   assert.ok(slip && slip.flags & 4, 'the slip lane from Powlett Street');
+});
+
+test('the two-way highway has an edge line each side, broken where a street comes in', () => {
+  const highway = streets.filter(s => s.surf === 0 && !(s.flags & 6) && roads.some(r => r[0] === 0 && Math.abs(r[5][0] / 10 - s.p[0]) < .01 && Math.abs(r[5][1] / 10 - s.p[1]) < .01 && r[5].length === s.p.length));
+  const total = plan.edges.reduce((a, [x0, z0, x1, z1]) => a + Math.hypot(x1 - x0, z1 - z0), 0);
+  assert.ok(total > 11500 && total < 12800, `${Math.round(total)} m of edge line`);
+  // each stroke runs 4 m off the middle of a two-way highway (9.5 m wide)
+  for (const [x0, z0, x1, z1] of plan.edges) for (const [x, z] of [[x0, z0], [x1, z1]]) {
+    const d = Math.min(...highway.map(s => toStreet(x, z, s)));
+    assert.ok(d > 3.9 && d < 4.2, `an edge line ${d.toFixed(2)} m off the middle at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+  }
+  // none where invBassHighway paints its own, apart from the 3 m that joins them up
+  const mid = plan.edges.map(([x0, z0, x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2]);
+  for (const [ax, az, bx, bz] of [[-1767.4, -1356.8, -1300.5, -1106.4], [-330.6, -1193.6, -533.9, -1149.9]]) {
+    const len = Math.hypot(bx - ax, bz - az);
+    assert.equal(mid.filter(([x, z]) => toSegment(x, z, ax, az, bx, bz) < 6 && ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / len > 5).length, 0);
+  }
+  // Katrina Street comes in from the south at -22.8, -1264.8: no line across its mouth, the line unbroken on the north side
+  const by = mid.filter(([x, z]) => Math.hypot(x + 22.8, z + 1264.8) < 16);
+  assert.ok(by.length >= 2);
+  assert.equal(mid.filter(([x, z]) => Math.hypot(x + 22.8, z + 1264.8) < 4.5).length, 0, 'clear of the mouth');
+  assert.ok(by.some(([, z]) => z < -1270), 'the far side carries on');
+  // every length of two-way highway has some
+  assert.deepEqual(spots('edge').map(s => s[2]).sort(), ['Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Wonthaggi Road']);
 });
