@@ -52,12 +52,16 @@ Every frame the app passes the camera Explore is moving to `model.setCamera(...)
 
 ### Bunurong Environment Centre, Ramsey Boulevard
 
-Explore places the museum's entrance on the mapped wall and the public EV charger beside the existing car-park aisle. The museum, its car park and the adjoining paths retain their original ground, walls and collision. The two narrow canopy posts and the cabinet have their own collision. The museum door is a visual entrance to a closed interior.
+The whole building is `invBunurongCentre` in `app.html`, in place of OpenStreetMap's outline (which the model drew as one grey two-storey box). It was first built from Ash's photos of 14 December 2026 and rebuilt all the way round from his photos of 19 December 2026, which put the front on the other side.
 
-- **Placement.** Map data © OpenStreetMap contributors, ODbL. The main entrance node and museum wall were last edited in May 2024. The car-park node records one CCS and one CHAdeMO connector and was last edited in May 2025. [Main entrance](https://www.openstreetmap.org/node/11897542004) · [Museum footprint](https://www.openstreetmap.org/way/472789980) · [Charger](https://www.openstreetmap.org/node/12869788102) · [Car park](https://www.openstreetmap.org/way/768985478) · [OSM licence](https://www.openstreetmap.org/copyright)
-- **Museum.** The South Gippsland Conservation Society identifies the centre at 1 Ramsey Boulevard. The glazed entrance and shallow shelter use original geometry informed by the historical street exterior. Photography supplied by Travel Victoria. Capture date unknown, server file date 21 December 2011. Glazing, canopy widths and colours are estimates. The present upper facade and exact window divisions still need a dated, reusable exterior view. [Operator](https://www.sgcs.org.au/our-centre) · [Exterior photograph](https://www.travelvictoria.com.au/images/inverloch/photos/inverloch-022.jpg) · [Travel Victoria](https://www.travelvictoria.com.au/) · [Photo terms](https://www.travelvictoria.com.au/about/photos/)
-- **Qanty the dinosaur.** A friendly Qantassaurus intrepidus stands on the lawn in front of the door, saddled to ride (`townQantyParts` and `TOWN_QANTY_HOME` in `app.html`; it drives as a car does, at three quarters of the pace, and its legs swing with its speed). Qantassaurus is known only from lower jaws found at Flat Rocks, near Inverloch, from 1996 and named in 1999, so its body follows its close relatives; it is drawn about half as big again as the kangaroo-sized original so a person fits on it. While you ride, a fact about the real finds round Inverloch comes up every 30 s, each once a visit. [Australian Museum](https://australianmuseum.net.au/qantassaurus-intrepidus) · [Galleonosaurus, Journal of Paleontology 2019](https://doi.org/10.1017/jpa.2018.95) · [Inverloch's dinosaur sites, RACV](https://www.racv.com.au/royalauto/travel/victoria/searching-for-victorias-dinosaurs.html)
-- **Charging court.** The council identifies the 60 kW station at 3 Ramsey Boulevard and confirmed the site's operation in March 2026. Its OSM location anchors an unbranded two-lead cabinet. The enclosure size, orientation, face and cable drape are estimates. The existing paving, access aisles and two unmarked driveway crossings supply the approach. [Bass Coast EV project](https://engage.basscoast.vic.gov.au/electric-vehicle-charging-stations) · [March 2026 opening](https://www.sgst.com.au/inverloch-ev-recharge-station-open-for-business/)
+- **Evidence.** 21 photos supplied by Ash for modelling, taken 19 December 2026 between 8:40 and 8:59 am on a Samsung Galaxy S23, each with its GPS position and compass bearing. Kept out of this repository. They cover every side: the north front (shop, deck, Shell Museum), the west front to Ramsey Boulevard (the Society's Education Activities), the car park side (toilets, charger and bays) and the east wall from the vacant land at 16 The Esplanade. Their GPS positions sit about 4 to 5 m west of where the views show they were taken, so placement follows what each photo shows.
+- **What they show.** The shop's glazed doors stand behind a timber deck about 3 m deep on the north face, under BUNURONG ENVIRONMENT CENTRE, with the Shell Museum and Discovery Room beside it to the west over a covered walk; OpenStreetMap's main entrance node ([11897542004](https://www.openstreetmap.org/node/11897542004)) is on that face too. The west end, to Ramsey Boulevard, is the South Gippsland Conservation Society's Education Activities in stained timber glazing, with the fish panel, the albatross bench and the tree mural out the front and a flower mosaic wall round the corner. The car park side is the public toilets under a raised lantern roof. The east wall is plain grey block, 19 courses (3.8 m) to its parapet. Solar panels, a hot water panel and a flue on the roof; on the vacant land, five water tanks in cages and a tall sign pole with blank boards.
+- **Estimates.** Lengths along each front come from the photos (sign bands, posts and doors measured against each other), within OpenStreetMap's outline ([472789980](https://www.openstreetmap.org/way/472789980)). Heights, the lantern's size and place, the roof fittings and the planting are estimates. Interiors are pictures behind the glass. The deck, the covered walks and the north-west corner passage can be walked; the building itself is solid.
+- **Charging court.** The Chargefox station ([12869788102](https://www.openstreetmap.org/node/12869788102): one CHAdeMO and one CCS lead, 60 kW) stands on the footpath along the toilets at the head of its two green bays, facing them, as the photos show (`INV_BUN_CHARGER`). The map node is 2.6 m out in the car park, where a car parks. Beside the green bays: the shared zone striped yellow with its blue bollard, the accessible bay, and the grey cabinet with two yellow bollards by the footpath. That row is asphalt, where the town drew pale paving. [Bass Coast EV project](https://engage.basscoast.vic.gov.au/electric-vehicle-charging-stations) · [March 2026 opening](https://www.sgst.com.au/inverloch-ev-recharge-station-open-for-business/)
+- **Qanty the dinosaur.** A friendly Qantassaurus intrepidus stands on the lawn in front of the north front (`townQantyParts` and `TOWN_QANTY_HOME` in `app.html`; it drives as a car does, at three quarters of the pace, and its legs swing with its speed). Qantassaurus is known only from lower jaws found at Flat Rocks, near Inverloch, from 1996 and named in 1999, so its body follows its close relatives; it is drawn about half as big again as the kangaroo-sized original so a person fits on it. While you ride, a fact about the real finds round Inverloch comes up every 30 s, each once a visit. [Australian Museum](https://australianmuseum.net.au/qantassaurus-intrepidus) · [Galleonosaurus, Journal of Paleontology 2019](https://doi.org/10.1017/jpa.2018.95) · [Inverloch's dinosaur sites, RACV](https://www.racv.com.au/royalauto/travel/victoria/searching-for-victorias-dinosaurs.html)
+- **Cost.** About 4,300 triangles in six draw calls, one 1024 px picture for the signs and murals (the 14 December build had a 1024 by 512 one) and a small block-coursing picture. Built once when the town opens.
+
+The figures below are from Bangerz's earlier entrance and charger (v48), before this rebuild.
 
 On a matched 30-second, 124 m camera replay, v48 Medium at a fixed 553 × 1,014 pixels rendered 57.77 frames/s before and 56.49 after. Median frame intervals were 16 ms in both runs and p95 went from 30 to 31 ms. Cold transfer grew by 2,411 gzip-equivalent bytes across the same 12 requests. The moving replay made zero further requests. These are single Chrome mobile-emulation runs on an RTX 5070 Laptop GPU. [Before and after views](../tools/streetscapes/bunurong-comparison.webp) · [Replay route and camera poses](../tools/streetscapes/bunurong-route.json)
 
@@ -4342,3 +4346,45 @@ Ash, in Free view over the highway at Cashin Street: "Fix bass highway, cars on 
 - **`inverloch-model-v78-13cee243.js?v=6`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
   carriageway (`addParkedCars`; the random draws are unchanged, so every other street keeps its cars). The same change is in ai-forge
   `src/features/inverloch3d/life.ts` for the next build.
+
+## Inverloch: the old red awning under the pub's sign (16 December 2026)
+
+Ash: "remove the red pole underneath the esp hotel". It was the model's own red awning, along the whole Ramsey Boulevard wall from the
+Esplanade Hotel to MK Thai. It's level, from the low end's ground, and the new fronts' verandah follows the ground up, so at the hotel's
+end it hung out below the sign.
+
+- **`inverloch-model-v78-13cee243.js?v=8`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
+  loses it, so put it back): the building whose middle is within 2 m of -114.8, -309.2 gets no awning, and its posts go up 3.3 m from
+  the ground where each stands, to meet the verandah. Every other shop keeps its awning.
+
+## Inverloch: the Bunurong Environment Centre's car park (19 December 2026)
+
+Ash, with phone screenshots: "Remove these 3-4 parked cars", "Fix this carpark using street view", "Polish this area".
+
+- **The car park** (`invBunurongCarPark` and `INV_BUN_LOT` in `app.html`, laid out on INV_BUN's u and v): OpenStreetMap's car park
+  (way 768985478) and its aisle (way 768985479). The model drew only the loop of aisle, so the middle row of the town's own parked cars
+  stood on grass. Google Street View (October 2025 from Ramsey Boulevard, September 2014 inside) and the satellite view show one asphalt
+  lot with a double row of bays nose to nose down the middle. Now: asphalt over the lot, white lines (2.7 m bays, 5.5 m deep), concrete
+  edges, a 1.8 m paling fence at the far end and low timber posts along the grass. Five more cars stand in the bays (`m.addCars`).
+- **Ramsey Boulevard in front of the centre:** Street View shows kerbside bays there. They're painted on the road (`roadOverlay`), 2.3 m
+  in from the kerb, which is found with `roadSurfaceAt`. The three cars that stood on the lawn beside it are in `INV_CAR_TIDY`.
+
+## The arcade at 7 A'Beckett (19 December 2026)
+
+Ash sent photos of the walkway between Paul the Pieman and Alex Scott and Staff: the front on A'Beckett Street, inside, and out
+the back to the car park. Built in the town centre (app.html, after The Larder's arcade), so it comes into Explore with the block:
+- The two buildings' outlines in `INV_TOWN.b` are pulled apart to leave a way through about 3.6 m wide and 33 m deep, and the
+  shopfronts along A'Beckett leave the gap (`registerFront` with `{ gap: true }`).
+- Brick paving, red steel portal frames about every 3.3 m, a corrugated iron roof with a clear skylight along the ridge, a glazed
+  gable at each end. Cream block with the agency's red-framed listings on the bakery's side; white render with the agency's windows
+  of listings and other shop windows on the other.
+- Out the back: Chop's white hair studio with its blue sign and pointed window, five wheelie bins and a timber bench, the grey
+  block next door with the gallery's sign. Two timber tables and benches at the front, the agency's red A-frame on the footpath.
+- Estimated: the frame spacing, eave (3.1 m) and ridge (4.75 m) heights, the width, and where the shops' windows and doors fall.
+  Street View was used only to place it (7 A'Beckett), not for any shape or picture.
+
+## The arcade at 7 A'Beckett, off the footpath (19 December 2026)
+
+Ash: "Arcade not bad but remove the start as to free up the footpath". The arcade ran 3 m out over the A'Beckett footpath (`F0 = -3.0`):
+a frame, the front gable, roof, paving and one table stood on it, and the agency's A-frame was out in front of the agency. Now `F0 = 0`,
+so it starts at the shopfronts; both tables are inside (1.3 and 3.8 m in) and the A-frame stands just inside the way in.
