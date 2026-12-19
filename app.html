@@ -13148,7 +13148,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=19", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=80"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -13609,9 +13609,11 @@ const handle = async (m, post) => {
     }
     const caps = {}, downs = {};
     const holdOff = q => { downs[q] = (downs[q] || 0) + 1; caps[q] = Date.now() + 2 * 60000 * 2 ** (downs[q] - 1); };
-    // the most Auto goes to on this device: High on a computer, Medium on a phone, and High in Logan on a phone (its lighter phone High,
-    // tools/logan/phone_tune.py); Low with data saver on or under 4 GB. Below any level that was too slow
-    const top = navigator.connection?.saveData || mem < 4 ? "low" : cfg.place === "logan" && touch && mem > 4 ? "high" : touch || mem <= 4 ? "medium" : "high";
+    // the most Auto goes to on this device: High on a computer, Medium on a phone (Logan's too); Low with data saver on or under 4 GB. Below
+    // any level that was too slow. (Logan on a phone went to High for its lighter phone High, tools/logan/phone_tune.py, #1172. That came
+    // out on 14 December 2026 with the other memory updates, which left a phone on Logan's full computer High: Ash, 18 December 2026,
+    // "Logan feels a bit laggy". Fixed High in Settings still works)
+    const top = navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
     const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
     const best = ceiling();
@@ -24723,9 +24725,12 @@ const handle = async (m, post) => {
        [-807.2,-1094.3]]
     ];
     // The old tops bridge dips in the ground by up to 17, 20, 8 and 11 cm respectively.
-    // Allow 3 cm clearance over each and return the outer faces down to the bitumen.
+    // Allow 3 cm clearance over each and return the outer faces down to the bitumen. Then 25 cm more: with only a few centimetres
+    // over the ground, from further off the ground won and came through the concrete as green shards that changed with the view
+    // (Ash, 20 December 2026: "it's to do with view distance ... at certain views it's correct at others it's wrong"); 0.18 m still
+    // let a corner of the Wonthaggi Road nose through, 0.25 m cleared every view tried.
     splitters.forEach((ring,k) => {
-      const top = .49 + [.20,.23,.11,.14][k];
+      const top = .49 + [.20,.23,.11,.14][k] + .25;
       const points = ring.map(([x,z]) => new THREE.Vector2(x,z));
       for (const face of THREE.ShapeUtils.triangulateShape(points, []))
         for (const i of face) concrete.push(ring[i][0], top, ring[i][1]);
@@ -26151,6 +26156,8 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Alex Scott's signs as they are", "Real Estate in white over the arcade's way in, the agency's slanted ALEX SCOTT AND STAFF logo on its own red fascia, and the raised sign on the verandah roof behind them with Est. 1886, from the view of the front Ash sent. The verandah carries on over the arcade's mouth on red posts, as it does there", -167.24, -352.27, 2.893, 0.17],
     ["The arcade's way in on Ultra", "No white line, beams or see-through strip across the arcade's mouth: on Ultra the agency's close-up window and verandah detail ran straight across it. It stops at the arcade now", -167.92, -340.62, 2.997, 0.03],
+    ["Straight kerbside bay line", "The painted parking bay line on Ramsey Boulevard in front of the Bunurong Environment Centre runs straight now, not wavy", -96.3, -279.9, 2.97, -0.12],
+    ["Highway islands stay concrete from any distance", "The concrete islands at the Powlett Street roundabout on the Bass Highway no longer show green shards of grass through them from further off. Fly up and back over them to check", -728, -1095, 0, -0.62],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
     ["The arcade off the footpath", "The arcade at 7 A'Beckett starts at the shopfronts now, so the footpath past it is clear: no frame, roof or table out over it, and the agency's A-frame stands just inside the way in", -167.05, -346.17, 2.997, 0.1],
     ["Bunurong car park, from Street View", "The Environment Centre's car park is one asphalt lot now: painted bays down the middle (the cars no longer stand on grass), a paling fence at the far end, posts along the grass, and the kerbside bays on Ramsey Boulevard. The cars on the lawn are gone", -104, -262, 3.3, -0.1],
@@ -26264,6 +26271,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", 5816.9, -13318.1, 1.951, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 6178.9, 10932.2, 2.880, 0.0],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 6178.9, 10932.2, 2.880, 0.0],
@@ -26292,6 +26300,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["LiDAR lighter on a phone", "On a phone the LiDAR button builds a lighter square (a point every 2 m, a smaller photo) with a spinner while it loads, so it no longer crashes the town. Press LiDAR (the dots) here.", 390.5, 44.5, -2.486, -0.12],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -224.3, -479.0, -1.405, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 390.5, 44.5, -2.486, -0.12],
@@ -58952,11 +58961,15 @@ const handle = async (m, post) => {
     if (m.roadSurfaceAt) try { const road = (u, v) => typeof m.roadSurfaceAt(...INV_BUN_W(u, v)) === "number";
       const kerb = v => { for (let u = -46; u < -35; u += .1) if (road(u, v) && !road(u + .1, v)) return u + .05; return null; };
       const paint = [], q = (a, b, c, d) => { for (const [u, v] of [a, b, c, a, c, d]) { const [x, z] = INV_BUN_W(u, v); paint.push(x, (m.groundAt?.(x, z) ?? 0) + .06, z); } };
-      let last = null;
-      for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e == null) { last = null; continue; }
-        if (last) q([last[0] - 2.35, last[1]], [e - 2.35, v], [e - 2.25, v], [last[0] - 2.25, last[1]]);
-        if (Math.abs(v / 6.5 - Math.round(v / 6.5)) < .04) q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]);
-        last = [e, v]; }
+      // (the kerb as a smooth curve fitted through where the road ends, every half metre: followed step by step it wobbled, Ash, 20
+      // December 2026: "Make the lines straight not wavey")
+      const pts = []; for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e != null) pts.push([v, e]); }
+      if (pts.length > 20) { const n = pts.length, S = k => pts.reduce((t, [v]) => t + v ** k, 0), Y = k => pts.reduce((t, [v, e]) => t + e * v ** k, 0);
+        const M = [[n, S(1), S(2)], [S(1), S(2), S(3)], [S(2), S(3), S(4)]], R = [Y(0), Y(1), Y(2)], det = A => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+        const D = det(M), c = [0, 1, 2].map(i => det(M.map((row, r) => row.map((x, j) => j === i ? R[r] : x))) / D), edge = v => c[0] + c[1] * v + c[2] * v * v;
+        const v0 = pts[0][0], v1 = pts[n - 1][0];
+        for (let v = v0; v < v1 - .01; v += 1) { const w = Math.min(v + 1, v1); q([edge(v) - 2.35, v], [edge(w) - 2.35, w], [edge(w) - 2.25, w], [edge(v) - 2.25, v]); }
+        for (let v = Math.ceil(v0 / 6.5) * 6.5; v <= v1; v += 6.5) { const e = edge(v); q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]); } }
       if (paint.length) m.addParts([{ positions: new Float32Array(paint), color: [.8, .8, .77], roughness: .9, doubleSide: true, matrix: new THREE.Matrix4().elements, roadOverlay: true }]);
     } catch (e) { console.warn("Inverloch: the kerbside bays by the Bunurong centre couldn't be painted", e); }
   }
@@ -66508,7 +66521,9 @@ const handle = async (m, post) => {
     // Inverloch's Satellite module answer lidarHere and lidarState from town3d/lidar/lidar.mjs
     const hereBtn = cfg.lidar || (cfg.eo && cfg.place === "logan") ? $("bsLidBtn") : null, lidWhat = cfg.lidar || "1 m LiDAR ground"; let hereBusy = false, hereT = 0;
     // (Inverloch's spins from the moment it's pressed to turn it on, before its module has said it's loading: herePress, for up to 4 s)
-    const hereSpin = cfg.place === "inv"; let herePress = 0;
+    // (the spinner on the button while it loads: Inverloch's, and Moorooka's on a phone, which builds lighter there: town3d/lidar/lidar.mjs,
+    // SOURCES.qld.phone. Ash, 18 December 2026: "Lidar is crashing moorooka on phone")
+    const hereSpin = cfg.place === "inv" || (cfg.place !== "logan" && matchMedia("(pointer: coarse)").matches); let herePress = 0;
     function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on;
       if (herePress && (st?.loading || st?.shown || performance.now() - herePress > 4000)) herePress = 0;
       const busy = hereBusy || !!st?.loading || !!herePress;
