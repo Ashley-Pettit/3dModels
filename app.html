@@ -13090,7 +13090,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=19", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=80"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -26232,6 +26232,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["LiDAR lighter on a phone", "On a phone the LiDAR button builds a lighter square (a point every 2 m, a smaller photo) with a spinner while it loads, so it no longer crashes the town. Press LiDAR (the dots) here.", 390.5, 44.5, -2.486, -0.12],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -224.3, -479.0, -1.405, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls (Settings)", "Settings > Controls style has a third choice, Google Earth (Settings only, not on the welcome card), on a computer and a phone. In Free view: drag to move, scroll or + - (or a right drag) to zoom towards the mouse, double click to zoom in there (right double click out), Shift and drag or the middle button to tilt and turn, Ctrl and drag to look round, R to reset (north up, straight down). Bottom right: the compass (faces north), 2D/3D and + -. On a phone: drag, pinch, twist, two fingers up or down to tilt, double tap and hold then slide to zoom. The mouse is never taken over", 390.5, 44.5, -2.486, -0.12],
@@ -66448,7 +66449,9 @@ const handle = async (m, post) => {
     // Inverloch's Satellite module answer lidarHere and lidarState from town3d/lidar/lidar.mjs
     const hereBtn = cfg.lidar || (cfg.eo && cfg.place === "logan") ? $("bsLidBtn") : null, lidWhat = cfg.lidar || "1 m LiDAR ground"; let hereBusy = false, hereT = 0;
     // (Inverloch's spins from the moment it's pressed to turn it on, before its module has said it's loading: herePress, for up to 4 s)
-    const hereSpin = cfg.place === "inv"; let herePress = 0;
+    // (the spinner on the button while it loads: Inverloch's, and Moorooka's on a phone, which builds lighter there: town3d/lidar/lidar.mjs,
+    // SOURCES.qld.phone. Ash, 18 December 2026: "Lidar is crashing moorooka on phone")
+    const hereSpin = cfg.place === "inv" || (cfg.place !== "logan" && matchMedia("(pointer: coarse)").matches); let herePress = 0;
     function hereUi() { if (!hereBtn || dead) return; const st = lib?.lidarState?.(), on = !!st?.on;
       if (herePress && (st?.loading || st?.shown || performance.now() - herePress > 4000)) herePress = 0;
       const busy = hereBusy || !!st?.loading || !!herePress;

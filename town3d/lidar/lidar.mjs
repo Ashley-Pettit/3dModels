@@ -64,6 +64,10 @@ const SOURCES = {
     blurb: `Queensland's 1 m LiDAR ground, a ${SIDE} m square where you are, in place of the model, live: every survey since 2009, coloured by the latest aerial photo, by height or by change`,
     credit: "LiDAR and aerial photo: © State of Queensland",
     n: 600, rows: 60,  // (a point a metre, 360,000, built 60 rows a frame)
+    // on a phone, lighter: a point every 2 m (90,000, built 40 rows a frame), its heights asked for 300 across (360 kB, not 1.4 MB), a
+    // 384 px photo (not 768) and the spinner while it loads, as Inverloch's. Ash, 18 December 2026: "Lidar is crashing moorooka on phone"
+    // (since the 14 December revert of Moorooka's phone memory savings the town holds more, and a metre a point tipped it over)
+    phone: { n: 300, rows: 40, px: 384, spin: true },
     async surveys(B) {
       // (the service's samples at nine spots over the square, about 15 kB: its catalogue sends every survey's outline, 2.7 MB)
       const [w, s, e, n] = B.bb, spots = []; for (const fy of [0.02, 0.5, 0.98]) for (const fx of [0.02, 0.5, 0.98]) spots.push([w + (e - w) * fx, s + (n - s) * fy]);
@@ -79,9 +83,9 @@ const SOURCES = {
         interpolation: "RSP_BilinearInterpolation", f: "image", mosaicRule: JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: y.ids }) });
       return clean(new Float32Array((await fetchBuf(u)).slice(0, N * N * 4))); },  // (after the heights comes a mask: not needed)
     photo: "Photo",
-    async pixels(B, opts, load) { const u = new URL(QLD + "Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage");
-      u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${PX},${PX}`, format: "jpg", f: "image" });
-      return canvasOf(await load(u.href), [0, 0, PX, PX], PX); },
+    async pixels(B, opts, load, px = PX) { const u = new URL(QLD + "Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage");
+      u.search = new URLSearchParams({ bbox: B.bb.join(","), bboxSR: "4326", imageSR: "3857", size: `${px},${px}`, format: "jpg", f: "image" });
+      return canvasOf(await load(u.href), [0, 0, px, px], px); },
   },
   vic: {
     what: "5 m LiDAR ground",
@@ -111,8 +115,9 @@ const SOURCES = {
 // yScale: how many times taller than life the model stands its ground (Inverloch's model draws heights 1.5 times: Mn in its bundle);
 // sat: a town's own satellite picture to colour by ({ url, bb, credit }: Inverloch's)
 export function create(ctx, host, opts) {
-  const { src, at, yScale = 1 } = opts, { m, toast, esc, touch, card } = ctx, S = SOURCES[src];
-  if (!S) throw new Error("No LiDAR source " + src);
+  const { src, at, yScale = 1 } = opts, { m, toast, esc, touch, card } = ctx, S0 = SOURCES[src];
+  if (!S0) throw new Error("No LiDAR source " + src);
+  const S = touch && S0.phone ? { ...S0, ...S0.phone } : S0;  // (a source's lighter settings on a phone: SOURCES.qld.phone)
   const N = S.n, ROWS = S.rows;  // (points a side, and rows built a frame)
   // the model's x, z and latitude, longitude: fromLatLon is a straight scale, so two points give it both ways (asked once the model
   // has its map: before then it answers 0, 0)
@@ -186,7 +191,7 @@ export function create(ctx, host, opts) {
     for (const k of [...LID.grids.keys()]) if (k !== LID.years[0].year && k !== y.year && k !== LID.years[LID.yi]?.year) LID.grids.delete(k);
     LID.grids.set(y.year, h); return h; };
   // the photo over the square, as pixels
-  const photo = async run => { if (LID.photo) return LID.photo; const P = await S.pixels(LID.box, opts, load); if (run !== LID.run) return null; LID.photo = P; return P; };
+  const photo = async run => { if (LID.photo) return LID.photo; const P = await S.pixels(LID.box, opts, load, S.px); if (run !== LID.run) return null; LID.photo = P; return P; };
   const year = async () => { const run = LID.run; note(`Reading ${LID.years[LID.yi].label}…`);
     try { await grid(LID.yi, run); if (LID.col === "change") await grid(0, run); if (run === LID.run) paint(); }
     catch (e) { console.warn("LiDAR:", e); if (run === LID.run) note("That survey couldn't load"); } };
