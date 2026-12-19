@@ -13737,8 +13737,38 @@ const handle = async (m, post) => {
     const drop = () => { const n = next; next = null; hiBox.hidden = true; if (n) try { n.dispose(); } catch {} };
     const rootOf = mm => [...box.children].find(el => el.dataset.anModel === String(mm.id));
     tag(cur);
-    // frames a second over a short while
-    const fps = ms => new Promise(ok => { let n = 0, t0 = 0; const f = t => { if (dead) return ok(0); if (!t0) t0 = t; n++; if (t - t0 < ms) requestAnimationFrame(f); else ok(n * 1000 / (t - t0)); }; requestAnimationFrame(f); });
+    // Reuse Auto's frame callbacks. Keep its original score for quality decisions, but count intervals
+    // (one fewer than callbacks) for the phone readout. A backgrounded tab is not a slow drive.
+    const fps = (ms, sample) => new Promise(ok => {
+      let n = 0, t0 = 0, prev = 0;
+      const interrupt = () => { sample.skip = true; };
+      if (sample) document.addEventListener("visibilitychange", interrupt);
+      const f = t => {
+        if (!n) t0 = t;
+        if (sample && n) {
+          const gap = t - prev;
+          if (gap > sample.worst) sample.worst = gap;
+          if (gap >= 50) sample.long++;
+        }
+        prev = t; n++;
+        if (!dead && t - t0 < ms) return requestAnimationFrame(f);
+        if (sample) {
+          document.removeEventListener("visibilitychange", interrupt);
+          sample.frames = n - 1; sample.ms = t - t0;
+        }
+        ok(dead ? 0 : n * 1000 / (t - t0));
+      };
+      requestAnimationFrame(f);
+    });
+    // Five recent moving samples at most. Never persist or send these. Keep the last drive visible when stopped.
+    const motion = [];
+    const motionText = () => {
+      if (motion.length && motion[0].lifeOff !== T.lifeOff) motion.length = 0;
+      if (!motion.length) return " Move around with Settings closed to measure smoothness.";
+      let frames = 0, ms = 0, worst = 0, long = 0;
+      for (const s of motion) { frames += s.frames; ms += s.ms; worst = Math.max(worst, s.worst); long += s.long; }
+      return ` Recent movement (${Math.round(ms / 1000)}s sampled): ${Math.round(frames * 1000 / ms)} fps average, ${long} ${long === 1 ? "gap" : "gaps"} of 50 ms or more, longest ${Math.round(worst)} ms.`;
+    };
     const swapTo = async (to, q) => {
       const screwCreek = T.screwCreek && invScrewCreekBridge(to, BS.B.THREE);
       // A staged Inverloch world has synchronous replay calls. Keep every live handle
@@ -13891,10 +13921,16 @@ const handle = async (m, post) => {
       for (;;) {
         await new Promise(ok => setTimeout(ok, 500)); if (!currentTown()) return;
         if (lock || upgrading || document.hidden || !T.on || pendingQuality || next || performance.now() - settledAt < 8000) { slow = fast = 0; continue; }
-        const p0 = poseNow(), fr = globalThis.__anAutoFps ?? await fps(2000); if (!currentTown()) return;  // (__anAutoFps: a frame rate to pretend, for testing)
+        const sample = loganPhone && $("bsMe")?.hidden && globalThis.__anAutoFps == null
+          ? { worst: 0, long: 0, lifeOff: T.lifeOff } : null;
+        const p0 = poseNow(), fr = globalThis.__anAutoFps ?? await fps(2000, sample); if (!currentTown()) return;
         if (globalThis.__anAutoFps) await new Promise(ok => setTimeout(ok, 2000));
         const moved = poseNow() !== p0;
         if (lock || pendingQuality || next) { slow = fast = 0; continue; }
+        if (sample && moved && !sample.skip && T.on && !document.hidden && $("bsMe")?.hidden && sample.lifeOff === T.lifeOff) {
+          if (motion.length && motion[0].lifeOff !== T.lifeOff) motion.length = 0;
+          motion.push(sample); if (motion.length > 5) motion.shift();
+        }
         const r = sharpness();
         slow = fr < 27 ? slow + 1 : 0;
         fast = fr >= 51 ? fast + (moved ? 1 : 0) : 0;
@@ -13915,6 +13951,7 @@ const handle = async (m, post) => {
       if (!currentTown()) return false;
       if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); settledAt = performance.now(); return true; }
       if (!LV.includes(choice)) return false;
+      motion.length = 0;
       lock = choice; globalThis.anResLock = true; save({ lock: choice }); fullSharp();
       if (activeQuality === choice && !pendingQuality) return true;
       if (loganPhone) return "next";
@@ -13930,6 +13967,7 @@ const handle = async (m, post) => {
       let s = lock ? `Fixed on ${NAMES[q]}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
       const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
       if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
+      if (loganPhone && !lock) s += motionText();
       return s;
     };
     T.pair = { initialPreset, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; },
@@ -26460,6 +26498,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Check smoothness on a phone", "With Detail on Auto, close Settings and drive for 30 seconds. Stop and open Settings > Time and graphics to see recent movement, average fps and the longest gap between frames.", 6178.9, 10932.2, 2.880, 0.0],
     ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", 5816.9, -13318.1, 1.951, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 6178.9, 10932.2, 2.880, 0.0],
