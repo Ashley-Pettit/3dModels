@@ -2884,6 +2884,9 @@ body.bsearth #bsLockBtn { display: none !important; }
 /* Explore fills the bottom of the screen with its sticks, sliders and buttons: there, a message shows under the top buttons instead */
 body.bsfly .toast { top: calc(env(safe-area-inset-top, 0px) + 112px); bottom: auto !important; transform: translate(-50%, -12px); }
 body.bsfly .toast.show { transform: translate(-50%, 0); }
+/* a P2 Qantassaurus fact: a small strip, so it covers less of the game (Ash, 20 December 2026, TOWN_QANTY_FACT_P) */
+body.bsfly .toast.p2 { max-width: min(70vw, 340px); padding: 6px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 560; }
+body.bsfly .toast.p2.show { opacity: 0.94; }
 
 @media (min-width: 640px) {
   .lead .h { font-size: 1.9rem; }
@@ -6620,7 +6623,7 @@ const handle = async (m, post) => {
   // hold: a note worth reading through (the dinosaur's facts, Rescue 31's call-outs) stays up its full time. Any other note that comes
   // meanwhile waits and shows when it's gone, instead of replacing it (Ash, 13 December 2026: "The Dino's facts and ses jobs only last
   // like 5 secs on computer": one shared toast, so the next note, whatever it was, wiped the fact). A newer held note still replaces it.
-  function toast(msg, ms = 3200, force = false, hold = false) {
+  function toast(msg, ms = 3200, force = false, hold = false, small = false) {
     if (!force && document.body.classList.contains("bsfly") && !TOAST_KEEP.test(String(msg))) return;
     if (!hold && Date.now() < toastHeldTill) { toastWait = [...toastWait.filter(w => w[0] !== msg), [msg, ms, force, Date.now()]].slice(-3); return; }
     const t = $("toast");
@@ -6630,7 +6633,7 @@ const handle = async (m, post) => {
       for (const e of document.querySelectorAll(".bs-gps, .bs-race, .bs-race-dir, .bs-race-leg, .bs-race-auto, .bs-race-item, .bs-upchip, .bs-ridecard, .bs-ses, .bs-ses-call, .bs-invite-card, .bs-potion-card")) { if (e.hidden || e.closest("[hidden]")) continue;
         const r = e.getBoundingClientRect(); if (!r.height || r.top < 70 || r.top > H * 0.45 || r.right < W * 0.3 || r.left > W * 0.7) continue; top = Math.max(top, r.bottom + 8); }
       t.style.top = top ? Math.min(top, H * 0.55) + "px" : ""; } else t.style.top = "";
-    t.textContent = msg;
+    t.textContent = msg; t.classList.toggle("p2", !!small);
     t.classList.add("show");
     clearTimeout(toastTimer); toastHeldTill = hold ? Date.now() + ms : 0;
     toastTimer = setTimeout(() => { t.classList.remove("show"); toastHeldTill = 0;
@@ -26099,6 +26102,8 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Highway lines at any distance", "The painted lines on the Bass Highway into Inverloch (edge lines, the median lines and the chevrons) stay whole from far off now, not breaking up past a few metres. Fly along it to check", -1250, -1075, -1.47, -0.2],
+    ["Qanty walks like a person", "Ride the Qantassaurus: it turns on the spot at any speed, goes the way it faces with no sliding, stops when you let go of the stick and walks slowly backwards, not like a car", -66.5, -270, 0.785, -0.1],
+    ["Smaller dinosaur facts", "Ride the Qantassaurus: the main facts show as before, the in-between ones as a small strip for less time, and the last few don't show on a phone, so they take up less of the screen", -66.5, -270, 0.785, -0.1],
     ["Straight kerbside bay line", "The painted parking bay line on Ramsey Boulevard in front of the Bunurong Environment Centre runs straight now, not wavy", -96.3, -279.9, 2.97, -0.12],
     ["Highway islands stay concrete from any distance", "The concrete islands at the Powlett Street roundabout on the Bass Highway no longer show green shards of grass through them from further off. Fly up and back over them to check", -728, -1095, 0, -0.62],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -194.8, -360.8, -1.672, -0.5],
@@ -73129,6 +73134,9 @@ const handle = async (m, post) => {
     "🦕 Possible dinosaur burrows, perhaps dug by small plant-eaters like Qantassaurus, have been found on Victoria's southern coast.",
     "🦕 The Bunurong Environment Centre, right here, runs Dinosaur Discovery trips to Flat Rocks, The Caves and Eagles Nest, where you can hunt for fossils yourself.",
   ];
+  // how much of the screen each fact gets (Ash, 20 December 2026, of the facts: "make some of them p1 and p2 maybe p3 so it takes up less of
+  // my screen"): 1 full size, as before; 2 a small strip, shown for less time; 3 not on a phone at all (a small strip on a computer)
+  const TOWN_QANTY_FACT_P = [1, 1, 2, 1, 2, 3, 2, 3, 2, 3, 3, 1];
   let townHotrodOne = null;  // (another player's hotrod, made once)
   function townHotrodParts(merged = false) {
     const body = townGeo(), chrome = townGeo(), glass = townGeo(), lamp = townGeo();
@@ -74459,7 +74467,10 @@ const handle = async (m, post) => {
     const qantyStep = (G, dt) => { if (!dt) return; const v = car.v || 0, was = G.gait || 0; G.gait = was + v * dt / 0.35; G.stride = (G.stride || 0) + (Math.min(1, Math.abs(v) / 5) - (G.stride || 0)) * Math.min(1, dt * 6);
       if (Math.floor(G.gait / Math.PI) !== Math.floor(was / Math.PI) && Math.abs(v) > 0.6) snd.thud?.(0.12 + Math.min(0.25, Math.abs(v) / 40));
       // (each fact once a visit, in order, shown even in Explore, where most toasts are held back)
-      const now = performance.now(), n = G.factN || 0; if (!rexRole && n < TOWN_QANTY_FACTS.length && now >= (G.factAt || 0)) { toast(TOWN_QANTY_FACTS[n], Math.max(12000, TOWN_QANTY_FACTS[n].split(" ").length * 350), true, true); G.factN = n + 1; G.factAt = now + 30000; } };
+      const now = performance.now(), n = G.factN || 0; if (!rexRole && n < TOWN_QANTY_FACTS.length && now >= (G.factAt || 0)) { let k = n; const phone = matchMedia("(pointer: coarse)").matches;
+        while (phone && k < TOWN_QANTY_FACTS.length && TOWN_QANTY_FACT_P[k] === 3) k++;  // (P3: skipped on a phone)
+        if (k < TOWN_QANTY_FACTS.length) { const pr = TOWN_QANTY_FACT_P[k] || 1, f = TOWN_QANTY_FACTS[k], ms = Math.max(12000, f.split(" ").length * 350); toast(f, pr > 1 ? Math.round(ms * 0.7) : ms, true, true, pr > 1); }
+        G.factN = k + 1; G.factAt = now + 30000; } };
     const sit = (dt, signal = 0) => { T.deckY = car.y; const [y, p, r] = car.bus ? lie(car, 3.6, 1.1) : car.ses ? lie(car, 2.5, 0.95) : car.van ? lie(car, 2.4, 0.9) : lie(car, 1.3, 0.8), e = dt ? Math.min(1, dt * 12) : 1; car.y += (y + 0.05 + (car.hop || 0) + (car.lift || 0) - car.y) * (car.flip || car.trick ? 1 : e); car.p += (p - car.p) * e; car.r += (r - car.r) * e; const rd = car.r + (car.roll || 0), hd = car.h + (car.spinY || 0);
       // (a golden star: the car flashes, gone and back about five times a second, sparkling: Ash, 25 November 2026, "Flash my car while active")
       const now = performance.now(), boat = boatCheck(), cy = car.y + ((C.starTil > now && Math.floor(now / 100) % 3 === 2) || (boat && !car.ses && !car.dino) ? -60 : 0);  // (gone: 60 m under the ground. The SES one is its own boat: showOwn)
@@ -76946,7 +76957,7 @@ const handle = async (m, post) => {
             if (Tk.spin && !Tk.hit) { car.teamTil = performance.now() + (Tk.gold ? 3000 : 1600); car.teamK = Tk.gold ? 2 : 1; fxBurst(car, Tk.gold); if (Tk.gold) gBurst(car, 3, 14, 0.2); snd.whoosh(); } } }  // (a bus: seven tenths of a car's speed and push, and a long way between its axles)  // the golden car: a fifth more top speed, push and boost
         // the handbrake is not much of a brake (Ash, 14 November 2026: "unrealistic where it only slightly slows the car but
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
-        const slide = brake && Math.abs(v) > 3;
+        const slide = brake && Math.abs(v) > 3 && !car.dino;
         if (brake) v -= Math.sign(v) * Math.min(Math.abs(v), sSlow / 3.6 * dt);
         if (go > 0.05) v += (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? (pm && !(C.megaRace > performance.now()) ? 2.4 : 3) : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1) * (v >= -0.2 && C.accTil > performance.now() ? 2 : 1);  // (double acceleration after the race's EMP, magnet or joke: raceFx)
         else if (back) v -= R.carAccel * 4 * K * (1 + Math.min(0, v) / vboost) * dt;  // boosting backwards: as hard as forwards
@@ -76955,6 +76966,10 @@ const handle = async (m, post) => {
         if (v > vmax && !boosting && !teamOn) v = Math.max(vmax, v - 9 * K * dt);  // off the boost, it eases back to its own top speed
         if (v < -VREV && !back) v = Math.min(-VREV, v + 9 * K * dt);  // and from boosting backwards, back to its own reversing speed
         v = bsClamp(v, -vboost, vboost);
+        // Qanty walks like a person, not a car (Ash, 20 December 2026: "With the Dino, make it move more like a human rather than a car"):
+        // straight up to the pace the stick asks for and straight back down when it's let go (no rolling on), a slow walk backwards, and
+        // (below) turning on the spot at any speed, facing the way it goes, with no sliding
+        if (car.dino && !boosting && !teamOn && !car.trick) { const want = go > 0.05 ? go * vmax : go < -0.05 ? go * vmax * 0.4 : 0; v += (want - v) * Math.min(1, dt * 6); }
         car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K)) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
@@ -76985,8 +77000,8 @@ const handle = async (m, post) => {
             if (inside(x, z) && fits(SHAPE, x, z, h)) { car.x = x; car.z = z; } car.h = h; car.dir = Fp.d0;
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
-          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1) * (car.striped ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
-          const d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
+          let h = car.dino ? car.h - str * Math.max(1.4, 2.6 - Math.abs(car.v) * 0.12) * st : car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1) * (car.striped ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
+          const d = car.dino ? h : car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           // (flying, with the golden possum on: over anything lower than it, and stopped by anything higher, not the road's walls and cars)
           if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
