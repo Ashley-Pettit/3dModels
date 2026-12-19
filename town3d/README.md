@@ -4448,3 +4448,11 @@ Laying the 964 strokes on the road takes about 40 ms on a PC, once, as the town 
 Ullathornes Road, the top of Sandy Mount Avenue, both ends of the roundabout north-east of town and a bend, from the road, and far
 out west and east.
 
+## Inverloch: NaN points at 16 and 20 Nautilus Road (20 December 2026)
+
+Found while checking the new road paint's console output: `THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN` on
+every load, twice with a quality change. It was `invNautilusRoad16And20`: the studs in number 20's porch gable are drawn with
+`beam`, which sets a strip out across the member's length along the ground, and the middle stud stands straight up under the peak,
+so it had none (0 / 0). Its six points were NaN, the stud wasn't drawn, and a part with NaN bounds is never left out of a frame.
+It's leant a hair now, as the other studs are. `tools/test-inverloch-nautilus-16-20.cjs` builds the two houses and checks every point.
+

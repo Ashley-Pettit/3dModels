@@ -26319,6 +26319,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The porch at 20 Nautilus Road", "The middle upright in the porch's gable is drawn now. It was missing, and the house logged two errors every time the town loaded", 676.1, -713, -0.64, 0.02],
     ["Edge lines along the Bass Highway", "The highway has an unbroken white line down each edge all the way through now, not just on the way into town from Wonthaggi: out to the west, past the top of Sandy Mount Avenue to the roundabout, and north-east towards Leongatha. They break where a street comes in on that side", -2100, -1528.5, 1.08, -0.1],
     ["Give way lines at junctions and roundabouts", "Every way into the six roundabouts has a broken line across the lane coming in, and about a hundred side streets have a give way line, with a length of unbroken centre line, where they meet a main road. Reilly Street has a stop line at Bayview Avenue. Here: Williams Street coming into the Bayview Avenue roundabout, where the traffic keeps to its own lane each side of the islands now", -14.6, -576, 0.038, -0.16],
     ["Sandy Mount Avenue's painted median", "Where Sandy Mount Avenue splits each side of Powlett Street it was one wide bare slab with cars using both halves both ways. It has a painted median with hatching now, a lane each side, and the traffic keeps left of it. The same where Ramsey Boulevard forks at Venus Street", -398.6, -625, -0.159, -0.2],
@@ -36479,7 +36480,9 @@ const handle = async (m, post) => {
           const t=i/8, outside=mix(porch[0],porch[1],t),inside=mix(porch[3],porch[2],t);
           beam(outside,inside,cap,cap+.16,.07,trim);
           const height=.82*(1-2*Math.abs(t-.5));
-          beam(outside,mix(middle,outside,.985),cap,cap+height,.037,trim);
+          // (the middle one stands straight up under the peak, so it had no length along the ground to be drawn across and its points came
+          // out as NaN, two console errors on every load. Leant a hair, as the others are)
+          beam(outside,i===4?mix(middle,porch[1],.00375):mix(middle,outside,.985),cap,cap+height,.037,trim);
         }
         for(let i=1;i<=4;i++){
           const t=i/5, left=mix(porch[0],middle,t),right=mix(porch[1],middle,t);
