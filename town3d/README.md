@@ -4356,3 +4356,15 @@ end it hung out below the sign.
 - **`inverloch-model-v78-13cee243.js?v=8`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
   loses it, so put it back): the building whose middle is within 2 m of -114.8, -309.2 gets no awning, and its posts go up 3.3 m from
   the ground where each stands, to meet the verandah. Every other shop keeps its awning.
+
+## Inverloch: the Bunurong Environment Centre's car park (19 December 2026)
+
+Ash, with phone screenshots: "Remove these 3-4 parked cars", "Fix this carpark using street view", "Polish this area".
+
+- **The car park** (`invBunurongCarPark` and `INV_BUN_LOT` in `app.html`, laid out on INV_BUN's u and v): OpenStreetMap's car park
+  (way 768985478) and its aisle (way 768985479). The model drew only the loop of aisle, so the middle row of the town's own parked cars
+  stood on grass. Google Street View (October 2025 from Ramsey Boulevard, September 2014 inside) and the satellite view show one asphalt
+  lot with a double row of bays nose to nose down the middle. Now: asphalt over the lot, white lines (2.7 m bays, 5.5 m deep), concrete
+  edges, a 1.8 m paling fence at the far end and low timber posts along the grass. Five more cars stand in the bays (`m.addCars`).
+- **Ramsey Boulevard in front of the centre:** Street View shows kerbside bays there. They're painted on the road (`roadOverlay`), 2.3 m
+  in from the kerb, which is found with `roadSurfaceAt`. The three cars that stood on the lawn beside it are in `INV_CAR_TIDY`.

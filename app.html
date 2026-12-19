@@ -20909,6 +20909,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
         if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
+        if (inv && m.addParts) invBunurongCarPark(T, m, BS.B.THREE);  // its car park, as Street View shows it
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
         if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
         if (inv && m.addParts) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence
@@ -25802,6 +25803,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Bunurong car park, from Street View", "The Environment Centre's car park is one asphalt lot now: painted bays down the middle (the cars no longer stand on grass), a paling fence at the far end, posts along the grass, and the kerbside bays on Ramsey Boulevard. The cars on the lawn are gone", -104, -262, 3.3, -0.1],
     ["Shop name boards up higher", "The big name boards along the verandahs (Inverloch Palace, Stockdale & Leggo, the pub's row and the rest) sit about half a metre higher, up off the shop windows, about where PaperPlay's is", -73.62, -340.22, -0.227, 0.12],
     ["No red bar under the pub's sign", "Ramsey Boulevard, from the Esplanade Hotel to MK Thai: the old red awning that stuck out below the new signs is gone, and the posts reach up to the verandah", -68.6, -309.1, 1.33, -0.03],
     ["The Bunurong Environment Centre, all the way round", "From your photos of 19 December. The front faces the lawn now: the shop's glass doors behind a timber deck under BUNURONG ENVIRONMENT CENTRE, the Shell Museum and Discovery Room beside it, and round the corner on Ramsey Boulevard the Education Activities front with the fish panel, the albatross bench and the tree mural. Out the back: the toilets with the charger and its two green bays, and a plain grey block wall to the vacant land, with its water tanks and sign pole. Solar panels and the green lantern roof on top", -64.49, -279.5, 2.523, 0.06],
@@ -29849,6 +29851,8 @@ const handle = async (m, post) => {
     [-2215.74,569.86],[-2166.1,813.19],[-1421.37,-212.17],[-1881.58,-61.52],[-1350.37,138.7],[-1230.16,-102.49],[-1225.24,-170.91],[-757.01,-132.3],
     [-495.84,79.0],[-338.86,-19.15],[267.87,-1299.32],[482.91,-944.8],[603.05,-925.19],[688.74,-920.07],[1252.41,-2411.22],[942.69,-930.67],
     [1390.37,-1102.5],[-273,-237],[-69.5,-341.5],[330.31,-408.18],[-155.6,-388.11],[-163.96,-395.29],[-154.72,-394.07],
+    // on the lawn by the Bunurong Environment Centre, beside Ramsey Boulevard (Ash, 19 December 2026: "Remove these 3-4 parked cars")
+    [-86.75,-276.25],[-82.25,-281.75],[-77.75,-287.25],
   ];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
   // ---- the Glade's market day button (Ash, 3 December 2026: "In the glade I want a button that turns on market day. Like the balcony button"):
   // a post with a big yellow button on a tipped head, as at number 6 in Moorooka, on open ground beside where Jump to puts you for the
@@ -58518,6 +58522,59 @@ const handle = async (m, post) => {
     // the building's own solid: the walls set back behind the deck and walks, so you can walk onto the deck and along the covered walks
     for (const [u0, u1, v0, v1] of [[-32.6, -13.5, 7.9, 18.8], [-13.5, 0, 6.6, 18.8], [0, 13.3, 0, 18.4], [7.3, 13.3, 18.4, 23.8], [-18.1, 1.7, 18.4, 28.5], [-9.7, 1.7, 28.5, 30.3], [-34.2, -32.6, 16.6, 18.8]]) solidBox(u0, u1, v0, v1);
     if (out.length) m.addParts(out);
+  }
+
+  // The Bunurong Environment Centre's car park (OpenStreetMap's car park, way 768985478, and its aisle, way 768985479), as Google Street View
+  // and the satellite view show it (Ash, 19 December 2026: "Fix this carpark using street view"). It's one asphalt lot, where the model had
+  // only the loop of aisle with grass inside it, so the town's cars in the middle row stood on the grass. In from Ramsey Boulevard along the
+  // centre's car park side, round the far end and back out, with a double row of bays nose to nose down the middle: white lines, 2.7 m
+  // wide by 5.5 m deep, the town's own cars already in five of them. A concrete edge on the far sides. (u, v as INV_BUN: along and across)
+  const INV_BUN_LOT = { u0: -34.5, u1: -10.4, v0: 30.4, v1: 53.9, rowA: 36.4, mid: 41.9, rowB: 47.4, bays: 6, bay0: -32.95, bay: 2.7 };
+  function invBunurongCarPark(T, m, THREE) {
+    const L = INV_BUN_LOT, pos = [], cols = [], col = new THREE.Color();
+    const at = (u, y, v) => { const [x, z] = INV_BUN_W(u, v); pos.push(x, y, z); cols.push(col.r, col.g, col.b); };
+    // a flat piece of ground paint or paving (its corners wound so it faces up)
+    const lay = (u0, u1, v0, v1, y, hex) => { col.setHex(hex); for (const [u, v] of [[u0, v0], [u0, v1], [u1, v1], [u0, v0], [u1, v1], [u1, v0]]) at(u, y, v); };
+    // a low concrete edge: its top and its two long sides
+    const edge = (u0, u1, v0, v1, h, hex) => { lay(u0, u1, v0, v1, h, hex); col.setHex(0x9c9a92);
+      const side = (a, b) => { for (const [p, y] of [[a, 0], [b, 0], [b, h], [a, 0], [b, h], [a, h]]) at(p[0], y, p[1]); };
+      if (u1 - u0 > v1 - v0) { side([u0, v0], [u1, v0]); side([u1, v1], [u0, v1]); } else { side([u1, v0], [u0, v0]); side([u0, v1], [u1, v1]); } };
+    const ASPHALT = 0x4b4d4f, LINE = 0xeeeeea, Y = .035, P = .045;
+    lay(L.u0, L.u1, L.v0, L.v1, Y, ASPHALT);
+    // the middle double row: a line down the middle and one between each pair of bays, through both rows
+    const u0 = L.bay0, u1 = L.bay0 + L.bays * L.bay;
+    lay(u0, u1, L.mid - .05, L.mid + .05, P, LINE);
+    for (let k = 0; k <= L.bays; k++) { const u = u0 + k * L.bay; lay(u - .05, u + .05, L.rowA, L.rowB, P, LINE); }
+    // the concrete edge along the far side and the far end, and round the ends of the middle row
+    edge(L.u0, L.u1, L.v1 - .2, L.v1, .14, 0xb9b7ae); edge(L.u1 - .2, L.u1, L.v0 + 2, L.v1, .14, 0xb9b7ae);
+    edge(u0 - .5, u0 - .3, L.rowA, L.rowB, .14, 0xb9b7ae); edge(u1 + .3, u1 + .5, L.rowA, L.rowB, .14, 0xb9b7ae);
+    // the far end, as Street View (2014) shows it: a timber paling fence, 1.8 m, on posts; and along the grass at the far side, low timber posts
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), wall = (u0, v0, u1, v1, y0, y1, hex) => { col.setHex(hex);
+      for (const [u, v, y] of [[u0, v0, y0], [u1, v1, y0], [u1, v1, y1], [u0, v0, y0], [u1, v1, y1], [u0, v0, y1]]) at(u, y, v); };
+    const post = (u, v, w, h, hex) => { wall(u - w, v - w, u + w, v - w, 0, h, hex); wall(u + w, v - w, u + w, v + w, 0, h, hex); wall(u + w, v + w, u - w, v + w, 0, h, hex);
+      wall(u - w, v + w, u - w, v - w, 0, h, hex); lay(u - w, u + w, v - w, v + w, h, hex); };
+    const FU = L.u1 + .35, f0 = L.v0 + 1.5, f1 = L.v1 + .3;
+    for (let v = f0; v < f1 - .01; v += .15) wall(FU, v, FU, Math.min(v + .15, f1), 0, 1.8, Math.round(v / .15) % 3 ? 0x8b7358 : 0x7a644c);
+    for (let v = f0; v <= f1 + .01; v += 2.4) post(FU + .08, v, .05, 1.85, 0x6b5843);
+    grid.polygon([[FU - .05, f0], [FU + .05, f0], [FU + .05, f1], [FU - .05, f1]].map(([u, v]) => INV_BUN_W(u, v)));
+    for (let u = L.u0 + .6; u < L.u1 - .5; u += 2.4) { post(u, L.v1 + .45, .08, .65, 0x9a8a72); grid.post(...INV_BUN_W(u, L.v1 + .45), .1, (x, z) => [x, z]); }
+    m.addParts([{ positions: new Float32Array(pos), colors: new Float32Array(cols), matrix: new THREE.Matrix4().elements, onGround: true, doubleSide: true, roughness: .93 }]);
+    // a few more cars in the bays (the town's own five stand in the first row, backed in)
+    if (m.addCars) try { const row = (k, side) => { const [x, z] = INV_BUN_W(u0 + (k + .5) * L.bay, side ? (L.mid + L.rowB) / 2 + .1 : (L.rowA + L.mid) / 2 - .1); return { x, z }; };
+      m.addCars([[0, 0, 0xdadcdc, 0], [0, 1, 0x2f4f7a, 1], [2, 1, 0xb8bcbf, 0], [3, 1, 0x8e1f22, 2], [5, 1, 0xe6e6e2, 1]]
+        .map(([k, side, colour, kind]) => ({ ...row(k, side), heading: side ? -INV_BUN.a : Math.PI - INV_BUN.a, colour, kind }))); } catch (e) { console.warn("Inverloch: the Bunurong car park's cars couldn't be added", e); }
+    // Ramsey Boulevard's kerbside bays along the centre's front (Street View, October 2025): a white line 2.3 m in from the kerb and a tick
+    // between each bay, painted on the road itself (roadOverlay). The cars that stood on the lawn beside it are taken out (INV_CAR_TIDY).
+    if (m.roadSurfaceAt) try { const road = (u, v) => typeof m.roadSurfaceAt(...INV_BUN_W(u, v)) === "number";
+      const kerb = v => { for (let u = -46; u < -35; u += .1) if (road(u, v) && !road(u + .1, v)) return u + .05; return null; };
+      const paint = [], q = (a, b, c, d) => { for (const [u, v] of [a, b, c, a, c, d]) { const [x, z] = INV_BUN_W(u, v); paint.push(x, (m.groundAt?.(x, z) ?? 0) + .06, z); } };
+      let last = null;
+      for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e == null) { last = null; continue; }
+        if (last) q([last[0] - 2.35, last[1]], [e - 2.35, v], [e - 2.25, v], [last[0] - 2.25, last[1]]);
+        if (Math.abs(v / 6.5 - Math.round(v / 6.5)) < .04) q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]);
+        last = [e, v]; }
+      if (paint.length) m.addParts([{ positions: new Float32Array(paint), color: [.8, .8, .77], roughness: .9, doubleSide: true, matrix: new THREE.Matrix4().elements, roadOverlay: true }]);
+    } catch (e) { console.warn("Inverloch: the kerbside bays by the Bunurong centre couldn't be painted", e); }
   }
 
   // The Esplanade by the Inlet Hotel, from Ash's photos of 14 December 2026. The Inlet (3-5 The Esplanade): a charcoal clad box with
