@@ -7893,7 +7893,18 @@ const handle = async (m, post) => {
         const g = strip(frames, lo, hi, y, y, capped, trim, collect); put(batch, g, colour); g.dispose();
       };
       const WALKS = [], ROADS = [];  // the footpaths' and kerbs', and the streets', top faces (x, z corners), for keeping lamps and trees off the footpaths
-      D.r.forEach(([w, k, f]) => { if (k === 1) lay(foot, sections(pts2(f)), -w / 2, w / 2, .10, 0xcfc8ba, true); });  // paths through the parks
+      // The mapped spur ends at the Hub's east doorjamb. Take it to the landing on the door side
+      // of the handrail, with square ends just inside the landing and the transverse garden path.
+      D.r.forEach(([w, k, f]) => {
+        if (k !== 1) return;
+        const hub = D.lib && f.length === 4 && f[2] === D.lib[0] && f[3] === D.lib[1];
+        let points = pts2(f);
+        if (hub) {
+          const [x, z, , , nx, nz] = D.lib, along = -.98 - w / 2;
+          points = [8, 1.8].map(out => [x + nz * along + nx * out, z - nx * along + nz * out]);
+        }
+        lay(foot, sections(points), -w / 2, w / 2, .10, 0xcfc8ba, !hub);
+      });
       const ab = STREET.find(st => st.w === 20), crossingX = 40.3, crossingEnds = [crossingX - 2.2, crossingX + 2.2], inRetail = x => x >= -55 && x <= 95;
       const crossing = [];
       // Reilly ends at A'Beckett's north edge, flush with both sides of its slight bend.
@@ -7927,6 +7938,9 @@ const handle = async (m, post) => {
       // A'Beckett's west end is laid afresh further down ("A'Beckett's west end"), so here the street's own footpaths (both sides) keep
       // out from 60 to 47 west, and its south kerb from 60 to 20 west: stations, metres east along its centre line
       const abWest = { from: -60, shops: -47, to: -20 };
+      // Stations on A'Beckett at the outside edges of the plaza's brickwork and garden.
+      // In the plaza's frame these are -5.8 m and +5.4 m across. Its own kerb turns out into the street.
+      const plazaEdges = [10.28, 21.38];
       const abPoints = ab?.pts.flatMap(([x, z], i, pts) => {
         if (i === pts.length - 1) return [[x, z]];
         const [nx, nz] = pts[i + 1];
@@ -7970,6 +7984,18 @@ const handle = async (m, post) => {
         put(batch, new THREE.BoxGeometry(width, height, length), colour, mtx(p.x, G0 + bottom + height / 2, p.z, p.yaw + turn));
       };
       const paint = (x, south, l, w, colour = 0xe7e5db, turn = 0) => streetBox(mark, x, south, l, w, .115, .016, colour, turn);
+      // nearOther leaves a buffer at junctions. Finish the walk and kerb at the actual lane edge.
+      // Project the end frame and its cross-section together so both sides meet the angled asphalt.
+      const meetEdge = (f, a, b, width, lower) => {
+        const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+        const nx = -dz / L, nz = dx / L, d = (f.x - a[0]) * nx + (f.z - a[1]) * nz;
+        const gap = Math.abs(d) - width / 2, dot = f.nx * nx + f.nz * nz;
+        if (gap < .2 || gap > 3.6 || Math.abs(dot) > .25) return null;
+        return { ...f, x: f.x - Math.sign(d) * gap * nx, z: f.z - Math.sign(d) * gap * nz,
+          nx: f.nx - dot * nx, nz: f.nz - dot * nz, deckRaise: -lower };
+      };
+      const hubLane = STREET.find(s => s.w === 4.5 && s.pts.at(-1)[0] === -44.5);
+      const carPark = STREET.find(s => s.w === 4.5 && s.pts[0][0] === 38.7);
       const bays = [];
       STREET.forEach(st => { const { w } = st, tp = st === ab ? null : taperEnds(st), frame = st === ab ? abFrames : sections(tp ? tp.pts : st.pts);
         if (tp && frame.length === tp.inset.length) frame.forEach((f, i) => { f.inset = tp.inset[i]; });
@@ -7991,6 +8017,19 @@ const handle = async (m, post) => {
           return; }
         const sides = [-1, 1].map(sign => ({ sign, walk: [], kerb: [] }));
         const flush = (run, sign, from, to, y, colour) => {
+          if (run.length >= 2) for (const first of [true, false]) {
+            const f = first ? run[0] : run[run.length - 1];
+            let end;
+            if (st === ab && sign > 0 && f.x > -44.5 && f.x < -38 && hubLane)
+              end = meetEdge(f, hubLane.pts.at(-2), hubLane.pts.at(-1), hubLane.w, y - .11);
+            if (st === reilly && sign === f.side && carPark && f.z > -24 && f.z < -10)
+              end = meetEdge(f, carPark.pts[0], carPark.pts[1], carPark.w, y - .11);
+            if (st === reilly && first && f.z > 22 && junction > 0 && junction + 1 < abFrames.length) {
+              const a = abFrames[junction], b = abFrames[junction - sign * f.side];
+              end = meetEdge(f, [a.x, a.z], [b.x, b.z], ab.w, 0);
+            }
+            if (end) { if (first) run.unshift(end); else run.push(end); }
+          }
           lay(foot, run, Math.min(sign * from, sign * to), Math.max(sign * from, sign * to), y, colour, false, undefined, WALKS); run.length = 0;
         };
         const walk = side => flush(side.walk, side.sign, w / 2, w / 2 + 4, .18, 0xc9c1b2);
@@ -8010,7 +8049,7 @@ const handle = async (m, post) => {
           // Continuous raised footpaths and kerbs, broken at street mouths and across the ramps.
           const cuts = [0, L];
           for (let s = 3; s < L; s += 3) cuts.push(s);
-          if (st === ab && ux) for (const x of [...crossingEnds, abWest.from, abWest.to]) {
+          if (st === ab && ux) for (const x of [...crossingEnds, ...plazaEdges, abWest.from, abWest.to]) {
             const s = (x - ax) / ux; if (s > 0 && s < L) cuts.push(s);
           }
           cuts.sort((x, z) => x - z);
@@ -8023,7 +8062,8 @@ const handle = async (m, post) => {
               const out = lateralOffset((w / 2 + 2) * side.sign, (p.curbShift + q.curbShift) / 2 || 0);
               const wx = st === reilly ? (p.x + q.x) / 2 + ((p.nx + q.nx) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0, wz = st === reilly ? (p.z + q.z) / 2 + ((p.nz + q.nz) / 2) * (side.sign > 0 ? p.edges[1] + 2 : p.edges[0] - 2) : 0;
               const west = st === ab && x > abWest.from && x < abWest.shops, westKerb = st === ab && side.sign < 0 && (x > abWest.from && x < abWest.to || x > 82 && x < 108);  // (and along the Esplanade Hotel, where the kerb comes in: below)  // (the south side is sign -1)
-              if (!west && (ramp || (!nearOther(x - uz * out, z + ux * out, st, 2) && !(st === reilly && reillyPlaza(wx, wz))))) {
+              const plaza = st === ab && side.sign > 0 && x > plazaEdges[0] && x < plazaEdges[1];
+              if (!west && !plaza && (ramp || (!nearOther(x - uz * out, z + ux * out, st, 2) && !(st === reilly && reillyPlaza(wx, wz))))) {
                 append(side.walk, p, q);
                 if (ramp || westKerb) kerb(side); else append(side.kerb, p, q);
               } else { walk(side); kerb(side); }
@@ -25802,6 +25842,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A clear path to the Community Hub", "The path leads up to the sliding doors beside the handrail. The footpaths meet the driveways on Reilly and A'Beckett, and the clock garden has its mulch back.", -200.29, -372.36, .056, -.34],
     ["Shop name boards up higher", "The big name boards along the verandahs (Inverloch Palace, Stockdale & Leggo, the pub's row and the rest) sit about half a metre higher, up off the shop windows, about where PaperPlay's is", -73.62, -340.22, -0.227, 0.12],
     ["No red bar under the pub's sign", "Ramsey Boulevard, from the Esplanade Hotel to MK Thai: the old red awning that stuck out below the new signs is gone, and the posts reach up to the verandah", -68.6, -309.1, 1.33, -0.03],
     ["The Bunurong Environment Centre, all the way round", "From your photos of 19 December. The front faces the lawn now: the shop's glass doors behind a timber deck under BUNURONG ENVIRONMENT CENTRE, the Shell Museum and Discovery Room beside it, and round the corner on Ramsey Boulevard the Education Activities front with the fish panel, the albatross bench and the tree mural. Out the back: the toilets with the charger and its two green bays, and a plain grey block wall to the vacant land, with its water tanks and sign pole. Solar panels and the green lantern roof on top", -64.49, -279.5, 2.523, 0.06],
@@ -49070,7 +49111,7 @@ const handle = async (m, post) => {
         for (let k = 0; k < n; k++) { const pa = a + (rnd(k * 3.1 + a) - 0.5) * (w - 0.6), pb = b + (rnd(k * 5.7 + b) - 0.5) * (d - 0.6);
           if (k % 3 === 0) { const q = 0.7 + rnd(k + 9) * 0.5; thing(bush, [0x355a2b, 0x40662f][k % 6 ? 0 : 1], pa, 0.2 + 0.26 * q, pb, k, 0, 0, 1.15 * q, 0.7 * q, q); continue; }
           const h = 0.6 + rnd(k + 60) * 0.5; for (let jj = 0; jj < 9; jj++) { const tt = jj / 9 * Math.PI * 2, lean = 0.28 + rnd(k * 7 + jj) * 0.3; thing(blade, GR[k % 4], pa + Math.cos(tt) * 0.12, 0.2 + h * 0.46, pb + Math.sin(tt) * 0.12, 0, Math.sin(tt) * lean, -Math.cos(tt) * lean, 1, h, 1); } } };
-      bed(3.6, 5.7, 3.6, 4.0); bed(-6.5, 1.5, 1.2, 5.6);
+      bed(3.6, 5.7, 3.6, 4.0); bed(-6.5, 0.95, 1.2, 4.5);
       // the garden on the corner, inside its kerb: mulch, shrubs, tussocks and a few in flower
       slab(3.55, 9.9, 3.7, 4.0, bits, 0x5a4a3a, PL + 0.06); bed(3.55, 9.9, 3.5, 3.8);
       [[2.6, 11.0], [4.6, 9.0], [2.3, 8.6]].forEach(([a, b], k) => thing(bush, 0xd98ab0, a, 0.2 + 0.3, b, k, 0, 0, 0.9, 0.6, 0.8)); }
@@ -49182,10 +49223,11 @@ const handle = async (m, post) => {
           const [x, z] = at(along, out);
           add(batch, geo, color, x, y, z, face, pitch);
         };
-        // The existing concrete path terminates at the eastern doorjamb. Widen its landing to the sliding doors.
+        // Keep the Open flag on the lawn beside the approach, clear of the sliding doors.
+        const flag = -3.86;
         collision.box(...at(-.98,4.8),face,.084,5.44);
         collision.box(...at(-2.3,10.6),face,.69,.16);
-        collision.post(...at(-2.6,6.85),.023);
+        collision.post(...at(flag,6.85),.023);
         fixture(bits, box(4.4, 0.08, 1.9), 0xd3c6ac, -1.9, 0.96, 0.15);
         for (const out of [2.15, 4.80, 7.45]) fixture(bits, rod(0.042, 0.92), 0xa4a9a6, -0.98, out, 0.60);
         for (const y of [0.63, 1.04]) fixture(bits, rod(0.036, 5.44), 0xb4b8b4, -0.98, 4.8, y, Math.PI / 2);
@@ -49210,8 +49252,8 @@ const handle = async (m, post) => {
           const t = p.getY(i) / 1.72 + 0.5, width = Math.min(1, t * 4.5, (1.02 - t) * 6);
           p.setX(i, (p.getX(i) + 0.26) * width - 0.26 + 0.17 * t);
         }
-        fixture(bits, rod(0.023, 1.96, 5), 0x5c6061, -2.6, 6.85, 1.00);
-        fixture(infoFace(0.52, 1.72, true), blade, 0, -2.4, 6.85, 1.35);
+        fixture(bits, rod(0.023, 1.96, 5), 0x5c6061, flag, 6.85, 1.00);
+        fixture(infoFace(0.52, 1.72, true), blade, 0, flag + .2, 6.85, 1.35);
       }
     }
 
@@ -49354,8 +49396,10 @@ const handle = async (m, post) => {
         // one distance out for the whole wall (the furthest any bay's middle finds it), so the row's fronts stand in one line
         const ks = bays.map(([t0, t1]) => onWall(ax + (bx - ax) * (t0 + t1) / 2 / L, az + (bz - az) * (t0 + t1) / 2 / L, nx, nz)).filter(k => k != null); if (!ks.length) return [];
         const k = Math.max(...ks);
-        return bays.map(([t0, t1, name, bg, fg, face, win, more]) => { const t = (t0 + t1) / 2 / L;
-          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, top, face, win, ...more }; }); });
+        // Lay one verge along the wall, spanning all the shop bays in this row.
+        const verge = bays.every(b => !b[7].noPath) ? L : 0;
+        return bays.map(([t0, t1, name, bg, fg, face, win, more], i) => { const t = (t0 + t1) / 2 / L;
+          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, verge: i ? 0 : verge, top, face, win, ...more }; }); });
       const shops = [...(D.s || [])].filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !INROW.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
         const nx = Math.sin(a), nz = Math.cos(a), k = onWall(x, z, nx, nz); if (k == null) return null;
         return { x: x + nx * k, z: z + nz * k, a, nx, nz, w: Math.max(3.5, Math.min(w + 1.5, 10)), name, pal: PAL[pal] || PAL[6] }; }).filter(Boolean).concat(rowShops);
@@ -49480,12 +49524,38 @@ const handle = async (m, post) => {
           // A footpath's width in front of a row, where the model paves much more (15 December 2026, "Fix footpath"): the rest is nature
           // strip inside a kerb, out to the road. Along A'Beckett's north side the model counts its 7.75 m of paving as road and lays a
           // thicker slab over it towards Williams Street, so the strip there stands 0.24 m over the paving, clear of both
-          if (q.row && !q.noPath) { const P0 = VD + 0.4;
-            for (let s2 = -w / 2 + 0.5; s2 < w / 2; s2 += 1) { let far = 0; for (let kk = 0.5; kk < 24; kk += 0.25) { const [X, Z] = block.at(...at(s2, kk)), rs = m.roadSurfaceAt?.(X, Z); if (rs != null && rs !== false) { far = kk; break; } }
-              const len = far - 0.45 - P0; if (!far) continue;
-              if (len > 0.8) put2(fronts, box(1.02, 0.15, len), 0x6c9550, s2, 0.075, P0 + len / 2);
-              else if (far < 2) { const [X, Z] = block.at(...at(s2, P0 + 1.5)), up = (m.roadSurfaceAt(X, Z) ?? m.groundAt(X, Z)) - m.groundAt(X, Z);  // (the paving's own height over the ground)
-                put2(fronts, box(1.02, 0.3, 2.9), 0x6c9550, s2, up + 0.09, P0 + 1.75); for (const o of [0.2, 3.3]) put2(fronts, box(1.02, 0.3, 0.16), 0xdedad0, s2, up + 0.105, P0 + o); } } }
+          if (q.verge) { const P0 = VD + 0.4, startAt = -w / 2;
+            // Divide the frontage evenly, then join adjacent samples over the same pavement.
+            // The old metre boxes overlapped and left slivers of concrete at fractional shop widths.
+            const n = Math.ceil(q.verge), runs = [];
+            for (let j = 0; j < n; j++) {
+              const s2 = startAt + q.verge * (j + .5) / n;
+              let far = 0;
+              for (let kk = .5; kk < 24; kk += .25) {
+                const [X, Z] = block.at(...at(s2, kk)), rs = m.roadSurfaceAt?.(X, Z);
+                if (rs != null && rs !== false) { far = kk; break; }
+              }
+              const len = far - .45 - P0, paved = far > 0 && far < 2;
+              if (!paved && len <= .8) continue;
+              let up = 0;
+              if (paved) {
+                const [X, Z] = block.at(...at(s2, P0 + 1.5)), ground = m.groundAt(X, Z);
+                up = (m.roadSurfaceAt(X, Z) ?? ground) - ground;
+              }
+              const last = runs.at(-1);
+              if (last && last.end === j && last.paved === paved && (paved ? Math.abs(last.up - up) < .02 : last.len === len)) {
+                last.end++; last.up = Math.max(last.up, up);
+              } else runs.push({ start: j, end: j + 1, paved, up, len });
+            }
+            for (const { start, end, paved, up, len } of runs) {
+              const span = q.verge * (end - start) / n, mid = startAt + q.verge * (start + end) / (2 * n);
+              if (!paved) put2(fronts, box(span, .15, len), 0x6c9550, mid, .075, P0 + len / 2);
+              else {
+                put2(fronts, box(span, .3, 2.94), 0x6c9550, mid, up + .09, P0 + 1.75);
+                for (const o of [.2, 3.3]) put2(fronts, box(span, .3, .16), 0xdedad0, mid, up + .105, P0 + o);
+              }
+            }
+          }
           if (food && Math.min(deep, road - 0.15) > 2.3 || food && (q.noPath || RAMSEY.test(q.name))) {
             for (const s2 of w > 6 ? [-w / 2 + 1.2, -w / 2 + 2.9] : [-w / 2 + 1.2]) { const [cx, cz] = at(s2, 1.55);
               add(bits, rod(0.36, 0.035, 14), 0x2d3033, cx, 0.74, cz); add(bits, rod(0.035, 0.72), 0x3a3d40, cx, 0.36, cz); add(bits, rod(0.22, 0.03, 12), 0x3a3d40, cx, 0.015, cz); collision.post(cx, cz, 0.38);
