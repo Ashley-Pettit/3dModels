@@ -25802,6 +25802,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Shop name boards up higher", "The big name boards along the verandahs (Inverloch Palace, Stockdale & Leggo, the pub's row and the rest) sit about half a metre higher, up off the shop windows, about where PaperPlay's is", -73.62, -340.22, -0.227, 0.12],
     ["No red bar under the pub's sign", "Ramsey Boulevard, from the Esplanade Hotel to MK Thai: the old red awning that stuck out below the new signs is gone, and the posts reach up to the verandah", -68.6, -309.1, 1.33, -0.03],
     ["The Bunurong Environment Centre, all the way round", "From your photos of 19 December. The front faces the lawn now: the shop's glass doors behind a timber deck under BUNURONG ENVIRONMENT CENTRE, the Shell Museum and Discovery Room beside it, and round the corner on Ramsey Boulevard the Education Activities front with the fish panel, the albatross bench and the tree mural. Out the back: the toilets with the charger and its two green bays, and a plain grey block wall to the vacant land, with its water tanks and sign pole. Solar panels and the green lantern roof on top", -64.49, -279.5, 2.523, 0.06],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", -87.47, -330.37, 1.444, -0.12],
@@ -49461,13 +49462,15 @@ const handle = async (m, post) => {
           if (q.atm) { put2(fronts, box(0.9, 1.5, 0.1), 0x0b5aa0, -w / 2 + 0.95, 1.35, 0.24); put2(fronts, box(0.5, 0.36, 0.04), 0x1c2226, -w / 2 + 0.95, 1.5, 0.3); put2(fronts, box(0.5, 0.12, 0.04), 0xd9dde0, -w / 2 + 0.95, 1.14, 0.3); }  // (the cash machine in the wall)
           // the verandah: sloping down to the street, lined underneath, on round steel posts, the fascia with the name, a blade sign under it.
           // (A row's stands over the model's own awning and hides it: deeper and a little higher, on the model's posts)
-          const vd = q.row ? VD : 2.7, vy = q.row ? 3.36 : 3.1, fh = q.row ? 0.9 : 0.6, fy = vy - 0.02 - fh / 2, slope = Math.atan2(0.22, vd), vw = q.row ? w : w + 0.3;
+          // (Raised on 19 December 2026, Ash: "Move these banners a bit higher ... Paperplay is the correct high": the name board's foot now
+          // sits about 3 m up, clear of the transom over the glass, as the town centre's own fascias do, not down on the window heads)
+          const vd = q.row ? VD : 2.7, vy = q.row ? 3.78 : 3.5, fh = q.row ? 0.72 : 0.55, fy = vy - 0.02 - fh / 2, slope = Math.atan2(0.22, vd), vw = q.row ? w : w + 0.3;
           put2(fronts, box(vw, 0.05, vd), 0x9aa1a6, 0, vy, vd / 2, slope); put2(fronts, box(vw - 0.04, 0.02, vd - 0.1), 0xece7db, 0, vy - 0.04, vd / 2, slope);
           put2(fronts, box(vw + 0.04, fh, 0.07), 0x2b2e31, 0, fy, vd + 0.02); put2(pic, plane(vw, fh - 0.08, q.fasc), 0xffffff, 0, fy, vd + 0.06);
           put2(fronts, box(vw + 0.06, 0.05, 0.1), 0xdedad2, 0, fy + fh / 2 + 0.02, vd + 0.04); put2(fronts, box(vw + 0.06, 0.04, 0.1), 0xdedad2, 0, fy - fh / 2 - 0.01, vd + 0.04);  // (its trims)
           if (q.row) for (const e of [-vw / 2, vw / 2]) put2(fronts, box(0.07, fh, vd), new THREE.Color(q.pal[0]).getHex(), e, fy + 0.11, vd / 2, slope);  // (boards down its ends, so the model's awning doesn't show at the end of a row)
           if (!q.row || q.post) { const np = Math.max(2, Math.ceil(w / 3.6) + 1); for (let j = 0; j < np; j++) { const s2 = -w / 2 + 0.25 + j * (w - 0.5) / (np - 1), [px, pz] = at(s2, vd - 0.12);
-              add(fronts, rod(0.045, 2.97, 10), q.post || 0x2f3236, px, 1.485, pz); add(fronts, box(0.2, 0.04, 0.2), q.post || 0x2f3236, px, 0.02, pz, r); collision.post(px, pz, 0.07); } }
+              add(fronts, rod(0.045, vy - 0.12, 10), q.post || 0x2f3236, px, (vy - 0.12) / 2, pz); add(fronts, box(0.2, 0.04, 0.2), q.post || 0x2f3236, px, 0.02, pz, r); collision.post(px, pz, 0.07); } }
           if (q.name && !q.noBlade) { const s2 = -w / 2 + 0.75; put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2, 2.25, 1.45, 0, r + Math.PI / 2); put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2 - 0.03, 2.25, 1.45, 0, r - Math.PI / 2);
             put2(fronts, box(0.02, 0.35, 0.84), 0x2f3236, s2 - 0.015, 2.25, 1.45); for (const o of [1.15, 1.75]) put2(fronts, box(0.02, 0.55, 0.02), 0x2f3236, s2 - 0.015, 2.68, o); }  // (its frame, and the two rods it hangs from)
           // the footpath under it, where the model has none, and café tables and an A-frame board for the ones that serve food
