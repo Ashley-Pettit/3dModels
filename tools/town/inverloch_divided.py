@@ -78,6 +78,30 @@ PIECES = [
     ("Williams Street", (258.0, -1316.9), (211.7, -1255.5), None, True),
     ("Wonthaggi Road", (166.6, -1314.4), (247.6, -1338.1), None, True),
     ("Wonthaggi Road", (246.6, -1324.7), (166.6, -1314.4), None, True),
+    # ... and its fourth arm, the Inverloch-Venus Bay Road, which was left two-way each side of its island (20 December 2026)
+    ("Inverloch-Venus Bay Road", (271.8, -1335.3), (365.7, -1317.2), None, True),
+    ("Inverloch-Venus Bay Road", (365.7, -1317.2), (269.6, -1321.8), None, True),
+    # the roundabout at Williams Street and Bayview Avenue: the lane each side of each of its four splitter islands (one-way in
+    # OpenStreetMap, 235753339 and the rest). They were two-way, so the traffic and Drive me there used both lanes both ways (Ash, 20
+    # December 2026: "Go throughout all on Inverloch fixing up roads"). At the width they have, as the other roundabouts' are
+    ("Williams Street", (-13.9, -570.4), (-16.6, -601.2), None, True),
+    ("Williams Street", (-1.5, -598.9), (-13.9, -570.4), None, True),
+    ("Williams Street", (1.9, -650.6), (0.5, -615.2), None, True),
+    ("Williams Street", (-13.2, -617.6), (1.9, -650.6), None, True),
+    ("Bayview Avenue", (-57.9, -617.7), (-14.5, -616.7), None, True),
+    ("Bayview Avenue", (-17.8, -603.1), (-57.9, -617.7), None, True),
+    ("Bayview Avenue", (31.9, -606.0), (0.6, -600.8), None, True),
+    ("Bayview Avenue", (1.3, -614.1), (31.9, -606.0), None, True),
+    # Sandy Mount Avenue where Powlett Street crosses it and runs on as Bayview Avenue: a lane each side of an island on both
+    # sides of the crossing, and the slip lane from Powlett Street north into it (one-way in OpenStreetMap). At the width they have
+    ("Sandy Mount Avenue", (-399.3, -614.3), (-394.4, -672.6), None, True),
+    ("Sandy Mount Avenue", (-388.7, -667.2), (-399.3, -614.3), None, True),
+    ("Sandy Mount Avenue", (-394.4, -672.6), (-385.3, -722.7), None, True),
+    ("Sandy Mount Avenue", (-385.3, -722.7), (-388.7, -667.2), None, True),
+    ("Sandy Mount Avenue", (-408.8, -689.8), (-392.0, -694.7), None, True),
+    # Ramsey Boulevard's foreshore end, where it forks round an island to meet Venus Street
+    ("Ramsey Boulevard", (-354.3, 136.9), (-345.8, 115.5), None, True),
+    ("Ramsey Boulevard", (-340.5, 115.5), (-354.3, 136.9), None, True),
 ]
 
 
