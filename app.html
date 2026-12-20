@@ -22915,7 +22915,7 @@ const handle = async (m, post) => {
                 places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
                 list.append(button);
               }
-              jump.hidden = false;
+              // (no jump.hidden = false: Jump to gave way to GPS on 10 December 2026, and showing it put it under the GPS button)
             } catch (error) { console.warn("Inverloch: Hillside path details could not be placed", error); }
           };
           placeHillside();
@@ -22947,7 +22947,7 @@ const handle = async (m, post) => {
                 places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
                 list.append(button);
               }
-              jump.hidden = false;
+              // (no jump.hidden = false: Jump to gave way to GPS on 10 December 2026, and showing it put it under the GPS button)
             } catch (error) { console.warn("Inverloch: police forecourt could not be placed", error); }
           };
           placeForecourt();
@@ -26442,6 +26442,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Hillside foreshore path (Bangerz)", "Bangerz's work: Hillside's shared path along the foreshore now has its bench, weathered timber bollards and low planting, 145 m of it", -259.8, -12.2, 2.617, -0.03],
+    ["Police station forecourt (Bangerz)", "Bangerz's work: 13 Bayview Avenue's front was bare grass. Now a footway, a concrete apron to the door, low planting, the station's sign post and two flagpoles", -254.01, -652.9, -1.702, -0.02],
     ["Signs up, no flashing red under the verandahs", "A'Beckett across from the pub: the hanging signs under the verandahs sit up under the roof now, out of your way, and the red fins that flickered where two shops met are gone (and the model's old red awning under them). The same along Ramsey Boulevard", -79.0, -346.5, 0.8, 0.25],
     ["Environment Centre: square at the back corner", "The two small steps that stuck out at the Centre's back corner by the vacant land are gone, as you marked. The grey wall runs straight to the corner now", -54.3, -231.8, 1.27, 0.02],
     ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
