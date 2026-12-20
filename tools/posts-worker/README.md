@@ -28,3 +28,12 @@ to Claude still works, and `town-edits.yml` is still there for Claude's own adds
 
 To change the password: delete the two `edits-salt` / `edits-pass` rows in the `settings` table (D1 console), then save a new
 one in Settings.
+
+## Taking posts down (21 December 2026)
+
+Ash asked for the noticeboard's Remove to use the Worker, not the GitHub key ("The only thing I care about is removing post. Can
+cloudflare worker do that?" ... "Yes"), and for the GitHub key box to go from Settings. Remove (Ash only, on each Inverloch
+noticeboard note, two taps; and on the Moorooka Neighbours chat) sends the post's id to `POST /hide/<topic>` with the **map edits
+password**. The Worker takes the post out of the live list at once and keeps its id in the `hidden(topic, id, time)` table for good;
+`GET /hide/<topic>` lists them, and the app and `tools/board/board.py` (hourly) leave those out of what they've already filed.
+To put one back: delete its row in the `hidden` table (D1 console).

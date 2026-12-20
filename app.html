@@ -1446,6 +1446,7 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-board .ls li.none { border-left-color: transparent; opacity: 0.7; }
 .bs-board .rp { position: absolute; right: 8px; bottom: 6px; border: 0; background: none; color: #ffb3a8; font: 600 0.72rem var(--ui); text-decoration: underline; }
 .bs-board .note { margin: 8px 0 0; opacity: 0.6; font-size: 0.72rem; }
+.bs-board .rm { margin-left: 10px; padding: 0; border: 0; background: none; color: #ffd27a; font: 600 0.72rem var(--ui); text-decoration: underline; } .bs-board .rm:disabled { opacity: 0.6; }
 .bs-kit button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #ff7a12; color: #fff; font: 700 0.85rem var(--ui); }
 .bs-kit button.bs-kit-x { background: rgba(255, 255, 255, 0.14); } .bs-kit button:disabled { opacity: 0.45; }
 .bs-kit button.bs-kit-back { grid-column: 1 / -1; background: #fff; color: #1b1830; }
@@ -3415,6 +3416,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // <town>/check for the password, <town>/all for every save (merged into the town's published edits.json on load)
   const EDITS_API = "https://explore-posts.ashley-98e.workers.dev/edits/";
   const editsPass = () => { try { return localStorage.getItem("an3d-edits-pass") || ""; } catch { return ""; } };
+  // Taking a post down for everyone goes to the same Worker with the same password (Ash, 21 December 2026: "The only thing I care about is
+  // removing post. Can cloudflare worker do that?" ... "Yes"): POST <topic> with the post's id; GET <topic> lists every one taken down
+  const HIDE_API = "https://explore-posts.ashley-98e.workers.dev/hide/";
   const STALE_MS = 3 * 3600e3;
   let bgTried = false;
   // Opening the app with stories over 3 hours old starts an update in the background (at most every 30 minutes).
@@ -4557,6 +4561,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     NB.loading = true; NB.err = "";
     let ok = 0;
     try { const r = await fetch(NB_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); (d.m || []).forEach(nbAdd); Object.entries(d.r || {}).forEach(([k, v]) => v.forEach(x => (NB.reports[k] ||= new Set()).add(x))); (d.h || []).forEach(h => NB.hidden.add(h)); } ok++; } catch {}
+    try { const r = await fetch(HIDE_API + NB_TOPIC, { cache: "no-store" }); if (r.ok) (await r.json()).forEach(h => NB.hidden.add(String(h))); } catch {}
     try { const r = await fetch(NB_NTFY + "/json?poll=1&since=all"); if (r.ok) { (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") nbAdd(ev); } catch {} }); ok++; } } catch {}
     NB.loading = false; NB.loaded = true; if (!ok) NB.err = "Neighbours didn't load. Check your connection and try again.";
     if (currentTab() === "nbr" && !state.showSaved) render(true);
@@ -4628,9 +4633,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     const rm = t.closest("[data-nb-remove]");
     if (rm && isAdmin()) { const id = rm.dataset.nbRemove; if (!confirm("Remove this post for everyone?")) return;
       store.set("nb.hidden", [...(store.get("nb.hidden", []) || []), id].slice(-500)); nbPaint();
-      const tok = store.get("brief.ghToken", ""); let sent = false;
-      if (tok) try { const r = await fetch(GH_DISPATCH.replace("pages.yml", "chat.yml"), { method: "POST", headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" }, body: JSON.stringify({ ref: "main", inputs: { hide: id } }) }); sent = r.ok || r.status === 204; } catch {}
-      toast(sent ? "Removed. It's gone here now, and for everyone in a few minutes." : "Removed on this device. To remove it for everyone, save the GitHub key in Admin, then remove it again.", 7000); }
+      const pass = editsPass(); let sent = false;
+      if (pass) try { const r = await fetch(HIDE_API + NB_TOPIC, { method: "POST", headers: { "X-Edits-Pass": pass }, body: id }); sent = r.ok; } catch {}
+      toast(sent ? "Removed for everyone." : "Removed on this device. To remove it for everyone, save the map edits password in Explore's Settings, then remove it again.", 7000); }
   });
   document.addEventListener("submit", async e => {
     const f = e.target.closest?.("[data-nb-send]"); if (!f) return; e.preventDefault();
@@ -26465,6 +26470,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", 39.2, 19.9, -1.72, 0.0],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
     ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 39.2, 19.9, -1.72, 0.0],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
@@ -26612,6 +26619,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
@@ -26646,6 +26654,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
@@ -30838,6 +30847,7 @@ const handle = async (m, post) => {
     const load = async force => { if (P.dead || (!force && Date.now() - loaded < 60000)) return; loaded = Date.now();
       try { const r = await fetch(B.file + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); for (const q of d.m || []) add(q); for (const [id, by] of Object.entries(d.r || {})) for (const x of by) (reports[id] ||= new Set()).add(x); for (const h of d.h || []) gone.add(h); } } catch {}
       try { const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" }); if (r.ok) for (const l of (await r.text()).split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") add(ev, true); } catch {} } } catch {}
+      try { const r = await fetch(HIDE_API + B.topic, { cache: "no-store" }); if (r.ok) for (const h of await r.json()) gone.add(String(h)); } catch {}  // (what Ash took down)
       if (BS.fly?.joys?.some(j => j.held())) P.due = true; else draw();  // (not under a held thumb: P.frame draws it once the sticks are let go)
       if (!panel.hidden) list(); };
     // the button when you're near it on foot, and the panel
@@ -30854,7 +30864,19 @@ const handle = async (m, post) => {
       for (const q of L2) { const li = document.createElement("li"), p2 = document.createElement("p"), by = document.createElement("span"), rp = document.createElement("button");
         p2.textContent = q.t; by.textContent = `${q.n} · ${ago(q.time)}`; rp.type = "button"; rp.className = "rp"; rp.textContent = mine.includes(q.id) ? "" : "Report"; rp.hidden = mine.includes(q.id);
         rp.addEventListener("click", async () => { rp.disabled = true; try { await fetch(NTFY, { method: "POST", body: JSON.stringify({ k: "r", r: q.id }) }); rp.textContent = "Reported"; (reports[q.id] ||= new Set()).add("me" + Date.now()); } catch { rp.disabled = false; } });
-        li.style.borderLeftColor = PAPER[q.c] === "#ffffff" ? "#ccc" : PAPER[q.c]; li.append(p2, by, rp); ul.append(li); } };
+        li.style.borderLeftColor = PAPER[q.c] === "#ffffff" ? "#ccc" : PAPER[q.c]; li.append(p2, by, rp);
+        // Ash takes a note down for everyone, straight away, with the map edits password (Ash, 21 December 2026, in place of the GitHub key).
+        // Two taps, so a stray one doesn't do it
+        if (isAsh()) { const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "Remove";
+          rm.addEventListener("click", async e => { e.stopPropagation(); if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Tap again to remove"; return; }
+            const pass = editsPass(); if (!pass) { msg.textContent = "Save the map edits password in Settings first."; rm.dataset.sure = ""; rm.textContent = "Remove"; return; }
+            rm.disabled = true; rm.textContent = "Removing\u2026";
+            try { const r = await fetch(HIDE_API + B.topic, { method: "POST", headers: { "X-Edits-Pass": pass }, body: q.id }); if (!r.ok) throw r.status;
+              gone.add(q.id); msg.textContent = "Removed for everyone."; list(); draw(); }
+            catch (s) { rm.disabled = false; rm.dataset.sure = ""; rm.textContent = "Remove";
+              msg.textContent = s === 401 ? "That's not the map edits password. Check it in Settings." : s === 429 ? "Too many wrong tries. Wait an hour." : "That didn't remove. Check your connection and try again."; } });
+          li.append(rm); }
+        ul.append(li); } };
     const open = on => { panel.hidden = !on; if (on) { list(); load(); } };
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(panel.hidden); });
     $p(".x").addEventListener("click", e => { e.stopPropagation(); open(false); });
@@ -80777,14 +80799,11 @@ const handle = async (m, post) => {
         toast(`${name}: ${off.has(k) ? "off" : "on"}. It applies the next time you open Explore.`, 2600); };
       parts.append(sw); }
     parts.append(el("p", "", "Only you see these, and only on this device."));
-    // the GitHub key that puts your kept views in everyone's app (the same key as in the news app's Settings > Admin; map edits use the password above)
-    const key = el("div", "bs-me-sec"), has = !!store.get("brief.ghToken", ""); key.append(el("span", "bs-me-lbl", "GitHub key (just you)"));
-    const kf = el("form", "bs-me-key"), ki = el("input"), kb = el("button", "bs-me-go", "Save"); ki.type = "password"; ki.autocomplete = "off"; ki.placeholder = has ? "Saved. Paste to replace" : "Paste your GitHub key"; ki.setAttribute("aria-label", "GitHub key"); kb.type = "submit";
-    kf.append(ki, kb); kf.onsubmit = e => { e.preventDefault(); const v = ki.value.trim(); if (!v) return; store.set("brief.ghToken", v); A.ghBad = false; saveAdmin(); redraw(); toast("Saved. Kept views now go to everyone.", 2600); };
-    key.append(kf, el("p", "", has ? (A.ghBad ? "The saved key isn't working. Paste a new one." : "Saved. Kept views go to everyone.") : "Without it, kept views stay on this device."));
+    // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
+    // use the map edits password below, through his Worker)
     // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
     const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Map edits password (just you)"));
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Save in map editing puts your edits in everyone's app." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Map edits and Remove on noticeboard notes now work for everyone." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
     pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
     pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
       pb.disabled = true; pm.textContent = "Checking\u2026";
@@ -80793,8 +80812,8 @@ const handle = async (m, post) => {
         else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
       catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
     ep.append(pf, pm);
-    for (const sec of [cars, boss, parts, ep, key]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
-    return [cars, boss, parts, ep, key]; }
+    for (const sec of [cars, boss, parts, ep]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
+    return [cars, boss, parts, ep]; }
   function previewGo() {
     const p = state.prevSel;
     BS.prev = { place: p.place === "bowls" ? "moo" : p.place === "invbeach" ? "inv" : p.place, sky: p.sky };
