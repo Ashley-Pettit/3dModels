@@ -1,0 +1,47 @@
+# XcodeGen project for Pipes Geo Check. The workflow (.github/workflows/pipes-geo-check.yml) runs
+# `xcodegen generate` here to make PipesGeoCheck.xcodeproj, so no Xcode project is kept in the repo.
+name: PipesGeoCheck
+options:
+  bundleIdPrefix: io.github.ashleypettit
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GIT_COMMIT: local
+targets:
+  PipesGeoCheck:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ashleypettit.pipesgeocheck
+        PRODUCT_NAME: PipesGeoCheck
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: NO
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Geo Check
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        GitCommit: $(GIT_COMMIT)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiredDeviceCapabilities: [arkit]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Light
+        NSCameraUsageDescription: The camera compares the street with Apple's street photos to work out exactly where you're standing.
+        NSLocationWhenInUseUsageDescription: Your location is used to check whether Apple's street matching works where you are.
