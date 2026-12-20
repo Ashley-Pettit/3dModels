@@ -4502,8 +4502,8 @@ void invKinds(sampler2D tex, vec2 at, float perMetre, vec2 rx, vec2 rz, inout ve
             vec2 at = (vWPos.xz - uKindRect${e}.xy) * uKindRect${e}.z;
             if (at.x >= 0.0 && at.x < 1.0 && at.y >= 0.0 && at.y < 1.0) { invKinds(uKind${e}, at, uKindRect${e}.z, reachX, reachZ, kinds, designed, grassy); designed *= uKindRect${e}.w; grassy *= uKindRect${e}.w; }
           }`).join("")}
-          // close to the camera only: from further off the ground picture takes over again
-          float nearBy = 1.0 - smoothstep(130.0, 190.0, length(cameraPosition - vWPos));
+          // close to the camera only (200 m, Ash 20 December 2026): from further off the ground picture takes over again
+          float nearBy = 1.0 - smoothstep(200.0, 210.0, length(cameraPosition - vWPos));  // full grass to 200 m (blocks load to 210 m)
           designed *= nearBy;
           grassy *= nearBy;
           // the broad colour of the ground here, the picture read very coarsely, so none of its pixels show

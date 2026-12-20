@@ -4477,6 +4477,12 @@ A'Beckett Street's north side (6-8, Inlet Fish & Chips, Inverloch Palace, Stockd
 - **`inverloch-model-v78-13cee243.js?v=9`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
   back): the building whose middle is within 2 m of -75.86, -364.66 gets no awning either, and its posts go up 3.3 m to meet the verandah.
 
+### Grass out to 200 m (20 December 2026)
+
+Ash: "Push it to 200m". The terrain shader's `nearBy` fade in `inverloch-model-v78-13cee243.js` was
+`smoothstep(130, 190)`; it is now `smoothstep(200, 210)`, so the designed grass is full strength to 200 m and gone by 210 m.
+The designed ground blocks (204.8 m) are already wanted out to 210 m from the camera, so nothing new loads: only more of
+the screen runs the grass shading. The bundle's `?v=` went to 11.
 ## Inverloch: beach teepees, the timber pier to stand on, no weather, the clock's squashed tree (20 December 2026)
 
 - **No weather.** Ash: "Get rid of the weather in the 3d models". Only Inverloch's model has any: a cycle on the clock (`z3`, about
