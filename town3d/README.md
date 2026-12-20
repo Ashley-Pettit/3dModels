@@ -4476,3 +4476,45 @@ A'Beckett Street's north side (6-8, Inlet Fish & Chips, Inverloch Palace, Stockd
 
 - **`inverloch-model-v78-13cee243.js?v=9`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
   back): the building whose middle is within 2 m of -75.86, -364.66 gets no awning either, and its posts go up 3.3 m to meet the verandah.
+
+### Grass out to 200 m (20 December 2026)
+
+Ash: "Push it to 200m". The terrain shader's `nearBy` fade in `inverloch-model-v78-13cee243.js` was
+`smoothstep(130, 190)`; it is now `smoothstep(200, 210)`, so the designed grass is full strength to 200 m and gone by 210 m.
+The designed ground blocks (204.8 m) are already wanted out to 210 m from the camera, so nothing new loads: only more of
+the screen runs the grass shading. The bundle's `?v=` went to 11.
+## Inverloch: beach teepees, the timber pier to stand on, no weather, the clock's squashed tree (20 December 2026)
+
+- **No weather.** Ash: "Get rid of the weather in the 3d models". Only Inverloch's model has any: a cycle on the clock (`z3`, about
+  every few minutes) of cloud building, a passing shower that wets the roads, and every fourth one a storm with lightning over the
+  inlet and thunder. Hand-patched in `town3d/inverloch-model-v78-13cee243.js` (`?v=10`): `z3.update` keeps fair-weather cloud (cover
+  0.38) and no rain, wetness or storm, so the showers, the wet ground, the lightning and the thunder never start. **A rebuild of the
+  model from ai-forge must carry this over** (in the weather's update), or the weather comes back. Moorooka and Logan have none.
+- **The timber pier beside the boat ramp** (OpenStreetMap's pier, which the model builds in `x3`): you walked under it at the water.
+  Ash: "Fix boat ramp, make it so I can stand on brown walk thingo". `invTimberPier` gives `T.deckAt` its walk (3.4 m wide at 3.075,
+  the model's 2.05 m in Explore's 1.5x heights), its head (6.4 by 5.2 m) and its ramp up from the beach, worked out the way the model
+  lays them; its rails are the town's collision (`T.invStatic`), so you go up and down by the ramp. Checked by walking: up the ramp,
+  out along it at 3.08 all the way, the rails holding you at the sides and the head's end.
+- **Beach teepees.** Ash: "Add some of inverlochs specialist teapeas. The stick things they build on the beach. Add maybe 15 sporadic
+  placed or so around the Inverloch coastline in sand". `invBeachTeepees` stands 15 (`INV_TEEPEES`) along the sand from the surf beach
+  in the west to the inlet beaches in the east: picked from the town seen from above (sand, back from the water, off roads, at least
+  about 400 m apart) and kept only where the model's ground is dry above high tide (1.3 m), level and clear. 13 to 19 weathered
+  driftwood sticks each, leant together with their tops crossed, two thinner ones woven across, a gap for the way in; one part for all
+  of them. Their sticks stop you (`grid.post`), the gap doesn't. Their places and shapes are made up.
+- **The clock's squashed tree.** Ash: "Fix busted tree, just remove". The gum in the Rotary clock's garden (the town centre's
+  `INV_TOWN.t` at 27.0, 25.3) had the clock's lamp post through it and its leaves squashed round it: taken out.
+
+## Free view, then Explore, drops you where you're looking (20 December 2026)
+
+Ash: "Let's make it so if I'm in explore and I press free view I teleport there". Explore up to Free view and back used to take you
+back to where you stood however far you'd moved the map (Ash, 16 November 2026: Free view "doesn't move their player"). Now, in every
+town, `toMode(true)` lands you on foot at the ground in the middle of the Free view (`walkFromHere`), facing the way the view faces,
+on clear ground: `T.car.walkSpotNear` looks out from that spot to 32 m for somewhere that isn't inside a building, in water, on a
+parked car or off the model (the same checks as Unstick). Any car you were in is left where it was (`setMode` drops it).
+
+- If the middle of the view is still within 25 m of where you left (you only looked), or the view hasn't moved from the start, you go
+  back where you were, in what you were in, as before.
+- `toMode(true, true)` keeps the old way, for the GPS and Drive me there: both carry on from where you stood in Explore.
+
+Checked at iPhone 13 size in all three towns: up and straight back down puts you on the same spot; moving the map 300 m and pressing
+Explore lands you within 2.3 m of the middle of the view, on foot, on clear ground, and walking works after.
