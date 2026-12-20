@@ -63780,7 +63780,7 @@ const handle = async (m, post) => {
       const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
-      meBox.append(head, ...[isAsh() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
+      meBox.append(head, ...[isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
@@ -80399,6 +80399,12 @@ const handle = async (m, post) => {
       isAsh.v = p ? /^ash(ley)?$/i.test(p) : /^ash(ley)?$/i.test((S.name || "").trim()); }
     return isAsh.v; }
   const isRod = () => /^rod(ney)?$/i.test((S.name || "").trim());
+  // Ash's testers get his New to check list (and its jumps) and the version number bottom right too, nothing else of his (Ash, 20 December
+  // 2026: "Make it so player name rod, hotrod, Ben, all have the same thing I have to jump to new features and see v number")
+  function isExploreTester() { const now = Date.now();
+    if (now - (isExploreTester.at || 0) > 1000) { isExploreTester.at = now; let p = ""; try { p = (localStorage.getItem("an-player") || "").trim(); } catch {}
+      isExploreTester.v = isAsh() || /^(rod(ney)?|hotrod|ben)$/i.test(p || (S.name || "").trim()); }
+    return isExploreTester.v; }
   const commuteOK = () => !!DEFAULT_COMMUTE || !!A.unlocked || isAsh() || isRod();
   // What the drive is called: "Drive to work" (or Rod's "Drive into Inverloch"), "Drive home".
   const driveName = c => c.toWork ? (CM().toName || "Drive to work") : "Drive home";
@@ -80792,7 +80798,8 @@ const handle = async (m, post) => {
   function showVersion() {
     // Ash: the commit id, small and blue in the bottom right corner of every screen, Explore included (Ash, 15 November 2026:
     // "If in as ash show the v number in blue small bottom right"). It lets taps through to whatever is under it.
-    { const ash = isAsh(), commit = document.querySelector('meta[name="an-commit"]')?.content || "";
+    { const ash = isExploreTester(), commit = document.querySelector('meta[name="an-commit"]')?.content || "";  // (Ash and his testers: isExploreTester)
+      showVersion.last = ash; showVersion.w ||= setInterval(() => { if (isExploreTester() !== showVersion.last) showVersion(); }, 4000);  // (a name typed later, on the welcome card or in Settings, shows or hides it without a reload)
       // (in a T-rex fight it takes a tap: full health, for testing. Ash, 27 November 2026)
       let b = $("verBadge"); if (ash && !b) { b = document.createElement("div"); b.id = "verBadge"; b.setAttribute("aria-hidden", "true"); document.body.appendChild(b); b.addEventListener("click", () => { try { BS.town?.car?.rexHeal?.(); } catch {} }); }
       if (b) { b.hidden = !ash; b.textContent = commit || "dev"; }

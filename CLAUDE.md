@@ -89,7 +89,7 @@ The bullet points are Claude's reading of those instructions; if Ash words it di
 
 ## New to check: add what you change
 
-New to check, at the top of Settings (Ash only; moved there 13 December 2026: "In menu move the new stuff up so I can see easily"), lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
+New to check, at the top of Settings (Ash, and since 20 December 2026 his testers Rod, Hotrod and Ben, who also see the version number; moved there 13 December 2026: "In menu move the new stuff up so I can see easily"), lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
 `LOGAN_NEW` in `app.html` (`MOO_NEW` in `beta/app.html` too). With every pull request that changes something you can see or try in a
 town, add an entry at the top of that town's list, in the same pull request: `[name, what, x, z, yaw, pitch]`, where you stand (eye
 height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)` looks at the target). Jump to it once to check
