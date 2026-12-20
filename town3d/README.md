@@ -4456,3 +4456,15 @@ every load, twice with a quality change. It was `invNautilusRoad16And20`: the st
 so it had none (0 / 0). Its six points were NaN, the stud wasn't drawn, and a part with NaN bounds is never left out of a frame.
 It's leant a hair now, as the other studs are. `tools/test-inverloch-nautilus-16-20.cjs` builds the two houses and checks every point.
 
+## Inverloch: the Environment Centre's east end and the shed on the vacant land removed (20 December 2026)
+
+Ash, with an aerial photo and a marked-up screenshot: "Environment centre has two buildings that don't exist in reality".
+
+- The Centre's east part (OpenStreetMap's outline, way 472789980, runs 13.3 m further east than the building does) is no longer
+  built by `invBunurongCentre`: its walls, roof, fascias, solar array, whirlybirds, air conditioner and solid. The building ends at
+  u = 0 in the plain grey block wall to the vacant land, with its parapet. The outline is still cleared whole (`INV_BUN_CLEAR`).
+- The shed behind it on 16 The Esplanade (`town.json` house 6206) is cleared with `clearLatLon`.
+- The sign pole, the water tanks and the mound on the vacant land stay where the photos' GPS put them, which agrees with the aerial.
+- Not done: the aerial's scale bar puts the Centre's north front at about 24 m, and it is still 34 m here. Its fronts were set out
+  along OpenStreetMap's outline, so the whole building may want shortening, which means re-fitting every sign, door and window.
+
