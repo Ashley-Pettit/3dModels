@@ -3410,6 +3410,11 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Explore's own saves (map edits, kept views) go to this repo, the 3D models' home (Ash, 20 November 2026: "how do i get the github
   // key you need for this"; the copy still sent them to Awesome News, so they never reached this site)
   const GH_DISPATCH_3D = "https://api.github.com/repos/ashley-pettit/3dModels/actions/workflows/pages.yml/dispatches";
+  // Map edits go to Ash's own Worker with a password, in place of the GitHub key (Ash, 21 December 2026: "I can't remember the github key
+  // for the construction worker, is it possible to use a cloudflare worker instead?"). tools/posts-worker: POST <town> to save,
+  // <town>/check for the password, <town>/all for every save (merged into the town's published edits.json on load)
+  const EDITS_API = "https://explore-posts.ashley-98e.workers.dev/edits/";
+  const editsPass = () => { try { return localStorage.getItem("an3d-edits-pass") || ""; } catch { return ""; } };
   const STALE_MS = 3 * 3600e3;
   let bgTried = false;
   // Opening the app with stories over 3 hours old starts an update in the background (at most every 30 minutes).
@@ -26460,6 +26465,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
     ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 39.2, 19.9, -1.72, 0.0],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", -220.3, 29.7, 0.785, -0.05],
@@ -26606,6 +26612,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 390.5, 44.5, -2.486, -0.12],
@@ -26639,6 +26646,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", 390.5, 44.5, -2.486, -0.12],
@@ -60418,10 +60426,11 @@ const handle = async (m, post) => {
   //   Ash's own strokes. Undo (Ctrl+Z, or Cmd+Z on a Mac, while the bar is open), Clear, Save and Copy. Edits show straight away
   //   and are kept on this device until they are saved.
   // - Save (Ash, 14 November 2026: "A save that I can do as an admin so i can update without needing claude") sends them to
-  //   everyone: with the GitHub key saved in Admin (the one Update now and kept views use) it asks GitHub to run the "Map edits
-  //   from admin mode" workflow (town-edits.yml), which adds them to edits.json with tools/town/add_edits.py and publishes. What
-  //   was sent stays drawn on this device (`sent`) and comes off the list of edits waiting; once the published file holds them
-  //   they are dropped, and if it still does not 20 minutes on they are put back as waiting, to save again.
+  //   everyone: since 21 December 2026 with the map edits password (Settings), to Ash's Worker (EDITS_API, tools/posts-worker),
+  //   which every town loads with its published edits.json; before, the GitHub key ran the "Map edits from admin mode" workflow
+  //   (town-edits.yml, still there for Claude's own adds). What was sent stays drawn on this device (`sent`) and comes off the list
+  //   of edits waiting; once the published edits hold them they are dropped, and if they still do not 20 minutes on they are put
+  //   back as waiting, to save again.
   // - Copy puts the edits on the clipboard to paste to Claude instead, who adds them the same way (no key needed).
   // Painted ground shows where the model draws the ground by kind (near the view), on devices that draw it.
   // 40 Pearsalls Road. The western metal outbuilding sits south of the shared drive.
@@ -61263,12 +61272,18 @@ const handle = async (m, post) => {
       m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
-    fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
+    // (and every save made through the Worker: they join the published layer)
+    const loadPub = () => Promise.all([fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(EDITS_API + EDIR.replace(/\/$/, "").split("/").pop() + "/all", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([file, cloud]) => {
+      if ((!file && !cloud) || T.dead) return; const j = { ...(file || {}), paint: [...(file?.paint || []), ...(cloud?.paint || [])], gone: { ...(file?.gone || {}) } };
+      for (const [k, v] of Object.entries(cloud?.gone || {})) if (Array.isArray(v)) j.gone[k] = [...(j.gone[k] || []), ...v];
+      pub = tidy(j);
       const same = (a, b) => { const has = new Set(b.map(x => JSON.stringify(x))); return a.filter(x => !has.has(JSON.stringify(x))); };
       for (const e of [mine, sent, asked]) { e.paint = same(e.paint, pub.paint); for (const kind of KINDS) e.gone[kind] = same(e.gone[kind], pub.gone[kind]); }
       // saved a while ago and still not published: that save did not get through, so they are waiting again
       if (all(sent) && Date.now() - sentAt > 20 * 60000) { mine.paint = [...sent.paint, ...mine.paint]; for (const kind of KINDS) mine.gone[kind] = [...sent.gone[kind], ...mine.gone[kind]]; sent = blank(); }
       save(); apply(); count(); }).catch(() => {});
+    loadPub();
     let count = () => {};
     // the pencil is a construction worker's (Ash, 15 November 2026: "Remove the pen from admin and just leave it for the construction
     // worker"): Ash playing as one saves for everyone; anyone else playing as one sends to the town planner
@@ -61565,30 +61580,31 @@ const handle = async (m, post) => {
       if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
-      if (store.get("brief.ghToken", "")) send(); else toast("Approved. It's in your map edits; save the GitHub key in Settings to put it in everyone's app.", 7000); };
+      if (editsPass()) send(); else toast("Approved. It's in your map edits; save the map edits password in Settings to put it in everyone's app.", 7000); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
-      const tok = store.get("brief.ghToken", "");
-      if (!tok) return say("To save for everyone, first save the GitHub key in Admin (in Settings), then tap Save again. Or Copy, and paste to Claude.", 9000);
+      const pass = editsPass();
+      if (!pass) return say("To save for everyone, first save the map edits password in Settings, then tap Save again. Or Copy, and paste to Claude.", 9000);
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
       let did = 0, bad = 0;
       try { for (let i = 0; i < lots.length; i++) {
-          const r = await fetch(GH_DISPATCH_3D.replace("pages.yml", "town-edits.yml"), { method: "POST", headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" },
-            body: JSON.stringify({ ref: "main", inputs: { edits: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) } }) });
-          if (!(r.ok || r.status === 204)) { bad = r.status || -1; break; }
+          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Pass": pass },
+            body: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) });
+          if (!r.ok) { bad = r.status || -1; break; }
           did++; } } catch { bad = -1; }
       saving = false; saveBtn.disabled = false; if (T.dead) return;
       if (did) {  // what went stays drawn here, and comes off the list of edits waiting
         const went = new Set(lots.slice(0, did).flat()); sent.paint.push(...mine.paint.filter(st => went.has(st))); mine.paint = mine.paint.filter(st => !went.has(st));
         for (const kind of KINDS) { const w = new Set(gone[kind]); sent.gone[kind].push(...mine.gone[kind].filter(g => w.has(g))); mine.gone[kind] = mine.gone[kind].filter(g => !w.has(g)); }
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
-      if (!bad) { toast("Saved for everyone. It's in everyone's app in about 5 minutes.", 6000); say("Saved. In everyone's app in about 5 minutes.", 8000); }
-      else { const why = bad === 401 || bad === 403 || bad === 404 ? "The GitHub key didn't work for this. Check it in Admin (in Settings), or Copy and paste to Claude."
-        : bad === -1 ? "Couldn't reach GitHub. Check your connection and tap Save again." : `GitHub wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
+      if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
+      if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
+      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many wrong passwords. Wait an hour, then try again."
+        : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
@@ -80761,13 +80777,24 @@ const handle = async (m, post) => {
         toast(`${name}: ${off.has(k) ? "off" : "on"}. It applies the next time you open Explore.`, 2600); };
       parts.append(sw); }
     parts.append(el("p", "", "Only you see these, and only on this device."));
-    // the GitHub key that puts your map edits and kept views in everyone's app (the same key as in the news app's Settings > Admin)
+    // the GitHub key that puts your kept views in everyone's app (the same key as in the news app's Settings > Admin; map edits use the password above)
     const key = el("div", "bs-me-sec"), has = !!store.get("brief.ghToken", ""); key.append(el("span", "bs-me-lbl", "GitHub key (just you)"));
     const kf = el("form", "bs-me-key"), ki = el("input"), kb = el("button", "bs-me-go", "Save"); ki.type = "password"; ki.autocomplete = "off"; ki.placeholder = has ? "Saved. Paste to replace" : "Paste your GitHub key"; ki.setAttribute("aria-label", "GitHub key"); kb.type = "submit";
-    kf.append(ki, kb); kf.onsubmit = e => { e.preventDefault(); const v = ki.value.trim(); if (!v) return; store.set("brief.ghToken", v); A.ghBad = false; saveAdmin(); redraw(); toast("Saved. Map edits and kept views now go to everyone.", 2600); };
-    key.append(kf, el("p", "", has ? (A.ghBad ? "The saved key isn't working. Paste a new one." : "Saved. Save in map editing puts your edits in everyone's app.") : "Without it, your map edits stay on this device."));
-    for (const sec of [cars, boss, parts, key]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
-    return [cars, boss, parts, key]; }
+    kf.append(ki, kb); kf.onsubmit = e => { e.preventDefault(); const v = ki.value.trim(); if (!v) return; store.set("brief.ghToken", v); A.ghBad = false; saveAdmin(); redraw(); toast("Saved. Kept views now go to everyone.", 2600); };
+    key.append(kf, el("p", "", has ? (A.ghBad ? "The saved key isn't working. Paste a new one." : "Saved. Kept views go to everyone.") : "Without it, kept views stay on this device."));
+    // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Map edits password (just you)"));
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Save in map editing puts your edits in everyone's app." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
+    pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
+    pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
+      pb.disabled = true; pm.textContent = "Checking\u2026";
+      try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
+        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Save in map editing puts your edits in everyone's app."; }
+        else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
+      catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
+    ep.append(pf, pm);
+    for (const sec of [cars, boss, parts, ep, key]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
+    return [cars, boss, parts, ep, key]; }
   function previewGo() {
     const p = state.prevSel;
     BS.prev = { place: p.place === "bowls" ? "moo" : p.place === "invbeach" ? "inv" : p.place, sky: p.sky };
