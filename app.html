@@ -13147,7 +13147,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=11", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=12", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20919,6 +20919,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invEstuaryView2Main(T, m, BS.B.THREE);
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
         if (inv) try { invTimberPier(T); } catch (e) { console.warn("Inverloch: the timber pier's deck could not be added", e); }
+        if (inv && m.addParts) try { invBoatRamp(T, BS.B.THREE); } catch (e) { console.warn("Inverloch: the boat ramp could not be added", e); }
         if (inv && m.addParts) try { invBeachTeepees(T, m, BS.B.THREE); } catch (e) { console.warn("Inverloch: the beach teepees could not be added", e); }
         if (inv && m.addParts) invLindseyClose1(T, m, BS.B.THREE);
         if (inv && m.addParts) invTamaraCrescent139To145(T, m, BS.B.THREE);
@@ -26454,6 +26455,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Straight boat ramp", "The concrete boat ramp between the grey jetty and the timber pier: straight and square now, parallel to the jetty, lying on the sand all the way into the water", 326, -156, -2.79, -0.75],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", -1589.0, 380.0, 0.785, -0.12],
     ["SES Kit, seen by everyone", "Playing as the SES volunteer, Kit (above Ladder) puts down cones, barriers, signs and the rest. Other players now see what you and the construction workers put down, and each thing is taken away after 30 minutes", -183.6, -352.2, -1.03, -0.1],
     ["The Espy's corner as it is", "From Street View: slim cream piers a little wider at the foot, the balcony's solid wall between them with its top dipping in a curve from pier to pier, and a small gabled roof over the corner on white posts with a slatted white frieze. It was a thick grey canopy on heavy blocks", -62.61, -341.73, 2.32, 0.12],
@@ -55389,6 +55391,32 @@ const handle = async (m, post) => {
     for (const v of [-3.07, 3.07]) grid.worldBox(...hp(2.5, v), hb, .12, 5);
     grid.worldBox(...hp(4.95, 0), hb, 6.3, .12);
     for (const v of [-2.45, 2.45]) grid.worldBox(...hp(0, v), hb, 1.4, .12);
+  }
+
+  // The boat ramp, between the grey jetty and the timber pier (Ash, 20 December 2026: "The grey thing is not straight"). The model laid
+  // its own (v3, at -38.63578, 145.73393) heading for the deepest water it could see, in 15 degree steps, and as one flat slope: so it
+  // sat crooked beside the jetty, and the sand covered it along a slanting line. That one's taken out of the bundle; this is drawn
+  // instead: a straight 7.6 m wide concrete ramp, square at both ends, parallel to the jetty (invWestJettyParts' line, 2.6 to 10.2 m
+  // to its east, clear of the pier), from 8 m behind the jetty's shore end out to where the water is 1.6 m deep. Its top runs down
+  // in 1 m steps on the sand (5 cm over the highest ground across it), never rising towards the water, with 3 m bands and edges
+  // going down into the ground. Walking and driving still go by the ground under it, a few centimetres lower at most
+  function invBoatRamp(T, THREE) {
+    const m = T.pair.cur, shoreX = 332.8, shoreZ = -134.7, bearing = Math.atan2(10.6, 28.8), dx = Math.sin(bearing), dz = Math.cos(bearing);
+    const at = (along, west) => [shoreX + along * dx - west * dz, shoreZ + along * dz + west * dx];
+    const w0 = -2.6, w1 = -10.2, u0 = -8, across = [w0, (w0 * 3 + w1) / 4, (w0 + w1) / 2, (w0 + w1 * 3) / 4, w1];
+    const hi = u => Math.max(...across.map(w => m.groundAt(...at(u, w))));
+    let u1 = u0; while (u1 < 46 && m.groundAt(...at(u1, (w0 + w1) / 2)) > -2.4) u1 += 1;
+    const n = Math.max(2, Math.round(u1 - u0));
+    const ys = []; for (let i = 0; i <= n; i++) ys.push(hi(u0 + (u1 - u0) * i / n) + .05);  // (on the ground, not one flat slope over it: you'd sink into that)
+    for (let i = n - 1; i >= 0; i--) ys[i] = Math.max(ys[i], ys[i + 1]);  // (never rising towards the water)
+    const P = [], C = [], col = new THREE.Color(), quad = (a, b, c, d, hex, k = 1) => { col.set(hex).multiplyScalar(k); for (const v of [a, b, c, a, c, d]) { P.push(...v); C.push(col.r, col.g, col.b); } };
+    const pt = (u, w, y) => { const [x, z] = at(u, w); return [x, y, z]; };
+    for (let i = 0; i < n; i++) { const a = u0 + (u1 - u0) * i / n, b = u0 + (u1 - u0) * (i + 1) / n, ya = ys[i], yb = ys[i + 1], k = Math.floor((a - u0) / 3) % 2 ? .94 : 1;
+      quad(pt(a, w0, ya), pt(b, w0, yb), pt(b, w1, yb), pt(a, w1, ya), 0xb4b3ab, k);
+      for (const w of [w0, w1]) quad(pt(a, w, ya), pt(a, w, ya - 1.6), pt(b, w, yb - 1.6), pt(b, w, yb), 0xb4b3ab, .8); }
+    for (const [u, y] of [[u0, ys[0]], [u1, ys[n]]]) quad(pt(u, w0, y), pt(u, w1, y), pt(u, w1, y - 1.6), pt(u, w0, y - 1.6), 0xb4b3ab, .8);
+    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .9, doubleSide: true }]);
+    T.invRamp = { from: at(u0, (w0 + w1) / 2), to: at(u1, (w0 + w1) / 2), ys };  // (for checking in the console)
   }
 
   function invWestJetty(T, THREE) {
