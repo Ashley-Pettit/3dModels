@@ -26374,6 +26374,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Espy's corner as it is", "From Street View: slim cream piers a little wider at the foot, the balcony's solid wall between them with its top dipping in a curve from pier to pier, and a small gabled roof over the corner on white posts with a slatted white frieze. It was a thick grey canopy on heavy blocks", -62.61, -341.73, 2.32, 0.12],
     ["Signs up, no flashing red under the verandahs", "A'Beckett across from the pub: the hanging signs under the verandahs sit up under the roof now, out of your way, and the red fins that flickered where two shops met are gone (and the model's old red awning under them). The same along Ramsey Boulevard", -79.0, -346.5, 0.8, 0.25],
     ["Environment Centre: square at the back corner", "The two small steps that stuck out at the Centre's back corner by the vacant land are gone, as you marked. The grey wall runs straight to the corner now", -54.3, -231.8, 1.27, 0.02],
     ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
@@ -49400,15 +49401,42 @@ const handle = async (m, post) => {
       hotel.solid(door,1.50,3.1,3.55,.16,2.74,cream);
       for(const sd of [-1,1]) hotel.solid(door+sd*.87,1.50,3.48,1.97,.12,2.74,iron,0,-sd*.41);
       hotel.label(door,.55,4.09,2.32,.62,3);
-      // Faceted return verandah between A'Beckett and Ramsey: heavy cream piers and a solid balcony fascia.
+      // The return verandah between A'Beckett and Ramsey, as in Street View (October 2025, looked at again 20 December 2026: Ash, "Use
+      // street view to fix", of its corner drawn as a thick grey canopy on heavy blocks): slim square piers, a little wider at the foot,
+      // from the ground up past the balcony; between them the balcony's solid cream wall, its top dipping in a shallow curve from pier
+      // to pier; and over the corner's diagonal a small gabled roof on two white posts, a slatted white frieze under its front.
+      // Drawn here by hand to that shape; the piers' spacing is estimated.
       const outer=[[Wd-6.8,2.55],[Wd+.4,2.55],[Wd+3.0,-1.8],[Wd+2.2,-6.1],[Wd-2.7,-13.9]];
+      const FLOOR=3.36, TOP=4.52, SAG=.13, PIER=4.66, slab=.16;
+      const pier=new THREE.CylinderGeometry(.3,.39,PIER,4).rotateY(Math.PI/4).toNonIndexed(); pier.computeVertexNormals();  // (a square, 0.55 m at the foot and 0.42 at the head, flat faces)
       for(let j=0;j<outer.length-1;j++) {
-        const a=hotel.point(...outer[j]), b=hotel.point(...outer[j+1]), f=face(...a,...b);
-        f.solid(f.length/2,-.85,3.31,f.length+.10,.22,1.94,cream);
-        f.solid(f.length/2,0,3.93,f.length+.10,1.16,.18,cream);
-        f.solid(f.length/2,.04,4.56,f.length+.12,.13,.25,0xece4d1);
-        f.solid(.15,-.05,1.69,.43,3.38,.44,cream);
+        const a=hotel.point(...outer[j]), b=hotel.point(...outer[j+1]), f=face(...a,...b), L=f.length, n=Math.max(1,Math.round(L/4.6)), yaw=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+        f.solid(L/2,-.85,FLOOR-slab/2,L+.10,slab,1.94,cream);  // the balcony's floor, its underside the verandah's ceiling
+        for(let k=0;k<=n;k++) { if(k===n&&j<outer.length-2) continue; const s=L*k/n;
+          { const [x,z]=f.point(s,-.05); add(bits,pier,cream,x,PIER/2,z,yaw); }
+          f.solid(s,-.05,PIER+.04,.5,.08,.5,0xece4d1); }  // (its cap)
+        for(let k=0;k<n;k++) { const w=L/n-.42, m=L*(k+.5)/n, sh=new THREE.Shape();
+          sh.moveTo(-w/2,FLOOR); sh.lineTo(w/2,FLOOR); sh.lineTo(w/2,TOP); sh.quadraticCurveTo(0,TOP-2*SAG,-w/2,TOP); sh.closePath();
+          const g=new THREE.ExtrudeGeometry(sh,{depth:.18,bevelEnabled:false,curveSegments:8}); g.translate(0,0,-.09);
+          const [x,z]=f.point(m,-.02); add(bits,g,cream,x,0,z,yaw);
+          const mo=new THREE.Shape(); mo.moveTo(-w/2,TOP-.15); mo.quadraticCurveTo(0,TOP-.15-2*SAG,w/2,TOP-.15); mo.lineTo(w/2,TOP-.11); mo.quadraticCurveTo(0,TOP-.11-2*SAG,-w/2,TOP-.11); mo.closePath();
+          const r=new THREE.ExtrudeGeometry(mo,{depth:.2,bevelEnabled:false,curveSegments:8}); r.translate(0,0,-.1); add(bits,r,0xd8cfb2,x,0,z,yaw); }  // (a moulding just under its top, following the curve)
       }
+      // the corner's little gabled roof, over the diagonal from pier to pier: white posts on the pier heads, a frieze of white slats
+      // under its front eave, a cream gable above, zincalume like the main roof, running back into the upper floor
+      { const a=hotel.point(...outer[1]), b=hotel.point(...outer[2]), f=face(...a,...b), L=f.length, EAVE=5.95, RIDGE=6.95, DEEP=4.2, o=.25;
+        for(const s of [0,L]) f.solid(s,-.05,(PIER+.08+EAVE)/2,.12,EAVE-PIER-.08,.12,0xf4f2ec);
+        f.solid(L/2,-.05,EAVE-.05,L+.2,.12,.14,0xf4f2ec); f.solid(L/2,-.05,EAVE-.42,L,.06,.1,0xf4f2ec);
+        for(let s=.18;s<L-.1;s+=.16) f.solid(s,-.05,EAVE-.25,.035,.32,.04,0xf4f2ec);
+        const gable=new THREE.Shape([[-L/2-o,EAVE],[L/2+o,EAVE],[0,RIDGE]].map(([u,v2])=>new THREE.Vector2(u,v2)));
+        const gg=new THREE.ExtrudeGeometry(gable,{depth:DEEP,bevelEnabled:false});  // (from the front back into the building: local +z is inwards here)
+        const [gx,gz]=f.point(L/2,0); const yaw=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+        add(bits,gg,cream,gx,0,gz,yaw);
+        const sl=Math.hypot(L/2+o+.2,RIDGE-EAVE), pitch=Math.atan2(RIDGE-EAVE,L/2+o);
+        for(const sd of [-1,1]) { const [x,z]=f.point(L/2+sd*(L/2+o)/2,-DEEP/2+.25);
+          add(bits,new THREE.BoxGeometry(sl,.06,DEEP+.5),iron,x,(EAVE+RIDGE)/2+.04,z,yaw,0,-sd*pitch);
+          const [bx2,bz2]=f.point(L/2+sd*(L/2+o)/2,.47); add(bits,new THREE.BoxGeometry(sl,.2,.05),0xf4f2ec,bx2,(EAVE+RIDGE)/2-.02,bz2,yaw,0,-sd*pitch); }  // (and its white barge board)
+        f.solid(L/2,.1,EAVE+.12,.5,.24,.04,0xf4f2ec); }
       // The beer garden and the footpath along A'Beckett, redone from Rod's photos of 14 December 2026 (Ash, 16 December 2026: "Fix espy
       // beer garden and footpath"). The footpath is the walkway beside the hotel's wall, as it is there: concrete with a red-brick band
       // against the wall, under the porch (its posts on mustard pedestals) and past the POKIES sign, 2.1 m clear from the corner verandah
