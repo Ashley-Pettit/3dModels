@@ -16,6 +16,12 @@
 //   GET  /edits/<town>/all                                                       ->  {paint: [...], gone: {kind: [...]}} (every save, in order)
 // The password: the first one checked or saved becomes it (only a salted hash is kept, in the settings table). 10 wrong tries an
 // hour from one sender, then it waits. Tables: edits(id, town, time, json), settings(k, v), fails(who, time).
+// Taking a post down (Ash, 21 December 2026: "The only thing I care about is removing post. Can cloudflare worker do that?" ... "Yes"),
+// with the same map edits password, in place of the GitHub key:
+//   POST /hide/<topic>   header X-Edits-Pass, body = the post's id   ->  {ok}  (gone from /<topic>/json straight away)
+//   GET  /hide/<topic>                                               ->  ["id", ...] every post taken down (the app and the
+//                                                                        hourly jobs skip these in their kept files too)
+// Table: hidden(topic, id, time). To put one back: delete its row in the D1 console.
 // Deployed by hand in the Cloudflare dashboard; this file is the copy of record (tools/posts-worker/README.md).
 
 const TOPICS = new Set([
@@ -32,6 +38,18 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 const rid = () => { const a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => a[x % a.length]).join(""); };
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("explore-posts:" + s)))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
 
+// The map edits password, for a save or a take-down: {res} (a refusal to send back) or {set} (true if this one just became it)
+async function password(req, env, now) {
+  const who = await hash(req.headers.get("CF-Connecting-IP") || ""), pass = req.headers.get("X-Edits-Pass") || "";
+  if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM fails WHERE who = ? AND time > ?").bind(who, now - 3600).first("n")) >= 10) return { res: json({ error: "too many wrong tries, wait an hour" }, 429) };
+  if (pass.length < 6) return { res: json({ error: "password too short" }, 401) };
+  const salt = (await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-salt'").first("v")) || rid(), key = await hash(salt + ":" + pass);
+  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v");
+  if (!have) await env.DB.batch([env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-salt', ?)").bind(salt), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-pass', ?)").bind(key)]);
+  else if (have !== key) { await env.DB.prepare("INSERT INTO fails (who, time) VALUES (?, ?)").bind(who, now).run(); return { res: json({ error: "wrong password" }, 401) }; }
+  return { set: !have };
+}
+
 const EDIT_MAX = 200000;
 async function edits(req, env, parts, now) {
   const town = parts[1] || "", what = parts[2] || "";
@@ -43,19 +61,33 @@ async function edits(req, env, parts, now) {
     return new Response(JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
   if (req.method !== "POST" || (what && what !== "check")) return json({ error: "not found" }, 404);
-  const who = await hash(req.headers.get("CF-Connecting-IP") || ""), pass = req.headers.get("X-Edits-Pass") || "";
-  if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM fails WHERE who = ? AND time > ?").bind(who, now - 3600).first("n")) >= 10) return json({ error: "too many wrong tries, wait an hour" }, 429);
-  if (pass.length < 6) return json({ error: "password too short" }, 401);
-  const salt = (await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-salt'").first("v")) || rid(), key = await hash(salt + ":" + pass);
-  const have = await env.DB.prepare("SELECT v FROM settings WHERE k = 'edits-pass'").first("v");
-  if (!have) await env.DB.batch([env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-salt', ?)").bind(salt), env.DB.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('edits-pass', ?)").bind(key)]);
-  else if (have !== key) { await env.DB.prepare("INSERT INTO fails (who, time) VALUES (?, ?)").bind(who, now).run(); return json({ error: "wrong password" }, 401); }
-  if (what === "check") return json({ ok: true, set: !have });
+  const pw = await password(req, env, now); if (pw.res) return pw.res;
+  if (what === "check") return json({ ok: true, set: pw.set });
   const body = await req.text(); if (!body || body.length > EDIT_MAX) return json({ error: body ? "too big" : "empty" }, 400);
   let e; try { e = JSON.parse(body); } catch { return json({ error: "not JSON" }, 400); }
   if (!e || !Array.isArray(e.paint) || typeof e.gone !== "object") return json({ error: "not map edits" }, 400);
   const id = rid(); await env.DB.prepare("INSERT INTO edits (id, town, time, json) VALUES (?, ?, ?, ?)").bind(id, town, now, JSON.stringify({ paint: e.paint, gone: e.gone })).run();
   return json({ ok: true, id });
+}
+
+// Taking a post down for everyone (Ash only: the map edits password). The post leaves the live list here at once; its id is kept
+// for good, so the app and the hourly jobs can leave it out of what they've already filed
+async function hide(req, env, parts, now) {
+  const topic = parts[1] || "";
+  if (!TOPICS.has(topic) || parts.length !== 2) return json({ error: "unknown topic" }, 404);
+  if (req.method === "GET") {
+    let ids = []; try { ids = (await env.DB.prepare("SELECT id FROM hidden WHERE topic = ? ORDER BY time").bind(topic).all()).results.map(r => r.id); } catch {}
+    return new Response(JSON.stringify(ids), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  }
+  if (req.method !== "POST") return json({ error: "not found" }, 404);
+  const pw = await password(req, env, now); if (pw.res) return pw.res;
+  const id = (await req.text()).trim();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return json({ error: "not a post id" }, 400);
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO hidden (topic, id, time) VALUES (?, ?, ?)").bind(topic, id, now),
+    env.DB.prepare("DELETE FROM posts WHERE topic = ? AND id = ?").bind(topic, id),
+  ]);
+  return json({ ok: true });
 }
 
 export default {
@@ -64,6 +96,7 @@ export default {
     const url = new URL(req.url), parts = url.pathname.split("/").filter(Boolean), topic = parts[0] || "";
     if (!parts.length) return new Response("Explore's message box.", { headers: CORS });
     if (topic === "edits") return edits(req, env, parts, Math.floor(Date.now() / 1000));
+    if (topic === "hide") return hide(req, env, parts, Math.floor(Date.now() / 1000));
     if (!TOPICS.has(topic)) return json({ error: "unknown topic" }, 404);
     const now = Math.floor(Date.now() / 1000);
 
