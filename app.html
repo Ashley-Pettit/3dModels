@@ -21388,12 +21388,9 @@ const handle = async (m, post) => {
         // on a phone in Free view, a Drive me there switch: on, a quick tap gets you into a car and drives you there, as Drive me there does on a
         // computer (Ash, 6 December 2026: "If I'm in free view, add a btn called drive me there which is a toggle ... the player can quick tap and it
         // auto gets into a car and drives them there")
-        let driveTap = false; try { driveTap = localStorage.getItem("an3d-drivetap") === "1"; } catch {}
-        const dtBtn = document.createElement("button"); dtBtn.type = "button"; dtBtn.className = "bs-fvjoy bs-fvdrive"; // (it says whether it's on: Ash, 12 December 2026, "Make drive me there - drive me (status). With on or off as a variable. Also dropping there")
-        const dtSay = () => { dtBtn.textContent = `Drive me (${driveTap ? "on" : "off"})`; dtBtn.setAttribute("aria-pressed", String(driveTap)); document.body.classList.toggle("bsdriveme", driveTap); }; dtSay();
-        dtBtn.onclick = () => { driveTap = !driveTap; dtSay(); try { localStorage.setItem("an3d-drivetap", driveTap ? "1" : "0"); } catch {} toast(driveTap ? (matchMedia("(pointer: coarse)").matches ? "Drive me is on: tap a road." : "Drive me is on: click a road.") : "Drive me is off.", 2200, true); dtBtn.blur(); };
-        dtBtn.title = "Drive me: on, a click on a road drives you there";
-        $("bsFly")?.append(dtBtn);
+        // (the Drive me switch is gone from Free view, every town: Ash, 20 December 2026, "Remove drive me from the free view in all models".
+        // So a click there never drives you, and in a car with the mouse looking round a click no longer drives you to the spot it points at)
+        const driveTap = false; document.body.classList.remove("bsdriveme");
         driveBtn.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });  // (not a drag of the map)
         // (Free view no longer gets you into a car you tap or click, on any town: Ash, 9 December 2026, "On free view remove the feature where I
         // can tap a car to get into it on all models Inverloch, Logan and moorooka. Don't change explore". Drive me there still drives you to a spot)
@@ -21633,7 +21630,7 @@ const handle = async (m, post) => {
         }
         if (inv && m.addParts) invTamaraCrescentTurnaround(m, BS.B.THREE);
         T.ungest = () => {
-          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); driveBtn.remove(); dtBtn.remove(); box.removeEventListener("mousedown", middle); nav.remove(); T.earthNav = null;
+          Object.entries(gest).forEach(([k, f]) => box.removeEventListener(k, f)); driveBtn.remove(); box.removeEventListener("mousedown", middle); nav.remove(); T.earthNav = null;
           window.removeEventListener("blur", clearMapGesture);
           document.removeEventListener("visibilitychange", mapHidden);
           for (const event of ["pointerup", "pointercancel"]) document.removeEventListener(event, releaseOutside, true);
@@ -26463,6 +26460,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", -220.3, 29.7, 0.785, -0.05],
     ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
     ["Straight boat ramp", "The concrete boat ramp between the grey jetty and the timber pier: straight and square now, parallel to the jetty, lying on the sand all the way into the water", 326, -156, -2.79, -0.75],
@@ -26607,6 +26605,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 390.5, 44.5, -2.486, -0.12],
     ["Check smoothness on a phone", "With Detail on Auto, close Settings and drive for 30 seconds. Stop and open Settings > Time and graphics to see recent movement, average fps and the longest gap between frames.", 6178.9, 10932.2, 2.880, 0.0],
@@ -26639,6 +26638,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 6178.9, 10932.2, 2.880, 0.0],
