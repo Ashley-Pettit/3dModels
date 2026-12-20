@@ -13144,7 +13144,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=8", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=9", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -26374,6 +26374,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Signs up, no flashing red under the verandahs", "A'Beckett across from the pub: the hanging signs under the verandahs sit up under the roof now, out of your way, and the red fins that flickered where two shops met are gone (and the model's old red awning under them). The same along Ramsey Boulevard", -79.0, -346.5, 0.8, 0.25],
     ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
     ["Environment Centre: two buildings gone", "The east end of the Bunurong Environment Centre and the shed behind it on the vacant land are gone: neither is there in real life. The Centre ends in its plain grey wall now, with the sign pole and the water tanks out on the empty block", -41.6, -249.6, 1.571, -0.02],
     ["Alex Scott's V sign and phone number", "The sign on the roof is a V now, one face turned east and one west, so it reads from either way along A'Beckett. On the fascia: the logo as it really is (round at the left end, cut on a slant at the right), a small Est. 1886 under its slanted end, then 5674 1111", -178.0, -352.0, -2.62, 0.17],
@@ -49959,7 +49960,7 @@ const handle = async (m, post) => {
         // Lay one verge along the wall, spanning all the shop bays in this row.
         const verge = bays.every(b => !b[7].noPath) ? L : 0;
         return bays.map(([t0, t1, name, bg, fg, face, win, more], i) => { const t = (t0 + t1) / 2 / L;
-          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, verge: i ? 0 : verge, top, face, win, ...more }; }); });
+          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, verge: i ? 0 : verge, top, face, win, first: !i, last: i === bays.length - 1, ...more }; }); });
       const shops = [...(D.s || [])].filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !INROW.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
         const nx = Math.sin(a), nz = Math.cos(a), k = onWall(x, z, nx, nz); if (k == null) return null;
         return { x: x + nx * k, z: z + nz * k, a, nx, nz, w: Math.max(3.5, Math.min(w + 1.5, 10)), name, pal: PAL[pal] || PAL[6] }; }).filter(Boolean).concat(rowShops);
@@ -50072,11 +50073,17 @@ const handle = async (m, post) => {
           put2(fronts, box(vw, 0.05, vd), 0x9aa1a6, 0, vy, vd / 2, slope); put2(fronts, box(vw - 0.04, 0.02, vd - 0.1), 0xece7db, 0, vy - 0.04, vd / 2, slope);
           put2(fronts, box(vw + 0.04, fh, 0.07), 0x2b2e31, 0, fy, vd + 0.02); put2(pic, plane(vw, fh - 0.08, q.fasc), 0xffffff, 0, fy, vd + 0.06);
           put2(fronts, box(vw + 0.06, 0.05, 0.1), 0xdedad2, 0, fy + fh / 2 + 0.02, vd + 0.04); put2(fronts, box(vw + 0.06, 0.04, 0.1), 0xdedad2, 0, fy - fh / 2 - 0.01, vd + 0.04);  // (its trims)
-          if (q.row) for (const e of [-vw / 2, vw / 2]) put2(fronts, box(0.07, fh, vd), new THREE.Color(q.pal[0]).getHex(), e, fy + 0.11, vd / 2, slope);  // (boards down its ends, so the model's awning doesn't show at the end of a row)
+          // (boards down the row's two ends only, so the model's awning doesn't show there. Every bay had its own at both ends until 20 December
+          // 2026, so where two shops met two boards of different colours stood in the same place and flickered, hanging 0.6 m under the
+          // verandah as red fins. Ash, of Inlet Fish & Chips: "fix flashing red roof")
+          if (q.row) for (const e of [q.first && -vw / 2, q.last && vw / 2]) if (e) put2(fronts, box(0.07, fh, vd), new THREE.Color(q.pal[0]).getHex(), e, fy + 0.11, vd / 2, slope);
           if (!q.row || q.post) { const np = Math.max(2, Math.ceil(w / 3.6) + 1); for (let j = 0; j < np; j++) { const s2 = -w / 2 + 0.25 + j * (w - 0.5) / (np - 1), [px, pz] = at(s2, vd - 0.12);
               add(fronts, rod(0.045, vy - 0.12, 10), q.post || 0x2f3236, px, (vy - 0.12) / 2, pz); add(fronts, box(0.2, 0.04, 0.2), q.post || 0x2f3236, px, 0.02, pz, r); collision.post(px, pz, 0.07); } }
-          if (q.name && !q.noBlade) { const s2 = -w / 2 + 0.75; put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2, 2.25, 1.45, 0, r + Math.PI / 2); put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2 - 0.03, 2.25, 1.45, 0, r - Math.PI / 2);
-            put2(fronts, box(0.02, 0.35, 0.84), 0x2f3236, s2 - 0.015, 2.25, 1.45); for (const o of [1.15, 1.75]) put2(fronts, box(0.02, 0.55, 0.02), 0x2f3236, s2 - 0.015, 2.68, o); }  // (its frame, and the two rods it hangs from)
+          // (the blade sign hangs just under the verandah, up out of the way: it hung at head height, 2.1 to 2.4 m, until 20 December 2026,
+          // Ash: "Move signs up". Its rods reach up to the lining)
+          if (q.name && !q.noBlade) { const s2 = -w / 2 + 0.75, by = vy - 0.78, under = vy + 0.11 - 0.22 * 1.45 / vd - 0.05, rh = under - by - 0.17;
+            put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2, by, 1.45, 0, r + Math.PI / 2); put2(pic, plane(0.8, 0.33, q.blade), 0xffffff, s2 - 0.03, by, 1.45, 0, r - Math.PI / 2);
+            put2(fronts, box(0.02, 0.35, 0.84), 0x2f3236, s2 - 0.015, by, 1.45); for (const o of [1.15, 1.75]) put2(fronts, box(0.02, rh, 0.02), 0x2f3236, s2 - 0.015, by + 0.17 + rh / 2, o); }  // (its frame, and the two rods it hangs from)
           // the footpath under it, where the model has none, and café tables and an A-frame board for the ones that serve food
           let road = 9; for (const s2 of [-w / 2, 0, w / 2]) for (let kk = 0.3; kk < road; kk += 0.25) { const [X, Z] = block.at(...at(s2, kk)); if (m.roadSurfaceAt?.(X, Z)) { road = kk; break; } }
           const deep = Math.min(vd + 0.4, road - 0.15), food = q.row ? !!q.tables : FOOD(q.name);

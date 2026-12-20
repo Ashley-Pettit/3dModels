@@ -4468,3 +4468,11 @@ Ash, with an aerial photo and a marked-up screenshot: "Environment centre has tw
 - Not done: the aerial's scale bar puts the Centre's north front at about 24 m, and it is still 34 m here. Its fronts were set out
   along OpenStreetMap's outline, so the whole building may want shortening, which means re-fitting every sign, door and window.
 
+
+## Inverloch: the old red awning across from the pub (20 December 2026)
+
+Ash, at Inlet Fish & Chips: "Move signs up, fix flashing red roof". The model's own red awning still ran under the new verandahs along
+A'Beckett Street's north side (6-8, Inlet Fish & Chips, Inverloch Palace, Stockdale & Leggo), as it did on Ramsey Boulevard until 16 December.
+
+- **`inverloch-model-v78-13cee243.js?v=9`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
+  back): the building whose middle is within 2 m of -75.86, -364.66 gets no awning either, and its posts go up 3.3 m to meet the verandah.
