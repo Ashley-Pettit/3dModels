@@ -26455,6 +26455,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
     ["Straight boat ramp", "The concrete boat ramp between the grey jetty and the timber pier: straight and square now, parallel to the jetty, lying on the sand all the way into the water", 326, -156, -2.79, -0.75],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", -1589.0, 380.0, 0.785, -0.12],
     ["SES Kit, seen by everyone", "Playing as the SES volunteer, Kit (above Ladder) puts down cones, barriers, signs and the rest. Other players now see what you and the construction workers put down, and each thing is taken away after 30 minutes", -183.6, -352.2, -1.03, -0.1],
@@ -55341,24 +55342,45 @@ const handle = async (m, post) => {
   // model's ground. Their places are made up, as is each one's shape: 13 to 19 weathered sticks leant together, their tops crossed
   // above, a gap left for the way in. Their sticks stop you, the way in doesn't
   const INV_TEEPEES = [[-3957.3, 2148.7], [-3585.3, 1576.7], [-2581.3, 1104.7], [-2069.3, 1126.7], [-1485.3, 882.7], [-1035.3, 338.7], [-601.3, 256.7], [-227.3, 22.7], [468.7, -227.3], [854.7, -215.3], [1238.7, -173.3], [1724.7, -195.3], [1962.7, -521.3], [2384.7, -117.3], [2714.7, -259.3]];
+  // Bigger and more like the real ones (Ash, 20 December 2026: "Make the teepees look a bit more like the Inverloch teepees. A bit
+  // bigger, driftwood"): Inverloch's are built from washed-up driftwood and tea-tree limbs fallen in king tides (Bass Coast Post,
+  // "The tepees of Inverloch"), weathered silver and smooth, seaweed tangled in them. So each is now 4 to 5 m round and 3.8 to 4.6 m
+  // high, 34 to 46 limbs thick and crooked (two bends each, a broken side branch on some), splaying out well past the top, with a few
+  // short pieces leant at the foot and a strand or two of dark seaweed caught low down; silver-grey, darker and browner near the sand.
+  // Open-ended five-sided pieces: about 4,000 corners a teepee
   function invBeachTeepees(T, m, THREE) {
     const P = [], C = [], col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), DRIFT = [0xa59b8a, 0x8e8576, 0xb7ad9a, 0x7d7466, 0x9a8f7c, 0xc2b8a3];
-    const stick = (a, b, r0, r1, hex) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
-      const g = new THREE.CylinderGeometry(r1, r0, L, 5, 1).toNonIndexed(); q.setFromUnitVectors(up, v.set(dx / L, dy / L, dz / L));
+    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    const DRIFT = [0xb9b6ae, 0xa8a49b, 0xc8c4ba, 0x9a958b, 0xaea79a, 0xd2cdc2, 0x8f877a], LOW = [0x7d7264, 0x8a7e6d, 0x6f665a], WEED = [0x3d3a22, 0x4a4426, 0x2f3320];
+    const stick = (a, b, r0, r1, hex) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); if (L < .05) return;
+      const g = new THREE.CylinderGeometry(r1, r0, L, 5, 1, true).toNonIndexed(); q.setFromUnitVectors(up, v.set(dx / L, dy / L, dz / L));
       M4.compose(v.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, one); g.applyMatrix4(M4); const pa = g.attributes.position; col.setHex(hex);
       for (let i = 0; i < pa.count; i++) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); C.push(col.r, col.g, col.b); } g.dispose(); };
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
     INV_TEEPEES.forEach(([cx, cz], k) => { let sd = 20261220 + k * 7919; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-      const g0 = m.groundAt(cx, cz), R = 1.4 + rnd() * .5, H = 2.7 + rnd() * .7, ax = cx + (rnd() - .5) * .25, az = cz + (rnd() - .5) * .25, door = rnd() * Math.PI * 2, n = 13 + Math.floor(rnd() * 7);
-      for (let i = 0; i < n; i++) { const t = door + .55 + (i + rnd() * .5) / n * (Math.PI * 2 - 1.1);  // round the ring, all but the way in
-        const bx = cx + Math.cos(t) * R * (.9 + rnd() * .2), bz = cz + Math.sin(t) * R * (.9 + rnd() * .2), by = m.groundAt(bx, bz) - .15;
-        const top = [ax + (rnd() - .5) * .3, g0 + H + (rnd() - .5) * .3, az + (rnd() - .5) * .3], over = .35 + rnd() * .9;  // past the top, crossed with the rest
-        const ex = top[0] + (top[0] - bx) / R * over * .45, ey = top[1] + over, ez = top[2] + (top[2] - bz) / R * over * .45;
-        stick([bx, by, bz], [ex, ey, ez], .05 + rnd() * .04, .025, DRIFT[Math.floor(rnd() * DRIFT.length)]);
-        grid.post(bx, bz, .1, (x, z) => [x, z]); }
-      for (let j = 0; j < 2; j++) { const t = door + .9 + rnd() * 4.4, h = .6 + j * .7 + rnd() * .3, f = 1 - h / H, a = t, b = t + 1.1 + rnd() * .6;  // two thinner sticks across, woven through
-        stick([cx + Math.cos(a) * R * f, g0 + h, cz + Math.sin(a) * R * f], [cx + Math.cos(b) * R * f, g0 + h + (rnd() - .5) * .3, cz + Math.sin(b) * R * f], .03, .025, DRIFT[Math.floor(rnd() * DRIFT.length)]); } });
+      const pick = A => A[Math.floor(rnd() * A.length)];
+      const g0 = m.groundAt(cx, cz), R = 2.0 + rnd() * .5, H = 3.8 + rnd() * .8, ax = cx + (rnd() - .5) * .35, az = cz + (rnd() - .5) * .35, door = rnd() * Math.PI * 2, n = 34 + Math.floor(rnd() * 13);
+      for (let i = 0; i < n; i++) { const t = door + .5 + (i + rnd() * .7) / n * (Math.PI * 2 - 1.0);  // round the ring, all but the way in (about a metre wide)
+        const rr = R * (.85 + rnd() * .3), bx = cx + Math.cos(t) * rr, bz = cz + Math.sin(t) * rr, by = m.groundAt(bx, bz) - .2;
+        const top = [ax + (rnd() - .5) * .5, g0 + H + (rnd() - .5) * .5, az + (rnd() - .5) * .5], over = .5 + rnd() * 1.4;  // past the top, crossed with the rest
+        const end = [top[0] + (top[0] - bx) / rr * over * .5, top[1] + over, top[2] + (top[2] - bz) / rr * over * .5];
+        const r0 = .07 + rnd() * .08, hex = rnd() < .25 ? pick(LOW) : pick(DRIFT), base = [bx, by, bz];
+        // crooked: two bends, each pushed sideways a little
+        const k1 = lerp(base, end, .35 + rnd() * .1), k2 = lerp(base, end, .68 + rnd() * .1), wob = () => (rnd() - .5) * .38;
+        k1[0] += wob(); k1[2] += wob(); k2[0] += wob(); k2[2] += wob();
+        stick(base, k1, r0, r0 * .8, hex); stick(k1, k2, r0 * .8, r0 * .6, hex); stick(k2, end, r0 * .6, r0 * .35, hex);
+        if (rnd() < .3) { const o = lerp(base, end, .45 + rnd() * .35), t2 = t + (rnd() - .5) * 1.6, L2 = .35 + rnd() * .6;  // a broken side branch, out and up
+          stick(o, [o[0] + Math.cos(t2) * L2, o[1] + .2 + rnd() * .4, o[2] + Math.sin(t2) * L2], r0 * .45, r0 * .2, hex); }
+        if (i % 2 === 0) grid.post(bx, bz, .12, (x, z) => [x, z]); }
+      for (let j = 0; j < 6; j++) { const t = door + .7 + rnd() * (Math.PI * 2 - 1.4), rr = R * (1.05 + rnd() * .25), bx = cx + Math.cos(t) * rr, bz = cz + Math.sin(t) * rr;  // short pieces leant at the foot
+        const h = .8 + rnd() * 1.1, f = 1 - h / H; stick([bx, m.groundAt(bx, bz) - .1, bz], [cx + Math.cos(t) * R * f * .95, g0 + h, cz + Math.sin(t) * R * f * .95], .06 + rnd() * .05, .04, pick(LOW)); }
+      for (let j = 0; j < 3; j++) { const t = door + .9 + rnd() * 4.3, h = .8 + j * .9 + rnd() * .3, f = 1 - h / H, b = t + 1.0 + rnd() * .7;  // thinner pieces woven across
+        stick([cx + Math.cos(t) * R * f, g0 + h, cz + Math.sin(t) * R * f], [cx + Math.cos(b) * R * f, g0 + h + (rnd() - .5) * .35, cz + Math.sin(b) * R * f], .04, .03, pick(DRIFT)); }
+      for (let j = 0; j < 2; j++) { const t = door + 1 + rnd() * 4, h = .3 + rnd() * .6, f = 1 - h / H, b = t + .25 + rnd() * .3;  // seaweed caught low down
+        const a = [cx + Math.cos(t) * R * f * 1.02, g0 + h, cz + Math.sin(t) * R * f * 1.02], c = [cx + Math.cos(b) * R * f * 1.02, g0 + h - .25, cz + Math.sin(b) * R * f * 1.02];
+        const mid = lerp(a, c, .5); mid[1] -= .25; stick(a, mid, .05, .04, pick(WEED)); stick(mid, c, .04, .03, pick(WEED)); } });
     m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .95, doubleSide: true }]);
+    T.invTeepeeCorners = P.length / 3;  // (for checking in the console)
   }
 
   // The timber pier beside the boat ramp (OpenStreetMap's pier, which the model builds: its x3, 3.4 m wide at 2.05 m, 3.075 in Explore's
