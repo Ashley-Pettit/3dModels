@@ -51,7 +51,7 @@ def note(ev):
 
 def archive(path):
     d = load(path)
-    req = urllib.request.Request(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=all", headers={"User-Agent": UA})
+    req = urllib.request.Request(f"https://explore-posts.ashley-98e.workers.dev/{TOPIC}/json?poll=1&since=all", headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
         events = [json.loads(l) for l in r.read().decode("utf-8", "replace").splitlines() if l.strip()]
     notes = {p["id"]: p for p in d["m"]}

@@ -4535,7 +4535,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // ---- Neighbours (Moorooka): an open chat, and jobs ("I'm looking for someone to..."). Anyone can post, no account.
   // Posts go straight to a public ntfy.sh topic (it holds them 12 hours); an hourly job (tools/chat.py) keeps them in
   // chat/moo.json on the repo's `chat` branch for 30 days (jobs 45). Reports hide a post after 3; Admin can remove one.
-  const NB_TOPIC = "awesome-news-moorooka-chat-q7m2", NB_NTFY = "https://ntfy.sh/" + NB_TOPIC,
+  const NB_TOPIC = "awesome-news-moorooka-chat-q7m2", NB_NTFY = "https://explore-posts.ashley-98e.workers.dev/" + NB_TOPIC,
     NB_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/moo.json";
   const NB = { view: store.get("nb.view", "chat"), posts: new Map(), reports: {}, hidden: new Set(), loaded: false, loading: false, err: "", es: null, open: new Set(), jobForm: false };
   const nbOn = () => S.region === "moo";
@@ -13080,8 +13080,8 @@ const handle = async (m, post) => {
   // script errors. If the page closes by itself in that minute (no pagehide: the phone threw it away, or the tab crashed), the next visit
   // posts a short note to ntfy and says so once the town's up. Nothing personal goes in it: the town, the version, how far it got and
   // when, the errors, phone or computer, the browser and the screen and memory size. Read the notes with
-  // curl -s "https://ntfy.sh/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h"
-  const CRASH_NTFY = "https://ntfy.sh/explore-3dmodels-crash-k8w3t";
+  // curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h"
+  const CRASH_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t";
   const exCrumb = (() => { let c = null, tick = 0; const put = () => { try { localStorage.setItem("an3d-crumb", JSON.stringify(c)); } catch {} };
     const err = m => { if (c && !c.clean && Date.now() - c.t0 < 60000 && c.err.length < 4) { c.err.push(String(m).slice(0, 160)); put(); } };
     addEventListener("error", e => err(e.message || e.error || "error"));
@@ -26460,6 +26460,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 47.9, 22.3, -1.72, 0.0],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", -220.3, 29.7, 0.785, -0.05],
     ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
@@ -30730,6 +30731,7 @@ const handle = async (m, post) => {
   // your own to pin. Notes go to a public ntfy.sh topic (no account), which holds them 12 hours; every hour tools/board/board.py keeps
   // them in board/inv.json on the `board` branch for 30 days (.github/workflows/board.yml). Three reports take a note down. Swear words
   // come out as *** (INV_BOARD_BAD), when a note is written, shown and kept. It's drawn once when the notes come in, not each frame
+  // (posts go to Ash's own Worker, explore-posts, since ntfy.sh began refusing posts from web pages on 21 December 2026: tools/posts-worker)
   const INV_BOARD = { topic: "explore-inverloch-board-v7k3q", file: "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/inv.json",
     wall: [43.56, 18.07, 42.46, 25.37], along: 2.43, nx: -0.989, nz: -0.146 };  // (along: the board's middle, metres from the wall's north end)
   // (the swear words: whole words, with the usual tricks undone first: l33t letters, dots and repeated letters)
@@ -30739,7 +30741,7 @@ const handle = async (m, post) => {
     return String(text || "").replace(/[\p{L}\p{N}@$!.*_-]+/gu, w => { const plain = w.toLowerCase().replace(/[@4310!$57]/g, c => leet[c] || c).replace(/[.*_-]+/g, "");
       INV_BOARD_BAD.lastIndex = 0; return INV_BOARD_BAD.test(plain) ? "***" : w; }); };
   function townBoard(T, m) {
-    const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://ntfy.sh/" + B.topic;
+    const THREE = BS.B.THREE, P = { dead: false }, B = INV_BOARD, NTFY = "https://explore-posts.ashley-98e.workers.dev/" + B.topic;
     const L = Math.hypot(B.wall[2] - B.wall[0], B.wall[3] - B.wall[1]), t = B.along / L, bx = B.wall[0] + (B.wall[2] - B.wall[0]) * t + B.nx * 0.23, bz = B.wall[1] + (B.wall[3] - B.wall[1]) * t + B.nz * 0.23;  // (on the face of the brick)
     const [X, Z] = m.fromLatLon(...townLL(bx, bz)), Y = m.groundAt(X, Z) + 0.18, face = Math.atan2(B.nx, B.nz);
     P.at = { x: X, z: Z };
@@ -62576,7 +62578,7 @@ const handle = async (m, post) => {
   // (Rod's own key layout came out on 6 December 2026: Ash, "The a key is often making me walk backwards ... its to do with rods controls, remove that".
   // A saved layout in one browser had A as walk back. The game's usual keys are the only keys now.)
   try { localStorage.removeItem("an-keys"); } catch {}
-  const TOWN_PLANS = "https://ntfy.sh/awesome-news-town-plans-r8k3", TOWN_PLANS_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/plans.json";
+  const TOWN_PLANS = "https://explore-posts.ashley-98e.workers.dev/awesome-news-town-plans-r8k3", TOWN_PLANS_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/plans.json";
   // Logan is a serious place, not a game (Ash, 1 December 2026: "On logan rename gamer to wasd. Remove references to play. Logan is meant to
   // be serious (other than the dino)"). There, Explore's own words don't say play, player, game or Gamer: Gamer is WASD, Play is Start,
   // a player is a person, someone with no name is a visitor. The T-rex fight keeps its words, and so do Moorooka and Inverloch.
@@ -68784,7 +68786,7 @@ const handle = async (m, post) => {
   // the hourly chat job (tools/mail.py) keeps them for 30 days in chat/mail.json on the `chat` branch, as it does the town plans.
   // Someone with Explore open (in any town) gets a letter to their player name within half a minute, there and then; anyone else is
   // told when they next open Explore that there's a letter waiting at the Moorooka Post Office, and reads it there.
-  const TOWN_MAIL = "https://ntfy.sh/awesome-news-town-mail-k4p9", TOWN_MAIL_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/mail.json";
+  const TOWN_MAIL = "https://explore-posts.ashley-98e.workers.dev/awesome-news-town-mail-k4p9", TOWN_MAIL_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/mail.json";
   function townMail(T) {
     const P = { letters: [], dispose() {} }; let dead = false, since = Math.floor(Date.now() / 1000) - 30;
     const me = () => playerName().trim().toLowerCase(), store = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -80368,7 +80370,7 @@ const handle = async (m, post) => {
   // and the version. No address, no location. An hourly job (tools/usage/usage.py) files them on the `usage` branch; Ash reads them in
   // Settings. A visit counts from 15 seconds showing; its note goes when it's hidden or closed, and every five minutes while open.
   // Nothing here listens for touches. ----
-  const USAGE_NTFY = "https://ntfy.sh/explore-3dmodels-usage-v6q3p", USAGE_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/usage/usage/visits.json";
+  const USAGE_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-usage-v6q3p", USAGE_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/usage/usage/visits.json";
   function townUsage(place) {
     let uid = ""; try { uid = localStorage.getItem("an-uid") || ""; if (!/^[a-z0-9]{4,12}$/.test(uid)) { uid = Math.random().toString(36).slice(2, 10); localStorage.setItem("an-uid", uid); } } catch {}
     const id = Math.random().toString(36).slice(2, 12), start = Math.round(Date.now() / 1000), phone = matchMedia("(pointer: coarse)").matches,
