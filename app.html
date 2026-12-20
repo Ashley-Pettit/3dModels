@@ -13792,6 +13792,7 @@ const handle = async (m, post) => {
       T.rainbowShelter?.install(to);
       T.surfClubArrival?.install(to);
       T.outriggerPath?.install(to);
+      T.hillsidePublic?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -20509,6 +20510,8 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.64014165131, lon: 145.70953992098, r: .16 }); // Packed houses row 171.
       if (inv) clearLatLon.push({ lat: -38.63996148493, lon: 145.70968348034, r: .16 }); // Packed houses row 172.
       if (inv) clearLatLon.push({ lat: -38.64041640505, lon: 145.70979832782, r: .16 }); // Packed trees row 41029.
+    const hillside = inv ? import(new URL("hillside-public.mjs?v=a2bc3b9636ea", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: Hillside path details could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
     if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
     if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
@@ -22884,6 +22887,36 @@ const handle = async (m, post) => {
           r: () => { if (!T.walk && document.body.classList.contains("bsearth")) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
             T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
+        if (hillside) void hillside.then(asset => {
+          if (!asset) return;
+          const placeHillside = () => {
+            T.hillsidePublicRetry = null;
+            if (T.dead || BS.town !== T || !T.on) return;
+            const pair = T.pair, model = pair.cur;
+            if (!model?.addParts) return;
+            // Keep placement on one active world, with no live body inside new furniture.
+            if (pair.pendingQuality || !asset.hillsidePublicCanPlace(model, F.pos, T.walk ? null : F.home,
+              T.car?.where?.(), T.traffic?.cars || [], T.car?.owns || [], T.peers?.list?.() || [])) {
+              T.hillsidePublicRetry = setTimeout(placeHillside, 400);
+              return;
+            }
+            try {
+              const layout = asset.installHillsidePublic(BS.B.THREE);
+              layout.install(model);
+              layout.registerCollision(T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+              T.hillsidePublic = layout;
+              for (const { name, walk, target } of layout.jumps) {
+                const button = document.createElement("button");
+                button.type = "button"; button.setAttribute("role", "menuitem");
+                button.dataset.townGo = places.length; button.textContent = name;
+                places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
+                list.append(button);
+              }
+              jump.hidden = false;
+            } catch (error) { console.warn("Inverloch: Hillside path details could not be placed", error); }
+          };
+          placeHillside();
+        });
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         // Logan's Prototype information (a computer only, by its CSS): Close, Esc or a click outside the card shuts it, and Tab stays inside
         { const btn = $("bsProtoBtn"), box = $("bsProtoInfo"), shut = (back = true) => { if (box.hidden) return false; box.hidden = true; if (back) btn.focus({ preventScroll: true }); return true; };
@@ -79739,7 +79772,7 @@ const handle = async (m, post) => {
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
-    BS.town = null; T.dead = true; T.on = false; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
+    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
