@@ -4906,7 +4906,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
         <button class="field danger" type="button" id="clearSaved">Clear saved stories <span class="sub" style="color:var(--muted)">${state.saved.length} saved</span></button>
       </div><p class="hint">Everything you set here stays on this device.</p></div>
       ${commuteOK() ? commuteHTML() : ""}
-      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). The Recreation Reserve court detail uses original geometry with <a href="https://kartaview.org/details/1203649669" target="_blank" rel="noopener">Grab / KartaView, December 2020</a> reference (CC BY-SA 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
+      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). The Recreation Reserve court detail uses original geometry with <a href="https://kartaview.org/details/1203649669" target="_blank" rel="noopener">Grab / KartaView, December 2020</a> reference (CC BY-SA 4.0). The police station's public forecourt uses original geometry based on <a href="https://www.mapillary.com/app/?pKey=363235105125139&amp;focus=photo" target="_blank" rel="noopener">vicroads / Mapillary, January 2014</a> (CC BY-SA 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
 `,
     };
     $("sBody").innerHTML = `
@@ -11176,6 +11176,7 @@ const handle = async (m, post) => {
       T.glade?.install(to);
       T.reserveNetball?.install(to);
       T.hillsidePublic?.install(to);
+      T.policeForecourt?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -15678,6 +15679,8 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     const hillside = inv ? import(new URL("hillside-public.mjs?v=a2bc3b9636ea", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Hillside path details could not be loaded", error); return null; }) : null;
+    const policeForecourt = inv ? import(new URL("police-public-forecourt.mjs?v=9a452ef3", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: police forecourt could not be loaded", error); return null; }) : null;
     const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
@@ -17629,6 +17632,38 @@ const handle = async (m, post) => {
             } catch (error) { console.warn("Inverloch: Hillside path details could not be placed", error); }
           };
           placeHillside();
+        });
+        if (policeForecourt) void policeForecourt.then(asset => {
+          if (!asset) return;
+          const placeForecourt = () => {
+            if (T.dead || BS.town !== T || !T.on) return;
+            const pair = T.pair, model = pair.cur;
+            if (!model?.addParts) return;
+            // Keep the same model and collision state throughout placement. A staged world
+            // will replay an already fitted layout, or finish before a new one is fitted.
+            if (pair.pendingQuality || !asset.policeForecourtCanPlace(model, F.pos, T.walk ? null : F.home,
+              T.car?.where?.(), T.traffic?.cars || [], T.car?.owns || [], T.peers?.list?.() || [])) {
+              T.policeForecourtRetry = setTimeout(placeForecourt, 400);
+              return;
+            }
+            try {
+              const layout = asset.installPoliceForecourt(BS.B.THREE);
+              layout.install(model);
+              layout.registerCollision(T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+              T.policeForecourt = layout;
+              for (const { name, walk, target } of layout.jumps) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.setAttribute("role", "menuitem");
+                button.dataset.townGo = places.length;
+                button.textContent = name;
+                places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
+                list.append(button);
+              }
+              jump.hidden = false;
+            } catch (error) { console.warn("Inverloch: police forecourt could not be placed", error); }
+          };
+          placeForecourt();
         });
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         F.heightAt = () => F.pos.y - ground(); $("bsHeight").hidden = false;  // the height shown top left
@@ -54242,7 +54277,7 @@ const handle = async (m, post) => {
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
-    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.();
+    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; clearTimeout(T.policeForecourtRetry); T.ungest?.(); T.unlay?.(); T.unflood?.();
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
