@@ -26454,6 +26454,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", -1589.0, 380.0, 0.785, -0.12],
     ["SES Kit, seen by everyone", "Playing as the SES volunteer, Kit (above Ladder) puts down cones, barriers, signs and the rest. Other players now see what you and the construction workers put down, and each thing is taken away after 30 minutes", -183.6, -352.2, -1.03, -0.1],
     ["The Espy's corner as it is", "From Street View: slim cream piers a little wider at the foot, the balcony's solid wall between them with its top dipping in a curve from pier to pier, and a small gabled roof over the corner on white posts with a slatted white frieze. It was a thick grey canopy on heavy blocks", -62.61, -341.73, 2.32, 0.12],
     ["No shelf along the arcade", "The pale shelf over the agency's side of the arcade is gone: from under it, it was a dark slab across the way through", -169.07, -332.26, 2.997, 0.45],
@@ -26625,6 +26626,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 6178.9, 10932.2, 2.880, 0.0],
     ["LiDAR lighter on a phone", "On a phone the LiDAR button builds a lighter square (a point every 2 m, a smaller photo) with a spinner while it loads, so it no longer crashes the town. Press LiDAR (the dots) here.", 390.5, 44.5, -2.486, -0.12],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -224.3, -479.0, -1.405, -0.5],
@@ -78986,11 +78988,13 @@ const handle = async (m, post) => {
       if (btn.hidden !== !near) btn.hidden = !near; if (near && btn.textContent !== say) btn.textContent = say;
       // (and Be the possum above it while your possum is holding on to a car within 6 m: Get in gets you into the car, this into the possum.
       // Ash, 13 December 2026: "Once the possum has gripped onto a car I can't get back into it as always tries to get in the car")
-      const pb = !!near && !!pos?.grip && !!possumMesh && !pos.takenBy && Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) < 6; if (possumIn.hidden === pb) possumIn.hidden = !pb; };
+      // Not when the button below it says Be the possum already (no car in reach, or a plane is: the possum is what you'd get into), or
+      // there were two of them, one above the other: Ash, 20 December 2026, "Bugged"
+      const pb = !!near && !near.possum && !!pos?.grip && !!possumMesh && !pos.takenBy && Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) < 6; if (possumIn.hidden === pb) possumIn.hidden = !pb; };
     btn.onclick = () => { C.enter(); btn.blur(); };
     const possumIn = document.createElement("button"); possumIn.type = "button"; possumIn.className = "bs-fly-x bs-possum-in"; possumIn.textContent = "Be the possum"; possumIn.dataset.key = "Q"; possumIn.hidden = true; $("bsFly")?.append(possumIn);  /* (Q: Ash, 16 December 2026, "Add hotkey". The possum's own key, and free on foot) */
     possumIn.onclick = () => { possumIn.blur(); if (veh || !T.walk || !pos || pos.takenBy) return; want = { possum: pos, distance: 0 }; try { C.enter(); } finally { want = null; } };
-    C.bePossum = () => { if (veh || possumIn.hidden || !possumIn.getClientRects().length) return false; possumIn.click(); return true; };
+    C.bePossum = () => { if (veh) return false; const b = [possumIn, btn].find(b => !b.hidden && b.textContent === "Be the possum" && b.getClientRects().length); if (!b) return false; b.click(); return true; };  // (Q is Be the possum whichever button says it)
     // Qanty standing waiting (nobody on it, within 120 m of you): a slow breath and its tail swaying, redrawn about 20 times a second
     let qantyAt = 0; const qantyIdle = () => { const now = performance.now(); if (now - qantyAt < 50) return; qantyAt = now;
       for (const G of owns) if (G.dino && !G.takenBy && car?.own !== G && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) < 120) { G.stride = Math.max(0, (G.stride || 0) - 0.1); showOwn(G); } };
