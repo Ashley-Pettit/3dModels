@@ -26375,6 +26375,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Signs up, no flashing red under the verandahs", "A'Beckett across from the pub: the hanging signs under the verandahs sit up under the roof now, out of your way, and the red fins that flickered where two shops met are gone (and the model's old red awning under them). The same along Ramsey Boulevard", -79.0, -346.5, 0.8, 0.25],
+    ["Environment Centre: square at the back corner", "The two small steps that stuck out at the Centre's back corner by the vacant land are gone, as you marked. The grey wall runs straight to the corner now", -54.3, -231.8, 1.27, 0.02],
     ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
     ["Environment Centre: two buildings gone", "The east end of the Bunurong Environment Centre and the shed behind it on the vacant land are gone: neither is there in real life. The Centre ends in its plain grey wall now, with the sign pole and the water tanks out on the empty block", -41.6, -249.6, 1.571, -0.02],
     ["Alex Scott's V sign and phone number", "The sign on the roof is a V now, one face turned east and one west, so it reads from either way along A'Beckett. On the fascia: the logo as it really is (round at the left end, cut on a slant at the right), a small Est. 1886 under its slanted end, then 5674 1111", -178.0, -352.0, -2.62, 0.17],
@@ -58985,9 +58986,10 @@ const handle = async (m, post) => {
     wall([0, 6.6], [-13.5, 6.6], y0, 2.9, GREY);                    // east of the shop, set back under the roof
     // (OpenStreetMap's outline runs on 13.3 m further east, and that part was built too. It isn't there: Ash, 20 December 2026, with the
     // aerial photo, "Environment centre has two buildings that don't exist in reality". The building ends here, at the vacant land)
-    wall([0, 18.4], [0, 6.6], y0, 3.78, GREY);                      // the plain wall to the vacant land, up to its parapet
-    wall([1.7, 18.4], [0, 18.4], y0, 3.05, GREY);
-    wall([1.7, 30.3], [1.7, 18.4], y0, 3.05, GREY); wall([-9.7, 30.3], [1.7, 30.3], y0, 3.05, GREY); wall([-9.7, 28.5], [-9.7, 30.3], y0, 3.05, GREY);
+    // (and the outline's two small steps out at the south-east corner, 1.7 m to the east and 1.8 m to the south, aren't there either:
+    // Ash's marked-up picture of 20 December 2026. The east wall runs straight to the south-east corner, and the south side is one line)
+    wall([0, 28.5], [0, 6.6], y0, 3.78, GREY);                      // the plain wall to the vacant land, up to its parapet
+    wall([-9.7, 28.5], [0, 28.5], y0, 3.05, GREY);
     wall([-18.1, 28.5], [-9.7, 28.5], y0, 3.05, CREAM); wall([-18.1, 18.8], [-18.1, 28.5], y0, 3.05, CREAM);
     wall([-34.2, 18.8], [-18.1, 18.8], y0, 3.05, CREAM);            // the toilets, to the car park
     wall([-32.6, 16.6], [-32.6, 18.8], y0, 2.6, CREAM); wall([-34.2, 17.95], [-34.2, 18.8], y0, 2.6, CREAM);
@@ -58996,14 +58998,13 @@ const handle = async (m, post) => {
       wall([u1, v0], [u0, v0], y0, top, c); wall([u1, v1], [u1, v0], y0, top, c); wall([u0, v1], [u1, v1], y0, top, c); wall([u0, v0], [u0, v1], y0, top, c); solidBox(u0, u1, v0, v1);
       if (top < 2.6) box(P, u0, u1, top, top + .04, v0, v1, c); }
     // ---- the roofs: flat behind the bands and fascias, the toilets' raised lantern with its hipped green roof
-    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, -18.1, 0, 18.8, 28.5, 3.28, ROOF); lay(P, 0, 1.7, 18.4, 28.5, 3.28, ROOF); lay(P, -9.7, 1.7, 28.5, 30.3, 3.28, ROOF);
+    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, -18.1, 0, 18.8, 28.5, 3.28, ROOF);
     soffit(U, Wu, -13.5, N, 7.9, 2.75, SOFFIT); soffit(U, Wu, -32.6, 7.9, 18.8, 2.6, SOFFIT); soffit(U, -13.5, 0, N, 6.6, 2.9, SOFFIT);
     // fascias (dark green) round the edges that have no sign band
     box(P, -13.5, 0, 2.88, 3.36, N - .06, N, FASCIA);
-    for (const [u0, u1, v0, v1] of [[0, .06, N, 6.5], [.1, 1.7, 18.34, 18.4],
-      [1.7, 1.76, 18.4, 30.3], [-9.7, 1.7, 30.3, 30.36], [-9.76, -9.7, 28.5, 30.3], [-18.1, -9.7, 28.5, 28.56], [-18.16, -18.1, 18.8, 28.5], [Wu, -18.1, 18.8, 18.86]])
+    for (const [u0, u1, v0, v1] of [[0, .06, N, 6.5], [-18.1, -.25, 28.5, 28.56], [-18.16, -18.1, 18.8, 28.5], [Wu, -18.1, 18.8, 18.86]])
       box(P, u0, u1, 3.0, 3.36, v0, v1, FASCIA);
-    box(P, -.2, .06, 3.78, 3.84, 6.55, 18.45, 0xc9cbc6); box(P, -.18, -.02, 3.2, 3.78, 6.58, 18.42, GREY);   // the parapet's capping, and its inside
+    box(P, -.2, .06, 3.78, 3.84, 6.55, 28.56, 0xc9cbc6); box(P, -.18, -.02, 3.2, 3.78, 6.58, 28.47, GREY);   // the parapet's capping, and its inside
     // the lantern over the toilets: white walls with louvres, a pale green hipped roof
     { const u0 = -24.5, u1 = -17.5, v0 = 9.5, v1 = 15, yE = 4.35;
       wall([u1, v0], [u0, v0], 3.2, yE, WHITE); wall([u0, v1], [u1, v1], 3.2, yE, WHITE); wall([u0, v0], [u0, v1], 3.2, yE, WHITE); wall([u1, v1], [u1, v0], 3.2, yE, WHITE);
@@ -59152,7 +59153,7 @@ const handle = async (m, post) => {
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     // the building's own solid: the walls set back behind the deck and walks, so you can walk onto the deck and along the covered walks
-    for (const [u0, u1, v0, v1] of [[-32.6, -13.5, 7.9, 18.8], [-13.5, 0, 6.6, 18.8], [-18.1, 1.7, 18.4, 28.5], [-9.7, 1.7, 28.5, 30.3], [-34.2, -32.6, 16.6, 18.8]]) solidBox(u0, u1, v0, v1);
+    for (const [u0, u1, v0, v1] of [[-32.6, -13.5, 7.9, 18.8], [-13.5, 0, 6.6, 18.8], [-18.1, 0, 18.4, 28.5], [-34.2, -32.6, 16.6, 18.8]]) solidBox(u0, u1, v0, v1);
     if (out.length) m.addParts(out);
   }
 
