@@ -4076,7 +4076,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // ---- Neighbours (Moorooka): an open chat, and jobs ("I'm looking for someone to..."). Anyone can post, no account.
   // Posts go straight to a public ntfy.sh topic (it holds them 12 hours); an hourly job (tools/chat.py) keeps them in
   // chat/moo.json on the repo's `chat` branch for 30 days (jobs 45). Reports hide a post after 3; Admin can remove one.
-  const NB_TOPIC = "awesome-news-moorooka-chat-q7m2", NB_NTFY = "https://ntfy.sh/" + NB_TOPIC,
+  const NB_TOPIC = "awesome-news-moorooka-chat-q7m2", NB_NTFY = "https://explore-posts.ashley-98e.workers.dev/" + NB_TOPIC,
     NB_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/moo.json";
   const NB = { view: store.get("nb.view", "chat"), posts: new Map(), reports: {}, hidden: new Set(), loaded: false, loading: false, err: "", es: null, open: new Set(), jobForm: false };
   const nbOn = () => S.region === "moo";
@@ -43153,7 +43153,7 @@ const handle = async (m, post) => {
   // (Rod's own key layout came out on 6 December 2026: Ash, "The a key is often making me walk backwards ... its to do with rods controls, remove that".
   // A saved layout in one browser had A as walk back. The game's usual keys are the only keys now.)
   try { localStorage.removeItem("an-keys"); } catch {}
-  const TOWN_PLANS = "https://ntfy.sh/awesome-news-town-plans-r8k3", TOWN_PLANS_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/plans.json";
+  const TOWN_PLANS = "https://explore-posts.ashley-98e.workers.dev/awesome-news-town-plans-r8k3", TOWN_PLANS_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/plans.json";
   // Logan is a serious place, not a game (Ash, 1 December 2026: "On logan rename gamer to wasd. Remove references to play. Logan is meant to
   // be serious (other than the dino)"). There, Explore's own words don't say play, player, game or Gamer: Gamer is WASD, Play is Start,
   // a player is a person, someone with no name is a visitor. The T-rex fight keeps its words, and so do Moorooka and Inverloch.
@@ -47553,7 +47553,7 @@ const handle = async (m, post) => {
   // the hourly chat job (tools/mail.py) keeps them for 30 days in chat/mail.json on the `chat` branch, as it does the town plans.
   // Someone with Explore open (in any town) gets a letter to their player name within half a minute, there and then; anyone else is
   // told when they next open Explore that there's a letter waiting at the Moorooka Post Office, and reads it there.
-  const TOWN_MAIL = "https://ntfy.sh/awesome-news-town-mail-k4p9", TOWN_MAIL_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/mail.json";
+  const TOWN_MAIL = "https://explore-posts.ashley-98e.workers.dev/awesome-news-town-mail-k4p9", TOWN_MAIL_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/awesome-news/chat/chat/mail.json";
   function townMail(T) {
     const P = { letters: [], dispose() {} }; let dead = false, since = Math.floor(Date.now() / 1000) - 30;
     const me = () => playerName().trim().toLowerCase(), store = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
