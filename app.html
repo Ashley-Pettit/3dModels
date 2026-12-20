@@ -20292,6 +20292,7 @@ const handle = async (m, post) => {
     if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
     if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
     if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
+    if (inv) clearLatLon.push({ lat: -38.6350227, lon: 145.7293339, r: .16 });  // the shed on the vacant land at 16 The Esplanade, house 6206 (Ash, 20 December 2026: it doesn't exist)
     if (inv) INV_INLET_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invInletEsplanade)
     if (inv) INV_WIL_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invWilliamsRow)
     // Toorak Road 71-77: individually matched procedural rows within the frontage group.
@@ -26373,6 +26374,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Environment Centre: two buildings gone", "The east end of the Bunurong Environment Centre and the shed behind it on the vacant land are gone: neither is there in real life. The Centre ends in its plain grey wall now, with the sign pole and the water tanks out on the empty block", -41.6, -249.6, 1.571, -0.02],
     ["Alex Scott's V sign and phone number", "The sign on the roof is a V now, one face turned east and one west, so it reads from either way along A'Beckett. On the fascia: the logo as it really is (round at the left end, cut on a slant at the right), a small Est. 1886 under its slanted end, then 5674 1111", -178.0, -352.0, -2.62, 0.17],
     ["The porch at 20 Nautilus Road", "The middle upright in the porch's gable is drawn now. It was missing, and the house logged two errors every time the town loaded", 676.1, -713, -0.64, 0.02],
     ["Edge lines along the Bass Highway", "The highway has an unbroken white line down each edge all the way through now, not just on the way into town from Wonthaggi: out to the west, past the top of Sandy Mount Avenue to the roundabout, and north-east towards Leongatha. They break where a street comes in on that side", -2100, -1528.5, 1.08, -0.1],
@@ -58973,10 +58975,10 @@ const handle = async (m, post) => {
     const y0 = -.15;
     wall([-13.5, 7.9], [-32.6, 7.9], y0, 2.75, DARKGREY);          // the Shell Museum's wall, behind its covered walk (and the shop's back, where the glass isn't)
     wall([0, 6.6], [-13.5, 6.6], y0, 2.9, GREY);                    // east of the shop, set back under the roof
-    wall([0, 0], [0, 6.6], y0, 3.05, CHAR);                         // the step out to the east part, then its north face
-    wall([13.3, 0], [0, 0], y0, 3.05, CHAR);
-    wall([13.3, 23.8], [13.3, 0], y0, 3.78, GREY);                  // the plain wall to the vacant land, up to its parapet
-    wall([7.3, 23.8], [13.3, 23.8], y0, 3.05, GREY); wall([7.3, 18.4], [7.3, 23.8], y0, 3.05, GREY); wall([1.7, 18.4], [7.3, 18.4], y0, 3.05, GREY);
+    // (OpenStreetMap's outline runs on 13.3 m further east, and that part was built too. It isn't there: Ash, 20 December 2026, with the
+    // aerial photo, "Environment centre has two buildings that don't exist in reality". The building ends here, at the vacant land)
+    wall([0, 18.4], [0, 6.6], y0, 3.78, GREY);                      // the plain wall to the vacant land, up to its parapet
+    wall([1.7, 18.4], [0, 18.4], y0, 3.05, GREY);
     wall([1.7, 30.3], [1.7, 18.4], y0, 3.05, GREY); wall([-9.7, 30.3], [1.7, 30.3], y0, 3.05, GREY); wall([-9.7, 28.5], [-9.7, 30.3], y0, 3.05, GREY);
     wall([-18.1, 28.5], [-9.7, 28.5], y0, 3.05, CREAM); wall([-18.1, 18.8], [-18.1, 28.5], y0, 3.05, CREAM);
     wall([-34.2, 18.8], [-18.1, 18.8], y0, 3.05, CREAM);            // the toilets, to the car park
@@ -58986,14 +58988,14 @@ const handle = async (m, post) => {
       wall([u1, v0], [u0, v0], y0, top, c); wall([u1, v1], [u1, v0], y0, top, c); wall([u0, v1], [u1, v1], y0, top, c); wall([u0, v0], [u0, v1], y0, top, c); solidBox(u0, u1, v0, v1);
       if (top < 2.6) box(P, u0, u1, top, top + .04, v0, v1, c); }
     // ---- the roofs: flat behind the bands and fascias, the toilets' raised lantern with its hipped green roof
-    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, 0, 13.3, 0, 18.4, 3.3, ROOF); lay(P, 7.3, 13.3, 18.4, 23.8, 3.3, ROOF); lay(P, -18.1, 0, 18.8, 28.5, 3.28, ROOF); lay(P, 0, 1.7, 18.4, 28.5, 3.28, ROOF); lay(P, -9.7, 1.7, 28.5, 30.3, 3.28, ROOF);
+    lay(P, Wu, 0, N, 18.8, 3.28, ROOF); lay(P, -18.1, 0, 18.8, 28.5, 3.28, ROOF); lay(P, 0, 1.7, 18.4, 28.5, 3.28, ROOF); lay(P, -9.7, 1.7, 28.5, 30.3, 3.28, ROOF);
     soffit(U, Wu, -13.5, N, 7.9, 2.75, SOFFIT); soffit(U, Wu, -32.6, 7.9, 18.8, 2.6, SOFFIT); soffit(U, -13.5, 0, N, 6.6, 2.9, SOFFIT);
     // fascias (dark green) round the edges that have no sign band
     box(P, -13.5, 0, 2.88, 3.36, N - .06, N, FASCIA);
-    for (const [u0, u1, v0, v1] of [[0, 13.3, -.06, 0], [-.06, 0, 0, N], [7.3, 13.3, 23.8, 23.86], [7.24, 7.3, 18.4, 23.8], [1.7, 7.3, 18.4, 18.46],
+    for (const [u0, u1, v0, v1] of [[0, .06, N, 6.5], [.1, 1.7, 18.34, 18.4],
       [1.7, 1.76, 18.4, 30.3], [-9.7, 1.7, 30.3, 30.36], [-9.76, -9.7, 28.5, 30.3], [-18.1, -9.7, 28.5, 28.56], [-18.16, -18.1, 18.8, 28.5], [Wu, -18.1, 18.8, 18.86]])
       box(P, u0, u1, 3.0, 3.36, v0, v1, FASCIA);
-    box(P, 13.1, 13.36, 3.78, 3.84, -.05, 23.85, 0xc9cbc6); box(P, 13.12, 13.28, 3.2, 3.78, -.02, 23.82, GREY);   // the parapet's capping, and its inside
+    box(P, -.2, .06, 3.78, 3.84, 6.55, 18.45, 0xc9cbc6); box(P, -.18, -.02, 3.2, 3.78, 6.58, 18.42, GREY);   // the parapet's capping, and its inside
     // the lantern over the toilets: white walls with louvres, a pale green hipped roof
     { const u0 = -24.5, u1 = -17.5, v0 = 9.5, v1 = 15, yE = 4.35;
       wall([u1, v0], [u0, v0], 3.2, yE, WHITE); wall([u0, v1], [u1, v1], 3.2, yE, WHITE); wall([u0, v0], [u0, v1], 3.2, yE, WHITE); wall([u1, v1], [u1, v0], 3.2, yE, WHITE);
@@ -59100,12 +59102,11 @@ const handle = async (m, post) => {
     { const panel = (cu, cv, tilt, yb) => { const f = fr(cu, yb + .8 * Math.sin(tilt) + .05, cv, 0, -tilt); boxF(G, f, .98, .04, 1.62, 0x1d2a3d, 0x23324a); };
       for (let i = 0; i < 8; i++) panel(-32.4 + i * 1.02, 6.95, .14, 3.28);
       for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) panel(-16.4 + i * 1.02, 9.9 + r * 1.75, .52, 3.28 + r * .1);
-      for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) panel(2.6 + i * 1.02, 5.0 + r * 1.75, .45, 3.3 + r * .1);
-      for (const [u0, u1, v0] of [[-16.95, -10.4, 9.0], [2.05, 7.7, 4.1]]) for (const u of [u0, u1]) { box(P, u - .03, u + .03, 3.28, 4.15, v0 + .1, v0 + .16, 0x9aa0a4); box(P, u - .03, u + .03, 3.28, 3.6, v0 + 3.3, v0 + 3.36, 0x9aa0a4); }
+      for (const [u0, u1, v0] of [[-16.95, -10.4, 9.0]]) for (const u of [u0, u1]) { box(P, u - .03, u + .03, 3.28, 4.15, v0 + .1, v0 + .16, 0x9aa0a4); box(P, u - .03, u + .03, 3.28, 3.6, v0 + 3.3, v0 + 3.36, 0x9aa0a4); }
       boxF(G, fr(-30.3, 3.95, 12.2, 0, -.7), 1.1, .06, 2.0, 0x22303c); shape(P, new THREE.CylinderGeometry(.23, .23, 1.5, 10), 0xe9ebe8, fr(-30.3, 4.72, 13.0, Math.PI / 2, Math.PI / 2));
       box(P, -27.8, -27.2, 3.28, 4.25, 13.0, 13.6, 0xc9ccd0); shape(P, new THREE.CylinderGeometry(.22, .3, .45, 10), 0xd9dcdf, fr(-27.5, 4.45, 13.3));
-      for (const [u, v] of [[10.6, 7.0], [10.6, 13.0]]) { shape(P, new THREE.CylinderGeometry(.06, .2, .2, 8), 0xb9bdc0, fr(u, 3.4, v)); shape(P, new THREE.SphereGeometry(.3, 10, 5), 0xd0d3d5, fr(u, 3.6, v), 1, .85, 1); }
-      for (const [u, v] of [[-25.4, 5.6], [-13.9, 5.6], [11.9, 2.2]]) { box(P, u - .42, u + .42, 3.28, 3.9, v - .17, v + .17, 0xeceeea); quad(P, [[u + .1, 3.4, v - .175], [u - .3, 3.4, v - .175], [u - .3, 3.8, v - .175], [u + .1, 3.8, v - .175]], 0x6a6e70); } }
+      for (const [u, v] of [[-6.5, 9.0], [-6.5, 14.5]]) { shape(P, new THREE.CylinderGeometry(.06, .2, .2, 8), 0xb9bdc0, fr(u, 3.4, v)); shape(P, new THREE.SphereGeometry(.3, 10, 5), 0xd0d3d5, fr(u, 3.6, v), 1, .85, 1); }
+      for (const [u, v] of [[-25.4, 5.6], [-13.9, 5.6]]) { box(P, u - .42, u + .42, 3.28, 3.9, v - .17, v + .17, 0xeceeea); quad(P, [[u + .1, 3.4, v - .175], [u - .3, 3.4, v - .175], [u - .3, 3.8, v - .175], [u + .1, 3.8, v - .175]], 0x6a6e70); } }
     // ---- the gardens: mulch beds along the north front and the west planter, lomandra, tussocks, westringia, a banksia, a bottlebrush
     { const Y = .045;
       // (the town's footpath crosses in front of the corner, so the bed narrows with it: from 2.3 m deep by the ramp to half a metre at the corner)
@@ -59124,8 +59125,8 @@ const handle = async (m, post) => {
       // the bottlebrush by the cabinet, red flowers through it
       box(P, -35.85, -35.75, 0, 1.3, 19.55, 19.65, 0x5a4632); bush(-35.8, 19.6, .75, 1.5, 0x4a6b3e); bush(-35.5, 19.95, .5, 1.1, 0x557a45);
       for (let k = 0; k < 10; k++) shape(P, new THREE.CylinderGeometry(.05, .05, .16, 5), 0xc8341f, fr(-35.8 + Math.cos(k * 2.1) * .7, 1.05 + (k % 3) * .28, 19.6 + Math.sin(k * 2.1) * .7));
-      // at the north-east corner: the dead shrub gone orange, and the bottlebrush beside the east part
-      bush(12.3, -.9, .9, 2.4, 0xb66a2e); bush(9.0, -1.9, 1.6, 2.8, 0x47683e); }
+      // at the north-east corner: the dead shrub gone orange, and the bottlebrush beside it
+      bush(1.4, 5.6, .9, 2.4, 0xb66a2e); bush(2.4, 8.6, 1.6, 2.8, 0x47683e); }
     // ---- the vacant land next door (16 The Esplanade): the tall sign pole with its blank boards and floodlight at the corner, five water
     // tanks in their cages near the Esplanade, a mound under black plastic and a young tree near the back fence
     { const pu = 14.5, pv = -1.4;
@@ -59143,7 +59144,7 @@ const handle = async (m, post) => {
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     // the building's own solid: the walls set back behind the deck and walks, so you can walk onto the deck and along the covered walks
-    for (const [u0, u1, v0, v1] of [[-32.6, -13.5, 7.9, 18.8], [-13.5, 0, 6.6, 18.8], [0, 13.3, 0, 18.4], [7.3, 13.3, 18.4, 23.8], [-18.1, 1.7, 18.4, 28.5], [-9.7, 1.7, 28.5, 30.3], [-34.2, -32.6, 16.6, 18.8]]) solidBox(u0, u1, v0, v1);
+    for (const [u0, u1, v0, v1] of [[-32.6, -13.5, 7.9, 18.8], [-13.5, 0, 6.6, 18.8], [-18.1, 1.7, 18.4, 28.5], [-9.7, 1.7, 28.5, 30.3], [-34.2, -32.6, 16.6, 18.8]]) solidBox(u0, u1, v0, v1);
     if (out.length) m.addParts(out);
   }
 
