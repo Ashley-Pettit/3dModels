@@ -4476,3 +4476,18 @@ A'Beckett Street's north side (6-8, Inlet Fish & Chips, Inverloch Palace, Stockd
 
 - **`inverloch-model-v78-13cee243.js?v=9`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
   back): the building whose middle is within 2 m of -75.86, -364.66 gets no awning either, and its posts go up 3.3 m to meet the verandah.
+
+## Free view, then Explore, drops you where you're looking (20 December 2026)
+
+Ash: "Let's make it so if I'm in explore and I press free view I teleport there". Explore up to Free view and back used to take you
+back to where you stood however far you'd moved the map (Ash, 16 November 2026: Free view "doesn't move their player"). Now, in every
+town, `toMode(true)` lands you on foot at the ground in the middle of the Free view (`walkFromHere`), facing the way the view faces,
+on clear ground: `T.car.walkSpotNear` looks out from that spot to 32 m for somewhere that isn't inside a building, in water, on a
+parked car or off the model (the same checks as Unstick). Any car you were in is left where it was (`setMode` drops it).
+
+- If the middle of the view is still within 25 m of where you left (you only looked), or the view hasn't moved from the start, you go
+  back where you were, in what you were in, as before.
+- `toMode(true, true)` keeps the old way, for the GPS and Drive me there: both carry on from where you stood in Explore.
+
+Checked at iPhone 13 size in all three towns: up and straight back down puts you on the same spot; moving the map 300 m and pressing
+Explore lands you within 2.3 m of the middle of the view, on foot, on clear ground, and walking works after.
