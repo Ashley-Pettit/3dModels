@@ -4906,7 +4906,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
         <button class="field danger" type="button" id="clearSaved">Clear saved stories <span class="sub" style="color:var(--muted)">${state.saved.length} saved</span></button>
       </div><p class="hint">Everything you set here stays on this device.</p></div>
       ${commuteOK() ? commuteHTML() : ""}
-      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). The Recreation Reserve court detail uses original geometry with <a href="https://kartaview.org/details/1203649669" target="_blank" rel="noopener">Grab / KartaView, December 2020</a> reference (CC BY-SA 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
+      <p class="about">Awesome News pulls from free sources only: ABC, SBS, BBC, The Guardian, 7NEWS, The Conversation, 360info, Global Voices, NASA, EFF, Ars Technica, TechCrunch, iTnews and more. Weather from Open-Meteo, tuned to local Bureau stations. Inverloch's 3D town is built from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> map data (&copy; OpenStreetMap contributors, ODbL) and Geoscience Australia elevation data (CC BY 4.0). The Recreation Reserve court detail uses original geometry with <a href="https://kartaview.org/details/1203649669" target="_blank" rel="noopener">Grab / KartaView, December 2020</a> reference (CC BY-SA 4.0). The police station's public forecourt uses original geometry based on <a href="https://www.mapillary.com/app/?pKey=363235105125139&amp;focus=photo" target="_blank" rel="noopener">vicroads / Mapillary, January 2014</a> (CC BY-SA 4.0). Logan's 3D map is built from Queensland Government map and flood data (&copy; State of Queensland, CC BY 4.0), Geoscience Australia elevation data (CC BY 4.0), and Bureau of Meteorology rainfall and river heights (CC BY 4.0); its floods are a guide only. ${privateMode() ? "Stories open in full right here." : "Stories marked Full are free to republish, so they open in full right here."} No paywalls, no sport.${state.status?.updatedAt ? `<br>Stories last updated ${esc(longDate(state.status.updatedAt))}.` : ""}</p>
 `,
     };
     $("sBody").innerHTML = `
@@ -11175,6 +11175,8 @@ const handle = async (m, post) => {
       }
       T.glade?.install(to);
       T.reserveNetball?.install(to);
+      T.hillsidePublic?.install(to);
+      T.policeForecourt?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -15675,6 +15677,10 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
     const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
+    const hillside = inv ? import(new URL("hillside-public.mjs?v=a2bc3b9636ea", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: Hillside path details could not be loaded", error); return null; }) : null;
+    const policeForecourt = inv ? import(new URL("police-public-forecourt.mjs?v=9a452ef3", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: police forecourt could not be loaded", error); return null; }) : null;
     const glade = inv ? import(new URL("glade-foreshore.mjs", new URL(cfg.assets, document.baseURI)))
       .then(async mod => ({ ...mod, kit: await mod.loadGlade(new URL(cfg.assets, document.baseURI)) }))
       .catch(error => { console.warn("Inverloch: Soundshell asset could not be loaded", error); return null; }) : null;
@@ -17597,6 +17603,68 @@ const handle = async (m, post) => {
           esc: () => { if (!ask.hidden) { closeAsk(); return true; } if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
           r: () => { T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
+        if (hillside) void hillside.then(asset => {
+          if (!asset) return;
+          const placeHillside = () => {
+            T.hillsidePublicRetry = null;
+            if (T.dead || BS.town !== T || !T.on) return;
+            const pair = T.pair, model = pair.cur;
+            if (!model?.addParts) return;
+            // Keep placement on one active world, with no live body inside new furniture.
+            if (pair.pendingQuality || !asset.hillsidePublicCanPlace(model, F.pos, T.walk ? null : F.home,
+              T.car?.where?.(), T.traffic?.cars || [], T.car?.owns || [], T.peers?.list?.() || [])) {
+              T.hillsidePublicRetry = setTimeout(placeHillside, 400);
+              return;
+            }
+            try {
+              const layout = asset.installHillsidePublic(BS.B.THREE);
+              layout.install(model);
+              layout.registerCollision(T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+              T.hillsidePublic = layout;
+              for (const { name, walk, target } of layout.jumps) {
+                const button = document.createElement("button");
+                button.type = "button"; button.setAttribute("role", "menuitem");
+                button.dataset.townGo = places.length; button.textContent = name;
+                places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
+                list.append(button);
+              }
+              jump.hidden = false;
+            } catch (error) { console.warn("Inverloch: Hillside path details could not be placed", error); }
+          };
+          placeHillside();
+        });
+        if (policeForecourt) void policeForecourt.then(asset => {
+          if (!asset) return;
+          const placeForecourt = () => {
+            if (T.dead || BS.town !== T || !T.on) return;
+            const pair = T.pair, model = pair.cur;
+            if (!model?.addParts) return;
+            // Keep the same model and collision state throughout placement. A staged world
+            // will replay an already fitted layout, or finish before a new one is fitted.
+            if (pair.pendingQuality || !asset.policeForecourtCanPlace(model, F.pos, T.walk ? null : F.home,
+              T.car?.where?.(), T.traffic?.cars || [], T.car?.owns || [], T.peers?.list?.() || [])) {
+              T.policeForecourtRetry = setTimeout(placeForecourt, 400);
+              return;
+            }
+            try {
+              const layout = asset.installPoliceForecourt(BS.B.THREE);
+              layout.install(model);
+              layout.registerCollision(T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+              T.policeForecourt = layout;
+              for (const { name, walk, target } of layout.jumps) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.setAttribute("role", "menuitem");
+                button.dataset.townGo = places.length;
+                button.textContent = name;
+                places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
+                list.append(button);
+              }
+              jump.hidden = false;
+            } catch (error) { console.warn("Inverloch: police forecourt could not be placed", error); }
+          };
+          placeForecourt();
+        });
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         F.heightAt = () => F.pos.y - ground(); $("bsHeight").hidden = false;  // the height shown top left
         // a model that names places (Logan's) keeps them out from under the buttons along the top and, on a phone, the sliders and sticks
@@ -44465,10 +44533,10 @@ const handle = async (m, post) => {
     };
   }
   function townSound(inverloch) {
-    let ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {};
+    let preparedAudio = null, ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false; const vbuf = {};
     const setMusic = townMusicDirector();
     const ctx = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-        ac = new AC(); master = ac.createGain(); master.gain.value = 0.9 * vol; master.connect(ac.destination);
+        ac = preparedAudio || new AC(); preparedAudio = null; master = ac.createGain(); master.gain.value = 0.9 * vol; master.connect(ac.destination);
         hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         ac.onstatechange = () => { if (ac?.state === "interrupted") kick = true; }; }
       if (ac.state !== "running" && !hush) ac.resume().catch(() => {}); return ac; };
@@ -44485,7 +44553,30 @@ const handle = async (m, post) => {
     // A walking player can hear weather after the first town interaction, even before starting a vehicle.
     const gestures = inverloch ? new AbortController() : null;
     if (gestures) {
-      const unlock = () => { if (vol > 0 && ctx()?.state === "running") gestures.abort(); };
+      const startAudio = () => { if (vol > 0 && !gestures.signal.aborted && ctx()?.state === "running") gestures.abort(); };
+      const stickHeld = () => BS.fly?.joys?.some(joy => joy.held());
+      let pendingUnlock = false;
+      let releasedFrame = false;
+      const afterSticks = () => {
+        if (gestures.signal.aborted || document.hidden) { pendingUnlock = false; return; }
+        if (stickHeld()) releasedFrame = false;
+        else if (releasedFrame) { pendingUnlock = false; startAudio(); return; }
+        else releasedFrame = true;
+        requestAnimationFrame(afterSticks);
+      };
+      const unlock = event => {
+        if (vol <= 0) return;
+        if (event.target?.closest?.("#bsFly .bs-joy") || stickHeld()) {
+          // Let the touch handlers and a simulation frame consume release before opening audio.
+          if (!pendingUnlock) {
+            pendingUnlock = true;
+            releasedFrame = false;
+            requestAnimationFrame(afterSticks);
+          }
+          return;
+        }
+        startAudio();
+      };
       for (const type of ["pointerup", "keydown"]) document.addEventListener(type, unlock, { passive: true, signal: gestures.signal });
     }
     const noise = () => { const s = ac.createBufferSource(); s.buffer = hiss; s.loop = true; return s; };
@@ -44515,6 +44606,12 @@ const handle = async (m, post) => {
         to(eng.lp.frequency, (eng.heli ? 420 : 240) + (eng.heli ? 800 : 1500) * load + (boost ? 1500 : 0)); to(eng.out.gain, (0.042 + 0.1 * load + (boost ? 0.06 : 0)) * (eng.heli ? 1 : up));  // (turned down by about two fifths: Ash, "the engine sounds are slightly too loud")
         to(eng.wf.frequency, (eng.heli ? 350 : 450) + 1500 * Math.min(1, speed / 70)); to(eng.wg.gain, eng.heli ? 0.03 + 0.045 * rev : Math.min(0.19, (speed / 45) ** 2 * 0.065) * (eng.plane ? 1.4 : 1) + (boost ? 0.055 : 0));
         to(eng.sg.gain, skid * 0.1, 0.03); },
+      // Reserve the device during loading. Keep it out of the live sound graph until the normal unlock.
+      prepare() {
+        if (!inverloch || vol <= 0 || ac || preparedAudio) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) try { preparedAudio = new AC(); } catch {}  // Retry on a gesture if preparing is unavailable.
+      },
       level(v) { vol = v; if (master) master.gain.value = 0.9 * v; },
       music(cue) { setMusic?.(cue, vol > 0 && !hush ? ac : null, master); },
       // Preload the compressed lines for this fight and decode one at a time for playback.
@@ -44572,7 +44669,7 @@ const handle = async (m, post) => {
         setTimeout(() => e.all.forEach(n => { try { n.stop(); } catch {} }), 500); },
       quiet(on) { hush = !!on; if (!ac) return; if (on) { kick = matchMedia("(pointer: coarse)").matches; ac.suspend().catch(() => {}); } else ac.resume().then(() => { if (ac?.state !== "running") kick = true; }).catch(() => { kick = true; }); },
       dispose() { gestures?.abort(); this.stop(); for (const ev of ["touchend", "pointerup", "keydown"]) document.removeEventListener(ev, touched, { capture: true }); window.removeEventListener("pageshow", back); window.removeEventListener("focus", back);
-        const a = ac; ac = null; if (a) setTimeout(() => a.close().catch(() => {}), 700); },
+        const a = ac || preparedAudio; ac = preparedAudio = null; if (a) setTimeout(() => a.close().catch(() => {}), 700); },
     };
   }
   // The plane: a small high-winged four-seater, white with a blue stripe. Nose to +Z, wheels on y = 0. Returns the body and, apart,
@@ -49968,7 +50065,7 @@ const handle = async (m, post) => {
           upChip.append(b, sh, mb); } }
       if (upChip.hidden === !!u) upChip.hidden = !u; };
     const R = townPerkRide(rideSettings()), GOLD = 1 + R.gold / 100, VREV = 6.05, LIFT = R.planeLift / 3.6, CRUISE = Math.max(R.planeTop, R.planeLift * 1.4) / 3.6, JET = Math.max(R.planeBoostTop, R.planeTop) / 3.6, canBoost = P => !P.heli && (P.gold || !!R.planeBoost), touch = matchMedia("(pointer: coarse)").matches, snd = townSound(T.cfg?.place === "inv"); T.snd = snd;
-    snd.level(R.volume / 100);
+    snd.level(R.volume / 100); if (touch) snd.prepare();
     let veh = null, car = null, last = null, off = null, camYaw = 0, idle = 0, camSet = 0, at = 0, charge = 1, spent = false, auto = null, autoMark = null, want = null;  // (auto: the car driving itself; want: the car a click on the map picked)
     // whether something fits there: points along and across it (metres from its middle) clear of buildings, and out of deep water
     const CAR = [[2.1, 0.8], [2.1, -0.8], [-2.1, 0.8], [-2.1, -0.8], [0, 0]], PLANE = [[2.7, 0], [0, 0], [-4.2, 0], [0.2, 5.2], [0.2, -5.2]], BUS = [[5.4, 1.2], [5.4, -1.2], [-5.4, 1.2], [-5.4, -1.2], [2.7, 1.2], [2.7, -1.2], [0, 0], [-2.7, 1.2], [-2.7, -1.2]];
@@ -54209,7 +54306,7 @@ const handle = async (m, post) => {
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
-    BS.town = null; T.dead = true; T.on = false; T.ungest?.(); T.unlay?.(); T.unflood?.();
+    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; clearTimeout(T.policeForecourtRetry); T.ungest?.(); T.unlay?.(); T.unflood?.();
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
