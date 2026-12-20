@@ -4518,3 +4518,11 @@ parked car or off the model (the same checks as Unstick). Any car you were in is
 
 Checked at iPhone 13 size in all three towns: up and straight back down puts you on the same spot; moving the map 300 m and pressing
 Explore lands you within 2.3 m of the middle of the view, on foot, on clear ground, and walking works after.
+
+### The boat ramp, straight (20 December 2026)
+
+Ash: "The grey thing is not straight". The model's own boat ramp (`v3`, called for -38.63578, 145.73393 in the landmarks build)
+heads for the deepest water in 15 degree steps and is one flat slope, so it sat crooked beside the grey jetty and the sand cut
+across it on a slant. That call is hand-patched out of `inverloch-model-v78-13cee243.js` (the list now holds only the other
+ramp, -38.63595, 145.73085), `?v=12`. `invBoatRamp` in `app.html` draws the ramp instead, parallel to the jetty. A model rebuild
+must carry the removal over (or drop that ramp in the ai-forge source).
