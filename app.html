@@ -13144,7 +13144,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=9", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=10", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -26374,6 +26374,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Grass out to 200 m", "The painted grass now reaches 200 m before the aerial photo takes over (it faded out from about 130 m). Look along the highway paddocks", -1120, -1040, -1.47, -0.18],
     ["Signs up, no flashing red under the verandahs", "A'Beckett across from the pub: the hanging signs under the verandahs sit up under the roof now, out of your way, and the red fins that flickered where two shops met are gone (and the model's old red awning under them). The same along Ramsey Boulevard", -79.0, -346.5, 0.8, 0.25],
     ["Environment Centre: square at the back corner", "The two small steps that stuck out at the Centre's back corner by the vacant land are gone, as you marked. The grey wall runs straight to the corner now", -54.3, -231.8, 1.27, 0.02],
     ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
