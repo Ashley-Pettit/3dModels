@@ -26374,6 +26374,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
     ["Environment Centre: two buildings gone", "The east end of the Bunurong Environment Centre and the shed behind it on the vacant land are gone: neither is there in real life. The Centre ends in its plain grey wall now, with the sign pole and the water tanks out on the empty block", -41.6, -249.6, 1.571, -0.02],
     ["Alex Scott's V sign and phone number", "The sign on the roof is a V now, one face turned east and one west, so it reads from either way along A'Beckett. On the fascia: the logo as it really is (round at the left end, cut on a slant at the right), a small Est. 1886 under its slanted end, then 5674 1111", -178.0, -352.0, -2.62, 0.17],
     ["The porch at 20 Nautilus Road", "The middle upright in the porch's gable is drawn now. It was missing, and the house logged two errors every time the town loaded", 676.1, -713, -0.64, 0.02],
@@ -59396,11 +59397,16 @@ const handle = async (m, post) => {
   // 4 Williams Street, from Ash's photos of 14 December 2026: a white weatherboard cottage behind a black steel fence, its gables to
   // the Esplanade, a grey iron roof, gas bottles by the side, roses at the front. It stood as lawn in the model. Lot 81 LP2973's
   // frontage (Vicmap), Explore metres; the cottage set 2.5 m back from it.
-  const INV_W4 = { front: [[-40.4, -303.9], [-16.6, -288.2]], side: [[-42.2, -312.4], [-40.4, -303.9]], at: 13, back: 2.5, w: 12, d: 7 };
+  // (it stood square to that frontage, out on the lawn. It is built onto the back of the shops: Ash, 20 December 2026, with the aerial
+  // photo, "The grey house near me needs to be pushed back and rotated. It's attached to the shops". So it is set out from the south wall
+  // of 2-4 Williams Street now (wall, west to east), its back 0.15 m inside that wall, reaching 2 m past the row's east corner as the
+  // aerial's grey roofs do; the fence stays on the frontage)
+  const INV_W4 = { front: [[-40.4, -303.9], [-16.6, -288.2]], side: [[-42.2, -312.4], [-40.4, -303.9]], gate: 17.9, wall: [[-40.22, -312.13], [-19.1, -309.3]], at: 17.3, back: 2.5, w: 12, d: 7 };
   function invWilliams4(T, m, THREE) {
     const E = INV_W4, P = [], C = [], col = new THREE.Color();
-    const [[ax, az], [bx, bz]] = E.front, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux;  // (n: in from the frontage)
-    const W = (t, k, y) => [ax + ux * t + nx * k, y, az + uz * t + nz * k];  // t along the frontage, k in from it
+    const [[wx, wz], [bx, bz]] = E.wall, L = Math.hypot(bx - wx, bz - wz), ux = (bx - wx) / L, uz = (bz - wz) / L, nx = uz, nz = -ux;  // (n: north, in towards the shops)
+    const off = E.back + E.d - .15, ax = wx - nx * off, az = wz - nz * off;  // the line the cottage is set out from, south of the wall
+    const W = (t, k, y) => [ax + ux * t + nx * k, y, az + uz * t + nz * k];  // t along the shops' south wall from its west end, k in towards it
     const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); };
     const quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
     // a box from (t0..t1, k0..k1, y0..y1), all six faces
@@ -59433,7 +59439,7 @@ const handle = async (m, post) => {
       for (let t = .05; t < LL; t += .13) { if (gate && Math.abs(t - gate) < .55) continue; const [x, , z] = at(t, 0);
         quad([x - .015, 0, z], [x + .015, 0, z], [x + .015, 1.75, z], [x - .015, 1.75, z], 0x161616); quad([x, 0, z - .015], [x, 0, z + .015], [x, 1.75, z + .015], [x, 1.75, z - .015], 0x161616); }
       for (let t = 0; t <= LL; t += 2.4) { const [x, , z] = at(t, 0); for (const [dx, dz] of [[.04, 0], [-.04, 0], [0, .04], [0, -.04]]) quad([x + dx - dz, 0, z + dz + dx], [x - dx - dz, 0, z - dz + dx], [x - dx - dz, 1.85, z - dz + dx], [x + dx - dz, 1.85, z + dz + dx], 0x161616); } };
-    fence(E.front, E.at + E.w / 2 - 1.1); fence(E.side, 0);
+    fence(E.front, E.gate); fence(E.side, 0);
     // roses along the front, pink and white
     for (let i = 0; i < 5; i++) { const [x, , z] = W(t0 + 1 + i * 2.3, k0 - .9, 0); for (let j = 0; j < 6; j++) { const a = j * 1.05 + i, r = .3 + (j % 2) * .12;
       tri([x + Math.cos(a) * r, .3, z + Math.sin(a) * r], [x + Math.cos(a + .9) * r, .3, z + Math.sin(a + .9) * r], [x, .85, z], j % 3 ? 0x4e6b36 : (i % 2 ? 0xe58fb0 : 0xf2efe9)); } }
