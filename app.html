@@ -12553,7 +12553,8 @@ const handle = async (m, post) => {
     F.goTo = null;
     // (never with Google Maps controls: you drag to look, and the mouse stays free for the menus. Ash, 21 November 2026, "the mouse unlock
     // kicks in so i cant use the menu easily")
-    F.on.lock = e => { const T = BS.town; if (!desk || F.simple || F.waitPlay || !T?.on || T.admin?.tool || F.userLocked || e.pointerType !== "mouse" || e.button !== 0 || document.pointerLockElement) return;
+    // (and never in Free view, which has Google Maps' controls and wants the mouse free to drag: Ash, 20 December 2026)
+    F.on.lock = e => { const T = BS.town; if (!desk || F.simple || F.waitPlay || !T?.on || !T.walk || T.admin?.tool || F.userLocked || e.pointerType !== "mouse" || e.button !== 0 || document.pointerLockElement) return;
       // (the view itself always counts: it sits inside the weather sheet, a dialog, so a click on it was taken for a menu and never looked round)
       if (e.target !== canvas && e.target.closest?.("button, a, input, select, textarea, label, [role=menu], [role=dialog], [role=toolbar], .bs-me, .bs-review, .bs-chatbar, .bs-keys, #bsTownList, #bsShareBox") || F.menuOpen()) return;
       F.lockClickAt = e.timeStamp;  // (the click that hands the mouse over doesn't also walk or drive you somewhere in Simple)
@@ -12562,10 +12563,11 @@ const handle = async (m, post) => {
     // the menus if they want"): the mouse looking around is unlocked; locked, the pointer is yours for the menus. K or the button swaps
     // them, and once you've locked it, nothing but K or the button unlocks it again ("If I lock the mouse, check it doesn't Auto Unlock
     // when I move"). A menu opened by its key (M, P, L, J, Enter) frees the pointer for itself without locking, and shutting it looks around again
-    const grab = () => { try { const r = canvas.requestPointerLock?.({ unadjustedMovement: true }); r?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} }); } catch {} };
+    const grab = () => { if (BS.town?.on && !BS.town.walk) return;  // (not in Free view: Google Maps' controls, the mouse free to drag. Moorooka opens in it)
+      try { const r = canvas.requestPointerLock?.({ unadjustedMovement: true }); r?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} }); } catch {} };
     F.userLocked = false; F.codeFree = false;
     F.on.freeFor = () => { if (document.pointerLockElement) { F.codeFree = true; F.freedAt = performance.now(); document.exitPointerLock?.(); } };
-    F.on.swapLock = () => { if (!BS.town?.on || !desk || F.simple) return; if (document.pointerLockElement) { F.userLocked = true; document.exitPointerLock?.(); } else { F.userLocked = false; grab(); } };
+    F.on.swapLock = () => { if (!BS.town?.on || !desk || F.simple || !BS.town.walk) return; if (document.pointerLockElement) { F.userLocked = true; document.exitPointerLock?.(); } else { F.userLocked = false; grab(); } };
     // A quick right click swaps them (Ash, 14 December 2026: "Change K to be right click (toggles mouse between camera or menu pointer)").
     // Only a click: pressed and let go within 0.35 s without the mouse moving, on the view, so a right drag still turns the view, a held
     // right button still brakes or walks you back, and not in the boss fight, where a right click is a barrel roll.
@@ -12672,7 +12674,7 @@ const handle = async (m, post) => {
             if (needName || (inp && (inp.value || "").trim() !== saved)) toast(`You're ${playerName()}. Change it any time in Settings.`, 2600); };
           card.noValidate = true; card.onsubmit = e => { e.preventDefault(); play(); };  // (the name's check is play's own message, not the browser's)
           wrap.append(card); fb.closest(".bs-deskbtns").parentElement.appendChild(wrap); try { ((needName && inp) || go).focus({ preventScroll: true }); } catch {} }, 400); } document.addEventListener("fullscreenchange", F.on.fsChange); document.addEventListener("webkitfullscreenchange", F.on.fsChange); }
-    F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || T.admin?.tool || F.userLocked || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap") || F.menuOpen()) return;
+    F.on.autoLock = () => { const T = BS.town; if (!desk || F.simple || !T?.on || !T.walk || T.admin?.tool || F.userLocked || document.pointerLockElement || $("bsMe")?.hidden === false || document.querySelector(".bs-askwrap") || F.menuOpen()) return;
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
     F.on.lockChange = () => { const on = document.pointerLockElement === canvas; document.body.classList.toggle("bslocked", on); $("bsLockTip").hidden = true;
       if (on) F.userLocked = false; else if (F.codeFree || !document.hasFocus()) F.codeFree = false; else F.userLocked = true;  // (Esc counts as locking it; leaving the window doesn't)
@@ -21446,7 +21448,13 @@ const handle = async (m, post) => {
               else if (E && mouse && (e.buttons & 2)) zoomAt(p.sx, p.sy, Math.exp(-dy * 0.006));  // a right drag zooms: down to come in
               else if (E && mouse && ((e.buttons & 4) || e.shiftKey)) orbit(-dx * 0.005, dy * 0.005);  // Shift and drag, or the middle button: tilt and turn
               else if (E && mouse && (e.ctrlKey || e.metaKey)) { F.yaw -= dx * 0.004; F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4); }  // Ctrl and drag: look round from where you are
-              else if (mouse && (e.buttons & 2)) { F.yaw -= dx * 0.005; F.pitch = bsClamp(F.pitch - dy * 0.005, -1.45, 0.4); } else pan(dx, dy); }
+              // Google Maps' controls in Free view on a computer, every town (Ash, 20 December 2026: "for free view I want you to change it so it
+              // uses Google maps controls. One change, if the user holds both left and right click at the same time do the same thing that control
+              // does so that the camera can pivot"): drag moves; Ctrl (or Cmd) and drag, or both buttons held, turns and tilts round the middle of
+              // the view (up tips it towards the horizon); a right drag alone does nothing, as in Google Maps; scroll zooms towards the mouse and a
+              // double click zooms in there (below)
+              else if (mouse && ((e.buttons & 3) === 3 || ((e.buttons & 1) && (e.ctrlKey || e.metaKey)))) orbit(-dx * 0.005, -dy * 0.005);
+              else if (mouse && (e.buttons & 2)) {} else pan(dx, dy); }
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
               if (!T.admin?.tool && earthOn()) orbit(0, -dy * 0.004);  // (Google Earth: two fingers up or down tilt, round the middle of the view)
@@ -21455,14 +21463,14 @@ const handle = async (m, post) => {
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
-            if (p && p.one && e.type === "pointerup" && earthOn() && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
+            if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && p.b === 0)) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
               if (!quick) lastTap = null;
               else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
               else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY, b: p.b }; }
             // (a computer as a phone: the Drive me there switch, and with it on a click drives you there. Ash, 10 December 2026: "With drive me
             // there on pc make it a toggle like on mobile". It was a Drive me there button by every click)
             if (driveTap && p && p.one && e.type === "pointerup" && (e.pointerType === "mouse" ? p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && e.timeStamp - p.t < 800 : Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10 && e.timeStamp - p.t < 450)) { mapClick(e.clientX, e.clientY); if (driveAt) driveBtn.onclick({ stopPropagation() {} }); } },
-          wheel: e => { if (T.walk) return; T.tween = null; const s = Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015); if (earthOn()) zoomAt(e.clientX, e.clientY, s); else zoomTurn(s, 0); e.preventDefault(); },  // (Google Earth: towards the mouse)
+          wheel: e => { if (T.walk) return; T.tween = null; const s = Math.exp(bsClamp(e.deltaY, -300, 300) * 0.0015); if (!document.pointerLockElement) zoomAt(e.clientX, e.clientY, s); else zoomTurn(s, 0); e.preventDefault(); },  // (towards the mouse, as Google Maps and Google Earth do; the middle of the view when the mouse is held)
           contextmenu: e => e.preventDefault(),
         };
         gest.pointercancel = gest.pointerup; T.freeWheel = gest.wheel;  // (the view's wheel in Free view, with the mouse held: F.on.wheel)
@@ -26455,6 +26463,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", -220.3, 29.7, 0.785, -0.05],
     ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
     ["Straight boat ramp", "The concrete boat ramp between the grey jetty and the timber pier: straight and square now, parallel to the jetty, lying on the sand all the way into the water", 326, -156, -2.79, -0.75],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", -1589.0, 380.0, 0.785, -0.12],
@@ -26598,6 +26607,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 390.5, 44.5, -2.486, -0.12],
     ["Check smoothness on a phone", "With Detail on Auto, close Settings and drive for 30 seconds. Stop and open Settings > Time and graphics to see recent movement, average fps and the longest gap between frames.", 6178.9, 10932.2, 2.880, 0.0],
     ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
@@ -26629,6 +26639,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 6178.9, 10932.2, 2.880, 0.0],
     ["LiDAR lighter on a phone", "On a phone the LiDAR button builds a lighter square (a point every 2 m, a smaller photo) with a spinner while it loads, so it no longer crashes the town. Press LiDAR (the dots) here.", 390.5, 44.5, -2.486, -0.12],
@@ -75579,7 +75590,7 @@ const handle = async (m, post) => {
       heli: [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["Space", "\u2191"], "Up"], [["C", "\u2193"], "Down"], [["Mouse"], "Look around"]],
       // (and in Free view, the possum and the pigeon too, so there's always a list bottom left: Ash, 3 December 2026, "Keep the controls
       // bottom left all the time on pc")
-      free: [[["Drag"], "Move over the town"], [["Right drag"], "Turn and tilt"], [["Scroll", "+", "-"], "Zoom in and out"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
+      free: [[["Drag"], "Move over the town"], [["Ctrl", "Drag"], "Turn and tilt (or hold both buttons and drag)"], [["Scroll", "+", "-"], "Zoom in and out"], [["Double click"], "Zoom in there"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
       possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy: hold on, or let go"], [["E"], "Get out"]],
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
