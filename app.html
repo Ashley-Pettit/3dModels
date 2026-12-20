@@ -21241,8 +21241,15 @@ const handle = async (m, post) => {
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
         // player stays where they stood (and others see them there); off, the view comes back down to your player
         if (inv && m.addParts) invPaperbarkPlace34(T, m, BS.B.THREE);
-        const toMode = walk => { T.driveHide?.(); if (walk === T.walk) return;
+        const toMode = (walk, back) => { T.driveHide?.(); if (walk === T.walk) return;
           if (!walk) { const inIt = T.car?.hold?.(); F.home = { x: F.pos.x, z: F.pos.z, yaw: F.yaw, pitch: F.pitch, veh: !!inIt }; setMode(false, above(F.pos.x, F.pos.z, F.yaw)); return; }
+          // Free view back to Explore puts you on foot where the Free view is: on clear ground at the middle of the view, facing the way it
+          // faces (Ash, 20 December 2026: "Let's make it so if I'm in explore and I press free view I teleport there"; it used to take you back
+          // to where you stood). Back where you were, in what you were in, if the view is still over it (within 25 m) or hasn't moved from
+          // the start, and always for back (the GPS and Drive me there, which carry on from where you stood)
+          { const H = F.home, here = walkFromHere();
+            if (!back && !T.atStart?.() && (!H || Math.hypot(here.x - H.x, here.z - H.z) > 25)) { const c = T.car?.walkSpotNear?.(here.x, here.z, F.yaw) || here;
+              setMode(true, { x: c.x, y: ground(c.x, c.z) + F.eye, z: c.z, yaw: F.yaw, pitch: -0.04 }); return; } }  // (setMode leaves any car you were in where it is)
           if (F.home?.veh && T.car?.held?.()) { F.home = null; setMode(true, null); T.car.unhold(); return; }  // (back in what you were in, as you left it)
           const H = F.home; F.home = null; const w = H ? { x: H.x, y: ground(H.x, H.z) + F.eye, z: H.z, yaw: H.yaw, pitch: H.pitch } : T.atStart?.() ? T.firstWalk() : null;
           setMode(true, w || walkFromHere()); };
@@ -21378,7 +21385,7 @@ const handle = async (m, post) => {
         // can tap a car to get into it on all models Inverloch, Logan and moorooka. Don't change explore". Drive me there still drives you to a spot)
         driveBtn.onclick = e => { e.stopPropagation(); const A = driveAt; driveHide(); if (!A || T.walk || !T.car) return; const { hit } = A;
           const mine = F.home?.veh && T.car.held?.() ? T.car.where?.() : null, own = mine?.kind === "car";
-          if (own) { toMode(true); T.car.driveTo?.(hit.x, hit.z); return; }
+          if (own) { toMode(true, true); T.car.driveTo?.(hit.x, hit.z); return; }
           // (no car within 300 m: the nearest one anywhere, and you're straight in it. Ash, 6 December 2026: "If there is no car near me and I use
           // this, just teleport me to the nearest car and drive". Into Explore at once, stood beside it: a car can't be got into while the view
           // is still gliding down, which is why it said there was no car: "Says couldn't find a car to drive, meant to teleport me to closest")
@@ -21387,7 +21394,7 @@ const handle = async (m, post) => {
           if (!T.car.in) { const [ex, ez] = T.exploreAt(), n = T.car.carNear?.(ex, ez, 20000);
             if (n) { const h = n.heading ?? 0, bx = n.x - Math.sin(h) * 7, bz = n.z - Math.cos(h) * 7; F.home = null; T.tween = null; setMode(true); T.tween = null; F.pos.set(bx, ground(bx, bz) + F.eye, bz); F.yaw = h + Math.PI; F.pitch = -0.2; box.style.cursor = ""; box.title = ""; }
             if (!n || !T.car.enterCar?.(n)) { toast("Couldn't find a car to drive.", 3200, true); return; } }
-          else toMode(true);
+          else toMode(true, true);
           if (!T.car.driveTo?.(hit.x, hit.z)) toast("Couldn't find a way there. Try a spot on a road.", 2600, true); };
         const mapClick = (sx, sy) => { if (T.walk || !T.car) return; const [hit] = mapCar(sx, sy); if (!hit) return driveHide();
           const r = box.getBoundingClientRect(); driveAt = { hit }; driveBtn.textContent = "Drive me there";
@@ -26375,6 +26382,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["No shelf along the arcade", "The pale shelf over the agency's side of the arcade is gone: from under it, it was a dark slab across the way through", -169.07, -332.26, 2.997, 0.45],
+    ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", -14.6, -576, 0.038, -0.16],
     ["Signs up, no flashing red under the verandahs", "A'Beckett across from the pub: the hanging signs under the verandahs sit up under the roof now, out of your way, and the red fins that flickered where two shops met are gone (and the model's old red awning under them). The same along Ramsey Boulevard", -79.0, -346.5, 0.8, 0.25],
     ["Environment Centre: square at the back corner", "The two small steps that stuck out at the Centre's back corner by the vacant land are gone, as you marked. The grey wall runs straight to the corner now", -54.3, -231.8, 1.27, 0.02],
     ["The cottage behind The Local's row", "The grey-roofed white cottage at 4 Williams Street stood out on the lawn, turned to the Esplanade. It is built onto the back of the shops now, square to them, as it is in real life. Its black fence stays along the street", -22, -286, 0.35, 0.03],
@@ -26504,6 +26512,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 390.5, 44.5, -2.486, -0.12],
     ["Check smoothness on a phone", "With Detail on Auto, close Settings and drive for 30 seconds. Stop and open Settings > Time and graphics to see recent movement, average fps and the longest gap between frames.", 6178.9, 10932.2, 2.880, 0.0],
     ["Smoother on a phone", "On a phone Auto graphics now goes up to Medium in Logan, not High: phone High was the computer's full High since the memory updates came out, and laggy. Settings > Time and graphics > High still sets it.", 6178.9, 10932.2, 2.880, 0.0],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", 5816.9, -13318.1, 1.951, -0.5],
@@ -26534,6 +26543,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 6178.9, 10932.2, 2.880, 0.0],
     ["LiDAR lighter on a phone", "On a phone the LiDAR button builds a lighter square (a point every 2 m, a smaller photo) with a spinner while it loads, so it no longer crashes the town. Press LiDAR (the dots) here.", 390.5, 44.5, -2.486, -0.12],
     ["Two clicks to get in a car", "On a computer, click a car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds, the click has to land on the car itself, and E still gets you straight in. Phones are as they were", -224.3, -479.0, -1.405, -0.5],
     ["Construction worker and SES in first person", "Playing as a construction worker, town worker or SES volunteer, you walk in first person now, like everyone else. Zoom out (+ and -, or Ctrl and the scroll wheel) to see yourself from behind; zoom back in for your own eyes again.", 390.5, 44.5, -2.486, -0.12],
@@ -67170,7 +67180,7 @@ const handle = async (m, post) => {
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
         const [ex, ez] = T.exploreAt?.() ?? [F.pos.x, F.pos.z];  // (where you stand in Explore, before the view glides down: Ash, 12 December 2026)
-        if (!T.walk) T.toMode?.(true);
+        if (!T.walk) T.toMode?.(true, true);
         // Autodrive: into the nearest car first (within 300 m) if you're on foot
         if (lastPick.auto && T.car?.in && T.car.flyTo?.(x, z, lastPick.label)) { lastPick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
         else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
@@ -78869,6 +78879,11 @@ const handle = async (m, post) => {
       }
       return null;
     };
+    // clear ground to stand on at or near a spot (Free view back down to Explore lands you on it: toMode)
+    C.walkSpotNear = (x, z, heading) => { const ok = (px, pz) => walkClear(px, pz) && !groundSolid(px, pz); if (ok(x, z)) return { x, z };
+      for (const r of [1.5, 3, 5, 8, 12, 20, 32]) for (const turn of [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0.78, -0.78, 2.36, -2.36]) {
+        const px = x + Math.sin(heading + turn) * r, pz = z + Math.cos(heading + turn) * r; if (ok(px, pz)) return { x: px, z: pz }; }
+      return null; };
     const recoverWalk = () => {
       const spot = findWalkSpot(F.pos.x, F.pos.z, F.yaw);  // behind the direction of view first
       if (spot) { standClear(spot); toast("You're back on clear ground.", 2000); }
