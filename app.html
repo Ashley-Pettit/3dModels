@@ -26558,6 +26558,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 200, -1300, -1.08, -0.3],
     ["Roundabout by the farms tidied", "The roundabout at the town's farmland edge: its four arms are straight now and one road colour, with a centre line from each island out to the road's own lines, and Give Way lines at each way in", 200, -1300, -1.08, -0.3],
     ["Construction worker: Inverloch's own ground", "Play as Construction worker (Settings > You) and tap the pencil. Grass, roads and footpaths now come out as the town's own lawn, asphalt and concrete (a road 6 m wide or more gets the dashed centre line), with Garden bed and Car park (white bays) too. Streets start 6.5 m wide, like this one", -326.2, -126.2, -1.706, -0.2],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 39.2, 19.9, -1.72, 0.0],
@@ -26716,6 +26717,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
@@ -26756,6 +26758,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
@@ -63962,6 +63965,20 @@ float anNoise(vec2 p) {
       // five, then the rest folded up. Each jumps to where to see it
       const newsSec = () => { const A = T.adminJumps(); if (!A.news?.length) return null; const sec = el("div", "bs-me-sec bs-me-newtop");
         const btn = q => { const b = el("button", "bs-me-newi", q.name); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); }; b.append(el("small", "", q.what)); return b; };
+        // Copy where I am (Ash, 21 December 2026: "would it save tokens if when i give you a screenshot I first press something that gives
+        // data on location, model, etc"): the town, version, mode, place, height, heading and graphics, as text to paste with a screenshot
+        { const cp = el("button", "bs-me-go", "Copy where I am"); cp.type = "button"; cp.title = "Copies the town, version, place, height and which way you face, to paste with a screenshot";
+          cp.onclick = () => { const F = BS.fly, P0 = F.pos, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+            const town = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "Explore", ver = document.querySelector('meta[name="an-commit"]')?.content || "?";
+            const mode = T.car?.in ? "in a ride" : T.walk ? "Explore" : "Free view", head = Math.round(((-F.yaw * 180 / Math.PI) % 360 + 360) % 360);
+            let up = ""; try { up = `, ${Math.round(P0.y - T.model.groundAt(P0.x, P0.z))} m up`; } catch {}
+            let gfx = ""; try { gfx = `, graphics: ${String(T.pair?.graphicsNow?.() || "?").replace(/\.\s*$/, "")}`; } catch {}
+            const text = `Explore ${town}, version ${ver}, ${mode}, at x ${r1(P0.x)} z ${r1(P0.z)}${up}, facing ${head} degrees${gfx}, screen ${innerWidth}x${innerHeight}. View: [${r1(P0.x)}, ${r1(P0.z)}, ${r2(F.yaw)}, ${r2(F.pitch)}]`;
+            const done = () => toast("Copied where you are. Paste it with your screenshot.", 2600, true);
+            const old = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+              document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); ok ? done() : toast(text, 9000, true); };
+            meClose(); navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(done, old) : old(); };
+          sec.append(cp); }
         for (const q of A.news.slice(0, 5)) sec.append(btn(q));
         if (A.news.length > 5) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `${A.news.length - 5} more`)); for (const q of A.news.slice(5)) d.append(btn(q)); sec.append(d); }
         return sec; };
