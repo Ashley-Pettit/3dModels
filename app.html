@@ -2537,6 +2537,12 @@ body.bstown.bsearth:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { pointer-event
 @media (prefers-reduced-motion: reduce) { .bs-earthnav .bs-en-comp svg { transition: none; } }
 /* and the mouse is always a pointer in Google Earth style, so no button to swap it */
 body.bsearth #bsLockBtn { display: none !important; }
+/* Simple on a computer has Google Earth's Free view too (21 December 2026): its buttons, and no mouse-lock button in Free view, where the
+   mouse is always a pointer and a right drag zooms ("Lock the camera cannot be right click as that is taken by zoom") */
+@media (hover: hover) and (pointer: fine) {
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { pointer-events: auto; position: absolute; z-index: 3; right: max(20px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  body.bstown:not(.bswalk) #bsLockBtn { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .bs-streets span { transition: none; } }
 #bsTown.bs-nonames .lgn-label--road { display: none !important; }  /* Logan's own chips for its main roads go with the rest */
 .bs-town-list.bs-town-floods { top: calc(106px + env(safe-area-inset-top)); }
@@ -21458,10 +21464,12 @@ const handle = async (m, post) => {
               // Google Maps' controls in Free view on a computer, every town (Ash, 20 December 2026: "for free view I want you to change it so it
               // uses Google maps controls. One change, if the user holds both left and right click at the same time do the same thing that control
               // does so that the camera can pivot"): drag moves; Ctrl (or Cmd) and drag, or both buttons held, turns and tilts round the middle of
-              // the view (up tips it towards the horizon); a right drag alone does nothing, as in Google Maps; scroll zooms towards the mouse and a
+              // the view (up tips it towards the horizon); a right drag alone zooms (down to come in); scroll zooms towards the mouse and a
               // double click zooms in there (below)
               else if (mouse && ((e.buttons & 3) === 3 || ((e.buttons & 1) && (e.ctrlKey || e.metaKey)))) orbit(-dx * 0.005, -dy * 0.005);
-              else if (mouse && (e.buttons & 2)) {} else pan(dx, dy); }
+              else if (mouse && ((e.buttons & 4) || ((e.buttons & 1) && e.shiftKey))) orbit(-dx * 0.005, -dy * 0.005);  // (Google Earth's too: Shift and drag, or the middle button)
+              else if (mouse && (e.buttons & 1) && e.altKey) { F.yaw -= dx * 0.004; F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4); }  // (and its look round from where you are: Alt and drag, as Ctrl pivots here)
+              else if (mouse && (e.buttons & 2)) zoomAt(p.sx, p.sy, Math.exp(-dy * 0.006)); else pan(dx, dy); }  // (a right drag zooms towards where it started, down to come in, as Google Earth's style does: Ash, 21 December 2026, "right click isn't zooming in and out on free view")
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
               if (!T.admin?.tool && earthOn()) orbit(0, -dy * 0.004);  // (Google Earth: two fingers up or down tilt, round the middle of the view)
@@ -21470,7 +21478,7 @@ const handle = async (m, post) => {
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
-            if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && p.b === 0)) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
+            if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && (p.b === 0 || p.b === 2))) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
               if (!quick) lastTap = null;
               else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
               else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY, b: p.b }; }
@@ -21541,7 +21549,7 @@ const handle = async (m, post) => {
         // faces north), 2D/3D (straight down, or the usual angle) and, on a computer, + and - (a phone pinches). Plain buttons with clicks only,
         // beside the map rather than on it, so they start no drag of the map and add no touch listener. The middle button's drag on the map
         // mustn't start the browser's own scrolling, on a computer
-        const middle = e => { if (e.button === 1 && earthOn()) e.preventDefault(); }; if (!touch) box.addEventListener("mousedown", middle);
+        const middle = e => { if (e.button === 1 && (earthOn() || (!T.walk && document.body.classList.contains("bsgmap")))) e.preventDefault(); }; if (!touch) box.addEventListener("mousedown", middle);
         const nav = document.createElement("div"); nav.className = "bs-earthnav"; nav.setAttribute("role", "group"); nav.setAttribute("aria-label", "Map view");
         const navBtn = (cls, label, inner, go) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.title = label; b.setAttribute("aria-label", label); b.innerHTML = inner; b.onclick = () => { go(); b.blur(); }; nav.append(b); return b; };
         const comp = navBtn("bs-en-comp", "Face north", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15.6 12H8.4z" fill="#e8453c"/><path d="M12 21.5 8.4 12h7.2z" fill="#8a94a0"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg>', () => T.earth.north());
@@ -21549,7 +21557,7 @@ const handle = async (m, post) => {
         if (!touch) { navBtn("bs-en-zoom", "Zoom in (+)", "+", () => { T.tween = null; T.zoomBy(0.6); }); navBtn("bs-en-zoom", "Zoom out (-)", "\u2212", () => { T.tween = null; T.zoomBy(1.65); }); }
         $("bsFly")?.append(nav);
         // (the compass needle and 2D/3D follow the view each frame, written only when they change)
-        let navYaw = NaN, navFlat = null; T.earthNav = { frame: () => { if (T.walk || !document.body.classList.contains("bsearth")) return;
+        let navYaw = NaN, navFlat = null; T.earthNav = { frame: () => { if (T.walk || !(document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !touch))) return;
           const y = Math.round(F.yaw * 100) / 100; if (y !== navYaw) { navYaw = y; comp.firstChild.style.transform = `rotate(${y}rad)`; const off = Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) > 0.02; comp.classList.toggle("off", off); }
           const flat = F.pitch < -1.25; if (flat !== navFlat) { navFlat = flat; dim.textContent = flat ? "3D" : "2D"; const t = flat ? "Tilt the view (3D)" : "Look straight down (2D)"; dim.title = t; dim.setAttribute("aria-label", t); } } };
         // Public asphalt and gravel crossover at 95 Tamara Crescent, fitted to the existing road edge.
@@ -22915,7 +22923,7 @@ const handle = async (m, post) => {
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
           esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
-          r: () => { if (!T.walk && document.body.classList.contains("bsearth")) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
+          r: () => { if (!T.walk && (document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !matchMedia("(pointer: coarse)").matches))) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
             T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
         if (hillside) void hillside.then(asset => {
@@ -26470,6 +26478,9 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 39.2, 19.9, -1.72, 0.0],
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
+    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 39.2, 19.9, -1.72, 0.0],
     ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -158.7, -367.62, -1.717, -0.07],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", -158.7, -367.62, -1.717, -0.07],
@@ -26619,6 +26630,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
@@ -26654,6 +26666,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
@@ -67512,11 +67525,14 @@ const handle = async (m, post) => {
         // view and I use gps, automatically go back to explore")
         const [ex, ez] = T.exploreAt?.() ?? [F.pos.x, F.pos.z];  // (where you stand in Explore, before the view glides down: Ash, 12 December 2026)
         if (!T.walk) T.toMode?.(true, true);
-        // Autodrive: into the nearest car first (within 300 m) if you're on foot
-        if (lastPick.auto && T.car?.in && T.car.flyTo?.(x, z, lastPick.label)) { lastPick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
-        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
-          if (!c || !C.enterCar(c)) { lastPick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
-        start(lastPick); }
+        // Autodrive: into the nearest car first (within 300 m) if you're on foot. From Free view, once the view has glided down: a car
+        // can't be got into mid-glide, so it said there was none (Ash, 21 December 2026: "Autodrive now says no car close enough")
+        const pick = lastPick, go = () => { if (dead || lastPick !== pick) return;
+          if (pick.auto && T.car?.in && T.car.flyTo?.(x, z, pick.label)) { pick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
+          else if (pick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
+            if (!c || !C.enterCar(c)) { pick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
+          start(pick); };
+        if (pick.auto && T.tween) { const t0 = performance.now(), wait = () => { if (T.tween && performance.now() - t0 < 5000) setTimeout(wait, 100); else go(); }; wait(); } else go(); }
       catch { say("Couldn't look that up just now. Check you're online and try again."); } };
     // where you are: your car, or you
     const here = (ride = T.car?.in ? T.car.where?.() : null) => ride?.x != null ? [ride.x, ride.z] : [F.pos.x, F.pos.z];
@@ -75630,7 +75646,8 @@ const handle = async (m, post) => {
       heli: [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["Space", "\u2191"], "Up"], [["C", "\u2193"], "Down"], [["Mouse"], "Look around"]],
       // (and in Free view, the possum and the pigeon too, so there's always a list bottom left: Ash, 3 December 2026, "Keep the controls
       // bottom left all the time on pc")
-      free: [[["Drag"], "Move over the town"], [["Ctrl", "Drag"], "Turn and tilt (or hold both buttons and drag)"], [["Scroll", "+", "-"], "Zoom in and out"], [["Double click"], "Zoom in there"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
+      free: [[["Drag"], "Move over the town"], [["Ctrl", "Drag"], "Turn and tilt (or both buttons, Shift, or the middle button)"], [["Alt", "Drag"], "Look round from here"], [["Scroll", "+", "-"], "Zoom in and out (or right drag)"],
+        [["Double click"], "Zoom in there (right double click: out)"], [["R"], "Reset: north up, straight down"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
       possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy: hold on, or let go"], [["E"], "Get out"]],
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
