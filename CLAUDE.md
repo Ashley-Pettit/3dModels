@@ -214,6 +214,12 @@ has broken three times. Before any change that touches Explore's input, loading 
   Which one did it isn't known. The first suspect is anything that loads, decodes or uploads pictures in the middle of a game, as
   with the news loading mid-game on 16 November. Don't bring any of these back in a batch: one at a time, each checked on Ash's
   iPhone first.
+- **22 December 2026: "Joystick bug back".** Since 21 December (#1339) the map edits load from Ash's Worker as well as `edits.json`, and are
+  applied only once both are in, so they now often land a second or more into the game. Applying them redoes the removed cars and trees and
+  draws the painted ground (Inverloch's pencil ground builds a new shader the first time). That is the "loads or uploads pictures in the
+  middle of a game" suspect from 14 December. Now nothing is redone if the edits didn't change, and otherwise it waits until no thumb is on a
+  stick. Also held still under a held thumb: the Kit button (#1329), and the mouse box's check (#1352) no longer runs on a phone. Waiting
+  on Ash's iPhone to confirm.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
