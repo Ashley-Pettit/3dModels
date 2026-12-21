@@ -2485,21 +2485,40 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   /* (and while Free view is holding the car Drive me there took you in, where it was hidden: Ash, 12 December 2026, "Add the joystick back to free view") */
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
-.bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
-  display: grid; gap: 10px; padding: 18px 18px 16px; border-radius: 18px; background: rgba(22, 24, 38, 0.95); color: #fff; font: 500 0.9rem/1.35 var(--ui); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-.bs-welcome h2 { margin: 0 0 2px; font: 800 1.2rem/1.2 var(--ui); }
+.bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
+  display: grid; gap: 10px; padding: 22px 20px 18px; border-radius: 20px; background: rgba(22, 24, 38, 0.97); color: #fff; font: 500 0.9rem/1.35 var(--ui);
+  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); animation: bsWelIn 0.24s ease-out both; }
+/* (polished: Ash, 21 December 2026, "Improve and polish the welcome screen". A short rise in, a darker backdrop with the keys list and the
+   mouse button hidden behind it, the choices lined up with a tick, Simple marked as the default) */
+@keyframes bsWelIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@media (prefers-reduced-motion: reduce) { .bs-askwrap .bs-welcome { animation: none; } }
+.bs-askwrap:has(.bs-welcome) { background: rgba(8, 10, 18, 0.72); }
+body:has(.bs-welcome) .bs-keys, body:has(.bs-welcome) #bsLockBtn { visibility: hidden; }
+.bs-welcome .bs-wel-sub { margin: -4px 0 4px; font: 500 0.86rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.72); }
+.bs-welcome .bs-wel-lbl + .bs-wel-seg, .bs-welcome .bs-wel-lbl + input { margin-top: 2px; }
+.bs-welcome p.bs-wel-lbl { margin-top: 8px; }
+.bs-welcome h2 { margin: 0 0 2px; font: 800 1.35rem/1.2 var(--ui); }
 .bs-welcome .bs-wel-lbl { margin: 4px 0 -4px; font: 700 0.78rem var(--ui); color: #ffd166; }
 .bs-welcome .bs-wel-note { margin: 0; font: 500 0.9rem/1.35 var(--ui); }
 .bs-welcome .bs-wel-err { margin: -4px 0 0; font: 700 0.84rem/1.3 var(--ui); color: #ffb4a8; } .bs-welcome .bs-wel-err[hidden] { display: none; }
 .bs-welcome input[aria-invalid="true"] { box-shadow: 0 0 0 3px #ff8a75; }
 .bs-welcome input[type=text] { min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 1rem var(--ui); }
 .bs-wel-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.bs-wel-seg button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 2px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; font: 500 0.76rem/1.25 var(--ui); }
-.bs-wel-seg button b { font: 800 0.92rem var(--ui); } .bs-wel-seg button span { opacity: 0.85; }
-.bs-wel-seg button[aria-checked=true] { border-color: #ffd166; background: rgba(255, 209, 102, 0.16); }
+.bs-wel-seg button { position: relative; display: grid; align-content: start; gap: 4px; text-align: left; padding: 11px 12px 12px; border: 2px solid rgba(255, 255, 255, 0.06); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07); color: #fff; cursor: pointer; font: 500 0.78rem/1.3 var(--ui); transition: background 0.12s, border-color 0.12s; }
+.bs-wel-seg button:hover { background: rgba(255, 255, 255, 0.12); }
+.bs-wel-seg button b { display: flex; align-items: center; gap: 6px; padding-right: 22px; font: 800 0.95rem var(--ui); } .bs-wel-seg button span { color: rgba(255, 255, 255, 0.78); }
+.bs-wel-seg button b i { padding: 2px 6px 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); font: 700 0.62rem/1 var(--ui); font-style: normal; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.85); }
+.bs-wel-seg button::after { content: ""; position: absolute; top: 11px; right: 11px; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; box-sizing: border-box; }
+.bs-wel-seg button[aria-checked=true] { border-color: #ffd166; background: rgba(255, 209, 102, 0.14); }
+.bs-wel-seg button[aria-checked=true]::after { border: 0; background: #ffd166 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%231b1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+@media (prefers-reduced-motion: reduce) { .bs-wel-seg button { transition: none; } }
 .bs-wel-tick { display: flex; gap: 10px; align-items: center; cursor: pointer; } .bs-wel-tick[hidden] { display: none; }
 .bs-wel-tick input { width: 20px; height: 20px; accent-color: #ffd166; flex: none; }
-.bs-wel-go { min-height: 46px; margin-top: 4px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1rem var(--ui); cursor: pointer; }
+.bs-wel-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 6px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1.05rem var(--ui); cursor: pointer; }
+.bs-wel-go:hover { background: #ffdb85; }
+.bs-wel-go kbd { padding: 3px 7px 4px; border-radius: 6px; background: rgba(27, 24, 48, 0.14); font: 700 0.7rem/1 var(--ui); }
+@media (pointer: coarse) { .bs-wel-go kbd { display: none; } }
 .bs-wel-go.bs-wel-nudge { animation: bsWelNudge 0.42s ease-in-out 3; }
 @keyframes bsWelNudge { 50% { transform: scale(1.06); background: #ffe08f; box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(255, 209, 102, 0.85); } }
 @media (prefers-reduced-motion: reduce) { .bs-wel-go.bs-wel-nudge { background: #ffe08f; box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(255, 209, 102, 0.8); } }
@@ -7177,7 +7196,10 @@ const handle = async (m, post) => {
   // Google Earth, the third controls style (Ash, 18 December 2026: "for the 3d models add a 3rd controls style ... settings only not at start",
   // with Google Earth's own mouse and touch controls). It's Simple underneath (bsSimpleCtl is true for it too) with the mouse never taken over,
   // and Free view works like Google Earth: see townModelOn, "Google Earth style"
-  const bsEarthCtl = () => { try { return localStorage.getItem("an3d-ctl") === "earth"; } catch { return false; } };
+  // (Google Earth style is gone: Simple has all its controls now, so anyone on it moves to Simple. Ash, 21 December 2026, "Yes" to taking
+  // it out, and "At the start I should see simple or wasd with simple the default")
+  try { if (localStorage.getItem("an3d-ctl") === "earth") localStorage.setItem("an3d-ctl", "gmaps"); } catch {}
+  const bsEarthCtl = () => false;
   // the town that's open, for the Lighter Moorooka code at the end of the page, which is outside this scope: it asked for BS itself and threw
   // "BS is not defined" four times a second, so it never ran (Ash, 27 November 2026, passing on what was seen while filming)
   window.anTownNow = () => BS.town;
@@ -12627,7 +12649,7 @@ const handle = async (m, post) => {
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
-          card.append(el("h2", "", `Welcome to ${place}`));
+          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
           // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
           // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
           // asking me for my name. On desktop combine name with the other initial stuff")
@@ -12641,24 +12663,28 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: the mouse looks round, scroll to walk. Press K to free the mouse, then click to walk there");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps. The mouse looks round and scroll walks; K frees the mouse to click where to go");
+          if (!touch) { const tag = el("i", "", "Default"); gmb.querySelector("b").append(tag); }
           // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
           // picked, the card says so and keeps it, rather than offering WASD or Simple)
           const earth = bsEarthCtl();
-          seg.append(std, gmb); if (earth) card.append(el("p", "bs-wel-lbl", "Controls style"), el("p", "bs-wel-note", "Google Earth. Change it in Settings.")); else if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
+          seg.append(gmb, std); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           // where to start, just like the controls choice and below it (Ash, 3 December 2026: "add a thing just like the wsd and simple below it for
           // Explore or free"): on foot in the street, or Free view over the town. It starts on the town's own (Free view in Moorooka, Explore
           // in the others), or what you picked last time, and on a phone too
           let sv = startPref(); const seg2 = el("div", "bs-wel-seg"); seg2.setAttribute("role", "radiogroup"); seg2.setAttribute("aria-label", "Start in");
           const opt2 = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { sv = v; draw2(); }; return b; };
-          const sEx = opt2("explore", "Explore", "On foot in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down");
+          const sEx = opt2("explore", "Explore", "On foot, in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down to the street");
           const draw2 = () => { sEx.setAttribute("aria-checked", String(sv === "explore")); sFr.setAttribute("aria-checked", String(sv === "free")); }; draw2();
           seg2.append(sEx, sFr); card.append(el("p", "bs-wel-lbl", "Start in"), seg2);
+          // (the arrow keys move between the two choices in each group, as radio buttons do)
+          for (const g of [seg, seg2]) g.addEventListener("keydown", e => { if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; const bs = [...g.querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
+            e.preventDefault(); e.stopPropagation(); const n = bs[(i + (/Left|Up/.test(e.key) ? -1 : 1) + bs.length) % bs.length]; n.click(); n.focus(); });
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", true) : [null, null];
           const [tutL, tutC] = needTut ? tick("Show me the controls (under a minute)", true) : [null, null];
           if (fsL) card.append(fsL); if (tutL) card.append(tutL);
-          const go = el("button", "bs-wel-go", "Start");  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
+          const go = el("button", "bs-wel-go", "Start"); if (desk) { const k = el("kbd", "", "Enter"); k.setAttribute("aria-hidden", "true"); go.append(k); }  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
           go.type = "submit"; card.append(go);
           const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm; };
           draw();
@@ -26478,6 +26504,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 39.2, 19.9, -1.72, 0.0],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
     ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 39.2, 19.9, -1.72, 0.0],
@@ -26630,6 +26657,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
@@ -26666,6 +26694,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
@@ -63643,11 +63672,11 @@ const handle = async (m, post) => {
       const st = el("div", "bs-me-sec");
       // (and a third, Google Earth, here only and on a phone too, where it's the one other than Simple: Ash, 18 December 2026, "add a 3rd
       // controls style ... settings only not at start")
-      { const sr = el("div", touch ? "bs-me-role" : "bs-me-role bs-me-3"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
+      if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const now = bsEarthCtl() ? "earth" : touch || bsSimpleCtl() ? "gmaps" : "std";
         const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.",
           earth: touch ? "Google Earth controls in Free view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt." : "Google Earth controls in Free view: drag to move, scroll to zoom, Shift and drag to tilt and turn, Ctrl and drag to look round." };
-        for (const [v, label] of [...(touch ? [] : [["std", "WASD"]]), ["gmaps", "Simple"], ["earth", "Google Earth"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
+        for (const [v, label] of [["gmaps", "Simple"], ["std", "WASD"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
           bn.onclick = () => { if (now === v) return; meClose(); BS.mapStyle?.(v === "earth" ? "earth" : v === "gmaps"); toast(say[v], 3200); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr); }
       if (touch && place === "inv") {
