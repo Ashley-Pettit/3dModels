@@ -12840,7 +12840,15 @@ const handle = async (m, post) => {
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       if (!F.walk || kb || F.stick.x || F.stick.y || gd < 0.5) F.goTo = null;
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
-        if (!G.keep && !F.drag) { const want = Math.atan2(-gx, -gz), dyaw = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)); if (gd > 1.5) F.yaw += dyaw * Math.min(1, lk * 3); }
+        // the camera chases the walk: it pivots smoothly round towards where you clicked (easing in and out, no faster than about 170 degrees
+        // a second), and you walk the way you're facing, curving round to the spot rather than sliding sideways at it, slowing a little for
+        // a sharp turn; near the spot you go straight to it (Ash, 21 December 2026: "if i click forward and to the left I would have expected
+        // the camera chase to pivot slightly")
+        if (!G.keep && !F.drag) { const want = Math.atan2(-gx, -gz), dyaw = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw));
+          if (gd > 1.5) { G.tv = (G.tv || 0) + (bsClamp(dyaw * 4, -3, 3) - (G.tv || 0)) * Math.min(1, lk * 6); F.yaw += bsClamp(G.tv * lk, -Math.abs(dyaw), Math.abs(dyaw)); }
+          const off = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw));
+          if (gd > 3 && Math.abs(off) > 0.12) { const a = F.yaw + bsClamp(off, -0.55, 0.55), slow = bsClamp(1.15 - Math.abs(off) / 2.2, 0.45, 1);
+            go = [-Math.sin(a), -Math.cos(a), go[2] * slow]; } }
         const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
     const traffic = F.walk && BS.town?.traffic, beforeX = F.pos.x, beforeZ = F.pos.z;
     // (a tap or click to walk there goes a quarter faster than a walk, and Shift or the Sprint button takes it up to a run, as when you
@@ -26504,6 +26512,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 39.2, 19.9, -1.72, 0.0],
     ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 39.2, 19.9, -1.72, 0.0],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
@@ -26657,6 +26666,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
     ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
@@ -26694,6 +26704,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
     ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
