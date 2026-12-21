@@ -37,7 +37,7 @@ for kind, _ in KINDS:
 added = {"paint": 0, **{k: 0 for k, _ in KINDS}}
 skipped = 0
 for s in new.get("paint") or []:
-    ok = isinstance(s, dict) and s.get("k") in (1, 2, 3) and num(s.get("w")) and 0 < s["w"] <= 40 and isinstance(s.get("p"), list) and len(s["p"]) >= 2 and len(s["p"]) % 2 == 0 and all(num(v) for v in s["p"])
+    ok = isinstance(s, dict) and s.get("k") in (1, 2, 3, 4, 5) and num(s.get("w")) and 0 < s["w"] <= 40 and isinstance(s.get("p"), list) and len(s["p"]) >= 2 and len(s["p"]) % 2 == 0 and all(num(v) for v in s["p"])
     if not ok:
         skipped += 1
         continue
