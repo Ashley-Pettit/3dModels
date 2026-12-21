@@ -12634,7 +12634,7 @@ const handle = async (m, post) => {
         for (const e of document.querySelectorAll("#bsFly button, #bsFly a, #bsFly [role=button]")) { if (e === L || L.contains(e) || !e.offsetParent) continue;
           const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
         const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
-      addEventListener("resize", () => requestAnimationFrame(place)); setInterval(place, 1500); }
+      if (!matchMedia("(pointer: coarse)").matches) { addEventListener("resize", () => requestAnimationFrame(place)); setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       fb.onclick = () => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} fb.blur(); };
@@ -26587,6 +26587,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", -49.8, -411.9, 2.98, -.205],
     ["Williams Street footpaths", "Walk south past the surf shop. The path goes behind the parking and meets the corner by the bakery.", -49.8, -411.9, 2.98, -.205],
     ["A'Beckett Street shopfronts", "The footpath follows the verandahs around to the bakery on Williams Street, with angled parking outside Inlet Fish & Chips.", -93.3, -351.9, -1.39, -.24],
     ["The bakery corner", "Follow the brick edging past the outdoor tables to the planted corner of Williams and A'Beckett streets.", -51.9, -366.4, 2.9, -.27],
@@ -26752,6 +26753,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
     ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
@@ -26795,6 +26797,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
     ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
@@ -31126,7 +31129,7 @@ const handle = async (m, post) => {
           o.list.set(key, { parts: m.addParts([{ ...K.part, matrix: M.elements.slice() }]), exp: R.t + (LIFE - age * 1000) }); count++; }
         for (const [key, e] of o.list) if (!want.has(key)) { try { e.parts.remove(); } catch {} o.list.delete(key); } }  // (taken back, cleared or gone on their screen)
       for (const [id, o] of others) { for (const [key, e] of o.list) if (nowP > e.exp) { try { e.parts.remove(); } catch {} o.list.delete(key); } if (!o.list.size && !(T.peers?.kits?.() || []).some(R => R.id === id)) others.delete(id); } };
-    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const role = townRole(), show = (role === "builder" || role === "ses") && T.walk && !T.car?.in && !F.drive; if (btn.hidden === show) { btn.hidden = !show; if (!show) open(false); }
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const role = townRole(), show = (role === "builder" || role === "ses") && T.walk && !T.car?.in && !F.drive; if (btn.hidden === show && !F.joys?.some(j => j.held())) { btn.hidden = !show; if (!show) open(false); }
       if (btn.classList.contains("ses") !== (role === "ses")) btn.classList.toggle("ses", role === "ses");  // (above the Ladder, which the SES has too)
       const nowP = performance.now(); if (nowP - tick < 1000 || F.joys?.some(j => j.held())) return; tick = nowP;
       const nowD = Date.now(), old = items.filter(q => nowD - q.t >= LIFE); if (old.length) { for (const q of old) liftOne(q); items = items.filter(q => !old.includes(q)); keep(); if (!menu.hidden) fill(); }  // (30 minutes up)
@@ -61837,14 +61840,18 @@ float anNoise(vec2 p) {
     // (and every save made through the Worker: they join the published layer)
     const loadPub = () => Promise.all([fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch(EDITS_API + EDIR.replace(/\/$/, "").split("/").pop() + "/all", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([file, cloud]) => {
-      if ((!file && !cloud) || T.dead) return; const j = { ...(file || {}), paint: [...(file?.paint || []), ...(cloud?.paint || [])], gone: { ...(file?.gone || {}) } };
+      if ((!file && !cloud) || T.dead) return; const before = JSON.stringify(layers()); const j = { ...(file || {}), paint: [...(file?.paint || []), ...(cloud?.paint || [])], gone: { ...(file?.gone || {}) } };
       for (const [k, v] of Object.entries(cloud?.gone || {})) if (Array.isArray(v)) j.gone[k] = [...(j.gone[k] || []), ...v];
       pub = tidy(j);
       const same = (a, b) => { const has = new Set(b.map(x => JSON.stringify(x))); return a.filter(x => !has.has(JSON.stringify(x))); };
       for (const e of [mine, sent, asked]) { e.paint = same(e.paint, pub.paint); for (const kind of KINDS) e.gone[kind] = same(e.gone[kind], pub.gone[kind]); }
       // saved a while ago and still not published: that save did not get through, so they are waiting again
       if (all(sent) && Date.now() - sentAt > 20 * 60000) { mine.paint = [...sent.paint, ...mine.paint]; for (const kind of KINDS) mine.gone[kind] = [...sent.gone[kind], ...mine.gone[kind]]; sent = blank(); }
-      save(); apply(); count(); }).catch(() => {});
+      // (since 21 December the edits come from the Worker too, so they often land a second or more after the game has started, and apply()
+      // repaints the ground and redoes the removed cars and trees: the work that dropped the move stick on 14 December. Nothing is redone
+      // when nothing changed, and when something did it waits until no thumb is on a stick. Ash, 22 December 2026: "Joystick bug back")
+      save(); count(); if (JSON.stringify(layers()) !== before) applyStill(); }).catch(() => {});
+    const applyStill = () => { if (T.dead) return; if (BS.fly?.joys?.some(j => j.held())) { setTimeout(applyStill, 400); return; } apply(); };
     loadPub();
     let count = () => {};
     // the pencil is a construction worker's (Ash, 15 November 2026: "Remove the pen from admin and just leave it for the construction
