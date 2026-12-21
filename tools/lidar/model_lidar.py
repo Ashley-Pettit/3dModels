@@ -37,6 +37,11 @@ stands them 0.6 m behind the kerb (Ash, 13 December 2026: "Move power poles out 
 
 Inverloch's also draws its painted grass at Low graphics, as at Medium and up (apply_grass_low).
 
+Inverloch's addParts also calls a part's `onMesh(mesh)`, if it has one, once its mesh is made (apply_part_hook), so the app can shade
+what it adds as the town's own ground: the construction worker's grass, roads, paths, garden beds and car parks (townEditsShim in
+app.html; Ash, 21 December 2026: "Improve the construction worker so it's suited to the town and can actually make the right grass,
+road etc").
+
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
@@ -171,6 +176,21 @@ def apply_grass_low(b):
     return moved.sub(lambda q: q.group(1) + q.group(3) + ">4)", b, count=1)
 
 
+HOOK_MARK = "/*anPartHook1*/"
+
+
+def apply_part_hook(b):
+    """addParts calls part.onMesh(mesh) once each mesh is made, its shadows set, before it goes into the scene: the app's way to its
+    material (the shading of the construction worker's ground, app.html townEditsShim). Nothing else changes."""
+    if HOOK_MARK in b:
+        return b
+    r = re.compile(r"([\w$]+)\.receiveShadow=!([\w$]+)\.roadOverlay,([\w$]+)\.add\(\1\),\1\}\)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find where addParts puts a part in its group (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: "%s.receiveShadow=!%s.roadOverlay,%s%s.onMesh&&%s.onMesh(%s),%s.add(%s),%s})" % (
+        q.group(1), q.group(2), HOOK_MARK, q.group(2), q.group(2), q.group(1), q.group(3), q.group(1), q.group(1)), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -205,7 +225,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_grass_low(apply_poles(apply_bare(out)))
+            out = apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

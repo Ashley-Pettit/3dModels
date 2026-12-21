@@ -1446,6 +1446,7 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 .bs-board .ls li.none { border-left-color: transparent; opacity: 0.7; }
 .bs-board .rp { position: absolute; right: 8px; bottom: 6px; border: 0; background: none; color: #ffb3a8; font: 600 0.72rem var(--ui); text-decoration: underline; }
 .bs-board .note { margin: 8px 0 0; opacity: 0.6; font-size: 0.72rem; }
+.bs-board .rm { margin-left: 10px; padding: 0; border: 0; background: none; color: #ffd27a; font: 600 0.72rem var(--ui); text-decoration: underline; } .bs-board .rm:disabled { opacity: 0.6; }
 .bs-kit button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #ff7a12; color: #fff; font: 700 0.85rem var(--ui); }
 .bs-kit button.bs-kit-x { background: rgba(255, 255, 255, 0.14); } .bs-kit button:disabled { opacity: 0.45; }
 .bs-kit button.bs-kit-back { grid-column: 1 / -1; background: #fff; color: #1b1830; }
@@ -2399,9 +2400,12 @@ body.bsdrive .bs-fly-tip { display: none !important; }
 .bs-admin #bsAdminPlans.has, .bs-admin #bsAdminPlans.has:hover { background: #ffd36b; color: #1b1830; }
 /* the tools: eight the same size in one row, the one in hand white (Delete red) */
 .bs-admin-tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.bs-admin-tools.town10 { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 6px; }  /* (Inverloch's ten tools: two rows of five) */
 .bs-admin .bs-admin-tools button { flex-direction: column; gap: 4px; height: 54px; padding: 0; border-radius: 13px; font-size: 0.66rem; letter-spacing: 0.01em; }
 .bs-admin .bs-admin-tools button svg { width: 21px; height: 21px; }
 .bs-admin .bs-admin-tools button i { width: 19px; height: 19px; margin: 1px 0; border-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
+.bs-admin .bs-admin-tools button i.bd { background: radial-gradient(circle at 30% 35%, #6b5238 0 18%, transparent 19%), radial-gradient(circle at 70% 65%, #4e3a27 0 20%, transparent 21%), #5a4330; }
+.bs-admin .bs-admin-tools button i.pk { background: repeating-linear-gradient(90deg, #3a3d42 0 5px, #f2f2ee 5px 6px); }  /* (its bays) */
 .bs-admin .bs-admin-tools button i.rd { background: linear-gradient(#4a4d52 0 22%, transparent 22% 42%, #4a4d52 42% 58%, transparent 58% 78%, #4a4d52 78%), linear-gradient(90deg, #4a4d52 44%, #f2f2ee 44% 56%, #4a4d52 56%); }  /* (its centre line) */
 .bs-admin .bs-admin-tools button[aria-pressed="true"], .bs-admin .bs-admin-tools button[aria-pressed="true"]:hover { background: #fff; color: #1b1830; }
 .bs-admin .bs-admin-tools button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1.5px rgba(27, 24, 48, 0.4); }
@@ -2484,21 +2488,40 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   /* (and while Free view is holding the car Drive me there took you in, where it was hidden: Ash, 12 December 2026, "Add the joystick back to free view") */
 }
 /* the welcome card: name, style, full screen and the controls, all at once */
-.bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
-  display: grid; gap: 10px; padding: 18px 18px 16px; border-radius: 18px; background: rgba(22, 24, 38, 0.95); color: #fff; font: 500 0.9rem/1.35 var(--ui); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-.bs-welcome h2 { margin: 0 0 2px; font: 800 1.2rem/1.2 var(--ui); }
+.bs-askwrap .bs-welcome { pointer-events: auto; position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; box-sizing: border-box;
+  display: grid; gap: 10px; padding: 22px 20px 18px; border-radius: 20px; background: rgba(22, 24, 38, 0.97); color: #fff; font: 500 0.9rem/1.35 var(--ui);
+  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); animation: bsWelIn 0.24s ease-out both; }
+/* (polished: Ash, 21 December 2026, "Improve and polish the welcome screen". A short rise in, a darker backdrop with the keys list and the
+   mouse button hidden behind it, the choices lined up with a tick, Simple marked as the default) */
+@keyframes bsWelIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@media (prefers-reduced-motion: reduce) { .bs-askwrap .bs-welcome { animation: none; } }
+.bs-askwrap:has(.bs-welcome) { background: rgba(8, 10, 18, 0.72); }
+body:has(.bs-welcome) .bs-keys, body:has(.bs-welcome) #bsLockBtn { visibility: hidden; }
+.bs-welcome .bs-wel-sub { margin: -4px 0 4px; font: 500 0.86rem/1.4 var(--ui); color: rgba(255, 255, 255, 0.72); }
+.bs-welcome .bs-wel-lbl + .bs-wel-seg, .bs-welcome .bs-wel-lbl + input { margin-top: 2px; }
+.bs-welcome p.bs-wel-lbl { margin-top: 8px; }
+.bs-welcome h2 { margin: 0 0 2px; font: 800 1.35rem/1.2 var(--ui); }
 .bs-welcome .bs-wel-lbl { margin: 4px 0 -4px; font: 700 0.78rem var(--ui); color: #ffd166; }
 .bs-welcome .bs-wel-note { margin: 0; font: 500 0.9rem/1.35 var(--ui); }
 .bs-welcome .bs-wel-err { margin: -4px 0 0; font: 700 0.84rem/1.3 var(--ui); color: #ffb4a8; } .bs-welcome .bs-wel-err[hidden] { display: none; }
 .bs-welcome input[aria-invalid="true"] { box-shadow: 0 0 0 3px #ff8a75; }
 .bs-welcome input[type=text] { min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #1b1830; font: 600 1rem var(--ui); }
 .bs-wel-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.bs-wel-seg button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 2px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; font: 500 0.76rem/1.25 var(--ui); }
-.bs-wel-seg button b { font: 800 0.92rem var(--ui); } .bs-wel-seg button span { opacity: 0.85; }
-.bs-wel-seg button[aria-checked=true] { border-color: #ffd166; background: rgba(255, 209, 102, 0.16); }
+.bs-wel-seg button { position: relative; display: grid; align-content: start; gap: 4px; text-align: left; padding: 11px 12px 12px; border: 2px solid rgba(255, 255, 255, 0.06); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07); color: #fff; cursor: pointer; font: 500 0.78rem/1.3 var(--ui); transition: background 0.12s, border-color 0.12s; }
+.bs-wel-seg button:hover { background: rgba(255, 255, 255, 0.12); }
+.bs-wel-seg button b { display: flex; align-items: center; gap: 6px; padding-right: 22px; font: 800 0.95rem var(--ui); } .bs-wel-seg button span { color: rgba(255, 255, 255, 0.78); }
+.bs-wel-seg button b i { padding: 2px 6px 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); font: 700 0.62rem/1 var(--ui); font-style: normal; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.85); }
+.bs-wel-seg button::after { content: ""; position: absolute; top: 11px; right: 11px; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; box-sizing: border-box; }
+.bs-wel-seg button[aria-checked=true] { border-color: #ffd166; background: rgba(255, 209, 102, 0.14); }
+.bs-wel-seg button[aria-checked=true]::after { border: 0; background: #ffd166 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%231b1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+@media (prefers-reduced-motion: reduce) { .bs-wel-seg button { transition: none; } }
 .bs-wel-tick { display: flex; gap: 10px; align-items: center; cursor: pointer; } .bs-wel-tick[hidden] { display: none; }
 .bs-wel-tick input { width: 20px; height: 20px; accent-color: #ffd166; flex: none; }
-.bs-wel-go { min-height: 46px; margin-top: 4px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1rem var(--ui); cursor: pointer; }
+.bs-wel-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 6px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1.05rem var(--ui); cursor: pointer; }
+.bs-wel-go:hover { background: #ffdb85; }
+.bs-wel-go kbd { padding: 3px 7px 4px; border-radius: 6px; background: rgba(27, 24, 48, 0.14); font: 700 0.7rem/1 var(--ui); }
+@media (pointer: coarse) { .bs-wel-go kbd { display: none; } }
 .bs-wel-go.bs-wel-nudge { animation: bsWelNudge 0.42s ease-in-out 3; }
 @keyframes bsWelNudge { 50% { transform: scale(1.06); background: #ffe08f; box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(255, 209, 102, 0.85); } }
 @media (prefers-reduced-motion: reduce) { .bs-wel-go.bs-wel-nudge { background: #ffe08f; box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(255, 209, 102, 0.8); } }
@@ -2536,6 +2559,12 @@ body.bstown.bsearth:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { pointer-event
 @media (prefers-reduced-motion: reduce) { .bs-earthnav .bs-en-comp svg { transition: none; } }
 /* and the mouse is always a pointer in Google Earth style, so no button to swap it */
 body.bsearth #bsLockBtn { display: none !important; }
+/* Simple on a computer has Google Earth's Free view too (21 December 2026): its buttons, and no mouse-lock button in Free view, where the
+   mouse is always a pointer and a right drag zooms ("Lock the camera cannot be right click as that is taken by zoom") */
+@media (hover: hover) and (pointer: fine) {
+  body.bstown.bsgmap:not(.bswalk):not(.bsadmin-tool) .bs-earthnav { pointer-events: auto; position: absolute; z-index: 3; right: max(20px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  body.bstown:not(.bswalk) #bsLockBtn { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .bs-streets span { transition: none; } }
 #bsTown.bs-nonames .lgn-label--road { display: none !important; }  /* Logan's own chips for its main roads go with the rest */
 .bs-town-list.bs-town-floods { top: calc(106px + env(safe-area-inset-top)); }
@@ -3210,7 +3239,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" data-key="K" aria-controls="bsTownTide" aria-expanded="false" title="Tide (K)" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x" type="button" id="bsLidBtn" data-key="0" aria-pressed="false" aria-label="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are" title="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are (0)" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><path d="M12 3v6M9 6.5 12 9l3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LiDAR</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
-      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
+      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
     </div>
@@ -3410,6 +3439,14 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Explore's own saves (map edits, kept views) go to this repo, the 3D models' home (Ash, 20 November 2026: "how do i get the github
   // key you need for this"; the copy still sent them to Awesome News, so they never reached this site)
   const GH_DISPATCH_3D = "https://api.github.com/repos/ashley-pettit/3dModels/actions/workflows/pages.yml/dispatches";
+  // Map edits go to Ash's own Worker with a password, in place of the GitHub key (Ash, 21 December 2026: "I can't remember the github key
+  // for the construction worker, is it possible to use a cloudflare worker instead?"). tools/posts-worker: POST <town> to save,
+  // <town>/check for the password, <town>/all for every save (merged into the town's published edits.json on load)
+  const EDITS_API = "https://explore-posts.ashley-98e.workers.dev/edits/";
+  const editsPass = () => { try { return localStorage.getItem("an3d-edits-pass") || ""; } catch { return ""; } };
+  // Taking a post down for everyone goes to the same Worker with the same password (Ash, 21 December 2026: "The only thing I care about is
+  // removing post. Can cloudflare worker do that?" ... "Yes"): POST <topic> with the post's id; GET <topic> lists every one taken down
+  const HIDE_API = "https://explore-posts.ashley-98e.workers.dev/hide/";
   const STALE_MS = 3 * 3600e3;
   let bgTried = false;
   // Opening the app with stories over 3 hours old starts an update in the background (at most every 30 minutes).
@@ -4552,6 +4589,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     NB.loading = true; NB.err = "";
     let ok = 0;
     try { const r = await fetch(NB_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); (d.m || []).forEach(nbAdd); Object.entries(d.r || {}).forEach(([k, v]) => v.forEach(x => (NB.reports[k] ||= new Set()).add(x))); (d.h || []).forEach(h => NB.hidden.add(h)); } ok++; } catch {}
+    try { const r = await fetch(HIDE_API + NB_TOPIC, { cache: "no-store" }); if (r.ok) (await r.json()).forEach(h => NB.hidden.add(String(h))); } catch {}
     try { const r = await fetch(NB_NTFY + "/json?poll=1&since=all"); if (r.ok) { (await r.text()).split("\n").forEach(l => { if (!l.trim()) return; try { const ev = JSON.parse(l); if (ev.event === "message") nbAdd(ev); } catch {} }); ok++; } } catch {}
     NB.loading = false; NB.loaded = true; if (!ok) NB.err = "Neighbours didn't load. Check your connection and try again.";
     if (currentTab() === "nbr" && !state.showSaved) render(true);
@@ -4623,9 +4661,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     const rm = t.closest("[data-nb-remove]");
     if (rm && isAdmin()) { const id = rm.dataset.nbRemove; if (!confirm("Remove this post for everyone?")) return;
       store.set("nb.hidden", [...(store.get("nb.hidden", []) || []), id].slice(-500)); nbPaint();
-      const tok = store.get("brief.ghToken", ""); let sent = false;
-      if (tok) try { const r = await fetch(GH_DISPATCH.replace("pages.yml", "chat.yml"), { method: "POST", headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" }, body: JSON.stringify({ ref: "main", inputs: { hide: id } }) }); sent = r.ok || r.status === 204; } catch {}
-      toast(sent ? "Removed. It's gone here now, and for everyone in a few minutes." : "Removed on this device. To remove it for everyone, save the GitHub key in Admin, then remove it again.", 7000); }
+      const pass = editsPass(); let sent = false;
+      if (pass) try { const r = await fetch(HIDE_API + NB_TOPIC, { method: "POST", headers: { "X-Edits-Pass": pass }, body: id }); sent = r.ok; } catch {}
+      toast(sent ? "Removed for everyone." : "Removed on this device. To remove it for everyone, save the map edits password in Explore's Settings, then remove it again.", 7000); }
   });
   document.addEventListener("submit", async e => {
     const f = e.target.closest?.("[data-nb-send]"); if (!f) return; e.preventDefault();
@@ -7161,7 +7199,10 @@ const handle = async (m, post) => {
   // Google Earth, the third controls style (Ash, 18 December 2026: "for the 3d models add a 3rd controls style ... settings only not at start",
   // with Google Earth's own mouse and touch controls). It's Simple underneath (bsSimpleCtl is true for it too) with the mouse never taken over,
   // and Free view works like Google Earth: see townModelOn, "Google Earth style"
-  const bsEarthCtl = () => { try { return localStorage.getItem("an3d-ctl") === "earth"; } catch { return false; } };
+  // (Google Earth style is gone: Simple has all its controls now, so anyone on it moves to Simple. Ash, 21 December 2026, "Yes" to taking
+  // it out, and "At the start I should see simple or wasd with simple the default")
+  try { if (localStorage.getItem("an3d-ctl") === "earth") localStorage.setItem("an3d-ctl", "gmaps"); } catch {}
+  const bsEarthCtl = () => false;
   // the town that's open, for the Lighter Moorooka code at the end of the page, which is outside this scope: it asked for BS itself and threw
   // "BS is not defined" four times a second, so it never ran (Ash, 27 November 2026, passing on what was seen while filming)
   window.anTownNow = () => BS.town;
@@ -8308,7 +8349,7 @@ const handle = async (m, post) => {
         for (let x = 0; x < 256; x += 64) { g.fillStyle = "#3b4a5c"; g.fillRect(x, 0, 3, 256); } g.fillStyle = "#3b4a5c"; g.fillRect(0, 128, 256, 3); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, 0, 256, 60);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace; return t; })();
       const civicWall = new THREE.MeshStandardMaterial({ map: batt, roughness: .85 }), civicRoof = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: .7, metalness: .2 });
-      D.b.forEach(([h, k, f], i) => { const shape = new THREE.Shape(P(f)), g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }); g.applyMatrix4(flatDown);
+      D.b.forEach(([h, k, f], i) => { if (TOWN_GONE.has(i)) return; const shape = new THREE.Shape(P(f)), g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }); g.applyMatrix4(flatDown);
         if (k === 1) { g.translate(0, G0, 0); const m = new THREE.Mesh(g, [civicRoof, civicWall]); TG.add(m);
           const pts = pts2(f), cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
           const eg = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(cx + (x - cx) * 1.04, -(cz + (z - cz) * 1.04)))), { depth: 0.35, bevelEnabled: false }); eg.applyMatrix4(flatDown);
@@ -12586,6 +12627,14 @@ const handle = async (m, post) => {
         sm.replaceChildren(k, sub); b.setAttribute("aria-label", top + ". Right click for the " + (looking ? "pointer for the menus" : "mouse to move the camera")); } };
     lockLabel();
     $("bsLockBtn").onclick = () => { if (!BS.town?.on) return; F.on.swapLock(); $("bsLockBtn").blur(); };
+    // on a small window the buttons top right wrap to a second row (under about 1000 px wide), which came down over this box: it sits under
+    // whatever buttons are above it, checked on a resize and every 1.5 s while it shows (Ash, 21 December 2026, "fix issue with small screen
+    // and mouse is a pointer", a 750 px wide window). Reads only, no layout change unless it has to move
+    { const L = $("bsLockBtn"), place = () => { if (!L || !L.offsetParent) return; const lr = L.getBoundingClientRect(); let low = 0;
+        for (const e of document.querySelectorAll("#bsFly button, #bsFly a, #bsFly [role=button]")) { if (e === L || L.contains(e) || !e.offsetParent) continue;
+          const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
+        const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
+      addEventListener("resize", () => requestAnimationFrame(place)); setInterval(place, 1500); }
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       fb.onclick = () => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} fb.blur(); };
@@ -12613,7 +12662,7 @@ const handle = async (m, post) => {
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
-          card.append(el("h2", "", `Welcome to ${place}`));
+          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
           // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
           // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
           // asking me for my name. On desktop combine name with the other initial stuff")
@@ -12627,24 +12676,28 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "Walk the streets with the W, A, S and D keys"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps: the mouse looks round, scroll to walk. Press K to free the mouse, then click to walk there");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps. The mouse looks round and scroll walks; K frees the mouse to click where to go");
+          if (!touch) { const tag = el("i", "", "Default"); gmb.querySelector("b").append(tag); }
           // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
           // picked, the card says so and keeps it, rather than offering WASD or Simple)
           const earth = bsEarthCtl();
-          seg.append(std, gmb); if (earth) card.append(el("p", "bs-wel-lbl", "Controls style"), el("p", "bs-wel-note", "Google Earth. Change it in Settings.")); else if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
+          seg.append(gmb, std); if (!touch) card.append(el("p", "bs-wel-lbl", "Controls style"), seg); else gm = true;  // (no choice on a phone: Simple)
           // where to start, just like the controls choice and below it (Ash, 3 December 2026: "add a thing just like the wsd and simple below it for
           // Explore or free"): on foot in the street, or Free view over the town. It starts on the town's own (Free view in Moorooka, Explore
           // in the others), or what you picked last time, and on a phone too
           let sv = startPref(); const seg2 = el("div", "bs-wel-seg"); seg2.setAttribute("role", "radiogroup"); seg2.setAttribute("aria-label", "Start in");
           const opt2 = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { sv = v; draw2(); }; return b; };
-          const sEx = opt2("explore", "Explore", "On foot in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down");
+          const sEx = opt2("explore", "Explore", "On foot, in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down to the street");
           const draw2 = () => { sEx.setAttribute("aria-checked", String(sv === "explore")); sFr.setAttribute("aria-checked", String(sv === "free")); }; draw2();
           seg2.append(sEx, sFr); card.append(el("p", "bs-wel-lbl", "Start in"), seg2);
+          // (the arrow keys move between the two choices in each group, as radio buttons do)
+          for (const g of [seg, seg2]) g.addEventListener("keydown", e => { if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; const bs = [...g.querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
+            e.preventDefault(); e.stopPropagation(); const n = bs[(i + (/Left|Up/.test(e.key) ? -1 : 1) + bs.length) % bs.length]; n.click(); n.focus(); });
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", true) : [null, null];
           const [tutL, tutC] = needTut ? tick("Show me the controls (under a minute)", true) : [null, null];
           if (fsL) card.append(fsL); if (tutL) card.append(tutL);
-          const go = el("button", "bs-wel-go", "Start");  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
+          const go = el("button", "bs-wel-go", "Start"); if (desk) { const k = el("kbd", "", "Enter"); k.setAttribute("aria-hidden", "true"); go.append(k); }  // (not "Play": Ash, 3 December 2026, "remove the word play, use a different word")
           go.type = "submit"; card.append(go);
           const draw = () => { std.setAttribute("aria-checked", String(!gm)); gmb.setAttribute("aria-checked", String(gm)); if (tutL) tutL.hidden = gm; };
           draw();
@@ -12798,10 +12851,24 @@ const handle = async (m, post) => {
     const kb = F.walk && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      if (!F.walk || kb || F.stick.x || F.stick.y || gd < 0.5) F.goTo = null;
+      // the camera on a click or tap to walk: one slow turn, easing in and out over the walk (or 2.5 s, if that's sooner), from the way you
+      // faced to the way you clicked and 50% further, at most about 29 degrees past it (two and a half times the first 20%: Ash, 21 December 2026, "Dial up the pivot so it's x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
+      // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
+      // final pivot make that about twice as strong. Then instead of doing it right at the end make it a slow transition")
+      if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.face = b + bsClamp(t * 0.5, -0.5, 0.5); G.turn = t + bsClamp(t * 0.5, -0.5, 0.5); }
+      if (F.drag) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
+      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / 2.5), 0, 1);
+      if (!F.walk || kb || F.stick.x || F.stick.y || gd < 0.5) { if (F.walk && !kb && !F.stick.x && !F.stick.y && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
-        if (!G.keep && !F.drag) { const want = Math.atan2(-gx, -gz), dyaw = Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)); if (gd > 1.5) F.yaw += dyaw * Math.min(1, lk * 3); }
+        if (!G.keep) { G.t += lk; const p = turnP(); F.yaw = G.y0 + G.turn * p * p * (3 - 2 * p); }
         const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
+    // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
+    // click stops it)
+    if (F.faceTo && !F.goTo) { const Q = F.faceTo;
+      if (!F.walk || kb || F.stick.x || F.stick.y || F.drag) F.faceTo = null;
+      else { Q.p = Math.min(1, Q.p + lk / 2.5); F.yaw = Q.y0 + Q.turn * Q.p * Q.p * (3 - 2 * Q.p); if (Q.p >= 1) F.faceTo = null; } }
+    else if (F.goTo) F.faceTo = null;
     const traffic = F.walk && BS.town?.traffic, beforeX = F.pos.x, beforeZ = F.pos.z;
     // (a tap or click to walk there goes a quarter faster than a walk, and Shift or the Sprint button takes it up to a run, as when you
     // walk yourself: Ash, 25 November 2026, "With autowalk(walk 25% faster), if I press sprint, get up to sprint speed")
@@ -13151,7 +13218,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=12", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=14", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20209,7 +20276,13 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.635648752, lon: 145.703800418, r: 0.16 }); // 10 Albert Ruttle Drive: superseded on-title house 3783 (original 3785).
     if (inv) clearLatLon.push({ lat: -38.635763608, lon: 145.703817645, r: 0.16 }); // 10 Albert Ruttle Drive: seeded trunk 39015 under the main roof.
     if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });
-    if (inv) clearPolygons.push({ latLon: [0, 2, 4, 6].map(i => townLL(TOWN_SES_HQ[i], TOWN_SES_HQ[i + 1])) });  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
+    if (inv) clearPolygons.push({ latLon: [0, 2, 4, 6].map(i => townLL(TOWN_SES_HQ[i], TOWN_SES_HQ[i + 1])) });
+    // the two buildings just north of FoodWorks on Reilly Street, gone (Ash, 21 December 2026, crossing them out on a screenshot from Reilly
+    // Street, "inverloch near the shopping centre"): the model's grey-roofed one beside FoodWorks and the orange-roofed one past it (their
+    // outlines are INV_TOWN.b[31] and [30], which the town centre leaves out too: TOWN_GONE). The red-roofed one past those stays. Not by
+    // clearPolygons: the model colours its buildings from one sequence, so one left out that way changes every roof after it. The model's
+    // own patch (v78, ?v=14) asks this first and builds those two into nothing, using up their colours
+    if (inv) window.anGoneKeepColours = (x, z) => [[-120.5, -481.9], [-119.8, -499.1]].some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 81);  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
     // Toorak Road 59-61: individually matched procedural rows within the frontage group.
@@ -20614,7 +20687,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=4c6dcb42" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=d17843af" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // Cuttriss Street Action Court Villas LV1-LV5.
@@ -21042,6 +21115,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
+        if (inv && m.addParts) try { invRoundabout259(m, BS.B.THREE); } catch (e) { console.warn("Could not tidy the roundabout at (259, -1330)", e); }
         if (inv && m.addParts) try { invRoadPaint(T, m, cfg); } catch (e) { console.warn("Inverloch: the road lines couldn't be started", e); }
         if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m)); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
@@ -21451,10 +21525,12 @@ const handle = async (m, post) => {
               // Google Maps' controls in Free view on a computer, every town (Ash, 20 December 2026: "for free view I want you to change it so it
               // uses Google maps controls. One change, if the user holds both left and right click at the same time do the same thing that control
               // does so that the camera can pivot"): drag moves; Ctrl (or Cmd) and drag, or both buttons held, turns and tilts round the middle of
-              // the view (up tips it towards the horizon); a right drag alone does nothing, as in Google Maps; scroll zooms towards the mouse and a
+              // the view (up tips it towards the horizon); a right drag alone zooms (down to come in); scroll zooms towards the mouse and a
               // double click zooms in there (below)
               else if (mouse && ((e.buttons & 3) === 3 || ((e.buttons & 1) && (e.ctrlKey || e.metaKey)))) orbit(-dx * 0.005, -dy * 0.005);
-              else if (mouse && (e.buttons & 2)) {} else pan(dx, dy); }
+              else if (mouse && ((e.buttons & 4) || ((e.buttons & 1) && e.shiftKey))) orbit(-dx * 0.005, -dy * 0.005);  // (Google Earth's too: Shift and drag, or the middle button)
+              else if (mouse && (e.buttons & 1) && e.altKey) { F.yaw -= dx * 0.004; F.pitch = bsClamp(F.pitch - dy * 0.004, -1.45, 0.4); }  // (and its look round from where you are: Alt and drag, as Ctrl pivots here)
+              else if (mouse && (e.buttons & 2)) zoomAt(p.sx, p.sy, Math.exp(-dy * 0.006)); else pan(dx, dy); }  // (a right drag zooms towards where it started, down to come in, as Google Earth's style does: Ash, 21 December 2026, "right click isn't zooming in and out on free view")
             else if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], d = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1, ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
               if (pinch) { const da = ang - pinch.ang; zoomTurn(pinch.d / d, Math.atan2(Math.sin(da), Math.cos(da))); } pinch = { d, ang };
               if (!T.admin?.tool && earthOn()) orbit(0, -dy * 0.004);  // (Google Earth: two fingers up or down tilt, round the middle of the view)
@@ -21463,7 +21539,7 @@ const handle = async (m, post) => {
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
-            if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && p.b === 0)) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
+            if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && (p.b === 0 || p.b === 2))) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
               if (!quick) lastTap = null;
               else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
               else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY, b: p.b }; }
@@ -21534,7 +21610,7 @@ const handle = async (m, post) => {
         // faces north), 2D/3D (straight down, or the usual angle) and, on a computer, + and - (a phone pinches). Plain buttons with clicks only,
         // beside the map rather than on it, so they start no drag of the map and add no touch listener. The middle button's drag on the map
         // mustn't start the browser's own scrolling, on a computer
-        const middle = e => { if (e.button === 1 && earthOn()) e.preventDefault(); }; if (!touch) box.addEventListener("mousedown", middle);
+        const middle = e => { if (e.button === 1 && (earthOn() || (!T.walk && document.body.classList.contains("bsgmap")))) e.preventDefault(); }; if (!touch) box.addEventListener("mousedown", middle);
         const nav = document.createElement("div"); nav.className = "bs-earthnav"; nav.setAttribute("role", "group"); nav.setAttribute("aria-label", "Map view");
         const navBtn = (cls, label, inner, go) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.title = label; b.setAttribute("aria-label", label); b.innerHTML = inner; b.onclick = () => { go(); b.blur(); }; nav.append(b); return b; };
         const comp = navBtn("bs-en-comp", "Face north", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15.6 12H8.4z" fill="#e8453c"/><path d="M12 21.5 8.4 12h7.2z" fill="#8a94a0"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg>', () => T.earth.north());
@@ -21542,7 +21618,7 @@ const handle = async (m, post) => {
         if (!touch) { navBtn("bs-en-zoom", "Zoom in (+)", "+", () => { T.tween = null; T.zoomBy(0.6); }); navBtn("bs-en-zoom", "Zoom out (-)", "\u2212", () => { T.tween = null; T.zoomBy(1.65); }); }
         $("bsFly")?.append(nav);
         // (the compass needle and 2D/3D follow the view each frame, written only when they change)
-        let navYaw = NaN, navFlat = null; T.earthNav = { frame: () => { if (T.walk || !document.body.classList.contains("bsearth")) return;
+        let navYaw = NaN, navFlat = null; T.earthNav = { frame: () => { if (T.walk || !(document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !touch))) return;
           const y = Math.round(F.yaw * 100) / 100; if (y !== navYaw) { navYaw = y; comp.firstChild.style.transform = `rotate(${y}rad)`; const off = Math.abs(Math.atan2(Math.sin(y), Math.cos(y))) > 0.02; comp.classList.toggle("off", off); }
           const flat = F.pitch < -1.25; if (flat !== navFlat) { navFlat = flat; dim.textContent = flat ? "3D" : "2D"; const t = flat ? "Tilt the view (3D)" : "Look straight down (2D)"; dim.title = t; dim.setAttribute("aria-label", t); } } };
         // Public asphalt and gravel crossover at 95 Tamara Crescent, fitted to the existing road edge.
@@ -22908,7 +22984,7 @@ const handle = async (m, post) => {
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
           esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
-          r: () => { if (!T.walk && document.body.classList.contains("bsearth")) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
+          r: () => { if (!T.walk && (document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !matchMedia("(pointer: coarse)").matches))) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
             T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
         if (hillside) void hillside.then(asset => {
@@ -23105,6 +23181,7 @@ const handle = async (m, post) => {
   // memorial belongs and the memorial up by Reilly Street; the model puts both right and builds the plaza (townModelExtras).
   // FoodWorks, 10–12 Reilly Street, outside the block: the model's own box is left out and townModelExtras draws it from Street View.
   // Its outline (INV_TOWN.b[0]) in the town's metres, south-west corner first, clockwise on the map (convex, for clearPolygons)
+  const TOWN_GONE = new Set([30, 31]);  // INV_TOWN.b's two buildings north of FoodWorks, taken out (21 December 2026)
   const TOWN_FOODWORKS = [53.0, -57.6, 77.2, -54.8, 100.1, -52.2, 103.7, -82.8, 56.6, -88.3];
   // Inverloch SES's headquarters, 23 Bear Street: its shed's front north corner (from the satellite view), and the lot the model's own
   // block is cleared from (the shed, the lean-to and the apron), in the town's metres, clockwise on the map (convex, for clearPolygons)
@@ -25058,6 +25135,53 @@ const handle = async (m, post) => {
       part(concrete,0xc4bfb1), part(kerbs,0xeee9dc)]);
   }
 
+  // The roundabout on the farmland edge at (259, -1330) (Ash, 21 December 2026: "fix road lines and fix issues with 2 diff road colours and
+  // straghten"). The model draws each of its four arms as two one-way lanes that bow out round the splitter and meet again 46 to 66 m out,
+  // in the junction's own asphalt, with no centre line until 60 to 145 m out. Laid over the top: one even seal (the road colour, as at
+  // Powlett Street) over the ring and each arm, its sides straight lines fitted to the model's lanes, then the lines: Give Way at each way in,
+  // and a centre line from each splitter's tip out to where the model's own starts (12 m solid, then 3 m dashes every 12 m). The model's
+  // splitters stand 5 cm over the seal, so they still show. The ground's gravel verge under it (inverloch-surface/-7_1.webp and -7_0.webp, their green) was
+  // repainted to follow the straight edges too: it still followed the old bowed lanes and showed as a grey crescent past them (Ash, 21
+  // December 2026: "the red shows a diff colour concrete").
+  function invRoundabout259(m, THREE) {
+    const D = {"ring":[18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,19.5,20.2,21.3,22.5,24.0,25.7,27.7,28.0,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,26.9,25.5,24.2,22.3,20.9,20.1,19.8,18.6,18.6,18.6,18.6,18.6,18.6,18.6,19.6,20.7,21.9,23.2,25.3,27.5,28.0,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,28.0,26.6,24.3,22.6,21.0,19.9,19.9,19.3,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,19.3,20.3,20.7,21.6,22.9,24.2,25.9,27.4,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,28.0,28.0,27.1,23.4,21.6,20.9,19.7,19.5,18.6,19.7,20.1,20.7,22.6,23.9,26.1,28.0,28.0,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,27.9,25.6,23.8,21.6,21.0,19.9,19.3,18.6],"arms":[[-1.6464365542264232,[[241.56,-1338.41],[184.38,-1324.97],[183.51,-1313.57],[240.36,-1322.62]],[[208.43,-1324.74],[206.39,-1324.27],[204.35,-1323.8],[202.31,-1323.32],[200.26,-1322.85],[198.22,-1322.38],[196.18,-1321.91],[194.14,-1321.44],[192.1,-1320.96],[190.06,-1320.49],[188.01,-1320.02],[185.97,-1319.49],[183.93,-1319.01],[181.88,-1318.48],[179.82,-1317.76],[177.78,-1317.29],[175.73,-1316.75],[173.71,-1316.53],[171.69,-1316.37],[169.67,-1316.21],[167.66,-1316.05],[165.63,-1315.82],[163.62,-1315.66]],[-5.95,-0.97],50],[1.4057288578651614,[[275.46,-1319.71],[331.69,-1316.44],[333.34,-1326.33],[278.02,-1335.08]],[[310.63,-1323.93],[312.62,-1323.69],[314.61,-1323.45],[316.6,-1323.22],[318.58,-1322.98],[320.57,-1322.74],[322.56,-1322.51],[324.55,-1322.27],[326.54,-1322.04],[328.51,-1321.71],[330.5,-1321.5],[332.5,-1321.3],[334.47,-1320.97],[336.5,-1321.01],[338.46,-1320.56],[340.43,-1320.23],[342.46,-1320.27],[344.41,-1319.76],[346.43,-1319.74],[348.38,-1319.28],[350.4,-1319.2],[352.35,-1318.75],[354.38,-1318.79],[356.31,-1318.22],[358.35,-1318.26],[360.34,-1318.05],[362.27,-1317.48],[364.31,-1317.52],[366.24,-1316.94],[368.27,-1316.98],[370.27,-1316.78],[372.24,-1316.45],[374.23,-1316.25],[376.23,-1316.04],[378.24,-1315.96],[380.19,-1315.51],[382.23,-1315.55],[384.2,-1315.22],[386.18,-1314.95]],[-7.83,-3.23],52],[-0.5244576772842464,[[243.45,-1318.7],[225.72,-1287.37],[234.42,-1282.34],[257.96,-1310.31]],[[237.0,-1294.71],[235.88,-1293.05],[234.75,-1291.39],[233.62,-1289.73],[232.51,-1288.06],[231.29,-1286.46],[230.13,-1284.82],[228.97,-1283.18],[227.75,-1281.58],[226.75,-1279.84]],[-7.7,-3.1],42],[2.6054574305102154,[[274.52,-1342.22],[302.34,-1386.17],[292.64,-1391.94],[260.43,-1350.59]],[[285.57,-1372.88],[286.74,-1374.51],[287.91,-1376.14],[289.07,-1377.77],[290.24,-1379.41],[291.41,-1381.04],[292.58,-1382.67],[293.74,-1384.3],[294.82,-1385.99],[296.27,-1387.46],[297.35,-1389.14],[298.47,-1390.8],[299.77,-1392.36],[300.73,-1394.11],[301.92,-1395.73],[303.26,-1397.26],[304.34,-1398.95],[305.57,-1400.54],[306.75,-1402.16],[307.99,-1403.76],[309.01,-1405.47],[310.2,-1407.1],[311.32,-1408.75],[312.67,-1410.28],[313.74,-1411.97],[314.98,-1413.56],[316.0,-1415.28],[317.19,-1416.9],[318.31,-1418.56],[319.71,-1420.06],[320.73,-1421.77],[321.81,-1423.46],[323.21,-1424.96],[324.34,-1426.61],[325.52,-1428.24],[326.76,-1429.83],[327.78,-1431.55],[329.07,-1433.11],[330.25,-1434.73],[331.52,-1436.3],[332.72,-1437.92],[333.92,-1439.53],[335.11,-1441.15],[336.31,-1442.76],[337.51,-1444.38],[338.71,-1445.99],[339.9,-1447.61],[341.1,-1449.22]],[-7.58,-3.1],50]]}, cx = 259.0095, cz = -1330.4974, ISL = 8.85;
+    // the seal's height over the ground: 0.44 m round the ring and along the islands, so the model's islands (their tops 0.49 m) stand only
+    // 5 cm proud of it, easing down to 0.31 m at each arm's end, just over the road there, so it meets the road with no step (Ash, 21 December
+    // 2026: "the grey thing is raised too much")
+    const HI = .44, LO = .31, armY = (d, tip, end) => d <= tip ? HI : HI - (HI - LO) * Math.min(1, (d - tip) / (end - tip));
+    const seal = [], paint = [], quad = (out, a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+    const surface = (x, z, y) => Math.max(m.groundAt(x, z) + y, m.roadSurfaceAt?.(x, z) ?? -Infinity) + .04;
+    // a painted line, laid in half-metre pieces so it lies flat on the seal and the road (in one piece it bent into a chevron, from afar)
+    const line = ([x, z], [u, v], w, yAt) => { const L = Math.hypot(u - x, v - z) || 1, dx = (z - v) / L * w / 2, dz = (u - x) / L * w / 2, k = Math.max(1, Math.ceil(L / .5));
+      for (let i = 0; i < k; i++) { const ax = x + (u - x) * i / k, az = z + (v - z) * i / k, bx = x + (u - x) * (i + 1) / k, bz = z + (v - z) * (i + 1) / k, a = surface(ax, az, yAt(ax, az)), b = surface(bx, bz, yAt(bx, bz));
+        quad(paint, [ax - dx, a, az - dz], [ax + dx, a, az + dz], [bx + dx, b, bz + dz], [bx - dx, b, bz - dz]); } };
+    // the ring, island kerb out to its edge (and the corner flares), three bands deep so it follows the ground
+    const n = D.ring.length, at = (k, r) => { const t = k / n * Math.PI * 2; return [cx + Math.sin(t) * r, HI, cz + Math.cos(t) * r]; };
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n, ra = D.ring[k], rb = D.ring[j];
+      for (let s = 0; s < 3; s++) { const f0 = s / 3, f1 = (s + 1) / 3, r = (e, f) => ISL + (e - ISL) * f;
+        quad(seal, at(k, r(ra, f0)), at(j, r(rb, f0)), at(j, r(rb, f1)), at(k, r(ra, f1))); } }
+    for (const [a, poly, centre, give, tip] of D.arms) {
+      const ux = Math.sin(a), uz = Math.cos(a), px = uz, pz = -ux, W = (d, l) => [cx + ux * d + px * l, cz + uz * d + pz * l];
+      const dOf = (x, z) => (x - cx) * ux + (z - cz) * uz, [p0, p1, p2, p3] = poly, end = dOf(p1[0], p1[1]), yAt = (x, z) => armY(dOf(x, z), tip, end);
+      // the arm: its four corners (straight sides fitted to the model's lanes, from 18 m out, over the ring's edge), cut into 2 m strips along it and four across
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), steps = Math.max(1, Math.ceil(len / 2)), lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      for (let i = 0; i < steps; i++) { const l0 = lerp(p0, p1, i / steps), l1 = lerp(p0, p1, (i + 1) / steps), r0 = lerp(p3, p2, i / steps), r1 = lerp(p3, p2, (i + 1) / steps);
+        for (let k = 0; k < 4; k++) { const A = lerp(l0, r0, k / 4), B = lerp(l1, r1, k / 4), Cc = lerp(l1, r1, (k + 1) / 4), Dd = lerp(l0, r0, (k + 1) / 4);
+          quad(seal, [A[0], yAt(...A), A[1]], [B[0], yAt(...B), B[1]], [Cc[0], yAt(...Cc), Cc[1]], [Dd[0], yAt(...Dd), Dd[1]]); } }
+      // the centre line, along the points every 2 m: solid for the first 12 m off the splitter's tip, then 3 m dashes every 12 m, as wide
+      // as the model's own (it was 15 cm and didn't show from afar: "missing white lines")
+      let run = 0; for (let i = 1; i < centre.length; i++) { const p = centre[i - 1], q = centre[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        for (let s = 0; s < L - 1e-6; ) { const pos = run + s, ph = pos < 12 ? 0 : (pos - 12) % INV_DASH_EVERY, on = pos < 12 || ph < 3, step = Math.min(L - s, pos < 12 ? 12 - pos : on ? 3 - ph : INV_DASH_EVERY - ph);
+          if (on && step > .05) line(lerp(p, q, s / L), lerp(p, q, (s + step) / L), pos < 12 ? .2 : INV_DASH_WIDTH, yAt); s += step; }
+        run += L; }
+      // Give Way: short dashes across the lane coming in, at the ring's edge
+      for (let l = give[0]; l + .6 <= give[1] + 1e-6; l += 1.2) line(W(18.9, l), W(18.9, l + .6), .3, () => HI);
+    }
+    const part = (positions, colour) => ({ positions: new Float32Array(positions), color: new THREE.Color(colour).toArray(), matrix: new THREE.Matrix4().elements, roughness: .94, doubleSide: true, onGround: true });
+    m.addParts([{ ...part(seal, INV_ASPHALT), wetAsphalt: true }, { ...part(paint, INV_LINE), onGround: false, unlit: true, roadOverlay: true }]);
+  }
+
+
   // Inverloch's roundabouts, built the same way (Ash, 6 December 2026: "Look at roundabouts and fix"). The model (v58 on) draws each ring
   // as one circle and lists them, with their islands' radius, how high their asphalt sits and the streets coming in; it leaves the islands
   // to this (roundaboutIslands: false). Each: [x, z, R, streets, the island's radius, the asphalt's height over the ground, the ring's width].
@@ -26467,7 +26591,23 @@ const handle = async (m, post) => {
     ["A'Beckett Street shopfronts", "The footpath follows the verandahs around to the bakery on Williams Street, with angled parking outside Inlet Fish & Chips.", -93.3, -351.9, -1.39, -.24],
     ["The bakery corner", "Follow the brick edging past the outdoor tables to the planted corner of Williams and A'Beckett streets.", -51.9, -366.4, 2.9, -.27],
     ["The walk to the medical centre", "The path reaches the clinic and the dentist, then narrows beside the grass west of Alma Street.", -248.1, -354.75, 1.77, -.24],
-    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 39.2, 19.9, -1.72, 0.0],
+    ["Farm roundabout, second pass", "The roundabout by the farms: no grey verge crescents beside its arms (the ground now follows the straight edges), the islands sit lower, and the centre lines are full width so they show from afar", 270, -1255, -0.15, -0.12],
+    ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", -175, -485, -1.35, -0.45],
+    ["Two buildings by FoodWorks gone", "The grey-roofed and orange-roofed buildings just north of FoodWorks on Reilly Street are gone", -175, -485, -1.35, -0.45],
+    ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 200, -1300, -1.08, -0.3],
+    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 200, -1300, -1.08, -0.3],
+    ["Roundabout by the farms tidied", "The roundabout at the town's farmland edge: its four arms are straight now and one road colour, with a centre line from each island out to the road's own lines, and Give Way lines at each way in", 200, -1300, -1.08, -0.3],
+    ["Construction worker: Inverloch's own ground", "Play as Construction worker (Settings > You) and tap the pencil. Grass, roads and footpaths now come out as the town's own lawn, asphalt and concrete (a road 6 m wide or more gets the dashed centre line), with Garden bed and Car park (white bays) too. Streets start 6.5 m wide, like this one", -326.2, -126.2, -1.706, -0.2],
+    ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 39.2, 19.9, -1.72, 0.0],
+    ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 39.2, 19.9, -1.72, 0.0],
+    ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 39.2, 19.9, -1.72, 0.0],
+    ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 39.2, 19.9, -1.72, 0.0],
+    ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 39.2, 19.9, -1.72, 0.0],
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
+    ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -158.7, -367.62, -1.717, -0.07],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", -158.7, -367.62, -1.717, -0.07],
+    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", -158.7, -367.62, -1.717, -0.07],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", -220.3, 29.7, 0.785, -0.05],
     ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
@@ -26612,6 +26752,16 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
+    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
+    ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
+    ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Free view, then Explore, drops you where you're looking", "Go up to Free view, move the map somewhere else, then press Explore: you land on foot on clear ground in the middle of the view, facing the same way. If you didn't move the map you go back to where you were, still in your car if you were in one. The GPS and Drive me there still start from where you stood", 390.5, 44.5, -2.486, -0.12],
@@ -26645,6 +26795,16 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
+    ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: the camera follows", "In Explore, a click or tap to walk somewhere now turns the camera smoothly round towards it, and you walk the way you face, curving to the spot rather than sliding sideways", 390.5, 44.5, -2.486, -0.12],
+    ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 390.5, 44.5, -2.486, -0.12],
+    ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 390.5, 44.5, -2.486, -0.12],
+    ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing posts now", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 390.5, 44.5, -2.486, -0.12],
     ["No Drive me in Free view", "The Drive me switch is gone from Free view, on a phone and a computer: a tap or click there only moves the map now", 390.5, 44.5, -2.486, -0.12],
     ["Free view: Google Maps controls", "On a computer, Free view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Free view", 390.5, 44.5, -2.486, -0.12],
     ["Possum: one Be the possum button", "There were two Be the possum buttons, one above the other, when your possum was holding on to a car and the car was just out of reach (or a plane was nearer). One now. And Q is Be the possum whichever button says it", 390.5, 44.5, -2.486, -0.12],
@@ -30841,6 +31001,7 @@ const handle = async (m, post) => {
     const load = async force => { if (P.dead || (!force && Date.now() - loaded < 60000)) return; loaded = Date.now();
       try { const r = await fetch(B.file + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) { const d = await r.json(); for (const q of d.m || []) add(q); for (const [id, by] of Object.entries(d.r || {})) for (const x of by) (reports[id] ||= new Set()).add(x); for (const h of d.h || []) gone.add(h); } } catch {}
       try { const r = await fetch(NTFY + "/json?poll=1&since=12h", { cache: "no-store" }); if (r.ok) for (const l of (await r.text()).split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") add(ev, true); } catch {} } } catch {}
+      try { const r = await fetch(HIDE_API + B.topic, { cache: "no-store" }); if (r.ok) for (const h of await r.json()) gone.add(String(h)); } catch {}  // (what Ash took down)
       if (BS.fly?.joys?.some(j => j.held())) P.due = true; else draw();  // (not under a held thumb: P.frame draws it once the sticks are let go)
       if (!panel.hidden) list(); };
     // the button when you're near it on foot, and the panel
@@ -30857,7 +31018,19 @@ const handle = async (m, post) => {
       for (const q of L2) { const li = document.createElement("li"), p2 = document.createElement("p"), by = document.createElement("span"), rp = document.createElement("button");
         p2.textContent = q.t; by.textContent = `${q.n} · ${ago(q.time)}`; rp.type = "button"; rp.className = "rp"; rp.textContent = mine.includes(q.id) ? "" : "Report"; rp.hidden = mine.includes(q.id);
         rp.addEventListener("click", async () => { rp.disabled = true; try { await fetch(NTFY, { method: "POST", body: JSON.stringify({ k: "r", r: q.id }) }); rp.textContent = "Reported"; (reports[q.id] ||= new Set()).add("me" + Date.now()); } catch { rp.disabled = false; } });
-        li.style.borderLeftColor = PAPER[q.c] === "#ffffff" ? "#ccc" : PAPER[q.c]; li.append(p2, by, rp); ul.append(li); } };
+        li.style.borderLeftColor = PAPER[q.c] === "#ffffff" ? "#ccc" : PAPER[q.c]; li.append(p2, by, rp);
+        // Ash takes a note down for everyone, straight away, with the map edits password (Ash, 21 December 2026, in place of the GitHub key).
+        // Two taps, so a stray one doesn't do it
+        if (isAsh()) { const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "Remove";
+          rm.addEventListener("click", async e => { e.stopPropagation(); if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Tap again to remove"; return; }
+            const pass = editsPass(); if (!pass) { msg.textContent = "Save the map edits password in Settings first."; rm.dataset.sure = ""; rm.textContent = "Remove"; return; }
+            rm.disabled = true; rm.textContent = "Removing\u2026";
+            try { const r = await fetch(HIDE_API + B.topic, { method: "POST", headers: { "X-Edits-Pass": pass }, body: q.id }); if (!r.ok) throw r.status;
+              gone.add(q.id); msg.textContent = "Removed for everyone."; list(); draw(); }
+            catch (s) { rm.disabled = false; rm.dataset.sure = ""; rm.textContent = "Remove";
+              msg.textContent = s === 401 ? "That's not the map edits password. Check it in Settings." : s === 429 ? "Too many wrong tries. Wait an hour." : "That didn't remove. Check your connection and try again."; } });
+          li.append(rm); }
+        ul.append(li); } };
     const open = on => { panel.hidden = !on; if (on) { list(); load(); } };
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(panel.hidden); });
     $p(".x").addEventListener("click", e => { e.stopPropagation(); open(false); });
@@ -60735,10 +60908,11 @@ const handle = async (m, post) => {
   //   Ash's own strokes. Undo (Ctrl+Z, or Cmd+Z on a Mac, while the bar is open), Clear, Save and Copy. Edits show straight away
   //   and are kept on this device until they are saved.
   // - Save (Ash, 14 November 2026: "A save that I can do as an admin so i can update without needing claude") sends them to
-  //   everyone: with the GitHub key saved in Admin (the one Update now and kept views use) it asks GitHub to run the "Map edits
-  //   from admin mode" workflow (town-edits.yml), which adds them to edits.json with tools/town/add_edits.py and publishes. What
-  //   was sent stays drawn on this device (`sent`) and comes off the list of edits waiting; once the published file holds them
-  //   they are dropped, and if it still does not 20 minutes on they are put back as waiting, to save again.
+  //   everyone: since 21 December 2026 with the map edits password (Settings), to Ash's Worker (EDITS_API, tools/posts-worker),
+  //   which every town loads with its published edits.json; before, the GitHub key ran the "Map edits from admin mode" workflow
+  //   (town-edits.yml, still there for Claude's own adds). What was sent stays drawn on this device (`sent`) and comes off the list
+  //   of edits waiting; once the published edits hold them they are dropped, and if they still do not 20 minutes on they are put
+  //   back as waiting, to save again.
   // - Copy puts the edits on the clipboard to paste to Claude instead, who adds them the same way (no key needed).
   // Painted ground shows where the model draws the ground by kind (near the view), on devices that draw it.
   // 40 Pearsalls Road. The western metal outbuilding sits south of the shared drive.
@@ -61505,24 +61679,104 @@ const handle = async (m, post) => {
   // here: each stroke (1 lawn, 2 asphalt, 3 concrete, its width) a flat ribbon laid just over the ground, remaking only the strokes that
   // changed; where a tap meets the ground (townClickAt); and nothing of the model's own to pick up or take out (its cars, trees, people
   // and fences stay: the pencil takes out only what was put in)
+  // ---- Inverloch's pencil makes the town's own ground (Ash, 21 December 2026: "Improve the construction worker so it's suited to the
+  // town and can actually make the right grass, road etc"). Each stroke is shaded as the model shades that kind of ground itself: grass,
+  // garden beds, footpaths and car parks with the designed ground's own lawn, soil and mulch, concrete and asphalt (the same noise at the
+  // same place, copied from town3d/inverloch-model*.js, so a stroke runs on from the ground round it); a road as the town's roads, their
+  // asphalt with the rain on it, and a dashed white centre line, as the model's, once it's 6 m wide (3 m dashes, one every 12 m; Ash: "Yes,
+  // like the town"); a car park with white bay lines. Through the model's addParts hook (onMesh, tools/lidar/model_lidar.py): with a model
+  // without it, plain colours near the town's. Kinds: 1 grass, 2 road, 3 footpath, 4 garden bed, 5 car park (4 and 5 Inverloch's only;
+  // Ash picked Garden bed and Car park)
+  const TOWN_GROUND_NOISE = `
+float anHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float anNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(anHash(i), anHash(i + vec2(1.0, 0.0)), f.x), mix(anHash(i + vec2(0.0, 1.0)), anHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+`;
+  const TOWN_GROUND = {
+    // lawn: a mown green, with clumps, blades and patches gone dry
+    1: `c = vec3(0.105, 0.215, 0.052);
+      float clumps = anNoise(w * 2.3) * 0.6 + anNoise(w * 6.1 + 3.0) * 0.4;
+      float blades = anNoise(vec2(w.x * 26.0 + anNoise(w * 3.1) * 5.0, w.y * 11.0));
+      float dry = smoothstep(0.55, 0.82, anNoise(w * 0.17 + 7.0));
+      c *= mix(1.0, 0.82 + 0.34 * clumps, mid);
+      c = mix(c, c * vec3(1.22, 1.04, 0.68), dry * 0.45);
+      c *= 1.0 + (blades - 0.5) * 0.5 * fine;`,
+    // asphalt (a car park's): stains, fine aggregate, and here and there a crack
+    5: `float stain = anNoise(w * 1.1 + 5.0) * 0.6 + anNoise(w * 4.7) * 0.4;
+      float grit = anHash(floor(w * 31.0)) * 0.6 + anNoise(w * 13.0) * 0.4;
+      float crack = (1.0 - smoothstep(0.0, 0.014, abs(anNoise(w * 0.45 + 40.0) - 0.5))) * step(0.55, anNoise(w * 0.12 + 3.0));
+      c = vec3(0.082, 0.086, 0.094) * mix(1.0, 0.86 + 0.28 * stain, mid) * (1.0 + (grit - 0.5) * 0.4 * fine) * (1.0 - 0.3 * crack * fine);`,
+    // concrete: paler, with weathering, a finer grit and the odd crack
+    3: `float stain = anNoise(w * 1.6 + 21.0) * 0.6 + anNoise(w * 6.3 + 2.0) * 0.4;
+      float grit = anHash(floor(w * 43.0)) * 0.5 + anNoise(w * 17.0) * 0.5;
+      float crack = (1.0 - smoothstep(0.0, 0.012, abs(anNoise(w * 0.6 + 80.0) - 0.5))) * step(0.6, anNoise(w * 0.15 + 9.0));
+      c = vec3(0.50, 0.485, 0.435) * mix(1.0, 0.9 + 0.2 * stain, mid) * (1.0 + (grit - 0.5) * 0.22 * fine) * (1.0 - 0.22 * crack * fine);`,
+    // garden beds: soil and mulch, lumpy, with leaf litter (the model mixes in 40% of the photo's colour there: a mid brown here)
+    4: `float lumps = anNoise(w * 3.3 + 13.0) * 0.6 + anNoise(w * 9.0) * 0.4;
+      float litter = anHash(floor(w * 21.0)) * 0.6 + anNoise(w * 12.0 + 4.0) * 0.4;
+      c = mix(vec3(0.118, 0.085, 0.058), vec3(0.095, 0.082, 0.055), 0.4) * mix(1.0, 0.78 + 0.44 * lumps, mid) * (1.0 + (litter - 0.5) * 0.55 * fine);`,
+  };
   function townEditsShim(T, m, cfg) {
     const COL = { 1: [0.30, 0.50, 0.22], 2: [0.15, 0.15, 0.16], 3: [0.62, 0.61, 0.57] }, drape = cfg.place === "inv", LIFT = cfg.place === "logan" ? 0.36 : 0.06;
+    const lin = h => [16, 8, 0].map(sh => { const c = (h >> sh & 255) / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });  // (a colour as the model takes it)
+    const INV_COL = { 1: [0.105, 0.215, 0.052], 2: lin(0x44494d), 3: [0.50, 0.485, 0.435], 4: [0.108, 0.084, 0.057], 5: [0.082, 0.086, 0.094] }, MARK = lin(0xf2f0e6);
+    // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
+    const up = mesh => { const g = mesh.geometry, pos = g.getAttribute("position"); if (pos && !g.getAttribute("normal")) { const n = pos.clone(), a = n.array; for (let i = 0; i + 2 < a.length; i += 3) { a[i] = 0; a[i + 1] = 1; a[i + 2] = 0; } g.setAttribute("normal", n); } mesh.receiveShadow = true; mesh.castShadow = false; };
+    const shade = k => mesh => { up(mesh); const mat = mesh.material; if (!mat || !TOWN_GROUND[k]) return;
+      mat.roughness = 0.96; mat.customProgramCacheKey = () => "anTownGround" + k;
+      mat.onBeforeCompile = sh => {
+        sh.vertexShader = "varying vec2 vAnW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvAnW = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.fragmentShader = "varying vec2 vAnW;\n" + TOWN_GROUND_NOISE + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+{
+  vec2 w = vAnW, rx = dFdx(w), rz = dFdy(w);
+  float reach = sqrt(max(dot(rx, rx), dot(rz, rz)));
+  float fine = 1.0 - smoothstep(0.03, 0.16, reach), mid = 1.0 - smoothstep(0.2, 0.9, reach);
+  vec3 c;
+  ${TOWN_GROUND[k]}
+  diffuseColor.rgb = c;
+}`); };
+      mat.needsUpdate = true; };
+    const onTop = mesh => { up(mesh); if (mesh.material) { mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = -6; mesh.material.polygonOffsetUnits = -20; } };  // (lines over the asphalt they're painted on)
     const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], have = new Map();
     const y = (x, z) => (m.groundAt?.(x, z) ?? 0) + LIFT;  // (Inverloch's model lays them over its ground and its roads itself: roadOverlay, as the GPS's line)
     const ribbon = st => { const p = st.p, w = st.w / 2, pts = [], pos = [];
       if (p.length < 4) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2, x = p[0], z = p[1];  // a tap: a round patch
-          pos.push(x, y(x, z), z, x + Math.cos(a) * w, y(x + Math.cos(a) * w, z + Math.sin(a) * w), z + Math.sin(a) * w, x + Math.cos(b) * w, y(x + Math.cos(b) * w, z + Math.sin(b) * w), z + Math.sin(b) * w); } }
+          pos.push(x, y(x, z), z, x + Math.cos(b) * w, y(x + Math.cos(b) * w, z + Math.sin(b) * w), z + Math.sin(b) * w, x + Math.cos(a) * w, y(x + Math.cos(a) * w, z + Math.sin(a) * w), z + Math.sin(a) * w); } }  // (facing up)
       else { for (let k = 0; k + 1 < p.length; k += 2) { if (k) { const ax = p[k - 2], az = p[k - 1], bx = p[k], bz = p[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));  // (a point every 2 m, so it follows the ground)
             for (let i = 1; i < n; i++) pts.push(ax + (bx - ax) * i / n, az + (bz - az) * i / n); } pts.push(p[k], p[k + 1]); }
         const N = pts.length / 2, side = [];
         for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1); let dx = pts[b * 2] - pts[a * 2], dz = pts[b * 2 + 1] - pts[a * 2 + 1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
           const x = pts[i * 2], z = pts[i * 2 + 1], lx = x + dz * w, lz = z - dx * w, rx = x - dz * w, rz = z + dx * w; side.push([lx, y(lx, lz), lz, rx, y(rx, rz), rz]); }
         for (let i = 0; i + 1 < N; i++) { const [a, b] = [side[i], side[i + 1]]; pos.push(a[0], a[1], a[2], a[3], a[4], a[5], b[0], b[1], b[2], a[3], a[4], a[5], b[3], b[4], b[5], b[0], b[1], b[2]); } }
-      return { positions: new Float32Array(pos), color: COL[st.k] || COL[1], roughness: 0.95, doubleSide: true, matrix: I.slice(), ...(drape ? { roadOverlay: true } : {}) }; };
+      if (!drape) return { positions: new Float32Array(pos), color: COL[st.k] || COL[1], roughness: 0.95, doubleSide: true, matrix: I.slice() };
+      const k = st.k, road = k === 2;
+      return { positions: new Float32Array(pos), color: INV_COL[k] || INV_COL[1], roughness: road ? 0.92 : 0.96, doubleSide: true, matrix: I.slice(), roadOverlay: true,
+        ...(road ? { wetAsphalt: true, onMesh: up } : { onMesh: shade(k) }) }; };
+    // the white lines on a stroke: a road's dashed centre line (6 m wide and up), a car park's bays (2.6 m wide, 5.4 m deep, from both
+    // sides once it's 12 m wide, else from one). Quads along the stroke, as a road's centre: [along from, along to, across from, across to]
+    const along = p => { const d = [0]; for (let i = 2; i < p.length; i += 2) d.push(d[d.length - 1] + Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1])); return d; };
+    const at = (p, d, s) => { let i = 0; while (i < d.length - 2 && d[i + 1] < s) i++; const L = d[i + 1] - d[i] || 1, t = bsClamp((s - d[i]) / L, 0, 1), dx = (p[i * 2 + 2] - p[i * 2]) / L, dz = (p[i * 2 + 3] - p[i * 2 + 1]) / L;
+      return { x: p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * t, z: p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * t, dx, dz }; };
+    const lines = st => { const p = st.p, w = st.w; if (p.length < 4) return null; const d = along(p), L = d[d.length - 1], q = [];
+      if (st.k === 2 && w >= 6 && L > 3) { const n = Math.max(1, Math.round(L / 12)), gap = L / n; for (let i = 0; i < n; i++) { const c = (i + 0.5) * gap; q.push([c - 1.5, c + 1.5, -0.16, 0.16]); } }
+      if (st.k === 5 && w >= 4 && L >= 2.6) { const deep = Math.min(5.4, w >= 12 ? w / 2 - 0.3 : w - 0.4), n = Math.floor(L / 2.6), off = (L - n * 2.6) / 2;
+        for (let i = 0; i <= n; i++) { const s = off + i * 2.6; q.push([s - 0.05, s + 0.05, w / 2 - deep, w / 2]); if (w >= 12) q.push([s - 0.05, s + 0.05, -w / 2, -w / 2 + deep]); } }
+      if (!q.length) return null; const pos = [];
+      for (const [a, b, l, r] of q) { const A = at(p, d, Math.max(0, a)), B = at(p, d, Math.min(L, b)), pt = (P, o) => [P.x - P.dz * o, 0, P.z + P.dx * o];
+        const [p0, p1, p2, p3] = [pt(A, l), pt(B, l), pt(B, r), pt(A, r)]; pos.push(...p0, ...p2, ...p1, ...p0, ...p3, ...p2); }  // (facing up, as the ribbon's: seen from below, a part is lit as if from below)
+      return { positions: new Float32Array(pos), color: MARK, roughness: 0.8, doubleSide: true, matrix: I.slice(), roadOverlay: true, onMesh: onTop }; };
+    const parts = st => { const r = ribbon(st), l = drape ? lines(st) : null; return l ? [r, l] : [r]; };
     const shim = {
       setGroundEdits: list => { if (!m.addParts) return; const want = new Map(); for (const st of list || []) if (st?.p?.length >= 2) want.set(JSON.stringify(st), st);
         for (const [k, h] of have) if (!want.has(k)) { try { h.remove(); } catch {} have.delete(k); }
-        for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts([ribbon(st)])); } catch {} },
+        for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts(parts(st))); } catch {} },
       // (the cars the app puts in a parked car's place, the striped ones, the golden car, the bus, go from the model through here: T.admin.apply.
       // It did nothing, so in Inverloch and Logan the striped cars stood inside the parked cars they replaced. Ash, 13 December 2026:
       // "Inverloch has cars inside cars. Parked. It's the new fast cars, they spawn inside the other cars")
@@ -61547,7 +61801,7 @@ const handle = async (m, post) => {
     const GONE_N = { cars: 2, trees: 2, people: 3, addTree: 2, addCar: 3, addLight: 3, noAdd: 2, addSmallTree: 2, addBush: 2, addFlower: 2, fronts: 2, fences: 2, lights: 2 };
     const blank = () => ({ v: 1, paint: [], gone: Object.fromEntries(Object.keys(GONE_N).map(k => [k, []])) });
     const tidy = o => { const b = blank(); if (!o || typeof o !== "object") return b;
-      for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2) });
+      for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3, 4, 5].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2) });
       for (const [kind, n] of Object.entries(GONE_N)) for (const g of Array.isArray(o.gone?.[kind]) ? o.gone[kind] : []) if (Array.isArray(g) && g.length === n && g.every(Number.isFinite)) b.gone[kind].push(g.map(r2));
       return b; };
     let mine = blank(), pub = blank(), sent = blank(), sentAt = 0, draft = null, asked = blank(), askedAt = 0, look = null;  // asked: sent to the town planner. look: a suggestion Ash is looking at  // mine: waiting on this device. sent: saved, on its way to everyone
@@ -61580,12 +61834,18 @@ const handle = async (m, post) => {
       m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
-    fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j || T.dead) return; pub = tidy(j);
+    // (and every save made through the Worker: they join the published layer)
+    const loadPub = () => Promise.all([fetch(EDIR + "edits.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(EDITS_API + EDIR.replace(/\/$/, "").split("/").pop() + "/all", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([file, cloud]) => {
+      if ((!file && !cloud) || T.dead) return; const j = { ...(file || {}), paint: [...(file?.paint || []), ...(cloud?.paint || [])], gone: { ...(file?.gone || {}) } };
+      for (const [k, v] of Object.entries(cloud?.gone || {})) if (Array.isArray(v)) j.gone[k] = [...(j.gone[k] || []), ...v];
+      pub = tidy(j);
       const same = (a, b) => { const has = new Set(b.map(x => JSON.stringify(x))); return a.filter(x => !has.has(JSON.stringify(x))); };
       for (const e of [mine, sent, asked]) { e.paint = same(e.paint, pub.paint); for (const kind of KINDS) e.gone[kind] = same(e.gone[kind], pub.gone[kind]); }
       // saved a while ago and still not published: that save did not get through, so they are waiting again
       if (all(sent) && Date.now() - sentAt > 20 * 60000) { mine.paint = [...sent.paint, ...mine.paint]; for (const kind of KINDS) mine.gone[kind] = [...sent.gone[kind], ...mine.gone[kind]]; sent = blank(); }
       save(); apply(); count(); }).catch(() => {});
+    loadPub();
     let count = () => {};
     // the pencil is a construction worker's (Ash, 15 November 2026: "Remove the pen from admin and just leave it for the construction
     // worker"): Ash playing as one saves for everyone; anyone else playing as one sends to the town planner
@@ -61601,12 +61861,18 @@ const handle = async (m, post) => {
       road: { k: 2, w: 6, min: 2, max: 16, step: 0.5, straight: true, col: "#9aa0a8", say: "Drag to lay a road." },
       // (no small trees, bushes or flowers here: the possum plants those. Ash, 20 November 2026: "Try to make the interface easier to use. No need
       // for things the possum can create other than a trees")
+      // (Inverloch's own: garden beds and car parks, and its sizes: a footpath 1.5 m, a street 6.5 m as most of its streets are, below.
+      // Ash, 21 December 2026)
+      bed: { k: 4, w: 1.5, min: 0.5, max: 10, step: 0.5, straight: false, col: "#5a4330", say: "Drag to make a garden bed." },
+      park: { k: 5, w: 16, min: 5, max: 40, step: 0.5, straight: true, col: "#3a3d42", say: "Drag along a car park: bays are marked down its sides." },
       tree: { put: "addTree", say: "Tap the ground to plant a tree." }, car: { put: "addCar", say: "Tap the ground to park a car, facing the way you're looking." },
       light: { put: "addLight", say: "Tap the ground to stand a street light, its arm reaching the way you're looking." },
       // Move (Ash, 15 November 2026: "more options of what to change including moving those white blocks on the ground", "Concrete, and other things"):
       // tap a thing to pick it up, then tap where it goes
-      move: { say: "Tap something to pick it up (a stroke of path or concrete, grass or road, a parked car, a tree, or anything put in), then tap where it goes." },
+      move: { say: "Tap something to pick it up (something drawn, a parked car, a tree, or anything put in), then tap where it goes." },
       delete: { say: "Tap what to take out: a fence, wall or hedge, a street light, a tree, a parked car, a person, or something drawn. Undo puts it back." } };
+    if (cfg.place === "inv") { TOOLS.path.w = 1.5; TOOLS.road.w = 6.5; for (const t of ["bed", "park"]) { const b = bar.querySelector(`[data-tool="${t}"]`); if (b) b.hidden = false; } bar.querySelector(".bs-admin-tools")?.classList.add("town10"); }
+    else { for (const t of ["bed", "park"]) { delete TOOLS[t]; const b = bar.querySelector(`[data-tool="${t}"]`); if (b) b.hidden = true; } bar.querySelector(".bs-admin-tools")?.classList.remove("town10"); }
     let pref = {}; try { pref = JSON.parse(localStorage.getItem("an3d-admin") || "{}") || {}; } catch {}
     const keep = () => { try { localStorage.setItem("an3d-admin", JSON.stringify(pref)); } catch {} };
     const width = () => { const t = TOOLS[A.tool]; return bsClamp(pref[A.tool + "W"] ?? t.w, t.min, t.max); };
@@ -61882,30 +62148,31 @@ const handle = async (m, post) => {
       if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
-      if (store.get("brief.ghToken", "")) send(); else toast("Approved. It's in your map edits; save the GitHub key in Settings to put it in everyone's app.", 7000); };
+      if (editsPass()) send(); else toast("Approved. It's in your map edits; save the map edits password in Settings to put it in everyone's app.", 7000); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
-      const tok = store.get("brief.ghToken", "");
-      if (!tok) return say("To save for everyone, first save the GitHub key in Admin (in Settings), then tap Save again. Or Copy, and paste to Claude.", 9000);
+      const pass = editsPass();
+      if (!pass) return say("To save for everyone, first save the map edits password in Settings, then tap Save again. Or Copy, and paste to Claude.", 9000);
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
       let did = 0, bad = 0;
       try { for (let i = 0; i < lots.length; i++) {
-          const r = await fetch(GH_DISPATCH_3D.replace("pages.yml", "town-edits.yml"), { method: "POST", headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" },
-            body: JSON.stringify({ ref: "main", inputs: { edits: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) } }) });
-          if (!(r.ok || r.status === 204)) { bad = r.status || -1; break; }
+          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Pass": pass },
+            body: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) });
+          if (!r.ok) { bad = r.status || -1; break; }
           did++; } } catch { bad = -1; }
       saving = false; saveBtn.disabled = false; if (T.dead) return;
       if (did) {  // what went stays drawn here, and comes off the list of edits waiting
         const went = new Set(lots.slice(0, did).flat()); sent.paint.push(...mine.paint.filter(st => went.has(st))); mine.paint = mine.paint.filter(st => !went.has(st));
         for (const kind of KINDS) { const w = new Set(gone[kind]); sent.gone[kind].push(...mine.gone[kind].filter(g => w.has(g))); mine.gone[kind] = mine.gone[kind].filter(g => !w.has(g)); }
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
-      if (!bad) { toast("Saved for everyone. It's in everyone's app in about 5 minutes.", 6000); say("Saved. In everyone's app in about 5 minutes.", 8000); }
-      else { const why = bad === 401 || bad === 403 || bad === 404 ? "The GitHub key didn't work for this. Check it in Admin (in Settings), or Copy and paste to Claude."
-        : bad === -1 ? "Couldn't reach GitHub. Check your connection and tap Save again." : `GitHub wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
+      if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
+      if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
+      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many wrong passwords. Wait an hour, then try again."
+        : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
@@ -63909,11 +64176,11 @@ const handle = async (m, post) => {
       const st = el("div", "bs-me-sec");
       // (and a third, Google Earth, here only and on a phone too, where it's the one other than Simple: Ash, 18 December 2026, "add a 3rd
       // controls style ... settings only not at start")
-      { const sr = el("div", touch ? "bs-me-role" : "bs-me-role bs-me-3"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
+      if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const now = bsEarthCtl() ? "earth" : touch || bsSimpleCtl() ? "gmaps" : "std";
         const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.",
           earth: touch ? "Google Earth controls in Free view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt." : "Google Earth controls in Free view: drag to move, scroll to zoom, Shift and drag to tilt and turn, Ctrl and drag to look round." };
-        for (const [v, label] of [...(touch ? [] : [["std", "WASD"]]), ["gmaps", "Simple"], ["earth", "Google Earth"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
+        for (const [v, label] of [["gmaps", "Simple"], ["std", "WASD"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
           bn.onclick = () => { if (now === v) return; meClose(); BS.mapStyle?.(v === "earth" ? "earth" : v === "gmaps"); toast(say[v], 3200); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr); }
       if (touch && place === "inv") {
@@ -64048,6 +64315,20 @@ const handle = async (m, post) => {
       // five, then the rest folded up. Each jumps to where to see it
       const newsSec = () => { const A = T.adminJumps(); if (!A.news?.length) return null; const sec = el("div", "bs-me-sec bs-me-newtop");
         const btn = q => { const b = el("button", "bs-me-newi", q.name); b.type = "button"; b.title = q.what; b.onclick = () => { meClose(); q.run(); }; b.append(el("small", "", q.what)); return b; };
+        // Copy where I am (Ash, 21 December 2026: "would it save tokens if when i give you a screenshot I first press something that gives
+        // data on location, model, etc"): the town, version, mode, place, height, heading and graphics, as text to paste with a screenshot
+        { const cp = el("button", "bs-me-go", "Copy where I am"); cp.type = "button"; cp.title = "Copies the town, version, place, height and which way you face, to paste with a screenshot";
+          cp.onclick = () => { const F = BS.fly, P0 = F.pos, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+            const town = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "Explore", ver = document.querySelector('meta[name="an-commit"]')?.content || "?";
+            const mode = T.car?.in ? "in a ride" : T.walk ? "Explore" : "Free view", head = Math.round(((-F.yaw * 180 / Math.PI) % 360 + 360) % 360);
+            let up = ""; try { up = `, ${Math.round(P0.y - T.model.groundAt(P0.x, P0.z))} m up`; } catch {}
+            let gfx = ""; try { gfx = `, graphics: ${String(T.pair?.graphicsNow?.() || "?").replace(/\.\s*$/, "")}`; } catch {}
+            const text = `Explore ${town}, version ${ver}, ${mode}, at x ${r1(P0.x)} z ${r1(P0.z)}${up}, facing ${head} degrees${gfx}, screen ${innerWidth}x${innerHeight}. View: [${r1(P0.x)}, ${r1(P0.z)}, ${r2(F.yaw)}, ${r2(F.pitch)}]`;
+            const done = () => toast("Copied where you are. Paste it with your screenshot.", 2600, true);
+            const old = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+              document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} t.remove(); ok ? done() : toast(text, 9000, true); };
+            meClose(); navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(done, old) : old(); };
+          sec.append(cp); }
         for (const q of A.news.slice(0, 5)) sec.append(btn(q));
         if (A.news.length > 5) { const d = el("details", "bs-me-new"); d.append(el("summary", "", `${A.news.length - 5} more`)); for (const q of A.news.slice(5)) d.append(btn(q)); sec.append(d); }
         return sec; };
@@ -67791,11 +68072,14 @@ const handle = async (m, post) => {
         // view and I use gps, automatically go back to explore")
         const [ex, ez] = T.exploreAt?.() ?? [F.pos.x, F.pos.z];  // (where you stand in Explore, before the view glides down: Ash, 12 December 2026)
         if (!T.walk) T.toMode?.(true, true);
-        // Autodrive: into the nearest car first (within 300 m) if you're on foot
-        if (lastPick.auto && T.car?.in && T.car.flyTo?.(x, z, lastPick.label)) { lastPick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
-        else if (lastPick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
-          if (!c || !C.enterCar(c)) { lastPick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
-        start(lastPick); }
+        // Autodrive: into the nearest car first (within 300 m) if you're on foot. From Free view, once the view has glided down: a car
+        // can't be got into mid-glide, so it said there was none (Ash, 21 December 2026: "Autodrive now says no car close enough")
+        const pick = lastPick, go = () => { if (dead || lastPick !== pick) return;
+          if (pick.auto && T.car?.in && T.car.flyTo?.(x, z, pick.label)) { pick.flying = true; toast("Autodrive: flying you there. Any flying key takes it back.", 3500); }
+          else if (pick.auto && !T.car?.in) { const C = T.car, c = C?.carNear?.(ex, ez, 300);
+            if (!c || !C.enterCar(c)) { pick.auto = false; toast("There's no car close enough for Autodrive, so here's the way. Get in a car and pick the address again.", 4500); } }
+          start(pick); };
+        if (pick.auto && T.tween) { const t0 = performance.now(), wait = () => { if (T.tween && performance.now() - t0 < 5000) setTimeout(wait, 100); else go(); }; wait(); } else go(); }
       catch { say("Couldn't look that up just now. Check you're online and try again."); } };
     // where you are: your car, or you
     const here = (ride = T.car?.in ? T.car.where?.() : null) => ride?.x != null ? [ride.x, ride.z] : [F.pos.x, F.pos.z];
@@ -75909,7 +76193,8 @@ const handle = async (m, post) => {
       heli: [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn (\u2190 \u2192 too)"], [["Space", "\u2191"], "Up"], [["C", "\u2193"], "Down"], [["Mouse"], "Look around"]],
       // (and in Free view, the possum and the pigeon too, so there's always a list bottom left: Ash, 3 December 2026, "Keep the controls
       // bottom left all the time on pc")
-      free: [[["Drag"], "Move over the town"], [["Ctrl", "Drag"], "Turn and tilt (or hold both buttons and drag)"], [["Scroll", "+", "-"], "Zoom in and out"], [["Double click"], "Zoom in there"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
+      free: [[["Drag"], "Move over the town"], [["Ctrl", "Drag"], "Turn and tilt (or both buttons, Shift, or the middle button)"], [["Alt", "Drag"], "Look round from here"], [["Scroll", "+", "-"], "Zoom in and out (or right drag)"],
+        [["Double click"], "Zoom in there (right double click: out)"], [["R"], "Reset: north up, straight down"], [["Space"], "Up"], [["C"], "Down"], [["F"], "Back to Explore"]],  // (Space and C: Ash, 6 December 2026, "On desktop it actually just needs to show the keys in tooltip")
       possum: [[["W", "A", "S", "D"], "Run"], [["Space"], "Jump"], [["Shift"], "Boost"], [["Q"], "Grippy: hold on, or let go"], [["E"], "Get out"]],
       pigeon: [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]] };
     KEYS_FEW.bus = KEYS_FEW.gold = KEYS_FEW.car;
@@ -81078,13 +81363,21 @@ const handle = async (m, post) => {
         toast(`${name}: ${off.has(k) ? "off" : "on"}. It applies the next time you open Explore.`, 2600); };
       parts.append(sw); }
     parts.append(el("p", "", "Only you see these, and only on this device."));
-    // the GitHub key that puts your map edits and kept views in everyone's app (the same key as in the news app's Settings > Admin)
-    const key = el("div", "bs-me-sec"), has = !!store.get("brief.ghToken", ""); key.append(el("span", "bs-me-lbl", "GitHub key (just you)"));
-    const kf = el("form", "bs-me-key"), ki = el("input"), kb = el("button", "bs-me-go", "Save"); ki.type = "password"; ki.autocomplete = "off"; ki.placeholder = has ? "Saved. Paste to replace" : "Paste your GitHub key"; ki.setAttribute("aria-label", "GitHub key"); kb.type = "submit";
-    kf.append(ki, kb); kf.onsubmit = e => { e.preventDefault(); const v = ki.value.trim(); if (!v) return; store.set("brief.ghToken", v); A.ghBad = false; saveAdmin(); redraw(); toast("Saved. Map edits and kept views now go to everyone.", 2600); };
-    key.append(kf, el("p", "", has ? (A.ghBad ? "The saved key isn't working. Paste a new one." : "Saved. Save in map editing puts your edits in everyone's app.") : "Without it, your map edits stay on this device."));
-    for (const sec of [cars, boss, parts, key]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
-    return [cars, boss, parts, key]; }
+    // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
+    // use the map edits password below, through his Worker)
+    // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Map edits password (just you)"));
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Map edits and Remove on noticeboard notes now work for everyone." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
+    pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
+    pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
+      pb.disabled = true; pm.textContent = "Checking\u2026";
+      try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
+        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Save in map editing puts your edits in everyone's app."; }
+        else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
+      catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
+    ep.append(pf, pm);
+    for (const sec of [cars, boss, parts, ep]) { sec.addEventListener("keydown", e => e.stopPropagation()); sec.addEventListener("keyup", e => e.stopPropagation()); }
+    return [cars, boss, parts, ep]; }
   function previewGo() {
     const p = state.prevSel;
     BS.prev = { place: p.place === "bowls" ? "moo" : p.place === "invbeach" ? "inv" : p.place, sky: p.sky };

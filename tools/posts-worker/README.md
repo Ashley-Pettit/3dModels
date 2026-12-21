@@ -16,3 +16,24 @@ suggestions, crash notes and visit counts stopped quietly. Ash chose a Worker of
 `worker.js` here is the copy of record. It was deployed by hand in the Cloudflare dashboard (Edit code, paste, Deploy)
 as one minified line; to change it, edit `worker.js`, minify it (`npx esbuild worker.js --minify --format=esm`), paste and
 deploy, then commit the change here.
+
+## Map edits (21 December 2026)
+
+Ash couldn't remember the GitHub key the construction worker's Save used, and asked for a Worker instead. Save in map editing
+(Ash playing as a construction worker) now sends the edits to `POST /edits/<town>` with the **map edits password** (Settings,
+"Map edits password", kept on that device), and every town loads `GET /edits/<town>/all` with its published `edits.json`, as one
+layer. The first password checked or saved becomes the password; only a salted hash is kept (`settings` table). Ten wrong tries in
+an hour from one sender and it waits. Saves are kept in the `edits` table for good (nothing in the repo changes); Copy and paste
+to Claude still works, and `town-edits.yml` is still there for Claude's own adds.
+
+To change the password: delete the two `edits-salt` / `edits-pass` rows in the `settings` table (D1 console), then save a new
+one in Settings.
+
+## Taking posts down (21 December 2026)
+
+Ash asked for the noticeboard's Remove to use the Worker, not the GitHub key ("The only thing I care about is removing post. Can
+cloudflare worker do that?" ... "Yes"), and for the GitHub key box to go from Settings. Remove (Ash only, on each Inverloch
+noticeboard note, two taps; and on the Moorooka Neighbours chat) sends the post's id to `POST /hide/<topic>` with the **map edits
+password**. The Worker takes the post out of the live list at once and keeps its id in the `hidden(topic, id, time)` table for good;
+`GET /hide/<topic>` lists them, and the app and `tools/board/board.py` (hourly) leave those out of what they've already filed.
+To put one back: delete its row in the `hidden` table (D1 console).
