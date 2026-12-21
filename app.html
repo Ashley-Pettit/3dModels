@@ -2400,9 +2400,12 @@ body.bsdrive .bs-fly-tip { display: none !important; }
 .bs-admin #bsAdminPlans.has, .bs-admin #bsAdminPlans.has:hover { background: #ffd36b; color: #1b1830; }
 /* the tools: eight the same size in one row, the one in hand white (Delete red) */
 .bs-admin-tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.bs-admin-tools.town10 { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 6px; }  /* (Inverloch's ten tools: two rows of five) */
 .bs-admin .bs-admin-tools button { flex-direction: column; gap: 4px; height: 54px; padding: 0; border-radius: 13px; font-size: 0.66rem; letter-spacing: 0.01em; }
 .bs-admin .bs-admin-tools button svg { width: 21px; height: 21px; }
 .bs-admin .bs-admin-tools button i { width: 19px; height: 19px; margin: 1px 0; border-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
+.bs-admin .bs-admin-tools button i.bd { background: radial-gradient(circle at 30% 35%, #6b5238 0 18%, transparent 19%), radial-gradient(circle at 70% 65%, #4e3a27 0 20%, transparent 21%), #5a4330; }
+.bs-admin .bs-admin-tools button i.pk { background: repeating-linear-gradient(90deg, #3a3d42 0 5px, #f2f2ee 5px 6px); }  /* (its bays) */
 .bs-admin .bs-admin-tools button i.rd { background: linear-gradient(#4a4d52 0 22%, transparent 22% 42%, #4a4d52 42% 58%, transparent 58% 78%, #4a4d52 78%), linear-gradient(90deg, #4a4d52 44%, #f2f2ee 44% 56%, #4a4d52 56%); }  /* (its centre line) */
 .bs-admin .bs-admin-tools button[aria-pressed="true"], .bs-admin .bs-admin-tools button[aria-pressed="true"]:hover { background: #fff; color: #1b1830; }
 .bs-admin .bs-admin-tools button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1.5px rgba(27, 24, 48, 0.4); }
@@ -3236,7 +3239,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" data-key="K" aria-controls="bsTownTide" aria-expanded="false" title="Tide (K)" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x" type="button" id="bsLidBtn" data-key="0" aria-pressed="false" aria-label="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are" title="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are (0)" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><path d="M12 3v6M9 6.5 12 9l3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LiDAR</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
-      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
+      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
     </div>
@@ -13205,7 +13208,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=12", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=13", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -61284,8 +61287,71 @@ const handle = async (m, post) => {
   // here: each stroke (1 lawn, 2 asphalt, 3 concrete, its width) a flat ribbon laid just over the ground, remaking only the strokes that
   // changed; where a tap meets the ground (townClickAt); and nothing of the model's own to pick up or take out (its cars, trees, people
   // and fences stay: the pencil takes out only what was put in)
+  // ---- Inverloch's pencil makes the town's own ground (Ash, 21 December 2026: "Improve the construction worker so it's suited to the
+  // town and can actually make the right grass, road etc"). Each stroke is shaded as the model shades that kind of ground itself: grass,
+  // garden beds, footpaths and car parks with the designed ground's own lawn, soil and mulch, concrete and asphalt (the same noise at the
+  // same place, copied from town3d/inverloch-model*.js, so a stroke runs on from the ground round it); a road as the town's roads, their
+  // asphalt with the rain on it, and a dashed white centre line, as the model's, once it's 6 m wide (3 m dashes, one every 12 m; Ash: "Yes,
+  // like the town"); a car park with white bay lines. Through the model's addParts hook (onMesh, tools/lidar/model_lidar.py): with a model
+  // without it, plain colours near the town's. Kinds: 1 grass, 2 road, 3 footpath, 4 garden bed, 5 car park (4 and 5 Inverloch's only;
+  // Ash picked Garden bed and Car park)
+  const TOWN_GROUND_NOISE = `
+float anHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float anNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(anHash(i), anHash(i + vec2(1.0, 0.0)), f.x), mix(anHash(i + vec2(0.0, 1.0)), anHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+`;
+  const TOWN_GROUND = {
+    // lawn: a mown green, with clumps, blades and patches gone dry
+    1: `c = vec3(0.105, 0.215, 0.052);
+      float clumps = anNoise(w * 2.3) * 0.6 + anNoise(w * 6.1 + 3.0) * 0.4;
+      float blades = anNoise(vec2(w.x * 26.0 + anNoise(w * 3.1) * 5.0, w.y * 11.0));
+      float dry = smoothstep(0.55, 0.82, anNoise(w * 0.17 + 7.0));
+      c *= mix(1.0, 0.82 + 0.34 * clumps, mid);
+      c = mix(c, c * vec3(1.22, 1.04, 0.68), dry * 0.45);
+      c *= 1.0 + (blades - 0.5) * 0.5 * fine;`,
+    // asphalt (a car park's): stains, fine aggregate, and here and there a crack
+    5: `float stain = anNoise(w * 1.1 + 5.0) * 0.6 + anNoise(w * 4.7) * 0.4;
+      float grit = anHash(floor(w * 31.0)) * 0.6 + anNoise(w * 13.0) * 0.4;
+      float crack = (1.0 - smoothstep(0.0, 0.014, abs(anNoise(w * 0.45 + 40.0) - 0.5))) * step(0.55, anNoise(w * 0.12 + 3.0));
+      c = vec3(0.082, 0.086, 0.094) * mix(1.0, 0.86 + 0.28 * stain, mid) * (1.0 + (grit - 0.5) * 0.4 * fine) * (1.0 - 0.3 * crack * fine);`,
+    // concrete: paler, with weathering, a finer grit and the odd crack
+    3: `float stain = anNoise(w * 1.6 + 21.0) * 0.6 + anNoise(w * 6.3 + 2.0) * 0.4;
+      float grit = anHash(floor(w * 43.0)) * 0.5 + anNoise(w * 17.0) * 0.5;
+      float crack = (1.0 - smoothstep(0.0, 0.012, abs(anNoise(w * 0.6 + 80.0) - 0.5))) * step(0.6, anNoise(w * 0.15 + 9.0));
+      c = vec3(0.50, 0.485, 0.435) * mix(1.0, 0.9 + 0.2 * stain, mid) * (1.0 + (grit - 0.5) * 0.22 * fine) * (1.0 - 0.22 * crack * fine);`,
+    // garden beds: soil and mulch, lumpy, with leaf litter (the model mixes in 40% of the photo's colour there: a mid brown here)
+    4: `float lumps = anNoise(w * 3.3 + 13.0) * 0.6 + anNoise(w * 9.0) * 0.4;
+      float litter = anHash(floor(w * 21.0)) * 0.6 + anNoise(w * 12.0 + 4.0) * 0.4;
+      c = mix(vec3(0.118, 0.085, 0.058), vec3(0.095, 0.082, 0.055), 0.4) * mix(1.0, 0.78 + 0.44 * lumps, mid) * (1.0 + (litter - 0.5) * 0.55 * fine);`,
+  };
   function townEditsShim(T, m, cfg) {
     const COL = { 1: [0.30, 0.50, 0.22], 2: [0.15, 0.15, 0.16], 3: [0.62, 0.61, 0.57] }, drape = cfg.place === "inv", LIFT = cfg.place === "logan" ? 0.36 : 0.06;
+    const lin = h => [16, 8, 0].map(sh => { const c = (h >> sh & 255) / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });  // (a colour as the model takes it)
+    const INV_COL = { 1: [0.105, 0.215, 0.052], 2: lin(0x44494d), 3: [0.50, 0.485, 0.435], 4: [0.108, 0.084, 0.057], 5: [0.082, 0.086, 0.094] }, MARK = lin(0xf2f0e6);
+    // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
+    const up = mesh => { const g = mesh.geometry, pos = g.getAttribute("position"); if (pos && !g.getAttribute("normal")) { const n = pos.clone(), a = n.array; for (let i = 0; i + 2 < a.length; i += 3) { a[i] = 0; a[i + 1] = 1; a[i + 2] = 0; } g.setAttribute("normal", n); } mesh.receiveShadow = true; mesh.castShadow = false; };
+    const shade = k => mesh => { up(mesh); const mat = mesh.material; if (!mat || !TOWN_GROUND[k]) return;
+      mat.roughness = 0.96; mat.customProgramCacheKey = () => "anTownGround" + k;
+      mat.onBeforeCompile = sh => {
+        sh.vertexShader = "varying vec2 vAnW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvAnW = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.fragmentShader = "varying vec2 vAnW;\n" + TOWN_GROUND_NOISE + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+{
+  vec2 w = vAnW, rx = dFdx(w), rz = dFdy(w);
+  float reach = sqrt(max(dot(rx, rx), dot(rz, rz)));
+  float fine = 1.0 - smoothstep(0.03, 0.16, reach), mid = 1.0 - smoothstep(0.2, 0.9, reach);
+  vec3 c;
+  ${TOWN_GROUND[k]}
+  diffuseColor.rgb = c;
+}`); };
+      mat.needsUpdate = true; };
+    const onTop = mesh => { up(mesh); if (mesh.material) { mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = -6; mesh.material.polygonOffsetUnits = -20; } };  // (lines over the asphalt they're painted on)
     const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], have = new Map();
     const y = (x, z) => (m.groundAt?.(x, z) ?? 0) + LIFT;  // (Inverloch's model lays them over its ground and its roads itself: roadOverlay, as the GPS's line)
     const ribbon = st => { const p = st.p, w = st.w / 2, pts = [], pos = [];
@@ -61297,11 +61363,28 @@ const handle = async (m, post) => {
         for (let i = 0; i < N; i++) { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1); let dx = pts[b * 2] - pts[a * 2], dz = pts[b * 2 + 1] - pts[a * 2 + 1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
           const x = pts[i * 2], z = pts[i * 2 + 1], lx = x + dz * w, lz = z - dx * w, rx = x - dz * w, rz = z + dx * w; side.push([lx, y(lx, lz), lz, rx, y(rx, rz), rz]); }
         for (let i = 0; i + 1 < N; i++) { const [a, b] = [side[i], side[i + 1]]; pos.push(a[0], a[1], a[2], a[3], a[4], a[5], b[0], b[1], b[2], a[3], a[4], a[5], b[3], b[4], b[5], b[0], b[1], b[2]); } }
-      return { positions: new Float32Array(pos), color: COL[st.k] || COL[1], roughness: 0.95, doubleSide: true, matrix: I.slice(), ...(drape ? { roadOverlay: true } : {}) }; };
+      if (!drape) return { positions: new Float32Array(pos), color: COL[st.k] || COL[1], roughness: 0.95, doubleSide: true, matrix: I.slice() };
+      const k = st.k, road = k === 2;
+      return { positions: new Float32Array(pos), color: INV_COL[k] || INV_COL[1], roughness: road ? 0.92 : 0.96, doubleSide: true, matrix: I.slice(), roadOverlay: true,
+        ...(road ? { wetAsphalt: true, onMesh: up } : { onMesh: shade(k) }) }; };
+    // the white lines on a stroke: a road's dashed centre line (6 m wide and up), a car park's bays (2.6 m wide, 5.4 m deep, from both
+    // sides once it's 12 m wide, else from one). Quads along the stroke, as a road's centre: [along from, along to, across from, across to]
+    const along = p => { const d = [0]; for (let i = 2; i < p.length; i += 2) d.push(d[d.length - 1] + Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1])); return d; };
+    const at = (p, d, s) => { let i = 0; while (i < d.length - 2 && d[i + 1] < s) i++; const L = d[i + 1] - d[i] || 1, t = bsClamp((s - d[i]) / L, 0, 1), dx = (p[i * 2 + 2] - p[i * 2]) / L, dz = (p[i * 2 + 3] - p[i * 2 + 1]) / L;
+      return { x: p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * t, z: p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * t, dx, dz }; };
+    const lines = st => { const p = st.p, w = st.w; if (p.length < 4) return null; const d = along(p), L = d[d.length - 1], q = [];
+      if (st.k === 2 && w >= 6 && L > 3) { const n = Math.max(1, Math.round(L / 12)), gap = L / n; for (let i = 0; i < n; i++) { const c = (i + 0.5) * gap; q.push([c - 1.5, c + 1.5, -0.16, 0.16]); } }
+      if (st.k === 5 && w >= 4 && L >= 2.6) { const deep = Math.min(5.4, w >= 12 ? w / 2 - 0.3 : w - 0.4), n = Math.floor(L / 2.6), off = (L - n * 2.6) / 2;
+        for (let i = 0; i <= n; i++) { const s = off + i * 2.6; q.push([s - 0.05, s + 0.05, w / 2 - deep, w / 2]); if (w >= 12) q.push([s - 0.05, s + 0.05, -w / 2, -w / 2 + deep]); } }
+      if (!q.length) return null; const pos = [];
+      for (const [a, b, l, r] of q) { const A = at(p, d, Math.max(0, a)), B = at(p, d, Math.min(L, b)), pt = (P, o) => [P.x - P.dz * o, 0, P.z + P.dx * o];
+        const [p0, p1, p2, p3] = [pt(A, l), pt(B, l), pt(B, r), pt(A, r)]; pos.push(...p0, ...p1, ...p2, ...p0, ...p2, ...p3); }
+      return { positions: new Float32Array(pos), color: MARK, roughness: 0.8, doubleSide: true, matrix: I.slice(), roadOverlay: true, onMesh: onTop }; };
+    const parts = st => { const r = ribbon(st), l = drape ? lines(st) : null; return l ? [r, l] : [r]; };
     const shim = {
       setGroundEdits: list => { if (!m.addParts) return; const want = new Map(); for (const st of list || []) if (st?.p?.length >= 2) want.set(JSON.stringify(st), st);
         for (const [k, h] of have) if (!want.has(k)) { try { h.remove(); } catch {} have.delete(k); }
-        for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts([ribbon(st)])); } catch {} },
+        for (const [k, st] of want) if (!have.has(k)) try { have.set(k, m.addParts(parts(st))); } catch {} },
       // (the cars the app puts in a parked car's place, the striped ones, the golden car, the bus, go from the model through here: T.admin.apply.
       // It did nothing, so in Inverloch and Logan the striped cars stood inside the parked cars they replaced. Ash, 13 December 2026:
       // "Inverloch has cars inside cars. Parked. It's the new fast cars, they spawn inside the other cars")
@@ -61326,7 +61409,7 @@ const handle = async (m, post) => {
     const GONE_N = { cars: 2, trees: 2, people: 3, addTree: 2, addCar: 3, addLight: 3, noAdd: 2, addSmallTree: 2, addBush: 2, addFlower: 2, fronts: 2, fences: 2, lights: 2 };
     const blank = () => ({ v: 1, paint: [], gone: Object.fromEntries(Object.keys(GONE_N).map(k => [k, []])) });
     const tidy = o => { const b = blank(); if (!o || typeof o !== "object") return b;
-      for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2) });
+      for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3, 4, 5].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2) });
       for (const [kind, n] of Object.entries(GONE_N)) for (const g of Array.isArray(o.gone?.[kind]) ? o.gone[kind] : []) if (Array.isArray(g) && g.length === n && g.every(Number.isFinite)) b.gone[kind].push(g.map(r2));
       return b; };
     let mine = blank(), pub = blank(), sent = blank(), sentAt = 0, draft = null, asked = blank(), askedAt = 0, look = null;  // asked: sent to the town planner. look: a suggestion Ash is looking at  // mine: waiting on this device. sent: saved, on its way to everyone
@@ -61386,12 +61469,18 @@ const handle = async (m, post) => {
       road: { k: 2, w: 6, min: 2, max: 16, step: 0.5, straight: true, col: "#9aa0a8", say: "Drag to lay a road." },
       // (no small trees, bushes or flowers here: the possum plants those. Ash, 20 November 2026: "Try to make the interface easier to use. No need
       // for things the possum can create other than a trees")
+      // (Inverloch's own: garden beds and car parks, and its sizes: a footpath 1.5 m, a street 6.5 m as most of its streets are, below.
+      // Ash, 21 December 2026)
+      bed: { k: 4, w: 1.5, min: 0.5, max: 10, step: 0.5, straight: false, col: "#5a4330", say: "Drag to make a garden bed." },
+      park: { k: 5, w: 16, min: 5, max: 40, step: 0.5, straight: true, col: "#3a3d42", say: "Drag along a car park: bays are marked down its sides." },
       tree: { put: "addTree", say: "Tap the ground to plant a tree." }, car: { put: "addCar", say: "Tap the ground to park a car, facing the way you're looking." },
       light: { put: "addLight", say: "Tap the ground to stand a street light, its arm reaching the way you're looking." },
       // Move (Ash, 15 November 2026: "more options of what to change including moving those white blocks on the ground", "Concrete, and other things"):
       // tap a thing to pick it up, then tap where it goes
-      move: { say: "Tap something to pick it up (a stroke of path or concrete, grass or road, a parked car, a tree, or anything put in), then tap where it goes." },
+      move: { say: "Tap something to pick it up (something drawn, a parked car, a tree, or anything put in), then tap where it goes." },
       delete: { say: "Tap what to take out: a fence, wall or hedge, a street light, a tree, a parked car, a person, or something drawn. Undo puts it back." } };
+    if (cfg.place === "inv") { TOOLS.path.w = 1.5; TOOLS.road.w = 6.5; for (const t of ["bed", "park"]) { const b = bar.querySelector(`[data-tool="${t}"]`); if (b) b.hidden = false; } bar.querySelector(".bs-admin-tools")?.classList.add("town10"); }
+    else { for (const t of ["bed", "park"]) { delete TOOLS[t]; const b = bar.querySelector(`[data-tool="${t}"]`); if (b) b.hidden = true; } bar.querySelector(".bs-admin-tools")?.classList.remove("town10"); }
     let pref = {}; try { pref = JSON.parse(localStorage.getItem("an3d-admin") || "{}") || {}; } catch {}
     const keep = () => { try { localStorage.setItem("an3d-admin", JSON.stringify(pref)); } catch {} };
     const width = () => { const t = TOOLS[A.tool]; return bsClamp(pref[A.tool + "W"] ?? t.w, t.min, t.max); };
