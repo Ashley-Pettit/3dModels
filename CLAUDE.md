@@ -218,8 +218,10 @@ has broken three times. Before any change that touches Explore's input, loading 
   applied only once both are in, so they now often land a second or more into the game. Applying them redoes the removed cars and trees and
   draws the painted ground (Inverloch's pencil ground builds a new shader the first time). That is the "loads or uploads pictures in the
   middle of a game" suspect from 14 December. Now nothing is redone if the edits didn't change, and otherwise it waits until no thumb is on a
-  stick. Also held still under a held thumb: the Kit button (#1329), and the mouse box's check (#1352) no longer runs on a phone. Waiting
-  on Ash's iPhone to confirm.
+  stick. Also held still under a held thumb: the Kit button (#1329), and the mouse box's check (#1352) no longer runs on a phone.
+  Resolved: [#1354](https://github.com/Ashley-Pettit/3dModels/pull/1354), live as
+  [`55dfc92`](https://github.com/Ashley-Pettit/3dModels/commit/55dfc92); Ash on his iPhone, 22 December 2026: "Works". Keep it: anything
+  that arrives from the network after the game has started applies only if it changed, and only once no thumb is on a stick.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
