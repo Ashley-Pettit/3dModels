@@ -8347,7 +8347,7 @@ const handle = async (m, post) => {
         for (let x = 0; x < 256; x += 64) { g.fillStyle = "#3b4a5c"; g.fillRect(x, 0, 3, 256); } g.fillStyle = "#3b4a5c"; g.fillRect(0, 128, 256, 3); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, 0, 256, 60);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace; return t; })();
       const civicWall = new THREE.MeshStandardMaterial({ map: batt, roughness: .85 }), civicRoof = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: .7, metalness: .2 });
-      D.b.forEach(([h, k, f], i) => { const shape = new THREE.Shape(P(f)), g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }); g.applyMatrix4(flatDown);
+      D.b.forEach(([h, k, f], i) => { if (TOWN_GONE.has(i)) return; const shape = new THREE.Shape(P(f)), g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false }); g.applyMatrix4(flatDown);
         if (k === 1) { g.translate(0, G0, 0); const m = new THREE.Mesh(g, [civicRoof, civicWall]); TG.add(m);
           const pts = pts2(f), cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cz = pts.reduce((a, p) => a + p[1], 0) / pts.length;
           const eg = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(cx + (x - cx) * 1.04, -(cz + (z - cz) * 1.04)))), { depth: 0.35, bevelEnabled: false }); eg.applyMatrix4(flatDown);
@@ -13208,7 +13208,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=13", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=14", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20266,7 +20266,13 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.635648752, lon: 145.703800418, r: 0.16 }); // 10 Albert Ruttle Drive: superseded on-title house 3783 (original 3785).
     if (inv) clearLatLon.push({ lat: -38.635763608, lon: 145.703817645, r: 0.16 }); // 10 Albert Ruttle Drive: seeded trunk 39015 under the main roof.
     if (inv && BS.W.invTG && BS.W.invClock) clearPolygons.push({ latLon: [0, 2, 4, 6, 8].map(i => townLL(TOWN_FOODWORKS[i], TOWN_FOODWORKS[i + 1])) });
-    if (inv) clearPolygons.push({ latLon: [0, 2, 4, 6].map(i => townLL(TOWN_SES_HQ[i], TOWN_SES_HQ[i + 1])) });  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
+    if (inv) clearPolygons.push({ latLon: [0, 2, 4, 6].map(i => townLL(TOWN_SES_HQ[i], TOWN_SES_HQ[i + 1])) });
+    // the two buildings just north of FoodWorks on Reilly Street, gone (Ash, 21 December 2026, crossing them out on a screenshot from Reilly
+    // Street, "inverloch near the shopping centre"): the model's grey-roofed one beside FoodWorks and the orange-roofed one past it (their
+    // outlines are INV_TOWN.b[31] and [30], which the town centre leaves out too: TOWN_GONE). The red-roofed one past those stays. Not by
+    // clearPolygons: the model colours its buildings from one sequence, so one left out that way changes every roof after it. The model's
+    // own patch (v78, ?v=14) asks this first and builds those two into nothing, using up their colours
+    if (inv) window.anGoneKeepColours = (x, z) => [[-120.5, -481.9], [-119.8, -499.1]].some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 81);  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
     // Toorak Road 59-61: individually matched procedural rows within the frontage group.
@@ -23164,6 +23170,7 @@ const handle = async (m, post) => {
   // memorial belongs and the memorial up by Reilly Street; the model puts both right and builds the plaza (townModelExtras).
   // FoodWorks, 10–12 Reilly Street, outside the block: the model's own box is left out and townModelExtras draws it from Street View.
   // Its outline (INV_TOWN.b[0]) in the town's metres, south-west corner first, clockwise on the map (convex, for clearPolygons)
+  const TOWN_GONE = new Set([30, 31]);  // INV_TOWN.b's two buildings north of FoodWorks, taken out (21 December 2026)
   const TOWN_FOODWORKS = [53.0, -57.6, 77.2, -54.8, 100.1, -52.2, 103.7, -82.8, 56.6, -88.3];
   // Inverloch SES's headquarters, 23 Bear Street: its shed's front north corner (from the satellite view), and the lot the model's own
   // block is cleared from (the shed, the lean-to and the apron), in the town's metres, clockwise on the map (convex, for clearPolygons)
@@ -26558,6 +26565,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Two buildings by FoodWorks gone", "The grey-roofed and orange-roofed buildings just north of FoodWorks on Reilly Street are gone", -175, -485, -1.35, -0.45],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 200, -1300, -1.08, -0.3],
     ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 200, -1300, -1.08, -0.3],
     ["Roundabout by the farms tidied", "The roundabout at the town's farmland edge: its four arms are straight now and one road colour, with a centre line from each island out to the road's own lines, and Give Way lines at each way in", 200, -1300, -1.08, -0.3],
