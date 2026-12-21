@@ -61356,7 +61356,7 @@ float anNoise(vec2 p) {
     const y = (x, z) => (m.groundAt?.(x, z) ?? 0) + LIFT;  // (Inverloch's model lays them over its ground and its roads itself: roadOverlay, as the GPS's line)
     const ribbon = st => { const p = st.p, w = st.w / 2, pts = [], pos = [];
       if (p.length < 4) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2, x = p[0], z = p[1];  // a tap: a round patch
-          pos.push(x, y(x, z), z, x + Math.cos(a) * w, y(x + Math.cos(a) * w, z + Math.sin(a) * w), z + Math.sin(a) * w, x + Math.cos(b) * w, y(x + Math.cos(b) * w, z + Math.sin(b) * w), z + Math.sin(b) * w); } }
+          pos.push(x, y(x, z), z, x + Math.cos(b) * w, y(x + Math.cos(b) * w, z + Math.sin(b) * w), z + Math.sin(b) * w, x + Math.cos(a) * w, y(x + Math.cos(a) * w, z + Math.sin(a) * w), z + Math.sin(a) * w); } }  // (facing up)
       else { for (let k = 0; k + 1 < p.length; k += 2) { if (k) { const ax = p[k - 2], az = p[k - 1], bx = p[k], bz = p[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2));  // (a point every 2 m, so it follows the ground)
             for (let i = 1; i < n; i++) pts.push(ax + (bx - ax) * i / n, az + (bz - az) * i / n); } pts.push(p[k], p[k + 1]); }
         const N = pts.length / 2, side = [];
@@ -61378,7 +61378,7 @@ float anNoise(vec2 p) {
         for (let i = 0; i <= n; i++) { const s = off + i * 2.6; q.push([s - 0.05, s + 0.05, w / 2 - deep, w / 2]); if (w >= 12) q.push([s - 0.05, s + 0.05, -w / 2, -w / 2 + deep]); } }
       if (!q.length) return null; const pos = [];
       for (const [a, b, l, r] of q) { const A = at(p, d, Math.max(0, a)), B = at(p, d, Math.min(L, b)), pt = (P, o) => [P.x - P.dz * o, 0, P.z + P.dx * o];
-        const [p0, p1, p2, p3] = [pt(A, l), pt(B, l), pt(B, r), pt(A, r)]; pos.push(...p0, ...p1, ...p2, ...p0, ...p2, ...p3); }
+        const [p0, p1, p2, p3] = [pt(A, l), pt(B, l), pt(B, r), pt(A, r)]; pos.push(...p0, ...p2, ...p1, ...p0, ...p3, ...p2); }  // (facing up, as the ribbon's: seen from below, a part is lit as if from below)
       return { positions: new Float32Array(pos), color: MARK, roughness: 0.8, doubleSide: true, matrix: I.slice(), roadOverlay: true, onMesh: onTop }; };
     const parts = st => { const r = ribbon(st), l = drape ? lines(st) : null; return l ? [r, l] : [r]; };
     const shim = {
