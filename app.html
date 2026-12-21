@@ -21099,6 +21099,7 @@ const handle = async (m, post) => {
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
+        if (inv && m.addParts) try { invRoundabout259(m, BS.B.THREE); } catch (e) { console.warn("Could not tidy the roundabout at (259, -1330)", e); }
         if (inv && m.addParts) try { invRoadPaint(T, m, cfg); } catch (e) { console.warn("Inverloch: the road lines couldn't be started", e); }
         if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m)); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
@@ -25116,6 +25117,42 @@ const handle = async (m, post) => {
       part(concrete,0xc4bfb1), part(kerbs,0xeee9dc)]);
   }
 
+  // The roundabout on the farmland edge at (259, -1330) (Ash, 21 December 2026: "fix road lines and fix issues with 2 diff road colours and
+  // straghten"). The model draws each of its four arms as two one-way lanes that bow out round the splitter and meet again 46 to 66 m out,
+  // in the junction's own asphalt, with no centre line until 60 to 145 m out. Laid over the top: one even seal (the road colour, as at
+  // Powlett Street) over the ring and each arm, its sides straight lines fitted to the model's lanes, then the lines: Give Way at each way in,
+  // and a centre line from each splitter's tip out to where the model's own starts (12 m solid, then 3 m dashes every 12 m). The model's
+  // splitters stand 9 cm over the seal, so they still show.
+  function invRoundabout259(m, THREE) {
+    const D = {"ring":[18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,19.5,20.2,21.3,22.5,24.0,25.7,27.7,28.0,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,26.9,25.5,24.2,22.3,20.9,20.1,19.8,18.6,18.6,18.6,18.6,18.6,18.6,18.6,19.6,20.7,21.9,23.2,25.3,27.5,28.0,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,28.0,26.6,24.3,22.6,21.0,19.9,19.9,19.3,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,19.3,20.3,20.7,21.6,22.9,24.2,25.9,27.4,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,28.0,28.0,27.1,23.4,21.6,20.9,19.7,19.5,18.6,19.7,20.1,20.7,22.6,23.9,26.1,28.0,28.0,28.0,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,18.6,28.0,28.0,27.9,25.6,23.8,21.6,21.0,19.9,19.3,18.6],"arms":[[-1.6464365542264232,[[234.41,-1336.73],[184.38,-1324.97],[183.51,-1313.57],[233.26,-1321.49]],[[208.43,-1324.74],[206.39,-1324.27],[204.35,-1323.8],[202.31,-1323.32],[200.26,-1322.85],[198.22,-1322.38],[196.18,-1321.91],[194.14,-1321.44],[192.1,-1320.96],[190.06,-1320.49],[188.01,-1320.02],[185.97,-1319.49],[183.93,-1319.01],[181.88,-1318.48],[179.82,-1317.76],[177.78,-1317.29],[175.73,-1316.75],[173.71,-1316.53],[171.69,-1316.37],[169.67,-1316.21],[167.66,-1316.05],[165.63,-1315.82],[163.62,-1315.66]],[-5.95,-0.97]],[1.4057288578651614,[[282.49,-1319.3],[331.69,-1316.44],[333.34,-1326.33],[284.94,-1333.99]],[[310.63,-1323.93],[312.62,-1323.69],[314.61,-1323.45],[316.6,-1323.22],[318.58,-1322.98],[320.57,-1322.74],[322.56,-1322.51],[324.55,-1322.27],[326.54,-1322.04],[328.51,-1321.71],[330.5,-1321.5],[332.5,-1321.3],[334.47,-1320.97],[336.5,-1321.01],[338.46,-1320.56],[340.43,-1320.23],[342.46,-1320.27],[344.41,-1319.76],[346.43,-1319.74],[348.38,-1319.28],[350.4,-1319.2],[352.35,-1318.75],[354.38,-1318.79],[356.31,-1318.22],[358.35,-1318.26],[360.34,-1318.05],[362.27,-1317.48],[364.31,-1317.52],[366.24,-1316.94],[368.27,-1316.98],[370.27,-1316.78],[372.24,-1316.45],[374.23,-1316.25],[376.23,-1316.04],[378.24,-1315.96],[380.19,-1315.51],[382.23,-1315.55],[384.2,-1315.22],[386.18,-1314.95]],[-7.83,-3.23]],[-0.5244576772842464,[[240.0,-1312.61],[225.72,-1287.37],[234.42,-1282.34],[253.38,-1304.87]],[[237.0,-1294.71],[235.88,-1293.05],[234.75,-1291.39],[233.62,-1289.73],[232.51,-1288.06],[231.29,-1286.46],[230.13,-1284.82],[228.97,-1283.18],[227.75,-1281.58],[226.75,-1279.84]],[-7.7,-3.1]],[2.6054574305102154,[[278.27,-1348.14],[302.34,-1386.17],[292.64,-1391.94],[264.76,-1356.16]],[[285.57,-1372.88],[286.74,-1374.51],[287.91,-1376.14],[289.07,-1377.77],[290.24,-1379.41],[291.41,-1381.04],[292.58,-1382.67],[293.74,-1384.3],[294.82,-1385.99],[296.27,-1387.46],[297.35,-1389.14],[298.47,-1390.8],[299.77,-1392.36],[300.73,-1394.11],[301.92,-1395.73],[303.26,-1397.26],[304.34,-1398.95],[305.57,-1400.54],[306.75,-1402.16],[307.99,-1403.76],[309.01,-1405.47],[310.2,-1407.1],[311.32,-1408.75],[312.67,-1410.28],[313.74,-1411.97],[314.98,-1413.56],[316.0,-1415.28],[317.19,-1416.9],[318.31,-1418.56],[319.71,-1420.06],[320.73,-1421.77],[321.81,-1423.46],[323.21,-1424.96],[324.34,-1426.61],[325.52,-1428.24],[326.76,-1429.83],[327.78,-1431.55],[329.07,-1433.11],[330.25,-1434.73],[331.52,-1436.3],[332.72,-1437.92],[333.92,-1439.53],[335.11,-1441.15],[336.31,-1442.76],[337.51,-1444.38],[338.71,-1445.99],[339.9,-1447.61],[341.1,-1449.22]],[-7.58,-3.1]]]}, cx = 259.0095, cz = -1330.4974, ISL = 8.85, SEAL = .4;
+    const seal = [], paint = [], quad = (out, a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+    const surface = (x, z) => Math.max(m.groundAt(x, z) + SEAL, m.roadSurfaceAt?.(x, z) ?? -Infinity) + .05;
+    const line = ([x, z], [u, v], w) => { const L = Math.hypot(u - x, v - z) || 1, dx = (z - v) / L * w / 2, dz = (u - x) / L * w / 2, a = surface(x, z), b = surface(u, v);
+      quad(paint, [x - dx, a, z - dz], [x + dx, a, z + dz], [u + dx, b, v + dz], [u - dx, b, v - dz]); };
+    // the ring, island kerb out to its edge (and the corner flares), three bands deep so it follows the ground
+    const n = D.ring.length, at = (k, r) => { const t = k / n * Math.PI * 2; return [cx + Math.sin(t) * r, SEAL, cz + Math.cos(t) * r]; };
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n, ra = D.ring[k], rb = D.ring[j];
+      for (let s = 0; s < 3; s++) { const f0 = s / 3, f1 = (s + 1) / 3, r = (e, f) => ISL + (e - ISL) * f;
+        quad(seal, at(k, r(ra, f0)), at(j, r(rb, f0)), at(j, r(rb, f1)), at(k, r(ra, f1))); } }
+    for (const [a, poly, centre, give] of D.arms) {
+      // the arm: its four corners, cut into 2 m strips along it and four across, so it lies on the ground
+      const [p0, p1, p2, p3] = poly, len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), steps = Math.max(1, Math.ceil(len / 2)), lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      for (let i = 0; i < steps; i++) { const l0 = lerp(p0, p1, i / steps), l1 = lerp(p0, p1, (i + 1) / steps), r0 = lerp(p3, p2, i / steps), r1 = lerp(p3, p2, (i + 1) / steps);
+        for (let k = 0; k < 4; k++) { const A = lerp(l0, r0, k / 4), B = lerp(l1, r1, k / 4), Cc = lerp(l1, r1, (k + 1) / 4), Dd = lerp(l0, r0, (k + 1) / 4);
+          quad(seal, [A[0], SEAL, A[1]], [B[0], SEAL, B[1]], [Cc[0], SEAL, Cc[1]], [Dd[0], SEAL, Dd[1]]); } }
+      // the centre line, along the points every 2 m: solid for the first 12 m off the splitter's tip, then dashes
+      let run = 0; for (let i = 1; i < centre.length; i++) { const p = centre[i - 1], q = centre[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        for (let s = 0; s < L - 1e-6; ) { const pos = run + s, ph = pos < 12 ? 0 : (pos - 12) % INV_DASH_EVERY, on = pos < 12 || ph < 3, step = Math.min(L - s, pos < 12 ? 12 - pos : on ? 3 - ph : INV_DASH_EVERY - ph);
+          if (on && step > .05) line(lerp(p, q, s / L), lerp(p, q, (s + step) / L), .15); s += step; }
+        run += L; }
+      // Give Way: short dashes across the lane coming in, at the ring's edge
+      const ux = Math.sin(a), uz = Math.cos(a), px = uz, pz = -ux, W = (d, l) => [cx + ux * d + px * l, cz + uz * d + pz * l];
+      for (let l = give[0]; l + .6 <= give[1] + 1e-6; l += 1.2) line(W(18.9, l), W(18.9, l + .6), .3);
+    }
+    const part = (positions, colour) => ({ positions: new Float32Array(positions), color: new THREE.Color(colour).toArray(), matrix: new THREE.Matrix4().elements, roughness: .94, doubleSide: true, onGround: true });
+    m.addParts([{ ...part(seal, INV_ASPHALT), wetAsphalt: true }, { ...part(paint, INV_LINE), onGround: false, unlit: true, roadOverlay: true }]);
+  }
+
   // Inverloch's roundabouts, built the same way (Ash, 6 December 2026: "Look at roundabouts and fix"). The model (v58 on) draws each ring
   // as one circle and lists them, with their islands' radius, how high their asphalt sits and the streets coming in; it leaves the islands
   // to this (roundaboutIslands: false). Each: [x, z, R, streets, the island's radius, the asphalt's height over the ground, the ring's width].
@@ -26521,6 +26558,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Roundabout by the farms tidied", "The roundabout at the town's farmland edge: its four arms are straight now and one road colour, with a centre line from each island out to the road's own lines, and Give Way lines at each way in", 200, -1300, -1.08, -0.3],
     ["Construction worker: Inverloch's own ground", "Play as Construction worker (Settings > You) and tap the pencil. Grass, roads and footpaths now come out as the town's own lawn, asphalt and concrete (a road 6 m wide or more gets the dashed centre line), with Garden bed and Car park (white bays) too. Streets start 6.5 m wide, like this one", -326.2, -126.2, -1.706, -0.2],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 39.2, 19.9, -1.72, 0.0],
     ["Click to walk: ends facing that way", "A click or tap to walk now leaves you facing the way you clicked, a little past it, even when you get there before the turn is done: click to your right and you end up looking more to the right", 39.2, 19.9, -1.72, 0.0],
