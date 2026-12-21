@@ -8310,7 +8310,9 @@ const handle = async (m, post) => {
           points: abJoins.map(x => [x, streetAt(x, 0).z]), distance: abTaperLength, halfWidth: ab.w / 2 + 4,
         };
       }
-      done(foot, { roughness: 1 }); done(mark, { roughness: 1 });
+      const paths = done(foot, { roughness: 1 });
+      if (paths) paths.material.userData.civicFoot = true;
+      done(mark, { roughness: 1 });
       if (ramps.p.length) W.invCrossingMesh = done(ramps, { roughness: 1 });
       // Lamps and trees stand off the footpaths (Ash, 13 December 2026: "In Inverloch move trees and light posts off foot path"). Each one
       // on a footpath or kerb moves square off the street it's beside: back past the footpath onto the lawn where there's room, or else out
@@ -21254,6 +21256,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invBunurongCarPark(T, m, BS.B.THREE);  // its car park, as Street View shows it
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
+        if (inv && m.addParts) invCentreFootpaths(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
         if (inv && m.addParts) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
@@ -26584,6 +26587,10 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Williams Street footpaths", "Walk south past the surf shop. The path goes behind the parking and meets the corner by the bakery.", -49.8, -411.9, 2.98, -.205],
+    ["A'Beckett Street shopfronts", "The footpath follows the verandahs around to the bakery on Williams Street, with angled parking outside Inlet Fish & Chips.", -93.3, -351.9, -1.39, -.24],
+    ["The bakery corner", "Follow the brick edging past the outdoor tables to the planted corner of Williams and A'Beckett streets.", -51.9, -366.4, 2.9, -.27],
+    ["The walk to the medical centre", "The path reaches the clinic and the dentist, then narrows beside the grass west of Alma Street.", -248.1, -354.75, 1.77, -.24],
     ["Farm roundabout, second pass", "The roundabout by the farms: no grey verge crescents beside its arms (the ground now follows the straight edges), the islands sit lower, and the centre lines are full width so they show from afar", 270, -1255, -0.15, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", -175, -485, -1.35, -0.45],
     ["Two buildings by FoodWorks gone", "The grey-roofed and orange-roofed buildings just north of FoodWorks on Reilly Street are gone", -175, -485, -1.35, -0.45],
@@ -26597,7 +26604,6 @@ const handle = async (m, post) => {
     ["Simple or WASD only", "Google Earth style is gone from Settings, as Simple has all its controls now: anyone on it moves to Simple. The start card and Settings offer Simple (the default, first) or WASD", 39.2, 19.9, -1.72, 0.0],
     ["Google Earth controls in Simple", "In Free view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Free view", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
-    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", 39.2, 19.9, -1.72, 0.0],
     ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -158.7, -367.62, -1.717, -0.07],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", -158.7, -367.62, -1.717, -0.07],
@@ -26651,7 +26657,6 @@ const handle = async (m, post) => {
     ["Other towns goes to prime3d.au", "Settings > Other towns is one button now, Choose a town, which opens the town picker at https://prime3d.au/", -87.47, -330.37, 1.444, -0.12],
     ["The Espy's beer garden and its footpath", "Redone from Rod's photos. The footpath is the walkway beside the hotel's wall, as it is there: concrete with a red-brick band, under the porch (its posts on mustard pedestals) and past the POKIES sign, from the corner verandah to the bottle shop, and it reaches the wall the whole way. The garden is outside it, out to the kerb: green turf, bench tables with black umbrellas, and one unbroken line of planters and slatted fence along the kerb, which curves in with it at the bottle shop end. Festoon lights zig-zag overhead. No footpath outside the planters", -87.47, -330.37, 1.444, -0.12],
     ["The Hub's hall stands back", "From Reilly Street: the Community House (the sea wall) and the entrance under the navy canopy are single storey with a flat roof, and the hall's cream sheeting stands 5 m back behind them, not straight up from their front wall", -154.7, -403.5, 1.53, -0.03],
-    ["A normal footpath across from the pub", "A'Beckett's north side, to the corner looking at The Local: a footpath under the verandahs, then a kerbed nature strip out to the road, where it was 8 m of plain paving. The same round the corner past the bakery in Williams Street", -96.7, -344.2, -1.41, -0.03],
     ["The shops from the pub round to MK Thai", "Ramsey Boulevard's row has a front on every metre of wall, in street order: the Esplanade Hotel's own bistro and sports bar side (cream and mustard, with its upstairs windows), Hotondo Homes and the cash machine, Paradise Pizza, Inverloch Fish & Chips in red-brown brick with red posts, and MK Thai under its blue sign. Each has its own window: a fish shop's counter, a pizza oven, a Thai dining room, pictures of houses. No long grey wall over them and no rows of the same shelves", -68.6, -309.1, 1.33, -0.03],
     ["A'Beckett's shops across from the pub", "The north side from the west: 6-8 (to let), Inlet Fish & Chips, Inverloch Palace with its lanterns, Stockdale & Leggo round the corner, then A Slice of Paradise's bakery on Williams Street. The fronts go wall to wall and up over the grey", -79.6, -339.2, -0.08, -0.03],
     ["The kerb past the pokies curves again", "The straight kerb out in the lane is gone: the kerb eases in from Barry Plant's to the road's own curving line, as it did. The beer garden's planters stand along it (see the Espy's beer garden, above)", -112, -344, -2.29, -0.08],
@@ -30685,6 +30690,11 @@ const handle = async (m, post) => {
 
 
   const INV_CAR_TIDY = [[-1336.6,-539.52],[-236.18,-837.34],[-2646.91,808.34],[-2991.95,1042.74],[-1725.75,174.88],[-2012.7,357.3],[-480.09,-23.67],[227.61,-1283.7],[1364.62,-2490.03],[995.97,-714.6],[1083.21,-627.87],[-212.44,-113.48],[639.39,-530.18],[-1761.84,-794.44],[-1166.26,-622.1],[-926.98,-422.33],[-582.83,-1141.21],[-809.67,-1082.26],[-1785.9,624.17],[-1607.2,232.63],[-1505.76,750.11],[-439.83,-262.07],[62.15,-1041.2],[134.59,-749.82],[1193.84,-2328.75],[-239.55,-80.07],[187.03,-419.33],[-1178.95,-509.18],[-669.11,-1028.27],[-749.9,-872.08],[-2093.48,85.69],[-2289.33,287.27],[-942.97,-293.28],[-660.91,77.07],[266.8,-1339.69],[2606.86,-795.37],[-200.11,-361.46],
+    // Re-park the cars that straddle the deck kerb, the shop bays and the church ramp in invCentreFootpaths.
+    [-45,-390.25],[-34.75,-388.75],[-32.75,-403],[-32,-409.25],
+    [-41.5,-416.75],[-42.25,-410.5],[-43.25,-404.25],[-31.25,-415.25],
+    // Keep the four Williams crossovers north of High clear of the original roadside parking.
+    [-31,-491.25],[-18.75,-502.5],[-15.75,-522.75],[-21.25,-557.25],
     [-608.499373,76.254422],  // 37 Venus Street driveway mouth
     // and 88 more (Ash, 15 December 2026: "Fix parked cars, don't park cars in middle of roads or near intersections"): every car on a
     // street's asphalt that's within 12 m of where streets meet, in a travel lane (more than 1.9 m in from the kerb side of its half),
@@ -38193,6 +38203,7 @@ const handle = async (m, post) => {
 
     const parts = [], used = [];
     for (const b of buckets.values()) { if (!b.pos.length) continue;
+      if (b.mat.userData.civicFoot) T.invCivicFoot = b.pos;  // walking heights for invCentreFootpaths
       const ends = b.mat.userData.asphaltEnds;
       const asphaltEnds = ends && {
         west: at(...ends.points[0]), east: at(...ends.points[1]), distance: ends.distance * kx, halfWidth: ends.halfWidth * kz,
@@ -50296,10 +50307,8 @@ const handle = async (m, post) => {
         // one distance out for the whole wall (the furthest any bay's middle finds it), so the row's fronts stand in one line
         const ks = bays.map(([t0, t1]) => onWall(ax + (bx - ax) * (t0 + t1) / 2 / L, az + (bz - az) * (t0 + t1) / 2 / L, nx, nz)).filter(k => k != null); if (!ks.length) return [];
         const k = Math.max(...ks);
-        // Lay one verge along the wall, spanning all the shop bays in this row.
-        const verge = bays.every(b => !b[7].noPath) ? L : 0;
         return bays.map(([t0, t1, name, bg, fg, face, win, more], i) => { const t = (t0 + t1) / 2 / L;
-          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, verge: i ? 0 : verge, top, face, win, first: !i, last: i === bays.length - 1, ...more }; }); });
+          return { x: ax + (bx - ax) * t + nx * k, z: az + (bz - az) * t + nz * k, a, nx, nz, w: t1 - t0, name, pal: [bg, fg], row: true, top, face, win, first: !i, last: i === bays.length - 1, ...more }; }); });
       const shops = [...(D.s || [])].filter(q => typeof q[4] === "string" && !OWN.test(q[4]) && !INROW.test(q[4]) && !townInBlock(q[0], q[1])).map(([x, z, a, w, name, pal]) => {
         const nx = Math.sin(a), nz = Math.cos(a), k = onWall(x, z, nx, nz); if (k == null) return null;
         return { x: x + nx * k, z: z + nz * k, a, nx, nz, w: Math.max(3.5, Math.min(w + 1.5, 10)), name, pal: PAL[pal] || PAL[6] }; }).filter(Boolean).concat(rowShops);
@@ -50426,42 +50435,8 @@ const handle = async (m, post) => {
           // the footpath under it, where the model has none, and café tables and an A-frame board for the ones that serve food
           let road = 9; for (const s2 of [-w / 2, 0, w / 2]) for (let kk = 0.3; kk < road; kk += 0.25) { const [X, Z] = block.at(...at(s2, kk)); if (m.roadSurfaceAt?.(X, Z)) { road = kk; break; } }
           const deep = Math.min(vd + 0.4, road - 0.15), food = q.row ? !!q.tables : FOOD(q.name);
-          if (!RAMSEY.test(q.name) && !q.noPath && deep > 1.2) { put2(fronts, box(w + (q.row ? 0.02 : 0.6), 0.12, deep), 0xc4beb2, 0, 0.06, deep / 2); if (road < vd + 0.6) put2(fronts, box(w + (q.row ? 0.02 : 0.6), 0.16, 0.15), 0xdedad0, 0, 0.08, deep - 0.07); }
-          // A footpath's width in front of a row, where the model paves much more (15 December 2026, "Fix footpath"): the rest is nature
-          // strip inside a kerb, out to the road. Along A'Beckett's north side the model counts its 7.75 m of paving as road and lays a
-          // thicker slab over it towards Williams Street, so the strip there stands 0.24 m over the paving, clear of both
-          if (q.verge) { const P0 = VD + 0.4, startAt = -w / 2;
-            // Divide the frontage evenly, then join adjacent samples over the same pavement.
-            // The old metre boxes overlapped and left slivers of concrete at fractional shop widths.
-            const n = Math.ceil(q.verge), runs = [];
-            for (let j = 0; j < n; j++) {
-              const s2 = startAt + q.verge * (j + .5) / n;
-              let far = 0;
-              for (let kk = .5; kk < 24; kk += .25) {
-                const [X, Z] = block.at(...at(s2, kk)), rs = m.roadSurfaceAt?.(X, Z);
-                if (rs != null && rs !== false) { far = kk; break; }
-              }
-              const len = far - .45 - P0, paved = far > 0 && far < 2;
-              if (!paved && len <= .8) continue;
-              let up = 0;
-              if (paved) {
-                const [X, Z] = block.at(...at(s2, P0 + 1.5)), ground = m.groundAt(X, Z);
-                up = (m.roadSurfaceAt(X, Z) ?? ground) - ground;
-              }
-              const last = runs.at(-1);
-              if (last && last.end === j && last.paved === paved && (paved ? Math.abs(last.up - up) < .02 : last.len === len)) {
-                last.end++; last.up = Math.max(last.up, up);
-              } else runs.push({ start: j, end: j + 1, paved, up, len });
-            }
-            for (const { start, end, paved, up, len } of runs) {
-              const span = q.verge * (end - start) / n, mid = startAt + q.verge * (start + end) / (2 * n);
-              if (!paved) put2(fronts, box(span, .15, len), 0x6c9550, mid, .075, P0 + len / 2);
-              else {
-                put2(fronts, box(span, .3, 2.94), 0x6c9550, mid, up + .09, P0 + 1.75);
-                for (const o of [.2, 3.3]) put2(fronts, box(span, .3, .16), 0xdedad0, mid, up + .105, P0 + o);
-              }
-            }
-          }
+          // The continuous walks for the shop rows are built in invCentreFootpaths and along Ramsey.
+          if (!q.row && !q.noPath && !RAMSEY.test(q.name) && deep > 1.2) { put2(fronts, box(w + 0.6, 0.12, deep), 0xc4beb2, 0, 0.06, deep / 2); if (road < vd + 0.6) put2(fronts, box(w + 0.6, 0.16, 0.15), 0xdedad0, 0, 0.08, deep - 0.07); }
           if (food && Math.min(deep, road - 0.15) > 2.3 || food && (q.noPath || RAMSEY.test(q.name))) {
             for (const s2 of w > 6 ? [-w / 2 + 1.2, -w / 2 + 2.9] : [-w / 2 + 1.2]) { const [cx, cz] = at(s2, 1.55);
               add(bits, rod(0.36, 0.035, 14), 0x2d3033, cx, 0.74, cz); add(bits, rod(0.035, 0.72), 0x3a3d40, cx, 0.36, cz); add(bits, rod(0.22, 0.03, 12), 0x3a3d40, cx, 0.015, cz); collision.post(cx, cz, 0.38);
@@ -59744,6 +59719,347 @@ const handle = async (m, post) => {
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined,
       uvs: b.uv ? new Float32Array(b.uv) : undefined, ...b.spec, matrix: new THREE.Matrix4().elements, onGround: true }));
     if (out.length) m.addParts(out);
+  }
+
+  // Williams and A'Beckett, in Explore metres (east, south, height above terrain).
+  // Frontages, mapped paths, photo checks and estimates are in town3d/inverloch-footpaths.md.
+  // A section runs from the kerb to the property. Neighbouring sections share the actual edge,
+  // including at bends and dropped kerbs. Keep the concrete, faces, gutter and bay paint together. Only parking registers as road.
+  function invCentreFootpaths(T, m, THREE) {
+    const positions = [], colours = [], colour = new THREE.Color(), floors = new Map();
+    const parking = [], cars = [];
+    const slab = 0xc9c1b2, joint = 0xa9a398, kerb = 0xd9d4c9, face = 0x938e83;
+    const brick = 0xad7158, verge = 0x799554, apron = 0xbcb6aa, seal = 0x53565a;
+    const mix = (p,q,t) => p.map((v,i) => v + (q[i]-v)*t);
+    const len = (p,q) => Math.hypot(q[0]-p[0], q[1]-p[1]);
+    const at = (p,q,d) => mix(p,q,d/len(p,q));
+    const level = ([x,z],h) => [x,z,h];
+    const cell = (x,z) => Math.floor(x/12) + 1024*Math.floor(z/12);
+    // Only test nearby top faces for foot contact. Do not add the paths to the drivable road mesh.
+    const tri = (a,b,c) => {
+      const ux=b[0]-a[0], uz=b[1]-a[1], vx=c[0]-a[0], vz=c[1]-a[1], det=ux*vz-uz*vx;
+      if (det > 0) positions.push(a[0],a[2],a[1], c[0],c[2],c[1], b[0],b[2],b[1]);
+      else positions.push(a[0],a[2],a[1], b[0],b[2],b[1], c[0],c[2],c[1]);
+      for (let j=0;j<3;j++) colours.push(colour.r,colour.g,colour.b);
+    };
+    const floor = (a,b,c) => {
+      const ux=b[0]-a[0], uz=b[1]-a[1], vx=c[0]-a[0], vz=c[1]-a[1], det=ux*vz-uz*vx;
+      if (Math.abs(det)<1e-6) return;
+      const start=cell(Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]));
+      const end=cell(Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]));
+      const plane=[a[0],a[1],a[2],vz/det,-vx/det,-uz/det,ux/det,b[2]-a[2],c[2]-a[2]];
+      for (let row=start;row<=end;row+=1024) for (let k=row;k<=row+(end-start)%1024;k++) {
+        if (!floors.has(k)) floors.set(k,[]);
+        floors.get(k).push(plane);
+      }
+    };
+    const quad = (a,b,c,d,tone,walk=true) => {
+      colour.setHex(tone); tri(a,b,c); tri(a,c,d);
+      if (walk) { floor(a,b,c); floor(a,c,d); }
+    };
+    const skirt = (a,b) => quad(a,b,level(b,-.015),level(a,-.015),face,false);
+    // Split the panels at construction joints. The joint replaces a sliver of the slab, so the
+    // two materials cannot flicker where an oblique view compresses a whole run of panels.
+    const pave = (sections, rim=0, tone=slab, pitch=2.1) => {
+      for (let i=1;i<sections.length;i++) {
+        const [a,b]=sections[i-1], [c,d]=sections[i];
+        const length = (len(a,c)+len(b,d))/2, n = Math.max(1,Math.round(length/pitch));
+        const row = t => {
+          const p=mix(a,c,t), q=mix(b,d,t);
+          if (!rim) return [p,q];
+          const edge=at(p,q,.18);
+          return rim===brick ? [p,edge,at(p,q,.49),q] : [p,edge,q];
+        };
+        // Use the entire cross-section for walking, including the joints.
+        floor(a,c,d); floor(a,d,b);
+        let last=row(0);
+        const join = (next, shade) => {
+          for (let k=1;k<last.length;k++) {
+            const fill = rim && k===1 ? kerb : rim===brick && k===2 ? brick : shade;
+            quad(last[k-1],next[k-1],next[k],last[k],fill,false);
+          }
+          last=next;
+        };
+        for (let j=1;j<=n;j++) {
+          if (j<n) join(row(j/n-.024/length),tone);
+          join(row(j/n),j<n?joint:tone);
+        }
+        skirt(a,c); skirt(b,d);
+      }
+      skirt(...sections[0]); skirt(...sections.at(-1));
+    };
+    // Mitred bends on the narrower paths. The end stations can drop or rise to meet a side street.
+    const path = (line,width=1.6,tone=slab) => {
+      const normal = ([x,z],[u,v]) => { const l=Math.hypot(u-x,v-z); return [(z-v)/l,(u-x)/l]; };
+      pave(line.map(([x,z,y=.105],i) => {
+        const a=normal(line[Math.max(i-1,0)],line[Math.max(i,1)]);
+        const b=normal(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
+        const h=width*.5/(1+a[0]*b[0]+a[1]*b[1]);
+        return [-1,1].map(s=>[x+s*(a[0]+b[0])*h,z+s*(a[1]+b[1])*h,y]);
+      }),0,tone);
+    };
+    // A parking apron starts at the kerb. Its long edge follows the gutter and the bay ends
+    // are left open to the road. No painted strokes across paths, shop doors or crossovers.
+    const bays = (a,b,c,d,n,skew,occupied=[]) => {
+      const gutter=(u,v) => at(u,v,.23), p=gutter(a,b), q=gutter(c,d);
+      quad(a,c,q,p,apron);
+      // Give the car suspension the same heights as the rendered asphalt. Keep the existing
+      // off-street car park on its native ground, and use the model's own drivable cars.
+      if (occupied.length) {
+        const order=(q[0]-p[0])*(d[1]-p[1]) > (q[1]-p[1])*(d[0]-p[0]) ? [p,d,q,p,b,d] : [p,q,d,p,d,b];
+        for (const [x,z,y] of order) parking.push(x,y,z);
+        for (const [index,colour] of occupied) {
+          const t=(index+.5)/n*(1-skew), front=mix(p,q,t), rear=mix(b,d,t+skew);
+          const [x,z]=mix(front,rear,.54);
+          cars.push({x,z,heading:Math.atan2(front[0]-rear[0],front[1]-rear[1]),colour,kind:0});
+        }
+      } else quad(p,q,d,b,seal);
+      const stroke=(u,v,w) => {
+        const h=w/(2*len(u,v)), dx=(v[1]-u[1])*h, dz=(u[0]-v[0])*h;
+        const edge=(r,s)=>[r[0]+s*dx,r[1]+s*dz,r[2]+.014];
+        quad(edge(u,1),edge(v,1),edge(v,-1),edge(u,-1),0xeeeadd,false);
+      };
+      for(let j=0;j<=n;j++) {
+        const t=j/n*(1-skew);
+        stroke(mix(p,q,t),mix(b,d,t+skew),.09);
+      }
+      // Shallow concrete channel from the edge of the apron to the existing seal.
+      const lip=(u,v)=>level(at(u,v,len(u,v)+.37),v[2]-.075);
+      const f=lip(a,b), g=lip(c,d);
+      quad(b,d,g,f,0x958f83); skirt(a,b); skirt(c,d); skirt(f,g);
+    };
+
+    // A'Beckett. The older native slab at the hotel end extends out into the angle parking.
+    // Its top is up to 35 cm above the terrain. Meet the last civic bay and follow the real
+    // shop wall right round to the bakery on Williams, keeping the garden at the point clear.
+    const shop = [
+      [[-99.8,-351.07,.40],[-99.8,-354.65,.31]],
+      [[-94.5,-350.19,.48],[-94.5,-354.46,.38]],
+      [[-68.3,-346.24,.47],[-68.3,-350.49,.34]],
+      [[-66.7,-345.45,.45],[-63.05,-349.75,.31]],
+      [[-65.8,-344.17,.40],[-61.8,-350.72,.26]],
+      [[-62.4,-343.25,.36],[-59.4,-352.61,.20]],
+      [[-57.7,-345.5,.35],[-57.1,-354.2,.17]],
+      [[-53.5,-350.6,.32],[-56.75,-356.4,.145]],
+      [[-52.3,-356.1,.235],[-56.2,-360,.125]],
+      [[-49.5,-373.4,.175],[-53.55,-375.1,.145]]
+    ];
+    // Keep the original civic paving underfoot as we walk out of the block. Reuse the
+    // already-clipped faces. Building a second visible slab would flicker at the join.
+    const civic=T.invCivicFoot;
+    if (civic) {
+      for (let i=0;i<civic.length;i+=9) {
+        const x=civic[i], z=civic[i+2];
+        if (x < -258 || x > -97 || z < -378 || z > -321) continue;
+        const point = k => [civic[k],civic[k+2],civic[k+1]];
+        floor(point(i),point(i+3),point(i+6));
+      }
+      delete T.invCivicFoot;
+    }
+    // Meet the civic footpath (26 cm) at the opening beside the street tree. The old
+    // diagonal left a triangle of grass and a step at the start of the shop verandah.
+    pave([[[-105.8,-352.32,.26],[-105.8,-354.86,.26]],
+          [[-102.6,-351.65,.298],[-102.6,-354.77,.277]],shop[0]]);
+    pave(shop,brick);
+    bays([-99.8,-351.07,.38],[-99.8,-346.37,.36],[-68.3,-346.24,.37],[-68.3,-342.42,.36],10,.055,
+      [[1,0xc5c9cf],[3,0x335575],[6,0xedece8],[7,0x884530]]);
+    // A low triangular planting pocket occupies the nose, leaving a clear diagonal past the corner.
+    const bed = [[-56.7,-346.45,.39],[-52.95,-350.55,.37],[-51.55,-355.5,.36],[-49.8,-367.1,.35],
+                 [-47.3,-366.9,.35],[-47.95,-361,.35],[-50.25,-354.2,.35],[-53.4,-348.65,.38]];
+    for(let i=1;i<4;i++) {
+      const a=bed[i-1], b=bed[i], c=bed[7-i], d=bed[8-i];
+      quad(a,b,c,d,verge); skirt(a,b); skirt(c,d);
+    }
+    skirt(bed[0],bed[7]); skirt(bed[3],bed[4]);
+
+    // Small clumps of strap leaves in the bed, kept below the corner sightline.
+    for (const [x,z] of [[-54.2,-348.65],[-52.95,-350.5],[-52,-352.35],[-51.1,-354.7],[-50.3,-357.5],[-49.7,-360.2],[-49.3,-363.3],[-49,-365.2]]) {
+      for (let i=0;i<16;i++) {
+        const a=i*2.4, dx=Math.cos(a), dz=Math.sin(a), spread=.18+.08*(i%5);
+        colour.setHex([0x68783b,0x8c985b,0x526236,0x848341][i%4]);
+        tri([x+dz*.095,z-dx*.095,.34],[x-dz*.095,z+dx*.095,.34],[x+dx*spread,z+dz*spread,.94-spread*.6]);
+      }
+    }
+
+    // West side of Williams. Separate the footpath from the perpendicular parking by the surf
+    // shop. Carry it behind the bays to the church and across the driveway at the far end.
+    const west = [shop.at(-1),
+      [[-49.45,-378.1,.14],[-54.25,-378.7,.12]],
+      [[-51.36,-390.9,.155],[-55.61,-391.43,.12]],
+      [[-51.55,-393.6,.36],[-56.22,-394.25,.14]],
+      [[-50.0,-405.65,.36],[-54.58,-406.27,.14]],
+      [[-49.13,-412.25,.36],[-52.1,-412.65,.14]],
+      [[-48.6,-416.4,.36],[-51.54,-416.8,.13]],
+      [[-46.75,-430.3,.20],[-49.2,-430.6,.12]],
+      [[-45.4,-440.1,.13],[-47.55,-440.38,.105]],
+      [[-43.85,-451.8,.13],[-45.99,-452.1,.11]],
+      [[-41.9,-466.7,.18],[-46.1,-467.27,.12]],
+      [[-40.05,-479.2,.18],[-44.4,-479.85,.12]],
+      [[-38.65,-488.3,.125],[-40.56,-488.6,.12]]];
+    pave(west,kerb);
+    bays([-51.55,-393.6,.27],[-45.41,-392.72,.31],[-49.13,-412.25,.27],[-43.36,-411.42,.31],7,0,
+      [[1,0x765450],[2,0xd1d6da],[4,0x2e4358],[6,0xf0efec]]);
+    pave([[[-48.6,-416.4,.36],[-42.73,-415.68,.305]],[[-49.13,-412.25,.36],[-43.1,-411.55,.305]]],kerb);
+    pave([[[-51.76,-415,.13],[-58.8,-416.06,.05]],[[-52.07,-412.73,.14],[-59.08,-413.78,.05]]]);
+    // The raised deck at No. 8 has its own sloping entries. The public path falls to those
+    // thresholds. The narrow mapped footway continues north behind the grass near High Street.
+    const east = [
+      [[-37.45,-359.06,.245],[-31.65,-358.46,.245]],
+      [[-39.02,-365,.395],[-29.58,-364,.165]],
+      [[-37.42,-373.1,.39],[-28.7,-372.03,.15]],
+      [[-35.78,-382.3,.40],[-30.38,-381.6,.145]],
+      [[-32.65,-398.55,.40],[-28.1,-397.83,.145]],
+      [[-30.37,-413.34,.40],[-22.48,-412.21,.14]],
+      [[-29.92,-416.5,.385],[-23.82,-415.61,.14]],
+      [[-29.02,-423.33,.385],[-22.81,-422.48,.14]]
+    ];
+    pave(east,kerb);
+    // Keep the sheltered side clear of the handrail. Match the two deck entrances at the
+    // outer edge of the ramp in invWilliamsRetailDeck, without covering its timber.
+    pave([[[-28.1,-397.83,.145],[-27.8,-397.69,.05]],
+          [[-30.38,-381.6,.145],[-29.89,-381.54,.05]]]);
+    pave([[[-28.1,-397.83,.145],[-25.04,-397.42,.075]],
+          [[-27.54,-399.48,.15],[-24.72,-399.08,.085]]]);
+    path([[-24.45,-422.46,.165],[-23.35,-431.8,.16],[-22.25,-439.7,.185],[-21.85,-442.27,.24]],2.14);
+    path([[-23.1,-438.15,.16],[-20.92,-439.03,.09],[-4.6,-436.86,.075]],2.05);
+    // The southern return of Hopetoun picks up the native path at The Local.
+    pave([[[-37.5,-347.99,.24],[-32.63,-347.58,.24]],
+          [[-37.92,-345.44,.25],[-33.05,-344.85,.16]],
+          [[-38.63,-343.42,.28],[-36.11,-343.14,.14]]]);
+    // Concrete return on the far side of High. Keep the lawn to the outside of the verandah.
+    pave([[[-20.92,-452.92,.23],[-18.64,-452.59,.23]],
+          [[-20.58,-456.04,.175],[-18.25,-455.74,.13]],
+          [[-20.25,-459,.155],[-16.4,-458.5,.08]],
+          [[-19.09,-465.1,.15],[-16.4,-464.7,.08]],
+          [[-15.77,-487.3,.16],[-13.01,-486.89,.08]],
+          [[-15.37,-490.55,.115],[-13.64,-490.3,.105]]]);
+    path([[-19.3,-458.62,.145],[-12.33,-457.62,.095],[-10.39,-456.53,.09],[-5.5,-455.88,.085]],1.85);
+
+    // Williams between High and Bayview. Paths step back behind grass. Carry the pedestrian
+    // surface through each crossover and flare the concrete only at the road side.
+    const run = (line,drives) => {
+      path(line);
+      for (const [s,side,w=3.3] of drives) {
+        const j=line.findIndex(p=>-p[1]>s), a=line[j-1], b=line[j];
+        const p=mix(a.slice(0,2),b.slice(0,2),(-s-a[1])/(b[1]-a[1]));
+        const dx=(b[0]-a[0])/len(a,b), dz=(b[1]-a[1])/len(a,b);
+        const point = (along,out,h) => [p[0]+dx*along-dz*out,p[1]+dz*along+dx*out,h];
+        const join = k => {
+          const atRoad = t => point(k*(w/2+.55),side*t,0);
+          const height = ([x,z]) => (m.roadSurfaceAt(x,z) ?? -Infinity) - m.groundAt(x,z);
+          let lo=1, hi=2;
+          while (hi<=10 && height(atRoad(hi))<.2) { lo=hi; hi++; }
+          if (hi>10) return null;
+          for (let pass=0;pass<5;pass++) {
+            const mid=(lo+hi)/2;
+            if (height(atRoad(mid))<.2) lo=mid; else hi=mid;
+          }
+          const edge=atRoad(hi+.10);
+          // Some narrow or clipped road triangles finish within that extra 10 cm.
+          // In that case use the last known point on the asphalt.
+          const hit=height(edge)>=.2 ? edge : atRoad(hi);
+          return level(hit,height(hit)+.014);
+        };
+        const l=join(-1), r=join(1);
+        if (!l || !r) continue;
+        pave([[-1,1].map(k=>point(k*w/2,side*.72,.126)),[l,r]],0,apron,8);
+      }
+    };
+    run([[-39.61,-488.43,.122],[-36.37,-510],[-31.72,-541],[-27.23,-570.5],[-26.7,-575],[-26.3,-585.92,.19]],
+        [[514,1,4],[542,1],[557,1,5],[575,1,6]]);
+    // Widen the walking surface to the recessed frontage under the verandah. Its two
+    // posts would otherwise sit in the middle of a narrow path with grass behind them.
+    pave([[[-36.30,-515.65,.109],[-37.78,-515.85,.095]],
+          [[-34.92,-524.95,.109],[-36.72,-525.10,.095]]]);
+    // Short paths to the two set-back entries leave grass between the front doors and street.
+    path([[-32.14,-542,.115],[-39.1,-542.82,.065]],1.45);
+    path([[-29.8,-557,.115],[-35.08,-557.74,.065]],1.45);
+    // Off-street parking beside the shops. The through path crosses the concrete entrance.
+    bays([-57.8,-495.57,.07],[-52.23,-494.73,.069],[-59.09,-487.43,.07],[-53.52,-486.59,.069],3,0);
+    pave([[[-52.23,-494.73,.07],[-53.52,-486.59,.069]],
+          [[-43.92,-493.45,.075],[-45.03,-486.84,.075]],
+          [[-39.76,-491.48,.115],[-40.33,-487.07,.115]]],0,apron,5);
+    pave([[[-39.76,-491.48,.115],[-40.33,-487.07,.115]],
+          [[-32,-490.49,.31],[-32.61,-485.9,.31]]],0,apron,6);
+    run([[-14.5,-490.42,.12],[-11.58,-510],[-6.96,-541],[-2.5,-570.5],[2.1,-586.5],[4,-592],[5.4,-595],[8,-597.2],[11.9,-598.7],[14.8,-603.02,.245]],
+        [[500,-1,4.6],[521,-1],[542,-1],[561,-1],[579,-1]]);
+    // Paths turn outside the roundabout. Finish each ramp at its own kerb, never across a lane.
+    path([[-25.8,-589.55,.19],[-26.8,-593],[-29.6,-596.9],[-32.9,-600.2],[-36.6,-602.3],[-39.1,-609.32,.25]]);
+    path([[-26.8,-593,.13],[-21.6,-592.1,.23],[-16.97,-591.6,.315]],1.65);
+    path([[4,-592,.135],[-1.7,-593.1,.22],[-2.63,-593.6,.317]],1.65);
+    path([[-38.6,-619.02,.31],[-37.6,-620.6],[-32.8,-622.5],[-27.3,-625.9],[-22.4,-628.65],[-16.5,-633.8],[-10,-646],[-6.95,-655],[-4.6,-670.7],[-4.5,-673.5,.23]]);
+    path([[14.55,-611.24,.235],[11.65,-618.5],[10.4,-622.6],[10.48,-630],[11.5,-648],[12.12,-655]]);
+    path([[10.48,-630,.14],[2.88,-630.4,.32]],1.65);
+    path([[-16.5,-633.8,.145],[-8.15,-631.57,.32]],1.65);
+    // North of Murray, meet the service roads rather than running a second path between lanes.
+    run([[-2.92,-680.14,.23],[-2.1,-684],[.55,-697],[8.5,-737],[11.82,-754.5],[12.14,-760.92,.23]],
+        [[688,1],[704,1],[721,1],[738,1]]);
+    run([[12.12,-655],[16.5,-675.8],[21.5,-697],[28.1,-731],[34.1,-760],[34.5,-762.85,.23]],
+        [[665,-1],[682,-1],[703,-1],[719,-1],[746,-1]]);
+    run([[36.02,-769.4,.23],[36.5,-773],[41.75,-804.5],[46.4,-827.5],[51.25,-851],[53.02,-855.54,.24]],
+        [[780,-1],[798,-1],[816,-1],[837,-1]]);
+
+    // Pale tactile panels at the two sides of High, Hopetoun and the church ramp.
+    const panel = (x,z,y,ang) => {
+      const pt = (u,v) => [x+u*Math.cos(ang)-v*Math.sin(ang),z+u*Math.sin(ang)+v*Math.cos(ang),y];
+      quad(pt(-.64,-.28),pt(.64,-.28),pt(.64,.28),pt(-.64,.28),0xeee9db,false);
+      for(let j=-2;j<=2;j++) {
+        const a=pt(j*.21,-.27), b=pt(j*.21,.27);
+        quad(level(a,y+.003),level(b,y+.003),level(pt(j*.21+.014,.27),y+.003),level(pt(j*.21+.014,-.27),y+.003),0xbab6aa,false);
+      }
+    };
+    panel(-21.96,-441.73,.247,.13);
+    panel(-19.84,-453.28,.24,.13);
+    panel(-34.4,-359.37,.274,.13);
+    panel(-34.89,-347.15,.262,.13);
+    panel(-43.63,-413.83,.333,-1.44);
+
+    // A'Beckett west of the Hub. Keep the existing through path on the street side of the
+    // medical centre. Bring each entrance down to its back edge, including the setback at Alma.
+    // Follow the back edge of the civic block exactly through the taper beside No. 23.
+    // To the west the native walk stands 29 cm above terrain. Its kerb is on the other edge.
+    pave([[[-246.29,-347.98,.265],[-246.5,-347.75,.12]],
+          [[-248.15,-348.76,.27],[-248.15,-347.73,.075]],
+          [[-250.1,-349.63,.277],[-250.1,-347.52,.075]],
+          [[-252,-350.47,.292],[-252,-347.29,.075]],
+          [[-253.94,-351.31,.298],[-253.94,-347.21,.065]],
+          [[-258.7,-351.74,.295],[-258.7,-346.74,.075]],
+          [[-265.25,-352.59,.295],[-265.25,-347.36,.105]],
+          [[-268.88,-353.14,.295],[-269.5,-347.55,.13]]]);
+    pave([[[-269.5,-347.55,.13],[-267.1,-347.55,.13]],
+          [[-270.58,-338.15,.09],[-268.36,-338.15,.09]]]);
+    // The native 4 m ribbon continues past Alma. Retain its outer 1.6 m of concrete, with
+    // grass behind the existing kerb and an opening at each access. The pitch follows the road.
+    const lawn = (side,intervals) => {
+      const edge = (x,out,h) => [x,-362.6+(x+273.6)*20.7/156.6+side*out,h];
+      for (const [start,end] of intervals) {
+        const n=Math.ceil((end-start)/5);
+        for(let i=0;i<n;i++) {
+          const a=start+(end-start)*i/n, b=start+(end-start)*(i+1)/n;
+          const p=edge(a,5.63,.331), q=edge(b,5.63,.331), r=edge(b,7.49,.324), s=edge(a,7.49,.324);
+          quad(p,q,r,s,verge); skirt(p,q); skirt(s,r);
+          if (!i) skirt(p,s);
+          if (i===n-1) skirt(q,r);
+        }
+      }
+    };
+    lawn(1,[[-418,-401],[-397,-380],[-376,-357],[-353,-336],[-332,-311],[-307,-295],[-291,-282.55]]);
+    lawn(-1,[[-418,-399],[-395,-382],[-373,-355],[-350,-338],[-333,-317],[-313,-305],[-299,-284],[-274.5,-270.7],[-267.4,-256.4]]);
+
+    const common={doubleSide:true,roughness:.94,onGround:true,matrix:new THREE.Matrix4().elements};
+    m.addParts([{...common,positions:new Float32Array(positions),colors:new Float32Array(colours)},
+      {...common,positions:new Float32Array(parking),color:colour.setHex(seal).toArray(),wetAsphalt:true}]);
+    m.addCars?.(cars);
+    (T.pads ??= []).push({x:0,z:0,c:1,s:0,surfaceAt:(x,z,g)=>{
+      const here=floors.get(cell(x,z));
+      if (!here) return g;
+      let h=0;
+      for (const p of here) {
+        const dx=x-p[0], dz=z-p[1], u=p[3]*dx+p[4]*dz, v=p[5]*dx+p[6]*dz;
+        if (u>=-1e-7 && v>=-1e-7 && u+v<=1+1e-7) h=Math.max(h,p[2]+p[7]*u+p[8]*v);
+      }
+      return h ? Math.max(g,m.groundAt(x,z)+h) : g;
+    }});
   }
 
   // 2-4 Williams Street, from Ash's photos of 14 December 2026: a white rendered row with a stepped parapet. Facing Williams Street,
