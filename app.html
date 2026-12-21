@@ -12625,6 +12625,14 @@ const handle = async (m, post) => {
         sm.replaceChildren(k, sub); b.setAttribute("aria-label", top + ". Right click for the " + (looking ? "pointer for the menus" : "mouse to move the camera")); } };
     lockLabel();
     $("bsLockBtn").onclick = () => { if (!BS.town?.on) return; F.on.swapLock(); $("bsLockBtn").blur(); };
+    // on a small window the buttons top right wrap to a second row (under about 1000 px wide), which came down over this box: it sits under
+    // whatever buttons are above it, checked on a resize and every 1.5 s while it shows (Ash, 21 December 2026, "fix issue with small screen
+    // and mouse is a pointer", a 750 px wide window). Reads only, no layout change unless it has to move
+    { const L = $("bsLockBtn"), place = () => { if (!L || !L.offsetParent) return; const lr = L.getBoundingClientRect(); let low = 0;
+        for (const e of document.querySelectorAll("#bsFly button, #bsFly a, #bsFly [role=button]")) { if (e === L || L.contains(e) || !e.offsetParent) continue;
+          const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
+        const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
+      addEventListener("resize", () => requestAnimationFrame(place)); setInterval(place, 1500); }
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       fb.onclick = () => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} fb.blur(); };
@@ -26565,6 +26573,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", -175, -485, -1.35, -0.45],
     ["Two buildings by FoodWorks gone", "The grey-roofed and orange-roofed buildings just north of FoodWorks on Reilly Street are gone", -175, -485, -1.35, -0.45],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 200, -1300, -1.08, -0.3],
     ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 200, -1300, -1.08, -0.3],
@@ -26726,6 +26735,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
     ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
@@ -26768,6 +26778,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
     ["Copy where I am", "Settings, under New to check: Copy where I am copies the town, version, place, height and which way you face, to paste with a screenshot", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: one slow turn", "A click or tap to walk now walks you straight there while the camera turns slowly the whole way, ending past the way you clicked (twice the extra it had): click right and you end up looking well to the right", 390.5, 44.5, -2.486, -0.12],
