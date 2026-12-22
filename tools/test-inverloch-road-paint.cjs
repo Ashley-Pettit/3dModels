@@ -1,15 +1,13 @@
-// Inverloch's road paint (invRoadPaintPlan in app.html) and the one-way lanes it leans on (tools/town/inverloch_divided.py).
+// Inverloch's road paint (tools/inverloch/road-lines.mjs) and the one-way lanes it leans on (tools/town/inverloch_divided.py).
 // Model metres: x east, z south. We drive on the left, so a driver heading (dx, dz) has (dz, -dx) on the left.
-const { test } = require('node:test');
+const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
-const app = readFileSync(join(__dirname, '../app.html'), 'utf8');
 const { roads, names } = JSON.parse(readFileSync(join(__dirname, '../town3d/town.json'), 'utf8'));
-const start = app.indexOf('  const INV_PAINT_SIGNED'), end = app.indexOf('  function invRoadPaint(T, m, cfg)', start);
-assert.ok(start > 0 && end > start, 'the planner is in app.html');
-const plan = new Function(app.slice(start, end) + '; return invRoadPaintPlan;')()(roads, names);
+let plan, tool;
+before(async () => { tool = await import('../tools/inverloch/road-lines.mjs'); plan = tool.plan(roads, names); });
 
 const streets = roads.filter(r => r[0] <= 3).map(r => ({ name: names[r[4]] || '', flags: r[2], surf: r[1], w: r[3] / 10, p: r[5].map(v => v / 10) }));
 const toSegment = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
@@ -19,9 +17,9 @@ const spots = kind => plan.spots.filter(s => s[3] === kind);
 const near = (list, x, z, d) => list.filter(s => Math.hypot(s[0] - x, s[1] - z) < d);
 
 test('every stroke is a finite, short mark on a sealed street', () => {
-  assert.ok(plan.bars.length > 250 && plan.lines.length > 150, 'there is paint to lay');
+  assert.ok(plan.bars.length > 500 && plan.lines.length > 1500, 'there is paint to lay');
   const sealed = streets.filter(s => s.surf === 0);
-  for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines, ...plan.edges]) {
+  for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines, ...plan.edges, ...plan.dashes]) {
     assert.ok([x0, z0, x1, z1, w].every(Number.isFinite));
     const L = Math.hypot(x1 - x0, z1 - z0);
     assert.ok(L > .05 && L < 15 && w >= .15 && w <= .45, `a stroke ${L.toFixed(2)} m long, ${w} m wide`);
@@ -111,4 +109,44 @@ test('the two-way highway has an edge line each side, broken where a street come
   assert.ok(by.some(([, z]) => z < -1270), 'the far side carries on');
   // every length of two-way highway has some
   assert.deepEqual(spots('edge').map(s => s[2]).sort(), ['Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Wonthaggi Road']);
+});
+
+test('the file the town reads is what the planner works out now, stroke for stroke', async () => {
+  assert.equal(readFileSync(join(__dirname, '../town3d/inverloch-lines.mjs'), 'utf8'), tool.file(plan), 'run node tools/inverloch/road-lines.mjs');
+  const { roadLines } = await import('../town3d/inverloch-streets.mjs'), pos = roadLines(), all = [...plan.bars, ...plan.lines, ...plan.edges, ...plan.dashes];
+  assert.equal(pos.length, all.length * 18);
+  const mid = []; for (let i = 0; i < pos.length; i += 18) mid.push([(pos[i] + pos[i + 6]) / 2, (pos[i + 2] + pos[i + 8]) / 2]);  // (two opposite corners)
+  const cells = new Set(mid.map(([x, z]) => `${Math.round(x * 5)},${Math.round(z * 5)}`));
+  for (const [x0, z0, x1, z1] of all) { const x = (x0 + x1) / 2 * 5, z = (z0 + z1) / 2 * 5; assert.ok([-1, 0, 1].some(i => [-1, 0, 1].some(j => cells.has(`${Math.round(x) + i},${Math.round(z) + j}`))), `a stroke at ${x0}, ${z0}`); }
+});
+
+test('at a crossroads of back streets the one that runs further has the way', () => {
+  assert.ok(spots('crossroads').length >= 48);
+  // as in the photo from the air: Nautilus Road gives way both sides of Bayview Avenue, with unbroken centre line up to it
+  const here = near(spots('crossroads'), 639, -527.5, 6); assert.deepEqual(here.map(s => s[2]), ['Nautilus Road', 'Nautilus Road']);
+  assert.ok(here.some(s => s[1] < -529) && here.some(s => s[1] > -526), 'one each side');
+  for (const s of here) { const up = plan.lines.filter(l => l[4] === .16 && Math.hypot(l[0] - s[0], l[1] - s[1]) < 14); assert.ok(up.reduce((n, l) => n + Math.hypot(l[2] - l[0], l[3] - l[1]), 0) > 10, 'centre line up to it'); }
+  // nothing painted across the middle of any of them
+  for (const [x, z] of spots('crossroads')) for (const b of plan.bars) if (Math.hypot(b[0] - x, b[1] - z) < 4) assert.ok(streets.filter(t => t.surf === 0 && toStreet(b[0], b[1], t) < t.w / 2 - .3).length === 1, `clear of the street it meets at ${x}, ${z}`);
+});
+
+test('a give way line runs right across the mouth: heavy on the way in, light on the way out', () => {
+  const [pymble] = near(spots('give way'), 525.4, -354, 4); assert.equal(pymble?.[2], 'Pymble Avenue');  // where it meets The Esplanade, south at the bottom of the photo
+  const by = list => list.filter(b => Math.hypot((b[0] + b[2]) / 2 - pymble[0], (b[1] + b[3]) / 2 - pymble[1]) < 4 && Math.hypot(b[2] - b[0], b[3] - b[1]) < .7), heavy = by(plan.bars), light = by(plan.lines).filter(l => l[4] === .15);
+  assert.ok(heavy.length >= 2 && light.length >= 2);
+  for (const b of heavy) assert.ok(b[0] > pymble[0], 'east of the middle: the left, heading south'); for (const b of light) assert.ok(b[0] < pymble[0]);
+});
+
+test('courts are left alone, and no street has two lines at one end', () => {
+  for (const s of spots('back street')) assert.ok(!/ (Court|Close|Mews)$/.test(s[2]), s[2]);
+  const all = plan.spots.filter(s => ['give way', 'signed', 'stop', 'ring', 'back street', 'crossroads'].includes(s[3]));
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (all[i][2] === all[j][2]) assert.ok(Math.hypot(all[i][0] - all[j][0], all[i][1] - all[j][1]) > 3.5, `${all[i][2]} at ${all[i][0]}, ${all[i][1]}`);
+});
+
+test('the dashes the model leaves out are on the middle of a street that carries on', () => {
+  assert.ok(plan.dashes.length > 120);
+  for (const [x0, z0, x1, z1] of plan.dashes) { assert.ok(Math.abs(Math.hypot(x1 - x0, z1 - z0) - 3) < .2); assert.ok(streets.some(s => s.surf === 0 && !(s.flags & 6) && s.w >= 6 && toStreet((x0 + x1) / 2, (z0 + z1) / 2, s) < .6), `at ${x0}, ${z0}`);
+    // not in a give way line, nor on top of one another
+    assert.ok(!plan.bars.some(b => toSegment((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, x0, z0, x1, z1) < .5), `through a line at ${x0}, ${z0}`); }
+  for (let i = 0; i < plan.dashes.length; i++) for (let j = i + 1; j < plan.dashes.length; j++) assert.ok(Math.hypot(plan.dashes[i][0] - plan.dashes[j][0], plan.dashes[i][1] - plan.dashes[j][1]) > 3);
 });

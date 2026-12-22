@@ -4408,7 +4408,7 @@ broken centre line. What was missing or wrong:
   north-east of town, Sandy Mount Avenue's four each side of Powlett Street with the slip lane into it, and the two of Ramsey
   Boulevard's fork at Venus Street are one-way now (flag 4), points in the direction of travel, at the width they had. They were
   two-way, so the traffic, the GPS and Drive me there used either lane either way.
-- **No lines where streets meet.** `invRoadPaintPlan` (`app.html`) works the paint out from `town.json` itself, so it follows the
+- **No lines where streets meet.** `invRoadPaintPlan` (then in `app.html`, now `tools/inverloch/road-lines.mjs`) works the paint out from `town.json` itself, so it follows the
   streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white:
   - a holding line (0.6 m bars, 0.3 m wide) across the lane coming in at every way into the six roundabouts, 21 of them: right
     across the lane beside a splitter island, across the left half of a two-way street;
@@ -4569,6 +4569,26 @@ bays, planted ends and a way in (`installLots` in `town3d/inverloch-streets.mjs`
 - **What it costs:** 5,500 triangles in 11 groups of up to 4 draws, 20 ms.
 - **Left as they were**, because they were already done: the supermarket's, the Environment Centre's, A'Beckett Street's kerbside bays, the three
   bays near (-50, -491) and the medical centre's forecourt.
+
+## Inverloch: the missing road lines (22 December 2026)
+
+Ash: "Look for missing road lines and add". Every centre line was measured along its street for gaps, and the junctions were looked at from above.
+
+- **Back street junctions had no lines at all.** Only side streets off a main road did. Now a street that carries straight on has the way (the more
+  important, then the one that runs further in all) and the others get a give way line with unbroken centre line up to it: 50 at crossroads
+  and 67 where a street ends at a back street of 400 m or more. Courts are left alone.
+- **The line across the mouth goes the whole way now,** heavy (0.3 m) across the way in and light (0.15 m) across the way out, with 11 m of unbroken
+  centre line, not 8 m. That's how Nautilus Road and Pymble Avenue are marked at The Esplanade in [BobTanGo's photo from the
+  air](https://commons.wikimedia.org/wiki/File:Inverloch,_from_above._December_2025.jpg) (7 December 2025, CC BY 4.0), which also shows Nautilus Road giving way at
+  Bayview Avenue. **Those three are from the photo; which of the rest have lines in real life is by rule, not surveyed.**
+- **128 missing centre dashes.** The model leaves out the first and last of every piece that ends at a junction, so a street in two pieces had a hole of
+  about 30 m at each side street. They're filled where the street carries on.
+- **Edge lines on the lanes at the two roundabouts out of town,** which stopped 85 m short.
+- **It's worked out beforehand now.** `tools/inverloch/road-lines.mjs` has the planner that was in `app.html` (`invRoadPaintPlan`) and writes
+  `town3d/inverloch-lines.mjs`, 27 KB, so the phone only unpacks it (3 ms, where working it out took 20 ms before and would have taken 100 ms). It has to be run again
+  when `town.json` changes: `tools/test-inverloch-road-paint.cjs` fails if it wasn't. The strokes still go on as one part, at the same moment as before.
+- **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
+  own dashes are still there.
 
 ## Inverloch: the shops' footpaths, tidied up (22 December 2026)
 
