@@ -163,11 +163,10 @@ has broken three times. Before any change that touches Explore's input, loading 
   loads first, then Explore opens.
 - **Nothing heavy mid-game.** Don't add big fetches, full renders, or rebuilding the DOM while Explore is open. Defer them until
   you leave Explore.
-- **Test before shipping any change like this.** Use the two-finger test: phone size with `hasTouch`, a finger held on the move
-  stick, a second finger put down, moved and lifted on the view and on the look stick. The stick must hold. Do it in all three
-  towns, and also leave the game running for 30 seconds, then do it again (Ash, 24 November 2026: "Keep the two finger test to 30
-  seconds. It hasn't been picking up the bug anyway"; it was 2 minutes, and 11 before that). Say in the pull request that this was done. Then ask Ash to check on his iPhone before calling
-  it fixed: a desktop browser does not behave like iOS.
+- **Only Ash's iPhone can say whether the stick holds.** Ship a change like this by itself, ask him to play on his iPhone, and don't call it
+  fixed until he says so. There's no stick test to run first any more: the two-finger test held in a desktop browser while the stick dropped on
+  his phone (Ash, 24 November 2026: "It hasn't been picking up the bug anyway"; 22 December 2026: "Drop the stick test from your rules as it
+  doesn't work anyway"). Older notes that ask for it are out of date.
 - **If Ash reports the stick dropping again,** revert the most recent change to Explore loading or input first, then investigate.
   Don't stack fixes on top.
 - **Resolved 29 November 2026: the stick dropped because the page changed under a held thumb.** Ash's iPhone (Safari and Edge) said
