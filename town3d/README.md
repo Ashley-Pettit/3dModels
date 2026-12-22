@@ -4628,7 +4628,8 @@ wall at once. All of Moorooka (1.86 million triangles) was searched: 152 places 
 - **Every box is a hair bigger than it's asked to be**, 0.3 to 1.2 mm, a different hair from the box before: in the model (`tools/flicker/moorooka_boxes.py`
   patches it, `?v=100`; **run it again after a rebuild**), in `townShops` and at the car yards and bowls club (`townBowls`). So two built flush never match.
 - **The big ones have a proper gap or an underside**: the Med Hub block's beams, panels and roller doors, the landings at the top of front steps, the
-  train's yellow doors (they were on its windows), the base under a shop's front, workshop doors, the sale banners' four panels.
+  train's yellow doors (they were on its windows), the base under a shop's front, workshop doors, the sale banners' four panels, and front doors on
+  Beaudesert Road, which were on the same sheet as the shop glass drawn over them.
 - **Two-part fences** (a base with a band on top): the base stops where the band starts. It ran up behind it, on the same plane.
 - **`tools/flicker/check.js` finds them.** Give it a spot and a radius, or the whole town. Run it round whatever you've built, in Moorooka or Inverloch.
 - **When you build something:** start a thing that sits on a wall 1 cm or more off it (2 cm if it's big or a strong colour); give a box you can look
