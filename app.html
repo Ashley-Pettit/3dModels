@@ -1495,6 +1495,16 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
    and the big words in the middle. Only the button takes a tap */
 .bs-fly-x.bs-spud { background: #ff6a1c; color: #fff; min-width: 70px; }
 .bs-fly-x.bs-spud:active { background: #ffd23a; color: #1b1830; }
+/* the turret's Dodge left and right, for a passenger in a spud car in the fight (Ash, 23 December 2026: "give them a dodge left or right btn
+   every 10 seconds"): over the Move stick on a phone (a passenger's left thumb is free), in Roll's place on a computer. Grey, with the
+   seconds left, till it's back */
+.bs-fly-x.bs-dodge { top: auto; right: auto; left: 16px; bottom: calc(192px + env(safe-area-inset-bottom)); min-width: 88px; box-sizing: border-box; padding-left: 8px; padding-right: 8px; text-align: center; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; background: #8d8676; color: rgba(255, 255, 255, 0.9); }
+.bs-fly-x.bs-dodge.bs-dodge-r { left: 112px; }
+.bs-fly-x.bs-dodge.ready { background: #7fd3ff; color: #0d2433; }
+.bs-fly-x.bs-dodge[hidden] { display: none; }
+body.bsboss .bs-ridecard { display: none; }  /* (who's riding with you: it sat behind the health bars. Their name's over the car, and your own row says you drive) */
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-dodge, .bs-fly-x.bs-dodge.bs-dodge-r { left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-dodge:not(.bs-dodge-r) { left: calc(50% - 170px); } }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.bstown .bs-fly-x.bs-dodge { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); } body.bstown .bs-fly-x.bs-dodge.bs-dodge-r { left: calc(max(18px, env(safe-area-inset-left)) + 146px); bottom: calc(80px + env(safe-area-inset-bottom)); }  /* (one over the other: side by side, the right one met Chat) */ }
 .bs-boss { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(420px, calc(100% - 32px)); z-index: 3; pointer-events: none; color: #fff; font: 800 0.74rem var(--ui); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); }
 .bs-boss[hidden], .bs-boss-call[hidden] { display: none; }
 body.bsfly.bsboss .toast { top: var(--bs-toast-t, calc(env(safe-area-inset-top, 0px) + 128px)); }  /* (the toasts under the health bars) */
@@ -26530,6 +26540,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", -241.2, -381.3, -2.542, -0.08],
     ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", -1620, -40.3, 1.440, -0.12],
     ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
@@ -26733,6 +26744,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", 5779.7, -13206.3, -2.053, -0.08],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
@@ -26789,6 +26801,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", -300.2, -405.8, -3.053, -0.08],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
@@ -64045,7 +64058,7 @@ float anNoise(vec2 p) {
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
       // 2026: "I couldn't get into his car", "When grippy was on on the possum, it wouldn't stick to his car". kind: the whole of it)
-      return { id, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, high: q.b.k === "none", x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
+      return { id, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, full: !!(q.b.fx & 16), high: q.b.k === "none", x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
@@ -64146,7 +64159,7 @@ float anNoise(vec2 p) {
     const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= 12) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
-      const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
+      const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
       // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
@@ -64819,7 +64832,9 @@ float anNoise(vec2 p) {
         let up = 0, turn = 0, lean = 0, armR = 0, armL = 0, fwdR = 0, fwdL = 0, sign = "";
         if (q.emote && fig) { const et = (now - q.emote.t0) / 1000, [name, , sg, , secs] = q.emote.e, ease = Math.min(1, et * 5, (secs - et) * 5);
           if (et > secs) q.emote = null; else { sign = sg; ({ up, turn, lean, armR, armL, fwdR, fwdL } = townEmotePose(name, et, secs)); } }
-        M.compose(V.set(s.x, s.y + up * big, s.z), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r, "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, M.elements.slice());
+        const dg = base === "hotrod" ? T.car?.dodgePose?.(id) : null;  // (a spud car dodging: over it goes, on everyone's screen)
+        M.compose(V.set(s.x + (dg ? Math.cos(s.h) * dg.x : 0), s.y + up * big + (dg ? dg.y : 0), s.z - (dg ? Math.sin(s.h) * dg.x : 0)), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r + (dg ? dg.roll : 0), "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, M.elements.slice());
+        if (base === "hotrod") q.parts.setMatrix(1, T.car?.turretAt?.(id, M, s.h) || M.elements.slice());  // (its turret, the way its passenger's aiming)
         if (base === "car" && lc !== "o") q.parts.setMatrix(1, M.elements.slice());  // (a new car's glass)
         if (base === "van") { const lit = lc === "l", ph = Math.floor(now / 260) % 2; for (const i of [1, 2]) q.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : NONE.slice()); }  // (the wildlife van's yellow flash, while their Lights are on)
         if (base === "ses") { const lit = /l/.test(lc || ""), ph = Math.floor(now / 230) % 2; for (const i of [1, 2]) q.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : NONE.slice()); const P0 = /b/.test(lc || "") ? townSesBoatOne : townSesTruckOne; for (let i = 3; i < (P0?.length || 7); i++) { if (i === P0?.ladder && /d/.test(lc || "")) { M2s.copy(M).multiply(T1s.makeTranslation(0, 3.08, -3.3)).multiply(T2s.makeRotationX(-1.05)).multiply(T3s.makeScale(1, 1, 1.55)).multiply(T1s.makeTranslation(0, -3.08, 3.3)); q.parts.setMatrix(i, M2s.elements.slice()); } else q.parts.setMatrix(i, M.elements.slice()); } }  // (and its crew, and the truck's ladder, up if they've raised it)  // (its lights flashing, if they're on)
@@ -64894,7 +64909,7 @@ float anNoise(vec2 p) {
     raceHit: [50, "Her hits while you race for the choppa", "% of a normal hit", 0, 200], airDmg: [50, "Hits on you in a plane in the air", "% of a normal hit", 0, 200], repair: [0.5, "Your car mends itself by", "health a second", 0, 50],
     rageSecs: [14, "Angry for", "seconds", 0, 120], rageDmg: [156, "Angry hits", "% of a normal hit", 50, 500], rageSpd: [151.2, "Angry speed", "% of normal", 50, 500],
     pace: [140, "Time between the T-rex's moves", "%", 10, 1000], mumPace: [200, "Time between Mumma's moves", "%", 10, 1000], gap: [2, "The T-rex rests between moves", "seconds", 0, 30], mumGap: [2.4, "Mumma rests between moves", "seconds", 0, 30],
-    spud: [3, "Spud damage", "points", 0, 500], rocket: [3, "Rocket damage", "points", 0, 500], ram: [100, "Ramming damage", "%", 0, 1000], mumCar: [12, "Car hits on Mumma do", "% of their damage", 0, 100],
+    spud: [3, "Spud damage", "points", 0, 500], gunner: [200, "A passenger on the turret does", "% of a spud's damage", 50, 1000], dodge: [10, "The turret's dodge comes back in", "seconds", 1, 120], rocket: [3, "Rocket damage", "points", 0, 500], ram: [100, "Ramming damage", "%", 0, 1000], mumCar: [12, "Car hits on Mumma do", "% of their damage", 0, 100],
     choppaEach: [100, "Car hits on Mumma before Get to the choppa", "hits for each player in the fight, everyone's added together", 1, 1000], packs: [3, "Health packs out at once", "packs", 0, 6], packSecs: [30, "A new health pack every", "seconds", 3, 600] };
   // The boss fight's test tools, the Laser button and a full heal from tapping the version badge, are off unless Ash turns them on in
   // Explore's Settings (Ash, 6 December 2026: "Remove the boss cheats, let me turn on or off in admin settings. Laser and heal"). Kept on
@@ -74579,6 +74594,8 @@ float anNoise(vec2 p) {
   // how much of the screen each fact gets (Ash, 20 December 2026, of the facts: "make some of them p1 and p2 maybe p3 so it takes up less of
   // my screen"): 1 full size, as before; 2 a small strip, shown for less time; 3 not on a phone at all (a small strip on a computer)
   const TOWN_QANTY_FACT_P = [1, 1, 2, 1, 2, 3, 2, 3, 2, 3, 3, 1];
+  // the hotrod's turret: where it turns, in the car's own frame, and how long its barrel is
+  const TOWN_TURRET = { at: [0, 2.44, -1.3], len: 1.15 };
   let townHotrodOne = null;  // (another player's hotrod, made once)
   function townHotrodParts(merged = false) {
     const body = townGeo(), chrome = townGeo(), glass = townGeo(), lamp = townGeo();
@@ -74633,6 +74650,15 @@ float anNoise(vec2 p) {
       chrome.cyl([sx * 0.6, 0.83, 1.66], [sx * 0.6, 0.83, 1.86], 0.14, 16, CHR, CHR2, 0.12); lamp.disc([sx * 0.6, 0.83, 1.87], [0, 0, 1], 0.12, townLin("#fffbe6"), 14, townLin("#fff1b8"));
       // the rear: a short chrome axle to each big wheel
       chrome.cyl([sx * 0.6, 0.62, -1.3], [sx * 0.93, 0.62, -1.3], 0.06, 10, CHR2); }
+    // the turret's mount: a chrome post up out of the potato behind the seat, with a ring on top (Ash, 23 December 2026: "they should control
+    // the turret"). The gun itself is a part of its own, about TOWN_TURRET.at, so it turns and tips
+    { const [tx, ty, tz] = TOWN_TURRET.at; chrome.cyl([tx, 1.5, tz], [tx, ty - 0.17, tz], 0.075, 12, CHR2, CHR, 0.06); chrome.cyl([tx, ty - 0.21, tz], [tx, ty - 0.15, tz], 0.17, 18, CHR, CHR); }
+    const gun = townGeo(), IRON = townLin("#3b4048"), IRON2 = townLin("#565d68");
+    gun.cyl([0, -0.14, 0], [0, -0.02, 0], 0.11, 14, IRON2, IRON);  // the pivot
+    gun.cyl([0, 0, -0.24], [0, 0, 0.3], 0.15, 18, IRON, IRON2, 0.14); gun.cyl([0, 0, 0.3], [0, 0, TOWN_TURRET.len - 0.12], 0.1, 16, IRON2); gun.cyl([0, 0, TOWN_TURRET.len - 0.16], [0, 0, TOWN_TURRET.len], 0.14, 18, RED, DARK, 0.155);  // the breech, the barrel, its red muzzle
+    gun.cyl([0, 0, 0.42], [0, 0, 0.48], 0.125, 16, RED2); gun.cyl([0, 0, 0.62], [0, 0, 0.68], 0.12, 16, RED2);
+    gun.cyl([0, 0.12, -0.02], [0, 0.3, -0.02], 0.08, 14, IRON2, IRON, 0.17); for (const [px, pz] of [[-0.06, -0.06], [0.07, -0.03], [0, 0.06]]) gun.egg([px, 0.31, pz], 0.06, 0.055, 0.08, SKIN[1], 6, 8);  // the hopper, full of spuds
+    for (const sx of [-1, 1]) gun.pipe([[sx * 0.12, 0.02, -0.2], [sx * 0.17, 0.02, -0.34], [sx * 0.17, 0.12, -0.4]], 0.022, 6, DARK, 3);  // two handles
     // wheels: a fat one each side at the back, a skinny one each side at the front; red steel rims, chrome caps (one part each, so it turns)
     const wheel = (R, W, sx) => { const g = townGeo(), TY = townLin("#191919"), TY2 = townLin("#2a2a2a"), SW = townLin("#232323"), segs = 30, prof = [[0.64, -0.5], [0.9, -0.5], [0.985, -0.43], [1, -0.28], [1, 0.28], [0.985, 0.43], [0.9, 0.5], [0.64, 0.5]];
       const rings = prof.map(([r, x], k) => Array.from({ length: segs }, (_, j) => { const q = j / segs * Math.PI * 2, tread = k >= 3 && k <= 4 && j % 2 ? TY2 : k === 0 || k === 7 ? SW : TY; return g.v([sx * x * W, Math.cos(q) * r * R, Math.sin(q) * r * R], tread); }));
@@ -74645,13 +74671,13 @@ float anNoise(vec2 p) {
       return g; };
     const WH = [[1.13, 0.62, -1.3, 0.62, 0.46], [-1.13, 0.62, -1.3, 0.62, 0.46], [0.86, 0.4, 1.5, 0.4, 0.25], [-0.86, 0.4, 1.5, 0.4, 0.25]];
     const wheels = WH.map(([x, , , R, W]) => wheel(R, W, Math.sign(x)).part());
-    const parts = [body.part({ roughness: 0.82 }), chrome.part({ roughness: 0.25, metalness: 0.45, emissive: [0.07, 0.07, 0.08] }), glass.part({ roughness: 0.1, opacity: 0.38 }), lamp.part({ roughness: 0.3, emissive: [0.9, 0.85, 0.6], emissiveIntensity: 0.6 }), ...wheels.map(w => ({ ...w, roughness: 0.6 }))];
+    const parts = [body.part({ roughness: 0.82 }), chrome.part({ roughness: 0.25, metalness: 0.45, emissive: [0.07, 0.07, 0.08] }), glass.part({ roughness: 0.1, opacity: 0.38 }), lamp.part({ roughness: 0.3, emissive: [0.9, 0.85, 0.6], emissiveIntensity: 0.6 }), ...wheels.map(w => ({ ...w, roughness: 0.6 })), gun.part({ roughness: 0.45, metalness: 0.3 })];  // (8: the turret)
     parts.wheels = WH; parts.tris = parts.reduce((n, q) => n + q.indices.length / 3, 0);
     if (!merged) return parts;
-    // one part (another player's hotrod): everything in one, the wheels moved to their places
-    const P = [], K = [], I = []; for (let i = 0; i < parts.length; i++) { if (i === 2) continue; const q = parts[i], o = P.length / 3, w = i >= 4 ? WH[i - 4] : null;
+    // one part (another player's hotrod): everything in one, the wheels moved to their places, and the turret after it
+    const P = [], K = [], I = []; for (let i = 0; i < parts.length; i++) { if (i === 2 || i === 8) continue; const q = parts[i], o = P.length / 3, w = i >= 4 ? WH[i - 4] : null;
       for (let k = 0; k < q.positions.length; k += 3) P.push(q.positions[k] + (w ? w[0] : 0), q.positions[k + 1] + (w ? w[1] : 0), q.positions[k + 2] + (w ? w[2] : 0)); K.push(...q.colors); for (const x of q.indices) I.push(x + o); }
-    return [{ positions: new Float32Array(P), colors: new Float32Array(K), indices: new Uint32Array(I), color: [1, 1, 1], roughness: 0.6, doubleSide: true }]; }
+    return [{ positions: new Float32Array(P), colors: new Float32Array(K), indices: new Uint32Array(I), color: [1, 1, 1], roughness: 0.6, doubleSide: true }, parts[8]]; }
   // The T-rex, life size here (12 m nose to tail, hips 3.2 m up) and drawn bigger. Its parts, each about its own joint: 0 the body and neck,
   // 1 the head (about the top of the neck), 2 the lower jaw (about its hinge, in the head's frame), 3 and 4 the legs (about the hips), 5 the
   // tail (about its root), 6 the little arms (with the body). TOWN_REX holds the joints
@@ -75919,7 +75945,8 @@ float anNoise(vec2 p) {
       if (boat && !car.ses && !car.dino) boatDraw(true);
       if (car.own?.dino) qantyStep(car.own, dt);
       if (car.own) { if (car.own.hotrod) { const d = (car.v || 0) * (dt || 0), cap = HOTROD_SPIN; car.own.spin[0] += bsClamp(d / 0.62, -cap, cap); car.own.spin[1] += bsClamp(d / 0.4, -cap, cap); car.own.steer = car.steer || 0; }
-        Object.assign(car.own, { x: car.x, y: cy, z: car.z, h: hd, p: car.p, r: rd }); showOwn(car.own); car.own.y = car.y;
+        const dg = car.dodge ? C.dodgePose("") : null;  // (dodging: drawn rolling right over, about its middle)
+        Object.assign(car.own, { x: car.x + (dg ? Math.cos(hd) * dg.x : 0), y: cy + (dg ? dg.y : 0), z: car.z - (dg ? Math.sin(hd) * dg.x : 0), h: hd, p: car.p, r: rd + (dg ? dg.roll : 0) }); showOwn(car.own); car.own.y = car.y; if (dg) { car.own.x = car.x; car.own.z = car.z; car.own.r = rd; }
         if (signal !== (car.own.litSignal || 0)) { car.own.parts.setSignal?.(signal); car.own.litSignal = signal; }
       } else m.driveCar(car.id[0], car.id[1], car.x, cy, car.z, hd, car.p, rd, signal);
       // a parked car you've taken in Moorooka or Logan: the app draws its indicators (Moorooka's are all sedans; Logan's mix the three shapes)
@@ -75990,7 +76017,8 @@ float anNoise(vec2 p) {
         G.parts.setMatrix(3, M2.elements.slice()); G.parts.setMatrix(4, car?.own === G ? B : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]); }
       // the hotrod: its chrome, glass and lamps with it, and its four wheels each where it goes, turning as it rolls (the front two steering)
       if (G.hotrod) { for (let i = 1; i < 4; i++) G.parts.setMatrix(i, M.elements.slice());
-        G.wheels.forEach((w, i) => { M2.copy(M).multiply(WT.makeTranslation(w[0], w[1], w[2])); if (i >= 2) M2.multiply(WT.makeRotationY(-G.steer)); G.parts.setMatrix(4 + i, M2.multiply(WT.makeRotationX(G.spin[i >= 2 ? 1 : 0])).elements.slice()); }); } };
+        G.wheels.forEach((w, i) => { M2.copy(M).multiply(WT.makeTranslation(w[0], w[1], w[2])); if (i >= 2) M2.multiply(WT.makeRotationY(-G.steer)); G.parts.setMatrix(4 + i, M2.multiply(WT.makeRotationX(G.spin[i >= 2 ? 1 : 0])).elements.slice()); });
+        G.parts.setMatrix(8, C.turretAt?.(car?.own === G ? "" : null, M, G.h) || M.elements.slice()); } };
     const WT = new THREE.Matrix4(), SC = new THREE.Matrix4(), ST = new THREE.Matrix4(), SR = new THREE.Matrix4(), SE = new THREE.Euler(), SE2 = new THREE.Matrix4();  // (SC..SE: the SES crew)
     // the SES one is on water deep enough for the boat (as boatCheck: half a metre), and not on a deck over it
     let sesLit = false, sesWail = 0, vanLit = false;  // (the SES lights and siren: sesSet. sesWail: 0 off, 1 the wail, 2 the yelp. vanLit: the wildlife van's, vanLights)
@@ -76465,7 +76493,9 @@ float anNoise(vec2 p) {
     // (bossNow: what they were last drawn for, so they're redrawn when that changes)
     let bossNow = ""; const bossKeys = () => { const k = C.bossKind?.() || "", simple = !!k && gmDesk(); bossNow = k + (simple ? "+" : ""); if (!k) return [];
       if (k === "nuke") return [[simple ? ["Click FIRE"] : ["Z", "Click"], "Fire the nuke"]];
+      if (k === "wheel") return [[["W", "A", "S", "D"], `You drive: ${String(gunnerOf()?.name || "your passenger").slice(0, 16)} has the turret`]];
       const shot = k === "heli" ? "Fire rockets (hold)" : "Fire spuds (hold)";
+      if (k === "gun") return [[["Mouse"], "Look to aim the turret"], ...(simple ? [[["Click the dino"], shot], [["Z"], shot]] : [[["Z", "Click"], shot]]), [["A", "D"], "Dodge: roll the car left or right"]];
       return [...(simple ? [[["Click the dino"], shot + (k === "heli" ? "" : ". You still drive")], [["Z"], shot]] : [[["Z", "Click"], shot]]),
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
@@ -76501,7 +76531,7 @@ float anNoise(vec2 p) {
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
       if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
-      else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.dino === (k === "dino") && !!G.van === (k === "van") && G !== car?.own);
+      else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.dino === (k === "dino") && !!G.van === (k === "van") && !G.extra && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
@@ -76613,11 +76643,11 @@ float anNoise(vec2 p) {
     const REX_S = 2.6, REX_SPUDS = 10, REX_NET = 150, PACK_MAX = 6, rexMs = () => performance.now();
     // the numbers Ash can change (REX_DEF, in Explore's Settings: rexApply puts them here). These are the usual ones. A friend in someone
     // else's fight has the starter's (the "cfg" message), and their own again after
-    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 8000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 100, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
+    let REX_K = 0.9, REX_HP = 480, MUM_HP = 2, REX_WAIT = 8000, MUM_K = 1.44, MUM_CAR = 0.12, CHOPPA_HITS = 100, TREX_DMG = 1.25, MUM_DMG = 0.5625, AIR_DMG = 0.5, ROCKET = 3, SPUD_DMG = 3, GUNNER = 2, DODGE_CD = 10000, RAM_K = 1, RACE_HIT = 0.5, REX_SPD = 1.1, REPAIR = 0.5,
       RAGE_MS = 14000, RAGE_DMG = 1.56, RAGE_SPD = 1.512, HIT_MAX = 30, PACE = 2, TREX_PACE = 1.4, GAP = 2, MUM_GAP = 2.4, PACKS = 3, PACK_MS = 30000;
     const rexApply = S => { REX_HP = S.hp; MUM_HP = S.mumHp / 100; REX_K = S.size / 100; MUM_K = S.mumSize / 100; REX_SPD = S.speed / 100; REX_WAIT = S.wait * 1000; TREX_DMG = S.trexDmg / 100; MUM_DMG = S.mumDmg / 100;
       HIT_MAX = S.hitMax; RACE_HIT = S.raceHit / 100; AIR_DMG = S.airDmg / 100; REPAIR = S.repair; RAGE_MS = S.rageSecs * 1000; RAGE_DMG = S.rageDmg / 100; RAGE_SPD = S.rageSpd / 100; TREX_PACE = S.pace / 100; PACE = S.mumPace / 100;
-      GAP = S.gap; MUM_GAP = S.mumGap; SPUD_DMG = S.spud; ROCKET = S.rocket; RAM_K = S.ram / 100; MUM_CAR = S.mumCar / 100; CHOPPA_HITS = Math.max(1, Math.round(S.choppaEach)); PACKS = Math.min(PACK_MAX, Math.round(S.packs)); PACK_MS = S.packSecs * 1000; };
+      GAP = S.gap; MUM_GAP = S.mumGap; SPUD_DMG = S.spud; GUNNER = S.gunner / 100; DODGE_CD = S.dodge * 1000; ROCKET = S.rocket; RAM_K = S.ram / 100; MUM_CAR = S.mumCar / 100; CHOPPA_HITS = Math.max(1, Math.round(S.choppaEach)); PACKS = Math.min(PACK_MAX, Math.round(S.packs)); PACK_MS = S.packSecs * 1000; };
     let rexCfg = rexSettings(); rexApply(rexCfg); const rexMine = () => { rexCfg = rexSettings(); rexApply(rexCfg); };
     const RX = new THREE.Matrix4(), RB = new THREE.Matrix4(), RH = new THREE.Matrix4(), RT = new THREE.Matrix4(), RQ = new THREE.Matrix4(), RS = new THREE.Matrix4(), RV = new THREE.Vector3(), E3 = new THREE.Euler();
     let fbP = null, fb = null, angP = null, rex = null, rexP = null, rexPm = null, rexCorpse = null, bunkP = null, nukeP = null, rockP = null, fireP = null, beacP = null, rexArmed = 0, rexRaf = 0, rexLast = 0, rexHud = null, rexCall = null, spudP = null, spudHeld = false, spudCd = 0, mouseFire = false;
@@ -76670,7 +76700,102 @@ float anNoise(vec2 p) {
     // you're in the fight, able to hit it and be hit: the host in the hotrod (any car once Mumma's up), or a friend who's joined, in any
     // car; or, against Mumma, in a helicopter; and not wrecked
     // (riding along with someone counts too: Ash, 27 November 2026, "When joining a boss fight in progress let me select ride with x or own car")
-    const fighting = () => !rexOut && !!rexRole && ((veh === "car" && !!car && (rexRole === "guest" || !!car.hotrod || !!rex?.mum)) || (!!rex?.mum && inChoppa()) || (veh === "ride" && rexRole === "guest" && !!ride?.id));
+    const fighting = () => !rexOut && !!rexRole && ((veh === "car" && !!car && (rexRole === "guest" || !!car.hotrod || !!rex?.mum)) || (!!rex?.mum && inChoppa()) || (veh === "ride" && !!ride?.id));  // (the host too, once they've swapped seats)
+    // ---- the spud car for two (Ash, 23 December 2026: "People should be able to choose their own spud car or join in mine. If in mine they
+    // should control the turret for x2 dmg and I should not be able to shoot as the driver if I have a passenger. An odd number of players
+    // can't do this so they get new car"; and "Let's make the passenger more fun, like give them a dodge left or right btn every 10 seconds
+    // which rolls my car about 5m left or right. It should tell the driver and both players should see the animation. Just for the boss
+    // fight"). One driver and one gunner to a car: the first passenger in has the turret, and anyone else in with them gets a spud car of
+    // their own (rodSeat). The gunner aims by looking, their spuds do GUNNER times the damage, and the driver's gun is theirs while they're in.
+    // The dodge is the driver's car's to do: the gunner asks ("dodge"), the driver's copy rolls it (if there's room that side) and tells
+    // everyone ("dodged"), so every screen shows the same roll. Where the turret points goes to everyone too ("aim", up to five a second)
+    const gunning = () => veh === "ride" && !!ride?.id && ride.k === "hotrod";
+    const gunnerOf = () => veh === "car" && car?.hotrod ? T.peers?.riders?.()[0] || null : null;
+    const gunLive = () => gunning() && !!rex?.live && rex.st !== "dead" && !!rexRole && !rexOut;
+    const TM = new THREE.Matrix4(), TT = new THREE.Matrix4(), turs = new Map(), dodges = new Map();  // (turs: each spud car's turret, by its driver's id, yours ""; dodges: the ones rolling now)
+    // a way to point (a) turned onto its chest when that's within lim of it, and how far up: [way, up, on it]
+    const gunLock = (q, a, lim) => { const R = rex; if (R?.live && R.st !== "dead" && q) { const x = R.x + Math.sin(R.h) * 1.6 * R.s - q.x, z = R.z + Math.cos(R.h) * 1.6 * R.s - q.z, y = m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0) - (q.y + TOWN_TURRET.at[1]), d = Math.hypot(x, z), to = Math.atan2(x, z);
+        if (d < 150 * R.k && Math.abs(rexWrap(to - a)) < lim) return [to, bsClamp(Math.atan2(y, d), -0.1, 1), true]; }
+      return [a, 0.05, false]; };
+    const gunLim = () => mouseFire && gmDesk() ? 1.3 : 0.75;  // (pressing on the dinosaur itself: at it, wherever on the screen it is)
+    C.turretAt = (id, base, h) => { const A = id == null ? null : turs.get(id), now = rexMs(); let rel = 0, up = 0;
+      if (A) { const fresh = now - A.t < 6000, dt = Math.min(0.1, (now - (A.at || now)) / 1000), e = 1 - Math.exp(-dt * 14); A.at = now;
+        A.rel = (A.rel || 0) + rexWrap((fresh ? rexWrap(A.yaw - h) : 0) - (A.rel || 0)) * e; A.up = (A.up || 0) + ((fresh ? A.pitch : 0) - (A.up || 0)) * e; rel = A.rel; up = A.up; }
+      return TM.copy(base).multiply(TT.makeTranslation(...TOWN_TURRET.at)).multiply(TT.makeRotationY(rel)).multiply(TT.makeRotationX(-up)).elements.slice(); };
+    const turSet = (id, yaw, pitch, on) => { let A = turs.get(id); if (!A) turs.set(id, A = {}); A.yaw = yaw; A.pitch = pitch; A.on = on; A.t = rexMs(); };
+    // the roll, as drawn: right over about the car's middle, with a little hop so nothing goes into the road. side: -1 left, 1 right
+    const DODGE_MS = 750, DODGE_M = 5;
+    C.dodgePose = id => { const D = dodges.get(id); if (!D) return null; const f = (rexMs() - D.t0) / DODGE_MS; if (f >= 1) { dodges.delete(id); return null; }
+      const g = f * f * (3 - 2 * f), roll = D.side * Math.PI * 2 * g; return { roll, x: Math.sin(roll), y: 1 - Math.cos(roll) + 0.9 * Math.sin(Math.PI * f) }; };
+    let dodgeAt = -1e9, myDodgeAt = -1e9, gunSent = -1e9, gunLast = [9, 9, 0], gunKnown = null, gunView = false, dodgeKey = 0, seatAt = 0;
+    const dodgeBtn = (side, label) => { const b = document.createElement("button"); b.type = "button"; b.className = "bs-fly-x bs-dodge" + (side > 0 ? " bs-dodge-r" : ""); b.textContent = label; b.dataset.key = side < 0 ? "A" : "D"; b.hidden = true; b.setAttribute("aria-label", side < 0 ? "Dodge: roll the car to its left (A)" : "Dodge: roll the car to its right (D)");
+      b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); dodge(side); }, { passive: BS_PASSIVE }); b.addEventListener("contextmenu", e => e.preventDefault()); $("bsFly")?.append(b); return b; };
+    // the gunner's press: asked of the driver, whose car it is
+    const dodge = side => { if (!gunLive() || rexMs() - myDodgeAt < DODGE_CD) return; myDodgeAt = rexMs(); rexSend(["dodge", ride.id, side], ride.id); snd.whoosh(); };
+    const dodgeL = dodgeBtn(-1, "\u25c0 Dodge"), dodgeR = dodgeBtn(1, "Dodge \u25b6");
+    const upName = v => String(v || "Your passenger").toUpperCase().slice(0, 16);
+    // the driver's: as far as there's room, up to 5 m. Nothing hurts the car while it's rolling (rollSafe)
+    const dodgeGo = (side, from) => { const g = gunnerOf(); if (!g || g.id !== from || !rex?.live || rexOut || Math.abs(side) !== 1) return;
+      if (rexMs() - dodgeAt < DODGE_CD - 1000) return;  // (the same word again, by the other message broker, too)
+      let d = 0; if (!car.trick && !car.flip) for (let q = 0.5; q <= DODGE_M; q += 0.5) { const x = car.x - Math.cos(car.h) * side * q, z = car.z + Math.sin(car.h) * side * q; if (!inside(x, z) || !fits(CAR, x, z, car.h)) break; d = q; }
+      if (d < 1.5) { rexSend(["nododge", T.peers?.myId?.() || ""], from); return; }
+      dodgeAt = rexMs(); car.dodge = { side, dist: d, sm: 0, t0: dodgeAt }; dodges.set("", { t0: dodgeAt, side }); snd.whoosh(); snd.boing(); rexSay(side < 0 ? `\u25c0 ${upName(g.name)} DODGES LEFT!` : `${upName(g.name)} DODGES RIGHT! \u25b6`, 1300);
+      rexSend(["dodged", T.peers?.myId?.() || "", side]); };
+    // (each frame, from the car's own driving: the way across. The view follows a moment behind, so you see it go)
+    const dodgeStep = () => { const D = car.dodge; if (!D) return; const f = Math.min(1, (rexMs() - D.t0) / DODGE_MS), sm = f * f * (3 - 2 * f), st = (sm - D.sm) * D.dist; D.sm = sm;
+      const dx = -Math.cos(car.h) * D.side * st, dz = Math.sin(car.h) * D.side * st; if (inside(car.x + dx, car.z + dz) && fits(CAR, car.x + dx, car.z + dz, car.h)) { car.x += dx; car.z += dz; if (camOff) { camOff[0] -= dx; camOff[2] -= dz; } }
+      if (f >= 1) { car.dodge = null; dodges.delete(""); snd.thud(0.8); fxBurst(car, false); } };
+    // each frame in something: the gunner's aim out to everyone, their Dodge buttons (and A and D, or the left and right arrows); the driver
+    // told who's on the turret, and anyone past the first given their own car
+    const gunTick = () => { const live = gunLive(), now = rexMs(), held = F.joys?.some(j => j.held());
+      // (the buttons don't come or go while a thumb's on a stick: CLAUDE.md, the touch sticks)
+      if (dodgeL.hidden === live && !held) dodgeL.hidden = dodgeR.hidden = !live;
+      if (live) { const left = Math.ceil((DODGE_CD - (now - myDodgeAt)) / 1000), ok = left <= 0; for (const [b, t] of [[dodgeL, ok ? "\u25c0 Dodge" : `\u25c0 ${left}`], [dodgeR, ok ? "Dodge \u25b6" : `${left} \u25b6`]]) if (b.textContent !== t) { b.textContent = t; b.classList.toggle("ready", ok); } else if (b.classList.contains("ready") !== ok) b.classList.toggle("ready", ok);
+        const k = F.keys.has("KeyA") || F.keys.has("ArrowLeft") ? -1 : F.keys.has("KeyD") || F.keys.has("ArrowRight") ? 1 : 0; if (k && k !== dodgeKey) dodge(k); dodgeKey = k; }
+      else { dodgeKey = 0; gunView = false; }
+      if (gunning() && ride.q) { const [yaw, up] = gunLock(ride.q, F.yaw + Math.PI, gunLim()), on = live && fireHeld(rex) ? 1 : 0, wy = rexWrap(yaw); turSet(ride.id, wy, up, on);
+        const moved = Math.abs(rexWrap(wy - gunLast[0])) > 0.03 || Math.abs(up - gunLast[1]) > 0.03;
+        if (on !== gunLast[2] || (now - gunSent > 200 && moved) || now - gunSent > (on ? 700 : 2500)) { gunSent = now; gunLast = [wy, up, on]; rexSend(["aim", ride.id, r2(wy), r2(up), on]); } }
+      if (veh !== "car" || !car?.hotrod) { gunKnown = null; return; }
+      const g = gunnerOf(), fight = !!rex?.live || !!rexArmed || !!lobMine;
+      if (!g && rex?.live) { const [yaw, up] = gunLock(car, car.h, 0.6); turSet("", yaw, up, 0); }  // (on your own: it follows the dinosaur when it's ahead)
+      if ((g?.id || null) !== gunKnown) { gunKnown = g?.id || null; hudK = ""; lobK = ""; if (g && fight) rexSay(`\ud83e\udd54 ${upName(g.name)}'S ON THE TURRET!`, 2200); if (!g) turs.delete(""); }
+      if (fight && now - seatAt > 1500) { seatAt = now; const L = T.peers?.riders?.() || []; for (const r of L.slice(1)) if (rex?.live || lobMine || lobIn.has(r.id)) rexSend(["seat", T.peers?.myId?.() || ""], r.id); } };
+    // a spud, off the turret (rod) or an ordinary car's roof. a: the way it points; lim: how far round it'll turn onto the dinosaur; gun: the
+    // turret's, worth more; show: only the look of one, on the driver's screen for what their gunner fires
+    const spudShoot = (R, me, a, { rod = false, lim = 0.6, gun = false, show = false } = {}) => { const s = R.s, K = R.k, fx = Math.sin(R.h), fz = Math.cos(R.h), hd = me.dir ?? me.h, up = rod ? gunLock(me, a, lim) : null, a1 = up?.[2] ? up[0] : a, hx = Math.sin(a1), hz = Math.cos(a1), tp = up ? Math.max(0, up[1]) : 0, len = TOWN_TURRET.len;
+      const x0 = rod ? me.x + Math.sin(me.h) * TOWN_TURRET.at[2] + hx * Math.cos(tp) * len : me.x + hx * 1.4, y0 = rod ? me.y + TOWN_TURRET.at[1] + Math.sin(tp) * len : me.y + 1.7, z0 = rod ? me.z + Math.cos(me.h) * TOWN_TURRET.at[2] + hz * Math.cos(tp) * len : me.z + hz * 1.4;
+      const tx = R.x + fx * 1.6 * s, ty = m.groundAt(R.x, R.z) + 3.4 * s, tz = R.z + fz * 1.6 * s;
+      let vx = hx * 60 + Math.sin(hd) * me.v, vy = 3, vz = hz * 60 + Math.cos(hd) * me.v; const td = Math.hypot(tx - x0, tz - z0), aim = Math.abs(rexWrap(Math.atan2(tx - x0, tz - z0) - a));
+      // (right up close, its chest can be beside or behind you while its body is in front: then at its body, up where it counts. They
+      // went straight on under it, between its legs, and missed. Found bringing the fight to Logan, 27 November 2026)
+      const bx = R.x, by = m.groundAt(R.x, R.z) + 2.8 * s, bz = R.z, bd = Math.hypot(bx - x0, bz - z0), baim = Math.abs(rexWrap(Math.atan2(bx - x0, bz - z0) - a));
+      if (td < 150 * K && aim < lim) { const T2 = Math.max(0.05, td / 60); vx = (tx - x0) / T2; vz = (tz - z0) / T2; vy = (ty - y0) / T2 + 6 * T2; }
+      else if (bd < 20 * K && baim < lim + 0.3) { const T2 = Math.max(0.05, bd / 60); vx = (bx - x0) / T2; vz = (bz - z0) / T2; vy = (by - y0) / T2 + 6 * T2; }
+      spuds.push({ x: x0, y: y0, z: z0, vx, vy, vz, t: 0, gun, show }); snd.pop(); snd.tone?.(220, 90, 0.18, show ? 0.05 : 0.08, "square"); };
+    // a spud car of your own for a fight that isn't yours to start: beside the fight, facing h, and you in it. One each, put away when the
+    // fight's over (or when you get out of it after that). The town's own hotrod stays the one that starts a fight
+    let rodMine = null;
+    const rodNew = () => { const G = { x: 0, z: 0, h: 0, y: 0, p: 0, r: 0, gold: false, bus: false, hotrod: true, rescue: true, extra: true }, L = townHotrodParts(); G.wheels = L.wheels; G.spin = [0, 0]; G.steer = 0;
+      G.np = L.length; G.parts = m.addParts(L.map(q => ({ ...q, matrix: NONE.slice() }))); owns.push(G); return G; };
+    for (const G of owns) if (G.hotrod) showOwn(G);  // (drawn before its turret had anywhere to go)
+    const rodClear = () => { const G = rodMine; if (!G) return; if (car?.own === G) { G.goHome = true; return; } rodMine = null; for (const [id, o] of taken) if (o === G) taken.delete(id);
+      try { G.parts.remove(); } catch {} const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); };
+    const rodSeat = (x, z, h) => { try { T.standAt?.(x - Math.cos(h) * 1.8, z + Math.sin(h) * 1.8, h + Math.PI, -0.04); if (veh) return false;
+        if (!rodMine || rodMine.takenBy) rodMine = rodNew(); const G = rodMine; Object.assign(G, { x, z, h, goHome: false, steer: 0 }); const [y, p, r] = lie(G, 1.3, 0.8); G.y = y; G.p = p; G.r = r; showOwn(G);
+        C.getIn({ own: G, gold: false, distance: 0 }); if (veh === "car" && car?.own === G) return true; rodClear(); return false; } catch (e) { console.warn("Town model: your own spud car", e); return false; } };
+    // the spud cars with the turret free: the host's first, then the nearest others (and the one whose turret you're on)
+    const rodSeats = hostId => { const L = (T.peers?.list?.() || []).filter(q => q.k === "hotrod" && (!q.full || (veh === "ride" && ride?.id === q.id))), H = L.find(q => q.id === hostId), at = H || (T.peers?.list?.() || []).find(q => q.id === hostId) || F.pos;
+      return [...(H ? [H] : []), ...L.filter(q => q !== H).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))].slice(0, 2); };
+    const rodFull = id => !!(T.peers?.list?.() || []).find(q => q.id === id && q.k === "hotrod" && q.full) && !(veh === "ride" && ride?.id === id);
+    // the way in, on either card (their lobby, or a fight that's on): on a free turret, in whatever else the host's in that takes a
+    // passenger, or a spud car of your own
+    const rodChoices = (el, text, hostId, hostName, ride1, own, not) => { const p = document.createElement("p"), seats = rodSeats(hostId), hp = (T.peers?.list?.() || []).find(v => v.id === hostId), who = String(hostName || "them").slice(0, 16), out = [p];
+      const add = (t, go, cls = "") => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = t; b.onclick = go; out.push(b); };
+      p.textContent = text + (hp?.k === "hotrod" && !seats.some(q => q.id === hostId) ? ` ${who}'s turret is taken.` : "");
+      for (const q of seats) add(`${veh === "ride" && ride?.id === q.id ? "Stay with" : "Ride with"} ${q.id === hostId ? who : String(q.name).slice(0, 16)}: fire the turret, ${r2(GUNNER)}\u00d7 damage`, () => ride1(q.id), "ok");
+      if (hp && hp.k !== "hotrod" && RIDE_REACH[hp.k] && hp.k !== "possum") add(`Jump in ${who}'s ${rideWord(hp.k)}`, () => ride1(hostId), "ok");
+      add("Bring my own spud car", own, "ok"); add("Not right now", not); el.replaceChildren(...out); };
     // still in it: fighting, or (Mumma) on foot on the way to the choppa: she's after you, but you can't hit her, and she can't hurt you
     const stillIn = () => fighting() || (!!rex?.mum && !!rexRole && !rexOut && !veh);
     // what you're in: your car or the helicopter (or nothing, on foot); and a helicopter's height off the ground
@@ -76695,7 +76820,7 @@ float anNoise(vec2 p) {
     // WhatsApp or similar")
     const rexInvite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; if (/\/(inverloch|logan|moorooka)\//.test(u.pathname)) u.pathname = u.pathname.replace(/(\/(inverloch|logan|moorooka)\/).*$/, "$1rex/");
       u.searchParams.set("rex", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = townShareUrl("help", { rex: "1", from: nm }) || u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
+      const url = townShareUrl("help", { rex: "1", from: nm }) || u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: fire the turret on a friend's spud car, or bring your own.`;
       if (navigator.share) { try { await navigator.share({ title: `HELP! A T-rex is loose in ${REX_TOWN.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Help link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
@@ -76707,11 +76832,11 @@ float anNoise(vec2 p) {
     let callT = 0; const rexSay = (text, ms = 1800, bad = false) => { rexHudMake(); rexCall.textContent = text; rexCall.classList.toggle("bad", bad); rexCall.classList.toggle("long", String(text).length > 16); rexCall.hidden = false; rexCall.classList.remove("pop"); void rexCall.offsetWidth; rexCall.classList.add("pop"); clearTimeout(callT); callT = setTimeout(() => { rexCall.hidden = true; }, ms); };
     // how many are fighting it: the host counts itself and the friends still in; a friend hears it from the host
     const rexCount = () => rexRole === "host" ? (stillIn() ? 1 : 0) + [...rexGuests.values()].filter(g => !g.out).length : rex?.n || 1;
-    let hudK = ""; const rexHudShow = () => { rexHudMake(); const on = !!rex && rex.live && !!rexRole, n = on ? rexCount() : 0, k = on ? [Math.ceil(rex.hp), Math.ceil(rex.maxHp), Math.ceil(rex.me), rex.phase, rex.st, n, rexOut, rexGhost, !!car?.hotrod, rex.mum, rex.nuke, !!rex.choppa, veh, !!rex.fixing, raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0, rex.wings || 0, packWay(), rex.hitsAll || 0].join() : "";
+    let hudK = ""; const rexHudShow = () => { rexHudMake(); const on = !!rex && rex.live && !!rexRole, n = on ? rexCount() : 0, k = on ? [Math.ceil(rex.hp), Math.ceil(rex.maxHp), Math.ceil(rex.me), rex.phase, rex.st, n, rexOut, rexGhost, !!car?.hotrod, rex.mum, rex.nuke, !!rex.choppa, veh, !!rex.fixing, raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0, rex.wings || 0, packWay(), rex.hitsAll || 0, gunning(), gunnerOf()?.name].join() : "";
       if (rexHud.hidden === on) { rexHud.hidden = !on; document.body.classList.toggle("bsboss", on); } if (k === hudK) return; hudK = k; if (!on) return;
       const [a, b] = rexHud.querySelectorAll(".bs-boss-bar i"); a.style.width = Math.max(0, rex.hp / rex.maxHp * 100) + "%"; b.style.width = (rexOut ? 0 : Math.max(0, rex.me)) + "%";
       rexHud.querySelector(".bs-boss-name b").textContent = rex.mum ? "🦖 Mumma T-rex" : `🦖 The ${REX_TOWN.name} Rex`;
-      rexHud.querySelector(".bs-boss-me b").textContent = rexGhost ? "👻 Out" : inChoppa() ? "🚁 Choppa" : car?.hotrod ? "🥔 Hotrod" : veh === "car" ? "🚗 You" : "🏃 You" + (rex.fixing ? " 🔧" : "");
+      rexHud.querySelector(".bs-boss-me b").textContent = rexGhost ? "👻 Out" : inChoppa() ? "🚁 Choppa" : car?.hotrod ? (gunnerOf() ? "🥔 You drive" : "🥔 Hotrod") : gunning() ? `🥔 Turret ${r2(GUNNER)}×` : veh === "car" ? "🚗 You" : "🏃 You" + (rex.fixing ? " 🔧" : "");
       const rg = raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0;
       const mood = rex.nuke ? "☢ Nuke her!" : !rex.mum && rex.st === "dead" ? "Down!" : rex.st === "dizzy" ? "Dizzy! Hit it now" : rex.mum && choppaWay() ? "Get to the choppa!" : rex.wings === 1 ? "Wings out!" : "";
       // (everyone's car hits on Mumma so far, of the number that brings the choppa)
@@ -76903,9 +77028,9 @@ float anNoise(vec2 p) {
     const zeroPop = () => { const R = rex; if (!R) return; const box = $("bsTown"); if (box) { const z = document.createElement("div"), on = !!dinoTag && !dinoTag.hidden; z.className = "bs-zero"; z.textContent = "0";
         z.style.transform = on ? dinoTag.style.transform : `translate(${Math.round(box.clientWidth / 2)}px, ${Math.round(box.clientHeight * 0.42)}px) translate(-50%, -100%)`; box.append(z); setTimeout(() => z.remove(), 900); }  // (over her, or mid-screen when she's off it)
       R.zeroN = (R.zeroN || 0) + 1; if (R.zeroN === 6 || (R.zeroN > 6 && (R.zeroN - 6) % 20 === 0)) { rexSay("WE NEED A DIFFERENT WEAPON!", 2400, true); } };
-    const carHit = () => { const R = rex; if (!R?.mum || R.nuke || veh !== "car") return; R.myHits = (R.myHits || 0) + 1;
+    const carHit = (n = 1) => { const R = rex; if (!R?.mum || R.nuke || (veh !== "car" && !gunning())) return; R.myHits = (R.myHits || 0) + 1;
       if (R.myHits === 5 || R.myHits === 12) rexSay("BARELY A SCRATCH!", 1100, true);
-      if (rexRole !== "guest") choppaCount(); };
+      if (rexRole !== "guest") for (let i = 0; i < n; i++) choppaCount(); };  // (the turret's count double, as their damage does: there are two of you in the one car)
     const choppaCount = () => { const R = rex; if (!R?.mum || R.nuke || R.choppa) return; R.hitsAll = (R.hitsAll || 0) + 1; hudK = "";
       if (R.hitsAll >= choppaGoal()) { choppaCall(); rexSync(true); } };
     const choppaCall = () => { const R = rex, H = choppaOf(); R.choppa = true; hudK = ""; rexSay("THIS ISN'T WORKING…", 1500, true); snd.roar?.(0.5);
@@ -76913,9 +77038,9 @@ float anNoise(vec2 p) {
       // (no GPS: the arrow in the boss bar and the one over the choppa show the way. Ash, 27 November 2026: "When it says get to the
       // chopper don't use the standard gps")
        if (rexRole === "guest") rexSend(["chop", rexFid], rexHost); else for (const g of rexGuests.values()) g.choppa = true; R.choppaNear = false; };
-    const rexHurt = (dmg, x, y, z, flash = 1, fromCar = false) => { if (fromCar && rex?.mum) { const told = !!rex.choppa; carHit(); if (told) { if (!rex.nuke) zeroPop(); return; } dmg *= MUM_CAR; } /* (once told to get to the choppa, a car does her nothing) */ if (!rex || !rex.live || rex.nuke || (!rex.mum && rex.st === "dead")) return; rex.glow = Math.max(rex.glow, flash); snd.thud(1.1 + dmg / 20);
+    let hitN = 0; const rexHurt = (dmg, x, y, z, flash = 1, fromCar = false) => { if (fromCar && rex?.mum) { const told = !!rex.choppa; carHit(+fromCar); if (told) { if (!rex.nuke) zeroPop(); return; } dmg *= MUM_CAR; } /* (once told to get to the choppa, a car does her nothing) */ if (!rex || !rex.live || rex.nuke || (!rex.mum && rex.st === "dead")) return; rex.glow = Math.max(rex.glow, flash); snd.thud(1.1 + dmg / 20);
       for (let i = 0; i < 6; i++) fxAdd(x, y, z, (Math.random() - 0.5) * 8, 3 + Math.random() * 5, (Math.random() - 0.5) * 8, 0.5 + Math.random() * 0.3);
-      if (rexRole === "guest") { rexSend(["hit", rexFid, r2(dmg), fromCar && rex.mum ? 1 : 0], rexHost); return; }  // (and whether it was a car's hit on Mumma, for the shared count)
+      if (rexRole === "guest") { rexSend(["hit", rexFid, r2(dmg), fromCar && rex.mum ? +fromCar : 0, ++hitN], rexHost); return; }  // (and whether it was a car's hit on Mumma, for the shared count)
       const k = rex.st === "dizzy" ? 2 : 1; rex.hp = Math.max(0, rex.hp - dmg * k);
       if (rex.hp <= 0) { if (rex.mum) nukeSoon(); else { rexEnter("dead"); rexSay("IT'S DOWN!", 2000); } return; }
       const ph = rex.mum ? 3 : rex.hp <= rex.maxHp / 3 ? 3 : rex.hp <= rex.maxHp * 2 / 3 ? 2 : 1;
@@ -76948,10 +77073,10 @@ float anNoise(vec2 p) {
       const B = rex?.bunker; if (!B) return; const hd = Math.atan2(B[0] - x, B[1] - z);
       for (let k = 1; k < 160; k++) { const bx = x + Math.sin(hd) * k * 5, bz = z + Math.cos(hd) * k * 5; if (!inside(bx, bz)) break; if (!wetAt(bx, bz)) continue;
         for (const back of [5, 9, 14]) { const sx = bx - Math.sin(hd) * back, sz = bz - Math.cos(hd) * back; if (inside(sx, sz) && !wetAt(sx, sz)) { try { rescue.push(ownAdd(sx, sz, hd, true)); } catch {} return; } } return; } };
-    const rescueClear = () => { for (const G of rescue) { if (car?.own === G) continue; try { G.parts.remove(); } catch {} const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); } rescue.length = 0; };
+    const rescueClear = () => { rodClear(); turs.clear(); for (const G of rescue) { if (car?.own === G) continue; try { G.parts.remove(); } catch {} const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); } rescue.length = 0; };
     // the hotrod back where it started, once the fight's over (if you're in it, when you get out): Ash, 27 November 2026, "At the end of
     // the fight move the hotrod back to its starting location"
-    const ownHome = G => { if (!G?.home0) return; if (car?.own === G) { G.goHome = true; return; } G.goHome = false; [G.x, G.z, G.h] = G.home0; const [y, p, r] = G.bus ? lie(G,3.6,1.1) : lie(G,1.3,.8); G.y = y; G.p = p; G.r = r; if (G.spin) G.steer = 0; showOwn(G); };
+    const ownHome = G => { if (G?.extra) { rodClear(); return; } if (!G?.home0) return; if (car?.own === G) { G.goHome = true; return; } G.goHome = false; [G.x, G.z, G.h] = G.home0; const [y, p, r] = G.bus ? lie(G,3.6,1.1) : lie(G,1.3,.8); G.y = y; G.p = p; G.r = r; if (G.spin) G.steer = 0; showOwn(G); };
     const rexMumma = () => { const B = rex, tg = rexTarget(), from = tg ? Math.atan2(B.x - tg.x, B.z - tg.z) : B.h + Math.PI; let spot = null;
       for (const da of [0, 0.5, -0.5, 1, -1, Math.PI]) for (const d of [45, 35, 60]) { if (spot) break; const x = B.x + Math.sin(from + da) * d, z = B.z + Math.cos(from + da) * d; if (inside(x, z) && ground(x, z) - ground.bed(x, z) < 0.5) spot = [x, z]; }
       spot ||= [B.x, B.z]; if (!mumUp(spot[0], spot[1], tg ? Math.atan2(tg.x - spot[0], tg.z - spot[1]) : B.h, true)) { rex.live = false; rexEnter("dead"); rexWon(); return; } rexEnter("rise"); };
@@ -77127,7 +77252,7 @@ float anNoise(vec2 p) {
     // joystick")
     const ROLL_CD = 10000, BOOST_CD = 8000, BOOST_MS = 3000; const ROD_FLIP_CD = 3000;  // (the hotrod's 180: 2 s sooner, Ash, 1 December 2026)
     let rollAt = -1e9, boostAt = -1e9, keyQ = false, keyB = false;
-    const rollSafe = () => { const u = rexMs() - rollAt; return (u >= 100 && u < 2100) || (!!rex && (rex.nuke === "away" || rex.nuke === "boom")); };  // (and while the nuke's coming in)
+    const rollSafe = () => { const u = rexMs() - rollAt; return (u >= 100 && u < 2100) || (veh === "car" && !!car?.dodge) || (!!rex && (rex.nuke === "away" || rex.nuke === "boom")); };  // (and while the nuke's coming in)
     const heliFight = () => !!(rex && rex.live && rex.mum && fighting() && inChoppa() && meNow()?.air);
     const heliBtn = (cls, label, key, aria, go) => { const b = document.createElement("button"); b.type = "button"; b.className = "bs-fly-x bs-flip bs-hpow " + cls; b.textContent = label; b.dataset.key = key; b.hidden = true; b.setAttribute("aria-label", aria);
       const on = { pointerdown: e => { e.preventDefault(); go(); }, contextmenu: e => e.preventDefault() }; Object.entries(on).forEach(([k, f]) => b.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(b); return b; };
@@ -77156,13 +77281,13 @@ float anNoise(vec2 p) {
     // on the dinosaur. At the console with the nuke ready, it's the nuke
     C.rexClick = (sx, sy, caught) => { const R = rex; if (!R || !R.live || R.nuke === "away" || R.nuke === "boom") return false;
       if (R.nuke === "ready") { if (caught && atConsole()) { nukeAsk(); return true; } return false; }
-      if (!fighting() || !meNow() || R.st === "dead" || !(caught || rexUnder(sx, sy))) return false; mouseFire = true; return true; };
+      if (!fighting() || !meNow() || gunnerOf() || R.st === "dead" || !(caught || rexUnder(sx, sy))) return false; mouseFire = true; return true; };
     C.rexFire = on => { mouseFire = !!on && !!rex?.live; };
     C.rexUnder = (sx, sy) => !!rex && rexUnder(sx, sy);  // (for checking)
     // what the keys panel's boss rows are for: "car" (spuds), "heli" (rockets, roll, boost), "nuke" (at the console), or "" (none)
     // Ash's boss fight settings changed (Explore's Settings): his own fight takes them straight away, and so do the friends in it
     C.rexReread = () => { if (rexRole === "guest") return; rexMine(); if (rexRole === "host" && rex) { rexSend(["cfg", rexFid, rexCfg]); hudK = ""; } };
-    C.bossKind = () => { const R = rex; if (!R || !R.live) return ""; if (R.nuke === "ready" && atConsole()) return "nuke"; if (R.nuke || !fighting() || !meNow()) return ""; return inChoppa() || meNow()?.air ? "heli" : "car"; };
+    C.bossKind = () => { const R = rex; if (!R || !R.live) return ""; if (R.nuke === "ready" && atConsole()) return "nuke"; if (R.nuke || !fighting() || !meNow()) return ""; return inChoppa() || meNow()?.air ? "heli" : gunning() ? "gun" : gunnerOf() ? "wheel" : "car"; };
     // the right button in the choppa against Mumma: a barrel roll, to the side of the screen it was clicked on (or the stick's, caught)
     C.rexRoll = sx => { if (!heliFight()) return false; doRoll(sx == null ? 0 : sx < innerWidth / 2 ? -1 : 1); return true; };
     // (each frame, from the helicopter's own flying: the dash and the roll; and the boost's trail)
@@ -77702,21 +77827,16 @@ float anNoise(vec2 p) {
         const hx = Math.sin(me.h), hz = Math.cos(me.h), x0 = me.x + hx * 2.2, y0 = me.y + 0.9, z0 = me.z + hz * 2.2, tx = R.x + fx * 1.6 * s, ty = m.groundAt(R.x, R.z) + 3.4 * s + (p.jump || 0), tz = R.z + fz * 1.6 * s;
         const th = Math.hypot(tx - x0, tz - z0), aim = Math.abs(rexWrap(Math.atan2(tx - x0, tz - z0) - me.h)), pt = aim < 0.7 && th < 400 ? Math.atan2(ty - y0, th) : -0.05;
         spuds.push({ x: x0, y: y0, z: z0, vx: hx * Math.cos(pt) * 110, vy: Math.sin(pt) * 110, vz: hz * Math.cos(pt) * 110, t: 0, rk: true }); snd.whoosh(); snd.tone?.(520, 140, 0.25, 0.07, "sawtooth"); }
-      else if (me && (me === car || (me.ride && !me.air)) && fireHeld(R) && spudCd <= 0 && spuds.length < REX_SPUDS) { spudCd = 0.3;
-        const hx = Math.sin(me.h), hz = Math.cos(me.h), x0 = me.x + hx * 1.4, y0 = me.y + (me.hotrod ? 2.2 : 1.7), z0 = me.z + hz * 1.4, tx = R.x + fx * 1.6 * s, ty = m.groundAt(R.x, R.z) + 3.4 * s, tz = R.z + fz * 1.6 * s;
-        let vx = hx * 60 + Math.sin(me.dir ?? me.h) * me.v, vy = 3, vz = hz * 60 + Math.cos(me.dir ?? me.h) * me.v; const td = Math.hypot(tx - x0, tz - z0), aim = Math.abs(rexWrap(Math.atan2(tx - x0, tz - z0) - me.h));
-        // (right up close, its chest can be beside or behind you while its body is in front: then at its body, up where it counts. They
-        // went straight on under it, between its legs, and missed. Found bringing the fight to Logan, 27 November 2026)
-        const bx = R.x, by = m.groundAt(R.x, R.z) + 2.8 * s, bz = R.z, bd = Math.hypot(bx - x0, bz - z0), baim = Math.abs(rexWrap(Math.atan2(bx - x0, bz - z0) - me.h));
-        if (td < 150 * K && aim < 0.6) { const T2 = td / 60; vx = (tx - x0) / T2; vz = (tz - z0) / T2; vy = (ty - y0) / T2 + 6 * T2; }
-        else if (bd < 20 * K && baim < 0.9) { const T2 = Math.max(0.05, bd / 60); vx = (bx - x0) / T2; vz = (bz - z0) / T2; vy = (by - y0) / T2 + 6 * T2; }
-        spuds.push({ x: x0, y: y0, z: z0, vx, vy, vz, t: 0 }); snd.pop(); snd.tone?.(220, 90, 0.18, 0.08, "square"); }
+      // (a spud car with a passenger: the gun's theirs, twice the damage, pointed where they look. The driver sees what they fire)
+      else if (me && (me === car || (me.ride && !me.air)) && !gunnerOf() && fireHeld(R) && spudCd <= 0 && spuds.length < REX_SPUDS) { spudCd = 0.3; const gun = gunning();
+        spudShoot(R, me, gun ? F.yaw + Math.PI : me.h, { rod: gun || !!me.hotrod, lim: gun ? gunLim() : 0.6, gun }); }
+      else if (me === car && me && gunnerOf() && spudCd <= 0 && spuds.length < REX_SPUDS) { const A = turs.get(""); if (A?.on && rexMs() - A.t < 1600) { spudCd = 0.3; spudShoot(R, me, A.yaw, { rod: true, lim: 0.75, show: true }); } }
       for (let i = spuds.length - 1; i >= 0; i--) { const q = spuds[i]; q.t += dt; if (!q.rk) q.vy -= 12 * dt; else if (Math.random() < dt * 30) fxAdd(q.x, q.y, q.z, (Math.random() - 0.5) * 2, Math.random() * 2, (Math.random() - 0.5) * 2, 0.4);
         // (a rocket turns towards her chest at 0.6 radians a second at most, and not at all once it's gone more than about 60 degrees off)
         if (q.rk && R.live) { const ex = R.x + fx * 1.6 * s - q.x, ey = m.groundAt(R.x, R.z) + 3.4 * s + (p.jump || 0) - q.y, ez = R.z + fz * 1.6 * s - q.z, el = Math.hypot(ex, ey, ez) || 1, sp = Math.hypot(q.vx, q.vy, q.vz) || 1;
           const A = Math.acos(Math.max(-1, Math.min(1, (q.vx * ex + q.vy * ey + q.vz * ez) / (sp * el)))); if (A > 1e-3 && A < 1.05) { const k = Math.min(1, 0.6 * dt / A); q.vx += (ex / el * sp - q.vx) * k; q.vy += (ey / el * sp - q.vy) * k; q.vz += (ez / el * sp - q.vz) * k; const n2 = sp / (Math.hypot(q.vx, q.vy, q.vz) || 1); q.vx *= n2; q.vy *= n2; q.vz *= n2; } } q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; let gone = q.t > 3 || q.y < m.groundAt(q.x, q.z);
         if (!gone && R.live) { const lx = q.x - R.x, lz = q.z - R.z, along = lx * fx + lz * fz, across = Math.abs(lx * fz - lz * fx), up = q.y - m.groundAt(R.x, R.z) - (p.jump || 0);
-          if (along > -2.5 * s && along < 6 * s && across < 1.4 * s && up > 1.6 * s && up < 5.2 * s) { gone = true; if (q.rk) { rexHurt(ROCKET, q.x, q.y, q.z, 0.6); fxBurst({ x: q.x, y: q.y - 1, z: q.z }, false); } else rexHurt(SPUD_DMG, q.x, q.y, q.z, 0, true); } }
+          if (along > -2.5 * s && along < 6 * s && across < 1.4 * s && up > 1.6 * s && up < 5.2 * s) { gone = true; if (q.rk) { rexHurt(ROCKET, q.x, q.y, q.z, 0.6); fxBurst({ x: q.x, y: q.y - 1, z: q.z }, false); } else if (!q.show) rexHurt(SPUD_DMG * (q.gun ? GUNNER : 1), q.x, q.y, q.z, 0, q.gun ? 2 : 1); } }
         if (gone) { if (q.t <= 3) for (let k = 0; k < (q.rk ? 8 : 3); k++) fxAdd(q.x, q.y, q.z, (Math.random() - 0.5) * 6, 2 + Math.random() * 4, (Math.random() - 0.5) * 6, 0.45); spuds.splice(i, 1); } }
       // (only the slots in use are moved, and a slot's hidden once when it empties: they were all set every frame, used or not)
       if (spudP && rockP) for (let i = 0; i < REX_SPUDS; i++) { const q = spuds[i], k = q ? (q.rk ? 2 : 1) : 0, was = slotK[i]; if (!k && !was) continue;
@@ -77733,34 +77853,34 @@ float anNoise(vec2 p) {
     const rexOffer = (fid, name, mum, force = false) => { if ((rexSeen.has(fid) && !force) || (rexRole && !(rexRole === "guest" && rexFid === fid)) || rexGhost || T.race?.active?.()) return;
       if (F.waitPlay) { setTimeout(() => { if (rexRole === "guest" && rexFid === fid && rex?.live) rexOffer(fid, name, mum, force); }, 1500); return; } rexSeen.add(fid);
       if (!offerEl) { offerEl = document.createElement("div"); offerEl.className = "bs-boss-offer"; offerEl.setAttribute("role", "dialog"); offerEl.setAttribute("aria-label", "A T-rex fight"); $("bsFly")?.append(offerEl); }
-      // (ride with them, or your own car: Ash, 27 November 2026, "When joining a boss fight in progress let me select ride with x or own car")
-      const p = document.createElement("p"), rd = document.createElement("button"), yes = document.createElement("button"), no = document.createElement("button"), who = String(name || "them").slice(0, 16); p.textContent = `🦖 ${name || "A player"} is fighting ${mum ? "Mumma T-rex" : "a T-rex"}! You're in it: jump in with them, bring your own car, or get in any car where you are.`;
-      const H = rexHeardOf.get(fid), hp = H && (T.peers?.list?.() || []).find(v => v.id === H.id);
-      rd.type = yes.type = no.type = "button"; rd.className = yes.className = "ok"; rd.textContent = `Jump in ${who}'s ${rideWord(hp?.k)}`; yes.textContent = "Join in my own car"; no.textContent = "Not right now";
-      rd.onclick = () => { rexOfferHide(); rexJoin(fid, "ride"); }; yes.onclick = () => { rexOfferHide(); rexJoin(fid, "car"); }; no.onclick = rexOfferHide;
-      rd.hidden = !(hp && RIDE_REACH[hp.k] && hp.k !== "possum");  // (only if they're in something you can ride in)
-      offerEl.replaceChildren(p, rd, yes, no); offerEl.hidden = false; clearTimeout(offerT); offerT = setTimeout(rexOfferHide, 20000); };
+      // (ride with them, or your own car: Ash, 27 November 2026, "When joining a boss fight in progress let me select ride with x or own car";
+      // their turret or a spud car of your own since 23 December 2026: rodChoices)
+      const H = rexHeardOf.get(fid); rodChoices(offerEl, `🦖 ${name || "A player"} is fighting ${mum ? "Mumma T-rex" : "a T-rex"}! How do you want in?`, H?.id, name,
+        id => { rexOfferHide(); rexJoin(fid, "ride", id); }, () => { rexOfferHide(); rexJoin(fid, "car"); }, rexOfferHide);
+      offerEl.hidden = false; clearTimeout(offerT); offerT = setTimeout(rexOfferHide, 20000); };
     // in: a car (one of the town's, brought over) about 40 m off it (80 for Mumma), on the host's side of it, facing it
     // (everyone in Inverloch is in a fight once there's one on: "here" puts you in it where you are, seeing the dinosaur, its health and
     // everything (the nuke too), and you're fighting it as soon as you're in a car (or the choppa, against Mumma). Ash, 27 November 2026:
     // "With the Dino and mumma if more than one player is in they should all be part of the boss fight and should all see the nuke
     // animation. I played once and my friend couldn't see the Dino I was fighting". "Ride with" and "Own car" still bring you over to it,
     // also once you're in)
-    const rexJoin = (fid, how = "car") => { const H = rexHeardOf.get(fid); if (!H || rexMs() - H.at > 8000) { if (how !== "here") toast("That T-rex fight isn't on any more.", 3000, true); return; }
+    const rexJoin = (fid, how = "car", rid = null) => { const H = rexHeardOf.get(fid); if (!H || rexMs() - H.at > 8000) { if (how !== "here") toast("That T-rex fight isn't on any more.", 3000, true); return; }
       const already = rexRole === "guest" && rexFid === fid; if ((rexRole && !already) || rexGhost) return;
       const [, , hn, x, z] = H.raw, mum = !!H.raw[15], hp = (T.peers?.list?.() || []).find(v => v.id === H.id), base = hp ? Math.atan2(hp.x - x, hp.z - z) : Math.random() * Math.PI * 2, me0 = String(playerName() || "").slice(0, 16);
       if (how === "here") { if (already || !rexMake() || (mum && !mumMake())) return; rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs(); rexAway = false;
         rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; rexSend(["join", fid, me0], H.id); rexLoop(); return; }
       // riding with them: beside their car or helicopter (even up in the air), then in as a passenger; if that can't be done, your own car
-      if (how === "ride" && hp && RIDE_REACH[hp.k] && rexMake() && (!mum || mumMake())) { rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs();
-        try { if (veh) leave(false); T.standAt?.(hp.x + Math.cos(hp.h || 0) * 3, hp.z - Math.sin(hp.h || 0) * 3, hp.h || 0, -0.1); want = { ride: hp, distance: 0 }; C.enter(); } catch {} finally { want = null; }
-        if (veh === "ride") { if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0], H.id); rexAway = false; rexSay(`RIDING WITH ${String(hn || "THEM").toUpperCase().slice(0, 16)}!`, 2000); rexLoop(); return; }
+      const rq = how === "ride" ? (T.peers?.list?.() || []).find(v => v.id === (rid || H.id)) : null; if (rq && veh === "ride" && ride?.id === rq.id && already) return;  // (on it already)
+      if (rq && rodFull(rq.id)) toast(`Someone's just taken ${rq.name}'s turret, so here's your own spud car.`, 3500, true);
+      else if (rq && RIDE_REACH[rq.k] && rexMake() && (!mum || mumMake())) { rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs();
+        if (!(veh === "ride" && ride?.id === rq.id)) try { if (veh) leave(false); T.standAt?.(rq.x + Math.cos(rq.h || 0) * 3, rq.z - Math.sin(rq.h || 0) * 3, rq.h || 0, -0.1); want = { ride: rq, distance: 0 }; C.enter(); } catch {} finally { want = null; }
+        if (veh === "ride") { if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0], H.id); rexAway = false; rexSay(rq.k === "hotrod" ? `YOU'RE ON ${upName(rq.name)}'S TURRET!` : `RIDING WITH ${upName(rq.name)}!`, 2200); rexLoop(); return; }
         if (!already) { rexRole = ""; rexFid = ""; rexHost = null; } }
       let spot = null; for (const da of [0.5, -0.5, 1, -1, 0, 1.6, -1.6, Math.PI]) for (const r of mum ? [80, 100, 60] : [40, 55, 30]) { const a = base + da, sx = x + Math.sin(a) * r, sz = z + Math.cos(a) * r, h = Math.atan2(x - sx, z - sz);
         if (!spot && inside(sx, sz) && ground(sx, sz) - ground.bed(sx, sz) < 0.35 && fits(CAR, sx, sz, h)) spot = [sx, sz, h]; }
       if (!spot || !rexMake() || (mum && !mumMake())) { toast("Couldn't find a car near the T-rex. Try again in a moment.", 3000, true); return; }
       rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs();
-      if (!T.toStart?.(spot[0], spot[1], spot[2]) || veh !== "car") { if (!already) { rexRole = ""; rexFid = ""; rexHost = null; } toast("Couldn't find a car near the T-rex. Try again in a moment.", 3000, true); return; }
+      if (!rodSeat(spot[0], spot[1], spot[2])) { if (!already) { rexRole = ""; rexFid = ""; rexHost = null; } toast("Couldn't find a car near the T-rex. Try again in a moment.", 3000, true); return; }
       if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0], H.id); rexAway = false;
       rexLoop(); };
     // the lobby, as the race's is (Ash, 27 November 2026: "As soon as I get into the potatoe car allow me to invite my friends in a lobby";
@@ -77793,10 +77913,10 @@ float anNoise(vec2 p) {
       if (now - lobAt > 1000) { lobAt = now; rexSend(["lob", lobFid, me0, left, [me0 || "Host", ...inN]]); }
       const ids = T.peers?.ids?.() || []; for (const id of [...lobIn.keys()]) if (!ids.includes(id)) lobIn.delete(id);  // (gone from the town; one riding with you isn't on the list of bodies, but is here)
       const town = lobNames(ids.filter(id => !lobIn.has(id)).map(id => T.peers?.nameOf?.(id) || "A player"));
-      const k = left + "|" + inN.join(",") + "|" + town.join(","); if (k === lobK) return; lobK = k; const n = 1 + lobIn.size;
+      const gid = gunnerOf()?.id, k = left + "|" + inN.join(",") + "|" + town.join(",") + "|" + (gid || ""); if (k === lobK) return; lobK = k; const n = 1 + lobIn.size;
       if (lobGo) { if (lobEl) lobEl.hidden = true; countShow(left, n > 1 ? `${n} of you. Friends who join now still make it.` : "Friends who join now still make it."); return; }
       lobDraw("🦖 Boss fight", "Start now, or invite friends first.",
-        [["You", "host"], ...inN.map(v => [v, "in"])], town.length ? `Also in ${REX_TOWN.name} (they've been asked): ${town.slice(0, 6).join(", ")}${town.length > 6 ? ` and ${town.length - 6} more` : ""}` : "",
+        [["You", "host"], ...[...lobIn].map(([id, v]) => [v, id === gid ? "your turret" : "own car"])], town.length ? `Also in ${REX_TOWN.name} (they've been asked): ${town.slice(0, 6).join(", ")}${town.length > 6 ? ` and ${town.length - 6} more` : ""}` : "",
         [[`Start the fight · ${n === 1 ? "just you" : n + " players"}`, lobStart, true], ["Invite friends", () => rexInvite()], ["Close the lobby", lobClose, "x"]]); };
     const lobStart = () => { if (!rexArmed || rex || lobGo) return; lobGo = rexMs(); rexArmed = rexMs(); rexStep = 0; lobK = ""; lobAt = 0; snd.roar?.(0.4); lobK = ""; };
     const lobClose = () => { rexArmed = 0; lobEnd(); lobHide(); toast("Lobby closed. Get out and back into the hotrod to open it again.", 3200); };
@@ -77805,30 +77925,34 @@ float anNoise(vec2 p) {
     const lobOffer = (fid, name, left, id, auto = false) => { if (rexRole || rexGhost || rexArmed || T.race?.active?.() || F.waitPlay || lobMine?.fid === fid || ((lobSeen.has(fid) || rexSeen.has(fid)) && !auto)) return; lobSeen.add(fid);
       const who = String(name || "A player").slice(0, 16), hp = (T.peers?.list?.() || []).find(v => v.id === id);
       const done = () => { rexSeen.add(fid); lobMine = { fid, id, host: who, at: rexMs(), left, names: [who] }; rexSend(["lobin", fid, String(playerName() || "").slice(0, 16)], id); lobGuest(); };
-      if (auto) { rexOfferHide(); if (lobCar(id) || C.rideWith(id)) { done(); toast(`You're in ${who}'s boss fight lobby.`, 3000); } else toast(`Couldn't get you over to ${who}. Walk to them, or try the link again.`, 4000, true); return; }
-      if (!offerEl) { offerEl = document.createElement("div"); offerEl.className = "bs-boss-offer"; offerEl.setAttribute("role", "dialog"); offerEl.setAttribute("aria-label", "A T-rex fight"); $("bsFly")?.append(offerEl); }
-      const p = document.createElement("p"), rd = document.createElement("button"), yes = document.createElement("button"), no = document.createElement("button");
-      p.textContent = left > 0 ? `🦖 ${who} is starting a boss fight! The T-rex comes in about ${left} s.` : `🦖 ${who} has a boss fight lobby open. Want in?`; rd.type = yes.type = no.type = "button"; rd.className = yes.className = "ok";
-      rd.textContent = `Jump in ${who}'s ${rideWord(hp?.k)}`; yes.textContent = "Join in my own car"; no.textContent = "Not right now"; rd.hidden = !(hp && RIDE_REACH[hp.k] && hp.k !== "possum");
-      rd.onclick = () => { rexOfferHide(); if (C.rideWith(id)) done(); else if (lobCar(id)) done(); else toast("Couldn't get you over there. Try again in a moment.", 3000, true); };
-      yes.onclick = () => { rexOfferHide(); if (lobCar(id)) done(); else toast("Couldn't find a car by them. Try again in a moment.", 3000, true); };
-      no.onclick = () => { rexSeen.add(fid); rexOfferHide(); };
-      offerEl.replaceChildren(p, rd, yes, no); offerEl.hidden = false; clearTimeout(offerT); offerT = setTimeout(rexOfferHide, left > 0 ? Math.max(8000, left * 1000 + 4000) : 30000); };
+            if (!offerEl) { offerEl = document.createElement("div"); offerEl.className = "bs-boss-offer"; offerEl.setAttribute("role", "dialog"); offerEl.setAttribute("aria-label", "A T-rex fight"); $("bsFly")?.append(offerEl); }
+      // (here by their invite link too: asked, not put in a car. Ash, 23 December 2026, "People should be able to choose their own spud car or
+      // join in mine")
+      const ownCar = () => { if (lobCar(id)) done(); else toast("Couldn't find room for a car by them. Try again in a moment.", 3000, true); };
+      rodChoices(offerEl, left > 0 ? `🦖 ${who} is starting a boss fight! The T-rex comes in about ${left} s.` : `🦖 ${who} has a boss fight lobby open. How do you want in?`, id, who,
+        rid => { rexOfferHide(); if (rodFull(rid)) { toast("Someone's just taken that turret, so here's your own spud car.", 3500, true); ownCar(); } else if (C.rideWith(rid)) done(); else ownCar(); },
+        () => { rexOfferHide(); ownCar(); }, () => { rexSeen.add(fid); rexOfferHide(); });
+      offerEl.hidden = false; clearTimeout(offerT); offerT = setTimeout(rexOfferHide, left > 0 ? Math.max(8000, left * 1000 + 4000) : auto ? 90000 : 30000); };
     // in someone else's lobby: their card, kept up to date by their "lob" each second; gone when the fight starts, or they close it
     let lobMineT = 0; const lobGuest = () => { const L = lobMine; if (!L) return; if (rexRole) { lobMine = null; lobHide(); return; }
-      clearTimeout(lobMineT); lobMineT = setTimeout(() => { if (lobMine === L && !rexRole && rexMs() - L.at > 11500) { lobMine = null; lobHide(); } }, 12000);  // (they've gone quiet: the card goes)
-      const me0 = String(playerName() || "").slice(0, 16), names = L.names.length ? L.names : [L.host], k = "g|" + L.left + "|" + names.join(","); if (k === lobK && lobEl && !lobEl.hidden) return; lobK = k;
+      clearTimeout(lobMineT); lobMineT = setTimeout(() => { if (lobMine === L && !rexRole && rexMs() - L.at > 11500) { lobMine = null; lobHide(); rodClear(); } }, 12000);  // (they've gone quiet: the card goes)
+      const me0 = String(playerName() || "").slice(0, 16), names = L.names.length ? L.names : [L.host], seat = gunning() ? null : rodSeats(L.id)[0] || null, k = "g|" + L.left + "|" + names.join(",") + "|" + gunning() + (seat?.id || ""); if (k === lobK && lobEl && !lobEl.hidden) return; lobK = k;
       if (L.left > 0) { if (lobEl) lobEl.hidden = true; countShow(L.left, `${L.host}'s fight. ${names.length} of you.`); return; } countHide();
       lobDraw(`🦖 ${L.host}'s boss fight`, `You're in. Waiting for ${L.host} to start the fight.`,
         names.map((v, i) => [i === 0 ? v : v === me0 ? "You" : v, i === 0 ? "host" : "in"]), "",
-        [["Invite friends", () => rexInvite(), true], ["Leave", lobLeave]]); };
-    const lobLeave = () => { const L = lobMine; if (!L) return; rexSend(["lobout", L.fid], L.id); lobMine = null; lobHide(); toast("You've left the lobby.", 2000); };
-    // a car of your own, beside or behind theirs and facing the same way
+        // (changed your mind: off the turret into your own, or onto one that's free)
+        [["Invite friends", () => rexInvite(), true], ...(gunning() ? [["My own spud car", () => { lobK = ""; if (!lobCar(L.id)) toast("Couldn't find room for a car by them. Try again in a moment.", 3000, true); lobGuest(); }]] : seat ? [[`Ride with ${String(seat.name).slice(0, 16)}`, () => { lobK = ""; if (!rodFull(seat.id)) C.rideWith(seat.id); lobGuest(); }]] : []), ["Leave", lobLeave]]); };
+    const lobLeave = () => { const L = lobMine; if (!L) return; rexSend(["lobout", L.fid], L.id); lobMine = null; lobHide(); rodClear(); toast("You've left the lobby.", 2000); };
+    // a spud car of your own, beside or behind theirs and facing the same way
     const lobCar = id => { const q = (T.peers?.list?.() || []).find(v => v.id === id); if (!q || q.x == null) return false; const h = q.h || 0, rx = Math.cos(h), rz = -Math.sin(h), fx = Math.sin(h), fz = Math.cos(h);
       for (const [a, b] of [[-4.5, -1], [4.5, -1], [-4.5, -8], [4.5, -8], [0, -10], [-9, 2], [9, 2], [0, -17], [-9, -12], [9, -12]]) { const x = q.x + rx * a + fx * b, z = q.z + rz * a + fz * b;
-        if (inside(x, z) && ground(x, z) - ground.bed(x, z) < 0.35 && fits(CAR, x, z, h)) { if (T.toStart?.(x, z, h) && veh === "car") return true; } } return false; };
+        if (inside(x, z) && ground(x, z) - ground.bed(x, z) < 0.35 && fits(CAR, x, z, h)) return rodSeat(x, z, h); } return false; };
+    const dodgeSeen = new Map();  // (when each spud car last rolled: the same word comes twice, once by each message broker)
     // a friend's copy, told what the host's is doing
     const rexNet = raw => { const [, , hn, x, z, h, st, t, hp, mx, ph, v, lock, spin, n, mum, bx, bz, bh, nt, live, lost, all, jh, rg, wg, lt, lx, lz, ha, chp, cn] = raw; rexHeard = rexMs(); const R = rex; if (!R) return;
+      // (an old word of the T-rex, by the slower message broker, once Mumma's up: its no health was taken for hers, so a friend's copy had her
+      // beaten as she came up, and none of their hits on her counted. Found making the turret, 23 December 2026)
+      if (!mum && R.mum) return;
       if (mum && !R.mum) { if (!mumUp(+x || 0, +z || 0, +h || 0, false)) return; }  // (the T-rex is down, and here's Mumma)
       // (everyone's car hits on her, and the host's word that it's time for the choppa)
       if (ha != null && R.mum) { if ((+ha || 0) !== (R.hitsAll || 0)) hudK = ""; R.hitsAll = +ha || 0; R.hitsGoal = +cn || CHOPPA_HITS; if (+chp === 1 && !R.choppa && !R.nuke) choppaCall(); }
@@ -77845,16 +77969,22 @@ float anNoise(vec2 p) {
         else { spudBtn.hidden = true; ghostOff(true);  } } };
     // the T-rex messages (townPeers' "rex"): what the host's is doing, a friend joining, hitting it, out, firing the nuke, and the end
     C.rexGot = (raw, id) => { if (!REX_TOWN || !Array.isArray(raw) || typeof raw[1] !== "string") return; const [k, fid] = raw;
+      // the spud car for two (raw[1] is the driver): where its turret points, a dodge asked for, done or no room for, and a seat that's taken
+      if (k === "aim") { if (fid.length < 80 && Number.isFinite(raw[2]) && Number.isFinite(raw[3])) { const mine = fid === T.peers?.myId?.(); if (mine ? gunnerOf()?.id === id : turs.size < 24) turSet(mine ? "" : fid, raw[2], bsClamp(raw[3], -0.2, 1.2), raw[4] === 1); } return; }
+      if (k === "dodge") { if (fid === T.peers?.myId?.()) dodgeGo(+raw[2], id); return; }
+      if (k === "dodged") { if (Math.abs(+raw[2]) === 1 && rexMs() - (dodgeSeen.get(id) ?? -1e9) > 900) { dodgeSeen.set(id, rexMs()); dodges.set(id, { t0: rexMs(), side: +raw[2] }); if (gunning() && ride.id === id) { snd.boing(); rexSay(+raw[2] < 0 ? "\u25c0 DODGE!" : "DODGE! \u25b6", 1000); rexCam.shake = Math.max(rexCam.shake, 0.25); } } return; }
+      if (k === "nododge") { if (gunning() && ride.id === id) { myDodgeAt = -1e9; rexSay("NO ROOM TO DODGE!", 1100, true); } return; }
+      if (k === "seat") { if (gunning() && ride.id === id) { const nm = ride.name; if (lobCar(id)) toast(`${nm}'s turret is taken, so you've got your own spud car.`, 3800, true); else toast(`${nm}'s turret is taken. Get in any car.`, 3800, true); } return; }
       if (k === "s") { if (rexRole === "guest" && fid === rexFid) { rexHeardOf.set(fid, { raw, id, at: rexMs() }); rexNet(raw); return; } if (rexRole) return;  // (kept fresh for a friend already in it, for Ride with or Own car later)
         rexHeardOf.set(fid, { raw, id, at: rexMs() }); if (raw[6] === "dead" || raw[6] === "leave" || raw[20] === 0) return;
-        if (rexInvited && rexMs() - rexInvitedAt < 120000) { rexInvited = ""; rexJoin(fid); return; }
-        if (!T.race?.active?.()) rexJoin(fid, "here"); rexOffer(fid, String(raw[2] || "").slice(0, 16) || rexName(id), !!raw[15]); return; }
+        const asked = !!rexInvited && rexMs() - rexInvitedAt < 120000; if (asked) rexInvited = "";  // (here by a friend's link: in it, and asked how, even if they'd said no before)
+        if (!T.race?.active?.()) rexJoin(fid, "here"); rexOffer(fid, String(raw[2] || "").slice(0, 16) || rexName(id), !!raw[15], asked); return; }
       if (k === "end") { rexHeardOf.delete(fid); if (rexRole === "guest" && fid === rexFid && rex && rex.live) rexGuestEnd("gone"); return; }
       if (k === "lob") { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id), left = +raw[3] || 0;
         if (lobMine?.fid === fid) { lobMine.at = rexMs(); lobMine.left = left; lobMine.host = nm; if (Array.isArray(raw[4])) lobMine.names = lobNames(raw[4]).slice(0, 12); lobGuest(); return; }
-        if (rexInvited && rexMs() - rexInvitedAt < 120000 && !rexRole && !rexArmed) { rexInvited = ""; lobOffer(fid, nm, left, id, true); return; }  // (here by their invite link: into their lobby)
+        if (rexInvited && rexMs() - rexInvitedAt < 120000 && !rexRole && !rexArmed && !F.waitPlay) { rexInvited = ""; lobOffer(fid, nm, left, id, true); return; }  // (here by their invite link: into their lobby)
         lobOffer(fid, nm, left, id); return; }
-      if (k === "lobx") { lobSeen.delete(fid); if (offerEl && !offerEl.hidden && !rexRole) rexOfferHide(); if (lobMine?.fid === fid && !rexRole) { toast(`${lobMine.host} closed the lobby.`, 2500); lobMine = null; lobHide(); } return; }
+      if (k === "lobx") { lobSeen.delete(fid); if (offerEl && !offerEl.hidden && !rexRole) rexOfferHide(); if (lobMine?.fid === fid && !rexRole) { toast(`${lobMine.host} closed the lobby.`, 2500); lobMine = null; lobHide(); rodClear(); } return; }
       if (k === "lobin") { if (fid === lobFid && rexArmed && !rex) { lobIn.set(id, String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id)); lobK = ""; lobAt = 0; if (lobGo) { const left = REX_WAIT - (rexMs() - rexArmed); if (left < 6000) rexArmed += 6000 - left; } } return; }
       if (k === "lobout") { if (fid === lobFid && lobIn.delete(id)) { lobK = ""; lobAt = 0; } return; }
       // (a friend in it: the fight's numbers, the starter's. Its size too, for one already up)
@@ -77863,7 +77993,11 @@ float anNoise(vec2 p) {
       if (k === "join") { if (!rexGuests.has(id)) { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id); const test = rexTester(nm); rexGuests.set(id, { name: nm, out: false, test });
           if (rex.live && !rex.nuke && !test) { rex.maxHp += rex.base; rex.hp += rex.base; } /* (one more player: another full health's worth) */  rexSync(true); } else rexGuests.get(id).out = false;
         rexSend(["cfg", rexFid, rexCfg], id); }  // (the fight's numbers: the starter's)
-      else if (k === "hit") { if (rexGuests.has(id) && rex.live) { if (+raw[3] === 1 && rex.mum) { if (rex.choppa) return; choppaCount(); } const f = rexFwd(); rexHurt(Math.max(0, Math.min(40, +raw[2] || 0)), rex.x + f[0] * rex.s, m.groundAt(rex.x, rex.z) + 3 * rex.s, rex.z + f[1] * rex.s, 0.5); } }
+      else if (k === "hit") { if (rexGuests.has(id) && rex.live) {
+          // (every message comes twice, once by each message broker, and a friend's hits were counted twice: each has a number now, and counts
+          // once, so the turret's two times is two times. Found making the turret, 23 December 2026)
+          if (raw[4] != null) { const seen = rexGuests.get(id).hits ||= new Set(); if (seen.has(raw[4])) return; seen.add(raw[4]); if (seen.size > 60) seen.delete(seen.values().next().value); }
+          if (+raw[3] >= 1 && rex.mum) { if (rex.choppa) return; for (let i = 0; i < Math.min(3, +raw[3]); i++) choppaCount(); } const f = rexFwd(); rexHurt(Math.max(0, Math.min(40, +raw[2] || 0)), rex.x + f[0] * rex.s, m.groundAt(rex.x, rex.z) + 3 * rex.s, rex.z + f[1] * rex.s, 0.5); } }
       else if (k === "nuke") { if (rexGuests.has(id) && !rexGuests.get(id).out) {  nukeFire(); } }
       else if (k === "chop") { const g = rexGuests.get(id); if (g) g.choppa = true; }
       else if (k === "out") { const g = rexGuests.get(id); if (g) { g.out = true;  } } };
@@ -77896,7 +78030,9 @@ float anNoise(vec2 p) {
         }
         if (place === "moo" || place === "logan") snd.music(rex?.live && rex.st !== "dead" && stillIn() ? place : null);  // ("Loose in Moorooka", or "Loose in Logan", on loop)
         if (fb || fbP) fbTick(dt);
-        const noSpud = !(rex && rex.live && fighting() && !rex.nuke); if (spudBtn.hidden !== noSpud) spudBtn.hidden = noSpud;
+        // (with a passenger on your turret it's not yours to fire. It goes once no thumb's on a stick: CLAUDE.md, the touch sticks)
+        const theirs = !!gunnerOf(), noSpud = !(rex && rex.live && fighting() && !rex.nuke) || (theirs && (spudBtn.hidden || !F.joys?.some(j => j.held()))); if (spudBtn.hidden !== noSpud) spudBtn.hidden = noSpud; if (theirs) spudHeld = false;
+        { const t = rexChop ? "Rockets" : gunning() ? `Spuds ${r2(GUNNER)}\u00d7` : "Spuds"; if (spudBtn.textContent !== t) spudBtn.textContent = t; }
         // into the choppa against Mumma: the button's Rockets, the GPS is done with, and how to fight her from up there
         const chop = !!(rex && rex.live && rex.mum && fighting() && (inChoppa() || (veh === "ride" && !!meNow()?.air))); if (chop !== rexChop) { rexChop = chop; spudBtn.textContent = chop ? "Rockets" : "Spuds"; spudBtn.setAttribute("aria-label", chop ? "Fire rockets (Z or L)" : "Fire the spud gun (Z or L)");
           if (chop) { rex.me = 100; hudK = "";  } }
@@ -77919,11 +78055,11 @@ float anNoise(vec2 p) {
     // for testing: Ash taps the version number in the corner and he's back to full health (Ash, 27 November 2026: "For testing purposes if I
     // press on the version number set my hp to full")
     C.epiTest = () => { epiStart(); return true; };  // (for checking Dino Land)
-    C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall });  // (for checking the fight: hurt her, fire the nuke, see the bars)
+    C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!REX_TOOLS.heal || !rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
     C.lobInfo = () => ({ fid: lobFid, go: !!lobGo, armed: !!rexArmed, in: [...lobIn.values()], mine: lobMine ? { host: lobMine.host, left: lobMine.left, names: lobMine.names } : null, card: lobEl && !lobEl.hidden ? lobEl.innerText : "" });  // (for checking)
-    C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
+    C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, gun: gunning(), gunner: gunnerOf()?.name || "", dodging: !!car?.dodge, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
     // Jump to's Boss fight: beside the hotrod, in it, and the T-rex in about three and a half seconds (the ground shaking first) instead of
     // twenty (Ash, 26 November 2026: "Add a jump to boss fight")
     C.bossGo = () => { const G = owns.find(o => o.hotrod); if (!G) return false;
@@ -78356,7 +78492,7 @@ float anNoise(vec2 p) {
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome && !keep) { const G = car.own; car = null; ownHome(G); }
       if (plane) plane.ap = null; veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
-      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
+      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; dodgeL.hidden = dodgeR.hidden = true; gunView = false; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
     // back in it, the view where it was, when Explore mode goes off (Ash, 17 November 2026: "If I'm in a helicopter and I go to explore
     // mode, when I end explore mode go back in my helicopter")
@@ -78384,22 +78520,26 @@ float anNoise(vec2 p) {
       if (!T.walk || T.tween || BS.town !== T || Math.abs(F.pos.x - last[0]) + Math.abs(F.pos.y - last[1]) + Math.abs(F.pos.z - last[2]) > 1e-3) return leave(false);
       // looking round: the right stick, or a drag (which has already turned the view)
       F.yaw -= F.lookStick.x * Math.abs(F.lookStick.x) * 2.4 * dt; F.pitch += F.lookStick.y * Math.abs(F.lookStick.y) * 1.6 * dt;
+      // (on a turret the left stick aims as well: there's nothing else for that thumb to do, and the right one's on Spuds)
+      if (gunLive()) { F.yaw -= F.stick.x * Math.abs(F.stick.x) * 2.4 * dt; F.pitch += F.stick.y * Math.abs(F.stick.y) * 1.6 * dt; }
       const dy = wrap(F.yaw - last[3]), dp = F.pitch - last[4]; idle = Math.abs(dy) + Math.abs(dp) > 1e-4 ? 0 : idle + dt; if (!idle) camSet += Math.abs(dy) + Math.abs(dp);
       off[0] = wrap(off[0] + dy); off[1] = bsClamp(off[1] + dp, -1, 0.55);
       // (in a plane the up and down arrows work the nose, not the power: see below)
       let fly = veh === "plane", thr = bsClamp((has("KeyW") || (!fly && has("ArrowUp")) ? 1 : 0) - (has("KeyS") || (!fly && has("ArrowDown")) ? 1 : 0) + F.stick.y, -1, 1), str = bsClamp((has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + F.stick.x, -1, 1);
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
-      powersTick(dt);
+      powersTick(dt); gunTick();
       if (veh === "ride") { const L = ride.local; if (!L) T.peers?.rideAt?.(ride.id); let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
         // (no word of them at the wheel: for a moment, or while the driver who just swapped seats with them waits for them to take it, the
         // ride carries on the way it was going for up to a second, then holds, rather than putting you out on the road)
         if (!L) { if (q && RIDE_REACH[q.k]) ride.lost = 0; else { const now = performance.now(), Q = ride.q; if (!ride.lost) ride.lost = now;
           if (Q && RIDE_REACH[Q.k] && now < Math.max(ride.wait || 0, ride.lost + 900)) { const s = now - ride.lost < 1000 ? (ride.sv ?? ride.v ?? 0) * dt : 0; q = { ...Q, x: Q.x + Math.sin(Q.h) * s, z: Q.z + Math.cos(Q.h) * s }; } } }
-        if (!q || !RIDE_REACH[q.k]) { toast(L ? "The bus has gone." : q ? `${ride.name} has got out.` : `${ride.name} has gone.`, 2600); return leave(true); }
+        if (!q || !RIDE_REACH[q.k]) { const rod = ride.k === "hotrod" && rexRole === "guest" && !!rex?.live; toast(L ? "The bus has gone." : q ? `${ride.name} has got out.` : `${ride.name} has gone.`, 2600); leave(true);
+          // (off a turret with the fight still on: another turret, or your own spud car)
+          if (rod) { const f0 = rexFid; setTimeout(() => { const H = rexHeardOf.get(f0); if (!veh && rexRole === "guest" && rexFid === f0 && rex?.live && H) rexOffer(f0, H.raw[2], !!H.raw[15], true); }, 1200); } return; }
         const now = performance.now(), [x0, , z0, t0] = ride.at, sp = now - t0 > 0 ? Math.hypot(q.x - x0, q.z - z0) / ((now - t0) / 1000) : 0;
         ride.v += (sp - ride.v) * Math.min(1, dt * 3); ride.at = [q.x, q.y, q.z, now]; ride.k = q.k; ride.q = q;
-        o = { x: q.x, y: q.y, z: q.z, h: q.h, v: ride.v, air: q.y - ground(q.x, q.z) > 3 }; D = RIDE_BACK[q.k] + Math.min(10, ride.v / 8);
+        o = { x: q.x, y: q.y, z: q.z, h: q.h, v: ride.v, air: q.y - ground(q.x, q.z) > 3 }; D = RIDE_BACK[q.k] + (q.k === "hotrod" ? rodBack() : 0) + Math.min(10, ride.v / 8);
         text = L ? (L.stopT > 0 ? "Bus stop \u00b7 Get off here, or stay on" : `On the bus \u00b7 ${Math.round(ride.v * 3.6)} km/h`) : `With ${ride.name} \u00b7 ${Math.round(ride.v * 3.6)} km/h`; hint("");
       } else if (veh === "car") {
         // driving itself (a click on the road, or Drive for me): until a driving key, the stick or the handbrake takes
@@ -78415,6 +78555,7 @@ float anNoise(vec2 p) {
             // (a click to drive there: the last 9 m straight on, no swinging round at the end. The GPS's Autodrive keeps its turn to face the
             // place. Ash, 25 November 2026: "Keep this for the gps autodrive but for drive me there don't pivot at the end")
             if (auto?.click && auto.rem < 9) { str = 0; aHand = false; } } }
+        dodgeStep();
         if (C.wait) { thr = 0; boost = false; car.v = 0; car.teamTil = 0; }  // on a race's grid: held still until Go (you can still look round)
         // the race's knock-backs (raceFx): the EMP spins you round on the spot, the magnet lifts you up and spins you, then double
         // acceleration to get going again; the joke: out of control while you laugh, the wheel turning itself and a big burst of speed
@@ -78911,7 +79052,7 @@ float anNoise(vec2 p) {
       // don't like that. Not if I've purposely adjusted my camera to be different")
       // (the possum always settles back behind, as before: Ash, 26 November 2026, "we also accidentally hit the possum. Undo that re camera
       // perspective for the possum")
-      if (idle > 1.2 && o.v > 1 && (camSet < 0.15 || veh === "possum" || (veh === "ride" && ride?.k === "possum"))) { const e = Math.min(1, dt * 2.5); off[0] -= off[0] * e; off[1] -= off[1] * e; }
+      if (idle > 1.2 && o.v > 1 && !gunLive() && (camSet < 0.15 || veh === "possum" || (veh === "ride" && ride?.k === "possum"))) { const e = Math.min(1, dt * 2.5); off[0] -= off[0] * e; off[1] -= off[1] * e; }
       // the view: behind and above, swinging round after it; closer in where a building is behind, so it is not from inside one
       // (in the T-rex fight, in a car or the helicopter: swung round part of the way towards the dinosaur, so it's usually in the picture,
       // unless it's behind you. Not once you've set the view yourself. Ash, 27 November 2026: "With the camera pan, look for an angle that
@@ -78919,9 +79060,13 @@ float anNoise(vec2 p) {
       const aim = veh === "plane" && camSet < 0.15 ? rexAim() : null;
       { let want = 0; if (aim) { const rel = wrap(Math.atan2(aim[0] - o.x, aim[2] - o.z) - o.h), hd = Math.hypot(aim[0] - o.x, aim[2] - o.z); if (Math.abs(rel) < 2.3 && hd > 6 && hd > (o.y - aim[3]) * 0.5) want = bsClamp(rel * 0.75, -1.25, 1.25); }
         rexCam.yaw = (rexCam.yaw || 0) + (want - (rexCam.yaw || 0)) * Math.min(1, dt * 1.6); }
-      camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
+      const yaw0 = camYaw; camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
+      // (on a turret: the view starts on the dinosaur and points where you leave it, whichever way the car goes, as you aim with it. Left
+      // alone for a second and a half, it swings round after the dinosaur again: on a phone you can't look and hold Spuds with one thumb)
+      if (gunLive()) { const to = wrap(Math.atan2(rex.x - o.x, rex.z - o.z) + Math.PI - camYaw); if (!gunView) { gunView = true; off[0] = to; off[1] = 0; idle = 9; }
+        else { off[0] = wrap(off[0] - wrap(camYaw - yaw0)); if (idle > 1.5) { const e = Math.min(1, dt * 2.2); off[0] = wrap(off[0] + wrap(to - off[0]) * e); off[1] -= off[1] * e; } } }
       const critter = veh === "possum" || veh === "pigeon" || (veh === "ride" && ride.k === "possum"), high = critter && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
-      const rod = veh === "car" && !!car.hotrod;  // (the hotrod's own view: ROD_FLAT, above)
+      const rod = (veh === "car" && !!car.hotrod) || gunning();  // (the hotrod's own view: ROD_FLAT, above)
       const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : rod ? ROD_FLAT - 0.2 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
       D *= F.vehOut || 1;  // (Ctrl and the wheel, or + and -: further back or nearer, F.zoom)
       if (!o.air && !high && !(veh === "car" && car.lift > 2)) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
@@ -79771,6 +79916,8 @@ float anNoise(vec2 p) {
     const wheelFind = (base, lc, x, z) => {
       if (/plane|heli/.test(base)) return nearestOf(planes.filter(P => !!P.heli === /heli/.test(base) && !!P.gold === /^gold/.test(base) && !P.takenBy && P !== plane), x, z);
       if (base === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 30); if (pc) return { model: pc.id, bus: !!pc.bus }; }
+      // (a spud car: the town's own if it's here, else one of your own for the fight)
+      if (base === "hotrod") { const G = nearestOf(owns.filter(G => G.hotrod && !G.takenBy && G !== car?.own), x, z); if (G && Math.hypot(G.x - x, G.z - z) < 60) return G; if (!rodMine || rodMine.takenBy) rodMine = rodNew(); if (!rexRole && !lobMine) rodMine.goHome = true; return rodMine; }
       const G = nearestOf(owns.filter(G => !G.takenBy && G !== car?.own && !!G.bus === (base === "bus") && !!G.gold === (base === "gold") && !!G.hotrod === (base === "hotrod") && !!G.ses === (base === "ses") && !!G.dino === (base === "dino") && !!G.van === (base === "van")), x, z);
       if (G) return G; if (base !== "car" && base !== "bus") return null;
       const pc = parked(x, z, 5000); return pc && !!pc.bus === (base === "bus") ? { model: pc.id, bus: !!pc.bus } : null; };
@@ -79848,7 +79995,7 @@ float anNoise(vec2 p) {
       if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = now + 3000; /* (their first word of where they are is still on its way: it was given what was left of 0.9 s from when you swapped, so on a slow connection you were put out on the road) */ toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
       else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
-      const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
+      const show = (veh === "car" || veh === "plane") && !held && !swap && !(rexArmed && !rex) /* (not in your own lobby: it goes with the driver) */ && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
       if (swapLate && performance.now() - swapLate.t > 10000) swapLate = null;
       if (!swap && swapLate) { const q = (T.peers?.list?.() || []).find(v => v.id === swapLate.id); if (q && RIDE_REACH[q.k] && q.k !== "possum" && Math.hypot(q.x - (C.pose?.()?.x ?? 1e9), q.z - (C.pose?.()?.z ?? 1e9)) < 60) swapCatchUp(); }
       if (!swap) return; const S = swap, q = (T.peers?.list?.() || []).find(v => v.id === S.id);
@@ -79926,7 +80073,8 @@ float anNoise(vec2 p) {
         returns?.take(car);
         if (car.id) T.invStatic?.take(car.id); else if (car.own) T.invStatic?.own(car.own,true);
         if (pos?.grip) { const r = pos.grip.ref; if (r === c.own || (r && Math.hypot(r.x - car.x, r.z - car.z) < 1.5)) { pos.grip.ref = car; toast("You're holding on to the roof. Off you go!", 2600); } }
-        veh = "car"; camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod) rexArm();
+        veh = "car"; camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod && !car.own?.extra) rexArm();  // (your own one, for someone else's fight, doesn't start another)
+       
         if (car.dino) { car.own.factAt = performance.now() + (touch ? 6000 : 900); car.own.stride = 0; }
         // the GPS button flashes green three times, to say you can use it now (Ash, 25 November 2026: "If I get into a car flash gps green twice
         // to let the user know they can use it")
@@ -80188,7 +80336,7 @@ float anNoise(vec2 p) {
     const boostPressed = () => pwHeld || F.keys.has("KeyB");
     C.passengerBoostHeld = () => boostPressed() && !!powerTo();
     const usePower = () => { const to = powerTo(); if (!to) return false; if (pwSpent) toast("Still charging.", 900); return true; };
-    const useTrick = () => { const to = powerTo(); if (!to) return false; if (tkWait > 0) return true; const air = /plane|heli/.test(to.k || ""), boss = !!(rexRole && rex?.live && veh === "ride");
+    const useTrick = () => { const to = powerTo(); if (!to) return false; if (tkWait > 0 || gunLive()) return true; const air = /plane|heli/.test(to.k || ""), boss = !!(rexRole && rex?.live && veh === "ride");
       if (T.peers?.power?.(to.id, 2, false, to.gold)) { tkWait = boss ? 10 : R.trickBack; snd.boing(); if (boss) rexSay("BARREL ROLL!", 1100); else toast(air ? "Spin!" : "Jump!", 1200); } return true; };
     const useSpin = () => { const to = powerTo(); if (!to || /plane|heli/.test(to.k || "") || (rexRole && rex?.live)) return false; if (spWait > 0) return true;
       if (T.peers?.power?.(to.id, 3, true, to.gold)) { spWait = R.trickBack; snd.whoosh(); toast("360!", 1200); } return true; };
@@ -80202,7 +80350,7 @@ float anNoise(vec2 p) {
       if (on) { pwCharge = Math.max(0, pwCharge - dt / R.teamBoostSecs); if (!pwCharge) pwSpent = true; if (!pwOn) { snd.whoosh(); pwSend = 0; } if ((pwSend -= dt) <= 0) { pwSend = 0.25; T.peers?.power?.(to.id, 1, false, to.gold); } }
       else { pwCharge = Math.min(1, pwCharge + dt / R.teamBoostBack); if (pwCharge >= 0.2) pwSpent = false; if (!to) pwHeld = false; }
       if (pwOn !== on) { pwOn = on; pwBtn.classList.toggle("on", on); }
-      document.body.classList.toggle("bspowers", !!to); if (pwBtn.hidden === !!to) { pwBtn.hidden = tkBtn.hidden = !to; }
+      document.body.classList.toggle("bspowers", !!to); if (pwBtn.hidden === !!to) pwBtn.hidden = !to; { const tk = !!to && !gunLive(); /* (on a spud car's turret in the fight, it's Dodge left and right) */ if (tkBtn.hidden === tk) tkBtn.hidden = !tk; }
       if (!to || (pwLook -= dt) > 0) return; pwLook = 0.1;
       pwBtn.style.setProperty("--charge", Math.round(pwCharge * 100) + "%"); pwBtn.classList.toggle("ready", !pwSpent);
       const air = /plane|heli/.test(to.k || ""), name = rexRole && rex?.live && veh === "ride" ? "Roll" : air ? "Spin" : "Jump", tx = tkWait > 0 ? `${name} ${Math.ceil(tkWait)}` : name; if (tkBtn.textContent !== tx) tkBtn.textContent = tx; tkBtn.classList.toggle("ready", tkWait <= 0);
@@ -80238,7 +80386,7 @@ float anNoise(vec2 p) {
         toast(gold && spin ? `\ud83d\ude80 ${from}, the golden possum: mega jump!` : spin ? `${from} sent you flying!` : `${from} made you jump!`, 1600); }
       else if (veh === "plane" && !plane.trick) { plane.trick = { t: 0, turns: gold ? 2 : 1 }; snd.whoosh(); if (gold) gBurst(plane, 3, 10, 1); toast(gold ? `${from} spun you round twice!` : `${from} spun you round!`, 1600); }
       return true; };
-    C.fxFlags = () => veh === "car" && car ? (car.trick?.spin ? 1 : 0) | (rkOn ? 2 : 0) | (exOn ? 8 : 0) : veh === "plane" && plane && planeGold(plane) ? 4 : 0;
+    C.fxFlags = () => veh === "car" && car ? (car.trick?.spin ? 1 : 0) | (rkOn ? 2 : 0) | (exOn ? 8 : 0) | (gunnerOf() ? 16 : 0) : veh === "plane" && plane && planeGold(plane) ? 4 : 0;
     const planeGold = P => !!(P.trick?.turns > 1 || (P.teamK > 1 && P.teamTil > performance.now()));
     // the effects on someone else's car, as their pose says (sparks while it's up in a trick, rockets while its golden boost is on)
     let peerRk = null, peerGold = null, peerEx = null, peerExShown = false;
@@ -80324,7 +80472,7 @@ float anNoise(vec2 p) {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
     // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
