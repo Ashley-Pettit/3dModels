@@ -4593,6 +4593,18 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: walls you can't see through (22 December 2026)
+
+Ash: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it but it stops me seeing through the building".
+
+The view starts 40 cm in front of your eyes, and its corners are further out than that: 48 cm on a phone held upright, 64 sideways, 72 on a very wide screen. You were stopped 35 cm from a wall,
+so the front of the view was past it and the wall wasn't drawn. Now you're stopped as far off as those corners and 12 cm over (`bsRoom` in `app.html`), worked out from the camera, so it suits whatever
+screen you're on. Where there isn't that much room, through a doorway or between two posts, you still get as close as 35 cm, then you're eased back out 2 cm at a time (`slide` in
+`src/explore/collision.mjs`; run `python3 tools/explore_collision.py --write` after changing it). Keeping to the room there already is, rather than a fixed 35 cm, also stops you catching on corners.
+
+Pushing into walls all over town in a test browser, looking three ways from each: 22 of 63 views cut into the wall before, some of them the whole picture. After, 3 of 33 were, all at one house's eaves, 6% of the picture at most.
+2,300 random walks got 5% further on average and never nearer than 35 cm to anything. Tests: `tools/test-inverloch-civic-collision.mjs`.
+
 ## Inverloch: footpaths joined up, and the newer ones (22 December 2026)
 
 Ash: "Fix up footpaths". All of it is in `town.json`, done by `tools/town/inverloch_footpaths.py` (run once; now `town.json?v=06f7cdfa`), so the model draws

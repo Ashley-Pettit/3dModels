@@ -12815,8 +12815,12 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
+  // How far off a wall you're stopped in Inverloch. The view starts 40 cm in front of your eyes, and its corners are further out than that, more so on
+  // a wide screen: a wall nearer than the corners is cut open, and you see into the building. So that far, and 12 cm over (Ash, 22 December 2026: "if I
+  // go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it")
+  const bsRoom = T => { const c = T.model?.insides?.()?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(Math.min(c.near, .5) * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
   function bsBlock(F, ox, oz) { const T = BS.town;
-    T?.invStatic?.slide(F.pos, ox, oz);
+    if (T?.invStatic) T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T));
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
     if (T?.bal6?.block(F, ox, oz)) return;  // (up on number 6's balcony: no stepping off it)
@@ -12829,7 +12833,8 @@ const handle = async (m, post) => {
   function bsUnstick(F, dx, dz) { const T = BS.town, wall = (x, z) => !!(T?.solidWalk && T.solid?.(x, z)), now = performance.now(); F.unstuck = (F.unstuck || 0) + 1;
     if (T?.car?.walkStuck?.()) return;
     if (wall(F.pos.x, F.pos.z)) { for (let r = 0.5; r <= 4; r += 0.5) for (let a = 0; a < 16; a++) { const x = F.pos.x + Math.sin(a * Math.PI / 8) * r, z = F.pos.z + Math.cos(a * Math.PI / 8) * r; if (!wall(x, z)) { F.pos.x = x; F.pos.z = z; return; } } return; }
-    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,.35)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
+    const near = !(F.room > .35) || T?.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, F.room) > .02 ? .35 : F.room;  // (in a narrow place already, or not: see bsRoom)
+    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,near)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
     const a0 = Math.atan2(dx || 0, dz || 0);
     if (dx || dz) for (const da of [0.52, -0.52, 1.05, -1.05, 1.57, -1.57]) { const x = F.pos.x + Math.sin(a0 + da) * 0.5, z = F.pos.z + Math.cos(a0 + da) * 0.5; if (free(x, z)) { F.pos.x = x; F.pos.z = z; if (F.wv) F.wv = [0, 0]; return; } }
     if (![0, 1, 2, 3, 4, 5, 6, 7].some(k => free(F.pos.x + Math.sin(k * Math.PI / 4) * 0.5, F.pos.z + Math.cos(k * Math.PI / 4) * 0.5))) F.noBlockTil = now + 700; }
@@ -26466,6 +26471,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop about 60 cm off, or 75 with the phone sideways, where it was 35: that near, the view cut into the wall and you saw inside. You catch on corners less too, and doorways still let you through", 60.5, -359.7, -.13, 0],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
     ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
@@ -44639,19 +44645,42 @@ const handle = async (m, post) => {
       }
       return clear(0,1,old,next);
     }
-    function slide(pos,x,z) {
-      const dx = pos.x-x, dz = pos.z-z;
-      if ((!dx && !dz) || !nearby(x,z,.35+Math.abs(dx)+Math.abs(dz))) return;
+    // A step on foot, kept `room` clear of every wall. A wall in the way is slid along.
+    function stroll(x,z,dx,dz,room) {
       const n = Math.ceil(Math.hypot(dx,dz)/0.16), sx = dx/n, sz = dz/n, normal = {};
       for (let i=0; i<n; i++) {
-        const hit = contact(x+sx,z+sz,0,0,0.35,normal);
-        if (!hit || hit < depth(x,z,0,0,0.35)-1e-7) { x+=sx; z+=sz; continue; }
+        const hit = contact(x+sx,z+sz,0,0,room,normal);
+        if (!hit || hit < depth(x,z,0,0,room)-1e-7) { x+=sx; z+=sz; continue; }
         // Remove the inward component; retain movement parallel to an angled facade or rail.
         const inward = Math.min(0,sx*normal.x+sz*normal.z), tx = x+sx-inward*normal.x, tz = z+sz-inward*normal.z;
-        if (depth(tx,tz,0,0,0.35) > 1e-7) break;
+        if (depth(tx,tz,0,0,room) > 1e-7) break;
         x=tx; z=tz;
       }
-      pos.x=x; pos.z=z;
+      return [x,z];
+    }
+    // `room` is how far off a wall you're stopped: 35 cm, or more where the view would cut into the wall at that (bsRoom in app.html). Where there
+    // isn't that much, through a doorway or between two posts, you still get as close as 35 cm, and are eased back out after, 2 cm at a time.
+    function slide(pos,x,z,room = 0.35) {
+      const dx = pos.x-x, dz = pos.z-z, far = Math.hypot(dx,dz);
+      if ((!far && room <= .35) || !nearby(x,z,room+Math.abs(dx)+Math.abs(dz))) return;
+      let at = [x,z];
+      if (far) {
+        const have = Math.max(.35, room-depth(x,z,0,0,room));  // no more than there is already
+        at = stroll(x,z,dx,dz,have);
+        if (have > .35 && Math.hypot(at[0]-x,at[1]-z) < far/2) {
+          // Held up. If keeping 35 cm off would take you nearly a metre the way you're going, it's a way through, not a wall.
+          const ux = dx/far, uz = dz/far, ahead = stroll(x,z,ux*1.3,uz*1.3,.35);
+          if ((ahead[0]-x)*ux+(ahead[1]-z)*uz > .9) at = stroll(x,z,dx,dz,.35);
+        }
+      }
+      if (room > .35) {
+        const normal = {}, hit = contact(at[0],at[1],0,0,room,normal);
+        if (hit > .001) {
+          const by = Math.min(hit,.02), ex = at[0]+normal.x*by, ez = at[1]+normal.z*by;
+          if (depth(ex,ez,0,0,room) < hit-by/2) at = [ex,ez];  // (not in a narrow place, where it would only be the other wall's turn)
+        }
+      }
+      pos.x=at[0]; pos.z=at[1];
     }
     const carKey = (x,z) => Math.round(x*4) + ',' + Math.round(z*4);
     function removeShape(B) {
