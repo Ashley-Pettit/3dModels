@@ -20610,9 +20610,9 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: eastern foreshore could not be loaded", error); return null; }) : null;
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
-    // the boat ramp and its car park (Ash, 22 December 2026: "Fix up the boat ramp"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=1", new URL(cfg.assets, document.baseURI)))
-      .catch(error => { console.warn("Inverloch: the boat ramp could not be loaded", error); return null; }) : null;
+    // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=2", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; }  // (the model asks as it places its people)
@@ -20800,7 +20800,7 @@ const handle = async (m, post) => {
         // the parked cars of Inverloch's model that sit in the middle of a street, across it or in a junction: taken out (Ash, 3 December 2026:
         // "Look for inappropriate placed cars in Inverloch"). 37 of 1,586, found within 1.8 m of a street's middle line and across it,
         // near a junction, or within a metre of the middle. Kept in T.tidyCars, which every list of hidden cars includes
-        if (inv && m.setRemoved) { T.tidyCars = INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
+        if (inv && m.setRemoved) { T.tidyCars = streetsAsset ? [...INV_CAR_TIDY, ...streetsAsset.tidyCars] : INV_CAR_TIDY; m.setRemoved({ cars: [...T.tidyCars, ...(T.hideCars || [])], trees: T.hideTrees || [], people: [] }); }
         if (inv && outriggerPathAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = outriggerPathAsset.installArrival(BS.B.THREE, grid);
@@ -21002,9 +21002,10 @@ const handle = async (m, post) => {
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
         if (inv) try { invTimberPier(T); } catch (e) { console.warn("Inverloch: the timber pier's deck could not be added", e); }
         if (streetsAsset && m.addParts) try {
-          const R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), before = T.deckAt;
+          const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
-        } catch (e) { console.warn("Inverloch: the boat ramp could not be added", e); }
+          const L = T.invLots = streetsAsset.installLots(BS.B.THREE, m, o); m.addCars?.([...R.cars, ...L.cars]);  // (in one go: each lot of cars added is more to draw)
+        } catch (e) { console.warn("Inverloch: the boat ramp and car parks could not be added", e); }
         if (inv && m.addParts) try { invBeachTeepees(T, m, BS.B.THREE); } catch (e) { console.warn("Inverloch: the beach teepees could not be added", e); }
         if (inv && m.addParts) invLindseyClose1(T, m, BS.B.THREE);
         if (inv && m.addParts) invTamaraCrescent139To145(T, m, BS.B.THREE);
@@ -26595,6 +26596,11 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Car parks: behind the A'Beckett Street shops", "One sealed car park with a kerb, marked bays and planted ends, where rows of cars stood on the grass. All 23 of the others round town are done now, and what's inside each one is worked out by rule, not surveyed", -164, -279.5, 1.31, -.1],
+    ["Car parks: by the bowls club", "Bays round the outside, a planted island down the middle and the way in left open where the lane comes in", 147, -184, 3.11, -.12],
+    ["Car parks: the police station", "A double row beside the building, where the cars stood on the lawn", -215, -637, -.09, -.14],
+    ["Car parks: Ramsey Boulevard, above the beach", "A row of marked bays behind a kerb, off the road", -722, 211, -1.98, -.12],
+    ["Car parks: the golf club", "Gravel, with logs along the sides. The tennis club, the transfer station and Surf Parade have the same", 880, -1118, -.74, -.14],
     ["The boat ramp", "Laid out as in a photo from the air: a wide concrete apron off the car park between the jetty and the timber pier, two lanes down into the water with a low edge each side, green where the tide reaches", 331, -153, -.41, -.2],
     ["The boat ramp's car park", "One sealed car park, where cars stood on gravel and grass: long angled bays for a car and trailer, a row facing the water, gardens, arrows, and the shared path marked across the way in", 326, -221, .55, -.12],
     ["The boat ramp's rock walls", "Pale rock beside the ramp and round the point, dark basalt further along each way. You can climb over them", 372, -158, 1.15, -.05],

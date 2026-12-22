@@ -4551,6 +4551,25 @@ cars were parked across the way, the rest stood on gravel with no bays, and ther
 - **Nobody camps in it.** The model scatters people and umbrellas round the foreshore by height above the sea, some of them in the car park. It now asks
   `anNoPeople(x, z)` first. That's a patch to the model (`tools/lidar/model_lidar.py`, `apply_no_people`; `?v=15`), so a rebuild gets it back by running that tool.
 
+## Inverloch: the other 23 car parks (22 December 2026)
+
+Ash: "fix car parks". The model had 29 car parks on the map and had drawn the bays in five of them. The rest were a lane or two over
+grass, with cars parked in rows on the lawn. All of those are laid out now, the same way as the boat ramp's: one sealed area with a kerb,
+bays, planted ends and a way in (`installLots` in `town3d/inverloch-streets.mjs`; `kit` builds both).
+
+- **What it's from.** Where each one is, its outline and the lanes through it are OpenStreetMap's. **The layout inside is worked out, not
+  surveyed:** OpenStreetMap doesn't say where the bays are. `tools/inverloch/lots.py` does it by rule (bays 2.6 m by 5.4 m square to the
+  kerb where they fit, 2.3 m by 6.2 m along it, at least 5.8 m to drive through) and writes `town3d/inverloch-lots.mjs`. Change a car park
+  there, not in the generated file, then raise the file's `?v=` in `inverloch-streets.mjs`, and that one's in `app.html`.
+- **It checks itself** and stops if a bay is off the asphalt, in a garden, a building or a street, or over another bay. Kerbs open where the
+  edge meets a street or a lane.
+- **Gravel ones** (the tennis club, the golf club, the transfer station and Surf Parade's) have logs along the edge, with no kerbs or lines.
+- **Cars:** 224 of the town's own kind, all added in one call. The town's own cars that stood half on a car park, or double-parked at its bays,
+  are hidden with the others tidied away (`tidyCars`, 21 of them).
+- **What it costs:** 5,500 triangles in 11 groups of up to 4 draws, 20 ms.
+- **Left as they were**, because they were already done: the supermarket's, the Environment Centre's, A'Beckett Street's kerbside bays, the three
+  bays near (-50, -491) and the medical centre's forecourt.
+
 ## Inverloch: the shops' footpaths, tidied up (22 December 2026)
 
 Ash: "Look around for broken footpaths 2 in the areas we've been adding businesses and fix. Some is already doubled up. Clear and fix if

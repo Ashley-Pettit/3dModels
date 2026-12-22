@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Inverloch's car parks (Ash, 22 December 2026: "fix car parks"): writes town3d/inverloch-lots.mjs.
+
+Where each one is comes from OpenStreetMap (amenity=parking and the lanes through it, ODbL), as town.json's roads do. OpenStreetMap
+doesn't say how a car park is laid out inside, so that's worked out here, by rule: bays 2.6 m by 5.4 m square to the kerb where they fit,
+or 2.3 m by 6.2 m along it, a way through at least 5.8 m wide, gardens on the ends of a double row, and the ways in where the lanes come
+in. The four that were already done from photos or by hand (the supermarket's, the Environment Centre's, A'Beckett Street's kerbside bays)
+and the boat ramp's (inverloch-streets.mjs) aren't touched.
+
+    python3 tools/inverloch/lots.py            write the file
+    python3 tools/inverloch/lots.py --check    only check it against the rules
+
+It stops if a bay is off its asphalt, over a garden or another bay, or in a building. Needs shapely and numpy.
+Explore metres: x east, z south. A ring's points are [x, z, corner radius, 1 if there's no kerb from here to the next].
+"""
+import base64, json, math, random, sys
+from pathlib import Path
+import numpy as np
+from shapely.geometry import Polygon, LineString, Point, box
+from shapely.ops import unary_union, triangulate
+
+ROOT = Path(__file__).resolve().parents[2]
+TOWN = json.loads((ROOT / "town3d/town.json").read_text(encoding="utf8"))
+OUT = ROOT / "town3d/inverloch-lots.mjs"
+LOTS = []
+
+
+def lerp(p, q, t):
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+
+def row(p, q, toward, n=None, depth=5.4, w=2.6, off=.35, side=False, fill=.6, lines=True, skip=()):
+    """Bays along the line p to q (their noses `off` in from it), reaching towards the point given. side: parked along it instead."""
+    if side:
+        depth, w = 2.35, 6.2
+    L = math.dist(p, q); u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L); k = (-u[1], u[0])
+    if (toward[0] - p[0]) * k[0] + (toward[1] - p[1]) * k[1] < 0:
+        k = (-k[0], -k[1])
+    if n is None:
+        n = int(L / w + 1e-6)
+    s = (L - n * w) / 2 if n * w <= L else 0; ww = w if n * w <= L else L / n
+    at = lambda t, d: (p[0] + u[0] * t + k[0] * d, p[1] + u[1] * t + k[1] * d)
+    r = dict(a=[at(s, off), at(s + n * ww, off)], b=[at(s, off + depth), at(s + n * ww, off + depth)], n=n, fill=fill)
+    if side:
+        r.update(side=True, close="b")
+    if not lines:
+        r["plain"] = True
+    if skip:
+        r["skip"] = list(skip)
+    return r
+
+
+def double(p, q, n=None, depth=5.4, w=2.6, fill=.6):
+    """Two rows nose to nose along the line p to q."""
+    L = math.dist(p, q); k = (-(q[1] - p[1]) / L, (q[0] - p[0]) / L)
+    a, b = row(p, q, (p[0] + k[0], p[1] + k[1]), n, depth, w, 0, fill=fill), row(p, q, (p[0] - k[0], p[1] - k[1]), n, depth, w, 0, fill=fill)
+    a["close"] = "a"
+    return [a, b]
+
+
+def pill(p, q, half, r=.8):
+    """A garden along the line p to q, `half` wide each side."""
+    L = math.dist(p, q); u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L); k = (-u[1] * half, u[0] * half)
+    return [[p[0] + k[0], p[1] + k[1], r], [q[0] + k[0], q[1] + k[1], r], [q[0] - k[0], q[1] - k[1], r], [p[0] - k[0], p[1] - k[1], r]]
+
+
+def lot(name, ring, rows, gardens=(), arrows=(), tone="asphalt", clear=None, logs=()):
+    LOTS.append(dict(name=name, ring=[list(p) for p in ring], rows=[r for x in rows for r in (x if isinstance(x, list) else [x])], gardens=[dict(ring=g, bushes=b) for g, b in gardens],
+                     arrows=[list(a) for a in arrows], tone=tone, clear=clear, logs=[list(l) for l in logs]))
+
+
+# ---- behind the A'Beckett Street shops (way 396100389): Beaton Place along the shops' backs, a second lane, a double row between them
+D = (.9898, .1433)
+lot("A'Beckett shops", [(-270.1, -314.7, 0), (-162.6, -299.2, 1), (-150.4, -297.4, 2), (-154.3, -275.5, 2), (-162.1, -276.6, 0), (-162.7, -276.1, 0, 1), (-168.2, -276.9, 0, 1), (-168.7, -277.6, 0), (-233.4, -286.3, 1), (-242.8, -287.6, 2), (-241.6, -298.7, 1.5), (-271.3, -302.6, 0, 1)],
+    [double((-226.6, -296.7), (-170.4, -288.7), 21), row((-151, -295.3), (-154.4, -277.6), (-160, -286), 6), row((-270.2, -302.8), (-244, -299.3), (-258, -308), 10), row((-242.6, -289), (-241.7, -297.4), (-235, -293), 3)],
+    [(pill((-228, -302.3), (-229.5, -291.7), .75), 3), (pill((-168.6, -293.8), (-167.1, -283.1), .75), 3)])
+
+# ---- the bowls club and the park by it (way 383543341)
+O, U, V = (126.0, -169.8), (.1801, .9836), (.9836, -.1801)
+P = lambda u, v: (O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v)
+lot("Bowls club", [(*P(0, 0), 2), (*P(-.3, 20.3), 1.5, 1), (*P(-.3, 26.9), 1.5), (*P(0, 37), 2), (*P(49.4, 37), 2), (*P(49.4, 0), 2)],
+    [row(P(8, 0), P(27, 0), P(8, 9)), row(P(31.4, 0), P(42.4, 0), P(31.4, 9)), double(P(10, 18.5), P(39.3, 18.5)), row(P(6, 37), P(42.5, 37), P(8, 20))],
+    [(pill(P(8.8, 13.4), P(8.8, 23.6), .75), 3), (pill(P(40.5, 13.4), P(40.5, 23.6), .75), 3)])
+
+# ---- the police station, Bayview Avenue (way 852240669): behind its forecourt, in off Bayview Avenue
+lot("Police station", [(-227.6, -685.4, 2), (-188.9, -681.3, 2), (-191.6, -657.2, 2), (-202.7, -658.1, 2), (-201.9, -645.1, 0, 1), (-208.6, -645.6, 0), (-209.4, -658.7, 2), (-231.2, -660.5, 2)],
+    [row((-227, -684.8), (-190.2, -680.9), (-210, -670)), row((-230.2, -661), (-211, -659.4), (-220, -672)), double((-222.4, -672.9), (-198, -670.4), 9)], [])
+
+# ---- the transfer station (way 1544672703): gravel, as mapped, with logs where the bays would be
+lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -1149, 3), (-951.4, -1145.4, 2), (-952, -1137.6, 1), (-1026.2, -1143, 1)],
+    [row((-1023.6, -1166.6), (-995, -1164.6), (-1010, -1150), 11, fill=.4, lines=False)], tone="gravel", logs=[((-1023, -1166.8), (-995.4, -1164.9))])
+
+# ---- the foreshore by the Angling Club (way 186249850)
+lot("Angling Club", [(1027.8, -291.9, 0, 1), (1033.2, -291.5, 1), (1046.3, -290.6, 1, 1), (1054.6, -290.3, 1), (1060.4, -256, 2), (1026.3, -267.4, 2), (1027.4, -286.9, .5, 1)],
+    [row((1027.4, -286), (1026.6, -269.6), (1040, -276)), row((1054.4, -285.6), (1059.6, -258.4), (1040, -272))], [(pill((1041.4, -284.5), (1043, -270), 2.2, 1.6), 8)])
+
+# ---- beside the units on Bolding Place (way 852240665)
+lot("Bolding Place units", [(-279.8, -454.4, 1), (-276.6, -454, 1, 1), (-270.6, -453.2, 1), (-262.9, -452.2, 2), (-266.4, -422.6, 2), (-268.2, -422.3, 1, 1), (-273, -422.7, 1), (-291.8, -425.5, 2), (-289.6, -442.4, 1.5), (-278.4, -441, 1)],
+    [row((-289.7, -441.6), (-291.4, -427), (-275, -435)), row((-263.2, -450.6), (-266.2, -424.6), (-275, -440))])  # (round the building in its north-west corner)
+
+# ---- the lane beside The Esplanade by the Environment Centre (way 852240667): bays both sides of it
+O2, U2, V2 = (-6.4, -240.9), (-.8283, -.5603), (.5603, -.8283)
+Q = lambda s, o: (O2[0] + U2[0] * s + V2[0] * o, O2[1] + U2[1] * s + V2[1] * o)
+lot("Esplanade lane", [(*Q(2.5, -2.75), 0), (*Q(5.5, -5.3), 1.5), (*Q(42.5, -5.3), 1.5), (*Q(45.5, -2.75), 0, 1), (*Q(45.5, 2.75), 0), (*Q(41, 8.5), 1.5), (*Q(7, 8.5), 1.5), (*Q(2.5, 2.75), 0, 1)],
+    [row(Q(8, 8.5), Q(40, 8.5), Q(20, 0)), row(Q(8.5, -5.3), Q(39.6, -5.3), Q(20, 0), side=True)])
+
+# ---- off Scarborough Street (way 857707112)
+lot("Scarborough Street", [(-294.6, -234, 1.5), (-289.4, -233.4, 1, 1), (-282.8, -232.4, 1), (-279.7, -229.4, 1.5), (-287.8, -180.6, 2), (-302, -182.9, 2)],
+    [row((-280.6, -227), (-287.6, -184.4), (-295, -205)), row((-295.7, -227.6), (-300.9, -191), (-285, -205), side=True)])
+
+# ---- the tennis club (way 1238487423): gravel, like the lane in
+lot("Tennis club", [(470.1, -1102.4, 2), (490.3, -1099.4, 2), (485.5, -1067.7, 2), (465.4, -1070.7, 2)], [row((489.2, -1097.6), (485, -1070), (475, -1085), 10, fill=.5, lines=False)], tone="gravel", logs=[((489.6, -1097.8), (485.3, -1069.6))])
+
+# ---- beside The Hub (way 852240666)
+lot("The Hub", [(-242, -424.4, 1.5), (-239, -424, 1, 1), (-233, -423.2, 1), (-226.4, -422.2, 1.5), (-232.2, -381.5, 1.5), (-235.6, -382, 1, 1), (-241.6, -382.8, 1), (-247.6, -383.7, 1.5)],
+    [row((-242.3, -421.4), (-247, -389.6), (-232, -405)), row((-227, -418.6), (-231.5, -386.6), (-240, -405), side=True)])
+
+# ---- the golf club's (way 1238487433): gravel
+lot("Golf club", [(887.8, -1150.3, 2), (909.3, -1151.8, 2), (911.3, -1123.7, 2), (889.7, -1122.2, 2)], [row((889, -1149.6), (890.6, -1129.4), (900, -1138), 7, fill=.4, lines=False), row((908.4, -1150.6), (909.9, -1130.4), (900, -1138), 7, fill=.3, lines=False)], tone="gravel",
+    logs=[((888.7, -1149.4), (890.3, -1129)), ((908.7, -1150.6), (910.2, -1130))])
+
+# ---- Ramsey Boulevard, on the foreshore (way 612478686): nose to the road, off the lane behind
+lot("Ramsey foreshore", [(-709.6, 217.9, 1.5), (-663.2, 214.4, 1.5), (-662.3, 226.9, 1.5), (-706.9, 230.4, 3), (-711.2, 228.6, 1, 1), (-715.4, 222.4, 1)], [row((-706.6, 217.7), (-664.4, 214.5), (-685, 226), 15)])
+
+# ---- between the units off Bolding Place, and beside the RSL (ways 1084208983 and 1084209518)
+lot("Bolding Place east", [(-335.9, -462.6, 1.5), (-329, -461.9, 1, 1), (-321.2, -461, 1), (-318.4, -460.6, 1.5), (-321.8, -429.4, 1.5), (-339.3, -431.3, 1.5)], [row((-336.3, -459.8), (-339, -433.6), (-328, -446)), row((-318.8, -457.8), (-321.6, -431.8), (-328, -446))])
+lot("RSL", [(-360.3, -466, 1.5), (-356.8, -465.5, 1, 1), (-350.8, -464.8, 1), (-348.2, -464.4, 1.5), (-353, -424.2, 1.5), (-365, -425.6, 1.5)], [row((-348.7, -461), (-352.7, -427), (-360, -445))])
+
+# ---- the bays off The Esplanade by Cuttriss Street (way 186249852): straight in from the road, the path to the beach between them
+lot("Esplanade at Cuttriss", [(905.6, -298.6, 0), (909.6, -283.6, 1.5), (921.7, -281.9, .5), (921.7, -293.4, 0, 1)], [row((909.6, -283.3), (921.3, -281.8), (915, -295), 4)])
+lot("Esplanade east bays", [(925.6, -293.4, 0), (925.6, -281.6, .5), (952.6, -280.6, 1.5), (953.7, -294.4, 0, 1)], [row((926, -281.6), (952.3, -280.6), (940, -295), 10)])
+
+# ---- the lay-by on Surf Parade (way 612478687)
+lot("Surf Parade lay-by", [(-1325.1, 461.8, 0, 1), (-1321.4, 456.9, 0), (-1313.6, 469.6, 3), (-1324.8, 491.6, 4), (-1340.8, 497.2, 0, 1), (-1341.6, 491.6, 0), (-1331, 486.6, 2), (-1321.6, 469.6, 2)], [row((-1314.8, 471.8), (-1324.2, 489.6), (-1335, 470), side=True)])
+
+# ---- the gravel by the beach track, Surf Parade (way 911735966)
+lot("Surf Parade gravel", [(-1621.4, 877, 1, 1), (-1616.6, 877, 1), (-1614.6, 897.6, 1), (-1615.4, 903.4, 2), (-1621.6, 905.2, 2), (-1633.6, 900.6, 3), (-1636, 894, 2), (-1626, 882.6, 2)], [row((-1634.4, 896.8), (-1626.4, 884.4), (-1620, 895), 5, fill=.6, lines=False)], tone="gravel", logs=[((-1634.9, 897), (-1626.9, 884.6))])
+
+# ---- the bays on Queenscliff Drive (ways 544762182 and 848338796): straight in from the street
+lot("Queenscliff Drive bays", [(-2071.9, -355.6, 0), (-2069.6, -362.2, 1.5), (-2041.4, -358.2, 1.5), (-2038.2, -351.1, 0, 1)], [row((-2068.6, -362), (-2042.4, -358.3), (-2055, -350), 10)])
+lot("Queenscliff Drive corner", [(-2089.6, -379.2, 0), (-2083, -379.6, 1), (-2082.6, -387.6, 1), (-2088.7, -388.6, 0, 1)], [row((-2083, -380), (-2082.6, -387.4), (-2095, -384), 2)])
+
+# ---- behind The Inlet (way 1123312815)
+lot("The Inlet", [(4.8, -305.8, 1.5), (25.3, -302.9, 1.5), (24.4, -291, 1.5), (11.9, -292.6, 1, 1), (4.6, -293.4, 1)], [row((6, -305.4), (24.8, -302.8), (14, -295), 7)])
+
+# ---- the kerbside bays each side of The Inlet (ways 1123312813 and 1123312816): along The Esplanade, in off it
+lot("Inlet bays east", [(20.6, -254.6, 0), (27.4, -254.9, 1.5), (68.4, -227.4, 1.5), (66.6, -223.2, 0, 1)], [row((28.8, -253.7), (66.8, -228.2), (44, -238), side=True)])
+lot("Inlet bays west", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (-1.4, -273.2, 1.5), (-4.6, -270.5, 0, 1)], [row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)])
+
+
+# ---------------------------------------------------------------- checks, the cut-outs, the cars
+def rounded(ring):
+    return Polygon([p[:2] for p in ring])
+
+
+def convex_parts(poly):
+    """The polygon as convex pieces, as few as merging its triangles gives."""
+    parts = [t for t in triangulate(poly) if poly.buffer(1e-6).contains(t.representative_point()) and t.intersection(poly).area > t.area * .999]
+    left = poly.difference(unary_union(parts).buffer(1e-4))
+    if left.area > .2:  # (a concave outline the triangles don't follow: clip them to it)
+        parts = [g for t in triangulate(poly) for g in [t.intersection(poly)] if g.area > .05 and g.geom_type == "Polygon"]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(parts)):
+            for j in range(i + 1, len(parts)):
+                u = unary_union([parts[i], parts[j]])
+                if u.geom_type == "Polygon" and u.convex_hull.area - u.area < .03 and parts[i].buffer(.01).intersects(parts[j]):
+                    parts[i] = u.convex_hull; del parts[j]; merged = True; break
+            if merged:
+                break
+    return [p.simplify(.02) for p in parts]
+
+
+def packed(key, k):
+    return np.frombuffer(base64.b64decode(TOWN[key]), np.int16).reshape(-1, k).astype(float)
+
+
+BUILT = [Polygon([(b["p"][i] / 10, b["p"][i + 1] / 10) for i in range(0, len(b["p"]), 2)]).buffer(0) for b in TOWN["buildings"]]
+for h in packed("houses", 10):
+    c, s, a, b = math.cos(h[4] / 1800 * math.pi), math.sin(h[4] / 1800 * math.pi), h[2] / 20, h[3] / 20
+    BUILT.append(Point(h[0] / 4, h[1] / 4).buffer(min(a, b) * .9))
+LANES = [(r[0], LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10) for r in TOWN["roads"] if len(r[5]) >= 4]
+CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)]
+AROUND = {"Police station": box(-232.6, -662, -190, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
+bad = []
+
+
+def quads(r):
+    skip = set(r.get("skip", ()))
+    return [(i, Polygon([lerp(*r["a"], i / r["n"]), lerp(*r["a"], (i + 1) / r["n"]), lerp(*r["b"], (i + 1) / r["n"]), lerp(*r["b"], i / r["n"])])) for i in range(r["n"]) if i not in skip]
+
+
+STREETS = unary_union([l.buffer(w / 2 + (.05 if c <= 3 else .2), cap_style="flat") for c, l, w in LANES if c <= 4])  # (and the lanes in and out)
+
+
+def off_the_streets(ring):
+    """No kerb where the edge runs over a street or a lane: the edge is cut where it meets the other's, and that length left open."""
+    out = []
+    for i, p in enumerate(ring):
+        q = ring[(i + 1) % len(ring)]; e = LineString([p[:2], q[:2]])
+        if len(p) > 3 and p[3] or not e.intersects(STREETS):
+            out.append(list(p)); continue
+        cuts = sorted({0.0, 1.0} | {round(e.project(Point(c), normalized=True), 4) for g in getattr(e.intersection(STREETS), "geoms", [e.intersection(STREETS)]) for c in g.coords})
+        for a, b in zip(cuts, cuts[1:]):
+            m = e.interpolate((a + b) / 2, normalized=True); on = STREETS.contains(m)
+            out.append([*(p[:2] if a == 0 else lerp(p, q, a)), p[2] if a == 0 and len(p) > 2 and not on else 0] + ([1] if on else []))
+    return out
+
+
+rnd = random.Random(22122026); total = cars = 0
+for L in LOTS:
+    L["ring"] = off_the_streets(L["ring"]); poly = rounded(L["ring"]); L["poly"] = poly
+    if not poly.is_valid:
+        bad.append((L["name"], "its outline crosses itself")); continue
+    gardens = [rounded(g["ring"]) for g in L["gardens"]]; seen = []
+    for g in gardens:
+        if not poly.buffer(-.3).contains(g):
+            bad.append((L["name"], "a garden runs off it"))
+    for B in BUILT:
+        if B.intersects(poly) and B.intersection(poly).area > 1:
+            bad.append((L["name"], "a building stands on it at %d, %d (%.0f m2)" % (B.centroid.x, B.centroid.y, B.intersection(poly).area)))
+    for r in L["rows"]:
+        full = []
+        for i, q in quads(r):
+            total += 1
+            if not poly.buffer(.12).contains(q):
+                bad.append((L["name"], "bay %d of %s is off the asphalt" % (i, [round(v) for v in r["a"][0]])))
+            if any(q.intersection(g).area > .05 for g in gardens):
+                bad.append((L["name"], "bay %d of %s is on a garden" % (i, [round(v) for v in r["a"][0]])))
+            if any(q.intersection(o).area > .05 for o in seen):
+                bad.append((L["name"], "bay %d of %s is on another" % (i, [round(v) for v in r["a"][0]])))
+            seen.append(q)
+            if rnd.random() < r["fill"]:
+                full.append(i)
+        r["cars"] = full; cars += len(full); r.pop("fill")
+    # what the model has there is cut out first: a little in from the edge, so its lanes run in under this one's
+    # (and the town's own parked cars that would stand half on it, or double-parked at its bays, go too)
+    L["tidy"] = [[float(x), float(z)] for x, z in CARS if poly.buffer(1.7).contains(Point(x, z)) and not poly.buffer(-.35).contains(Point(x, z)) or L["name"] in AROUND and AROUND[L["name"]].contains(Point(x, z)) and not poly.contains(Point(x, z))]
+    inner = poly.buffer(-.35)
+    L["clear"] = [p for p in convex_parts(inner)] if inner.geom_type == "Polygon" else []
+    cover = unary_union([p.buffer(.03) for p in L["clear"]])
+    if inner.difference(cover).area > inner.area * .02 or cover.difference(poly).area > .1:
+        bad.append((L["name"], "its cut-outs don't cover it (%.1f m2 missed, %.1f over)" % (inner.difference(cover).area, cover.difference(poly).area)))
+for i, A in enumerate(LOTS):
+    for B in LOTS[i + 1:]:
+        if A["poly"].intersection(B["poly"]).area > .1:
+            bad.append((A["name"], "overlaps " + B["name"]))
+if __name__ == "__main__":
+    for b in bad:
+        print("  ", *b)
+    print(len(LOTS), "car parks,", total, "bays,", cars, "cars,", sum(len(L["clear"]) for L in LOTS), "cut-outs,", sum(len(L["tidy"]) for L in LOTS), "cars tidied away;", len(bad), "faults")
+    if bad and "--draw" not in sys.argv:
+        raise SystemExit(1)
+
+    def n(v):
+        return ("%.2f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
+
+    def js(v):
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        if isinstance(v, (int, float)):
+            return n(float(v)) if isinstance(v, float) else str(v)
+        if isinstance(v, str):
+            return json.dumps(v)
+        if isinstance(v, dict):
+            return "{ " + ", ".join("%s: %s" % (k, js(x)) for k, x in v.items()) + " }"
+        return "[" + ", ".join(js(x) for x in v) + "]"
+    text = ["// Inverloch's car parks. Written by tools/inverloch/lots.py, which says where each comes from and checks them: change them there, not here.",
+            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next];",
+            "// clear: convex rings the model's own lanes, cars and trees are taken out of first; tidy: parked cars by its edge that go as well.", "export const LOTS = ["]
+    for L in LOTS:
+        o = dict(name=L["name"], tone=L["tone"], ring=[[float(p[0]), float(p[1])] + ([float(p[2])] if len(p) > 2 and (p[2] or len(p) > 3) else []) + ([1] if len(p) > 3 and p[3] else []) for p in L["ring"]], rows=L["rows"])
+        for k in ("gardens", "arrows", "logs"):
+            if L[k]:
+                o[k] = L[k]
+        if L["tidy"]:
+            o["tidy"] = L["tidy"]
+        o["clear"] = [[[round(x, 2), round(z, 2)] for x, z in p.exterior.coords[:-1]] for p in L["clear"]]
+        text.append("  " + js(o) + ",")
+    text.append("];")
+    body = "\n".join(text) + "\n"
+    if "--check" in sys.argv:
+        if not OUT.exists() or OUT.read_text(encoding="utf8") != body:
+            raise SystemExit("town3d/inverloch-lots.mjs isn't what this writes")
+        print("the file is up to date")
+    else:
+        OUT.write_text(body, encoding="utf8"); print("wrote", OUT.relative_to(ROOT), len(body), "bytes")
