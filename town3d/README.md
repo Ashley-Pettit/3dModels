@@ -4593,6 +4593,25 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: footpaths joined up, and the newer ones (22 December 2026)
+
+Ash: "Fix up footpaths". All of it is in `town.json`, done by `tools/town/inverloch_footpaths.py` (run once; now `town.json?v=06f7cdfa`), so the model draws
+them, the map shows them and people walk along them. `tools/test-inverloch-footpaths.mjs` checks it.
+
+- **Off the asphalt.** Paths mapped close to a street were laid on it, as the model's streets aren't quite the width of the real ones: about 1.1 km, on Regatta
+  Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street, Ramsey Boulevard and the shared path beside The Esplanade and Surf Parade. The stretch along
+  the street now keeps a set distance from its edge. Nothing else about them moved.
+- **Joined up.** Toorak Road's was only in front of the houses built here from 50 to 73, in bits. Cashin Street's west side was mapped in pieces with 75 m and
+  163 m missing. And where two paths met end to end on a corner there was a notch between them (30 of them): one of them goes round it now.
+- **Built since they were mapped**, from Bass Coast Shire Council's project pages, 1.5 m of concrete each: Toorak Road and Venus Street from Ullathornes Road to
+  Sandy Mount Avenue, Cuttriss Street from 2A to 62, and Edgar Street from Darling Avenue to the kindergarten.
+- **Worked out, not known:** how far off the kerb the new ones run; that Toorak Road's changes sides at Cashin Street and Ocean View Court (the council has an
+  island to cross at by each, and the pieces already mapped are on the south side between them); that Cuttriss Street's starts at The Esplanade; and that Cashin
+  Street's gaps are one path. The islands aren't drawn: the pages don't say what size they are.
+- **Left out:** Wilson Avenue has a footpath the council has renewed, but not which side it's on. Most of the older streets have none mapped, and none in the one
+  free photo from the air, so they're still grass.
+- Twelve seeded trees and three letterboxes that stood where a path runs now are cleared in `app.html`.
+
 ## Inverloch: the sound of the beach (22 December 2026)
 
 Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound.mjs` makes them as they play.
