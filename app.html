@@ -12850,12 +12850,17 @@ const handle = async (m, post) => {
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
   // (bsNearWall), and you're stopped as far off as its corners and 12 cm over (bsRoom): 48 cm on a phone held upright, 63 sideways, where it was 35 (Ash,
   // 22 December 2026: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it")
-  const BS_NEAR = .3;
-  const bsRoom = T => { const c = T.model?.insides?.()?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
-  function bsNearWall(T) { const { scene, camera } = T.model?.insides?.() || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
-    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && T.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
+  // Moorooka's are walls on foot too since 23 December 2026 (Ash: "Check moorooka collision with buildings works properly. Make it like Inverloch.
+  // For on foot as well"): you walked straight through every building there. T.footWalls is the same outlines its cars hit. Its model has no insides():
+  // its scene and camera are window.anScene and anCam. Up number 6's stairs and on its decks they don't count, and well inside a building (put there
+  // by a jump, or a car door) they let you walk out
+  const BS_NEAR = .3, bsScene = T => T.model?.insides?.() || (T.footWalls && window.anCam ? { scene: window.anScene, camera: window.anCam } : null);
+  const bsRoom = T => { const c = bsScene(T)?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  function bsNearWall(T) { const { scene, camera } = bsScene(T) || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   function bsBlock(F, ox, oz) { const T = BS.town;
     if (T?.invStatic) { bsNearWall(T); T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
+    else if (T?.footWalls && !T.bal6?.up?.(ox, oz) && T.footWalls.depth(ox, oz, 0, 0, .01) < .6) { bsNearWall(T); T.footWalls.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
     if (T?.bal6?.block(F, ox, oz)) return;  // (up on number 6's balcony: no stepping off it)
@@ -12868,8 +12873,8 @@ const handle = async (m, post) => {
   function bsUnstick(F, dx, dz) { const T = BS.town, wall = (x, z) => !!(T?.solidWalk && T.solid?.(x, z)), now = performance.now(); F.unstuck = (F.unstuck || 0) + 1;
     if (T?.car?.walkStuck?.()) return;
     if (wall(F.pos.x, F.pos.z)) { for (let r = 0.5; r <= 4; r += 0.5) for (let a = 0; a < 16; a++) { const x = F.pos.x + Math.sin(a * Math.PI / 8) * r, z = F.pos.z + Math.cos(a * Math.PI / 8) * r; if (!wall(x, z)) { F.pos.x = x; F.pos.z = z; return; } } return; }
-    const near = !(F.room > .35) || T?.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, F.room) > .02 ? .35 : F.room;  // (in a narrow place already, or not: see bsRoom)
-    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,near)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
+    const grid = T?.invStatic || (T?.bal6?.up?.(F.pos.x, F.pos.z) ? null : T?.footWalls), near = !(F.room > .35) || grid?.depth(F.pos.x, F.pos.z, 0, 0, F.room) > .02 ? .35 : F.room;  // (in a narrow place already, or not: see bsRoom)
+    const free = (x, z) => { if (wall(x, z) || grid?.depth(x,z,0,0,near)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
     const a0 = Math.atan2(dx || 0, dz || 0);
     if (dx || dz) for (const da of [0.52, -0.52, 1.05, -1.05, 1.57, -1.57]) { const x = F.pos.x + Math.sin(a0 + da) * 0.5, z = F.pos.z + Math.cos(a0 + da) * 0.5; if (free(x, z)) { F.pos.x = x; F.pos.z = z; if (F.wv) F.wv = [0, 0]; return; } }
     if (![0, 1, 2, 3, 4, 5, 6, 7].some(k => free(F.pos.x + Math.sin(k * Math.PI / 4) * 0.5, F.pos.z + Math.cos(k * Math.PI / 4) * 0.5))) F.noBlockTil = now + 700; }
@@ -22827,7 +22832,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
         // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
         // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
-        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } T.carWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -26799,6 +26804,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Walls on foot", "You can't walk through buildings any more: you stop at the wall, or slide along it, as in Inverloch, and you can't see through one by standing hard against it. Number 6's stairs and decks work as before.", -214, -466, 1.99, 0.03],
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
@@ -31537,6 +31543,8 @@ const handle = async (m, post) => {
       if (s === null) { for (const f of list(UNDER)) if (f(x, z)) room = Math.min(room, FL - 0.35 - base); }
       else for (const [f, top] of list(ROOF)) if (f(x, z)) room = Math.min(room, top - base);
       return P.eyeNow = Math.max(1.4, Math.min(e, room - 0.25)); };
+    // up on its stairs, decks or floor at x, z, rather than on the ground (the town's walls are for the ground: bsBlock)
+    P.up = (wx, wz) => { if (!P.near) return false; const [x, z] = toLocal(wx, wz), feet = feetP(), gl = gL(x, z); return feet > gl + 0.15 && surfAt(x, z, feet, gl) !== null; };
     // on a raised surface, a step to where there's none (over the balustrade, or out of a wall) is taken back: slide along it instead
     P.block = (F, ox, oz) => { if (!P.near) return false; const [x0, z0] = toLocal(ox, oz), feet = feetP(), gl0 = gL(x0, z0); if (feet < gl0 + 1.2 || surfAt(x0, z0, feet, gl0) === null) return false;
       const ok = (X1, Z1, w = 0.3) => { const [x, z] = toLocal(X1, Z1), gl = gL(x, z); return [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]].every(([a, b]) => surfAt(x + a, z + b, feet, gl) !== null); };  // (and a step back from the glass)
