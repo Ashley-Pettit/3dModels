@@ -2426,6 +2426,12 @@ body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs unde
 .bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
+/* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
+.bs-admin-pass { display: flex; gap: 6px; padding: 2px 5px 5px; } .bs-admin-pass[hidden] { display: none; }
+.bs-admin-pass input[type="password"] { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
+.bs-admin-pass input[type="password"]:focus { outline: 2px solid #ffd166; outline-offset: 1px; }
+.bs-admin .bs-admin-pass button { height: 44px; background: #7fd36b; color: #10240c; }
+.bs-admin-pass .who { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (max-width: 359px) { .bs-admin .bs-admin-tools button { font-size: 0.6rem; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly .bs-admin #bsAdminUndo[data-key]::after { right: -6px; bottom: -3px; } }  /* (its keycap clear of the tools under it) */
 .bs-admin-plans { max-height: 40vh; overflow: auto; box-sizing: border-box; padding: 8px 5px 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: var(--bs-ink); font: 500 0.78rem/1.35 var(--ui); display: grid; gap: 8px; }
@@ -3247,6 +3253,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
+      <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
     <p class="bs-town-note" id="bsTownNote" hidden></p>
     <p class="bs-flood-banner" id="bsFloodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by <span data-fw="council">Brisbane City Council</span>.</p>
@@ -12456,6 +12463,8 @@ const handle = async (m, post) => {
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
+        // (WASD on foot, where a click doesn't walk you: the vet's sign still opens, at the middle of the view when the mouse is looking round)
+        else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
@@ -12537,6 +12546,7 @@ const handle = async (m, post) => {
       // A plane, a helicopter, the possum, the pigeon or a ride of yours or another player's under the click: the same, stopping as near
       // as E can get you in; and once you're that near, a click on it gets you in (Ash, 3 December 2026)
       const vh = T.car?.pickRay?.(cam, [dx / dl, dy / dl, dz / dl]);
+      if (T.signs?.tap(sx, sy, vh?.t)) return;  // the vet's sign: write a new joke on it
       // (with a mouse, a car you're near enough to get into counts only when the click is on it, not just beside or above it: else you walk)
       const off = (c, x, z) => mouse && Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false;
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
@@ -26270,7 +26280,7 @@ const handle = async (m, post) => {
             // the joke players can change, and everyone sees (townSigns): the vet's board is a model part of its own, so a new joke swaps it
             // for the same board with the new words drawn on (the model hands back each lot of parts to remove, not their textures)
             if (f.addr === "111 Beaudesert Road" && m.addParts) { const jp = parts.pop(); let jh = m.addParts([jp]);
-              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
+              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), face: [at(px - hw - 0.1, j0 - 0.3, o + 0.08), at(px + hw + 0.1, v2 + 0.1, o + 0.08)], set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
         else if (f.joke) { const jx = len * 0.8, o = bsClamp(f.kerb - 1.4, 2, 8); for (const px of [jx - 1.25, jx + 1.25]) box(px - 0.05, px + 0.05, 0, 0.95, o - 0.1, o - 0.02, "#4a4f55");
           board(jx - 1.4, jx + 1.4, 0.9, 2.2, o, { n: f.joke.slice(0, -1).join(" "), sub: f.joke[f.joke.length - 1], c: ["#ffffff", "#1d1d1d"] }); }
         if (f.rails && !f.screen) for (const x0 of [0.4, len - 2.4]) { for (let k = 0; k < 6; k++) box(x0, x0 + 2, k * 0.3, k * 0.3 + 0.3, 0.6 + k * 0.45, 0.6 + (k + 1) * 0.45, "#9a9c9e");  // the stairs
@@ -26482,6 +26492,9 @@ const handle = async (m, post) => {
     ["Click to walk: a stronger turn", "The view ends nearly twice as far round as the way you clicked or tapped (95% further, where it was 62.5%)", -159.3, -346.5, 3.02, .05],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", -159.3, -346.5, 3.02, .05],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", -159.3, -346.5, 3.02, .05],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", -159.3, -346.5, 3.02, .05],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", -1890, -76.4, -1.7, -.12],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 200, -1300, -1.08, -0.3],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
@@ -26674,6 +26687,9 @@ const handle = async (m, post) => {
     ["Click to walk: a stronger turn", "The view ends nearly twice as far round as the way you clicked or tapped (95% further, where it was 62.5%)", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 5816, -13314, -3.134, 0.1],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
@@ -26724,8 +26740,11 @@ const handle = async (m, post) => {
     ["Click to walk: a stronger turn", "The view ends nearly twice as far round as the way you clicked or tapped (95% further, where it was 62.5%)", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 390.5, 44.5, -2.486, -0.12],
+    ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
-    ["The vet's sign: change the joke", "Works now, on prime3d.au too: walk up to the vet, tap Change the sign's joke, write up to three lines and tap Put it up. Everyone in Moorooka sees it within about 30 seconds. One change a minute each", -214, -466, 1.99, 0.03],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -62185,19 +62204,31 @@ float anNoise(vec2 p) {
       if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
-      if (editsPass()) send(); else toast("Approved. It's in your map edits; save the map edits password in Settings to put it in everyone's app.", 7000); };
+      send(); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
+    // playing as Ash, Save just saves, with no password (Ash, 22 December 2026, of the note that sent him to Settings: "Fix this so it just
+    // updates if it's me or town planner", then "don't worry about people guessing ash"). Should the Worker ask for one anyway, it's typed
+    // here, once, and Save carries on
+    const passBox = $("bsAdminPass"), passIn = passBox.querySelector('input[type="password"]'), passGo = passBox.querySelector("button");
+    const askPass = why => { if (bar.hidden) return toast("Open the pencil and tap Save to put your edits in everyone's app.", 6000); say(why); passBox.hidden = false; passIn.focus({ preventScroll: true }); };
+    const passSend = async e => { e.preventDefault(); const v = passIn.value.trim(); if (v.length < 6) return say("It's 6 letters or more."); if (!admin() || passGo.disabled) return;
+      passGo.disabled = true; say("Checking\u2026"); let st = -1;
+      try { st = (await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } })).status; } catch {}
+      passGo.disabled = false; if (T.dead) return;
+      if (st !== 200) return say(st === 401 ? "That's not the map edits password. Try again." : st === 429 ? "Too many wrong tries. Wait an hour." : "Couldn't reach the server. Check your connection.");
+      try { localStorage.setItem("an3d-edits-pass", v); } catch {} passIn.value = ""; passIn.blur(); passBox.hidden = true; send(); };
+    const passKeys = e => e.stopPropagation();  // (typing it doesn't walk you about)
+    passBox.addEventListener("submit", passSend); passBox.addEventListener("keydown", passKeys); passBox.addEventListener("keyup", passKeys);
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const pass = editsPass();
-      if (!pass) return say("To save for everyone, first save the map edits password in Settings, then tap Save again. Or Copy, and paste to Claude.", 9000);
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
       let did = 0, bad = 0;
       try { for (let i = 0; i < lots.length; i++) {
-          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Pass": pass },
+          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Name": playerName(), ...(pass ? { "X-Edits-Pass": pass } : {}) },
             body: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) });
           if (!r.ok) { bad = r.status || -1; break; }
           did++; } } catch { bad = -1; }
@@ -62208,12 +62239,13 @@ float anNoise(vec2 p) {
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
       if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
       if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
-      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many wrong passwords. Wait an hour, then try again."
+      else if (bad === 401) askPass("Type your map edits password, just this once.");
+      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many saves at once. Wait a minute, then tap Save again."
         : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
-    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
+    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; passBox.hidden = true; passIn.value = ""; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
     listen(bar, e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.tool) { A.tool = A.tool === b.dataset.tool ? null : b.dataset.tool; done(); show(); }
       else if (b.dataset.w) { const t = TOOLS[A.tool]; pref[A.tool + "W"] = r2(bsClamp(width() + t.step * +b.dataset.w, t.min, t.max)); keep(); show(); }
@@ -62232,7 +62264,7 @@ float anNoise(vec2 p) {
         clearTimeout(clear.t); unsure(); mine = blank(); ops.length = 0; save(); apply(); count(); say("All your edits on this device are cleared.", 3000); } });
     A.refresh = () => { if (!can()) { bar.hidden = true; A.tool = null; done(); btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); look = null; apply(); } btn.hidden = !can(); show(); };
     A.refresh();
-    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
+    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); passBox.removeEventListener("submit", passSend); passBox.removeEventListener("keydown", passKeys); passBox.removeEventListener("keyup", passKeys); passBox.hidden = true; passIn.value = ""; ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
     return A;
   }
   // Driving and flying (Ash, 14 November 2026: "if i press enter when walking i get into the car", then "needs sounds, shift for
@@ -63065,6 +63097,36 @@ float anNoise(vec2 p) {
   // another player"; the phone-to-phone links (WebRTC) never got through on mobile data). It looks like the room the code had
   // before: makeAction(name) gives [send, onReceive], onPeerJoin, onPeerLeave, leave. Only names, colours, where you are and
   // emotes go through it, and only while you're in Explore.
+  // ---- Riding with another player, smoothly (Ash, 22 December 2026: "When one person is driving, as the passenger it is really jerky").
+  // Each word of where the driver is carries their own clock (ts, ms, going round at 10,000 s). The ride is drawn a moment behind the
+  // newest word, between the words either side by that clock, so words that come late or in a bunch don't show: as little behind as the
+  // connection allows (0.2 to 0.75 s), worked out as you go. Only a gap longer than that is guessed, going on as it was and easing to a stop,
+  // never backwards; when the words come again the difference is eased away. now: seconds
+  const townGlide = {
+    // a word s {x, y, z, h, p, r, k, ts}: false if it's an old one (the slower of the two brokers brings each a second time, after newer ones)
+    old: (last, ts) => last != null && ts != null && ((ts - last + 1e7) % 1e7 === 0 || (ts - last + 1e7) % 1e7 > 5e6),
+    add(G, s, now) { const w = a => Math.atan2(Math.sin(a), Math.cos(a)), L = G.L ||= [], z = L[L.length - 1];
+      if (s.ts == null) return; const T = z ? z.T + ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, q = { T, ts: s.ts, x: s.x, y: s.y, z: s.z, h: z ? z.h + w(s.h - z.h) : s.h, p: s.p, r: s.r, k: s.k }, lag = now - T;
+      if (z && (z.k !== s.k || Math.hypot(s.x - z.x, s.z - z.z) > 60 + 60 * (T - z.T))) { L.length = 0; G.e = null; }  // (another ride, or a jump to a place)
+      const was = G.on && L.length ? townGlide.read(G, now) : null;
+      if (!L.length || G.lag == null) { G.lag = lag; G.late = 0.05; }
+      // how long words take at their quickest (creeping up, in case that has changed), and how much later than that they've lately come
+      G.lag = lag < G.lag ? lag : G.lag + Math.min(0.002, (lag - G.lag) * 0.02); const late = lag - G.lag; G.late = late > G.late ? G.late + (late - G.late) * 0.8 : G.late * 0.993;
+      L.push(q); while (L.length > 24) L.shift();
+      if (was) { const n = townGlide.read(G, now), e = G.e ||= [0, 0, 0, 0]; ["x", "y", "z", "h"].forEach((k, i) => { e[i] += was[k] - n[k]; }); } },  // (what this word changes is eased away)
+    read(G, now) { const L = G.L, n = L.length, t = now - G.lag - G.back, z = L[n - 1], out = (a, b, f) => { const o = {}; for (const k of ["x", "y", "z", "h", "p", "r"]) o[k] = a[k] + (b[k] - a[k]) * f; return o; };
+      if (t >= z.T) { const y = L[n - 2], d = y ? z.T - y.T : 0, a = t - z.T; if (!(d > 0.03 && d < 0.45)) return { ...z };
+        const go = a < 0.3 ? a : a < 1 ? 0.3 + (a - 0.3) - (a - 0.3) ** 2 / 1.4 : 0.65, o = out(y, z, 1 + go / d); o.p = z.p; o.r = z.r; o.h = z.h + Math.max(-0.5, Math.min(0.5, (z.h - y.h) / d * Math.min(go, 0.3))); return o; }
+      let i = n - 2; while (i > 0 && L[i].T > t) i--; const a = L[Math.max(0, i)], b = L[Math.max(0, i) + 1]; if (!b || t <= a.T) return { ...a };
+      const d = b.T - a.T, f = (t - a.T) / d, o = out(a, b, f); if (d > 0.45) return o;
+      // (a curve through the words, not a corner at each)
+      const pa = L[i - 1], nb = L[i + 2], f2 = f * f, f3 = f2 * f; for (const k of ["x", "y", "z", "h"]) { const s0 = (b[k] - a[k]) / d, ma = pa && a.T - pa.T < 0.45 ? (b[k] - pa[k]) / (b.T - pa.T) : s0, mb = nb && nb.T - b.T < 0.45 ? (nb[k] - a[k]) / (nb.T - a.T) : s0;
+        o[k] = (2 * f3 - 3 * f2 + 1) * a[k] + (f3 - 2 * f2 + f) * d * ma + (3 * f2 - 2 * f3) * b[k] + (f3 - f2) * d * mb; }
+      return o; },
+    // where to draw it now
+    at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
+      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
+      G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 4); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; } };
   const TOWN_BROKERS = [["wss://public.cloud.shiftr.io/", "public", "public"], ["wss://broker.emqx.io:8084/mqtt", "", ""]];
   function townRelay(base) {
     const me = Math.random().toString(36).slice(2, 10), enc = new TextEncoder(), dec = new TextDecoder(), acts = {}, seen = new Map(), socks = [];
@@ -63891,6 +63953,10 @@ float anNoise(vec2 p) {
     // everyone whose whereabouts are known: drawn, or flying high (sent as "none" with where they are; none at 0, 0 or far below is
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
+    // the one you're riding with, put where they are now, before your view is worked out from it (the view had been a frame behind the car,
+    // which shook it): drawn there by the same frame
+    P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
+      q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
@@ -63967,7 +64033,7 @@ float anNoise(vec2 p) {
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
-    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0;
+    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
     let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them) P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -63999,6 +64065,9 @@ float anNoise(vec2 p) {
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
+      // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
+      // they'd been, at no speed, several times a second: 22 December 2026)
+      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide.add(q.glide ||= {}, s, now / 1000);
       if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
@@ -64459,7 +64528,7 @@ float anNoise(vec2 p) {
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
     const invLink = async () => { invClose(); if (off) return toast(exSay("Other players can't see you, so the link can't bring anyone to you. Turn on Other players can see me in Settings.", "Other people can't see you, so the link can't bring anyone to you. Turn on Other people can see me in Settings."), 4200, true);
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
+      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     let invOpening = false;
@@ -64574,9 +64643,11 @@ float anNoise(vec2 p) {
       // 2026, "I see the name of ash as 'a player'")
       if (sendName && now - (P.toldAt || 0) > 20000) { P.toldAt = now; tell(); }
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
-      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
+      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
         const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
-        if (moved || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
+        // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
+        stillN = moved ? 0 : stillN + 1;
+        if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
       const can = !!T.walk && !T.car?.in && (peers.size > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
       // Chat (in the Emote menu too) gets a button of its own while another player is within 200 m (Ash, 16 November 2026: "When another
       // player is near, show chat as seperate to emote")
@@ -64633,7 +64704,8 @@ float anNoise(vec2 p) {
         const b = q.b, o = q.shown && q.shown.t && q.shown.k === q.kind ? q.shown : null, ag = (now - b.t) / 1000, age = ag < 0.3 ? ag + 0.08 : Math.max(0, 0.38 - (ag - 0.3) * 2);
         const tx = b.x + (b.vx || 0) * age, ty = b.y + (b.vy || 0) * age, tz = b.z + (b.vz || 0) * age, th = b.h + (b.vh || 0) * age;
         const e = o && Math.hypot(tx - o.x, tz - o.z) < 60 ? 1 - Math.exp(-Math.min(0.1, (now - o.t) / 1000) * 12) : 1;
-        const s = q.shown = o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
+        const placed = q.placed && o; q.placed = false; if (!placed && q.glide) q.glide.on = 0;
+        const s = q.shown = placed ? o : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
           : { x: tx, y: ty, z: tz, h: th, p: b.p, r: b.r, t: now, k: q.kind };  // (a new ride: straight there, no glide from the last)
         if (b.fx) T.car?.peerFx?.(s, b.fx, Math.min(0.1, (now - (q.fxAt || now)) / 1000)); q.fxAt = now;  // (their sparks and rockets, on your screen too)
         // a possum holding on to what you're driving or flying: drawn right where it holds on (its own word of where it is comes a
@@ -66089,7 +66161,7 @@ float anNoise(vec2 p) {
       panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
+      const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
       if (navigator.share) { try { await navigator.share({ title: `Race around ${K.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000); } };
     // arriving by an invite: in a standard car at the start line (a place on the grid, not the front row), the race panel open
@@ -69081,11 +69153,11 @@ float anNoise(vec2 p) {
   }
   // ---- Signs everyone sees (Ash, 10 December 2026: "I want a feature where the player can feel like they are changing things that
   // others will see. Like maybe able to write on something, update the vet sign to a different joke"; "No need for content moderation
-  // for now"). Moorooka's vet sign: anyone can change its joke from the vet's card (townLocals), and everyone else sees the new one. The
+  // for now"). Moorooka's vet sign: anyone can change its joke by tapping the sign (S.tap; its card is in townLocals), and everyone else sees the new one. The
   // Hey Moorooka Worker keeps it, in its LOCALS store (moorooka-ai/worker.src.js, townSigns), with the last 20 jokes so Ash can undo one.
   // Loaded when the town opens, then checked every 30 s while you're within 400 m of the sign and the page is showing: a small fetch,
-  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The vet only offers
-  // it once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
+  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The sign only opens
+  // once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
   const TOWN_SIGNS = "https://moorooka-ai.ashley-98e.workers.dev/signs";
   function townSigns(T) {
     const J = T.vetJoke; if (!J) return null;
@@ -69112,6 +69184,16 @@ float anNoise(vec2 p) {
     // Ash's admin key, the one Hey Moorooka's Settings keeps on this device (the same Worker checks it)
     S.admin = () => { try { return JSON.parse(localStorage.getItem("mai:adminKey") || '""') || undefined; } catch { return undefined; } };
     S.refresh = load;
+    // a tap or click on the sign itself, on foot, brings up its card (Ash, 22 December 2026: "change by clicking sign not vet"; it was a
+    // button on the vet's card). near: how far off the nearest thing you could get into under the click is, if there's one. True if it was on the sign
+    S.tap = (sx, sy, near = Infinity) => { const F = BS.fly, [A, B] = J.face, ray = T.on && T.walk && !F?.drive && !T.car?.in ? townRayAt(T.model, F, sx, sy, 60) : null; if (!ray || S.dead || F.joys?.some(j => j.held())) return false;
+      const L = Math.hypot(B[0] - A[0], B[2] - A[2]), ux = (B[0] - A[0]) / L, uz = (B[2] - A[2]) / L, into = ray.dx * uz - ray.dz * ux; if (Math.abs(into) < 0.05) return false;
+      const t = ((A[0] - ray.x) * uz - (A[2] - ray.z) * ux) / into; if (!(t > 0.3) || t > 45 || t > near) return false;
+      const a = (ray.x + ray.dx * t - A[0]) * ux + (ray.z + ray.dz * t - A[2]) * uz, y = ray.y + ray.dy * t; if (a < 0 || a > L || y < A[1] || y > B[1]) return false;
+      const hit = townClickAt(T.model, F, sx, sy, 60, true); if (hit && hit.d < t - 1.5) return false;  // (a wall or the ground in front of it)
+      if (!S.on) { load(); toast("The sign can't be changed just now. Try again in a moment.", 2600, true); return true; }
+      T.locals?.sign?.(); F.on.freeFor?.(); if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { if (T.locals?.signOpen?.()) F.on.freeFor?.(); }, 250);  // (the mouse let go, so you can press the buttons, even if this click was the one that gave it to the view)
+      return true; };
     S.dispose = () => { S.dead = true; clearInterval(iv); clearTimeout(later); };
     return S;
   }
@@ -69200,9 +69282,10 @@ float anNoise(vec2 p) {
       for (const n of tune) { if (n !== "-") setTimeout(() => T.snd?.tone?.(N[n], N[n] * 1.006, 0.42, 0.05, "sawtooth"), t); t += 330; } };
     // the well-known locals' stories, a bit at a time, from the start each visit
     const tell = (q, i) => show(q, q.story[i], [[i < q.story.length - 1 ? "Tell me more" : "Start again", () => { tell(q, (i + 1) % q.story.length); return "keep"; }, "ok"], ["See you", () => {}]]);
-    // the vet's sign out the front: write your own joke on it, and everyone in Moorooka sees it (townSigns)
+    // the vet's sign out the front: tap it and write your own joke on it, and everyone in Moorooka sees it (townSigns)
     const signAgo = at => { const m2 = Math.max(0, Math.round((Date.now() - at) / 60000)); return m2 < 1 ? "just now" : m2 < 60 ? `${m2} min ago` : m2 < 1440 ? `${Math.round(m2 / 60)} h ago` : `${Math.round(m2 / 1440)} days ago`; };
-    const signBtn = q => T.signs?.on ? [["\u270f\ufe0f Change the sign's joke", () => { signCard(q); return "keep"; }]] : [];
+    const SIGN = { id: "sign", name: "The vet's sign" };
+    P.sign = () => { if (open !== SIGN) signCard(SIGN); }; P.signOpen = () => open === SIGN;
     const signCard = q => { const S = T.signs, cur = S.cur?.lines || T.vetJoke.joke, form = document.createElement("div"); form.className = "bs-signform";
       const ins = ["First line", "Second line", "Punchline"].map((ph, i) => { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 30; inp.value = cur[i] || ""; inp.placeholder = ph;
         inp.setAttribute("aria-label", ph); inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "characters"); inp.enterKeyHint = i < 2 ? "next" : "done";
@@ -69212,7 +69295,7 @@ float anNoise(vec2 p) {
       const undo = async () => { if (busy) return; if (!S.admin()) { toast("Undo needs the admin key: add it in Hey Moorooka's Settings on this device.", 4200, true); return; }
         busy = true; try { const s2 = await S.undo(); q.done = true; shut(); toast(s2 ? "Undone: the joke before it is back up." : "Undone: the sign has its first joke back.", 3200, true); } catch (e) { toast(e.message, 3600, true); } busy = false; };
       const who = S.cur ? ` (This one went up ${signAgo(S.cur.at)}${S.cur.by ? ` by ${esc(S.cur.by)}` : ""}.)` : "";
-      show(q, `Got a better one? Write your animal joke and I'll put it on the sign out the front. Everyone in Moorooka will see it.${who}`,
+      show(q, `Got a better one? Write your own animal joke. Everyone in Moorooka will see it.${who}`,
         [["Put it up", () => { save(); return "keep"; }, "ok"], ...(isAsh() && S.cur ? [["Undo the last change", () => { undo(); return "keep"; }]] : []), ["Leave it", () => {}]], form);
       if (deskKeys) setTimeout(() => ins[0].focus({ preventScroll: true }), 60); };
     const talk = q => { const k = perks();
@@ -69230,11 +69313,11 @@ float anNoise(vec2 p) {
       // (before you've been the possum, the vet tells you about it: Ash, 16 November 2026, "The vet if the person hasn't already gotten in the
       // possum should talk of a possum on kingwell street")
       if (q.id === "vet" && !k.wasPossum && TOWN_RIDES.moo.possum) { const S = TOWN_RIDES.moo.possum; return show(q, "Have you met the possum on Kingwell Street? Be the possum and bring yourself in: I do upgrades for possums.",
-        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ...signBtn(q), ["Thanks", () => {}]]); }
+        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ["Thanks", () => {}]]); }
       if (q.tips) { let i; do i = Math.floor(Math.random() * MOO_TIPS.length); while (MOO_TIPS.length > 1 && i === q.lastTip); q.lastTip = i; const [say, about] = MOO_TIPS[i];
         const L = about === "possum" ? { ...TOWN_RIDES.moo.possum, name: "The possum" } : about ? folk.find(f => f.id === about) : null;
         return show(q, say, L ? [["Show me the way", () => { guide = { x: L.x, z: L.z, label: L.name, found: about === "possum" ? "There's the possum! Walk up to it and be the possum." : `Here's ${L.name}.` }; toast(`Follow the arrow to ${about === "possum" ? "the possum" : L.name}.`, 2400); }, "ok"], ["Thanks", () => {}]] : [["Thanks", () => {}]]); }
-      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [...signBtn(q), ["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
+      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
       // (one at a time, gone once used: Ash, 6 December 2026, "After use it should disappear. Max 1 in inventory. Destroy after use")
       if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (Emotes, T, near another player), then come back for another." : "Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds. One at a time.",
         [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! Use it from Emotes (T) near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
@@ -69387,6 +69470,8 @@ float anNoise(vec2 p) {
         if (walking) { const w = 0.5 + D.level * 0.5; F.yaw += Math.sin(t * 0.8) * 0.32 * w * dt; F.pitch = bsClamp(F.pitch + Math.sin(t * 1.3) * 0.12 * w * dt, -1.4, 1.4);
           F.pos.x += Math.sin(t * 1.1) * 0.8 * w * dt * Math.cos(F.yaw); F.pos.z -= Math.sin(t * 1.1) * 0.8 * w * dt * Math.sin(F.yaw);
           if ((D.hic -= dt) < 0) { D.hic = 9 + Math.random() * 8; toast("*hic*", 1100); } } }
+      // (the sign's card goes once you've left it: well away, in something or in Free view, never under a held stick or while you're writing)
+      if (open === SIGN && T.vetJoke && !F.joys?.some(j => j.held()) && !card.contains(document.activeElement) && (!T.walk || F.drive || Math.hypot(me.x - T.vetJoke.at[0], me.z - T.vetJoke.at[2]) > 55)) shut();
       for (const q of folk) { const dx = me.x - q.x, dz = me.z - q.z, d = Math.hypot(dx, dz);
         if (q.draw !== false) { if (d > 260 || up > 220) { if (q.shown) { for (let i = 0; i < 3; i++) q.parts.setMatrix(i, FAR.slice()); q.shown = false; } }
           else { if (!q.parts) q.parts = m.addParts(townPlaneParts(q.top, q.kind, q.look || null).map(p => ({ ...p, matrix: FAR.slice() })));
@@ -76501,7 +76586,7 @@ float anNoise(vec2 p) {
     // WhatsApp or similar")
     const rexInvite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; if (/\/(inverloch|logan|moorooka)\//.test(u.pathname)) u.pathname = u.pathname.replace(/(\/(inverloch|logan|moorooka)\/).*$/, "$1rex/");
       u.searchParams.set("rex", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
+      const url = townShareUrl("help", { rex: "1", from: nm }) || u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
       if (navigator.share) { try { await navigator.share({ title: `HELP! A T-rex is loose in ${REX_TOWN.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Help link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
@@ -78137,7 +78222,7 @@ float anNoise(vec2 p) {
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
       powersTick(dt);
-      if (veh === "ride") { const L = ride.local; let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
+      if (veh === "ride") { const L = ride.local; if (!L) T.peers?.rideAt?.(ride.id); let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
         // (no word of them at the wheel: for a moment, or while the driver who just swapped seats with them waits for them to take it, the
         // ride carries on the way it was going for up to a second, then holds, rather than putting you out on the road)
         if (!L) { if (q && RIDE_REACH[q.k]) ride.lost = 0; else { const now = performance.now(), Q = ride.q; if (!ride.lost) ride.lost = now;
@@ -80745,7 +80830,16 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
-  async function exploreShareKids(done) { const { url, name } = exploreLink(), title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /3d/, /race/ and /help/, made by
+  // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
+  // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
+  // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
+  function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;
+    const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
+  // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
+  if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
+  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
@@ -81433,13 +81527,13 @@ float anNoise(vec2 p) {
     // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
     // use the map edits password below, through his Worker)
     // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
-    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Map edits password (just you)"));
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Map edits and Remove on noticeboard notes now work for everyone." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Password for removing posts (just you)"));
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone. (Map edits don't need it.)" : "Your map edits password. It's only for taking down noticeboard notes and chat posts now: map edits just save.");
     pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
     pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
       pb.disabled = true; pm.textContent = "Checking\u2026";
       try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
-        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Save in map editing puts your edits in everyone's app."; }
+        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Remove on a note now takes it down for everyone."; }
         else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
       catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
     ep.append(pf, pm);
