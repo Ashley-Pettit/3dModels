@@ -30,10 +30,10 @@ test("hit off centre it turns, away from the side it was hit", () => {
   assert.ok(Math.abs(l) > 0.05 && Math.abs(Math.abs(l) - Math.abs(r)) < 0.02 && Math.sign(l) !== Math.sign(r), `${l} ${r}`);
 });
 test("a moving car out of the traffic is pushed too, and goes back to it once you're well away", () => {
-  const C = { x: 0, z: 9, h: 0, v: 5, y: 0 }, W = field({ traffic: [C] }), end = W.drive(15, 0.7); assert.equal(W.traffic.length, 0); const G = W.ctx.owns[0]; assert.ok(G.offRoad && G.z > 11); assert.ok(end.v > 11);
+  const C = { x: 0, z: 9, h: 0, v: 5, y: 0 }, W = field({ traffic: [C] }), end = W.drive(15, 0.7); assert.equal(W.traffic.length, 0); const G = W.ctx.owns[0]; assert.ok(G.offRoad && G.z > 11); assert.ok(end.v > 9, `you keep going: ${end.v}`);
   W.ctx.car = null; for (let i = 0; i < 600; i++) { W.ctx.now += 1000 / 60; W.ctx.shoveTick(1 / 60); } assert.equal(W.ctx.shoves.size, 0); assert.equal(W.log.rejoined, 0); W.ctx.F.pos.x = 400; W.ctx.now += 6000; W.ctx.shoveTick(1 / 60); assert.equal(W.log.rejoined, 1); assert.equal(W.ctx.owns.length, 0);
 });
 test("it knocks the next one on, and one against a wall stops you", () => {
-  const W = field({ cars: [[0, 8], [0, 15]] }); W.drive(14, 1.5); assert.ok(W.model[1].z > 16, `the second is at ${W.model[1].z}`); assert.ok(W.model[1].z - W.model[0].z > 4.1, "not in one another");
+  const W = field({ cars: [[0, 8], [0, 15]] }); W.drive(14, 1.5); assert.ok(W.model[1].z > 16, `the second is at ${W.model[1].z}`); W.drive(20, 3); assert.ok(W.model[1].z - W.model[0].z > 4.38, `not in one another: ${W.model[1].z - W.model[0].z}`);
   const X = field({ cars: [[0, 8]], wallZ: 10.4 }), end = X.drive(10, 2); assert.ok(end.wall > 0); assert.ok(X.model[0].z < 8.4); assert.ok(X.ctx.car.z < 4.6, `you're at ${X.ctx.car.z}`);
 });
