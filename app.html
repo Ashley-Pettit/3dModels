@@ -69422,8 +69422,8 @@ float anNoise(vec2 p) {
         // (in a car, half that again: Ash, 13 December 2026, "Halve vendor radius when in car". The Mechanic: 1.8 m. And any car counts, by its
         // kind before the "~": an ordinary car says "car~o" or "car~m", so only the golden car and the bus ever got him to talk)
         // (and 10 cm further for everyone: Ash, 22 December 2026, "Increase the vendor radius by just a tiny bit. Like 10cm". On foot 1.3 m)
-        const r = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0) + (q.tap ? 0 : 0.1);
-        if (r > 0.1 && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
+        const r0 = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0), r = r0 && r0 + 0.1;
+        if (r && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
         // (step back a metre and a half and they'll talk again, not eight: Ash, 18 November 2026, "When I leave a vendor and try and come
         // back, show the chat a bit faster or lower radius". The card still only shuts once you're well away)
         else if (d > (r || 4) + 1.5) { if (open !== q) { q.near = false; q.done = false; } else if (d > (r || 4) + 5) { q.near = false; q.done = false; shut(); } } } };
