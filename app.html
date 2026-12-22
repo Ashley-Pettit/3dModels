@@ -12467,13 +12467,18 @@ const handle = async (m, post) => {
         if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; if (D.car === "possum") F.vert = 0; } return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
-        if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
+        // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick)
+        const onWho = (x, y) => { try { return !!BS.town?.on && !!BS.town.peers?.tapAt?.(x, y); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
+        const who = D && !D.fire && !ate && !D.both && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - (D.t ?? 0) < 450 && onWho(held ? mid.left + mid.width / 2 : e.clientX, held ? mid.top + mid.height / 2 : e.clientY);
+        if (who) { /* (they have the click) */ }
+        else if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
         // (WASD on foot, where a click doesn't walk you: the vet's sign still opens, at the middle of the view when the mouse is looking round)
         else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
-        if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
+        else if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
         F.touches.delete(e.pointerId); },
@@ -13269,7 +13274,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=80"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=81"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=31", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -26490,6 +26495,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", -159.3, -346.5, 3.02, .05],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
@@ -26686,6 +26692,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
@@ -26740,6 +26747,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
@@ -64539,6 +64547,18 @@ float anNoise(vec2 p) {
     // straight to someone: beside them, or in with them as a passenger if they're in something
     const invGo = q => { invClose(); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
       const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
+    // a tap or a click on someone (their name, their arrow at the edge, or them): join them, or ask them to come to you. Ash, 22 December
+    // 2026: "If I tab or click on a player icon show, join or come to me". The view asks as a short tap ends (pointerup): the names
+    // themselves still take no touches, so one can never come up under a thumb and take it, and it's never asked with a thumb on a stick
+    const invOne = (id, q) => { const s = q.b?.k === "none" ? (known(q.b) ? q.b : null) : q.shown, me = invWhere(), name = q.name || exSay("A player", "A visitor"), to = { id, name };
+      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"), go = el("button", "ok"), here = el("button"); x.type = go.type = here.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { x.blur(); invClose(); };
+      head.append(el("h3", "", name), x); go.append(el("span", "", `Join ${name}`), el("small", "", s ? invAway(Math.hypot(s.x - me.x, s.z - me.z)) : "")); here.append(el("span", "", "Come to me"), el("small", "", "They say yes first"));
+      here.setAttribute("aria-label", `Ask ${name} to come to you`); go.onclick = () => { go.blur(); invGo(to); }; here.onclick = () => { here.blur(); invAsk(id); };
+      invPick.replaceChildren(head, go, here); invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); };
+    P.tapAt = (x, y) => { if (invBtn.hidden) return false; const b = box.getBoundingClientRect(), near = (e, pad) => { if (!e || e.hidden) return Infinity; const c = e.getBoundingClientRect(), dx = Math.max(c.left - x, x - c.right, 0), dy = Math.max(c.top - y, y - c.bottom, 0), d = Math.hypot(dx, dy); return c.width && d <= pad ? d : Infinity; };
+      let best = null, bd = Infinity; for (const [id, q] of peers) { if (!q.b) continue; let d = Math.min(near(q.el, 10), near(q.el.edge, 10)); const a = q.at2;
+          if (a && d === Infinity) { const ax = x - b.left - a[0], ay = y - b.top - a[1]; if (Math.abs(ax) < Math.max(14, a[2] * 0.28) && ay > 0 && ay < Math.max(24, a[2])) d = 11; } if (d < bd) { bd = d; best = [id, q]; } }
+      if (!best) return false; invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
       const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
@@ -64744,6 +64764,7 @@ float anNoise(vec2 p) {
         const top = kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
         const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
         const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
+        q.at2 = onScreen && depth <= 60 ? [sx, sy, (top - 0.3) / depth * f * (h / 2)] : null;  // (them themselves, near enough to tap: P.tapAt)
         if (!q.name || !onScreen || depth > 1500) q.el.hidden = true;
         else { q.el.hidden = false; q.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`; }
         // off the screen (or too far to name): pinned to the left or right edge, whichever way they are, with how far
