@@ -1365,6 +1365,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 /* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
 .bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
 .bs-fly-x.bs-swap[hidden] { display: none; }
+/* (in a plane or a helicopter on a phone, Faster and Slower, or Up and Down, are where it goes: beside Chat instead. Ash, 22 December 2026) */
+@media (pointer: coarse) and (orientation: portrait) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 36px); bottom: calc(222px + env(safe-area-inset-bottom)); transform: none; } body.bsplane .bs-swap-pick { bottom: calc(270px + env(safe-area-inset-bottom)); max-height: 34vh; } }
+@media (pointer: coarse) and (orientation: landscape) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 50px); bottom: calc(166px + env(safe-area-inset-bottom)); transform: none; } }  /* (on its side: beside Get out) */
 /* who takes the wheel, with more than one passenger: a short list above Swap seats (Ash, 10 December 2026) */
 .bs-swap-pick { pointer-events: auto; position: absolute; left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; gap: 6px; min-width: 190px; max-width: min(320px, 86vw); max-height: 46vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #fff; color: #1b1830; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .bs-swap-pick[hidden] { display: none; }
@@ -1884,6 +1887,7 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 .bs-ridecard { pointer-events: none; position: absolute; z-index: 5; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box; padding: 8px 14px 8px 34px; border-radius: 999px; background: #ffd166; color: #1b1830; font: 700 0.86rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
 .bs-ridecard::before { content: ""; position: absolute; left: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #1b1830; box-shadow: 0 0 0 3px rgba(27, 24, 48, 0.25); }
 .bs-ridecard[hidden] { display: none; }
+@media (pointer: coarse) and (orientation: portrait) { .bs-ridecard { top: calc(108px + env(safe-area-inset-top)); } }  /* (under the second row of buttons, which it ran behind) */
 .bs-peer.bs-ridetag { background: #ffd166; color: #1b1830; font-weight: 700; }
 /* the mouse looking around (desktop): a small line at the bottom saying how to get it back, then it fades */
 .bs-locktip { position: absolute; z-index: 4; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(20, 22, 34, 0.78); color: #fff; font: 600 0.78rem/1.4 var(--ui); white-space: nowrap; pointer-events: none; animation: bsLockTip 6s forwards; }
@@ -2146,6 +2150,10 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
 .bs-invite-pick button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 0.88rem/1.2 var(--ui); text-align: left; cursor: pointer; }
 .bs-invite-pick button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bs-invite-pick button small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
+.bs-invite-pick .bs-invite-who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); }
+.bs-invite-pick .bs-invite-who p { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 2px; color: #fff; }
+.bs-invite-pick .bs-invite-who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; } .bs-invite-pick .bs-invite-who small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
+.bs-invite-pick .bs-invite-who button { justify-content: center; padding: 8px 6px; }
 .bs-invite-pick button.ok { background: #ffd166; color: #1b1830; }
 .bs-invite-pick button.link { background: #fff; color: #1b1830; }
 .bs-invite-pick button.bs-invite-x { flex: none; width: 32px; min-height: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; font: 600 1.1rem/1 var(--ui); }
@@ -2422,6 +2430,12 @@ body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs unde
 .bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
+/* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
+.bs-admin-pass { display: flex; gap: 6px; padding: 2px 5px 5px; } .bs-admin-pass[hidden] { display: none; }
+.bs-admin-pass input[type="password"] { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
+.bs-admin-pass input[type="password"]:focus { outline: 2px solid #ffd166; outline-offset: 1px; }
+.bs-admin .bs-admin-pass button { height: 44px; background: #7fd36b; color: #10240c; }
+.bs-admin-pass .who { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (max-width: 359px) { .bs-admin .bs-admin-tools button { font-size: 0.6rem; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly .bs-admin #bsAdminUndo[data-key]::after { right: -6px; bottom: -3px; } }  /* (its keycap clear of the tools under it) */
 .bs-admin-plans { max-height: 40vh; overflow: auto; box-sizing: border-box; padding: 8px 5px 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: var(--bs-ink); font: 500 0.78rem/1.35 var(--ui); display: grid; gap: 8px; }
@@ -3243,6 +3257,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
+      <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
     <p class="bs-town-note" id="bsTownNote" hidden></p>
     <p class="bs-flood-banner" id="bsFloodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by <span data-fw="council">Brisbane City Council</span>.</p>
@@ -7236,9 +7251,10 @@ const handle = async (m, post) => {
   const bsDate = ms => new Intl.DateTimeFormat("en-AU", { timeZone: BS.D.tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
   function bsRiseSet(key) { const m0 = bsMidnight(key); let rise = null, set = null, prev = bsSun(m0).alt; for (let i = 5; i <= 1440; i += 5) { const a = bsSun(m0 + i * 60000).alt; if (prev < -0.833 * bsRad && a >= -0.833 * bsRad) rise = m0 + i * 60000; if (prev >= -0.833 * bsRad && a < -0.833 * bsRad) set = m0 + i * 60000; prev = a; } return { rise, set }; }
   const bsClamp = (x, a, b) => x < a ? a : x > b ? b : x, bsLerp = (a, b, t) => a + (b - a) * t;
-  // two fingers up or down to tilt Free view on a phone: off unless switched on in Settings, Controls (Ash, 6 December 2026: "very cool but
-  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use")
-  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") === "1"; } catch { return false; } };
+  // two fingers up or down to tilt Free view on a phone: off from (Ash, 6 December 2026: "very cool but
+  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
+  // 22 December 2026: "Add back free tilt as default")
+  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") !== "0"; } catch { return true; } };
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const bsMix = (a, b, t) => [bsLerp(a[0], b[0], t), bsLerp(a[1], b[1], t), bsLerp(a[2], b[2], t)];
@@ -12238,7 +12254,8 @@ const handle = async (m, post) => {
         (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
         // (the note is off unless switched on in Settings > Admin > Joystick notes: Ash, 13 December 2026, "Hide the joystick dropped error
         // note, bring it back if we get the joystick error. Sometimes it shows when there is no problem". BS.stickLog still keeps them)
-        let notes = false; try { notes = localStorage.getItem("an-stick-notes") === "1"; } catch {}
+        // (on for Ash again since 22 December 2026, as he asked for if the error came back; Settings switches it off)
+        let notes = true; try { notes = localStorage.getItem("an-stick-notes") !== "0"; } catch {}
         try { if (notes && isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
       // the phone cancelled this thumb: hold on a moment for it to come back
       const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
@@ -12315,7 +12332,8 @@ const handle = async (m, post) => {
         t = setTimeout(fix, 400);
       };
       // A new touch pauses both viewport writes until every finger is up again.
-      const schedule = () => { clearTimeout(t); if (!down) t = setTimeout(fix, 250); };
+      // (0.1 s after the last finger's up: it was 0.25. Ash, 22 December 2026: "It would be great if it auto fixed a bit faster")
+      const schedule = () => { clearTimeout(t); if (!down) t = setTimeout(fix, 100); };
       // An iPhone can ignore the viewport too (Ash, 28 November 2026, "Zoom stuff up"; and 29 November, "Regression? Zoom issue", once
       // #434 had come out). So while it's still zoomed in, the game is drawn to fit what's on the screen: Explore's sheet is moved to the
       // part of the page showing and shrunk by the zoom, sticks and all. But only once every finger is off the glass: moving the sheet
@@ -12449,11 +12467,18 @@ const handle = async (m, post) => {
         if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; if (D.car === "possum") F.vert = 0; } return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
-        if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
+        // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick)
+        const onWho = (x, y) => { try { return !!BS.town?.on && !!BS.town.peers?.tapAt?.(x, y); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
+        const who = D && !D.fire && !ate && !D.both && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - (D.t ?? 0) < 450 && onWho(held ? mid.left + mid.width / 2 : e.clientX, held ? mid.top + mid.height / 2 : e.clientY);
+        if (who) { /* (they have the click) */ }
+        else if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
+        // (WASD on foot, where a click doesn't walk you: the vet's sign still opens, at the middle of the view when the mouse is looking round)
+        else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
-        if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
+        else if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
         F.touches.delete(e.pointerId); },
@@ -12531,6 +12556,7 @@ const handle = async (m, post) => {
       // A plane, a helicopter, the possum, the pigeon or a ride of yours or another player's under the click: the same, stopping as near
       // as E can get you in; and once you're that near, a click on it gets you in (Ash, 3 December 2026)
       const vh = T.car?.pickRay?.(cam, [dx / dl, dy / dl, dz / dl]);
+      if (T.signs?.tap(sx, sy, vh?.t)) return;  // the vet's sign: write a new joke on it
       // (with a mouse, a car you're near enough to get into counts only when the click is on it, not just beside or above it: else you walk)
       const off = (c, x, z) => mouse && Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false;
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
@@ -12815,11 +12841,16 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
-  // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn, and the most,
-  // in radians), and how it goes: away quickly, easing to a stop
-  const GO_TURN = 1.6, GO_PAST = 0.625, goEase = p => { const q = p ** 0.75; return q * q * (3 - 2 * q); };
+  // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
+  // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
+  // (bsNearWall), and you're stopped as far off as its corners and 12 cm over (bsRoom): 48 cm on a phone held upright, 63 sideways, where it was 35 (Ash,
+  // 22 December 2026: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it")
+  const BS_NEAR = .3;
+  const bsRoom = T => { const c = T.model?.insides?.()?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  function bsNearWall(T) { const { scene, camera } = T.model?.insides?.() || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && T.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   function bsBlock(F, ox, oz) { const T = BS.town;
-    T?.invStatic?.slide(F.pos, ox, oz);
+    if (T?.invStatic) { bsNearWall(T); T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
     if (T?.bal6?.block(F, ox, oz)) return;  // (up on number 6's balcony: no stepping off it)
@@ -12832,7 +12863,8 @@ const handle = async (m, post) => {
   function bsUnstick(F, dx, dz) { const T = BS.town, wall = (x, z) => !!(T?.solidWalk && T.solid?.(x, z)), now = performance.now(); F.unstuck = (F.unstuck || 0) + 1;
     if (T?.car?.walkStuck?.()) return;
     if (wall(F.pos.x, F.pos.z)) { for (let r = 0.5; r <= 4; r += 0.5) for (let a = 0; a < 16; a++) { const x = F.pos.x + Math.sin(a * Math.PI / 8) * r, z = F.pos.z + Math.cos(a * Math.PI / 8) * r; if (!wall(x, z)) { F.pos.x = x; F.pos.z = z; return; } } return; }
-    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,.35)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
+    const near = !(F.room > .35) || T?.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, F.room) > .02 ? .35 : F.room;  // (in a narrow place already, or not: see bsRoom)
+    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,near)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
     const a0 = Math.atan2(dx || 0, dz || 0);
     if (dx || dz) for (const da of [0.52, -0.52, 1.05, -1.05, 1.57, -1.57]) { const x = F.pos.x + Math.sin(a0 + da) * 0.5, z = F.pos.z + Math.cos(a0 + da) * 0.5; if (free(x, z)) { F.pos.x = x; F.pos.z = z; if (F.wv) F.wv = [0, 0]; return; } }
     if (![0, 1, 2, 3, 4, 5, 6, 7].some(k => free(F.pos.x + Math.sin(k * Math.PI / 4) * 0.5, F.pos.z + Math.cos(k * Math.PI / 4) * 0.5))) F.noBlockTil = now + 700; }
@@ -12858,25 +12890,23 @@ const handle = async (m, post) => {
     const kb = F.walk && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      // the camera on a click or tap to walk: one turn over 1.6 s (or the walk, if that's shorter), from the way you faced to the way you clicked
-      // and 62.5% further, at most about 36 degrees past it. It gets under way quickly and eases to a stop: half way round in about 0.6 s, where it was
-      // 2.5 s, half way in 1.25, and 50% further (Ash, 22 December 2026: "The camera pivot should happen sooner and also be another 25% stronger. When I
-      // click to move somewhere"; 21 December, "Dial up the pivot so it's x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
+      // the camera on a click or tap to walk: one slow turn, easing in and out over the walk (or 2.5 s, if that's sooner), from the way you
+      // faced to the way you clicked and 50% further, at most about 29 degrees past it (two and a half times the first 20%: Ash, 21 December 2026, "Dial up the pivot so it's x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
       // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
       // final pivot make that about twice as strong. Then instead of doing it right at the end make it a slow transition")
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = t + bsClamp(t * GO_PAST, -GO_PAST, GO_PAST); G.face = F.yaw + G.turn; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.face = b + bsClamp(t * 0.5, -0.5, 0.5); G.turn = t + bsClamp(t * 0.5, -0.5, 0.5); }
       if (F.drag) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
-      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, 1);
+      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / 2.5), 0, 1);
       if (!F.walk || kb || F.stick.x || F.stick.y || gd < 0.5) { if (F.walk && !kb && !F.stick.x && !F.stick.y && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
-        if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
+        if (!G.keep) { G.t += lk; const p = turnP(); F.yaw = G.y0 + G.turn * p * p * (3 - 2 * p); }
         const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
     // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
       if (!F.walk || kb || F.stick.x || F.stick.y || F.drag) F.faceTo = null;
-      else { Q.p = Math.min(1, Q.p + lk / GO_TURN); F.yaw = Q.y0 + Q.turn * goEase(Q.p); if (Q.p >= 1) F.faceTo = null; } }
+      else { Q.p = Math.min(1, Q.p + lk / 2.5); F.yaw = Q.y0 + Q.turn * Q.p * Q.p * (3 - 2 * Q.p); if (Q.p >= 1) F.faceTo = null; } }
     else if (F.goTo) F.faceTo = null;
     const traffic = F.walk && BS.town?.traffic, beforeX = F.pos.x, beforeZ = F.pos.z;
     // (a tap or click to walk there goes a quarter faster than a walk, and Shift or the Sprint button takes it up to a run, as when you
@@ -13227,7 +13257,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=16", assets: TOWN3D, place: "inv", pre: ["town.json?v=06f7cdfa", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=18", assets: TOWN3D, place: "inv", pre: ["town.json?v=06f7cdfa", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -13237,7 +13267,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=99", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=100", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13253,7 +13283,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=80"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=81"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=31", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -20625,14 +20655,21 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=3", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     const shopping = inv ? import(new URL("inverloch-shops.mjs?v=1", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the shops' details could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
+    // where they go, worked out beforehand by tools/inverloch/kerbs.py
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=563e5b22", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+      .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
+    // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+      .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, duning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, duneAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; }  // (the model asks as it places its people)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -20711,7 +20748,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=d17843af" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=807bb37b" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -20772,7 +20809,8 @@ const handle = async (m, post) => {
           onError: msg => fail(msg) });
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
-        const joined = joinAsset && T.pair.join(joinAsset.joinParts); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
+        if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
+        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -22777,6 +22815,9 @@ const handle = async (m, post) => {
           }]);
         }
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
+        // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
+        // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } T.carWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -23102,6 +23143,8 @@ const handle = async (m, post) => {
         if (m.setLabelObstacles) { const lay = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; m.setLabelObstacles([[0, 0, w, 108], ...(touch ? [[0, h - 300, w, h]] : [])]); };
           lay(); let ro = null; try { ro = new ResizeObserver(lay); ro.observe(box); } catch {} addEventListener("resize", lay); T.unlay = () => { removeEventListener("resize", lay); ro?.disconnect(); }; }
         T.joined = joined?.();  // (the big pieces go in: how many, for checking)
+        if (T.kerbs) try { T.kerbs.laid = T.kerbs.finish(new BS.B.THREE.Color(INV_ASPHALT).toArray()); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); T.kerbs = null; }  // (last, once it's seen everything)
+        if (driveAsset && m.addParts && m.insides) try { T.driveways = driveAsset[0].installDriveways(T, m, driveAsset[1]); } catch (e) { console.warn("Inverloch: the driveways could not be laid over the footpaths", e); }
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -25309,6 +25352,7 @@ const handle = async (m, post) => {
   }
 
   function townShops(T, m) {
+    let hairs = 0;
     const THREE = BS.B.THREE, out = [], parts = [], I = new THREE.Matrix4().elements; T.shopTags = [];  // (each shop's name and where its sign is, for the little name tags)
     const P = [], Nn = [], Cc = [];  // everything plain, in one piece: positions, normals, colours
     const rgb = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
@@ -25711,7 +25755,8 @@ const handle = async (m, post) => {
         for (const q of [A, B, C]) { P.push(q[0], q[1], q[2]); Nn.push(nx, ny, nz); Cc.push(col[0], col[1], col[2]); } };
       const quad = (A, B, C, D, col) => { tri(A, B, C, col); tri(A, C, D, col); };
       // a box: x0..x1 along, y0..y1 up, o0..o1 out (ya, if given, is how much lower its outer edge is: a sloping roof)
-      const box = (x0, x1, y0, y1, o0, o1, hex, ya = 0) => { const c = rgb(hex), d = rgb(shade(hex, 0.8));
+      // (each box a hair bigger than it's asked to be, 0.3 to 1.2 mm in turn: two built flush are never on exactly the same plane, which flickers)
+      const box = (x0, x1, y0, y1, o0, o1, hex, ya = 0) => { const c = rgb(hex), d = rgb(shade(hex, 0.8)), e = 3e-4 * (1 + hairs++ % 4); x0 -= e; x1 += e; y0 -= e; y1 += e; o0 -= e; o1 += e;
         const p = (x, y, o) => at(x, y - (o === o1 ? ya : 0), o);
         quad(p(x0, y0, o1), p(x1, y0, o1), p(x1, y1, o1), p(x0, y1, o1), c); quad(p(x1, y0, o0), p(x0, y0, o0), p(x0, y1, o0), p(x1, y1, o0), d);
         quad(p(x0, y1, o0), p(x0, y1, o1), p(x1, y1, o1), p(x1, y1, o0), c); quad(p(x0, y0, o0), p(x1, y0, o0), p(x1, y0, o1), p(x0, y0, o1), d);
@@ -25723,7 +25768,7 @@ const handle = async (m, post) => {
         parts.push({ positions: new Float32Array([...E[0], ...E[1], ...E[2], ...E[0], ...E[2], ...E[3]]), normals: new Float32Array([...nrm, ...nrm, ...nrm, ...nrm, ...nrm, ...nrm]),
           uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), matrix: I, color: [1, 1, 1], map: canvas, roughness: 0.6, doubleSide: true }); };
       const board = (x0, x1, y0, y1, o, s) => { box(x0, x1, y0, y1, o - 0.08, o, s.c[0]); const cv = sign(x1 - x0, y1 - y0, s, true), hw = (x1 - x0) * Math.min(1, cv.frac) / 2, mx = (x0 + x1) / 2; pic(mx - hw, mx + hw, y0, y1, o + 0.012, cv); };
-      const plinth = (x0, x1) => quad(at(x0, -1.6, 0.1), at(x1, -1.6, 0.1), at(x1, 0.02, 0.1), at(x0, 0.02, 0.1), rgb(shade(f.wall, 0.72)));  // down to the ground where it falls away
+      const plinth = (x0, x1) => quad(at(x0, -1.6, 0.092), at(x1, -1.6, 0.092), at(x1, 0.02, 0.092), at(x0, 0.02, 0.092), rgb(shade(f.wall, 0.72)));  // down to the ground where it falls away (just behind the front it runs up under, or the two flicker)
       const wallH = f.eave ? bsClamp(f.eave - base, 3.2, 9) : 4;
       let x = 0; const where = f.shops.map(s => { const r = [x, x + s.w]; x += s.w; return r; }), k = len / x;  // the shops share the front in proportion
       where.forEach(r => { r[0] *= k; r[1] *= k; }); const shops = f.shops.map((s, i) => ({ ...s, w: where[i][1] - where[i][0] }));
@@ -26210,13 +26255,13 @@ const handle = async (m, post) => {
           for (const fraction of [0.25,0.75]) {
             const x = len*fraction, half = len*0.17;
             box(x-half,x+half,0.38,2.44,0.025,0.12,"#bdbcb2");
-            const pane = (l,r,b,t,colour) => quad(at(x+l,b,0.14),at(x+r,b,0.14),at(x+r,t,0.14),at(x+l,t,0.14),rgb(colour));
+            const pane = (l,r,b,t,colour,o=0.14) => quad(at(x+l,b,o),at(x+r,b,o),at(x+r,t,o),at(x+l,t,o),rgb(colour));
             pane(-half+0.055,half-0.055,0.44,2.38,"#37464a");
             for (const side of [-1,1]) {
               const cx=x+side*half*0.43, col=rgb(side<0 ? "#b97582" : "#b9a383"), atDress=(dx,y)=>at(cx+dx,y,0.16);
               quad(atDress(-0.15,1.94),atDress(0.15,1.94),atDress(0.11,1.53),atDress(-0.11,1.53),col);
               quad(atDress(-0.11,1.53),atDress(0.11,1.53),atDress(0.24,0.98),atDress(-0.24,0.98),col);
-              pane(side*half*0.43-0.026,side*half*0.43+0.026,0.48,1.00,"#bcb4a4");
+              pane(side*half*0.43-0.026,side*half*0.43+0.026,0.48,1.00,"#bcb4a4",0.146);
             }
           }
         }
@@ -26267,7 +26312,7 @@ const handle = async (m, post) => {
             // the joke players can change, and everyone sees (townSigns): the vet's board is a model part of its own, so a new joke swaps it
             // for the same board with the new words drawn on (the model hands back each lot of parts to remove, not their textures)
             if (f.addr === "111 Beaudesert Road" && m.addParts) { const jp = parts.pop(); let jh = m.addParts([jp]);
-              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
+              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), face: [at(px - hw - 0.1, j0 - 0.3, o + 0.08), at(px + hw + 0.1, v2 + 0.1, o + 0.08)], set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
         else if (f.joke) { const jx = len * 0.8, o = bsClamp(f.kerb - 1.4, 2, 8); for (const px of [jx - 1.25, jx + 1.25]) box(px - 0.05, px + 0.05, 0, 0.95, o - 0.1, o - 0.02, "#4a4f55");
           board(jx - 1.4, jx + 1.4, 0.9, 2.2, o, { n: f.joke.slice(0, -1).join(" "), sub: f.joke[f.joke.length - 1], c: ["#ffffff", "#1d1d1d"] }); }
         if (f.rails && !f.screen) for (const x0 of [0.4, len - 2.4]) { for (let k = 0; k < 6; k++) box(x0, x0 + 2, k * 0.3, k * 0.3 + 0.3, 0.6 + k * 0.45, 0.6 + (k + 1) * 0.45, "#9a9c9e");  // the stairs
@@ -26283,9 +26328,9 @@ const handle = async (m, post) => {
         // roller doors: [x0, x1, height, colour, open] (open: dark inside, the door rolled up under its hood)
         if (f.rollers) for (const [x0, x1, h, col, open, frame] of f.rollers) { const y0 = Math.min(0, yg((x0 + x1) / 2, 0.3)) - 0.05;
           box(x0 - 0.15, x1 + 0.15, y0, h + 0.18, 0.02, 0.09, frame || shade(f.wall, 0.78));
-          if (open) { quad(at(x0, y0, 0.1), at(x1, y0, 0.1), at(x1, h, 0.1), at(x0, h, 0.1), rgb("#1b1d20")); box(x0 - 0.05, x1 + 0.05, h - 0.4, h + 0.02, 0.1, 0.32, col); }
-          else { quad(at(x0, y0, 0.1), at(x1, y0, 0.1), at(x1, h, 0.1), at(x0, h, 0.1), rgb(col)); const dk = rgb(shade(col, 0.8));
-            for (let y = 0.17; y < h - 0.05; y += 0.17) quad(at(x0, y - 0.035, 0.104), at(x1, y - 0.035, 0.104), at(x1, y, 0.104), at(x0, y, 0.104), dk); } }
+          if (open) { quad(at(x0, y0, 0.108), at(x1, y0, 0.108), at(x1, h, 0.108), at(x0, h, 0.108), rgb("#1b1d20")); box(x0 - 0.05, x1 + 0.05, h - 0.4, h + 0.02, 0.1, 0.32, col); }
+          else { quad(at(x0, y0, 0.108), at(x1, y0, 0.108), at(x1, h, 0.108), at(x0, h, 0.108), rgb(col)); const dk = rgb(shade(col, 0.8));
+            for (let y = 0.17; y < h - 0.05; y += 0.17) quad(at(x0, y - 0.035, 0.113), at(x1, y - 0.035, 0.113), at(x1, y, 0.113), at(x0, y, 0.113), dk); } }
         // a flat awning out from the wall, no posts (over a workshop's doors): [x0, x1, height, how far out, colour]; and skirt, a band of
         // another colour along the foot of the wall: [height, colour] (Auto Masters: yellow walls on a black base)
         if (f.awnings) for (const [x0, x1, y, deep, col] of f.awnings) box(x0, x1, y, y + 0.16, 0, deep, col);
@@ -26376,7 +26421,7 @@ const handle = async (m, post) => {
         if (f.windows) for (const [y0, y1, n, col = "#26333d", x0 = 0.6, x1 = len - 0.6, ww] of Array.isArray(f.windows[0]) ? f.windows : [f.windows]) { const step = (x1 - x0) / n;
           for (let i = 0; i < n; i++) { const cx = x0 + (i + 0.5) * step, a0 = ww ? cx - ww / 2 : x0 + i * step + 0.25, a1 = ww ? cx + ww / 2 : x0 + (i + 1) * step - 0.25;
             if (ww) { box(a0 - 0.22, a0 - 0.04, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a1 + 0.04, a1 + 0.22, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a0 - 0.22, a1 + 0.22, y1 + 0.04, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); } const ym = y0 + (y1 - y0) * 0.64, fr = "#e9e7e1";
-            box(a0 - 0.07, a1 + 0.07, y0 - 0.02, y1 + 0.07, 0.02, 0.07, fr); quad(at(a0, y0, 0.075), at(a1, y0, 0.075), at(a1, y1, 0.075), at(a0, y1, 0.075), rgb(col));
+            box(a0 - 0.07, a1 + 0.07, y0 - 0.02, y1 + 0.07, 0.03, 0.07, fr); quad(at(a0, y0, 0.075), at(a1, y0, 0.075), at(a1, y1, 0.075), at(a0, y1, 0.075), rgb(col));
             quad(at(a0, ym, 0.078), at(a1, ym, 0.078), at(a1, y1, 0.078), at(a0, y1, 0.078), rgb(shade(col, 1.45)));  // the sky in its top pane (Ash, 20 November 2026: "a little unpolished")
             box(a0, a1, ym - 0.03, ym + 0.03, 0.07, 0.1, fr); if (a1 - a0 > 1.4) box((a0 + a1) / 2 - 0.03, (a0 + a1) / 2 + 0.03, y0, y1, 0.07, 0.1, fr);
             box(a0 - 0.1, a1 + 0.1, y0 - 0.12, y0 - 0.02, 0.02, 0.16, "#e6e4de"); } }
@@ -26475,7 +26520,20 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 200, -1300, -1.08, -0.3],
+    ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
+    ["Straight driveways, on top of the footpaths", "Every driveway you cross on a footpath now lies over it, in the driveway's own colour. All 2,800 or so are drawn again with straight sides, and the old wobbly front paths that led nowhere are gone. Walk along Toorak Road here.", -1620, -40.3, 1.440, -0.12],
+    ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", -159.3, -346.5, 3.02, .05],
+    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
+    ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
+    ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", -159.3, -346.5, 3.02, .05],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", -159.3, -346.5, 3.02, .05],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", -159.3, -346.5, 3.02, .05],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", -1890, -76.4, -1.7, -.12],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
     ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
@@ -26663,7 +26721,16 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
-    ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
+    ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
+    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 5816, -13314, -3.134, 0.1],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -26709,8 +26776,18 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
-    ["The vet's sign: change the joke", "Works now, on prime3d.au too: walk up to the vet, tap Change the sign's joke, write up to three lines and tap Put it up. Everyone in Moorooka sees it within about 30 seconds. One change a minute each", -214, -466, 1.99, 0.03],
+    ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
+    ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
+    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 390.5, 44.5, -2.486, -0.12],
+    ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -30402,7 +30479,7 @@ const handle = async (m, post) => {
         let at = A; for (const c of cuts) { if (c[0] > at + 0.2) runs.push([at, Math.min(c[0], B)]); at = Math.max(at, c[1]); }
         if (B > at + 0.2) runs.push([at, B]);
         for (const [a0, a1] of runs) { const ga = g(a0, 0.25), gb = g(a1, 0.25);
-          if (bcol) quad(parts.s, pt(a0, w, ga - 0.3), pt(a1, w, gb - 0.3), pt(a1, w, gb + bh), pt(a0, w, ga + bh), lin(bcol));
+          if (bcol) { const top = kind === "t" ? bh : Math.min(bh, h); quad(parts.s, pt(a0, w, ga - 0.3), pt(a1, w, gb - 0.3), pt(a1, w, gb + top), pt(a0, w, ga + top), lin(bcol)); }  // (stopping where a band along its top starts: both on the same spot flickered)
           if (kind === "t") {  // tubular steel: its top rail, and its bottom rail where there's no wall under it (a see-through panel didn't draw)
             quad(parts.s, pt(a0, w, ga + h - 0.07), pt(a1, w, gb + h - 0.07), pt(a1, w, gb + h), pt(a0, w, ga + h), lin(col));
             if (!bcol) quad(parts.s, pt(a0, w, ga + 0.08), pt(a1, w, gb + 0.08), pt(a1, w, gb + 0.15), pt(a0, w, ga + 0.15), lin(col)); }
@@ -44651,19 +44728,42 @@ const handle = async (m, post) => {
       }
       return clear(0,1,old,next);
     }
-    function slide(pos,x,z) {
-      const dx = pos.x-x, dz = pos.z-z;
-      if ((!dx && !dz) || !nearby(x,z,.35+Math.abs(dx)+Math.abs(dz))) return;
+    // A step on foot, kept `room` clear of every wall. A wall in the way is slid along.
+    function stroll(x,z,dx,dz,room) {
       const n = Math.ceil(Math.hypot(dx,dz)/0.16), sx = dx/n, sz = dz/n, normal = {};
       for (let i=0; i<n; i++) {
-        const hit = contact(x+sx,z+sz,0,0,0.35,normal);
-        if (!hit || hit < depth(x,z,0,0,0.35)-1e-7) { x+=sx; z+=sz; continue; }
+        const hit = contact(x+sx,z+sz,0,0,room,normal);
+        if (!hit || hit < depth(x,z,0,0,room)-1e-7) { x+=sx; z+=sz; continue; }
         // Remove the inward component; retain movement parallel to an angled facade or rail.
         const inward = Math.min(0,sx*normal.x+sz*normal.z), tx = x+sx-inward*normal.x, tz = z+sz-inward*normal.z;
-        if (depth(tx,tz,0,0,0.35) > 1e-7) break;
+        if (depth(tx,tz,0,0,room) > 1e-7) break;
         x=tx; z=tz;
       }
-      pos.x=x; pos.z=z;
+      return [x,z];
+    }
+    // `room` is how far off a wall you're stopped: 35 cm, or more where the view would cut into the wall at that (bsRoom in app.html). Where there
+    // isn't that much, through a doorway or between two posts, you still get as close as 35 cm, and are eased back out after, 2 cm at a time.
+    function slide(pos,x,z,room = 0.35) {
+      const dx = pos.x-x, dz = pos.z-z, far = Math.hypot(dx,dz);
+      if ((!far && room <= .35) || !nearby(x,z,room+Math.abs(dx)+Math.abs(dz))) return;
+      let at = [x,z];
+      if (far) {
+        const have = Math.max(.35, room-depth(x,z,0,0,room));  // no more than there is already
+        at = stroll(x,z,dx,dz,have);
+        if (have > .35 && Math.hypot(at[0]-x,at[1]-z) < far/2) {
+          // Held up. If keeping 35 cm off would take you nearly a metre the way you're going, it's a way through, not a wall.
+          const ux = dx/far, uz = dz/far, ahead = stroll(x,z,ux*1.3,uz*1.3,.35);
+          if ((ahead[0]-x)*ux+(ahead[1]-z)*uz > .9) at = stroll(x,z,dx,dz,.35);
+        }
+      }
+      if (room > .35) {
+        const normal = {}, hit = contact(at[0],at[1],0,0,room,normal);
+        if (hit > .001) {
+          const by = Math.min(hit,.02), ex = at[0]+normal.x*by, ez = at[1]+normal.z*by;
+          if (depth(ex,ez,0,0,room) < hit-by/2) at = [ex,ez];  // (not in a narrow place, where it would only be the other wall's turn)
+        }
+      }
+      pos.x=at[0]; pos.z=at[1];
     }
     const carKey = (x,z) => Math.round(x*4) + ',' + Math.round(z*4);
     function removeShape(B) {
@@ -62170,19 +62270,31 @@ float anNoise(vec2 p) {
       if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
-      if (editsPass()) send(); else toast("Approved. It's in your map edits; save the map edits password in Settings to put it in everyone's app.", 7000); };
+      send(); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
+    // playing as Ash, Save just saves, with no password (Ash, 22 December 2026, of the note that sent him to Settings: "Fix this so it just
+    // updates if it's me or town planner", then "don't worry about people guessing ash"). Should the Worker ask for one anyway, it's typed
+    // here, once, and Save carries on
+    const passBox = $("bsAdminPass"), passIn = passBox.querySelector('input[type="password"]'), passGo = passBox.querySelector("button");
+    const askPass = why => { if (bar.hidden) return toast("Open the pencil and tap Save to put your edits in everyone's app.", 6000); say(why); passBox.hidden = false; passIn.focus({ preventScroll: true }); };
+    const passSend = async e => { e.preventDefault(); const v = passIn.value.trim(); if (v.length < 6) return say("It's 6 letters or more."); if (!admin() || passGo.disabled) return;
+      passGo.disabled = true; say("Checking\u2026"); let st = -1;
+      try { st = (await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } })).status; } catch {}
+      passGo.disabled = false; if (T.dead) return;
+      if (st !== 200) return say(st === 401 ? "That's not the map edits password. Try again." : st === 429 ? "Too many wrong tries. Wait an hour." : "Couldn't reach the server. Check your connection.");
+      try { localStorage.setItem("an3d-edits-pass", v); } catch {} passIn.value = ""; passIn.blur(); passBox.hidden = true; send(); };
+    const passKeys = e => e.stopPropagation();  // (typing it doesn't walk you about)
+    passBox.addEventListener("submit", passSend); passBox.addEventListener("keydown", passKeys); passBox.addEventListener("keyup", passKeys);
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const pass = editsPass();
-      if (!pass) return say("To save for everyone, first save the map edits password in Settings, then tap Save again. Or Copy, and paste to Claude.", 9000);
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
       let did = 0, bad = 0;
       try { for (let i = 0; i < lots.length; i++) {
-          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Pass": pass },
+          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Name": playerName(), ...(pass ? { "X-Edits-Pass": pass } : {}) },
             body: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) });
           if (!r.ok) { bad = r.status || -1; break; }
           did++; } } catch { bad = -1; }
@@ -62193,12 +62305,13 @@ float anNoise(vec2 p) {
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
       if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
       if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
-      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many wrong passwords. Wait an hour, then try again."
+      else if (bad === 401) askPass("Type your map edits password, just this once.");
+      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many saves at once. Wait a minute, then tap Save again."
         : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
-    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
+    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; passBox.hidden = true; passIn.value = ""; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
     listen(bar, e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.tool) { A.tool = A.tool === b.dataset.tool ? null : b.dataset.tool; done(); show(); }
       else if (b.dataset.w) { const t = TOOLS[A.tool]; pref[A.tool + "W"] = r2(bsClamp(width() + t.step * +b.dataset.w, t.min, t.max)); keep(); show(); }
@@ -62217,7 +62330,7 @@ float anNoise(vec2 p) {
         clearTimeout(clear.t); unsure(); mine = blank(); ops.length = 0; save(); apply(); count(); say("All your edits on this device are cleared.", 3000); } });
     A.refresh = () => { if (!can()) { bar.hidden = true; A.tool = null; done(); btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); look = null; apply(); } btn.hidden = !can(); show(); };
     A.refresh();
-    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
+    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); passBox.removeEventListener("submit", passSend); passBox.removeEventListener("keydown", passKeys); passBox.removeEventListener("keyup", passKeys); passBox.hidden = true; passIn.value = ""; ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
     return A;
   }
   // Driving and flying (Ash, 14 November 2026: "if i press enter when walking i get into the car", then "needs sounds, shift for
@@ -63050,6 +63163,36 @@ float anNoise(vec2 p) {
   // another player"; the phone-to-phone links (WebRTC) never got through on mobile data). It looks like the room the code had
   // before: makeAction(name) gives [send, onReceive], onPeerJoin, onPeerLeave, leave. Only names, colours, where you are and
   // emotes go through it, and only while you're in Explore.
+  // ---- Riding with another player, smoothly (Ash, 22 December 2026: "When one person is driving, as the passenger it is really jerky").
+  // Each word of where the driver is carries their own clock (ts, ms, going round at 10,000 s). The ride is drawn a moment behind the
+  // newest word, between the words either side by that clock, so words that come late or in a bunch don't show: as little behind as the
+  // connection allows (0.2 to 0.75 s), worked out as you go. Only a gap longer than that is guessed, going on as it was and easing to a stop,
+  // never backwards; when the words come again the difference is eased away. now: seconds
+  const townGlide = {
+    // a word s {x, y, z, h, p, r, k, ts}: false if it's an old one (the slower of the two brokers brings each a second time, after newer ones)
+    old: (last, ts) => last != null && ts != null && ((ts - last + 1e7) % 1e7 === 0 || (ts - last + 1e7) % 1e7 > 5e6),
+    add(G, s, now) { const w = a => Math.atan2(Math.sin(a), Math.cos(a)), L = G.L ||= [], z = L[L.length - 1];
+      if (s.ts == null) return; const T = z ? z.T + ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, q = { T, ts: s.ts, x: s.x, y: s.y, z: s.z, h: z ? z.h + w(s.h - z.h) : s.h, p: s.p, r: s.r, k: s.k }, lag = now - T;
+      if (z && (z.k !== s.k || Math.hypot(s.x - z.x, s.z - z.z) > 60 + 60 * (T - z.T))) { L.length = 0; G.e = null; }  // (another ride, or a jump to a place)
+      const was = G.on && L.length ? townGlide.read(G, now) : null;
+      if (!L.length || G.lag == null) { G.lag = lag; G.late = 0.05; }
+      // how long words take at their quickest (creeping up, in case that has changed), and how much later than that they've lately come
+      G.lag = lag < G.lag ? lag : G.lag + Math.min(0.002, (lag - G.lag) * 0.02); const late = lag - G.lag; G.late = late > G.late ? G.late + (late - G.late) * 0.8 : G.late * 0.993;
+      L.push(q); while (L.length > 24) L.shift();
+      if (was) { const n = townGlide.read(G, now), e = G.e ||= [0, 0, 0, 0]; ["x", "y", "z", "h"].forEach((k, i) => { e[i] += was[k] - n[k]; }); } },  // (what this word changes is eased away)
+    read(G, now) { const L = G.L, n = L.length, t = now - G.lag - G.back, z = L[n - 1], out = (a, b, f) => { const o = {}; for (const k of ["x", "y", "z", "h", "p", "r"]) o[k] = a[k] + (b[k] - a[k]) * f; return o; };
+      if (t >= z.T) { const y = L[n - 2], d = y ? z.T - y.T : 0, a = t - z.T; if (!(d > 0.03 && d < 0.45)) return { ...z };
+        const go = a < 0.3 ? a : a < 1 ? 0.3 + (a - 0.3) - (a - 0.3) ** 2 / 1.4 : 0.65, o = out(y, z, 1 + go / d); o.p = z.p; o.r = z.r; o.h = z.h + Math.max(-0.5, Math.min(0.5, (z.h - y.h) / d * Math.min(go, 0.3))); return o; }
+      let i = n - 2; while (i > 0 && L[i].T > t) i--; const a = L[Math.max(0, i)], b = L[Math.max(0, i) + 1]; if (!b || t <= a.T) return { ...a };
+      const d = b.T - a.T, f = (t - a.T) / d, o = out(a, b, f); if (d > 0.45) return o;
+      // (a curve through the words, not a corner at each)
+      const pa = L[i - 1], nb = L[i + 2], f2 = f * f, f3 = f2 * f; for (const k of ["x", "y", "z", "h"]) { const s0 = (b[k] - a[k]) / d, ma = pa && a.T - pa.T < 0.45 ? (b[k] - pa[k]) / (b.T - pa.T) : s0, mb = nb && nb.T - b.T < 0.45 ? (nb[k] - a[k]) / (nb.T - a.T) : s0;
+        o[k] = (2 * f3 - 3 * f2 + 1) * a[k] + (f3 - 2 * f2 + f) * d * ma + (3 * f2 - 2 * f3) * b[k] + (f3 - f2) * d * mb; }
+      return o; },
+    // where to draw it now
+    at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
+      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
+      G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 4); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; } };
   const TOWN_BROKERS = [["wss://public.cloud.shiftr.io/", "public", "public"], ["wss://broker.emqx.io:8084/mqtt", "", ""]];
   function townRelay(base) {
     const me = Math.random().toString(36).slice(2, 10), enc = new TextEncoder(), dec = new TextDecoder(), acts = {}, seen = new Map(), socks = [];
@@ -63706,8 +63849,8 @@ float anNoise(vec2 p) {
     // hand a car over to be driven: it leaves the traffic, and the driving code (townCar) keeps it as one of its own
     P.take = C => { const i = P.cars.indexOf(C); if (i < 0) return null; P.cars.splice(i, 1); showSignal(C, 0); C.spin?.hide();
       if (closeCabin === C) closeCabin = null;
-      return { x: C.x, z: C.z, h: C.h ?? 0, y: C.y ?? ground(C.x, C.z), p: C.p || 0, r: C.rl || 0, gold: false, bus: false, parts: C.parts, trafficCar: contact ? C : null }; };
-    if (contact) P.rejoin = actor => {
+      return { x: C.x, z: C.z, h: C.h ?? 0, y: C.y ?? ground(C.x, C.z), p: C.p || 0, r: C.rl || 0, gold: false, bus: false, parts: C.parts, trafficCar: C }; };
+    P.rejoin = actor => {  // (every town since 22 December 2026: cars you knock out of the traffic go back to it)
       const npc = actor.trafficCar;
       if (!npc || !roads || P.cars.includes(npc) || !start(npc,true)) return false;
       npc.parts.setMatrix(0,NONE.slice()); npc.away = false; P.cars.push(npc);
@@ -63876,6 +64019,10 @@ float anNoise(vec2 p) {
     // everyone whose whereabouts are known: drawn, or flying high (sent as "none" with where they are; none at 0, 0 or far below is
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
+    // the one you're riding with, put where they are now, before your view is worked out from it (the view had been a frame behind the car,
+    // which shook it): drawn there by the same frame
+    P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
+      q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
@@ -63952,7 +64099,7 @@ float anNoise(vec2 p) {
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
-    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0;
+    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
     let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them) P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -63984,6 +64131,9 @@ float anNoise(vec2 p) {
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
+      // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
+      // they'd been, at no speed, several times a second: 22 December 2026)
+      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide.add(q.glide ||= {}, s, now / 1000);
       if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
@@ -64326,10 +64476,10 @@ float anNoise(vec2 p) {
         // the daily tidy-up, now (it runs by itself at 4 am)
         // the Move stick's "let go" note, off unless the joystick bug is back (Ash, 13 December 2026, "Hide the joystick dropped error note,
         // bring it back if we get the joystick error"): the drops are still kept in BS.stickLog either way
-        { const on = () => { try { return localStorage.getItem("an-stick-notes") === "1"; } catch { return false; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
+        { const on = () => { try { return localStorage.getItem("an-stick-notes") !== "0"; } catch { return true; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
           const b = btn({ name: "", what: "Shows a note when the Move stick lets go of your thumb. Turn it on if the joystick bug comes back", run: () => {} }, "bs-me-go");
           const label = () => { b.textContent = `Joystick notes: ${on() ? "on" : "off"}${n ? ` (${n} drop${n === 1 ? "" : "s"} this game)` : ""}`; };
-          b.onclick = () => { try { on() ? localStorage.removeItem("an-stick-notes") : localStorage.setItem("an-stick-notes", "1"); } catch {} label();
+          b.onclick = () => { try { localStorage.setItem("an-stick-notes", on() ? "0" : "1"); } catch {} label();
             toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
           label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day)",
@@ -64425,7 +64575,7 @@ float anNoise(vec2 p) {
     const SEAT = { car: "in a car", gold: "in the golden car", hotrod: "in the hotrod", ses: "in the SES vehicle", van: "in the wildlife van", dino: "riding Qanty the dinosaur", bus: "on the bus", plane: "flying a plane", goldplane: "flying the golden plane", heli: "flying a helicopter", goldheli: "flying the golden helicopter" };
     let sendInvite = null, inv = null, invT = 0, invN = -1, invArrive = null, invLookAt = 0; const invSent = new Map(), invHeard = new Map();
     const invBtn = el("button", "bs-fly-x bs-invite-btn"), invNum = el("span", "bs-invite-n"), invPick = el("div", "bs-invite-pick"), invCard = el("div", "bs-invite-card");
-    invBtn.type = "button"; invBtn.id = "bsInviteBtn"; invBtn.dataset.key = "P"; invBtn.title = "Invite or share"; invBtn.setAttribute("aria-label", "Invite someone to join you, or share a link"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
+    invBtn.type = "button"; invBtn.id = "bsInviteBtn"; invBtn.dataset.key = "P"; invBtn.title = "Join a friend"; invBtn.setAttribute("aria-label", "Join a friend, bring them here, or share a link"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
     invBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></svg>';
     invNum.hidden = true; invNum.setAttribute("aria-hidden", "true"); invBtn.append(invNum);
     invPick.hidden = true; invPick.setAttribute("role", "menu"); invPick.setAttribute("aria-label", "Invite someone to join you");
@@ -64444,24 +64594,42 @@ float anNoise(vec2 p) {
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
     const invLink = async () => { invClose(); if (off) return toast(exSay("Other players can't see you, so the link can't bring anyone to you. Turn on Other players can see me in Settings.", "Other people can't see you, so the link can't bring anyone to you. Turn on Other people can see me in Settings."), 4200, true);
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
+      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
+    // straight to someone: beside them, or in with them as a passenger if they're in something
+    const invGo = q => { invClose(); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
+      const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
+    // a tap or a click on someone (their name, their arrow at the edge, or them): join them, or ask them to come to you. Ash, 22 December
+    // 2026: "If I tab or click on a player icon show, join or come to me". The view asks as a short tap ends (pointerup): the names
+    // themselves still take no touches, so one can never come up under a thumb and take it, and it's never asked with a thumb on a stick
+    const invOne = (id, q) => { const s = q.b?.k === "none" ? (known(q.b) ? q.b : null) : q.shown, me = invWhere(), name = q.name || exSay("A player", "A visitor"), to = { id, name };
+      const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"), go = el("button", "ok"), here = el("button"); x.type = go.type = here.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { x.blur(); invClose(); };
+      head.append(el("h3", "", name), x); go.append(el("span", "", `Join ${name}`), el("small", "", s ? invAway(Math.hypot(s.x - me.x, s.z - me.z)) : "")); here.append(el("span", "", "Come to me"), el("small", "", "They say yes first"));
+      here.setAttribute("aria-label", `Ask ${name} to come to you`); go.onclick = () => { go.blur(); invGo(to); }; here.onclick = () => { here.blur(); invAsk(id); };
+      invPick.replaceChildren(head, go, here); invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); };
+    P.tapAt = (x, y) => { if (invBtn.hidden) return false; const b = box.getBoundingClientRect(), near = (e, pad) => { if (!e || e.hidden) return Infinity; const c = e.getBoundingClientRect(), dx = Math.max(c.left - x, x - c.right, 0), dy = Math.max(c.top - y, y - c.bottom, 0), d = Math.hypot(dx, dy); return c.width && d <= pad ? d : Infinity; };
+      let best = null, bd = Infinity; for (const [id, q] of peers) { if (!q.b) continue; let d = Math.min(near(q.el, 10), near(q.el.edge, 10)); const a = q.at2;
+          if (a && d === Infinity) { const ax = x - b.left - a[0], ay = y - b.top - a[1]; if (Math.abs(ax) < Math.max(14, a[2] * 0.28) && ay > 0 && ay < Math.max(24, a[2])) d = 11; } if (d < bd) { bd = d; best = [id, q]; } }
+      if (!best) return false; invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
       const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
         return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
-      head.append(el("h3", "", "Invite or share"), x);
+      head.append(el("h3", "", "Join a friend"), x);
       const seat = T.car?.in || T.car?.riding?.(), items = [];
       const item = (cls, name, sub, go) => { const b = el("button", cls); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(el("span", "", name)); if (sub) b.append(el("small", "", sub)); b.onclick = () => { b.blur(); go(); }; items.push(b); };
-      if (L.length > 1) item("ok", "Everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
-      for (const q of L) item("", q.name, invAway(q.d), () => invAsk(q.id));
-      item("link", "Invite a friend to join you", "Sends a link", invLink);
+      // each one there now: go to them, or bring them here (they're asked first, and come when they say yes). Ash, 22 December 2026: "In invite I
+      // want The ability to either summon the person to me or for me to teleport to them. Make the top label like join a friend"
+      for (const q of L) { const row = el("div", "bs-invite-who"), t = el("p"), go = el("button", "ok", "Go to them"), here = el("button", "", "Bring here"); row.setAttribute("role", "group"); row.setAttribute("aria-label", q.name); t.append(el("b", "", q.name), el("small", "", invAway(q.d)));
+        go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
+      if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
+      item("link", "Send a link", "Brings them to you", invLink);
       const sh = el("div", "bs-invite-share"); sh.append(...share);
-      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Invite someone here: whoever says yes gets in with you as a passenger." : "Invite someone here: whoever says yes comes straight to you.") : `No one else is in ${TOWN_NAME} right now. Invite a friend and they'll come straight to you.`), ...items,
+      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
         ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
-      invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); items[0]?.focus({ preventScroll: true }); };
+      invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
     const invOut = e => { if (!invPick.hidden && !invPick.contains(e.target) && !invBtn.contains(e.target)) invClose(); }; document.addEventListener("pointerdown", invOut, { capture: true, passive: true });
@@ -64559,9 +64727,11 @@ float anNoise(vec2 p) {
       // 2026, "I see the name of ash as 'a player'")
       if (sendName && now - (P.toldAt || 0) > 20000) { P.toldAt = now; tell(); }
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
-      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
+      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
         const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
-        if (moved || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
+        // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
+        stillN = moved ? 0 : stillN + 1;
+        if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
       const can = !!T.walk && !T.car?.in && (peers.size > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
       // Chat (in the Emote menu too) gets a button of its own while another player is within 200 m (Ash, 16 November 2026: "When another
       // player is near, show chat as seperate to emote")
@@ -64618,7 +64788,8 @@ float anNoise(vec2 p) {
         const b = q.b, o = q.shown && q.shown.t && q.shown.k === q.kind ? q.shown : null, ag = (now - b.t) / 1000, age = ag < 0.3 ? ag + 0.08 : Math.max(0, 0.38 - (ag - 0.3) * 2);
         const tx = b.x + (b.vx || 0) * age, ty = b.y + (b.vy || 0) * age, tz = b.z + (b.vz || 0) * age, th = b.h + (b.vh || 0) * age;
         const e = o && Math.hypot(tx - o.x, tz - o.z) < 60 ? 1 - Math.exp(-Math.min(0.1, (now - o.t) / 1000) * 12) : 1;
-        const s = q.shown = o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
+        const placed = q.placed && o; q.placed = false; if (!placed && q.glide) q.glide.on = 0;
+        const s = q.shown = placed ? o : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
           : { x: tx, y: ty, z: tz, h: th, p: b.p, r: b.r, t: now, k: q.kind };  // (a new ride: straight there, no glide from the last)
         if (b.fx) T.car?.peerFx?.(s, b.fx, Math.min(0.1, (now - (q.fxAt || now)) / 1000)); q.fxAt = now;  // (their sparks and rockets, on your screen too)
         // a possum holding on to what you're driving or flying: drawn right where it holds on (its own word of where it is comes a
@@ -64646,6 +64817,7 @@ float anNoise(vec2 p) {
         const top = kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
         const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
         const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
+        q.at2 = onScreen && depth <= 60 ? [sx, sy, (top - 0.3) / depth * f * (h / 2)] : null;  // (them themselves, near enough to tap: P.tapAt)
         if (!q.name || !onScreen || depth > 1500) q.el.hidden = true;
         else { q.el.hidden = false; q.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`; }
         // off the screen (or too far to name): pinned to the left or right edge, whichever way they are, with how far
@@ -66074,7 +66246,7 @@ float anNoise(vec2 p) {
       panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
+      const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
       if (navigator.share) { try { await navigator.share({ title: `Race around ${K.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000); } };
     // arriving by an invite: in a standard car at the start line (a place on the grid, not the front row), the race panel open
@@ -68575,7 +68747,8 @@ float anNoise(vec2 p) {
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; if (ny < 0 && Math.abs(ny) > 0.5) { nx = -nx; ny = -ny; nz = -nz; }
       for (const q of [A, B, C, A, C, D]) { pos.push(q[0], q[1], q[2]); nor.push(nx / l, ny / l, nz / l); col.push(c[0], c[1], c[2]); } };
     const { u, half } = MOO_BOWLS, v = [-u[1], u[0]];
-    const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
+    let hairs = 0; const hair = () => 3e-4 * (1 + hairs++ % 4);  // (each box a hair bigger, so two built flush aren't on exactly the same plane, which flickers)
+    const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
     for (const [cx, cz] of MOO_BOWLS.greens) {
@@ -68593,7 +68766,7 @@ float anNoise(vec2 p) {
     // laid out from the aerial photograph (Google Maps, November 2026) on the same axes as the buildings: Moorooka State School's
     // pool (25 m, six lanes, a pale concourse and a black pool fence) and its two tennis courts (green on a red apron, white lines,
     // a tall chainwire fence: posts and rails); St Brendan's play frame on its lawn, with a yellow slide under a white shade sail
-    const box2 = (cx, cz, ax, a0, a1, b0, b1, y0, y1, hex) => { const bx = [-ax[1], ax[0]], p = (a, b, y) => [cx + ax[0] * a + bx[0] * b, y, cz + ax[1] * a + bx[1] * b];
+    const box2 = (cx, cz, ax, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const bx = [-ax[1], ax[0]], p = (a, b, y) => [cx + ax[0] * a + bx[0] * b, y, cz + ax[1] * a + bx[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
     const level = (cx, cz, ax, ha, hb) => { let lo = Infinity, hi = -Infinity; const bx = [-ax[1], ax[0]];
@@ -68636,7 +68809,7 @@ float anNoise(vec2 p) {
       else for (let x = x0 + 0.5; x <= x1 - 0.3; x += 2) { const [px, pz] = at2(x, oF(x)), g = m.groundAt(px, pz); box2(px, pz, X, -0.09, 0.09, -0.09, 0.09, g - 0.1, g + 0.85, "#f2c200"); box2(px, pz, X, -0.1, 0.1, -0.1, 0.1, g + 0.85, g + 0.92, "#1d1f22"); }
       const xm = (x0 + x1) / 2, [bxm, bzm] = at2(xm, oF(xm) - 1.2), g = m.groundAt(bxm, bzm);
       for (const d of [-2.6, 2.6]) box2(bxm + X[0] * d, bzm + X[1] * d, X, -0.05, 0.05, -0.05, 0.05, g - 0.1, g + 3.4, "#d9d9d4");
-      for (let i = 0; i < 4; i++) box2(bxm, bzm, X, -2.6 + i * 1.3, -1.3 + i * 1.3, -0.02, 0.02, g + 2.5, g + 3.3, i % 2 ? "#ffffff" : "#d71920"); }
+      for (let i = 0; i < 4; i++) box2(bxm, bzm, X, -2.594 + i * 1.3, -1.306 + i * 1.3, -0.02, 0.02, g + 2.5, g + 3.3, i % 2 ? "#ffffff" : "#d71920"); }
     // ---- The two medians lie on the road, so they are shaped to the ground of the model that is showing. The light model that opens first
     // and the sharp one swapped in after it (townModelPair) have ground that differs by up to 0.3 m between its points, and a part made on
     // the first is handed to the second as it is: on a computer the road covered stretches of the median and left others standing clear
@@ -69066,11 +69239,11 @@ float anNoise(vec2 p) {
   }
   // ---- Signs everyone sees (Ash, 10 December 2026: "I want a feature where the player can feel like they are changing things that
   // others will see. Like maybe able to write on something, update the vet sign to a different joke"; "No need for content moderation
-  // for now"). Moorooka's vet sign: anyone can change its joke from the vet's card (townLocals), and everyone else sees the new one. The
+  // for now"). Moorooka's vet sign: anyone can change its joke by tapping the sign (S.tap; its card is in townLocals), and everyone else sees the new one. The
   // Hey Moorooka Worker keeps it, in its LOCALS store (moorooka-ai/worker.src.js, townSigns), with the last 20 jokes so Ash can undo one.
   // Loaded when the town opens, then checked every 30 s while you're within 400 m of the sign and the page is showing: a small fetch,
-  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The vet only offers
-  // it once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
+  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The sign only opens
+  // once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
   const TOWN_SIGNS = "https://moorooka-ai.ashley-98e.workers.dev/signs";
   function townSigns(T) {
     const J = T.vetJoke; if (!J) return null;
@@ -69097,6 +69270,16 @@ float anNoise(vec2 p) {
     // Ash's admin key, the one Hey Moorooka's Settings keeps on this device (the same Worker checks it)
     S.admin = () => { try { return JSON.parse(localStorage.getItem("mai:adminKey") || '""') || undefined; } catch { return undefined; } };
     S.refresh = load;
+    // a tap or click on the sign itself, on foot, brings up its card (Ash, 22 December 2026: "change by clicking sign not vet"; it was a
+    // button on the vet's card). near: how far off the nearest thing you could get into under the click is, if there's one. True if it was on the sign
+    S.tap = (sx, sy, near = Infinity) => { const F = BS.fly, [A, B] = J.face, ray = T.on && T.walk && !F?.drive && !T.car?.in ? townRayAt(T.model, F, sx, sy, 60) : null; if (!ray || S.dead || F.joys?.some(j => j.held())) return false;
+      const L = Math.hypot(B[0] - A[0], B[2] - A[2]), ux = (B[0] - A[0]) / L, uz = (B[2] - A[2]) / L, into = ray.dx * uz - ray.dz * ux; if (Math.abs(into) < 0.05) return false;
+      const t = ((A[0] - ray.x) * uz - (A[2] - ray.z) * ux) / into; if (!(t > 0.3) || t > 45 || t > near) return false;
+      const a = (ray.x + ray.dx * t - A[0]) * ux + (ray.z + ray.dz * t - A[2]) * uz, y = ray.y + ray.dy * t; if (a < 0 || a > L || y < A[1] || y > B[1]) return false;
+      const hit = townClickAt(T.model, F, sx, sy, 60, true); if (hit && hit.d < t - 1.5) return false;  // (a wall or the ground in front of it)
+      if (!S.on) { load(); toast("The sign can't be changed just now. Try again in a moment.", 2600, true); return true; }
+      T.locals?.sign?.(); F.on.freeFor?.(); if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { if (T.locals?.signOpen?.()) F.on.freeFor?.(); }, 250);  // (the mouse let go, so you can press the buttons, even if this click was the one that gave it to the view)
+      return true; };
     S.dispose = () => { S.dead = true; clearInterval(iv); clearTimeout(later); };
     return S;
   }
@@ -69185,9 +69368,10 @@ float anNoise(vec2 p) {
       for (const n of tune) { if (n !== "-") setTimeout(() => T.snd?.tone?.(N[n], N[n] * 1.006, 0.42, 0.05, "sawtooth"), t); t += 330; } };
     // the well-known locals' stories, a bit at a time, from the start each visit
     const tell = (q, i) => show(q, q.story[i], [[i < q.story.length - 1 ? "Tell me more" : "Start again", () => { tell(q, (i + 1) % q.story.length); return "keep"; }, "ok"], ["See you", () => {}]]);
-    // the vet's sign out the front: write your own joke on it, and everyone in Moorooka sees it (townSigns)
+    // the vet's sign out the front: tap it and write your own joke on it, and everyone in Moorooka sees it (townSigns)
     const signAgo = at => { const m2 = Math.max(0, Math.round((Date.now() - at) / 60000)); return m2 < 1 ? "just now" : m2 < 60 ? `${m2} min ago` : m2 < 1440 ? `${Math.round(m2 / 60)} h ago` : `${Math.round(m2 / 1440)} days ago`; };
-    const signBtn = q => T.signs?.on ? [["\u270f\ufe0f Change the sign's joke", () => { signCard(q); return "keep"; }]] : [];
+    const SIGN = { id: "sign", name: "The vet's sign" };
+    P.sign = () => { if (open !== SIGN) signCard(SIGN); }; P.signOpen = () => open === SIGN;
     const signCard = q => { const S = T.signs, cur = S.cur?.lines || T.vetJoke.joke, form = document.createElement("div"); form.className = "bs-signform";
       const ins = ["First line", "Second line", "Punchline"].map((ph, i) => { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 30; inp.value = cur[i] || ""; inp.placeholder = ph;
         inp.setAttribute("aria-label", ph); inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "characters"); inp.enterKeyHint = i < 2 ? "next" : "done";
@@ -69197,7 +69381,7 @@ float anNoise(vec2 p) {
       const undo = async () => { if (busy) return; if (!S.admin()) { toast("Undo needs the admin key: add it in Hey Moorooka's Settings on this device.", 4200, true); return; }
         busy = true; try { const s2 = await S.undo(); q.done = true; shut(); toast(s2 ? "Undone: the joke before it is back up." : "Undone: the sign has its first joke back.", 3200, true); } catch (e) { toast(e.message, 3600, true); } busy = false; };
       const who = S.cur ? ` (This one went up ${signAgo(S.cur.at)}${S.cur.by ? ` by ${esc(S.cur.by)}` : ""}.)` : "";
-      show(q, `Got a better one? Write your animal joke and I'll put it on the sign out the front. Everyone in Moorooka will see it.${who}`,
+      show(q, `Got a better one? Write your own animal joke. Everyone in Moorooka will see it.${who}`,
         [["Put it up", () => { save(); return "keep"; }, "ok"], ...(isAsh() && S.cur ? [["Undo the last change", () => { undo(); return "keep"; }]] : []), ["Leave it", () => {}]], form);
       if (deskKeys) setTimeout(() => ins[0].focus({ preventScroll: true }), 60); };
     const talk = q => { const k = perks();
@@ -69215,11 +69399,11 @@ float anNoise(vec2 p) {
       // (before you've been the possum, the vet tells you about it: Ash, 16 November 2026, "The vet if the person hasn't already gotten in the
       // possum should talk of a possum on kingwell street")
       if (q.id === "vet" && !k.wasPossum && TOWN_RIDES.moo.possum) { const S = TOWN_RIDES.moo.possum; return show(q, "Have you met the possum on Kingwell Street? Be the possum and bring yourself in: I do upgrades for possums.",
-        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ...signBtn(q), ["Thanks", () => {}]]); }
+        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ["Thanks", () => {}]]); }
       if (q.tips) { let i; do i = Math.floor(Math.random() * MOO_TIPS.length); while (MOO_TIPS.length > 1 && i === q.lastTip); q.lastTip = i; const [say, about] = MOO_TIPS[i];
         const L = about === "possum" ? { ...TOWN_RIDES.moo.possum, name: "The possum" } : about ? folk.find(f => f.id === about) : null;
         return show(q, say, L ? [["Show me the way", () => { guide = { x: L.x, z: L.z, label: L.name, found: about === "possum" ? "There's the possum! Walk up to it and be the possum." : `Here's ${L.name}.` }; toast(`Follow the arrow to ${about === "possum" ? "the possum" : L.name}.`, 2400); }, "ok"], ["Thanks", () => {}]] : [["Thanks", () => {}]]); }
-      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [...signBtn(q), ["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
+      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
       // (one at a time, gone once used: Ash, 6 December 2026, "After use it should disappear. Max 1 in inventory. Destroy after use")
       if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (Emotes, T, near another player), then come back for another." : "Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds. One at a time.",
         [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! Use it from Emotes (T) near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
@@ -69372,6 +69556,8 @@ float anNoise(vec2 p) {
         if (walking) { const w = 0.5 + D.level * 0.5; F.yaw += Math.sin(t * 0.8) * 0.32 * w * dt; F.pitch = bsClamp(F.pitch + Math.sin(t * 1.3) * 0.12 * w * dt, -1.4, 1.4);
           F.pos.x += Math.sin(t * 1.1) * 0.8 * w * dt * Math.cos(F.yaw); F.pos.z -= Math.sin(t * 1.1) * 0.8 * w * dt * Math.sin(F.yaw);
           if ((D.hic -= dt) < 0) { D.hic = 9 + Math.random() * 8; toast("*hic*", 1100); } } }
+      // (the sign's card goes once you've left it: well away, in something or in Free view, never under a held stick or while you're writing)
+      if (open === SIGN && T.vetJoke && !F.joys?.some(j => j.held()) && !card.contains(document.activeElement) && (!T.walk || F.drive || Math.hypot(me.x - T.vetJoke.at[0], me.z - T.vetJoke.at[2]) > 55)) shut();
       for (const q of folk) { const dx = me.x - q.x, dz = me.z - q.z, d = Math.hypot(dx, dz);
         if (q.draw !== false) { if (d > 260 || up > 220) { if (q.shown) { for (let i = 0; i < 3; i++) q.parts.setMatrix(i, FAR.slice()); q.shown = false; } }
           else { if (!q.parts) q.parts = m.addParts(townPlaneParts(q.top, q.kind, q.look || null).map(p => ({ ...p, matrix: FAR.slice() })));
@@ -69408,7 +69594,8 @@ float anNoise(vec2 p) {
         // vendor". On foot that's 1.2 m)
         // (in a car, half that again: Ash, 13 December 2026, "Halve vendor radius when in car". The Mechanic: 1.8 m. And any car counts, by its
         // kind before the "~": an ordinary car says "car~o" or "car~m", so only the golden car and the bus ever got him to talk)
-        const r = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0);
+        // (and 10 cm further for everyone: Ash, 22 December 2026, "Increase the vendor radius by just a tiny bit. Like 10cm". On foot 1.3 m)
+        const r0 = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0), r = r0 && r0 + 0.1;
         if (r && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
         // (step back a metre and a half and they'll talk again, not eight: Ash, 18 November 2026, "When I leave a vendor and try and come
         // back, show the chat a bit faster or lower radius". The card still only shuts once you're well away)
@@ -75657,7 +75844,7 @@ float anNoise(vec2 p) {
       if (T.invStatic && roadActor) {
         const [w,l] = pts === TRUCK ? [1.12, 3.45] : townTrafficBodies[pts === BUS ? "bus" : "car"];  // (the SES truck: 6.9 m long)
         if (T.invStatic.depth(x,z,h,l,w)) return false;
-      }
+      } else if (T.carWalls && roadActor) { const [w,l] = pts === TRUCK ? [1.12, 3.45] : townTrafficBodies[pts === BUS ? "bus" : "car"]; if (T.carWalls.depth(x,z,h,l,w)) return false; }
       if (!(roadActor && T.invStatic?.wholeTown)) for (const [a, b] of pts) if (solid(x + s * a - c * b, z + c * a + s * b)) return false;
       return ground(x, z) - ground.bed(x, z) < 0.35 || pts === CAR || pts === TRUCK; };  // (out of deep water, except a car: it goes in and becomes a boat. Ash, 26 November 2026: "Car to boat doesn't work": this stopped it at the water's edge)
     const inside = (x, z) => x >= F.lim[0] && x <= F.lim[1] && z >= F.lim[2] && z <= F.lim[3];  // the edge of the model: nothing goes past it
@@ -75756,7 +75943,7 @@ float anNoise(vec2 p) {
       P.heli = !!home.heli;
       P.parts = m.addParts((P.heli ? townPlaneParts(P.gold ? "#e2ad1c" : "#c8322b", "heli") : townPlaneParts(P.gold ? "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
     // ---- the golden car, the app's own mesh too: twice the top speed and the acceleration of a parked car
-    const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
+    const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue || !!G.shoved); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
       if (G.glass) G.parts.setMatrix(1, M.elements.slice());  // (a new car's glass, with it)
       // the wildlife van: its two yellow flashes, one then the other about four times a second, while you're in it with its Lights on
       if (G.van) { const lit = car?.own === G && vanLit, ph = Math.floor(performance.now() / 260) % 2; for (const i of [1, 2]) G.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]); }
@@ -76285,18 +76472,23 @@ float anNoise(vec2 p) {
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
     // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
     // pigeon and the drone are one of a kind), never the one you're in
+    // one of the model's parked cars while someone else has it: your copy is put right out of sight (it can't be hidden, only moved), so
+    // there's only the one they're driving. It stood where they took it from, or where you swapped seats, beside theirs (Ash, 22 December
+    // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
+    const carAway = id => { try { if (m.driveCar?.(id[0], id[1], 1e6, -400, 1e6, 0, 0, 0)) T.invStatic?.take?.(id); } catch {} };
+    const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) T.invStatic?.park?.(id, x, z, h, y, 0, 0); } catch {} };
     C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id)) return;
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
-      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); } return; }  // (and the daily tidy-up puts it back)
+      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.dino === (k === "dino") && !!G.van === (k === "van") && G !== car?.own);
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
-      if (obj.model) { if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000 && !(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) {
-          const h = at.h ?? obj.h, y = ground(at.x, at.z) + 0.05; try { if (m.driveCar?.(obj.model[0], obj.model[1], at.x, y, at.z, h, 0, 0)) T.invStatic?.park?.(obj.model, at.x, at.z, h, y, 0, 0); } catch {} }
+      if (obj.model) { if (!(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) { const near = at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000;
+          carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
         return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
         if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
@@ -76485,7 +76677,7 @@ float anNoise(vec2 p) {
     // WhatsApp or similar")
     const rexInvite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; if (/\/(inverloch|logan|moorooka)\//.test(u.pathname)) u.pathname = u.pathname.replace(/(\/(inverloch|logan|moorooka)\/).*$/, "$1rex/");
       u.searchParams.set("rex", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
+      const url = townShareUrl("help", { rex: "1", from: nm }) || u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
       if (navigator.share) { try { await navigator.share({ title: `HELP! A T-rex is loose in ${REX_TOWN.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Help link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
@@ -77985,6 +78177,61 @@ float anNoise(vec2 p) {
       if (L > 0 || (c.lift || 0) > 0) L = Math.max(L, liftFloor(c));  // (resting on a roof: not down into it)
       c.lift = L; };
     let dt0Now = 0;
+    // ---- cars you hit are pushed (Ash, 22 December 2026: "if I hit a car I want it to push the car infront. Parked or not. The car I hit
+    // should experience normal force x1.5, I should experience x0.3. So that I'm not very effected by it"), in every town: one of the model's
+    // parked cars, one of the app's own standing about, or one out of the traffic. The hit is two cars of the same weight with a little
+    // spring in them (0.65 of the speed they close at changes hands), times 1.5 for theirs and 0.3 for yours. It goes the way it was hit,
+    // turning if it was hit off centre, scrubs to a stop, stops at walls, and pushes any car it runs into. Not in Autodrive, which goes round cars.
+    // Only on your own screen: other players' cars stay where they are for them
+    const SHOVE_OUT = 1.5, SHOVE_ME = 0.3, SHOVE_HIT = 0.65, SHOVE_DRAG = 5.5, shoves = new Map(), shoveKey = o => o.own || "m" + o.id.join(",");
+    const bodyOf = G => G?.bus ? townTrafficBodies.bus : G?.ses ? [1.12, 3.45] : G?.van ? [0.99, 2.55] : G?.dino ? [0.5, 1.6] : townTrafficBodies.car;
+    // two boxes {x, z, h, w, l}: how deep they overlap and which way b goes to be clear of a, or null
+    const boxHit = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > (a.l + a.w + b.l + b.w) ** 2) return null; let best = null;
+      for (const q of [a, b]) for (const k of [0, 1]) { const nx = k ? Math.cos(q.h) : Math.sin(q.h), nz = k ? -Math.sin(q.h) : Math.cos(q.h), span = c => c.l * Math.abs(Math.sin(c.h) * nx + Math.cos(c.h) * nz) + c.w * Math.abs(Math.cos(c.h) * nx - Math.sin(c.h) * nz);
+        const d = dx * nx + dz * nz, over = span(a) + span(b) - Math.abs(d); if (over <= 0) return null; if (!best || over < best.d) best = { d: over, x: d < 0 ? -nx : nx, z: d < 0 ? -nz : nz }; }
+      return best; };
+    // the cars near a spot: ones already sliding, then parked, own and in the traffic
+    // (the parked ones are looked up only every 2.5 m or 0.3 s, by whoever's asking, and checked again when one's hit: the lookup is most of what this costs)
+    const parkedNear = (x, z, who) => { const n = performance.now(), c0 = who.near; if (c0 && n - c0.t < 300 && Math.hypot(c0.x - x, c0.z - z) < 2.5) return c0.list; const list = [];
+      for (const [a, b] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) { const c = parked(x + a, z + b, 7); if (c && c.id[0] < 9e5 && !list.some(o => o.id[0] === c.id[0] && o.id[1] === c.id[1])) list.push({ id: c.id, key: "m" + c.id.join(","), x: c.x, z: c.z, h: c.heading, w: c.bus ? 1.27 : 0.93, l: c.bus ? 5.55 : 2.25, bus: !!c.bus, vx: 0, vz: 0, y: ground(c.x, c.z) }); }
+      who.near = { t: n, x, z, list }; return list; }, meNear = {};
+    const carsNear = (x, z, not) => { const out = []; for (const S of shoves.values()) if (S !== not && Math.hypot(S.x - x, S.z - z) < 12) out.push(S);
+      for (const o of parkedNear(x, z, not || meNear)) if (!shoves.has(o.key) && !(car?.id && car.id[0] === o.id[0] && car.id[1] === o.id[1])) out.push(o);
+      for (const G of owns) if (G !== car?.own && !G.takenBy && !G.rescue && !G.boat && !shoves.has(G) && Math.hypot(G.x - x, G.z - z) < 12) { const [w, l] = bodyOf(G); out.push({ own: G, x: G.x, z: G.z, h: G.h, w, l, bus: !!G.bus, vx: 0, vz: 0, y: G.y }); }
+      for (const C2 of T.traffic?.cars || []) if (C2.x != null && C2.h != null && !C2.away && !C2.rider && Math.hypot(C2.x - x, C2.z - z) < 12) { const [w, l] = bodyOf(C2), v = C2.v || 0; out.push({ traffic: C2, x: C2.x, z: C2.z, h: C2.h, w, l, bus: !!C2.bus, vx: Math.sin(C2.h) * v, vz: Math.cos(C2.h) * v, y: C2.y ?? ground(C2.x, C2.z) }); }
+      return out; };
+    // set one sliding: out of the traffic or off its spot, and no longer something solid while it goes. null if it can't be moved
+    const shoveStart = o => { if (o.sliding) return o; if (o.id) { const c = parked(o.x, o.z, 1.5); if (!c || c.id[0] !== o.id[0] || c.id[1] !== o.id[1]) { o.gone = true; return null; } } if (o.traffic) { if (o.bus) return null; const G = T.traffic?.take?.(o.traffic); if (!G) return null; owns.push(G); o.own = G; o.traffic = null; G.offRoad = true; }
+      if (o.id) { const k = o.id.join(","); if (!m.driveCar?.(o.id[0], o.id[1], o.x, ground(o.x, o.z) + 0.05, o.z, o.h, 0, 0)) return null; if (!moved.has(k)) moved.set(k, { id: o.id.slice(), x: o.x, z: o.z, h: o.h }); T.invStatic?.take?.(o.id); returns?.take({ id: o.id }); }
+      else { o.own.shoved = true; T.invStatic?.own?.(o.own, true); returns?.take({ own: o.own }); }
+      o.spin = o.spin || 0; o.sliding = true; o.rest = 0; shoves.set(shoveKey(o), o); return o; };
+    const shoveDraw = o => { const P = { x: o.x, z: o.z, h: o.h }, [y, p, r] = lie(P, o.l * 0.6, o.w * 0.8); if (o.own) { const G = o.own; G.x = o.x; G.z = o.z; G.h = o.h; G.y = y + 0.05; G.p = p; G.r = r; G.v = 0; showOwn(G); } else m.driveCar(o.id[0], o.id[1], o.x, y + 0.05, o.z, o.h, p, r); o.y = y; };
+    const shoveClear = (o, x, z, h) => inside(x, z) && !(ground(x, z) - ground.bed(x, z) > 0.5) && fits(o.bus ? BUS : CAR, x, z, h);
+    // a hit: n the way from the one that hit it, close how fast they were closing, at the point px, pz
+    const shoveKick = (o, n, close, px, pz, share = SHOVE_OUT) => { const j = close * SHOVE_HIT * share * (o.bus ? 0.4 : 1); o.vx += n.x * j; o.vz += n.z * j; const turn = ((pz - o.z) * n.x - (px - o.x) * n.z) * j * 0.22; o.spin = bsClamp((o.spin || 0) + turn, -3.2, 3.2); o.rest = 0; };
+    // your car about to be at x, z, h, going the way d: hits what's there. Returns true if one of them won't budge (against a wall), so it's a wall to you too
+    const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l }; let wall = false;
+      for (const near of carsNear(x, z)) { if (Math.abs((near.y ?? 0) - car.y) > 2.5) continue; if (near.gone) continue; const n = boxHit(me, near); if (!n) continue;
+        const close = (Math.sin(d) * car.v - near.vx) * n.x + (Math.cos(d) * car.v - near.vz) * n.z; if (close <= 0 && n.d < 0.05) continue;
+        const o = shoveStart(near); if (!o) { if (close > 0 && !near.gone && (near.traffic || T.invStatic)) wall = true; continue; }
+        const px = (x + n.x * l * 0.6 + o.x) / 2 + (x - o.x) * 0.1, pz = (z + n.z * l * 0.6 + o.z) / 2 + (z - o.z) * 0.1;
+        if (close > 0) { shoveKick(o, n, close, px, pz); const along = Math.sin(d) * n.x + Math.cos(d) * n.z; car.v -= close * SHOVE_HIT * SHOVE_ME * along * (o.bus ? 1.5 : 1); if (close > 1.5 && (o.thudAt || 0) < performance.now()) { o.thudAt = performance.now() + 250; snd.thud(Math.min(1.5, 0.35 + close / 16)); } }
+        // (moved out of your way as far as you're into it, unless there's something behind it)
+        const nx = o.x + n.x * (n.d + 0.02), nz = o.z + n.z * (n.d + 0.02); if (shoveClear(o, nx, nz, o.h)) { o.x = nx; o.z = nz; } else wall = true; }
+      return wall; };
+    // (ones knocked out of the traffic go back to it once you're well away)
+    let strayAt = 0; const strayTick = () => { const n = performance.now(); if (n < strayAt) return; strayAt = n + 5000; for (const G of owns.slice()) if (G.offRoad && !G.takenBy && !G.shoved && car?.own !== G && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) > 250 && T.traffic?.rejoin?.(G)) { G.offRoad = false; T.invStatic?.own?.(G, true); returns?.take({ own: G }); const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); } };
+    const shoveTick = dt => { strayTick(); if (!shoves.size) return; for (const [key, o] of shoves) {
+        // (someone's got in it: it's theirs)
+        if (o.own ? o.own.takenBy || car?.own === o.own : (car?.id && car.id[0] === o.id[0] && car.id[1] === o.id[1]) || [...taken.values()].some(q => q.model && q.model[0] === o.id[0] && q.model[1] === o.id[1])) { shoves.delete(key); o.sliding = false; if (o.own) o.own.shoved = false; continue; }
+        const sp = Math.hypot(o.vx, o.vz), k = Math.max(0, sp - SHOVE_DRAG * dt) / (sp || 1); o.vx *= k; o.vz *= k; o.spin -= Math.sign(o.spin) * Math.min(Math.abs(o.spin), 2.6 * dt); let v = sp * k, go = true;
+        for (let i = 0, n = Math.max(1, Math.ceil(v * dt / 0.8)), st = dt / n; i < n && go; i++) { const x = o.x + o.vx * st, z = o.z + o.vz * st, h = wrap(o.h + o.spin * st);
+          for (const q of v > 0.6 ? carsNear(x, z, o) : []) { if (Math.abs((q.y ?? 0) - (o.y ?? 0)) > 2.5) continue; const hit = boxHit({ x, z, h, w: o.w, l: o.l }, q); if (!hit) continue; const close = (o.vx - q.vx) * hit.x + (o.vz - q.vz) * hit.z; if (close <= 0.4) continue; const t = shoveStart(q); if (!t) continue; shoveKick(t, hit, close, (x + t.x) / 2, (z + t.z) / 2, 1); o.vx -= hit.x * close * SHOVE_HIT; o.vz -= hit.z * close * SHOVE_HIT; }
+          if (shoveClear(o, x, z, h) || !shoveClear(o, o.x, o.z, o.h)) { o.x = x; o.z = z; o.h = h; } else if (shoveClear(o, x, z, o.h)) { o.x = x; o.z = z; o.spin = 0; } else { if (v > 2.5) snd.thud(Math.min(1.2, 0.2 + v / 16)); o.vx *= -0.2; o.vz *= -0.2; o.spin *= -0.3; go = false; } }
+        shoveDraw(o); v = Math.hypot(o.vx, o.vz); o.rest = v < 0.12 && Math.abs(o.spin) < 0.05 ? o.rest + dt : 0;
+        if (o.rest > 0.4 && !(car && Math.hypot(car.x - o.x, car.z - o.z) < 5.5)) { shoves.delete(key); o.sliding = false;  // (at rest, and you're off it: a parked car again, where it ended up)
+          if (o.own) { o.own.shoved = false; showOwn(o.own); returns?.leave({ own: o.own }); } else { const [y, p, r] = lie(o, 1.3, 0.75); T.invStatic?.park?.(o.id, o.x, o.z, o.h, y + 0.05, p, r); returns?.leave({ id: o.id }); } } } };
+    let shoveAt = 0; C.shoves = () => [...shoves.values()].map(o => ({ x: o.x, z: o.z, h: o.h, v: Math.hypot(o.vx, o.vz), id: o.id }));  // (for checking it)
     const BEAT = new THREE.Vector3();
     const showRing = (on, hot) => { const full = on && car ? Math.ceil(charge * RING - 1e-6) : 0, beat = hot ? 1 + 0.03 * Math.sin(performance.now() / 55) : 1;
       if (on && car) M.compose(V.set(car.x, car.y, car.z), Q.setFromEuler(E.set(-car.p, car.h, car.r, "YXZ")), BEAT.set(beat * (car.bus ? 2.1 : 1), 1, beat * (car.bus ? 2.1 : 1)));
@@ -78042,7 +78289,7 @@ float anNoise(vec2 p) {
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
       if (pg && pigeonMesh && veh !== "pigeon" && !pg.takenBy && Math.hypot(pg.x - PG.x, pg.z - PG.z) > 1) { pigeonHome(); n++; }
       // (Inverloch's model puts one back itself; the others are driven back to where they were parked)
-      for (const [k, M0] of moved) { if (car?.id && car.id.join(",") === k) continue; moved.delete(k); const id = M0.id; let ok = false;
+      for (const [k, M0] of moved) { if ((car?.id && car.id.join(",") === k) || [...taken.values()].some(o => o.model?.join(",") === k)) continue; moved.delete(k); const id = M0.id; let ok = false;
         try { ok = m.resetCar ? m.resetCar(...id) : m.driveCar?.(id[0], id[1], M0.x, ground(M0.x, M0.z) + 0.05, M0.z, M0.h, 0, 0); } catch {}
         if (ok) { const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); returns?.take({ id }); n++; } }
       // and the traffic: every moving car and bus not being ridden starts again on the streets (Ash, 10 December 2026: "Check logan has a
@@ -78121,7 +78368,7 @@ float anNoise(vec2 p) {
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
       powersTick(dt);
-      if (veh === "ride") { const L = ride.local; let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
+      if (veh === "ride") { const L = ride.local; if (!L) T.peers?.rideAt?.(ride.id); let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
         // (no word of them at the wheel: for a moment, or while the driver who just swapped seats with them waits for them to take it, the
         // ride carries on the way it was going for up to a second, then holds, rather than putting you out on the road)
         if (!L) { if (q && RIDE_REACH[q.k]) ride.lost = 0; else { const now = performance.now(), Q = ride.q; if (!ride.lost) ride.lost = now;
@@ -78228,7 +78475,8 @@ float anNoise(vec2 p) {
         const manualContact = false;
         const trafficFace = manualContact ? {} : null, staticFace = manualContact ? {} : null;
         const [width,length] = townTrafficBodies[car.bus ? "bus" : "car"];
-        const civicStep = (x,z,h,hit) => !T.invStatic || T.invStatic.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
+        const wallGrid = T.invStatic || T.carWalls;  // (T.carWalls: Moorooka's building outlines, for cars only)
+        const civicStep = (x,z,h,hit) => !wallGrid || wallGrid.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
         const roadFit = (x,z,h) => inside(x,z) && (fits(SHAPE,x,z,h) || !fits(SHAPE,car.x,car.z,car.h));
         // the end of Autodrive: once it has stopped, round on the spot to face the place (Ash, 23 November 2026: "At the end of autodrive,
         // face my destination even if it means rotating the car in an abnormal way"). A driving key or the stick calls it off
@@ -78253,6 +78501,8 @@ float anNoise(vec2 p) {
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           // (flying, with the golden possum on: over anything lower than it, and stopped by anything higher, not the road's walls and cars)
           if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
+          // (a car in the way is pushed, before anything is worked out about what stops you: shoveHit, above)
+          if (!auto && !car.boat && shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
           const t = trafficTravel(x, z, h, trafficFace);
           if (manualContact) {
             const staticClear = civicStep(x,z,h,staticFace);
@@ -79511,7 +79761,7 @@ float anNoise(vec2 p) {
         car.v = d.v || 0; car.dir = Number.isFinite(d.dir) ? d.dir : d.h; return true;
       } catch (e) { console.warn("Town model: taking the wheel", e); return false; } };
     // let go of your copy of the car (or plane) you'd kept for them
-    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) return;
+    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) { carBack(o.model, o.x, o.z, o.h); return; }
       o.takenBy = null; if (owns.includes(o)) returns?.leave({ own: o }); redraw(o); };
     // nothing came back: you're the driver again, where you swapped
     const swapBack = late => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
@@ -79531,7 +79781,7 @@ float anNoise(vec2 p) {
     const swapHand = (r, n, d, obj, others) => {
       for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id, String(r.name || "").slice(0, 40)]); T.peers?.unride?.(id); }
       leave(false, null, true);  // (just as it is, in the air too: it's theirs now)
-      if (obj) { if (obj.model) taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
+      if (obj) { if (obj.model) { taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); carAway(obj.model); } else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
       const base = String(d.k).split("~")[0]; swapQuiet = true;
       try { want = { ride: { id: r.id, name: r.name, k: base, x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r }, distance: 0 }; C.enter(); } finally { want = null; swapQuiet = false; }
       if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; } };
@@ -79541,7 +79791,7 @@ float anNoise(vec2 p) {
       const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0 };
       const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null);
       swapHand({ id: L.id, name: L.name }, L.n, d, obj, (L.others || []).filter(id => (T.peers?.riders?.() || []).some(q => q.id === id)));
-      if (veh === "ride" && ride) ride.wait = 0; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
+      if (veh === "ride" && ride) ride.wait = performance.now() + 3000; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
     const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
       for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
       const x = document.createElement("button"); x.type = "button"; x.className = "bs-swap-no"; x.textContent = "Cancel"; x.addEventListener("click", e => { e.stopPropagation(); swapPick.hidden = true; swapBtn.focus(); }); swapPick.append(x);
@@ -79572,7 +79822,7 @@ float anNoise(vec2 p) {
       if (!swap && a[0] === "no" && swapLate?.id === from && String(a[1]) === swapLate.n) { swapLate = null; return; }
       if (!swap && a[0] === "took" && swapLate && swapLate.id === from && String(a[1]) === swapLate.n && now - swapLate.t < 10000) { swapCatchUp(); return; }
       if (!swap || swap.id !== from || (a[1] != null && String(a[1]) !== swap.n)) return;
-      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = 0; toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
+      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = now + 3000; /* (their first word of where they are is still on its way: it was given what was left of 0.9 s from when you swapped, so on a slow connection you were put out on the road) */ toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
       else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
       const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
@@ -79679,7 +79929,7 @@ float anNoise(vec2 p) {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride the Qantassaurus, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -80519,7 +80769,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -80729,7 +80979,16 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
-  async function exploreShareKids(done) { const { url, name } = exploreLink(), title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /3d/, /race/ and /help/, made by
+  // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
+  // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
+  // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
+  function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;
+    const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
+  // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
+  if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
+  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
@@ -81417,13 +81676,13 @@ float anNoise(vec2 p) {
     // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
     // use the map edits password below, through his Worker)
     // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
-    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Map edits password (just you)"));
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Map edits and Remove on noticeboard notes now work for everyone." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Password for removing posts (just you)"));
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone. (Map edits don't need it.)" : "Your map edits password. It's only for taking down noticeboard notes and chat posts now: map edits just save.");
     pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
     pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
       pb.disabled = true; pm.textContent = "Checking\u2026";
       try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
-        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Save in map editing puts your edits in everyone's app."; }
+        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Remove on a note now takes it down for everyone."; }
         else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
       catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
     ep.append(pf, pm);

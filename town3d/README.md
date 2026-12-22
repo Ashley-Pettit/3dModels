@@ -4593,6 +4593,96 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: kerbs through the town (22 December 2026)
+
+Ash, number 5 on the ideas list: "Footpaths for the rest of town", whose proper kerbs stopped just past the shops. 106 km of kerb now, both sides of nearly every street
+west of Screw Creek, with 617 rounded corners where they meet.
+
+- **Planned beforehand.** `tools/inverloch/kerbs.py` reads the streets and paths in `town.json` and the painted driveways in the ground pictures, and writes
+  `town3d/inverloch-kerbs-plan.json` (72 KB to download). **After any change to `town.json` run `node tools/inverloch/road-lines.mjs`, then
+  `python3 tools/inverloch/kerbs.py`, and raise each `?v=`.** The tests fail if the plan was made from an older street list.
+- **Laid once, as the town opens** (`town3d/inverloch-kerbs.mjs`), on the streets as they really lie. A strip of concrete channel, a 7 cm kerb, then grass sloping down
+  over 1.15 m to where the ground was (the model's streets stand 22 to 30 cm above it). The grass is the ground's own material and picture, so there's no join to see and it
+  changes with the graphics level. Nothing's built, loaded or uploaded as you play: `frame` only picks which 240 m squares are near enough to draw.
+- **What crosses it.** The kerb drops at a painted driveway, and is flat where a footpath comes to the road, with a ramp down to the path. What people have built in front of their
+  houses isn't in the plan: `joinParts` shows the kerbs each piece as it's added (`seen`), so a new driveway gets its dropped kerb by itself. Over 9 m of paving
+  counts as somebody's own (the shops' paths) and the kerb stops there. It also stops at car parks, bays and lanes.
+- **Where a street isn't where the plan has it** (a turning lane someone added, a narrower stretch, a roundabout) it looks up to 2.6 m either way for the edge and follows that.
+- **You can stand on it.** One entry in `T.pads`, so you step up 8 cm and walk down the grass.
+- **Which streets have one is by rule, not surveyed.** The one free photo from the air (BobTanGo, CC BY 4.0) shows a pale concrete kerb both sides of Nautilus Road and on the houses' side of
+  The Esplanade, and none on the foreshore's side. So: both sides of a back street with houses on it; the houses' side only along the foreshore and the main roads in and out
+  (`HOUSES_SIDE`); none on the highways and country roads (`NONE`). A corner is 6.5 m round, from the width of Nautilus Road's mouth in that photo. If you know a street that's
+  different, those two lists are where to put it.
+- **What it costs:** 6 to 12 more pieces to draw (about 3%) and 9,000 to 30,000 triangles (1 to 2%), and no shadows. Laying it takes 0.7 s of the 11 s opening in the slow test browser. The model looks
+  up how high a street is in smaller squares now (`apply_street_index` in `tools/lidar/model_lidar.py`, `?v=17`), which gets about half a second of that back.
+- Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
+
+Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch: the surf beach as it was rebuilt (23 December 2026)
+
+Number 3 on Ash's list ("Do 1 2 3 5 7 10"). The model's ground came from a survey made before the beach washed away, with a 7 m ridge between the surf
+club and the water. The beach was rebuilt in 2026: about 1 km of sand from the bend in Cape Paterson-Inverloch Road to Ozone Street, with a flat-topped
+dune about 20 m wide, 3 m above the sea at Ozone Street and up to 4 m further west (Victoria's Department of Energy, Environment and Climate Action,
+Cape to Cape Resilience Project, CC BY 4.0).
+
+- **The ground:** `tools/inverloch/surf_beach.py` reshapes `height.png` and paints `ground.webp` and `ground-2k.webp`. All three have a `?v=` now, in
+  the `inv` line of `app.html` (`build.py` reads them from there), so a phone doesn't keep the old ground under the new town. The water's edge and
+  Wreck Creek's mouth are where they were.
+- **On it:** rows of young grass with a way through (`inverloch-surf-beach.mjs`, under 20,000 triangles, drawn only from nearby), as the surf club's volunteers
+  planted in September 2026. 14 trees that stood on the old ridge are gone.
+- **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
+
+## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
+
+Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
+Also where there is a driveway, the driveway should sit ontop so that I see the colour of the driveway. There are lots of not straight old paths. The
+screenshot shows the driveway issue and it also shows some odd bits coming off previous paths."
+
+- **The ground pictures are drawn again** (`tools/ground/inverloch/straight_drives.py`, 169 of the 218 blocks in `inverloch-surface`). Taking the old
+  footpaths off the verges had left points and waves on the driveways. Each painted shape is read, worked out (driveway, front path, patio) and drawn
+  from straight lines: 2,826 driveways to a street or lane, opening out 60 cm each side at the kerb; 96 that a house had cut in two joined up.
+- **Front paths:** 177 go to a footpath, 569 now turn and join the house's own driveway, and 699 that led nowhere are gone. A painted driveway where
+  somebody has built a real one is gone too (28).
+- **Over the footpaths** (`inverloch-driveways.mjs`, `inverloch-driveways.json`): at 382 places a piece of the driveway goes up over the path and down
+  again, 2.5 cm clear of it. A painted one is drawn with the ground's own material, so it's the ground's colour; 14 built ones are laid slab by slab in
+  the colours they were built in. Laid once as the town opens (about 0.07 s in a test browser).
+- **No cracks in the painted concrete.** They were the curly lines wandering about on it (`apply_no_cracks` in `tools/lidar/model_lidar.py`, `?v=18`).
+- **After changing a footpath, a street or a ground picture:** the kerbs drop where the driveways are, so run `python3 tools/inverloch/kerbs.py`. A new
+  footpath that crosses driveways needs its crossings: run `straight_drives.py` on the ground pictures from before this change.
+
+## Moorooka: two things in the same space flicker (23 December 2026)
+
+Ash, of the Med Hub: "It happens when two things compete for same space. Can you look around for all occurrences of this and try not to do in
+future." When two surfaces lie on the same plane the phone can't tell which is in front, and picks differently pixel by pixel as you move. The dark
+beam over the Med Hub's windows started exactly on the wall and had no underside, so from the footpath you looked up inside it, at its back and the
+wall at once. All of Moorooka (1.86 million triangles) was searched: 152 places flickered, and each was looked at from where you can stand.
+
+- **Every box is a hair bigger than it's asked to be**, 0.3 to 1.2 mm, a different hair from the box before: in the model (`tools/flicker/moorooka_boxes.py`
+  patches it, `?v=100`; **run it again after a rebuild**), in `townShops` and at the car yards and bowls club (`townBowls`). So two built flush never match.
+- **The big ones have a proper gap or an underside**: the Med Hub block's beams, panels and roller doors, the landings at the top of front steps, the
+  train's yellow doors (they were on its windows), the base under a shop's front, workshop doors, the sale banners' four panels, and front doors on
+  Beaudesert Road, which were on the same sheet as the shop glass drawn over them.
+- **Two-part fences** (a base with a band on top): the base stops where the band starts. It ran up behind it, on the same plane.
+- **`tools/flicker/check.js` finds them.** Give it a spot and a radius, or the whole town. Run it round whatever you've built, in Moorooka or Inverloch.
+- **When you build something:** start a thing that sits on a wall 1 cm or more off it (2 cm if it's big or a strong colour); give a box you can look
+  up into an underside; where two pieces meet, stop one where the other starts; and don't draw one colour over another on the same plane.
+
+## Inverloch: walls you can't see through (22 December 2026)
+
+Ash: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it but it stops me seeing through the building".
+
+The view doesn't start at your eyes: the model starts it 40 cm in front of them looking down, 73 cm looking level, and its corners are further out again, 88 cm on a phone held upright and
+1.2 m sideways. You were stopped 35 cm from a wall, so the wall was behind the front of the view and wasn't drawn. Two things now:
+
+- Within 1.6 m of a wall, on foot, the view starts at 30 cm (`bsNearWall` in `app.html`, as the scene is drawn). Not all the time, because the further out it starts, the less far-off things flicker.
+- You're stopped as far off as its corners and 12 cm over (`bsRoom`): 48 cm upright, 63 sideways, 58 on a computer. It's worked out from the camera, so it suits whatever screen you're on.
+
+Where there isn't that much room, through a doorway or between two posts, you still get as close as 35 cm, then you're eased back out 2 cm at a time (`slide` in `src/explore/collision.mjs`;
+run `python3 tools/explore_collision.py --write` after changing it).
+
+Pushing into walls all over town in a test browser, looking three ways from each: before, 49 of 63 views cut into the wall on a phone held upright and 44 of 63 sideways, up to the whole picture.
+Now none of 48, and none of 21. Tests: `tools/test-inverloch-civic-collision.mjs`.
+
 ## Inverloch: footpaths joined up, and the newer ones (22 December 2026)
 
 Ash: "Fix up footpaths". All of it is in `town.json`, done by `tools/town/inverloch_footpaths.py` (run once; now `town.json?v=06f7cdfa`), so the model draws

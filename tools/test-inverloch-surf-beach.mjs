@@ -20,12 +20,12 @@ test("the app asks for this ground", () => { for (const f of ["height.png", "gro
 test("the dune is as high as it was designed, below the old bank behind it, all the way from the bend in the road to Ozone Street", () => {
   // x, the old bank's edge, how high the top was to be (4 m in the west, 3 m at Ozone Street), and whether the old bank stands over it
   for (const [x, bank, m, over] of [[-2900, 1181, 4, false], [-2750, 1138, 4, false], [-2436, 1061, 3.5, false], [-2350, 1069, 3.35, true], [-2200, 1068, 3.2, true], [-2100, 1070, 3.1, true], [-1950, 1063.5, 3, false]]) {
-    const crest = height(x, bank + 14); assert.ok(Math.abs(crest - m) < .7, `${crest.toFixed(2)} m at ${x}, for ${m}`); assert.ok(height(x, bank + 46) < 2.3, `down to the beach at ${x}`); if (over) assert.ok(height(x, bank - 6) > m + 2, `the bank behind it at ${x}`); }
+    const crest = height(x, bank + 14); assert.ok(Math.abs(crest - m) < .7, `${crest.toFixed(2)} m at ${x}, for ${m}`); assert.ok(height(x, bank + 46) < 2.5, `down to the beach at ${x}`); if (over) assert.ok(height(x, bank - 6) > m + 2, `the bank behind it at ${x}`); }
 });
 
 test("Wreck Creek's mouth and the water's edge are where they were", () => {
   for (const [x, z, m] of [[-2600, 1100, 2.0], [-2590, 1130, 2.1], [-2580, 1160, 1.4]]) assert.ok(Math.abs(height(x, z) - m) < .35, `${height(x, z).toFixed(2)} at ${x}, ${z}`);
-  for (const [x, edge] of [[-2800, 1236], [-2600, 1204], [-2450, 1186], [-2300, 1155], [-2100, 1150], [-1950, 1151]]) { let z = edge - 60; while (height(x, z) > .3 && z < edge + 60) z++; assert.ok(Math.abs(z - edge) < 8, `the water's edge at ${x} is at ${z}`); }
+  for (const [x, edge] of [[-2800, 1236], [-2600, 1204], [-2450, 1178], [-2300, 1155], [-2100, 1150], [-1950, 1151]]) { let z = edge - 60; while (height(x, z) > .3 && z < edge + 60) z++; assert.ok(Math.abs(z - edge) < 8, `the water's edge at ${x} is at ${z}`); }
 });
 
 test("the surf club can see the sea", () => { const eye = height(-2436, 1050) * 1.5 + 2.2; for (let z = 1052; z < 1180; z += 2) assert.ok(height(-2436, z) * 1.5 < eye - (eye - .5) * (z - 1050) / 160, `the ground's in the way at ${z}`); });

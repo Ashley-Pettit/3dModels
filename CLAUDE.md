@@ -99,6 +99,17 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
+## Never put two things in the same space
+
+Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
+big or a strong colour), stop one piece where the next starts, and give a box you can look up into an underside. Before the pull request, run the
+check round what you built (it takes a minute or two and must say "nothing flickers"):
+`node tools/flicker/check.js <moorooka|inverloch> http://localhost:8765/3dModels <x> <z> <radius>`. More in `town3d/README.md`, "two things in
+the same space flicker".
+
+Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
+for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
+
 ## Inverloch's 3D model: build it from the full source only
 
 `town3d/inverloch-model.js` is built from ai-forge branch `claude/inverloch-combined` (`src/features/inverloch3d/`,
@@ -163,11 +174,10 @@ has broken three times. Before any change that touches Explore's input, loading 
   loads first, then Explore opens.
 - **Nothing heavy mid-game.** Don't add big fetches, full renders, or rebuilding the DOM while Explore is open. Defer them until
   you leave Explore.
-- **Test before shipping any change like this.** Use the two-finger test: phone size with `hasTouch`, a finger held on the move
-  stick, a second finger put down, moved and lifted on the view and on the look stick. The stick must hold. Do it in all three
-  towns, and also leave the game running for 30 seconds, then do it again (Ash, 24 November 2026: "Keep the two finger test to 30
-  seconds. It hasn't been picking up the bug anyway"; it was 2 minutes, and 11 before that). Say in the pull request that this was done. Then ask Ash to check on his iPhone before calling
-  it fixed: a desktop browser does not behave like iOS.
+- **Only Ash's iPhone can say whether the stick holds.** Ship a change like this by itself, ask him to play on his iPhone, and don't call it
+  fixed until he says so. There's no stick test to run first any more: the two-finger test held in a desktop browser while the stick dropped on
+  his phone (Ash, 24 November 2026: "It hasn't been picking up the bug anyway"; 22 December 2026: "Drop the stick test from your rules as it
+  doesn't work anyway"). Older notes that ask for it are out of date.
 - **If Ash reports the stick dropping again,** revert the most recent change to Explore loading or input first, then investigate.
   Don't stack fixes on top.
 - **Resolved 29 November 2026: the stick dropped because the page changed under a held thumb.** Ash's iPhone (Safari and Edge) said
@@ -224,9 +234,11 @@ has broken three times. Before any change that touches Explore's input, loading 
   that arrives from the network after the game has started applies only if it changed, and only once no thumb is on a stick.
 - **22 December 2026, later: "The joystick bug is back."** The vet's sign (#1094) had never run live: its Worker was only deployed that
   evening. From then on Moorooka fetched the players' joke just after the game opened, and every 30 s, and redrew the board (a new picture
-  for the graphics chip) even under a held thumb. Now it isn't asked for or redrawn while a thumb is on a stick or the view. Ash's other
-  suspects were the click to walk pivot (#1366, left in: it stops the moment a stick moves) and his phone's low battery. Not confirmed on
-  his iPhone yet.
+  for the graphics chip) even under a held thumb. Now it isn't asked for or redrawn while a thumb is on a stick or the view. It wasn't
+  enough: the stick still dropped. Ash, the same night: "It was working before the pivot change", so the sooner and stronger click to walk
+  turn (#1366) came out. Don't bring it back, or a stronger one, without Ash trying it on his iPhone by itself. How it could reach the stick
+  isn't known (in the code it stops the moment a stick moves). Confirmed on his iPhone, 23 December 2026 (`94da4d5`): "Joystick working". He'd still
+  like it later ("Add for later but not right now as high risk. Increase the pivot to 150%, and make it turn earlier"): by itself, tried on his iPhone.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

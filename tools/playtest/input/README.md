@@ -67,6 +67,8 @@ For a channel comparison, run each channel in its own fresh context with the sam
 
 ### General two-finger regression
 
+Not asked for before shipping any more (Ash, 22 December 2026: "Drop the stick test from your rules as it doesn't work anyway"). It's here for looking into the sticks themselves.
+
 Run `--mode sticks` once for each town on the candidate build when the touch path changes. It holds Move while a second contact touches, moves and lifts on the right view, left view and Look stick. It also lands both contacts together, checks reset and repeats after 30 seconds idle. The runner samples the live Move and Look vectors through Chrome DevTools. Each held gesture must produce the expected gameplay input and agree with the visible knob, and release must clear the vector. An unavailable input probe yields an inconclusive result. This is the routine described in [Explore's touch-stick rules](../../../CLAUDE.md#explores-touch-sticks-dont-break-them). The existing [Playwright fixture](../../sticks/two-finger.js) covers the same basic gesture on locally built pages. Follow the project rule for a separate hands-on iPhone check before calling the iPhone issue fixed.
 
 ## Read and report the evidence

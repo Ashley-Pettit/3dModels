@@ -32,7 +32,7 @@ See [model sources and data](town3d/README.md#where-they-come-from) and [the rel
 
 ## Record playtest evidence
 
-For a performance comparison use the same drive, preset, frame target and viewport. Record the device or emulator, frame-time p50/p95 and late-session spikes. For touch or loading changes, run the [two-finger check](tools/sticks/two-finger.js) across all three towns at startup and after 30 seconds. Record physical Pixel results and Ash's iPhone acceptance separately from browser emulation, including which build and route each person or runner used.
+For a performance comparison use the same drive, preset, frame target and viewport. Record the device or emulator, frame-time p50/p95 and late-session spikes. For touch or loading changes, ask Ash to play on his iPhone; the two-finger browser check isn't asked for any more (Ash, 22 December 2026). Record physical Pixel results and Ash's iPhone acceptance separately from browser emulation, including which build and route each person or runner used.
 
 ## Note for AI tools: sensitive data
 
