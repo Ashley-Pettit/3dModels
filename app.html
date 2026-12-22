@@ -2422,6 +2422,12 @@ body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs unde
 .bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
+/* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
+.bs-admin-pass { display: flex; gap: 6px; padding: 2px 5px 5px; } .bs-admin-pass[hidden] { display: none; }
+.bs-admin-pass input[type="password"] { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
+.bs-admin-pass input[type="password"]:focus { outline: 2px solid #ffd166; outline-offset: 1px; }
+.bs-admin .bs-admin-pass button { height: 44px; background: #7fd36b; color: #10240c; }
+.bs-admin-pass .who { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (max-width: 359px) { .bs-admin .bs-admin-tools button { font-size: 0.6rem; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly .bs-admin #bsAdminUndo[data-key]::after { right: -6px; bottom: -3px; } }  /* (its keycap clear of the tools under it) */
 .bs-admin-plans { max-height: 40vh; overflow: auto; box-sizing: border-box; padding: 8px 5px 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: var(--bs-ink); font: 500 0.78rem/1.35 var(--ui); display: grid; gap: 8px; }
@@ -3243,6 +3249,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
+      <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
     <p class="bs-town-note" id="bsTownNote" hidden></p>
     <p class="bs-flood-banner" id="bsFloodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by <span data-fw="council">Brisbane City Council</span>.</p>
@@ -26469,6 +26476,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Save asks for the password", "As a construction worker, change something with the pencil and tap Save. If this site doesn't have your map edits password yet, it asks right there, once, then saves. After that Save just saves: no trip to Settings", -1890, -76.4, -1.7, -.12],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
     ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
@@ -26656,6 +26664,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Save asks for the password", "As a construction worker, change something with the pencil and tap Save. If this site doesn't have your map edits password yet, it asks right there, once, then saves. After that Save just saves: no trip to Settings", 5816, -13314, -3.134, 0.1],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -26701,6 +26710,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Save asks for the password", "As a construction worker, change something with the pencil and tap Save. If this site doesn't have your map edits password yet, it asks right there, once, then saves. After that Save just saves: no trip to Settings", 390.5, 44.5, -2.486, -0.12],
     ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
@@ -62161,12 +62171,24 @@ float anNoise(vec2 p) {
       if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
-      if (editsPass()) send(); else toast("Approved. It's in your map edits; save the map edits password in Settings to put it in everyone's app.", 7000); };
+      if (editsPass()) send(); else toast("Approved. It's in your map edits: open the pencil and tap Save to put it in everyone's app.", 7000); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
+    // no password on this device yet (each site and browser keeps its own): Save asks for it here, once, checks it, keeps it and carries
+    // on saving (Ash, 22 December 2026, of the note that sent him to Settings: "Fix this so it just updates if it's me or town planner")
+    const passBox = $("bsAdminPass"), passIn = passBox.querySelector('input[type="password"]'), passGo = passBox.querySelector("button");
+    const askPass = why => { if (bar.hidden) return toast("Open the pencil and tap Save to put your edits in everyone's app.", 6000); say(why); passBox.hidden = false; passIn.focus({ preventScroll: true }); };
+    const passSend = async e => { e.preventDefault(); const v = passIn.value.trim(); if (v.length < 6) return say("It's 6 letters or more."); if (!admin() || passGo.disabled) return;
+      passGo.disabled = true; say("Checking\u2026"); let st = -1;
+      try { st = (await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } })).status; } catch {}
+      passGo.disabled = false; if (T.dead) return;
+      if (st !== 200) return say(st === 401 ? "That's not the map edits password. Try again." : st === 429 ? "Too many wrong tries. Wait an hour." : "Couldn't reach the server. Check your connection.");
+      try { localStorage.setItem("an3d-edits-pass", v); } catch {} passIn.value = ""; passIn.blur(); passBox.hidden = true; send(); };
+    const passKeys = e => e.stopPropagation();  // (typing it doesn't walk you about)
+    passBox.addEventListener("submit", passSend); passBox.addEventListener("keydown", passKeys); passBox.addEventListener("keyup", passKeys);
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const pass = editsPass();
-      if (!pass) return say("To save for everyone, first save the map edits password in Settings, then tap Save again. Or Copy, and paste to Claude.", 9000);
+      if (!pass) return askPass("Your map edits password, just this once on this device. After that, Save goes straight to everyone.");
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
@@ -62184,12 +62206,13 @@ float anNoise(vec2 p) {
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
       if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
       if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
+      else if (bad === 401) askPass("That saved password doesn't work any more. Type the map edits password.");
       else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many wrong passwords. Wait an hour, then try again."
         : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
-    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
+    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; passBox.hidden = true; passIn.value = ""; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
     listen(bar, e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.tool) { A.tool = A.tool === b.dataset.tool ? null : b.dataset.tool; done(); show(); }
       else if (b.dataset.w) { const t = TOOLS[A.tool]; pref[A.tool + "W"] = r2(bsClamp(width() + t.step * +b.dataset.w, t.min, t.max)); keep(); show(); }
@@ -62208,7 +62231,7 @@ float anNoise(vec2 p) {
         clearTimeout(clear.t); unsure(); mine = blank(); ops.length = 0; save(); apply(); count(); say("All your edits on this device are cleared.", 3000); } });
     A.refresh = () => { if (!can()) { bar.hidden = true; A.tool = null; done(); btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); look = null; apply(); } btn.hidden = !can(); show(); };
     A.refresh();
-    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
+    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); passBox.removeEventListener("submit", passSend); passBox.removeEventListener("keydown", passKeys); passBox.removeEventListener("keyup", passKeys); passBox.hidden = true; passIn.value = ""; ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
     return A;
   }
   // Driving and flying (Ash, 14 November 2026: "if i press enter when walking i get into the car", then "needs sounds, shift for

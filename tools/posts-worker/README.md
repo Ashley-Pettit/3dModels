@@ -27,7 +27,7 @@ an hour from one sender and it waits. Saves are kept in the `edits` table for go
 to Claude still works, and `town-edits.yml` is still there for Claude's own adds.
 
 To change the password: delete the two `edits-salt` / `edits-pass` rows in the `settings` table (D1 console), then save a new
-one in Settings.
+one in Settings. A site or browser without the password is asked for it by Save itself, once (22 December 2026).
 
 ## Taking posts down (21 December 2026)
 
