@@ -4618,6 +4618,14 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Traffic: clockwise round every roundabout (23 December 2026)
+
+Ash: "Some cars in Inverloch are acting American again. We drive left around a roundabout". A roundabout's ring has a flag of its own in `town.json`
+(2), not the one-way flag (4), and only the one-way ones were driven one way: round Bayview Avenue's, cars went anticlockwise far more often than not.
+`townStreetData` counts a ring as one-way now, so the traffic, the GPS and Unstick all follow it. A car on a small ring could also hop back a point, over
+and over; it never goes back on to the street it's on unless that's a ring closing. `tools/test-inverloch-roundabout-traffic.cjs` runs the traffic for 12
+minutes round each roundabout in Inverloch and Moorooka and fails if any car goes the wrong way. (Logan's traffic leaves its roundabouts out.)
+
 ## Inverloch: the surf beach as it was rebuilt (23 December 2026)
 
 Number 3 on Ash's list ("Do 1 2 3 5 7 10"). The model's ground came from a survey made before the beach washed away, with a 7 m ridge between the surf
