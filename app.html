@@ -26487,7 +26487,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a friend a link and Share are under it", -159.3, -346.5, 3.02, .05],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
@@ -26682,7 +26682,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
-    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a friend a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
@@ -26735,7 +26735,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a friend a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
@@ -64546,7 +64546,7 @@ float anNoise(vec2 p) {
       for (const q of L) { const row = el("div", "bs-invite-who"), t = el("p"), go = el("button", "ok", "Go to them"), here = el("button", "", "Bring here"); row.setAttribute("role", "group"); row.setAttribute("aria-label", q.name); t.append(el("b", "", q.name), el("small", "", invAway(q.d)));
         go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
       if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
-      item("link", "Send a friend a link", "Brings them to you", invLink);
+      item("link", "Send a link", "Brings them to you", invLink);
       const sh = el("div", "bs-invite-share"); sh.append(...share);
       invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
         ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
