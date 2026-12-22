@@ -26523,7 +26523,7 @@ const handle = async (m, post) => {
     ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
     ["Straight driveways, on top of the footpaths", "Every driveway you cross on a footpath now lies over it, in the driveway's own colour. All 2,800 or so are drawn again with straight sides, and the old wobbly front paths that led nowhere are gone. Walk along Toorak Road here.", -1620, -40.3, 1.440, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", -159.3, -346.5, 3.02, .05],
-    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
+    ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other players don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
     ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
     ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
@@ -26722,7 +26722,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
-    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
+    ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
@@ -26778,7 +26778,7 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
-    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
+    ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
@@ -78180,10 +78180,11 @@ float anNoise(vec2 p) {
     // ---- cars you hit are pushed (Ash, 22 December 2026: "if I hit a car I want it to push the car infront. Parked or not. The car I hit
     // should experience normal force x1.5, I should experience x0.3. So that I'm not very effected by it"), in every town: one of the model's
     // parked cars, one of the app's own standing about, or one out of the traffic. The hit is two cars of the same weight with a little
-    // spring in them (0.65 of the speed they close at changes hands), times 1.5 for theirs and 0.3 for yours. It goes the way it was hit,
+    // spring in them (0.65 of the speed they close at changes hands), times 1 for theirs and 0.5 for yours (1.5 and 0.3 for its first night: Ash,
+    // 23 December 2026, "Make other cars 1 rather than 1.5. Make me take .5"). It goes the way it was hit,
     // turning if it was hit off centre, scrubs to a stop, stops at walls, and pushes any car it runs into. Not in Autodrive, which goes round cars.
     // Only on your own screen: other players' cars stay where they are for them
-    const SHOVE_OUT = 1.5, SHOVE_ME = 0.3, SHOVE_HIT = 0.65, SHOVE_DRAG = 5.5, shoves = new Map(), shoveKey = o => o.own || "m" + o.id.join(",");
+    const SHOVE_OUT = 1, SHOVE_ME = 0.5, SHOVE_HIT = 0.65, SHOVE_DRAG = 5.5, shoves = new Map(), shoveKey = o => o.own || "m" + o.id.join(",");
     const bodyOf = G => G?.bus ? townTrafficBodies.bus : G?.ses ? [1.12, 3.45] : G?.van ? [0.99, 2.55] : G?.dino ? [0.5, 1.6] : townTrafficBodies.car;
     // two boxes {x, z, h, w, l}: how deep they overlap and which way b goes to be clear of a, or null
     const boxHit = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > (a.l + a.w + b.l + b.w) ** 2) return null; let best = null;
