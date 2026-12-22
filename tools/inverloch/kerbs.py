@@ -1,0 +1,194 @@
+"""Plans Inverloch's kerbs: where they run, the corners they go round, and what crosses them. Writes town3d/inverloch-kerbs-plan.json, which
+town3d/inverloch-kerbs.mjs builds from when the town opens.
+
+    pip install shapely numpy opencv-python-headless
+    python3 tools/inverloch/kerbs.py            # after any change to town.json's streets or paths, or to the ground pictures
+
+From town.json's streets and paths, and the ground pictures (town3d/inverloch-surface: blue is concrete), which have the painted driveways. Nothing here
+comes from a photo or a survey. Which streets have a kerb is by rule (KERBED, below): the one free photo from the air shows Nautilus Road and
+The Esplanade's houses' side with one, and the foreshore's side without. What people have built in front of their houses isn't in here: the
+module finds that itself as the town is put together.
+
+Distances are in centimetres from the start of each run, with the verge on the left of the way it goes.
+"""
+import base64, hashlib, json, math, os, sys
+
+import cv2
+import numpy as np
+import shapely
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import substring
+from shapely.strtree import STRtree
+
+HERE = os.path.dirname(os.path.abspath(__file__)); TOWN3D = os.path.join(HERE, "..", "..", "town3d")
+AREA = box(-2650, -1330, 1420, 1130)      # the town: what's past it is farm roads
+CORNER = 6.5                               # metres: how round a corner is (Nautilus Road's mouth onto The Esplanade is about 21 m wide in the photo)
+BANK = 115                                 # cm: how far the grass takes to come up to the kerb
+# streets with no kerb at all (country roads; and these two have kerbs and paving of their own, all their length, from the model)
+NONE = {"Bass Highway", "Inverloch-Venus Bay Road", "Inverloch - Venus Bay Road", "Inverloch-Kongwak Road", "Korumburra-Inverloch Road", "A'Beckett Street", "Reilly Street"}
+# streets with one only on the side the houses are on: along the foreshore, and the main roads in and out
+HOUSES_SIDE = {"The Esplanade", "Surf Parade", "Ramsey Boulevard", "Toorak Road", "Ullathornes Road", "Wonthaggi Road", "Venus Street", "Powlett Street", "Williams Street"}
+
+town = json.load(open(os.path.join(TOWN3D, "town.json"))); names = town["names"]
+pts = lambda r: np.array(r[5], float).reshape(-1, 2) / 10
+name = lambda r: names[r[4]] if 0 <= r[4] < len(names) else ""
+roads = [r for r in town["roads"] if len(r[5]) >= 4]
+
+
+def ribbon(r, extra=0.0):
+    """a street or path as the model draws it: square mitred bends, and half-round ends on anything you can drive on"""
+    p = pts(r); half = r[3] / 20 + extra; b = LineString(p).buffer(half, cap_style="flat", join_style="mitre", mitre_limit=1.67)
+    return b if r[0] > 5 or r[2] & 1 else shapely.union_all([b, *[Point(*q).buffer(half, quad_segs=4) for q in (p[0], p[-1])]])
+
+
+street = [r for r in roads if r[0] <= 3 and r[1] == 0 and not r[2] & 1]                            # sealed
+lane = [r for r in roads if (4 <= r[0] <= 5 or r[0] == 3 and r[1] != 0) and not r[2] & 1]          # what turns off them: lanes, drives, gravel streets
+path = [r for r in roads if r[0] >= 6 and not r[2] & 1]
+bare = shapely.union_all([ribbon(r) for r in street]).intersection(AREA)
+mid = [LineString(pts(r)) for r in street]; mid_tree = STRtree(mid); half = np.array([r[3] / 20 for r in street])
+OWN = {i for i, r in enumerate(street) if name(r) in ("A'Beckett Street", "Reilly Street")}
+
+
+def at_street(c):
+    """which street's edge each spot is on: the one whose edge is nearest"""
+    p = shapely.points(c); i, j = mid_tree.query(p, predicate="dwithin", distance=16); e = np.abs(shapely.distance(p[i], np.array(mid, object)[j]) - half[j]); o = np.argsort(-e, kind="stable"); best = np.full(len(c), -1); best[i[o]] = j[o]; return best
+
+
+# 1. the corners: what a 6.5 m curve cuts off where two streets meet
+def corners():
+    out = []
+    for g in shapely.get_parts(bare.buffer(CORNER, quad_segs=8).buffer(-CORNER, quad_segs=8).difference(bare.buffer(.01))):
+        if not .8 < g.area < 45 or g.geom_type != "Polygon": continue
+        c = np.array([g.centroid.coords[0]]); two = {int(k) for k in mid_tree.query(g, predicate="dwithin", distance=max(half) + .5) if abs(g.distance(mid[k]) - half[k]) < .3}
+        if two & OWN or any(street[k][0] == 0 or name(street[k]) in NONE for k in two): continue
+        out.append(g)
+    return out
+
+
+corner = corners(); edge_of = shapely.union_all([bare] + [g.buffer(.02) for g in corner]).buffer(.02).buffer(-.02).simplify(.012); shapely.prepare(edge_of); shapely.prepare(bare)
+
+
+# 2. the houses, for which side of a street they're on
+def houses():
+    h = np.frombuffer(base64.b64decode(town["houses"]), np.int16).reshape(-1, 10); b = [Polygon(np.array(q["p"]).reshape(-1, 2) / 10).centroid.coords[0] for q in town["buildings"] if len(q["p"]) >= 6]
+    return np.vstack([h[:, :2] / 4, np.array(b)])
+
+
+HOUSE = houses(); house_tree = STRtree(shapely.points(HOUSE))
+
+
+def houses_ahead(c, n, far=42, side=28):
+    got = np.zeros(len(c), int); i, j = house_tree.query(shapely.points(c), predicate="dwithin", distance=far); v = HOUSE[j] - c[i]; f = (v * n[i]).sum(1); s = np.abs(v[:, 0] * -n[i][:, 1] + v[:, 1] * n[i][:, 0]); np.add.at(got, i[(f > 1) & (s < side)], 1); return got
+
+
+# 3. the ground pictures: a mask 0.2 m to the dot, blue where it's concrete
+class Ground:
+    size = json.load(open(os.path.join(TOWN3D, "inverloch-surface", "index.json")))["block"]; tiles = {}
+    def concrete(self, p):
+        p = np.asarray(p, float); out = np.zeros(len(p), int); col, row = np.floor(p[:, 0] / self.size).astype(int), np.floor(p[:, 1] / self.size).astype(int)
+        for k in set(zip(row.tolist(), col.tolist())):
+            if k not in self.tiles: f = os.path.join(TOWN3D, "inverloch-surface", f"{k[0]}_{k[1]}.webp"); self.tiles[k] = cv2.imread(f)[:, :, 0] if os.path.exists(f) else None
+            t = self.tiles[k]; m = (row == k[0]) & (col == k[1])
+            if t is None: continue
+            i = np.clip(((p[m, 1] - k[0] * self.size) / self.size * t.shape[0]).astype(int), 0, t.shape[0] - 1); j = np.clip(((p[m, 0] - k[1] * self.size) / self.size * t.shape[1]).astype(int), 0, t.shape[1] - 1); out[m] = t[i, j]
+        return out
+
+
+ground = Ground()
+
+
+def spans(on, step, least=0.0, bridge=0.0):
+    """runs of True along evenly spaced stations, as [from, to] in metres: gaps up to `bridge` closed, then anything under `least` dropped"""
+    k = np.nonzero(on)[0]
+    if not len(k): return []
+    s = [[g[0] * step, (g[-1] + 1) * step] for g in np.split(k, np.nonzero(np.diff(k) > 1)[0] + 1)]; out = [s[0]]
+    for a in s[1:]:
+        if a[0] - out[-1][1] <= bridge: out[-1][1] = a[1]
+        else: out.append(a)
+    return [a for a in out if a[1] - a[0] >= least]
+
+
+# 4. round each edge, with the verge on the left: where there's a kerb, and what crosses it
+lane_shape = [ribbon(r, .35) for r in lane]; lane_tree = STRtree(lane_shape); path_shape = [ribbon(r) for r in path]; path_tree = STRtree(path_shape); hard_tree = STRtree([ribbon(r) for r in lane + street]); hard = hard_tree.geometries
+STEP = .25
+run_list, ramp_list, told = [], [], {"kerb": 0.0, "drives": 0, "ramps": 0, "lanes": 0}
+
+
+def stations(ring, n):
+    """evenly spaced spots along it, and the way out onto the verge at each"""
+    q = np.array(ring.coords); far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); L = far[-1]; s = (np.arange(n) + .5) * L / n
+    spot = lambda t: np.stack([np.interp(t % L, far, q[:, 0]), np.interp(t % L, far, q[:, 1])], 1); w = spot(s + .12) - spot(s - .12); w /= np.hypot(*w.T)[:, None] + 1e-9
+    return spot(s), np.stack([w[:, 1], -w[:, 0]], 1)
+
+
+def turn(ring, at): return LineString([*substring(ring, at, ring.length).coords, *substring(ring, 0, at).coords[1:]])
+
+
+def plan(ring, turned=False):
+    L = ring.length; n = max(8, int(round(L / STEP))); d = L / n
+    if L < 25: return
+    c, out = stations(ring, n)
+    if shapely.contains_xy(edge_of, *(c + out * .3).T).mean() > .5: ring = ring.reverse(); c, out = stations(ring, n)  # (the other way round, so the verge is on that side)
+    who = at_street(c); cls = np.array([street[k][0] if k >= 0 else 9 for k in who]); nm = [name(street[k]) if k >= 0 else "" for k in who]
+    ok = (cls >= 1) & (cls <= 3) & np.array([m not in NONE for m in nm])
+    if not ok.any(): return
+    front = houses_ahead(c, out); behind = houses_ahead(c, -out, 60); one_side = np.array([m in HOUSES_SIDE for m in nm]) | (cls == 1); want = ok & np.where(one_side, front > 0, (front > 0) | (behind > 0))
+    # a park or an empty block between houses doesn't stop it, and a few metres on its own isn't worth having
+    keep = np.zeros(n, bool)
+    for a, b in spans(want, d, 0, 45):
+        if b - a >= 14: keep[int(a / d):int(round(b / d))] = True
+    keep &= ok
+    # lanes, drives and gravel streets turning off: no kerb across them
+    mouth = np.zeros(n, bool); i, j = lane_tree.query(shapely.points(c + out * .15), predicate="intersects"); mouth[i] = True; keep &= ~mouth
+    # another street's edge too close for grass: a strip between two carriageways
+    ray = shapely.linestrings(np.stack([c + out * .05, c + out * 3], 1)); room = np.full(n, 9.0); i, j = hard_tree.query(ray, predicate="intersects")
+    if len(i): np.minimum.at(room, i, shapely.distance(shapely.points(c[i]), shapely.intersection(ray[i], hard[j])))
+    # paths: ones that cross it get a ramp, ones that run beside it take some of the grass
+    i, j = path_tree.query(ray, predicate="intersects"); beside = np.full(n, 9.0)
+    if len(i): np.minimum.at(beside, i, shapely.distance(shapely.points(c[i]), shapely.intersection(ray[i], path_tree.geometries[j])))
+    touch = beside < .12; blue = (np.stack([ground.concrete(c + out * o) for o in (1.0, 1.5, 2.2)]) > 105).sum(0) >= 2
+    if not turned:  # it has to start where there's nothing going on, or whatever's there would be cut in two
+        free = np.nonzero(~keep)[0] if not keep.all() else np.nonzero(~touch & ~blue & (np.minimum(room / 2, beside) > 1.4))[0]
+        if len(free) and free[0] > 0 and (keep[0] or keep[-1]): return plan(turn(ring, (free[len(free) // 2] + .5) * d), True)
+    cross = [a for a in spans(touch, d, .6, .3) if a[1] - a[0] <= 6.5]; crossing = np.zeros(n, bool)
+    for a, b in cross: crossing[max(0, int(a / d) - 1):int(round(b / d)) + 1] = True
+    drive = [a for a in spans(blue, d, 2.0, 1.2) if a[1] - a[0] <= 14]  # (longer than that it's paving, not a drive)
+    room = np.minimum(room / 2 - .06, np.where(crossing, 9, beside - .05)); wide = np.clip(np.round(room * 100), 0, BANK); told["lanes"] += len(spans(mouth, d, 1))
+    for a, b in spans(keep, d, 3):
+        i0, i1 = int(round(a / d)), int(round(b / d)); p = np.array(substring(ring, a, b).simplify(.012).coords); told["kerb"] += b - a; cm = lambda v: int(round((v - a) * 100)); inside = lambda q: q[1] > a + .3 and q[0] < b - .3
+        r = {"p": np.round(p * 100).astype(int)}
+        if keep.all(): r["round"] = 1
+        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v))] for u, v in cross if inside((u, v))]; told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
+        # how wide the grass is where it's less than the whole 1.15 m: [distance, width] points, joined up with straight lines
+        z = wide[i0:i1]; r["grass"] = []
+        for u, v in spans(z < BANK - 6, d, 0, 1.0):
+            m = np.arange(int(round(u / d)), int(round(v / d))); g = LineString(np.stack([(m + .5) * d * 100, z[m]], 1)).simplify(9).coords if len(m) > 1 else [((m[0] + .5) * d * 100, z[m[0]])]
+            r["grass"].append([[int(round(x)), int(round(y))] for x, y in g])
+        run_list.append(r)
+
+
+for piece in shapely.get_parts(edge_of):
+    for ring in [piece.exterior, *piece.interiors]: plan(LineString(ring.coords))
+
+
+# 5. the corners' asphalt: a ring of points, run 30 cm in under the streets it joins so there's no crack, whose first point sees all the others (so it's
+# laid as a fan). The few it can't be done for have their triangles listed
+def fan(g):
+    q = shapely.union_all([g, g.buffer(.3, join_style="mitre").intersection(bare)]); q = max(shapely.get_parts(q.buffer(.01).buffer(-.01)), key=lambda v: v.area).simplify(.015); r = np.array(shapely.orient_polygons(q).exterior.coords)[:-1]
+    for k in range(len(r)):
+        t = np.roll(r, -k, 0); u, v = t[1:-1] - t[0], t[2:] - t[0]
+        if (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0] > -1e-6).all(): return t, None
+    at = lambda c: int(np.argmin(np.hypot(*(r - c).T))); return r, [at(c) for t in shapely.get_parts(shapely.constrained_delaunay_triangles(Polygon(r))) for c in np.array(shapely.orient_polygons(t).exterior.coords)[:3]]
+
+
+def pack(p): return [int(v) for v in np.concatenate([p[:1], np.diff(p, axis=0)]).ravel()]  # (the first point, then the step to each next one)
+
+
+fans = []
+for g in corner:
+    ring, tris = fan(g); marks = "".join("s" if v else "-" for v in shapely.contains_xy(bare, ring[:, 0], ring[:, 1])); fans.append([pack(np.round(ring * 100).astype(int)), marks, *([tris] if tris else [])])
+plan_out = {"town": hashlib.sha256(open(os.path.join(TOWN3D, "town.json"), "rb").read()).hexdigest()[:8], "size": town["meta"]["size"], "runs": [{"p": pack(r["p"]), **{k: v for k, v in r.items() if k != "p" and v}} for r in run_list], "corners": fans}
+told = {k: round(v, 1) for k, v in told.items()}; text = json.dumps(plan_out, separators=(",", ":"))
+print(json.dumps(told), len(run_list), "runs", sum(len(r["p"]) for r in run_list), "points", len(fans), "corners,", len(text), "bytes")
+if len(sys.argv) > 2 and sys.argv[1] == "--look": import pickle; pickle.dump((run_list, corner, edge_of), open(sys.argv[2], "wb"))
+else: open(os.path.join(TOWN3D, "inverloch-kerbs-plan.json"), "w").write(text); print("wrote town3d/inverloch-kerbs-plan.json, ?v=" + hashlib.sha256(text.encode()).hexdigest()[:8])

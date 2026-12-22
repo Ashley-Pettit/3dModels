@@ -20620,13 +20620,17 @@ const handle = async (m, post) => {
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=3", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
-    const joining = inv ? import(new URL("join-parts.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     const shopping = inv ? import(new URL("inverloch-shops.mjs?v=1", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the shops' details could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
+    // where they go, worked out beforehand by tools/inverloch/kerbs.py
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=8774b62a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+      .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; }  // (the model asks as it places its people)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -20764,7 +20768,8 @@ const handle = async (m, post) => {
           onError: msg => fail(msg) });
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
-        const joined = joinAsset && T.pair.join(joinAsset.joinParts); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
+        if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
+        const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -23093,6 +23098,7 @@ const handle = async (m, post) => {
         if (m.setLabelObstacles) { const lay = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; m.setLabelObstacles([[0, 0, w, 108], ...(touch ? [[0, h - 300, w, h]] : [])]); };
           lay(); let ro = null; try { ro = new ResizeObserver(lay); ro.observe(box); } catch {} addEventListener("resize", lay); T.unlay = () => { removeEventListener("resize", lay); ro?.disconnect(); }; }
         T.joined = joined?.();  // (the big pieces go in: how many, for checking)
+        if (T.kerbs) try { T.kerbs.laid = T.kerbs.finish(new BS.B.THREE.Color(INV_ASPHALT).toArray()); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); T.kerbs = null; }  // (last, once it's seen everything)
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -80501,7 +80507,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.beach?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.beach?.frame(); T.kerbs?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
