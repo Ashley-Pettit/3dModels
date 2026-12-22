@@ -79639,7 +79639,7 @@ float anNoise(vec2 p) {
       const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0 };
       const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null);
       swapHand({ id: L.id, name: L.name }, L.n, d, obj, (L.others || []).filter(id => (T.peers?.riders?.() || []).some(q => q.id === id)));
-      if (veh === "ride" && ride) ride.wait = 0; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
+      if (veh === "ride" && ride) ride.wait = performance.now() + 3000; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
     const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
       for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
       const x = document.createElement("button"); x.type = "button"; x.className = "bs-swap-no"; x.textContent = "Cancel"; x.addEventListener("click", e => { e.stopPropagation(); swapPick.hidden = true; swapBtn.focus(); }); swapPick.append(x);
@@ -79670,7 +79670,7 @@ float anNoise(vec2 p) {
       if (!swap && a[0] === "no" && swapLate?.id === from && String(a[1]) === swapLate.n) { swapLate = null; return; }
       if (!swap && a[0] === "took" && swapLate && swapLate.id === from && String(a[1]) === swapLate.n && now - swapLate.t < 10000) { swapCatchUp(); return; }
       if (!swap || swap.id !== from || (a[1] != null && String(a[1]) !== swap.n)) return;
-      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = 0; toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
+      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = now + 3000; /* (their first word of where they are is still on its way: it was given what was left of 0.9 s from when you swapped, so on a slow connection you were put out on the road) */ toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
       else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
       const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
