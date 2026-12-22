@@ -41,8 +41,9 @@ const times = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) f
 const undo = m => { const a = m[5] * m[10] - m[6] * m[9], b = m[2] * m[9] - m[1] * m[10], c = m[1] * m[6] - m[2] * m[5], d = m[0] * a + m[4] * b + m[8] * c || 1, o = [a / d, b / d, c / d, 0, (m[6] * m[8] - m[4] * m[10]) / d, (m[0] * m[10] - m[2] * m[8]) / d, (m[2] * m[4] - m[0] * m[6]) / d, 0, (m[4] * m[9] - m[5] * m[8]) / d, (m[1] * m[8] - m[0] * m[9]) / d, (m[0] * m[5] - m[1] * m[4]) / d, 0, 0, 0, 0, 1];
   o[12] = -(o[0] * m[12] + o[4] * m[13] + o[8] * m[14]); o[13] = -(o[1] * m[12] + o[5] * m[13] + o[9] * m[14]); o[14] = -(o[2] * m[12] + o[6] * m[13] + o[10] * m[14]); return o; };
 
-// add: the town's own addParts. Returns { add, finish }: add takes the place of addParts until finish, which hands over the big pieces
-export function joinParts(add) {
+// add: the town's own addParts. Returns { add, finish }: add takes the place of addParts until finish, which hands over the big pieces. `seen` is
+// shown each piece as it comes (the kerbs look for driveways)
+export function joinParts(add, seen) {
   const bins = new Map(); let open = true, held = 0, passed = 0, left = 0;
   const hand = bin => { bin.handle = bin.pos.length ? add([{ positions: bin.pos, ...(bin.nor ? { normals: bin.nor } : {}), colors: bin.col, matrix: ID, ...bin.like }]) : null; };
   // the first time: every part baked straight into the big one, and let go
@@ -57,7 +58,7 @@ export function joinParts(add) {
     const cut = k => bin[k].slice(t.at * 3, (t.at + t.n) * 3), part = { positions: cut("pos"), ...(bin.nor ? { normals: cut("nor") } : {}), colors: cut("col"), matrix: ID, ...bin.like }; close(bin, new Set([t])); t.handle = add([part]); t.moved = t.was; };
   return {
     get stats() { return { held, passed, left, big: [...bins.values()].filter(b => b.items.size).length }; },
-    add(parts) { if (!open || parts.apart) { passed += parts.length; return add(parts); }
+    add(parts) { if (open && seen) for (const p of parts) seen(p); if (!open || parts.apart) { passed += parts.length; return add(parts); }
       const list = parts.map(part => ({ part })), alone = []; for (const t of list) if (!canJoin(t.part)) { t.i = alone.length; alone.push(t.part); t.part = null; }
       const rest = alone.length ? add(alone) : null; passed += alone.length;
       for (const t of list) { if (t.i !== undefined) continue; const p = t.part, P = p.positions, m = p.matrix || ID; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
