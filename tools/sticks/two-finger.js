@@ -1,4 +1,4 @@
-// The two-finger test (CLAUDE.md "Explore's touch sticks"): a finger held on the move stick; a second finger down, moved and
+// The two-finger test. Not asked for before shipping any more (Ash, 22 December 2026): for looking into the sticks. A finger held on the move stick; a second finger down, moved and
 // lifted on the view and then on the look stick; the move stick must hold throughout. Optionally after a long run (argv[4] minutes).
 // Usage: python3 build.py /tmp/site/3dModels, then expose BS for the test:
 //   sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/site/3dModels/*/explore/index.html
