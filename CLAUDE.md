@@ -239,6 +239,12 @@ has broken three times. Before any change that touches Explore's input, loading 
   turn (#1366) came out. Don't bring it back, or a stronger one, without Ash trying it on his iPhone by itself. How it could reach the stick
   isn't known (in the code it stops the moment a stick moves). Confirmed on his iPhone, 23 December 2026 (`94da4d5`): "Joystick working". He'd still
   like it later ("Add for later but not right now as high risk. Increase the pivot to 150%, and make it turn earlier"): by itself, tried on his iPhone.
+- **23 December 2026: the pivot goes back in, by itself.** Ash, after playing the kerbs, driveways and beach on his iPhone (`eba20f8`): "Joystick
+  working. Do the pivot". How the last one could reach the sticks was found first, in a browser at phone size on the live version: the turn on a tap to
+  walk wrote over the Look stick until it was done (pushed left, the view still turned right), and a touch on the view that the phone cancelled within
+  0.35 s counted as a tap, so it walked you off and swung the view. A sooner, stronger turn made both far easier to notice. Likely, not proven: only his
+  iPhone can say. Keep these: a thumb on Move ends the walk and the turn, one on Look has the view from then on, a cancelled touch is never a tap, and a tap
+  doesn't walk you while a thumb is on a stick. **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
