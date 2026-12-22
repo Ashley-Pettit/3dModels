@@ -78297,7 +78297,7 @@ float anNoise(vec2 p) {
         shoveDraw(o); v = Math.hypot(o.vx, o.vz); o.rest = v < 0.12 && Math.abs(o.spin) < 0.05 ? o.rest + dt : 0;
         // (one out of the traffic: it's off again by itself, back to its lane)
         if (o.rest > 0.8 && o.own?.trafficCar && T.traffic?.carryOn?.(o.own)) { const G = o.own, i = owns.indexOf(G); shoves.delete(key); o.sliding = false; G.shoved = G.offRoad = false; G.spin?.hide?.(); T.invStatic?.own?.(G, true); returns?.take({ own: G }); if (i >= 0) owns.splice(i, 1); continue; }
-        if (o.rest > 0.4 && !(car && Math.hypot(car.x - o.x, car.z - o.z) < 5.5)) { shoves.delete(key); o.sliding = false;  // (at rest, and you're off it: a parked car again, where it ended up)
+        if (o.rest > (o.own?.trafficCar && T.traffic?.carryOn ? 1.2 : 0.4) && !(car && Math.hypot(car.x - o.x, car.z - o.z) < 5.5)) { shoves.delete(key); o.sliding = false;  // (at rest, and you're off it: a parked car again, where it ended up)
           if (o.own) { o.own.shoved = false; showOwn(o.own); returns?.leave({ own: o.own }); } else { const [y, p, r] = lie(o, 1.3, 0.75); T.invStatic?.park?.(o.id, o.x, o.z, o.h, y + 0.05, p, r); returns?.leave({ id: o.id, x: o.x, z: o.z }); } } } };
     let shoveAt = 0; C.shoves = () => [...shoves.values()].map(o => ({ x: o.x, z: o.z, h: o.h, v: Math.hypot(o.vx, o.vz), id: o.id }));  // (for checking it)
     const BEAT = new THREE.Vector3();
@@ -78305,7 +78305,7 @@ float anNoise(vec2 p) {
       if (on && car) M.compose(V.set(car.x, car.y, car.z), Q.setFromEuler(E.set(-car.p, car.h, car.r, "YXZ")), BEAT.set(beat * (car.bus ? 2.1 : 1), 1, beat * (car.bus ? 2.1 : 1)));
       for (let i = 0; i <= RING; i++) { const show = !!on && !!car && (i === 0 || i <= full); if (show || lit[i]) { ring.setMatrix(i, show ? M.elements.slice() : NONE); lit[i] = show; } }
       const pc = Math.round(charge * 100) + "%"; if (boostBtn.style.getPropertyValue("--charge") !== pc) boostBtn.style.setProperty("--charge", pc); };
-    const returns = m.resetCar ? invVehicleReturns(restoreAbandoned, Date.now, () => F.joys?.some(j => j.held())) : null;
+    const returns = m.resetCar ? invVehicleReturns(restoreAbandoned, () => Date.now(), () => F.joys?.some(j => j.held())) : null;
     function restoreAbandoned(previous) {
       const {own,id} = previous, grid = T.invStatic;
       if (place === "inv" && !grid?.wholeTown || own?.takenBy || id && [...taken.values()].some(o => o.model && o.model[0] === id[0] && o.model[1] === id[1]) || (own ? car?.own === own : car?.id?.[0] === id[0] && car.id[1] === id[1])) return false;
