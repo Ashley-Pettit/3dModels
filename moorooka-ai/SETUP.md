@@ -117,6 +117,9 @@ joke" and put up their own; everyone else sees it within about 30 seconds. It ru
 KV namespace, so there's nothing new to set up: paste the new `worker.js` into the Worker once (step 1) and it's on. Until then the
 sign keeps the joke the model came with, and the vet doesn't offer to change it.
 
+- It works from prime3d.au and Ash's other addresses too: `SIGN_SITES` in `worker.src.js` lets them use `/signs` only. The chat, Meet
+  locals and Local jobs still answer only the addresses in `ALLOWED_ORIGIN`. A new address for Explore goes in `SIGN_SITES`.
+- To check it's on: https://moorooka-ai.ashley-98e.workers.dev/signs should say `{"signs":...}`, not `{"ok":true,...}` (an old Worker).
 - No moderation for now (Ash, 10 December 2026). Each visitor can change it at most once a minute, and the last 20 jokes are kept.
 - To take a bad one down: in Moorooka 3D as Ash, the vet's sign card has "Undo the last change", which puts the joke before it back.
   It needs the `ADMIN_KEY` (step 3 of Meet locals) saved in Hey Moorooka's Settings on the same device.
