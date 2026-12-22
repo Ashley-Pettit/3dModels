@@ -1,5 +1,5 @@
-// Inverloch's boat ramp and its car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"), kept out of app.html as a module
-// of Inverloch's own. The boat ramp and its car park are laid out here; the other 23 car parks come from inverloch-lots.mjs, which
+// Inverloch's boat ramp, its car parks and its road paint (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks", "Look for missing road
+// lines and add"), kept out of app.html as a module of Inverloch's own. The boat ramp and its car park are laid out here; the other 23 car parks come from inverloch-lots.mjs, which
 // tools/inverloch/lots.py writes. One builder (kit) lays them all.
 //
 // The boat ramp. Where things are: the car park's outline, the lanes, the paths, the slipway and the pier are OpenStreetMap's (way 186249854 and its
@@ -12,7 +12,8 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=1";  // (raise it when that file changes)
+import { LOTS } from "./inverloch-lots.mjs?v=1";    // (raise these when the files change)
+import { LINES } from "./inverloch-lines.mjs?v=1";
 
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const ASPHALT = 0x44484d, GRAVEL = 0xb09f80, LINE = 0xf2f0e6, KERB = 0xd9d4c9, KERB_SIDE = 0xb3aea3, CONCRETE = 0xb4b3ab, SOIL = 0x6b5a45, LOG = 0x8a7458;
@@ -207,6 +208,14 @@ export function installLots(THREE, m, { grid } = {}) {
   let triangles = 0; const cars = [];
   for (const group of near.values()) { const K = kit(THREE, m, grid, 22122026 + group[0]); for (const i of group) K.lay(LOTS[i]); triangles += K.finish(); cars.push(...K.cars); }
   return { lots: LOTS.length, groups: near.size, triangles, cars };  // (the caller adds the cars, all at once: each lot of cars added is more to draw)
+}
+
+// The road paint (tools/inverloch/road-lines.mjs works it out and packs it): two triangles a stroke, for the model to lay on the road
+export function roadLines() {
+  const b = atob(LINES), pos = []; let i = 0, x = 0, z = 0; const next = () => { let v = 0, k = 1, c; do { c = b.charCodeAt(i++); v += (c & 127) * k; k *= 128; } while (c > 127); return v & 1 ? -(v + 1) / 2 : v / 2; };
+  while (i < b.length) { x += next(); z += next(); const x0 = x / 100, z0 = z / 100, x1 = x0 + next() / 100, z1 = z0 + next() / 100, w = next() / 200, l = Math.hypot(x1 - x0, z1 - z0) || 1, nx = -(z1 - z0) / l * w, nz = (x1 - x0) / l * w;
+    pos.push(x0 + nx, 0, z0 + nz, x1 + nx, 0, z1 + nz, x1 - nx, 0, z1 - nz, x0 + nx, 0, z0 + nz, x1 - nx, 0, z1 - nz, x0 - nx, 0, z0 - nz); }
+  return new Float32Array(pos);
 }
 
 export function installRamp(THREE, m, { grid } = {}) {
