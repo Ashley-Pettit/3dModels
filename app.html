@@ -69075,19 +69075,25 @@ float anNoise(vec2 p) {
       // (just after your own change, an older copy from another of Cloudflare's servers mustn't put the last joke back)
       if (!own && S.mine && Date.now() - S.mine < 90000 && (s?.at || 0) < (S.cur?.at || 0)) return;
       S.key = key; S.cur = key === "default" ? null : s; try { J.set(S.cur ? S.cur.lines : J.joke); } catch (e) { console.warn("Town model: the vet's sign couldn't be redrawn", e); } };
-    const load = async () => { if (S.dead || S.busy || document.hidden) return; S.busy = true;
-      try { const r = await fetch(TOWN_SIGNS, { cache: "no-store" }); if (r.ok) { const d = await r.json(); S.on = !!d && typeof d.signs === "object"; if (S.on && !S.dead) apply(d.signs.vet || null); } else S.on = r.status === 503 ? false : S.on; } catch {}
+    // never under a thumb: redrawing the board makes a picture and hands it to the graphics chip, which can cost an iPhone its hold on the
+    // stick (22 December 2026, "The joystick bug is back", the night this first went live). A new joke waits until no thumb is on a stick,
+    // and so does asking for one
+    const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
+    let later = 0, news; const calm = () => { later = 0; if (S.dead || T.dead) return; if (thumbs()) { later = setTimeout(calm, 700); return; } const s = news; news = undefined; if (s !== undefined) apply(s); };
+    const show = s => { news = s; if (!later) calm(); };
+    const load = async () => { if (S.dead || S.busy || document.hidden || thumbs()) return; S.busy = true;
+      try { const r = await fetch(TOWN_SIGNS, { cache: "no-store" }); if (r.ok) { const d = await r.json(); S.on = !!d && typeof d.signs === "object"; if (S.on && !S.dead) show(d.signs.vet || null); } else S.on = r.status === 503 ? false : S.on; } catch {}
       S.busy = false; };
     load();
     const iv = setInterval(() => { if (S.dead || T.dead) return S.dispose(); const p = BS.fly?.pos; if (p && Math.hypot(p.x - J.at[0], p.z - J.at[2]) > 400) return; load(); }, 30000);
     const post = async (path, body) => { const r = await fetch(TOWN_SIGNS + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error?.message || (r.status === 404 ? "The sign isn't switched on yet. Try again soon." : "The sign couldn't be changed just now. Try again soon.")); return d; };
-    S.save = async lines => { const d = await post("", { id: "vet", lines, by: playerName(), admin: S.admin() }); S.mine = Date.now(); apply(d.sign, true); return d.sign; };
-    S.undo = async () => { const d = await post("/undo", { id: "vet", admin: S.admin() }); S.mine = Date.now(); apply(d.sign, true); return d.sign; };
+    S.save = async lines => { const d = await post("", { id: "vet", lines, by: playerName(), admin: S.admin() }); S.mine = Date.now(); news = undefined; apply(d.sign, true); return d.sign; };
+    S.undo = async () => { const d = await post("/undo", { id: "vet", admin: S.admin() }); S.mine = Date.now(); news = undefined; apply(d.sign, true); return d.sign; };
     // Ash's admin key, the one Hey Moorooka's Settings keeps on this device (the same Worker checks it)
     S.admin = () => { try { return JSON.parse(localStorage.getItem("mai:adminKey") || '""') || undefined; } catch { return undefined; } };
     S.refresh = load;
-    S.dispose = () => { S.dead = true; clearInterval(iv); };
+    S.dispose = () => { S.dead = true; clearInterval(iv); clearTimeout(later); };
     return S;
   }
   function townLocals(T, m) {
