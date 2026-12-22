@@ -12480,7 +12480,7 @@ const handle = async (m, post) => {
         if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
         // (a tap on the ground to walk there: a finger lifted, never one the phone cancelled, and never with a thumb on a stick. A cancelled one used
         // to count, and walk you off and swing the view round)
-        else if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        else if (t && !ate && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
         F.touches.delete(e.pointerId); },
