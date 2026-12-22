@@ -27,7 +27,8 @@ export function unpack(plan) {
   const runs = plan.runs.map(r => { const p = line(r.p), n = p.length / 2, far = new Float64Array(n); for (let i = 1; i < n; i++) far[i] = far[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]);
     const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), ramp: m(r.ramp), grass: (r.grass || []).map(m), cover: [], tar: [] }; });
   const corners = plan.corners.map(([p, marks, tris]) => { const q = line(p), n = marks.length; let x = 0, z = 0, k = 0; for (let i = 0; i < n; i++) if (marks[i] === "-") { x += q[i * 2]; z += q[i * 2 + 1]; k++; } return { p: q, marks, tris, x: x / (k || 1), z: z / (k || 1), taken: false }; });
-  return { runs, corners };
+  const under = (plan.under || []).map(([h, p, tris]) => ({ h: h / 100, p: line(p), tris }));
+  return { runs, corners, under };
 }
 
 // spans of [from, to], put in order and joined up where they're less than `gap` apart
@@ -37,7 +38,7 @@ export function joinSpans(list, gap = .4) { const out = []; for (const [a, b] of
 function nearby(list, reach) { const L = [...list].sort((p, q) => p[0] - q[0]), out = []; let k = 0; return s => { while (k > 0 && L[k - 1][1] + reach >= s) k--; while (k < L.length && L[k][1] + reach < s) k++; out.length = 0; for (let i = k; i < L.length && L[i][0] - reach <= s; i++) out.push(L[i]); return out; }; }
 
 export function makeKerbs(plan, { road, ground }) {
-  const { runs, corners } = unpack(plan), cells = new Map(), wide = new Set(), spots = new Map(), stamp = [];
+  const { runs, corners, under } = unpack(plan), cells = new Map(), wide = new Set(), spots = new Map(), stamp = [];
   let segs = 0; const R = [], I = [];  // each straight bit: its run, and which of the run's points it ends at
   runs.forEach((r, k) => { for (let i = 1; i < r.far.length; i++) { const id = segs++; R.push(k); I.push(i); stamp.push(0); const ax = r.p[i * 2 - 2], az = r.p[i * 2 - 1], bx = r.p[i * 2], bz = r.p[i * 2 + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8));
     for (let s = 0; s <= n; s++) { const x = ax + (bx - ax) * s / n, z = az + (bz - az) * s / n; for (const ox of [-2, 2]) for (const oz of [-2, 2]) { const c = key(Math.floor((x + ox) / CELL), Math.floor((z + oz) / CELL)); let l = cells.get(c); if (!l) cells.set(c, l = []); if (l[l.length - 1] !== id && !l.includes(id)) l.push(id); }
@@ -84,6 +85,9 @@ export function makeKerbs(plan, { road, ground }) {
     return new Float32Array(out);
   }
 
+  // The asphalt that goes in under a street where a car park meets it, so there's no grass to be seen between them (tools/inverloch/seams.py)
+  function underParts() { const out = []; for (const u of under) for (let t = 0; t < u.tris.length; t += 3) for (const i of [u.tris[t], u.tris[t + 2], u.tris[t + 1]]) out.push(u.p[i * 2], u.h, u.p[i * 2 + 1]); return new Float32Array(out); }
+
   // The kerbs, in squares: { x, z, kerb: { pos, col, idx }, bank: { pos, idx } }. The corners have to be in first
   const laid = [], laidCells = new Map();
   function build() {
@@ -100,6 +104,8 @@ export function makeKerbs(plan, { road, ground }) {
 
       // One place along it: where the street's edge really is, how high, and what the kerb and the grass do there. Null where there's no edge to have one.
       // `lead` is how far over the edge was just before
+      // (the inner edge of the channel lies on the road itself: worked out from the ground, it went under wherever the road doesn't follow the ground across)
+      const channel = (x, z, y) => { const r = road(x, z); return r != null && Math.abs(r - y) < .25 ? r : y; };
       const station = (s, i, lead) => {
         for (const q of ownAt(s)) if (s > q[0] + .01 && s < q[1] - .01) return null; let inCut = false; const cuts = cutAt(s); for (const q of cuts) if (s >= q[0] - .001 && s <= q[1] + .001) inCut = true;
         const { x, z, nx, nz } = spot(s, i), over = o => { const X = x + nx * o, Z = z + nz * o, y = road(X, Z); return y == null ? null : [y, y - ground(X, Z)]; }, tar = o => { const q = over(o); return q && q[1] > .03 ? q[0] : null; };
@@ -108,11 +114,11 @@ export function makeKerbs(plan, { road, ground }) {
         // the same street carrying on past where it's meant to end, not a path beside it, which is lower
         else if (!inCut) { const low = y - ground(x - nx * .06, z - nz * .06) < ASPHALT, more = o => { const q = over(o); return !!q && (q[1] >= ASPHALT || low && q[1] > .03 && q[0] > y - .08); };
           if (more(.35)) { let o = .5; while (o < REACH && more(o)) o += .15; if (o >= REACH) return null; e = half(o - .15, o, more); y = tar(e - .06); if (y == null || more(e + .35)) return null; stats.moved++; } }
-        const out = o => [x + nx * (e + o), z + nz * (e + o)], y0 = y + ground(x + nx * (e - CHANNEL), z + nz * (e - CHANNEL)) - ground(x + nx * (e - .06), z + nz * (e - .06)), end = r.round ? 9 : Math.min(s, r.long - s);
+        const out = o => [x + nx * (e + o), z + nz * (e + o)], y0 = channel(x + nx * (e - CHANNEL), z + nz * (e - CHANNEL), y), end = r.round ? 9 : Math.min(s, r.long - s);
         let up = Math.min(1, end / EASE), grow = Math.min(1, end / FEATHER); for (const [a, b, low] of dropAt(s)) { const o = s < a ? a - s : s > b ? s - b : 0; if (o < EASE) up = Math.min(up, low + (1 - low) * o / EASE); } for (const q of cuts) { const o = s < q[0] ? q[0] - s : s > q[1] ? s - q[1] : 0; if (o < FEATHER) grow = Math.min(grow, o / FEATHER); }
         let w = BANK; for (const [, , g] of grassAt(s)) { let k = 0; while (k < g.length - 1 && g[k + 1][0] < s) k++; const a = g[k], b = g[Math.min(k + 1, g.length - 1)]; w = Math.min(w, b[0] > a[0] ? a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))) : a[1]); }
         w = Math.max(.03, w * grow); const top = y + .014 + UP * up, foot = out(BACK + w), fy = Math.min(ground(...foot) + .012, top - .007), p = (o, h) => { const q = out(o); return [q[0], h, q[1]]; }, [ex, ez] = out(0);
-        return { s, i, e, y, x: ex, z: ez, nx, nz, top, w, inCut, t: null, kerb: [p(-CHANNEL, y0 + .012), p(0, y + .012), p(.05, top - .005), p(BACK, top)], bank: [p(BACK - .03, top - .007), [foot[0], fy, foot[1]]] };
+        return { s, i, e, y, x: ex, z: ez, nx, nz, top, w, inCut, t: null, kerb: [p(-CHANNEL, y0 + .015), p(0, y + .015), p(.05, top - .005), p(BACK, top)], bank: [p(BACK - .03, top - .007), [foot[0], fy, foot[1]]] };
       };
 
       const at = [0, r.long]; for (let i = 1; i < N; i++) { at.push(r.far[i]); const L = r.far[i] - r.far[i - 1], n = Math.ceil(L / STEP); for (let k = 1; k < n; k++) at.push(r.far[i - 1] + L * k / n); }
@@ -122,7 +128,7 @@ export function makeKerbs(plan, { road, ground }) {
       // Where the street rises above a straight line from a to b (or drops well under it), or 0. It lies over the ground much the same way all along, and the ground is 20 times quicker to look up
       const crease = (a, sa, b, sb) => { const L = sb - sa, n = Math.ceil(L / .7), ax = a.x - a.nx * .15, az = a.z - a.nz * .15, dx = b.x - b.nx * .15 - ax, dz = b.z - b.nz * .15 - az, g0 = ground(ax, az), g1 = ground(ax + dx, az + dz); let most = 0, at = 0;
         for (let k = 1; k < n; k++) { const t = k / n, o = ground(ax + dx * t, az + dz * t) - g0 - (g1 - g0) * t, v = o > 0 ? o / .008 : -o / .025; if (v > most) { most = v; at = t; } } if (most > 1) return sa + Math.min(L - .25, Math.max(.25, L * at));
-        if (L < 1.2) return 0; const e = .06 - .15, y = road(ax + dx / 2 - a.nx * e, az + dz / 2 - a.nz * e); return y != null && Math.abs(y - (a.y + b.y) / 2) > .01 ? (sa + sb) / 2 : 0; };
+        if (L < 1.2) return 0; const e = .06 - .15, off = t => { const y = road(ax + dx * t - a.nx * e, az + dz * t - a.nz * e); return y != null && Math.abs(y - a.y - (b.y - a.y) * t) > .005; }; return off(.5) || L > 2.4 && (off(.25) || off(.75)) ? (sa + sb) / 2 : 0; };
       const lap = (a, sa, b, sb, seg, deep) => { const L = sb - sa; if (!a && !b) return;
         if (L > .5 && deep < 7) { let s = !a !== !b || Math.abs(a.e - b.e) > .12 ? (sa + sb) / 2 : 0; if (!s && L > .8) s = crease(a, sa, b, sb);
           if (s) { const c = station(s, seg, a ? a.e : b.e); lap(a, sa, c, s, seg, deep + 1); lap(c, s, b, sb, seg, deep + 1); return; } }
@@ -157,7 +163,7 @@ export function makeKerbs(plan, { road, ground }) {
       const h = far <= BACK ? y : y + (ground(x, z) - y) * (far - BACK) / (w || 1); if (best == null || h > best) best = h; }
     return best;
   }
-  return { runs, corners, seen, cornerParts, build, top };
+  return { runs, corners, seen, cornerParts, underParts, build, top };
 }
 
 const FAR = { low: 150, medium: 250, high: 380, ultra: 560 };
@@ -170,6 +176,7 @@ export function installKerbs(T, m, plan) {
     seen: p => { try { kerbs.seen(p); } catch {} },
     finish(asphalt) {
       const corner = kerbs.cornerParts(), pull = (d, a, b) => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: a, polygonOffsetUnits: b }); };
+      const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -1, -2) }]);
       if (corner.length) m.addParts([{ positions: corner, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -2, -4) }]);
       const { tiles: list, stats } = kerbs.build(); soil = earth();
       const up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)

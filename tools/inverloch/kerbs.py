@@ -20,7 +20,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring
 from shapely.strtree import STRtree
 
-HERE = os.path.dirname(os.path.abspath(__file__)); TOWN3D = os.path.join(HERE, "..", "..", "town3d")
+HERE = os.path.dirname(os.path.abspath(__file__)); TOWN3D = os.path.join(HERE, "..", "..", "town3d"); sys.path.insert(0, HERE)
+import asphalt
 AREA = box(-2650, -1330, 1420, 1130)      # the town: what's past it is farm roads
 CORNER = 6.5                               # metres: how round a corner is (Nautilus Road's mouth onto The Esplanade is about 21 m wide in the photo)
 BANK = 115                                 # cm: how far the grass takes to come up to the kerb
@@ -35,23 +36,22 @@ name = lambda r: names[r[4]] if 0 <= r[4] < len(names) else ""
 roads = [r for r in town["roads"] if len(r[5]) >= 4]
 
 
-def ribbon(r, extra=0.0):
-    """a street or path as the model draws it: square mitred bends, and half-round ends on anything you can drive on"""
-    p = pts(r); half = r[3] / 20 + extra; b = LineString(p).buffer(half, cap_style="flat", join_style="mitre", mitre_limit=1.67)
-    return b if r[0] > 5 or r[2] & 1 else shapely.union_all([b, *[Point(*q).buffer(half, quad_segs=4) for q in (p[0], p[-1])]])
-
-
+ribbon = lambda r, extra=0.0: asphalt.ribbon(r, extra=extra)      # a lane or a path: as wide as it says all the way
 street = [r for r in roads if r[0] <= 3 and r[1] == 0 and not r[2] & 1]                            # sealed
 lane = [r for r in roads if (4 <= r[0] <= 5 or r[0] == 3 and r[1] != 0) and not r[2] & 1]          # what turns off them: lanes, drives, gravel streets
 path = [r for r in roads if r[0] >= 6 and not r[2] & 1]
-bare = shapely.union_all([ribbon(r) for r in street]).intersection(AREA)
-mid = [LineString(pts(r)) for r in street]; mid_tree = STRtree(mid); half = np.array([r[3] / 20 for r in street])
+# each street's outline, as the model lays it: opening out where it changes width, and a lane wide on the ways into a roundabout. A roundabout is a street too
+shape, circles, _, rings = asphalt.streets(roads); ring_way = {id(r) for g in rings for r in g["ways"]}; street = [r for r in street if id(r) not in ring_way] + [g["ways"][0] for g in rings]; laid = [shape[id(r)] for r in street if id(r) in shape] + circles
+bare = shapely.union_all(laid).intersection(AREA); laid_tree = STRtree(laid); rim = np.array([g.boundary for g in laid], object)
+# between the two lanes into a roundabout there's an island with a kerb of its own
+isle = [Polygon(np.vstack([a, b[::-1]])).buffer(0) for g in rings for q in g["into"] if q["twin"] and not q["end"] for a, b in [(pts(q["road"]), pts(q["twin"]["road"])[::-1])]]
+bare = shapely.union_all([bare, *isle])
 OWN = {i for i, r in enumerate(street) if name(r) in ("A'Beckett Street", "Reilly Street")}
 
 
 def at_street(c):
     """which street's edge each spot is on: the one whose edge is nearest"""
-    p = shapely.points(c); i, j = mid_tree.query(p, predicate="dwithin", distance=16); e = np.abs(shapely.distance(p[i], np.array(mid, object)[j]) - half[j]); o = np.argsort(-e, kind="stable"); best = np.full(len(c), -1); best[i[o]] = j[o]; return best
+    p = shapely.points(c); i, j = laid_tree.query(p, predicate="dwithin", distance=9); e = shapely.distance(p[i], rim[j]); o = np.argsort(-e, kind="stable"); best = np.full(len(c), -1); best[i[o]] = j[o]; return best
 
 
 # 1. the corners: what a 6.5 m curve cuts off where two streets meet
@@ -59,13 +59,24 @@ def corners():
     out = []
     for g in shapely.get_parts(bare.buffer(CORNER, quad_segs=8).buffer(-CORNER, quad_segs=8).difference(bare.buffer(.01))):
         if not .8 < g.area < 45 or g.geom_type != "Polygon": continue
-        c = np.array([g.centroid.coords[0]]); two = {int(k) for k in mid_tree.query(g, predicate="dwithin", distance=max(half) + .5) if abs(g.distance(mid[k]) - half[k]) < .3}
+        c = np.array([g.centroid.coords[0]]); two = {int(k) for k in laid_tree.query(g, predicate="dwithin", distance=.3)}
         if two & OWN or any(street[k][0] == 0 or name(street[k]) in NONE for k in two): continue
         out.append(g)
     return out
 
 
-corner = corners(); edge_of = shapely.union_all([bare] + [g.buffer(.02) for g in corner]).buffer(.02).buffer(-.02).simplify(.012); shapely.prepare(edge_of); shapely.prepare(bare)
+# and where a street's side steps in or out, as it does where a divided street becomes one: brought into line over 20 m or so
+def steps(of):
+    out = []
+    for g in shapely.get_parts(of.buffer(30, quad_segs=24).buffer(-30, quad_segs=24).difference(of.buffer(.01))):
+        if g.geom_type != "Polygon" or not .15 < g.area < 25 or g.interiors or not g.buffer(-.05).area or g.buffer(-.75).area: continue
+        k = [street[k] for k in laid_tree.query(g, predicate="dwithin", distance=.3)]
+        if any(r[0] == 0 or name(r) in ("A'Beckett Street", "Bass Highway") for r in k): continue
+        out.append(g)
+    return out
+
+
+corner = corners(); step = steps(shapely.union_all([bare, *[g.buffer(.02) for g in corner]]).buffer(.02).buffer(-.02)); told_steps = len(step); corner += step; edge_of = shapely.union_all([bare] + [g.buffer(.02) for g in corner]).buffer(.02).buffer(-.02).simplify(.012); shapely.prepare(edge_of); shapely.prepare(bare)
 
 
 # 2. the houses, for which side of a street they're on
@@ -109,7 +120,7 @@ def spans(on, step, least=0.0, bridge=0.0):
 
 
 # 4. round each edge, with the verge on the left: where there's a kerb, and what crosses it
-lane_shape = [ribbon(r, .35) for r in lane]; lane_tree = STRtree(lane_shape); path_shape = [ribbon(r) for r in path]; path_tree = STRtree(path_shape); hard_tree = STRtree([ribbon(r) for r in lane + street]); hard = hard_tree.geometries
+lane_shape = [ribbon(r, .35) for r in lane]; lane_tree = STRtree(lane_shape); path_shape = [ribbon(r) for r in path]; path_tree = STRtree(path_shape); hard_tree = STRtree([ribbon(r) for r in lane] + laid); hard = hard_tree.geometries
 STEP = .25
 run_list, ramp_list, told = [], [], {"kerb": 0.0, "drives": 0, "ramps": 0, "lanes": 0}
 
@@ -190,8 +201,13 @@ def pack(p): return [int(v) for v in np.concatenate([p[:1], np.diff(p, axis=0)])
 fans = []
 for g in corner:
     ring, tris = fan(g); marks = "".join("s" if v else "-" for v in shapely.contains_xy(bare, ring[:, 0], ring[:, 1])); fans.append([pack(np.round(ring * 100).astype(int)), marks, *([tris] if tris else [])])
-plan_out = {"town": hashlib.sha256(open(os.path.join(TOWN3D, "town.json"), "rb").read()).hexdigest()[:8], "size": town["meta"]["size"], "runs": [{"p": pack(r["p"]), **{k: v for k, v in r.items() if k != "p" and v}} for r in run_list], "corners": fans}
+# 6. what goes in under the streets where a car park or a yard meets them (seams.json, from seams.py): cut at 3 m, so it follows the ground
+seams = json.load(open(os.path.join(HERE, "seams.json"))); under = []
+for q in seams:
+    g = shapely.orient_polygons(Polygon(np.array(q[1:]).reshape(-1, 2) / 100).buffer(0).segmentize(3)); ring = np.array(g.exterior.coords)[:-1]; at = lambda c: int(np.argmin(np.hypot(*(ring - c).T)))
+    under.append([q[0], pack(np.round(ring * 100).astype(int)), [at(c) for t in shapely.get_parts(shapely.constrained_delaunay_triangles(g)) for c in np.array(shapely.orient_polygons(t).exterior.coords)[:3]]])
+plan_out = {"town": hashlib.sha256(open(os.path.join(TOWN3D, "town.json"), "rb").read()).hexdigest()[:8], "size": town["meta"]["size"], "runs": [{"p": pack(r["p"]), **{k: v for k, v in r.items() if k != "p" and v}} for r in run_list], "corners": fans, "under": under}
 told = {k: round(v, 1) for k, v in told.items()}; text = json.dumps(plan_out, separators=(",", ":"))
-print(json.dumps(told), len(run_list), "runs", sum(len(r["p"]) for r in run_list), "points", len(fans), "corners,", len(text), "bytes")
+print(json.dumps(told), told_steps, "steps,", len(run_list), "runs", sum(len(r["p"]) for r in run_list), "points", len(fans), "corners,", len(under), "seams,", len(text), "bytes")
 if len(sys.argv) > 2 and sys.argv[1] == "--look": import pickle; pickle.dump((run_list, corner, edge_of), open(sys.argv[2], "wb"))
 else: open(os.path.join(TOWN3D, "inverloch-kerbs-plan.json"), "w").write(text); print("wrote town3d/inverloch-kerbs-plan.json, ?v=" + hashlib.sha256(text.encode()).hexdigest()[:8])
