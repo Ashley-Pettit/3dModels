@@ -285,6 +285,63 @@ def apply_no_cracks(b):
     return b.replace("(1.0 + (grit - 0.5) * 0.22 * fine) * (1.0 - 0.22 * crack * fine);", new)
 
 
+STREET_END_MARK = "/*anStreetEnd1*/"
+
+
+def apply_street_ends(b):
+    """Inverloch's: a side street's round end stops at the far side of the street it meets. It went half its own width past the middle, whatever it met, so
+    each end of Garden Crescent (10.7 m wide) stuck out 2 m the other side of Bayview Avenue (6.5 m), as a bump in the kerb (Ash, 23 December 2026: "Look for
+    errors in roads"). tools/inverloch/asphalt.py has the same rule (caps), for the kerbs."""
+    if STREET_END_MARK in b:
+        return b
+    cap = re.compile(r"([\w$]+)=([\w$]+\([\w$]+\[([\w$]+)\]\)/2)(,([\w$]+)=\(([\w$]+)==null\?void 0:\6\.deckLift\([\w$]+\[\3\],)")
+    each = re.compile(r"for\(const ([\w$]+) of\[\.\.\.([\w$]+)\.roads\]\.sort\(")
+    lay = re.compile(r"function [\w$]+\([\w$]+,[\w$]+,[\w$]+,[\w$]+,[\w$]+=\[\],\{islands:")
+    for r, what in ((cap, "a street's round end"), (each, "where the streets are laid"), (lay, "the function that lays the streets")):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, len(r.findall(b))))
+    road, town = each.search(b).groups()
+    b = cap.sub(lambda q: "%s=Math.min(%s,anStreetEnd(%s.roads,%s,%s))%s" % (q.group(1), q.group(2), town, road, q.group(3), q.group(4)), b, count=1)
+    # (how far past its end a street may go: half as wide as a narrower one going past, less 10 cm, whether that's in one
+    # piece or two; or as far as it likes)
+    fn = ("function anStreetEnd(R,r,k){const p=r[5],n=p.length,e=k?n-2:0,x=p[e]/10,z=p[e+1]/10;let ux=p[e]-p[k?n-4:2],uz=p[e+1]-p[k?n-3:3];const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;let far=0;const by=[];"
+          "if(r[0]>3||r[3]<=50)return 1/0;for(const [o,x0,x1,z0,z1] of anStreetEnd.all??=R.filter(o=>o[0]<=3&&!(o[2]&3)).map(o=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<o[5].length;i+=2){a=Math.min(a,o[5][i]);b=Math.max(b,o[5][i]);c=Math.min(c,o[5][i+1]);d=Math.max(d,o[5][i+1])}return[o,a/10-2,b/10+2,c/10-2,d/10+2]})){if(o===r||o[3]>=r[3]||x<x0||x>x1||z<z0||z>z1)continue;const q=o[5],m=q.length,h=o[3]/20-.1;let end=!1;"
+          "for(const i of[0,m-2])if(Math.hypot(q[i]/10-x,q[i+1]/10-z)<1.5){end=!0;const j=i?m-4:2,dx=q[j]-q[i],dz=q[j+1]-q[i+1],d=Math.hypot(dx,dz)||1;if(Math.abs(dx*ux+dz*uz)<.7*d){for(const b of by)if((b[0]*dx+b[1]*dz)/d<-.8)far=Math.max(far,h,b[2]);by.push([dx/d,dz/d,h])}}"
+          "if(end||Math.hypot(q[0]/10-x,q[1]/10-z)<3||Math.hypot(q[m-2]/10-x,q[m-1]/10-z)<3)continue;"
+          "for(let i=2;i<m;i+=2){const ax=q[i-2]/10,az=q[i-1]/10,dx=q[i]/10-ax,dz=q[i+1]/10-az,L=dx*dx+dz*dz;if(!L)continue;const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L));"
+          "if(Math.hypot(ax+dx*t-x,az+dz*t-z)<.6&&Math.abs(dx*ux+dz*uz)<.7*Math.sqrt(L))far=Math.max(far,h)}}return far||1/0}")
+    return lay.sub(lambda q: STREET_END_MARK + fn + q.group(0), b, count=1)
+
+
+DASH_MARK = "/*anNoDash1*/"
+
+
+def apply_no_dash(b):
+    """Inverloch's: a centre dash is left out where the app says an unbroken line takes its place (globalThis.anNoDash(x, z) with where it starts,
+    town3d/inverloch-streets.mjs), at the give way lines where one began in the first 4 m."""
+    if DASH_MARK in b:
+        return b
+    r = re.compile(r"(if\(([\w$]+)!=null&&\2\(([\w$]+),([\w$]+)\)\)continue;)(let [\w$]+=[\w$]+\[[\w$]+\*3\+3\]-[\w$]+\[[\w$]+\*3\])")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find where the centre dashes are painted (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: "%s%sif(globalThis.anNoDash?.(%s,%s))continue;%s" % (q.group(1), DASH_MARK, q.group(3), q.group(4), q.group(5)), b, count=1)
+
+
+LANE_MARK = "/*anLaneUnder1*/"
+
+
+def apply_lane_under(b):
+    """Inverloch's: a lane or a driveway (classes 4 and 5) carries on in under the street it comes off, 6 cm down, as the side streets do. The model cuts each
+    piece of asphalt where a higher one starts, so at a lane's mouth you looked in under the street's edge at grass: a thin green line right across it
+    (Ash, 23 December 2026, on Ramsey Boulevard: "Some roads so not fully connect not green line")."""
+    if LANE_MARK in b:
+        return b
+    r = re.compile(r"(\[[\w$]+,[\w$]+\]=[\w$]+===0&&[\w$]+<=)3(&&![\w$]+&&![\w$]+\?[\w$]+\.get\([\w$]+\)\?\?\[!1,!1\]:\[!1,!1\])")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find which streets carry on under the others (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: q.group(1) + "5" + LANE_MARK + q.group(2), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -319,7 +376,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))
+            out = apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
