@@ -1,0 +1,12 @@
+// Everything flat the app has laid on Inverloch's ground that isn't green, for straight_drives.py: which painted driveways somebody has built a real one
+// over, and where the real ones cross a footpath. Run it in the town's own page (medium graphics, after it's opened), on a build where the model is on
+// window as __inv and the pieces keep their positions: `copy(await (async () => { ...this file... })())`, saved as built.json.
+// everything flat the app has laid on the ground, not green: corners in cm, its height over the ground (cm) and colour (0 to 255, linear)
+const T = BS.town, m = T.model, s = window.__inv, out = []; s.scene.updateMatrixWorld(true); let tri = 0;
+s.scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes?.position) return; let path = o.name || '', shown = true; for (let q = o; q && q !== s.scene; q = q.parent) { if (q !== o) path = (q.name || q.type) + '/' + path; } if (!/^guest/.test(path) || o.material?.map) return;
+  const P = o.geometry.attributes.position, X = o.geometry.index, K = o.geometry.attributes.color, M = o.matrixWorld.elements, n = X ? X.count : P.count, mc = o.material?.color, v = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (let t = 0; t + 2 < n; t += 3) { tri++; for (let c = 0; c < 3; c++) { const i = X ? X.getX(t + c) : t + c, x = P.getX(i), y = P.getY(i), z = P.getZ(i); v[c * 3] = M[0] * x + M[4] * y + M[8] * z + M[12]; v[c * 3 + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; v[c * 3 + 2] = M[2] * x + M[6] * y + M[10] * z + M[14]; }
+    const ux = v[3] - v[0], uy = v[4] - v[1], uz = v[5] - v[2], wx = v[6] - v[0], wy = v[7] - v[1], wz = v[8] - v[2], ny = uz * wx - ux * wz, nx = uy * wz - uz * wy, nz = ux * wy - uy * wx, A = Math.hypot(nx, ny, nz); if (Math.abs(ny) < .9 * A || A < .02) continue;
+    const mx = (v[0] + v[3] + v[6]) / 3, my = (v[1] + v[4] + v[7]) / 3, mz = (v[2] + v[5] + v[8]) / 3, h = my - m.groundAt(mx, mz); if (h < -.15 || h > .4) continue; const i = X ? X.getX(t) : t, col = K ? [K.getX(i), K.getY(i), K.getZ(i)] : [1, 1, 1]; if (mc) { col[0] *= mc.r; col[1] *= mc.g; col[2] *= mc.b; } if (col[1] > col[0] * 1.12 && col[1] > col[2] * 1.3) continue;
+    out.push(Math.round(v[0] * 100), Math.round(v[2] * 100), Math.round(v[3] * 100), Math.round(v[5] * 100), Math.round(v[6] * 100), Math.round(v[8] * 100), Math.round(h * 100), Math.round(col[0] * 255), Math.round(col[1] * 255), Math.round(col[2] * 255)); } });
+return JSON.stringify(out);

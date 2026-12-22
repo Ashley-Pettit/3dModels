@@ -4618,6 +4618,24 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
+
+Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
+Also where there is a driveway, the driveway should sit ontop so that I see the colour of the driveway. There are lots of not straight old paths. The
+screenshot shows the driveway issue and it also shows some odd bits coming off previous paths."
+
+- **The ground pictures are drawn again** (`tools/ground/inverloch/straight_drives.py`, 169 of the 218 blocks in `inverloch-surface`). Taking the old
+  footpaths off the verges had left points and waves on the driveways. Each painted shape is read, worked out (driveway, front path, patio) and drawn
+  from straight lines: 2,826 driveways to a street or lane, opening out 60 cm each side at the kerb; 96 that a house had cut in two joined up.
+- **Front paths:** 177 go to a footpath, 569 now turn and join the house's own driveway, and 699 that led nowhere are gone. A painted driveway where
+  somebody has built a real one is gone too (28).
+- **Over the footpaths** (`inverloch-driveways.mjs`, `inverloch-driveways.json`): at 382 places a piece of the driveway goes up over the path and down
+  again, 2.5 cm clear of it. A painted one is drawn with the ground's own material, so it's the ground's colour; 14 built ones are laid slab by slab in
+  the colours they were built in. Laid once as the town opens (about 0.07 s in a test browser).
+- **No cracks in the painted concrete.** They were the curly lines wandering about on it (`apply_no_cracks` in `tools/lidar/model_lidar.py`, `?v=18`).
+- **After changing a footpath, a street or a ground picture:** the kerbs drop where the driveways are, so run `python3 tools/inverloch/kerbs.py`. A new
+  footpath that crosses driveways needs its crossings: run `straight_drives.py` on the ground pictures from before this change.
+
 ## Moorooka: two things in the same space flicker (23 December 2026)
 
 Ash, of the Med Hub: "It happens when two things compete for same space. Can you look around for all occurrences of this and try not to do in
