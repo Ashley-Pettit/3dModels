@@ -26471,6 +26471,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", -159.3, -346.5, 3.02, .05],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 200, -1300, -1.08, -0.3],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
@@ -26659,6 +26660,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
@@ -26705,6 +26707,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["The vet's sign: change the joke", "Works now, on prime3d.au too: walk up to the vet, tap Change the sign's joke, write up to three lines and tap Put it up. Everyone in Moorooka sees it within about 30 seconds. One change a minute each", -214, -466, 1.99, 0.03],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
@@ -64440,7 +64443,7 @@ float anNoise(vec2 p) {
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
     const invLink = async () => { invClose(); if (off) return toast(exSay("Other players can't see you, so the link can't bring anyone to you. Turn on Other players can see me in Settings.", "Other people can't see you, so the link can't bring anyone to you. Turn on Other people can see me in Settings."), 4200, true);
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
+      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     let invOpening = false;
@@ -66070,7 +66073,7 @@ float anNoise(vec2 p) {
       panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
+      const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
       if (navigator.share) { try { await navigator.share({ title: `Race around ${K.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000); } };
     // arriving by an invite: in a standard car at the start line (a place on the grid, not the front row), the race panel open
@@ -76481,7 +76484,7 @@ float anNoise(vec2 p) {
     // WhatsApp or similar")
     const rexInvite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; if (/\/(inverloch|logan|moorooka)\//.test(u.pathname)) u.pathname = u.pathname.replace(/(\/(inverloch|logan|moorooka)\/).*$/, "$1rex/");
       u.searchParams.set("rex", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
+      const url = townShareUrl("help", { rex: "1", from: nm }) || u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
       if (navigator.share) { try { await navigator.share({ title: `HELP! A T-rex is loose in ${REX_TOWN.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Help link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
@@ -80725,7 +80728,16 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
-  async function exploreShareKids(done) { const { url, name } = exploreLink(), title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /3d/, /race/ and /help/, made by
+  // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
+  // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
+  // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
+  function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;
+    const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
+  // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
+  if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
+  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
