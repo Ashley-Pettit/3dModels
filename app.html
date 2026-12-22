@@ -12541,7 +12541,9 @@ const handle = async (m, post) => {
       if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
         if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { if (mouse) T.car?.clickCar?.(null, th.x, th.z); else T.car?.getIn?.(null, th.x, th.z); } return; }  // (a car near enough to get into, as for E: in you get)
-        hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; }
+        hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; T.shops?.close(); }
+      // a shop under the click: its card comes up, and you walk to its front if it's more than a few steps off (inverloch-shops.mjs). Any other click puts the card away
+      else { const sh = T.shops?.tap(cam, [dx / dl, dy / dl, dz / dl], hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
@@ -12663,7 +12665,7 @@ const handle = async (m, post) => {
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
-          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
+          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." + (T.shops ? " In town, tap a shop for its hours and phone number." : "") : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
           // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
           // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
           // asking me for my name. On desktop combine name with the other initial stuff")
@@ -12804,6 +12806,7 @@ const handle = async (m, post) => {
   document.addEventListener("click", e => { const b = e.target.closest?.("#bsCamGo, #bsCamTip"); if (!b) return; e.preventDefault(); exCam(b.id === "bsCamGo"); });
   function exEscMore() {
     if (document.body.classList.contains("bscam")) { exCam(false); return true; }
+    if (BS.town?.shops?.close()) return true;  // (a shop's card)
     const open = id => { const el = $(id); return el && !el.hidden ? el : null; };
     const em = open("bsEmotes"); if (em) { em.hidden = true; return true; }
     const ch = open("bsChatBar"); if (ch) { ch.hidden = true; $("bsChatIn")?.blur(); return true; }
@@ -20618,7 +20621,10 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
+    const shopping = inv ? import(new URL("inverloch-shops.mjs?v=1", new URL(cfg.assets, document.baseURI)))
+      .catch(error => { console.warn("Inverloch: the shops' details could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; }  // (the model asks as it places its people)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -22958,6 +22964,7 @@ const handle = async (m, post) => {
           }
           invRippleDrive90And92(T, m, BS.B.THREE);
         }
+        if (shopsAsset) try { T.shops = shopsAsset.installShops(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.shops = null; console.warn("Inverloch: the shops can't be tapped", e); }
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); };
@@ -26453,6 +26460,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
     ["Less lag in the main street", "The phone draws about half as many pieces each frame here: 550 looking this way along A'Beckett Street, where it was 1,180. Nothing should look different. If anything's missing or flickers, say where. Inverloch opens quicker too", -70, -340, 1.45, -.06],
     ["Road lines: Nautilus Road at Bayview Avenue", "A give way line each side with unbroken centre line up to it, as in a photo from the air. 137 back street junctions had none. Which of them have one in real life is by rule, not surveyed", 645.5, -507, .27, -.15],
     ["Road lines: Nautilus Road at The Esplanade", "The give way line runs right across the mouth now, heavy on the way in and light on the way out, as in the photo. The same at every side street off a main road", 666.5, -383, -2.91, -.15],
@@ -67952,7 +67960,8 @@ float anNoise(vec2 p) {
     // Moorooka's own shops (the shopfronts in the model) and places to eat (MOO_FOOD), found by name or by what they are ("pizza"),
     // ahead of anything from the address finder (Ash, 23 November 2026: "With the gps try to prioritise moorooka address and places
     // rather than everything")
-    let mooP = null; const mooPlaces = () => { if (mooP) return mooP; mooP = []; if (cfg.place !== "moo") return mooP;
+    // (and Inverloch's shops, from the list a tap on one reads: T.shops, 22 December 2026)
+    let mooP = null; const mooPlaces = () => { if (mooP) return mooP; if (cfg.place === "inv") return mooP = T.shops?.places() || []; mooP = []; if (cfg.place !== "moo") return mooP;
       const nice = n => n === n.toUpperCase() ? n.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : n;
       const KIND = { cafe: "Cafe", takeaway: "Takeaway", restaurant: "Restaurant", pub: "Pub", bakery: "Bakery", "ice cream": "Ice cream", bar: "Bar", "food court": "Food court", "bubble tea": "Bubble tea" };
       try { for (const f of MOO_FRONTS) { const tot = f.shops.reduce((t, q) => t + (q.w || 0), 0) || 1; let at = 0;
@@ -67995,7 +68004,8 @@ float anNoise(vec2 p) {
         group("Popular places", near(pop.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)).filter(once), pop.length)); } catch {}
       if (cfg.place === "inv") try { const T6 = INV_TOWN.s || [], named = T6.filter(q => typeof q[4] === "string" && q[4].trim()).map(q => { const [x, z] = m.fromLatLon(...townLL(q[0], q[1]));
           const n = q[4].trim(), t = n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s&-])[a-z]/g, c => c.toUpperCase()) : n; return { text: t, sub: "In the town centre", x, z, label: `${t}, Inverloch` }; });
-        group("In the town centre", near(named.filter(once), 10)); } catch {}
+        const shops = mooPlaces().map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: `${p.name}, ${p.addr}` }));  // (who's there now, with what each one is)
+        group("In the town centre", near((shops.length ? shops : named).filter(once), 12)); } catch {}
       group("Things to ride", near(rideSpots().filter(once), 10));
       group(cfg.place === "moo" ? "On the map" : "Places on this map", near(G.places.filter(p => p.walk && p.name && !/: the /.test(p.name)).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "", x: p.walk.x, z: p.walk.z })).filter(once), cfg.place === "moo" ? 12 : 20));
       // the people last (Ash, 23 November 2026: "Move the people down in priority for things on the gps")
@@ -68013,8 +68023,8 @@ float anNoise(vec2 p) {
     const local = q => { const w = q.toLowerCase().trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
       const pl = G.places.filter(p => p.walk && (p.name || "").toLowerCase().includes(w)).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z }));
       const seen = new Set(pl.map(p => p.text.toLowerCase())), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
-      const named = mp.filter(p => p.name.toLowerCase().includes(w)), kind = w.length >= 3 ? mp.filter(p => !p.name.toLowerCase().includes(w) && p.what.toLowerCase().includes(w)) : [];
-      for (const p of [...named, ...kind]) { if (pl.length >= 6) break; if (hit(p)) pl.push({ text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || "In Moorooka", x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
+      const named = mp.filter(p => p.name.toLowerCase().includes(w)), kind = w.length >= 3 ? mp.filter(p => !p.name.toLowerCase().includes(w) && `${p.what} ${p.also || ""}`.toLowerCase().includes(w)) : [];
+      for (const p of [...named, ...kind]) { if (pl.length >= 6) break; if (hit(p)) pl.push({ text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
       const sts = net && st.length >= 3 ? [...net.mid].filter(([nm]) => nm.toLowerCase().startsWith(st) || nm.toLowerCase().includes(" " + st)).slice(0, 3).map(([nm, v]) => ({ text: nm, sub: "The street (its middle)", x: v.x, z: v.z })) : [];
       return [...pl, ...sts]; };
     const QLD = cfg.place !== "inv";
@@ -76223,7 +76233,7 @@ float anNoise(vec2 p) {
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
-      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], T.shops ? "Free the mouse: then click to walk there, or a shop for its details. Hold and drag to look" : "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
@@ -80477,7 +80487,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -80665,7 +80675,7 @@ float anNoise(vec2 p) {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}

@@ -1,0 +1,210 @@
+// Inverloch's shops: tap one in the town and a small card says what it is, whether it's open now, its hours, its phone number and the way to
+// the real one (Ash, 22 December 2026, number 7 on the ideas list: "Tap a shop"). Nothing is looked up while you play: it's all in here.
+//
+// Each shop:
+//   n  its name                     k  what it is                 a  its address
+//   p  its phone number             w  its own website
+//   h  its hours, each day it opens, by the local clock: "Mo-Fr 08:30-17:30; Sa 09:00-14:00" ("late" for no closing time given)
+//   winter  its hours from June to September, if they're different      shut  a month it shuts for (8 is August)
+//   x  hours it gives for one day: { "2026-12-24": "08:30-16:30", "2026-12-25": "off" }
+//   ph public holidays, if it says: "off" (shut), or the names of the only ones it shuts
+//   t  anything else worth saying   s  where the hours came from (SAYS, below)
+//   as other words someone might look for it by, in the GPS
+//   f  its front: [x, z, x, z] along the wall in the town's metres, the way that puts the street on your right (n = (uz, -ux))
+//
+// Where it all came from, and how to check it again, is in town3d/README.md. No Google listings: they can't be copied.
+export const CHECKED = "22 December 2026";
+const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass: "Visit Bass Coast", osm: "OpenStreetMap", motel: "Motel on A'Beckett's dining page", local: "Localsearch", travel: "Travel Victoria", news: "newsXpress" };
+export const SHOPS = [
+  // A'Beckett Street, the south side, from the hotel west
+  { n: "Esplanade Hotel", k: "Pub: bistro, sports bar and beer garden", as: "espy beer food", a: "1 A'Beckett Street", p: "03 5674 1432", h: "Mo-Th 11:00-22:00; Fr-Sa 10:00-late; Su 11:00-22:00", w: "https://www.invyespy.com.au/", s: "own",
+    f: [[-114.5, -332.3, -78.1, -327.7], [-78.1, -327.7, -76.8, -323.1], [-76.8, -323.1, -93.1, -297.8]] },
+  { n: "Thirsty Camel", k: "Bottle shop, drive-through", as: "beer wine liquor", a: "1A A'Beckett Street", h: "Mo-Th 11:00-20:30; Fr-Su 10:00-21:30", s: "guide", f: [-123.1, -333.0, -114.5, -332.3] },
+  { n: "Barry Plant", k: "Real estate", a: "1B A'Beckett Street", p: "03 5674 2255", h: "Mo-Fr 09:00-17:00; Sa 09:30-16:00", ph: "off", w: "https://www.barryplant.com.au/offices/inverloch/", s: "own", f: [-131.6, -333.7, -123.1, -333.0] },
+  { n: "The butcher's", k: "Butcher", as: "meat", a: "A'Beckett Street", f: [-140.2, -334.4, -131.6, -333.7] },
+  { n: "Gigi by Nature", k: "Clothing, homewares and gifts", as: "clothes that eco place", a: "3 A'Beckett Street", t: "It was That Eco Place.", w: "https://gigibynature.au/", s: "own", f: [-147.3, -335.0, -140.2, -334.4] },
+  { n: "Salt & Sand Clothing", k: "Women's clothing", as: "clothes", a: "3A A'Beckett Street", h: "Mo-Tu 10:00-16:30; Th-Fr 10:00-16:30; Sa 10:00-16:00; Su 10:00-14:00", w: "https://www.saltandsandclothing.com.au/", s: "own", f: [-154.5, -335.6, -147.3, -335.0] },
+  { n: "Paul the Pieman", k: "Bakery and cafe", as: "pies bread coffee cakes", a: "5 A'Beckett Street", p: "03 5674 1722", h: "Mo-Su 07:30-17:00", ph: ["Christmas Day", "Boxing Day"], w: "https://www.paulthepieman.com/", s: "own", f: [-166.6, -337.1, -154.5, -335.6] },
+  { n: "Alex Scott & Staff", k: "Real estate", a: "7 A'Beckett Street", p: "03 5674 1111", w: "https://alexscott.com.au/", s: "own", f: [-177.7, -338.4, -166.6, -337.1] },
+  { n: "Benny's", k: "Shop", a: "A'Beckett Street", f: [-186.3, -339.5, -177.7, -338.4] },
+  { n: "Mookah", k: "Clothing", as: "clothes", a: "11 A'Beckett Street", p: "0491 752 210", h: "Mo-Fr 10:00-17:00; Sa 10:00-16:00; Su 10:00-15:00", s: "guide", f: [-193.4, -340.4, -186.3, -339.5] },
+  { n: "Style Mantra Inverloch", k: "Shop", a: "A'Beckett Street", f: [-200.6, -341.4, -193.4, -340.4] },
+  { n: "Beachside Bargains", k: "Discount shop", a: "A'Beckett Street", f: [-207.7, -342.3, -200.6, -341.4] },
+  { n: "Treat Time", k: "Lolly shop", as: "sweets candy chocolate", a: "17A A'Beckett Street", p: "0418 557 889", h: "Mo-Su 10:00-17:00", winter: "Mo-Sa 10:00-17:00; Su 10:00-16:00", w: "https://treattime.com.au/", s: "own", f: [-214.8, -343.2, -207.7, -342.3] },
+  { n: "Dot + Lu", k: "Homewares", a: "12 Williams Street", p: "03 5674 3859", h: "Mo-Fr 10:00-16:30; Sa 10:00-16:00; Su 10:00-15:00", t: "Its website gives 12 Williams Street, not here.", w: "https://dotandluboutiquehomewares.com.au/", s: "own", f: [-218.8, -343.8, -214.8, -343.2] },
+  { n: "Nurture Inverloch", k: "Massage, gifts and interiors", a: "17C A'Beckett Street", p: "0438 873 369", s: "guide", f: [-222.0, -344.2, -218.8, -343.8] },
+  { n: "Teepees", k: "Cafe and bar: pizza, share plates and cocktails", as: "coffee", a: "19 A'Beckett Street", p: "03 5674 2259", h: "Mo 10:00-19:00; Tu-We 10:00-16:00; Th-Fr 10:00-20:00; Sa 09:00-20:00; Su 09:00-19:00", w: "https://www.teepeescafebar.com.au/", s: "own", f: [-229.1, -345.1, -222.0, -344.2] },
+  { n: "Tomo's Japanese", k: "Japanese restaurant", as: "sushi", a: "1/23 A'Beckett Street", p: "03 5674 3444", h: "We-Fr 12:00-14:00,18:00-20:00; Sa 12:00-14:00,18:00-21:00", t: "Dinner on Tuesdays too in January. Book ahead.", w: "https://www.tomos-japanese.com/", s: "own", f: [-236.8, -346.6, -230.4, -345.8] },
+  { n: "Bass Coast Legal", k: "Solicitors", as: "lawyer", a: "23 A'Beckett Street", p: "03 5674 2644", w: "https://www.basscoastlegal.com.au/", s: "own", f: [-241.4, -347.3, -236.8, -346.6] },
+  { n: "Inverloch Animal Doc", k: "Vet", as: "animal dog cat", a: "3/23 A'Beckett Street", p: "03 5674 3822", h: "Mo-Fr 09:00-17:00", t: "Urgent and after hours: Peninsula Vet Emergency, 03 5979 9600.", s: "guide", f: [-246.4, -347.9, -241.4, -347.3] },
+  { n: "A'Beckett Street Medical Clinic", k: "Doctors", as: "gp clinic", a: "25 A'Beckett Street", p: "03 5674 1207", h: "Mo-Fr 09:00-17:00", t: "Shut for lunch from 1 to 2 pm, but the phone's answered. In an emergency, ring 000.", w: "https://www.wonthaggimedical.com.au/", s: "own", f: [-258.6, -347.0, -246.6, -347.9] },
+  { n: "A'Beckett St Dental", k: "Dentist", as: "teeth", a: "27 A'Beckett Street", p: "03 5674 2253", h: "Mo-Fr 09:30-17:00", t: "Those hours are from October 2023.", s: "osm", f: [-267.3, -347.7, -258.8, -346.8] },
+  // the north side, from Williams Street west
+  { n: "A Slice of Paradise Bakery", k: "Bakery", as: "pies bread cakes", a: "3 Williams Street", p: "03 5674 2500", h: "Mo-Fr 06:00-14:00; Sa 06:00-13:30", s: "guide", f: [-53.7, -375.1, -56.1, -360.9] },
+  { n: "Stockdale & Leggo", k: "Real estate", a: "2A A'Beckett Street", p: "03 5674 3977", h: "Mo-Sa 09:00-17:00; Su 10:00-16:00", w: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113", s: "own",
+    f: [[-63.0, -349.7, -68.9, -350.6], [-57.2, -354.4, -63.0, -349.7], [-56.1, -360.9, -57.2, -354.4]] },
+  { n: "Inverloch Palace", k: "Chinese restaurant", a: "2 A'Beckett Street", f: [-68.9, -350.6, -78.2, -352.0] },
+  { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [-78.2, -352.0, -86.1, -353.2] },
+  { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [-105.6, -354.9, -113.2, -356.9] },
+  { n: "Beaches & Cream", k: "Shop", a: "10 A'Beckett Street", f: [-113.2, -356.5, -118.1, -357.1] },
+  { n: "Vaughan's Cafe Deli", k: "Cafe", as: "coffee", a: "Shop H, 10 A'Beckett Street", t: "The Larder gives this address, 10H, as its own now, so Vaughan's may have gone.", f: [-121.5, -357.5, -129.9, -358.5] },
+  { n: "Homes & Acreage", k: "Real estate", a: "10A A'Beckett Street", p: "1300 077 557", w: "https://homesacreage.com.au/", s: "own", f: [-133.8, -359.2, -140.4, -360.1] },
+  { n: "TerryWhite Chemmart", k: "Pharmacy", as: "chemist scripts", a: "1/12 A'Beckett Street", p: "03 5674 1652", h: "Mo-Fr 08:30-17:30; Sa 09:00-14:00; Su 09:00-13:00", w: "https://terrywhitechemmart.com.au/stores/terrywhite-chemmart-inverloch", s: "own",
+    x: { "2026-12-24": "08:30-16:30", "2026-12-25": "off", "2026-12-26": "09:00-14:00", "2026-12-28": "09:00-15:00", "2026-12-31": "08:30-16:30", "2027-01-01": "09:00-14:00", "2027-01-26": "09:00-14:00" },
+    f: [[-140.4, -360.1, -149.7, -361.4], [-149.7, -361.4, -154.3, -361.9], [-154.3, -361.9, -151.1, -383.0]] },
+  { n: "Visitor Information Centre", k: "At the Hub", as: "tourist info", a: "16 A'Beckett Street", p: "1300 762 433", h: "Mo-Su 10:00-16:00", ph: ["Good Friday", "Christmas Day"], s: "guide", f: [[-183.6, -381.0, -198.3, -383.2], [-181.2, -395.0, -183.6, -381.0]] },
+  { n: "Inverloch Library", k: "At the Hub", as: "books", a: "16 A'Beckett Street", p: "03 5674 1169", h: "Mo-We 09:30-17:00; Th 09:30-18:00; Fr 09:30-17:00; Sa 10:00-13:00", w: "https://www.myli.org.au/locations/inverloch-2", s: "own", f: [[-198.6, -382.2, -203.1, -380.7], [-203.1, -380.7, -228.2, -384.4]] },
+  { n: "Inverloch Community House", k: "At the Hub", a: "16 A'Beckett Street", p: "03 5674 2444", h: "Mo-Fr 10:00-14:00", s: "guide", f: [-178.5, -412.0, -180.6, -399.0] },
+  // Reilly Street, and behind the shops
+  { n: "Soleil Skin & Beauty", k: "Skin and beauty", a: "2 Reilly Street", p: "0493 833 700", h: "Tu-We 09:30-17:30; Th 09:30-19:00; Fr 09:30-18:00; Sa 09:00-13:00", w: "https://www.soleilskinandbeauty.com/", s: "guide", f: [-151.1, -383.8, -148.9, -398.4] },
+  { n: "The Larder", k: "Cafe, deli and food store", as: "coffee breakfast", a: "10H A'Beckett Street", p: "0432 062 388", h: "Mo-Fr 08:00-15:30; Sa-Su 08:00-14:00", t: "The easiest parking is off Reilly Street.", w: "https://www.thelarderinverloch.com.au/", s: "own", f: [-136.9, -396.4, -121.5, -393.9] },
+  { n: "Framed Inverloch", k: "Picture framing", a: "Shop K, 10 A'Beckett Street", p: "0409 809 855", t: "By appointment.", w: "https://www.framedinverloch.com/", s: "guide", f: [-111.8, -392.4, -102.8, -390.9] },
+  { n: "FoodWorks", k: "Supermarket", as: "groceries food milk bread", a: "10-12 Reilly Street", p: "03 5674 1482", h: "Mo-Sa 07:30-19:30; Su 07:30-19:00", w: "https://inverloch-shop.foodworks.com.au/", s: "own", f: [[-96.6, -439.8, -143.7, -445.3], [-143.7, -445.3, -140.1, -476.1]] },
+  // Ramsey Boulevard and The Esplanade
+  { n: "Hotondo Homes", k: "Home builder", a: "2 Ramsey Boulevard", w: "https://www.hotondo.com.au/home-builders/inverloch-leongatha/", f: [-93.1, -297.8, -97.2, -291.4] },
+  { n: "Paradise Pizza", k: "Pizza and pasta", a: "2A Ramsey Boulevard", p: "03 5674 6995", s: "motel", f: [-97.2, -291.4, -101.9, -283.9] },
+  { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-101.9, -283.9, -108.3, -274.0] },
+  { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-108.3, -274.0, -113.3, -266.2] },
+  { n: "Beach Box Cafe", k: "Cafe", as: "coffee breakfast", a: "6A Ramsey Boulevard", p: "03 5674 2679", s: "local", f: [-121.4, -257.0, -122.6, -250.8] },
+  { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
+    f: [[-82.6, -275.3, -54.6, -255.4], [-90.5, -264.2, -82.6, -275.3], [-77.3, -254.8, -90.5, -264.2]] },
+  { n: "Inlet Hotel", k: "Pub: bistro, bar and live music", as: "beer food", a: "3-5 The Esplanade", p: "03 5674 1481", t: "Its website says 11 am till late every day, and from 4 pm on Monday and Tuesday. Ring first.", w: "https://www.inlethotel.com.au/", s: "own",
+    f: [[30.1, -258.6, 21.1, -263.9], [21.5, -267.0, 6.2, -274.3], [6.2, -274.3, 9.3, -292.6]] },
+  // Williams Street
+  { n: "The Local", k: "Cafe", as: "coffee breakfast", a: "2-4 Williams Street", h: "Mo-Su 06:00-13:00", w: "https://www.thelocalcafe.com.au/", s: "own", f: [-37.1, -335.4, -36.0, -343.1] },
+  { n: "Inver Convenience", k: "Convenience store", as: "milk bread", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-38.7, -323.2, -37.2, -334.3] },
+  { n: "Inver Accessories", k: "Accessories and more", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-40.2, -312.3, -38.7, -323.2] },
+  { n: "Drift Inverloch", k: "Surf and fishing", as: "bait tackle", a: "8 Williams Street", t: "Inverloch Fishing and Outdoors is listed at this address too: 03 5674 3322.", f: [-29.6, -365.8, -28.0, -377.4] },
+  { n: "Gather & Devour", k: "Breakfast, lunch, dinner, tapas and wine bar", as: "cafe coffee restaurant", a: "8 Williams Street", p: "03 7056 8431", h: "Mo-Su 08:00-21:00", s: "guide", f: [-29.8, -383.0, -28.1, -395.6] },
+  { n: "Serious Surf Stuff", k: "Surf shop", as: "boards wetsuits", a: "1 Williams Street", p: "03 5674 2540", h: "Mo-Sa 10:00-17:00; Su 10:00-15:00", w: "https://serioussurf.com.au/", s: "own", f: [-54.5, -405.3, -56.2, -393.6] },
+  { n: "Invy Cafe", k: "Cafe, ice cream and gelati", as: "coffee gelato", a: "9 Williams Street", p: "03 5674 6164", h: "Mo-Tu 08:00-15:00; Th-Sa 08:00-16:00; Su 08:00-15:00", s: "guide", f: [-51.1, -460.0, -51.8, -453.5] },
+  // (14 to 16: who has which window is by the street numbers, south to north. The signs aren't modelled)
+  { n: "Red Cross Shop", k: "Op shop", as: "second hand clothes", a: "14 Williams Street", w: "https://www.redcross.org.au/places/retail-stores/inverloch/", f: [[-14.5, -464.9, -13.8, -469.2], [-9.4, -457.2, -14.5, -464.9], [2.1, -455.5, -9.4, -457.2]] },
+  { n: "Chutney Bar", k: "Indian restaurant", as: "curry", a: "16A Williams Street", p: "03 5674 6999", t: "Its website has today's hours.", w: "https://www.chutneybarinverloch.com.au/", s: "travel", f: [-13.8, -469.2, -12.6, -477.0] },
+  { n: "Community Bank Inverloch", k: "Bendigo Bank", as: "bank atm cash", a: "16C Williams Street", p: "03 5674 2800", h: "Mo-Th 09:30-16:00; Fr 09:30-17:00", t: "The cash machine's there all day and night.", w: "https://www.bendigobank.com.au/branch/vic/community-bank-inverloch-district/", s: "own", f: [-12.6, -477.0, -11.3, -485.6] },
+  { n: "BP Inverloch", k: "Petrol and shop", as: "servo fuel diesel", a: "25 Williams Street", h: "Mo-Su 06:00-21:00", t: "Petrol all day and night if you pay at the pump.", s: "guide", f: [[-64.5, -590.1, -71.0, -591.2], [-63.0, -601.7, -64.5, -590.1], [-69.5, -602.6, -63.0, -601.7]] },
+  // further out
+  { n: "Inverloch Corner Store", k: "Milk bar, coffee, fish and chips", as: "cafe takeaway", a: "2 Cuttriss Street", p: "03 5674 6097", h: "Mo-Su 06:30-19:00", s: "guide", f: [[955.0, -311.4, 941.5, -312.0], [941.5, -312.0, 937.0, -315.9], [937.0, -315.9, 934.9, -327.0]] },
+  { n: "Inverloch Post Office", k: "Australia Post", as: "mail parcel stamps", a: "68 Dixon Street", h: "Mo-Fr 09:00-17:00; Sa 09:00-11:00", w: "https://auspost.com.au/locate/post-office/vic/inverloch/3996/inverloch-post-office-335118", s: "osm", f: [-1143.1, -614.8, -1156.5, -615.5] },
+  { n: "Bluette on Bear", k: "Cafe", as: "coffee breakfast", a: "17A Bear Street", p: "03 5115 8664", h: "Mo-Su 07:00-15:00", s: "guide", f: [[-1020.8, -818.8, -1040.3, -819.8], [-1020.0, -832.2, -1020.8, -818.8]] },
+  { n: "Mitre 10", k: "Hardware", as: "tools paint plants", a: "91-97 Wonthaggi Road", p: "03 5674 2907", w: "https://www.mitre10.com.au/", s: "osm", f: [-1109.9, -985.5, -1077.7, -994.3] },
+];
+
+// ---- the time in Inverloch, wherever you're playing from
+const DAY = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], LATE = 1440;
+const clock = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Melbourne", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+export const melbourne = now => { const q = Object.fromEntries(clock.formatToParts(now).map(p => [p.type, +p.value])); return { y: q.year, m: q.month, d: q.day, min: q.hour * 60 + q.minute }; };
+const later = ({ y, m, d }, n) => { const t = new Date(Date.UTC(y, m - 1, d + n)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; };
+const key = ({ y, m, d }) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+// Victoria's public holidays, worked out for any year (all but the Friday before the AFL Grand Final, which is set each year)
+const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+  l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - c % 4) % 7, k = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114; return { y, m: Math.floor(k / 31), d: k % 31 + 1 }; };
+const nth = (y, m, w, n) => { const first = later({ y, m, d: 1 }, 0).w; return { y, m, d: 1 + (w - first + 7) % 7 + 7 * (n - 1) }; };  // the nth Monday (w = 1) of a month
+export const holidays = y => { const out = new Map(), on = (day, name) => { if (!out.has(key(day))) out.set(key(day), name); }, E = easter(y), wd = (m, d) => later({ y, m, d }, 0).w;
+  on({ y, m: 1, d: 1 }, "New Year's Day"); if (wd(1, 1) === 6) on({ y, m: 1, d: 3 }, "New Year's Day holiday"); if (wd(1, 1) === 0) on({ y, m: 1, d: 2 }, "New Year's Day holiday");
+  if (wd(1, 26) === 6) on({ y, m: 1, d: 28 }, "Australia Day holiday"); else if (wd(1, 26) === 0) on({ y, m: 1, d: 27 }, "Australia Day holiday"); else on({ y, m: 1, d: 26 }, "Australia Day");
+  on(nth(y, 3, 1, 2), "Labour Day"); on(later(E, -2), "Good Friday"); on(later(E, -1), "Easter Saturday"); on(E, "Easter Sunday"); on(later(E, 1), "Easter Monday"); on({ y, m: 4, d: 25 }, "Anzac Day");
+  on(nth(y, 6, 1, 2), "King's Birthday"); on(nth(y, 11, 2, 1), "Melbourne Cup Day");
+  on({ y, m: 12, d: 25 }, "Christmas Day"); on({ y, m: 12, d: 26 }, "Boxing Day");
+  if (wd(12, 25) === 6) { on({ y, m: 12, d: 27 }, "Christmas Day holiday"); on({ y, m: 12, d: 28 }, "Boxing Day holiday"); } else if (wd(12, 25) === 0) on({ y, m: 12, d: 27 }, "Christmas Day holiday"); else if (wd(12, 26) === 6) on({ y, m: 12, d: 28 }, "Boxing Day holiday");
+  return out; };
+
+// ---- hours
+// "08:30-12:00,13:00-17:00" to [[510, 720], [780, 1020]]; "off" to []
+const spans = text => text === "off" ? [] : text.split(",").map(q => { const [a, b] = q.split("-"), at = v => v === "late" ? LATE : +v.slice(0, 2) * 60 + +v.slice(3); return [at(a), at(b)]; });
+// a shop's usual week, Sunday first: each day's spans, none on a day it's shut
+export const week = text => { const W = [[], [], [], [], [], [], []];
+  for (const rule of text.split(";")) { const [days, hours] = rule.trim().split(" "), [a, b = a] = days.split("-").map(v => DAY.indexOf(v)); for (let i = a; ; i = (i + 1) % 7) { W[i] = spans(hours); if (i === b) break; } }
+  return W; };
+const time = v => { const h = Math.floor(v / 60) % 24, m = v % 60; return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}\u00a0${h < 12 ? "am" : "pm"}`; };
+const span = ([a, b]) => `${time(a)} to ${b === LATE ? "late" : time(b)}`, said = S => S.length ? S.map(span).join(" and ") : "Closed";
+const usual = (shop, day) => shop.winter && day.m > 5 && day.m < 10 ? shop.winter : shop.h;
+// what a shop does on one day: its spans, or null when nobody has said (no hours listed, or a public holiday it doesn't mention)
+const daySpans = (shop, day) => { const own = shop.x?.[key(day)]; if (own) return spans(own); if (!shop.h) return null; if (shop.shut === day.m) return [];
+  const hol = holidays(day.y).get(key(day)); if (hol) { if (shop.ph === "off") return []; if (!Array.isArray(shop.ph)) return null; if (shop.ph.includes(hol)) return []; }
+  return week(usual(shop, day))[day.w]; };
+// is it open? { open: true, false, or null when nobody has said, text }
+export const status = (shop, now = new Date()) => { const M = melbourne(now), today = later(M, 0), S = daySpans(shop, today), hol = holidays(M.y).get(key(today));
+  if (!shop.h && !shop.x) return { open: null, text: "" };
+  if (!S) return { open: null, text: `It's ${hol}, so ring first` };
+  const on = S.find(([a, b]) => M.min >= a && M.min < b); if (on) return { open: true, text: on[1] === LATE ? "Open now, till late" : `Open now, till ${time(on[1])}` };
+  const next = S.find(([a]) => a > M.min); if (next) return { open: false, text: `Closed now. Opens ${time(next[0])} today` };
+  for (let i = 1; i <= 8; i++) { const day = later(M, i), D = daySpans(shop, day); if (D?.length) return { open: false, text: `Closed now. Opens ${time(D[0][0])} ${i === 1 ? "tomorrow" : NAMES[day.w]}` }; }
+  return { open: false, text: "Closed now" }; };
+// its hours to read, Monday first, days alike together: [["Mon to Fri", "8:30 am to 5:30 pm"], ...]
+export const hours = (shop, now = new Date()) => { if (!shop.h) return []; const W = week(usual(shop, melbourne(now))), order = [1, 2, 3, 4, 5, 6, 0], out = [], nm = i => NAMES[i].slice(0, 3);
+  for (const i of order) { const t = said(W[i]), last = out[out.length - 1]; if (last && last.t === t) last.b = i; else out.push({ a: i, b: i, t }); }
+  if (out.length === 1) return [["Every day", out[0].t]];
+  return out.map(q => [q.a === q.b ? nm(q.a) : order.indexOf(q.b) - order.indexOf(q.a) === 1 ? `${nm(q.a)} and ${nm(q.b)}` : `${nm(q.a)} to ${nm(q.b)}`, q.t]); };
+// the next ten days that are public holidays, or that it has said something different about. days: [["Thu 24 Dec", "8:30 am to 4:30 pm"], ...];
+// unknown: the holidays nobody has given its hours for
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const special = (shop, now = new Date()) => { const M = melbourne(now), days = [], unknown = []; if (!shop.h) return { days, unknown };
+  for (let i = 0; i < 10; i++) { const day = later(M, i), hol = holidays(day.y).get(key(day)), own = shop.x?.[key(day)]; if (!own && !hol) continue;
+    const S = daySpans(shop, day), label = hol && !/ holiday$/.test(hol) ? hol : `${NAMES[day.w].slice(0, 3)} ${day.d} ${MONTHS[day.m - 1]}`;
+    if (!S) unknown.push(label); else if (hol || said(S) !== said(week(usual(shop, day))[day.w])) days.push([label, said(S)]); }
+  return { days, unknown }; };
+export const source = shop => shop.s ? `${shop.h ? "Hours" : "Details"} from ${SAYS[shop.s]}, checked ${CHECKED}.` : "";
+
+// ---- the card, and the tap that opens it. root: Explore's layer; fly: gives the view (BS.fly)
+const CSS = `
+.bs-shop { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(380px, calc(100% - 24px)); max-height: calc(100% - 300px - env(safe-area-inset-top)); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.35 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+.bs-shop[hidden] { display: none; }
+.bs-shop .hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.bs-shop h2 { margin: 0; font: 800 1.12rem/1.2 var(--ui, system-ui, sans-serif); color: #fff; }
+.bs-shop .hd p { margin: 3px 0 0; color: #c9d3de; }
+.bs-shop .x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.bs-shop .now { margin: 8px 0 0; font-weight: 700; color: #ffd9a0; } .bs-shop .now.yes { color: #8fe6ae; } .bs-shop .now.no { color: #ffc0b3; }
+.bs-shop dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 8px 0 0; } .bs-shop dt { color: #c9d3de; } .bs-shop dd { margin: 0; }
+.bs-shop .say { margin: 8px 0 0; }
+.bs-shop .go { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.bs-shop .go a { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.bs-shop .go a.call { flex-basis: 100%; border-color: #fff; background: #fff; color: #101820; }
+.bs-shop dl + dl { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.bs-shop .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
+.bs-shop a:focus-visible, .bs-shop button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
+@media (max-height: 520px) { .bs-shop { top: calc(54px + env(safe-area-inset-top)); width: min(340px, calc(100% - 330px)); min-width: 260px; max-height: calc(100% - 66px - env(safe-area-inset-top)); } }`;
+export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
+const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
+export function installShops(T, m, { root, fly, now = () => new Date() }) {
+  const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
+  const fronts = SHOPS.flatMap(s => (!s.f ? [] : Array.isArray(s.f[0]) ? s.f : [s.f]).map(([x0, z0, x1, z1]) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
+    return { s, x0, z0, ux, uz, nx: uz, nz: -ux, L, y: m.groundAt((x0 + x1) / 2 + uz * 2, (z0 + z1) / 2 - ux * 2) }; }));
+  const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
+  const style = el("style", "", CSS), card = el("div", "bs-shop"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
+  P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = null; return true; };
+  P.open = s => { P.shop = s; const at = now(), st = status(s, at), sp = special(s, at), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
+    const hd = el("div", "hd"), who = el("div"), h2 = el("h2", "", s.n), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
+    who.append(h2, el("p", "", s.k), el("p", "", s.a)); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
+    if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
+    const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
+    go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "")}, Inverloch VIC 3996`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
+    for (const rows of [hours(s, at), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
+    if (sp.unknown.length) all.push(el("p", "say", `No hours given for ${list(sp.unknown)}. ${s.p ? "Ring first." : "Check first."}`));
+    if (s.t) all.push(el("p", "say", s.t));
+    if (!s.h && !s.p && !s.w && !s.t) all.push(el("p", "say", "No hours or phone number found for this one yet."));
+    const src = source(s); if (src) all.push(el("p", "ck", src)); card.replaceChildren(...all); card.scrollTop = 0; card.hidden = false; };
+  // a tap: eye, the way it points (a unit vector) and how far off it meets the ground or a wall. The nearest shop it lands on, on the wall or
+  // on the name along the verandah's edge, or null. Opens its card, and says where to walk to if it's more than a few steps off
+  P.find = (eye, [dx, dy, dz], stop = Infinity) => { let best = null;
+    for (const f of fronts) { const into = dx * f.nx + dz * f.nz; if (into > -0.05) continue;  // (from the street side only)
+      for (const [out, low, high] of [[2.6, 2.1, 5.2], [0, 0.15, 5.6]]) { const t = ((f.x0 + f.nx * out - eye.x) * f.nx + (f.z0 + f.nz * out - eye.z) * f.nz) / into;
+        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t)) continue;
+        const a = (eye.x + dx * t - f.x0) * f.ux + (eye.z + dz * t - f.z0) * f.uz, y = eye.y + dy * t - f.y;
+        if (a > -0.15 && a < f.L + 0.15 && y > low && y < high) best = { t, f, a: Math.max(0.6, Math.min(f.L - 0.6, a)) }; } }
+    return best; };
+  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = P.find(eye, way, stop); if (!q) { P.close(); return null; }
+    P.open(q.f.s); const { f, a } = q, x = f.x0 + f.ux * a + f.nx * 3.4, z = f.z0 + f.uz * a + f.nz * 3.4, F = fly();
+    return { shop: f.s, go: F && Math.hypot(x - F.pos.x, z - F.pos.z) > 5 ? { x, z } : null }; };
+  // each shop, for the GPS: out the front of its middle
+  P.places = () => { const seen = new Set(), out = []; for (const f of fronts) { if (seen.has(f.s)) continue; seen.add(f.s); out.push({ name: f.s.n, what: f.s.k, also: f.s.as, addr: f.s.a, x: f.x0 + f.ux * f.L / 2 + f.nx * 3.4, z: f.z0 + f.uz * f.L / 2 + f.nz * 3.4 }); } return out; };
+  // twice a second, and never while a thumb is on a stick (nothing on the page changes under one): the card goes once you've walked off or
+  // got into something
+  let n = 0; const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };
+  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < 60))) P.close(); };
+  P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
+  return P;
+}
