@@ -26530,6 +26530,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", -1620, -40.3, 1.440, -0.12],
     ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
     ["Straight driveways, on top of the footpaths", "Every driveway you cross on a footpath now lies over it, in the driveway's own colour. All 2,800 or so are drawn again with straight sides, and the old wobbly front paths that led nowhere are gone. Walk along Toorak Road here.", -1620, -40.3, 1.440, -0.12],
@@ -60956,7 +60957,8 @@ const handle = async (m, post) => {
       return { names: map.roadNames, roads };
     }
     const t = await fetch(cfg.place === "inv" ? cfg.assets + cfg.pre[0] : townAsset(cfg, "town.json")).then(r => { if (!r.ok) throw new Error("town"); return r.json(); });
-    return { names: t.names, roads: t.roads.map(r => ({ cls: r[0], name: r[4], one: !!(r[2] & 4), ring: !!(r[2] & 2), pts: Float32Array.from(r[5], v => v / 10) })), town: t };  // one: a one-way carriageway, its points in the direction of travel
+    return { names: t.names, roads: t.roads.map(r => ({ cls: r[0], name: r[4], one: !!(r[2] & 6), ring: !!(r[2] & 2), pts: Float32Array.from(r[5], v => v / 10) })), town: t };  // one: a one-way carriageway, its points in the direction of travel. A roundabout's
+    // ring is one as well, clockwise: it was left as two-way, so half the cars went round it the American way (Ash, 23 December 2026: "Some cars in Inverloch are acting American again. We drive left around a roundabout")
   }
   // What can stand between you and a street when you're down near the ground: each building's outline (Moorooka; Inverloch's
   // bigger buildings), a disc inside each Inverloch house, and Logan's buildings as turned boxes. In a 40 m grid.
@@ -63702,7 +63704,10 @@ float anNoise(vec2 p) {
       const r = C.r, at = C.i + C.d, x = r.p[at * 2], z = r.p[at * 2 + 1], here = nodes.get(key(x, z)) || [], end = at === 0 || at === r.n - 1;
       // the ways out: anything but straight back the way it came, mostly straight on, now and then a turn
       const hIn = Math.atan2(x - r.p[C.i * 2], z - r.p[C.i * 2 + 1]), ways = [];
-      for (const [r2, j] of here) { if (r2 === r && j === at) continue; for (const d of r2.one ? [1] : [1, -1]) { const k = j + d; if (k < 0 || k >= r2.n) continue;
+      // (never back on to the same street, unless it's a ring and this is where it closes: points a metre or two apart count as one junction, and a
+      // car on a small roundabout hopped back a point, over and over: Ash, 23 December 2026, "acting American")
+      const loops = end && Math.hypot(r.p[0] - r.p[r.n * 2 - 2], r.p[1] - r.p[r.n * 2 - 1]) < 1;
+      for (const [r2, j] of here) { if (r2 === r && !(loops && j !== at && (j === 0 || j === r.n - 1))) continue; for (const d of r2.one ? [1] : [1, -1]) { const k = j + d; if (k < 0 || k >= r2.n) continue;
         const angle = wrap(Math.atan2(r2.p[k * 2] - x, r2.p[k * 2 + 1] - z) - hIn);
         if (Math.abs(angle) >= 2.4) continue;
         if (T.invStatic?.wholeTown) {
