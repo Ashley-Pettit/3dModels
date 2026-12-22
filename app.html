@@ -12836,12 +12836,16 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
-  // How far off a wall you're stopped in Inverloch. The view starts 40 cm in front of your eyes, and its corners are further out than that, more so on
-  // a wide screen: a wall nearer than the corners is cut open, and you see into the building. So that far, and 12 cm over (Ash, 22 December 2026: "if I
-  // go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it")
-  const bsRoom = T => { const c = T.model?.insides?.()?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(Math.min(c.near, .5) * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
+  // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
+  // (bsNearWall), and you're stopped as far off as its corners and 12 cm over (bsRoom): 48 cm on a phone held upright, 63 sideways, where it was 35 (Ash,
+  // 22 December 2026: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it")
+  const BS_NEAR = .3;
+  const bsRoom = T => { const c = T.model?.insides?.()?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  function bsNearWall(T) { const { scene, camera } = T.model?.insides?.() || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && T.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   function bsBlock(F, ox, oz) { const T = BS.town;
-    if (T?.invStatic) T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T));
+    if (T?.invStatic) { bsNearWall(T); T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
     if (T?.bal6?.block(F, ox, oz)) return;  // (up on number 6's balcony: no stepping off it)
@@ -26492,7 +26496,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
-    ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop about 60 cm off, or 75 with the phone sideways, where it was 35: that near, the view cut into the wall and you saw inside. You catch on corners less too, and doorways still let you through", 60.5, -359.7, -.13, 0],
+    ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
