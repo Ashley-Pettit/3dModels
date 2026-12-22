@@ -1367,6 +1367,7 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 .bs-fly-x.bs-swap[hidden] { display: none; }
 /* (in a plane or a helicopter on a phone, Faster and Slower, or Up and Down, are where it goes: beside Chat instead. Ash, 22 December 2026) */
 @media (pointer: coarse) and (orientation: portrait) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 36px); bottom: calc(222px + env(safe-area-inset-bottom)); transform: none; } body.bsplane .bs-swap-pick { bottom: calc(270px + env(safe-area-inset-bottom)); max-height: 34vh; } }
+@media (pointer: coarse) and (orientation: landscape) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 50px); bottom: calc(166px + env(safe-area-inset-bottom)); transform: none; } }  /* (on its side: beside Get out) */
 /* who takes the wheel, with more than one passenger: a short list above Swap seats (Ash, 10 December 2026) */
 .bs-swap-pick { pointer-events: auto; position: absolute; left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; gap: 6px; min-width: 190px; max-width: min(320px, 86vw); max-height: 46vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #fff; color: #1b1830; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .bs-swap-pick[hidden] { display: none; }
