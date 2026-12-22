@@ -12250,7 +12250,8 @@ const handle = async (m, post) => {
         (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
         // (the note is off unless switched on in Settings > Admin > Joystick notes: Ash, 13 December 2026, "Hide the joystick dropped error
         // note, bring it back if we get the joystick error. Sometimes it shows when there is no problem". BS.stickLog still keeps them)
-        let notes = false; try { notes = localStorage.getItem("an-stick-notes") === "1"; } catch {}
+        // (on for Ash again since 22 December 2026, as he asked for if the error came back; Settings switches it off)
+        let notes = true; try { notes = localStorage.getItem("an-stick-notes") !== "0"; } catch {}
         try { if (notes && isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
       // the phone cancelled this thumb: hold on a moment for it to come back
       const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
@@ -26482,6 +26483,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", -159.3, -346.5, 3.02, .05],
@@ -26675,6 +26677,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
@@ -26726,6 +26729,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
     ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
@@ -64398,10 +64402,10 @@ float anNoise(vec2 p) {
         // the daily tidy-up, now (it runs by itself at 4 am)
         // the Move stick's "let go" note, off unless the joystick bug is back (Ash, 13 December 2026, "Hide the joystick dropped error note,
         // bring it back if we get the joystick error"): the drops are still kept in BS.stickLog either way
-        { const on = () => { try { return localStorage.getItem("an-stick-notes") === "1"; } catch { return false; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
+        { const on = () => { try { return localStorage.getItem("an-stick-notes") !== "0"; } catch { return true; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
           const b = btn({ name: "", what: "Shows a note when the Move stick lets go of your thumb. Turn it on if the joystick bug comes back", run: () => {} }, "bs-me-go");
           const label = () => { b.textContent = `Joystick notes: ${on() ? "on" : "off"}${n ? ` (${n} drop${n === 1 ? "" : "s"} this game)` : ""}`; };
-          b.onclick = () => { try { on() ? localStorage.removeItem("an-stick-notes") : localStorage.setItem("an-stick-notes", "1"); } catch {} label();
+          b.onclick = () => { try { localStorage.setItem("an-stick-notes", on() ? "0" : "1"); } catch {} label();
             toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
           label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day)",
@@ -76374,18 +76378,23 @@ float anNoise(vec2 p) {
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
     // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
     // pigeon and the drone are one of a kind), never the one you're in
+    // one of the model's parked cars while someone else has it: your copy is put right out of sight (it can't be hidden, only moved), so
+    // there's only the one they're driving. It stood where they took it from, or where you swapped seats, beside theirs (Ash, 22 December
+    // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
+    const carAway = id => { try { if (m.driveCar?.(id[0], id[1], 1e6, -400, 1e6, 0, 0, 0)) T.invStatic?.take?.(id); } catch {} };
+    const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) T.invStatic?.park?.(id, x, z, h, y, 0, 0); } catch {} };
     C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id)) return;
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
-      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); } return; }  // (and the daily tidy-up puts it back)
+      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.dino === (k === "dino") && !!G.van === (k === "van") && G !== car?.own);
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
-      if (obj.model) { if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000 && !(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) {
-          const h = at.h ?? obj.h, y = ground(at.x, at.z) + 0.05; try { if (m.driveCar?.(obj.model[0], obj.model[1], at.x, y, at.z, h, 0, 0)) T.invStatic?.park?.(obj.model, at.x, at.z, h, y, 0, 0); } catch {} }
+      if (obj.model) { if (!(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) { const near = at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000;
+          carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
         return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
         if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
@@ -78131,7 +78140,7 @@ float anNoise(vec2 p) {
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
       if (pg && pigeonMesh && veh !== "pigeon" && !pg.takenBy && Math.hypot(pg.x - PG.x, pg.z - PG.z) > 1) { pigeonHome(); n++; }
       // (Inverloch's model puts one back itself; the others are driven back to where they were parked)
-      for (const [k, M0] of moved) { if (car?.id && car.id.join(",") === k) continue; moved.delete(k); const id = M0.id; let ok = false;
+      for (const [k, M0] of moved) { if ((car?.id && car.id.join(",") === k) || [...taken.values()].some(o => o.model?.join(",") === k)) continue; moved.delete(k); const id = M0.id; let ok = false;
         try { ok = m.resetCar ? m.resetCar(...id) : m.driveCar?.(id[0], id[1], M0.x, ground(M0.x, M0.z) + 0.05, M0.z, M0.h, 0, 0); } catch {}
         if (ok) { const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); returns?.take({ id }); n++; } }
       // and the traffic: every moving car and bus not being ridden starts again on the streets (Ash, 10 December 2026: "Check logan has a
@@ -79600,7 +79609,7 @@ float anNoise(vec2 p) {
         car.v = d.v || 0; car.dir = Number.isFinite(d.dir) ? d.dir : d.h; return true;
       } catch (e) { console.warn("Town model: taking the wheel", e); return false; } };
     // let go of your copy of the car (or plane) you'd kept for them
-    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) return;
+    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) { carBack(o.model, o.x, o.z, o.h); return; }
       o.takenBy = null; if (owns.includes(o)) returns?.leave({ own: o }); redraw(o); };
     // nothing came back: you're the driver again, where you swapped
     const swapBack = late => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
@@ -79620,7 +79629,7 @@ float anNoise(vec2 p) {
     const swapHand = (r, n, d, obj, others) => {
       for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id, String(r.name || "").slice(0, 40)]); T.peers?.unride?.(id); }
       leave(false, null, true);  // (just as it is, in the air too: it's theirs now)
-      if (obj) { if (obj.model) taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
+      if (obj) { if (obj.model) { taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); carAway(obj.model); } else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
       const base = String(d.k).split("~")[0]; swapQuiet = true;
       try { want = { ride: { id: r.id, name: r.name, k: base, x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r }, distance: 0 }; C.enter(); } finally { want = null; swapQuiet = false; }
       if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; } };
@@ -79630,7 +79639,7 @@ float anNoise(vec2 p) {
       const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0 };
       const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null);
       swapHand({ id: L.id, name: L.name }, L.n, d, obj, (L.others || []).filter(id => (T.peers?.riders?.() || []).some(q => q.id === id)));
-      if (veh === "ride" && ride) ride.wait = 0; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
+      if (veh === "ride" && ride) ride.wait = performance.now() + 3000; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
     const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
       for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
       const x = document.createElement("button"); x.type = "button"; x.className = "bs-swap-no"; x.textContent = "Cancel"; x.addEventListener("click", e => { e.stopPropagation(); swapPick.hidden = true; swapBtn.focus(); }); swapPick.append(x);
@@ -79661,7 +79670,7 @@ float anNoise(vec2 p) {
       if (!swap && a[0] === "no" && swapLate?.id === from && String(a[1]) === swapLate.n) { swapLate = null; return; }
       if (!swap && a[0] === "took" && swapLate && swapLate.id === from && String(a[1]) === swapLate.n && now - swapLate.t < 10000) { swapCatchUp(); return; }
       if (!swap || swap.id !== from || (a[1] != null && String(a[1]) !== swap.n)) return;
-      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = 0; toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
+      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = now + 3000; /* (their first word of where they are is still on its way: it was given what was left of 0.9 s from when you swapped, so on a slow connection you were put out on the road) */ toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
       else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
       const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
