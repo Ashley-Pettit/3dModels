@@ -26,8 +26,13 @@ layer. The first password checked or saved becomes the password; only a salted h
 an hour from one sender and it waits. Saves are kept in the `edits` table for good (nothing in the repo changes); Copy and paste
 to Claude still works, and `town-edits.yml` is still there for Claude's own adds.
 
+**Since later on 22 December 2026 a map save needs no password when you're playing as Ash** (header `X-Edits-Name`). Ash's call, knowing
+that anyone who types his name can then change the map for everyone: "don't worry about people guessing ash". Each save is its own row in
+`edits`, so a bad one is undone by deleting it (D1 console, newest `time` for that town). 20 saves a minute a town at most. Taking posts
+down still needs the password.
+
 To change the password: delete the two `edits-salt` / `edits-pass` rows in the `settings` table (D1 console), then save a new
-one in Settings.
+one in Settings. A site or browser without the password is asked for it by Save itself, once (22 December 2026).
 
 ## Taking posts down (21 December 2026)
 

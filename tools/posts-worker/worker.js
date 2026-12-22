@@ -11,7 +11,7 @@
 // Map edits (Ash, 21 December 2026: "I can't remember the github key for the construction worker, is it possible to use a cloudflare
 // worker instead?" ... "Yes"): a construction worker playing as Ash saves the town's map edits here, with a password, in place of the
 // GitHub key; every town loads them with its published edits.json.
-//   POST /edits/<town>        header X-Edits-Pass, body {town, v, paint, gone}   ->  {ok, id}
+//   POST /edits/<town>        header X-Edits-Name: Ash (or X-Edits-Pass), body {town, v, paint, gone}   ->  {ok, id}
 //   POST /edits/<town>/check  header X-Edits-Pass                                ->  {ok}  (Settings checks the password)
 //   GET  /edits/<town>/all                                                       ->  {paint: [...], gone: {kind: [...]}} (every save, in order)
 // The password: the first one checked or saved becomes it (only a salted hash is kept, in the settings table). 10 wrong tries an
@@ -61,8 +61,12 @@ async function edits(req, env, parts, now) {
     return new Response(JSON.stringify(out), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
   if (req.method !== "POST" || (what && what !== "check")) return json({ error: "not found" }, 404);
-  const pw = await password(req, env, now); if (pw.res) return pw.res;
-  if (what === "check") return json({ ok: true, set: pw.set });
+  // Playing as Ash is enough to save map edits, no password (Ash, 22 December 2026, told that anyone who types his name could then change
+  // the map for everyone: "don't worry about people guessing ash"). Every save is a row of its own, so a bad one can be taken out again
+  // (delete it from the edits table), and a town takes 20 saves a minute at most. The check and taking posts down still need the password
+  const ash = !what && /^ash(ley)?$/i.test((req.headers.get("X-Edits-Name") || "").trim());
+  if (ash) { if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM edits WHERE town = ? AND time > ?").bind(town, now - 60).first("n")) >= 20) return json({ error: "too many saves, wait a minute" }, 429); }
+  else { const pw = await password(req, env, now); if (pw.res) return pw.res; if (what === "check") return json({ ok: true, set: pw.set }); }
   const body = await req.text(); if (!body || body.length > EDIT_MAX) return json({ error: body ? "too big" : "empty" }, 400);
   let e; try { e = JSON.parse(body); } catch { return json({ error: "not JSON" }, 400); }
   if (!e || !Array.isArray(e.paint) || typeof e.gone !== "object") return json({ error: "not map edits" }, 400);
