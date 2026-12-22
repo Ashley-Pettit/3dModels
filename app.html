@@ -12825,6 +12825,9 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
+  // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn, and the most,
+  // in radians), and how it goes: away quickly, easing to a stop
+  const GO_TURN = 1.6, GO_PAST = 0.625, goEase = p => { const q = p ** 0.75; return q * q * (3 - 2 * q); };
   function bsBlock(F, ox, oz) { const T = BS.town;
     T?.invStatic?.slide(F.pos, ox, oz);
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
@@ -12865,23 +12868,25 @@ const handle = async (m, post) => {
     const kb = F.walk && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      // the camera on a click or tap to walk: one slow turn, easing in and out over the walk (or 2.5 s, if that's sooner), from the way you
-      // faced to the way you clicked and 50% further, at most about 29 degrees past it (two and a half times the first 20%: Ash, 21 December 2026, "Dial up the pivot so it's x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
+      // the camera on a click or tap to walk: one turn over 1.6 s (or the walk, if that's shorter), from the way you faced to the way you clicked
+      // and 62.5% further, at most about 36 degrees past it. It gets under way quickly and eases to a stop: half way round in about 0.6 s, where it was
+      // 2.5 s, half way in 1.25, and 50% further (Ash, 22 December 2026: "The camera pivot should happen sooner and also be another 25% stronger. When I
+      // click to move somewhere"; 21 December, "Dial up the pivot so it's x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
       // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
       // final pivot make that about twice as strong. Then instead of doing it right at the end make it a slow transition")
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.face = b + bsClamp(t * 0.5, -0.5, 0.5); G.turn = t + bsClamp(t * 0.5, -0.5, 0.5); }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = t + bsClamp(t * GO_PAST, -GO_PAST, GO_PAST); G.face = F.yaw + G.turn; }
       if (F.drag) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
-      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / 2.5), 0, 1);
+      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, 1);
       if (!F.walk || kb || F.stick.x || F.stick.y || gd < 0.5) { if (F.walk && !kb && !F.stick.x && !F.stick.y && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
-        if (!G.keep) { G.t += lk; const p = turnP(); F.yaw = G.y0 + G.turn * p * p * (3 - 2 * p); }
+        if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
         const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
     // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
       if (!F.walk || kb || F.stick.x || F.stick.y || F.drag) F.faceTo = null;
-      else { Q.p = Math.min(1, Q.p + lk / 2.5); F.yaw = Q.y0 + Q.turn * Q.p * Q.p * (3 - 2 * Q.p); if (Q.p >= 1) F.faceTo = null; } }
+      else { Q.p = Math.min(1, Q.p + lk / GO_TURN); F.yaw = Q.y0 + Q.turn * goEase(Q.p); if (Q.p >= 1) F.faceTo = null; } }
     else if (F.goTo) F.faceTo = null;
     const traffic = F.walk && BS.town?.traffic, beforeX = F.pos.x, beforeZ = F.pos.z;
     // (a tap or click to walk there goes a quarter faster than a walk, and Shift or the Sprint button takes it up to a run, as when you
@@ -26477,6 +26482,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Save asks for the password", "As a construction worker, change something with the pencil and tap Save. If this site doesn't have your map edits password yet, it asks right there, once, then saves. After that Save just saves: no trip to Settings", -1890, -76.4, -1.7, -.12],
+    ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 200, -1300, -1.08, -0.3],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
     ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
@@ -26665,6 +26671,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Save asks for the password", "As a construction worker, change something with the pencil and tap Save. If this site doesn't have your map edits password yet, it asks right there, once, then saves. After that Save just saves: no trip to Settings", 5816, -13314, -3.134, 0.1],
+    ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -26712,6 +26719,7 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["Save asks for the password", "As a construction worker, change something with the pencil and tap Save. If this site doesn't have your map edits password yet, it asks right there, once, then saves. After that Save just saves: no trip to Settings", 390.5, 44.5, -2.486, -0.12],
     ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
+    ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
