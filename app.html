@@ -13277,7 +13277,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=100", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=101", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13293,7 +13293,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=81"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=82"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=31", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -26530,6 +26530,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", -159.3, -346.5, 3.02, .05],
+    ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", -159.3, -346.5, 3.02, .05],
     ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", -1620, -40.3, 1.440, -0.12],
     ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
@@ -26733,6 +26735,8 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
+    ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it gets pushed", "Softer since 23 December: the car you hit goes a third slower, and you lose more speed. Drive into any car, parked or moving: it's pushed the way you hit it, slides, turns, stops at walls and knocks any car behind it. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
@@ -26789,6 +26793,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
+    ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
@@ -63690,7 +63696,7 @@ float anNoise(vec2 p) {
               P.cars.some(D => D !== C && D.x != null && Math.hypot(D.x-sx,D.z-sz) < 12) ||
               (hiddenOnly && (!unobserved(sx,sz) || T.peers?.list?.().some(p => Math.hypot(sx-p.x,sz-p.z) < 100)))) continue;
         }
-        Object.assign(C, { r, i:a, d, s:0, v:0, y:null, p:null, rl:null, ln:null, still:0, blocked:0, x:sx, z:sz, h:null, dodge:0, dodgeT:0, loop:null });
+        Object.assign(C, { r, i:a, d, s:0, v:0, y:null, p:null, rl:null, ln:null, still:0, blocked:0, x:sx, z:sz, h:null, dodge:0, dodgeT:0, loop:null, back:null });
         C.turnPlan = null; C.turnUntil = 0; showSignal(C, 0); return true; }
       return false; };
     const seg = C => { const r = C.r, a = C.i, b = C.i + C.d; return [r.p[a * 2], r.p[a * 2 + 1], r.p[b * 2], r.p[b * 2 + 1]]; };
@@ -63760,6 +63766,45 @@ float anNoise(vec2 p) {
       if (T.cfg?.place === "moo") { const C = { col: "#2f7fc4", top: 10.5, bus: true, stopIn: 120 + Math.random() * 120, stopT: 0 };
         if (start(C)) { C.parts = m.addParts(townPlaneParts("#2f7fc4", "bus").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); P.cars.push(C); P.bus = C; } }
       last = performance.now(); }, 4000);
+    // a car at x, z: on its wheels, drawn, its hubcaps turning
+    const setDown = (C, x, z, dt) => {
+        const rolled = C.x == null ? 0 : Math.hypot(x - C.x, z - C.z); C.x = x; C.z = z;
+        // on its four wheels, as the car you drive sits (the middle of the four, tipped to the slope), eased so it never jumps
+        const sx = Math.sin(C.h), sz = Math.cos(C.h), g = (a, b) => ground(x + sx * a - sz * b, z + sz * a + sx * b), yf = g(1.3, 0), yb = g(-1.3, 0), yr = g(0, 0.8), yl = g(0, -0.8);
+        const y = (yf + yb + yr + yl) / 4 + 0.05, pt = Math.atan2(yf - yb, 2.6), rl = Math.atan2(yl - yr, 1.6), e = C.y == null ? 1 : Math.min(1, dt * 10);
+        C.y = C.y == null ? y : C.y + (y - C.y) * e; C.p = C.p == null ? pt : C.p + (pt - C.p) * e; C.rl = C.rl == null ? rl : C.rl + (rl - C.rl) * e;
+        M.compose(V.set(x, C.y, z), Q.setFromEuler(E.set(-C.p, C.h, C.rl, "YXZ")), ONE); C.parts.setMatrix(0, M.elements.slice());
+        if (!C.bus) { if (C.spin === undefined) C.spin = townSpinner(m, "new", contact && m.addTrafficCar && !m.roadSurfaceAt ? 0.25 : 0); C.spin?.at(M.elements.slice(), rolled); } };  // (its hubcaps turning)
+    // ---- a car you've hit drives back to its lane and carries on (Ash, 23 December 2026: "after I hit a driving car they stop driving. Is it much
+    // effort to get them to try to continue their journey? If they get confused they can just sit there occasionally"). It steers for the
+    // lane ahead of it at a walking pace or a bit more, turning as tight as a car can; blocked, it backs up a bit and tries again. After five goes, or 30 s,
+    // it sits where it is, and starts a new trip once you can't see it. C.back is that: { r, i, d } the street it's making for
+    const nearLane = (x, z, h) => { let best = null, bd = 25; for (const r of roads) for (let i = 0; i + 1 < r.n; i++) { const ax = r.p[i * 2], az = r.p[i * 2 + 1], bx = r.p[i * 2 + 2], bz = r.p[i * 2 + 3], L = Math.hypot(bx - ax, bz - az) || 0.01, t = bsClamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (L * L), 0, 1), d = Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z);
+        if (d > bd) continue; const h1 = Math.atan2(bx - ax, bz - az); for (const way of r.one ? [1] : [1, -1]) { const turn = Math.abs(wrap((way > 0 ? h1 : h1 + Math.PI) - h)), cost = d + turn * 2.5; if (cost < bd) { bd = cost; best = { r, i: way > 0 ? i : i + 1, d: way }; } } } return best; };
+    const backStep = (C, me, dt) => { const B = C.back, x0 = C.x, z0 = C.z, [w, l] = townTrafficBodies.car, G = T.invStatic || T.carWalls;
+      if (B.sit) { C.v = 0; if ((B.look = (B.look || 0) - dt) <= 0) { B.look = 1; if (unobserved(x0, z0) && start(C, true)) return; } setDown(C, x0, z0, dt); return; }
+      if ((B.wait -= dt) > 0) { C.v = 0; setDown(C, x0, z0, dt); return; }
+      B.t += dt; if (B.t > 30 || B.tries > 5) { B.sit = true; return; }
+      let ax, az, bx, bz, L, h0, along; for (let k = 0; k < 6; k++) { const a = B.i, b = a + B.d; ax = B.r.p[a * 2]; az = B.r.p[a * 2 + 1]; bx = B.r.p[b * 2]; bz = B.r.p[b * 2 + 1]; L = Math.hypot(bx - ax, bz - az) || 0.01; h0 = Math.atan2(bx - ax, bz - az); along = (x0 - ax) * Math.sin(h0) + (z0 - az) * Math.cos(h0);
+        if (along < L || b + B.d < 0 || b + B.d >= B.r.n) break; B.i = b; }
+      const off = (x0 - ax) * Math.cos(h0) - (z0 - az) * Math.sin(h0);  // (how far left of the street's line it is)
+      // in its lane and pointing along it: the traffic's own driving has it from here
+      if (Math.abs(wrap(h0 - C.h)) < 0.12 && Math.abs(off - B.r.lane) < 0.8 && along >= 0 && along < L) { Object.assign(C, { r: B.r, i: B.i, d: B.d, s: along, ln: off, v: Math.max(0, C.v), still: 0, blocked: 0, dodge: 0, dodgeT: 0, loop: null, turnPlan: null, back: null }); return; }
+      const ahead = Math.min(along + 7, Math.max(L, along + 3)), tx = ax + Math.sin(h0) * ahead + Math.cos(h0) * B.r.lane, tz = az + Math.cos(h0) * ahead - Math.sin(h0) * B.r.lane, turn = wrap(Math.atan2(tx - x0, tz - z0) - C.h);
+      // anyone in front (you, or the rest of the traffic): it waits for them, and backs up if that goes on
+      const fx = Math.sin(C.h), fz = Math.cos(C.h), inFront = (o, far) => { const dx = o.x - x0, dz = o.z - z0, a = dx * fx + dz * fz; return a > 0 && a < far && Math.abs(dx * fz - dz * fx) < 2.2; };
+      const waits = !(B.rev > 0) && (me && inFront(me, 7.5) || P.cars.some(D => D !== C && D.x != null && inFront(D, 7)));
+      B.held = waits ? (B.held || 0) + dt : 0; if (B.held > 4) { B.held = 0; B.rev = 1.4; B.tries++; }
+      const want = B.rev > 0 ? -2.2 : waits ? 0 : Math.abs(turn) > 0.8 ? 2.8 : 5; C.v += bsClamp(want - C.v, -8 * dt, 3 * dt);
+      const h = C.h + bsClamp(turn, -Math.abs(C.v) * dt / 5, Math.abs(C.v) * dt / 5), x = x0 + Math.sin(h) * C.v * dt, z = z0 + Math.cos(h) * C.v * dt, way = C.v < 0 ? -1 : 1;
+      // what it can't drive through: buildings and fences each step, cars that are parked or left about a few times a second
+      let clear = G ? G.canDrive(x0, z0, C.h, x, z, h, l, w) : ![-1, 0, 1].some(k => m.solidAt?.(x + Math.sin(h) * way * 2.3 + Math.cos(h) * k, z + Math.cos(h) * way * 2.3 - Math.sin(h) * k));
+      if (clear && C.v && (B.carT = (B.carT || 0) - dt) <= 0) { B.carT = 0.25; const px = x + Math.sin(h) * way * 3, pz = z + Math.cos(h) * way * 3; if (m.nearestCar?.(px, pz, 1.7) || T.car?.owns?.some(o => !o.takenBy && Math.hypot(o.x - px, o.z - pz) < 2)) clear = false; }
+      if (B.rev > 0 && (B.rev -= dt) <= 0) C.v = 0;
+      if (!clear) { if (B.rev > 0) B.rev = 0; else B.rev = 1.4; B.tries++; C.v = 0; setDown(C, x0, z0, dt); return; }
+      C.h = h; setDown(C, x, z, dt); };
+    P.carryOn = actor => { const C = actor.trafficCar; if (!C || !roads || P.cars.includes(C)) return false; const lane = nearLane(actor.x, actor.z, actor.h);
+      Object.assign(C, { x: actor.x, z: actor.z, h: actor.h, y: actor.y ?? null, p: actor.p || 0, rl: actor.r || 0, v: 0, away: false, turnPlan: null, turnUntil: 0, back: lane ? { ...lane, wait: 1, t: 0, tries: 0 } : { sit: true } }); showSignal(C, 0); P.cars.push(C); return true; };
     P.frame = () => { if (!P.cars.length) return; const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (!dt) return;
       // you: on foot, or in whatever you are driving
       const me = T.car?.in ? T.car.pose?.() : T.walk ? { x: F.pos.x, z: F.pos.z } : null;
@@ -63783,6 +63828,7 @@ float anNoise(vec2 p) {
       P.cars.forEach((C, ci) => {
         // more than 450 m from you: out of sight and left where it is until you come back (no work each frame)
         if (C.x != null && Math.hypot(C.x - F.pos.x, C.z - F.pos.z) > 450) { if (!C.away) { C.away = true; C.parts.setMatrix(0, NONE.slice()); C.spin?.hide(); } return; } C.away = false;
+        if (C.back) { backStep(C, me, dt); return; }  // (hit, and finding its way back to its lane)
         let [ax, az, bx, bz] = seg(C), L = Math.hypot(bx - ax, bz - az) || 0.01;
         const h0 = Math.atan2(bx - ax, bz - az), ux = Math.sin(h0), uz = Math.cos(h0), cx = C.x ?? ax, cz = C.z ?? az, fh = C.h ?? h0, fx = Math.sin(fh), fz = Math.cos(fh);
         let want = C.top, waitingForPlayer = false;
@@ -63857,15 +63903,9 @@ float anNoise(vec2 p) {
         }
         if (C.r !== oldRoad || C.i !== oldI || C.d !== oldD) C.turnPlan = null;
         if (takenTurn) { C.turnSide = takenTurn; C.turnUntil = now + 650; }
-        const rolled = C.x == null ? 0 : Math.hypot(x - C.x, z - C.z); C.x = x; C.z = z;
-        // on its four wheels, as the car you drive sits (the middle of the four, tipped to the slope), eased so it never jumps
-        const sx = Math.sin(C.h), sz = Math.cos(C.h), g = (a, b) => ground(x + sx * a - sz * b, z + sz * a + sx * b), yf = g(1.3, 0), yb = g(-1.3, 0), yr = g(0, 0.8), yl = g(0, -0.8);
-        const y = (yf + yb + yr + yl) / 4 + 0.05, pt = Math.atan2(yf - yb, 2.6), rl = Math.atan2(yl - yr, 1.6), e = C.y == null ? 1 : Math.min(1, dt * 10);
-        C.y = C.y == null ? y : C.y + (y - C.y) * e; C.p = C.p == null ? pt : C.p + (pt - C.p) * e; C.rl = C.rl == null ? rl : C.rl + (rl - C.rl) * e;
-        M.compose(V.set(x, C.y, z), Q.setFromEuler(E.set(-C.p, C.h, C.rl, "YXZ")), ONE); C.parts.setMatrix(0, M.elements.slice());
-        if (!C.bus) { if (C.spin === undefined) C.spin = townSpinner(m, "new", contact && m.addTrafficCar && !m.roadSurfaceAt ? 0.25 : 0); C.spin?.at(M.elements.slice(), rolled); } }); };  // (its hubcaps turning)
+        setDown(C, x, z, dt); }); };
     // hand a car over to be driven: it leaves the traffic, and the driving code (townCar) keeps it as one of its own
-    P.take = C => { const i = P.cars.indexOf(C); if (i < 0) return null; P.cars.splice(i, 1); showSignal(C, 0); C.spin?.hide();
+    P.take = C => { const i = P.cars.indexOf(C); if (i < 0) return null; P.cars.splice(i, 1); showSignal(C, 0); C.spin?.hide(); C.back = null;
       if (closeCabin === C) closeCabin = null;
       return { x: C.x, z: C.z, h: C.h ?? 0, y: C.y ?? ground(C.x, C.z), p: C.p || 0, r: C.rl || 0, gold: false, bus: false, parts: C.parts, trafficCar: C }; };
     P.rejoin = actor => {  // (every town since 22 December 2026: cars you knock out of the traffic go back to it)
@@ -64500,7 +64540,7 @@ float anNoise(vec2 p) {
           b.onclick = () => { try { localStorage.setItem("an-stick-notes", on() ? "0" : "1"); } catch {} label();
             toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
           label(); sec.append(b); }
-        if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day)",
+        if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day, and to a car left out of sight for 5 minutes)",
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
         // (New to check is at the top of Settings now: newsSec)
         return sec; };
@@ -75271,8 +75311,10 @@ float anNoise(vec2 p) {
       matrix, roughness: .86, doubleSide: true }]);
   }
 
-  function invVehicleReturns(restore, now = Date.now) {
-    const waiting = new Map(), timeout = 30*60*1000;
+  // A car left out of sight goes home after 5 minutes, in every town (30, and Inverloch only, until Ash, 23 December 2026: pushing cars about
+  // makes a mess much faster than driving them did). One at a time, half a second apart, and never while hold() says so (a thumb on a stick)
+  function invVehicleReturns(restore, now = Date.now, hold = null) {
+    const waiting = new Map(), timeout = 5*60*1000;
     let next = Infinity;
     const key = car => car.own || car.id?.join(",");
     return {
@@ -75285,15 +75327,16 @@ float anNoise(vec2 p) {
       take(car) { waiting.delete(key(car)); },
       tick() {
         if (!waiting.size) return;
-        const time = now(); if (time < next) return;
-        next = Infinity;
+        const time = now(); if (time < next || hold?.()) return;
+        next = Infinity; let done = false;
         for (const [id,entry] of waiting) {
-          if (time >= entry.due) {
-            if (restore(entry.car)) { waiting.delete(id); continue; }
+          if (time >= entry.due && !done) {
+            if (restore(entry.car)) { waiting.delete(id); done = true; continue; }
             entry.due = time+15000;
           }
           next = Math.min(next,entry.due);
         }
+        if (done) next = Math.max(next,time+500);
       }
     };
   }
@@ -76494,7 +76537,7 @@ float anNoise(vec2 p) {
     // there's only the one they're driving. It stood where they took it from, or where you swapped seats, beside theirs (Ash, 22 December
     // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
     const carAway = id => { try { if (m.driveCar?.(id[0], id[1], 1e6, -400, 1e6, 0, 0, 0)) T.invStatic?.take?.(id); } catch {} };
-    const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) T.invStatic?.park?.(id, x, z, h, y, 0, 0); } catch {} };
+    const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) { T.invStatic?.park?.(id, x, z, h, y, 0, 0); returns?.leave({ id, x, z }); } } catch {} };
     C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id)) return;
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
@@ -78252,19 +78295,21 @@ float anNoise(vec2 p) {
           if (shoveClear(o, x, z, h) || !shoveClear(o, o.x, o.z, o.h)) { o.x = x; o.z = z; o.h = h; } else if (shoveClear(o, x, z, o.h)) { o.x = x; o.z = z; o.spin = 0; } else { if (v > 2.5) snd.thud(Math.min(1.2, 0.2 + v / 16)); o.vx *= -0.2; o.vz *= -0.2; o.spin *= -0.3; go = false; }
           if (go && v > 0.05 && !shoveApart(o)) { o.x = x0; o.z = z0; o.h = h0; o.vx *= -0.2; o.vz *= -0.2; o.spin = 0; go = false; } }
         shoveDraw(o); v = Math.hypot(o.vx, o.vz); o.rest = v < 0.12 && Math.abs(o.spin) < 0.05 ? o.rest + dt : 0;
-        if (o.rest > 0.4 && !(car && Math.hypot(car.x - o.x, car.z - o.z) < 5.5)) { shoves.delete(key); o.sliding = false;  // (at rest, and you're off it: a parked car again, where it ended up)
-          if (o.own) { o.own.shoved = false; showOwn(o.own); returns?.leave({ own: o.own }); } else { const [y, p, r] = lie(o, 1.3, 0.75); T.invStatic?.park?.(o.id, o.x, o.z, o.h, y + 0.05, p, r); returns?.leave({ id: o.id }); } } } };
+        // (one out of the traffic: it's off again by itself, back to its lane)
+        if (o.rest > 0.8 && o.own?.trafficCar && T.traffic?.carryOn?.(o.own)) { const G = o.own, i = owns.indexOf(G); shoves.delete(key); o.sliding = false; G.shoved = G.offRoad = false; G.spin?.hide?.(); T.invStatic?.own?.(G, true); returns?.take({ own: G }); if (i >= 0) owns.splice(i, 1); continue; }
+        if (o.rest > (o.own?.trafficCar && T.traffic?.carryOn ? 1.2 : 0.4) && !(car && Math.hypot(car.x - o.x, car.z - o.z) < 5.5)) { shoves.delete(key); o.sliding = false;  // (at rest, and you're off it: a parked car again, where it ended up)
+          if (o.own) { o.own.shoved = false; showOwn(o.own); returns?.leave({ own: o.own }); } else { const [y, p, r] = lie(o, 1.3, 0.75); T.invStatic?.park?.(o.id, o.x, o.z, o.h, y + 0.05, p, r); returns?.leave({ id: o.id, x: o.x, z: o.z }); } } } };
     let shoveAt = 0; C.shoves = () => [...shoves.values()].map(o => ({ x: o.x, z: o.z, h: o.h, v: Math.hypot(o.vx, o.vz), id: o.id }));  // (for checking it)
     const BEAT = new THREE.Vector3();
     const showRing = (on, hot) => { const full = on && car ? Math.ceil(charge * RING - 1e-6) : 0, beat = hot ? 1 + 0.03 * Math.sin(performance.now() / 55) : 1;
       if (on && car) M.compose(V.set(car.x, car.y, car.z), Q.setFromEuler(E.set(-car.p, car.h, car.r, "YXZ")), BEAT.set(beat * (car.bus ? 2.1 : 1), 1, beat * (car.bus ? 2.1 : 1)));
       for (let i = 0; i <= RING; i++) { const show = !!on && !!car && (i === 0 || i <= full); if (show || lit[i]) { ring.setMatrix(i, show ? M.elements.slice() : NONE); lit[i] = show; } }
       const pc = Math.round(charge * 100) + "%"; if (boostBtn.style.getPropertyValue("--charge") !== pc) boostBtn.style.setProperty("--charge", pc); };
-    const returns = place === "inv" && m.resetCar ? invVehicleReturns(restoreAbandoned) : null;
+    const returns = m.resetCar ? invVehicleReturns(restoreAbandoned, () => Date.now(), () => F.joys?.some(j => j.held())) : null;
     function restoreAbandoned(previous) {
       const {own,id} = previous, grid = T.invStatic;
-      if (!grid?.wholeTown || own?.takenBy || (own ? car?.own === own : car?.id?.[0] === id[0] && car.id[1] === id[1])) return false;
-      const source = own || m.parkedCarBlocker(...id);
+      if (place === "inv" && !grid?.wholeTown || own?.takenBy || id && [...taken.values()].some(o => o.model && o.model[0] === id[0] && o.model[1] === id[1]) || (own ? car?.own === own : car?.id?.[0] === id[0] && car.id[1] === id[1])) return false;
+      const source = own || (grid ? m.parkedCarBlocker(...id) : previous);  // (a town without the grid: where it was left)
       if (!source) {
         // A car masked after it was parked still owns a driven slot. Its hidden home can safely reclaim it.
         if (id && m.resetCar(...id)) {
@@ -78281,19 +78326,21 @@ float anNoise(vec2 p) {
       if (watched(source.x,source.z)) return false;
       if (own?.trafficCar) {
         if (!T.traffic?.rejoin(own)) return false;
-        grid.own(own,true);
+        grid?.own(own,true);
         const i = owns.indexOf(own); if (i >= 0) owns.splice(i,1);
         return true;
       }
       const bay = own?.home0 ? {x:own.home0[0], z:own.home0[1], h:own.home0[2], w:own.bus ? 1.27 : .98, l:own.bus ? 5.55 : 2.22}
-        : id ? grid.originalBay(id) : null;
+        : id ? (grid?.originalBay(id) || {bare:true, x:id[0], z:id[1], h:moved.get(id.join(","))?.h ?? 0, w:.98, l:2.22}) : null;
       if (!bay) return true;
-      if (watched(bay.x,bay.z) || !grid.bayFree(bay,id,own) || T.traffic?.occupied(own?.bus ? "bus" : "car",bay.x,bay.z,bay.h,ground(bay.x,bay.z))) return false;
+      // (without the grid, or for one the grid never had: any other car in the way of it)
+      const bayFree = () => grid && !bay.bare ? grid.bayFree(bay,id,own) : !carsNear(bay.x, bay.z, {}).some(o => (own ? o.own !== own : !(o.id && o.id[0] === id[0] && o.id[1] === id[1])) && boxHit(bay, o));
+      if (watched(bay.x,bay.z) || !bayFree() || T.traffic?.occupied?.(own?.bus ? "bus" : "car",bay.x,bay.z,bay.h,ground(bay.x,bay.z))) return false;
       if (car && Math.hypot(car.x-bay.x,car.z-bay.z) < bay.l+(car.bus ? 5.55 : 2.22)) return false;
       if (own) ownHome(own);
       else {
         if (!m.resetCar(...id)) return false;
-        grid.park(id,bay.x,bay.z,bay.h);
+        if (!bay.bare) grid?.park(id,bay.x,bay.z,bay.h); moved.delete(id.join(","));
       }
       return true;
     }
