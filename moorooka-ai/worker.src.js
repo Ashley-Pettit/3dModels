@@ -387,6 +387,9 @@ async function addSpend(env, u, searches){
 // LOCALS under the one key "signs": {vet: {lines, by, at, hist: [{lines, by, at}, ...]}}, the last 20 jokes kept so a bad one can be
 // undone (POST /signs/undo with the ADMIN_KEY). Anyone can change one, at most once a minute each (by IP address).
 const SIGN_SPECS = {vet: {lines: 3, chars: 30}};
+// Moorooka 3D also runs on Ash's own addresses, which ALLOWED_ORIGIN leaves out: they may use /signs, and nothing else here (the
+// chat costs money, so it stays with ALLOWED_ORIGIN). Added 22 December 2026.
+const SIGN_SITES = ["https://prime3d.au", "https://www.prime3d.au", "https://3d.bunurongwildlifecare.au", "https://3d.aiappsstudio.au"];
 const signClean = (v, n) => String(v || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 async function townSigns(req, env, h, what, ip) {
   const bad = (message, status = 400) => json({error: {message}}, status, h);
@@ -447,6 +450,8 @@ export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
     const h = cors(origin, env);
+    const signSite = SIGN_SITES.includes(origin) && /\/signs(?:\/[a-z]+)?\/?$/.test(new URL(req.url).pathname);
+    if (signSite) h["Access-Control-Allow-Origin"] = origin;
     if (req.method === "OPTIONS") return new Response(null, {headers: h});
 
     // Meet locals lives under /locals and Local jobs under /jobs; the AI answers on the address itself.
@@ -456,7 +461,7 @@ export default {
     if (!meet && !jobs && !signs && req.method === "GET") return json({ok: true, app: "Hey Moorooka", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS, signs: !!env.LOCALS}, 200, h);
 
     const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(s => s.trim());
-    if (!allowed.includes("*") && !allowed.includes(origin)) return json({error: {message: "Not allowed"}}, 403, h);
+    if (!signSite && !allowed.includes("*") && !allowed.includes(origin)) return json({error: {message: "Not allowed"}}, 403, h);
     const ip = req.headers.get("CF-Connecting-IP") || "anon";
 
     if (signs) return townSigns(req, env, h, signs[1] || "", ip);
