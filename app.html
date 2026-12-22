@@ -1365,6 +1365,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 /* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
 .bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
 .bs-fly-x.bs-swap[hidden] { display: none; }
+/* (in a plane or a helicopter on a phone, Faster and Slower, or Up and Down, are where it goes: beside Chat instead. Ash, 22 December 2026) */
+@media (pointer: coarse) and (orientation: portrait) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 36px); bottom: calc(222px + env(safe-area-inset-bottom)); transform: none; } body.bsplane .bs-swap-pick { bottom: calc(270px + env(safe-area-inset-bottom)); max-height: 34vh; } }
+@media (pointer: coarse) and (orientation: landscape) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 50px); bottom: calc(166px + env(safe-area-inset-bottom)); transform: none; } }  /* (on its side: beside Get out) */
 /* who takes the wheel, with more than one passenger: a short list above Swap seats (Ash, 10 December 2026) */
 .bs-swap-pick { pointer-events: auto; position: absolute; left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; gap: 6px; min-width: 190px; max-width: min(320px, 86vw); max-height: 46vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #fff; color: #1b1830; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .bs-swap-pick[hidden] { display: none; }
@@ -1884,6 +1887,7 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 .bs-ridecard { pointer-events: none; position: absolute; z-index: 5; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box; padding: 8px 14px 8px 34px; border-radius: 999px; background: #ffd166; color: #1b1830; font: 700 0.86rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
 .bs-ridecard::before { content: ""; position: absolute; left: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #1b1830; box-shadow: 0 0 0 3px rgba(27, 24, 48, 0.25); }
 .bs-ridecard[hidden] { display: none; }
+@media (pointer: coarse) and (orientation: portrait) { .bs-ridecard { top: calc(108px + env(safe-area-inset-top)); } }  /* (under the second row of buttons, which it ran behind) */
 .bs-peer.bs-ridetag { background: #ffd166; color: #1b1830; font-weight: 700; }
 /* the mouse looking around (desktop): a small line at the bottom saying how to get it back, then it fades */
 .bs-locktip { position: absolute; z-index: 4; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(20, 22, 34, 0.78); color: #fff; font: 600 0.78rem/1.4 var(--ui); white-space: nowrap; pointer-events: none; animation: bsLockTip 6s forwards; }
@@ -7243,9 +7247,10 @@ const handle = async (m, post) => {
   const bsDate = ms => new Intl.DateTimeFormat("en-AU", { timeZone: BS.D.tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
   function bsRiseSet(key) { const m0 = bsMidnight(key); let rise = null, set = null, prev = bsSun(m0).alt; for (let i = 5; i <= 1440; i += 5) { const a = bsSun(m0 + i * 60000).alt; if (prev < -0.833 * bsRad && a >= -0.833 * bsRad) rise = m0 + i * 60000; if (prev >= -0.833 * bsRad && a < -0.833 * bsRad) set = m0 + i * 60000; prev = a; } return { rise, set }; }
   const bsClamp = (x, a, b) => x < a ? a : x > b ? b : x, bsLerp = (a, b, t) => a + (b - a) * t;
-  // two fingers up or down to tilt Free view on a phone: off unless switched on in Settings, Controls (Ash, 6 December 2026: "very cool but
-  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use")
-  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") === "1"; } catch { return false; } };
+  // two fingers up or down to tilt Free view on a phone: off from (Ash, 6 December 2026: "very cool but
+  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
+  // 22 December 2026: "Add back free tilt as default")
+  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") !== "0"; } catch { return true; } };
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const bsMix = (a, b, t) => [bsLerp(a[0], b[0], t), bsLerp(a[1], b[1], t), bsLerp(a[2], b[2], t)];
@@ -12322,7 +12327,8 @@ const handle = async (m, post) => {
         t = setTimeout(fix, 400);
       };
       // A new touch pauses both viewport writes until every finger is up again.
-      const schedule = () => { clearTimeout(t); if (!down) t = setTimeout(fix, 250); };
+      // (0.1 s after the last finger's up: it was 0.25. Ash, 22 December 2026: "It would be great if it auto fixed a bit faster")
+      const schedule = () => { clearTimeout(t); if (!down) t = setTimeout(fix, 100); };
       // An iPhone can ignore the viewport too (Ash, 28 November 2026, "Zoom stuff up"; and 29 November, "Regression? Zoom issue", once
       // #434 had come out). So while it's still zoomed in, the game is drawn to fit what's on the screen: Explore's sheet is moved to the
       // part of the page showing and shrunk by the zoom, sticks and all. But only once every finger is off the glass: moving the sheet
@@ -26476,6 +26482,9 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", -159.3, -346.5, 3.02, .05],
     ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", -159.3, -346.5, 3.02, .05],
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", -159.3, -346.5, 3.02, .05],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", -1890, -76.4, -1.7, -.12],
@@ -26666,6 +26675,9 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
     ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 5816, -13314, -3.134, 0.1],
@@ -26714,6 +26726,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
     ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 390.5, 44.5, -2.486, -0.12],
@@ -69481,7 +69496,8 @@ float anNoise(vec2 p) {
         // vendor". On foot that's 1.2 m)
         // (in a car, half that again: Ash, 13 December 2026, "Halve vendor radius when in car". The Mechanic: 1.8 m. And any car counts, by its
         // kind before the "~": an ordinary car says "car~o" or "car~m", so only the golden car and the bus ever got him to talk)
-        const r = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0);
+        // (and 10 cm further for everyone: Ash, 22 December 2026, "Increase the vendor radius by just a tiny bit. Like 10cm". On foot 1.3 m)
+        const r0 = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0), r = r0 && r0 + 0.1;
         if (r && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
         // (step back a metre and a half and they'll talk again, not eight: Ash, 18 November 2026, "When I leave a vendor and try and come
         // back, show the chat a bit faster or lower radius". The card still only shuts once you're well away)
