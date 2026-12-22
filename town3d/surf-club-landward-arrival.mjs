@@ -21,7 +21,10 @@ export function installArrival(THREE,collision){
    const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a),x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3;
    const qa=a.map(Math.fround),qb=b.map(Math.fround),qc=c.map(Math.fround),qx=(qa[0]+qb[0]+qc[0])/3,qz=(qa[2]+qb[2]+qc[2])/3;
    const error=Math.max(Math.abs((qa[1]+qb[1]+qc[1])/3-floorWorld(qx,qz)-offset),Math.abs(ab[1]-(a[1]+b[1])/2),Math.abs(bc[1]-(b[1]+c[1])/2),Math.abs(ca[1]-(c[1]+a[1])/2),Math.abs((a[1]+b[1]+c[1])/3-floorWorld(x,z)-offset));
-   if((error>.001||Math.max(Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]))>1.2)&&depth<13){groundTri(a,ab,ca,h,offset,depth+1);groundTri(ab,b,bc,h,offset,depth+1);groundTri(ca,bc,c,h,offset,depth+1);groundTri(ab,bc,ca,h,offset,depth+1);}else if(error>.001){clippedNativeEdges++;maximumClippedEdgeM=Math.max(maximumClippedEdgeM,Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]));}else if(Math.abs((qb[0]-qa[0])*(qc[2]-qa[2])-(qb[2]-qa[2])*(qc[0]-qa[0]))>1e-10)tri(a,b,c,h);
+   // (a triangle shorter than 45 cm is small enough. It used to halve down to a millimetre along every kerb, where the ground steps up to the road: 230,000 triangles
+   // and 7 seconds in a slow test browser for this one car park, 22 December 2026)
+   const longest=Math.max(Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]));
+   if((longest>1.2||error>.001&&longest>.45)&&depth<13){groundTri(a,ab,ca,h,offset,depth+1);groundTri(ab,b,bc,h,offset,depth+1);groundTri(ca,bc,c,h,offset,depth+1);groundTri(ab,bc,ca,h,offset,depth+1);}else if(error>.3){clippedNativeEdges++;maximumClippedEdgeM=Math.max(maximumClippedEdgeM,Math.hypot(a[0]-b[0],a[2]-b[2]),Math.hypot(b[0]-c[0],b[2]-c[2]),Math.hypot(c[0]-a[0],c[2]-a[2]));}else if(Math.abs((qb[0]-qa[0])*(qc[2]-qa[2])-(qb[2]-qa[2])*(qc[0]-qa[0]))>1e-10)tri(a,b,c,h);
   }
   const groundQuad=(a,b,c,d,h,o)=>{groundTri(a,b,c,h,o);groundTri(a,c,d,h,o);};
   const rect=(u0,v0,u1,v1,h,o=.012)=>{const nx=Math.ceil((u1-u0)/.65),nz=Math.ceil((v1-v0)/.65);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=u0+(u1-u0)*i/nx,b=u0+(u1-u0)*(i+1)/nx,c=v0+(v1-v0)*j/nz,d=v0+(v1-v0)*(j+1)/nz;groundQuad(on(a,c,o),on(a,d,o),on(b,d,o),on(b,c,o),h,o);}};

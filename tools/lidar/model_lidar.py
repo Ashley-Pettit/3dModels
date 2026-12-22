@@ -42,6 +42,10 @@ what it adds as the town's own ground: the construction worker's grass, roads, p
 app.html; Ash, 21 December 2026: "Improve the construction worker so it's suited to the town and can actually make the right grass,
 road etc").
 
+Inverloch's handle also has `insides()`, its own scene, camera and renderer (apply_insides), for what the app does about lag
+(town3d/join-parts.mjs), its parked cars turn into their simpler selves a little sooner on a phone (apply_cars_near), and what the
+app has put away with no size isn't drawn (apply_unplaced).
+
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
@@ -212,6 +216,49 @@ def apply_no_people(b):
     return shade.sub(lambda q: "%snew %s().setScalar(%s)%s" % (q.group(1), v3, none % (q.group(3), q.group(2), q.group(3), q.group(2)), q.group(4)), b, count=1)
 
 
+INSIDES_MARK = "/*anInsides1*/"
+
+
+def apply_insides(b):
+    """Inverloch's: insides() gives the app the model's own scene, camera and renderer, so it can leave out what's too small to see from
+    where you are (smallThings in town3d/join-parts.mjs). Only to look at, and to hide and show what the app itself added."""
+    if INSIDES_MARK in b:
+        return b
+    ad = re.compile(r"addParts:([\w$]+)=>([\w$]+)\.addParts\(\1\),")
+    if len(ad.findall(b)) != 1:
+        raise SystemExit("Can't find the model handle's addParts (%d matches)." % len(ad.findall(b)))
+    return ad.sub(lambda q: q.group(0) + "insides:%s()=>({scene:%s.scene,camera:%s.camera,renderer:%s.renderer})," % (INSIDES_MARK, *[q.group(2)] * 3), b, count=1)
+
+
+UNPLACED_MARK = "/*anUnplaced1*/"
+
+
+def apply_unplaced(b):
+    """Inverloch's: a part the app adds with no size (a matrix of noughts, how it puts something away till it's wanted) isn't drawn. They all sat at
+    0, 0, so whenever that was in view each still cost a draw: 145 of them looking west along Bayview Avenue (22 December 2026). It shows
+    again the moment setMatrix gives it a size, as the model's own traffic does."""
+    if UNPLACED_MARK in b:
+        return b
+    put = re.compile(r"(\(this\.lgMoved\(([\w$]+),([\w$]+)\),\2\.matrix\.fromArray\(Array\.from\(\3\)\),)")
+    new = re.compile(r"(return ([\w$]+)\.matrixAutoUpdate=!1,([\w$]+)\.onGround\|\|\2\.matrix\.fromArray\(Array\.from\(\3\.matrix\)\),)")
+    if len(put.findall(b)) != 1 or len(new.findall(b)) != 1:
+        raise SystemExit("Can't find where a part's matrix is set (%d and %d matches)." % (len(put.findall(b)), len(new.findall(b))))
+    sized = lambda m: "!!(%s[0]||%s[1]||%s[2])" % (m, m, m)
+    b = put.sub(lambda q: "%s%s%s.visible=%s," % (q.group(1), UNPLACED_MARK, q.group(2), sized(q.group(3))), b, count=1)
+    return new.sub(lambda q: "%s%s.onGround||(%s.visible=%s)," % (q.group(1), q.group(3), q.group(2), sized(q.group(3) + ".matrix")), b, count=1)
+
+
+def apply_cars_near(b):
+    """Inverloch's parked cars at Medium graphics (a phone's): the full car, with its trim and glass, to 90 m from the nearest of its group, not
+    120. Each group of about 15 is three pieces and 14,000 triangles near and one piece past that; in the main street 24 groups were near."""
+    old, new = "medium:{cars:[120,270,820],", "medium:{cars:[90,270,820],"
+    if new in b:
+        return b
+    if b.count(old) != 1:
+        raise SystemExit("Can't find how near the full parked cars go (%d matches)." % b.count(old))
+    return b.replace(old, new)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -246,7 +293,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))
+            out = apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

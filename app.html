@@ -13219,7 +13219,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=15", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=16", assets: TOWN3D, place: "inv", pre: ["town.json?v=ade9188d", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -13789,12 +13789,14 @@ const handle = async (m, post) => {
     // the health packs, Dino Land) came out as a jumble of stray triangles you could see through. There, each one's points are laid out in
     // order first. Ash, 27 November 2026: "The models in Logan are not loading properly. E.g. Dino is see through")
     const flat = cfg.place === "logan";
+    // while the town's being set up, addParts goes to what joins the pieces up; what comes back out of it goes in as always
+    let joiner = null; const join = joinParts => { const J = joiner = joinParts(parts => { joiner = null; try { return m.addParts(parts); } finally { joiner = J.done ? null : J; } }); return () => { J.done = true; joiner = null; return J.finish(); }; };
     const m = new Proxy({}, { get: (_, k) => {
       if (k === "ready") return ready;
       if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
       if (cur[k] == null && _[k] != null) return _[k];  // (what the app adds itself where a model has none, such as Logan's solidAt: townLoganSolid)
       const v = cur[k]; if (typeof v !== "function") return v;
-      return (...a) => { if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = v.apply(cur, a);
+      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = v.apply(cur, a);
         if (driven && (k === "driveCar" || k === "resetCar")) {
           if (r) {
             const id = a[0]+","+a[1];
@@ -14047,7 +14049,7 @@ const handle = async (m, post) => {
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; },
+    T.pair = { initialPreset, join, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
@@ -20574,9 +20576,9 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({lat:-38.640423161289,lon:145.706011232084,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 41017, individually pinned.
     if (inv) clearLatLon.push({lat:-38.640510992401,lon:145.706034201580,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 41056, individually pinned.
     if (inv) clearLatLon.push({lat:-38.640423161289,lon:145.706016974458,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 43167, individually pinned.
-    const outriggerPathDetail = inv ? import(new URL("outrigger-public-path.mjs", new URL(cfg.assets, document.baseURI)))
+    const outriggerPathDetail = inv ? import(new URL("outrigger-public-path.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: outrigger-public-path load failed", error); return null; }) : null;
-    const surfClubArrivalDetail = inv ? import(new URL("surf-club-landward-arrival.mjs", new URL(cfg.assets, document.baseURI)))
+    const surfClubArrivalDetail = inv ? import(new URL("surf-club-landward-arrival.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: surf-club-landward-arrival load failed", error); return null; }) : null;
     const rainbow = inv ? import(new URL("rainbow-picnic-shelter.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Rainbow picnic shelter could not be loaded", error); return null; }) : null;
@@ -20614,7 +20616,9 @@ const handle = async (m, post) => {
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
     const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=3", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
+    const joining = inv ? import(new URL("join-parts.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; }  // (the model asks as it places its people)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -20749,6 +20753,7 @@ const handle = async (m, post) => {
           onError: msg => fail(msg) });
       return m.ready.then(() => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
+        const joined = joinAsset && T.pair.join(joinAsset.joinParts); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
         if (inv && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
@@ -23074,6 +23079,7 @@ const handle = async (m, post) => {
         // "6 Beaudesert Road" slide under Walk and Fly on a phone
         if (m.setLabelObstacles) { const lay = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; m.setLabelObstacles([[0, 0, w, 108], ...(touch ? [[0, h - 300, w, h]] : [])]); };
           lay(); let ro = null; try { ro = new ResizeObserver(lay); ro.observe(box); } catch {} addEventListener("resize", lay); T.unlay = () => { removeEventListener("resize", lay); ro?.disconnect(); }; }
+        T.joined = joined?.();  // (the big pieces go in: how many, for checking)
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -26447,6 +26453,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Less lag in the main street", "The phone draws about half as many pieces each frame here: 550 looking this way along A'Beckett Street, where it was 1,180. Nothing should look different. If anything's missing or flickers, say where. Inverloch opens quicker too", -70, -340, 1.45, -.06],
     ["Road lines: Nautilus Road at Bayview Avenue", "A give way line each side with unbroken centre line up to it, as in a photo from the air. 137 back street junctions had none. Which of them have one in real life is by rule, not surveyed", 645.5, -507, .27, -.15],
     ["Road lines: Nautilus Road at The Esplanade", "The give way line runs right across the mouth now, heavy on the way in and light on the way out, as in the photo. The same at every side street off a main road", 666.5, -383, -2.91, -.15],
     ["Road lines: Williams Street, north of the roundabout", "The centre line carries on past the side street, where there was a hole of about 30 m. 153 missing dashes are filled in round town", 2, -646, -.12, -.12],
@@ -36024,8 +36031,8 @@ const handle = async (m, post) => {
         parts.push({ positions: g.attributes.position.array, normals: g.attributes.normal?.array, uvs: g.attributes.uv?.array, colors: mat.vertexColors ? g.attributes.color?.array : undefined,
           indices: g.index?.array, ...look(mat), matrix: new THREE.Matrix4().copy(place).multiply(toTG).multiply(o.matrixWorld).elements });
         src.push(o); });
-      if (!parts.length) return; const h = m.addParts(parts);
-      src.forEach((o, i) => T.live.push({ h, i, o, place })); glows(h, src.map(matOf)); T.roots.push(root); };
+      if (!parts.length) return; parts.apart = true; const h = m.addParts(parts);  // (it moves every frame: kept out of the big pieces)
+      src.forEach((o, i) => T.live.push({ h, i, o, place, root })); glows(h, src.map(matOf)); T.roots.push(root); };
     // everything standing on a block of land (in the frame of the house on it), cut out of the town's merged shapes
     const lot = (houseM, half, zBack, zFront, place, skip) => { const invH = new THREE.Matrix4().copy(houseM).invert(), parts = [], mats = [];
       const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), rel = new THREE.Matrix4();
@@ -80475,8 +80482,11 @@ float anNoise(vec2 p) {
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
     // the clock's hands, the koala and the wombats: wherever the weather's own are now
+    // (from more than 900 m away they're put out of sight and only looked at every 40 frames. The 124 pieces at 11 Norman Road were moved and drawn on every frame
+    // from the shops, 1.4 km off: Ash, 22 December 2026, less lag in the main street)
     if (T.live?.length) { const M = T.mtx || (T.mtx = new BS.B.THREE.Matrix4());
-      T.roots.forEach(r => r.updateWorldMatrix(true, true));
+      const roots = T.liveRoots || (T.liveRoots = T.roots.map(root => ({ root, list: T.live.filter(L => L.root === root), far: false, n: 0, x: 0, z: 0 }))), AWAY = T.away || (T.away = new BS.B.THREE.Matrix4().makeTranslation(0, -1e5, 0).elements);
+      for (const g of roots) { g.rest = g.far && Math.hypot(g.x - F.pos.x, g.z - F.pos.z) > 850 && (g.n = (g.n + 1) % 40) !== 0; if (!g.rest) g.root.updateWorldMatrix(true, true); }
       for (const { root, place, anchored, lawn } of T.groundGuests) {
         const p = (T.cv || (T.cv = new BS.B.THREE.Vector3())).setFromMatrixPosition(root.matrixWorld).applyMatrix4(T.toTG).applyMatrix4(place);
         const plane = lawn.top + lawn.lean.elements[1] * (p.x - lawn.x) + lawn.lean.elements[9] * (p.z - lawn.z);
@@ -80485,7 +80495,10 @@ float anNoise(vec2 p) {
       }
       for (const C of T.cars || []) { const p = (T.cv || (T.cv = new BS.B.THREE.Vector3())).setFromMatrixPosition(C.o.matrixWorld).applyMatrix4(T.toTG);
         C.cp.elements[13] = m.groundAt(p.x + C.cp.elements[12], p.z + C.cp.elements[14]) + 0.05 - 2.2; }  // the cars: on the ground under them (the weather's G0 is 2.2)
-      for (const L of T.live) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); }
+      for (const g of roots) { if (g.rest || !g.list.length) continue; const L0 = g.list[0], p = M.copy(L0.place).multiply(T.toTG).multiply(L0.o.matrixWorld).elements, far = Math.hypot((g.x = p[12]) - F.pos.x, (g.z = p[14]) - F.pos.z) > (g.far ? 850 : 900);
+        if (far) { if (!g.far) for (const L of g.list) L.h.setMatrix(L.i, AWAY); } else for (const L of g.list) L.h.setMatrix(L.i, M.copy(L.place).multiply(T.toTG).multiply(L.o.matrixWorld).elements); g.far = far; } }
+    // (what's too small to see from here isn't drawn: looked at every 20 frames, and as soon as you've gone 25 m, so nothing's missing when you jump somewhere)
+    if (T.small) { const s = T.smallAt || (T.smallAt = [1e9, 0, 0, 0]); if (++s[3] >= 20 || Math.hypot(F.pos.x - s[0], F.pos.y - s[1], F.pos.z - s[2]) > 25) { T.smallAt = [F.pos.x, F.pos.y, F.pos.z, 0]; T.small(T.pair.cur); } }
     if (T.glow) for (const E of T.glow) { const e = E.mat.emissive, k = E.mat.emissiveIntensity * 1e7 + e.getHex();
       if (k !== E.k) { E.k = k; E.h.setEmissive(E.i, e.r, e.g, e.b, E.mat.emissiveIntensity); } }
   }
