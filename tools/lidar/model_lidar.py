@@ -342,6 +342,84 @@ def apply_lane_under(b):
     return r.sub(lambda q: q.group(1) + "5" + LANE_MARK + q.group(2), b, count=1)
 
 
+AWNING_MARK = "/*anAwning1*/"
+
+
+def apply_awnings(b):
+    """Inverloch's: a shop's awning stops 4 cm short of the front of the board along its edge, and 1 cm short of its ends. Both came to the same place, so on
+    every shop within 420 m of the clock the awning's edge showed through the board in bands (Ash, 23 December 2026, on Hopetoun Street: "Fix overlapping
+    objects"). The board has a top and an underside too: from below you saw through it. The awning's back goes 5 cm into the wall, not to its face."""
+    if AWNING_MARK in b:
+        return b
+    r = re.compile(r"([\w$]+)\.box\(\.2,3,0,([\w$]+)\.length-\.2,3\.16,([\w$]+),([\w$]+),([\w$]+)\(\4,\.9\),\5\(\4,\.75\)\),\1\.box\(\.2,2\.75,\3-\.08,\2\.length-\.2,3\.3,\3,([\w$]+\(\4,[\w$]+,\.25\)),null\)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the shops' awnings (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: "%s%s.box(.21,3,-.05,%s.length-.21,3.16,%s-.04,%s,%s(%s,.9),%s(%s,.75)),%s.box(.2,2.75,%s-.08,%s.length-.2,3.3,%s,%s,void 0,%s(%s,.75))" % (
+        AWNING_MARK, q.group(1), q.group(2), q.group(3), q.group(4), q.group(5), q.group(4), q.group(5), q.group(4),
+        q.group(1), q.group(3), q.group(2), q.group(3), q.group(6), q.group(5), q.group(4)), b, count=1)
+
+
+WINDOW_MARK = "/*anWindows1*/"
+
+
+def apply_windows(b):
+    """Inverloch's shop windows: the bars down the glass stand 2.4 cm in front of what's on the shelves, and every second thing on a shelf 1.2 cm in front of
+    the one beside it. They were all at one depth, and wherever a bar crossed a tin, a frock or a house for sale the two flickered (23 December 2026, found by
+    tools/flicker/check.js round the town centre). And the grass on a roundabout's splitter islands sits 2 cm proud of its kerb, not level with it."""
+    if WINDOW_MARK in b:
+        return b
+    def once(r, what):
+        nonlocal b
+        got = list(re.finditer(r, b))
+        if len(got) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, len(got)))
+        return got[0]
+    # the start of the window: its depths (wall, shelf, things)
+    m = once(r"([\w$]+)=([\w$]+)\+\.036,([\w$]+)=\(([\w$]+),([\w$]+),([\w$]+),([\w$]+),([\w$]+),([\w$]+),([\w$]+)=\.9\)=>", "the shop windows' depths")
+    d, quad, bar = m.group(1), m.group(3), "anBar"
+    b = b[:m.start()] + WINDOW_MARK + "%s=%s+.036,%s=%s+.024," % (d, m.group(2), bar, d) + b[m.start() + len(m.group(0)) - len(m.group(0).split(",", 1)[1]):]
+    # the bars, the frame and the door's head
+    m = once(r"\|\|%s\(([\w$]+)-\.03,\1\+\.03,[\w$]+,[\w$]+-[\w$]+,%s,[\w$]+\(2829873\),0\)\}(?:%s\([^{}]*?,%s,[\w$]+\(2829873\),0\),?){3}" % ((re.escape(quad), re.escape(d)) * 2), "the bars down the windows")
+    b = b[:m.start()] + re.sub(r",%s,(?=[\w$]+\(2829873\),0\))" % re.escape(d), ",%s," % bar, m.group(0)) + b[m.end():]
+    # the things along a shelf, turn about
+    m = once(r"for\(let ([\w$]+)=([\w$]+)\+\.14;\1<([\w$]+)-\.25;\1\+=\.1\+([\w$]+)\(\)\*\.12\)\{const ([\w$]+)=\.07\+\4\(\)\*\.08;%s\(\1,\1\+\5,([\w$]+)\+\.04,\.08\+\4\(\)\*\.22,%s," % (re.escape(quad), re.escape(d)), "the things on the shelves")
+    b = b[:m.start()] + m.group(0).replace("for(let %s=%s+.14;" % (m.group(1), m.group(2)), "for(let %s=%s+.14,anTurn=0;" % (m.group(1), m.group(2))).replace(",%s," % d, ",%s+.012*(anTurn^=1)," % d) + b[m.end():]
+    # the splitter islands' grass
+    m = once(r"([\w$]+)\(([\w$]+)\.x,\2\.y,\.15\),\2\.y,([\w$]+)\.x,\1\(\3\.x,\3\.y,\.15\),\3\.y,([\w$]+)\.x,\1\(\4\.x,\4\.y,\.15\),\4\.y,([\w$]+)\)\}(?=,[\w$]+=Math\.abs)", "the splitter islands' tops")
+    grass = once(r"xv=[\w$]+\(9674844\)|([\w$]+)=[\w$]+\(9674844\)(?=,[\w$]+=[\w$]+\(11184031\);function [\w$]+\([\w$]+,[\w$]+\)\{for\(let)", "the splitter islands' grass").group(0).split("=")[0]
+    return b[:m.start()] + m.group(0).replace(".15)", "%s===%s?.17:.15)" % (m.group(5), grass)) + b[m.end():]
+
+
+BITS_MARK = "/*anBits1*/"
+
+
+def apply_bits(b):
+    """Inverloch's: two more things drawn in the same place (tools/flicker/check.js, 23 December 2026). The posts of a house's porch stood flush with the
+    front of its deck: 2 cm behind it now. And the coloured band round a moored fishing boat ended flush with its stern, and stuck out past the bow in two
+    square corners: it wraps the stern by 4 cm and stops where the bow starts to narrow."""
+    if BITS_MARK in b:
+        return b
+    b, n = re.subn(r"(?<=\+[\w$])-\.06,\.06,0,2\.32,", "-.08,.06,0,2.32,", b)
+    b, k = re.subn(r"([\w$]+\.box\(-1\.37,\.72,-3\.7),1\.37,\.9,3,", lambda m: BITS_MARK + m.group(1) + "4,1.37,.9,.95,", b)
+    if n != 2 or k != 1:
+        raise SystemExit("Can't find the porch posts (%d of 2) or the boat's band (%d of 1)." % (n, k))
+    return b
+
+
+CORNER_MARK = "/*anCornerPosts1*/"
+
+
+def apply_corner_posts(b):
+    """Inverloch's: no posts from the model at the corner of A'Beckett and Williams Streets (Stockdale & Leggo, A Slice of Paradise). app.html hangs its own
+    verandah there, level since 23 December 2026, and stands it on its own posts at its front edge. The hotel across the street keeps the model's."""
+    if CORNER_MARK in b:
+        return b
+    r = re.compile(r"(const ([\w$]+)=Math\.hypot\(([\w$]+)\+114\.8,([\w$]+)\+309\.2\)<2\|\|(Math\.hypot\(\3\+75\.86,\4\+364\.66\)<2);.{0,400}?const ([\w$]+)=)(Math\.max\(1,Math\.round\(([\w$]+)\.length/4\.5\)\))(;for\(let ([\w$]+)=0;\10<=\6;)", re.S)
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the posts at the corner of A'Beckett Street (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: CORNER_MARK + q.group(1) + q.group(5) + "?-1:" + q.group(7) + q.group(9), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -376,7 +454,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))
+            out = apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
