@@ -244,7 +244,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   walk wrote over the Look stick until it was done (pushed left, the view still turned right), and a touch on the view that the phone cancelled within
   0.35 s counted as a tap, so it walked you off and swung the view. A sooner, stronger turn made both far easier to notice. Likely, not proven: only his
   iPhone can say. Keep these: a thumb on Move ends the walk and the turn, one on Look has the view from then on, a cancelled touch is never a tap, and a tap
-  doesn't walk you while a thumb is on a stick. **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
+  doesn't walk you while a thumb is on a stick. Later that morning: "Pivot even Stronger: ends 100% past where you tapped", so `GO_PAST` went from 0.75 to
+  1, by itself (it's how far the turn goes, nothing about when or how it starts or stops). **Not confirmed on his iPhone yet: if the stick drops, take
+  the pivot out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
