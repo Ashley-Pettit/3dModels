@@ -1592,6 +1592,11 @@ body.bscine .bs-streets, body.bsepi .bs-streets, body.bscine .bs-tags, body.bsep
 /* the test laser (Ash only): small, bottom left */
 .bs-fly-x.bs-laser { top: auto; right: auto; left: calc(max(10px, env(safe-area-inset-left)) + 4px); bottom: calc(8px + env(safe-area-inset-bottom)); height: 26px; padding: 0 9px; font-size: 0.68rem; background: #7a1010; color: #fff; z-index: 3; touch-action: none; opacity: 0.85; }
 .bs-fly-x.bs-laser[hidden] { display: none; }
+.bs-fly-x.bs-laser.bs-x3 { background: #3a3550; } .bs-fly-x.bs-laser.bs-x3[aria-pressed="true"] { background: #1f8a4c; opacity: 1; }
+.bs-laser:not(.bs-x3):not([hidden]) ~ .bs-fly-x.bs-laser.bs-x3 { left: calc(max(10px, env(safe-area-inset-left)) + 104px); }  /* (beside the Laser, when that's on too) */
+/* (on a phone: up the left, over the Move stick and the turret's Dodge buttons, so a thumb going for the stick can't land on it) */
+@media (pointer: coarse) { .bs-fly-x.bs-laser.bs-x3, .bs-laser:not(.bs-x3):not([hidden]) ~ .bs-fly-x.bs-laser.bs-x3 { left: max(16px, env(safe-area-inset-left)); bottom: calc(246px + env(safe-area-inset-bottom)); height: 32px; } }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { body.bstown .bs-fly-x.bs-laser.bs-x3 { bottom: calc(190px + env(safe-area-inset-bottom)); } }
 /* the share card after beating Mumma: the picture, Share and Close */
 .bs-share-card { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; pointer-events: auto; width: min(92vw, 420px); padding: 10px; border-radius: 16px; background: rgba(20, 14, 34, 0.92); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
 .bs-share-card[hidden] { display: none; } .bs-share-card img { grid-column: 1 / -1; width: 100%; border-radius: 10px; display: block; }
@@ -26557,6 +26562,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", -241.2, -381.3, -2.542, -0.08],
     ["Bayview Avenue's roundabout joins its streets", "The street on the east side ran into the roundabout with a bulge in it. It opens out evenly now, and there's a centre line up to each island. Garden Crescent's two bulges, further east along Bayview Avenue, are gone as well.", 52, -590, 1.172, -0.2],
     ["Kerbs that follow the road", "Where a street gets wider or narrower, or two halves join up, the kerb runs along the real edge: Powlett Street, Sandy Mount Avenue, Murray Street, and round Bayview Avenue's roundabout.", -633, -985, 0.675, -0.2],
     ["No green line across the car park's way in", "On Ramsey Boulevard, and everywhere else a lane or a car park comes off a street, the asphalt carries on in under the edge, so you don't see grass between them.", -703, 224, 1.039, -0.35],
@@ -26772,6 +26778,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", 5789.2, -13196.9, 0.489, -0.08],
     ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", 5789.2, -13196.9, 0.489, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", 5789.2, -13196.9, 0.489, -0.08],
@@ -26836,6 +26843,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", -300.2, -405.8, -3.053, -0.08],
     ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", -300.2, -405.8, -3.053, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
     ["Walls on foot", "You can't walk through buildings any more: you stop at the wall, or slide along it, as in Inverloch, and you can't see through one by standing hard against it. Number 6's stairs and decks work as before.", -214, -466, 1.99, 0.03],
@@ -65004,7 +65012,7 @@ float anNoise(vec2 p) {
   // The boss fight's test tools, the Laser button and a full heal from tapping the version badge, are off unless Ash turns them on in
   // Explore's Settings (Ash, 6 December 2026: "Remove the boss cheats, let me turn on or off in admin settings. Laser and heal"). Kept on
   // that device ("an3d-rex-tools"); REX_TOOLS is read once and changed by the switches, so nothing reads storage mid-fight
-  const REX_TOOLS = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rex-tools") || "{}") || {}; } catch {} return { laser: o.laser === true, heal: o.heal === true }; })();
+  const REX_TOOLS = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem("an3d-rex-tools") || "{}") || {}; } catch {} return { laser: o.laser === true, heal: o.heal === true, x3: o.x3 !== false }; })();  // (x3: the 3× button, there unless switched off)
   function rexClean(o) { const r = {}; for (const k in REX_DEF) { const [d, , , lo, hi] = REX_DEF[k], v = o?.[k] == null || o[k] === "" ? NaN : +o[k]; r[k] = Number.isFinite(v) ? bsClamp(v, lo, hi) : d; } return r; }
   // (Ash, 29 November 2026: "Mummas damage while I'm driving to the heli - increase by x2. Initial Dino's hp double", and "Make mumma 10%
   // smaller": the usual numbers above moved, and a fight's settings saved on this device before then move the same way, once)
@@ -77019,7 +77027,7 @@ float anNoise(vec2 p) {
     const hideAllOf = (P, n) => { if (P) for (let i = 0; i < n; i++) P.setMatrix(i, NONE.slice()); };
     // the end of a fight: everything it made let go (made again for the next one)
     const rexHide = () => { puffs.length = 0; hole = null; for (const P of [dustP, holeP, rexP, rexPm, spudP, rockP, fireP, beacP, bunkP, nukeP, packP, warnP, laserP, angP, fbP]) try { P?.remove(); } catch {}
-      dustP = holeP = rexP = rexPm = spudP = rockP = fireP = beacP = bunkP = nukeP = packP = warnP = laserP = angP = fbP = null; fb = null; laserBtn.hidden = true; lowOn(false); packs.length = 0; spuds.length = 0; slotK.fill(0); rexCorpse = null; dinoTag?.remove(); dinoEdge?.remove(); dinoTag = dinoEdge = null; };
+      dustP = holeP = rexP = rexPm = spudP = rockP = fireP = beacP = bunkP = nukeP = packP = warnP = laserP = angP = fbP = null; fb = null; laserBtn.hidden = x3Btn.hidden = true; lowOn(false); packs.length = 0; spuds.length = 0; slotK.fill(0); rexCorpse = null; dinoTag?.remove(); dinoEdge?.remove(); dinoTag = dinoEdge = null; };
     const slotK = new Uint8Array(REX_SPUDS);  // (what each spud slot showed last frame: 0 nothing, 1 a spud, 2 a rocket)
     const rexFwd = (R = rex) => [Math.sin(R.h), Math.cos(R.h)];
     // (sizes: the T-rex 10% smaller, Mumma 20% smaller (1.6 times the T-rex's old size, from 2): Ash, 27 November 2026, "Make mumma 20%
@@ -77167,7 +77175,7 @@ float anNoise(vec2 p) {
       // (no GPS: the arrow in the boss bar and the one over the choppa show the way. Ash, 27 November 2026: "When it says get to the
       // chopper don't use the standard gps")
        if (rexRole === "guest") rexSend(["chop", rexFid], rexHost); else for (const g of rexGuests.values()) g.choppa = true; R.choppaNear = false; };
-    let hitN = 0; const rexHurt = (dmg, x, y, z, flash = 1, fromCar = false) => { if (fromCar && rex?.mum) { const told = !!rex.choppa; carHit(+fromCar); if (told) { if (!rex.nuke) zeroPop(); return; } dmg *= MUM_CAR; } /* (once told to get to the choppa, a car does her nothing) */ if (!rex || !rex.live || rex.nuke || (!rex.mum && rex.st === "dead")) return; rex.glow = Math.max(rex.glow, flash); snd.thud(1.1 + dmg / 20);
+    let hitN = 0; const rexHurt = (dmg, x, y, z, flash = 1, fromCar = false, own = true) => { if (own && x3()) { dmg *= 3; fromCar = +fromCar * 3; } if (fromCar && rex?.mum) { const told = !!rex.choppa; carHit(+fromCar); if (told) { if (!rex.nuke) zeroPop(); return; } dmg *= MUM_CAR; } /* (once told to get to the choppa, a car does her nothing) */ if (!rex || !rex.live || rex.nuke || (!rex.mum && rex.st === "dead")) return; rex.glow = Math.max(rex.glow, flash); snd.thud(1.1 + dmg / 20);
       for (let i = 0; i < 6; i++) fxAdd(x, y, z, (Math.random() - 0.5) * 8, 3 + Math.random() * 5, (Math.random() - 0.5) * 8, 0.5 + Math.random() * 0.3);
       if (rexRole === "guest") { rexSend(["hit", rexFid, r2(dmg), fromCar && rex.mum ? +fromCar : 0, ++hitN], rexHost); return; }  // (and whether it was a car's hit on Mumma, for the shared count)
       const k = rex.st === "dizzy" ? 2 : 1; rex.hp = Math.max(0, rex.hp - dmg * k);
@@ -77371,9 +77379,17 @@ float anNoise(vec2 p) {
     // move this small bottom left. Of screen. It's not a normal thing it's testing")
     let laserP = null, laserAt = 0, laserBeam = 0; const laserBtn = document.createElement("button"); laserBtn.type = "button"; laserBtn.className = "bs-fly-x bs-laser"; laserBtn.textContent = "Laser (test)"; laserBtn.hidden = true; laserBtn.setAttribute("aria-label", "Test laser: 50 spuds of damage");
     laserBtn.addEventListener("pointerdown", e => { e.preventDefault(); laserFire(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(laserBtn);
+    // and beside it, Ash only: 3×, on or off (Ash, 23 December 2026: "Add in a cheat btn just for me that increases dmg and hits by x3 for
+    // testing"). On, everything he lands does three times the damage and counts as three hits towards Get to the choppa, and in a fight he
+    // started so does whoever's on his turret. Off each time the town opens
+    let x3On = false; const x3 = () => x3On && REX_TOOLS.x3 && isAsh();
+    const x3Btn = document.createElement("button"); x3Btn.type = "button"; x3Btn.className = "bs-fly-x bs-laser bs-x3"; x3Btn.hidden = true;
+    const x3Show = () => { x3Btn.textContent = x3On ? "3\u00d7 on (test)" : "3\u00d7 off (test)"; x3Btn.setAttribute("aria-pressed", String(x3On)); x3Btn.setAttribute("aria-label", "Test: three times the damage and hits"); }; x3Show();
+    x3Btn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); x3On = !x3On; x3Show(); snd.click?.(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(x3Btn);
     const laserFire = () => { const R = rex, q = meNow() || F.pos; if (!R || !R.live || R.nuke || rexMs() - laserAt < 500) return; laserAt = rexMs(); laserBeam = rexMs() + 160;
       const fx = Math.sin(R.h), fz = Math.cos(R.h); rexHurt(150, R.x + fx * 1.6 * R.s, m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), R.z + fz * 1.6 * R.s, 1); snd.tone?.(1800, 300, 0.25, 0.08, "sawtooth"); };
     const laserTick = () => { const on = !!(REX_TOOLS.laser && isAsh() && rex && rex.live && !rex.nuke && stillIn() && !rexOut); if (laserBtn.hidden === on) laserBtn.hidden = !on;
+      { const c = !!(REX_TOOLS.x3 && isAsh() && rex && rex.live && !rexOut && rexRole); if (x3Btn.hidden === c && !F.joys?.some(j => j.held())) x3Btn.hidden = !c; }
       const R = rex, show = on && rexMs() < laserBeam; if (!show) { if (laserP?.on) { laserP.on = false; laserP.setMatrix(0, NONE.slice()); } return; }
       if (!laserP) try { const g = townGeo(); g.cyl([0, 0, 0], [0, 0, 1], 0.12, 6, townLin("#ff2a2a")); laserP = m.addParts([g.part({ unlit: true, emissive: [1, 0.15, 0.1], emissiveIntensity: 1 })].map(q => ({ ...q, matrix: NONE.slice() }))); } catch { return; }
       const q = meNow() || F.pos, ax = q.x, ay = (q.y ?? m.groundAt(q.x, q.z)) + 1.6, az = q.z, bx = R.x + Math.sin(R.h) * 1.6 * R.s, by = m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0), bz = R.z + Math.cos(R.h) * 1.6 * R.s, L = Math.hypot(bx - ax, by - ay, bz - az) || 1;
@@ -78154,7 +78170,8 @@ float anNoise(vec2 p) {
           // (every message comes twice, once by each message broker, and a friend's hits were counted twice: each has a number now, and counts
           // once, so the turret's two times is two times. Found making the turret, 23 December 2026)
           if (raw[4] != null) { const seen = rexGuests.get(id).hits ||= new Set(); if (seen.has(raw[4])) return; seen.add(raw[4]); if (seen.size > 60) seen.delete(seen.values().next().value); }
-          if (+raw[3] >= 1 && rex.mum) { if (rex.choppa) return; for (let i = 0; i < Math.min(3, +raw[3]); i++) choppaCount(); } const f = rexFwd(); rexHurt(Math.max(0, Math.min(40, +raw[2] || 0)), rex.x + f[0] * rex.s, m.groundAt(rex.x, rex.z) + 3 * rex.s, rex.z + f[1] * rex.s, 0.5); } }
+          const c3 = x3() && gunnerOf()?.id === id ? 3 : 1;  // (your own turret's, with 3× on)
+          if (+raw[3] >= 1 && rex.mum) { if (rex.choppa) return; for (let i = 0; i < Math.min(6, +raw[3]) * c3; i++) choppaCount(); } const f = rexFwd(); rexHurt(Math.max(0, Math.min(120, +raw[2] || 0)) * c3, rex.x + f[0] * rex.s, m.groundAt(rex.x, rex.z) + 3 * rex.s, rex.z + f[1] * rex.s, 0.5, false, false); } }
       else if (k === "nuke") { if (rexGuests.has(id) && !rexGuests.get(id).out) {  nukeFire(); } }
       else if (k === "chop") { const g = rexGuests.get(id); if (g) g.choppa = true; }
       else if (k === "out") { const g = rexGuests.get(id); if (g) { g.out = true;  } } };
@@ -80635,7 +80652,7 @@ float anNoise(vec2 p) {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
     // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
@@ -81995,7 +82012,7 @@ float anNoise(vec2 p) {
     boss.append(rback);
     // the test tools, off unless switched on here (Ash, 6 December 2026: "Remove the boss cheats, let me turn on or off in admin settings")
     boss.append(el("span", "bs-me-lbl", "Boss fight test tools (just you)"));
-    for (const [k, name, how] of [["laser", "Laser button", "a small Laser (test) button bottom left in a fight"], ["heal", "Heal from the version badge", "tapping the version badge puts your health back to full in a fight"]]) {
+    for (const [k, name, how] of [["x3", "3× button", "a small 3× (test) button on the left in a fight: three times the damage and hits while it's on"], ["laser", "Laser button", "a small Laser (test) button bottom left in a fight"], ["heal", "Heal from the version badge", "tapping the version badge puts your health back to full in a fight"]]) {
       const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(REX_TOOLS[k]));
       const lab = el("span", "", name); lab.append(el("small", "", how)); sw.append(lab, el("i"));
       sw.onclick = () => { REX_TOOLS[k] = !REX_TOOLS[k]; try { localStorage.setItem("an3d-rex-tools", JSON.stringify(REX_TOOLS)); } catch {} sw.setAttribute("aria-checked", String(REX_TOOLS[k]));
