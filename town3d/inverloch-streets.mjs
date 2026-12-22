@@ -93,16 +93,16 @@ export const noPeople = (x, z) => YARDS.some(l => x > l.x0 && x < l.x1 && z > l.
 
 // a ring with its corners rounded: [x, z] points, and for each whether there is no kerb from it to the next
 export function roundRing(ring) {
-  const pts = [], open = [], corners = new Map(), n = ring.length;  // (corners: the curve at each rounded one, by where it is in the ring)
+  const pts = [], open = [], n = ring.length;
   for (let i = 0; i < n; i++) {
     const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], r = p[2] || 0, no = !!p[3];
     const la = len(p, a), lb = len(p, b), ua = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], ub = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
     const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2, back = Math.min(r / Math.tan(half), la * .48, lb * .48);
     if (!(r > 0) || Math.PI / 2 - half < .02) { pts.push([p[0], p[1]]); open.push(no); continue; }
     const s = [p[0] + ua[0] * back, p[1] + ua[1] * back], e = [p[0] + ub[0] * back, p[1] + ub[1] * back], k = Math.max(2, Math.ceil((Math.PI - half * 2) / .35)), was = !!a[3];
-    corners.set(i, []); for (let j = 0; j <= k; j++) { const t = j / k, m = [s[0] * (1 - t) ** 2 + 2 * p[0] * t * (1 - t) + e[0] * t * t, s[1] * (1 - t) ** 2 + 2 * p[1] * t * (1 - t) + e[1] * t * t]; pts.push(m); corners.get(i).push(m); open.push(j === k ? no : was && no); }
+    for (let j = 0; j <= k; j++) { const t = j / k, m = [s[0] * (1 - t) ** 2 + 2 * p[0] * t * (1 - t) + e[0] * t * t, s[1] * (1 - t) ** 2 + 2 * p[1] * t * (1 - t) + e[1] * t * t]; pts.push(m); open.push(j === k ? no : was && no); }
   }
-  return { pts, open, corners };
+  return { pts, open };
 }
 
 // where each bay is: its four corners [a side, a side, b side, b side], its middle and which way it points (from b to a)
@@ -179,9 +179,10 @@ function kit(THREE, m, grid, seed = 20261222) {
   let nth = Math.floor(rnd() * 11);
   const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel";
     fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT)); if (!loose) runKerb(edge.pts, edge.open, 1);
-    // a rounded corner between a kerb and a way in: asphalt outside the curve as well, right to the corner, or there's a scrap of grass between the kerb's end and the street
-    if (!loose) for (let i = 0; i < L.ring.length; i++) { const p = L.ring[i], a = L.ring[(i + L.ring.length - 1) % L.ring.length]; if (!(p[2] > 0) || !!a[3] === !!p[3]) continue;
-      const curve = edge.corners.get(i); for (let k = 0; k + 1 < (curve?.length || 0); k++) up(tar, V(p, TOP - .01), V(curve[k], TOP - .01), V(curve[k + 1], TOP - .01), rgb(ASPHALT)); }
+    // where the kerb stops at a way in, with a street close behind it: asphalt behind its last metre and a half as well, or there's a scrap of grass between the two
+    if (!loose) { const n = edge.pts.length, out = outward(edge.pts, Math.sign(area(edge.pts))); for (let i = 0; i < n; i++) for (const step of [1, -1]) { if (edge.open[step > 0 ? i : (i + n - 1) % n] || !edge.open[step > 0 ? (i + n - 1) % n : i]) continue;
+      const o = (k, d) => [edge.pts[k][0] + out[k][0] * d, edge.pts[k][1] + out[k][1] * d]; if (![.4, .7, 1].some(d => m.roadSurfaceAt(...o(i, d)) != null)) continue;
+      for (let k = i, far = 0; far < 1.5;) { const j = (k + step + n) % n, l = len(edge.pts[k], edge.pts[j]), t = Math.min(1, (1.6 - far) / l), end = d => mix(o(k, d), o(j, d), t); flat(tar, V(o(k, 0), TOP - .012), V(end(0), TOP - .012), V(end(.9), TOP - .012), V(o(k, .9), TOP - .012), rgb(ASPHALT)); far += l; k = j; } } }
     (L.gardens || []).forEach((g, i) => garden(g, gardens[i]));
     for (const r of L.rows) { if (!r.plain) { for (let i = 0; i <= r.n; i++) if (!(r.skip?.includes(i) && (i === 0 || r.skip.includes(i - 1)))) stroke(mix(...r.a, i / r.n), mix(...r.b, i / r.n)); for (const k of r.close || "") stroke(...r[k]); }
       for (const b of bays(r)) { if (!b.full) continue; const colour = COLOURS[nth % COLOURS.length], kind = [1, 0, 2, 1, 2][nth % 5]; nth++;

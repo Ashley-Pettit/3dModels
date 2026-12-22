@@ -24,7 +24,7 @@ import straight_drives as sd
 M, RES, PAD = sd.M, sd.RES, 200
 N = RES + 2 * PAD
 DEEP, NEAR = 2.7, 12       # a strip or a lump: never further than this from the road, for this far round (metres)
-KEEP = .1
+KEEP, EDGE = .1, 4
 
 
 def allowed(built):
@@ -58,7 +58,7 @@ def outside(lo, shapes, tree):
 
 
 def redo(name, shapes, tree):
-    lo, img = block(name); K, D, _ = sd.kinds(img); tar = K == sd.ASPH      # (in the town centre too, where the drawn ground gives way to the aerial picture: the old road is in that as well, and showed as dark specks)
+    lo, img = block(name); K, D, _ = sd.kinds(img); tar = (K == sd.ASPH) & (cv2.distanceTransform(1 - D.astype(np.uint8), cv2.DIST_L2, 5) * M < EDGE)      # (and just past where the drawn ground gives way to the aerial picture: the old road is in that as well, and showed as dark specks)
     if not (img[..., 0] & 1).any() or not tar.any(): return None
     d = outside(lo, shapes, tree); left = tar & (d > .1); deep = left & (d > DEEP); k = int(NEAR / M)
     yard = left & (cv2.distanceTransform(1 - deep.astype(np.uint8), cv2.DIST_L2, 5) < k) if deep.any() else np.zeros_like(left); gone = left & ~yard
@@ -66,7 +66,7 @@ def redo(name, shapes, tree):
     if not gone.any(): return None
     f = (img.astype(np.float32) - 128) / 80; r, g, b = f[..., 0].copy(), f[..., 1].copy(), f[..., 2]; hit = cv2.dilate(gone.astype(np.uint8), np.ones((19, 19), np.uint8)) > 0
     stay = cv2.distanceTransform(1 - yard.astype(np.uint8), cv2.DIST_L2, 5) * M if yard.any() else np.full(d.shape, 9., np.float32); past = np.minimum(d, stay)       # how far it is from the road that's left
-    g[hit] = np.minimum(g, -past)[hit]; r[hit] = np.maximum(r, np.minimum(past, -b))[hit]      # (the lawn comes right up to it, with no line of bare earth between)
+    g[hit] = np.minimum(g, -past)[hit]; r[hit] = np.maximum(r, np.minimum(past, -b))[hit]; far = gone & ~D; r[far] = np.maximum(r, .6)[far]      # (the lawn comes right up to it, with no line of bare earth between)
     v = np.clip(np.round(np.stack([r, g], -1) * 80 + 128), 0, 255).astype(np.uint8); out = img.copy(); out[hit, 0] = v[hit, 0]; out[hit, 1] = v[hit, 1]; out[..., 0] = (out[..., 0] & 254) | ((img[..., 0] & 1) | gone)
     me = slice(PAD, PAD + RES); return (out[me, me], float(gone[me, me].sum() * M * M)) if (out[me, me] != img[me, me]).any() else None
 
