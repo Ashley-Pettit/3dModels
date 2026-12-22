@@ -38,6 +38,22 @@ assert.equal(wall.canDrive(1.6,0,0,1.6,1,0,2.1,.8),false);
 const walk = { x: -.95, z: 3 };
 wall.slide(walk, -1.45, -3);
 assert.ok(walk.x < -1.34 && walk.z > 2.95, 'walk alongside wall');
+
+// With room to keep (so the view doesn't cut into the wall), you stop that far off, slide along at that, and are eased back out if you're nearer.
+const shove = (grid, from, dx, dz, room, steps = 60) => { const p = { ...from }; for (let i = 0; i < steps; i++) { const x = p.x, z = p.z; p.x += dx; p.z += dz; grid.slide(p, x, z, room); } return p; };
+const headOn = shove(wall, { x: -5, z: 0 }, .18, 0, .7);
+assert.ok(headOn.x < -1.69 && headOn.x > -1.9, 'stops 70 cm off, or a step short of it');
+assert.ok(shove(wall, { x: -5, z: 0 }, .18, 0).x > -1.52, 'and 35 cm off without');
+const along = shove(wall, { x: -5, z: -10 }, .13, .13, .7);
+assert.ok(along.z > -3 && along.x < -1.69, 'slides along at that distance');
+const close = shove(wall, { x: -1.4, z: 0 }, 0, 0, .7);
+assert.ok(close.x < -1.69 && close.x > -1.72 && Math.abs(close.z) < 1e-6, 'eased out while standing still, and no further');
+// A doorway 90 cm wide is narrower than that room both sides: you still go through, a little off the middle or straight on, and don't shake about in it.
+const door = makeIndex(); door.box(-3.45,0,0,6,.3); door.box(3.45,0,0,6,.3);
+for (const x of [-.09, 0, .08]) assert.ok(shove(door, { x, z: -4 }, 0, .18, .7, 90).z > 4, `through the doorway from ${x}`);
+const inDoor = shove(door, { x: 0, z: 0 }, 0, 0, .7, 1); assert.ok(Math.hypot(inDoor.x, inDoor.z) < .021);
+// Nothing gets through a wall, or closer than 35 cm to one, whichever way it's pushed.
+for (let k = 0; k < 40; k++) { const a = k * .7, p = { x: -4, z: -6 }; for (let i = 0; i < 200; i++) { const x = p.x, z = p.z, b = a + Math.sin(i * .11 + k) * 1.2; p.x += Math.sin(b) * .18; p.z += Math.cos(b) * .18; door.slide(p, x, z, .7); assert.ok(door.depth(p.x, p.z, 0, 0, .35) < 1e-6); } }
 walk.x = 4;
 wall.slide(walk,-3,3);
 assert.ok(walk.x < -1.34, 'walk cannot cross a wall in a single tick');

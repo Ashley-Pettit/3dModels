@@ -1365,6 +1365,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 /* Swap seats: driving with a passenger, just above Get out (Ash, 6 December 2026) */
 .bs-fly-x.bs-swap { top: auto; left: 50%; right: auto; bottom: calc(116px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #7fd3ff; color: #0d2433; z-index: 2; }
 .bs-fly-x.bs-swap[hidden] { display: none; }
+/* (in a plane or a helicopter on a phone, Faster and Slower, or Up and Down, are where it goes: beside Chat instead. Ash, 22 December 2026) */
+@media (pointer: coarse) and (orientation: portrait) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 36px); bottom: calc(222px + env(safe-area-inset-bottom)); transform: none; } body.bsplane .bs-swap-pick { bottom: calc(270px + env(safe-area-inset-bottom)); max-height: 34vh; } }
+@media (pointer: coarse) and (orientation: landscape) { body.bsplane .bs-fly-x.bs-swap { left: calc(50% + 50px); bottom: calc(166px + env(safe-area-inset-bottom)); transform: none; } }  /* (on its side: beside Get out) */
 /* who takes the wheel, with more than one passenger: a short list above Swap seats (Ash, 10 December 2026) */
 .bs-swap-pick { pointer-events: auto; position: absolute; left: 50%; bottom: calc(164px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; gap: 6px; min-width: 190px; max-width: min(320px, 86vw); max-height: 46vh; overflow-y: auto; padding: 10px; border-radius: 14px; background: #fff; color: #1b1830; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .bs-swap-pick[hidden] { display: none; }
@@ -1884,6 +1887,7 @@ body.bstown:has(.bs-race-prac:not([hidden])) .bs-upchip { top: calc(156px + env(
 .bs-ridecard { pointer-events: none; position: absolute; z-index: 5; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box; padding: 8px 14px 8px 34px; border-radius: 999px; background: #ffd166; color: #1b1830; font: 700 0.86rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
 .bs-ridecard::before { content: ""; position: absolute; left: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #1b1830; box-shadow: 0 0 0 3px rgba(27, 24, 48, 0.25); }
 .bs-ridecard[hidden] { display: none; }
+@media (pointer: coarse) and (orientation: portrait) { .bs-ridecard { top: calc(108px + env(safe-area-inset-top)); } }  /* (under the second row of buttons, which it ran behind) */
 .bs-peer.bs-ridetag { background: #ffd166; color: #1b1830; font-weight: 700; }
 /* the mouse looking around (desktop): a small line at the bottom saying how to get it back, then it fades */
 .bs-locktip { position: absolute; z-index: 4; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(20, 22, 34, 0.78); color: #fff; font: 600 0.78rem/1.4 var(--ui); white-space: nowrap; pointer-events: none; animation: bsLockTip 6s forwards; }
@@ -2146,6 +2150,10 @@ body.bsinvite .bs-fly-x.bs-share-btn, body.bsinvite .bs-share { display: none !i
 .bs-invite-pick button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.13); color: #fff; font: 700 0.88rem/1.2 var(--ui); text-align: left; cursor: pointer; }
 .bs-invite-pick button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bs-invite-pick button small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
+.bs-invite-pick .bs-invite-who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); }
+.bs-invite-pick .bs-invite-who p { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 2px; color: #fff; }
+.bs-invite-pick .bs-invite-who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; } .bs-invite-pick .bs-invite-who small { flex: none; font: 600 0.74rem/1.2 var(--ui); opacity: 0.75; }
+.bs-invite-pick .bs-invite-who button { justify-content: center; padding: 8px 6px; }
 .bs-invite-pick button.ok { background: #ffd166; color: #1b1830; }
 .bs-invite-pick button.link { background: #fff; color: #1b1830; }
 .bs-invite-pick button.bs-invite-x { flex: none; width: 32px; min-height: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; font: 600 1.1rem/1 var(--ui); }
@@ -2422,6 +2430,12 @@ body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs unde
 .bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
+/* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
+.bs-admin-pass { display: flex; gap: 6px; padding: 2px 5px 5px; } .bs-admin-pass[hidden] { display: none; }
+.bs-admin-pass input[type="password"] { flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: #fff; color: #1b1830; font: 600 16px var(--ui); }
+.bs-admin-pass input[type="password"]:focus { outline: 2px solid #ffd166; outline-offset: 1px; }
+.bs-admin .bs-admin-pass button { height: 44px; background: #7fd36b; color: #10240c; }
+.bs-admin-pass .who { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (max-width: 359px) { .bs-admin .bs-admin-tools button { font-size: 0.6rem; } }
 @media (hover: hover) and (pointer: fine) { .bs-fly .bs-admin #bsAdminUndo[data-key]::after { right: -6px; bottom: -3px; } }  /* (its keycap clear of the tools under it) */
 .bs-admin-plans { max-height: 40vh; overflow: auto; box-sizing: border-box; padding: 8px 5px 3px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: var(--bs-ink); font: 500 0.78rem/1.35 var(--ui); display: grid; gap: 8px; }
@@ -3243,6 +3257,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
+      <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
     <p class="bs-town-note" id="bsTownNote" hidden></p>
     <p class="bs-flood-banner" id="bsFloodBanner" role="alert" hidden>Experimental. Not official flood information. Do not rely on this model. Not endorsed by <span data-fw="council">Brisbane City Council</span>.</p>
@@ -7236,9 +7251,10 @@ const handle = async (m, post) => {
   const bsDate = ms => new Intl.DateTimeFormat("en-AU", { timeZone: BS.D.tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
   function bsRiseSet(key) { const m0 = bsMidnight(key); let rise = null, set = null, prev = bsSun(m0).alt; for (let i = 5; i <= 1440; i += 5) { const a = bsSun(m0 + i * 60000).alt; if (prev < -0.833 * bsRad && a >= -0.833 * bsRad) rise = m0 + i * 60000; if (prev >= -0.833 * bsRad && a < -0.833 * bsRad) set = m0 + i * 60000; prev = a; } return { rise, set }; }
   const bsClamp = (x, a, b) => x < a ? a : x > b ? b : x, bsLerp = (a, b, t) => a + (b - a) * t;
-  // two fingers up or down to tilt Free view on a phone: off unless switched on in Settings, Controls (Ash, 6 December 2026: "very cool but
-  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use")
-  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") === "1"; } catch { return false; } };
+  // two fingers up or down to tilt Free view on a phone: off from (Ash, 6 December 2026: "very cool but
+  // perhaps a bit too new age. Move it into settings ... most people won't understand how to use"). On again unless switched off there (Ash,
+  // 22 December 2026: "Add back free tilt as default")
+  const bsTilt2 = () => { try { return localStorage.getItem("an3d-tilt2") !== "0"; } catch { return true; } };
   const bsSmooth = (a, b, x) => { const t = bsClamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const bsHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const bsMix = (a, b, t) => [bsLerp(a[0], b[0], t), bsLerp(a[1], b[1], t), bsLerp(a[2], b[2], t)];
@@ -12238,7 +12254,8 @@ const handle = async (m, post) => {
         (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
         // (the note is off unless switched on in Settings > Admin > Joystick notes: Ash, 13 December 2026, "Hide the joystick dropped error
         // note, bring it back if we get the joystick error. Sometimes it shows when there is no problem". BS.stickLog still keeps them)
-        let notes = false; try { notes = localStorage.getItem("an-stick-notes") === "1"; } catch {}
+        // (on for Ash again since 22 December 2026, as he asked for if the error came back; Settings switches it off)
+        let notes = true; try { notes = localStorage.getItem("an-stick-notes") !== "0"; } catch {}
         try { if (notes && isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
       // the phone cancelled this thumb: hold on a moment for it to come back
       const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
@@ -12315,7 +12332,8 @@ const handle = async (m, post) => {
         t = setTimeout(fix, 400);
       };
       // A new touch pauses both viewport writes until every finger is up again.
-      const schedule = () => { clearTimeout(t); if (!down) t = setTimeout(fix, 250); };
+      // (0.1 s after the last finger's up: it was 0.25. Ash, 22 December 2026: "It would be great if it auto fixed a bit faster")
+      const schedule = () => { clearTimeout(t); if (!down) t = setTimeout(fix, 100); };
       // An iPhone can ignore the viewport too (Ash, 28 November 2026, "Zoom stuff up"; and 29 November, "Regression? Zoom issue", once
       // #434 had come out). So while it's still zoomed in, the game is drawn to fit what's on the screen: Explore's sheet is moved to the
       // part of the page showing and shrunk by the zoom, sticks and all. But only once every finger is off the glass: moving the sheet
@@ -12450,6 +12468,8 @@ const handle = async (m, post) => {
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
+        // (WASD on foot, where a click doesn't walk you: the vet's sign still opens, at the middle of the view when the mouse is looking round)
+        else if (D && !D.fire && !ate && !D.car && !F.drive && BS.town?.walk && BS.town.signs && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) { const r = canvas.getBoundingClientRect(), mid = document.pointerLockElement === canvas; BS.town.signs.tap(mid ? r.left + r.width / 2 : e.clientX, mid ? r.top + r.height / 2 : e.clientY); }
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
@@ -12531,6 +12551,7 @@ const handle = async (m, post) => {
       // A plane, a helicopter, the possum, the pigeon or a ride of yours or another player's under the click: the same, stopping as near
       // as E can get you in; and once you're that near, a click on it gets you in (Ash, 3 December 2026)
       const vh = T.car?.pickRay?.(cam, [dx / dl, dy / dl, dz / dl]);
+      if (T.signs?.tap(sx, sy, vh?.t)) return;  // the vet's sign: write a new joke on it
       // (with a mouse, a car you're near enough to get into counts only when the click is on it, not just beside or above it: else you walk)
       const off = (c, x, z) => mouse && Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false;
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
@@ -12815,8 +12836,16 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
+  // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
+  // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
+  // (bsNearWall), and you're stopped as far off as its corners and 12 cm over (bsRoom): 48 cm on a phone held upright, 63 sideways, where it was 35 (Ash,
+  // 22 December 2026: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it")
+  const BS_NEAR = .3;
+  const bsRoom = T => { const c = T.model?.insides?.()?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  function bsNearWall(T) { const { scene, camera } = T.model?.insides?.() || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && T.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   function bsBlock(F, ox, oz) { const T = BS.town;
-    T?.invStatic?.slide(F.pos, ox, oz);
+    if (T?.invStatic) { bsNearWall(T); T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
     if (T?.bal6?.block(F, ox, oz)) return;  // (up on number 6's balcony: no stepping off it)
@@ -12829,7 +12858,8 @@ const handle = async (m, post) => {
   function bsUnstick(F, dx, dz) { const T = BS.town, wall = (x, z) => !!(T?.solidWalk && T.solid?.(x, z)), now = performance.now(); F.unstuck = (F.unstuck || 0) + 1;
     if (T?.car?.walkStuck?.()) return;
     if (wall(F.pos.x, F.pos.z)) { for (let r = 0.5; r <= 4; r += 0.5) for (let a = 0; a < 16; a++) { const x = F.pos.x + Math.sin(a * Math.PI / 8) * r, z = F.pos.z + Math.cos(a * Math.PI / 8) * r; if (!wall(x, z)) { F.pos.x = x; F.pos.z = z; return; } } return; }
-    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,.35)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
+    const near = !(F.room > .35) || T?.invStatic?.depth(F.pos.x, F.pos.z, 0, 0, F.room) > .02 ? .35 : F.room;  // (in a narrow place already, or not: see bsRoom)
+    const free = (x, z) => { if (wall(x, z) || T?.invStatic?.depth(x,z,0,0,near)) return false; const G = { pos: { x, z }, wv: null }; return !T?.bal6?.block?.(G, F.pos.x, F.pos.z); };
     const a0 = Math.atan2(dx || 0, dz || 0);
     if (dx || dz) for (const da of [0.52, -0.52, 1.05, -1.05, 1.57, -1.57]) { const x = F.pos.x + Math.sin(a0 + da) * 0.5, z = F.pos.z + Math.cos(a0 + da) * 0.5; if (free(x, z)) { F.pos.x = x; F.pos.z = z; if (F.wv) F.wv = [0, 0]; return; } }
     if (![0, 1, 2, 3, 4, 5, 6, 7].some(k => free(F.pos.x + Math.sin(k * Math.PI / 4) * 0.5, F.pos.z + Math.cos(k * Math.PI / 4) * 0.5))) F.noBlockTil = now + 700; }
@@ -26264,7 +26294,7 @@ const handle = async (m, post) => {
             // the joke players can change, and everyone sees (townSigns): the vet's board is a model part of its own, so a new joke swaps it
             // for the same board with the new words drawn on (the model hands back each lot of parts to remove, not their textures)
             if (f.addr === "111 Beaudesert Road" && m.addParts) { const jp = parts.pop(); let jh = m.addParts([jp]);
-              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
+              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), face: [at(px - hw - 0.1, j0 - 0.3, o + 0.08), at(px + hw + 0.1, v2 + 0.1, o + 0.08)], set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
         else if (f.joke) { const jx = len * 0.8, o = bsClamp(f.kerb - 1.4, 2, 8); for (const px of [jx - 1.25, jx + 1.25]) box(px - 0.05, px + 0.05, 0, 0.95, o - 0.1, o - 0.02, "#4a4f55");
           board(jx - 1.4, jx + 1.4, 0.9, 2.2, o, { n: f.joke.slice(0, -1).join(" "), sub: f.joke[f.joke.length - 1], c: ["#ffffff", "#1d1d1d"] }); }
         if (f.rails && !f.screen) for (const x0 of [0.4, len - 2.4]) { for (let k = 0; k < 6; k++) box(x0, x0 + 2, k * 0.3, k * 0.3 + 0.3, 0.6 + k * 0.45, 0.6 + (k + 1) * 0.45, "#9a9c9e");  // the stairs
@@ -26473,6 +26503,15 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
+    ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", -159.3, -346.5, 3.02, .05],
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", -159.3, -346.5, 3.02, .05],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", -159.3, -346.5, 3.02, .05],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", -159.3, -346.5, 3.02, .05],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", -159.3, -346.5, 3.02, .05],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", -159.3, -346.5, 3.02, .05],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", -1890, -76.4, -1.7, -.12],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
     ["Tap a shop", "A tap or click on any shop's window or name board brings up a card: open now or not, its hours (Christmas and New Year too, where it has said), Call, Directions to the real one, and its website. 59 shops and places: details checked today, 24 on their own websites and the rest in the Visit Inverloch guide and other listings. For 13 there's no phone number or hours yet, and the card says so. The GPS finds them by what they are as well: try pizza or chemist", -159.3, -346.5, 3.02, .05],
@@ -26660,6 +26699,14 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 5816, -13314, -3.134, 0.1],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -26705,7 +26752,15 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
-    ["The vet's sign: change the joke", "Works now, on prime3d.au too: walk up to the vet, tap Change the sign's joke, write up to three lines and tap Put it up. Everyone in Moorooka sees it within about 30 seconds. One change a minute each", -214, -466, 1.99, 0.03],
+    ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
+    ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
+    ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
+    ["Swap seats clear of the plane's buttons", "Flying with a passenger on a phone: Swap seats sits beside Chat, not on top of Faster and Slower", 390.5, 44.5, -2.486, -0.12],
+    ["Vendors from 10 cm further, and a quicker unzoom", "The locals talk from 1.3 m on foot. If the iPhone zooms in, it goes back 0.1 seconds after your fingers are up, where it was 0.25", 390.5, 44.5, -2.486, -0.12],
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
+    ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
+    ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 390.5, 44.5, -2.486, -0.12],
+    ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
@@ -44646,19 +44701,42 @@ const handle = async (m, post) => {
       }
       return clear(0,1,old,next);
     }
-    function slide(pos,x,z) {
-      const dx = pos.x-x, dz = pos.z-z;
-      if ((!dx && !dz) || !nearby(x,z,.35+Math.abs(dx)+Math.abs(dz))) return;
+    // A step on foot, kept `room` clear of every wall. A wall in the way is slid along.
+    function stroll(x,z,dx,dz,room) {
       const n = Math.ceil(Math.hypot(dx,dz)/0.16), sx = dx/n, sz = dz/n, normal = {};
       for (let i=0; i<n; i++) {
-        const hit = contact(x+sx,z+sz,0,0,0.35,normal);
-        if (!hit || hit < depth(x,z,0,0,0.35)-1e-7) { x+=sx; z+=sz; continue; }
+        const hit = contact(x+sx,z+sz,0,0,room,normal);
+        if (!hit || hit < depth(x,z,0,0,room)-1e-7) { x+=sx; z+=sz; continue; }
         // Remove the inward component; retain movement parallel to an angled facade or rail.
         const inward = Math.min(0,sx*normal.x+sz*normal.z), tx = x+sx-inward*normal.x, tz = z+sz-inward*normal.z;
-        if (depth(tx,tz,0,0,0.35) > 1e-7) break;
+        if (depth(tx,tz,0,0,room) > 1e-7) break;
         x=tx; z=tz;
       }
-      pos.x=x; pos.z=z;
+      return [x,z];
+    }
+    // `room` is how far off a wall you're stopped: 35 cm, or more where the view would cut into the wall at that (bsRoom in app.html). Where there
+    // isn't that much, through a doorway or between two posts, you still get as close as 35 cm, and are eased back out after, 2 cm at a time.
+    function slide(pos,x,z,room = 0.35) {
+      const dx = pos.x-x, dz = pos.z-z, far = Math.hypot(dx,dz);
+      if ((!far && room <= .35) || !nearby(x,z,room+Math.abs(dx)+Math.abs(dz))) return;
+      let at = [x,z];
+      if (far) {
+        const have = Math.max(.35, room-depth(x,z,0,0,room));  // no more than there is already
+        at = stroll(x,z,dx,dz,have);
+        if (have > .35 && Math.hypot(at[0]-x,at[1]-z) < far/2) {
+          // Held up. If keeping 35 cm off would take you nearly a metre the way you're going, it's a way through, not a wall.
+          const ux = dx/far, uz = dz/far, ahead = stroll(x,z,ux*1.3,uz*1.3,.35);
+          if ((ahead[0]-x)*ux+(ahead[1]-z)*uz > .9) at = stroll(x,z,dx,dz,.35);
+        }
+      }
+      if (room > .35) {
+        const normal = {}, hit = contact(at[0],at[1],0,0,room,normal);
+        if (hit > .001) {
+          const by = Math.min(hit,.02), ex = at[0]+normal.x*by, ez = at[1]+normal.z*by;
+          if (depth(ex,ez,0,0,room) < hit-by/2) at = [ex,ez];  // (not in a narrow place, where it would only be the other wall's turn)
+        }
+      }
+      pos.x=at[0]; pos.z=at[1];
     }
     const carKey = (x,z) => Math.round(x*4) + ',' + Math.round(z*4);
     function removeShape(B) {
@@ -62165,19 +62243,31 @@ float anNoise(vec2 p) {
       if (waiting().length) revShow(); else if (revFull) { revShow(); } else { revBox.hidden = true; apply(); } };
     // Approve: into your edits, and saved for everyone straight away when the GitHub key is saved
     const revYes = () => { const P = rev; if (!P) return; mine.paint.push(...P.e.paint); for (const kind of KINDS) mine.gone[kind].push(...P.e.gone[kind]); save(); count(); revNext(P);
-      if (editsPass()) send(); else toast("Approved. It's in your map edits; save the map edits password in Settings to put it in everyone's app.", 7000); };
+      send(); };
     const revNo = () => { const P = rev; if (!P) return; revNext(P); toast(`Denied. ${P.by}'s change is gone from your map.`, 2500); };
     A.plans = { review: revStart, ring: () => { plansAt = 0; loadPlans(); ring(); }, count: () => waiting().length, open: async () => { plansAt = 0; await loadPlans(); if (!T.dead) { rev = null; revShow(); } } };
+    // playing as Ash, Save just saves, with no password (Ash, 22 December 2026, of the note that sent him to Settings: "Fix this so it just
+    // updates if it's me or town planner", then "don't worry about people guessing ash"). Should the Worker ask for one anyway, it's typed
+    // here, once, and Save carries on
+    const passBox = $("bsAdminPass"), passIn = passBox.querySelector('input[type="password"]'), passGo = passBox.querySelector("button");
+    const askPass = why => { if (bar.hidden) return toast("Open the pencil and tap Save to put your edits in everyone's app.", 6000); say(why); passBox.hidden = false; passIn.focus({ preventScroll: true }); };
+    const passSend = async e => { e.preventDefault(); const v = passIn.value.trim(); if (v.length < 6) return say("It's 6 letters or more."); if (!admin() || passGo.disabled) return;
+      passGo.disabled = true; say("Checking\u2026"); let st = -1;
+      try { st = (await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } })).status; } catch {}
+      passGo.disabled = false; if (T.dead) return;
+      if (st !== 200) return say(st === 401 ? "That's not the map edits password. Try again." : st === 429 ? "Too many wrong tries. Wait an hour." : "Couldn't reach the server. Check your connection.");
+      try { localStorage.setItem("an3d-edits-pass", v); } catch {} passIn.value = ""; passIn.blur(); passBox.hidden = true; send(); };
+    const passKeys = e => e.stopPropagation();  // (typing it doesn't walk you about)
+    passBox.addEventListener("submit", passSend); passBox.addEventListener("keydown", passKeys); passBox.addEventListener("keyup", passKeys);
     const send = async () => { if (!admin()) return suggest(); if (saving) return; if (!all(mine)) return say("Nothing to save yet.", 2500);
       const pass = editsPass();
-      if (!pass) return say("To save for everyone, first save the map edits password in Settings, then tap Save again. Or Copy, and paste to Claude.", 9000);
       const town = EDIR.replace(/\/$/, "").split("/").pop(), gone = Object.fromEntries(KINDS.map(k => [k, [...mine.gone[k]]])), lots = [[]];
       let size = JSON.stringify(gone).length;
       for (const st of mine.paint) { const n = JSON.stringify(st).length + 1; if (size + n > 50000 && lots[lots.length - 1].length) { lots.push([]); size = 0; } lots[lots.length - 1].push(st); size += n; }
       saving = true; saveBtn.disabled = true; say("Saving\u2026");
       let did = 0, bad = 0;
       try { for (let i = 0; i < lots.length; i++) {
-          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Pass": pass },
+          const r = await fetch(EDITS_API + town, { method: "POST", headers: { "X-Edits-Name": playerName(), ...(pass ? { "X-Edits-Pass": pass } : {}) },
             body: JSON.stringify({ town, v: 1, paint: lots[i], gone: i ? blank().gone : gone }) });
           if (!r.ok) { bad = r.status || -1; break; }
           did++; } } catch { bad = -1; }
@@ -62188,12 +62278,13 @@ float anNoise(vec2 p) {
         sentAt = Date.now(); ops.length = 0; save(); apply(); count(); }
       if (did) loadPub();  // (they're in the Worker now: into the published layer straight away)
       if (!bad) { toast("Saved for everyone. Anyone who opens the town now sees it.", 6000); say("Saved for everyone.", 8000); }
-      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many wrong passwords. Wait an hour, then try again."
+      else if (bad === 401) askPass("Type your map edits password, just this once.");
+      else { const why = bad === 401 ? "The map edits password didn't work. Check it in Settings, or Copy and paste to Claude." : bad === 429 ? "Too many saves at once. Wait a minute, then tap Save again."
         : bad === -1 ? "Couldn't reach the server. Check your connection and tap Save again." : `The server wouldn't take that (error ${bad}). Copy, and paste to Claude instead.`;
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
-    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
+    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; passBox.hidden = true; passIn.value = ""; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
     listen(bar, e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.tool) { A.tool = A.tool === b.dataset.tool ? null : b.dataset.tool; done(); show(); }
       else if (b.dataset.w) { const t = TOOLS[A.tool]; pref[A.tool + "W"] = r2(bsClamp(width() + t.step * +b.dataset.w, t.min, t.max)); keep(); show(); }
@@ -62212,7 +62303,7 @@ float anNoise(vec2 p) {
         clearTimeout(clear.t); unsure(); mine = blank(); ops.length = 0; save(); apply(); count(); say("All your edits on this device are cleared.", 3000); } });
     A.refresh = () => { if (!can()) { bar.hidden = true; A.tool = null; done(); btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); look = null; apply(); } btn.hidden = !can(); show(); };
     A.refresh();
-    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
+    A.dispose = () => { addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = []; clearTimeout(revT); clearTimeout(revGo); clearInterval(ringT); document.body.classList.remove("bsreview"); try { rings?.remove(); } catch {} revBox.remove(); clearTimeout(freshT[0]); clearInterval(freshT[1]); plansBtn.remove(); plansBox.remove(); on.forEach(([el, f]) => el.removeEventListener("click", f)); passBox.removeEventListener("submit", passSend); passBox.removeEventListener("keydown", passKeys); passBox.removeEventListener("keyup", passKeys); passBox.hidden = true; passIn.value = ""; ink.remove(); bar.hidden = true; btn.hidden = true; btn.setAttribute("aria-pressed", "false"); document.body.classList.remove("bsadmin", "bsadmin-tool"); clearTimeout(say.t); clearTimeout(clear.t); clear.dataset.sure = ""; clear.classList.add("bs-admin-ic"); clear.innerHTML = bin; };
     return A;
   }
   // Driving and flying (Ash, 14 November 2026: "if i press enter when walking i get into the car", then "needs sounds, shift for
@@ -63045,6 +63136,36 @@ float anNoise(vec2 p) {
   // another player"; the phone-to-phone links (WebRTC) never got through on mobile data). It looks like the room the code had
   // before: makeAction(name) gives [send, onReceive], onPeerJoin, onPeerLeave, leave. Only names, colours, where you are and
   // emotes go through it, and only while you're in Explore.
+  // ---- Riding with another player, smoothly (Ash, 22 December 2026: "When one person is driving, as the passenger it is really jerky").
+  // Each word of where the driver is carries their own clock (ts, ms, going round at 10,000 s). The ride is drawn a moment behind the
+  // newest word, between the words either side by that clock, so words that come late or in a bunch don't show: as little behind as the
+  // connection allows (0.2 to 0.75 s), worked out as you go. Only a gap longer than that is guessed, going on as it was and easing to a stop,
+  // never backwards; when the words come again the difference is eased away. now: seconds
+  const townGlide = {
+    // a word s {x, y, z, h, p, r, k, ts}: false if it's an old one (the slower of the two brokers brings each a second time, after newer ones)
+    old: (last, ts) => last != null && ts != null && ((ts - last + 1e7) % 1e7 === 0 || (ts - last + 1e7) % 1e7 > 5e6),
+    add(G, s, now) { const w = a => Math.atan2(Math.sin(a), Math.cos(a)), L = G.L ||= [], z = L[L.length - 1];
+      if (s.ts == null) return; const T = z ? z.T + ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, q = { T, ts: s.ts, x: s.x, y: s.y, z: s.z, h: z ? z.h + w(s.h - z.h) : s.h, p: s.p, r: s.r, k: s.k }, lag = now - T;
+      if (z && (z.k !== s.k || Math.hypot(s.x - z.x, s.z - z.z) > 60 + 60 * (T - z.T))) { L.length = 0; G.e = null; }  // (another ride, or a jump to a place)
+      const was = G.on && L.length ? townGlide.read(G, now) : null;
+      if (!L.length || G.lag == null) { G.lag = lag; G.late = 0.05; }
+      // how long words take at their quickest (creeping up, in case that has changed), and how much later than that they've lately come
+      G.lag = lag < G.lag ? lag : G.lag + Math.min(0.002, (lag - G.lag) * 0.02); const late = lag - G.lag; G.late = late > G.late ? G.late + (late - G.late) * 0.8 : G.late * 0.993;
+      L.push(q); while (L.length > 24) L.shift();
+      if (was) { const n = townGlide.read(G, now), e = G.e ||= [0, 0, 0, 0]; ["x", "y", "z", "h"].forEach((k, i) => { e[i] += was[k] - n[k]; }); } },  // (what this word changes is eased away)
+    read(G, now) { const L = G.L, n = L.length, t = now - G.lag - G.back, z = L[n - 1], out = (a, b, f) => { const o = {}; for (const k of ["x", "y", "z", "h", "p", "r"]) o[k] = a[k] + (b[k] - a[k]) * f; return o; };
+      if (t >= z.T) { const y = L[n - 2], d = y ? z.T - y.T : 0, a = t - z.T; if (!(d > 0.03 && d < 0.45)) return { ...z };
+        const go = a < 0.3 ? a : a < 1 ? 0.3 + (a - 0.3) - (a - 0.3) ** 2 / 1.4 : 0.65, o = out(y, z, 1 + go / d); o.p = z.p; o.r = z.r; o.h = z.h + Math.max(-0.5, Math.min(0.5, (z.h - y.h) / d * Math.min(go, 0.3))); return o; }
+      let i = n - 2; while (i > 0 && L[i].T > t) i--; const a = L[Math.max(0, i)], b = L[Math.max(0, i) + 1]; if (!b || t <= a.T) return { ...a };
+      const d = b.T - a.T, f = (t - a.T) / d, o = out(a, b, f); if (d > 0.45) return o;
+      // (a curve through the words, not a corner at each)
+      const pa = L[i - 1], nb = L[i + 2], f2 = f * f, f3 = f2 * f; for (const k of ["x", "y", "z", "h"]) { const s0 = (b[k] - a[k]) / d, ma = pa && a.T - pa.T < 0.45 ? (b[k] - pa[k]) / (b.T - pa.T) : s0, mb = nb && nb.T - b.T < 0.45 ? (nb[k] - a[k]) / (nb.T - a.T) : s0;
+        o[k] = (2 * f3 - 3 * f2 + 1) * a[k] + (f3 - 2 * f2 + f) * d * ma + (3 * f2 - 2 * f3) * b[k] + (f3 - f2) * d * mb; }
+      return o; },
+    // where to draw it now
+    at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
+      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
+      G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 4); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; } };
   const TOWN_BROKERS = [["wss://public.cloud.shiftr.io/", "public", "public"], ["wss://broker.emqx.io:8084/mqtt", "", ""]];
   function townRelay(base) {
     const me = Math.random().toString(36).slice(2, 10), enc = new TextEncoder(), dec = new TextDecoder(), acts = {}, seen = new Map(), socks = [];
@@ -63871,6 +63992,10 @@ float anNoise(vec2 p) {
     // everyone whose whereabouts are known: drawn, or flying high (sent as "none" with where they are; none at 0, 0 or far below is
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
+    // the one you're riding with, put where they are now, before your view is worked out from it (the view had been a frame behind the car,
+    // which shook it): drawn there by the same frame
+    P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
+      q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
@@ -63947,7 +64072,7 @@ float anNoise(vec2 p) {
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
-    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0;
+    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
     let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them) P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -63979,6 +64104,9 @@ float anNoise(vec2 p) {
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
+      // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
+      // they'd been, at no speed, several times a second: 22 December 2026)
+      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide.add(q.glide ||= {}, s, now / 1000);
       if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
@@ -64321,10 +64449,10 @@ float anNoise(vec2 p) {
         // the daily tidy-up, now (it runs by itself at 4 am)
         // the Move stick's "let go" note, off unless the joystick bug is back (Ash, 13 December 2026, "Hide the joystick dropped error note,
         // bring it back if we get the joystick error"): the drops are still kept in BS.stickLog either way
-        { const on = () => { try { return localStorage.getItem("an-stick-notes") === "1"; } catch { return false; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
+        { const on = () => { try { return localStorage.getItem("an-stick-notes") !== "0"; } catch { return true; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
           const b = btn({ name: "", what: "Shows a note when the Move stick lets go of your thumb. Turn it on if the joystick bug comes back", run: () => {} }, "bs-me-go");
           const label = () => { b.textContent = `Joystick notes: ${on() ? "on" : "off"}${n ? ` (${n} drop${n === 1 ? "" : "s"} this game)` : ""}`; };
-          b.onclick = () => { try { on() ? localStorage.removeItem("an-stick-notes") : localStorage.setItem("an-stick-notes", "1"); } catch {} label();
+          b.onclick = () => { try { localStorage.setItem("an-stick-notes", on() ? "0" : "1"); } catch {} label();
             toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
           label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day)",
@@ -64420,7 +64548,7 @@ float anNoise(vec2 p) {
     const SEAT = { car: "in a car", gold: "in the golden car", hotrod: "in the hotrod", ses: "in the SES vehicle", van: "in the wildlife van", dino: "riding Qanty the dinosaur", bus: "on the bus", plane: "flying a plane", goldplane: "flying the golden plane", heli: "flying a helicopter", goldheli: "flying the golden helicopter" };
     let sendInvite = null, inv = null, invT = 0, invN = -1, invArrive = null, invLookAt = 0; const invSent = new Map(), invHeard = new Map();
     const invBtn = el("button", "bs-fly-x bs-invite-btn"), invNum = el("span", "bs-invite-n"), invPick = el("div", "bs-invite-pick"), invCard = el("div", "bs-invite-card");
-    invBtn.type = "button"; invBtn.id = "bsInviteBtn"; invBtn.dataset.key = "P"; invBtn.title = "Invite or share"; invBtn.setAttribute("aria-label", "Invite someone to join you, or share a link"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
+    invBtn.type = "button"; invBtn.id = "bsInviteBtn"; invBtn.dataset.key = "P"; invBtn.title = "Join a friend"; invBtn.setAttribute("aria-label", "Join a friend, bring them here, or share a link"); invBtn.setAttribute("aria-haspopup", "menu"); invBtn.setAttribute("aria-expanded", "false");
     invBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></svg>';
     invNum.hidden = true; invNum.setAttribute("aria-hidden", "true"); invBtn.append(invNum);
     invPick.hidden = true; invPick.setAttribute("role", "menu"); invPick.setAttribute("aria-label", "Invite someone to join you");
@@ -64439,24 +64567,30 @@ float anNoise(vec2 p) {
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
     const invLink = async () => { invClose(); if (off) return toast(exSay("Other players can't see you, so the link can't bring anyone to you. Turn on Other players can see me in Settings.", "Other people can't see you, so the link can't bring anyone to you. Turn on Other people can see me in Settings."), 4200, true);
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
+      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
+    // straight to someone: beside them, or in with them as a passenger if they're in something
+    const invGo = q => { invClose(); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
+      const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
       const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
         return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
-      head.append(el("h3", "", "Invite or share"), x);
+      head.append(el("h3", "", "Join a friend"), x);
       const seat = T.car?.in || T.car?.riding?.(), items = [];
       const item = (cls, name, sub, go) => { const b = el("button", cls); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(el("span", "", name)); if (sub) b.append(el("small", "", sub)); b.onclick = () => { b.blur(); go(); }; items.push(b); };
-      if (L.length > 1) item("ok", "Everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
-      for (const q of L) item("", q.name, invAway(q.d), () => invAsk(q.id));
-      item("link", "Invite a friend to join you", "Sends a link", invLink);
+      // each one there now: go to them, or bring them here (they're asked first, and come when they say yes). Ash, 22 December 2026: "In invite I
+      // want The ability to either summon the person to me or for me to teleport to them. Make the top label like join a friend"
+      for (const q of L) { const row = el("div", "bs-invite-who"), t = el("p"), go = el("button", "ok", "Go to them"), here = el("button", "", "Bring here"); row.setAttribute("role", "group"); row.setAttribute("aria-label", q.name); t.append(el("b", "", q.name), el("small", "", invAway(q.d)));
+        go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
+      if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
+      item("link", "Send a link", "Brings them to you", invLink);
       const sh = el("div", "bs-invite-share"); sh.append(...share);
-      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Invite someone here: whoever says yes gets in with you as a passenger." : "Invite someone here: whoever says yes comes straight to you.") : `No one else is in ${TOWN_NAME} right now. Invite a friend and they'll come straight to you.`), ...items,
+      invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
         ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
-      invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); items[0]?.focus({ preventScroll: true }); };
+      invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
     const invOut = e => { if (!invPick.hidden && !invPick.contains(e.target) && !invBtn.contains(e.target)) invClose(); }; document.addEventListener("pointerdown", invOut, { capture: true, passive: true });
@@ -64554,9 +64688,11 @@ float anNoise(vec2 p) {
       // 2026, "I see the name of ash as 'a player'")
       if (sendName && now - (P.toldAt || 0) > 20000) { P.toldAt = now; tell(); }
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
-      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
+      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
         const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
-        if (moved || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
+        // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
+        stillN = moved ? 0 : stillN + 1;
+        if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
       const can = !!T.walk && !T.car?.in && (peers.size > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
       // Chat (in the Emote menu too) gets a button of its own while another player is within 200 m (Ash, 16 November 2026: "When another
       // player is near, show chat as seperate to emote")
@@ -64613,7 +64749,8 @@ float anNoise(vec2 p) {
         const b = q.b, o = q.shown && q.shown.t && q.shown.k === q.kind ? q.shown : null, ag = (now - b.t) / 1000, age = ag < 0.3 ? ag + 0.08 : Math.max(0, 0.38 - (ag - 0.3) * 2);
         const tx = b.x + (b.vx || 0) * age, ty = b.y + (b.vy || 0) * age, tz = b.z + (b.vz || 0) * age, th = b.h + (b.vh || 0) * age;
         const e = o && Math.hypot(tx - o.x, tz - o.z) < 60 ? 1 - Math.exp(-Math.min(0.1, (now - o.t) / 1000) * 12) : 1;
-        const s = q.shown = o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
+        const placed = q.placed && o; q.placed = false; if (!placed && q.glide) q.glide.on = 0;
+        const s = q.shown = placed ? o : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
           : { x: tx, y: ty, z: tz, h: th, p: b.p, r: b.r, t: now, k: q.kind };  // (a new ride: straight there, no glide from the last)
         if (b.fx) T.car?.peerFx?.(s, b.fx, Math.min(0.1, (now - (q.fxAt || now)) / 1000)); q.fxAt = now;  // (their sparks and rockets, on your screen too)
         // a possum holding on to what you're driving or flying: drawn right where it holds on (its own word of where it is comes a
@@ -66069,7 +66206,7 @@ float anNoise(vec2 p) {
       panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
+      const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
       if (navigator.share) { try { await navigator.share({ title: `Race around ${K.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000); } };
     // arriving by an invite: in a standard car at the start line (a place on the grid, not the front row), the race panel open
@@ -69061,11 +69198,11 @@ float anNoise(vec2 p) {
   }
   // ---- Signs everyone sees (Ash, 10 December 2026: "I want a feature where the player can feel like they are changing things that
   // others will see. Like maybe able to write on something, update the vet sign to a different joke"; "No need for content moderation
-  // for now"). Moorooka's vet sign: anyone can change its joke from the vet's card (townLocals), and everyone else sees the new one. The
+  // for now"). Moorooka's vet sign: anyone can change its joke by tapping the sign (S.tap; its card is in townLocals), and everyone else sees the new one. The
   // Hey Moorooka Worker keeps it, in its LOCALS store (moorooka-ai/worker.src.js, townSigns), with the last 20 jokes so Ash can undo one.
   // Loaded when the town opens, then checked every 30 s while you're within 400 m of the sign and the page is showing: a small fetch,
-  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The vet only offers
-  // it once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
+  // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The sign only opens
+  // once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
   const TOWN_SIGNS = "https://moorooka-ai.ashley-98e.workers.dev/signs";
   function townSigns(T) {
     const J = T.vetJoke; if (!J) return null;
@@ -69092,6 +69229,16 @@ float anNoise(vec2 p) {
     // Ash's admin key, the one Hey Moorooka's Settings keeps on this device (the same Worker checks it)
     S.admin = () => { try { return JSON.parse(localStorage.getItem("mai:adminKey") || '""') || undefined; } catch { return undefined; } };
     S.refresh = load;
+    // a tap or click on the sign itself, on foot, brings up its card (Ash, 22 December 2026: "change by clicking sign not vet"; it was a
+    // button on the vet's card). near: how far off the nearest thing you could get into under the click is, if there's one. True if it was on the sign
+    S.tap = (sx, sy, near = Infinity) => { const F = BS.fly, [A, B] = J.face, ray = T.on && T.walk && !F?.drive && !T.car?.in ? townRayAt(T.model, F, sx, sy, 60) : null; if (!ray || S.dead || F.joys?.some(j => j.held())) return false;
+      const L = Math.hypot(B[0] - A[0], B[2] - A[2]), ux = (B[0] - A[0]) / L, uz = (B[2] - A[2]) / L, into = ray.dx * uz - ray.dz * ux; if (Math.abs(into) < 0.05) return false;
+      const t = ((A[0] - ray.x) * uz - (A[2] - ray.z) * ux) / into; if (!(t > 0.3) || t > 45 || t > near) return false;
+      const a = (ray.x + ray.dx * t - A[0]) * ux + (ray.z + ray.dz * t - A[2]) * uz, y = ray.y + ray.dy * t; if (a < 0 || a > L || y < A[1] || y > B[1]) return false;
+      const hit = townClickAt(T.model, F, sx, sy, 60, true); if (hit && hit.d < t - 1.5) return false;  // (a wall or the ground in front of it)
+      if (!S.on) { load(); toast("The sign can't be changed just now. Try again in a moment.", 2600, true); return true; }
+      T.locals?.sign?.(); F.on.freeFor?.(); if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { if (T.locals?.signOpen?.()) F.on.freeFor?.(); }, 250);  // (the mouse let go, so you can press the buttons, even if this click was the one that gave it to the view)
+      return true; };
     S.dispose = () => { S.dead = true; clearInterval(iv); clearTimeout(later); };
     return S;
   }
@@ -69180,9 +69327,10 @@ float anNoise(vec2 p) {
       for (const n of tune) { if (n !== "-") setTimeout(() => T.snd?.tone?.(N[n], N[n] * 1.006, 0.42, 0.05, "sawtooth"), t); t += 330; } };
     // the well-known locals' stories, a bit at a time, from the start each visit
     const tell = (q, i) => show(q, q.story[i], [[i < q.story.length - 1 ? "Tell me more" : "Start again", () => { tell(q, (i + 1) % q.story.length); return "keep"; }, "ok"], ["See you", () => {}]]);
-    // the vet's sign out the front: write your own joke on it, and everyone in Moorooka sees it (townSigns)
+    // the vet's sign out the front: tap it and write your own joke on it, and everyone in Moorooka sees it (townSigns)
     const signAgo = at => { const m2 = Math.max(0, Math.round((Date.now() - at) / 60000)); return m2 < 1 ? "just now" : m2 < 60 ? `${m2} min ago` : m2 < 1440 ? `${Math.round(m2 / 60)} h ago` : `${Math.round(m2 / 1440)} days ago`; };
-    const signBtn = q => T.signs?.on ? [["\u270f\ufe0f Change the sign's joke", () => { signCard(q); return "keep"; }]] : [];
+    const SIGN = { id: "sign", name: "The vet's sign" };
+    P.sign = () => { if (open !== SIGN) signCard(SIGN); }; P.signOpen = () => open === SIGN;
     const signCard = q => { const S = T.signs, cur = S.cur?.lines || T.vetJoke.joke, form = document.createElement("div"); form.className = "bs-signform";
       const ins = ["First line", "Second line", "Punchline"].map((ph, i) => { const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 30; inp.value = cur[i] || ""; inp.placeholder = ph;
         inp.setAttribute("aria-label", ph); inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "characters"); inp.enterKeyHint = i < 2 ? "next" : "done";
@@ -69192,7 +69340,7 @@ float anNoise(vec2 p) {
       const undo = async () => { if (busy) return; if (!S.admin()) { toast("Undo needs the admin key: add it in Hey Moorooka's Settings on this device.", 4200, true); return; }
         busy = true; try { const s2 = await S.undo(); q.done = true; shut(); toast(s2 ? "Undone: the joke before it is back up." : "Undone: the sign has its first joke back.", 3200, true); } catch (e) { toast(e.message, 3600, true); } busy = false; };
       const who = S.cur ? ` (This one went up ${signAgo(S.cur.at)}${S.cur.by ? ` by ${esc(S.cur.by)}` : ""}.)` : "";
-      show(q, `Got a better one? Write your animal joke and I'll put it on the sign out the front. Everyone in Moorooka will see it.${who}`,
+      show(q, `Got a better one? Write your own animal joke. Everyone in Moorooka will see it.${who}`,
         [["Put it up", () => { save(); return "keep"; }, "ok"], ...(isAsh() && S.cur ? [["Undo the last change", () => { undo(); return "keep"; }]] : []), ["Leave it", () => {}]], form);
       if (deskKeys) setTimeout(() => ins[0].focus({ preventScroll: true }), 60); };
     const talk = q => { const k = perks();
@@ -69210,11 +69358,11 @@ float anNoise(vec2 p) {
       // (before you've been the possum, the vet tells you about it: Ash, 16 November 2026, "The vet if the person hasn't already gotten in the
       // possum should talk of a possum on kingwell street")
       if (q.id === "vet" && !k.wasPossum && TOWN_RIDES.moo.possum) { const S = TOWN_RIDES.moo.possum; return show(q, "Have you met the possum on Kingwell Street? Be the possum and bring yourself in: I do upgrades for possums.",
-        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ...signBtn(q), ["Thanks", () => {}]]); }
+        [["Show me the way", () => { guide = { x: S.x, z: S.z, label: "The possum", found: "There's the possum! Walk up to it and be the possum." }; toast("Follow the arrow to the possum.", 2400); }, "ok"], ["Thanks", () => {}]]); }
       if (q.tips) { let i; do i = Math.floor(Math.random() * MOO_TIPS.length); while (MOO_TIPS.length > 1 && i === q.lastTip); q.lastTip = i; const [say, about] = MOO_TIPS[i];
         const L = about === "possum" ? { ...TOWN_RIDES.moo.possum, name: "The possum" } : about ? folk.find(f => f.id === about) : null;
         return show(q, say, L ? [["Show me the way", () => { guide = { x: L.x, z: L.z, label: L.name, found: about === "possum" ? "There's the possum! Walk up to it and be the possum." : `Here's ${L.name}.` }; toast(`Follow the arrow to ${about === "possum" ? "the possum" : L.name}.`, 2400); }, "ok"], ["Thanks", () => {}]] : [["Thanks", () => {}]]); }
-      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [...signBtn(q), ["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
+      if (q.id === "vet") return show(q, T.car?.where?.()?.kind === "possum" ? "Come in, little possum! Pick one upgrade. One at a time." : T.car?.where?.()?.kind === "pigeon" ? "A pigeon in the clinic! Flick's the one for pigeon food. I can do the possum an upgrade, though: one at a time." : "Pick one upgrade for the possum. One at a time.", [["Not today", () => {}]], pick(q, POSSUM_UPS, "possum", "possum"));
       // (one at a time, gone once used: Ash, 6 December 2026, "After use it should disappear. Max 1 in inventory. Destroy after use")
       if (q.id === "chem") { const n = Math.min(1, k.potions | 0); return show(q, n ? "You've already got a love potion. Use it first (Emotes, T, near another player), then come back for another." : "Love potion? Give it to another player near you (Emotes, T) and they'll follow you around for 30 seconds. One at a time.",
         [[n ? "Righto" : "Buy a love potion", () => { if (n) return; townPerkSet("potions", 1); toast("💘 A love potion! Use it from Emotes (T) near another player. It's gone once used.", 4000); }, "ok"], ...(n ? [] : [["No thanks", () => {}]])]); }
@@ -69367,6 +69515,8 @@ float anNoise(vec2 p) {
         if (walking) { const w = 0.5 + D.level * 0.5; F.yaw += Math.sin(t * 0.8) * 0.32 * w * dt; F.pitch = bsClamp(F.pitch + Math.sin(t * 1.3) * 0.12 * w * dt, -1.4, 1.4);
           F.pos.x += Math.sin(t * 1.1) * 0.8 * w * dt * Math.cos(F.yaw); F.pos.z -= Math.sin(t * 1.1) * 0.8 * w * dt * Math.sin(F.yaw);
           if ((D.hic -= dt) < 0) { D.hic = 9 + Math.random() * 8; toast("*hic*", 1100); } } }
+      // (the sign's card goes once you've left it: well away, in something or in Free view, never under a held stick or while you're writing)
+      if (open === SIGN && T.vetJoke && !F.joys?.some(j => j.held()) && !card.contains(document.activeElement) && (!T.walk || F.drive || Math.hypot(me.x - T.vetJoke.at[0], me.z - T.vetJoke.at[2]) > 55)) shut();
       for (const q of folk) { const dx = me.x - q.x, dz = me.z - q.z, d = Math.hypot(dx, dz);
         if (q.draw !== false) { if (d > 260 || up > 220) { if (q.shown) { for (let i = 0; i < 3; i++) q.parts.setMatrix(i, FAR.slice()); q.shown = false; } }
           else { if (!q.parts) q.parts = m.addParts(townPlaneParts(q.top, q.kind, q.look || null).map(p => ({ ...p, matrix: FAR.slice() })));
@@ -69403,7 +69553,8 @@ float anNoise(vec2 p) {
         // vendor". On foot that's 1.2 m)
         // (in a car, half that again: Ash, 13 December 2026, "Halve vendor radius when in car". The Mechanic: 1.8 m. And any car counts, by its
         // kind before the "~": an ordinary car says "car~o" or "car~m", so only the golden car and the bus ever got him to talk)
-        const r = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0);
+        // (and 10 cm further for everyone: Ash, 22 December 2026, "Increase the vendor radius by just a tiny bit. Like 10cm". On foot 1.3 m)
+        const r0 = 0.36 * (q.tap ? 0 : me.k === "walk" ? (q.r || 3.4) : me.k === "possum" ? q.possum : /pigeon$/.test(me.k) ? q.pigeon : /^(car|gold|bus|van)$/.test(String(me.k).split("~")[0]) ? (q.car || 0) * 0.5 : 0), r = r0 && r0 + 0.1;
         if (r && d < r) { if (!q.near && !q.done && !open) { q.near = true; talk(q); } }
         // (step back a metre and a half and they'll talk again, not eight: Ash, 18 November 2026, "When I leave a vendor and try and come
         // back, show the chat a bit faster or lower radius". The card still only shuts once you're well away)
@@ -76280,18 +76431,23 @@ float anNoise(vec2 p) {
         udName[0].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "More power" : "Fly up"); udName[1].parentElement.setAttribute("aria-label", kind === "plane" && touch ? "Less power" : "Fly down"); } };
     // which of your copies another player has just got into: the one of that kind nearest where they are (within 25 m; the possum, the
     // pigeon and the drone are one of a kind), never the one you're in
+    // one of the model's parked cars while someone else has it: your copy is put right out of sight (it can't be hidden, only moved), so
+    // there's only the one they're driving. It stood where they took it from, or where you swapped seats, beside theirs (Ash, 22 December
+    // 2026: "cars duplicate when swapping seats"). Brought back where they leave it
+    const carAway = id => { try { if (m.driveCar?.(id[0], id[1], 1e6, -400, 1e6, 0, 0, 0)) T.invStatic?.take?.(id); } catch {} };
+    const carBack = (id, x, z, h) => { const y = ground(x, z) + 0.05; try { if (m.driveCar?.(id[0], id[1], x, y, z, h, 0, 0)) T.invStatic?.park?.(id, x, z, h, y, 0, 0); } catch {} };
     C.peerTook = (id, k, x, z, lc) => { let obj = null; if (taken.has(id)) return;
       // one of the model's parked cars (their ride is "car~m"): yours stays where it was while they drive theirs, and goes where they get out
       // of it, so you (or anyone) can get in it there (Ash, 3 December 2026: "If I get out of a car, possum etc I want another player to be
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
-      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); } return; }  // (and the daily tidy-up puts it back)
+      if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.dino === (k === "dino") && !!G.van === (k === "van") && G !== car?.own);
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
     C.peerLeft = (id, at) => { const obj = taken.get(id); if (!obj) return; taken.delete(id); obj.takenBy = null;
-      if (obj.model) { if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000 && !(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) {
-          const h = at.h ?? obj.h, y = ground(at.x, at.z) + 0.05; try { if (m.driveCar?.(obj.model[0], obj.model[1], at.x, y, at.z, h, 0, 0)) T.invStatic?.park?.(obj.model, at.x, at.z, h, y, 0, 0); } catch {} }
+      if (obj.model) { if (!(car?.id && car.id[0] === obj.model[0] && car.id[1] === obj.model[1])) { const near = at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000;
+          carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
         return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
         if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
@@ -76480,7 +76636,7 @@ float anNoise(vec2 p) {
     // WhatsApp or similar")
     const rexInvite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; if (/\/(inverloch|logan|moorooka)\//.test(u.pathname)) u.pathname = u.pathname.replace(/(\/(inverloch|logan|moorooka)\/).*$/, "$1rex/");
       u.searchParams.set("rex", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
+      const url = townShareUrl("help", { rex: "1", from: nm }) || u.href, text = `🦖 HELP! A T-rex is rampaging through ${REX_TOWN.name} and ${nm || "I"} ${nm ? "needs" : "need"} backup. Tap to jump in: you'll be in a car right next to it, spud gun loaded.`;
       if (navigator.share) { try { await navigator.share({ title: `HELP! A T-rex is loose in ${REX_TOWN.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Help link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
@@ -78037,7 +78193,7 @@ float anNoise(vec2 p) {
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
       if (pg && pigeonMesh && veh !== "pigeon" && !pg.takenBy && Math.hypot(pg.x - PG.x, pg.z - PG.z) > 1) { pigeonHome(); n++; }
       // (Inverloch's model puts one back itself; the others are driven back to where they were parked)
-      for (const [k, M0] of moved) { if (car?.id && car.id.join(",") === k) continue; moved.delete(k); const id = M0.id; let ok = false;
+      for (const [k, M0] of moved) { if ((car?.id && car.id.join(",") === k) || [...taken.values()].some(o => o.model?.join(",") === k)) continue; moved.delete(k); const id = M0.id; let ok = false;
         try { ok = m.resetCar ? m.resetCar(...id) : m.driveCar?.(id[0], id[1], M0.x, ground(M0.x, M0.z) + 0.05, M0.z, M0.h, 0, 0); } catch {}
         if (ok) { const bay = T.invStatic?.originalBay?.(id); if (bay) T.invStatic.park(id, bay.x, bay.z, bay.h); returns?.take({ id }); n++; } }
       // and the traffic: every moving car and bus not being ridden starts again on the streets (Ash, 10 December 2026: "Check logan has a
@@ -78116,7 +78272,7 @@ float anNoise(vec2 p) {
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
       powersTick(dt);
-      if (veh === "ride") { const L = ride.local; let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
+      if (veh === "ride") { const L = ride.local; if (!L) T.peers?.rideAt?.(ride.id); let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
         // (no word of them at the wheel: for a moment, or while the driver who just swapped seats with them waits for them to take it, the
         // ride carries on the way it was going for up to a second, then holds, rather than putting you out on the road)
         if (!L) { if (q && RIDE_REACH[q.k]) ride.lost = 0; else { const now = performance.now(), Q = ride.q; if (!ride.lost) ride.lost = now;
@@ -79506,7 +79662,7 @@ float anNoise(vec2 p) {
         car.v = d.v || 0; car.dir = Number.isFinite(d.dir) ? d.dir : d.h; return true;
       } catch (e) { console.warn("Town model: taking the wheel", e); return false; } };
     // let go of your copy of the car (or plane) you'd kept for them
-    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) return;
+    const swapFree = S => { const o = taken.get(S.id); if (!o || !(o === S.obj || (o.model && S.obj?.model))) return; taken.delete(S.id); if (o.model) { carBack(o.model, o.x, o.z, o.h); return; }
       o.takenBy = null; if (owns.includes(o)) returns?.leave({ own: o }); redraw(o); };
     // nothing came back: you're the driver again, where you swapped
     const swapBack = late => { const S = swap; swap = null; if (!S) return; for (const id of S.others || []) T.peers?.swap?.(id, ["back", S.n]); if (veh === "ride" && ride?.id === S.id) leave(false); swapFree(S);
@@ -79526,7 +79682,7 @@ float anNoise(vec2 p) {
     const swapHand = (r, n, d, obj, others) => {
       for (const id of others) { T.peers?.swap?.(id, ["to", n, r.id, String(r.name || "").slice(0, 40)]); T.peers?.unride?.(id); }
       leave(false, null, true);  // (just as it is, in the air too: it's theirs now)
-      if (obj) { if (obj.model) taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
+      if (obj) { if (obj.model) { taken.set(r.id, { model: obj.model, x: d.x, z: d.z, h: d.h }); carAway(obj.model); } else { if (owns.includes(obj)) returns?.take({ own: obj }); obj.takenBy = r.id; taken.set(r.id, obj); redraw(obj); } }
       const base = String(d.k).split("~")[0]; swapQuiet = true;
       try { want = { ride: { id: r.id, name: r.name, k: base, x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r }, distance: 0 }; C.enter(); } finally { want = null; swapQuiet = false; }
       if (veh === "ride" && ride) { ride.wait = performance.now() + 4000; ride.sv = d.v; ride.v = Math.abs(d.v); ride.q = { x: d.x, y: d.y, z: d.z, h: d.h, p: d.p, r: d.r, k: base }; } };
@@ -79536,7 +79692,7 @@ float anNoise(vec2 p) {
       const d = { k: v.k, x: o.x, y: o.y, z: o.z, h: o.h, p: o.p || 0, r: o.r || 0, v: o.v || 0 };
       const obj = air ? plane : car.own || (car.id ? { model: car.id.slice(), bus: !!car.bus } : null);
       swapHand({ id: L.id, name: L.name }, L.n, d, obj, (L.others || []).filter(id => (T.peers?.riders?.() || []).some(q => q.id === id)));
-      if (veh === "ride" && ride) ride.wait = 0; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
+      if (veh === "ride" && ride) ride.wait = performance.now() + 3000; toast(`${L.name} is ${L.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); };
     const swapMenu = L => { swapPick.textContent = ""; const head = document.createElement("div"); head.className = "bs-swap-head"; head.textContent = veh === "plane" ? "Who flies?" : "Who drives?"; swapPick.append(head);
       for (const r of L) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r.name; b.addEventListener("click", e => { e.stopPropagation(); swapTo(r); }); swapPick.append(b); }
       const x = document.createElement("button"); x.type = "button"; x.className = "bs-swap-no"; x.textContent = "Cancel"; x.addEventListener("click", e => { e.stopPropagation(); swapPick.hidden = true; swapBtn.focus(); }); swapPick.append(x);
@@ -79567,7 +79723,7 @@ float anNoise(vec2 p) {
       if (!swap && a[0] === "no" && swapLate?.id === from && String(a[1]) === swapLate.n) { swapLate = null; return; }
       if (!swap && a[0] === "took" && swapLate && swapLate.id === from && String(a[1]) === swapLate.n && now - swapLate.t < 10000) { swapCatchUp(); return; }
       if (!swap || swap.id !== from || (a[1] != null && String(a[1]) !== swap.n)) return;
-      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = 0; toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
+      if (a[0] === "took") { const S = swap; swap = null; if (veh === "ride" && ride) ride.wait = now + 3000; /* (their first word of where they are is still on its way: it was given what was left of 0.9 s from when you swapped, so on a slow connection you were put out on the road) */ toast(`${S.name} is ${S.kind === "fly" ? "flying" : "driving"} now. You're the passenger.`, 2400, true); }
       else if (a[0] === "no") swapBack(); };
     const swapT = setInterval(() => { try {
       const show = (veh === "car" || veh === "plane") && !held && !swap && !!T.peers?.riders?.().length; if (swapBtn.hidden === show) swapBtn.hidden = !show; if (!show && !swapPick.hidden) swapPick.hidden = true;
@@ -80724,7 +80880,16 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
-  async function exploreShareKids(done) { const { url, name } = exploreLink(), title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /3d/, /race/ and /help/, made by
+  // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
+  // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
+  // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
+  function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;
+    const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
+  // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
+  if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
+  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
@@ -81412,13 +81577,13 @@ float anNoise(vec2 p) {
     // (the GitHub key box is gone: Ash, 21 December 2026, "You can remove the GitHub key from settings". Map edits and taking posts down
     // use the map edits password below, through his Worker)
     // the map edits password: what Save in map editing uses (the Worker's, in place of the GitHub key). The first one ever saved becomes it
-    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Map edits password (just you)"));
-    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Map edits and Remove on noticeboard notes now work for everyone." : "Pick one (6 letters or more) and remember it. The first one saved becomes the password.");
+    const ep = el("div", "bs-me-sec"), hasP = !!editsPass(); ep.append(el("span", "bs-me-lbl", "Password for removing posts (just you)"));
+    const pf = el("form", "bs-me-key"), pi = el("input"), pb = el("button", "bs-me-go", "Save"), pm = el("p", "", hasP ? "Saved. Remove on noticeboard notes works for everyone. (Map edits don't need it.)" : "Your map edits password. It's only for taking down noticeboard notes and chat posts now: map edits just save.");
     pi.type = "password"; pi.autocomplete = "off"; pi.placeholder = hasP ? "Saved. Type to replace" : "Map edits password"; pi.setAttribute("aria-label", "Map edits password"); pb.type = "submit";
     pf.append(pi, pb); pf.onsubmit = async e => { e.preventDefault(); const v = pi.value.trim(); if (v.length < 6) { pm.textContent = "It needs 6 letters or more."; return; }
       pb.disabled = true; pm.textContent = "Checking\u2026";
       try { const r = await fetch(EDITS_API + "inverloch/check", { method: "POST", headers: { "X-Edits-Pass": v } }), j = await r.json().catch(() => ({}));
-        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Save in map editing puts your edits in everyone's app."; }
+        if (r.ok) { try { localStorage.setItem("an3d-edits-pass", v); } catch {} pi.value = ""; pi.placeholder = "Saved. Type to replace"; pm.textContent = j.set ? "Set. That's the map edits password now: remember it." : "Saved. Remove on a note now takes it down for everyone."; }
         else pm.textContent = r.status === 429 ? "Too many wrong tries. Wait an hour." : "That's not the map edits password."; }
       catch { pm.textContent = "Couldn't reach the server. Check your connection."; } pb.disabled = false; };
     ep.append(pf, pm);

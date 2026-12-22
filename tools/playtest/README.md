@@ -8,7 +8,7 @@ Pick the run that answers the question. The two technical runners arrive in sepa
 | Does a visual change cost frame time as the phone warms up? | [Matched A’Beckett and Cuttriss drive](performance/README.md) | Scene frame intervals, render rate, buffer size, route identity and temperatures |
 | How does high-speed player steering, braking and contact behave on the same inputs? | [High-speed drive with native controls](performance/README.md#high-speed-drive-with-native-controls) | Applied key schedule, actual trajectory, obstacle clearance, impact speeds and native frame times |
 | Does input freeze, release, or recover while content loads? | [Cold Auto upgrade and settled Norman Road imagery](input/README.md) | Actual overlap, both touch IDs, stick displacement, event delivery, frame gaps and release |
-| Did a shared input change affect the other towns or first GPS route? | [Existing three-town touch requirements](../../CLAUDE.md#explores-touch-sticks-dont-break-them) and [two-finger fixture](../sticks/two-finger.js) | Move with a second contact on the view and on Look, immediately and after 30 seconds; add a first-route check when GPS or loading changed |
+| Did a shared input change affect the other towns or first GPS route? | [The touch rules](../../CLAUDE.md#explores-touch-sticks-dont-break-them) | Ash's word from his iPhone, and which build he played (the two-finger browser test was dropped on 22 December 2026); add a first-route check when GPS or loading changed |
 
 Play as **Tom**: set the player name to Tom (`localStorage["an-player"] = "Tom"` in a scripted browser), never Ash, which turns on Ash's admin tools and shows as him in multiplayer ([CLAUDE.md](../../CLAUDE.md#testers-play-as-tom-never-ash)).
 
