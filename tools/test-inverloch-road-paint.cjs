@@ -29,10 +29,12 @@ test('every stroke is a finite, short mark on a sealed street', () => {
 });
 
 test('every way into the six roundabouts has a holding line', () => {
-  const rings = [[-8, -608, 4, 'Williams Street and Bayview Avenue'], [247, -1324, 4, 'Bass Highway and Venus Bay Road'], [-724, -1109, 4, 'Powlett Street'],
+  const rings = [[-8, -608, 4, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
     [-1875, -569, 3, 'Ullathornes Road'], [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
   for (const [x, z, ways, name] of rings) assert.equal(near(spots('ring'), x, z, 40).length, ways, name);
-  assert.equal(spots('ring').length, 21);
+  assert.equal(spots('ring').length, 17);
+  // (the sixth, by the farm on the Bass Highway, has its own from invRoundabout259 in the app, one to each way in)
+  const app = readFileSync(join(__dirname, '../app.html'), 'utf8'), own = app.slice(app.indexOf('function invRoundabout259('), app.indexOf('function townRoundabouts(')); assert.ok(own.includes('// Give Way: short dashes across the lane coming in'));
   // Williams Street and Bayview Avenue: in the lane that comes in, which is the one on the left of its splitter island
   for (const [x, z] of [[-15.3, -594.6], [0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
 });
@@ -149,4 +151,26 @@ test('the dashes the model leaves out are on the middle of a street that carries
     // not in a give way line, nor on top of one another
     assert.ok(!plan.bars.some(b => toSegment((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, x0, z0, x1, z1) < .5), `through a line at ${x0}, ${z0}`); }
   for (let i = 0; i < plan.dashes.length; i++) for (let j = i + 1; j < plan.dashes.length; j++) assert.ok(Math.hypot(plan.dashes[i][0] - plan.dashes[j][0], plan.dashes[i][1] - plan.dashes[j][1]) > 3);
+});
+
+test('the lanes into a roundabout open out to the width of the street they come from, not past it', () => {
+  const ring = q => q[2] & 2, end = (q, e) => e ? [q[5].at(-2), q[5].at(-1)] : [q[5][0], q[5][1]], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / 10;
+  const rings = roads.filter(ring); let n = 0;
+  for (const r of roads) { if (!(r[2] & 4) || ring(r) || r[0] > 3) continue;
+    for (const e of [0, 1]) { if (!rings.some(g => { for (let k = 0; k < g[5].length; k += 2) if (d(end(r, e), [g[5][k], g[5][k + 1]]) < .6) return true; return false; })) continue;
+      const on = roads.find(o => o !== r && o[4] === r[4] && !(o[2] & 6) && o[0] <= 3 && [0, 1].some(k => d(end(o, k), end(r, 1 - e)) < 1.5)); if (!on) continue; n++;
+      assert.ok(r[3] <= on[3] + 1, `${names[r[4]]}: a lane ${r[3] / 10} m wide where it meets ${on[3] / 10} m of street`); } }
+  assert.ok(n >= 8, `${n} lanes`);  // (Bayview Avenue's two on the east side were 10.7 m into 6.5: a bulge in the road. Ash, 23 December 2026)
+});
+
+test('a centre line runs up to each island at the Bayview Avenue roundabout', () => {
+  const to = spots('to an island'); assert.equal(to.length, 4);
+  for (const [x, z] of to) { const d = Math.hypot(x + 7.9, z + 607.9); assert.ok(d > 17 && d < 40, `ends ${d.toFixed(1)} m from the middle`); }
+});
+
+test("no unbroken line runs into a dash, and the farm's roundabout is left to paint its own", () => {
+  const mid = l => [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2]; const lines = plan.lines.filter(l => l[4] === .16);
+  for (const d of plan.dashes) { const [x, z] = mid(d); for (const l of lines) { const L = Math.hypot(l[2] - l[0], l[3] - l[1]) || 1, t = Math.max(0, Math.min(1, ((x - l[0]) * (l[2] - l[0]) + (z - l[1]) * (l[3] - l[1])) / L / L)); assert.ok(Math.hypot(l[0] + (l[2] - l[0]) * t - x, l[1] + (l[3] - l[1]) * t - z) > .5, `a dash at ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+  assert.equal(plan.bars.filter(b => Math.hypot(b[0] - 259, b[1] + 1330.5) < 22).length, 0);
+  assert.ok(plan.skip.length > 20 && plan.skip.length < 60, `${plan.skip.length} of the model's dashes left out`);
 });

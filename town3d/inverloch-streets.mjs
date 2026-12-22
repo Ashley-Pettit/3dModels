@@ -13,7 +13,7 @@
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
 import { LOTS } from "./inverloch-lots.mjs?v=1";    // (raise these when the files change)
-import { LINES } from "./inverloch-lines.mjs?v=1";
+import { LINES, SKIP } from "./inverloch-lines.mjs?v=2";
 
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const ASPHALT = 0x44484d, GRAVEL = 0xb09f80, LINE = 0xf2f0e6, KERB = 0xd9d4c9, KERB_SIDE = 0xb3aea3, CONCRETE = 0xb4b3ab, SOIL = 0x6b5a45, LOG = 0x8a7458;
@@ -91,18 +91,18 @@ const RAMP_SPOT = [rampAt(-9, -1), rampAt(46, -1), rampAt(46, -11), rampAt(-9, -
 const YARDS = LOTS.map(l => { const xs = l.ring.map(p => p[0]), zs = l.ring.map(p => p[1]); return { ring: l.ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
 export const noPeople = (x, z) => YARDS.some(l => x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1 && inside(l.ring, x, z)) || x > 210 && x < 435 && z > -255 && z < -88 && (inside(RAMP_LOT.ring, x, z) || inside(RAMP_SPOT, x, z) || WALLS.some(w => inside(w, x, z)));
 
-// a ring with its corners rounded: [x, z] points, and for each whether a kerb runs from it to the next
+// a ring with its corners rounded: [x, z] points, and for each whether there is no kerb from it to the next
 export function roundRing(ring) {
-  const pts = [], open = [], n = ring.length;
+  const pts = [], open = [], corners = new Map(), n = ring.length;  // (corners: the curve at each rounded one, by where it is in the ring)
   for (let i = 0; i < n; i++) {
     const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], r = p[2] || 0, no = !!p[3];
     const la = len(p, a), lb = len(p, b), ua = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], ub = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
     const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2, back = Math.min(r / Math.tan(half), la * .48, lb * .48);
     if (!(r > 0) || Math.PI / 2 - half < .02) { pts.push([p[0], p[1]]); open.push(no); continue; }
     const s = [p[0] + ua[0] * back, p[1] + ua[1] * back], e = [p[0] + ub[0] * back, p[1] + ub[1] * back], k = Math.max(2, Math.ceil((Math.PI - half * 2) / .35)), was = !!a[3];
-    for (let j = 0; j <= k; j++) { const t = j / k, m = [s[0] * (1 - t) ** 2 + 2 * p[0] * t * (1 - t) + e[0] * t * t, s[1] * (1 - t) ** 2 + 2 * p[1] * t * (1 - t) + e[1] * t * t]; pts.push(m); open.push(j === k ? no : was && no); }
+    corners.set(i, []); for (let j = 0; j <= k; j++) { const t = j / k, m = [s[0] * (1 - t) ** 2 + 2 * p[0] * t * (1 - t) + e[0] * t * t, s[1] * (1 - t) ** 2 + 2 * p[1] * t * (1 - t) + e[1] * t * t]; pts.push(m); corners.get(i).push(m); open.push(j === k ? no : was && no); }
   }
-  return { pts, open };
+  return { pts, open, corners };
 }
 
 // where each bay is: its four corners [a side, a side, b side, b side], its middle and which way it points (from b to a)
@@ -134,10 +134,11 @@ function kit(THREE, m, grid, seed = 20261222) {
     quad(base, V(a, TOP - .03), V(b, TOP - .03), V(o(b, nb, .03), TOP + RISE), V(o(a, na, .03), TOP + RISE), face);
     flat(base, V(o(a, na, .03), TOP + RISE), V(o(b, nb, .03), TOP + RISE), V(o(b, nb, .2), TOP + RISE), V(o(a, na, .2), TOP + RISE), top);
     quad(base, V(o(a, na, .2), TOP + RISE), V(o(b, nb, .2), TOP + RISE), V(o(b, nb, .3), -.1), V(o(a, na, .3), -.1), face); };
+  const kerbEnd = (p, n) => { const o = (d, y) => [p[0] + n[0] * d, y, p[1] + n[1] * d]; quad(base, o(0, TOP - .03), o(.03, TOP + RISE), o(.2, TOP + RISE), o(.3, -.1), face); };  // (closed off where it stops)
   const outward = (pts, sign) => pts.map((p, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
     let nx = u[1] / lu + v[1] / lv, nz = -u[0] / lu - v[0] / lv; const l = Math.hypot(nx, nz) || 1, c = Math.max(.5, l / 2); return [nx / l / c * sign, nz / l / c * sign]; });
   const area = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
-  const runKerb = (pts, open, sign) => { const n = outward(pts, sign * Math.sign(area(pts))); for (let i = 0; i < pts.length; i++) if (!open?.[i]) { const j = (i + 1) % pts.length; kerb(pts[i], pts[j], n[i], n[j]); } };
+  const runKerb = (pts, open, sign) => { const n = outward(pts, sign * Math.sign(area(pts))); for (let i = 0; i < pts.length; i++) if (!open?.[i]) { const j = (i + 1) % pts.length; kerb(pts[i], pts[j], n[i], n[j]); if (open?.[(i + pts.length - 1) % pts.length]) kerbEnd(pts[i], n[i]); if (open?.[j]) kerbEnd(pts[j], n[j]); } };
   const fill = (B, pts, holes, y, t) => { const v2 = r => r.map(p => new THREE.Vector2(p[0], p[1])), all = [pts, ...holes].flat(); for (const f of THREE.ShapeUtils.triangulateShape(v2(pts), holes.map(v2))) up(B, ...f.map(i => V(all[i], y)), t); };
 
   // ---- planting
@@ -178,6 +179,9 @@ function kit(THREE, m, grid, seed = 20261222) {
   let nth = Math.floor(rnd() * 11);
   const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel";
     fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT)); if (!loose) runKerb(edge.pts, edge.open, 1);
+    // a rounded corner between a kerb and a way in: asphalt outside the curve as well, right to the corner, or there's a scrap of grass between the kerb's end and the street
+    if (!loose) for (let i = 0; i < L.ring.length; i++) { const p = L.ring[i], a = L.ring[(i + L.ring.length - 1) % L.ring.length]; if (!(p[2] > 0) || !!a[3] === !!p[3]) continue;
+      const curve = edge.corners.get(i); for (let k = 0; k + 1 < (curve?.length || 0); k++) up(tar, V(p, TOP - .01), V(curve[k], TOP - .01), V(curve[k + 1], TOP - .01), rgb(ASPHALT)); }
     (L.gardens || []).forEach((g, i) => garden(g, gardens[i]));
     for (const r of L.rows) { if (!r.plain) { for (let i = 0; i <= r.n; i++) if (!(r.skip?.includes(i) && (i === 0 || r.skip.includes(i - 1)))) stroke(mix(...r.a, i / r.n), mix(...r.b, i / r.n)); for (const k of r.close || "") stroke(...r[k]); }
       for (const b of bays(r)) { if (!b.full) continue; const colour = COLOURS[nth % COLOURS.length], kind = [1, 0, 2, 1, 2][nth % 5]; nth++;
@@ -209,6 +213,9 @@ export function installLots(THREE, m, { grid } = {}) {
   for (const group of near.values()) { const K = kit(THREE, m, grid, 22122026 + group[0]); for (const i of group) K.lay(LOTS[i]); triangles += K.finish(); cars.push(...K.cars); }
   return { lots: LOTS.length, groups: near.size, triangles, cars };  // (the caller adds the cars, all at once: each lot of cars added is more to draw)
 }
+
+// Does an unbroken line take the place of the model's own dash that starts here? (The model asks as it lays the streets: globalThis.anNoDash)
+export function noDash(x, z) { for (let i = 0; i < SKIP.length; i += 2) if (Math.abs(SKIP[i] / 10 - x) < .6 && Math.abs(SKIP[i + 1] / 10 - z) < .6) return true; return false; }
 
 // The road paint (tools/inverloch/road-lines.mjs works it out and packs it): two triangles a stroke, for the model to lay on the road
 export function roadLines() {
