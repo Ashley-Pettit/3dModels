@@ -44,7 +44,7 @@ road etc").
 
 Inverloch's handle also has `insides()`, its own scene, camera and renderer (apply_insides), for what the app does about lag
 (town3d/join-parts.mjs), its parked cars turn into their simpler selves a little sooner on a phone (apply_cars_near), and what the
-app has put away with no size isn't drawn (apply_unplaced).
+app has put away with no size isn't drawn (apply_unplaced). How high a street is, is looked up in smaller squares (apply_street_index).
 
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
@@ -259,6 +259,19 @@ def apply_cars_near(b):
     return b.replace(old, new)
 
 
+def apply_street_index(b):
+    """Inverloch's: how the height of a street is looked up. Its asphalt is kept in squares, and every triangle in a square is tried; they were 24 m
+    across (28 triangles on average, 803 at most), and now they're 12. The town asks about 900,000 times as it opens, for its driveways, paths,
+    cars and kerbs: 1.6 millionths of a second each in a test browser, where it was 3.5."""
+    new = re.compile(r"const [\w$]+=12,[\w$]+=\.08,[\w$]+=\.07,")
+    if len(new.findall(b)) == 1:
+        return b
+    old = re.compile(r"(const [\w$]+=)24(,[\w$]+=\.08,[\w$]+=\.07,)")
+    if len(old.findall(b)) != 1:
+        raise SystemExit("Can't find how big the street index's squares are (%d matches)." % len(old.findall(b)))
+    return old.sub(r"\g<1>12\2", b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -293,7 +306,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))
+            out = apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

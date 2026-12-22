@@ -226,7 +226,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   for the graphics chip) even under a held thumb. Now it isn't asked for or redrawn while a thumb is on a stick or the view. It wasn't
   enough: the stick still dropped. Ash, the same night: "It was working before the pivot change", so the sooner and stronger click to walk
   turn (#1366) came out. Don't bring it back, or a stronger one, without Ash trying it on his iPhone by itself. How it could reach the stick
-  isn't known (in the code it stops the moment a stick moves). Not confirmed on his iPhone yet.
+  isn't known (in the code it stops the moment a stick moves). Confirmed on his iPhone, 23 December 2026 (`94da4d5`): "Joystick working". He'd still
+  like it later ("Add for later but not right now as high risk. Increase the pivot to 150%, and make it turn earlier"): by itself, tried on his iPhone.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
