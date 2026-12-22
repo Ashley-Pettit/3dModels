@@ -272,6 +272,19 @@ def apply_street_index(b):
     return old.sub(r"\g<1>12\2", b, count=1)
 
 
+def apply_no_cracks(b):
+    """Inverloch's: no cracks drawn in the painted concrete. They were meant as the odd hairline, and came out as curly lines wandering off the
+    driveways and front paths (Ash, 22 December 2026: "it also shows some odd bits coming off previous paths")."""
+    new = "(1.0 + (grit - 0.5) * 0.22 * fine);"
+    if new in b:
+        return b
+    b, n = re.subn(r"\n +float crack = \(1\.0 - smoothstep\(0\.0, 0\.012, abs\(invNoise\(w \* 0\.6 \+ 80\.0\) - 0\.5\)\)\) \* step\(0\.6, invNoise\(w \* 0\.15 \+ 9\.0\)\);", "", b)
+    m = b.count("(1.0 + (grit - 0.5) * 0.22 * fine) * (1.0 - 0.22 * crack * fine);")
+    if n != 1 or m != 1:
+        raise SystemExit("Can't find the concrete's cracks (%d and %d matches)." % (n, m))
+    return b.replace("(1.0 + (grit - 0.5) * 0.22 * fine) * (1.0 - 0.22 * crack * fine);", new)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -306,7 +319,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))
+            out = apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

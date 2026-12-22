@@ -1,6 +1,6 @@
 """Inverloch's painted driveways, front paths and patios drawn again with straight sides, and the driveways laid over the footpaths.
 
-  python3 tools/ground/inverloch/straight_drives.py [--built built.json] [--write] [--box x0 z0 x1 z1 px_per_m out.jpg]
+  python3 tools/ground/inverloch/straight_drives.py [--built built.json] [--write]
 
 Ash, 22 December 2026, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new
 one, remove the old one. Also where there is a driveway, the driveway should sit ontop so that I see the colour of the driveway. There are lots
@@ -19,7 +19,7 @@ painted shape was meant to be, and draws it again from straight lines:
 
 --built takes the flat things the app has laid on the ground (built_slabs.js, run in the game, makes the file). Writes the blocks it changes and
 town3d/inverloch-driveways.json: every place a driveway crosses a footpath, for town3d/inverloch-driveways.mjs to lay the driveway over it.
-Run it on the blocks as they were before (it can be run on its own work, and changes next to nothing then).
+Run it on the blocks as they were before it (from git), not on its own work.
 """
 import base64, json, math, os, sys
 from collections import Counter, defaultdict
@@ -169,6 +169,8 @@ def read_square(R, C, built, stats):
         y0, y1, x0, x1 = max(0, y - 6), min(N, y + h + 6), max(0, x - 6), min(N, x + w + 6)
         m = lab[y0:y1, x0:x1] == i; area = a * M * M
         rec = dict(sq=[R, C], c=[round(lo[0] + cen[i][0] * M, 1), round(lo[1] + cen[i][1] * M, 1)], area=round(area, 1), pieces=[], kind='keep')
+        # (points inside it, to know it again by from the next square)
+        ys, xs = np.nonzero(m); q = (((ys + y0) % 12 == 0) & ((xs + x0) % 12 == 0)); q[len(q) // 2] = True; rec['pts'] = np.round(lo + np.stack([xs[q] + x0 + .5, ys[q] + y0 + .5], 1) * M, 1).tolist()
         out.append(rec)
         if area < 1.5:
             rec['kind'] = 'scrap'; continue
@@ -391,3 +393,177 @@ def round_to_drive(r, p, homes, home_tree, trees, slabs, slab_tree, D, rings, ri
     if slab_tree is not None and any(slabs[i].intersects(q) for q in both for i in slab_tree.query(q)):
         return None
     return legs
+
+
+# ---------------------------------------------------------------- painting
+
+def to_ring(P, ring):
+    """how far each point is inside the outline (metres, minus outside)"""
+    x, y = P[..., 0], P[..., 1]; best = np.full(x.shape, 1e9); inside = np.zeros(x.shape, bool)
+    for a, b in zip(ring, np.roll(ring, -1, 0)):
+        d = b - a; L = float(d @ d)
+        if L < 1e-9:
+            continue
+        t = np.clip(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / L, 0, 1); best = np.minimum(best, np.hypot(x - a[0] - t * d[0], y - a[1] - t * d[1]))
+        if a[1] != b[1]:
+            inside ^= ((a[1] > y) != (b[1] > y)) & (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])
+    return np.where(inside, best, -best)
+
+
+def paint(R, C, kept, plan):
+    """the square's blocks with the old shapes gone and the new ones drawn: {name: picture} of the ones that changed"""
+    img = blocks(R, C)
+    if not (img[..., 0] & 1).any():
+        return {}
+    K, D, thin = kinds(img); lo = origin(R, C); f = (img.astype(np.float32) - 128) / 80; r, g, b = f[..., 0].copy(), f[..., 1], f[..., 2].copy()
+    n, lab = cv2.connectedComponents(((K == CONC) & D).astype(np.uint8), connectivity=8)
+    q = np.floor((kept - lo) / M).astype(int); q = q[((q >= 0) & (q < N)).all(1)]; stay = np.zeros(n, bool); stay[lab[q[:, 1], q[:, 0]]] = True; stay[0] = True; old = ~stay[lab]
+    # the lawn grows over what's gone, and over the hairlines of bare earth between
+    lawn = ((K == LAWN) & D) | old | (thin & (g < 0)); inner = cv2.distanceTransform(lawn.astype(np.uint8), cv2.DIST_L2, 5) * M - .15; near = cv2.dilate((old | (thin & lawn)).astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
+    r[near] = np.maximum(np.maximum(r, np.where(old, b, -9)), np.where(lawn, inner, -9))[near]; b[near & ~cv2.dilate((stay[lab] & (lab > 0)).astype(np.uint8), np.ones((17, 17), np.uint8)).astype(bool)] = -9; b[old] = -9
+    new = np.full((N, N), -9, np.float32)
+    for kind, ring in plan:
+        a, e = np.floor((ring.min(0) - 1.7 - lo) / M).astype(int), np.ceil((ring.max(0) + 1.7 - lo) / M).astype(int); a, e = np.maximum(a, 0), np.minimum(e, N)
+        if (a >= e).any():
+            continue
+        X, Z = np.meshgrid(lo[0] + (np.arange(a[0], e[0]) + .5) * M, lo[1] + (np.arange(a[1], e[1]) + .5) * M); w = new[a[1]:e[1], a[0]:e[0]]; np.maximum(w, to_ring(np.stack([X, Z], -1), ring), out=w)
+    b = np.maximum(b, np.minimum(new, -g)); r = np.where(b > -1.7, np.minimum(r, -b), r); D2 = D | (new > .02)
+    out = img.copy(); hit = near | (new > -1.7) | old; v = np.clip(np.round(np.stack([r, g, b], -1) * 80 + 128), 0, 255).astype(np.uint8)
+    out[hit, 0], out[hit, 2] = v[hit, 0], v[hit, 2]; out[..., 0] = (out[..., 0] & 254) | D2; res = {}
+    for i in range(4):
+        for j in range(4):
+            name = f'{R + i}_{C + j}'; ys, xs = slice(MAR + i * RES, MAR + (i + 1) * RES), slice(MAR + j * RES, MAR + (j + 1) * RES)
+            if name in have and (out[ys, xs] != img[ys, xs]).any():
+                res[name] = out[ys, xs]
+    return res
+
+
+# ---------------------------------------------------------------- where a driveway crosses a footpath
+
+RISE = .7        # how long the slope down off the footpath is, each side
+
+
+def ribbons():
+    """the footpaths the game draws: (entry, the outline of its strip)"""
+    from shapely.geometry import LineString
+    return [(i, LineString(p).buffer(w / 2, cap_style=2, join_style=2)) for i, cls, fl, w, p in roads if cls in (6, 7) and not fl & 1 and np.hypot(*np.diff(p, axis=0).T).sum() > .3]
+
+
+def pieces_of(g, least=.05):
+    return [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > least]
+
+
+def streets():
+    from shapely.geometry import LineString
+    from shapely.ops import unary_union
+    return unary_union([LineString(p).buffer(w / 2 + .2, cap_style=1, join_style=2) for i, cls, fl, w, p in roads if cls <= 3 and not fl & 1])
+
+
+def ears(V, ids):
+    """an outline as triangles that face up"""
+    turn_ = lambda a, b, c: (V[b][1] - V[a][1]) * (V[c][0] - V[a][0]) - (V[b][0] - V[a][0]) * (V[c][1] - V[a][1]); ids = list(ids); out = []
+    if sum(turn_(ids[0], ids[k], ids[k + 1]) for k in range(1, len(ids) - 1)) < 0:
+        ids.reverse()
+    while len(ids) > 2:
+        best = None
+        for k in range(len(ids)):
+            a, b, c = ids[k - 1], ids[k], ids[(k + 1) % len(ids)]; t = turn_(a, b, c)
+            if t <= 0 and len(ids) > 3 or any(turn_(a, b, p) >= 0 and turn_(b, c, p) >= 0 and turn_(c, a, p) >= 0 for p in ids if p not in (a, b, c)):
+                continue
+            short = -math.dist(V[a][:2], V[c][:2])
+            if best is None or short > best[0]:
+                best = (short, k, (a, b, c), t)
+        if best is None:      # (corners in one line, nothing left to cover)
+            ids.pop(min(range(len(ids)), key=lambda k: abs(turn_(ids[k - 1], ids[k], ids[(k + 1) % len(ids)])))); continue
+        if best[3] > 0:
+            out.append(list(best[2]))
+        ids.pop(best[1])
+    return out
+
+
+def patch(q, line, w, rib):
+    """an outline cut into cells along and across the footpath: corners as x, z and how far up on to it (cm, cm, 0 to 100), and triangles"""
+    from shapely.geometry import Point, Polygon
+    c = np.array(q.centroid.coords[0]); s = line.project(Point(c)); a, b = (np.array(line.interpolate(max(0, min(line.length, s + e))).coords[0]) for e in (-.5, .5)); t = (b - a) / max(1e-6, np.hypot(*(b - a))); n = np.array([-t[1], t[0]]); o = (a + b) / 2
+    P = (np.array(q.exterior.coords) - o) @ np.stack([t, n], 1); rows = [-99, -w / 2 - RISE / 2, -w / 2, 0, w / 2, w / 2 + RISE / 2, 99]; k = max(1, math.ceil(np.ptp(P[:, 0]) / 1.3)); cols = np.linspace(P[:, 0].min() - .01, P[:, 0].max() + .01, k + 1)
+    V, F, seen = [], [], {}
+    for r0, r1 in zip(rows, rows[1:]):
+        for c0, c1 in zip(cols, cols[1:]):
+            cell = q.intersection(Polygon([o + t * x + n * y for x, y in ((c0, r0), (c1, r0), (c1, r1), (c0, r1))]))
+            for g in pieces_of(cell, .0005):
+                ring = np.array(g.exterior.coords[:-1]); ids = []
+                for x, z in ring:
+                    v = (round(x * 100), round(z * 100)); d = rib.distance(Point(x, z))
+                    if v not in seen:
+                        seen[v] = len(V); V.append([*v, round(100 * max(0, 1 - d / RISE))])
+                    if not ids or ids[-1] != seen[v]:
+                        ids.append(seen[v])
+                if len(ids) > 2 and ids[0] == ids[-1]:
+                    ids.pop()
+                F += ears(V, ids)
+    if not F:
+        return None
+    x0, z0 = V[0][:2]
+    return [x0, z0, [v for x, z, h in V for v in (x - x0, z - z0, h)], [v for f in F for v in f]]
+
+
+def crossings(out, built):
+    """each place a driveway goes over a footpath, as the piece of it to lay on top: painted ones in the ground's own colours, real ones in the colour
+    they were built in: [colour or 0, x, z, corners, triangles]"""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    from shapely.strtree import STRtree
+    rib = ribbons(); lines = {i: (p, w) for i, cls, fl, w, p in roads}; street = streets(); rings = [Polygon(ring).buffer(0) for kind, ring, r, p in out if kind == 'drive' and p['reach']]; D = STRtree(rings); res, stats = [], Counter()
+    if built is not None:
+        flat = built[(built[:, 6] <= 9) & (built[:, 6] >= -8)]; tri = [Polygon(q.reshape(3, 2) / 100) for q in flat[:, :6]]; T_ = STRtree(tri)
+    from shapely.geometry import LineString
+    for i, g in rib:
+        p, w = lines[i]; line = LineString(p); zone = g.buffer(RISE, cap_style=2, join_style=2); todo = []
+        # across it, not along it: it comes out on both sides, and is no longer than a pair of driveways is wide
+        across = lambda q: q.intersection(g).area > .3 and q.intersection(g).area / w < 9 and len([s for s in pieces_of(q.difference(g)) if s.area > .15]) >= 2
+        for k in D.query(g):
+            for q in pieces_of(rings[k].buffer(-.04, join_style=2).intersection(zone)):      # (inside the dark line the ground draws along its edge)
+                if across(q):
+                    todo.append((0, q)); stats['painted'] += 1
+                else:
+                    stats['left'] += 1
+        ks = T_.query(zone, predicate='intersects') if built is not None else []
+        if len(ks):
+            for q in pieces_of(unary_union([tri[k] for k in ks]).buffer(.06, join_style=2).buffer(-.08, join_style=2).intersection(zone)):
+                if not across(q):
+                    stats['left (real)'] += 1; continue
+                # each slab in its own colour, the top one where two overlap, and the joints in between in the commonest
+                stats['real'] += 1; by = defaultdict(list)
+                for k in ks:
+                    if tri[k].intersects(q):
+                        by[tuple(int(c) for c in flat[k, 7:10])].append(k)
+                rest = q; cols = sorted(by, key=lambda c: -np.average(flat[by[c], 6], weights=[tri[k].area for k in by[c]])); main = max(by, key=lambda c: sum(tri[k].intersection(q).area for k in by[c]))
+                for col in cols:
+                    own = unary_union([tri[k] for k in by[col]]).buffer(.002, join_style=2).intersection(rest)
+                    if col != main:
+                        todo += [(list(col), t.simplify(.01)) for t in pieces_of(own, .003)]; rest = rest.difference(own)
+                todo += [(list(main), t.simplify(.01)) for t in pieces_of(rest.buffer(.01, join_style=2), .003)]
+        for col, q in todo:
+            for s in pieces_of(q.difference(street), .003 if col else .05):
+                if col or s.intersects(g):
+                    got = patch(s, line, w, g); res += [[col, *got, i]] if got else []
+    return res, stats
+
+
+def main():
+    a = sys.argv[1:]; built = np.load(a[a.index('--built') + 1]) if '--built' in a and a[a.index('--built') + 1].endswith('.npy') else np.array(json.load(open(a[a.index('--built') + 1]))).reshape(-1, 10) if '--built' in a else None
+    stats = Counter(); shapes = []
+    for R, C in SQUARES:
+        shapes += read_square(R, C, built, stats)
+    out = settle(shapes, built, stats); kept = np.array([p for r in shapes if r['kind'] == 'keep' for p in r['pts']]); plan = [(k, g) for k, g, _, _ in out]; new = {}
+    for R, C in SQUARES:
+        new.update(paint(R, C, kept, plan))
+    over, n = crossings(out, built); print(dict(stats)); print(len(new), 'blocks of', len(have), 'change; over the footpaths:', dict(n))
+    if '--write' in a:
+        for name, b in new.items():
+            Image.fromarray(b).save(os.path.join(SURF, name + '.webp'), lossless=True, quality=100, method=6)
+        json.dump(dict(size=T['meta']['size'], over=[r[:5] for r in over]), open(os.path.join(ROOT, 'town3d', 'inverloch-driveways.json'), 'w'), separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    main()
