@@ -191,6 +191,27 @@ def apply_part_hook(b):
         q.group(1), q.group(2), HOOK_MARK, q.group(2), q.group(2), q.group(1), q.group(3), q.group(1), q.group(1)), b, count=1)
 
 
+PEOPLE_MARK = "/*anNoPeople1*/"
+
+
+def apply_no_people(b):
+    """Inverloch's people and beach umbrellas: none where the app says nobody stands (window.anNoPeople(x, z), town3d/inverloch-streets.mjs).
+    The model scatters them round the foreshore by height above the sea alone, so some stood, umbrellas up, in the boat ramp's car park.
+    They're made too small to see rather than left out, so everyone else in town stays where they are (all placed from one sequence)."""
+    if PEOPLE_MARK in b:
+        return b
+    who = re.compile(r"const ([\w$]+)=\.92\+([\w$]+)\(\)\*\.2;(this\.tmpQ\.setFromAxisAngle\(this\.up,\2\(\)\*6\.28\),this\.tmpM\.compose\(this\.tmpP\.set\(([\w$]+)\[([\w$]+)\*3\],\4\[\5\*3\+1\],\4\[\5\*3\+2\]\),this\.tmpQ,new ([\w$]+)\(\1,\1,\1\)\))")
+    if len(who.findall(b)) != 1:
+        raise SystemExit("Can't find where the people are placed (%d matches)." % len(who.findall(b)))
+    v3 = who.search(b).group(6)
+    shade = re.compile(r"(\.setMatrixAt\(([\w$]+),this\.tmpM\.compose\(this\.tmpP\.set\(([\w$]+)\[\2\*3\],\3\[\2\*3\+1\],\3\[\2\*3\+2\]\),this\.tmpQ,)this\.one(\)\),[\w$]+\.setColorAt\(\2,[\w$]+\.set\(\[14826299,)")
+    if len(shade.findall(b)) != 1:
+        raise SystemExit("Can't find where the beach umbrellas are placed (%d matches)." % len(shade.findall(b)))
+    none = "(globalThis.anNoPeople?.(%s[%s*3],%s[%s*3+2])?.001:1)"
+    b = who.sub(lambda q: "const %s=(.92+%s()*.2)*%s%s;%s" % (q.group(1), q.group(2), PEOPLE_MARK, none % (q.group(4), q.group(5), q.group(4), q.group(5)), q.group(3)), b, count=1)
+    return shade.sub(lambda q: "%snew %s().setScalar(%s)%s" % (q.group(1), v3, none % (q.group(3), q.group(2), q.group(3), q.group(2)), q.group(4)), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -225,7 +246,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))
+            out = apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

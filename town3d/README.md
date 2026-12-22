@@ -4527,6 +4527,30 @@ across it on a slant. That call is hand-patched out of `inverloch-model-v78-13ce
 ramp, -38.63595, 145.73085), `?v=12`. `invBoatRamp` in `app.html` draws the ramp instead, parallel to the jetty. A model rebuild
 must carry the removal over (or drop that ramp in the ai-forge source).
 
+**Replaced on 22 December 2026** by the ramp in `inverloch-streets.mjs` (below); `invBoatRamp` is gone from `app.html`, and the
+model still leaves its own ramp out.
+
+## Inverloch: the boat ramp and its car park (22 December 2026)
+
+Ash: "Fix up the boat ramp". The ramp was a plain grey strip that started in the grass: the car park's asphalt stopped 10 m short of it, four
+cars were parked across the way, the rest stood on gravel with no bays, and there were no rock walls. It's built as it is now, in
+`town3d/inverloch-streets.mjs`, a module of Inverloch's own (so none of it is in the shared `app.html`).
+
+- **What it's from.** OpenStreetMap for the outline, lanes, paths, slipway and pier ([way 186249854](https://www.openstreetmap.org/way/186249854)
+  and its neighbours). The layout inside is read off [BobTanGo's photo from the air, 7 December 2025](https://commons.wikimedia.org/wiki/File:Inverloch,_from_above._December_2025.jpg),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the one the jetty was sized from. Its camera was worked out from the pier's end and bend, the
+  toilets' corners and the gravel track (all within 2 pixels), so a spot read off it is good to about 1 m across the view and 3 m along it. The photo
+  isn't in the repository. [Council](https://engage.basscoast.vic.gov.au/inverloch_carpark) says the car park is sealed and lined, and [Better Boating Victoria's
+  plan](https://betterboating.vic.gov.au/wp-content/uploads/2021/11/InverlochBoatRamp_Lanscape_Concept_Plan_FINAL.pdf) counts 29 bays for a car and trailer (24 here, with the two for rigging). No Street View or satellite was used.
+- **Made up:** bay sizes, the planting, each rock, the marks for the shared path, and which bays are full.
+- **The ramp:** a concrete apron as wide as the photo has it, from the asphalt (at the asphalt's own slope) to level, then two 3.8 m lanes along the jetty to where the water's 1.6 m deep. It's
+  registered as road, so feet and wheels go by the concrete, not the sand under it: no step over 5 cm in any 25 cm.
+- **The car park:** `RAMP_LOT` is the whole of it: its edge, gardens, rows of bays, arrows and lines. The model's own lanes there are cut out with
+  `clearPolygons` (`RAMP_CLEAR`). 24 of the town's own cars you can drive, and boat trailers behind the ones in long bays.
+- **The rocks** (`ROCKS`) are walked over (`T.deckAt`), up to 45 cm.
+- **Nobody camps in it.** The model scatters people and umbrellas round the foreshore by height above the sea, some of them in the car park. It now asks
+  `anNoPeople(x, z)` first. That's a patch to the model (`tools/lidar/model_lidar.py`, `apply_no_people`; `?v=15`), so a rebuild gets it back by running that tool.
+
 ## Inverloch: the shops' footpaths, tidied up (22 December 2026)
 
 Ash: "Look around for broken footpaths 2 in the areas we've been adding businesses and fix. Some is already doubled up. Clear and fix if
