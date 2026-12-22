@@ -17,7 +17,7 @@ const spots = kind => plan.spots.filter(s => s[3] === kind);
 const near = (list, x, z, d) => list.filter(s => Math.hypot(s[0] - x, s[1] - z) < d);
 
 test('every stroke is a finite, short mark on a sealed street', () => {
-  assert.ok(plan.bars.length > 500 && plan.lines.length > 1500, 'there is paint to lay');
+  assert.ok(plan.bars.length > 500 && plan.lines.length > 900, 'there is paint to lay');
   const sealed = streets.filter(s => s.surf === 0);
   for (const [x0, z0, x1, z1, w] of [...plan.bars, ...plan.lines, ...plan.edges, ...plan.dashes]) {
     assert.ok([x0, z0, x1, z1, w].every(Number.isFinite));
@@ -138,13 +138,13 @@ test('a give way line runs right across the mouth: heavy on the way in, light on
 });
 
 test('courts are left alone, and no street has two lines at one end', () => {
-  for (const s of spots('back street')) assert.ok(!/ (Court|Close|Mews)$/.test(s[2]), s[2]);
+  for (const s of spots('back street')) assert.ok(!/ (Court|Close|Place|Mews|Lane)$/.test(s[2]), s[2]);
   const all = plan.spots.filter(s => ['give way', 'signed', 'stop', 'ring', 'back street', 'crossroads'].includes(s[3]));
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (all[i][2] === all[j][2]) assert.ok(Math.hypot(all[i][0] - all[j][0], all[i][1] - all[j][1]) > 3.5, `${all[i][2]} at ${all[i][0]}, ${all[i][1]}`);
 });
 
 test('the dashes the model leaves out are on the middle of a street that carries on', () => {
-  assert.ok(plan.dashes.length > 120);
+  assert.ok(plan.dashes.length > 140);
   for (const [x0, z0, x1, z1] of plan.dashes) { assert.ok(Math.abs(Math.hypot(x1 - x0, z1 - z0) - 3) < .2); assert.ok(streets.some(s => s.surf === 0 && !(s.flags & 6) && s.w >= 6 && toStreet((x0 + x1) / 2, (z0 + z1) / 2, s) < .6), `at ${x0}, ${z0}`);
     // not in a give way line, nor on top of one another
     assert.ok(!plan.bars.some(b => toSegment((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, x0, z0, x1, z1) < .5), `through a line at ${x0}, ${z0}`); }

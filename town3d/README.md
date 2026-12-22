@@ -4576,16 +4576,19 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 
 - **Back street junctions had no lines at all.** Only side streets off a main road did. Now a street that carries straight on has the way (the more
   important, then the one that runs further in all) and the others get a give way line with unbroken centre line up to it: 50 at crossroads
-  and 67 where a street ends at a back street of 400 m or more. Courts are left alone.
+  and 87 where a street ends at a back street of 200 m or more. Courts, closes, places and lanes are left alone.
 - **The line across the mouth goes the whole way now,** heavy (0.3 m) across the way in and light (0.15 m) across the way out, with 11 m of unbroken
   centre line, not 8 m. That's how Nautilus Road and Pymble Avenue are marked at The Esplanade in [BobTanGo's photo from the
   air](https://commons.wikimedia.org/wiki/File:Inverloch,_from_above._December_2025.jpg) (7 December 2025, CC BY 4.0), which also shows Nautilus Road giving way at
   Bayview Avenue. **Those three are from the photo; which of the rest have lines in real life is by rule, not surveyed.**
-- **128 missing centre dashes.** The model leaves out the first and last of every piece that ends at a junction, so a street in two pieces had a hole of
-  about 30 m at each side street. They're filled where the street carries on.
+- **153 missing centre dashes.** The model leaves out the first and last of every piece that ends at a junction (458 of them), so a street in two pieces had a
+  hole of about 30 m at each side street. They're filled where the street carries on. Another 38 didn't come out where a side street's
+  asphalt lies over them (`LOST` in the tool: found by running the model's own rule and looking for the paint). In the middle of a crossroads the
+  model lays none, and that's left so.
 - **Edge lines on the lanes at the two roundabouts out of town,** which stopped 85 m short.
 - **It's worked out beforehand now.** `tools/inverloch/road-lines.mjs` has the planner that was in `app.html` (`invRoadPaintPlan`) and writes
-  `town3d/inverloch-lines.mjs`, 27 KB, so the phone only unpacks it (3 ms, where working it out took 20 ms before and would have taken 100 ms). It has to be run again
+  `town3d/inverloch-lines.mjs`, 29 KB, so the phone only unpacks it (a few ms, where working it out took 20 ms before and would have taken 100 ms). Laying them on the
+  road takes twice as long as it did (2,738 strokes, not 1,455: 164 ms, not 75, in a slow test browser), once, as the town is built. It has to be run again
   when `town.json` changes: `tools/test-inverloch-road-paint.cjs` fails if it wasn't. The strokes still go on as one part, at the same moment as before.
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
