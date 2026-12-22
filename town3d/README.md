@@ -4601,8 +4601,9 @@ card, and what a tap lands on. Nothing is looked up as you play.
 - **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
   the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. The card comes up, and
   you walk to the shop as before if it's more than a few steps off. Any other tap puts the card away, as do Esc, ×, and walking 60 m off.
-- **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing, the card doesn't come or go, and the first-time tip waits. The card is laid over the
+- **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing and the card doesn't come or go. The card is laid over the
   view, so the page keeps its size.
+- **Telling people:** a line on the phone's welcome card, and one in the controls list on a computer. No pop-up note (Ash, 26 November 2026: "The toasts are often annoying").
 - **Open now** goes by Melbourne time, not the player's own, and knows Victoria's public holidays. On one of those it only says open or closed if the shop has said what it does.
 - **Where the details came from** (`s`, printed on each card with the date): the shop's own website where it has one that gives them; else the Visit Inverloch guide
   (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**

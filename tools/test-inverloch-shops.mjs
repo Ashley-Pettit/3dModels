@@ -8,7 +8,7 @@ class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = fals
   append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute(k, v) { this.attrs[k] = v; } addEventListener(k, f) { this.on[k] = f; } remove() { this.gone = true; } blur() {}
   set textContent(t) { this._t = t; } get textContent() { return this._t + this.kids.map(k => k.textContent).join(" "); }
   all(tag) { return this.kids.flatMap(k => [...(k.tag === tag ? [k] : []), ...k.all(tag)]); } }
-globalThis.document = { createElement: t => new El(t), head: new El("head"), body: Object.assign(new El("body"), { classList: { contains: c => c === "bsgmap" } }) };
+globalThis.document = { createElement: t => new El(t), head: new El("head"), body: new El("body") };
 const S = await import("../town3d/inverloch-shops.mjs");
 const src = readFileSync(new URL("../town3d/inverloch-shops.mjs", import.meta.url), "utf8"), app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const shop = n => S.SHOPS.find(s => s.n.startsWith(n)), at = t => new Date(t), nb = t => t.replaceAll("\u00a0", " ");
@@ -58,8 +58,8 @@ test("hours read like a sign on the door", () => {
 test("phone numbers dial", () => { assert.equal(S.tel("03 5674 1722"), "tel:+61356741722"); assert.equal(S.tel("0432 062 388"), "tel:+61432062388"); assert.equal(S.tel("1300 077 557"), "tel:1300077557"); });
 
 // flat ground, a player and two sticks
-const world = () => { const F = { pos: { x: 0, y: 2.4, z: 0 }, thumb: false, joys: [{ held: () => F.thumb }] }, T = { walk: true, on: true }, root = new El("div"), said = [];
-  return { F, T, root, said, P: S.installShops(T, { groundAt: () => 0 }, { root, fly: () => F, toast: t => said.push(t), touch: true, now: () => at("2026-12-22T23:00:00Z") }) }; };
+const world = () => { const F = { pos: { x: 0, y: 2.4, z: 0 }, thumb: false, joys: [{ held: () => F.thumb }] }, T = { walk: true, on: true }, root = new El("div");
+  return { F, T, root, P: S.installShops(T, { groundAt: () => 0 }, { root, fly: () => F, now: () => at("2026-12-22T23:00:00Z") }) }; };
 const front = s => { const [x0, z0, x1, z1] = Array.isArray(s.f[0]) ? s.f[0] : s.f, L = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / L, nz = -(x1 - x0) / L; return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, nx, nz }; };
 const aim = (a, b) => { const d = b.map((v, i) => v - a[i]), L = Math.hypot(...d); return d.map(v => v / L); };
 
@@ -72,11 +72,12 @@ test("a tap that isn't on a shop leaves you walking, and puts the card away", ()
   assert.equal(P.tap(eye, to(0, 1.6), 4), null, "something stands in front of it"); assert.equal(P.tap({ x: q.x + q.nx * 60, y: 2.4, z: q.z + q.nz * 60 }, aim([60, 2.4, 0], [0, 1.6, 0]).map((v, i) => i === 0 ? -q.nx : i === 2 ? -q.nz : 0), Infinity), null, "too far off");
   const back = { x: q.x - q.nx * 9, y: 2.4, z: q.z - q.nz * 9 }; assert.notEqual(P.tap(back, aim([back.x, back.y, back.z], [q.x, 1.6, q.z]), Infinity)?.shop.n, "Paul the Pieman", "from behind"); });
 
-test("nothing comes or goes while a thumb is on a stick", () => { const { F, P, root, said } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 9, y: 2.4, z: q.z + q.nz * 9 }, way = aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), run = n => { for (let i = 0; i < n; i++) P.frame(); }, card = root.kids[0]; Object.assign(F.pos, eye);
-  F.thumb = true; assert.equal(P.tap(eye, way, Infinity), null); run(3000); assert.equal(card.hidden, true); assert.equal(said.length, 0, "no tip under a thumb"); F.thumb = false;
+test("nothing comes or goes while a thumb is on a stick", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 9, y: 2.4, z: q.z + q.nz * 9 }, way = aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), run = n => { for (let i = 0; i < n; i++) P.frame(); }, card = root.kids[0]; Object.assign(F.pos, eye);
+  F.thumb = true; assert.equal(P.tap(eye, way, Infinity), null); run(3000); assert.equal(card.hidden, true); F.thumb = false;
   P.tap(eye, way, Infinity); F.pos.x += 500; F.thumb = true; run(300); assert.equal(card.hidden, false, "walked off, thumb still down: it waits"); F.thumb = false; run(60); assert.equal(card.hidden, true); });
 
-test("the first time you're by a shop, it says so once", () => { const { F, P, said } = world(), q = front(shop("Paul")); Object.assign(F.pos, { x: q.x + q.nx * 8, z: q.z + q.nz * 8 }); for (let i = 0; i < 6000; i++) P.frame(); assert.deepEqual(said, ["Tap a shop for its hours and phone number."]); });
+test("getting into something puts the card away", () => { const { F, T, P, root } = world(), q = front(shop("Paul")); Object.assign(F.pos, { x: q.x + q.nx * 8, z: q.z + q.nz * 8 }); P.open(shop("Paul")); for (let i = 0; i < 300; i++) P.frame(); assert.equal(root.kids[0].hidden, false);
+  T.car = { in: true }; for (let i = 0; i < 60; i++) P.frame(); assert.equal(root.kids[0].hidden, true); });
 
 test("the card's buttons: call, directions, website", () => { const { P, root } = world(); P.open(shop("Paul")); const A = root.kids[0].all("a").map(a => [a.textContent, a.href]);
   assert.deepEqual(A.map(a => a[0]), ["Call 03 5674 1722", "Directions", "Website"]); assert.equal(A[0][1], "tel:+61356741722"); assert.match(decodeURIComponent(A[1][1]), /Paul the Pieman, 5 A'Beckett Street, Inverloch VIC 3996$/); assert.equal(A[2][1], "https://www.paulthepieman.com/");

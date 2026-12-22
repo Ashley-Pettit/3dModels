@@ -147,7 +147,7 @@ export const special = (shop, now = new Date()) => { const M = melbourne(now), d
   return { days, unknown }; };
 export const source = shop => shop.s ? `${shop.h ? "Hours" : "Details"} from ${SAYS[shop.s]}, checked ${CHECKED}.` : "";
 
-// ---- the card, and the tap that opens it. root: Explore's layer; fly: gives the view (BS.fly); toast: the app's own
+// ---- the card, and the tap that opens it. root: Explore's layer; fly: gives the view (BS.fly)
 const CSS = `
 .bs-shop { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(380px, calc(100% - 24px)); max-height: calc(100% - 300px - env(safe-area-inset-top)); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.35 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
 .bs-shop[hidden] { display: none; }
@@ -168,7 +168,7 @@ const CSS = `
 export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
 const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
-export function installShops(T, m, { root, fly, toast, touch, now = () => new Date() }) {
+export function installShops(T, m, { root, fly, now = () => new Date() }) {
   const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
   const fronts = SHOPS.flatMap(s => (!s.f ? [] : Array.isArray(s.f[0]) ? s.f : [s.f]).map(([x0, z0, x1, z1]) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
@@ -202,14 +202,9 @@ export function installShops(T, m, { root, fly, toast, touch, now = () => new Da
   // each shop, for the GPS: out the front of its middle
   P.places = () => { const seen = new Set(), out = []; for (const f of fronts) { if (seen.has(f.s)) continue; seen.add(f.s); out.push({ name: f.s.n, what: f.s.k, also: f.s.as, addr: f.s.a, x: f.x0 + f.ux * f.L / 2 + f.nx * 3.4, z: f.z0 + f.uz * f.L / 2 + f.nz * 3.4 }); } return out; };
   // twice a second, and never while a thumb is on a stick (nothing on the page changes under one): the card goes once you've walked off or
-  // got into something; and the first time you're by a shop, a line says they can be tapped (once on each device)
-  let n = 0, near = 0, told = false; try { told = !!localStorage.getItem("an-shop-tip"); } catch {}
-  const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };
-  P.frame = () => { if (P.dead || ++n % 30) return; const F = fly(); if (!F || held()) return; const on = walking();
-    if (P.shop && (!on || !fronts.some(f => f.s === P.shop && off(f, F) < 60))) P.close();
-    if (told || !on || !T.on || !document.body.classList.contains("bsgmap")) return;
-    near = fronts.some(f => off(f, F) < 14) ? near + 1 : 0; if (near < 16) return;
-    told = true; try { localStorage.setItem("an-shop-tip", "1"); } catch {} toast(`${touch ? "Tap" : "Click"} a shop for its hours and phone number.`, 5000); };
+  // got into something
+  let n = 0; const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };
+  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < 60))) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
   return P;
 }
