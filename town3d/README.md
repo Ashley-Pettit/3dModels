@@ -4593,6 +4593,26 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: tap a shop (22 December 2026)
+
+Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
+card, and what a tap lands on. Nothing is looked up as you play.
+
+- **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
+  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. The card comes up, and
+  you walk to the shop as before if it's more than a few steps off. Any other tap puts the card away, as do Esc, ×, and walking 60 m off.
+- **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing, the card doesn't come or go, and the first-time tip waits. The card is laid over the
+  view, so the page keeps its size.
+- **Open now** goes by Melbourne time, not the player's own, and knows Victoria's public holidays. On one of those it only says open or closed if the shop has said what it does.
+- **Where the details came from** (`s`, printed on each card with the date): the shop's own website where it has one that gives them; else the Visit Inverloch guide
+  (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**
+  34 have hours and 41 a phone number. Where nothing was found the card says so.
+- **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
+- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
+- **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
+- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli; Inverloch Fishing and Outdoors gives
+  8 Williams Street, where the model has Drift. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
+
 ## Inverloch: less lag in the main street, and quicker to open (22 December 2026)
 
 A phone draws each piece of the town by itself, twice where it casts a shadow, and that's what it runs out of time for before the triangles. Counted at
