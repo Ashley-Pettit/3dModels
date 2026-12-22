@@ -78331,16 +78331,16 @@ float anNoise(vec2 p) {
         return true;
       }
       const bay = own?.home0 ? {x:own.home0[0], z:own.home0[1], h:own.home0[2], w:own.bus ? 1.27 : .98, l:own.bus ? 5.55 : 2.22}
-        : id ? (grid ? grid.originalBay(id) : {x:id[0], z:id[1], h:moved.get(id.join(","))?.h ?? 0, w:.98, l:2.22}) : null;
+        : id ? (grid?.originalBay(id) || {bare:true, x:id[0], z:id[1], h:moved.get(id.join(","))?.h ?? 0, w:.98, l:2.22}) : null;
       if (!bay) return true;
-      // (without the grid: any other car in the way of it)
-      const bayFree = () => grid ? grid.bayFree(bay,id,own) : !carsNear(bay.x, bay.z, {}).some(o => (own ? o.own !== own : !(o.id && o.id[0] === id[0] && o.id[1] === id[1])) && boxHit(bay, o));
+      // (without the grid, or for one the grid never had: any other car in the way of it)
+      const bayFree = () => grid && !bay.bare ? grid.bayFree(bay,id,own) : !carsNear(bay.x, bay.z, {}).some(o => (own ? o.own !== own : !(o.id && o.id[0] === id[0] && o.id[1] === id[1])) && boxHit(bay, o));
       if (watched(bay.x,bay.z) || !bayFree() || T.traffic?.occupied?.(own?.bus ? "bus" : "car",bay.x,bay.z,bay.h,ground(bay.x,bay.z))) return false;
       if (car && Math.hypot(car.x-bay.x,car.z-bay.z) < bay.l+(car.bus ? 5.55 : 2.22)) return false;
       if (own) ownHome(own);
       else {
         if (!m.resetCar(...id)) return false;
-        grid?.park(id,bay.x,bay.z,bay.h); moved.delete(id.join(","));
+        if (!bay.bare) grid?.park(id,bay.x,bay.z,bay.h); moved.delete(id.join(","));
       }
       return true;
     }
