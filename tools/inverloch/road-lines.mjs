@@ -17,7 +17,8 @@
 //   street it does if that street runs 200 m or more and this one leads somewhere (courts, closes, places and lanes are left alone). Which junctions, apart from
 //   those in the photo, is by that rule, not surveyed;
 // - the centre dashes the model leaves out where a street carries on past a side street, or under another name;
-// - a holding line at every way into a roundabout: right across a one-way lane beside a splitter island, across the left half of a two-way street;
+// - a holding line at every way into a roundabout: right across a one-way lane beside a splitter island, across the left half of a two-way street,
+//   and an unbroken centre line leading up to the island or the holding line;
 // - the give way and stop lines OpenStreetMap has signs for on the back streets (SIGNED);
 // - a painted median where a street forks into two one-way lanes round an island the model doesn't raise (Sandy Mount Avenue each side of
 //   Powlett Street, Ramsey Boulevard's fork at Venus Street): an unbroken line 1.85 m off the middle of each lane, one line where they
@@ -36,6 +37,10 @@ const OWN = [[-57, -322, 34], [-164.6, -354.8, 9]];  // [x, z, within this many 
 const ISLANDS = [[-57, -322, 60]];  // forks that have islands of their own (so no painted median): the hotel junction's three
 const EDGED = [[-1767.4, -1356.8, -1300.5, -1106.4], [-330.6, -1193.6, -533.9, -1149.9]];  // the two-way lengths of highway invBassHighway gives edge lines: [x, z, x, z], from the end where the plain highway carries on
 const RURAL = [[258, -1331], [-724, -1109]];  // the roundabouts out of town, whose lanes get edge lines
+// The one by the farm has holding lines and centre lines of its own (invRoundabout259 in app.html), these far out along each way in: [x, z] of where they end
+const FARM = [259, -1330.5], FARM_ENDS = [[163.6, -1315.7], [386.2, -1315], [226.8, -1279.8], [341.1, -1449.2]];
+const atFarm = (x, z) => FARM_ENDS.some(([a, b]) => { const dx = a - FARM[0], dz = b - FARM[1], L = Math.hypot(dx, dz), t = ((x - FARM[0]) * dx + (z - FARM[1]) * dz) / L; return t > 0 && t < L + 2 && Math.abs((x - FARM[0]) * dz - (z - FARM[1]) * dx) / L < 9; });
+const HIGHWAY = 41;  // metres from Powlett Street's roundabout: past that the highway's lanes have the lines invBassHighway paints
 // Centre dashes the model should lay by its own rule that don't come out, [x, z] of the middle of each: found by comparing its rule with the paint in the running
 // model, 22 December 2026 (model v78). A'Beckett Street's and Reilly Street's in the town centre aren't here: those have their own
 const LOST = [[-1183.9, -464.1], [-132.2, -609], [242.2, -738], [-879.5, -674.5], [-1692.3, -470.9], [-1785.5, -518.4], [-1505.2, 433.5], [-1494.8, 439.2], [-2201.1, 389.7], [-2304.4, 376.8], [656.9, -429], [-220.9, -912.9], [190.4, -1090.3], [-972.9, -51.8], [-971.4, -63.6], [-2294.5, -198.6], [-1415.4, -214.1], [-1524.2, -779.5], [1173.8, -1116.4], [73.6, -599.7], [109.6, -596.1], [217.2, -582.7], [241.1, -579.6], [2224, -2656.4], [-2120.1, -165.6], [1860, -1026.8], [1748.3, -979.7], [1660.8, -991.7], [1674.2, -992.2], [1676, -986.2], [1664.8, -982.7], [-2078.1, -35.9], [1374.1, -1100.3], [1673.8, -1112.4], [-871.3, -142.7], [-2212.7, -580.9], [1527.8, -478.5], [1601.3, -363.9]];
@@ -70,15 +75,28 @@ export function plan(roads, names) {
       rings.push({ x, z, r: rad, w: Math.max(...group.map(r => r.w)), set: new Set(group) }); } }
   const ringAt = E => rings.find(g => Math.abs(Math.hypot(E.x - g.x, E.z - g.z) - g.r) < 2.5), atRing = r => [0, 1].some(e => ringAt(endOf(r, e)));
   const within = (list, x, z) => list.some(([a, b, d]) => Math.hypot(x - a, z - b) < d);
-  const out = { bars: [], lines: [], edges: [], dashes: [], spots: [] };  // bars, lines, edges and dashes: [x0, z0, x1, z1, width]; spots: [x, z, street, kind, how far back or how long]: where each is, for checking
+  const out = { bars: [], lines: [], edges: [], dashes: [], spots: [], skip: [] };  // bars, lines, edges and dashes: [x0, z0, x1, z1, width]; spots: [x, z, street, kind, how far back or how long]: where each is, for checking. skip: [x, z], where each of the model's own dashes to leave out starts
   const r1 = v => Math.round(v * 10) / 10, note = (x, z, name, kind, much) => out.spots.push([r1(x), r1(z), name, kind, r1(much)]);
 
   // a line across the lane coming in at `at` (heading the way its traffic does), from `from` to `half` metres left of the middle; `tee`: thinner
-  // bars on across the way out, so it runs right across the mouth; `centre`: unbroken centre line from it to 15.5 m back, where the model's dashes start
-  const giveWay = (at, along, length, { half, from, tee, centre, stop }) => { const lx = at.dz, lz = -at.dx, bar = (o0, o1, w, to) => to.push([at.x + lx * o0, at.z + lz * o0, at.x + lx * o1, at.z + lz * o1, w]);
+  // bars on across the way out, so it runs right across the mouth; `centre`: the dashes back from there, for an unbroken centre line up to them
+  // (an end the model takes for a junction: not where the only other thing there is more of the same street, straight on)
+  const junction = (r, e) => { const E = endOf(r, e), ends = []; for (const o of R) if (o !== r) for (const k of [0, 1]) { const q = endOf(o, k); if (Math.hypot(q.x - E.x, q.z - E.z) < 1.5) ends.push([o, q]); }
+    if (ends.length >= 2) return true; if (ends.length) return !(ends[0][0].name === r.name && -(ends[0][1].dx * E.dx + ends[0][1].dz * E.dz) > .85);
+    return near(E.x, E.z).some(q => q.r !== r && segDist(E.x, E.z, q) <= q.r.w / 2 + .5); };
+  // The model's own dashes along a street, as [from, to] in metres back from a junction at `s` on it, leading out `way`
+  const broken = r => { if (r.flags & (RING | ONE) || r.surf !== 0 || r.len <= 9 || r.w < 6 && r.cls > 1) return []; const n = Math.max(1, Math.round(r.len / 12)), step = r.len / n, cut = [junction(r, 0), junction(r, 1)], out = [];
+    for (let i = 0; i < n; i++) { const s = (i + .5) * step - 1.5; if (!(cut[0] && s < 6 || cut[1] && s + 3 > r.len - 6)) out.push(s); } return out; };
+  const broke = new Map(), dashesOut = (r, s, way) => { if (!broke.has(r)) broke.set(r, broken(r)); return broke.get(r).map(d => { const q = spot(r, d); return way > 0 ? [d - s, d + 3 - s, [q.x, q.z]] : [s - d - 3, s - d, [q.x, q.z]]; }).filter(d => d[1] > 0).sort((a, b) => a[0] - b[0]); };
+  // is this on, or `by` metres from, the asphalt of some other street than r (so not more of r under the same name)
+  const crosses = (r, x, z, by) => near(x, z).some(s => s.r !== r && !(r.name && s.r.name === r.name) && segDist(x, z, s) < s.r.w / 2 + by);
+  // an unbroken centre line from t0 metres back to a metre short of a dash (so it doesn't run into it), or 15.5 m back. One nearer than 4 m is left out by the model (out.skip)
+  const leadIn = (r, along, t0, length, dashes) => { const first = dashes.find(d => d[0] > t0 + 4); const to = Math.min(first ? Math.min(first[0] - 1, Math.max(t0 + 4, 20)) : Math.max(t0 + 4, 15.5), length - 1), pts = [];
+    for (let t = t0; ; t = Math.min(t + 1, to)) { const q = along(t); if (!q || t > t0 + 1.5 && crosses(r, q.x, q.z, .9)) break; pts.push([q.x, q.z]); if (t >= to) break; } if (pts.length < 3) return; stretch(pts, .16); for (const d of dashes) if (d[1] > t0 && d[0] <= t0 + 4) out.skip.push(d[2]); };
+  const giveWay = (r, at, along, length, { half, from, tee, centre, stop }) => { const lx = at.dz, lz = -at.dx, bar = (o0, o1, w, to) => to.push([at.x + lx * o0, at.z + lz * o0, at.x + lx * o1, at.z + lz * o1, w]);
     if (stop) bar(from, half, .45, out.bars); else for (let o = from; o + .6 <= half + .01; o += 1.2) bar(o, o + .6, .3, out.bars);
     if (tee) for (let o = from - 1.2; o >= -half - .01; o -= 1.2) bar(o, o + .6, .15, out.lines);
-    if (centre) { const to = Math.min(Math.max(at.t + 4, 15.5), length - 1), pts = [[at.x - at.dx * .15, at.z - at.dz * .15]]; for (let t = Math.min(at.t + 1, to); t > at.t + .1; t = Math.min(t + 1, to)) { const q = along(t); if (!q) break; pts.push([q.x, q.z]); if (t === to) break; } stretch(pts, .16); } };
+    if (centre) leadIn(r, along, at.t + .15, length, centre); };
   // a line through these points in as few strokes as keep within 4 cm of them (each stroke is laid on the road by itself, so fewer is quicker), 12 m at most
   const stretch = (pts, w) => { for (let i = 0; i < pts.length - 1;) { let j = i + 1; for (let k = i + 2; k < pts.length; k++) { const [ax, az] = pts[i], [bx, bz] = pts[k], l = Math.hypot(bx - ax, bz - az); if (l > 12 || pts.slice(i + 1, k).some(([x, z]) => Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / l > .04)) break; j = k; }
       out.lines.push([...pts[i], ...pts[j], w]); i = j; } };
@@ -94,7 +112,7 @@ export function plan(roads, names) {
   for (const r of R) { if (r.flags & RING || r.surf !== 0 || r.len < 14) continue;
     for (const e of [0, 1]) { const E = endOf(r, e);
       if (within(OWN, E.x, E.z)) continue;
-      const one = !!(r.flags & ONE), ring = ringAt(E);
+      const one = !!(r.flags & ONE), ring = ringAt(E); if (ring && Math.hypot(ring.x - FARM[0], ring.z - FARM[1]) < 3) continue;
       let clear, half = r.w / 2 - .2, whole = one, kind = "give way";
       if (ring) { kind = "ring";
         // its other half, beside a splitter island: the same street, leaving the ring where this one comes in (or the other way about)
@@ -125,9 +143,24 @@ export function plan(roads, names) {
       let at = null; for (let t = 0; t <= 30; t += .25) { const q = back(r, e, t); if (!q) break; if (clear(q.x, q.z)) { at = { ...q, t }; break; } }
       if (!at) continue;
       const two = !whole && !ring;
-      giveWay(at, t => back(r, e, t), r.len, { half, from: !whole ? .16 : r.fork ? -Math.min(half, 1.75) : -half, tee: two && kind !== "stop", centre: two, stop: kind === "stop" });  // (a fork's lane: from its median's line)
+      giveWay(r, at, t => back(r, e, t), r.len, { half, from: !whole ? .16 : r.fork ? -Math.min(half, 1.75) : -half, tee: two && kind !== "stop", centre: two && dashesOut(r, e ? r.len : 0, e ? -1 : 1), stop: kind === "stop" });  // (a fork's lane: from its median's line)
+      if (ring && !one && r.w >= 6) {  // a two-way street into a roundabout: its centre line, from the holding line, or from the little island the app builds in a wide one (townRoundabouts)
+        const isle = r.w >= 7.5 ? ring.r + ring.w / 2 + .5 + Math.max(3, Math.min(5.5, ring.r * .35)) + .4 : 0; let t0 = at.t + .15; if (isle) for (; t0 < 20; t0 += .1) { const q = back(r, e, t0); if (!q || Math.hypot(q.x - ring.x, q.z - ring.z) > isle) break; }
+        leadIn(r, t => back(r, e, t), t0, r.len, dashesOut(r, e ? r.len : 0, e ? -1 : 1)); }
       note(at.x, at.z, r.name, kind, at.t);
     } }
+
+  // ---- between the two lanes into a roundabout in town: a centre line from the point of the splitter island (the model's, drawn where there's more than
+  // 1.2 m between the lanes) to where the lanes meet, and 5 m on along the street. (Out of town the lanes have edge lines each side of it)
+  const led = new Map();  // the ends of streets such a line runs on along: [which ends], so there are no dashes put back there
+  for (const r of R) { if (!(r.flags & ONE) || r.flags & RING || r.surf !== 0) continue; const ring = ringAt(endOf(r, 1)); if (!ring || RURAL.some(([x, z]) => Math.hypot(x - ring.x, z - ring.z) < 12)) continue;
+    const far = endOf(r, 0), twin = R.find(o => o !== r && o.name === r.name && o.flags & ONE && !(o.flags & RING) && ringAt(endOf(o, 0)) === ring && Math.hypot(endOf(o, 1).x - far.x, endOf(o, 1).z - far.z) < 1.5); if (!twin) continue;
+    const lane = (o, s) => { const w = Math.min(o.w, o.cls <= 1 ? 5 : 4.5); return w + (o.w - w) * Math.max(0, 1 - s / Math.min(25, o.len / 2)); };  // (s: from where the lanes part)
+    const mid = t => { const p = spot(r, t); let best = null; for (let s = 0; s <= twin.len; s += .5) { const q = spot(twin, twin.len - s), d = Math.hypot(q.x - p.x, q.z - p.z); if (!best || d < best.d) best = { d, s, q }; } return { x: (p.x + best.q.x) / 2, z: (p.z + best.q.z) / 2, gap: best.d - lane(r, t) / 2 - lane(twin, best.s) / 2 }; };
+    const pts = []; for (let t = 0; t < r.len; t += .5) { const q = mid(t); if (q.gap > 1.2) { const b = pts.at(-1); if (b) { const p = pts.at(-2) || b; pts[pts.length - 1] = [(b[0] + p[0]) / 2, (b[1] + p[1]) / 2]; } break; } if (Math.hypot(q.x - ring.x, q.z - ring.z) < ring.r + ring.w / 2 + 2) break; pts.push([q.x, q.z]); }
+    const on = R.find(o => o !== r && o !== twin && o.name === r.name && !(o.flags & (ONE | RING)) && [0, 1].some(e => Math.hypot(endOf(o, e).x - far.x, endOf(o, e).z - far.z) < 1.5));
+    if (on) { const e = [0, 1].find(k => Math.hypot(endOf(on, k).x - far.x, endOf(on, k).z - far.z) < 1.5); led.set(on, [...(led.get(on) || []), e]); const first = dashesOut(on, e ? on.len : 0, e ? -1 : 1)[0], to = Math.min(on.len - 1, first ? Math.max(0, first[0] - 1) : 5); for (let t = 1; t <= to + .01; t += 1) { const q = back(on, e, t); pts.unshift([q.x, q.z]); } }
+    if (pts.length > 2) { stretch(pts, .16); note(pts.at(-1)[0], pts.at(-1)[1], r.name, "to an island", pts.length); } }
 
   // ---- the back streets: each junction taken whole. Its arms are the ways out of it: the street, where on it the junction is, and which way along it leads out
   const nodes = [], node = (x, z) => { if (!nodes.some(n => Math.hypot(n[0] - x, n[1] - z) < 3)) nodes.push([x, z]); };
@@ -156,22 +189,20 @@ export function plan(roads, names) {
       const along = t => { const q = t <= a.room ? spot(a.r, a.s + a.way * t) : null; return q && { x: q.x, z: q.z, dx: -a.way * q.dx, dz: -a.way * q.dz }; };
       let at = null; for (let t = 0; t <= 20; t += .25) { const q = along(t); if (!q) break; if (inside(q.x, q.z, across) < -.35) { at = { ...q, t }; break; } }
       if (!at || out.spots.some(s => Math.hypot(s[0] - at.x, s[1] - at.z) < 4)) continue;  // (it has its line)
-      giveWay(at, along, a.room, { half: a.r.w / 2 - .2, from: .16, tee: !cross, centre: true });
+      giveWay(a.r, at, along, a.room, { half: a.r.w / 2 - .2, from: .16, tee: !cross, centre: dashesOut(a.r, a.s, a.way) });
       note(at.x, at.z, a.r.name, cross ? "crossroads" : "back street", at.t); } }
 
   // ---- the dashes the model leaves out. It lays one 3 m long and 0.32 m wide every 12 m or so along each piece of a street, but not within 6 m of an end
   // that's at a junction, even where the street carries straight on as another piece (a hole of 30 m at the side street), and some
   // don't come out where a side street's asphalt lies over them (LOST). In the middle of a crossroads there are none, and that's left so
   const lost = (x, z) => LOST.some(([a, b]) => Math.hypot(a - x, b - z) < .5);
-  // (an end the model takes for a junction: not where the only other thing there is more of the same street, straight on)
-  const junction = (r, e) => { const E = endOf(r, e), ends = []; for (const o of R) if (o !== r) for (const k of [0, 1]) { const q = endOf(o, k); if (Math.hypot(q.x - E.x, q.z - E.z) < 1.5) ends.push([o, q]); }
-    if (ends.length >= 2) return true; if (ends.length) return !(ends[0][0].name === r.name && -(ends[0][1].dx * E.dx + ends[0][1].dz * E.dz) > .85);
-    return near(E.x, E.z).some(q => q.r !== r && segDist(E.x, E.z, q) <= q.r.w / 2 + .5); };
   for (const r of R) { if (r.flags & (RING | ONE) || r.surf !== 0 || r.len <= 9 || r.w < 6 && r.cls > 1) continue; const n = Math.max(1, Math.round(r.len / 12)), step = r.len / n, ends = on.get(r) || [false, false], cut = [junction(r, 0), junction(r, 1)];
     for (let i = 0; i < n; i++) { const s = (i + .5) * step - 1.5, q = spot(r, Math.max(0, s)), mx = q.x + q.dx * 1.5, mz = q.z + q.dz * 1.5, first = cut[0] && s < 6, last = cut[1] && s + 3 > r.len - 6;
-      if (first || last ? first && !ends[0] || last && !ends[1] : !lost(mx, mz)) continue;
-      if (rings.some(g => Math.hypot(mx - g.x, mz - g.z) < g.r + g.w / 2 + 3) || within(OWN, mx, mz) || within(ISLANDS, mx, mz)) continue;
+      if (first || last ? first && !ends[0] || last && !ends[1] || led.get(r)?.includes(first ? 0 : 1) : !lost(mx, mz)) continue;
+      if (rings.some(g => Math.hypot(mx - g.x, mz - g.z) < g.r + g.w / 2 + 3) || within(OWN, mx, mz) || within(ISLANDS, mx, mz) || atFarm(mx, mz)) continue;
       out.dashes.push([q.x, q.z, q.x + q.dx * 3, q.z + q.dz * 3, .32]); note(mx, mz, r.name, "dash", 3); } }
+
+  for (const r of R) for (const s of broken(r)) { const q = spot(r, s), e = spot(r, s + 3); if (atFarm(q.x, q.z) || atFarm(e.x, e.z)) out.skip.push([q.x, q.z]); }
 
   // ---- painted medians
   const touches = (o, r) => { for (let k = 0; k < o.p.length; k += 2) for (let q = 0; q + 3 < r.p.length; q += 2) if (segDist(o.p[k], o.p[k + 1], { ax: r.p[q], az: r.p[q + 1], bx: r.p[q + 2], bz: r.p[q + 3] }) < .75) return true; return false; };
@@ -233,7 +264,7 @@ export function plan(roads, names) {
     const point = outOf(h), narrow = Math.min(h.w, 5), taper = Math.min(25, h.len / 2), wide = s => narrow + (h.w - narrow) * Math.max(0, 1 - (e ? s : h.len - s) / taper), far = endOf(h, 1 - e);
     const twin = R.find(o => o !== h && o.name === h.name && o.flags & ONE && ringAt(endOf(o, 1 - e)) === ring && Math.hypot(endOf(o, e).x - far.x, endOf(o, e).z - far.z) < 1.5);
     let painted = 0; for (const side of [1, -1]) { let run = []; const n = Math.round(h.len); for (let i = 0; i <= n; i++) { const s = h.len * i / n, q = point(s, (wide(s) / 2 - (side > 0 ? .75 : .5)) * side), c = point(s, 0);
-      const ok = Math.hypot(q[0] - ring.x, q[1] - ring.z) > ring.r + ring.w / 2 + .6 && (side > 0 || twin && -inside(c[0], c[1], new Set([twin])) + twin.w / 2 > 6.2);
+      const ok = Math.hypot(q[0] - ring.x, q[1] - ring.z) > ring.r + ring.w / 2 + .6 && !(h.cls === 0 && ring.r > 20 && Math.abs(c[0] - ring.x) > HIGHWAY) && (side > 0 || twin && -inside(c[0], c[1], new Set([twin])) + twin.w / 2 > 6.2);
       if (ok) run.push([q[0], q[1]]); if (!ok || i === n) { if (run.length > 1) { stretch(run, .16); painted += run.length - 1; } run = []; } } }
     if (painted) note(endOf(h, e).x, endOf(h, e).z, h.name, "lane edge", painted); }
   return out;
@@ -246,6 +277,7 @@ export function file(p) { const all = [...p.bars, ...p.lines, ...p.edges, ...p.d
   const bytes = []; for (const v of n) { let u = v < 0 ? -v * 2 - 1 : v * 2; do { bytes.push(u & 127 | (u > 127 ? 128 : 0)); u >>>= 7; } while (u); }  // (zigzag, seven bits to a byte)
   const count = {}; for (const s of p.spots) count[s[3]] = (count[s[3]] || 0) + 1;
   return `// Written by tools/inverloch/road-lines.mjs from town3d/town.json: don't edit it, change that and run it again. Inverloch's road paint, ${all.length} strokes:\n// ${Object.entries(count).map(([k, v]) => `${v} ${k}`).join(", ")}.\n`
+    + `// SKIP: where the model's own dashes that an unbroken line takes the place of start, in decimetres.\nexport const SKIP = ${JSON.stringify(p.skip.flatMap(q => q.map(v => Math.round(v * 10))))};\n`
     + `export const COUNT = ${all.length};\nexport const LINES = "${Buffer.from(bytes).toString("base64")}";\n`; }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { roads, names } = JSON.parse(readFileSync(new URL("town3d/town.json", ROOT), "utf8")), p = plan(roads, names), text = file(p), count = {}; for (const s of p.spots) count[s[3]] = (count[s[3]] || 0) + 1;

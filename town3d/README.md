@@ -4618,6 +4618,28 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch's roads: how they join (23 December 2026)
+
+Ash: "Look for errors in roads. In particular line markings. Where the newly draw roundabouts meet the road. Like in this screenshot there is a dick like
+connection from roundabout into street on the right" (Bayview Avenue, east of Williams Street), and "Some roads so not fully connect not green line".
+
+- **The bulge**: the two lanes on that side were 10.7 m wide in `town.json` where they meet a street 6.5 m wide. They're 6.5 m now (only the width: nothing moved).
+- **A side street's end stops at the far side of the street it meets** (`anStreetEnd` in the model, `apply_street_ends` in `tools/lidar/model_lidar.py`). It went
+  half its own width past the middle, so a wide one stuck out the other side: Garden Crescent did at both ends.
+- **A lane carries on in under the street it comes off** (`apply_lane_under`), as side streets did already. The model cuts each piece of asphalt where a higher one
+  starts, so from the lower side you looked in under the edge at the grass: the green line. Where the app has added a car park or a yard, `tools/inverloch/seams.py`
+  works out a strip to go in under the join (`seams.json`), and closes the few gaps of up to 24 cm; `kerbs.py` puts them in the kerbs' plan as `under`.
+- **The kerbs run along the real edge.** `tools/inverloch/asphalt.py` works out each street's outline by the model's own rules (a lane wide into a roundabout, 25 m to
+  change width, round corners at a roundabout), and `kerbs.py` plans from that instead of the plain widths. Where a side steps in or out it's brought into line over
+  20 m or so. Check it against the running model with `--check`: it matches to a few square metres in 720,000, apart from what the app draws itself.
+- **The lines** (`tools/inverloch/road-lines.mjs`): a centre line up to each splitter island in town and up to the small roundabouts' holding lines; an unbroken line
+  stops a metre short of the next dash and before the next street; one that starts where the model has a dash takes its place (`SKIP`, `globalThis.anNoDash`); and
+  nothing where the highway and the farm's roundabout paint their own.
+- **The old road in the ground pictures** (`tools/ground/inverloch/old_road.py`): asphalt was painted under every street at its plain width, and stuck out past the real
+  one as dark lumps and strips. What's past the real edge, if it's a strip or a lump under 2.7 m across, is lawn: 26 blocks, about 2,000 square metres.
+
+After any change to `town.json`'s streets: `node tools/inverloch/road-lines.mjs`, `python3 tools/inverloch/kerbs.py`, then raise the `?v=` of each file that changed.
+
 ## Traffic: clockwise round every roundabout (23 December 2026)
 
 Ash: "Some cars in Inverloch are acting American again. We drive left around a roundabout". A roundabout's ring has a flag of its own in `town.json`
