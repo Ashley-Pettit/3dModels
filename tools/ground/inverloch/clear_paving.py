@@ -7,7 +7,7 @@ Paving is what the ground plan paints (inverloch-surface/*.webp, 0.2 m a pixel: 
   house; where there is none it's taken out. They go in town.json as standFix: {"x,z" where the model would stand it, in decimetres: [x, z] or 0}, which
   inverloch-model-v78 reads (patched by hand: a rebuild from ai-forge needs it again).
 
-  python3 tools/ground/inverloch/clear_paving.py <spots.json> [--write]     # then set town.json's ?v= in app.html to the start of its sha256
+  python3 tools/ground/inverloch/clear_paving.py <spots.json> [--write]     # then set town.json's ?v= in app.html to the start of its sha256, and run tools/inverloch/kerbs.py
 
 spots.json is window.anPoleSpots and anLampSpots from the running model: {"poles": [[x, z], ...], "lamps": [[x, z], ...]}. Run it again after changing a
 street, a path or the ground plan.
