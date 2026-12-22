@@ -72,7 +72,7 @@ moved = gone = 0
 off = sorted(((dx * .25, dz * .25) for dx in range(-20, 21) for dz in range(-20, 21) if dx * dx + dz * dz <= 400), key=lambda o: o[0] ** 2 + o[1] ** 2)
 for x, _, z, _ in L:
     if near(x, z) >= CLEAR: continue
-    key = back.get(f'{x:.2f},{z:.2f}') or f'{round(x * 10)},{round(z * 10)}'
+    key = back.get(f'{x:.2f},{z:.2f}') or f'{int(np.floor(x * 10 + .5))},{int(np.floor(z * 10 + .5))}'
     k, xs, zs = win(x, z, 6.2); P = np.argwhere(np.isin(k, (2, 3))); px, pz = xs[P[:, 1]], zs[P[:, 0]]; g = None
     for dx, dz in off:
         X, Z = x + dx, z + dz; j, i = int((X - xs[0]) / MX + .5), int((Z - zs[0]) / MZ + .5)
