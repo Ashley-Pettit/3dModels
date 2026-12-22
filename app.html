@@ -26471,6 +26471,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", -159.3, -346.5, 3.02, .05],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 200, -1300, -1.08, -0.3],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],
@@ -26659,6 +26660,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
@@ -26705,6 +26707,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 390.5, 44.5, -2.486, -0.12],
     ["The vet's sign: change the joke", "Works now, on prime3d.au too: walk up to the vet, tap Change the sign's joke, write up to three lines and tap Put it up. Everyone in Moorooka sees it within about 30 seconds. One change a minute each", -214, -466, 1.99, 0.03],
     ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
@@ -63046,6 +63049,36 @@ float anNoise(vec2 p) {
   // another player"; the phone-to-phone links (WebRTC) never got through on mobile data). It looks like the room the code had
   // before: makeAction(name) gives [send, onReceive], onPeerJoin, onPeerLeave, leave. Only names, colours, where you are and
   // emotes go through it, and only while you're in Explore.
+  // ---- Riding with another player, smoothly (Ash, 22 December 2026: "When one person is driving, as the passenger it is really jerky").
+  // Each word of where the driver is carries their own clock (ts, ms, going round at 10,000 s). The ride is drawn a moment behind the
+  // newest word, between the words either side by that clock, so words that come late or in a bunch don't show: as little behind as the
+  // connection allows (0.2 to 0.75 s), worked out as you go. Only a gap longer than that is guessed, going on as it was and easing to a stop,
+  // never backwards; when the words come again the difference is eased away. now: seconds
+  const townGlide = {
+    // a word s {x, y, z, h, p, r, k, ts}: false if it's an old one (the slower of the two brokers brings each a second time, after newer ones)
+    old: (last, ts) => last != null && ts != null && ((ts - last + 1e7) % 1e7 === 0 || (ts - last + 1e7) % 1e7 > 5e6),
+    add(G, s, now) { const w = a => Math.atan2(Math.sin(a), Math.cos(a)), L = G.L ||= [], z = L[L.length - 1];
+      if (s.ts == null) return; const T = z ? z.T + ((s.ts - z.ts + 1e7) % 1e7) / 1000 : 0, q = { T, ts: s.ts, x: s.x, y: s.y, z: s.z, h: z ? z.h + w(s.h - z.h) : s.h, p: s.p, r: s.r, k: s.k }, lag = now - T;
+      if (z && (z.k !== s.k || Math.hypot(s.x - z.x, s.z - z.z) > 60 + 60 * (T - z.T))) { L.length = 0; G.e = null; }  // (another ride, or a jump to a place)
+      const was = G.on && L.length ? townGlide.read(G, now) : null;
+      if (!L.length || G.lag == null) { G.lag = lag; G.late = 0.05; }
+      // how long words take at their quickest (creeping up, in case that has changed), and how much later than that they've lately come
+      G.lag = lag < G.lag ? lag : G.lag + Math.min(0.002, (lag - G.lag) * 0.02); const late = lag - G.lag; G.late = late > G.late ? G.late + (late - G.late) * 0.8 : G.late * 0.993;
+      L.push(q); while (L.length > 24) L.shift();
+      if (was) { const n = townGlide.read(G, now), e = G.e ||= [0, 0, 0, 0]; ["x", "y", "z", "h"].forEach((k, i) => { e[i] += was[k] - n[k]; }); } },  // (what this word changes is eased away)
+    read(G, now) { const L = G.L, n = L.length, t = now - G.lag - G.back, z = L[n - 1], out = (a, b, f) => { const o = {}; for (const k of ["x", "y", "z", "h", "p", "r"]) o[k] = a[k] + (b[k] - a[k]) * f; return o; };
+      if (t >= z.T) { const y = L[n - 2], d = y ? z.T - y.T : 0, a = t - z.T; if (!(d > 0.03 && d < 0.45)) return { ...z };
+        const go = a < 0.3 ? a : a < 1 ? 0.3 + (a - 0.3) - (a - 0.3) ** 2 / 1.4 : 0.65, o = out(y, z, 1 + go / d); o.p = z.p; o.r = z.r; o.h = z.h + Math.max(-0.5, Math.min(0.5, (z.h - y.h) / d * Math.min(go, 0.3))); return o; }
+      let i = n - 2; while (i > 0 && L[i].T > t) i--; const a = L[Math.max(0, i)], b = L[Math.max(0, i) + 1]; if (!b || t <= a.T) return { ...a };
+      const d = b.T - a.T, f = (t - a.T) / d, o = out(a, b, f); if (d > 0.45) return o;
+      // (a curve through the words, not a corner at each)
+      const pa = L[i - 1], nb = L[i + 2], f2 = f * f, f3 = f2 * f; for (const k of ["x", "y", "z", "h"]) { const s0 = (b[k] - a[k]) / d, ma = pa && a.T - pa.T < 0.45 ? (b[k] - pa[k]) / (b.T - pa.T) : s0, mb = nb && nb.T - b.T < 0.45 ? (nb[k] - a[k]) / (nb.T - a.T) : s0;
+        o[k] = (2 * f3 - 3 * f2 + 1) * a[k] + (f3 - 2 * f2 + f) * d * ma + (3 * f2 - 2 * f3) * b[k] + (f3 - f2) * d * mb; }
+      return o; },
+    // where to draw it now
+    at(G, now) { if (!G.L?.length) return null; const want = Math.max(0.2, Math.min(0.75, 0.15 + (G.late || 0) * 1.1)), dt = G.on ? Math.max(0, Math.min(0.1, now - G.on)) : 0;
+      if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
+      G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 4); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; } };
   const TOWN_BROKERS = [["wss://public.cloud.shiftr.io/", "public", "public"], ["wss://broker.emqx.io:8084/mqtt", "", ""]];
   function townRelay(base) {
     const me = Math.random().toString(36).slice(2, 10), enc = new TextEncoder(), dec = new TextDecoder(), acts = {}, seen = new Map(), socks = [];
@@ -63872,6 +63905,10 @@ float anNoise(vec2 p) {
     // everyone whose whereabouts are known: drawn, or flying high (sent as "none" with where they are; none at 0, 0 or far below is
     // someone riding with another player, hidden, or only named so far)
     const known = b => b && b.k === "none" && b.y > -1e4 && (b.x || b.z);
+    // the one you're riding with, put where they are now, before your view is worked out from it (the view had been a frame behind the car,
+    // which shook it): drawn there by the same frame
+    P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
+      q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
@@ -63948,7 +63985,7 @@ float anNoise(vec2 p) {
     const potTick = left => { const n = Math.max(0, Math.ceil(left / 1000)); if (n === potSec || !potLeft) return; potSec = n; potLeft.textContent = `You can't help following them \u00b7 ${n} s`; };
     const potHide = () => { if (potFx) potFx.hidden = true; potLeft = null; potSec = -1; };
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
-    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0;
+    let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
     let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
     let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them) P.raceSend = d => { try { sendRace?.(d); } catch {} };
@@ -63980,6 +64017,9 @@ float anNoise(vec2 p) {
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 7, k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
+      // (and never an older one: the slower broker's copy of a word often comes after the quicker one's next, and it threw them back to where
+      // they'd been, at no speed, several times a second: 22 December 2026)
+      if (q.b && townGlide.old(q.b.ts, s.ts)) return; townGlide.add(q.glide ||= {}, s, now / 1000);
       if (q.b && q.b.k === s.k && (s.ts != null ? q.b.ts === s.ts : now - q.b.t < 40 && s.x === q.b.x && s.y === q.b.y && s.z === q.b.z && s.h === q.b.h)) return;
       // how fast they're going, from this word of where they are and the last (by their own clock where they send it, so words that come
       // bunched together don't look like a burst of speed), eased a little; none after a jump to a place, a change of ride or a gap
@@ -64555,9 +64595,11 @@ float anNoise(vec2 p) {
       // 2026, "I see the name of ash as 'a player'")
       if (sendName && now - (P.toldAt || 0) > 20000) { P.toldAt = now; tell(); }
       // (ten times a second in anything you drive, fly or are, five on foot; with your own clock, so others can tell how fast you're going)
-      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
+      if (sendPose && now - tick > (T.car?.in ? 100 : 200)) { tick = now; const a = mine().map((v, i) => typeof v === "number" ? (i === 3 || i === 5 || i === 6 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100) : v); a[7] = a[7] || 0; a[8] = Math.round(now) % 1e7;
         const moved = !lastSent || a[4] !== lastSent[4] || Math.hypot(a[0] - lastSent[0], a[1] - lastSent[1], a[2] - lastSent[2]) > 0.04 || Math.abs(wrap(a[3] - lastSent[3])) > 0.02 || Math.abs((a[6] || 0) - (lastSent[6] || 0)) > 0.02 || (a[7] || 0) !== (lastSent[7] || 0);
-        if (moved || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
+        // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
+        stillN = moved ? 0 : stillN + 1;
+        if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
       const can = !!T.walk && !T.car?.in && (peers.size > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
       // Chat (in the Emote menu too) gets a button of its own while another player is within 200 m (Ash, 16 November 2026: "When another
       // player is near, show chat as seperate to emote")
@@ -64614,7 +64656,8 @@ float anNoise(vec2 p) {
         const b = q.b, o = q.shown && q.shown.t && q.shown.k === q.kind ? q.shown : null, ag = (now - b.t) / 1000, age = ag < 0.3 ? ag + 0.08 : Math.max(0, 0.38 - (ag - 0.3) * 2);
         const tx = b.x + (b.vx || 0) * age, ty = b.y + (b.vy || 0) * age, tz = b.z + (b.vz || 0) * age, th = b.h + (b.vh || 0) * age;
         const e = o && Math.hypot(tx - o.x, tz - o.z) < 60 ? 1 - Math.exp(-Math.min(0.1, (now - o.t) / 1000) * 12) : 1;
-        const s = q.shown = o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
+        const placed = q.placed && o; q.placed = false; if (!placed && q.glide) q.glide.on = 0;
+        const s = q.shown = placed ? o : o && e < 1 ? { x: o.x + (tx - o.x) * e, y: o.y + (ty - o.y) * e, z: o.z + (tz - o.z) * e, h: o.h + wrap(th - o.h) * e, p: o.p + (b.p - o.p) * e, r: o.r + (b.r - o.r) * e, t: now, k: q.kind }
           : { x: tx, y: ty, z: tz, h: th, p: b.p, r: b.r, t: now, k: q.kind };  // (a new ride: straight there, no glide from the last)
         if (b.fx) T.car?.peerFx?.(s, b.fx, Math.min(0.1, (now - (q.fxAt || now)) / 1000)); q.fxAt = now;  // (their sparks and rockets, on your screen too)
         // a possum holding on to what you're driving or flying: drawn right where it holds on (its own word of where it is comes a
@@ -78117,7 +78160,7 @@ float anNoise(vec2 p) {
       let boost = has("ShiftLeft", "ShiftRight") || !!F.boost;
       let o, D, text;  // what the view follows, how far back, and what the chip says
       powersTick(dt);
-      if (veh === "ride") { const L = ride.local; let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
+      if (veh === "ride") { const L = ride.local; if (!L) T.peers?.rideAt?.(ride.id); let q = L ? (T.traffic?.cars || []).includes(L) && L.x != null ? { x: L.x, y: L.y, z: L.z, h: L.h ?? 0, p: L.p || 0, r: L.rl || 0, k: "bus" } : null : (T.peers?.list?.() || []).find(v => v.id === ride.id);
         // (no word of them at the wheel: for a moment, or while the driver who just swapped seats with them waits for them to take it, the
         // ride carries on the way it was going for up to a second, then holds, rather than putting you out on the road)
         if (!L) { if (q && RIDE_REACH[q.k]) ride.lost = 0; else { const now = performance.now(), Q = ride.q; if (!ride.lost) ride.lost = now;
