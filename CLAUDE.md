@@ -222,6 +222,11 @@ has broken three times. Before any change that touches Explore's input, loading 
   Resolved: [#1354](https://github.com/Ashley-Pettit/3dModels/pull/1354), live as
   [`55dfc92`](https://github.com/Ashley-Pettit/3dModels/commit/55dfc92); Ash on his iPhone, 22 December 2026: "Works". Keep it: anything
   that arrives from the network after the game has started applies only if it changed, and only once no thumb is on a stick.
+- **22 December 2026, later: "The joystick bug is back."** The vet's sign (#1094) had never run live: its Worker was only deployed that
+  evening. From then on Moorooka fetched the players' joke just after the game opened, and every 30 s, and redrew the board (a new picture
+  for the graphics chip) even under a held thumb. Now it isn't asked for or redrawn while a thumb is on a stick or the view. Ash's other
+  suspects were the click to walk pivot (#1366, left in: it stops the moment a stick moves) and his phone's low battery. Not confirmed on
+  his iPhone yet.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
