@@ -1,0 +1,99 @@
+// Fewer, bigger pieces (Ash, 22 December 2026: less lag in the main street). Everything the app adds to a town with addParts (each house, fence, awning
+// and path) is a piece of its own, and a phone draws each piece by itself, twice where it casts a shadow: Inverloch had over a thousand. While
+// the town is being set up the plain ones are held back here, then added as one piece for each finish in each 480 m square. They look the same.
+//
+// Left as they are: anything with a picture on it, anything that glows, paint on the road, asphalt (it shines in the rain), what asks for its
+// mesh (onMesh), whatever is parked out of sight until it's wanted, and lists marked `apart` (what moves every frame).
+//
+// The handle addParts gives back still works. A piece that's moved, lit or taken out later leaves the big one (which is made again without it)
+// and stands alone from then on. That's slow, so mark what does it often `apart`.
+// (480 m: they're light, 250,000 triangles in all, so the most you'd draw for nothing is a few thousand, and smaller squares mean more pieces to draw: 344 at
+// 120 m, 134 at 480. Looking west along A'Beckett Street, 350 of them were in view one by one, 218 at 120 m and 83 at 480)
+const SIZE = 480, BIG = 30000;  // metres, and the most corners a piece can have and still be joined up
+const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+export const canJoin = p => !p.map && !p.glowMap && !p.roadOverlay && !p.wetAsphalt && !p.onMesh && !(p.metalness > .05) && !(p.emissive && (p.emissiveIntensity ?? 1) > 0 && Array.from(p.emissive).some(v => v > 0))
+  && p.positions?.length >= 9 && corners(p) <= BIG && !(p.matrix && (Math.abs(p.matrix[13]) > 5000 || !p.matrix[0] && !p.matrix[1] && !p.matrix[2]));
+const corners = p => { const n = p.indices ? p.indices.length : p.positions.length / 3; return n - n % 3; };
+// (finishes a shade apart are the same one: 0.8 to 1 all look like painted board)
+const finish = p => (p.roughness ?? .9) >= .78 ? .9 : Math.round((p.roughness ?? .9) * 5) / 5;
+
+// one part as loose triangles where it stands, into these arrays from corner `at` on: positions, normals (worked out as three.js does where it has none) and colours
+export function bake(p, pos, nor, col, at = 0) {
+  const P = p.positions, I = p.indices, n = corners(p), m = p.matrix || ID, own = p.color || [1, 1, 1], K = p.colors, given = p.normals && !p.flatShading ? p.normals : null;
+  // the normals' matrix: the inverse of the turn and scale, flipped over (times the determinant, which doesn't matter once they're made 1 long)
+  const a0 = m[5] * m[10] - m[6] * m[9], a1 = m[6] * m[8] - m[4] * m[10], a2 = m[4] * m[9] - m[5] * m[8], b0 = m[2] * m[9] - m[1] * m[10], b1 = m[0] * m[10] - m[2] * m[8], b2 = m[1] * m[8] - m[0] * m[9], c0 = m[1] * m[6] - m[2] * m[5], c1 = m[2] * m[4] - m[0] * m[6], c2 = m[0] * m[5] - m[1] * m[4];
+  const turn = m[0] * a0 + m[1] * a1 + m[2] * a2 < 0, sg = turn ? -1 : 1;  // (mirrored: the corners go round the other way, so it still faces out)
+  let S = given; if (I && !given && !p.flatShading) { S = new Float32Array(P.length);  // (shared corners: the average of the faces round each, bigger ones counting for more)
+    for (let i = 0; i + 2 < n; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ux = P[c] - P[b], uy = P[c + 1] - P[b + 1], uz = P[c + 2] - P[b + 2], vx = P[a] - P[b], vy = P[a + 1] - P[b + 1], vz = P[a + 2] - P[b + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      S[a] += x; S[a + 1] += y; S[a + 2] += z; S[b] += x; S[b + 1] += y; S[b + 2] += z; S[c] += x; S[c + 1] += y; S[c + 2] += z; } }
+  for (let i = 0; i < n; i++) { const k = i % 3, j = turn && k ? i - k + 3 - k : i, v = (I ? I[j] : j) * 3, o = (at + i) * 3, x = P[v], y = P[v + 1], z = P[v + 2];
+    pos[o] = m[0] * x + m[4] * y + m[8] * z + m[12]; pos[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; pos[o + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+    if (S && nor) { const a = S[v], b = S[v + 1], c = S[v + 2], nx = (a0 * a + b0 * b + c0 * c) * sg, ny = (a1 * a + b1 * b + c1 * c) * sg, nz = (a2 * a + b2 * b + c2 * c) * sg, l = Math.hypot(nx, ny, nz) || 1; nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l; }
+    if (K) { col[o] = K[v] * own[0]; col[o + 1] = K[v + 1] * own[1]; col[o + 2] = K[v + 2] * own[2]; } else { col[o] = own[0]; col[o + 1] = own[1]; col[o + 2] = own[2]; } }
+  if (!S && nor) for (let o = at * 3, e = (at + n) * 3; o < e; o += 9) { const ax = pos[o] - pos[o + 3], ay = pos[o + 1] - pos[o + 4], az = pos[o + 2] - pos[o + 5], bx = pos[o + 6] - pos[o + 3], by = pos[o + 7] - pos[o + 4], bz = pos[o + 8] - pos[o + 5], x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax, l = Math.hypot(x, y, z) || 1;
+    for (let k = o; k < o + 9; k += 3) { nor[k] = x / l; nor[k + 1] = y / l; nor[k + 2] = z / l; } }
+  return n;
+}
+
+// a times b, and the inverse of a part's matrix (its place, turn and scale)
+const times = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+const undo = m => { const a = m[5] * m[10] - m[6] * m[9], b = m[2] * m[9] - m[1] * m[10], c = m[1] * m[6] - m[2] * m[5], d = m[0] * a + m[4] * b + m[8] * c || 1, o = [a / d, b / d, c / d, 0, (m[6] * m[8] - m[4] * m[10]) / d, (m[0] * m[10] - m[2] * m[8]) / d, (m[2] * m[4] - m[0] * m[6]) / d, 0, (m[4] * m[9] - m[5] * m[8]) / d, (m[1] * m[8] - m[0] * m[9]) / d, (m[0] * m[5] - m[1] * m[4]) / d, 0, 0, 0, 0, 1];
+  o[12] = -(o[0] * m[12] + o[4] * m[13] + o[8] * m[14]); o[13] = -(o[1] * m[12] + o[5] * m[13] + o[9] * m[14]); o[14] = -(o[2] * m[12] + o[6] * m[13] + o[10] * m[14]); return o; };
+
+// add: the town's own addParts. Returns { add, finish }: add takes the place of addParts until finish, which hands over the big pieces
+export function joinParts(add) {
+  const bins = new Map(); let open = true, held = 0, passed = 0, left = 0;
+  const hand = bin => { bin.handle = bin.pos.length ? add([{ positions: bin.pos, ...(bin.nor ? { normals: bin.nor } : {}), colors: bin.col, matrix: ID, ...bin.like }]) : null; };
+  // the first time: every part baked straight into the big one, and let go
+  const lay = bin => { let n = 0; for (const t of bin.items) n += corners(t.part); bin.pos = new Float32Array(n * 3); bin.nor = bin.like.unlit || bin.like.onGround ? null : new Float32Array(n * 3); bin.col = new Float32Array(n * 3); n = 0;
+    for (const t of bin.items) { t.at = n; t.n = bake(t.part, bin.pos, bin.nor, bin.col, n); n += t.n; t.was = t.part.matrix ? undo(t.part.matrix) : null; t.part = null; } hand(bin); };
+  // some of a big one's parts out of it again: what's left closes up
+  const close = (bin, out) => { const keep = [...bin.items].filter(t => !out.has(t)), n = keep.reduce((s, t) => s + t.n, 0) * 3, next = { pos: new Float32Array(n), nor: bin.nor && new Float32Array(n), col: new Float32Array(n) }; let at = 0;
+    for (const t of keep) { for (const k of ["pos", "nor", "col"]) if (bin[k]) next[k].set(bin[k].subarray(t.at * 3, (t.at + t.n) * 3), at * 3); t.at = at; at += t.n; }
+    bin.handle?.remove(); Object.assign(bin, next); bin.items = new Set(keep); hand(bin); };
+  // one part on its own: before the end as it was given, after it as it stands (so a new place for it is worked out from the old one)
+  const apart = t => { const bin = t.bin; t.bin = null; left++; if (open) { bin.items.delete(t); t.handle = add([t.part]); t.part = null; return; }
+    const cut = k => bin[k].slice(t.at * 3, (t.at + t.n) * 3), part = { positions: cut("pos"), ...(bin.nor ? { normals: cut("nor") } : {}), colors: cut("col"), matrix: ID, ...bin.like }; close(bin, new Set([t])); t.handle = add([part]); t.moved = t.was; };
+  return {
+    get stats() { return { held, passed, left, big: [...bins.values()].filter(b => b.items.size).length }; },
+    add(parts) { if (!open || parts.apart) { passed += parts.length; return add(parts); }
+      const list = parts.map(part => ({ part })), alone = []; for (const t of list) if (!canJoin(t.part)) { t.i = alone.length; alone.push(t.part); t.part = null; }
+      const rest = alone.length ? add(alone) : null; passed += alone.length;
+      for (const t of list) { if (t.i !== undefined) continue; const p = t.part, P = p.positions, m = p.matrix || ID; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (let k = 0; k + 2 < P.length; k += 3) { const x = P[k], y = P[k + 1], z = P[k + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+        const x = (x0 + x1) / 2, y = (y0 + y1) / 2, z = (z0 + z1) / 2;  // its middle, where it stands
+        const like = { ...(p.unlit ? { unlit: true } : { roughness: finish(p) }), ...(p.doubleSide ? { doubleSide: true } : {}), ...(p.onGround ? { onGround: true } : {}), ...(p.opacity < 1 ? { opacity: p.opacity } : {}) };
+        const key = [Math.floor((m[0] * x + m[4] * y + m[8] * z + m[12]) / SIZE), Math.floor((m[2] * x + m[6] * y + m[10] * z + m[14]) / SIZE), JSON.stringify(like)].join(); let bin = bins.get(key); if (!bin) bins.set(key, bin = { like, items: new Set(), handle: null }); bin.items.add(t); t.bin = bin; held++; }
+      const of = i => { const t = list[i]; if (t?.bin) apart(t); return t; };
+      return {
+        setMatrix(i, a) { const t = of(i); if (!t) return; if (t.i !== undefined) rest.setMatrix(t.i, a); else t.handle?.setMatrix(0, t.moved ? times(Array.from(a), t.moved) : a); },
+        setEmissive(i, r, g, b, k) { const t = list[i]; if (!t || t.bin && !(k > 0 && (r > 0 || g > 0 || b > 0))) return; of(i); if (t.i !== undefined) rest.setEmissive(t.i, r, g, b, k); else t.handle?.setEmissive(0, r, g, b, k); },  // (told it doesn't glow: it doesn't)
+        remove() { rest?.remove(); const out = new Map(); for (const t of list) { if (t.bin) { if (open) t.bin.items.delete(t); else (out.get(t.bin) || out.set(t.bin, new Set()).get(t.bin)).add(t); t.bin = null; } else t.handle?.remove(); t.handle = t.part = null; } for (const [bin, set] of out) close(bin, set); },
+      }; },
+    finish() { if (!open) return this.stats; open = false; for (const [k, b] of bins) if (b.items.size) lay(b); else bins.delete(k); return this.stats; },
+  };
+}
+
+// What's too small to see from where you are isn't drawn: less than a pixel and a half tall on the screen (a low fence 700 m off, a patch of ground
+// seen edge on across town). Called a few times a second with the town's own model. It only ever hides and shows pieces the app added, never one
+// that's moved (it could turn up beside you before the next look) or is parked out of sight. Returns how many are hidden.
+// It also takes shadows off what you'd never miss them from, each a piece to draw again: a flat picture (a sign on a wall) and the trim of the parked
+// cars, whose bodies cast the same shadow
+const shape = new WeakMap(), state = new WeakMap(), cars = new WeakMap();
+export function smallThings(model, least = 1.5) {
+  const { scene, camera: c, renderer } = model?.insides?.() || {}, H = renderer?.domElement?.height; if (!c || !H || !scene) return 0;  // (insides: tools/lidar/model_lidar.py)
+  const life = scene.children.find(g => g.name === "life"); if (life && cars.get(life) !== life.children.length) { cars.set(life, life.children.length); for (const o of life.children) if (o.name === "parked-car-near-trim" || o.name === "parked-car-far") o.castShadow = false; }
+  const { x: cx, y: cy, z: cz } = c.position, px = H / (2 * Math.tan(c.fov * Math.PI / 360)); let n = 0;
+  for (const g of scene.children) { if (g.name !== "guest") continue;
+    for (const o of g.children) { if (!o.isMesh || o.isInstancedMesh) continue; const m = o.matrix.elements; let q = state.get(o);
+      if (!q) { state.set(o, q = { moves: false, hid: false, was: o.userData.fixed ? null : m.slice() }); if (o.castShadow && o.material?.map && (o.geometry.index || o.geometry.attributes?.position)?.count <= 36) o.castShadow = false; } if (q.moves || !o.visible && !q.hid) continue;
+      if (q.was && q.was.some((v, i) => v !== m[i])) { q.moves = true; if (q.hid) { o.visible = true; q.hid = false; } continue; }
+      const k = Math.hypot(m[0], m[1], m[2]); if (k < 1e-6 || m[13] < -5000) continue;
+      const G = o.geometry; let b = shape.get(G); if (!b) { if (!G.boundingBox) G.computeBoundingBox(); const { min: a, max: z } = G.boundingBox; shape.set(G, b = { x: (a.x + z.x) / 2, y: (a.y + z.y) / 2, z: (a.z + z.z) / 2, tall: z.y - a.y, wide: Math.hypot(z.x - a.x, z.z - a.z) }); }
+      const x = m[0] * b.x + m[4] * b.y + m[8] * b.z + m[12] - cx, y = m[1] * b.x + m[5] * b.y + m[9] * b.z + m[13] - cy, z = m[2] * b.x + m[6] * b.y + m[10] * b.z + m[14] - cz;
+      const upright = m[5] > k * .99, wide = k * (upright ? b.wide : Math.hypot(b.wide, b.tall)), tall = upright ? k * b.tall : wide, d = Math.hypot(x, y, z) - wide / 2;  // (from its near edge)
+      const small = d > 60 && (tall + wide * Math.min(1, (Math.abs(y) + tall / 2) / d)) / d * px < least;
+      if (o.visible === small) o.visible = !small; q.hid = small; if (small) n++; } }
+  return n;
+}

@@ -4593,6 +4593,36 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: less lag in the main street, and quicker to open (22 December 2026)
+
+A phone draws each piece of the town by itself, twice where it casts a shadow, and that's what it runs out of time for before the triangles. Counted at
+Medium graphics, where a phone sits, looking six ways round the town centre and Bayview Avenue:
+
+| | before | after |
+|---|---|---|
+| pieces drawn a frame, average | 852 | 439 |
+| the worst way to look | 1,258 | 548 |
+| triangles, average | 2.1 million | 1.8 million |
+
+Pictures of 24 places before and after, clouds held still, are the same but for what moves.
+
+- **The app's own pieces are joined up** (`town3d/join-parts.mjs`). Everything added with `addParts` (each house, fence, awning) was a piece of its own.
+  From the start of the town's set-up to the end the plain ones are held back, then go in as one piece for each finish in each 480 m square: 568 became 124.
+  Not joined: pictures, glowing things, road paint, asphalt, `onMesh`, metal, anything parked out of sight, and lists marked `apart` (**mark anything that moves
+  every frame**). Handles still work: a joined part that's moved, lit or removed later is taken out of its big piece first, which is slow.
+- **Two footpaths were 430,000 triangles** and nine seconds of the opening, in a slow test browser: the car park by the surf club and Outrigger Reserve's
+  path (`surf-club-landward-arrival.mjs`, `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
+  ground steps up to a road it never does, so they went on halving along every kerb. They stop at 45 cm now: 30,000 triangles, 0.4 s.
+- **What's too small to see isn't drawn** (`smallThings`): less than a pixel and a half tall on the screen. About 160 pieces from the main street.
+- **The moving things at 11 Norman Road** (124 pieces, 1.4 km from the shops) were moved and drawn every frame from anywhere. From 900 m they rest.
+- **What's been put away isn't drawn.** Parts given a matrix of noughts sat at 0, 0 and still cost a draw each when that was in view: 145 of them looking west
+  along Bayview Avenue. Fewer shadows too: not from flat signs on walls, nor the trim of parked cars, whose bodies cast the same one. Parked cars go to
+  their simpler selves at 90 m, not 120, at Medium.
+- **The model** has three more hand patches, all from `tools/lidar/model_lidar.py` (`apply_insides`, `apply_unplaced`, `apply_cars_near`; `?v=16`), so a
+  rebuild gets them back by running that tool.
+
+Opening it, from the tap to playing, went from about 20 s to 11 in the same slow test browser (nothing loaded from the network). Tests: `tools/test-inverloch-join-parts.mjs`.
+
 ## Inverloch: the shops' footpaths, tidied up (22 December 2026)
 
 Ash: "Look around for broken footpaths 2 in the areas we've been adding businesses and fix. Some is already doubled up. Clear and fix if
