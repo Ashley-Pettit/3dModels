@@ -78137,13 +78137,17 @@ float anNoise(vec2 p) {
         const d = dx * nx + dz * nz, over = span(a) + span(b) - Math.abs(d); if (over <= 0) return null; if (!best || over < best.d) best = { d: over, x: d < 0 ? -nx : nx, z: d < 0 ? -nz : nz }; }
       return best; };
     // the cars near a spot: ones already sliding, then parked, own and in the traffic
+    // (the parked ones are looked up only every 2.5 m or 0.3 s, by whoever's asking, and checked again when one's hit: the lookup is most of what this costs)
+    const parkedNear = (x, z, who) => { const n = performance.now(), c0 = who.near; if (c0 && n - c0.t < 300 && Math.hypot(c0.x - x, c0.z - z) < 2.5) return c0.list; const list = [];
+      for (const [a, b] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) { const c = parked(x + a, z + b, 7); if (c && c.id[0] < 9e5 && !list.some(o => o.id[0] === c.id[0] && o.id[1] === c.id[1])) list.push({ id: c.id, key: "m" + c.id.join(","), x: c.x, z: c.z, h: c.heading, w: c.bus ? 1.27 : 0.93, l: c.bus ? 5.55 : 2.25, bus: !!c.bus, vx: 0, vz: 0, y: ground(c.x, c.z) }); }
+      who.near = { t: n, x, z, list }; return list; }, meNear = {};
     const carsNear = (x, z, not) => { const out = []; for (const S of shoves.values()) if (S !== not && Math.hypot(S.x - x, S.z - z) < 12) out.push(S);
-      for (const [a, b] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) { const c = parked(x + a, z + b, 6); if (c && c.id[0] < 9e5 && !(car?.id && car.id[0] === c.id[0] && car.id[1] === c.id[1]) && !shoves.has("m" + c.id.join(",")) && !out.some(o => o.id && o.id[0] === c.id[0] && o.id[1] === c.id[1])) out.push({ id: c.id, x: c.x, z: c.z, h: c.heading, w: c.bus ? 1.27 : 0.93, l: c.bus ? 5.55 : 2.25, bus: !!c.bus, vx: 0, vz: 0, y: ground(c.x, c.z) }); }
+      for (const o of parkedNear(x, z, not || meNear)) if (!shoves.has(o.key) && !(car?.id && car.id[0] === o.id[0] && car.id[1] === o.id[1])) out.push(o);
       for (const G of owns) if (G !== car?.own && !G.takenBy && !G.rescue && !G.boat && !shoves.has(G) && Math.hypot(G.x - x, G.z - z) < 12) { const [w, l] = bodyOf(G); out.push({ own: G, x: G.x, z: G.z, h: G.h, w, l, bus: !!G.bus, vx: 0, vz: 0, y: G.y }); }
       for (const C2 of T.traffic?.cars || []) if (C2.x != null && C2.h != null && !C2.away && !C2.rider && Math.hypot(C2.x - x, C2.z - z) < 12) { const [w, l] = bodyOf(C2), v = C2.v || 0; out.push({ traffic: C2, x: C2.x, z: C2.z, h: C2.h, w, l, bus: !!C2.bus, vx: Math.sin(C2.h) * v, vz: Math.cos(C2.h) * v, y: C2.y ?? ground(C2.x, C2.z) }); }
       return out; };
     // set one sliding: out of the traffic or off its spot, and no longer something solid while it goes. null if it can't be moved
-    const shoveStart = o => { if (o.sliding) return o; if (o.traffic) { if (o.bus) return null; const G = T.traffic?.take?.(o.traffic); if (!G) return null; owns.push(G); o.own = G; o.traffic = null; G.offRoad = true; }
+    const shoveStart = o => { if (o.sliding) return o; if (o.id) { const c = parked(o.x, o.z, 1.5); if (!c || c.id[0] !== o.id[0] || c.id[1] !== o.id[1]) { o.gone = true; return null; } } if (o.traffic) { if (o.bus) return null; const G = T.traffic?.take?.(o.traffic); if (!G) return null; owns.push(G); o.own = G; o.traffic = null; G.offRoad = true; }
       if (o.id) { const k = o.id.join(","); if (!m.driveCar?.(o.id[0], o.id[1], o.x, ground(o.x, o.z) + 0.05, o.z, o.h, 0, 0)) return null; if (!moved.has(k)) moved.set(k, { id: o.id.slice(), x: o.x, z: o.z, h: o.h }); T.invStatic?.take?.(o.id); returns?.take({ id: o.id }); }
       else { o.own.shoved = true; T.invStatic?.own?.(o.own, true); returns?.take({ own: o.own }); }
       o.spin = o.spin || 0; o.sliding = true; o.rest = 0; shoves.set(shoveKey(o), o); return o; };
@@ -78153,9 +78157,9 @@ float anNoise(vec2 p) {
     const shoveKick = (o, n, close, px, pz, share = SHOVE_OUT) => { const j = close * SHOVE_HIT * share * (o.bus ? 0.4 : 1); o.vx += n.x * j; o.vz += n.z * j; const turn = ((pz - o.z) * n.x - (px - o.x) * n.z) * j * 0.22; o.spin = bsClamp((o.spin || 0) + turn, -3.2, 3.2); o.rest = 0; };
     // your car about to be at x, z, h, going the way d: hits what's there. Returns true if one of them won't budge (against a wall), so it's a wall to you too
     const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l }; let wall = false;
-      for (const near of carsNear(x, z)) { if (Math.abs((near.y ?? 0) - car.y) > 2.5) continue; const n = boxHit(me, near); if (!n) continue;
+      for (const near of carsNear(x, z)) { if (Math.abs((near.y ?? 0) - car.y) > 2.5) continue; if (near.gone) continue; const n = boxHit(me, near); if (!n) continue;
         const close = (Math.sin(d) * car.v - near.vx) * n.x + (Math.cos(d) * car.v - near.vz) * n.z; if (close <= 0 && n.d < 0.05) continue;
-        const o = shoveStart(near); if (!o) { if (close > 0 && (near.traffic || T.invStatic)) wall = true; continue; }
+        const o = shoveStart(near); if (!o) { if (close > 0 && !near.gone && (near.traffic || T.invStatic)) wall = true; continue; }
         const px = (x + n.x * l * 0.6 + o.x) / 2 + (x - o.x) * 0.1, pz = (z + n.z * l * 0.6 + o.z) / 2 + (z - o.z) * 0.1;
         if (close > 0) { shoveKick(o, n, close, px, pz); const along = Math.sin(d) * n.x + Math.cos(d) * n.z; car.v -= close * SHOVE_HIT * SHOVE_ME * along * (o.bus ? 1.5 : 1); if (close > 1.5 && (o.thudAt || 0) < performance.now()) { o.thudAt = performance.now() + 250; snd.thud(Math.min(1.5, 0.35 + close / 16)); } }
         // (moved out of your way as far as you're into it, unless there's something behind it)
