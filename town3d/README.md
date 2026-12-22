@@ -4618,6 +4618,20 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Inverloch: the surf beach as it was rebuilt (23 December 2026)
+
+Number 3 on Ash's list ("Do 1 2 3 5 7 10"). The model's ground came from a survey made before the beach washed away, with a 7 m ridge between the surf
+club and the water. The beach was rebuilt in 2026: about 1 km of sand from the bend in Cape Paterson-Inverloch Road to Ozone Street, with a flat-topped
+dune about 20 m wide, 3 m above the sea at Ozone Street and up to 4 m further west (Victoria's Department of Energy, Environment and Climate Action,
+Cape to Cape Resilience Project, CC BY 4.0).
+
+- **The ground:** `tools/inverloch/surf_beach.py` reshapes `height.png` and paints `ground.webp` and `ground-2k.webp`. All three have a `?v=` now, in
+  the `inv` line of `app.html` (`build.py` reads them from there), so a phone doesn't keep the old ground under the new town. The water's edge and
+  Wreck Creek's mouth are where they were.
+- **On it:** rows of young grass with a way through (`inverloch-surf-beach.mjs`, under 20,000 triangles, drawn only from nearby), as the surf club's volunteers
+  planted in September 2026. 14 trees that stood on the old ridge are gone.
+- **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
+
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
 Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.

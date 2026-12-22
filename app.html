@@ -3583,7 +3583,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       if (cfg.place === "inv" && document.getElementById("inv-model-preload")) return;
       const hint = (href, as) => { const l = document.createElement("link"); l.rel = "preload"; l.as = as; l.href = href; if (as !== "script") l.crossOrigin = "anonymous"; document.head.appendChild(l); };
       hint("https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js", "script"); hint(cfg.src, "script");
-      for (const f of cfg.pre || []) hint(cfg.assets + (f === "ground.webp" && window.anSmallGround ? (cfg.place === "inv" ? "ground-2k.webp" : "ground-1k.webp") : f), /\.webp$/.test(f) && cfg.place !== "logan" ? "image" : "fetch"); } catch {} }, 0);
+      for (const f of cfg.pre || []) hint(cfg.assets + (/^ground\.webp/.test(f) && window.anSmallGround ? cfg.ground2k || "ground-1k.webp" : f), /\.webp(\?|$)/.test(f) && cfg.place !== "logan" ? "image" : "fetch"); } catch {} }, 0);
   const hash = pendingStory || pendingTV || pendingExplore ? "" : rawHash;
   const state = {
     tab: hash || store.get("brief.tab3", "foryou"),
@@ -13257,7 +13257,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=18", assets: TOWN3D, place: "inv", pre: ["town.json?v=06f7cdfa", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=18", assets: TOWN3D, place: "inv", pre: ["town.json?v=06f7cdfa", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20668,7 +20668,8 @@ const handle = async (m, post) => {
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; }  // (the model asks as it places its people)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -20743,13 +20744,15 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.64051549656, lon: 145.70945378537, r: .16 }); // Packed houses row 163.
       if (inv) clearLatLon.push({ lat: -38.64059882351, lon: 145.70973229052, r: .16 }); // Packed trees row 41065.
       if (inv) clearLatLon.push({ lat: -38.64087582933, lon: 145.70971793458, r: .16 }); // Packed trees row 41148.
-      const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + "height.png",
-        ground: cfg.assets + (window.anSmallGround ? "ground-2k.webp" : "ground.webp"), detail: cfg.assets + "detail.json?v=6f6b37e7",
+      const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + cfg.pre[1],
+        ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
         surface: cfg.assets + "inverloch-surface/index.json?v=807bb37b" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
+      // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
+      if (inv) for (const [lat, lon] of [[-38.6465285496, 145.7021064177], [-38.6465015247, 145.7022471058], [-38.6466118766, 145.7016269294], [-38.6465690871, 145.7019772143], [-38.6466163807, 145.7021293872], [-38.6465533225, 145.7023188855], [-38.6466186328, 145.7024968991], [-38.6467244806, 145.7013484243], [-38.6466816910, 145.7014546582], [-38.6466704306, 145.7016154447], [-38.6466546661, 145.7019370176], [-38.6466884473, 145.7019714719], [-38.6466726827, 145.7021207736], [-38.6466569182, 145.7022758177]]) clearLatLon.push({ lat, lon, r: .16 });
       // Cuttriss Street Action Court Villas LV1-LV5.
       if (inv) for (const [lat, lon] of [
         [-38.6331939851, 145.7422484840], // packed cabin 207
@@ -23016,6 +23019,7 @@ const handle = async (m, post) => {
           invRippleDrive90And92(T, m, BS.B.THREE);
         }
         if (shopsAsset) try { T.shops = shopsAsset.installShops(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.shops = null; console.warn("Inverloch: the shops can't be tapped", e); }
+        if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
@@ -26516,6 +26520,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
     ["Straight driveways, on top of the footpaths", "Every driveway you cross on a footpath now lies over it, in the driveway's own colour. All 2,800 or so are drawn again with straight sides, and the old wobbly front paths that led nowhere are gone. Walk along Toorak Road here.", -1620, -40.3, 1.440, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", -159.3, -346.5, 3.02, .05],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
@@ -80764,7 +80769,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.beach?.frame(); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
