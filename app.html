@@ -13262,7 +13262,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=99", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=100", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13278,7 +13278,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=80"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=81"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=31", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -22804,6 +22804,9 @@ const handle = async (m, post) => {
           }]);
         }
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
+        // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
+        // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } T.carWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -26502,6 +26505,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", -159.3, -346.5, 3.02, .05],
     ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
     ["Walls you can't see through", "Push as hard as you like against a building and the wall stays a wall. You stop 48 cm off, or 63 with the phone sideways, where it was 35, and your view starts closer to your eyes beside a wall. Doorways still let you through", 60.5, -359.7, -.13, 0],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", -159.3, -346.5, 3.02, .05],
@@ -26699,6 +26703,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
@@ -26752,6 +26757,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
     ["One car when you swap seats", "Swap seats in a parked car you took, or watch someone else drive one off: there's only the one now. A second used to be left standing. The joystick note is on again too (Settings, Admin)", 390.5, 44.5, -2.486, -0.12],
     ["Free view: two fingers tilt", "On a phone, in Free view: two fingers up or down together tilt the view, on for everyone again. Settings, Controls, has the switch", 390.5, 44.5, -2.486, -0.12],
@@ -63822,8 +63828,8 @@ float anNoise(vec2 p) {
     // hand a car over to be driven: it leaves the traffic, and the driving code (townCar) keeps it as one of its own
     P.take = C => { const i = P.cars.indexOf(C); if (i < 0) return null; P.cars.splice(i, 1); showSignal(C, 0); C.spin?.hide();
       if (closeCabin === C) closeCabin = null;
-      return { x: C.x, z: C.z, h: C.h ?? 0, y: C.y ?? ground(C.x, C.z), p: C.p || 0, r: C.rl || 0, gold: false, bus: false, parts: C.parts, trafficCar: contact ? C : null }; };
-    if (contact) P.rejoin = actor => {
+      return { x: C.x, z: C.z, h: C.h ?? 0, y: C.y ?? ground(C.x, C.z), p: C.p || 0, r: C.rl || 0, gold: false, bus: false, parts: C.parts, trafficCar: C }; };
+    P.rejoin = actor => {  // (every town since 22 December 2026: cars you knock out of the traffic go back to it)
       const npc = actor.trafficCar;
       if (!npc || !roads || P.cars.includes(npc) || !start(npc,true)) return false;
       npc.parts.setMatrix(0,NONE.slice()); npc.away = false; P.cars.push(npc);
@@ -75803,7 +75809,7 @@ float anNoise(vec2 p) {
       if (T.invStatic && roadActor) {
         const [w,l] = pts === TRUCK ? [1.12, 3.45] : townTrafficBodies[pts === BUS ? "bus" : "car"];  // (the SES truck: 6.9 m long)
         if (T.invStatic.depth(x,z,h,l,w)) return false;
-      }
+      } else if (T.carWalls && roadActor) { const [w,l] = pts === TRUCK ? [1.12, 3.45] : townTrafficBodies[pts === BUS ? "bus" : "car"]; if (T.carWalls.depth(x,z,h,l,w)) return false; }
       if (!(roadActor && T.invStatic?.wholeTown)) for (const [a, b] of pts) if (solid(x + s * a - c * b, z + c * a + s * b)) return false;
       return ground(x, z) - ground.bed(x, z) < 0.35 || pts === CAR || pts === TRUCK; };  // (out of deep water, except a car: it goes in and becomes a boat. Ash, 26 November 2026: "Car to boat doesn't work": this stopped it at the water's edge)
     const inside = (x, z) => x >= F.lim[0] && x <= F.lim[1] && z >= F.lim[2] && z <= F.lim[3];  // the edge of the model: nothing goes past it
@@ -75902,7 +75908,7 @@ float anNoise(vec2 p) {
       P.heli = !!home.heli;
       P.parts = m.addParts((P.heli ? townPlaneParts(P.gold ? "#e2ad1c" : "#c8322b", "heli") : townPlaneParts(P.gold ? "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
     // ---- the golden car, the app's own mesh too: twice the top speed and the acceleration of a parked car
-    const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
+    const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue || !!G.shoved); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
       if (G.glass) G.parts.setMatrix(1, M.elements.slice());  // (a new car's glass, with it)
       // the wildlife van: its two yellow flashes, one then the other about four times a second, while you're in it with its Lights on
       if (G.van) { const lit = car?.own === G && vanLit, ph = Math.floor(performance.now() / 260) % 2; for (const i of [1, 2]) G.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]); }
@@ -78136,6 +78142,61 @@ float anNoise(vec2 p) {
       if (L > 0 || (c.lift || 0) > 0) L = Math.max(L, liftFloor(c));  // (resting on a roof: not down into it)
       c.lift = L; };
     let dt0Now = 0;
+    // ---- cars you hit are pushed (Ash, 22 December 2026: "if I hit a car I want it to push the car infront. Parked or not. The car I hit
+    // should experience normal force x1.5, I should experience x0.3. So that I'm not very effected by it"), in every town: one of the model's
+    // parked cars, one of the app's own standing about, or one out of the traffic. The hit is two cars of the same weight with a little
+    // spring in them (0.65 of the speed they close at changes hands), times 1.5 for theirs and 0.3 for yours. It goes the way it was hit,
+    // turning if it was hit off centre, scrubs to a stop, stops at walls, and pushes any car it runs into. Not in Autodrive, which goes round cars.
+    // Only on your own screen: other players' cars stay where they are for them
+    const SHOVE_OUT = 1.5, SHOVE_ME = 0.3, SHOVE_HIT = 0.65, SHOVE_DRAG = 5.5, shoves = new Map(), shoveKey = o => o.own || "m" + o.id.join(",");
+    const bodyOf = G => G?.bus ? townTrafficBodies.bus : G?.ses ? [1.12, 3.45] : G?.van ? [0.99, 2.55] : G?.dino ? [0.5, 1.6] : townTrafficBodies.car;
+    // two boxes {x, z, h, w, l}: how deep they overlap and which way b goes to be clear of a, or null
+    const boxHit = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > (a.l + a.w + b.l + b.w) ** 2) return null; let best = null;
+      for (const q of [a, b]) for (const k of [0, 1]) { const nx = k ? Math.cos(q.h) : Math.sin(q.h), nz = k ? -Math.sin(q.h) : Math.cos(q.h), span = c => c.l * Math.abs(Math.sin(c.h) * nx + Math.cos(c.h) * nz) + c.w * Math.abs(Math.cos(c.h) * nx - Math.sin(c.h) * nz);
+        const d = dx * nx + dz * nz, over = span(a) + span(b) - Math.abs(d); if (over <= 0) return null; if (!best || over < best.d) best = { d: over, x: d < 0 ? -nx : nx, z: d < 0 ? -nz : nz }; }
+      return best; };
+    // the cars near a spot: ones already sliding, then parked, own and in the traffic
+    // (the parked ones are looked up only every 2.5 m or 0.3 s, by whoever's asking, and checked again when one's hit: the lookup is most of what this costs)
+    const parkedNear = (x, z, who) => { const n = performance.now(), c0 = who.near; if (c0 && n - c0.t < 300 && Math.hypot(c0.x - x, c0.z - z) < 2.5) return c0.list; const list = [];
+      for (const [a, b] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) { const c = parked(x + a, z + b, 7); if (c && c.id[0] < 9e5 && !list.some(o => o.id[0] === c.id[0] && o.id[1] === c.id[1])) list.push({ id: c.id, key: "m" + c.id.join(","), x: c.x, z: c.z, h: c.heading, w: c.bus ? 1.27 : 0.93, l: c.bus ? 5.55 : 2.25, bus: !!c.bus, vx: 0, vz: 0, y: ground(c.x, c.z) }); }
+      who.near = { t: n, x, z, list }; return list; }, meNear = {};
+    const carsNear = (x, z, not) => { const out = []; for (const S of shoves.values()) if (S !== not && Math.hypot(S.x - x, S.z - z) < 12) out.push(S);
+      for (const o of parkedNear(x, z, not || meNear)) if (!shoves.has(o.key) && !(car?.id && car.id[0] === o.id[0] && car.id[1] === o.id[1])) out.push(o);
+      for (const G of owns) if (G !== car?.own && !G.takenBy && !G.rescue && !G.boat && !shoves.has(G) && Math.hypot(G.x - x, G.z - z) < 12) { const [w, l] = bodyOf(G); out.push({ own: G, x: G.x, z: G.z, h: G.h, w, l, bus: !!G.bus, vx: 0, vz: 0, y: G.y }); }
+      for (const C2 of T.traffic?.cars || []) if (C2.x != null && C2.h != null && !C2.away && !C2.rider && Math.hypot(C2.x - x, C2.z - z) < 12) { const [w, l] = bodyOf(C2), v = C2.v || 0; out.push({ traffic: C2, x: C2.x, z: C2.z, h: C2.h, w, l, bus: !!C2.bus, vx: Math.sin(C2.h) * v, vz: Math.cos(C2.h) * v, y: C2.y ?? ground(C2.x, C2.z) }); }
+      return out; };
+    // set one sliding: out of the traffic or off its spot, and no longer something solid while it goes. null if it can't be moved
+    const shoveStart = o => { if (o.sliding) return o; if (o.id) { const c = parked(o.x, o.z, 1.5); if (!c || c.id[0] !== o.id[0] || c.id[1] !== o.id[1]) { o.gone = true; return null; } } if (o.traffic) { if (o.bus) return null; const G = T.traffic?.take?.(o.traffic); if (!G) return null; owns.push(G); o.own = G; o.traffic = null; G.offRoad = true; }
+      if (o.id) { const k = o.id.join(","); if (!m.driveCar?.(o.id[0], o.id[1], o.x, ground(o.x, o.z) + 0.05, o.z, o.h, 0, 0)) return null; if (!moved.has(k)) moved.set(k, { id: o.id.slice(), x: o.x, z: o.z, h: o.h }); T.invStatic?.take?.(o.id); returns?.take({ id: o.id }); }
+      else { o.own.shoved = true; T.invStatic?.own?.(o.own, true); returns?.take({ own: o.own }); }
+      o.spin = o.spin || 0; o.sliding = true; o.rest = 0; shoves.set(shoveKey(o), o); return o; };
+    const shoveDraw = o => { const P = { x: o.x, z: o.z, h: o.h }, [y, p, r] = lie(P, o.l * 0.6, o.w * 0.8); if (o.own) { const G = o.own; G.x = o.x; G.z = o.z; G.h = o.h; G.y = y + 0.05; G.p = p; G.r = r; G.v = 0; showOwn(G); } else m.driveCar(o.id[0], o.id[1], o.x, y + 0.05, o.z, o.h, p, r); o.y = y; };
+    const shoveClear = (o, x, z, h) => inside(x, z) && !(ground(x, z) - ground.bed(x, z) > 0.5) && fits(o.bus ? BUS : CAR, x, z, h);
+    // a hit: n the way from the one that hit it, close how fast they were closing, at the point px, pz
+    const shoveKick = (o, n, close, px, pz, share = SHOVE_OUT) => { const j = close * SHOVE_HIT * share * (o.bus ? 0.4 : 1); o.vx += n.x * j; o.vz += n.z * j; const turn = ((pz - o.z) * n.x - (px - o.x) * n.z) * j * 0.22; o.spin = bsClamp((o.spin || 0) + turn, -3.2, 3.2); o.rest = 0; };
+    // your car about to be at x, z, h, going the way d: hits what's there. Returns true if one of them won't budge (against a wall), so it's a wall to you too
+    const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l }; let wall = false;
+      for (const near of carsNear(x, z)) { if (Math.abs((near.y ?? 0) - car.y) > 2.5) continue; if (near.gone) continue; const n = boxHit(me, near); if (!n) continue;
+        const close = (Math.sin(d) * car.v - near.vx) * n.x + (Math.cos(d) * car.v - near.vz) * n.z; if (close <= 0 && n.d < 0.05) continue;
+        const o = shoveStart(near); if (!o) { if (close > 0 && !near.gone && (near.traffic || T.invStatic)) wall = true; continue; }
+        const px = (x + n.x * l * 0.6 + o.x) / 2 + (x - o.x) * 0.1, pz = (z + n.z * l * 0.6 + o.z) / 2 + (z - o.z) * 0.1;
+        if (close > 0) { shoveKick(o, n, close, px, pz); const along = Math.sin(d) * n.x + Math.cos(d) * n.z; car.v -= close * SHOVE_HIT * SHOVE_ME * along * (o.bus ? 1.5 : 1); if (close > 1.5 && (o.thudAt || 0) < performance.now()) { o.thudAt = performance.now() + 250; snd.thud(Math.min(1.5, 0.35 + close / 16)); } }
+        // (moved out of your way as far as you're into it, unless there's something behind it)
+        const nx = o.x + n.x * (n.d + 0.02), nz = o.z + n.z * (n.d + 0.02); if (shoveClear(o, nx, nz, o.h)) { o.x = nx; o.z = nz; } else wall = true; }
+      return wall; };
+    // (ones knocked out of the traffic go back to it once you're well away)
+    let strayAt = 0; const strayTick = () => { const n = performance.now(); if (n < strayAt) return; strayAt = n + 5000; for (const G of owns.slice()) if (G.offRoad && !G.takenBy && !G.shoved && car?.own !== G && Math.hypot(G.x - F.pos.x, G.z - F.pos.z) > 250 && T.traffic?.rejoin?.(G)) { G.offRoad = false; T.invStatic?.own?.(G, true); returns?.take({ own: G }); const i = owns.indexOf(G); if (i >= 0) owns.splice(i, 1); } };
+    const shoveTick = dt => { strayTick(); if (!shoves.size) return; for (const [key, o] of shoves) {
+        // (someone's got in it: it's theirs)
+        if (o.own ? o.own.takenBy || car?.own === o.own : (car?.id && car.id[0] === o.id[0] && car.id[1] === o.id[1]) || [...taken.values()].some(q => q.model && q.model[0] === o.id[0] && q.model[1] === o.id[1])) { shoves.delete(key); o.sliding = false; if (o.own) o.own.shoved = false; continue; }
+        const sp = Math.hypot(o.vx, o.vz), k = Math.max(0, sp - SHOVE_DRAG * dt) / (sp || 1); o.vx *= k; o.vz *= k; o.spin -= Math.sign(o.spin) * Math.min(Math.abs(o.spin), 2.6 * dt); let v = sp * k, go = true;
+        for (let i = 0, n = Math.max(1, Math.ceil(v * dt / 0.8)), st = dt / n; i < n && go; i++) { const x = o.x + o.vx * st, z = o.z + o.vz * st, h = wrap(o.h + o.spin * st);
+          for (const q of v > 0.6 ? carsNear(x, z, o) : []) { if (Math.abs((q.y ?? 0) - (o.y ?? 0)) > 2.5) continue; const hit = boxHit({ x, z, h, w: o.w, l: o.l }, q); if (!hit) continue; const close = (o.vx - q.vx) * hit.x + (o.vz - q.vz) * hit.z; if (close <= 0.4) continue; const t = shoveStart(q); if (!t) continue; shoveKick(t, hit, close, (x + t.x) / 2, (z + t.z) / 2, 1); o.vx -= hit.x * close * SHOVE_HIT; o.vz -= hit.z * close * SHOVE_HIT; }
+          if (shoveClear(o, x, z, h) || !shoveClear(o, o.x, o.z, o.h)) { o.x = x; o.z = z; o.h = h; } else if (shoveClear(o, x, z, o.h)) { o.x = x; o.z = z; o.spin = 0; } else { if (v > 2.5) snd.thud(Math.min(1.2, 0.2 + v / 16)); o.vx *= -0.2; o.vz *= -0.2; o.spin *= -0.3; go = false; } }
+        shoveDraw(o); v = Math.hypot(o.vx, o.vz); o.rest = v < 0.12 && Math.abs(o.spin) < 0.05 ? o.rest + dt : 0;
+        if (o.rest > 0.4 && !(car && Math.hypot(car.x - o.x, car.z - o.z) < 5.5)) { shoves.delete(key); o.sliding = false;  // (at rest, and you're off it: a parked car again, where it ended up)
+          if (o.own) { o.own.shoved = false; showOwn(o.own); returns?.leave({ own: o.own }); } else { const [y, p, r] = lie(o, 1.3, 0.75); T.invStatic?.park?.(o.id, o.x, o.z, o.h, y + 0.05, p, r); returns?.leave({ id: o.id }); } } } };
+    let shoveAt = 0; C.shoves = () => [...shoves.values()].map(o => ({ x: o.x, z: o.z, h: o.h, v: Math.hypot(o.vx, o.vz), id: o.id }));  // (for checking it)
     const BEAT = new THREE.Vector3();
     const showRing = (on, hot) => { const full = on && car ? Math.ceil(charge * RING - 1e-6) : 0, beat = hot ? 1 + 0.03 * Math.sin(performance.now() / 55) : 1;
       if (on && car) M.compose(V.set(car.x, car.y, car.z), Q.setFromEuler(E.set(-car.p, car.h, car.r, "YXZ")), BEAT.set(beat * (car.bus ? 2.1 : 1), 1, beat * (car.bus ? 2.1 : 1)));
@@ -78379,7 +78440,8 @@ float anNoise(vec2 p) {
         const manualContact = false;
         const trafficFace = manualContact ? {} : null, staticFace = manualContact ? {} : null;
         const [width,length] = townTrafficBodies[car.bus ? "bus" : "car"];
-        const civicStep = (x,z,h,hit) => !T.invStatic || T.invStatic.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
+        const wallGrid = T.invStatic || T.carWalls;  // (T.carWalls: Moorooka's building outlines, for cars only)
+        const civicStep = (x,z,h,hit) => !wallGrid || wallGrid.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
         const roadFit = (x,z,h) => inside(x,z) && (fits(SHAPE,x,z,h) || !fits(SHAPE,car.x,car.z,car.h));
         // the end of Autodrive: once it has stopped, round on the spot to face the place (Ash, 23 November 2026: "At the end of autodrive,
         // face my destination even if it means rotating the car in an abnormal way"). A driving key or the stick calls it off
@@ -78404,6 +78466,8 @@ float anNoise(vec2 p) {
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           // (flying, with the golden possum on: over anything lower than it, and stopped by anything higher, not the road's walls and cars)
           if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
+          // (a car in the way is pushed, before anything is worked out about what stops you: shoveHit, above)
+          if (!auto && !car.boat && shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
           const t = trafficTravel(x, z, h, trafficFace);
           if (manualContact) {
             const staticClear = civicStep(x,z,h,staticFace);
@@ -79830,7 +79894,7 @@ float anNoise(vec2 p) {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : veh === "car" && car.dino ? "Left stick to ride the Qantassaurus, right stick to look around. Hold Boost to run." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); qantyIdle(); startRingTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
