@@ -4618,6 +4618,22 @@ west of Screw Creek, with 617 rounded corners where they meet.
 - Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
 
 Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+## Moorooka: two things in the same space flicker (23 December 2026)
+
+Ash, of the Med Hub: "It happens when two things compete for same space. Can you look around for all occurrences of this and try not to do in
+future." When two surfaces lie on the same plane the phone can't tell which is in front, and picks differently pixel by pixel as you move. The dark
+beam over the Med Hub's windows started exactly on the wall and had no underside, so from the footpath you looked up inside it, at its back and the
+wall at once. All of Moorooka (1.86 million triangles) was searched: 152 places flickered, and each was looked at from where you can stand.
+
+- **Every box is a hair bigger than it's asked to be**, 0.3 to 1.2 mm, a different hair from the box before: in the model (`tools/flicker/moorooka_boxes.py`
+  patches it, `?v=100`; **run it again after a rebuild**), in `townShops` and at the car yards and bowls club (`townBowls`). So two built flush never match.
+- **The big ones have a proper gap or an underside**: the Med Hub block's beams, panels and roller doors, the landings at the top of front steps, the
+  train's yellow doors (they were on its windows), the base under a shop's front, workshop doors, the sale banners' four panels.
+- **Two-part fences** (a base with a band on top): the base stops where the band starts. It ran up behind it, on the same plane.
+- **`tools/flicker/check.js` finds them.** Give it a spot and a radius, or the whole town. Run it round whatever you've built, in Moorooka or Inverloch.
+- **When you build something:** start a thing that sits on a wall 1 cm or more off it (2 cm if it's big or a strong colour); give a box you can look
+  up into an underside; where two pieces meet, stop one where the other starts; and don't draw one colour over another on the same plane.
+
 ## Inverloch: walls you can't see through (22 December 2026)
 
 Ash: "if I go hard against a building I can see through it. To avoid this add a slight repel just before the wall. So I can't notice it but it stops me seeing through the building".

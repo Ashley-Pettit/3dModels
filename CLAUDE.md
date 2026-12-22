@@ -99,6 +99,17 @@ Where this comes from: on 13 December 2026 Ash said "New to check not loading th
 towns": Moorooka's list had nothing from the last two days of changes. This section is Claude's reading of that; if Ash words it
 differently, their wording wins.
 
+## Never put two things in the same space
+
+Two surfaces on the same plane flicker as you move. So start anything that sits on a wall, a road or the ground at least 1 cm off it (2 cm if it's
+big or a strong colour), stop one piece where the next starts, and give a box you can look up into an underside. Before the pull request, run the
+check round what you built (it takes a minute or two and must say "nothing flickers"):
+`node tools/flicker/check.js <moorooka|inverloch> http://localhost:8765/3dModels <x> <z> <radius>`. More in `town3d/README.md`, "two things in
+the same space flicker".
+
+Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
+for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
+
 ## Inverloch's 3D model: build it from the full source only
 
 `town3d/inverloch-model.js` is built from ai-forge branch `claude/inverloch-combined` (`src/features/inverloch3d/`,

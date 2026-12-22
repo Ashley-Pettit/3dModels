@@ -25344,6 +25344,7 @@ const handle = async (m, post) => {
   }
 
   function townShops(T, m) {
+    let hairs = 0;
     const THREE = BS.B.THREE, out = [], parts = [], I = new THREE.Matrix4().elements; T.shopTags = [];  // (each shop's name and where its sign is, for the little name tags)
     const P = [], Nn = [], Cc = [];  // everything plain, in one piece: positions, normals, colours
     const rgb = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
@@ -25746,7 +25747,8 @@ const handle = async (m, post) => {
         for (const q of [A, B, C]) { P.push(q[0], q[1], q[2]); Nn.push(nx, ny, nz); Cc.push(col[0], col[1], col[2]); } };
       const quad = (A, B, C, D, col) => { tri(A, B, C, col); tri(A, C, D, col); };
       // a box: x0..x1 along, y0..y1 up, o0..o1 out (ya, if given, is how much lower its outer edge is: a sloping roof)
-      const box = (x0, x1, y0, y1, o0, o1, hex, ya = 0) => { const c = rgb(hex), d = rgb(shade(hex, 0.8));
+      // (each box a hair bigger than it's asked to be, 0.3 to 1.2 mm in turn: two built flush are never on exactly the same plane, which flickers)
+      const box = (x0, x1, y0, y1, o0, o1, hex, ya = 0) => { const c = rgb(hex), d = rgb(shade(hex, 0.8)), e = 3e-4 * (1 + hairs++ % 4); x0 -= e; x1 += e; y0 -= e; y1 += e; o0 -= e; o1 += e;
         const p = (x, y, o) => at(x, y - (o === o1 ? ya : 0), o);
         quad(p(x0, y0, o1), p(x1, y0, o1), p(x1, y1, o1), p(x0, y1, o1), c); quad(p(x1, y0, o0), p(x0, y0, o0), p(x0, y1, o0), p(x1, y1, o0), d);
         quad(p(x0, y1, o0), p(x0, y1, o1), p(x1, y1, o1), p(x1, y1, o0), c); quad(p(x0, y0, o0), p(x1, y0, o0), p(x1, y0, o1), p(x0, y0, o1), d);
@@ -25758,7 +25760,7 @@ const handle = async (m, post) => {
         parts.push({ positions: new Float32Array([...E[0], ...E[1], ...E[2], ...E[0], ...E[2], ...E[3]]), normals: new Float32Array([...nrm, ...nrm, ...nrm, ...nrm, ...nrm, ...nrm]),
           uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), matrix: I, color: [1, 1, 1], map: canvas, roughness: 0.6, doubleSide: true }); };
       const board = (x0, x1, y0, y1, o, s) => { box(x0, x1, y0, y1, o - 0.08, o, s.c[0]); const cv = sign(x1 - x0, y1 - y0, s, true), hw = (x1 - x0) * Math.min(1, cv.frac) / 2, mx = (x0 + x1) / 2; pic(mx - hw, mx + hw, y0, y1, o + 0.012, cv); };
-      const plinth = (x0, x1) => quad(at(x0, -1.6, 0.1), at(x1, -1.6, 0.1), at(x1, 0.02, 0.1), at(x0, 0.02, 0.1), rgb(shade(f.wall, 0.72)));  // down to the ground where it falls away
+      const plinth = (x0, x1) => quad(at(x0, -1.6, 0.092), at(x1, -1.6, 0.092), at(x1, 0.02, 0.092), at(x0, 0.02, 0.092), rgb(shade(f.wall, 0.72)));  // down to the ground where it falls away (just behind the front it runs up under, or the two flicker)
       const wallH = f.eave ? bsClamp(f.eave - base, 3.2, 9) : 4;
       let x = 0; const where = f.shops.map(s => { const r = [x, x + s.w]; x += s.w; return r; }), k = len / x;  // the shops share the front in proportion
       where.forEach(r => { r[0] *= k; r[1] *= k; }); const shops = f.shops.map((s, i) => ({ ...s, w: where[i][1] - where[i][0] }));
@@ -26245,13 +26247,13 @@ const handle = async (m, post) => {
           for (const fraction of [0.25,0.75]) {
             const x = len*fraction, half = len*0.17;
             box(x-half,x+half,0.38,2.44,0.025,0.12,"#bdbcb2");
-            const pane = (l,r,b,t,colour) => quad(at(x+l,b,0.14),at(x+r,b,0.14),at(x+r,t,0.14),at(x+l,t,0.14),rgb(colour));
+            const pane = (l,r,b,t,colour,o=0.14) => quad(at(x+l,b,o),at(x+r,b,o),at(x+r,t,o),at(x+l,t,o),rgb(colour));
             pane(-half+0.055,half-0.055,0.44,2.38,"#37464a");
             for (const side of [-1,1]) {
               const cx=x+side*half*0.43, col=rgb(side<0 ? "#b97582" : "#b9a383"), atDress=(dx,y)=>at(cx+dx,y,0.16);
               quad(atDress(-0.15,1.94),atDress(0.15,1.94),atDress(0.11,1.53),atDress(-0.11,1.53),col);
               quad(atDress(-0.11,1.53),atDress(0.11,1.53),atDress(0.24,0.98),atDress(-0.24,0.98),col);
-              pane(side*half*0.43-0.026,side*half*0.43+0.026,0.48,1.00,"#bcb4a4");
+              pane(side*half*0.43-0.026,side*half*0.43+0.026,0.48,1.00,"#bcb4a4",0.146);
             }
           }
         }
@@ -26318,9 +26320,9 @@ const handle = async (m, post) => {
         // roller doors: [x0, x1, height, colour, open] (open: dark inside, the door rolled up under its hood)
         if (f.rollers) for (const [x0, x1, h, col, open, frame] of f.rollers) { const y0 = Math.min(0, yg((x0 + x1) / 2, 0.3)) - 0.05;
           box(x0 - 0.15, x1 + 0.15, y0, h + 0.18, 0.02, 0.09, frame || shade(f.wall, 0.78));
-          if (open) { quad(at(x0, y0, 0.1), at(x1, y0, 0.1), at(x1, h, 0.1), at(x0, h, 0.1), rgb("#1b1d20")); box(x0 - 0.05, x1 + 0.05, h - 0.4, h + 0.02, 0.1, 0.32, col); }
-          else { quad(at(x0, y0, 0.1), at(x1, y0, 0.1), at(x1, h, 0.1), at(x0, h, 0.1), rgb(col)); const dk = rgb(shade(col, 0.8));
-            for (let y = 0.17; y < h - 0.05; y += 0.17) quad(at(x0, y - 0.035, 0.104), at(x1, y - 0.035, 0.104), at(x1, y, 0.104), at(x0, y, 0.104), dk); } }
+          if (open) { quad(at(x0, y0, 0.108), at(x1, y0, 0.108), at(x1, h, 0.108), at(x0, h, 0.108), rgb("#1b1d20")); box(x0 - 0.05, x1 + 0.05, h - 0.4, h + 0.02, 0.1, 0.32, col); }
+          else { quad(at(x0, y0, 0.108), at(x1, y0, 0.108), at(x1, h, 0.108), at(x0, h, 0.108), rgb(col)); const dk = rgb(shade(col, 0.8));
+            for (let y = 0.17; y < h - 0.05; y += 0.17) quad(at(x0, y - 0.035, 0.113), at(x1, y - 0.035, 0.113), at(x1, y, 0.113), at(x0, y, 0.113), dk); } }
         // a flat awning out from the wall, no posts (over a workshop's doors): [x0, x1, height, how far out, colour]; and skirt, a band of
         // another colour along the foot of the wall: [height, colour] (Auto Masters: yellow walls on a black base)
         if (f.awnings) for (const [x0, x1, y, deep, col] of f.awnings) box(x0, x1, y, y + 0.16, 0, deep, col);
@@ -26411,7 +26413,7 @@ const handle = async (m, post) => {
         if (f.windows) for (const [y0, y1, n, col = "#26333d", x0 = 0.6, x1 = len - 0.6, ww] of Array.isArray(f.windows[0]) ? f.windows : [f.windows]) { const step = (x1 - x0) / n;
           for (let i = 0; i < n; i++) { const cx = x0 + (i + 0.5) * step, a0 = ww ? cx - ww / 2 : x0 + i * step + 0.25, a1 = ww ? cx + ww / 2 : x0 + (i + 1) * step - 0.25;
             if (ww) { box(a0 - 0.22, a0 - 0.04, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a1 + 0.04, a1 + 0.22, y0 - 0.16, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); box(a0 - 0.22, a1 + 0.22, y1 + 0.04, y1 + 0.18, 0.0, 0.2, "#f2f1ec"); } const ym = y0 + (y1 - y0) * 0.64, fr = "#e9e7e1";
-            box(a0 - 0.07, a1 + 0.07, y0 - 0.02, y1 + 0.07, 0.02, 0.07, fr); quad(at(a0, y0, 0.075), at(a1, y0, 0.075), at(a1, y1, 0.075), at(a0, y1, 0.075), rgb(col));
+            box(a0 - 0.07, a1 + 0.07, y0 - 0.02, y1 + 0.07, 0.03, 0.07, fr); quad(at(a0, y0, 0.075), at(a1, y0, 0.075), at(a1, y1, 0.075), at(a0, y1, 0.075), rgb(col));
             quad(at(a0, ym, 0.078), at(a1, ym, 0.078), at(a1, y1, 0.078), at(a0, y1, 0.078), rgb(shade(col, 1.45)));  // the sky in its top pane (Ash, 20 November 2026: "a little unpolished")
             box(a0, a1, ym - 0.03, ym + 0.03, 0.07, 0.1, fr); if (a1 - a0 > 1.4) box((a0 + a1) / 2 - 0.03, (a0 + a1) / 2 + 0.03, y0, y1, 0.07, 0.1, fr);
             box(a0 - 0.1, a1 + 0.1, y0 - 0.12, y0 - 0.02, 0.02, 0.16, "#e6e4de"); } }
@@ -26764,6 +26766,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -215.5, -385.2, -1.296, 0.22],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
@@ -30466,7 +30469,7 @@ const handle = async (m, post) => {
         let at = A; for (const c of cuts) { if (c[0] > at + 0.2) runs.push([at, Math.min(c[0], B)]); at = Math.max(at, c[1]); }
         if (B > at + 0.2) runs.push([at, B]);
         for (const [a0, a1] of runs) { const ga = g(a0, 0.25), gb = g(a1, 0.25);
-          if (bcol) quad(parts.s, pt(a0, w, ga - 0.3), pt(a1, w, gb - 0.3), pt(a1, w, gb + bh), pt(a0, w, ga + bh), lin(bcol));
+          if (bcol) { const top = kind === "t" ? bh : Math.min(bh, h); quad(parts.s, pt(a0, w, ga - 0.3), pt(a1, w, gb - 0.3), pt(a1, w, gb + top), pt(a0, w, ga + top), lin(bcol)); }  // (stopping where a band along its top starts: both on the same spot flickered)
           if (kind === "t") {  // tubular steel: its top rail, and its bottom rail where there's no wall under it (a see-through panel didn't draw)
             quad(parts.s, pt(a0, w, ga + h - 0.07), pt(a1, w, gb + h - 0.07), pt(a1, w, gb + h), pt(a0, w, ga + h), lin(col));
             if (!bcol) quad(parts.s, pt(a0, w, ga + 0.08), pt(a1, w, gb + 0.08), pt(a1, w, gb + 0.15), pt(a0, w, ga + 0.15), lin(col)); }
@@ -68734,7 +68737,8 @@ float anNoise(vec2 p) {
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; if (ny < 0 && Math.abs(ny) > 0.5) { nx = -nx; ny = -ny; nz = -nz; }
       for (const q of [A, B, C, A, C, D]) { pos.push(q[0], q[1], q[2]); nor.push(nx / l, ny / l, nz / l); col.push(c[0], c[1], c[2]); } };
     const { u, half } = MOO_BOWLS, v = [-u[1], u[0]];
-    const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
+    let hairs = 0; const hair = () => 3e-4 * (1 + hairs++ % 4);  // (each box a hair bigger, so two built flush aren't on exactly the same plane, which flickers)
+    const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
     for (const [cx, cz] of MOO_BOWLS.greens) {
@@ -68752,7 +68756,7 @@ float anNoise(vec2 p) {
     // laid out from the aerial photograph (Google Maps, November 2026) on the same axes as the buildings: Moorooka State School's
     // pool (25 m, six lanes, a pale concourse and a black pool fence) and its two tennis courts (green on a red apron, white lines,
     // a tall chainwire fence: posts and rails); St Brendan's play frame on its lawn, with a yellow slide under a white shade sail
-    const box2 = (cx, cz, ax, a0, a1, b0, b1, y0, y1, hex) => { const bx = [-ax[1], ax[0]], p = (a, b, y) => [cx + ax[0] * a + bx[0] * b, y, cz + ax[1] * a + bx[1] * b];
+    const box2 = (cx, cz, ax, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const bx = [-ax[1], ax[0]], p = (a, b, y) => [cx + ax[0] * a + bx[0] * b, y, cz + ax[1] * a + bx[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
     const level = (cx, cz, ax, ha, hb) => { let lo = Infinity, hi = -Infinity; const bx = [-ax[1], ax[0]];
@@ -68795,7 +68799,7 @@ float anNoise(vec2 p) {
       else for (let x = x0 + 0.5; x <= x1 - 0.3; x += 2) { const [px, pz] = at2(x, oF(x)), g = m.groundAt(px, pz); box2(px, pz, X, -0.09, 0.09, -0.09, 0.09, g - 0.1, g + 0.85, "#f2c200"); box2(px, pz, X, -0.1, 0.1, -0.1, 0.1, g + 0.85, g + 0.92, "#1d1f22"); }
       const xm = (x0 + x1) / 2, [bxm, bzm] = at2(xm, oF(xm) - 1.2), g = m.groundAt(bxm, bzm);
       for (const d of [-2.6, 2.6]) box2(bxm + X[0] * d, bzm + X[1] * d, X, -0.05, 0.05, -0.05, 0.05, g - 0.1, g + 3.4, "#d9d9d4");
-      for (let i = 0; i < 4; i++) box2(bxm, bzm, X, -2.6 + i * 1.3, -1.3 + i * 1.3, -0.02, 0.02, g + 2.5, g + 3.3, i % 2 ? "#ffffff" : "#d71920"); }
+      for (let i = 0; i < 4; i++) box2(bxm, bzm, X, -2.594 + i * 1.3, -1.306 + i * 1.3, -0.02, 0.02, g + 2.5, g + 3.3, i % 2 ? "#ffffff" : "#d71920"); }
     // ---- The two medians lie on the road, so they are shaped to the ground of the model that is showing. The light model that opens first
     // and the sharp one swapped in after it (townModelPair) have ground that differs by up to 0.3 m between its points, and a part made on
     // the first is handed to the second as it is: on a computer the road covered stretches of the median and left others standing clear
