@@ -12478,7 +12478,9 @@ const handle = async (m, post) => {
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
         if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
-        else if (t && e.pointerType !== "mouse" && F.touches.size === 1 && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        // (a tap on the ground to walk there: a finger lifted, never one the phone cancelled, and never with a thumb on a stick. A cancelled one used
+        // to count, and walk you off and swing the view round)
+        else if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
         F.touches.delete(e.pointerId); },
@@ -12840,6 +12842,9 @@ const handle = async (m, post) => {
     const rv = document.querySelector(".bs-review:not([hidden]) .x, .bs-review.full:not([hidden]) .stop"); if (rv) { rv.click(); return true; }
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
+  // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn, and the most,
+  // in radians), and how it goes: away quickly, easing to a stop
+  const GO_TURN = 1.6, GO_PAST = 0.75, goEase = p => { const q = p ** 0.75; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12889,24 +12894,29 @@ const handle = async (m, post) => {
     // "On pc make the game feel more natural when walking"); on a phone, the stick, as before
     const kb = F.walk && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
+    const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      // the camera on a click or tap to walk: one slow turn, easing in and out over the walk (or 2.5 s, if that's sooner), from the way you
-      // faced to the way you clicked and 50% further, at most about 29 degrees past it (two and a half times the first 20%: Ash, 21 December 2026, "Dial up the pivot so it's x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
+      // the camera on a click or tap to walk: one turn over 1.6 s (or the walk, if that's shorter), from the way you faced to the way you clicked and 75%
+      // further, at most about 43 degrees past it. It gets under way quickly and eases to a stop: half way round in about 0.6 s. It was 50% further, over
+      // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
+      // x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
       // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
       // final pivot make that about twice as strong. Then instead of doing it right at the end make it a slow transition")
+      // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
+      // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.face = b + bsClamp(t * 0.5, -0.5, 0.5); G.turn = t + bsClamp(t * 0.5, -0.5, 0.5); }
-      if (F.drag) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
-      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / 2.5), 0, 1);
-      if (!F.walk || kb || F.stick.x || F.stick.y || gd < 0.5) { if (F.walk && !kb && !F.stick.x && !F.stick.y && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = t + bsClamp(t * GO_PAST, -GO_PAST, GO_PAST); G.face = F.yaw + G.turn; }
+      if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
+      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, 1);
+      if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
-        if (!G.keep) { G.t += lk; const p = turnP(); F.yaw = G.y0 + G.turn * p * p * (3 - 2 * p); }
+        if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
         const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
     // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
-      if (!F.walk || kb || F.stick.x || F.stick.y || F.drag) F.faceTo = null;
-      else { Q.p = Math.min(1, Q.p + lk / 2.5); F.yaw = Q.y0 + Q.turn * Q.p * Q.p * (3 - 2 * Q.p); if (Q.p >= 1) F.faceTo = null; } }
+      if (!F.walk || kb || moving || looking || F.drag) F.faceTo = null;
+      else { Q.p = Math.min(1, Q.p + lk / GO_TURN); F.yaw = Q.y0 + Q.turn * goEase(Q.p); if (Q.p >= 1) F.faceTo = null; } }
     else if (F.goTo) F.faceTo = null;
     const traffic = F.walk && BS.town?.traffic, beforeX = F.pos.x, beforeZ = F.pos.z;
     // (a tap or click to walk there goes a quarter faster than a walk, and Shift or the Sprint button takes it up to a run, as when you
@@ -26520,6 +26530,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", -1620, -40.3, 1.440, -0.12],
     ["The new surf beach", "The beach below the surf club as it was rebuilt this year: a wide dune from the bend in Cape Paterson-Inverloch Road to Ozone Street, 3 to 4 m above the sea, with rows of young grass. The high ridge and trees that stood there, since washed away, are gone. So you can see the sea from the club.", -2380, 1125, 0.611, 0.02],
     ["Straight driveways, on top of the footpaths", "Every driveway you cross on a footpath now lies over it, in the driveway's own colour. All 2,800 or so are drawn again with straight sides, and the old wobbly front paths that led nowhere are gone. Walk along Toorak Road here.", -1620, -40.3, 1.440, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", -159.3, -346.5, 3.02, .05],
@@ -26721,6 +26732,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved.", 390.5, 44.5, -2.486, -0.12],
     ["Join a friend", "The person button, top left: each player in town has Go to them and Bring here. Bring here asks them first. Send a link and Share are under it", 390.5, 44.5, -2.486, -0.12],
@@ -26776,6 +26788,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: a stronger, earlier turn", "Click or tap to walk somewhere off to the side. The view starts turning straight away (half way round in about 0.6 seconds, where it was 1.25) and ends half as far again past the way you clicked. A thumb on either stick takes over at once.", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
     ["Hit a car and it goes flying", "Drive into any car, parked or moving: it's pushed the way you hit it, slides, spins, stops at walls and knocks any car behind it. You barely slow down. Other players don't see the cars you've moved. Buildings here stop the whole car now, as in Inverloch, not just its corners.", 390.5, 44.5, -2.486, -0.12],
