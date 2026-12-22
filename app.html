@@ -13227,7 +13227,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=16", assets: TOWN3D, place: "inv", pre: ["town.json?v=06f7cdfa", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=17", assets: TOWN3D, place: "inv", pre: ["town.json?v=06f7cdfa", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20633,7 +20633,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=8774b62a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=51eef94f", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
@@ -26477,6 +26477,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Kerbs through town", "Concrete kerbs with the grass brought up to them, on nearly every street, and rounded corners where streets meet: 106 km of kerb. It drops at each driveway and is flat where a footpath comes to the road. Nautilus Road and The Esplanade are as in a photo from the air. Which other streets have one is by rule, not surveyed, so say if yours is wrong", 652, -452, 2.93, -.17],
     ["Click to walk: the turn is sooner and stronger", "The view turns sooner when you click or tap to walk somewhere: half way round in about 0.6 seconds, where it was 1.25. It ends 25% further past the way you clicked as well", 200, -1300, -1.08, -0.3],
     ["Footpaths: Toorak Road", "This one was only drawn in front of a few houses. It runs all the way from Ullathornes Road to Cashin Street now, then down the south side to Ocean View Court and over to Ramsey Boulevard. Cuttriss Street (2A to 62) and Edgar Street have theirs too, all from the council's project pages. The ones that lay on the road are off it: Regatta Place, Veronica Street, Blue Wren Way, Correa Place, Goroke Street and Ramsey Boulevard. Which side they're on is partly worked out, so say if one is on the wrong side", -1890, -76.4, -1.7, -.12],
     ["The sound of the beach", "Sound on. Surf rolling in here, small waves along the inlet by the jetty, and gulls as far up as the fish and chip shops. It gets quieter as you walk away from the water. Settings, Time and graphics, has a switch for it", -2424, 1128, 3.05, -.04],

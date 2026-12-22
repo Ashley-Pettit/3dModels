@@ -4593,6 +4593,32 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: kerbs through the town (22 December 2026)
+
+Ash, number 5 on the ideas list: "Footpaths for the rest of town", whose proper kerbs stopped just past the shops. 106 km of kerb now, both sides of nearly every street
+west of Screw Creek, with 617 rounded corners where they meet.
+
+- **Planned beforehand.** `tools/inverloch/kerbs.py` reads the streets and paths in `town.json` and the painted driveways in the ground pictures, and writes
+  `town3d/inverloch-kerbs-plan.json` (72 KB to download). **After any change to `town.json` run `node tools/inverloch/road-lines.mjs`, then
+  `python3 tools/inverloch/kerbs.py`, and raise each `?v=`.** The tests fail if the plan was made from an older street list.
+- **Laid once, as the town opens** (`town3d/inverloch-kerbs.mjs`), on the streets as they really lie. A strip of concrete channel, a 7 cm kerb, then grass sloping down
+  over 1.15 m to where the ground was (the model's streets stand 22 to 30 cm above it). The grass is the ground's own material and picture, so there's no join to see and it
+  changes with the graphics level. Nothing's built, loaded or uploaded as you play: `frame` only picks which 240 m squares are near enough to draw.
+- **What crosses it.** The kerb drops at a painted driveway, and is flat where a footpath comes to the road, with a ramp down to the path. What people have built in front of their
+  houses isn't in the plan: `joinParts` shows the kerbs each piece as it's added (`seen`), so a new driveway gets its dropped kerb by itself. Over 9 m of paving
+  counts as somebody's own (the shops' paths) and the kerb stops there. It also stops at car parks, bays and lanes.
+- **Where a street isn't where the plan has it** (a turning lane someone added, a narrower stretch, a roundabout) it looks up to 2.6 m either way for the edge and follows that.
+- **You can stand on it.** One entry in `T.pads`, so you step up 8 cm and walk down the grass.
+- **Which streets have one is by rule, not surveyed.** The one free photo from the air (BobTanGo, CC BY 4.0) shows a pale concrete kerb both sides of Nautilus Road and on the houses' side of
+  The Esplanade, and none on the foreshore's side. So: both sides of a back street with houses on it; the houses' side only along the foreshore and the main roads in and out
+  (`HOUSES_SIDE`); none on the highways and country roads (`NONE`). A corner is 6.5 m round, from the width of Nautilus Road's mouth in that photo. If you know a street that's
+  different, those two lists are where to put it.
+- **What it costs:** 6 to 12 more pieces to draw (about 3%) and 9,000 to 30,000 triangles (1 to 2%), and no shadows. Laying it takes 0.7 s of the 11 s opening in the slow test browser. The model looks
+  up how high a street is in smaller squares now (`apply_street_index` in `tools/lidar/model_lidar.py`, `?v=17`), which gets about half a second of that back.
+- Left: the main roundabout's edge has none, and where a wide side street ends against a narrower one the kerb goes round the half circle of asphalt that sticks out opposite (Garden Crescent).
+
+Tests: `tools/test-inverloch-kerbs.mjs`, among them that no kerb crosses a street or a lane anywhere.
+
 ## Inverloch: footpaths joined up, and the newer ones (22 December 2026)
 
 Ash: "Fix up footpaths". All of it is in `town.json`, done by `tools/town/inverloch_footpaths.py` (run once; now `town.json?v=06f7cdfa`), so the model draws

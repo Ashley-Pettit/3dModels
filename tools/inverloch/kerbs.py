@@ -137,6 +137,9 @@ def plan(ring, turned=False):
     keep = np.zeros(n, bool)
     for a, b in spans(want, d, 0, 45):
         if b - a >= 14: keep[int(a / d):int(round(b / d))] = True
+    # and it goes right round a corner, or not at all
+    for a, b in spans(shapely.distance(shapely.points(c), bare) > .04, d, 0, .5):
+        i0, i1 = max(0, int((a - 1) / d)), int(round((b + 1) / d)); keep[i0:i1] |= keep[i0:i1].any()
     keep &= ok
     # lanes, drives and gravel streets turning off: no kerb across them
     mouth = np.zeros(n, bool); i, j = lane_tree.query(shapely.points(c + out * .15), predicate="intersects"); mouth[i] = True; keep &= ~mouth
