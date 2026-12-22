@@ -1575,8 +1575,8 @@ body.bsboss .bs-boss-offer:not(.bs-boss-lobby) { top: var(--bs-toast-t, calc(160
 .bs-nuke-btn:active { background: #ff2a2a; }  /* (pointer-events: it sat in .bs-fly, which lets taps through, so a real tap missed it: Ash, 27 November 2026, "Fire the Nuke didn't work") */
 .bs-nuke-flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: #fff; opacity: 0; }
 .bs-nuke-flash.go { animation: bsFlash 2.4s ease-out forwards; }
-.bs-gloom { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease-out; background: radial-gradient(ellipse at center, rgba(30, 0, 0, 0) 38%, rgba(45, 4, 4, 0.78) 100%); }
-.bs-gloom.on { opacity: 1; transition: opacity 7s ease-in; } .bs-gloom[hidden] { display: none; }
+.bs-gloom { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease-out; background: radial-gradient(ellipse at center, rgba(12, 6, 14, 0.32) 20%, rgba(34, 2, 4, 0.84) 100%); }
+.bs-gloom.on { opacity: 1; transition: opacity 3.4s ease-in-out; } .bs-gloom[hidden] { display: none; }
 /* Dino Land (after Mumma): a pink and lilac sky over it, a quiet line at the bottom, and a white flash in and out */
 .bs-epi { position: absolute; inset: 0; z-index: 40; pointer-events: none; } .bs-epi[hidden] { display: none; }
 .bs-epi-sky { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; background: linear-gradient(to bottom, rgba(255, 170, 220, 0.55), rgba(200, 175, 255, 0.35) 45%, rgba(255, 255, 255, 0) 80%); } .bs-epi-sky.on { opacity: 1; }
@@ -26558,6 +26558,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. 872 trees gone, 37 power poles and street lights moved on to the grass. Tell me about any you still find.", -159.3, -346.5, 3.02, .05],
+    ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", -241.2, -381.3, -2.542, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", -159.3, -346.5, 3.02, .05],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", -241.2, -381.3, -2.542, -0.08],
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", -159.3, -346.5, 3.02, .05],
@@ -26769,6 +26770,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. None on the city's footpaths or driveways any more; 97 trees gone round Logan Central and Browns Plains and 22 street lights moved. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
+    ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", 5789.2, -13196.9, 0.489, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", 5789.2, -13196.9, 0.489, -0.08],
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
@@ -26833,6 +26835,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. 1,111 trees gone and 353 street lights moved on to the grass, 88 with no grass to go to gone. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
+    ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", -300.2, -405.8, -3.053, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
     ["Walls on foot", "You can't walk through buildings any more: you stop at the wall, or slide along it, as in Inverloch, and you can't see through one by standing hard against it. Number 6's stairs and decks work as before.", -214, -466, 1.99, 0.03],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", -300.2, -405.8, -3.053, -0.08],
@@ -65306,6 +65309,14 @@ float anNoise(vec2 p) {
         lfo.frequency.value = 24; lg.gain.value = 16; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency); f.type = "lowpass"; f.Q.value = 4; f.frequency.setValueAtTime(1100, t); f.frequency.exponentialRampToValueAtTime(300, t + len);
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3 * Math.min(1, k + 0.2), t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
         o.connect(f); o2.connect(f); f.connect(g); g.connect(master); for (const x of [o, o2, lfo]) { x.start(t); x.stop(t + len + 0.05); } hit(len, 520, 0.32 * k, 0); },
+      // its last roar: starts as big as any, then its voice cracks and runs down into the ground over two seconds
+      lastRoar() { this.roar(1); setTimeout(() => { this.tone(118, 36, 1.7, 0.2, "sawtooth"); this.tone(83, 27, 1.9, 0.16, "square"); hit(1.6, 420, 0.2, 0); }, 620); },
+      // a long breath out, and nothing after it
+      breath() { hit(1.5, 460, 0.2, 0); this.tone(62, 30, 1.3, 0.09, "sawtooth"); },
+      // dread: two low notes a hair apart, beating, getting louder for so many seconds, then cut dead
+      dread(len) { const a = ctx(); if (!a) return; const t = a.currentTime, g = a.createGain(), f = a.createBiquadFilter(), O = [[41, 47], [43.6, 51], [82, 98]].map(([x, y], i) => { const o = a.createOscillator(); o.type = i < 2 ? "sawtooth" : "sine"; o.frequency.setValueAtTime(x, t); o.frequency.linearRampToValueAtTime(y, t + len); o.connect(f); return o; });
+        f.type = "lowpass"; f.frequency.setValueAtTime(130, t); f.frequency.linearRampToValueAtTime(520, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + len * 0.3); g.gain.linearRampToValueAtTime(0.24, t + len - 0.04); g.gain.linearRampToValueAtTime(0.0001, t + len);
+        f.connect(g); g.connect(master); for (const o of O) { o.start(t); o.stop(t + len + 0.05); } },
       crunch() { hit(0.12, 2400, 0.4, 160); setTimeout(() => hit(0.1, 1800, 0.3, 120), 70); },
       // the nuke: a crack, then a long low rumble
       boom() { hit(0.5, 3000, 0.7, 90); setTimeout(() => hit(3.6, 220, 0.9, 40), 120); setTimeout(() => this.roar(0.6), 300); },
@@ -74829,6 +74840,17 @@ float anNoise(vec2 p) {
         g.cone(X(rim[1]), X([rim[1][0] + 0.1, rim[1][1] + 0.45, rim[1][2] + 0.25]), 0.07, 6, townLin("#2a221b")); return g; };
       parts.push(wing(1).part({ roughness: 0.9 }), wing(-1).part({ roughness: 0.9 })); }
     parts.tris = parts.reduce((n, q) => n + q.indices.length / 3, 0); return parts; }
+  // a puff of dust (unit size), for the T-rex coming down and Mumma coming up; and the ground she breaks open: slabs of road and earth tipped up
+  // round a hole, and the red light down in it (about 5 m across at size 1, drawn bigger)
+  function townDustPuff() { const g = townGeo(), A = townLin("#c9ae84"), B = townLin("#e6d3b0"); for (const [x, y, z, r] of [[0, 0.1, 0, 0.6], [0.5, 0, 0.15, 0.42], [-0.45, 0.02, -0.2, 0.46], [0.08, 0.38, -0.1, 0.42], [-0.1, -0.02, 0.5, 0.4]]) g.egg([x, y, z], r, r * 0.85, r, (p, N) => townMix(A, B, Math.max(0, N[1])), 5, 8);
+    return g.part({ roughness: 1, opacity: 0.5 }); }
+  function townGroundBreak() { const slab = townGeo(), hot = townGeo(), TOP = townLin("#4c4a47"), SIDE = townLin("#5a4331"), DIRT = townLin("#3c2b1e");
+    for (let ring = 0; ring < 2; ring++) for (let i = 0, n = ring ? 11 : 7; i < n; i++) { const a = (i + ring * 0.4) / n * Math.PI * 2 + 0.25 * Math.sin(i * 5.3), w = Math.PI / n * 0.84, r0 = ring ? 1.5 : 0.35, r1 = (ring ? 2.45 : 1.38) + 0.22 * Math.sin(i * 3.7), h0 = (ring ? 0.62 : 1.05) + 0.16 * Math.sin(i * 7.1), h1 = ring ? 0.05 : 0.5, T = 0.16;
+      const c = (r, b, y) => [Math.sin(b) * r, y, Math.cos(b) * r], q = [c(r0, a - w, h0), c(r0, a + w, h0), c(r1, a + w, h1), c(r1, a - w, h1)], lo = q.map(p => [p[0], p[1] - T, p[2]]);
+      const quad = (P, col) => { const v = P.map(p => slab.v(p, col)); slab.t(v[0], v[1], v[2]); slab.t(v[0], v[2], v[3]); };
+      quad([q[0], q[3], q[2], q[1]], ring ? TOP : SIDE); quad(lo, DIRT); for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; quad([q[k], q[j], lo[j], lo[k]], SIDE); } }
+    hot.disc([0, 0.12, 0], [0, 1, 0], 2.2, townLin("#ff7a1c"), 22, townLin("#8c1206"));
+    return [slab.part({ roughness: 0.95 }), hot.part({ unlit: true })]; }
   // a flaming spud, for the spud gun: a small potato with fire round it
   function townSpudShot() { const g = townGeo(); g.egg([0, 0, 0], 0.16, 0.14, 0.22, (p, N) => townMix(townLin("#b5762f"), townLin("#ff9a1c"), Math.max(0, -N[2])), 6, 10);
     g.egg([0, 0, -0.32], 0.12, 0.12, 0.3, (p, N) => townMix(townLin("#ffd23a"), townLin("#ff4a1c"), Math.min(1, Math.max(0, -p[2] - 0.2) * 2)), 5, 8);
@@ -76804,7 +76826,7 @@ float anNoise(vec2 p) {
     // everyone ("dodged"), so every screen shows the same roll. Where the turret points goes to everyone too ("aim", up to five a second)
     const gunning = () => veh === "ride" && !!ride?.id && ride.k === "hotrod";
     const gunnerOf = () => veh === "car" && car?.hotrod ? T.peers?.riders?.()[0] || null : null;
-    const gunLive = () => gunning() && !!rex?.live && rex.st !== "dead" && !!rexRole && !rexOut;
+    const gunLive = () => gunning() && !!rex?.live && !!rexRole && !rexOut;  // (and while the T-rex is dying: they watch it, and the ground after)
     const TM = new THREE.Matrix4(), TT = new THREE.Matrix4(), turs = new Map(), dodges = new Map();  // (turs: each spud car's turret, by its driver's id, yours ""; dodges: the ones rolling now)
     // a way to point (a) turned onto its chest when that's within lim of it, and how far up: [way, up, on it]
     const gunLock = (q, a, lim) => { const R = rex; if (R?.live && R.st !== "dead" && q) { const x = R.x + Math.sin(R.h) * 1.6 * R.s - q.x, z = R.z + Math.cos(R.h) * 1.6 * R.s - q.z, y = m.groundAt(R.x, R.z) + 3.4 * R.s + (R.pose?.jump || 0) - (q.y + TOWN_TURRET.at[1]), d = Math.hypot(x, z), to = Math.atan2(x, z);
@@ -76931,7 +76953,7 @@ float anNoise(vec2 p) {
       rexHud.querySelector(".bs-boss-name b").textContent = rex.mum ? "🦖 Mumma T-rex" : `🦖 The ${REX_TOWN.name} Rex`;
       rexHud.querySelector(".bs-boss-me b").textContent = rexGhost ? "👻 Out" : inChoppa() ? "🚁 Choppa" : car?.hotrod ? (gunnerOf() ? "🥔 You drive" : "🥔 Hotrod") : gunning() ? `🥔 Turret ${r2(GUNNER)}×` : veh === "car" ? "🚗 You" : "🏃 You" + (rex.fixing ? " 🔧" : "");
       const rg = raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0;
-      const mood = rex.nuke ? "☢ Nuke her!" : !rex.mum && rex.st === "dead" ? "Down!" : rex.st === "dizzy" ? "Dizzy! Hit it now" : rex.mum && choppaWay() ? "Get to the choppa!" : rex.wings === 1 ? "Wings out!" : "";
+      const mood = rex.nuke ? "☢ Nuke her!" : !rex.mum && rex.st === "dead" ? (rex.down ? "Down!" : "") : rex.st === "dizzy" ? "Dizzy! Hit it now" : rex.mum && choppaWay() ? "Get to the choppa!" : rex.wings === 1 ? "Wings out!" : "";
       // (everyone's car hits on Mumma so far, of the number that brings the choppa)
       const hits = rex.mum && !rex.choppa && !rex.nuke ? `🚗 ${rex.hitsAll || 0} of ${choppaGoal()} car hits` : "";
       rexHud.querySelector(".bs-boss-name span").textContent = [rg ? `😡 Angry · ${rg} sec` : "", mood, hits, n > 1 ? `${n} of you` : ""].filter(Boolean).join(" · "); rexHud.classList.toggle("rage", !!rg);
@@ -76977,14 +76999,26 @@ float anNoise(vec2 p) {
     // leave its meshes sitting in the phone's memory: Ash, 27 November 2026, "The joystick bug is back, it's occurring when I have two
     // fingers down ... Appears to be memory related")
     const parts = (L, n) => m.addParts((n ? Array.from({ length: n }, () => L[0]) : L).map(q => ({ ...q, matrix: NONE.slice() })));
+    // ---- dust, and the ground breaking open: for the T-rex's death and Mumma's coming (Ash, 23 December 2026: "make the first Dino die properly.
+    // Also make it a bit more ominous when he dies and then mumma comes. Make it feel cool and suspenseful but not too long"). Made with the
+    // T-rex, in the countdown, and moved about after
+    const DUSTN = 14, puffs = []; let dustP = null, holeP = null, puffAt = 0, hole = null;
+    const puff = (x, z, n, size, out = 5) => { for (let k = 0; k < n; k++) { const a = (k + Math.random() * 0.7) / n * Math.PI * 2, r = size * 0.5; puffs[puffAt++ % DUSTN] = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r, vx: Math.sin(a) * out, vz: Math.cos(a) * out, t: 0, life: 1.1 + Math.random() * 0.7, s: size * (0.7 + Math.random() * 0.6), a }; } };
+    const dustTick = dt => { if (dustP) for (let i = 0; i < DUSTN; i++) { const q = puffs[i]; if (!q) continue; q.t += dt; if (q.t >= q.life) { puffs[i] = null; dustP.setMatrix(i, NONE.slice()); continue; }
+          const f = q.t / q.life, k = q.s * (0.35 + 0.9 * Math.sqrt(f)) * (f > 0.6 ? 1 - (f - 0.6) / 0.4 * 0.85 : 1); q.x += q.vx * dt * (1 - f); q.z += q.vz * dt * (1 - f);
+          dustP.setMatrix(i, RT.compose(RV.set(q.x, m.groundAt(q.x, q.z) + k * 0.25 + f * q.s * 0.5, q.z), Q.setFromEuler(E.set(0, q.a, 0, "YXZ")), V.set(k, k * 0.8, k)).elements.slice()); }
+      if (!holeP || !hole) return; const H = hole; H.k += (H.to - H.k) * Math.min(1, dt * (H.shut ? 1.4 : 5)); if (H.shut && H.k < 0.03) { hole = null; hideAllOf(holeP, 2); return; }
+      const jig = H.jig ? (Math.random() - 0.5) * 0.09 * H.jig : 0, y = m.groundAt(H.x, H.z), S = H.s * Math.min(1, 0.35 + H.k * 0.7), up = H.s * H.k * (1 + jig);
+      holeP.setMatrix(0, RT.compose(RV.set(H.x + jig * 3, y - 0.05, H.z - jig * 3), Q.setFromEuler(E.set(0, H.a + jig * 0.2, 0, "YXZ")), V.set(S, Math.max(0.02, up), S)).elements.slice());
+      holeP.setMatrix(1, H.k > 0.12 ? RT.compose(RV.set(H.x, y + 0.04, H.z), Q.identity(), V.set(S, Math.max(0.02, up), S)).elements.slice() : NONE.slice()); };
     const rexMake = () => { try { rexP ||= parts(townRexParts()); spudP ||= parts([townSpudShot()], REX_SPUDS); rockP ||= parts([townRocketShot()], REX_SPUDS);
-        fireP ||= parts(townFireParts()); try { fbP ||= parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); } beacP ||= parts(townBeaconParts(), 2); warnP ||= parts(townWarnParts()); return true; } catch (e) { console.warn("The T-rex couldn't be made", e); return false; } };
+        fireP ||= parts(townFireParts()); try { fbP ||= parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); } beacP ||= parts(townBeaconParts(), 2); try { dustP ||= parts([townDustPuff()], DUSTN); holeP ||= parts(townGroundBreak()); } catch (e) { console.warn("The dust couldn't be made", e); } warnP ||= parts(townWarnParts()); return true; } catch (e) { console.warn("The T-rex couldn't be made", e); return false; } };
     const mumMake = () => { if (rexPm) return true; try { rexPm = m.addParts(townRexParts(true).map(q => ({ ...q, matrix: NONE.slice() }))); return true; } catch (e) { console.warn("Mumma T-rex couldn't be made", e); return false; } };
     const nukeMake = () => { try { if (!bunkP) bunkP = m.addParts(townBunkerParts().map(q => ({ ...q, matrix: NONE.slice() }))); if (!nukeP) nukeP = m.addParts(townNukeParts().map(q => ({ ...q, matrix: NONE.slice() }))); return true; } catch (e) { console.warn("The nuke couldn't be made", e); return false; } };
     const hideAllOf = (P, n) => { if (P) for (let i = 0; i < n; i++) P.setMatrix(i, NONE.slice()); };
     // the end of a fight: everything it made let go (made again for the next one)
-    const rexHide = () => { for (const P of [rexP, rexPm, spudP, rockP, fireP, beacP, bunkP, nukeP, packP, warnP, laserP, angP, fbP]) try { P?.remove(); } catch {}
-      rexP = rexPm = spudP = rockP = fireP = beacP = bunkP = nukeP = packP = warnP = laserP = angP = fbP = null; fb = null; laserBtn.hidden = true; lowOn(false); packs.length = 0; spuds.length = 0; slotK.fill(0); rexCorpse = null; dinoTag?.remove(); dinoEdge?.remove(); dinoTag = dinoEdge = null; };
+    const rexHide = () => { puffs.length = 0; hole = null; for (const P of [dustP, holeP, rexP, rexPm, spudP, rockP, fireP, beacP, bunkP, nukeP, packP, warnP, laserP, angP, fbP]) try { P?.remove(); } catch {}
+      dustP = holeP = rexP = rexPm = spudP = rockP = fireP = beacP = bunkP = nukeP = packP = warnP = laserP = angP = fbP = null; fb = null; laserBtn.hidden = true; lowOn(false); packs.length = 0; spuds.length = 0; slotK.fill(0); rexCorpse = null; dinoTag?.remove(); dinoEdge?.remove(); dinoTag = dinoEdge = null; };
     const slotK = new Uint8Array(REX_SPUDS);  // (what each spud slot showed last frame: 0 nothing, 1 a spud, 2 a rocket)
     const rexFwd = (R = rex) => [Math.sin(R.h), Math.cos(R.h)];
     // (sizes: the T-rex 10% smaller, Mumma 20% smaller (1.6 times the T-rex's old size, from 2): Ash, 27 November 2026, "Make mumma 20%
@@ -77001,7 +77035,7 @@ float anNoise(vec2 p) {
     // a tester in your fight doesn't make the boss tougher: a test bot (Claude's), or you on a second phone under your own name (Ash, 1 December
     // 2026: "If you are testing, don't make that player increase the boss hp")
     const rexTester = nm => /claude|test|bot\b|playtest/i.test(nm) || (!!nm && nm === String(playerName() || "").slice(0, 16));
-    const rexEnter = (st, t = 0) => { const R = rex; if (st === "walk" && R.host && PACED.has(R.st)) R.cd.any = (R.mum ? MUM_GAP : GAP) * (raging() ? 0.6 : 1); R.st = st; R.t = t; R.hitMe = false; R.hitTg = false; R.slam = false; R.roared = false; R.down = false; if (R.host) rexSync(true); };
+    const rexEnter = (st, t = 0) => { const R = rex; if (st === "walk" && R.host && PACED.has(R.st)) R.cd.any = (R.mum ? MUM_GAP : GAP) * (raging() ? 0.6 : 1); R.st = st; R.t = t; R.hitMe = false; R.hitTg = false; R.slam = false; R.roared = false; R.down = false; R.beat = 0; if (st === "dead") R.land = null; if (R.host) rexSync(true); };
     // where it comes up: about 60 m off the way you're looking (past the car, so you see it come up). Best with nothing in the way; else
     // still straight ahead if it isn't in a building (at 13 m it's taller than the roofs, and walks through them); else beside or behind.
     // Always on dry ground inside the map (it came up behind The Hub, out of sight, the first time)
@@ -77033,9 +77067,10 @@ float anNoise(vec2 p) {
     // flying), how long it's angry for still, her wings (1 out, 2 off), how long a leap takes (or where a pounce passes you)]. A few times a
     // second, and straight away when its state changes
     const r2 = v => Math.round(v * 100) / 100;
+    let rexSeq = 0; const rexSeqOf = new Map();  // (each word of the fight is numbered: the slower message broker's copies come late, and had a friend's dinosaur flick back to what it was doing before)
     const rexSync = force => { if (rexRole !== "host" || !rex) return; const now = rexMs(); if (!force && now - rexNetAt < REX_NET) return; rexNetAt = now; const R = rex, B = R.bunker || [0, 0, 0];
       rexSend(["s", rexFid, String(playerName() || "").slice(0, 16), r2(R.x), r2(R.z), r2(R.h), R.st, r2(R.t), Math.round(R.hp), Math.round(R.maxHp), R.phase, r2(R.v), r2(R.lock || 0), R.spin || 0, rexCount(),
-        R.mum ? 1 : 0, r2(B[0]), r2(B[1]), r2(B[2]), R.nuke === "away" || R.nuke === "boom" ? r2(R.nukeT) : -1, R.live ? 1 : 0, R.lost ? 1 : 0, 1 + rexGuests.size, r2(R.jumpH || 0), r2(raging() ? (R.rageTil - rexMs()) / 1000 : 0), R.wings || 0, r2(R.leapT || 0), (R.st === "leap" || R.st === "lunge" || R.st === "smash") && R.land ? r2(R.land[0]) : 0, (R.st === "leap" || R.st === "lunge" || R.st === "smash") && R.land ? r2(R.land[1]) : 0, R.hitsAll || 0, R.choppa ? 1 : 0, choppaGoal()]); };
+        R.mum ? 1 : 0, r2(B[0]), r2(B[1]), r2(B[2]), R.nuke === "away" || R.nuke === "boom" ? r2(R.nukeT) : -1, R.live ? 1 : 0, R.lost ? 1 : 0, 1 + rexGuests.size, r2(R.jumpH || 0), r2(raging() ? (R.rageTil - rexMs()) / 1000 : 0), R.wings || 0, r2(R.leapT || 0), (R.st === "leap" || R.st === "lunge" || R.st === "smash" || R.st === "dead") && R.land ? r2(R.land[0]) : 0, (R.st === "leap" || R.st === "lunge" || R.st === "smash" || R.st === "dead") && R.land ? r2(R.land[1]) : 0, R.hitsAll || 0, R.choppa ? 1 : 0, choppaGoal(), ++rexSeq]); };
     const rexStart = () => { if (!rexMake()) return; rexMine(); const [x, z] = rexSpot();
       rexRole = "host"; rexFid = lobFid || Math.random().toString(36).slice(2, 10); lobFid = ""; lobIn.clear(); lobHide(); rexGuests.clear(); rexOut = false; rex = rexNew(x, z, Math.atan2(car.x - x, car.z - z), true);
       rexHudMake(); hudK = ""; rexSay("BOSS FIGHT!", 2200); snd.thud(2); rexCam.shake = 1.2; rexSync(true);
@@ -77135,7 +77170,7 @@ float anNoise(vec2 p) {
       for (let i = 0; i < 6; i++) fxAdd(x, y, z, (Math.random() - 0.5) * 8, 3 + Math.random() * 5, (Math.random() - 0.5) * 8, 0.5 + Math.random() * 0.3);
       if (rexRole === "guest") { rexSend(["hit", rexFid, r2(dmg), fromCar && rex.mum ? +fromCar : 0, ++hitN], rexHost); return; }  // (and whether it was a car's hit on Mumma, for the shared count)
       const k = rex.st === "dizzy" ? 2 : 1; rex.hp = Math.max(0, rex.hp - dmg * k);
-      if (rex.hp <= 0) { if (rex.mum) nukeSoon(); else { rexEnter("dead"); rexSay("IT'S DOWN!", 2000); } return; }
+      if (rex.hp <= 0) { if (rex.mum) nukeSoon(); else rexEnter("dead"); return; }  // (IT'S DOWN! when it hits the ground: rexDying)
       const ph = rex.mum ? 3 : rex.hp <= rex.maxHp / 3 ? 3 : rex.hp <= rex.maxHp * 2 / 3 ? 2 : 1;
       if (ph > rex.phase) { rex.phase = ph; enrage(); rexEnter("roar"); rexSay("IT'S ANGRY! RUN!", 1800, true); }
       if (rex.mum && !rex.wings && rex.hp <= rex.maxHp * 0.3) wingsOut(); };
@@ -77144,6 +77179,7 @@ float anNoise(vec2 p) {
     const mumUp = (x, z, h, host) => { if (!mumMake()) return false; const B = rex; rexCorpse = { x: B.x, z: B.z, h: B.h, s: B.s, pose: { ...B.pose }, t: 0, glow: 0, st: "dead", corpse: true };
       const n = rexRole === "host" ? [...rexGuests.values()].filter(g => !g.test).length : 0, keep = { n: B.n, hostName: B.hostName };
       Object.assign(B, rexNew(x, z, h, host, true), keep); B.maxHp = B.hp = B.base * (1 + n); /* (her full health times how many are in the fight: Ash, 27 November 2026, "Increase both Dino's hps by a factor of the number of players in the lobby") */ B.me = rexOut ? 0 : 100; enrage();
+      { const H = hole || { x, z }; puff(H.x, H.z, 9, 6.5 * B.k, 13); if (hole) { hole.jig = 0; hole.to = 1.15; const h0 = hole; setTimeout(() => { h0.to = 0; h0.shut = true; }, 1500); } snd.crunch?.(); snd.thud(3); if (Math.hypot(F.pos.x - x, F.pos.z - z) < 300) scare(); }
       gloom(false); snd.voiceLoad?.(rexVoiceSet, ["choppa", "back", "roll", "nuke"]); rexSay("MUMMA T-REX!", 2800, true); snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, 1.4); hudK = "";
        return true; };
     // her wings, at 30% health: out with a roar, and she's angry again (Ash, 27 November 2026: "At 30% hp give her wings and start flying
@@ -77170,9 +77206,12 @@ float anNoise(vec2 p) {
     // the hotrod back where it started, once the fight's over (if you're in it, when you get out): Ash, 27 November 2026, "At the end of
     // the fight move the hotrod back to its starting location"
     const ownHome = G => { if (G?.extra) { rodClear(); return; } if (!G?.home0) return; if (car?.own === G) { G.goHome = true; return; } G.goHome = false; [G.x, G.z, G.h] = G.home0; const [y, p, r] = G.bus ? lie(G,3.6,1.1) : lie(G,1.3,.8); G.y = y; G.p = p; G.r = r; if (G.spin) G.steer = 0; showOwn(G); };
-    const rexMumma = () => { const B = rex, tg = rexTarget(), from = tg ? Math.atan2(B.x - tg.x, B.z - tg.z) : B.h + Math.PI; let spot = null;
-      for (const da of [0, 0.5, -0.5, 1, -1, Math.PI]) for (const d of [45, 35, 60]) { if (spot) break; const x = B.x + Math.sin(from + da) * d, z = B.z + Math.cos(from + da) * d; if (inside(x, z) && ground(x, z) - ground.bed(x, z) < 0.5) spot = [x, z]; }
-      spot ||= [B.x, B.z]; if (!mumUp(spot[0], spot[1], tg ? Math.atan2(tg.x - spot[0], tg.z - spot[1]) : B.h, true)) { rex.live = false; rexEnter("dead"); rexWon(); return; } rexEnter("rise"); };
+    const mumSpot = () => { const B = rex, tg = rexTarget(), from = tg ? Math.atan2(B.x - tg.x, B.z - tg.z) : B.h + Math.PI;
+      // (behind the body and a little to one side, so the ground breaking shows past it)
+      for (const da of [0.4, -0.4, 0.8, -0.8, 0, Math.PI]) for (const d of [45, 35, 60]) { const x = B.x + Math.sin(from + da) * d, z = B.z + Math.cos(from + da) * d; if (inside(x, z) && ground(x, z) - ground.bed(x, z) < 0.5) return [x, z]; }
+      return [B.x, B.z]; };
+    const rexMumma = () => { const B = rex, tg = rexTarget(), spot = B.land || mumSpot();
+      if (!mumUp(spot[0], spot[1], tg ? Math.atan2(tg.x - spot[0], tg.z - spot[1]) : B.h, true)) { rex.live = false; rexEnter("dead"); rexWon(); return; } rexEnter("rise"); };
     // Mumma at no health: the bunker comes up across the water
     // health packs: dropped round the town during a fight, 220 to 480 m from where you are when each is dropped, at least 150 m apart: the
     // first 8 s in, then one every 30 s while there are fewer than 3. Drive (or walk, or fly low) over one for full health. Below 30%, the
@@ -77458,7 +77497,7 @@ float anNoise(vec2 p) {
           c.push({ x: q.x, y: q.y, z: q.z, h: q.h || 0, dir: g.dir ?? q.h ?? 0, v: g.v || 0, id, race: !!g.choppa && rex.mum && !/heli|plane/.test(q.k) }); } } }
       let best = null, bd = Infinity; for (const q of c) { const d = Math.hypot(q.x - rex.x, q.z - rex.z); if (d < bd) { bd = d; best = q; } } return best; };
     // a T-rex (or Mumma, or the T-rex's body) where it stands (life size x its scale), each part about its joint
-    const rexDraw = (R, P) => { const p = R.pose, J = TOWN_REX, s = R.s, gy = m.groundAt(R.x, R.z) + (p.rise + p.sink) * s + (p.jump || 0);
+    const rexDraw = (R, P) => { const p = R.pose, J = TOWN_REX, s = R.s, gy = m.groundAt(R.x, R.z) + (p.rise + p.sink + (p.drop || 0)) * s + (p.jump || 0);  // (drop: how far its hips have come down, dying)
       RX.compose(RV.set(R.x, gy, R.z), Q.setFromEuler(E.set(0, R.h, 0, "YXZ")), V.set(s, s, s));
       RB.copy(RX).multiply(RT.makeTranslation(0, J.hipL[1], J.hipL[2])).multiply(RQ.makeRotationFromEuler(E.set(p.pitch, 0, p.roll, "YXZ"))).multiply(RT.makeTranslation(0, -J.hipL[1], -J.hipL[2]));
       P.setMatrix(0, RB.elements.slice()); P.setMatrix(6, RB.elements.slice());
@@ -77469,8 +77508,9 @@ float anNoise(vec2 p) {
         if (angP && (mad || R.angOn)) { R.angOn = mad; const M = mad ? RH.elements.slice() : NONE.slice(); angP.setMatrix(0, M); angP.setMatrix(1, M.slice()); }
         if (mad) R.glow = Math.max(R.glow || 0, 0.35 + 0.2 * Math.sin(rexMs() / 160)); }
       P.setMatrix(2, RH.clone().multiply(RT.makeTranslation(...J.jaw)).multiply(RQ.makeRotationX(p.jaw)).elements);
-      const legBase = R.st === "dead" || R.corpse ? RB : RX;
-      P.setMatrix(3, legBase.clone().multiply(RT.makeTranslation(J.hipL[0], J.hipL[1] + p.liftL, J.hipL[2])).multiply(RQ.makeRotationX(p.legL)).elements);
+      // (the legs stay under it till it topples, then go over with the body (legK, 0 to 1); lying down, the top one droops)
+      const K0 = p.legK || 0, legBase = K0 >= 1 ? RB : K0 > 0 ? RX.clone().multiply(RT.makeTranslation(0, J.hipL[1], J.hipL[2])).multiply(RQ.makeRotationFromEuler(E.set(p.pitch * K0, 0, p.roll * K0, "YXZ"))).multiply(RT.makeTranslation(0, -J.hipL[1], -J.hipL[2])) : RX;
+      P.setMatrix(3, legBase.clone().multiply(RT.makeTranslation(J.hipL[0], J.hipL[1] + p.liftL, J.hipL[2])).multiply(RQ.makeRotationZ(-(p.droop || 0))).multiply(RQ.makeRotationX(p.legL)).elements);
       P.setMatrix(4, legBase.clone().multiply(RT.makeTranslation(J.hipR[0], J.hipR[1] + p.liftR, J.hipR[2])).multiply(RQ.makeRotationX(p.legR)).elements);
       P.setMatrix(5, RB.clone().multiply(RT.makeTranslation(...J.tail)).multiply(RQ.makeRotationFromEuler(E.set(p.tailP, p.tail, 0, "YXZ"))).elements);
       if (R.ring) { const k = R.ring.r; P.setMatrix(7, RT.compose(RV.set(R.ring.x, m.groundAt(R.ring.x, R.ring.z) + 0.1, R.ring.z), Q.identity(), V.set(k, 1 + k * 0.04, k)).elements.slice()); R.ringOn = true; } else if (R.ringOn !== false) { R.ringOn = false; P.setMatrix(7, NONE.slice()); }
@@ -77629,6 +77669,37 @@ float anNoise(vec2 p) {
       else if (gone) { fxBurst({ x: fb.x, y: fb.y, z: fb.z }, false); fb = null; }
       if (!fbP && fb) try { fbP = parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); }
       if (fbP) { const sc = fb ? fb.r * 2 * (0.9 + 0.2 * Math.sin(fb.t * 30)) : 0; fbP.setMatrix(0, fb ? [sc, 0, 0, 0, 0, sc, 0, 0, 0, 0, sc, 0, fb.x, fb.y, fb.z, 1] : NONE.slice()); } };
+    // ---- the T-rex's death, about five seconds, then five and a half till Mumma (it was over in 1.4 s, stiff as a board and lying in the air, and
+    // 13 s till she came). A last roar, reared up and swaying; its legs go; it hangs there, topples and slams down on its side; its head comes up
+    // once, one breath out, and drops. Then it goes dark and something comes, under the ground: each step nearer, quicker and harder, a ring of
+    // dust over it, to a spot behind the body where the ground cracks open and glows. Then nothing: "THAT WAS ONLY THE BABY…". Then her.
+    // Where everything is comes from the time alone, so a friend's copy, or one that joins half way, shows the same
+    const REX_LIE = -2.17;  // (how far its hips come down, in its own size, for it to lie on the ground)
+    const DYING = { pitch: [[0, -0.05], [0.5, -0.34], [1.4, -0.3], [2.2, 0.3], [2.5, 0.27], [3.3, 0]], neck: [[0, -0.2], [0.5, -0.8], [1.4, -0.7], [2.2, 0.45], [2.5, 0.4], [3.4, -0.1], [4.2, -0.25], [4.6, -0.05]],
+      jaw: [[0, 0.5], [0.35, 1], [1.4, 0.95], [2.2, 0.4], [2.6, 0.7], [3.4, 0.75], [3.7, 0.5], [4.25, 0.7], [4.6, 0.32]], yaw: [[0, 0], [0.7, 0.3], [1.5, -0.3], [2.5, 0.1], [3.4, -0.27], [3.75, -0.24], [4.2, 0.16], [4.5, -0.27]],
+      legL: [[0, 0], [0.6, -0.12], [1.5, 0.12], [2.2, 0.85], [2.6, 0.8], [3.4, 0.25], [3.9, 0.25], [4.05, 0.5], [4.25, 0.12], [4.6, 0.25]], legR: [[0, 0], [0.6, 0.12], [1.5, -0.1], [2.2, -0.6], [2.6, -0.6], [3.4, -0.35]],
+      tail: [[0, 0], [0.5, 0.3], [1, -0.3], [1.5, 0.25], [2.5, -0.1], [3.2, -0.45], [3.45, -0.35], [3.75, 0.13]], tailP: [[0, 0], [0.5, 0.2], [1.5, 0.1], [2.2, -0.2], [3.4, 0]], droop: [[2.8, 0], [3.5, 0.32]] };
+    const keyed = (L, t) => { if (t <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (t < L[i][0]) { const f = (t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * f * f * (3 - 2 * f); } return L[L.length - 1][1]; };
+    const FALL0 = 2.5, FALL1 = 3.4, MUM_AT = 10.4, STEPS = [5.2, 6.2, 7, 7.6, 8.05, 8.4];
+    // (bits of hot rock thrown up out of the crack)
+    const embers = n => { const H = hole; if (H) for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = H.s * 0.8 * Math.random(); fxAdd(H.x + Math.sin(a) * r, m.groundAt(H.x, H.z) + 1, H.z + Math.cos(a) * r, Math.sin(a) * 4, 12 + Math.random() * 9, Math.cos(a) * 4, 1.6); sparks[(fxAt - 1) % FXN].s = 2.5; } };
+    const DEAD_BEATS = [[0.02, R => { snd.lastRoar?.(); rexCam.shake = Math.max(rexCam.shake, 0.7); }],
+      [2.15, R => { snd.thud(1.7); rexCam.shake = Math.max(rexCam.shake, 0.6); puff(R.x, R.z, 5, 2.6 * R.k, 5); }],
+      [FALL1, R => { R.down = true; hudK = ""; snd.thud(3); snd.crunch?.(); setTimeout(() => snd.thud(1.3), 330); rexCam.shake = Math.max(rexCam.shake, 1.6); R.ring = { x: R.x, z: R.z, r: 1, hit: true }; puff(R.x, R.z, 9, 4.5 * R.k, 10); if (rexRole) rexSay("IT'S DOWN!", 1500); }],
+      [3.75, () => snd.breath?.()], [4.5, R => { snd.thud(0.8); puff(R.x + Math.sin(R.h) * 5 * R.s, R.z + Math.cos(R.h) * 5 * R.s, 2, 1.6 * R.k, 2); }],
+      // (her model's made here, in the quiet, not as she bursts out)
+      [4.75, R => { if (rexRole) gloom(true); mumMake(); if (R.host) { R.land = mumSpot(); rexSync(true); } }], [5, () => { if (rexRole) snd.dread?.(3.5); }],
+      ...STEPS.map((t, i) => [t, R => { const k = (i + 1) / STEPS.length, L = R.land || [R.x, R.z], ux = L[0] - R.x, uz = L[1] - R.z, l = Math.hypot(ux, uz) || 1, off = 85 * (1 - i / (STEPS.length - 1)), x = L[0] + ux / l * off, z = L[1] + uz / l * off;
+        snd.thud(0.8 + 1.5 * k); rexCam.shake = Math.max(rexCam.shake, 0.12 + 0.75 * k); R.ring = { x, z, r: 1, hit: true }; puff(x, z, 4, (3 + 4 * k) * R.k, 5); if (hole) { hole.to = 0.15 + 0.6 * k; embers(4 + 6 * k); } }]),
+      [5.6, () => rexRole && rexSay("DID YOU FEEL THAT?", 1700)], [8.9, () => rexRole && rexSay("THAT WAS ONLY THE BABY\u2026", 1500, true)], [9.9, () => { snd.roar?.(0.22); if (hole) { hole.jig = 1; hole.to = 1; embers(12); } rexCam.shake = Math.max(rexCam.shake, 0.5); }]].sort((a, b) => a[0] - b[0]);
+    const rexDying = (R, p, dt, dm) => { const t = R.t, put = (n, v) => { p[n] = t < 0.7 ? ease(p[n] || 0, v, dt * 9) : v; }; for (const n in DYING) put(n, keyed(DYING[n], t));
+      // (hips: down as the legs splay, then all the way as it goes over, slow at first and quicker as it falls)
+      const u = bsClamp((t - FALL0) / (FALL1 - FALL0), 0, 1), g = Math.pow(u, 2.3), low = keyed([[1.5, 0], [2.2, -0.85], [2.5, -0.9]], t), sway = t < 2.5 ? 0.11 * Math.sin(t * 4.6) * Math.min(1, t * 2) : 0;
+      put("roll", u > 0 ? sway * (1 - u) + Math.PI / 2 * g : sway); put("drop", low + (REX_LIE - low) * g); p.legK = Math.min(1, u * 1.6); p.liftL = p.liftR = 0;
+      // (each beat once. A copy that's jumped ahead leaves out what's long gone)
+      while ((R.beat || 0) < DEAD_BEATS.length && t >= DEAD_BEATS[R.beat || 0][0]) { const [at, go] = DEAD_BEATS[R.beat || 0]; R.beat = (R.beat || 0) + 1; if (t - at < 0.8 || at === 4.75) try { go(R, dm); } catch (e) { console.warn("Town model: the T-rex's end", e); } }
+      if (R.land && t > STEPS[0] - 0.1 && !hole) hole = { x: R.land[0], z: R.land[1], a: R.h, s: 4.4 * R.k, k: 0, to: 0.12, jig: 0 };
+      if (R.host && t > MUM_AT) rexMumma(); };
     const rexTick = dt => { const R = rex, p = R.pose, s = R.s, K = R.k, host = R.host; R.t += dt; R.meCd = Math.max(0, R.meCd - dt);
       // your car mends itself, slowly, three seconds after the last hit (Ash, 27 November 2026: "Add a slow repair over time to my car")
       R.fixing = fighting() && R.live && R.me > 0 && R.me < 100 && rexMs() - (R.hitAt || 0) > 3000; if (R.fixing) R.me = Math.min(100, R.me + REPAIR * dt); R.ramCd = Math.max(0, R.ramCd - dt); R.glow = Math.max(0, R.glow - dt * 4); for (const k in R.cd) R.cd[k] -= dt;
@@ -77871,25 +77942,16 @@ float anNoise(vec2 p) {
           if (me && me !== car && R.mouth && R.swipeCd <= 0) { const [mx, my, mz] = R.mouth; if (Math.hypot(me.x - mx, me.z - mz) < 10 * K && Math.abs(me.y - my) < 9 * K) { R.swipeCd = 1.8; meHit(16, true, "Swiped!"); snd.crunch?.(); } }
           if (host && (!tg || up < 5 || R.nuke || R.wings !== 1)) { R.jumpH = 0; R.cd.fly = 4; go("walk"); }
           else if (host && R.t > 14) { R.jumpH = 0; R.cd.fly = 3; go("walk"); } break; }
-        case "dead": { R.v = 0; const f = Math.min(1, R.t / 1.4); p.roll = (Math.PI / 2) * f * f; p.pitch = ease(p.pitch, 0, dt * 3); p.neck = ease(p.neck, -0.3, dt * 2); p.jaw = ease(p.jaw, 0.7, dt * 2); p.tail = ease(p.tail, 0, dt * 2);
-          if (f >= 1 && !R.down) { R.down = true; snd.thud(2.6); rexCam.shake = dm < 150 * K ? 1.3 : 0; for (let k = 0; k < 18; k++) { const a = Math.random() * Math.PI * 2; fxAdd(R.x + Math.sin(a) * 6 * K, m.groundAt(R.x, R.z) + 0.4, R.z + Math.cos(a) * 6 * K, Math.sin(a) * 9, 4 + Math.random() * 4, Math.cos(a) * 9, 1); } }
-          // (the T-rex, not Mumma: the ground shakes, and up she comes)
-          // (and another ten seconds before she comes, ominous: it goes quiet and dark round the edges, footsteps getting closer and louder, a
-          // roar far off. Ash, 27 November 2026: "After killing the first trex wait another 10 seconds making it ominsous")
-          if (!R.mum) { const at = q => R.t >= q && R.t - dt < q;
-            if (at(1.8)) { snd.thud(1.6); rexCam.shake = Math.max(rexCam.shake, 0.8); if (rexRole) rexSay("UH OH…", 1300, true); }
-            if (at(3.6) && rexRole) { gloom(true); snd.tone?.(55, 40, 3.5, 0.16, "sawtooth");  }
-            for (const [q, k] of [[5.4, 0.35], [7.2, 0.5], [8.7, 0.65], [10, 0.8], [11.1, 0.95], [12, 1.1], [12.7, 1.25]]) if (at(q)) { snd.thud(0.8 + k); rexCam.shake = Math.max(rexCam.shake, 0.25 * k + 0.1); }
-            if (at(6.4) && rexRole) rexSay("SOMETHING'S COMING…", 1800, true);
-            if (at(9.3)) snd.roar?.(0.35);
-            if (at(11.6) && rexRole) { rexSay("IT'S HER…", 1400, true); snd.tone?.(70, 35, 2, 0.18, "sawtooth"); }
-            if (host && R.t > 13.2) rexMumma(); break; }
+        case "dead": { R.v = 0; if (!R.mum && R.live) { rexDying(R, p, dt, dm); break; }
+          // (Mumma, in the nuke's fire: straight over, and down on the ground)
+          const f = Math.min(1, R.t / 1.4); p.roll = (Math.PI / 2) * f * f; p.drop = REX_LIE * f * f; p.legK = 1; p.droop = 0.32 * f; p.pitch = ease(p.pitch, 0, dt * 3); p.neck = ease(p.neck, -0.3, dt * 2); p.jaw = ease(p.jaw, 0.7, dt * 2); p.tail = ease(p.tail, 0.13, dt * 2); p.yaw = ease(p.yaw, -0.27, dt * 2);
+          if (f >= 1 && !R.down) { R.down = true; snd.thud(2.6); rexCam.shake = dm < 150 * K ? 1.3 : 0; puff(R.x, R.z, 8, 4.5 * K, 9); }
           if (R.t > 12) p.sink = -Math.min(5, (R.t - 12) * 1.6); if (R.t > 15.5) rexGone(); break; }
         case "leave": { R.far = 0; if (R.t < 0.1 && me && host) R.h = rexWrap(Math.atan2(R.x - me.x, R.z - me.z)); to({ pitch: 0.04, neck: 0.1, jaw: 0.1, yaw: 0 }, 3); walk(10, false);
           if (R.t > 5) p.sink = -Math.min(5, (R.t - 5) * 1.5); if (R.t > 8.5) rexGone(); break; } }
       if (!rex) return;
       if (R.st !== "leap" && R.st !== "skyleap" && R.st !== "lunge" && R.st !== "fly" && R.st !== "fall") p.jump = ease(p.jump || 0, 0, dt * 8);
-      if (R.st !== "walk" && R.st !== "charge" && R.st !== "leave") p.tail = ease(p.tail, 0.08 * Math.sin(R.t * 2), dt * 2);
+      if (R.st !== "walk" && R.st !== "charge" && R.st !== "leave" && R.st !== "dead") p.tail = ease(p.tail, 0.08 * Math.sin(R.t * 2), dt * 2);
       // you and it bumping: it's solid (its hips, chest and tail root); hitting it at speed hurts it
       if (me && me === car && R.live && R.st !== "rise" && R.st !== "dead" && (p.jump || 0) < 3) { const vx = Math.sin(me.dir ?? me.h) * me.v, vz = Math.cos(me.dir ?? me.h) * me.v;
         // (the hit box as it was for rams, but solid only nearer the middle (about 60%), and pushed clear rather than stopped dead, so you can
@@ -77935,7 +77997,7 @@ float anNoise(vec2 p) {
       if (spudP && rockP) for (let i = 0; i < REX_SPUDS; i++) { const q = spuds[i], k = q ? (q.rk ? 2 : 1) : 0, was = slotK[i]; if (!k && !was) continue;
         if (was && was !== k) (was === 2 ? rockP : spudP).setMatrix(i, NONE.slice()); slotK[i] = k; if (!k) continue;
         (k === 2 ? rockP : spudP).setMatrix(i, RT.compose(RV.set(q.x, q.y, q.z), Q.setFromEuler(E.set(-Math.atan2(q.vy, Math.hypot(q.vx, q.vz)), Math.atan2(q.vx, q.vz), k === 2 ? 0 : q.t * 9, "YXZ")), k === 2 ? V.set(1.6, 1.6, 1.6) : V.set(1.4, 1.4, 1.4)).elements.slice()); }
-      fireDraw(R, me, dt); nukeDraw(dt); if (rex) { rexDraw(R, R.mum ? rexPm : rexP); beaconDraw(R); } };
+      fireDraw(R, me, dt); nukeDraw(dt); dustTick(dt); if (rex) { rexDraw(R, R.mum ? rexPm : rexP); beaconDraw(R); } };
     // ---- joining someone else's fight
     // the card asking you in: "Ash is fighting a T-rex!", Join the fight or Not now (once a fight; gone after 20 s)
     let offerEl = null, offerT = 0;
@@ -78055,7 +78117,7 @@ float anNoise(vec2 p) {
       if ((bx || bz) && !R.bunker) { R.bunker = [+bx, +bz, +bh || 0]; nukeReady(); }
       if (nt >= 0 && R.nuke === "ready") { R.nuke = "away"; R.nukeT = +nt || 0; nukeFlight(); } else if (nt >= 0 && R.nuke === "away" && Math.abs(R.nukeT - nt) > 0.6) R.nukeT = +nt;
       const was = R.live; R.live = live === undefined ? st !== "dead" && st !== "leave" : !!live;
-      if (st !== R.st && typeof st === "string") { if (R.st === "rise") R.pose.rise = 0; rexEnter(st, +t || 0); if (st === "dead" && !R.mum) rexSay("IT'S DOWN!", 2000); }
+      if (st !== R.st && typeof st === "string") { if (R.st === "rise") R.pose.rise = 0; rexEnter(st, +t || 0); }
       else if (Math.abs(R.t - t) > 0.4) R.t = +t || R.t;
       if (was && !R.live) { if (st === "dead" && R.mum) { if (R.nuke === "away") nukeBoom(); rexWon(); }
         else if (lost) { rexSay("WRECKED!", 2600, true); spudBtn.hidden = true; ghostOff(false); if (rexOut && rexMs() - rexOutAt < 4000) deathRespawn(); /* (you were the last one out) */  }
@@ -78068,6 +78130,7 @@ float anNoise(vec2 p) {
       if (k === "dodged") { if (Math.abs(+raw[2]) === 1 && rexMs() - (dodgeSeen.get(id) ?? -1e9) > 900) { dodgeSeen.set(id, rexMs()); dodges.set(id, { t0: rexMs(), side: +raw[2] }); if (gunning() && ride.id === id) { snd.boing(); rexSay(+raw[2] < 0 ? "\u25c0 DODGE!" : "DODGE! \u25b6", 1000); rexCam.shake = Math.max(rexCam.shake, 0.25); } } return; }
       if (k === "nododge") { if (gunning() && ride.id === id) { myDodgeAt = -1e9; rexSay("NO ROOM TO DODGE!", 1100, true); } return; }
       if (k === "seat") { if (gunning() && ride.id === id) { const nm = ride.name; if (lobCar(id)) toast(`${nm}'s turret is taken, so you've got your own spud car.`, 3800, true); else toast(`${nm}'s turret is taken. Get in any car.`, 3800, true); } return; }
+      if (k === "s" && raw[32] != null) { if (+raw[32] <= (rexSeqOf.get(fid) ?? -1)) return; rexSeqOf.set(fid, +raw[32]); if (rexSeqOf.size > 30) rexSeqOf.delete(rexSeqOf.keys().next().value); }
       if (k === "s") { if (rexRole === "guest" && fid === rexFid) { rexHeardOf.set(fid, { raw, id, at: rexMs() }); rexNet(raw); return; } if (rexRole) return;  // (kept fresh for a friend already in it, for Ride with or Own car later)
         rexHeardOf.set(fid, { raw, id, at: rexMs() }); if (raw[6] === "dead" || raw[6] === "leave" || raw[20] === 0) return;
         const asked = !!rexInvited && rexMs() - rexInvitedAt < 120000; if (asked) rexInvited = "";  // (here by a friend's link: in it, and asked how, even if they'd said no before)
@@ -78148,7 +78211,7 @@ float anNoise(vec2 p) {
     // for testing: Ash taps the version number in the corner and he's back to full health (Ash, 27 November 2026: "For testing purposes if I
     // press on the version number set my hp to full")
     C.epiTest = () => { epiStart(); return true; };  // (for checking Dino Land)
-    C.rexPoke = f => f({ rex, rexHurt, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
+    C.rexPoke = f => f({ rex, rexHurt, hole, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!REX_TOOLS.heal || !rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
     C.lobInfo = () => ({ fid: lobFid, go: !!lobGo, armed: !!rexArmed, in: [...lobIn.values()], mine: lobMine ? { host: lobMine.host, left: lobMine.left, names: lobMine.names } : null, card: lobEl && !lobEl.hidden ? lobEl.innerText : "" });  // (for checking)
@@ -79161,7 +79224,7 @@ float anNoise(vec2 p) {
       const yaw0 = camYaw; camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
       // (on a turret: the view starts on the dinosaur and points where you leave it, whichever way the car goes, as you aim with it. Left
       // alone for a second and a half, it swings round after the dinosaur again: on a phone you can't look and hold Spuds with one thumb)
-      if (gunLive()) { const to = wrap(Math.atan2(rex.x - o.x, rex.z - o.z) + Math.PI - camYaw); if (!gunView) { gunView = true; off[0] = to; off[1] = 0; idle = 9; }
+      if (gunLive()) { const W = rex.st === "dead" && !rex.mum && hole ? hole : rex, to = wrap(Math.atan2(W.x - o.x, W.z - o.z) + Math.PI - camYaw); if (!gunView) { gunView = true; off[0] = to; off[1] = 0; idle = 9; }
         else { off[0] = wrap(off[0] - wrap(camYaw - yaw0)); if (idle > 1.5) { const e = Math.min(1, dt * 2.2); off[0] = wrap(off[0] + wrap(to - off[0]) * e); off[1] -= off[1] * e; } } }
       const critter = veh === "possum" || veh === "pigeon" || (veh === "ride" && ride.k === "possum"), high = critter && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
       const rod = (veh === "car" && !!car.hotrod) || gunning();  // (the hotrod's own view: ROD_FLAT, above)
