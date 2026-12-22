@@ -8,7 +8,12 @@ const { roads } = require('../town3d/town.json');
 const start = app.indexOf('  function invCentreFootpaths(');
 const end = app.indexOf('  // 2-4 Williams Street, from Ash', start);
 assert.ok(start > 0 && end > start);
-const build = new Function(app.slice(start, end) + ';return invCentreFootpaths')();
+const constant = name => {
+  const [line] = app.match(new RegExp(`  const ${name} = [^;]+;`));
+  return line;
+};
+const build = new Function(constant('INV_ASPHALT') + app.slice(start, end) + ';return invCentreFootpaths')();
+const [clear, civicStop] = new Function(constant('INV_PAVE_CLEAR') + constant('INV_PAVE_CIVIC') + ';return [INV_PAVE_CLEAR, INV_PAVE_CIVIC]')();
 
 // Use the local Williams road alignments and widths. The renderer also trims the corners
 // at junctions, so keep the exact roundabout alignment as a visual check.
@@ -102,10 +107,10 @@ test('driveways cross grass at intervals, without swallowing the through route',
   assert.equal(height(-12,-528),0);
 });
 
-test('only the two parking aprons add road, with each parked car inside a bay', () => {
-  assert.equal(parts.length,2);
-  assert.ok(!parts[0].wetAsphalt && parts[1].wetAsphalt);
-  assert.equal(parts[1].positions.length,4*9);
+test('only the two parking aprons and the rounded corners add road, with each parked car inside a bay', () => {
+  assert.equal(parts.length,3);
+  assert.ok(!parts[0].wetAsphalt && parts[1].wetAsphalt && parts[2].wetAsphalt);
+  assert.equal(parts[1].positions.length,(10+7)*2*9);
   assert.equal(cars.length,8);
   for (const {x,z,heading} of cars) {
     assert.ok(Number.isFinite(heading) && covers(parts[1],x,z));
@@ -122,4 +127,58 @@ test('road sampling tolerates missing and clipped edges without invalid vertices
     assert.equal(m[0].colors.length,m[0].positions.length);
     for (const p of m) assert.ok(p.positions.every(Number.isFinite));
   }
+});
+
+const inside = (ring,x,z) => {
+  const side = ring.map(([a,b],i) => {
+    const [c,d] = ring[(i+1)%ring.length];
+    return Math.sign((c-a)*(z-b)-(d-b)*(x-a));
+  });
+  return side.every(v => v>0) || side.every(v => v<0);
+};
+
+test('the older paths underneath are cut out, and what stands beside them is not', () => {
+  // A path the model had in the same place, under the new one: it showed through in patches, or as a second kerb.
+  for (const [x,z] of [[-90,-349],[-75,-347],[-60,-344],[-30,-363],[-29.5,-388],[-25,-420],[-30,-342.5],[-75,-328]]) {
+    assert.ok(clear.some(ring => inside(ring,x,z)), `old path left at ${x}, ${z}`);
+    assert.ok(covers(parts[0],x,z) || covers(parts[1],x,z), `nothing laid in its place at ${x}, ${z}`);
+  }
+  // The model takes everything out of a ring: power poles by The Local and the hotel, a street light and a pole on Williams Street.
+  for (const [x,z] of [[-36.4,-347.6],[-83.2,-332.8],[-28,-418.8],[-30.1,-419]]) {
+    assert.ok(!clear.some(ring => inside(ring,x,z)), `a ring takes out the pole at ${x}, ${z}`);
+  }
+  for (const ring of [...clear,civicStop]) {
+    const turns = ring.map((p,i) => {
+      const q = ring[(i+1)%ring.length], r = ring[(i+2)%ring.length];
+      return Math.sign((q[0]-p[0])*(r[1]-q[1])-(q[1]-p[1])*(r[0]-q[0]));
+    });
+    assert.ok(turns.every(t => t===turns[0] && t), `not convex: ${JSON.stringify(ring)}`);
+  }
+});
+
+test('where the kerb goes round a corner, the bit it cuts off is asphalt', () => {
+  for (const [x,z] of [[-57.4,-338.8],[-38.5,-359.75],[-37.9,-348.4],[-24.7,-453.85],[-63.5,-329.6]]) {
+    assert.ok(covers(parts[2],x,z), `no asphalt at ${x}, ${z}`);
+    assert.ok(!covers(parts[0],x,z), `paving left at ${x}, ${z}`);
+    assert.equal(height(x,z),0);
+  }
+});
+
+test('the paths have no side walls, and their kerbs start from the street as it lies', () => {
+  const leaves = [0x68783b,0x8c985b,0x526236,0x848341];
+  const {positions,colors} = parts[0];
+  for (let i=0;i<positions.length;i+=9) {
+    if (leaves.includes(colors[i])) continue;
+    const [a,b,c,d,e,f,g,h,k] = positions.subarray(i,i+9);
+    const u=[d-a,e-b,f-c], v=[g-a,h-b,k-c];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], l=Math.hypot(...n);
+    assert.ok(l<1e-4 || Math.abs(n[1])/l>.8, `stands on edge at ${a}, ${c}`);
+  }
+  // The foot of the Williams Street kerb outside No. 8, with the street 3 cm lower than the height written down for it.
+  const low = draw((x,z) => groundAt(x,z)+.27).parts[0].positions;
+  let foot=9;
+  for (let i=0;i<low.length;i+=3) {
+    if (low[i]>-36.3 && low[i]<-35 && low[i+2]>-383 && low[i+2]<-379) foot=Math.min(foot,low[i+1]);
+  }
+  assert.ok(Math.abs(foot-.274)<.002, `the kerb's foot is at ${foot}, not on the street`);
 });

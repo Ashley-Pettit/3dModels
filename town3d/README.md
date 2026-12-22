@@ -4526,3 +4526,12 @@ heads for the deepest water in 15 degree steps and is one flat slope, so it sat 
 across it on a slant. That call is hand-patched out of `inverloch-model-v78-13cee243.js` (the list now holds only the other
 ramp, -38.63595, 145.73085), `?v=12`. `invBoatRamp` in `app.html` draws the ramp instead, parallel to the jetty. A model rebuild
 must carry the removal over (or drop that ramp in the ai-forge source).
+
+## Inverloch: the shops' footpaths, tidied up (22 December 2026)
+
+Ash: "Look around for broken footpaths 2 in the areas we've been adding businesses and fix. Some is already doubled up. Clear and fix if
+looks broken." The new paths on Williams and A'Beckett streets had been laid over the model's own mapped ones, and The Local, 12 and 14 to 16
+Williams Street, the Esplanade Hotel's corner and Ramsey Boulevard were each in several pieces. The older paths are cut out now
+(`INV_PAVE_CLEAR`) and each place is one piece from the wall to the kerb (`invCentreFootpaths`). How it works, and what to look out for when
+adding a shop with paving in front, is in [inverloch-footpaths.md](inverloch-footpaths.md): in short, clear the model's path first, lay
+one piece, and don't add a slab of its own for each shop.
