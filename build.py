@@ -31,6 +31,51 @@ repo = os.environ.get("GITHUB_REPOSITORY", "Ashley-Pettit/awesome-news")
 owner, name = repo.split("/", 1)
 site_url = os.environ.get("SITE_URL", f"https://{owner.lower()}.github.io/{name}/")
 desc = "News that's all about you and what you're interested in. Customise your news feed, full articles, TV and listen modes. Optionally decrease negative news."
+def share_page(site, title, desc, page, image, image_here, alt, button, go, extra):
+    """A small page a shared link opens: the words and picture a message shows, then straight on to `go` with the link's own ?query
+    (or `extra` if it has none). Whatever fetches it for a preview stays on it (Messages calls itself facebookexternalhit)."""
+    q = lambda x: html.escape(x, quote=True)
+    return f"""<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{q(title)}</title>
+<meta name="description" content="{q(desc)}">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{q(site)}">
+<meta property="og:title" content="{q(title)}">
+<meta property="og:description" content="{q(desc)}">
+<meta property="og:url" content="{q(page)}">
+<meta property="og:image" content="{q(image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{q(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{q(title)}">
+<meta name="twitter:description" content="{q(desc)}">
+<meta name="twitter:image" content="{q(image)}">
+<meta name="theme-color" content="#12324d">
+<link rel="icon" type="image/png" href="../explore/explore-icon.png?v=3">
+<link rel="apple-touch-icon" href="../explore/explore-icon.png?v=3">
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
+main{{width:100%;max-width:560px;background:#fff;color:#1b1830;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
+img{{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}}div{{padding:18px 20px 22px}}h1{{margin:0 0 8px;font-size:1.35rem;line-height:1.25}}p{{margin:0 0 18px;color:#4a4560}}
+a{{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:14px;background:#ffd36b;color:#1b1830;font-weight:800;text-decoration:none}}a:focus-visible{{outline:3px solid #1b1830;outline-offset:3px}}</style>
+</head>
+<body>
+<main><img src="{q(image_here)}" alt="{q(alt)}"><div><h1>{q(title)}</h1><p>{q(desc)}</p><a id="go" href="{q(go + extra)}">{q(button)}</a></div></main>
+<script>
+var go = {json.dumps(go)} + (location.search || {json.dumps(extra)}) + location.hash;
+document.getElementById("go").href = go;
+if (!/bot|crawl|spider|preview|externalhit/i.test(navigator.userAgent)) setTimeout(function () {{ location.replace(go); }}, 150);
+</script>
+</body>
+</html>
+"""
+
+
 def app_body(source):
     body = re.sub(r"<title>.*?</title>\s*", "", source, count=1)
     body = re.sub(r'<meta name="claude:[^"]+"[^>]*>\s*', "", body)
@@ -440,6 +485,18 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
 </body>
 </html>
 """)
+            # The pages the game's own links go to (Ash, 22 December 2026: "Can you make it so that when I share the links like this it
+            # looks nice?"): a few KB each, so Messages can read the picture and words (the town's page is nearly 8 MB), then on to the town
+            # with whatever the link says (who asked, and where they are). app.html's townShareUrl makes the links
+            has_rex = os.path.exists(os.path.join(here, "local", slug, "rex-share.jpg"))
+            for kind, ct, cd, extra, img, alt, btn in (
+                    ("3d", f"Explore {sub} in 3D", f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", f"Explore {sub}"),
+                    ("join", f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "Join in"),
+                    ("race", f"Race me around {sub}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "To the start line"),
+                    ("help", f"🦖 HELP! A T-rex is loose in {sub}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", "../rex/rex-share.jpg?v=1" if has_rex else "../explore/explore-share.jpg?v=2", f"A T-rex loose in {sub}", "Jump into the fight")):
+                gd = os.path.join(out, kind); os.makedirs(gd, exist_ok=True)
+                with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
+                    f.write(share_page(f"{sub} 3D", ct, cd, f"{url}{kind}/", url + img[3:], img, alt, btn, "../explore/", extra))
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
