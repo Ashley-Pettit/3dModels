@@ -4593,6 +4593,21 @@ Ash: "Look for missing road lines and add". Every centre line was measured along
 - **Not changed:** OpenStreetMap says The Esplanade has no centre line between Bay Street and Grandview Grove, and the photo shows none to speak of. The model's
   own dashes are still there.
 
+## Inverloch: the sound of the beach (22 December 2026)
+
+Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound.mjs` makes them as they play.
+
+- **Nothing to download or decode.** It's shaped from the two seconds of hiss the game already has for engines (`townSound`), so nothing loads or decodes in the middle of a game, which
+  is one of the things that has dropped the Move stick. The nodes are made once, between thumbs; after that only numbers change, five times a second.
+- **It never starts the sound itself.** `T.snd.live()` hands over the audio once the first tap has started it, as before, and nothing until then.
+- **How loud:** by how far the water is, looked for in rings round you against the model's ground and the tide (a tenth of a millisecond, in a slow test browser), so it follows the tide. Ground under the tide has to be 22 m
+  across to count, so creeks don't. Heard to 300 m for surf, 110 for the inlet, and 340 for gulls, which reaches the fish and chip shops. Past that it's taken off the air. Quieter in a car, a race or the boss fight, and
+  it falls away as you fly up.
+- **Which water:** surf west of Point Norman and out at sea, small waves up the inlet, some of each between (`surfAt`). By eye off the map, not measured.
+- **The switch:** Settings, Time and graphics, Beach sound (`an3d-inv-beach`). It follows the game's volume as well.
+
+Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
+
 ## Inverloch: tap a shop (22 December 2026)
 
 Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
