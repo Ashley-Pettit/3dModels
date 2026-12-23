@@ -18,3 +18,15 @@
 15:48:16    held both at once 3 {"err":null,"seen":2,"asked":2,"notes":2,"lastNote":"kept: the phone said it lifted, and it was still there","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":503,"stalls":1,"fps":[56.6,57.8,55.2,51.7,42.6,57.9,53.9],"took":34,"pages":[],"mixed":false}
 15:48:48    held look held 3 {"err":null,"seen":3,"asked":2,"notes":3,"lastNote":"kept: the phone said it lifted, and it was still there","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[58.7,58.7,58.1,59.5,58.8,58],"took":29,"pages":[],"mixed":false}
 15:49:14    held taps 3 {"err":null,"seen":43,"asked":22,"notes":3,"lastNote":"kept: the phone said it lifted, and it was still there","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":181,"stalls":2,"fps":[59,58.8,58.7,50.7,58.1],"took":22,"pages":[],"mixed":false}
+15:49:37    held touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":3,"lastNote":"kept: the phone said it lifted, and it was still there","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[59.2,59.3,59.7,54.1,54.7],"took":20,"pages":[],"mixed":false}
+15:49:57 check on the test: a link held until Safari's menu opens gave 1 cancel(s) [[5068,"touchstart",{"t":[[1379653092,150,238,"#link"]],"left":1,"lag":19,"moves":0,"sinceMove":null,"cancelable":false}],[6482,"pointercancel",{"id":1379653092,"type":"touch","on":"#link"}],[6487,"touchcancel",{"t":[[1379653092,150,238,"#link"]],"left":0,"lag":1438,"moves":0,"sinceMove":null,"cancelable":false}]]
+| Town | Build | Test | Drops | Cancels | Not counted | Touches seen/asked | Worst stop, ms |
+|---|---|---|---|---|---|---|---|
+| inverloch | 1843278 | one thumb | 0 of 3 | 0 | 0 | 3/3 | 1455 |
+| inverloch | 1843278 | both at once | 0 of 3 | 0 | 0 | 6/6 | 2189 |
+| inverloch | 1843278 | look held | 0 of 3 | 0 | 0 | 9/6 | 437 |
+| inverloch | 1843278 | taps | 0 of 3 | 0 | 0 | 129/66 | 530 |
+| inverloch | 1843278 | touch beside the thumb | 0 of 3 | 0 | 0 | 27/15 | 673 |
+
+- - - CHECK Safari's menu: 1 cancel(s)
+

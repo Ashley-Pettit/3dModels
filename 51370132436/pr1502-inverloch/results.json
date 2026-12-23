@@ -439,5 +439,36 @@
   "pages": [],
   "mixed": false,
   "drop": false
+ },
+ {
+  "town": "inverloch",
+  "build": "1843278",
+  "name": "touch beside the thumb",
+  "n": 3,
+  "err": null,
+  "seen": 9,
+  "asked": 5,
+  "notes": 3,
+  "lastNote": "kept: the phone said it lifted, and it was still there",
+  "landed": true,
+  "held": 10.5,
+  "cancels": 0,
+  "cancelOfMove": 0,
+  "early": 0,
+  "letGo": 0,
+  "zeroed": 0,
+  "worstStall": 0,
+  "stalls": 0,
+  "fps": [
+   59.2,
+   59.3,
+   59.7,
+   54.1,
+   54.7
+  ],
+  "took": 20,
+  "pages": [],
+  "mixed": false,
+  "drop": false
  }
 ]
