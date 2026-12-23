@@ -4969,3 +4969,15 @@ middle of a game.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
+
+## Moorooka Square's corner: on the ground, and solid (23 December 2026)
+
+Ash, with a picture from Durack Street: "Fix up this area and add collision".
+
+- **What was wrong:** the clinics stand over an undercroft, and the survey's 5 m grid carried its hole out under the planters and the footpath, 2 m deep at
+  the planters and 40 cm at the kerb. So the pavement, a slab of the model's own, hung in the air with no end to it, and you walked through it, not on it.
+- **`tools/moorooka/square_corner.py`** raises `height.png` there to the road's level (46 spots) and patches the model (`?v=105`): the pavement goes round the
+  corner in one piece with a kerb, and slopes down to Durack Street's footpath. The signals moved off the sign's letters. Run both again after a rebuild.
+- **`mooSquare`** (`app.html`) has the same measurements: what's solid (the clinics' wing isn't in the survey's outline of the centre, so it wasn't) and what
+  you stand on, the steps and the landing by the doors included.
+- People walking about, in every town, stand on whatever's laid there (`T.footY`), not on the ground under it.

@@ -13326,7 +13326,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=104", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=105", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -22872,7 +22872,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
         // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
         // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
-        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -26864,6 +26864,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka Square's corner", "The pavement sits on the ground now, with a kerb right round into Durack Street: it stood in the air, and you waded through it. The clinics, planters, pylon, signs, bins and signals all stop you and your car. Walk up the steps to the clinics' doors.", -215, -444.5, -2.923, -0.05],
     ["You beat the T-rex… or did you? Slower now", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then the tune goes sour, it gets dark and nothing happens. Far off, a step. Another. The ground trembles and cracks open behind the body, the steps come faster and closer, it all stops, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 20 seconds from the last hit (it was 12). Your 3× button gets you there quicker.", -300.2, -405.8, -3.053, -0.08],
     ["Lighter shadows, below Ultra", "On Medium, shadows reach about 95 m ahead, where it was 130, and take a quarter of the memory. High is as it was", -223.64, -466.56, 1.401, -.06],
     ["Straight in, no start card", "Once you've typed a name and picked your controls, the start card doesn't come up again, in any town. Change either in Settings.", -300.2, -405.8, -3.053, -0.08],
@@ -37682,6 +37683,28 @@ const handle = async (m, post) => {
   function padGround(P, x, z, g) { const dx = x - P.x, dz = z - P.z, u = dx * P.c - dz * P.s, v = dx * P.s + dz * P.c;
     if (P.surfaceAt) return P.surfaceAt(u, v, g);  // (Norman Road's lawn: #390)
     return Math.abs(u) <= P.hw && Math.abs(v) <= P.hd ? Math.max(g, P.top + (P.gu || 0) * u + (P.gv || 0) * v) : g; }  // (a flat pad: Surf Parade's beach access, #407)
+  // Moorooka Square's clinics and their corner of Beaudesert Road and Durack Street (Ash, 23 December 2026: "Fix up this area and add collision"). The
+  // survey's outline of the centre leaves the clinics' wing out, so you walked through it, its planters, the pylon and the signs. And the pavement is a
+  // slab of its own, laid by the model (tools/moorooka/square_corner.py, which has the same measurements): you stood in it, not on it. Now you
+  // stand on it, and can walk up the steps to the clinics' doors. In the wing's own metres: y out from its glass front, e along it from Durack Street
+  function mooSquare(T, m, walls) {
+    const OX = -220.73732, OZ = -427.12440, D = .98395052, M = -.17844153, F = .17844153, U = .98395052, W = (y, e) => [OX + y * D + e * F, OZ + y * M + e * U];
+    const solid = (...p) => walls.polygon(p.map(q => W(...q))), box = (y0, y1, e0, e1) => solid([y0, e0], [y1, e0], [y1, e1], [y0, e1]);
+    solid([-13, -.25], [0, -.25], [0, 31.2], [-13, 20.4]);                             // the wing, over its undercroft
+    solid([3.6, -.3], [6.3, -.3], [6.3, 11.4], [3.6, 11.4]); solid([3.6, 14.6], [6.3, 14.6], [6.3, 36.5], [4.3, 34.9], [3.6, 34.3]);  // the planters either side of the steps
+    box(0, 3.6, -.55, -.25); solid([0, 31.2], [3.6, 34.2], [3.6, 34.6], [0, 31.6]);    // the ends of the landing
+    box(2.2, 2.6, -9.5, -.55);                                                         // the brick wall round the corner
+    { const n = [.8643378, -.5029117], a = [4.6, -3.2], at = (s, o) => [a[0] - n[1] * s + n[0] * o, a[1] + n[0] * s + n[1] * o]; solid(at(-1.6, -1.35), at(1.6, -1.35), at(1.6, .6), at(-1.6, .6)); }  // the pylon in its planter
+    { const a = [8.4, -2.8], b = [5.6, -4.4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l * .35, -(b[0] - a[0]) / l * .35], sg = n[0] * (4.6 - 7) + n[1] * (-3.2 + 3.6) > 0 ? 1 : -1; solid(a, b, [b[0] + n[0] * sg, b[1] + n[1] * sg], [a[0] + n[0] * sg, a[1] + n[1] * sg]); }  // the name on its wall
+    box(6.9, 7.4, 15.2, 16); for (const [y, e] of [[9.2, .9], [5.9, -9.1]]) box(y - .12, y + .12, e - .12, e + .12);  // the bins and the signals
+    const zn = e => 37.45 + (e > 0 ? .036 : .02) * e - .05 * Math.max(0, -3 - e) + .12, KERB = [[9.8, -2], [9.72, -3.4], [9.5, -4.8], [9.12, -6.1], [8.55, -7.4], [7.8, -8.5], [6.85, -9.45], [5.7, -10.2], [4.4, -10.7], [2.9, -11], [1.3, -11.15]];
+    const kerb = e => { for (let i = 0; i + 1 < KERB.length; i++) if (e >= KERB[i + 1][1]) return KERB[i][0] + (KERB[i + 1][0] - KERB[i][0]) * (e - KERB[i][1]) / (KERB[i + 1][1] - KERB[i][1]); return -9; };
+    T.square = { x: OX, z: OZ, c: 1, s: 0, surfaceAt: (u, v, g) => { if (u < -8 || u > 20 || v < -14 || v > 42) return g; const y = u * D + v * M, e = u * F + v * U;
+      if (e >= -.3 && e <= 34.3 && y >= -.5 && y <= 3.9) return Math.max(g, 39.12);                                                   // the landing by the doors
+      if (e > 11.3 && e < 14.7 && y > 3.9 && y < 6.3) return Math.max(g, zn(13) + (39.12 - zn(13)) * (6.3 - y) / 2.4);              // the steps
+      if (e > 36.62) { const f = (e - 36.62) / 4.2; return f < 1 && y >= 6.3 && y <= 9.8 ? Math.max(g, zn(36.62) + (g - zn(36.62)) * f * f * (3 - 2 * f)) : g; } if (y >= 1.3) return e >= -11.15 && y <= (e >= -2 ? 9.8 : kerb(e)) && (e < -.3 || y > 3.9) ? Math.max(g, zn(e)) : g;
+      const f = (1.3 - y) / 4.2; return f < 1 && e <= -9.5 + .35 * f && e >= -11.15 - 1.2 * f ? Math.max(g, zn(e) + (g - zn(e)) * f * f * (3 - 2 * f)) : g; } }; (T.pads ??= []).push(T.square);                                    // (the slope down to Durack Street's footpath)
+  }
   // The weather's town centre, cut out of its merged shapes and laid over the whole-town model's ground, which slopes where
   // the weather's is flat: every shape goes across with its heights measured from the ground, and the model lays it down so
   // that it follows the ground beneath it. A building comes whole or not at all (by its outline on the map); so does each
@@ -68715,9 +68738,9 @@ float anNoise(vec2 p) {
         if (!ZONES.some(([x, z, R]) => Math.hypot(q.x - x, q.z - z) < R + 60)) { w.dir = -w.dir; } }  // stays round the shops
         const near = Math.hypot(q.x - cam.x, q.z - cam.z) < 300;
         if (!near) { if (w.on) { for (let k = 0; k < w.n; k++) w.h.setMatrix(k, FAR.slice()); w.on = false; } continue; }
-        if (own && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = (T.footY || m.groundAt)(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
-        if (own) w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
-        const st = now / 1000 * w.sp * 5.2 + w.ph, y = (own ? w.y : m.groundAt(q.x, q.z)) + Math.abs(Math.sin(st)) * 0.04;
+        if (T.footY && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
+        if (T.footY) w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
+        const st = now / 1000 * w.sp * 5.2 + w.ph, y = (T.footY ? w.y : m.groundAt(q.x, q.z)) + Math.abs(Math.sin(st)) * 0.04;
         M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(0, q.h, Math.sin(st) * 0.03)), ONE); for (let k = 0; k < w.n; k++) w.h.setMatrix(k, M.elements.slice()); w.on = true; } };
     P.list = () => walkers.map(w => { if (w.c && w.c.s >= 0 && w.net) { const r = w.net.where(w.c.walk, w.c.s); return { x: r[0], z: r[1], on: w.on }; } return { ...place(w), on: w.on }; });
     P.dispose = () => { dead = true; for (const w of walkers) try { w.h.remove(); } catch {} };
@@ -69497,7 +69520,7 @@ float anNoise(vec2 p) {
   }
   function townLocals(T, m) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
-    const THREE = BS.B.THREE, g = (x, z) => m.groundAt(x, z), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+    const THREE = BS.B.THREE, g = (x, z) => { const y = m.groundAt(x, z), S = T.square; return S ? S.surfaceAt(x - S.x, z - S.z, y) : y; }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();
