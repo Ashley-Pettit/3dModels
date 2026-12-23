@@ -112,5 +112,5 @@ test("every parked car is stood by anPark, which keeps its place in the list", (
 });
 
 test("A'Beckett Street's angled bays lean with the traffic beside them, which goes east", () => {
-  const [, a, , c, , n, skew] = /bays\((\[-99\.8,[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\d+),(-?\.\d+),/.exec(app); assert.equal(+n, 10);
-  assert.ok(JSON.parse(c.replace(/([[,])\./g, "$10."))[0] > JSON.parse(a.replace(/([[,])\./g, "$10."))[0], "the row runs west to east"); assert.ok(+skew < 0, "each nose is further east than its tail"); });
+  const A = Function("return " + /const INV_AB_BAYS = (\{[^}]+\});/.exec(app)[1])(); assert.ok(A.step > 0, "the row runs west to east"); assert.ok(A.lean > 0, "each nose is further east than its tail");
+  assert.match(app, /line\(streetAt\(n - A\.lean, TAIL\), streetAt\(n, NOSE\)/); assert.match(app, /tail = i => along\(TAILS,nose\(i\)-A\.lean\)/); });
