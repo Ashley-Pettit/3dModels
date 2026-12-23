@@ -103,6 +103,9 @@ server updated, and everything else carries on.
   Post a job and Offer skills go to `/jobs/draft` and open the post ready to check; Find work goes to `/jobs/find`, which picks
   matching posts from the board. If the server can't help, the page does both itself from the words (`guessPost`, `findMatches`).
   Words that aren't a job get a hint, not a post. "Look something up" (home only) opens a results page.
+- **On a phone** the home page shows only Post a job and Find work (Ash, 23 December 2026: "Hide create profile from the front screen in mobile. Also offer
+  skills and look something up. Ideally I'd like to see the vet sign on a standard mobile screen without scrolling down"). Offer skills is on Local jobs,
+  profiles are on Meet locals, and looking something up is the magnifier and the menu. Keep the whole sign on the first screen: 390 x 664 is an iPhone with Safari's bars.
 - **18 or over** is asked once and kept in the browser (`mai:over18`), for Meet locals too. "Change" clears it.
 - **Tidy it up for me.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
