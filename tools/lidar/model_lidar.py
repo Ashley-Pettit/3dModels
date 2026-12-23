@@ -873,6 +873,62 @@ def apply_blocks(b):
     return b[:start] + code + b[start:]
 
 
+BATCH_MARK = "/*anBatches1*/"
+# (as the bundle's own code: @I is three.js's InstancedMesh, @B its Box3, @S its Sphere)
+BATCHES = BATCH_MARK + r"""class anCars{constructor(group,sets){this.group=group;this.more(sets)}
+more(sets){for(const m of(this.levels||[]).flat())m.removeFromParent(),m.dispose();this.contact=void 0;sets=this.sets=[...(this.sets||[]),...sets];const group=this.group;this.at=new Int8Array(sets.length).fill(3);this.was=new Int32Array(sets.length);let n=0;for(const s of sets)n+=s.body.count;const one=sets[0].meshes;
+this.levels=[[0,1,2],[3],[4]].map(L=>{const all=L.map(i=>{const q=one[i],m=new @I(q.geometry,q.material,n);m.name=q.name;m.castShadow=i===0||i===3;m.receiveShadow=q.receiveShadow;m.visible=!1;m.count=0;m.matrixAutoUpdate=!1;m.boundingSphere=new @S;m.userData.anBatch=!0;if(q.instanceColor)m.setColorAt(0,q.instanceColor.constructor===Object?0:anWhite(q));group.add(m);return m});
+for(const m of all.slice(1))m.instanceMatrix=all[0].instanceMatrix,m.boundingSphere=all[0].boundingSphere;return all});
+const c=one[0].children.find(q=>q.name==="parked-car-contact");if(c){const m=new @I(c.geometry,c.material,n);m.name=c.name;m.count=0;m.instanceMatrix=this.levels[0][0].instanceMatrix;m.boundingSphere=this.levels[0][0].boundingSphere;this.levels[0][0].add(m);this.contact=m}}
+update(){let due=0;for(let i=0;i<this.sets.length;i++){const s=this.sets[i],l=s.lod.level,v=s.body.instanceMatrix.version;if(l===this.at[i]&&v===this.was[i])continue;due|=1<<this.at[i]|1<<l;this.at[i]=l;this.was[i]=v}for(let l=0;l<3;l++)due>>l&1&&this.fill(l)}
+fill(l){const all=this.levels[l],first=all[0],box=new @B;let n=0;for(const s of this.sets){if(s.lod.level!==l)continue;const from=s.meshes[l?l+2:0],k=from.count;first.instanceMatrix.array.set(from.instanceMatrix.array.subarray(0,k*16),n*16);first.instanceColor&&from.instanceColor&&first.instanceColor.array.set(from.instanceColor.array.subarray(0,k*3),n*3);n+=k;box.union(s.lod.bounds)}
+for(const a of[first.instanceMatrix,first.instanceColor])if(a&&n){const w=n*a.itemSize;a.clearUpdateRanges();a.addUpdateRange(0,w);a.needsUpdate=!0}if(n)box.getBoundingSphere(first.boundingSphere);for(const m of all)m.count=n,m.visible=n>0;l===0&&this.contact&&(this.contact.count=n)}}
+class anTrees{constructor(group,list){const by=new Map;this.all=[];for(const[key,lod,mesh]of list){const[s,x,z]=key.split(":").map(Number),k=s+":"+(x>>1)+":"+(z>>1);by.has(k)||by.set(k,[]);by.get(k).push({lod,mesh})}
+for(const L of by.values()){if(L.length<2)continue;const one=L[0].mesh,m=new @I(one.geometry,one.material,L.reduce((n,q)=>n+q.mesh.count,0)),box=new @B;let n=0;m.setColorAt(0,new @C(1,1,1));
+for(const q of L){const k=q.mesh.count;m.instanceMatrix.array.set(q.mesh.instanceMatrix.array.subarray(0,k*16),n*16);m.instanceColor.array.set(q.mesh.instanceColor.array.subarray(0,k*3),n*3);n+=k;box.union(q.lod.bounds)}
+m.name=one.name;m.receiveShadow=one.receiveShadow;m.matrixAutoUpdate=!1;m.visible=!1;m.boundingSphere=box.getBoundingSphere(new @S);group.add(m);this.all.push({m,L})}}
+update(){for(const s of this.all){let on=!0;for(const q of s.L)if(q.lod.level!==2){on=!1;break}if(on===s.m.visible)continue;s.m.visible=on;for(const q of s.L)q.mesh.visible=!on&&q.lod.level===2}}}
+"""
+
+
+def apply_batches(b):
+    """Inverloch's: parked cars are drawn a kind and a level at a time, not a group at a time (Ash, 24 December 2026: "Do 1 2 4 6", 2 being "Group parked cars and far
+    trees into bigger batches"). They stand in 123 groups of about 15, each its own body, trim and glass near, one piece at a middling distance and one far off: a quarter
+    of all the pieces a phone drew. Each group still picks its level from its own distance, as before, so every car looks the same from everywhere. But a group only
+    holds its cars' places now, and those of every group at a level are drawn as one: 15 pieces at most, and 6 for the shadows. The list is written again only when a group
+    changes level or one of its cars is moved, hidden or put back (a few KB of numbers, no picture and no new shader).
+
+    And the far trees: they stand in 650 m squares, a piece for each of the three kinds. Where all of a kind in four squares side by side are at their farthest level, one
+    piece made when the town opens draws them in place of the four. How far off a tree changes isn't touched (Ash, 2 December 2026, chose to leave that as it is)."""
+    if BATCH_MARK in b:
+        return b
+    lod = re.compile(r"class ([\w$]+)\{constructor\(t,e\)\{k\(this,\"bounds\",new ([\w$]+)\);k\(this,\"level\",-1\);.{0,240}?getBoundingSphere\(new ([\w$]+)\)", re.S)
+    if len(lod.findall(b)) != 1:
+        raise SystemExit("Can't find what picks a group's level (%d matches)." % len(lod.findall(b)))
+    level, box, sphere = lod.search(b).groups()
+    sets = re.compile(r"(addParkedShape\(t,e\)\{if\(!t\.length\)return;)(.{0,900}?new ([\w$]+)\(n\.body,this\.carMat,l\.length\).{0,1400}?const v=new %s\(\[\[h,u,d\],\[f\],\[p\]\],)this\.group(\);.{0,700}?this\.showParkedCar\(this\.parkedAt\.get\([\w$]+\),!1\)\}\))\}\}" % re.escape(level), re.S)
+    step = "updateParkedLod(t,e,n){for(const s of this.parkedSets)s.lod.update(t,e,n)}"
+    if len(sets.findall(b)) != 1 or b.count(step) != 1:
+        raise SystemExit("Can't find the parked cars' groups (%d and %d matches)." % (len(sets.findall(b)), b.count(step)))
+    inst = sets.search(b).group(3)
+    b = sets.sub(lambda q: q.group(1) + "const anFrom=this.parkedSets.length;" + q.group(2) + "{add(){}}" + q.group(4) + "}const anKind=(this.anKinds??=[])[e],anNew=this.parkedSets.slice(anFrom);anKind?anKind.more(anNew):(this.anCars??=[]).push(this.anKinds[e]=new anCars(this.group,anNew))}", b, count=1)
+    b = b.replace(step, "updateParkedLod(t,e,n){for(const s of this.parkedSets)s.lod.update(t,e,n);for(const s of this.anCars||[])s.update()}")
+    white = re.compile(r",g=new ([\w$]+);l\.forEach\(\(x,y\)=>")
+    if len(white.findall(b)) != 1:
+        raise SystemExit("Can't find the parked cars' paint (%d matches)." % len(white.findall(b)))
+    grown = re.compile(r"([\w$]+)\.push\(new %s\(([\w$]+)\.map\(T=>\[T\]\),([\w$]+)\)\),([\w$]+)\+=([\w$]+)\.length\}return\{group:\3,count:\4,dispose\(\)\{" % re.escape(level))
+    look = re.compile(r"updateLod\(_,L,w\)\{for\(const S of ([\w$]+)\)S\.update\(_,L,w\);")
+    each = re.compile(r"for\(const\[_,([\w$]+)\]of ([\w$]+)\)\{const w=Number\(_\.split\(\":\"\)\[0\]\),")
+    if len(grown.findall(b)) != 1 or len(look.findall(b)) != 1 or len(each.findall(b)) != 1:
+        raise SystemExit("Can't find the trees' groups (%d, %d and %d matches)." % (len(grown.findall(b)), len(look.findall(b)), len(each.findall(b))))
+    b = each.sub(lambda q: "const anFar=[];" + q.group(0), b, count=1)
+    b = grown.sub(lambda q: "{a}.push(new {l}({s}.map(T=>[T]),{g})),anFar.push([_,{a}[{a}.length-1],{s}[2]]),{n}+={c}.length}}const anTree=new anTrees({g},anFar);return{{group:{g},count:{n},dispose(){{".format(a=q.group(1), l=level, s=q.group(2), g=q.group(3), n=q.group(4), c=q.group(5)), b, count=1)
+    b = look.sub(lambda q: q.group(0) + "anTree.update();", b, count=1)
+    code = BATCHES.replace("@C", white.search(b).group(1)).replace("@I", inst).replace("@B", box).replace("@S", sphere).replace("q.instanceColor.constructor===Object?0:anWhite(q)", "new %s(1,1,1)" % white.search(b).group(1))
+    at = b.find("class %s{constructor(t,e){" % level)
+    return b[:at] + code + b[at:]
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -908,7 +964,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_blocks(apply_decks(apply_settle(out)))
+            out = apply_batches(apply_blocks(apply_decks(apply_settle(out))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

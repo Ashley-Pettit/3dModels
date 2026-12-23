@@ -5207,6 +5207,24 @@ itself and played on Ash's iPhone before the next** (the 14 December rule in `CL
 
 The batches, below, more than takes the extra pieces back. Cutting takes about 0.4 s of a 50 s opening in the slow test browser. Test: `tools/test-inverloch-blocks.mjs` (every triangle in one block, unchanged, in the order it was in).
 
+## Inverloch: parked cars and far trees, drawn in batches (24 December 2026)
+
+The second of the four (Ash: "Group parked cars and far trees into bigger batches" was number 2). Merge it once the blocks above are fine on his iPhone.
+
+- **Cars** (`apply_batches` in `tools/lidar/model_lidar.py`, class `anCars`, model `?v=38`): 1,800 cars stand in groups of about 15, each group its own pieces: a quarter of all a phone drew. Each group still picks its level from its own distance, so
+  every car looks as it did, but the groups only hold the cars' places now. All of a kind at a level are drawn as one, 15 pieces at most. The list is written again only when a group changes level or a car is moved, hidden or put back:
+  some KB of numbers, no picture and no shader. `parkedSets` is what to change; never the drawn ones (`anCars`).
+- **Trees** (`anTrees`): they stand in 650 m squares. Where a kind is at its farthest level in all four of a square of squares, one piece made at the start draws them. **How far off a tree changes isn't touched**
+  (Ash, 2 December 2026, chose to leave that).
+- **Checked** on one page, drawn in batches and then a group at a time, 24 views: the same to the pixel in 20 of them, and under 120 pixels of car glass a shade apart in the other four.
+
+| Medium, phone size, average of 12 views in the shops | before both | blocks | and batches |
+|---|---|---|---|
+| triangles a frame (with shadows) | 1.92 million | 1.39 million | 1.46 million |
+| pieces drawn a frame (with shadows) | 354 | 388 | 311 |
+
+(Triangles go up a little: a batch is drawn if any of its cars are in view.) Test: `tools/test-inverloch-batches.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
