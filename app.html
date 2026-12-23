@@ -3614,6 +3614,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
       if (cfg.place === "inv" && document.getElementById("inv-model-preload")) return;
       const hint = (href, as) => { const l = document.createElement("link"); l.rel = "preload"; l.as = as; l.href = href; if (as !== "script") l.crossOrigin = "anonymous"; document.head.appendChild(l); };
       hint("https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js", "script"); hint(cfg.src, "script");
+      if (cfg.wider) { hint(cfg.assets + cfg.wider.town, "fetch"); hint(cfg.assets + (window.anSmallGround ? cfg.wider.west2k : cfg.wider.west), "image"); hint(cfg.assets + cfg.wider.south, "image"); }
       for (const f of cfg.pre || []) hint(cfg.assets + (/^ground\.webp/.test(f) && window.anSmallGround ? cfg.ground2k || "ground-1k.webp" : f), /\.webp(\?|$)/.test(f) && cfg.place !== "logan" ? "image" : "fetch"); } catch {} }, 0);
   const hash = pendingStory || pendingTV || pendingExplore ? "" : rawHash;
   const state = {
@@ -13336,7 +13337,10 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=992e5ac9", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=28", assets: TOWN3D, place: "inv", pre: ["town.json?v=992e5ac9", "wider/height.png?v=97e510d2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162",
+      // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
+      // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
+      wider: { town: "wider/town.json?v=9ba81168", west: "wider/west.webp?v=6c65bbf5", west2k: "wider/west-2k.webp?v=ee220dc1", south: "wider/south.webp?v=e388b9ff" }, up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=32",
@@ -20755,7 +20759,10 @@ const handle = async (m, post) => {
     const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
+    // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
+    const coasting = inv ? import(new URL("inverloch-coast.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, coasting]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, coastAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
@@ -20834,7 +20841,7 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.64059882351, lon: 145.70973229052, r: .16 }); // Packed trees row 41065.
       if (inv) clearLatLon.push({ lat: -38.64087582933, lon: 145.70971793458, r: .16 }); // Packed trees row 41148.
       const assets = inv ? { town: cfg.assets + cfg.pre[0], height: cfg.assets + cfg.pre[1],
-        ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
+        ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), wider: cfg.assets + cfg.wider.town, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
         surface: cfg.assets + "inverloch-surface/index.json?v=f1073ff1" } : cfg.assets;
@@ -23117,6 +23124,7 @@ const handle = async (m, post) => {
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
+        if (coastAsset && m.addParts) try { T.coast = coastAsset.installCoast(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: Eagles Nest could not be added", e); }
         if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
@@ -60881,6 +60889,18 @@ const handle = async (m, post) => {
     (T.invStatic??=invCivicCollision((x,z)=>[x,z],()=>false)).polygon(walls.map(world));
   }
 
+  // Inverloch's streets, buildings, trees and cars past the first model's west and south edges (town3d/wider/town.json), joined onto the
+  // town's own lists, as its model joins them (anMerge in tools/lidar/model_lidar.py). `join` carries on a street cut off at the old edge
+  function invWiderTown(t, w) {
+    const at = new Map(t.names.map((n, i) => [n, i])), id = n => { if (n == null) return -1; let i = at.get(n); if (i === undefined) { i = t.names.length; t.names.push(n); at.set(n, i); } return i; };
+    for (const [x, z, p] of w.join || []) {
+      const r = t.roads.find(({ 5: f }) => Math.hypot(f[0] - x, f[1] - z) < 30 || Math.hypot(f[f.length - 2] - x, f[f.length - 1] - z) < 30); if (!r) continue; const f = r[5];
+      if (Math.hypot(f[f.length - 2] - x, f[f.length - 1] - z) < 30) f.push(...p); else { const q = []; for (let i = p.length - 2; i >= 0; i -= 2) q.push(p[i], p[i + 1]); f.unshift(...q); } }
+    for (const r of w.roads || []) t.roads.push([r[0], r[1], r[2], r[3], id(r[4]), r[5]]);
+    t.buildings.push(...(w.buildings || []));
+    for (const k of ["houses", "cabins", "cars", "trees"]) if (w[k]) t[k] = /=$/.test(t[k]) ? btoa(atob(t[k]) + atob(w[k])) : t[k] + w[k];
+    return t;
+  }
   async function townStreetData(cfg) {
     if (cfg.place === "logan") {
       const [buf, map] = await Promise.all([fetch(townAsset(cfg, "roads.bin")).then(r => { if (!r.ok) throw new Error("roads"); return r.arrayBuffer(); }),
@@ -60898,7 +60918,8 @@ const handle = async (m, post) => {
       }
       return { names: map.roadNames, roads };
     }
-    const t = await fetch(cfg.place === "inv" ? cfg.assets + cfg.pre[0] : townAsset(cfg, "town.json")).then(r => { if (!r.ok) throw new Error("town"); return r.json(); });
+    const list = u => fetch(u).then(r => { if (!r.ok) throw new Error("town"); return r.json(); });
+    const [t, more] = await Promise.all([list(cfg.place === "inv" ? cfg.assets + cfg.pre[0] : townAsset(cfg, "town.json")), cfg.wider ? list(cfg.assets + cfg.wider.town).catch(() => null) : null]); if (more) invWiderTown(t, more);
     return { names: t.names, roads: t.roads.map(r => ({ cls: r[0], name: r[4], one: !!(r[2] & 6), ring: !!(r[2] & 2), pts: Float32Array.from(r[5], v => v / 10) })), town: t };  // one: a one-way carriageway, its points in the direction of travel. A roundabout's
     // ring is one as well, clockwise: it was left as two-way, so half the cars went round it the American way (Ash, 23 December 2026: "Some cars in Inverloch are acting American again. We drive left around a roundabout")
   }
@@ -68295,6 +68316,10 @@ float anNoise(vec2 p) {
           { text: "The pier", sub: "The jetty beside the boat ramp", x: 345.0, z: -136.6 },
           { text: "The boat ramp", sub: "Rescue 31's home, at the top of the ramp", x: TOWN_SES_STAND[0], z: TOWN_SES_STAND[1] },
           { text: "The surf beach", sub: "Inverloch Surf Life Saving Club", x: -2436, z: 1038 },
+          { text: "Eagles Nest", sub: "The car park above the rock stack, on the coast road", x: -5291, z: 3549 },
+          { text: "The Caves", sub: "The car park above the beach, on the coast road", x: -4331, z: 2660 },
+          { text: "Shack Bay", sub: "The car park, on the coast road", x: -6341, z: 3935 },
+          { text: "RACV Inverloch Resort", sub: "70 Cape Paterson-Inverloch Road", x: -3760, z: 1290, label: "RACV Inverloch Resort" },
           { text: "The Glade", sub: "The soundshell and the market on market day", x: INV_GLADE_AT[0], z: INV_GLADE_AT[1] },
           { text: "Bunurong Environment Centre", sub: "Shells, dinosaurs and the Qantassaurus out the front", x: TOWN_QANTY_HOME.x, z: TOWN_QANTY_HOME.z },
           { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -205, z: -407, label: "The Hub, A'Beckett Street" },
