@@ -1,43 +1,18 @@
 // (the Esplanade steps on the bank, from glade-soundshell.mjs)
 const STAIR_LIP = [16.95, -211.8];
 const STAIR_FOOT = [16.95, -206.3];
-const CROSS_PATH = [[28.16, -190.51], [39.01, -191.42]];
-const NATIVE_FORESHORE = [[33.4, -171.5], [43.3, -163], [47.4, -148.8], [57, -138.2],
-  [59.6, -127.5], [100.3, -127.2], [81.7, -122.4], [73.8, -116.7]];
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-
-function direction(a, b) {
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  return [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-}
 
 function offset([x, z], [dx, dz], distance) {
   return [x + dx * distance, z + dz * distance];
 }
 
-const acrossAccess = direction(...CROSS_PATH);
-const acrossNative = direction(...NATIVE_FORESHORE.slice(0, 2));
-const awayFromAccess = [-acrossAccess[1], acrossAccess[0]];
-const awayFromNative = [acrossNative[1], -acrossNative[0]];
-const accessCentre = offset(CROSS_PATH[0], acrossAccess, 6.4);
-const nativeCentre = offset(NATIVE_FORESHORE[0], acrossNative, 4.6);
-const connector = [offset(accessCentre, awayFromAccess, .676), [35.19, -182.24], [35.20, -177.15],
-  [36.78, -172.4], offset(nativeCentre, awayFromNative, .91)];
-
-const foreshore = [nativeCentre, ...NATIVE_FORESHORE.slice(1)];
 const RAMP_STAND = [70.5, -113.2], RAMP_TOP = [97, -125.8];
 export const gladeWalkingRoute = {
-  // Explore metres. Ways across the grass that stay clear of stalls on market day. Nothing is laid along them (Ash, 23 December 2026: "fix the
-  // footpaths at the glade, most of these don't exist"). Only the way down to the steps is paved. The one path there is ("there is one path here"),
-  // from the lower track to the side of the Soundshell, is town.json's.
+  // Explore metres. What stays clear of stalls on market day: the way down to the steps, and the steps. The ways across the grass aren't kept
+  // clear any more: the Lions' map has stalls in them, and you walk round the end of a row, as you do at the market.
   segments: [
     { id: "esplanade-steps", width: 1.55, points: [[12.5, -223.45], [14.23, -223.45], STAIR_LIP, STAIR_FOOT] },
-    { id: "soundshell-approach", width: 1.6, points: [STAIR_FOOT, [17.4, -204.4],
-      [13.9, -198.8], [17.03, -191], [17.03, -189.65], [16.59, -187.36]] },
-    { id: "lawn-east-path", width: 1.35, points: [[16.59, -187.36], [17.03, -189.65],
-      [17.03, -190.32], CROSS_PATH[0], accessCentre, connector[0]] },
-    { id: "foreshore-connector", width: 1.35, points: [...connector, nativeCentre] },
-    { id: "foreshore-path", width: 1.8, points: foreshore },
   ],
   jumps: [{  // (the yacht club's ramp, inverloch-yacht-club.mjs: from the sand, looking up it. It was the end of the path the map had there)
     name: "The yacht club's boat ramp",

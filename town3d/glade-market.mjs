@@ -1,5 +1,5 @@
 import { gladeWorld } from "./glade-soundshell.mjs";
-import { marketRows, traceOrigin, traceScale } from "./glade-market-data.mjs";
+import { marketSites, siteDepth } from "./glade-market-data.mjs";
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const CANOPIES = [0xe9e4d4, 0xf1ede2, 0x3a5973, 0x597d79, 0x81905e, 0xb56552, 0x9c829d, 0xbaa370];
@@ -8,29 +8,22 @@ const COLOUR_CRATES = [0xb78054, 0x5e754d, 0xc89266, 0x87704d];
 const WALK_RADIUS = .35;
 const ROOF_OVERHANG = .08;
 
-// The mapped path ribbons at the market, in Explore metres. The route supplied
-// by the walking patch also protects new connectors and the Esplanade steps.
+// The paths that are on the ground here (town.json's), in Explore metres. The made-up ones across the lawn were taken out on 23 December 2026,
+// and the stalls that had been kept off them are back. The steps come with the route from the walking patch.
 const NATIVE_PATHS = [
-  // the one path across the lawn, from the wooden stairs to the side of the Soundshell (town.json)
-  { width: 2.8, points: [[-56, -184.5], [-52.6, -186], [-46, -186.2], [-26, -185.6], [-6, -185.5], [1.5, -185.3], [5, -184.2],
-    [7.6, -182.1], [9.3, -179.3], [10.3, -176.3], [11.2, -172.7]] },
-  { width: 1.8, points: [[-104.8, -148.4], [-56, -184.5], [-52.6, -186], [-16.2, -184.8],
-    [2.7, -184.9], [12.3, -171.9], [16.2, -168.5], [33.4, -171.5], [43.3, -163]] },
+  { width: 2.8, points: [[-104.8, -148.4], [-57.5, -183.5], [-50, -184.6], [-42, -184.9], [-26, -185.5], [-12, -186.1], [0, -186.2], [3.8, -185.4],
+    [6.8, -183], [9, -179.8], [10.3, -176.3], [11.2, -172.7]] },  // the one across the lawn, to the side of the Soundshell: the surveyed stalls line it
+  { width: 1.8, points: [[-49.3, -184.6], [-49.3, -183.1], [-49.1, -181.8], [-48.4, -180.3], [-38.6, -165.1], [-24.8, -158.4], [-19, -151.9], [-15.1, -143.5]] },
   { width: 1.8, points: [[-71, -199.4], [-56, -184.5]] },
-  { width: 1.8, points: [[-68, -200.2], [-52.6, -186], [-38.6, -165.1], [-24.8, -158.4], [-19, -151.9]] },
   { width: 2.6, points: [[-68, -200.2], [-59.5, -203.1], [-9.8, -223.6], [-1.5, -223.8],
-    [4.3, -224.6], [14.2, -223.8], [32.2, -229.8], [40, -227.7], [84, -199.1]] },
-  { width: 1.35, points: [[2.7, -184.9], [8.7, -188.7], [17.03, -190.32], [28.16, -190.51], [39.01, -191.42]] },
+    [4.3, -224.6], [14.2, -223.8], [28.4, -228.5], [32.2, -229.8], [38.6, -227.5], [59.6, -213.9], [77.7, -203.1]] },
 ];
 
-const trace = ([x, z]) => [(x - traceOrigin[0]) * traceScale, (z - traceOrigin[1]) * traceScale];
-const world = p => gladeWorld(...trace(p));
 const plus = ([x, z], [u, v]) => [x + u, z + v];
 const hypot = ([x, z]) => Math.hypot(x, z);
 const minus = ([x, z], [u, v]) => [x - u, z - v];
 const dot = ([x, z], [u, v]) => x * u + z * v;
 const scale = ([x, z], gain) => [x * gain, z * gain];
-const siteScale = hypot(minus(gladeWorld(1, 0), gladeWorld(0, 0)));
 
 function corners(at, width, depth) {
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => at(x * width / 2, z * depth / 2));
@@ -45,15 +38,12 @@ const timber = landmarkFrame([52.725, 7.068], -.49);
 const KEEP_OUT_AREAS = [
   corners((u, v) => stage(u, v - 2), 18.25, 17),
   corners(stone, 6.8, 10),
-  corners(timber, 9.3, 7.9),
+  corners(timber, 9.1, 7.6),  // (its roof: site 23 backs onto it)
+  corners((u, v) => stone(5.535 + u, -2.71 + v), 4.8, 1.4), corners((u, v) => timber(-6.81 + u, -1.4 + v), 4.8, 1.4),  // (the ramps up to both shelters)
 ];
-const SHELTER_PATHS = [
-  { width: 1.4, points: [stone(3.135, -2.71), stone(7.935, -2.71), [-16.2, -185.65]] },
-  { width: 1.4, points: [timber(-4.41, -1.4), timber(-9.21, -1.4), [39.01, -191.42]] },
-];
-// The native trunk and the visible extents of the small park props.
+// The native trunks and the visible extents of the small park props.
 const FIXTURES = [
-  { at: [-3.5, -206.25], radius: .55 },
+  { at: [-3.5, -206.25], radius: .55 }, { at: [10.25, -196.25], radius: .55 },
   { at: [39.93, -186.43], radius: 1.35 }, { at: [-13.10, -215.63], radius: 1.35 },
   { at: [-19.35, -200.31], radius: .7 }, { at: [59.23, -184.43], radius: .7 },
   { at: [13.16, -210.48], radius: .55 }, { at: [35.88, -189.93], radius: .55 },
@@ -61,23 +51,15 @@ const FIXTURES = [
   { at: [-26.2, -190], radius: .55 }, { at: [-27.65, -200], radius: .7 },
   { at: [48, -175], radius: 6 }, // Roaming aircraft and room around it.
 ];
-// Leave a few planned bays unoccupied. The steepest traced west sites also
-// stay empty so a level roof does not need metre-tall leg extensions.
-const UNSET_BAYS = new Set([2, 58, 59, 60, 61, 62, 63]);
 
+// Every site where the Lions' map and the GPS survey put it (glade-market-data.mjs). A marquee is up to 3.47 m wide, in the middle of its site.
 function allSites() {
-  return marketRows.flatMap(([first, last, fronts, side]) => Array.from({ length: last - first + 1 }, (_, i) => {
-    const frontage = [world(fronts[i]), world(fronts[i + 1])];
-    const delta = minus(frontage[1], frontage[0]), length = hypot(delta);
-    const across = scale(delta, side / length), inward = [-across[1], across[0]];
-    // Leave room for the rendered roof overhang within each approximate bay.
-    const width = Math.min(3.6 * siteScale, length - .35 * siteScale), depth = 2.9 * siteScale;
-    const centre = plus(scale(plus(...frontage), .5), scale(inward, 1.52 * siteScale));
-    const at = (acrossOffset, inwardOffset) => plus(centre, plus(scale(across, acrossOffset), scale(inward, inwardOffset)));
-    const [x, z] = centre;
-    return { id: first + i, frontage, side, x, z, yaw: -Math.atan2(across[1], across[0]),
-      width, depth, footprint: corners(at, width + ROOF_OVERHANG * 2, depth + ROOF_OVERHANG * 2) };
-  }));
+  return marketSites.map(([id, x, z, yaw, across]) => {
+    const c = Math.cos(yaw), s = Math.sin(yaw), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+    // Leave room for the rendered roof overhang within each site.
+    const width = Math.min(3.47, across - .36), depth = siteDepth - .2;
+    return { id, x, z, yaw, width, depth, footprint: corners(at, width + ROOF_OVERHANG * 2, depth + ROOF_OVERHANG * 2) };
+  });
 }
 
 function pointSegmentDistance(p, a, b) {
@@ -128,15 +110,15 @@ function overlapsPose(stall, pose) {
 }
 
 function chooseSites(collision, route) {
-  const routes = [...route.segments, ...NATIVE_PATHS, ...SHELTER_PATHS];
+  const routes = [...route.segments, ...NATIVE_PATHS];
   const occupied = [];
+  // (left out: only a site that something in the model is standing in. Which ones, and what's in them: town3d/glade-soundshell.md)
   return allSites().map(stall => {
-    const { id, x, z, yaw, width, depth, footprint } = stall;
-    const usable = !UNSET_BAYS.has(id)
-      && !routes.some(path => routeBlocks(path, footprint))
-      && !KEEP_OUT_AREAS.some(area => distanceFromArea(footprint, area) < .35)
+    const { x, z, yaw, width, depth, footprint } = stall;
+    const usable = !routes.some(path => routeBlocks(path, footprint))
+      && !KEEP_OUT_AREAS.some(area => distanceFromArea(footprint, area) < .1)
       && !FIXTURES.some(p => distanceFromSegment(footprint, p.at, p.at) < p.radius)
-      && !occupied.some(other => distanceFromArea(footprint, other.footprint) < .16)
+      && !occupied.some(other => distanceFromArea(footprint, other.footprint) < .08)
       && !collision.depth(x, z, yaw, depth / 2 + ROOF_OVERHANG, width / 2 + ROOF_OVERHANG);
     if (usable) occupied.push(stall);
     return { ...stall, occupied: usable };

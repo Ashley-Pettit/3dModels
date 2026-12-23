@@ -16,7 +16,7 @@ The runtime imports the shell and shelters. Stairs, apron and paths are fitted l
 
 ## Foreshore walking route
 
-The way from the Esplanade steps past the Soundshell to the foreshore is over the grass: nothing is laid along it, but it's kept clear of stalls on market day. There's a directional post at the top of the steps and a **The yacht club's boat ramp** Jump to entry, on the sand at the foot of it.
+The way from the Esplanade steps past the Soundshell to the foreshore is over the grass: nothing is laid along it, and on market day you walk round the ends of the rows. There's a directional post at the top of the steps and a **The yacht club's boat ramp** Jump to entry, on the sand at the foot of it.
 
 The route uses stairs. The [Bass Coast Shire Pathways Register](https://www.basscoast.vic.gov.au/assets/general-downloads/Communications/Publications/Pathways-Register-June-2024.pdf#page=38) records connections within The Glade. A separate step-free alignment and its gradients remain unverified.
 
@@ -26,6 +26,18 @@ The beta removes v52's overlapping packed building 5921 at the stone shelter. It
 
 ## Market day
 
-In the beta, open **Settings → The Glade → Market day** while walking. Market day starts off each time Explore opens. It adds generic canopies and trestles based on the [Inverloch Lions August 2026 site plan](https://inverlochlions.au/market/), using the approximate traces in the original handoff. No vendors or future event dates are assigned.
+Press the button at the foot of the Esplanade steps, or **Settings → The Glade → Market day** while walking. Market day starts off each time Explore opens. It adds generic canopies and trestles. No vendors or future event dates are assigned.
 
-`glade-market-data.mjs` retains all 65 traced frontages. The beta places a subset with room for the Esplanade steps, foreshore paths, shelter entries and park fixtures. The canopies and tables stay level, while each leg meets the active terrain. The market's collision appears and disappears with the stalls. Activation waits until the player has moved clear of the occupied bays.
+Every stall is where the [Inverloch Lions August 2026 site map](https://inverlochlions.au/market/) has it (Ash, 23 December 2026: "try to position the stalls more accurately for market day"). `glade-market-data.mjs` is written by `tools/inverloch/market_sites.mjs` from the stall finder's `src/data/market.json` ([inverloch-market](https://github.com/Ashley-Pettit/inverloch-market)): all 65 sites, measured peg to peg off the Lions' drone photo, with the photo pinned to the ground by the stall finder's GPS survey. Run it again after a new survey or site map. The handoff's own trace, used before, was about 5% too small: its sites were 2.9 m out on average and 6 m at the west end.
+
+Checked against what Explore has from elsewhere: the Soundshell's roof (OpenStreetMap) is 1.3 m from the photo's, the picnic slab by site 26 1 m, and the Esplanade footpath about 1 m. The shared path's junction by site 63 is 4 to 7 m out, so the far west end is the least sure.
+
+56 of the 65 go up. The other nine have something in the model standing in them, and in the drone photo it's somewhere else or not there at all:
+
+- **1 and 2:** the stone shelter. The photo has it about 3 m further west.
+- **10:** the Esplanade steps. The photo has their foot at about (12.5, -213.7), 8.6 m from the model's.
+- **5 and 48:** a tree in each, at (-3.5, -206.25) and (10.25, -196.25). The photo has open grass there, and a bush at (-5.7, -211).
+- **22:** the ramp up to the timber shelter. **57:** the low scrub by the stone shelter. Both came with the handoff, and aren't in the photo.
+- **63 and 64:** the shared path.
+
+The canopies and tables stay level, while each leg meets the active terrain. The market's collision appears and disappears with the stalls. Activation waits until the player has moved clear of the occupied bays. The ways across the grass aren't kept clear of stalls any more: the Lions' map has stalls in them. The one real path, to the side of the Soundshell, is: the stalls stand along both sides of it.
