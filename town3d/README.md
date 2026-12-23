@@ -5041,3 +5041,19 @@ ressed lock the ghost movement". In every town with the T-rex.
   host takes the later one: each message comes twice, and the slower copy of "out" could land after "back".
 
 Tests: `tools/test-inverloch-revive.mjs` (the count). The rest was tried in a browser with made-up friends, as the other players' connection is blocked there.
+
+## Inverloch: one lawn round the Environment Centre and the Bayview roundabout (23 December 2026)
+
+Ash, with a picture from above: "Fix grass around here. Invy env centre". And of the roundabout, the same day: "I don't like the gravel look, use grass or road as appropriate".
+
+- **What it was:** that ground was left to the ground picture, and the shader only draws lawn over it where the picture is green. So there was a square of drawn lawn over
+  the Glade, the picture's olive and brown round it, a dark smudge by the Centre's wall and pale fuzz by the bus stop and on the roundabout's corners.
+- **Now** (`tools/ground/inverloch/reserve_lawn.py`, five and a half hectares in nine of the ground's blocks): lawn from Ramsey Boulevard and the Esplanade to the shared path and the
+  track, the yard over the road, the garden behind the shops, and 80 m round the roundabout. The lawn stops along the middle of streets and paths, which are laid over the
+  ground, so its edge doesn't show. The foreshore past them stays as the picture has it, as Ash asked on 10 December.
+- **The corner with the canopy** is concrete up to the footpath, with a straight edge.
+- **2 Hopetoun Street's** own picture of a lawn, laid over the ground there, came out (`invHopetounStreet2Lawn`): it no longer matched.
+- **Four parked cars** stood on footpaths, of 1,814 tried. They're in `INV_CAR_TIDY`.
+- From more than 200 m the ground picture takes over, as everywhere, so high up the old colours still show.
+
+Running the tool again changes nothing. To lay more, add an outline to `LAWNS`.
