@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FRONTS, BAKERY, DEPTH, BODIES, THINGS, gone, noPeople, lineOf } from "../town3d/inverloch-williams.mjs";
+import { FRONTS, BAKERY, YARD, DEPTH, BODIES, THINGS, gone, noPeople, lineOf } from "../town3d/inverloch-williams.mjs";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json"));
@@ -12,7 +12,12 @@ const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i
 test("each front faces the street", () => {
   for (const k of ["bakery", "nest", "surf", "cafe"]) assert.ok(lineOf(k).n[0] > .95, k); for (const k of ["ray", "eight", "ten", "twelve", "row"]) assert.ok(lineOf(k).n[0] < -.95, k); assert.ok(lineOf("high").n[1] > .95);
   for (const k in FRONTS) { const q = lineOf(k), [u, o] = q.from(...q.at(3.2, 1.7)); assert.ok(Math.abs(u - 3.2) < 1e-9 && Math.abs(o - 1.7) < 1e-9, k); }
-  assert.ok(BAKERY[0] > 12 && BAKERY[1] <= lineOf("bakery").L); assert.ok(DEPTH.nest > 20);
+  assert.ok(BAKERY[0] > 10 && BAKERY[1] === YARD[0] && DEPTH.nest > 20);
+});
+
+test("the bakery's building ends where the bakery does, and its yard is open to the street", () => {
+  const q = lineOf("bakery"), R = town.buildings.map(ring).find(r => inside(r, -75, -362)), end = R.map(p => q.from(...p)).filter(([, o]) => Math.abs(o) < .1).map(([u]) => u).sort((a, b) => b - a)[0];
+  assert.ok(Math.abs(end - BAKERY[1]) < .15, `the wall stops at ${end.toFixed(2)}`); for (let u = YARD[0] + .3; u < 20.6; u += .5) for (let o = -7; o < 0; o += 1) { const p = q.at(u, o); assert.ok(!inside(R, ...p) && !inside(BODIES.nest, ...p), p.join()); }
 });
 
 test("only the five buildings these replace are left out of the model", () => {
