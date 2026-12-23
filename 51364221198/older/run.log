@@ -6,3 +6,8 @@
 15:17:16   page starts at [ 0, 62 ] landed on stick:move
 15:17:16   parts of the screen that don't shut out scrolling: []
 15:17:42    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[57.2,57.5,53,58.8,59.3],"took":23,"pages":[],"mixed":false}
+15:18:39    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[58.2,57.4,58.4,58.6,51.5,53.2],"took":34,"pages":[],"mixed":false}
+15:19:12    held taps 1 {"err":null,"seen":42,"asked":22,"notes":0,"held":10.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":1621,"stalls":8,"fps":[6.6,52.1,58.2,43.7,53.9,52],"took":29,"pages":[],"mixed":false}
+15:19:39    MISSED touch beside the thumb 1 {"err":null,"seen":9,"asked":5,"notes":0,"held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":546,"stalls":4,"fps":[55.3,51.7,57.2,55.9,39.7],"took":25,"pages":[],"mixed":false}
+15:20:08    MISSED one thumb 2 {"err":null,"seen":1,"asked":1,"notes":0,"held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[57.4,53.9,57.4,54,58.1],"took":23,"pages":[],"mixed":false}
+15:20:47    MISSED both at once 2 {"err":null,"seen":2,"asked":2,"notes":0,"held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":426,"stalls":1,"fps":[58.6,57,57.9,56.6,53.5,44.1,35.4,39.9],"took":36,"pages":[],"mixed":false}
