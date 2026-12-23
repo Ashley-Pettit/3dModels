@@ -20693,9 +20693,11 @@ const handle = async (m, post) => {
     const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Ayr Creek bridge asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
-    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs", new URL(cfg.assets, document.baseURI)))
+    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
+    // the netball pavilion beside the courts, its sheds, shelters, lights and fence, from his dad's photos (Ash, 23 December 2026). Nothing was there; nor does the town wait for it
+    const pavilioning = inv ? import(new URL("inverloch-netball.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the netball pavilion could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20988,6 +20990,7 @@ const handle = async (m, post) => {
             layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
+        if (inv && m.addParts) pavilioning.then(asset => { if (!asset || BS.town !== T) return; try { T.netball = asset.installNetball(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (error) { console.warn("Inverloch: the netball pavilion could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); }
