@@ -5664,3 +5664,18 @@ straight line. The tables and umbrellas at Inlet Fish & Chips aren't solid.
 
 **`inverloch-model-v78-13cee243.js?v=34`** is patched by hand (rebuilding from source loses it, so put it back): `anGroundStep1`, `anLife1`, `anStand1`, `anResit1`, `anPeople1` and `anLines1`.
 `node --test tools/test-inverloch-stand-on-top.mjs` looks for them.
+
+## Inverloch: a house for sale you can walk into (23 December 2026)
+
+Ash: "With the houses that are for sale use photos to do the inside of just one house". It's **1 Albatross Drive**, one of the four listings he'd sent: single storey, with a floor plan and 50 photos.
+
+- **`town3d/inverloch-open-house.mjs`** is the whole house: `WALLS` (each with its doors and windows), `ROOMS`, `SOLID` (what you can't walk through) and the furniture, in metres from its own south front corner.
+  The plan on its listing gives the walls to 10 cm or so; the rest is drawn by hand after looking at the photos. **No photo, plan or logo is in it**, and what's the family's own is left out: the children's rooms
+  have a plain bed and a shelf. Its card says it's open (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
+- **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
+  (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
+- **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
+  town opens: about 20,000 triangles in four parts, under 1 MB, no pictures, nothing fetched later.
+- **On foot indoors** (`T.openHouse.holds`): 0.4 of the usual pace, eyes at 1.7 m, a small hop, first person only, the view starts at 10 cm and you can get within 30 cm of a wall (`bsRoom`, `bsNearWall`), since the doorways are 90 cm.
+  `slide`'s `round` (`src/explore/collision.mjs`) goes round a doorway's corner where it used to stop dead. The "stuck" helper is left out in there: it thought you were inside the walls and threw you across the house.
+- **Tests:** `tools/test-inverloch-open-house.mjs` walks from the footpath into every room at 35 cm off the walls, and checks there's nowhere you can get into a wall.
