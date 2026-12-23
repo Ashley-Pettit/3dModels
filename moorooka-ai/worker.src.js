@@ -9,6 +9,9 @@ const EVENTS = /*EVENTS*/;            // the dated events from data.js, for soon
 const MODEL = "claude-haiku-5-5";     // free for everyone. Premium (a stronger model for signed-in, paying people) isn't built:
                                       // when it is, choose the model here on the server after checking the payment, never from the page.
 const MAX_MSGS = 10, MAX_CHARS = 1500;
+// Haiku 5.5 thinks before it answers unless told not to, and that counts towards max_tokens. At 1,200 some questions were all thinking and no
+// answer ("Nothing came back", 24 December 2026), so answers get more room and a light touch, and the short job drafts don't think at all.
+const ANSWER = {max_tokens: 4000, output_config: {effort: "low"}}, DRAFT = {max_tokens: 1000, thinking: {type: "disabled"}};
 // The throttle: how many questions one visitor (by IP address) may ask.
 const LIMIT_PER_HOUR = 20;            // in any hour
 const LIMIT_PER_DAY = 100;            // in any 24 hours
@@ -213,7 +216,7 @@ async function askJson(env, ctx, system, text) {
     let res; try {
       res = await fetch("https://api.anthropic.com/v1/messages", {method: "POST",
         headers: {"content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01"},
-        body: JSON.stringify({model: env.MODEL || MODEL, max_tokens: 700, system, messages: [{role: "user", content: text}]})});
+        body: JSON.stringify({model: env.MODEL || MODEL, ...DRAFT, system, messages: [{role: "user", content: text}]})});
     } catch { continue; }
     if (!res.ok) { if (res.status < 500 && res.status !== 429) return null; continue; }
     const out = await res.json();
@@ -593,7 +596,7 @@ export default {
 
     const stamp = new Date().toLocaleString("en-AU", {timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit"});
     const payload = (withSearch) => ({
-      model: env.MODEL || MODEL, max_tokens: 1200, stream: true,
+      model: env.MODEL || MODEL, ...ANSWER, stream: true,
       system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.\n${soonLine(Date.now())}`}],
       messages: msgs,
       ...(withSearch ? {tools: [{type: "web_search_20250305", name: "web_search", max_uses: 3,
