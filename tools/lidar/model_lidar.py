@@ -768,7 +768,7 @@ def apply_decks(b):
     if b.count(head) != 1:
         raise SystemExit("Can't find the designed houses' builder (%d matches)." % b.count(head))
     b = b.replace(head, "function %s(%s,$hf){" % (name, args), 1)
-    deck = DECK_MARK + "function anDeck(b,hf,x0,x1,z0,z1,tone){let hi=-9;const n=Math.ceil((x1-x0)/.5);for(let i=0;i<=n;i++)for(let j=0;j<=4;j++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*j/4;hi=Math.max(hi,hf.yAt(b.wx(x,z),b.wz(x,z))-b.oy)}if(hi>.67)return;b.box(x0,-.12,z0,x1,Math.max(.02,hi+.04),z1,tone)}"
+    deck = DECK_MARK + "function anDeck(b,f,l,r,n,o,t){let h=-9;const c=Math.ceil((r-l)/.5);for(let i=0;i<=c;i++)for(let j=0;j<=4;j++){const x=l+(r-l)*i/c,z=n+(o-n)*j/4;h=Math.max(h,f.yAt(b.wx(x,z),b.wz(x,z))-(b.oy||0))}if(h>.67)return;b.box(l,-.12,n,r,Math.max(.02,h+.04),o,t)}"  # (one-letter names: tools/test-inverloch-sale-houses.mjs cuts it out of the bundle by its names)
     at = b.index(head[:-2] + ",$hf){")
     return b[:at] + deck + b[at:]
 
