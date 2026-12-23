@@ -7,13 +7,14 @@ const vm = require('node:vm');
 const host = readFileSync(path.join(__dirname, '../app.html'), 'utf8');
 const pairSource = host.slice(host.indexOf('  function townModelPair('), host.indexOf('  function townModelOn('));
 
-async function openAuto({live, slow = false, preset = 'auto', staging, addGuests}) {
+// (a computer with 4 GB by default, whose most is Medium: a phone opens straight on its level since 23 December 2026)
+async function openAuto({live, slow = false, preset = 'auto', staging, addGuests, phone = false}) {
   let now = 0, frames = 0, saved = {};
   const T = {on: true}, spinner = {hidden: true}, box = {children: []};
   const models = [], changes = [];
   T.fitMuseumFrontage = native => { native.museumFittedBeforeSwap = native !== T.pair.cur; };
   const environment = {
-    BS: {town: T}, navigator: {deviceMemory: 8}, matchMedia: () => ({matches: !staging}),
+    BS: {town: T}, navigator: {deviceMemory: staging || phone ? 8 : 4}, matchMedia: () => ({matches: phone}),
     invGraphics: {preset, frameTarget: 60}, invGraphicsPresets: ['auto', 'low', 'medium', 'high'],
     localStorage: {getItem: () => null, setItem: (_, text) => { saved = JSON.parse(text); }},
     $: () => spinner, bsNote() {}, console, window: {}, performance: {now: () => now},
@@ -89,6 +90,22 @@ test('older bundles still swap and a manual Low choice stays fixed', async () =>
   const manual = await openAuto({live: true, preset: 'low'});
   assert.deepEqual(manual.changes, []);
   assert.equal(manual.models.length, 1);
+});
+
+test('a phone opens once, straight on its level, however long the last visit took to open', async () => {
+  for (const live of [true, false]) {
+    const {models, pair, changes, saved} = await openAuto({live, phone: true});
+    assert.deepEqual(models.map(model => model.quality), ['medium']);
+    assert.deepEqual(changes, []);
+    assert.equal(pair.quality, 'medium');
+    assert.equal(saved.q, 'medium');
+  }
+});
+
+test("Inverloch's own step between Low and Medium waits for the player both ways", () => {
+  const model = readFileSync(path.join(__dirname, '../town3d', host.match(/inverloch-model-v78-\w+\.js/)[0]), 'utf8');
+  const step = model.slice(model.indexOf('/*anCalmStep1*/'), model.indexOf('this.trees.dispose()', model.indexOf('/*anCalmStep1*/')));
+  assert.match(step, /this\.warmProgramFrames=1\),!this\.disposed&&this\.opts\.beforeQualityCommit&&await this\.waitForHostInput\(\),this\.disposed\)/);
 });
 
 test('staged High publishes distinct guest poses only after accepting the canvas', async () => {

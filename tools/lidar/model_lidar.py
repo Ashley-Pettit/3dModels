@@ -727,6 +727,17 @@ def apply_glade_bank(b):
     return b if "gladeBankAt" in b else moved(b)
 
 
+# Inverloch steps between Low and Medium in place. Stepping up it waited until no stick, view or key was held; stepping down it didn't, and changed every
+# shader at once under a held thumb, when the phone was already struggling (Ash, 23 December 2026: "joystick bug is back"). Now it waits both ways
+def apply_calm_step(b):
+    if "/*anCalmStep1*/" in b:
+        return b
+    r = re.compile(r'if\(([\w$]+)==="medium"&&!this\.disposed&&\((this\.releaseWarmPrograms=await [\w$]+\(this\.renderer,this\.scene,this\.camera,this\.abort\.signal\),this\.warmProgramFrames=1),!this\.disposed&&this\.opts\.beforeQualityCommit&&await this\.waitForHostInput\(\)\),this\.disposed\)')
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find where Inverloch steps between Low and Medium.")
+    return r.sub(lambda m: '/*anCalmStep1*/if(%s==="medium"&&!this.disposed&&(%s),!this.disposed&&this.opts.beforeQualityCommit&&await this.waitForHostInput(),this.disposed)' % (m.group(1), m.group(2)), b)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -761,7 +772,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))
+            out = apply_calm_step(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

@@ -256,6 +256,16 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**
+- **23 December 2026, that night: "Darn joystick bug is back for Inverloch ... Don't revert, try to fix"**, then "when it drops in Inverloch it also drops in moorooka. No
+  idea why. Not many changes to moorooka today". Three things ran under a held thumb. None was new that night, so what changed is likely how often they ran.
+  **Likely, not proven: only his iPhone can say.**
+  - *A second whole town, in both.* A town opened on Low, then 3.5 s into the game built itself again at its real level beside the first (`townModelPair`, `upgrade`). Moorooka's
+    never looked for a thumb; Inverloch's looked only as it swapped in. It happened whenever the last visit's open took 5 s or more, which is kept on the phone. In a browser at phone
+    size, with only that saved time changed from 4 s to 6 s, Moorooka went from 335 to 510 MB, and from 46 to 208 MB of pictures sent to the graphics chip under the thumb. Now a phone
+    opens once, straight on its level, and a step up or down that needs a second model waits for the next visit (`touch` in `direct` and `stepNow`). Don't bring a second model back on a phone.
+  - *Inverloch's step down to Low* changed about 20 shaders at once under the thumb, when the phone was already slow: only the step up waited. Now both do (`apply_calm_step`, tools/lidar/model_lidar.py).
+  - *The Glade* was fetched, built and put in as you walked within 250 m. Now each step waits until your thumbs are off (`invGladeLoad`).
+  - Still there: things seen for the first time are sent to the graphics chip as you turn to them, as they always were. If it drops again, look there next, and at what the joystick note says.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

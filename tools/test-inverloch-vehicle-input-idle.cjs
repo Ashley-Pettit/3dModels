@@ -102,7 +102,7 @@ for (const page of ['app.html', 'beta/app.html']) {
         callback(now);
       });
       const env = {
-        BS: {town: T, fly}, navigator: {}, matchMedia: () => ({matches: true}), window: {},
+        BS: {town: T, fly}, navigator: {deviceMemory: 4}, matchMedia: () => ({matches: false}), window: {},  // (a computer: a phone opens straight on its level)
         invGraphics: {preset: 'auto'}, invGraphicsPresets: ['auto', 'low', 'medium'],
         localStorage: {getItem() {}, setItem() {}}, $: () => ({}), bsNote() {},
         performance: {now: () => now}, setTimeout: (fn, ms) => step(ms, fn),
