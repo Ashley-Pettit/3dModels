@@ -4761,12 +4761,34 @@ card, and what a tap lands on. Nothing is looked up as you play.
 - **Open now** goes by Melbourne time, not the player's own, and knows Victoria's public holidays. On one of those it only says open or closed if the shop has said what it does.
 - **Where the details came from** (`s`, printed on each card with the date): the shop's own website where it has one that gives them; else the Visit Inverloch guide
   (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**
-  34 have hours and 41 a phone number. Where nothing was found the card says so.
+  34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
 - **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
-- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli; Inverloch Fishing and Outdoors gives
-  8 Williams Street, where the model has Drift. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
+- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
+  is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
+
+## Inverloch: the shops' awnings, windows and signs (23 December 2026)
+
+Ash, on Hopetoun Street: "Fix overlapping objects and scan for other occurrences", then of the long verandah on Williams Street "Another doub render. Scan plz for more". The model draws every shop
+within 420 m of the clock from one recipe, so one mistake was on all of them. All of these are patches on the built model (`tools/lidar/model_lidar.py`):
+
+- **Awnings** (`apply_awnings`): the slab ended exactly at the front of the board that hangs on it. It stops 4 cm behind it now, and its back goes 5 cm into the wall. The board has a top and an underside.
+- **Windows** (`apply_windows`): the bars down the glass, and everything on the shelves, were at one depth. Bars are 2.4 cm in front, and things on a shelf take turns 1.2 cm apart.
+- **Splitter islands** at the roundabouts (`apply_windows` too): the grass is 2 cm proud of the kerb, not level with it.
+- **Smaller ones the check found:** porch posts flush with the front of the deck, the band round a moored fishing boat (`apply_bits`), Alex Scott's parapet level with the roof behind
+  it, the hotel's skirting at its corner, and the edge of the Hub's roof.
+- **`FLICKER_EACH=3 node tools/flicker/check.js inverloch ...`** looks at three places for each pair of colours, not every one. 500 m round the clock took 15 minutes without a graphics chip, not hours.
+  Left as they are: views from inside Rescue 31's hull and inside a wall, where nobody stands, and specks under 100 pixels.
+
+And the shops at the corner of A'Beckett and Williams Streets (`ROWS` in `app.html`). Ash: "Move the veradana up a bit more, more the sign with it. Around the corner aswell. Slice bakery, make the
+sign straight".
+
+- `up` on a row lifts its verandah and signs (0.42 m here; the hotel across the street keeps its own).
+- `level` on a shop puts everything over the glass at one height, the footpath's half way along it. Everything there follows the ground at each corner, and Williams Street climbs 1.2 m past these
+  shops, so their signs leaned with it. Each shop is a step up from the last.
+- `post` stands a row on its own posts, at the verandah's front edge. The model's own posts there are gone (`apply_corner_posts`): they stopped half a metre short of the verandah.
+- **Ray White Inverloch** is where the model had Drift (Ash: "Drift Inverloch should be ray white"), in plain lettering, not its logo.
 
 ## Inverloch: less lag in the main street, and quicker to open (22 December 2026)
 

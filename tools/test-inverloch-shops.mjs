@@ -86,3 +86,9 @@ test("the card's buttons: call, directions, website", () => { const { P, root } 
 test("the app uses it, and it adds no touch listeners", () => {
   for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()"]) assert.ok(app.includes(w), w);
   assert.doesNotMatch(src, /touchstart|touchmove|touchend|pointerdown|pointermove|pointerup|wheel"/); assert.match(src, /held\(\)\) return null/); });
+
+test("the shopfronts: awnings behind their boards, bars in front of the goods, Ray White, and level signs", () => {
+  const model = readFileSync(new URL("../town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1], import.meta.url), "utf8");
+  for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
+  assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
+  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
