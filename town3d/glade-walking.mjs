@@ -27,8 +27,9 @@ const connector = [offset(accessCentre, awayFromAccess, .676), [35.19, -182.24],
 const foreshore = [nativeCentre, ...NATIVE_FORESHORE.slice(1)];
 const RAMP_STAND = [70.5, -113.2], RAMP_TOP = [97, -125.8];
 export const gladeWalkingRoute = {
-  // Explore metres. Ways across the grass that stay clear of stalls on market day. Nothing is laid along them: there are no paths on the lawn
-  // (Ash, 23 December 2026: "fix the footpaths at the glade, most of these don't exist"). Only the way down to the steps is paved.
+  // Explore metres. Ways across the grass that stay clear of stalls on market day. Nothing is laid along them (Ash, 23 December 2026: "fix the
+  // footpaths at the glade, most of these don't exist"). Only the way down to the steps is paved. The one path there is ("there is one path here"),
+  // from the lower track to the side of the Soundshell, is town.json's.
   segments: [
     { id: "esplanade-steps", width: 1.55, points: [[12.5, -223.45], [14.23, -223.45], STAIR_LIP, STAIR_FOOT] },
     { id: "soundshell-approach", width: 1.6, points: [STAIR_FOOT, [17.4, -204.4],

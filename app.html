@@ -13322,7 +13322,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=30", assets: TOWN3D, place: "inv", pre: ["town.json?v=dfe1e32b", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=30", assets: TOWN3D, place: "inv", pre: ["town.json?v=b9765f21", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=33",
@@ -20717,7 +20717,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=9", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=10", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20732,7 +20732,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=bf65401c", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=bb9db03c", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -26606,6 +26606,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Glade's path, and the car park it goes to", "From your satellite picture: one path, along the lawn from the side of the Soundshell to the bottom of the wooden stairs, then down through the park to the car park. It's nearly 3 m wide all the way", -52, -181, -1.466, -0.06],
+    ["The car park near the Glade", "Off Ramsey Boulevard, opposite St Kilda Street: in round a grass island, bays under the trees to the left, bays along the foreshore path to the right, and 7 more nose in off the road. No kerbs, sandy edges. You can drive in", -196.2, -135.4, -2.339, -0.12],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -159.3, -346.5, 3.02, -0.1],
     ["The real tide", "The water at Inverloch is at its real height now, and comes in and goes out as it does there: high and low are usually within about ten minutes. You're at the top of the beach by the boat ramp jetty: at low tide the sand runs out past the boat's landing. Press Tide (K, or in Free view on a phone) to see when it turns. Move the slider to choose your own tide, and Real tide to go back", 310, -129.6, -2.942, -0.18],
     ["For sale signs", "A FOR SALE sign stands out the front of 108 properties listed in Inverloch today. Walk up to one (within about 8 m) and click or tap it: its address and price, and a button that opens the real listing in your browser. In your list, three of the four links opened a different house, so those are fixed. Prices and links are as they were on 23 December", 155.6, -588.1, 3.017, -0.03],
@@ -34737,9 +34739,9 @@ const handle = async (m, post) => {
   // concrete, the stairs with thin brown lines across that sank in and out of it. The model's path is lifted out from under them (INV_STAIRS_CLEAR) and they're built:
   // a boardwalk level with the shared path along the flat, then a step down each time the bank has fallen far enough, handrails from the first step to the last.
   // Where the steps come follows the model's own ground; how many boards and rails there are is a guess, as there's no picture of them.
-  const INV_STAIRS = { a: [-71, -199.4], b: [-56, -184.5], from: 1.78, to: 19.86, half: .84, rise: .14, going: .37 };  // (from and to: just past where each path's edge has crossed the whole width, so the concrete runs right up to the boards)
+  const INV_STAIRS = { a: [-71, -199.4], b: [-56, -184.5], from: 1.78, to: 19.34, half: .84, rise: .14, going: .37 };  // (from and to: just past where each path's edge has crossed the whole width, so the concrete runs right up to the boards)
   const INV_STAIRS_AT = (s, v) => { const { a, b } = INV_STAIRS, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L; return [a[0] + ux * s - uz * v, a[1] + uz * s + ux * v]; };  // metres along, metres across
-  const INV_STAIRS_CLEAR = [[1.82, -1.05], [19.82, -1.05], [19.82, 1.05], [1.82, 1.05]].map(([s, v]) => { const [x, z] = INV_STAIRS_AT(s, v); return [-38.637 - z / 111008.5, 145.73 + x / 87072]; });
+  const INV_STAIRS_CLEAR = [[1.82, -1.05], [19.3, -1.05], [19.3, 1.05], [1.82, 1.05]].map(([s, v]) => { const [x, z] = INV_STAIRS_AT(s, v); return [-38.637 - z / 111008.5, 145.73 + x / 87072]; });
   function invGladeStairs(T, m, THREE) {
     const { from, to, half, rise, going } = INV_STAIRS, at = INV_STAIRS_AT, P = [], C = [], col = new THREE.Color();
     const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); }, quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
@@ -34780,7 +34782,7 @@ const handle = async (m, post) => {
     // Explore metres measured east/south from the town.json origin. These runs follow the
     // native pavements. Add surface detail within their widths and leave the original joins.
     const concrete = [
-      [2.42, 0.15, [-133.86,-126.86, -120.92,-134.4, -104.82,-148.37, -106.33,-176.26, -92.17,-189.23, -70.95,-199.37,
+      [2.42, 0.15, [-133.2,-126, -120.92,-134.4, -104.82,-148.37, -106.33,-176.26, -92.17,-189.23, -70.95,-199.37,
         -67.99,-200.17, -59.45,-203.12, -9.75,-223.56, -1.47,-223.85, 4.33,-224.61, 14.18,-223.82,
         32.19,-229.8, 40.04,-227.73, 61.58,-213.58, 84,-199.14, 99.97,-193.17, 114.09,-191.21]],
       [1.64, 0.13, [-145.85,-176.67, -121.8,-212.95, -116.89,-227.37, -109.48,-238.21, -99.72,-252.48]],
@@ -68582,7 +68584,7 @@ float anNoise(vec2 p) {
     // footpath). Ash, 23 December 2026: "In Inverloch now the footpaths have been updated, update how the pedestrians walk". They paced up and down
     // the old shopfront lines, which ran through parking bays by then. Now they follow the footpath round corners and on to the next one, taking any
     // way at a join, never out onto a road; they keep left; and there are always some near you, anywhere in town, not only at the shops
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=7e930deb").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=b43ab49d").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
         const w = { pts, at, length: at[n - 1], a: l[0], b: l[1] }; (nodes[w.a] ??= []).push([w, 0]); (nodes[w.b] ??= []).push([w, 1]); return w; }).filter(w => w.length > 0.3);

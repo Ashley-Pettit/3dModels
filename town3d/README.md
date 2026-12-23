@@ -5296,6 +5296,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from the Glade's own model:** the path along the lawn, the one from the foot of the steps to the Soundshell, the links to both shelters and the gravel one to the foreshore,
   with the Foreshore signpost where it turned off. They came with the Soundshell's handoff and aren't on any map.
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
+  (Its first part, from the wooden stairs to the side of the Soundshell, is real and came back the same day: see "the Glade's one path", below.)
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
   along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
 - Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
@@ -5360,3 +5361,19 @@ Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. do
   Free view: the zoom buttons covered its right end.
 - Everyone in a game sees the same water unless they've moved their own slider. If the module can't load, the tide is as it was (0.2).
 - **If a stick drops after this,** take the `followTide` lines in `app.html` out first.
+
+## Inverloch: the Glade's one path, and its car park (23 December 2026)
+
+Ash, with a picture from the bottom of the wooden stairs: "Look for photos of the glade, there is one path here". Then, with a satellite picture: "also add the carpark near the glade".
+
+- **What it's from.** Ash's satellite picture, lined up on the mapped streets, the Soundshell's roof, the shelter's and the houses round it (within a metre of each), and OpenStreetMap.
+  Checked against a second aerial of March 2022, which shows the same path and the same car park, and
+  [Council's photo of the Soundshell](https://eventvenuesgippsland.com.au/venues/inverloch-glade/) (March 2021), which shows the path leaving its side. None of the pictures is in the repo.
+- **The path** is one strip 2.8 m wide in `town.json`: from the foreshore path, up past the bottom of the wooden stairs, along the lawn and round to the side of the Soundshell. The part
+  below the stairs was 1.8 m. The beach path turns off it square, so the two meet at one height. The stairs stop 0.5 m sooner (`INV_STAIRS.to`), and market stalls keep off it (`NATIVE_PATHS`).
+- **The foreshore path** by the car park moved up to 3 m towards the sea, to where the pictures have it. OpenStreetMap's line went through the parked cars.
+- **The car park** isn't on OpenStreetMap. It's three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
+  east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.
+- **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
+  east the pictures don't show the bays, only cars between the branches.
+- Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py`, so people walk along the new path.

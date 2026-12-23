@@ -11,6 +11,9 @@ const ROOF_OVERHANG = .08;
 // The mapped path ribbons at the market, in Explore metres. The route supplied
 // by the walking patch also protects new connectors and the Esplanade steps.
 const NATIVE_PATHS = [
+  // the one path across the lawn, from the wooden stairs to the side of the Soundshell (town.json)
+  { width: 2.8, points: [[-56, -184.5], [-52.6, -186], [-46, -186.2], [-26, -185.6], [-6, -185.5], [1.5, -185.3], [5, -184.2],
+    [7.6, -182.1], [9.3, -179.3], [10.3, -176.3], [11.2, -172.7]] },
   { width: 1.8, points: [[-104.8, -148.4], [-56, -184.5], [-52.6, -186], [-16.2, -184.8],
     [2.7, -184.9], [12.3, -171.9], [16.2, -168.5], [33.4, -171.5], [43.3, -163]] },
   { width: 1.8, points: [[-71, -199.4], [-56, -184.5]] },
