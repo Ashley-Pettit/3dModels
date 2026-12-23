@@ -2392,7 +2392,7 @@ body.bsdrive .bs-fly-tip { display: none !important; }
   .bs-keys-x:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   .bs-keys.off { padding: 0; }
   .bs-keys.off .bs-keys-q, .bs-keys.off .bs-keys-now, .bs-keys.off .bs-keys-h { display: none; }
-  .bs-keys.off .bs-keys-x { position: static; width: auto; height: auto; padding: 8px 12px; background: none; font: 700 0.78rem/1 var(--ui); }
+  .bs-keys.off .bs-keys-x { position: static; width: auto; height: auto; padding: 6px 10px; background: none; font: 700 0.7rem/1 var(--ui); }
 }
 /* On a desktop, the key that does the same as a button sits at its bottom right corner as a small keycap (Ash, 14 November 2026:
    "place the hotkeys on desktop at the bottom right of things desktop only. Like n for street names") */
@@ -12873,8 +12873,8 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
-  // as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  const GO_TURN = 1.6, GO_PAST = 1, goEase = p => { const q = p ** 0.75; return q * q * (3 - 2 * q); };
+  // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
+  const GO_TURN = 1.2, GO_PAST = 2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12931,8 +12931,9 @@ const handle = async (m, post) => {
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      // the camera on a click or tap to walk: one turn over 1.6 s (or the walk, if that's shorter), from the way you faced to the way you clicked and as
-      // far again past it (Ash, 23 December 2026: "Pivot even Stronger: ends 100% past where you tapped"; it was 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.6 s. It was 50% further, over
+      // the camera on a click or tap to walk: one turn over 1.2 s (or the walk, if that's shorter), from the way you faced to the way you clicked and
+      // twice as far again past it (Ash, 23 December 2026: "increase the pivot by another x2 and sooner still"; it was as far again, half way round in 0.6 s: "Pivot
+      // even Stronger: ends 100% past where you tapped", and 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.4 s. It was 50% further, over
       // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
       // x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
       // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
@@ -12942,7 +12943,8 @@ const handle = async (m, post) => {
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
         G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + GO_PAST), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
-      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, 1);
+      // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
+      const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
         if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
@@ -13314,7 +13316,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=22", assets: TOWN3D, place: "inv", pre: ["town.json?v=22301ea3", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=22", assets: TOWN3D, place: "inv", pre: ["town.json?v=88f9be58", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20721,7 +20723,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=0a9d74ad", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=8bfccdb7", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -26596,10 +26598,13 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["People on the footpaths", "They follow the footpaths as they are now, round the corners and on to the next one, keep left, and never step onto a road. They're near you anywhere in town, not only by the shops.", -118, -347, -1.35, -0.12],
-    ["Reilly Street's footpath and the yellow car", "Across from FoodWorks the footpath stepped 65 cm out into the road, with a parked car's wheel over it. The kerb runs straight through now, both sides.", -160, -466, -2.48, -0.2],
+    ["Reilly Street's footpath", "Across from FoodWorks the footpath stepped 65 cm out into the road, under the yellow car's back wheel. The kerb runs straight through now, both sides, and that car is off the street.", -160, -466, -2.48, -0.2],
     ["The road line outside the Espy", "A'Beckett Street's centre line had one dash cut down to a stub. It's a whole one again, and the kerb by the beer garden runs smoothly.", -104, -344.5, -2.2, -0.35],
     ["Rescue 31, rebuilt", "From your photo: the back deck is a black well you stand down in, a cabin rounded at the front, RESCUE 31 across its roof, the black arch and radome, hatches, bollards, dark Yamahas and an anchor.", 340, -115, -2.28, -0.35],
     ["Straight in, no start card", "Once you've typed a name and picked your controls, the start card doesn't come up again, in any town. Change either in Settings.", -241.2, -381.3, -2.542, -0.08],
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
+    ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", -159.3, -346.5, 3.02, .05],
+    ["Half the street parking is in driveways", "209 of the 418 cars parked along the streets are up a driveway now, the ones blocking somebody's driveway first. The streets have more room to drive, and you can still get in any of them.", 171.3, -250.9, 1.158, -0.05],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", -159.3, -346.5, 3.02, .05],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", -159.3, -346.5, 3.02, .05],
     ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", -159.3, -346.5, 3.02, .05],
@@ -26623,7 +26628,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", -159.3, -346.5, 3.02, .05],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", -159.3, -346.5, 3.02, .05],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", -159.3, -346.5, 3.02, .05],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", -159.3, -346.5, 3.02, .05],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", -159.3, -346.5, 3.02, .05],
     ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
@@ -26829,6 +26833,8 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Straight in, no start card", "Once you've typed a name and picked your controls, the start card doesn't come up again, in any town. Change either in Settings.", 5789.2, -13196.9, 0.489, -0.08],
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
+    ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", 390.5, 44.5, -2.486, -0.12],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", 390.5, 44.5, -2.486, -0.12],
     ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", 390.5, 44.5, -2.486, -0.12],
@@ -26844,7 +26850,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
@@ -26903,6 +26908,9 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Straight in, no start card", "Once you've typed a name and picked your controls, the start card doesn't come up again, in any town. Change either in Settings.", -300.2, -405.8, -3.053, -0.08],
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
+    ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", -223.64, -466.56, 1.401, -.06],
+    ["Half the street parking is in driveways", "1,012 of the 2,025 cars parked along the streets are up a driveway now, the ones blocking somebody's driveway first. The streets have more room to drive, and you can still get in any of them.", 211.1, -148.6, 2.697, -0.05],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", -223.64, -466.56, 1.401, -.06],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", -223.64, -466.56, 1.401, -.06],
     ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", 390.5, 44.5, -2.486, -0.12],
@@ -26920,7 +26928,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
@@ -76752,16 +76759,17 @@ float anNoise(vec2 p) {
     KEYS.pigeon = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and fly up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]];
     // (only the sky rings' count and way: no tips bottom left, Ash, 16 November 2026, "The bottom left tooltips other that ? Aren't needed")
     const hint = text0 => { const text = /^Ring \d/.test(text0 || "") ? text0 : ""; if (keysNow.textContent !== text) { keysNow.textContent = text; if (touch) keysBox.hidden = !text; } };
-    // (closed in one thing, it stays closed only in that kind of thing: closing it in the car or on foot no longer hides it in the plane and
-    // the helicopter, where it opens until closed there. Ash, 27 November 2026, "Show the keys bottom left when in helicopter or plane")
-    const keysH = $("bsKeysH"), keysGroup = k => /^(car|bus|gold)$/.test(k || "") ? "car" : k || "walk"; let keysKind = null;
-    // (open every time now, whatever was closed before: closing it only tucks it down to its Controls tab, bottom left, until you're in
-    // something else. Ash, 3 December 2026, "Keep the controls bottom left all the time on pc")
-    const keysShut = new Set(), keysX = $("bsKeysX"), keysHid = () => keysShut.has(keysGroup(keysKind));
+    const keysH = $("bsKeysH"); let keysKind = null;
+    // (closing it is a choice now, kept in this browser: it stays down to its small Controls tab on foot, in everything you drive or fly and
+    // on your next visit, until you click the tab. It opened again in each new thing before that, and every visit. Ash, 23 December 2026,
+    // "If someone closes the controls, add that to brower storage as
+    // their preference. With a small way to bring back")
+    const KEYS_SHUT = "an3d-controls-shut"; let keysShut = false; try { keysShut = localStorage.getItem(KEYS_SHUT) === "1"; } catch {}
+    const keysX = $("bsKeysX"), keysSet = off => { keysShut = off; try { off ? localStorage.setItem(KEYS_SHUT, "1") : localStorage.removeItem(KEYS_SHUT); } catch {} keysOff(off); };
     const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Free view", possum: "The possum", pigeon: "The pigeon" };
     const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.innerHTML = "<kbd>?</kbd>Camera mode (hides the buttons)"; keysX.textContent = off ? "Controls" : "\u00d7";
       keysX.setAttribute("aria-label", off ? "Show the controls" : "Hide the controls"); };
-    keysX.onclick = e => { e.stopPropagation(); const off = !keysBox.classList.contains("off"); keysShut.clear(); if (off) keysShut.add(keysGroup(keysKind)); keysOff(off); keysX.blur(); };
+    keysX.onclick = e => { e.stopPropagation(); keysSet(!keysBox.classList.contains("off")); keysX.blur(); };
     // the boss fight's keys on a computer: Gamer is Z and the mouse (looking round), Simple the mouse on the dinosaur. Gone once it's over
     // (bossNow: what they were last drawn for, so they're redrawn when that changes)
     let bossNow = ""; const bossKeys = () => { const k = C.bossKind?.() || "", simple = !!k && gmDesk(); bossNow = k + (simple ? "+" : ""); if (!k) return [];
@@ -76771,7 +76779,7 @@ float anNoise(vec2 p) {
       if (k === "gun") return [[["Mouse"], "Look to aim the turret"], ...(simple ? [[["Click the dino"], shot], [["Z"], shot]] : [[["Z", "Click"], shot]]), [["A", "D"], "Dodge: roll the car left or right"]];
       return [...(simple ? [[["Click the dino"], shot + (k === "heli" ? "" : ". You still drive")], [["Z"], shot]] : [[["Z", "Click"], shot]]),
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
-    const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
+    const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysShut); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
       keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], T.shops ? "Free the mouse: then click to walk there, or a shop for its details. Hold and drag to look" : "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
@@ -76820,7 +76828,7 @@ float anNoise(vec2 p) {
     C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net, car: () => car, possumOn, roofOver, invSolid, fx: () => ({ rk: rkOn, ex: exOn }), startRing: () => startRingShown });  // (for checking the possum's footing in tests)
     C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : "free"); }; showKeys(T.walk ? "walk" : "free");
     C.keysRedraw = () => { if (keysKind) showKeys(keysKind); };  // (a new controls style: the list redrawn for it)
-    C.keys = () => { if (!veh) return false; keysOff(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
+    C.keys = () => { if (!veh) return false; keysSet(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
     // ---- the boost's charge: a fine ring of 48 slanted ticks on the ground round the car, lit as far round as there is charge
     // left, running from red-orange (nearly out) through gold to pale (full), between two hairlines. It shows while the boost is
     // on and until it is full again, and beats while the boost is on. (The Boost button fills and empties with it too.)
