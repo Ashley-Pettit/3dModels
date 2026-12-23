@@ -4713,6 +4713,8 @@ Ash said "yes go" to the Lions Den next, from the same batch of his dad's photos
 - **The ground:** both sheds share one floor (the real new one is about 20 cm lower, but Explore's ground rises that way). Bark mulch is a new kind of ground, 7 in
   `TOWN_GROUND`. The gravel comes out of the grass over its last metre, so its edge is a straight line, not steps.
 - **The model leaves out** its own box, the tan path under the gravel, and one tree his photos show isn't there. If the module doesn't load, all of those stay.
+- **Left out on purpose:** the log from the new shed's back corner to the street fence. It's in his photos, but it shut off the whole back of the sheds (Ash, 23 December
+  2026: "there is an unpassable barrier stopping me walking around the building, plz remove it").
 - **Not done:** inside the sheds, the trucks and caravan parked to the east, the netball courts and the skate park.
 
 ## Inverloch: the football and netball club rooms (23 December 2026)
