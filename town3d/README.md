@@ -5319,7 +5319,9 @@ Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in 
 - **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
-- Moorooka's, Logan's and every golden helicopter are as they were.
+- **The golden helicopter too**, that night (Ash: "hide the golden helicopter similar rules to the golden plane"): Inverloch only, the same mission brings out both, and Ash's jump brings out
+  just the one he jumps to. Anyone who had the plane already has them both.
+- Moorooka's and Logan's are as they were.
 
 ## Inverloch: the wooden stairs by the Glade (23 December 2026)
 
@@ -5632,3 +5634,33 @@ Ash: "If I turn the market on in Inverloch, leave it on. For all players to see.
 - New for the sticks: with the market left on, the stalls now go up by themselves as you come to the Glade (9 ms on a slow test machine, once). If a
   stick drops near the Glade, turn Market day off first, then take this out.
 - `node --test tools/test-inverloch-market-day-shared.mjs`.
+
+## Inverloch: one ground for the whole visit, and nothing sunk in the paving (23 December 2026)
+
+Ash, with pictures: "try again to fix, no good, carpark near env centre", then "oh actually its a view distance issue"; "raise chair, inside of concerete"; "car in dirt"; "person stuck and in
+concrete"; "car in concrete, look for more like this"; "straighten carparks"; "remove collison from these tables so i can walk thru"; "lines on bowls club are floating".
+
+**What was behind most of it: the graphics changing mid-visit.** A computer opens on Low and swaps High in a few seconds later. Two things went wrong at the swap:
+
+- **The ground moved.** High measured it every 10 m, Low and Medium every 20 m. What the app lays by height (kerbs, driveways, asphalt patches, its own cars) stayed at Low's heights. By the
+  Environment Centre an asphalt strip ended up 11 cm over the road and hid 5.8 m of the bay line. Now `townModelPair` picks one step for the visit (`globalThis.anGroundStep`): 10 m if High is where
+  it's headed, 20 m if not. A phone is as it was. Opening took no longer here.
+- **The kerbs went black.** `inverloch-kerbs.mjs` shares one material between all its pieces, and after the swap it was still the old model's, with none of the new one's light on it. The kerbs and
+  driveways start afresh in each model now. Anything that keeps a material or a mesh from `onMesh` has to do the same.
+
+**To see faults like these, look after the swap**: `await BS.town.pair.setGraphics("high")` in a test browser, which stays on Low by itself without a graphics chip.
+
+**Standing on top.** The model put its parked cars on its own streets, and its people on bare ground, under the footpaths laid since.
+
+- `globalThis.anStandY` is `T.footY`, set once everything is laid. The model's `sit` asks it for each wheel, and `anResit` puts the cars already there on top.
+- The people round the shops walk `inverloch-walks.json` (`anPeople` in `townWalkers`), within about 60 m of where the model had them. The rest keep to their own spots, at the right height.
+- What stands outside the outer shops (`stood` in `townModelExtras`) is set down last, on the finished paving.
+- `T.footY` knows all the town centre's paving now: it had missed the paths round The Hub, Reilly Street, the arcade's floor and the paths in the car park.
+
+Checked by reading every flat surface the town draws and comparing it with 1,906 cars, 273 people and 26,000 small things. What's left under paving is plants, and the feet of posts and walls.
+
+**Also:** the lines on the greens, ovals and courts are laid every 1.5 m and 3.5 cm up (each was one straight piece from corner to corner, 22 cm up). Reilly Street's rows of bays are each one
+straight line. The tables and umbrellas at Inlet Fish & Chips aren't solid.
+
+**`inverloch-model-v78-13cee243.js?v=34`** is patched by hand (rebuilding from source loses it, so put it back): `anGroundStep1`, `anLife1`, `anStand1`, `anResit1`, `anPeople1` and `anLines1`.
+`node --test tools/test-inverloch-stand-on-top.mjs` looks for them.
