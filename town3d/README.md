@@ -4677,7 +4677,22 @@ started in the middle of them.
   model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder.
 - **Estimated:** exactly which bay is the accessible one's neighbour, how tall the trees are, and what's parked where. The notice board has no words. Which way
   you may drive at the east end is read from the arrow painted there.
-- **Not done:** the surf club itself is still a plain box. The real one is cream brick below and blue-grey boards above.
+
+## Inverloch: the surf club (23 December 2026)
+
+Ash said yes to rebuilding it from Street View, then: "Only use new photos, it changes a lot", "Discard any photos from before 2022", "Don't use anything from
+that 2014 photo". It was the model's own grey box with a lookout tower on it, which the real one doesn't have.
+
+- **`town3d/inverloch-surf-club.mjs`** builds it: two wings of cream brick with blue-grey boards above, roofs that fall to the west, the brick tower between them
+  with the air conditioners in its open top, the canopy over the way in, the garage, the toilets, solar panels, and at the back two parts built out under
+  lower roofs and the deck with its tables. Also the water tank, the grey shed by the car park and the scrub on the bank. 9,758 triangles, one piece.
+- **Where it comes from:** OpenStreetMap's outline for where it stands. Google Street View, October 2025, for the car park side, its doors and windows worked out
+  from their angles (20 cm or so). Photos from the air for the beach side, roofs and deck: 2024, 2025, and the Bass Coast Post of 12 December 2025 (half a
+  metre). All looked at only, nothing copied into the repo. Where a photo's date couldn't be found, it wasn't used.
+- **A guess:** the window nearest the tower on the west wing is half behind a tree, the west end's windows are three of a size, and the deck's tables are about right in number.
+- **Its sign** is the red and yellow of the patrol flags. The club's badge is its own.
+- **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
+  If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
