@@ -9,7 +9,7 @@ Ash, 23 December 2026, with a picture of a driveway that ended 1.5 m short of th
             [colour, how high the driveway lies (cm), the points along its front, the points along the street], and town3d/inverloch-driveways.mjs lays them
   painted   part of the ground's picture (town3d/inverloch-surface): the picture is painted on to the street
 
-flat.json is what's lying flat in the running town, from tools/inverloch/built_paving.js. It paints on the pictures as they were before it (from git), not on its own work. After --write run tools/inverloch/kerbs.py (the kerb drops where a
+flat.json is what's lying flat in the running town, from tools/inverloch/built_paving.js. **tidy_drives.py comes after it**, and gives each its final shape. It paints on the pictures as they were before it (from git), not on its own work. After --write run tools/inverloch/kerbs.py (the kerb drops where a
 painted driveway comes to it).
 """
 import json, math, os, sys
