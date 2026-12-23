@@ -5218,3 +5218,13 @@ Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in 
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
 - Moorooka's, Logan's and every golden helicopter are as they were.
+
+## Inverloch: the wooden stairs by the Glade (23 December 2026)
+
+Ash, with a picture of two concrete paths side by side below the rainbow playground: "Fix this in Inverloch. There are wooden stairs here", "That's near the glade".
+
+- The map has both: the stairs, and the path that slopes down beside them (a local walking guide mentions that slope too). The model drew both as concrete, and `townGlade` laid thin brown
+  lines across the stairs that sank in and out of it. The model's path is lifted out from under the stairs (`INV_STAIRS_CLEAR`) and the lines are gone.
+- `invGladeStairs` builds them along the map's own line: boards level with the shared path across the flat, then a 14 cm step each time the bank has fallen far enough for the boards to
+  clear it, and handrails from the first step to the last. You walk on the boards (`T.pads`), and the rails stop you.
+- **A guess:** the number of steps, the rails and the boards' colour. The model's ground there is smooth, about 1.2 m of fall. A photo would settle them.
