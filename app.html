@@ -12888,9 +12888,10 @@ const handle = async (m, post) => {
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
   // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  // With a mouse the whole turn is 30% smaller, 2.1 times the way you clicked where a finger's is 3: on a wide screen you click further out to the
-  // side (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop")
-  const GO_TURN = 1.2, GO_PAST = 2, GO_PAST_MOUSE = 1.1, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  // With a mouse the whole turn is smaller, 1.6 times the way you clicked where a finger's is 3: on a wide screen you click further out to the side
+  // (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop", which made it 2.1, then that
+  // evening "a bit too strong now on desktop but leave as is for mobile")
+  const GO_TURN = 1.2, GO_PAST = 2, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
