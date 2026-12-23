@@ -1,0 +1,121 @@
+{
+ "#bsGl | none": {
+  "n": 1232,
+  "at": [
+   8,
+   8
+  ]
+ },
+ "#bsMeBtn | none": {
+  "n": 6,
+  "at": [
+   22,
+   22
+  ]
+ },
+ "#bsInviteBtn | none": {
+  "n": 6,
+  "at": [
+   64,
+   22
+  ]
+ },
+ "#bsTownMode | none": {
+  "n": 12,
+  "at": [
+   120,
+   22
+  ]
+ },
+ "button. | none": {
+  "n": 21,
+  "at": [
+   134,
+   22
+  ]
+ },
+ "#bsGpsBtn | none": {
+  "n": 11,
+  "at": [
+   316,
+   22
+  ]
+ },
+ "circle. | none": {
+  "n": 1,
+  "at": [
+   36,
+   36
+  ]
+ },
+ "path. | none": {
+  "n": 2,
+  "at": [
+   78,
+   36
+  ]
+ },
+ "span.bs-long | none": {
+  "n": 2,
+  "at": [
+   246,
+   36
+  ]
+ },
+ "svg. | none": {
+  "n": 4,
+  "at": [
+   330,
+   36
+  ]
+ },
+ "span. | none": {
+  "n": 22,
+  "at": [
+   344,
+   36
+  ]
+ },
+ "#bsNamesBtn | none": {
+  "n": 4,
+  "at": [
+   288,
+   64
+  ]
+ },
+ "div.bs-slides | none": {
+  "n": 5,
+  "at": [
+   302,
+   64
+  ]
+ },
+ "#bsEoBtn | none": {
+  "n": 5,
+  "at": [
+   330,
+   64
+  ]
+ },
+ "#bsSvcBtn | none": {
+  "n": 4,
+  "at": [
+   358,
+   64
+  ]
+ },
+ "div.bs-joy | none": {
+  "n": 115,
+  "at": [
+   50,
+   568
+  ]
+ },
+ "i. | none": {
+  "n": 27,
+  "at": [
+   64,
+   610
+  ]
+ }
+}
