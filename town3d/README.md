@@ -4933,8 +4933,6 @@ Ash, with four pictures of Powlett Street's roundabout and the highway either si
 - The Kongwak road has edge lines all the way north, as the highway does.
 - **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
 - Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
->>>>>>> origin/main
-
 ## What costs a phone the most, and lighter shadows (23 December 2026)
 
 Ash: "Do a memory scan for me on what causes lag. I'm interested in shadows. Can we dial that down on anything other than ultra". Counted with
