@@ -1012,7 +1012,7 @@ load time should not be excessive and should not be jittery."
   one not heard from for 12 s is taken away.
 - Someone flying the camera (not walking, not in anything) is not shown.
 - **Settings > Exploring with others:** Player name (16 characters; "Player" and three digits if left empty) and
-  "Show me to other players", which when off stops the device joining at all.
+  "Show me to other players", which when off stops the device joining at all. (Gone since 23 December 2026: everyone always shows.)
 - Known gaps: a vehicle someone else is in is drawn as well as your own copy of it standing where it lives; cars
   others drive off still stand in your copy of the town; there is no chat and players pass through each other.
 - Checked with two pages in one browser: through a stand-in for the relay, each sees the other's figure and name, and
@@ -1352,7 +1352,8 @@ driving it, other players starting, and the ordinary weather view. Not checked o
 - **You always join the town's players** (Ash: "I can't see the person I'm next to"). With "Other players can see me"
   off you used to stay out of the room altogether, so you saw no one either. Now you're always in it: hidden, you send
   no name and no place, but you still see everyone else. Flying low (under 60 m) you show to others where your eyes
-  are, instead of not at all. Settings says how many other players are in town now.
+  are, instead of not at all. Settings says how many other players are in town now. (Since 23 December 2026 no one can hide, on the
+  website or in the iPhone app: Ash, "remove, those settings force on". The app's privacy and support pages say so too, `app-ios/pages/`.)
 - **Pandy** (`townPlaneParts(_, "pandy")`): long brown hair, a plum top, on the front lawn of 24 Beaudesert Road (lot
   2 RP59613, 1,037 m2; the cadastre has no street numbers, so the lot was matched by its 1,033 m2 listing), 3.5 m in from
   the front boundary, facing the street. Like Ash at number 6, she turns to you and waves when you walk up.
