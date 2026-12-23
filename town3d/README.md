@@ -5380,6 +5380,18 @@ Ash, with a picture of the lawn coming up through the button's slab: "fix concre
 - **The slab** is level and the lawn climbs 49 cm across where it was. It sits on the highest ground under it now, its sides go down past the lowest, and it's 1.4 m further out from the
   bank, where that's a 27 cm step at the low side. You stand on it (`T.pads`).
 
+## Inverloch: the Glade as the Lions' drone photo has it (23 December 2026)
+
+Ash, of the nine market sites that had something of the model's in them: "Move things around accordingly".
+
+- **Moved:** the bank, the Esplanade steps, the wooden stairs, the shared path's junction, both picnic shelters, the bins, two trees and the Market Day button. All 65 stalls go up.
+  Where each came from and what's still a guess: `town3d/glade-soundshell.md`, "Market day".
+- **The bank was out by about 8 m.** The contours it's shaped from fit the photo exactly once moved, so they were most likely lined up with the model's own coarse ground
+  (Geoscience Australia's, 10 m between heights), which is out by about as much here against the photo, the GPS survey and OpenStreetMap. **Not looked at:** whether that ground is out
+  all over town.
+- `tools/ground/inverloch/reserve_lawn.py` has the lawn's edge on the new path, and leaves the yacht club's sand alone.
+- `tools/test-inverloch-market-sites.mjs` checks every site has its stall, and that the copies of these places in `app.html` and `town.json` agree.
+
 ## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
 
 Ash, with a picture he'd made in the game: "park the boat like this". The SES boat's home (`TOWN_SES_HOME`) is along the low landing at the end of the boat ramp jetty, on its sea side:

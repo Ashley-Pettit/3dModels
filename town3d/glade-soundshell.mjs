@@ -3,16 +3,17 @@ const THETA = -.22557;
 const COS = Math.cos(THETA), SIN = Math.sin(THETA);
 const SOURCE_SHELL = [9.348, 12.882];
 const WORLD_SHELL = [18.6, -178.55];
-// The Esplanade steps climb the bank itself, where Ash's 0.2 m contours leave a 1.3 m gap from 3.6 m to 5.2 m AHD (Ash, 6 December 2026:
-// "Those stairs are normal stairs (as in step up height)"). The handoff had them on the level ground above, from the footpath, with
-// 9 cm risers and the bank below as a slope. A level path now runs from the footpath junction to their top.
-const STAIRS_TOP = [16.95, -211.8];
-const STAIRS_FOOT = [16.95, -206.3];
-const UPPER_PATH = [[14.23, -223.45], STAIRS_TOP];
+// The Esplanade steps, where the Lions' August 2026 drone photo has them, placed by the stall finder's GPS survey (Ash, 23 December 2026: "Move
+// things around accordingly"). They climb the bank in the gap that Ash's 0.2 m contours leave for them (6 December 2026: "Those stairs are normal
+// stairs (as in step up height)"). The contours had been about 8 m south-east of the photo, the bank and the steps with them, and moved too
+// (apply_glade_bank in tools/lidar/model_lidar.py). A path runs down to them from the shared path, and there's a slab at their foot.
+export const STAIRS_TOP = [12.65, -218.15];
+export const STAIRS_FOOT = [12.5, -213.95];
+const UPPER_PATH = [[13.1, -223.5], STAIRS_TOP];
+const FOOT_SLAB = [STAIRS_FOOT, [12.43, -212.6]];
 const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 // Town.json's named Glade roof and the Esplanade survey line register the traced blockout.
-// The upper path junction [14.2,-223.8] independently sets the stair landing.
 export const clearings = [{ lat: -38.6353916, lon: 145.7302136, r: 2 }];
 export function gladeWorld(x, z) {
   const u = (x - SOURCE_SHELL[0]) * SCALE;
@@ -24,11 +25,13 @@ const START = [13.9, -198.8];
 // (No paths across the lawn: the one along it, the one from the steps to the Soundshell and the links to both shelters came with the handoff, and
 // aren't there. Ash, 23 December 2026: "fix the footpaths at the glade, most of these don't exist". The steps come down onto the grass)
 const shellShape = { anchor: SOURCE_SHELL, yaw: -.015, floor: .207 };
-const stone = { anchor: [-27.816, -13.566], yaw: -.15, floor: .08 };
-const timber = { anchor: [52.725, 7.068], yaw: -.49, floor: .08 };
-const shelterWalk = 4.8;
+// Both picnic shelters are where that photo has their roofs. The lawn is level with their floors there, so a short lip does for the way in: the
+// handoff's 4.8 m ramps were for the slope they stood on before, and aren't in the photo.
+export const stone = { anchor: [-31.698, -12.593], yaw: -.1051, floor: .08, mesh: { anchor: [-27.816, -13.566], yaw: -.15 } };  // (mesh: where the handoff's shape of it is)
+export const timber = { anchor: [53.515, 5.526], yaw: -.4402, floor: .08, mesh: { anchor: [52.725, 7.068], yaw: -.49 } };
+export const shelterWalk = .8;
 
-function planar({ anchor, yaw }, x, z) {
+export function planar({ anchor, yaw }, x, z) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return gladeWorld(anchor[0] + x * c + z * s, anchor[1] - x * s + z * c);
 }
@@ -176,10 +179,13 @@ function shapeHeight(x, z) {
 }
 
 function rigidParts(kit, shape, floor) {
-  const sourceFloor = shapeHeight(...shape.anchor) + shape.floor;
-  const [ox, oz] = gladeWorld(0, 0);
-  const m = [COS * SCALE, 0, SIN * SCALE, 0, 0, SCALE, 0, 0,
-    -SIN * SCALE, 0, COS * SCALE, 0, ox, floor - sourceFloor * SCALE, oz, 1];
+  const { anchor: [ax, az], yaw } = shape.mesh ?? shape, turn = shape.yaw - yaw;
+  const sourceFloor = shapeHeight(ax, az) + shape.floor;
+  // (a shelter's mesh is in the handoff's metres, where the handoff had it: turned and moved from there to where it stands)
+  const tc = Math.cos(turn), ts = Math.sin(turn), [ox, oz] = gladeWorld(shape.anchor[0] - ax * tc - az * ts, shape.anchor[1] + ax * ts - az * tc);
+  const c = Math.cos(THETA - turn), s = Math.sin(THETA - turn);
+  const m = [c * SCALE, 0, s * SCALE, 0, 0, SCALE, 0, 0,
+    -s * SCALE, 0, c * SCALE, 0, ox, floor - sourceFloor * SCALE, oz, 1];
   return kit.map(pr => ({ ...pr, matrix: m }));
 }
 
@@ -299,7 +305,7 @@ const jump = (name, stand, target) => ({
 });
 export const soundshellJumps = [
   jump("Inverloch Soundshell", START, WORLD_SHELL),
-  jump("The Glade · Esplanade steps", [12.5, -223.45], STAIRS_FOOT),
+  jump("The Glade · Esplanade steps", [12.5, -222.6], STAIRS_FOOT),
 ];
 
 export function installGlade(THREE, kit, collision, details) {
@@ -344,7 +350,8 @@ export function installGlade(THREE, kit, collision, details) {
     skirt(model, shellOutline, deck - .012, bases);
     solids.push({ outline: shellOutline, y: deck });
     const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights, details?.apronMask),
-      ...stairs(model, heights, THREE), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292])];
+      ...stairs(model, heights, THREE), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292]),
+      pathParts(model, FOOT_SLAB, 1.5, heights, [.386, .402, .356])];
     for (const { shape, geometry, w, d, edgeSide, entryZ } of shelters) {
       const outline = rectangle(shape, 0, 0, w, d);
       const floor = highestGround(model, outline, planar(shape, 0, 0)) + .035;
