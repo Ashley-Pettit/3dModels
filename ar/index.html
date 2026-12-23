@@ -66,6 +66,7 @@ button { cursor: pointer; }
 #status b { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
 #layers { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 #layers::-webkit-scrollbar { display: none; }
+@media (max-width: 430px) { #layers { gap: 5px; } #layers .chip { padding: 0 9px; font-size: 13px; gap: 5px; } }  /* (all four fit) */
 #layers button[aria-pressed="false"] { opacity: 0.55; }
 #layers button[aria-pressed="false"] i { background: transparent !important; box-shadow: inset 0 0 0 1.5px currentColor; }
 #banner { align-self: stretch; padding: 10px 12px; border-radius: 12px; background: rgba(60, 38, 0, 0.92); border: 1px solid rgba(255, 176, 32, 0.6); font-weight: 600; }
@@ -118,6 +119,7 @@ body.gated #aim, body.gated #card { display: none !important; }
 #card .t i { width: 11px; height: 11px; border-radius: 3px; flex: none; transform: translateY(1px); }
 #card .t b { margin-left: auto; font-weight: 600; color: var(--dim); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #card .d { color: var(--dim); margin-top: 2px; }
+#card .d strong { color: var(--text); font-weight: 600; }
 #card .d.far { color: #ffcf70; }
 #card .n { color: var(--dim); margin-top: 6px; font-size: 13px; }
 #card .n a { color: var(--text); }
@@ -277,7 +279,7 @@ body.gated #aim, body.gated #card { display: none !important; }
 <section class="sheet" id="about" aria-labelledby="aboutH" hidden>
   <div class="in">
     <h2 id="aboutH">About See the pipes</h2>
-    <p>The pipes are drawn like paint on the ground, where the records say they run. Tap a colour at the top to show or hide it. The card at the bottom says what's under the +.</p>
+    <p>The pipes are drawn like paint on the ground, above where the records say they run. Depths are to the bottom of the pipe, worked out from the levels on record and the ground's height, and can be half a metre or more out. White arrows point the way it flows, where the levels are on record. Tap a colour at the top to show or hide it. The card at the bottom says what's under the +.</p>
     <div class="warn"><p><strong>Never dig or design from this.</strong> GPS and compass can be out by metres, records can be wrong or missing, and depths are only what the records say. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry first. Not endorsed by the council or the utilities whose data it uses.</p></div>
     <p><strong>Getting it to line up</strong></p>
     <ul>
@@ -285,16 +287,121 @@ body.gated #aim, body.gated #card { display: none !important; }
       <li>If the lines swing about, wave the phone in a figure 8 to settle the compass, away from cars and metal.</li>
       <li>If it feels off, tap Calibrate. Stand next to a lid, grate or hydrant and put the + on it: that sets where you are. Then, from the same spot, put the + on a second one further away: that sets which way you face.</li>
       <li>It's closest for what's within about 5 m of you. Further off, a small tilt of the phone moves the lines a long way, so walk up to what you want to check.</li>
-      <li>As you walk on, mark a lid next to you now and then: the steps and GPS drift a little.</li>
+      <li>Keep some ground in the picture as you walk: the camera follows it, so the lines stay put. Walking 20 or 30 m also helps it work out which way you face.</li>
+      <li>As you walk on, mark a lid next to you now and then: it drifts a little.</li>
     </ul>
     <p><strong>Where the data comes from</strong></p>
     <ul id="srcs"></ul>
     <p class="small">Gas mains, street power lines and telecommunications aren't open data, so they aren't shown. <span id="verLine"></span></p>
+    <p class="small" id="trkLine" hidden></p>
     <div class="two"><a class="chip" href="../explore/" style="justify-content:center">__NAME__ 3D</a><button type="button" class="go" id="aboutDone">Done</button></div>
   </div>
 </section>
 <div id="toast" role="status" hidden></div>
 
+<script id="tracker">
+"use strict";
+// ---- the ground tracker ----
+// How far you've moved, from the ground going by in the camera picture. The phone's gyro says which way it points, so what's left to find
+// is the move: spots with some texture are picked on the ground in one picture (the key) and found again in each one after it, and the move
+// that puts them where they're seen is worked out, leaving out the ones that disagree (your feet and shadow, a car going by). Metres come
+// from the phone's height, so a phone held 10% higher than taken reads 10% long. Standing still, the key stays, so nothing creeps.
+// It also finds two things a web page isn't told, from how well the spots fit: how long after the gyro the picture comes (lag), and how
+// wide the lens is (lens: times the focal length it's given). Nothing here knows about the page: tools/ar/track.cjs runs it by itself.
+function groundTracker(EYE) {
+  const HALF = 4, NN = (2 * HALF + 1) ** 2, MAX = 44, FAR = 6.5, LAGS = Array.from({ length: 11 }, (_, i) => i * 0.02), LENS = Array.from({ length: 19 }, (_, i) => 0.8 + i * 0.02);
+  let W = 0, H = 0, fl = 0, key = null, h = EYE, lastT = 0, bad = 0, miss = 9, tick = 0;
+  const vel = [0, 0], pos = [0, 0], tune = { lag: 0.06, lens: 1, nLag: 0, nLens: 0, jl: new Float64Array(LAGS.length), js: new Float64Array(LENS.length) };
+  const halve = (a, w, hh) => { const w2 = w >> 1, h2 = hh >> 1, o = new Float32Array(w2 * h2); for (let y = 0; y < h2; y++) for (let x = 0, i = 2 * y * w; x < w2; x++, i += 2) o[y * w2 + x] = (a[i] + a[i + 1] + a[i + w] + a[i + w + 1]) / 4; return { a: o, w: w2, h: h2 }; };
+  const at = (L, x, y) => { const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * L.w + i, a = L.a; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + L.w] * (1 - u) + a[k + L.w + 1] * u) * v; };
+  // where a spot in the picture is on the ground, from the phone (east, north, up); g: the ground's slope (rise to the east, to the north)
+  const hit = (R, x, y, f, g) => { const a = (x - W / 2) / f, b = (H / 2 - y) / f, dx = R[0] * a + R[3] * b + R[6], dy = R[1] * a + R[4] * b + R[7], dz = R[2] * a + R[5] * b + R[8], dn = dz - g[0] * dx - g[1] * dy; if (dn > -0.05) return null; const t = h / -dn; return [dx * t, dy * t, dz * t]; };
+  const proj = (R, X, Y, Z, o) => { const c = R[6] * X + R[7] * Y + R[8] * Z; if (c < 0.2) return false; o[0] = W / 2 + fl * (R[0] * X + R[1] * Y + R[2] * Z) / c; o[1] = H / 2 - fl * (R[3] * X + R[4] * Y + R[5] * Z) / c; return true; };
+  // a square of the picture round a spot, with what's needed to find it again (its slopes each way)
+  const patch = (L, x, y) => { if (x < HALF + 2 || y < HALF + 2 || x > L.w - HALF - 3 || y > L.h - HALF - 3) return null;
+    const P = new Float32Array(NN), gx = new Float32Array(NN), gy = new Float32Array(NN); let m = 0, k = 0, ma = 0, mb = 0;
+    for (let j = -HALF; j <= HALF; j++) for (let i = -HALF; i <= HALF; i++, k++) { m += P[k] = at(L, x + i, y + j); ma += gx[k] = (at(L, x + i + 1, y + j) - at(L, x + i - 1, y + j)) / 2; mb += gy[k] = (at(L, x + i, y + j + 1) - at(L, x + i, y + j - 1)) / 2; }
+    m /= NN; ma /= NN; mb /= NN; let a = 0, b = 0, c = 0, s = 0; for (k = 0; k < NN; k++) { P[k] -= m; gx[k] -= ma; gy[k] -= mb; s += P[k] * P[k]; a += gx[k] * gx[k]; b += gx[k] * gy[k]; c += gy[k] * gy[k]; }
+    const det = a * c - b * b; return det < 1e-6 * (a + c) * (a + c) || s < 1e-3 ? null : { P, gx, gy, s, ia: c / det, ib: -b / det, ic: a / det }; };
+  const S = new Float32Array(NN);
+  // that square found again near (x, y), its shape changed by A (2 x 2: how the ground looks from the new place); how alike it is comes back too
+  const find = (L, p, x, y, A, its) => { let like = 0;
+    for (let it = 0; ; it++) { const rx = HALF * (Math.abs(A[0]) + Math.abs(A[1])) + 1, ry = HALF * (Math.abs(A[2]) + Math.abs(A[3])) + 1; if (!(x > rx && y > ry && x < L.w - rx - 1 && y < L.h - ry - 1)) return null;
+      let m = 0, k = 0, sp = 0, ss = 0; for (let j = -HALF; j <= HALF; j++) for (let i = -HALF; i <= HALF; i++, k++) m += S[k] = at(L, x + A[0] * i + A[1] * j, y + A[2] * i + A[3] * j);
+      m /= NN; for (k = 0; k < NN; k++) { S[k] -= m; sp += S[k] * p.P[k]; ss += S[k] * S[k]; }
+      like = sp / Math.sqrt(ss * p.s + 1e-9); if (it >= its) return [x, y, like];
+      const gain = ss > 1e-6 ? Math.sqrt(p.s / ss) : 1; let bx = 0, by = 0; for (k = 0; k < NN; k++) { const r = S[k] * gain - p.P[k]; bx += p.gx[k] * r; by += p.gy[k] * r; }
+      let dx = p.ia * bx + p.ib * by, dy = p.ib * bx + p.ic * by; const l = Math.hypot(dx, dy); if (l > 2) { dx *= 2 / l; dy *= 2 / l; }
+      x -= A[0] * dx + A[1] * dy; y -= A[2] * dx + A[3] * dy; if (l < 0.02) its = it + 1; } };
+  // the spots to follow: the one with the most texture in each square of a grid, over the ground within 6.5 m
+  const makeKey = (I0, I1, R, g, oriAt, now) => { const cell = Math.max(10, Math.round(Math.sqrt(W * H / 130))), f = [], F = [], a = I0.a;
+    for (let cy = 8; cy + cell < H - 6; cy += cell) for (let cx = 8; cx + cell < W - 6; cx += cell) { const mid = hit(R, cx + cell / 2, cy + cell / 2, fl, g); if (!mid || Math.hypot(mid[0], mid[1]) > FAR) continue;
+      let best = 0, bx = 0, by = 0; for (let y = cy; y < cy + cell; y += 2) for (let x = cx; x < cx + cell; x += 2) { let xx = 0, yy = 0, xy = 0;
+        for (let j = -2; j <= 2; j += 2) for (let i = -2; i <= 2; i += 2) { const k = (y + j) * W + x + i, dx = a[k + 1] - a[k - 1] + a[k + W + 1] - a[k + W - 1], dy = a[k + W] - a[k - W] + a[k + W + 1] - a[k - W + 1]; xx += dx * dx; yy += dy * dy; xy += dx * dy; }
+        const e = (xx + yy) / 2 - Math.sqrt((xx - yy) * (xx - yy) / 4 + xy * xy); if (e > best) { best = e; bx = x; by = y; } }
+      if (best > 12) f.push([best, bx, by]); }
+    f.sort((p, q) => q[0] - p[0]);
+    for (const [, x, y] of f) { if (F.length >= MAX) break; const G = hit(R, x, y, fl, g), Gx = hit(R, x + 1, y, fl, g), Gy = hit(R, x, y + 1, fl, g), p0 = G && Gx && Gy && patch(I0, x, y); if (p0) F.push({ x, y, G, Gx, Gy, p0, p1: patch(I1, x / 2 - 0.25, y / 2 - 0.25), mx: 0, my: 0 }); }
+    return F.length < 12 ? null : { F, R, g, h, t: [0, 0, 0], n: F.length, Rl: oriAt ? LAGS.map(L => oriAt(now - L * 1000)) : null }; };
+  // the move t (east, north, up) that best puts the spots where they were found; cut: how many pixels off one may be before it's left out.
+  // Up and down is held near u0: the ground alone says little about height. Gives back how many agreed (n) and how far off they were (e)
+  const a = new Float64Array(6), b = new Float64Array(3), J = new Float64Array(6);
+  const fit = (M, Gs, R, f, t, u0, its, cut) => { let n = 0, e = 0;
+    for (let it = 0; it < its; it++) { a.fill(0); b.fill(0); n = 0; e = 0; const c2 = cut(it);
+      for (let i = 0; i < M.length; i++) { const G = Gs ? Gs[i] : M[i].G; if (!G) continue; const X = G[0] - t[0], Y = G[1] - t[1], Z = G[2] - t[2], cz = R[6] * X + R[7] * Y + R[8] * Z; if (cz < 0.2) continue;
+        const cx = (R[0] * X + R[1] * Y + R[2] * Z) / cz, cy = (R[3] * X + R[4] * Y + R[5] * Z) / cz, rx = M[i].mx - W / 2 - f * cx, ry = M[i].my - H / 2 + f * cy, r = Math.hypot(rx, ry); e += Math.min(9, r * r); if (r > c2) continue; n++;
+        const u = r / c2, w = (1 - u * u) * (1 - u * u), q = f / cz; for (let k = 0; k < 3; k++) { J[k] = -q * (R[k] - cx * R[6 + k]); J[3 + k] = q * (R[3 + k] - cy * R[6 + k]); b[k] += w * (J[k] * rx + J[3 + k] * ry); }
+        a[0] += w * (J[0] * J[0] + J[3] * J[3]); a[1] += w * (J[0] * J[1] + J[3] * J[4]); a[2] += w * (J[0] * J[2] + J[3] * J[5]); a[3] += w * (J[1] * J[1] + J[4] * J[4]); a[4] += w * (J[1] * J[2] + J[4] * J[5]); a[5] += w * (J[2] * J[2] + J[5] * J[5]); }
+      a[5] += 400; b[2] += 400 * (u0 - t[2]);
+      const A = a[3] * a[5] - a[4] * a[4], B = a[2] * a[4] - a[1] * a[5], C = a[1] * a[4] - a[2] * a[3], det = a[0] * A + a[1] * B + a[2] * C; if (!(Math.abs(det) > 1e-9)) return { n: 0, e: 9 };  // (nothing to go on: as bad as it gets)
+      const D = a[0] * a[5] - a[2] * a[2], E = a[1] * a[2] - a[0] * a[4], F = a[0] * a[3] - a[1] * a[1], d0 = (A * b[0] + B * b[1] + C * b[2]) / det, d1 = (B * b[0] + D * b[1] + E * b[2]) / det, d2 = (C * b[0] + E * b[1] + F * b[2]) / det;
+      t[0] += d0; t[1] += d1; t[2] += d2; if (it > 1 && Math.abs(d0) + Math.abs(d1) + Math.abs(d2) < 1e-4) break; }
+    return { n, e: e / Math.max(1, M.length) }; };
+  // the lowest of a row of scores, between its steps; null when it's at an end or not clearly the lowest
+  const lowest = (j, X) => { let k = 0, top = 0; for (let i = 0; i < j.length; i++) { if (j[i] < j[k]) k = i; if (j[i] > top) top = j[i]; } if (k === 0 || k === j.length - 1 || top < 1.35 * j[k]) return null; const p = j[k - 1], q = j[k], r = j[k + 1]; return X[k] + (X[1] - X[0]) * 0.5 * (p - r) / (p - 2 * q + r); };
+  // the picture's delay and the lens: the same spots fitted again as if the picture came 0 to 200 ms after the gyro, and as if the lens were
+  // a fifth wider to a sixth narrower. Whichever fits best over a few seconds of the phone turning is it. (The lens only from real turns, 5 degrees
+  // or more: an iPhone's steadied lens takes out some of a hand's small shake, which would read as a wider one.)
+  const CUT = it => it < 1 ? 12 : it < 2 ? 6 : 3;  // (wide to begin with, or a lens far from the one in use never gets a fair go)
+  const tuneUp = (M, sol, oriAt, now) => { if (!key.Rl || !oriAt) return; tick++; const ang = R => R[6] * key.Rl[3][6] + R[7] * key.Rl[3][7] + R[8] * key.Rl[3][8], Rn = oriAt(now - tune.lag * 1000); if (!Rn) return; const turned = ang(Rn); if (turned > 0.99985) return;
+    const g = key.g, h0 = h; h = key.h; const spots = (Rk, f) => M.map(q => hit(Rk, q.x, q.y, f, g));
+    if (tick % 3 === 0) { for (let i = 0; i < LAGS.length; i++) { const Rc = oriAt(now - LAGS[i] * 1000), Rk = key.Rl[i]; if (Rc && Rk) tune.jl[i] = tune.jl[i] * 0.985 + fit(M, spots(Rk, fl), Rc, fl, [sol[0], sol[1], sol[2]], 0, 4, CUT).e; }
+      if (++tune.nLag >= 15) { const L = lowest(tune.jl, LAGS); if (L != null) tune.lag += (L - tune.lag) * 0.2; } }
+    else if (tick % 3 === 1 && turned < 0.9962 && tune.nLag >= 15) { const f0 = fl / tune.lens, k = Math.min(LAGS.length - 1, Math.round(tune.lag / 0.02)), Rk = key.Rl[k], Rc = oriAt(now - LAGS[k] * 1000); if (Rk && Rc) { for (let i = 0; i < LENS.length; i++) tune.js[i] = tune.js[i] * 0.99 + fit(M, spots(Rk, f0 * LENS[i]), Rc, f0 * LENS[i], [sol[0], sol[1], sol[2]], 0, 4, CUT).e;
+      if (++tune.nLens >= 20) { const s = lowest(tune.js, LENS); if (s != null) tune.lens += (s - tune.lens) * 0.15; } } }
+    h = h0; };
+  const o = [0, 0], ox = [0, 0], oy = [0, 0];
+  // one picture: gray (w x hh), the camera's right, up and forward when it was taken (R: each east, north, up), f0 the focal length it's thought
+  // to have, now in ms, g the ground's slope, oriAt(ms) the camera's directions at a time, going: you're walking, by your steps. ok: it knows how far you moved (d: east, north)
+  function step(gray, w, hh, f0, R, now, g = [0, 0], oriAt = null, going = false) {
+    if (w !== W || hh !== H) { W = w; H = hh; key = null; } const f = f0 * tune.lens; if (key && Math.abs(f / fl - 1) > 0.004) key = null; if (!key) fl = f;
+    const dt = Math.min(0.5, (now - lastT) / 1000), I0 = { a: gray, w: W, h: H }, I1 = halve(gray, W, H), out = { ok: false, d: [0, 0], n: 0, agree: 0 }; lastT = now;
+    if (!key) { key = makeKey(I0, I1, R, g, oriAt, now); if (miss < 5) { miss++; out.d = [vel[0] * dt, vel[1] * dt]; pos[0] += out.d[0]; pos[1] += out.d[1]; } return out; }
+    const t0 = key.t, gs = [t0[0] + vel[0] * dt, t0[1] + vel[1] * dt, t0[2]], M = [];
+    for (const q of key.F) { const G = q.G; if (!proj(R, G[0] - gs[0], G[1] - gs[1], G[2] - gs[2], o) || !proj(R, q.Gx[0] - gs[0], q.Gx[1] - gs[1], q.Gx[2] - gs[2], ox) || !proj(R, q.Gy[0] - gs[0], q.Gy[1] - gs[1], q.Gy[2] - gs[2], oy)) continue;
+      const A = [ox[0] - o[0], oy[0] - o[0], ox[1] - o[1], oy[1] - o[1]], det = A[0] * A[3] - A[1] * A[2]; if (det < 0.3 || det > 3.5) continue;
+      let x = o[0], y = o[1]; if (q.p1) { const c = find(I1, q.p1, x / 2 - 0.25, y / 2 - 0.25, A, 5); if (c && c[2] > 0.4) { x = c[0] * 2 + 0.5; y = c[1] * 2 + 0.5; } }
+      const c = find(I0, q.p0, x, y, A, 6); if (!c || c[2] < 0.65 || Math.hypot(c[0] - o[0], c[1] - o[1]) > 16) continue; q.mx = c[0]; q.my = c[1]; M.push(q); }
+    out.n = M.length; let sol = null, of = M.length;
+    if (M.length >= 10) { // the move most of them agree on (each one's own answer, tried on the rest), then the best fit to those
+      // (walking in full sun, your own shadow's edge can be the plainest thing on smooth concrete, and it says you're not moving. So when
+      // your steps say you are, an answer of no move has to have nearly all of them behind it, or the best of the others is taken)
+      let most = -1, still = -1, stay = null; const slow = 0.3 * dt; for (const q of M) { const d = [(q.mx - W / 2) / fl, (H / 2 - q.my) / fl], dx = R[0] * d[0] + R[3] * d[1] + R[6], dy = R[1] * d[0] + R[4] * d[1] + R[7], dz = R[2] * d[0] + R[5] * d[1] + R[8], k = (q.G[2] - gs[2]) / dz; if (!(k > 0)) continue;
+        const te = q.G[0] - dx * k, tn = q.G[1] - dy * k; let n = 0; for (const p of M) if (proj(R, p.G[0] - te, p.G[1] - tn, p.G[2] - gs[2], o)) { const r = Math.hypot(o[0] - p.mx, o[1] - p.my); if (r < 1.5) n += 1 - r / 3; } if (going && Math.hypot(te - t0[0], tn - t0[1]) < slow) { if (n > still) { still = n; stay = [te, tn, gs[2]]; } } else if (n > most) { most = n; sol = [te, tn, gs[2]]; } }
+      if (stay && (still > 0.8 * M.length || most < 7)) sol = stay; else if (stay) of = Math.max(8, M.length - still);
+      if (sol) out.agree = fit(M, null, R, fl, sol, t0[2], 6, it => it < 2 ? 2.5 : 1.5).n; }
+    if (sol && out.agree >= (of < M.length ? 8 : 11) && out.agree >= 0.5 * of && Math.hypot(sol[0] - t0[0], sol[1] - t0[1]) < Math.max(0.25, 4 * dt)) {
+      out.ok = true; out.d = [sol[0] - t0[0], sol[1] - t0[1]]; pos[0] += out.d[0]; pos[1] += out.d[1]; h = Math.max(EYE - 0.4, Math.min(EYE + 0.4, h + sol[2] - t0[2])); key.t = sol; bad = miss = 0;
+      if (dt > 0) for (const k of [0, 1]) vel[k] += (out.d[k] / dt - vel[k]) * 0.5;
+      tuneUp(M, sol, oriAt, now);
+      if (out.agree < 0.55 * key.n || out.agree < 14 || Math.hypot(sol[0], sol[1]) > 0.45 || R[6] * key.R[6] + R[7] * key.R[7] + R[8] * key.R[8] < 0.97) key = null; }
+    else { // lost it for a moment (a blur, a foot in the way): carry on at the speed you were going, for up to a third of a second
+      if (++miss <= 5) { out.d = [vel[0] * dt, vel[1] * dt]; pos[0] += out.d[0]; pos[1] += out.d[1]; } vel[0] *= 0.85; vel[1] *= 0.85; if (++bad >= 2) { key = null; bad = 0; } }
+    if (!key) { h = EYE; fl = f0 * tune.lens; key = makeKey(I0, I1, R, g, oriAt, now); }  // (a new key from this same picture, at a hand's usual height: added up, height only wanders)
+    return out; }
+  return { step, pos, vel, tune, reset() { key = null; vel[0] = vel[1] = 0; bad = 0; miss = 9; } };
+}
+</script>
 <script>
 "use strict";
 (() => {
@@ -318,8 +425,7 @@ body.gated #aim, body.gated #card { display: none !important; }
   const dist = d => d < 10 ? d.toFixed(1) + " m" : Math.round(d) + " m";
   const metres = cm => (cm / 100).toFixed(2) + " m";
 
-  // Ash sees water and sewer (Urban Utilities' terms of use are still a placeholder), as in the What's here menu: the player name
-  // typed in Explore, or the news app's name
+  // Ash sees Logan's pipes, the version and how the camera tracking is going: the player name typed in Explore, or the news app's name
   const isAsh = (() => { const re = /^ash(ley)?$/i; try { const p = (localStorage.getItem("an-player") || "").trim(); if (p) return re.test(p);
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/brief\.settings$/.test(k || "")) continue;
       const n = (JSON.parse(localStorage.getItem(k) || "{}") || {}).name; if (n && re.test(String(n).trim())) return true; } } catch {} return false; })();
@@ -381,8 +487,8 @@ body.gated #aim, body.gated #card { display: none !important; }
   const cellKey = (i, j) => (i + 2048) * 4096 + (j + 2048);
   const toCell = (it, i, j) => { const k = cellKey(i, j); let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(it); };
   // a line goes in each cell it passes through (walked along, so a power line tens of kilometres long takes only the cells it crosses)
-  const addLine = (L, p, colour, half, name, detail, rank) => { if (p.length < 4) return;
-    const it = { line: true, L, p, colour, half, name, detail: detail.filter(Boolean).join(" · "), rank, seen: 0 }, got = new Set();
+  const addLine = (L, p, colour, half, name, detail, rank, inv = null) => { if (p.length < 4) return;
+    const it = { line: true, L, p, colour, half, name, detail: detail.filter(Boolean).join(" · "), rank, seen: 0, inv }, got = new Set();
     for (let i = 0; i + 3 < p.length; i += 2) { const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.max(1, Math.ceil(len / (GRID / 2)));
       for (let s = 0; s <= n; s++) { const ci = Math.floor((p[i] + (p[i + 2] - p[i]) * s / n) / GRID), cj = Math.floor((p[i + 1] + (p[i + 3] - p[i + 1]) * s / n) / GRID), k = cellKey(ci, cj);
         if (!got.has(k)) { got.add(k); toCell(it, ci, cj); } } }
@@ -390,12 +496,14 @@ body.gated #aim, body.gated #card { display: none !important; }
   const addPoint = (L, x, z, shape, colour, r, name, detail, rank = 1) => { const it = { line: false, L, x, z, shape, colour, r, name, detail: detail.filter(Boolean).join(" · "), rank, seen: 0 };
     points.push(it); toCell(it, Math.floor(x / GRID), Math.floor(z / GRID)); };
   const size = (dia, w, n) => w && dia ? `${n > 1 ? n + " x " : ""}${w} x ${dia} mm` : dia ? `${n > 1 ? n + " x " : ""}${dia} mm` : "";
+  // the levels of a pipe's inside bottom at its two ends (upstream first, which is the way it's drawn), metres above sea level
+  const levels = (us, ds) => us != null && ds != null ? [us / 100, ds / 100] : null;
   const invert = (us, ds) => us != null && ds != null ? `invert ${metres(us)} to ${metres(ds)}` : us != null || ds != null ? `invert ${metres(us ?? ds)}` : "";
   const prep = {
     storm(d, U, line) { const K = d.kinds;
       for (const r of d.pipes) { const [kind, dia, w, n, own, us, ds, depth, mat] = r, main = kind === 0;
         addLine("storm", line(r[9]), main ? C.storm : C.stormConn, main ? Math.min(0.9, Math.max(0.16, (w || dia || 300) / 2000)) : 0.07, cap(K.pipe[kind]) + (size(dia, w, n) ? ", " + size(dia, w, n) : ""),
-          [cap(mat), own === 2 && "private", depth != null && `about ${metres(depth)} deep`, invert(us, ds)], main ? 3 : 1); }
+          [cap(mat), own === 2 && "private", depth != null && !levels(us, ds) && `about ${(depth / 100).toFixed(1)} m deep`, invert(us, ds)], main ? 3 : 1, levels(us, ds)); }
       for (const r of d.culverts) addLine("storm", line(r[4]), C.culvert, Math.min(1, Math.max(0.25, (r[2] || r[1] || 600) / 2000)), (r[0] ? "Box culvert" : "Culvert") + (size(r[1], r[2], r[3]) ? ", " + size(r[1], r[2], r[3]) : ""), [], 3);
       for (const r of d.drains) addLine("storm", line(r[1]), C.drain, 0.45, cap(K.drain[r[0]]), ["on the surface"], 2);
       for (let j = 0; j < d.gullies.length; j += 4) addPoint("storm", d.gullies[j] * U, d.gullies[j + 1] * U, "square", C.gully, 0.3, cap(K.gully[d.gullies[j + 2]] || "gully"), [d.gullies[j + 3] ? metres(d.gullies[j + 3]) + " deep" : ""], 2);
@@ -403,7 +511,7 @@ body.gated #aim, body.gated #card { display: none !important; }
       for (let j = 0; j < d.ends.length; j += 3) addPoint("storm", d.ends[j] * U, d.ends[j + 1] * U, "tri", C.outlet, 0.4, d.ends[j + 2] ? "Stormwater pipe end cap" : "Stormwater outlet", [], 1);
       for (const r of d.devices) addPoint("storm", r[0] * U, r[1] * U, "square", C.outlet, 0.6, "Stormwater treatment device", [r[2] !== "Other" ? r[2] : ""], 1); },
     uu(d, U, line) { const M = d.materials, S = d.sewer, Wt = d.water;
-      for (const r of S.mains) addLine("sewer", line(r[6]), C.sewer, Math.min(0.6, Math.max(0.14, r[1] / 2000)), (r[0] === 1 ? "Trunk sewer" : "Sewer main") + (r[1] ? ", " + r[1] + " mm" : ""), [cap(M[r[2]]), r[5] === 1 && "private", invert(r[3], r[4])], 3);
+      for (const r of S.mains) addLine("sewer", line(r[6]), C.sewer, Math.min(0.6, Math.max(0.14, r[1] / 2000)), (r[0] === 1 ? "Trunk sewer" : "Sewer main") + (r[1] ? ", " + r[1] + " mm" : ""), [cap(M[r[2]]), r[5] === 1 && "private", invert(r[3], r[4])], 3, levels(r[3], r[4]));
       for (const r of S.rising) addLine("sewer", line(r[2]), C.rising, Math.max(0.14, r[0] / 2000), "Sewer rising main" + (r[0] ? ", " + r[0] + " mm" : ""), [cap(M[r[1]]), "under pressure"], 3);
       for (const f of S.conn) addLine("sewer", line(f), C.sewerConn, 0.05, "Sewer house connection", [], 1);
       for (let j = 0; j < S.holes.length; j += 5) addPoint("sewer", S.holes[j] * U, S.holes[j + 1] * U, "disc", C.sewerHole, 0.35, S.holes[j + 4] ? "Sewer end" : "Sewer manhole", [S.holes[j + 2] ? metres(S.holes[j + 2]) + " deep" : "", S.holes[j + 3] != null ? "invert " + metres(S.holes[j + 3]) : ""], 3);
@@ -470,7 +578,7 @@ body.gated #aim, body.gated #card { display: none !important; }
       if (lay.kind === "line") for (const r of rows) { const v = r.slice(0, -1), p = line(r[r.length - 1]), dia = word(v, "dia") || 0, use = word(v, "use") || "";
         if (id === "wp") addLine(L, p, C.water, Math.min(0.6, Math.max(0.12, dia / 2000)), (use === "Trunk" ? "Trunk water main" : "Water main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), use && !/^(Reticulation|Trunk)$/.test(use) ? low(use) : "", laid(v), whose(v)], 3);
         else if (id === "sg") { const us = level(word(v, "us"), p[0], p[1]), ds = level(word(v, "ds"), p[p.length - 2], p[p.length - 1]);
-          addLine(L, p, C.sewer, Math.min(0.6, Math.max(0.14, dia / 2000)), (use === "Trunk" ? "Trunk sewer" : "Sewer main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), laid(v), invert(us, ds), whose(v)], 3); }
+          addLine(L, p, C.sewer, Math.min(0.6, Math.max(0.14, dia / 2000)), (use === "Trunk" ? "Trunk sewer" : "Sewer main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), laid(v), invert(us, ds), whose(v)], 3, levels(us, ds)); }
         else if (id === "sr") addLine(L, p, C.rising, Math.max(0.14, dia / 2000), (use === "Scour" ? "Sewer scour line" : "Sewer rising main") + (dia ? `, ${dia} mm` : ""), [cap(mat(v)), "under pressure", laid(v), whose(v)], 3);
         else if (id === "dp") { const w = word(v, "w"), h = word(v, "h"), n = word(v, "cells"), sz = dia ? `${dia} mm` : w && h ? `${n > 1 ? n + " x " : ""}${w} x ${h} mm` : "";
           addLine(L, p, C.storm, Math.min(1, Math.max(0.16, (dia || w || 300) / 2000)), (/culvert/i.test(use) ? "Stormwater culvert" : "Stormwater pipe") + (sz ? ", " + sz : ""), [cap(mat(v)), laid(v), whose(v)], 3); }
@@ -489,13 +597,15 @@ body.gated #aim, body.gated #card { display: none !important; }
   const gps = { est: null, v: 0, acc: 0, t: 0, raw: null, far: 0, walk: -1e9, hist: [] };
   // walking, by the steps or by the GPS itself: its own speed, or where its last few fixes are against a few seconds before.
   // Steps alone missed it when the phone is held steady (Ash, 9 December 2026: "I walk towards things and the 14m doesn't change")
-  const walking = (t, ms = 3000) => t - step.last < ms || t - gps.walk < ms + 1000;
+  // While the camera is following the ground it knows best, both that you're walking and that you've stopped.
+  const walking = (t, ms = 3000) => following(t) ? t - trk.moving < ms : t - step.last < ms || t - gps.walk < ms + 1000;
   // rel: the gyro's own alpha (smooth, but it starts anywhere); off: what to add to it to point at magnetic north, kept from the compass
   // (an iPhone's webkitCompassHeading, Android's absolute events) and smoothed hard, so compass jitter near cars and metal doesn't wobble
   // the lines. Once lined up on lids the compass is ignored (locked): the gyro alone holds the heading the lids gave.
   // resync: the gyro's zero may have moved (the page was away, or has just loaded with a calibration kept), so the compass is followed
   // again for a second and then the heading is locked afresh; the turn the lids gave (cal.yaw) is on top of the compass either way.
-  const ori = { rel: null, b: 0, g: 0, ox: 1, oy: 0, off: 0, abs: false, acc: -1, t: 0, n: 0, samples: 0, locked: false, resync: 0, lx: null, ly: 0, gapT: 0, check: 0, again: 0 };
+  // turn: put on top of the compass, from the way you've walked (see walkTurn).
+  const ori = { rel: null, b: 0, g: 0, ox: 1, oy: 0, off: 0, turn: 0, want: 0, apart: 0, abs: false, acc: -1, t: 0, n: 0, samples: 0, locked: false, resync: 0, lx: null, ly: 0, gapT: 0, check: 0, again: 0 };
   // The calibration is kept in the browser for 3 hours: the turn and shift, where it held you, and the lids you marked, so a lid marked
   // isn't lost when Calibrate closes, the GPS wanders or the page reloads (Ash, 9 December 2026: "It lost my first calibration point due
   // to the gps making it look like I moved to far. Keep it in browser storage")
@@ -512,6 +622,18 @@ body.gated #aim, body.gated #card { display: none !important; }
   // (a heading locked before the page loaded can't be picked up: the gyro starts from a new zero each load. Left locked, the lines
   // came back turned any which way. So it's found again from the compass, plus the turn the lids gave, and locked then.)
   if (kept?.hold && isFinite(kept.hold.x) && isFinite(kept.hold.z)) { Object.assign(hold, { on: !!kept.hold.on, x: kept.hold.x, z: kept.hold.z, lined: !!kept.hold.lined, walked: isFinite(kept.hold.walked) ? kept.hold.walked : 1e9 }); if (kept.locked) { ori.resync = 1; ori.again = 2; } }
+  // ---- following the ground through the camera (groundTracker, above) ----
+  // Between GPS fixes the lines used to move by counted steps, 0.7 m each the way the phone faced, so walking backwards, sideways or with
+  // the phone turned took them the wrong way. Now the camera watches the ground go by and says how far you've really moved, and which way,
+  // about 15 times a second. Steps and the GPS carry on as before whenever it can't see enough (dark, smooth concrete, pointed at the sky).
+  // It also finds how long after the gyro the camera's picture comes and how wide the lens is, so the lines are drawn for the picture
+  // that's on the screen, not for where the phone points by then, which had them swinging ahead of it as you turned.
+  const track = groundTracker(EYE), LENS_KEY = "ar-lens";
+  // live: when it last knew; moving: when you last were; seg: goes up when it loses the thread, as what's before can't be joined to what's
+  // after; frame: when the picture on the screen came; way: metres it's seen you go lately
+  const trk = { on: true, live: -1e9, moving: -1e9, wait: 0, seg: Date.now() % 1e9, frame: -1e9, at: -1e9, ms: 0, n: 0, seen: 0, speed: 0, doubt: 0, way: [], fits: [], cv: null, cx: null, buf: null, savedAt: 0, vfc: false, fresh: true };
+  const following = t => t - trk.live < 600;
+  try { const q = JSON.parse(localStorage.getItem(LENS_KEY) || "null"); if (q && q.lens > 0.8 && q.lens < 1.16 && q.lag >= 0 && q.lag <= 0.2) { track.tune.lens = q.lens; track.tune.lag = q.lag; } } catch {}
   const saveCal = () => { try { localStorage.setItem(CAL_KEY, JSON.stringify({ at: Date.now(), cal, hold: { on: hold.on, x: hold.x, z: hold.z, lined: hold.lined, walked: hold.walked }, locked: ori.locked || !!ori.resync, fixes })); } catch {} };
   // the view: the camera's place (model metres: x east, z south, y up) and its directions as east, north, up
   const cam = { x: 0, y: 0, z: 0, r: [1, 0, 0], u: [0, 0, 1], f: [0, 1, 0], fl: 500, w: 1, h: 1, ready: false };
@@ -532,16 +654,18 @@ body.gated #aim, body.gated #card { display: none !important; }
       if (acc < 500 && mode === "ar") { gps.far = Math.max(0, Math.hypot(Math.max(0, Math.abs(x) - META.size[0] / 2), Math.max(0, Math.abs(z) - META.size[1] / 2)) / 1000);
       toPreview(`You're about ${gps.far < 10 ? gps.far.toFixed(1) : Math.round(gps.far)} km outside ${TOWN.name}, and the pipes only cover ${TOWN.area}. Here's a preview instead.`); } return; }
     // a small Kalman filter each way: trust a fix by how accurate it says it is, and allow for walking (1.6 m/s) since the last one, or,
-    // with no steps for a few seconds, for standing still (0.3 m/s), so it averages more fixes and the lines stop wandering
+    // with no steps for a few seconds, for standing still (0.3 m/s), so it averages more fixes and the lines stop wandering. With the camera
+    // following the ground your walking is already in it (moveBy), so only what that might miss is allowed for, and it averages far more
     if (p.coords.speed > 0.6 && acc <= 25) gps.walk = t;
     // (the fixes of the last 3 s against those 5 to 9 s ago: 3 m or more apart, and more than the GPS's own wander, is walking. Standing,
     // a phone's fixes drift a metre or two over that time)
     gps.hist.push({ t, x, z }); while (gps.hist.length && t - gps.hist[0].t > 10000) gps.hist.shift();
+    walkTurn(x, z, acc, t);
     { const mean = (a, b) => { const q = gps.hist.filter(h => t - h.t >= a && t - h.t <= b); return q.length ? [q.reduce((s, h) => s + h.x, 0) / q.length, q.reduce((s, h) => s + h.z, 0) / q.length] : null; };
       const now_ = mean(0, 3000), then = mean(5000, 9000); if (now_ && then && acc <= 25 && Math.hypot(now_[0] - then[0], now_[1] - then[1]) > Math.max(3, 0.6 * acc)) gps.walk = t; }
     const was = gps.est && [...gps.est];
     if (!gps.est || acc * acc < gps.v * 0.2 && t - gps.t > 15000) { gps.est = [x, z]; gps.v = acc * acc; }
-    else { const dt = Math.min(30, (t - gps.t) / 1000); gps.v += ((walking(t) ? 1.6 : 0.3) * dt) ** 2; const K = gps.v / (gps.v + acc * acc); gps.est[0] += K * (x - gps.est[0]); gps.est[1] += K * (z - gps.est[1]); gps.v *= 1 - K; }
+    else { const dt = Math.min(30, (t - gps.t) / 1000); gps.v += ((following(t) ? walking(t) ? 0.25 : 0.12 : walking(t) ? 1.6 : 0.3) * dt) ** 2; const K = gps.v / (gps.v + acc * acc); gps.est[0] += K * (x - gps.est[0]); gps.est[1] += K * (z - gps.est[1]); gps.v *= 1 - K; }
     gps.t = t;
     // a hold kept from before the page loaded, and the first good fix is well away from it: you're somewhere else now
     if (holdCheck && acc <= 20 && mode === "ar") { holdCheck = false; if (hold.on && Math.hypot(hold.x - gps.est[0], hold.z - gps.est[1]) > Math.max(40, 4 * acc)) unhold(); }
@@ -556,8 +680,9 @@ body.gated #aim, body.gated #card { display: none !important; }
       // 30 m before letting go: Ash, 9 December 2026, "Calibration seems to make the gps more off rather than closer")
       // With no steps counted but the GPS saying you're walking, the GPS moves you (by how far its estimate moved), so a held spot
       // never freezes while you walk.
-      if (walking(t) && t - step.last >= 3000 && was && acc <= 25) { const mx = gps.est[0] - was[0], mz = gps.est[1] - was[1]; hold.x += mx; hold.z += mz; hold.walked += Math.hypot(mx, mz); }
-      if (walking(t) && acc <= 15) { const k = 0.12; hold.x += (gps.est[0] + cal.x - hold.x) * k; hold.z += (gps.est[1] + cal.z - hold.z) * k; }
+      if (walking(t) && !following(t) && t - step.last >= 3000 && was && acc <= 25) { const mx = gps.est[0] - was[0], mz = gps.est[1] - was[1]; hold.x += mx; hold.z += mz; hold.walked += Math.hypot(mx, mz); }
+      // (the camera's own drift is about 9 cm for each metre walked, so it takes a long walk before the GPS is worth much against it)
+      if (walking(t) && acc <= 15) { const q = (0.25 * hold.walked) ** 2, k = following(t) ? Math.min(0.12, 0.5 * q / (q + (1.5 * Math.max(4, acc)) ** 2)) : 0.12; hold.x += (gps.est[0] + cal.x - hold.x) * k; hold.z += (gps.est[1] + cal.z - hold.z) * k; }
       // Standing where a lid put you, how far out the GPS is gets learnt from every fix, not just the one when you marked the lid
       // (which, if you'd only just stopped, was still catching you up). So walking on starts from the right place.
       else if (!walking(t) && hold.lined && acc <= 15) { cal.x += (hold.x - gps.est[0] - cal.x) * 0.15; cal.z += (hold.z - gps.est[1] - cal.z) * 0.15; }
@@ -566,6 +691,23 @@ body.gated #aim, body.gated #card { display: none !important; }
       else if (d <= Math.max(15, 3 * acc)) hold.far = 0; }
   }
   const unhold = () => { if (!hold.on) return; hold.on = false; hold.far = 0; hold.walked = 1e9; saveCal(); };  // (the shift and turn the lids gave stay)
+  // Which way you face, from the way you walk: the camera knows the shape of your walk but not which way it's turned, the GPS knows roughly
+  // which way you went. The turn that best lays one over the other, set against the compass by how sure each is. A few metres say nothing;
+  // 20 or 30 m help a compass near cars and metal (in tools/ar/street.cjs, 7.5 degrees out before a walk of 25 to 32 m and 5.7 after, on
+  // average; 10.6 after without it). Two lids do far better. Left alone once lids or your own hand have set it.
+  function walkTurn(x, z, acc, t) {
+    const S = trk.fits; if (!following(t) || acc > 15 || ori.locked || ori.resync) { if (S.length && (S[0].seg !== trk.seg || ori.locked || ori.resync)) S.length = 0; return; }
+    if (S.length && S[0].seg !== trk.seg) { S.length = 0; }
+    S.push({ x, n: -z, pe: track.pos[0], pn: track.pos[1], t, seg: trk.seg }); if (S.length > 60) S.shift();
+    const n = S.length, m = [0, 0, 0, 0]; for (const q of S) { m[0] += q.x / n; m[1] += q.n / n; m[2] += q.pe / n; m[3] += q.pn / n; }
+    let c = 0, d = 0, sp = 0; for (const q of S) { const a = q.x - m[0], b = q.n - m[1], e = q.pe - m[2], f = q.pn - m[3]; c += a * e + b * f; d += b * e - a * f; sp += e * e + f * f; }
+    const wide = Math.sqrt(sp / n); if (n < 6 || wide < 2) return;
+    const g = Math.atan2(d, c), C = Math.cos(g), Q = Math.sin(g); let r = 0; for (const q of S) { const e = q.pe - m[2], f = q.pn - m[3]; r += (q.x - m[0] - e * C + f * Q) ** 2 + (q.n - m[1] - e * Q - f * C) ** 2; }
+    // how sure: the GPS's wander against how far you've walked. Its errors last half a minute or so, so many fixes close together count as one
+    const sure = Math.max(3, 1.3 * deg(Math.max(Math.sqrt(r / n / 2), 0.35 * acc) / wide) / Math.sqrt(1 + (t - S[0].t) / 25000)), comp = Math.max(8, Math.min(20, ori.acc > 0 ? ori.acc * 0.6 : 10));
+    ori.want = wrap(deg(g) + DECL + cal.yaw - ori.off) * (1 / sure ** 2) / (1 / sure ** 2 + 1 / comp ** 2); }
+  // lids or your own hand set which way you face: the walk's turn goes in with it, and it's left alone from then on
+  const keepTurn = () => { cal.yaw = wrap(cal.yaw - ori.turn); ori.turn = ori.want = 0; trk.fits.length = 0; };
   function onGpsErr(e) {
     if (mode !== "ar") return;
     if (e.code === 1) toPreview("Location is turned off for this page, so the pipes can't be placed. Allow location for this site in your phone's settings, or look round the preview.");
@@ -581,7 +723,10 @@ body.gated #aim, body.gated #card { display: none !important; }
       if (ori.check && now > ori.check) { ori.check = 0; if (gap > 8) { ori.locked = false; ori.samples = 0; ori.resync = now + 1000; } }
       else if (gap > 40) { if (!ori.gapT) ori.gapT = now; else if (now - ori.gapT > 4000) { ori.locked = false; ori.samples = 0; ori.resync = now + 1000; ori.gapT = 0; } } else ori.gapT = 0;
       if (ori.locked) return; }
-    const k = ori.samples < 60 ? 0.85 : 0.992;
+    // (quick to settle in the first second, then an average that lengthens to about 15 s: the gyro holds steady between, so passing a car
+    // or a steel pole hardly turns the lines. It used to be 2 s. If the two part by 25 degrees for 3 s it settles afresh.)
+    const part = Math.abs(wrap(deg(Math.atan2(ori.ly, ori.lx)) - ori.off)) > 25 && ori.samples > 90; if (!part) ori.apart = 0; else if (!ori.apart) ori.apart = now; else if (now - ori.apart > 3000) { ori.apart = 0; ori.samples = 30; }
+    const k = ori.samples < 60 ? 0.85 : 1 - 1 / Math.min(900, 7 + (ori.samples - 60) / 2);
     if (!ori.samples) { ori.ox = Math.cos(r); ori.oy = Math.sin(r); } else { ori.ox = ori.ox * k + Math.cos(r) * (1 - k); ori.oy = ori.oy * k + Math.sin(r) * (1 - k); }
     ori.samples++; ori.off = deg(Math.atan2(ori.oy, ori.ox)); ori.abs = true;
     // (locked afresh; looked at once or twice more a few seconds on, as a compass can take a moment to come good after a phone wakes)
@@ -592,6 +737,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (e.alpha == null) return;
     ori.rel = e.alpha; ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = ori.relT = performance.now(); ori.n++;
     if (ori.n === 10) $("tapStart").hidden = true;  // (motion is coming through, so there's nothing to ask for)
+    oriKeep(ori.t);
     if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) {
       const sa = Math.sin(rad(ori.rel)), ca = Math.cos(rad(ori.rel)), sb = Math.sin(rad(ori.b)), sg = Math.sin(rad(ori.g)), cg = Math.cos(rad(ori.g));
       const vx = -ca * sg - sa * sb * cg, vy = -sa * sg + ca * sb * cg;  // the camera's direction, flattened (east, north)
@@ -602,11 +748,11 @@ body.gated #aim, body.gated #card { display: none !important; }
   // Android's absolute alpha (magnetic north): the gap to the gyro's alpha is the offset; with no gyro events of their own, used as they are
   function onAbs(e) {
     if (e.alpha == null) return; const now = performance.now();
-    if (now - (ori.relT || -1e9) > 400) { ori.rel = e.alpha; ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = now; ori.n++; offSample(0); }
+    if (now - (ori.relT || -1e9) > 400) { ori.rel = e.alpha; ori.b = e.beta || 0; ori.g = e.gamma || 0; ori.t = now; ori.n++; oriKeep(now); offSample(0); }
     else offSample(wrap(e.alpha - ori.rel));
   }
   // steps, from the phone's motion: each one moves you on 0.7 m the way you're facing, while you're held (lined up)
-  const step = { lp: 0, up: false, last: -1e9, peak: -1e9, avg: 0, seen: -1e9 };
+  const step = { lp: 0, up: false, last: -1e9, peak: -1e9, avg: 0, seen: -1e9, at: [] };
   function onMotion(e) {
     const a = e.acceleration; let m;
     if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z); else { const g = e.accelerationIncludingGravity; if (!g || g.x == null) return; m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81); }
@@ -620,9 +766,16 @@ body.gated #aim, body.gated #card { display: none !important; }
     // a walk is counted when the second comes.
     if (!step.up && step.lp > Math.max(0.5, step.avg * 1.2 + 0.08) && now - step.peak > 300) { step.up = true; const run = now - step.peak < 1300; step.peak = now;
       if (run) { const n = step.last < now - 1300 ? 2 : 1; step.last = now;
+        // walking in step while the camera says you've hardly moved: it's following something that goes with you (your shadow on smooth
+        // concrete) or the picture's stuck. After 4 s of it, or 2 s if the GPS says you're walking too, leave it be for a bit (longer each
+        // time) and take the steps it had you miss
+        step.at.push(now); while (now - step.at[0] > 4000) step.at.shift(); let missed = 0;
+        if (following(now)) { const far = ms => trk.way.length && now - trk.way[0][0] > ms * 0.9 ? trk.way.reduce((a, q) => a + (now - q[0] < ms ? q[1] : 0), 0) : 99, lately = step.at.filter(q => now - q < 2000).length;
+          if (step.at.length >= 6 && far(4000) < 1.3 || lately >= 3 && now - gps.walk < 4000 && far(2000) < 0.5) { trk.doubt = Math.min(40000, trk.doubt * 2 || 5000); trk.wait = now + trk.doubt; trk.live = -1e9; trk.seg++; track.reset(); missed = step.at.filter(q => q > (trk.missAt || 0)).length - 1; trk.missAt = now; } }
         // (the way the phone faces along the ground, or, pointed at your feet, the way the top of the screen points)
-        if (mode === "ar") { const [fe, fn] = facing(), mx = fe * 0.7 * n, mz = -fn * 0.7 * n;
-          if (hold.on) { hold.x += mx; hold.z += mz; hold.walked += 0.7 * n; }
+        // (only when the camera isn't following the ground: it knows how far you've really gone)
+        if (mode === "ar" && !following(now)) { if (now - trk.live > 1500) trk.seg++; const [fe, fn] = facing(), m = 0.7 * (n + Math.max(0, missed)), mx = fe * m, mz = -fn * m;
+          if (hold.on) { hold.x += mx; hold.z += mz; hold.walked += m; }
           // (the GPS's own estimate steps on too, so it keeps up as you walk: smoothing alone left it 2 or 3 m behind you, and
           // following it then dragged you back that far)
           if (gps.est) { gps.est[0] += mx; gps.est[1] += mz; } } } }
@@ -630,23 +783,61 @@ body.gated #aim, body.gated #card { display: none !important; }
   }
 
   // ---- the camera's directions ----
-  function basisFromPhone() {
-    // the W3C device orientation: R = Rz(alpha) Rx(beta) Ry(gamma) takes the phone's axes (x right, y up the screen, z out of it) to
-    // east, north, up. Magnetic north to true north: the heading grows by the declination, so alpha shrinks by it. Then Line it up's turn.
-    const al = rad(ori.rel + ori.off - DECL - cal.yaw), be = rad(ori.b), ga = rad(ori.g);
-    const ca = Math.cos(al), sa = Math.sin(al), cb = Math.cos(be), sb = Math.sin(be), cg = Math.cos(ga), sg = Math.sin(ga);
-    const M = [[cg, 0, sg], [sb * sg, cb, -sb * cg], [-cb * sg, sb, cb * cg]];
-    const col = j => [ca * M[0][j] - sa * M[1][j], sa * M[0][j] + ca * M[1][j], M[2][j]];
-    const X = col(0), Y = col(1), Z = col(2);
+  // the camera's right, up and forward (each east, north, up) from the phone's angles, in the gyro's own frame (its north is anywhere).
+  // The W3C device orientation: R = Rz(alpha) Rx(beta) Ry(gamma) takes the phone's axes (x right, y up the screen, z out of it) to east,
+  // north, up.
+  function phoneBasis(alpha, beta, gamma) {
+    const al = rad(alpha), be = rad(beta), ga = rad(gamma), ca = Math.cos(al), sa = Math.sin(al), cb = Math.cos(be), sb = Math.sin(be), cg = Math.cos(ga), sg = Math.sin(ga);
+    const X = [ca * cg - sa * sb * sg, sa * cg + ca * sb * sg, -cb * sg], Y = [-sa * cb, ca * cb, sb], f = [-(ca * sg + sa * sb * cg), -(sa * sg - ca * sb * cg), -cb * cg];
     // the screen turned sideways: its right and up are the phone's turned back by the screen's angle
-    const th = rad((screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : +window.orientation || 0)), ct = Math.cos(th), st = Math.sin(th);
-    cam.r = [ct * X[0] - st * Y[0], ct * X[1] - st * Y[1], ct * X[2] - st * Y[2]];
-    cam.u = [st * X[0] + ct * Y[0], st * X[1] + ct * Y[1], st * X[2] + ct * Y[2]];
-    cam.f = [-Z[0], -Z[1], -Z[2]];
+    const th = rad(turnOf()), ct = Math.cos(th), st = Math.sin(th), r = [ct * X[0] - st * Y[0], ct * X[1] - st * Y[1], ct * X[2] - st * Y[2]], u = [st * X[0] + ct * Y[0], st * X[1] + ct * Y[1], st * X[2] + ct * Y[2]];
     // the tilt a far lid gave (cal.tilt, degrees): the camera really looks that much lower than the sensors say
-    if (cal.tilt) { const c = Math.cos(rad(cal.tilt)), sn = Math.sin(rad(cal.tilt)), f = cam.f, u = cam.u;
-      cam.f = [f[0] * c - u[0] * sn, f[1] * c - u[1] * sn, f[2] * c - u[2] * sn]; cam.u = [u[0] * c + f[0] * sn, u[1] * c + f[1] * sn, u[2] * c + f[2] * sn]; }
+    if (!cal.tilt) return [...r, ...u, ...f]; const c = Math.cos(rad(cal.tilt)), sn = Math.sin(rad(cal.tilt));
+    return [...r, u[0] * c + f[0] * sn, u[1] * c + f[1] * sn, u[2] * c + f[2] * sn, f[0] * c - u[0] * sn, f[1] * c - u[1] * sn, f[2] * c - u[2] * sn]; }
+  const turnOf = () => screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : +window.orientation || 0;
+  // the last half second of them, to look back to when a picture was taken
+  const past = []; let pastAngle = 0;
+  function oriKeep(t) { const a = turnOf(); if (a !== pastAngle) { pastAngle = a; past.length = 0; track.reset(); } past.push({ t, R: phoneBasis(ori.rel, ori.b, ori.g) }); while (past.length > 2 && t - past[0].t > 700) past.shift(); }
+  const oriAt = t => { const n = past.length; if (!n) return null; if (t >= past[n - 1].t) return past[n - 1].R; if (t < past[0].t) return n > 1 && past[0].t - t > 60 ? null : past[0].R;
+    let i = n - 1; while (past[i - 1].t > t) i--; const p = past[i - 1], q = past[i], k = (t - p.t) / Math.max(1e-6, q.t - p.t); return p.R.map((v, j) => v + (q.R[j] - v) * k); };
+  // the gyro's frame turned to true north: the compass's say on where its north is, the walk's turn, the declination and the turn lids gave
+  const north = () => rad(ori.off + ori.turn - DECL - cal.yaw);
+  function basisFromPhone(now) {
+    const seen = now - trk.frame < 300 ? trk.frame : now, R = oriAt(seen - track.tune.lag * 1000) || past[past.length - 1]?.R || phoneBasis(ori.rel, ori.b, ori.g), a = north(), c = Math.cos(a), s = Math.sin(a), to = i => [c * R[i] - s * R[i + 1], s * R[i] + c * R[i + 1], R[i + 2]];
+    cam.r = to(0); cam.u = to(3); cam.f = to(6);
   }
+  // a new picture from the camera: look at it if it's time to (about 15 a second; less often if the phone takes long over each, and not at
+  // all if it's much too slow)
+  function onPicture(now) {
+    trk.frame = now; trk.fresh = true; if (!trk.on || mode !== "ar" || document.hidden || now < trk.wait || now - trk.at < Math.max(60, trk.ms * 5) || ori.rel == null) return;
+    const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !vh || !past.length) return; const t0 = performance.now(), k = 200 / Math.max(vw, vh), w = 2 * Math.round(vw * k / 2), h = 2 * Math.round(vh * k / 2);
+    if (!trk.cv || trk.cv.width !== w || trk.cv.height !== h) { trk.cv = document.createElement("canvas"); trk.cv.width = w; trk.cv.height = h; trk.cx = trk.cv.getContext("2d", { willReadFrequently: true }); trk.cx.imageSmoothingQuality = "high"; trk.buf = new Float32Array(w * h); }
+    let px; try { trk.cx.drawImage(video, 0, 0, w, h); px = trk.cx.getImageData(0, 0, w, h).data; } catch { trk.on = false; return; }
+    const gray = trk.buf; for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = px[j] * 0.3 + px[j + 1] * 0.59 + px[j + 2] * 0.11;
+    const R = oriAt(now - track.tune.lag * 1000); if (!R) return; const dt = Math.min(0.5, (now - trk.at) / 1000), a = north(), c = Math.cos(a), s = Math.sin(a), x = disp ? disp[0] : pv.x, z = disp ? disp[1] : pv.z;
+    // the ground's slope there, in the gyro's frame (held under 1 in 4: the model's terrain has the odd wall in it)
+    const se = Math.max(-0.25, Math.min(0.25, (groundAt(x + 1.5, z) - groundAt(x - 1.5, z)) / 3)), sn = Math.max(-0.25, Math.min(0.25, (groundAt(x, z - 1.5) - groundAt(x, z + 1.5)) / 3));
+    const o = track.step(gray, w, h, 100 / Math.tan(rad(FOV_LONG / 2)), R, now, [c * se + s * sn, c * sn - s * se], oriAt, now - step.last < 800); trk.at = now; trk.n++; trk.seen = o.n;
+    // the phone hardly shaking and no steps, but the ground's going by faster than a shuffle: it's something else going by (a car, up close)
+    const v = Math.hypot(o.d[0], o.d[1]) / Math.max(0.03, dt), still = now - step.seen < 500 && step.avg < 0.25 && now - step.last > 2000;
+    if (o.ok && !(still && v > 0.6)) { trk.live = now; trk.speed += (v - trk.speed) * 0.3; if (trk.speed > 0.35) { trk.moving = now; if (trk.speed > 0.8) trk.doubt = 0; }
+      const e = c * o.d[0] - s * o.d[1], n = s * o.d[0] + c * o.d[1]; if (e || n) moveBy(e, -n);
+      trk.way.push([now, Math.hypot(e, n)]); while (now - trk.way[0][0] > 4000) trk.way.shift(); }
+    else if (now - trk.live < 600) { if (!still) moveBy(c * o.d[0] - s * o.d[1], -(s * o.d[0] + c * o.d[1])); }
+    else { trk.speed = 0; trk.way.length = 0; if (walking(now)) trk.seg++; }
+    trk.ms += (performance.now() - t0 - trk.ms) * (trk.n < 10 ? 0.3 : 0.05); if (trk.n > 30 && trk.ms > 45) { trk.on = false; trk.live = -1e9; }
+    if (track.tune.nLens >= 20 && now - trk.savedAt > 15000) { trk.savedAt = now; try { localStorage.setItem(LENS_KEY, JSON.stringify({ lens: +track.tune.lens.toFixed(4), lag: +track.tune.lag.toFixed(4) })); } catch {} }
+  }
+  // the camera saw you move: everything that says where you are goes with you. (walked counts a third of it: how far out you may be by now is
+  // about a third of what steps would leave)
+  function moveBy(dx, dz) { if (hold.on) { hold.x += dx; hold.z += dz; hold.walked += 0.35 * Math.hypot(dx, dz); } if (gps.est) { gps.est[0] += dx; gps.est[1] += dz; } if (disp) { disp[0] += dx; disp[1] += dz; } }
+  // Walked on from a lid, which way you've gone since hangs on which way you were taken to face. So as that's put right, by the compass's
+  // average settling or the walk's turn, where you are swings round the lid by as much (it was left where it was: 26 m on, 9 degrees out
+  // had put it 4 m to one side for good)
+  let northWas = null; const swing = () => { const a = north0(), d = northWas == null ? 0 : wrap(a - northWas), f = fixes.pos; northWas = a; if (!d || Math.abs(d) > 5 || ori.locked || !hold.on || !hold.lined || !f || f.te == null || f.seg !== trk.seg) return;
+    const c = Math.cos(rad(d)), s = Math.sin(rad(d)), e = hold.x - f.x, n = f.z - hold.z, dx = c * e - s * n - e, dz = n - (s * e + c * n); hold.x += dx; hold.z += dz; if (gps.est) { gps.est[0] += dx; gps.est[1] += dz; } if (disp) { disp[0] += dx; disp[1] += dz; } };
+  // the browser says when each picture goes up (requestVideoFrameCallback); one that can't is watched for a new time on the video
+  function watchPictures() { trk.vfc = typeof video.requestVideoFrameCallback === "function"; if (!trk.vfc) return; const id = trk.id = {}; const f = now => { if (trk.id !== id) return; video.requestVideoFrameCallback(f); onPicture(now); }; video.requestVideoFrameCallback(f); }
   function basisFromPreview() {
     const h = rad(pv.h + cal.yaw), p = rad(pv.p), ch = Math.cos(h), sh = Math.sin(h), cp = Math.cos(p), sp = Math.sin(p);
     cam.f = [sh * cp, ch * cp, sp]; cam.r = [ch, -sh, 0]; cam.u = [-sh * sp, -ch * sp, cp];
@@ -659,7 +850,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } cam.w = w; cam.h = h; };
   // the focal length in screen pixels: the camera's view across the picture's long side, scaled as the picture is to cover the screen
   const focal = () => { const vw = video.videoWidth, vh = video.videoHeight, t = Math.tan(rad(FOV_LONG / 2));
-    if (mode === "ar" && vw && vh) { const s = Math.max(cam.w / vw, cam.h / vh); return Math.max(vw, vh) / 2 / t * s; }
+    if (mode === "ar" && vw && vh) { const s = Math.max(cam.w / vw, cam.h / vh); return Math.max(vw, vh) / 2 / t * s * track.tune.lens; }  // (lens: what the tracker has found it to be)
     return Math.max(cam.w, cam.h) / 2 / t; };
   const T = [0, 0, 0];
   const toCam = (x, y, z) => { const e = x - cam.x, n = cam.z - z, u = y - cam.y; T[0] = e * cam.r[0] + n * cam.r[1] + u * cam.r[2]; T[1] = e * cam.u[0] + n * cam.u[1] + u * cam.u[2]; T[2] = e * cam.f[0] + n * cam.f[1] + u * cam.f[2]; return T; };
@@ -676,6 +867,12 @@ body.gated #aim, body.gated #card { display: none !important; }
   const alpha = d => d < R_LINES * 0.55 ? 1 : Math.max(0, (R_LINES - d) / (R_LINES * 0.45));
   const near = (x, z, R, fn) => { const st = ++frameNo; for (let i = Math.floor((x - R) / GRID); i <= Math.floor((x + R) / GRID); i++) for (let j = Math.floor((z - R) / GRID); j <= Math.floor((z + R) / GRID); j++) {
     const c = cells.get(cellKey(i, j)); if (c) for (const it of c) { if (it.seen === st || !on.has(it.L)) continue; it.seen = st; fn(it); } } };
+  // how deep a pipe is at a spot on it: the ground there (the 3D model's terrain) less the pipe's level there, between the levels on record
+  // at its two ends. At Moorooka's manholes, where a depth is on record too, this comes within half a metre of it 85 times in 100.
+  const depthAt = (it, x, z) => { if (!it.inv || !terrain.ok) return null; const p = it.p; let len = 0, along = 0, best = Infinity;
+    for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l = Math.hypot(ux, uz), k = l ? Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / (l * l))) : 0, d = Math.hypot(x - p[i] - ux * k, z - p[i + 1] - uz * k); if (d < best) { best = d; along = len + l * k; } len += l; }
+    const d = groundAt(x, z) - it.inv[0] - (it.inv[1] - it.inv[0]) * (len ? along / len : 0); return d > 0.2 && d < 15 ? d : null; };
+  const deep = d => `about ${d.toFixed(1)} m deep`;
   // how far a spot is from a line, and the closest point on it
   const onLine = (p, x, z) => { let best = Infinity, bx = 0, bz = 0; for (let i = 0; i + 3 < p.length; i += 2) { const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l2 = ux * ux + uz * uz || 1;
     const k = Math.max(0, Math.min(1, ((x - p[i]) * ux + (z - p[i + 1]) * uz) / l2)), qx = p[i] + ux * k, qz = p[i + 1] + uz * k, d = Math.hypot(x - qx, z - qz); if (d < best) { best = d; bx = qx; bz = qz; } } return [best, bx, bz]; };
@@ -693,22 +890,32 @@ body.gated #aim, body.gated #card { display: none !important; }
           const n = Math.max(1, Math.ceil(len / 3)), nx = -(bz - az) / len, nz = (bx - ax) / len;
           for (let s = 0; s < n; s++) { const x0 = ax + (bx - ax) * s / n, z0 = az + (bz - az) * s / n, x1 = ax + (bx - ax) * (s + 1) / n, z1 = az + (bz - az) * (s + 1) / n;
             const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, d = Math.hypot(mx - gx, mz - gz); if (d > R_LINES) continue;
-            const hw = Math.max(it.half, MIN_PX * Math.hypot(d, cal.eye) / cam.fl);
-            const pts = groundPoly([x0 + nx * hw, z0 + nz * hw, x1 + nx * hw, z1 + nz * hw, x1 - nx * hw, z1 - nz * hw, x0 - nx * hw, z0 - nz * hw], 0.03 + it.rank * 0.004);
-            if (pts) list.push({ d, pts, c: it.colour, a: alpha(d), rank: it.rank, edge: false }); } } }
+            const px = Math.hypot(d, cal.eye) / cam.fl, hw = Math.max(it.half, MIN_PX * px), lift = 0.03 + it.rank * 0.004;  // px: a pixel, in metres, out there
+            const strip = w => groundPoly([x0 + nx * w, z0 + nz * w, x1 + nx * w, z1 + nz * w, x1 - nx * w, z1 - nz * w, x0 - nx * w, z0 - nz * w], lift), pts = strip(hw); if (!pts) continue;
+            // one entry a pipe (and a step of its fade), so its pieces are filled as one shape and don't show their joins
+            const f = Math.round(alpha(d) * 8) / 8, k = it.seen * 9 + f * 8; let q = it.k === k ? it.q : null; if (!q) { q = { d, c: it.colour, a: f, rank: it.rank, body: [], edge: [], core: [], flow: [] }; it.k = k; it.q = q; list.push(q); }
+            q.d = Math.min(q.d, d); q.body.push(pts); if (d < 30) { const e = strip(hw + 1.6 * px); if (e) q.edge.push(e); }
+            if (hw > 3 * px) { const e = strip(hw * 0.34); if (e) q.core.push(e); }
+            // the way it runs downhill, where the levels at its ends are on record (they're drawn from the upstream end)
+            if (it.inv && d < 14 && len > 1.5 && it.inv[0] !== it.inv[1]) { const g = it.inv[0] > it.inv[1] ? 1 : -1, ux = (bx - ax) / len * g, uz = (bz - az) / len * g, w = Math.max(hw * 0.75, 0.07), tip = 0.55 * w, back = -0.55 * w, th = 0.5 * w;
+              const at = (l, o) => [mx + ux * l + nx * o, mz + uz * l + nz * o], v = groundPoly([...at(tip, 0), ...at(back, w), ...at(back - th, w), ...at(tip - th, 0), ...at(back - th, -w), ...at(back, -w)], lift + 0.004); if (v) q.flow.push(v); } } } }
       else { const d = Math.hypot(it.x - gx, it.z - gz); if (d > R_POINTS) return;
         const r = Math.max(it.r, MIN_PX * 2.5 * Math.hypot(d, cal.eye) / cam.fl), XZ = [];
         if (it.shape === "disc") for (let k = 0; k < 14; k++) XZ.push(it.x + Math.cos(k / 14 * 2 * Math.PI) * r, it.z + Math.sin(k / 14 * 2 * Math.PI) * r);
         else if (it.shape === "square") XZ.push(it.x - r, it.z - r, it.x + r, it.z - r, it.x + r, it.z + r, it.x - r, it.z + r);
         else if (it.shape === "diamond") XZ.push(it.x, it.z - r * 1.3, it.x + r * 1.3, it.z, it.x, it.z + r * 1.3, it.x - r * 1.3, it.z);
         else XZ.push(it.x, it.z - r * 1.2, it.x + r * 1.1, it.z + r * 0.8, it.x - r * 1.1, it.z + r * 0.8);
-        const pts = groundPoly(XZ, 0.06); if (pts) { list.push({ d: d - 0.5, pts, c: it.colour, a: Math.min(1, (R_POINTS - d) / 8), rank: 9, edge: true });
+        const pts = groundPoly(XZ, 0.06); if (pts) { list.push({ d: d - 0.5, pts, c: it.colour, a: Math.min(1, (R_POINTS - d) / 8), rank: 9 });
           let sx = 0, sy = 0; for (let i = 0; i < pts.length; i += 2) { sx += pts[i]; sy += pts[i + 1]; } drawn.push({ it, sx: sx / (pts.length / 2), sy: sy / (pts.length / 2) }); } } });
+
     // everything lies on the ground, so nothing hides anything: lids and pits go on top, then mains over connections, far before near
     list.sort((a, b) => a.rank - b.rank || b.d - a.d);
     ctx.lineJoin = "round";
-    for (const q of list) { const s = q.pts; ctx.beginPath(); ctx.moveTo(s[0], s[1]); for (let i = 2; i < s.length; i += 2) ctx.lineTo(s[i], s[i + 1]); ctx.closePath();
-      ctx.globalAlpha = q.a * 0.92; ctx.fillStyle = q.c; ctx.fill(); ctx.lineWidth = q.edge ? 2 : 1; ctx.strokeStyle = q.edge ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.55)"; ctx.stroke(); }
+    // see-through, so the road, and the real lid under a drawn one, still show (you aim the + at the real one)
+    const poly = p => { ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]); ctx.closePath(); }, fill = (ps, c, a) => { if (!ps.length) return; ctx.beginPath(); for (const p of ps) poly(p); ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fill(); };
+    for (const q of list) {
+      if (q.body) { fill(q.edge, "#000", q.a * 0.35); fill(q.body, q.c, q.a * 0.72); fill(q.core, "#fff", q.a * 0.28); fill(q.flow, "#fff", q.a * 0.9); continue; }
+      fill([q.pts], q.c, q.a * (q.d < 8 ? 0.3 : 0.8)); ctx.globalAlpha = q.a; ctx.lineWidth = q.d < 8 ? 6 : 3; ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.stroke(); ctx.lineWidth = q.d < 8 ? 3.5 : 2; ctx.strokeStyle = q.d < 8 ? q.c : "rgba(255,255,255,0.95)"; ctx.stroke(); }
     ctx.globalAlpha = 1;
     const ring = (x, z, r, colour, w) => { const XZ = []; for (let k = 0; k < 20; k++) XZ.push(x + Math.cos(k / 20 * 2 * Math.PI) * r, z + Math.sin(k / 20 * 2 * Math.PI) * r);
       const pts = groundPoly(XZ, 0.08); if (!pts) return; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.lineWidth = w; ctx.strokeStyle = colour; ctx.stroke(); };
@@ -723,7 +930,7 @@ body.gated #aim, body.gated #card { display: none !important; }
       const t = performance.now() / 1000; recs.forEach((q, k) => { if (q.it !== aimed) ring(q.it.x, q.it.z, 0.8 + 0.12 * Math.sin(t * 4 + k * 2), REC, k === recPick ? 4 : 2.5); });
       if (aimed) ring(aimed.x, aimed.z, 0.55, "#ffd84a", 4);
       if (recs.length) drawRecs(); }
-    drawLabels();
+    if (!isOpen()) drawLabels();  // (calibrating, it's the lids that matter: the pipes' names sat over the +'s own words)
   }
 
   // the floor of the preview: a sky, the ground, and a 5 m grid round you so the lines have something to sit on
@@ -748,11 +955,11 @@ body.gated #aim, body.gated #card { display: none !important; }
       for (let i = 0; i + 3 < p.length; i += 2) { const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.max(1, Math.ceil(len / 2));
         for (let s = 0; s <= n; s++) { const x = p[i] + (p[i + 2] - p[i]) * s / n, z = p[i + 1] + (p[i + 3] - p[i + 1]) * s / n, d = Math.hypot(x - gx, z - gz); if (d > R_LABEL || (best && d >= best.d)) continue;
           const c = toCam(x, groundAt(x, z) + 0.05, z); if (c[2] < 1) continue; const sx = W / 2 + cam.fl * c[0] / c[2], sy = H / 2 - cam.fl * c[1] / c[2];
-          if (sx < 50 || sx > W - 50 || sy < H * 0.2 || sy > H * 0.72) continue; best = { d, sx, sy }; } }
+          if (sx < 50 || sx > W - 50 || sy < H * 0.2 || sy > H * 0.72) continue; best = { d, sx, sy, x, z }; } }
       if (best) cands.push({ ...best, it }); });
     cands.sort((a, b) => a.d - b.d); const boxes = []; let n = 0;
     ctx.font = "600 13px system-ui, -apple-system, sans-serif"; ctx.textBaseline = "middle";
-    for (const c of cands) { if (n >= 4) break; const text = c.it.name, w = ctx.measureText(text).width + 22, h = 26, x = Math.min(W - w - 6, Math.max(6, c.sx - w / 2)), y = c.sy - 34;
+    for (const c of cands) { if (n >= 4) break; const dp = depthAt(c.it, c.x, c.z), text = c.it.name + (dp ? ` · ${dp.toFixed(1)} m deep` : ""), w = ctx.measureText(text).width + 22, h = 26, x = Math.min(W - w - 6, Math.max(6, c.sx - w / 2)), y = c.sy - 34;
       if (boxes.some(b => x < b[0] + b[2] + 4 && x + w + 4 > b[0] && y < b[1] + b[3] + 4 && y + h + 4 > b[1])) continue; boxes.push([x, y, w, h]); n++;
       ctx.globalAlpha = 0.92; ctx.fillStyle = "rgba(14,13,22,0.88)"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 8); else ctx.rect(x, y, w, h); ctx.fill();
       ctx.beginPath(); ctx.moveTo(c.sx, y + h); ctx.lineTo(c.sx, c.sy); ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -780,8 +987,8 @@ body.gated #aim, body.gated #card { display: none !important; }
     else { let best = null; const R = Math.max(2.5, hit.t * 0.12);
       near(hit.x, hit.z, R + 1, it => { const d = it.line ? onLine(it.p, hit.x, hit.z)[0] : Math.hypot(it.x - hit.x, it.z - hit.z) - (it.line ? 0 : 0.6);
         if (d <= R && (!best || d - it.rank * 0.15 < best.d - best.it.rank * 0.15)) best = { d, it }; });
-      if (best) { const it = best.it, you = it.line ? onLine(it.p, cam.x, cam.z)[0] : Math.hypot(it.x - cam.x, it.z - cam.z);
-        html = `<div class="t"><i style="background:${it.colour}"></i><span>${esc(it.name)}</span><b>${you < 0.5 ? "under you" : esc(dist(you)) + " from you"}</b></div>` + (it.detail ? `<div class="d">${esc(it.detail)}</div>` : "")
+      if (best) { const it = best.it, on_ = it.line && onLine(it.p, hit.x, hit.z), dp = on_ && depthAt(it, on_[1], on_[2]), you = it.line ? onLine(it.p, cam.x, cam.z)[0] : Math.hypot(it.x - cam.x, it.z - cam.z);
+        html = `<div class="t"><i style="background:${it.colour}"></i><span>${esc(it.name)}</span><b>${you < 0.5 ? "under you" : esc(dist(you)) + " from you"}</b></div>` + (dp || it.detail || it.line && it.rank === 3 ? `<div class="d">${dp ? `<strong>${cap(deep(dp))} here</strong>${it.detail ? " · " : ""}` : ""}${esc(it.detail)}${!dp && it.line && it.rank === 3 && !/deep/.test(it.detail) ? (it.detail ? " · d" : "D") + "epth not on record" : ""}</div>` : "")
           // (how far away the + is comes from the phone's tilt, which a degree out moves metres at this range: say so, so it isn't trusted)
           + (hit.t > 8 ? `<div class="d far">The + is ${esc(dist(hit.t))} away, where it's only roughly placed. Walk up to check.</div>` : ""); }
       else { let nb = null; near(cam.x, cam.z, 30, it => { if (it.rank < 2) return; const d = it.line ? onLine(it.p, cam.x, cam.z) : [Math.hypot(it.x - cam.x, it.z - cam.z), it.x, it.z]; if (d[0] <= 30 && (!nb || d[0] < nb.d[0])) nb = { d, it }; });
@@ -817,16 +1024,24 @@ body.gated #aim, body.gated #card { display: none !important; }
   }
 
   // ---- the loop ----
+  // In the camera view it draws once for each picture the camera gives (about 30 a second), so the lines move with the picture and the phone
+  // does half the work of drawing 60 times.
   let raf = 0;
   function loop(now) {
-    raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now;
+    raf = requestAnimationFrame(loop); if (mode === "ar" && trk.vfc && !trk.fresh && now - trk.frame < 100 && ori.rel != null) return;  // (drawn once for each picture)
+    const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now;
     if (mode === "ar") {
       if (ori.rel == null) return;
-      basisFromPhone();
+      if (!trk.vfc && video.currentTime !== trk.ct) { trk.ct = video.currentTime; onPicture(now); }
+      trk.fresh = false;
+      { const g = ori.want - ori.turn, m = 4 * Math.min(0.1, (now - (trk.turnT || now)) / 1000); trk.turnT = now; if (!ori.locked) ori.turn += Math.max(-m, Math.min(m, g)); }  // (4 degrees a second at most)
+      swing(); basisFromPhone(now);
       if (hold.on || gps.est) { const tx = hold.on ? hold.x : gps.est[0] + cal.x, tz = hold.on ? hold.z : gps.est[1] + cal.z;
-        if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * (walking(now) ? 4 : 1.5)); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
+        if (!disp || Math.hypot(tx - disp[0], tz - disp[1]) > 40) disp = [tx, tz]; else { const k = 1 - Math.exp(-dt * (following(now) ? 0.8 : walking(now) ? 4 : 1.5)); disp[0] += (tx - disp[0]) * k; disp[1] += (tz - disp[1]) * k; } }
       if (!disp || !gpsGood(now)) { resize(); ctx.clearRect(0, 0, cv.width, cv.height); drawn = []; setGate(true); status(now); return; }
       setGate(false); cam.x = disp[0]; cam.z = disp[1];
+      // on from the last picture it looked at to this one, at the speed you were going
+      if (following(now) && now - trk.moving < 300) { const k = Math.min(0.12, Math.max(0, (trk.frame - trk.at) / 1000)), a = north(), c = Math.cos(a), s = Math.sin(a), [e, n] = track.vel; cam.x += (c * e - s * n) * k; cam.z -= (s * e + c * n) * k; }
     } else if (mode === "preview") { basisFromPreview(); cam.x = pv.x + cal.x; cam.z = pv.z + cal.z; }
     else return;
     cam.y = groundAt(cam.x, cam.z) + cal.eye;
@@ -879,7 +1094,7 @@ body.gated #aim, body.gated #card { display: none !important; }
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     } catch (e) { toPreview(e && e.name === "NotAllowedError" ? "The camera is blocked for this page. Allow it in your browser's settings and open it again. Here's a preview meanwhile."
       : "This device has no camera this page can use, so here's a preview instead."); return; }
-    video.srcObject = stream; video.hidden = false; try { await video.play(); } catch {}
+    video.srcObject = stream; video.hidden = false; try { await video.play(); } catch {} watchPictures();
     mode = "ar"; startAt = performance.now(); showApp(); banner("");
     if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onAbs, { passive: true });
     addEventListener("deviceorientation", onRel, { passive: true });
@@ -942,7 +1157,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     else if (st === 1) { h = fixes.pos ? "Stand next to a lid again" : "Stand next to a lid";
       p = recs.length ? "Walk up to a lid, grate or hydrant on record: they're ringed, and the numbered ones are the easiest to spot. From a step away, put the + on its middle and tap Mark." : recHelp(); }
     else if (st === 2) { h = "Now point at a lid further away";
-      p = recs.length ? "Stay where you are. Turn and put the + on another lid you can see, the further away the better, then tap Mark. That sets which way you face."
+      p = recs.length ? "Stay where you are. Turn and put the + on another lid you can see, the further away the better, then tap Mark. That sets which way you face. Or walk to another lid and mark that one."
         : "No other lid is on record within 60 m to face, so which way you face stays with the compass. Tap Done, or drag the picture sideways until the lines sit right."; }
     else { h = "Calibrated ✓"; p = "The lines hold while you stand here. As you walk on, mark a lid next to you now and then to keep them close."; }
     $("calH").textContent = h; const sub = $("calSub"); sub.textContent = p; sub.classList.toggle("bad", warn);
@@ -972,10 +1187,13 @@ body.gated #aim, body.gated #card { display: none !important; }
   // the ground by the phone's tilt (hit: null when it's too near level to say)
   const aimRay = () => { const sy = aimY(), k = (cam.h / 2 - sy) / cam.fl, f = [cam.f[0] + cam.u[0] * k, cam.f[1] + cam.u[1] * k, cam.f[2] + cam.u[2] * k], l = Math.hypot(f[0], f[1]);
     return l < 1e-3 ? null : { e: f[0] / l, n: f[1] / l, dep: Math.atan2(-f[2], l), hit: aimAt(sy), k }; };
-  // A lid next to you: the ones on record round the +. Before a lid has placed you that's as far as the GPS may be out; after, 4 m.
+  // how far out you may be by now, walked on from a lid: up to a quarter of the way, if the compass is badly out
+  const drift = () => mode === "ar" && hold.walked < 1e6 ? Math.min(10, 0.7 * hold.walked) : 0;
+  // A lid next to you: the ones on record round the +. Before a lid has placed you that's as far as the GPS may be out; after, 4 m, and
+  // more the further you've walked on from it.
   // It's taken without asking only when it's the one lid there and close to the + (Ash, 9 December 2026: the + named the same water
   // valve for three different lids, as it took the nearest on record up to 8 m off).
-  const nearCands = hit => { const known = posKnown(), acc = gps.acc || 5, R = known ? 4 : Math.max(10, Math.min(30, acc * 2.5));
+  const nearCands = hit => { const known = posKnown(), acc = gps.acc || 5, R = known ? 4 + drift() : Math.max(10, Math.min(30, acc * 2.5));
     const c = lidsNear(hit.x, hit.z, R).sort((a, b) => a.d - b.d);
     return { c, auto: c.length === 1 && c[0].d <= (known ? 4 : Math.max(3, 0.75 * acc)) }; };
   // A lid to face: the ones on record 6 to 60 m off, out the way the + points, give or take what a compass can be out (35 degrees; 10
@@ -1034,7 +1252,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (recAt && key === recKey && Math.hypot(hx - recAt[0], hz - recAt[1]) < 3) return false;
     recAt = [hx, hz]; recKey = key;
     const pool = (st === 2 ? lidsNear(hx, hz, FAR_MAX).filter(q => q.d >= FAR_MIN + 2).map(q => ({ ...q, s: Math.abs(q.d - 15) * 0.6 + looks(q.it).hard }))
-      : lidsNear(hx, hz, 40).map(q => ({ ...q, s: q.d + looks(q.it).hard }))).sort((a, b) => a.s - b.s), out = [], apart = st === 2 ? 6 : 3;
+      : lidsNear(hx, hz, 40).filter(q => st === 1 || !sameLid(q.it, fixes.pos)).map(q => ({ ...q, s: q.d + looks(q.it).hard }))).sort((a, b) => a.s - b.s), out = [], apart = st === 2 ? 6 : 3;
     for (const q of pool) { if (out.length >= 3) break; if (!out.some(o => Math.hypot(o.it.x - q.it.x, o.it.z - q.it.z) < apart)) out.push(q); }
     // the ones already suggested keep their numbers
     const prev = recs.map(r => r.it), at = q => { const i = prev.indexOf(q.it); return i < 0 ? 9 : i; }; out.sort((a, b) => at(a) - at(b) || a.s - b.s);
@@ -1096,8 +1314,8 @@ body.gated #aim, body.gated #card { display: none !important; }
         ctx.fillStyle = REC; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.stroke(); } });
   }
   // how things were before each lid was used, so the last one can be undone
-  const snap = () => ({ cal: { ...cal }, hold: { ...hold }, fixes: { ...fixes }, locked: ori.locked, disp: disp && [...disp] });
-  const unsnap = q => { cal = q.cal; Object.assign(hold, q.hold); fixes = q.fixes; ori.locked = q.locked; disp = q.disp; saveCal(); };
+  const snap = () => ({ cal: { ...cal }, turn: ori.turn, hold: { ...hold }, fixes: { ...fixes }, locked: ori.locked, disp: disp && [...disp] });
+  const unsnap = q => { cal = q.cal; ori.turn = ori.want = q.turn; Object.assign(hold, q.hold); fixes = q.fixes; ori.locked = q.locked; disp = q.disp; saveCal(); };
   const keep = () => { snaps.push(snap()); if (snaps.length > 8) snaps.shift(); };
   // A lid has just placed you: forget what the GPS made of the walk up to it. Its last few fixes still trail back the way you came,
   // which read as walking and carried you on for some seconds after you'd stopped and marked the lid (a metre or two off again).
@@ -1158,15 +1376,27 @@ body.gated #aim, body.gated #card { display: none !important; }
   // that one or the previous one"). The first lid can be further: that's the GPS being out, which is what it fixes.
   function fixPos(hit, it, sure) {
     const off = Math.hypot(it.x - hit.x, it.z - hit.z);
-    if (posKnown() && off > 3 && !sure) { pending = null; pickList(); farAsk = { kind: "pos", hit: { x: hit.x, z: hit.z }, it };
-      calNote = { h: "That doesn't line up with your last lid", p: `After the ${lname(fixes.pos)}, the next lid should be within 3 m of the +, but this ${lname(it)} is ${dist(off)} away. Mark this one again, or redo the last one.`, warn: true }; calText(); return; }
+    if (posKnown() && off > 3 + drift() && !sure) { pending = null; pickList(); farAsk = { kind: "pos", hit: { x: hit.x, z: hit.z }, it };
+      calNote = { h: "That doesn't line up with your last lid", p: `After the ${lname(fixes.pos)}, the next lid should be within ${Math.round(3 + drift())} m of the +, but this ${lname(it)} is ${dist(off)} away. Mark this one again, or redo the last one.`, warn: true }; calText(); return; }
     keep(); farAsk = null; pending = null; pickList(); aimOk();
     // (vx, vz: where the lid looked to be from you, and yaw: the turn in use then. If a second lid then shows the compass was out, the
     // lid was really round from there by as much, and where you are is put right too: see fixHead)
-    fixes.pos = { name: it.name, x: it.x, z: it.z, vx: hit.x - cam.x, vz: hit.z - cam.z, yaw: cal.yaw };
-    pin(cam.x + it.x - hit.x, cam.z + it.z - hit.z); hold.lined = true; hold.walked = 0; stoodAt();
+    const last = fixes.pos, vx = hit.x - cam.x, vz = hit.z - cam.z, a = north(), c = Math.cos(a), s = Math.sin(a);
+    // (where the lid is on the camera's own track, to lay the next one against)
+    fixes.pos = { name: it.name, x: it.x, z: it.z, vx, vz, yaw: north0(), seg: trk.seg, te: track.pos[0] + c * vx - s * vz, tn: track.pos[1] - s * vx - c * vz };
+    const walked = lidToLid(last), k = Math.cos(walked || 0), q = Math.sin(walked || 0);
+    fixes.pos.vx = k * vx + q * vz; fixes.pos.vz = k * vz - q * vx; pin(it.x - fixes.pos.vx, it.z - fixes.pos.vz); hold.lined = true; hold.walked = 0; stoodAt();
     flash = { at: performance.now(), items: [it] };
-    calNote = fixes.head ? { h: "Calibrated ✓", p: `You're at the ${lname(it)}. The lines hold while you stand here.` } : null; saveCal(); calText(); }
+    calNote = walked != null ? { h: "Calibrated ✓", p: `You're at the ${lname(it)}, and the walk from the ${lname(last)} set which way you face.` }
+      : fixes.head ? { h: "Calibrated ✓", p: `You're at the ${lname(it)}. The lines hold while you stand here.` } : null; saveCal(); calText(); }
+  // Two lids next to you, one after the other, set which way you face as well: the camera followed the ground between them, so the way from
+  // one to the other on its track is the way from one to the other on record. 8 m or more apart, and only if the track's about as long as
+  // the real thing (or one was the wrong lid). Gives the turn it made (radians, anticlockwise), or null.
+  const north0 = () => wrap(deg(north()));
+  function lidToLid(A) { const B = fixes.pos; if (mode !== "ar" || !A || A.te == null || A.seg !== trk.seg || !following(performance.now()) || (fixes.head && !fixes.head.walk) || ori.resync) return null;
+    const e = B.x - A.x, n = A.z - B.z, pe = B.te - A.te, pn = B.tn - A.tn, d = Math.hypot(e, n), l = Math.hypot(pe, pn); if (d < 8 || l < 0.8 * d || l > 1.25 * d) return null;
+    const turn = wrap(deg(Math.atan2(n * pe - e * pn, e * pe + n * pn)) - north0()); if (Math.abs(turn) > 30) return null;
+    keepTurn(); cal.yaw = wrap(cal.yaw - turn); ori.locked = true; fixes.head = { name: A.name, x: A.x, z: A.z, walk: true }; B.yaw = north0(); return rad(turn); }
   // Which way you face, from a lid further off: everything turns about where you stand until that lid is under the +. Where you are
   // is left as it is, and so is how far away things look. A turn of more than 20 degrees is asked about first: a compass is rarely
   // that far out, so it's more likely the wrong lid.
@@ -1175,13 +1405,15 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (!fixes.head && Math.abs(turn) > 20 && !sure) { pending = null; pickList(); farAsk = { kind: "head", c };
       calNote = { h: "That's a big turn", p: `Facing the ${lname(c.it)} (${dist(c.d)} away) turns everything ${Math.round(Math.abs(turn))}° to the ${turn > 0 ? "right" : "left"}. A compass is rarely that far out. If the + really was on it, use it. If not, mark it again or redo the last lid.`, warn: true }; calText(); return; }
     keep(); farAsk = null; pending = null; pickList(); aimOk();
-    // The first lid placed you with the compass as it was. If you haven't moved since, the turn found now says how far round that lid
-    // really was, so where you are is put right as well, and the turn worked out again from there (twice round is plenty).
-    let a = c.a; const f = fixes.pos, still = f && f.vx != null && hold.walked < 1.5 && Math.abs(wrap(cal.yaw - f.yaw)) < 0.01 && c.ray;
+    // The first lid placed you with the compass as it was. If you haven't moved since, or the camera's followed the ground all the way from
+    // it, the turn found now says how far round that lid really is from you, so where you are is put right as well, and the turn worked out
+    // again from there (round and round until it settles).
+    keepTurn(); let a = c.a; const f = fixes.pos, still = f && f.vx != null && c.ray && (hold.walked < 1.5 || f.seg === trk.seg && following(performance.now()));
     if (still) { let X = cam.x, Z = cam.z;
-      for (let k = 0; k < 3; k++) { const co = Math.cos(a), si = Math.sin(a); X = f.x - (f.vx * co - f.vz * si); Z = f.z - (f.vx * si + f.vz * co);
-        const e = c.it.x - X, n = Z - c.it.z; a = Math.atan2(e * c.ray.n - n * c.ray.e, e * c.ray.e + n * c.ray.n); }
-      if (Math.hypot(X - cam.x, Z - cam.z) < 3) pin(X, Z); else a = c.a; }
+      const vx = f.x - cam.x, vz = f.z - cam.z; let was = a, gap = 0;
+      for (let k = 0; k < 12; k++) { const co = Math.cos(a), si = Math.sin(a); X = f.x - (vx * co - vz * si); Z = f.z - (vx * si + vz * co);
+        const e = c.it.x - X, n = Z - c.it.z; was = a; a = Math.atan2(e * c.ray.n - n * c.ray.e, e * c.ray.e + n * c.ray.n); gap = Math.abs(a - was); if (gap < 1e-4) break; }
+      if (gap < 0.005 && Math.hypot(X - cam.x, Z - cam.z) < Math.max(3, 0.4 * Math.hypot(vx, vz))) pin(X, Z); else a = c.a; }
     cal.yaw = wrap(cal.yaw + deg(a)); ori.locked = true; ori.resync = 0; hold.lined = true; fixes.head = { name: c.it.name, x: c.it.x, z: c.it.z };
     // The tilt, from how far below level that lid was against how far below it should be from here (10 m or more off, where the
     // phone's height hardly comes into it). A degree out moves things metres at that range, which is why far-off lines sat nearer or
@@ -1189,7 +1421,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     // and the phone's height (a quarter of a metre between them) against what a phone's tilt is usually out by (a bit over a degree).
     if (mode === "ar" && c.ray && c.ray.dep != null) { const hx = hold.on ? hold.x : cam.x, hz = hold.on ? hold.z : cam.z, D = Math.hypot(c.it.x - hx, c.it.z - hz);
       if (D >= 10) { const want = deg(Math.atan2(groundAt(hx, hz) + cal.eye - groundAt(c.it.x, c.it.z), D)), gap = want - deg(c.ray.dep), m2 = 0.25 + deg(Math.atan(0.25 / D)) ** 2;
-        if (Math.abs(gap) < 5) cal.tilt = Math.max(-3, Math.min(3, (cal.tilt || 0) + gap * 1.44 / (1.44 + m2))); } }
+        if (Math.abs(gap) < 5) { track.reset(); past.length = 0; } if (Math.abs(gap) < 5) cal.tilt = Math.max(-3, Math.min(3, (cal.tilt || 0) + gap * 1.44 / (1.44 + m2))); } }
     flash = { at: performance.now(), items: [c.it, fixes.pos].filter(f => f && f.x != null) };
     calNote = { h: "Calibrated ✓", p: `You're at the ${lname(fixes.pos)}, facing the ${lname(c.it)}. The lines hold while you stand here. As you walk on, mark a lid next to you now and then.` }; saveCal(); calText(); }
   const choose = q => { if (!pending || !q) return; if (pending.far) fixHead(q); else fixPos(pending, q.it); };
@@ -1220,7 +1452,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     return Math.max(t + 40, Math.min(cam.h / 2, (t + s) / 2)); };
   let aimLast = -1; const placeAim = () => { const y = Math.round(aimY()); if (y !== aimLast) { aimLast = y; $("aim").style.top = `${y}px`; } };
   // turned by hand (the buttons, or a drag across the camera) once a lid has placed you: that's which way you face, set
-  const handTurn = () => { ori.locked = true; ori.resync = 0; if (stage() === 2) { fixes.head = { hand: true }; calNote = { h: "Calibrated ✓", p: `You're at the ${lname(fixes.pos)}, and you've turned the lines by hand. The lines hold while you stand here.` }; } };
+  const handTurn = () => { keepTurn(); ori.locked = true; ori.resync = 0; if (stage() === 2) { fixes.head = { hand: true }; calNote = { h: "Calibrated ✓", p: `You're at the ${lname(fixes.pos)}, and you've turned the lines by hand. The lines hold while you stand here.` }; } };
   const nudge = (k) => { const [fe, fn] = fwdH(), step = 0.25; let dx = 0, dz = 0;
     if (k === "left") { cal.yaw += 1; handTurn(); } else if (k === "right") { cal.yaw -= 1; handTurn(); }
     // moving the lines away from you is moving you back (x east, z south)
@@ -1234,7 +1466,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (k === "more") { const box = $("calMoreBox"), open = box.hidden; box.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) calNear(); placeAim(); return; }
     if (k === "undo") { if (!snaps.length) return; unsnap(snaps.pop()); pending = null; farAsk = null; pickList(); calNote = { h: "Undone", p: "The last lid is taken back. Put the + on a lid and tap Mark." }; calText(); calNear(); return; }
     if (k === "reset") { cal = { x: 0, z: 0, yaw: 0, eye: EYE, tilt: 0 }; hold.on = false; hold.lined = false; hold.walked = 1e9; fixes = { pos: null, head: null }; pending = null; farAsk = null; snaps = [];
-      ori.locked = false; ori.resync = 0; ori.samples = 0; disp = null; flash = null; recs = []; recAt = null; recPick = 0;
+      ori.locked = false; ori.resync = 0; ori.samples = 0; past.length = 0; track.reset(); disp = null; flash = null; recs = []; recAt = null; recPick = 0;
       calNote = { h: "Started again", p: "Everything set from lids is wiped and the lines follow the GPS and compass again. Stand a step from a lid, put the + on it and tap Mark." };
       try { localStorage.removeItem(CAL_KEY); } catch {} pickList(); calText(); calNear(); return; } nudge(k); };
   const openCal = () => { calNote = null; pending = null; farAsk = null; aimed = null; stageLast = 0;
@@ -1247,7 +1479,7 @@ body.gated #aim, body.gated #card { display: none !important; }
   addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.moved = true;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (!$("cal").hidden) { if (pending || farAsk) return; cal.yaw -= deg(dx / cam.fl); const hit = aimAt(), D = hit ? Math.min(40, hit.t) : 8, m = Math.max(-1.5, Math.min(1.5, (dy / cam.fl) * (D * D + cal.eye * cal.eye) / cal.eye)), [fe, fn] = fwdH();
-      cal.x += fe * m; cal.z -= fn * m; if (hold.on) { hold.x += fe * m; hold.z -= fn * m; } if (mode === "ar" && disp) { disp[0] += fe * m; disp[1] -= fn * m; } if (dx) { drag.turned = true; ori.locked = true; ori.resync = 0; } saveCal(); calText(); }
+      cal.x += fe * m; cal.z -= fn * m; if (hold.on) { hold.x += fe * m; hold.z -= fn * m; } if (mode === "ar" && disp) { disp[0] += fe * m; disp[1] -= fn * m; } if (dx) { drag.turned = true; keepTurn(); ori.locked = true; ori.resync = 0; } saveCal(); calText(); }
     else if (mode === "preview") { pv.h = (pv.h - deg(dx / cam.fl) + 360) % 360; pv.p = Math.max(-89, Math.min(25, pv.p + deg(dy / cam.fl))); } }, { passive: true });
   for (const k of ["pointerup", "pointercancel"]) addEventListener(k, e => { if (!drag || e.pointerId !== drag.id) return;
     if (k === "pointerup" && !drag.moved && performance.now() - drag.t0 < 600) tapLid(e.clientX, e.clientY);
@@ -1268,12 +1500,13 @@ body.gated #aim, body.gated #card { display: none !important; }
         `Shown to you only for now, as Logan 3D's Services are.`, `The ground's shape: Logan 3D's terrain.`]; }
     else { const S = index?.sources || {}, d = k => fmt(S[k]?.asAt);
       rows = [`Stormwater: Brisbane City Council open data (CC BY 4.0): pipes, culverts, open drains, gullies, manholes and outlets${d("storm_pipes") ? ", as at " + d("storm_pipes") : ""}.`];
-      if (isAsh) rows.push(`Water and sewer: Urban Utilities' GIS open data (© Urban Utilities)${d("uu_sewer_gravity") ? ", as at " + d("uu_sewer_gravity") : ""}. Shown to you only, until Urban Utilities publish their terms of use.`);
+      rows.push(`Water and sewer: Urban Utilities' GIS open data (© Urban Utilities)${d("uu_sewer_gravity") ? ", as at " + d("uu_sewer_gravity") : ""}.`);
       rows.push(`High voltage power lines: Brisbane City Plan 2014 (CC BY 4.0).`, `The ground's shape: Moorooka 3D's terrain, from the Queensland Government's elevation data (CC BY 4.0).`); }
     $("srcs").innerHTML = rows.map(r => `<li>${esc(r)}</li>`).join("");
   }
   $("verLine").textContent = `Version ${COMMIT}.`;
-  $("aboutBtn").onclick = () => { $("about").hidden = false; $("foot").hidden = true; };
+  $("aboutBtn").onclick = () => { const q = $("trkLine"), T = track.tune; q.hidden = !isAsh || mode !== "ar";
+    q.textContent = !trk.on ? "Camera tracking: off, as this phone was too slow for it." : `Camera tracking: ${following(performance.now()) ? "following the ground" : "can't see enough ground"} (${trk.seen} spots, ${trk.ms.toFixed(0)} ms a picture). Picture ${Math.round(T.lag * 1000)} ms behind the gyro, lens ${(2 * deg(Math.atan(Math.tan(rad(FOV_LONG / 2)) / T.lens))).toFixed(0)}° wide. The walk has turned the lines ${ori.turn.toFixed(0)}°.`; $("about").hidden = false; $("foot").hidden = true; };
   $("aboutDone").onclick = () => { $("about").hidden = true; $("foot").hidden = false; };
   let toastT = 0; const toast = (msg, ms = 3200) => { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); };
   $("shareBtn").onclick = async () => { const url = location.href.split("#")[0], data = { title: `See the pipes under ${TOWN.name}`, text: `Point your phone at the ground in ${TOWN.name} and see the pipes under it.`, url };
@@ -1285,8 +1518,8 @@ body.gated #aim, body.gated #card { display: none !important; }
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; return; }
     // back: the gyro may have started again from a new zero and you may have walked, so both get checked (see offSample and onFix)
     wokeAt = performance.now(); ori.lx = null; if (ori.locked) { ori.check = wokeAt + 700; ori.again = 2; } if (hold.on) resumeCheck = true;
-    lastT = 0; if (mode === "ar" && (!stream || stream.getVideoTracks().every(t => t.readyState === "ended"))) {
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); video.srcObject = stream; video.hidden = false; await video.play(); } catch {} }
+    track.reset(); trk.seg++; past.length = 0; lastT = 0; if (mode === "ar" && (!stream || stream.getVideoTracks().every(t => t.readyState === "ended"))) {
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); video.srcObject = stream; video.hidden = false; await video.play(); watchPictures(); } catch {} }
     if (mode !== "intro" && !raf) raf = requestAnimationFrame(loop); });
 
   // ---- the picture on the start sheet: pipes in perspective, drawn the same way ----
@@ -1313,7 +1546,7 @@ body.gated #aim, body.gated #card { display: none !important; }
     // for the calibration test: the + as a line of sight, the lids it's asking about, the ground, and what's set
     aim: () => { const r = aimRay(); return r && { e: r.e, n: r.n, dep: r.dep, k: r.k, hit: r.hit }; },
     cands: () => pending ? pending.cands.map(q => ({ x: q.it.x, z: q.it.z, name: q.it.name })) : null,
-    ground: groundAt, cal: () => ({ stage: stage(), fixes, ask: farAsk && farAsk.kind, walked: hold.walked, locked: ori.locked, resync: ori.resync }) };
+    ground: groundAt, track: () => ({ live: following(performance.now()), ms: trk.ms, n: trk.n, seen: trk.seen, seg: trk.seg, on: trk.on, vfc: trk.vfc, lag: track.tune.lag, lens: track.tune.lens, turn: ori.turn, pos: [...track.pos] }), cal: () => ({ stage: stage(), fixes, ask: farAsk && farAsk.kind, walked: hold.walked, locked: ori.locked, resync: ori.resync }) };
 })();
 </script>
 </body>

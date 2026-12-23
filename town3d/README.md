@@ -4949,13 +4949,39 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
   is ours. One 1024-wide picture and one more thing to draw, for the whole street.
 - **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: the junction outside the bakery, and the bakery to size (23 December 2026)
+
+Ash, with a picture of Williams Street coming down to Hopetoun and A'Beckett Streets: "Fix this road", and of the bakery: "Check the size and building layouts near the bakery for
+accuracy. Also the colours used". Checked against Street View of October 2025 ([the junction](https://www.google.com/maps/@?api=1&map_action=pano&pano=vgR-PcvhA5teCo03Xq56vw&heading=215) ·
+[the bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=262) · [the corner](https://www.google.com/maps/@?api=1&map_action=pano&pano=atfzrXTI8hlRpWYXmHOeyA&heading=330))
+and the satellite picture of 2026. Linked only: nothing in the game is traced from them, and places and sizes are by eye, good to half a metre or so, fitted to OpenStreetMap's streets and walls (ODbL).
+
+What was wrong, and what it is now:
+
+- **The street was pinched to 8 m outside the bakery** (`town.json`'s two one-way lanes overlap where they part), so the kerbs stuck out into it. It's 13 m: the kerbs in
+  `invCentreFootpaths` stand back where they are, with asphalt out to them (`widen`). `T.kerbs.leave(ring)` keeps the town's own kerbs out of a place that has its own.
+- **Three small grey islands and two green ones.** `town3d/inverloch-junction.mjs` draws all five: the long one in front of the bakery (twice the length it was), the round one with its bluestone
+  planter, and Ramsey Boulevard's gardens. The model leaves its own out (`anOwnIslands`, `apply_own_gardens` in `tools/lidar/model_lidar.py`). A car in the middle of any lane clears them by
+  half a metre or more; the tests check it.
+- **No lines past the bakery.** `LINES` in the same file: the middle down to the island, its painted nose, a bike lane each side up to High Street, dashes past the islands, A'Beckett's middle. The give way
+  lines at Hopetoun and A'Beckett are as they were (the model's and `road-lines.mjs`'s).
+- **The bakery had 8.4 m of its wall; it's 6.4 m,** the agent's 10.5 m. OpenStreetMap's outline runs 4 m past the building's end, over the bakery's yard, so that corner is cut back in
+  `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
+- **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
+  verandah; bark, shrubs and tussocks where there was lawn; a coast banksia on the point.
+- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. Its own pictures from 2025 are from before The Nest was built, so how the bays meet its front is a guess.
+- **The Local's wall** has a wave of our own on it. The real one is an artist's, so it isn't copied.
+- **Not checked:** the backs of the shops, how high anything is beyond comparing it with a person or a door, and the exact line of the kerbs.
+
+8,000 triangles in three pieces for the junction, and nothing loads or changes as you play. Tests: `tools/test-inverloch-junction.mjs`, `test-inverloch-williams.mjs`, `test-inverloch-shopping-footpaths.cjs`.
+
 ## Inverloch: Williams Street's shops (23 December 2026)
 
 Ash: "Look for shops on william street and draw them more accurately in inverloch", then "include the bakery". `town3d/inverloch-williams.mjs` has all of them, in place of the model's boxes and made-up fronts:
 
 | | |
 |---|---|
-| 3 | A Slice of Paradise Bakery (the last 8.4 m of the corner building's wall; Stockdale & Leggo has the first 12.5) |
+| 3 | A Slice of Paradise Bakery (6.4 m at the end of the corner building's wall; Stockdale & Leggo has the first 10.5) |
 | 1A | The Nest, with Sunni Rae in it |
 | 1 | Serious Surf Stuff |
 | 9 | the Invy Cafe, Al Mare |

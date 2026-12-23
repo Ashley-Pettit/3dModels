@@ -444,6 +444,20 @@ def apply_own_islands(b):
 CORNER_MARK = "/*anCornerPosts1*/"
 
 
+GARDENS_MARK = "/*anOwnGardens1*/"
+
+
+def apply_own_gardens(b):
+    """Inverloch's: the five islands at the Esplanade Hotel's junction are left out where the app has its own (the same globalThis.anOwnIslands, asked with the
+    first point of each one's kerb): the one in front of the bakery was half as long as it is and grey (Ash, 23 December 2026: "Fix this road")."""
+    if GARDENS_MARK in b:
+        return b
+    r = re.compile(r"(for\(const ([\w$]+) of [\w$]+\)\{)(const [\w$]+=[\w$]+\(\2\.kerb\),)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find where the hotel junction's islands are drawn (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: "%s%sif(globalThis.anOwnIslands?.(%s.kerb[0],%s.kerb[1]))continue;%s" % (q.group(1), GARDENS_MARK, q.group(2), q.group(2), q.group(3)), b, count=1)
+
+
 def apply_corner_posts(b):
     """Inverloch's: no posts from the model at the corner of A'Beckett and Williams Streets (Stockdale & Leggo, A Slice of Paradise). app.html hangs its own
     verandah there, level since 23 December 2026, and stands it on its own posts at its front edge. The hotel across the street keeps the model's."""
@@ -453,6 +467,12 @@ def apply_corner_posts(b):
     if len(r.findall(b)) != 1:
         raise SystemExit("Can't find the posts at the corner of A'Beckett Street (%d matches)." % len(r.findall(b)))
     return r.sub(lambda q: CORNER_MARK + q.group(1) + q.group(5) + "?-1:" + q.group(7) + q.group(9), b, count=1)
+
+
+def apply_corner_middle(b):
+    """Inverloch's: that building is known by its middle, and it's 4 m shorter at the bakery's end since 23 December 2026 (town.json), so its middle has moved.
+    Run after apply_corner_posts, which looks for it where it was."""
+    return re.sub(r"\(([\w$]+)\+75\.86,([\w$]+)\+364\.66\)<2", r"(\1+76.31,\2+362.61)<2", b)
 
 
 UNITS_MARK = "/*anRoofUnits1*/"
@@ -840,7 +860,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))
+            out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
             out = apply_decks(apply_settle(out))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:

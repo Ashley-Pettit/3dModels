@@ -1,0 +1,38 @@
+// The junction outside the bakery in Inverloch (town3d/inverloch-junction.mjs)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { ISLANDS, POINT, LONG, LINES, ownIslands, inside, outline, inset, strokes, installJunction } from "../town3d/inverloch-junction.mjs";
+
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), model = read("town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1]);
+const lanes = town.roads.filter(r => r[0] <= 3).map(r => ({ w: r[3] / 20, p: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })).filter(l => l.p.some(([x, z]) => Math.hypot(x + 52, z + 340) < 90));
+const off = (x, z, l) => { let d = 1e9; for (let i = 1; i < l.p.length; i++) { const [a, b] = l.p[i - 1], dx = l.p[i][0] - a, dz = l.p[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - a - dx * t, z - b - dz * t)); } return d; };
+
+test("a car in the middle of any lane clears every island", () => {
+  for (const I of ISLANDS) for (const [x, z] of outline(I)) for (const l of lanes) assert.ok(off(x, z, l) > 1.4, `${I.name}: ${off(x, z, l).toFixed(2)} m from a lane's middle at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+});
+
+test("each bed is inside its island, and the islands and beds keep apart", () => {
+  for (const I of ISLANDS) for (const b of I.beds || []) for (const p of outline(b)) assert.ok(inside(outline(I), ...p), `${I.name} ${p}`);
+  const all = [...ISLANDS, POINT, LONG].map(outline); all.forEach((R, i) => all.forEach((S, j) => { if (i !== j) for (const p of R) assert.ok(!inside(S, ...p), `${i} in ${j}`); }));
+  for (const R of all) { const S = inset(R, .1); for (const p of S) assert.ok(inside(R, ...p)); }
+});
+
+test("the lines are short strokes on the road, clear of the islands", () => {
+  const S = LINES.flatMap(strokes), R = ISLANDS.map(outline); assert.ok(S.length > 60 && S.length < 140);
+  for (const [x0, z0, x1, z1, w] of S) { const L = Math.hypot(x1 - x0, z1 - z0); assert.ok(L > .3 && L < 12 && w >= .1 && w <= .3, `${L} ${w}`); for (const t of [0, .5, 1]) { const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; for (const r of R) assert.ok(!inside(r, x, z), `a line in an island at ${x.toFixed(1)}, ${z.toFixed(1)}`); assert.ok(lanes.some(l => off(x, z, l) < l.w + 3), `a line off the road at ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+});
+
+test("the model leaves its own islands out there, and only there", () => {
+  assert.ok(model.includes("/*anOwnGardens1*/"), "run tools/lidar/model_lidar.py"); const kerbs = [...model.matchAll(/\{planted:![01],kerb:\[(-?[\d.]+),(-?[\d.]+)/g)].map(m => [+m[1], +m[2]]); assert.equal(kerbs.length, 5); for (const k of kerbs) assert.ok(ownIslands(...k), k.join());
+  assert.ok(!ownIslands(-8, -608) && !ownIslands(-723, -1108)); assert.match(app, /inverloch-junction\.mjs\?v=\d+/); assert.match(app, /anOwnIslands = \(x, z\) => !!was\?\.\(x, z\) \|\| crossAsset\.ownIslands\(x, z\)/);
+});
+
+test("it's all finite, and you can stand on an island", () => {
+  let parts; const tri = { triangulateShape: pts => { const n = pts.length, out = []; for (let i = 1; i + 1 < n; i++) out.push([0, i, i + 1]); return out; } };
+  class V { constructor(x, y) { this.x = x; this.y = y; } } class C { setHex(h) { this.r = (h >> 16 & 255) / 255; this.g = (h >> 8 & 255) / 255; this.b = (h & 255) / 255; return this; } }
+  const ico = { toNonIndexed: () => ({ attributes: { position: { array: new Float32Array([0, 1, 0, 1, 0, 0, 0, 0, 1]) } } }) }, THREE = { ShapeUtils: tri, Vector2: V, Color: C, IcosahedronGeometry: function () { return ico; }, Matrix4: function () { this.elements = []; } };
+  const T = {}, m = { groundAt: () => 10, roadSurfaceAt: () => 10.3, addParts: p => (parts = p) }, r = installJunction(THREE, T, m, {}); assert.ok(r.plants > 80 && r.triangles < 12000, JSON.stringify(r));
+  for (const p of parts) for (const v of p.positions) assert.ok(Number.isFinite(v)); assert.ok(parts[2].roadOverlay && parts[2].unlit);
+  const top = T.pads[0].surfaceAt; assert.ok(Math.abs(top(-53.3, -328.3, 10.3) - 10.45) < 1e-9); assert.equal(top(-40, -345, 10.3), 10.3);
+});

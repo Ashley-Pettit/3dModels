@@ -25,7 +25,7 @@ const key = (i, j) => (i + 4096) * 16384 + j + 4096;
 export function unpack(plan) {
   const line = p => { const out = new Float64Array(p.length); let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; out[i] = x / 100; out[i + 1] = z / 100; } return out; };
   const runs = plan.runs.map(r => { const p = line(r.p), n = p.length / 2, far = new Float64Array(n); for (let i = 1; i < n; i++) far[i] = far[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]);
-    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), cover: [], tar: [] }; });
+    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), cover: [], tar: [], mine: [] }; });
   const corners = plan.corners.map(([p, marks, tris]) => { const q = line(p), n = marks.length; let x = 0, z = 0, k = 0; for (let i = 0; i < n; i++) if (marks[i] === "-") { x += q[i * 2]; z += q[i * 2 + 1]; k++; } return { p: q, marks, tris, x: x / (k || 1), z: z / (k || 1), taken: false }; });
   const under = (plan.under || []).map(([h, p, tris]) => ({ h: h / 100, p: line(p), tris }));
   return { runs, corners, under };
@@ -72,6 +72,13 @@ export function makeKerbs(plan, { road, ground }) {
     }
   }
 
+  // No kerb inside this ring, [[x, z], ...]: somebody has moved the street's edge there and laid one of their own (outside the bakery: invCentreFootpaths)
+  function leave(ring) {
+    const within = (x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [p, q] = ring[j]; if ((b > z) !== (q > z) && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c; };
+    for (const c of corners) if (within(c.x, c.z)) c.taken = true;
+    for (const r of runs) for (let i = 1; i < r.far.length; i++) { const L = r.far[i] - r.far[i - 1], n = Math.max(1, Math.ceil(L / .4)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; if (within(r.p[i * 2 - 2] + (r.p[i * 2] - r.p[i * 2 - 2]) * t, r.p[i * 2 - 1] + (r.p[i * 2 + 1] - r.p[i * 2 - 1]) * t)) r.mine.push([r.far[i - 1] + L * k / n, r.far[i - 1] + L * (k + 1) / n]); } }
+  }
+
   // The corners' asphalt, as heights over the ground: each spot on a street is as high as the street, and the curve goes evenly from one to the other
   function cornerParts() {
     const over = (x, z) => { const y = road(x, z); return y == null ? null : y - ground(x, z); }, out = [];
@@ -94,7 +101,7 @@ export function makeKerbs(plan, { road, ground }) {
     const tiles = new Map(), stats = { metres: 0, aprons: 0, own: 0, moved: 0, left: 0 };
     const tile = (x, z) => { const i = Math.floor(x / TILE), j = Math.floor(z / TILE), k = key(i, j); let t = tiles.get(k); if (!t) tiles.set(k, t = { x: (i + .5) * TILE, z: (j + .5) * TILE, kerb: { pos: [], col: [], idx: [] }, bank: { pos: [], idx: [] } }); return t; };
     for (const r of runs) {
-      const N = r.far.length, cover = joinSpans(r.cover).filter(([a, b]) => b - a > 1), own = cover.filter(([a, b]) => b - a > OWN), apron = [...cover, ...joinSpans(r.tar).filter(([a, b]) => b - a > 1)].filter(([a, b]) => b - a <= OWN).map(([a, b]) => [a - .08, b + .08]); stats.aprons += apron.length; stats.own += own.length;
+      const N = r.far.length, cover = joinSpans(r.cover).filter(([a, b]) => b - a > 1), own = [...cover.filter(([a, b]) => b - a > OWN), ...joinSpans(r.mine)], apron = [...cover, ...joinSpans(r.tar).filter(([a, b]) => b - a > 1)].filter(([a, b]) => b - a <= OWN).map(([a, b]) => [a - .08, b + .08]); stats.aprons += apron.length; stats.own += own.length;
       const cut = [...r.ramp.map(([a, b]) => [a - .1, b + .1]), ...apron], drop = [...cut.map(c => [...c, 0]), ...r.drive.map(c => [...c, .14])];
       const ownAt = nearby(own, 0), cutAt = nearby(cut, FEATHER), dropAt = nearby(drop, EASE), grassAt = nearby(r.grass.map(g => [g[0][0], g[g.length - 1][0], g]), .3);
       const way = i => { const L = r.far[i] - r.far[i - 1] || 1; return [(r.p[i * 2] - r.p[i * 2 - 2]) / L, (r.p[i * 2 + 1] - r.p[i * 2 - 1]) / L]; };
@@ -172,7 +179,7 @@ export function makeKerbs(plan, { road, ground }) {
       const h = far <= BACK ? y : y + (ground(x, z) - y) * (far - BACK) / (w || 1); if (best == null || h > best) best = h; }
     return best;
   }
-  return { runs, corners, seen, cornerParts, underParts, build, top };
+  return { runs, corners, seen, leave, cornerParts, underParts, build, top };
 }
 
 const FAR = { low: 150, medium: 250, high: 380, ultra: 560 };
@@ -189,6 +196,7 @@ export function installKerbs(T, m, plan) {
     s?.traverse(o => { if (g || !o.isMesh || o.name !== "terrain" || !o.geometry?.attributes?.uv) return; any ||= o; if (mid(o)) g = o; }); return g || any; };
   return {
     seen: p => { try { kerbs.seen(p); } catch {} },
+    leave: kerbs.leave,
     finish(asphalt) {
       const corner = kerbs.cornerParts(), pull = (d, a, b) => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: a, polygonOffsetUnits: b }); };
       const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -1, -2) }]);
