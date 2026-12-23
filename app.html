@@ -12917,8 +12917,11 @@ const handle = async (m, post) => {
     // on foot, the gym makes you 10% quicker and Pandy's lime cordial lets you sprint half as fast again (Shift, or the Sprint button)
     const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) : 1;
     const sp = (has("ShiftLeft", "ShiftRight") ? 34 : 11) * (F.speed ? F.speed() : 1) * Math.min(dt, 0.1) * (F.walk && has("ShiftLeft", "ShiftRight") ? 11 / 34 : 1) * legs;  // the whole-town model flies faster the higher you are
-    const f = (has("KeyW", "ArrowUp") || (F.rmb && F.walk) ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + F.stick.y + (F.walk && F.mw ? F.mw : 0);
-    const r = (has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + F.stick.x;
+    // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. The sticks themselves
+    // aren't touched, so a thumb held on one walks you off the moment you're let go)
+    const pin = !!(F.pin && F.walk); if (pin) { F.goTo = F.faceTo = null; if (F.wv) F.wv = [0, 0]; }
+    const f = pin ? 0 : (has("KeyW", "ArrowUp") || (F.rmb && F.walk) ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + F.stick.y + (F.walk && F.mw ? F.mw : 0);
+    const r = pin ? 0 : (has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + F.stick.x;
     const u = (F.walk ? 0 : (has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0)) + F.vert;  // Space up, C down (flying; on foot Space jumps: Ash, 16 November 2026, "On pc remove c and space for up down when walking. Make space bar for jump")
     const lk = Math.min(dt, 0.1);  // the look stick turns you, faster the further it's pushed
     const lookTime = F.walk && BS.town?.slowWalkingLook ? lk * 0.5 : lk;
@@ -12927,7 +12930,7 @@ const handle = async (m, post) => {
     const lim = F.lim || [-420, 420, -420, 200];  // the area you can fly in (Norman Road has its own)
     // on foot with the keys (a computer): a walk, Shift to run, easing in and out, and a little bob of the head (Ash, 15 November 2026:
     // "On pc make the game feel more natural when walking"); on a phone, the stick, as before
-    const kb = F.walk && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
+    const kb = F.walk && !pin && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
@@ -12975,14 +12978,14 @@ const handle = async (m, post) => {
     // on foot, pushing to move for 0.35 s and gone less than 0.15 m: helped round what's in the way (bsUnstick). (It was 0.8 s and
     // 0.3 m: you stood pressed against a pole or a corner for most of a second each time. Ash, 29 November 2026, "I struggle to get
     // around objects")
-    if (F.walk && !trafficBlocked) { const now = performance.now(), want = kb || go || Math.hypot(F.stick.x, F.stick.y) > 0.3;
+    if (F.walk && !pin && !trafficBlocked) { const now = performance.now(), want = kb || go || Math.hypot(F.stick.x, F.stick.y) > 0.3;
       if (!want) F.stk = null; else if (!F.stk) F.stk = { t: now, x: F.pos.x, z: F.pos.z };
       else if (now - F.stk.t > 350) { if (Math.hypot(F.pos.x - F.stk.x, F.pos.z - F.stk.z) < 0.15) bsUnstick(F, go ? go[0] : -sy * f + cy * r, go ? go[1] : -cy * f - sy * r); F.stk = { t: now, x: F.pos.x, z: F.pos.z }; } }
     // Sue's bread: on foot, Space (or Jump) jumps, rather than raising your eyes (Ash, 16 November 2026: "Make sues bread give me the
     // ability to jump rather than be big"); C and Down still lower them
     // (whether Space was down is kept every frame on foot: it was only kept while Space was down or you were in the air, so holding Space
     // until you'd landed left it "down" for good and Space never jumped again. Ash, 3 December 2026, "Jump on pc is buggy", "Jump doesn't fire sometimes")
-    if (F.walk) { const want = has("Space") || F.jumpBtn; if (want && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = 7.2; F.jumpH = 0.001; } F.jumpWas = want;
+    if (F.walk) { const want = has("Space") || F.jumpBtn; if (want && !pin && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = 7.2; F.jumpH = 0.001; } F.jumpWas = want;
       if (F.jumpH > 0) { F.jumpH = Math.max(0, F.jumpH + F.jumpV * lk); F.jumpV -= 22 * lk; if (!F.jumpH) F.jumpV = 0; } }
     if (F.walk) { const u2 = F.canJump ? Math.min(0, u) : u; if (u2) F.eye = bsClamp((F.eye || 2.6) + u2 * 3 * lk, 1.5, 30);  // Up and Down: eyes higher or lower above the ground
       bsSteady(F, F.walk(), F.jumpH || 0, lk); }  // walking in the whole-town model: your eyes follow the ground, up hill and down
@@ -26553,6 +26556,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 39.2, 19.9, -1.72, 0.0],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 39.2, 19.9, -1.72, 0.0],
+    ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -241.2, -381.3, -2.542, -0.08],
     ["The boat ramp: right across, in whole concrete", "The ramp goes from under the jetty to under the pier, 9.2 m of it in two lanes, with no strip of grass on the jetty's side. The path on to the jetty is one unbroken piece, and the rocks on the left are off the footpath", 331.5, -151, -2.907, -0.16],
     ["Inlet Fish & Chips, and no shop to let", "The west end of the row is all Inlet Fish & Chips: one flat sign, a wall of glass, picnic tables and folded umbrellas, its tower of signs, and one on the side wall by the fenced block", -100, -340, -0.785, 0.05],
     ["Inverloch Palace, Stockdale & Leggo and their corner", "One brick building with a black parapet and a black verandah that runs round the corner, a flagpole, a garden bed and a bench. Each shop has one sign", -48, -338, 0.785, 0.04],
@@ -26806,6 +26810,7 @@ const handle = async (m, post) => {
   const LOGAN_NEW = [
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 5816, -13314, -3.134, 0.1],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 5816, -13314, -3.134, 0.1],
+    ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", 5789.2, -13196.9, 0.489, -0.08],
     ["Vendors from 1.9 m, and the box shuts at 2.5", "The locals start talking from 1.9 m on foot, where it was 1.7. Walk off and their box still shuts about 2.5 m away", 390.5, 44.5, -2.486, -0.12],
     ["You beat the T-rex… or did you? Slower now", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then the tune goes sour, it gets dark and nothing happens. Far off, a step. Another. The ground trembles and cracks open behind the body, the steps come faster and closer, it all stops, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 20 seconds from the last hit (it was 12). Your 3× button gets you there quicker.", 5789.2, -13196.9, 0.489, -0.08],
     ["Lighter shadows, below Ultra", "On Medium, shadows reach about 95 m ahead, where it was 130, and take a quarter of the memory. On High they take a quarter of the memory, too", 390.5, 44.5, -2.486, -0.12],
@@ -26885,6 +26890,7 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 390.5, 44.5, -2.486, -0.12],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 390.5, 44.5, -2.486, -0.12],
+    ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -300.2, -405.8, -3.053, -0.08],
     ["Moorooka Square's corner", "The pavement sits on the ground now, with a kerb right round into Durack Street: it stood in the air, and you waded through it. The clinics, planters, pylon, signs, bins and signals all stop you and your car. Walk up the steps to the clinics' doors.", -215, -444.5, -2.923, -0.05],
     ["Vendors from 1.9 m, and the box shuts at 2.5", "The locals start talking from 1.9 m on foot, where it was 1.7. Walk off and their box still shuts about 2.5 m away", -223.64, -466.56, 1.401, -.06],
     ["You beat the T-rex… or did you? Slower now", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then the tune goes sour, it gets dark and nothing happens. Far off, a step. Another. The ground trembles and cracks open behind the body, the steps come faster and closer, it all stops, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 20 seconds from the last hit (it was 12). Your 3× button gets you there quicker.", -300.2, -405.8, -3.053, -0.08],
@@ -65049,6 +65055,7 @@ float anNoise(vec2 p) {
       // jump to player doesn't feel like it's working properly. Someone joined but I can't jump to them": a new player starts up in
       // the air, and was sent as nowhere). Copies of the app from before this draw no one for "none", as before
       const gy = ground(F.pos.x, F.pos.z); return F.pos.y - gy < 60 ? [F.pos.x, F.pos.y - 1.6, F.pos.z, F.yaw + Math.PI, "walk", 0, 0] : [F.pos.x, F.pos.y, F.pos.z, F.yaw + Math.PI, "none", 0, 0]; };
+    P.here = () => { const v = mine(); return v[4] === "none" ? null : { x: v[0], y: v[1], z: v[2] }; };  // (where everyone else sees you: a ghost waiting to be brought back, townCar)
     // the Emote button: while you walk, when another player is about, or for Ash (Ash, 15 November 2026: "hide them unless name is ash or another player is near")
     let smitLast = 0;
     P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
@@ -75180,7 +75187,7 @@ float anNoise(vec2 p) {
     g.cyl([0, 0.3, 0], [0, 2.1, 0], 0.28, 4, G, G); g.cyl([-0.9, 1.2, 0], [0.9, 1.2, 0], 0.28, 4, G, G); b.cyl([0, 0, 0], [0, 80, 0], 1.5, 10, W, G);
     return [g.part({ unlit: true, emissive: [0.3, 1, 0.55], emissiveIntensity: 1 }), b.part({ unlit: true, opacity: 0.32, doubleSide: true })]; }
   // where a dinosaur's about to land: a red ring on the ground 1 m across (scaled to the stomp's reach), its middle faintly filled
-  function townWarnParts() { const g = townGeo(), f = townGeo(), Rd = townLin("#ff2a2a"), n = 40, c0 = f.v([0, 0, 0], Rd);
+  function townWarnParts(hex = "#ff2a2a") { const g = townGeo(), f = townGeo(), Rd = townLin(hex), n = 40, c0 = f.v([0, 0, 0], Rd);
     for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, P = (a, r) => [Math.sin(a) * r, 0, Math.cos(a) * r];
       const v0 = g.v(P(a0, 0.86), Rd), v1 = g.v(P(a0, 1), Rd), v2 = g.v(P(a1, 1), Rd), v3 = g.v(P(a1, 0.86), Rd); g.t(v0, v1, v2); g.t(v0, v2, v3); f.t(c0, f.v(P(a0, 0.86), Rd), f.v(P(a1, 0.86), Rd)); }
     return [g.part({ unlit: true, opacity: 0.85, doubleSide: true }), f.part({ unlit: true, opacity: 0.2, doubleSide: true })]; }
@@ -75211,7 +75218,19 @@ float anNoise(vec2 p) {
     return [g.part({ roughness: 0.85 })]; }
   // a tear (Dino Land): a little pale blue drop
   function townTearParts() { const g = townGeo(); g.egg([0, 0, 0], 0.035, 0.055, 0.035, townLin("#9fdcff"), 5, 6); return [g.part({ unlit: true, emissive: [0.6, 0.85, 1], emissiveIntensity: 0.6 })]; }
-  // a ghost, for a player the T-rex has wrecked (they're out till the others win or everyone's out): a white sheet floating 30 cm up,
+  // bringing back a ghost (Ash, 23 December 2026: "If someone died in the Dino fight I want to be able to res them by standing near their ghost
+  // for 5 secs"): RES_S seconds with someone living within RES_NEAR metres on foot, or RES_CAR of the middle of their car. Once it's begun
+  // they've RES_KEEP more to move about in, and a slow connection's half second doesn't lose it; walk off and it starts again
+  const RES_S = 5, RES_NEAR = 3, RES_CAR = 5.5, RES_KEEP = 1.2, RES_HP = 50, RES_FOOT = 20000, RES_IN = 40;
+  // one look at it, each frame. me: { x, y, z }; list: who might do (or, on a friend's side, the ghosts); now: ms; reach(q): how near is near.
+  // Gives null, or { by: who, left: seconds to go, done } once they're near
+  function townRevive() { let by = null, from = 0, seen = 0;
+    return { clear() { by = null; }, look(me, list, now, reach) { let b = null, bd = Infinity;
+      if (me) for (const q of list) { if (q.x == null || Math.abs((q.y ?? me.y) - me.y) > 4) continue; const d = Math.hypot(q.x - me.x, q.z - me.z), mine = by?.id === q.id;
+        if (d < reach(q) + (mine ? RES_KEEP : 0) && (mine ? -1 : d) < bd) { b = q; bd = mine ? -1 : d; } }  // (whoever began it, while they're there; else the nearest)
+      if (b) { if (!by) from = now; by = b; seen = now; } else if (by && now - seen > 500) by = null;
+      if (!by) return null; const left = Math.max(0, RES_S - (now - from) / 1000); return { by, left, done: !left && !!b }; } }; }
+  // a ghost, for a player the T-rex has wrecked (they're out till a friend brings them back, the others win or everyone's out): a white sheet floating 30 cm up,
   // its hem wavy, two dark eyes and an "oh" of a mouth facing +Z (Ash, 26 November 2026: "If I die ... Make me a ghost")
   function townGhostParts() { const g = townGeo(), W = townLin("#f4f8ff"), W2 = townLin("#d9e4f5"), D = townLin("#1b1830"), S = [];
     for (const [y, r] of [[2.12, 0.04], [2.08, 0.2], [1.98, 0.36], [1.8, 0.47], [1.55, 0.52], [1.2, 0.55], [0.85, 0.6], [0.55, 0.66], [0.38, 0.7]]) S.push({ p: [0, y, 0], rx: r, ry: r });
@@ -77025,8 +77044,8 @@ float anNoise(vec2 p) {
     // still in is mended. At no health she keeps coming, and a nuclear bunker comes up across the water (a yellow beam over it; the bars say
     // how far, and point). A player there in a car (it's a boat on the water) gets Fire the nuke: a missile goes up out of its silo, over the
     // water and into her, a flash, a fireball and a mushroom cloud, and she's down: fireworks, a fanfare and the win for everyone.
-    // Wrecked, you're a ghost (out of your car, floating white for everyone else, no driving) until the others win, or everyone's out: then
-    // the T-rex wins and stomps off.
+    // Wrecked, you're a ghost (out of your car, floating white for everyone else, no driving) until a friend brings you back (resTick), the
+    // others win, or everyone's out: then the T-rex wins and stomps off.
     // Get to the choppa (Ash, 26 November 2026: "Make the car not very effective against mumma Dino, after hitting it 20 times show. This
     // isn't working, "get to the choppa" like arny. The gps is set to the standard chopper and whilst on route mumma chases. The player gets
     // out of their car, into the chopper which has more effective abilities to fight mumma"): a car does Mumma barely a scratch (an eighth
@@ -77208,7 +77227,8 @@ float anNoise(vec2 p) {
       if (hp && hp.k !== "hotrod" && RIDE_REACH[hp.k] && hp.k !== "possum") add(`Jump in ${who}'s ${rideWord(hp.k)}`, () => ride1(hostId), "ok");
       add("Bring my own spud car", own, "ok"); add("Not right now", not); el.replaceChildren(...out); };
     // still in it: fighting, or (Mumma) on foot on the way to the choppa: she's after you, but you can't hit her, and she can't hurt you
-    const stillIn = () => fighting() || (!!rex?.mum && !!rexRole && !rexOut && !veh);
+    // (and on foot by a ghost, to bring them back, or just brought back yourself, with time to get to a car: footTil, resTick)
+    let footTil = 0; const stillIn = () => fighting() || ((!!rex?.mum || footTil > rexMs()) && !!rexRole && !rexOut && !veh);
     // what you're in: your car or the helicopter (or nothing, on foot); and a helicopter's height off the ground
     const meNow = () => veh === "car" && car ? car : inChoppa() ? plane : veh === "ride" && ride?.q && rexRole ? { x: ride.q.x, y: ride.q.y, z: ride.q.z, h: ride.q.h, v: ride.v || 0, ride: true, air: ride.q.y - m.groundAt(ride.q.x, ride.q.z) > 3 } : null;  // (riding with someone: where their vehicle is)
     const upOff = q => q && q !== car ? q.y - m.groundAt(q.x, q.z) : 0;
@@ -77237,7 +77257,7 @@ float anNoise(vec2 p) {
     // the health bars along the top, with Invite, the nuke's way and the ghost's note; and the big words in the middle (only Invite takes a
     // tap: a finger goes through the rest)
     const rexHudMake = () => { if (rexHud) return; rexHud = document.createElement("div"); rexHud.className = "bs-boss"; rexHud.hidden = true; rexHud.setAttribute("role", "status");
-      rexHud.innerHTML = '<div class="bs-boss-name"><b></b><span></span><button type="button" class="bs-boss-inv">Seek help</button></div><div class="bs-boss-bar"><i></i></div><div class="bs-boss-me"><b></b><div class="bs-boss-bar"><i></i></div><small class="bs-boss-spd"></small></div><div class="bs-boss-nuke" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#5c3a00" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-nuke bs-boss-pack" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#0b4d2c" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-ghost" hidden>👻 You’re out until the others win, or everyone’s out</div>';
+      rexHud.innerHTML = '<div class="bs-boss-name"><b></b><span></span><button type="button" class="bs-boss-inv">Seek help</button></div><div class="bs-boss-bar"><i></i></div><div class="bs-boss-me"><b></b><div class="bs-boss-bar"><i></i></div><small class="bs-boss-spd"></small></div><div class="bs-boss-nuke" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#5c3a00" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-nuke bs-boss-pack" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M12 1.5 21.5 12H15.6v10.5H8.4V12H2.5z" fill="currentColor" stroke="#0b4d2c" stroke-width="1.3" stroke-linejoin="round"/></svg></i><span></span></div><div class="bs-boss-ghost" hidden></div>';
       const ib = rexHud.querySelector(".bs-boss-inv"); ib.setAttribute("aria-label", "Seek help: send friends a link to join the T-rex fight"); /* (was Invite: Ash, 27 November 2026, "Change invite to seek help") */ ib.onclick = () => { rexInvite(); ib.blur(); };
       rexCall = document.createElement("div"); rexCall.className = "bs-boss-call"; rexCall.hidden = true; rexCall.setAttribute("aria-hidden", "true"); $("bsFly")?.append(rexHud, rexCall); };
     let callT = 0; const rexSay = (text, ms = 1800, bad = false) => { rexHudMake(); rexCall.textContent = text; rexCall.classList.toggle("bad", bad); rexCall.classList.toggle("long", String(text).length > 16); rexCall.hidden = false; rexCall.classList.remove("pop"); void rexCall.offsetWidth; rexCall.classList.add("pop"); clearTimeout(callT); callT = setTimeout(() => { rexCall.hidden = true; }, ms); };
@@ -77253,7 +77273,7 @@ float anNoise(vec2 p) {
       // (everyone's car hits on Mumma so far, of the number that brings the choppa)
       const hits = rex.mum && !rex.choppa && !rex.nuke ? `🚗 ${rex.hitsAll || 0} of ${choppaGoal()} car hits` : "";
       rexHud.querySelector(".bs-boss-name span").textContent = [rg ? `😡 Angry · ${rg} sec` : "", mood, hits, n > 1 ? `${n} of you` : ""].filter(Boolean).join(" · "); rexHud.classList.toggle("rage", !!rg);
-      rexHud.querySelector(".bs-boss-ghost").hidden = !rexGhost; rexHud.querySelector(".bs-boss-nuke:not(.bs-boss-pack)").hidden = !((rex.nuke && rex.nuke !== "done" && rex.nuke !== "soon") || choppaWay()); nukeWay = ""; packWayTxt = ""; };
+      rexHud.querySelector(".bs-boss-nuke:not(.bs-boss-pack)").hidden = !((rex.nuke && rex.nuke !== "done" && rex.nuke !== "soon") || choppaWay()); nukeWay = ""; packWayTxt = ""; };
     // a sound each time her mood changes: angry (a deep growl), dizzy (a wobbly tweeting), and back to herself (a short low call). Ash,
     // 28 November 2026: "Play a sound indicating she's angry, dizzy, standard"
     let moodK = ""; const moodSound = () => { const on = !!rex && rex.live && !!rexRole && !rexGhost && rex.st !== "rise" && rex.st !== "dead", k = !on ? "" : raging() ? "angry" : rex.st === "dizzy" ? "dizzy" : "calm";
@@ -77308,13 +77328,13 @@ float anNoise(vec2 p) {
       holeP.setMatrix(0, RT.compose(RV.set(H.x + jig * 3, y - 0.05, H.z - jig * 3), Q.setFromEuler(E.set(0, H.a + jig * 0.2, 0, "YXZ")), V.set(S, Math.max(0.02, up), S)).elements.slice());
       holeP.setMatrix(1, H.k > 0.12 ? RT.compose(RV.set(H.x, y + 0.04, H.z), Q.identity(), V.set(S, Math.max(0.02, up), S)).elements.slice() : NONE.slice()); };
     const rexMake = () => { try { rexP ||= parts(townRexParts()); spudP ||= parts([townSpudShot()], REX_SPUDS); rockP ||= parts([townRocketShot()], REX_SPUDS);
-        fireP ||= parts(townFireParts()); try { fbP ||= parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); } beacP ||= parts(townBeaconParts(), 2); try { dustP ||= parts([townDustPuff()], DUSTN); holeP ||= parts(townGroundBreak()); } catch (e) { console.warn("The dust couldn't be made", e); } warnP ||= parts(townWarnParts()); return true; } catch (e) { console.warn("The T-rex couldn't be made", e); return false; } };
+        fireP ||= parts(townFireParts()); try { fbP ||= parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); } beacP ||= parts(townBeaconParts(), 2); try { dustP ||= parts([townDustPuff()], DUSTN); holeP ||= parts(townGroundBreak()); } catch (e) { console.warn("The dust couldn't be made", e); } warnP ||= parts(townWarnParts()); try { resP ||= parts(Array.from({ length: RES_RINGS }, () => townWarnParts("#9fd8ff")).flat()); } catch (e) { console.warn("The ghosts' rings couldn't be made", e); } return true; } catch (e) { console.warn("The T-rex couldn't be made", e); return false; } };
     const mumMake = () => { if (rexPm) return true; try { rexPm = m.addParts(townRexParts(true).map(q => ({ ...q, matrix: NONE.slice() }))); return true; } catch (e) { console.warn("Mumma T-rex couldn't be made", e); return false; } };
     const nukeMake = () => { try { if (!bunkP) bunkP = m.addParts(townBunkerParts().map(q => ({ ...q, matrix: NONE.slice() }))); if (!nukeP) nukeP = m.addParts(townNukeParts().map(q => ({ ...q, matrix: NONE.slice() }))); return true; } catch (e) { console.warn("The nuke couldn't be made", e); return false; } };
     const hideAllOf = (P, n) => { if (P) for (let i = 0; i < n; i++) P.setMatrix(i, NONE.slice()); };
     // the end of a fight: everything it made let go (made again for the next one)
     const rexHide = () => { puffs.length = 0; hole = null; for (const P of [dustP, holeP, rexP, rexPm, spudP, rockP, fireP, beacP, bunkP, nukeP, packP, warnP, laserP, angP, fbP]) try { P?.remove(); } catch {}
-      dustP = holeP = rexP = rexPm = spudP = rockP = fireP = beacP = bunkP = nukeP = packP = warnP = laserP = angP = fbP = null; fb = null; laserBtn.hidden = x3Btn.hidden = true; lowOn(false); packs.length = 0; spuds.length = 0; slotK.fill(0); rexCorpse = null; dinoTag?.remove(); dinoEdge?.remove(); dinoTag = dinoEdge = null; };
+      dustP = holeP = rexP = rexPm = spudP = rockP = fireP = beacP = bunkP = nukeP = packP = warnP = resP = laserP = angP = fbP = null; fb = null; laserBtn.hidden = x3Btn.hidden = true; lowOn(false); packs.length = 0; spuds.length = 0; slotK.fill(0); rexCorpse = null; dinoTag?.remove(); dinoEdge?.remove(); dinoTag = dinoEdge = null; };
     const slotK = new Uint8Array(REX_SPUDS);  // (what each spud slot showed last frame: 0 nothing, 1 a spud, 2 a rocket)
     const rexFwd = (R = rex) => [Math.sin(R.h), Math.cos(R.h)];
     // (sizes: the T-rex 10% smaller, Mumma 20% smaller (1.6 times the T-rex's old size, from 2): Ash, 27 November 2026, "Make mumma 20%
@@ -77372,7 +77392,8 @@ float anNoise(vec2 p) {
       rexHudMake(); hudK = ""; rexSay("BOSS FIGHT!", 2200); snd.thud(2); rexCam.shake = 1.2; rexSync(true);
       for (let k = 0; k < 18; k++) { const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 9; fxAdd(x + Math.sin(a) * 5, m.groundAt(x, z) + 0.5, z + Math.cos(a) * 5, Math.sin(a) * sp, 6 + Math.random() * 6, Math.cos(a) * sp, 1 + Math.random() * 0.6); }
        };
-    // a ghost: out of your car, the view's edges pale, no driving, and a white sheet to everyone else (townPeers), till it's over
+    // a ghost: out of your car, the view's edges pale, no driving, and a white sheet to everyone else (townPeers), till a friend brings you
+    // back (resTick) or it's over
     const ghostOn = () => { if (rexGhost) return; rexGhost = true; rexOut = true; spudBtn.hidden = true; spudHeld = false; try { if (veh) leave(false); } catch {}
       if (!ghostVeil) { ghostVeil = document.createElement("div"); ghostVeil.className = "bs-ghost-veil"; ghostVeil.setAttribute("aria-hidden", "true"); $("bsFly")?.prepend(ghostVeil); } ghostVeil.hidden = false;
       document.body.classList.add("bsghost"); hudK = ""; rexHudShow();  };
@@ -77388,7 +77409,7 @@ float anNoise(vec2 p) {
         const G = owns.find(o => o.hotrod) || owns[0]; if (G) { const x = G.x + Math.cos(G.h) * 3.2, z = G.z - Math.sin(G.h) * 3.2; T.standAt?.(x, z, Math.atan2(x - G.x, z - G.z), -0.1); }
         setTimeout(() => { deadEl?.classList.remove("on", "black"); setTimeout(() => { if (deadEl) deadEl.hidden = true; }, 900);
            }, 450); }, 3000); };
-    const ghostOff = back => { if (!rexGhost) return; rexGhost = false; if (ghostVeil) ghostVeil.hidden = true; document.body.classList.remove("bsghost"); };
+    const ghostOff = back => { if (!rexGhost) return; rexGhost = false; F.pin = false; resMe.clear(); if (ghostVeil) ghostVeil.hidden = true; document.body.classList.remove("bsghost"); };
     C.ghost = () => rexGhost;
     // the fight's over for the host: it walks off (and later goes), or is down; why says what to tell you
     const rexOver = (why, quiet) => { rexArmed = 0; spudBtn.hidden = true; spudHeld = false; ghostOff(false);
@@ -77437,7 +77458,9 @@ float anNoise(vec2 p) {
       else if (q) q.v *= 0.4;  // (the choppa: knocked, and slowed right down)
       rexHud?.classList.remove("hurt"); void rexHud?.offsetWidth; rexHud?.classList.add("hurt"); 
       if (rex.me > 0) return; rexOutAt = rexMs(); rexSay("WRECKED!", 2600, true); if (veh === "car") car.trick = { t: 0, len: 1.3, high: 3.4, spin: true, hit: true }; rexOut = true; spudBtn.hidden = true; spudHeld = false;
-      if (rexRole === "guest") { rexSend(["out", rexFid], rexHost); setTimeout(() => { if (rex && rexOut && rex.live) ghostOn(); }, 1400); return; }
+      if (rexRole === "guest") { rexSend(["out", rexFid, lifeNo()], rexHost); setTimeout(() => { if (rex && rexOut && rex.live) ghostOn(); }, 1400); return; }
+      // (a friend on your turret is out of the car with you, and still in it: they can bring you back)
+      { const gn = gunnerOf(), g = gn && rexGuests.get(gn.id); if (g && !g.out) g.footTil = rexMs() + RES_LET; }
       if (rexTarget()) { setTimeout(() => { if (rex && rexOut && rex.live) ghostOn(); }, 1400); return; }
       rexLost(); deathRespawn(); };
     // a hit on it, from a ram or a spud (a friend's, told to the host). Only the host takes it off its health. At none, the T-rex falls (and
@@ -77544,6 +77567,37 @@ float anNoise(vec2 p) {
       if (!on) { if (warnP.on) { warnP.on = false; hideAllOf(warnP, 2); } return; }
       const [x, z] = R.land, y = m.groundAt(x, z) + 0.3, r = (R.st === "smash" ? 7 : R.mum && R.st === "leap" ? 10 : 4.5) * R.k * (1 + 0.08 * Math.sin(rexMs() / 90)); warnP.on = true;
       for (let i = 0; i < 2; i++) warnP.setMatrix(i, RT.makeTranslation(x, y + i * 0.05, z).multiply(RS.makeScale(r, 1, r)).elements.slice()); };
+    // ---- bringing back a ghost (Ash, 23 December 2026: "If someone died in the Dino fight I want to be able to res them by standing near their
+    // ghost for 5 secs", "While being ressed lock the ghost movement"). The ghost's own page counts it (townRevive), stands them still while
+    // someone's there, and at the end puts them back in: half health, three seconds nothing can hurt them, and RES_FOOT to get to a car
+    // (the T-rex goes on with only people on foot in it for that long, and while someone living is within RES_IN of a ghost). A friend's page
+    // counts the same way, to say how long. A ring on the ground says how near, and fills. Only words, rings and numbers change while a
+    // thumb's on a stick: no button comes or goes
+    const RES_RINGS = 3, RES_LET = 8000; let resP = null, resRow = "", resBig = 0, rexLife = 0, resOn = false;
+    const resMe = townRevive(), resYou = townRevive(), resSaid = new Set(), lives = new Map();
+    const lifeNo = () => rexLife = Math.max(rexLife + 1, Date.now());  // (a number for each time you're in or out: the later, the higher)
+    const resShine = (x, z) => { if (!Number.isFinite(x) || !Number.isFinite(z)) return; const y = m.groundAt(x, z); for (let n = 0; n < 24; n++) gAdd(x + (Math.random() - 0.5) * 3, y + Math.random() * 2.2, z + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3, 1);
+      [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd.tone?.(f, f, 0.18, 0.1, "triangle"), i * 90)); };
+    const resUp = () => { const me = T.peers?.here?.() || F.pos, nm = String(playerName() || "").slice(0, 16), n = lifeNo(); ghostOff(true); rexOut = rexAway = false; rex.me = RES_HP; rex.meCd = 3; footTil = rexMs() + RES_FOOT; hudK = "";
+      if (rexRole === "guest") rexSend(["join", rexFid, nm, n], rexHost); else rexSync(true); rexSend(["back", rexFid, nm, n, r2(me.x), r2(me.z)]);
+      rexSay(rex.mum ? "YOU'RE BACK!" : "YOU'RE BACK! GET IN A CAR!", 2800); resShine(me.x, me.z); };
+    const resTick = () => { const now = rexMs(), on = rex.live && !!rexRole, L = on ? T.peers?.list?.() || [] : [], ghosts = L.filter(q => q.k === "ghost" && q.x != null), at = rexGhost ? T.peers?.here?.() || F.pos : meNow() || F.pos, far = q => Math.hypot(q.x - at.x, q.z - at.z);
+      if (on && !rexOut) { if (veh === "ride") footTil = Math.max(footTil, now + RES_LET); else if (ghosts.some(q => far(q) < RES_IN)) footTil = Math.max(footTil, now + RES_FOOT); }
+      if (on && rexRole === "host" && (ghosts.length || rexGhost)) for (const [id, g] of rexGuests) { if (g.out) continue; const q = L.find(v => v.id === id); if (q && q.k !== "ghost" && (rexGhost && far(q) < RES_IN || ghosts.some(o => Math.hypot(o.x - q.x, o.z - q.z) < RES_IN))) g.footTil = now + RES_FOOT; }
+      const mine = on && rexGhost ? resMe.look(at, L.filter(q => q.k !== "ghost" && q.k !== "none" && !q.high), now, q => RIDE_REACH[q.k] ? RES_CAR : RES_NEAR) : null; if (rexGhost) F.pin = !!mine;
+      if (mine?.done) { resUp(); return; }
+      const help = on && !rexOut ? resYou.look(at, ghosts, now, () => veh ? RES_CAR : RES_NEAR) : null; if (!on || rexOut) resYou.clear();
+      // the row under the bars: the ghost's, or a friend's
+      const secs = q => Math.max(1, Math.ceil(q.left)), who = q => String(q.name || "A player").slice(0, 16), near = !help && on && !rexOut && ghosts.length ? ghosts.reduce((a, b) => far(b) < far(a) ? b : a) : null;
+      const t = mine ? `👻 ${who(mine.by)} is bringing you back: ${secs(mine)}` : rexGhost && on ? `👻 You're out. A friend can bring you back: they stand by you for ${RES_S} seconds` : help ? `👻 Bringing ${who(help.by)} back: ${secs(help)}`
+        : near ? `👻 ${who(near)}'s out. Stand by their ghost for ${RES_S} seconds: ${far(near) < 1000 ? Math.max(1, Math.round(far(near) / (far(near) < 30 ? 1 : 10))) * (far(near) < 30 ? 1 : 10) + " m" : (far(near) / 1000).toFixed(1) + " km"}` : "";
+      if (t !== resRow && rexHud) { resRow = t; const el = rexHud.querySelector(".bs-boss-ghost"); el.textContent = t; if (el.hidden !== !t) el.hidden = !t; }
+      const n = mine ? secs(mine) : help ? secs(help) : 0; if (n !== resBig) { resBig = n; if (n) { snd.tone?.(440 + (RES_S - n) * 70, 440 + (RES_S - n) * 70, 0.12, 0.08, "sine"); if (mine) rexSay(`BACK IN ${n}`, 1100); } }
+      // the rings: how near, pulsing, and its middle filling as the seconds go
+      if (!resP) return; const rings = on ? [...(rexGhost ? [{ x: at.x, z: at.z, go: mine }] : []), ...ghosts.map(q => ({ x: q.x, z: q.z, go: help?.by.id === q.id ? help : null }))].slice(0, RES_RINGS) : [];
+      if (!rings.length && !resOn) return; resOn = rings.length > 0; const beat = 1 + 0.03 * Math.sin(now / 220);
+      for (let i = 0; i < RES_RINGS; i++) { const q = rings[i], y = q ? m.groundAt(q.x, q.z) + 0.25 : 0, r = RES_NEAR * beat, k = q?.go ? RES_NEAR * Math.max(0.1, 1 - q.go.left / RES_S) : 0;
+        resP.setMatrix(i * 2, q ? RT.makeTranslation(q.x, y, q.z).multiply(RS.makeScale(r, 1, r)).elements.slice() : NONE.slice()); resP.setMatrix(i * 2 + 1, k ? RT.makeTranslation(q.x, y + 0.05, q.z).multiply(RS.makeScale(k, 1, k)).elements.slice() : NONE.slice()); } };
     // 2. below 30%: the edges of the screen pulse red, with a heartbeat (and the way row points to a health pack)
     let lowEl = null, lowBeat = 0; const lowOn = on => { if (!on && !lowEl) return; if (!lowEl) { lowEl = document.createElement("div"); lowEl.className = "bs-low"; lowEl.setAttribute("aria-hidden", "true"); $("bsFly")?.prepend(lowEl); } lowEl.hidden = !on; };
     const lowTick = () => { const on = !!rex && rex.live && stillIn() && !rexOut && !rexGhost && rex.me > 0 && rex.me < 30; if (on !== !!(lowEl && !lowEl.hidden)) lowOn(on);
@@ -77798,7 +77852,9 @@ float anNoise(vec2 p) {
     // Ash, 28 November 2026: "If I hold backwards she can never hit me. Improve this so she can")
     const goingWay = q => { const v = q.v || 0, dir = q.dir ?? q.h; return v < 0 ? [rexWrap(dir + Math.PI), -v] : [dir, v]; };
     const rexTarget = () => { if (!rex) return null; const c = []; if (stillIn() && rexRole === "host") { const q = meNow(); if (q) { const [dir, v] = goingWay(q); c.push({ x: q.x, y: q.y, z: q.z, h: q.h, dir, v, race: chasing() }); } else c.push({ x: F.pos.x, z: F.pos.z, h: F.yaw + Math.PI, v: 0, race: chasing() }); }
-      if (rexGuests.size) { const L = T.peers?.list?.() || []; for (const [id, g] of rexGuests) { if (g.out) continue; const q = L.find(v => v.id === id); if (q && q.x != null && (/^(car|gold|hotrod|bus)$/.test(q.k) || (rex.mum && q.k !== "ghost"))) { const now = rexMs(); if (!g.lp || now - g.lp[2] > 400) { if (g.lp && now - g.lp[2] < 2000) { g.v = Math.min(60, Math.hypot(q.x - g.lp[0], q.z - g.lp[1]) / ((now - g.lp[2]) / 1000)); if (g.v > 1) g.dir = Math.atan2(q.x - g.lp[0], q.z - g.lp[1]); } g.lp = [q.x, q.z, now]; }  // (how fast they're going, from where they were)
+      if (rexGuests.size) { const L = T.peers?.list?.() || []; for (const [id, g] of rexGuests) { if (g.out) continue; const foot = (g.footTil || 0) > rexMs();  // (on foot by a ghost, or just out of a wrecked car or a ghost no more: still in it)
+          // (someone riding with you isn't in the list, nor for a moment after: they're where they last were)
+          const q = L.find(v => v.id === id) || (foot ? { x: g.lp?.[0] ?? F.pos.x, z: g.lp?.[1] ?? F.pos.z, k: "walk" } : null); if (q && q.x != null && (/^(car|gold|hotrod|bus)$/.test(q.k) || ((rex.mum || foot) && q.k !== "ghost"))) { const now = rexMs(); if (!g.lp || now - g.lp[2] > 400) { if (g.lp && now - g.lp[2] < 2000) { g.v = Math.min(60, Math.hypot(q.x - g.lp[0], q.z - g.lp[1]) / ((now - g.lp[2]) / 1000)); if (g.v > 1) g.dir = Math.atan2(q.x - g.lp[0], q.z - g.lp[1]); } g.lp = [q.x, q.z, now]; }  // (how fast they're going, from where they were)
           // (only a friend who's there and in something it can go for: this was outside that check, so a friend gone from the list crashed it)
           c.push({ x: q.x, y: q.y, z: q.z, h: q.h || 0, dir: g.dir ?? q.h ?? 0, v: g.v || 0, id, race: !!g.choppa && rex.mum && !/heli|plane/.test(q.k) }); } } }
       let best = null, bd = Infinity; for (const q of c) { const d = Math.hypot(q.x - rex.x, q.z - rex.z); if (d < bd) { bd = d; best = q; } } return best; };
@@ -78351,20 +78407,20 @@ float anNoise(vec2 p) {
       const already = rexRole === "guest" && rexFid === fid; if ((rexRole && !already) || rexGhost) return;
       const [, , hn, x, z] = H.raw, mum = !!H.raw[15], hp = (T.peers?.list?.() || []).find(v => v.id === H.id), base = hp ? Math.atan2(hp.x - x, hp.z - z) : Math.random() * Math.PI * 2, me0 = String(playerName() || "").slice(0, 16);
       if (how === "here") { if (already || !rexMake() || (mum && !mumMake())) return; rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs(); rexAway = false;
-        rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; rexSend(["join", fid, me0], H.id); rexLoop(); return; }
+        rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; rexSend(["join", fid, me0, lifeNo()], H.id); rexLoop(); return; }
       // riding with them: beside their car or helicopter (even up in the air), then in as a passenger; if that can't be done, your own car
       const rq = how === "ride" ? (T.peers?.list?.() || []).find(v => v.id === (rid || H.id)) : null; if (rq && veh === "ride" && ride?.id === rq.id && already) return;  // (on it already)
       if (rq && rodFull(rq.id)) toast(`Someone's just taken ${rq.name}'s turret, so here's your own spud car.`, 3500, true);
       else if (rq && RIDE_REACH[rq.k] && rexMake() && (!mum || mumMake())) { rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs();
         if (!(veh === "ride" && ride?.id === rq.id)) try { if (veh) leave(false); T.standAt?.(rq.x + Math.cos(rq.h || 0) * 3, rq.z - Math.sin(rq.h || 0) * 3, rq.h || 0, -0.1); want = { ride: rq, distance: 0 }; C.enter(); } catch {} finally { want = null; }
-        if (veh === "ride") { if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0], H.id); rexAway = false; rexSay(rq.k === "hotrod" ? `YOU'RE ON ${upName(rq.name)}'S TURRET!` : `RIDING WITH ${upName(rq.name)}!`, 2200); rexLoop(); return; }
+        if (veh === "ride") { if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0, lifeNo()], H.id); rexAway = false; rexSay(rq.k === "hotrod" ? `YOU'RE ON ${upName(rq.name)}'S TURRET!` : `RIDING WITH ${upName(rq.name)}!`, 2200); rexLoop(); return; }
         if (!already) { rexRole = ""; rexFid = ""; rexHost = null; } }
       let spot = null; for (const da of [0.5, -0.5, 1, -1, 0, 1.6, -1.6, Math.PI]) for (const r of mum ? [80, 100, 60] : [40, 55, 30]) { const a = base + da, sx = x + Math.sin(a) * r, sz = z + Math.cos(a) * r, h = Math.atan2(x - sx, z - sz);
         if (!spot && inside(sx, sz) && ground(sx, sz) - ground.bed(sx, sz) < 0.35 && fits(CAR, sx, sz, h)) spot = [sx, sz, h]; }
       if (!spot || !rexMake() || (mum && !mumMake())) { toast("Couldn't find a car near the T-rex. Try again in a moment.", 3000, true); return; }
       rexRole = "guest"; rexFid = fid; rexHost = H.id; rexOut = false; rexHeard = rexMs();
       if (!rodSeat(spot[0], spot[1], spot[2])) { if (!already) { rexRole = ""; rexFid = ""; rexHost = null; } toast("Couldn't find a car near the T-rex. Try again in a moment.", 3000, true); return; }
-      if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0], H.id); rexAway = false;
+      if (!already) { rex = rexNew(x, z, H.raw[5], false, mum); rexNet(H.raw); rexHudMake(); hudK = ""; } rexSend(["join", fid, me0, lifeNo()], H.id); rexAway = false;
       rexLoop(); };
     // the lobby, as the race's is (Ash, 27 November 2026: "As soon as I get into the potatoe car allow me to invite my friends in a lobby";
     // 29 November 2026: "I want trex to work like the race where I can invite friends and see lobby"). In the hotrod you're the host: a
@@ -78473,9 +78529,14 @@ float anNoise(vec2 p) {
       if (k === "lobout") { if (fid === lobFid && lobIn.delete(id)) { lobK = ""; lobAt = 0; } return; }
       // (a friend in it: the fight's numbers, the starter's. Its size too, for one already up)
       if (k === "cfg") { if (rexRole === "guest" && fid === rexFid && raw[2] && typeof raw[2] === "object") { rexCfg = rexClean(raw[2]); rexApply(rexCfg); if (rex) { rex.s = rex.mum ? REX_S * MUM_K : REX_S * REX_K; rex.k = rex.s / REX_S; } hudK = ""; } return; }
+      // a ghost's been brought back: said once, though it comes twice (once by each message broker)
+      if (k === "back") { if (fid !== rexFid || !rexRole || !rex?.live || resSaid.has(raw[3])) return; resSaid.add(raw[3]); const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id);
+        if (!rexOut) footTil = Math.max(footTil, rexMs() + RES_FOOT); rexSay(`${upName(nm)}'S BACK!`, 1800); resShine(+raw[4], +raw[5]); return; }
       if (rexRole !== "host" || fid !== rexFid || !rex) return;
+      // (in or out, whichever they said last: the slower broker's copy of "out" can come after they're back)
+      if ((k === "join" || k === "out") && raw[k === "join" ? 3 : 2] != null) { const n = +raw[k === "join" ? 3 : 2], was = lives.get(id) || 0; if (!(n > was)) return; lives.set(id, n); }
       if (k === "join") { if (!rexGuests.has(id)) { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id); const test = rexTester(nm); rexGuests.set(id, { name: nm, out: false, test });
-          if (rex.live && !rex.nuke && !test) { rex.maxHp += rex.base; rex.hp += rex.base; } /* (one more player: another full health's worth) */  rexSync(true); } else rexGuests.get(id).out = false;
+          if (rex.live && !rex.nuke && !test) { rex.maxHp += rex.base; rex.hp += rex.base; } /* (one more player: another full health's worth) */  rexSync(true); } else rexGuests.get(id).out = false; rexGuests.get(id).footTil = rexMs() + RES_FOOT;
         rexSend(["cfg", rexFid, rexCfg], id); }  // (the fight's numbers: the starter's)
       else if (k === "hit") { if (rexGuests.has(id) && rex.live) {
           // (every message comes twice, once by each message broker, and a friend's hits were counted twice: each has a number now, and counts
@@ -78485,7 +78546,7 @@ float anNoise(vec2 p) {
           if (+raw[3] >= 1 && rex.mum) { if (rex.choppa) return; for (let i = 0; i < Math.min(6, +raw[3]) * c3; i++) choppaCount(); } const f = rexFwd(); rexHurt(Math.max(0, Math.min(120, +raw[2] || 0)) * c3, rex.x + f[0] * rex.s, m.groundAt(rex.x, rex.z) + 3 * rex.s, rex.z + f[1] * rex.s, 0.5, false, false); } }
       else if (k === "nuke") { if (rexGuests.has(id) && !rexGuests.get(id).out) {  nukeFire(); } }
       else if (k === "chop") { const g = rexGuests.get(id); if (g) g.choppa = true; }
-      else if (k === "out") { const g = rexGuests.get(id); if (g) { g.out = true;  } } };
+      else if (k === "out") { const g = rexGuests.get(id); if (g) { g.out = true; for (const o of rexGuests.values()) if (!o.out) o.footTil = Math.max(o.footTil || 0, rexMs() + RES_LET); } } };  // (and whoever was riding with them)
     // opened from an invite (?rex=1&from=Ash): straight into the fight when there's word of one
     C.rexArrive = from => { if (!REX_TOWN) return; rexInvited = from || "your friend"; rexInvitedAt = rexMs();
       for (const [fid, H] of rexHeardOf) if (rexMs() - H.at < 3000 && H.raw[6] !== "dead" && H.raw[6] !== "leave" && H.raw[20] !== 0) { rexInvited = ""; rexOffer(fid, H.raw[2], !!H.raw[15], true); return; }
@@ -78498,12 +78559,12 @@ float anNoise(vec2 p) {
           else { if (!lobGo) rexArmed = now; /* (in the lobby: nothing comes till Start) */ const t = now - rexArmed; lobTick(t); if (lobGo && t > REX_WAIT - 8000 + rexStep * 1700 && rexStep < 4) { rexStep++; snd.thud(0.5 + rexStep * 0.35); rexCam.shake = Math.max(rexCam.shake, 0.15 + rexStep * 0.12); if (rexStep === 1) snd.musicAhead?.(place === "moo" || place === "logan" ? place : place === "inv" ? "rex" : null); if (rexStep === 2) rexMake(); }  // (the song, then the T-rex, made ready in the countdown: not all at once as it comes up)
             if (lobGo && t >= REX_WAIT) { rexArmed = 0; rexStart(); if (!rex) lobEnd(); } } }
         if (lobMine && rexRole) { lobMine = null; lobHide(); }  // (in someone's lobby, and now in the fight)
-        if (rex) {
+        if (rex) { resTick();
           // a friend out of their car (not as a ghost): out of the fight. The host: when no one's left fighting it, it stomps off, the
           // T-rex having won if anyone was wrecked
           // (on foot or in the choppa against Mumma, you're still in)
-          if (rexRole === "guest") { const inIt = stillIn(); if (!inIt && !rexAway && !rexGhost && !rexOut && rex.live) { rexAway = true; rexSend(["out", rexFid], rexHost); }
-            else if (inIt && rexAway && rex.live) { rexAway = false; rexSend(["join", rexFid, String(playerName() || "").slice(0, 16)], rexHost); } }
+          if (rexRole === "guest") { const inIt = stillIn(); if (!inIt && !rexAway && !rexGhost && !rexOut && rex.live) { rexAway = true; rexSend(["out", rexFid, lifeNo()], rexHost); }
+            else if (inIt && rexAway && rex.live) { rexAway = false; rexSend(["join", rexFid, String(playerName() || "").slice(0, 16), lifeNo()], rexHost); } }
           else if (rex.live && !rexTarget() && !(rexOut && !rexGhost)) { if (rexOut || [...rexGuests.values()].some(g => g.out)) rexLost(); else rexOver("🦖 The T-rex lost interest and stomped off. Get back in the hotrod to take it on again."); }
           if (rex) rexTick(dt); if (rex) rexSync(false); }
         // (Inverloch's T-rex and Mumma fight music, from the beta: Ash, 29 November 2026, "Merge beta into prod but flag that music has high
@@ -78540,16 +78601,16 @@ float anNoise(vec2 p) {
     // for testing: Ash taps the version number in the corner and he's back to full health (Ash, 27 November 2026: "For testing purposes if I
     // press on the version number set my hp to full")
     C.epiTest = () => { epiStart(); return true; };  // (for checking Dino Land)
-    C.rexPoke = f => f({ rex, rexHurt, hole, planes, plane, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
+    C.rexPoke = f => f({ rex, rexHurt, meHit, hole, planes, plane, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!REX_TOOLS.heal || !rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
     C.lobInfo = () => ({ fid: lobFid, go: !!lobGo, armed: !!rexArmed, in: [...lobIn.values()], mine: lobMine ? { host: lobMine.host, left: lobMine.left, names: lobMine.names } : null, card: lobEl && !lobEl.hidden ? lobEl.innerText : "" });  // (for checking)
-    C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, gun: gunning(), gunner: gunnerOf()?.name || "", dodging: !!car?.dodge, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
+    C.rexInfo = () => rex ? { fb: fb ? (() => { const P = meNow(); return [Math.round(fb.t * 100) / 100, P ? Math.round(Math.hypot(P.x - fb.x, P.y - fb.y, P.z - fb.z)) : -1, heliFight()]; })() : null, x: rex.x, z: rex.z, h: rex.h, st: rex.st, hp: rex.hp, maxHp: rex.maxHp, me: rex.me, phase: rex.phase, live: rex.live, role: rexRole, n: rexCount(), mum: rex.mum, nuke: rex.nuke, bunker: rex.bunker, ghost: rexGhost, out: rexOut, pin: !!F.pin, row: resRow, foot: Math.max(0, Math.round(footTil - rexMs())), guests: [...rexGuests].map(([id, g]) => [id, !!g.out]), t: rex.t, downed: !!rex.downed, dizzy: dizzyTil > rexMs(), hits: rex.myHits || 0, hitsAll: rex.hitsAll || 0, cfg: rexCfg, choppa: !!rex.choppa, inChoppa: inChoppa(), rockets: spuds.filter(q => q.rk).length, spudsN: spuds.length, wings: rex.wings || 0, rage: raging(), jump: rex.pose.jump || 0, rescue: rescue.length, safe: rollSafe(), s: rex.s, gun: gunning(), gunner: gunnerOf()?.name || "", dodging: !!car?.dodge, packs: packs.map(k => [Math.round(k.x), Math.round(k.z)]) } : rexArmed ? { armed: true } : null;  // (for checking)
     // Jump to's Boss fight: beside the hotrod, in it, and the T-rex in about three and a half seconds (the ground shaking first) instead of
     // twenty (Ash, 26 November 2026: "Add a jump to boss fight")
     C.bossGo = () => { const G = owns.find(o => o.hotrod); if (!G) return false;
       if (T.race?.active?.()) { toast("You're racing: leave the race with \u00d7 on the race card first.", 3000); return true; }
-      if (rexGhost) { rexSay("👻 YOU'RE A GHOST TILL IT'S OVER", 1800); return true; }
+      if (rexGhost) { rexSay("👻 A FRIEND CAN BRING YOU BACK", 1800); return true; }
       if (rex && rex.live) return true;
       // (beside it, on whichever side is further from the other cars, so it's the one you get into)
       const side = sd => [G.x + Math.cos(G.h) * 3.2 * sd, G.z - Math.sin(G.h) * 3.2 * sd], away = q => Math.min(...owns.filter(o => o !== G).map(o => Math.hypot(o.x - q[0], o.z - q[1])), 1e9);
@@ -78557,7 +78618,7 @@ float anNoise(vec2 p) {
       setTimeout(() => { if (veh) return; C.enter(); if (inHotrod() && !rex) { rexArmed = rexMs() - REX_WAIT + 3500; rexStep = 0; rexLoop(); }
         else if (!inHotrod()) toast(`Couldn't get you into the hotrod. Walk up to it ${REX_TOWN.lawn} and get in.`, 3500, true); }, 350);
       return true; };
-    const rexEnd = () => { snd.music(null); cancelAnimationFrame(rexRaf); rexRaf = 0; rexArmed = 0; lobEnd(); if (rexRole === "host" && rexFid) rexSend(["end", rexFid, "gone"]); else if (rexRole === "guest") rexSend(["out", rexFid], rexHost);
+    const rexEnd = () => { snd.music(null); cancelAnimationFrame(rexRaf); rexRaf = 0; rexArmed = 0; lobEnd(); if (rexRole === "host" && rexFid) rexSend(["end", rexFid, "gone"]); else if (rexRole === "guest") rexSend(["out", rexFid, lifeNo()], rexHost);
       ghostOff(false); gloom(false); lowOn(false); dizzyTil = 1; dizzyTick(); rescueClear(); if (scareEl) scareEl.hidden = true; rex = null; rexRole = ""; rexFid = ""; rexHost = null; rexGuests.clear(); rexOut = false; rexHide(); rexOfferHide(); nukeBtnShow(false); if (nukeFlash) nukeFlash.hidden = true;
       spudBtn.hidden = true; spudHeld = false; rexChop = false; spudBtn.textContent = "Spuds"; rollBtn.hidden = hBoostBtn.hidden = true; if (rexHud) rexHud.hidden = true; if (rexCall) rexCall.hidden = true; document.body.classList.remove("bsboss", "bscine"); rexStack(true); rexCam.d = 0; rexCam.up = 0; rexCam.shake = 0; rexMine(); mouseFire = false; if (bossNow) showKeys(keysKind); };
     // how big what a possum puts on the car is: 30% smaller than the first go (Ash, 13 December 2026)
