@@ -2577,15 +2577,25 @@ body:has(.bs-welcome) .bs-keys, body:has(.bs-welcome) #bsLockBtn { visibility: h
 .bs-wel-seg button { position: relative; display: grid; align-content: start; gap: 4px; text-align: left; padding: 11px 12px 12px; border: 2px solid rgba(255, 255, 255, 0.06); border-radius: 12px;
   background: rgba(255, 255, 255, 0.07); color: #fff; cursor: pointer; font: 500 0.78rem/1.3 var(--ui); transition: background 0.12s, border-color 0.12s; }
 .bs-wel-seg button:hover { background: rgba(255, 255, 255, 0.12); }
-.bs-wel-seg button b { display: flex; align-items: center; gap: 6px; padding-right: 22px; font: 800 0.95rem var(--ui); } .bs-wel-seg button span { color: rgba(255, 255, 255, 0.78); }
+.bs-wel-seg button b { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding-right: 22px; font: 800 0.95rem var(--ui); } .bs-wel-seg button span { color: rgba(255, 255, 255, 0.78); }
 .bs-wel-seg button b i { padding: 2px 6px 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); font: 700 0.62rem/1 var(--ui); font-style: normal; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.85); }
 .bs-wel-seg button::after { content: ""; position: absolute; top: 11px; right: 11px; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; box-sizing: border-box; }
 .bs-wel-seg button[aria-checked=true] { border-color: #ffd166; background: rgba(255, 209, 102, 0.14); }
 .bs-wel-seg button[aria-checked=true]::after { border: 0; background: #ffd166 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%231b1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
 @media (prefers-reduced-motion: reduce) { .bs-wel-seg button { transition: none; } }
+/* the places to start, by their pictures: three across, a name under each */
+.bs-wel-spots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+.bs-wel-spots button { position: relative; display: grid; align-content: start; padding: 0; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.06); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; cursor: pointer; font: 700 0.76rem/1.2 var(--ui); }
+.bs-wel-spots img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: rgba(255, 255, 255, 0.08); }
+.bs-wel-spots span { display: grid; place-items: center; min-height: 34px; padding: 3px 4px 4px; box-sizing: border-box; text-align: center; }
+.bs-wel-spots button:hover { background: rgba(255, 255, 255, 0.14); }
+.bs-wel-spots button[aria-checked=true] { border-color: #ffd166; background: rgba(255, 209, 102, 0.16); }
+.bs-wel-spots button[aria-checked=true]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: #ffd166 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%231b1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
 .bs-wel-tick { display: flex; gap: 10px; align-items: center; cursor: pointer; } .bs-wel-tick[hidden] { display: none; }
 .bs-wel-tick input { width: 20px; height: 20px; accent-color: #ffd166; flex: none; }
 .bs-wel-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 6px; border: 0; border-radius: 12px; background: #ffd166; color: #1b1830; font: 800 1.05rem var(--ui); cursor: pointer; }
+/* (always in sight: with the places on it the card's longer than a phone's screen, so the rest slides under Start) */
+.bs-welcome .bs-wel-go { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 18px 0 4px #161826, 0 -8px 10px 4px #161826; } .bs-askwrap .bs-welcome { scroll-padding-bottom: 80px; }
 .bs-wel-go:hover { background: #ffdb85; }
 .bs-wel-go kbd { padding: 3px 7px 4px; border-radius: 6px; background: rgba(27, 24, 48, 0.14); font: 700 0.7rem/1 var(--ui); }
 @media (pointer: coarse) { .bs-wel-go kbd { display: none; } }
@@ -12791,13 +12801,19 @@ const handle = async (m, post) => {
           // where to start, just like the controls choice and below it (Ash, 3 December 2026: "add a thing just like the wsd and simple below it for
           // Explore or free"): on foot in the street, or Free view over the town. It starts on the town's own (Free view in Moorooka, Explore
           // in the others), or what you picked last time, and on a phone too
-          let sv = startPref(); const seg2 = el("div", "bs-wel-seg"); seg2.setAttribute("role", "radiogroup"); seg2.setAttribute("aria-label", "Start in");
+          let sv = startPref();
+          // a place to start, by its picture from the ground (Ash, 24 December 2026: "Create a pick list of places to start with small icons that show a
+          // ground view look at the place. Add 6 well known spots"). Picking one ticks Explore, as that's what its picture shows; with Free view it's
+          // from above. The first is where you start anyway. Put back where you were (a reload, a link to a spot), none is ticked till you pick
+          let spot = T.restored ? null : startSpots(T)[0], picked = false; const seg3 = spotTiles(T, spot, s => { spot = s; picked = true; if (townRole() !== "worker") sv = "explore"; draw2(); });
+          if (seg3) card.append(el("p", "bs-wel-lbl", "Where to start"), seg3);
+          const seg2 = el("div", "bs-wel-seg"); seg2.setAttribute("role", "radiogroup"); seg2.setAttribute("aria-label", "Start in");
           const opt2 = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { sv = v; draw2(); }; return b; };
           const sEx = opt2("explore", "Explore", "On foot, in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down to the street");
           const draw2 = () => { sEx.setAttribute("aria-checked", String(sv === "explore")); sFr.setAttribute("aria-checked", String(sv === "free")); }; draw2();
           seg2.append(sEx, sFr); card.append(el("p", "bs-wel-lbl", "Start in"), seg2);
           // (the arrow keys move between the two choices in each group, as radio buttons do)
-          for (const g of [seg, seg2]) g.addEventListener("keydown", e => { if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; const bs = [...g.querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
+          for (const g of [seg, seg3, seg2]) g?.addEventListener("keydown", e => { if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return; const bs = [...g.querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
             e.preventDefault(); e.stopPropagation(); const n = bs[(i + (/Left|Up/.test(e.key) ? -1 : 1) + bs.length) % bs.length]; n.click(); n.focus(); });
           const tick = (t, on) => { const l = el("label", "bs-wel-tick"), c = el("input"); c.type = "checkbox"; c.checked = on; l.append(c, el("span", "", t)); return [l, c]; };
           const [fsL, fsC] = needFs ? tick("Full screen (O switches it any time)", true) : [null, null];
@@ -12824,7 +12840,7 @@ const handle = async (m, post) => {
             if (inp) { const v = (inp.value || "").replace(/[<>]/g, "").trim().slice(0, 16); try { if (v) localStorage.setItem("an-player", v); localStorage.setItem("an-player-asked", "1"); } catch {} if (v !== saved) BS.town?.peers?.tellName?.(); }
             if (needTut) try { if (!ls("an-tut")) localStorage.setItem("an-tut", "offered"); } catch {}
             BS.mapStyle?.(earth ? "earth" : gm, true); F.waitPlay = false;
-            try { localStorage.setItem("an3d-start2", sv); } catch {} startIn(sv);
+            try { localStorage.setItem("an3d-start2", sv); } catch {} startIn(sv); if (picked) T.startAt?.(spot[2], sv !== "explore");
             // Gamer on a computer: Play hands the mouse to the view, so moving it looks round straight away (Ash, 25 November 2026: "Once I
             // press play unlock the mouse if I'm on standard controls"). Asked before full screen, which uses up the click (and again once
             // full screen is on, in case going full screen let it go)
@@ -21625,6 +21641,9 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invRadiataPlace7(T, m, BS.B.THREE);
         // (and on your feet somewhere, facing a way: to walk up to the race's host, Inverloch's Ash)
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
+        // a place picked by its picture, on the start card or in Settings (START_SPOTS): on foot there, looking the way its picture does, or up over
+        // it in Free view. No place given is where the town starts you. Not in the middle of a race
+        T.startAt = (at, free) => { if (T.race?.active?.()) return false; const w = at || (fw => fw && [fw.x, fw.z, fw.yaw, fw.pitch])(T.firstWalk()); if (!w) return false; F.goTo = null; T.standAt(...w); F.home = null; if (free) toMode(false); return true; };
         if (inv && m.addParts) invCuttrissStreet32(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
@@ -26739,9 +26758,28 @@ const handle = async (m, post) => {
   // slow test machine).
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
+  // ---- The start card's places, each with its picture (town3d/start, 360 x 240, taken in the town from that very spot): [name, picture, where you stand
+  // and which way you look: x, z, yaw, pitch]. The first is the town's own start (null)
+  const START_SPOTS = { inv: [
+    ["Town centre", "inverloch-town-centre", null],
+    ["Boat ramp", "inverloch-boat-ramp", [329.35, -144.08, -2.697, -0.06]],
+    ["Eagles Nest", "inverloch-eagles-nest", [-5170.8, 3694, -2.56, -0.2]],
+    ["Skate park", "inverloch-skate-park", [-171.02, -453.09, 1.954, -0.12]],
+    ["Environment Centre", "inverloch-environment-centre", [-64.49, -279.5, 2.523, 0.06]],
+    ["House for sale", "inverloch-house-for-sale", [-2059.1, -526.2, 1.376, 0.02]]] };
+  const startSpots = T => START_SPOTS[T.cfg?.place] || [];
+  // the places as picture buttons, on the start card (one is ticked: a radio group) or in Settings (now left out: each just goes there). null in a town with none
+  const spotTiles = (T, now, pick) => { const spots = startSpots(T), radio = now !== undefined; if (!spots.length) return null;
+    const box = document.createElement("div"); box.className = "bs-wel-spots"; box.setAttribute("role", radio ? "radiogroup" : "group"); box.setAttribute("aria-label", radio ? "Where to start" : "Go to a place");
+    const draw = () => { if (radio) [...box.children].forEach((b, i) => b.setAttribute("aria-checked", String(spots[i] === now))); };
+    for (const s of spots) { const b = document.createElement("button"), im = document.createElement("img"), nm = document.createElement("span"); b.type = "button"; if (radio) b.setAttribute("role", "radio");
+      im.alt = ""; im.width = 360; im.height = 240; im.decoding = "async"; if (!radio) im.loading = "lazy"; im.src = new URL(`start/${s[1]}.webp?v=1`, new URL(T.cfg.assets, document.baseURI)).href; nm.textContent = s[0];
+      b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
+    draw(); return box; };
   const INV_NEW = [
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 39.2, 19.9, -1.72, 0.0],
     ["A clear way past the fish and chip shop", "A'Beckett Street: the picnic tables stand end on against the glass, as they do in life, with 2 m clear outside them. The bin's at the kerb, you walk under the sign tower, and the tree and street light in the middle of the path by the fenced block are gone from it. Across the road, eight invisible posts outside the pub and Barry Plant's no longer stop you", -97, -352.6, -1.724, -0.1],
+    ["Pick where to start", "Six places with a picture of each: on the start card for anyone new, and in Settings under Go to a place. This is the Eagles Nest one, up on the lookout", -5170.8, 3694, -2.56, -0.2],
     ["Getting round the house for sale", "1 Albatross Drive, inside and out: tap where you want to go and you walk there round the walls and through the doorways, and the view turns with you. The doorways are easier to walk through, you see more of a room on a phone held upright, and the laundry has its missing wall. Try tapping the front door from here", -2059.1, -526.2, 1.376, -0.06],
     ["A driveway back off the road", "On the bend in Albatross Drive: this one's corner stuck out over the kerb and onto the road. It follows the bend now", -2043.5, -655.5, -2.274, -0.2],
     ["Driveways tidied up", "Albatross Drive, where your picture was: straight sides and one even slope from the garage to the kerb, over the footpath, with the grass brought up to the edges. 120 of them around town are done", -2027.2, -737.5, -2.641, -0.12],
@@ -65009,7 +65047,7 @@ float anNoise(vec2 p) {
         if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
-      const GI = { new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
+      const GI = { spots: '<path d="M12 21.5s7-6.1 7-11.5a7 7 0 0 0-14 0c0 5.4 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/>', new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
       const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; sm.append(ic, el("span", "", title));
         d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
@@ -65022,7 +65060,7 @@ float anNoise(vec2 p) {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
-      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("towns", "Other towns", [towns]),
+      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast("Finish the race first.", 2600); })]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach ? beachSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
