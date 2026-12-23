@@ -501,6 +501,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .mp>.ra{display:flex;flex-wrap:wrap;gap:8px}
 .mp>.ra .btn{min-height:42px;padding:8px 15px;font-size:14px}
 #jobSeg{scroll-margin-top:calc(var(--top-h) + env(safe-area-inset-top) + 12px)}
+.mp .reply .btn.grey{background:var(--card)}
 .mp-none{margin:12px 0 0;font-size:14.5px;color:var(--ink-3)}
 .mj-h{margin:22px 2px 10px;font-size:16px;font-weight:620;letter-spacing:-.015em}
 .mj-h:first-child{margin-top:8px}
@@ -719,6 +720,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .main.is-home .page-chat{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 }
 @media (max-width:359px){
+  .jhero .bubbles{flex-wrap:wrap}
   .pro{width:32px;padding:0;justify-content:center}
   .pro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .bento{grid-template-columns:1fr}
@@ -1175,11 +1177,11 @@ function renderBento(){
 /* The box people type into to post a job, find work or offer their skills (Ash, 23 December 2026: "It should be easy to see
 how to use ai to do it"). It asks Hey Moorooka in the chat, which answers with a post ready to put up, or matching jobs. */
 const ASKS = {
-  post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, about $60", go:"Write my post", form:"Fill in a form instead",
+  post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, about $60", go:"Write my post", form:"Use a form",
     eg:["Mow my lawn this Saturday, $60","Help me move a couch on Sunday","Put together a flat-pack wardrobe","Clean my house before Christmas"]},
-  find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs, free on weekends", go:"Find jobs", form:"Browse all the jobs",
+  find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs, free on weekends", go:"Find jobs", form:"Browse all",
     eg:["Gardening or yard work this weekend","Moving and lifting, I have a ute","Cleaning jobs near Moorooka","Any small jobs going"]},
-  offer: {i:"wrench", t:"Offer skills", lab:"What can you do?", ph:"I walk dogs around Moorooka, $25 an hour", go:"Write my post", form:"Fill in a form instead",
+  offer: {i:"wrench", t:"Offer skills", lab:"What can you do?", ph:"I walk dogs around Moorooka, $25 an hour", go:"Write my post", form:"Use a form",
     eg:["I mow lawns on weekends, $50","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]}};
 let askMode = "post";
 function renderActs(){
