@@ -1,0 +1,8 @@
+14:56:44 session on undefined iOS 26.5
+14:56:51 shut a Safari tip
+14:56:54 moorooka 9798304
+14:57:38   open after 38 s {"ready":true,"walk":true,"card":false,"page":"3D model of Moorooka","inner":[402,714],"stickLog":[]}
+14:57:55   page starts at [ 0, 62 ] landed on stick:move
+14:57:59   page starts at [ 0, 62 ] landed on stick:move
+14:57:59   parts of the screen that don't shut out scrolling: []
+14:58:35    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":463,"stalls":3,"fps":[46.3,43.9,45,40,42.6,53.8,52.1],"took":31,"pages":[],"mixed":false}
