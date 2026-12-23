@@ -39,7 +39,7 @@ async function world(place="inv", model={}, roads=[-100,0,100].map(x=>({cls:0,pt
   function drive(car, v, dt=.1) {
     const locals={T,car,v,dt,bump:0,auto:null,mine:true,slide:false,st:dt,gc:false,R:{carTurn:100},C:{starTil:0},
       SHAPE:[],inside:()=>true,fits:()=>true,wrap:n=>Math.atan2(Math.sin(n),Math.cos(n)),snd:{thud(){}},
-      shoveHit:()=>false};  // (nothing here can be pushed: this is what's left once it can't. Pushing: test-inverloch-pushed-cars.mjs)
+      shoveHit:()=>false,knock:{on:false}};  // (nothing here can be pushed: this is what's left once it can't. Pushing: test-inverloch-pushed-cars.mjs)
     Object.assign(ctx,locals); vm.runInContext("{"+normalDrive+"}",ctx); return car;
   }
   return {ctx,T,F,P,tick,npc,drive,initial};
