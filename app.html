@@ -248,6 +248,19 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load b { font: 750 1.3rem/1.25 var(--display, var(--ui)); letter-spacing: -0.01em; }
 .ex-load small { font: 500 0.9rem var(--ui); opacity: 0.75; }
 .ex-load i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.22); border-top-color: #ffd36b; animation: exspin 0.9s linear infinite; }
+/* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
+   screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
+   recognise"): the vet's joke sign on Beaudesert Road, and the Rotary clock and the war memorial. Taken in Explore; a tall one for a phone. Everything's a set way up
+   from the bottom, the same as the page's first paint (build.py's exBoot), so nothing moves when one takes over from the other */
+.ex-load.pic { --pic: none; gap: 10px; align-content: end; padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); text-shadow: 0 1px 10px rgba(6, 18, 30, 0.75);
+  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, #12324d; }
+.ex-load.pic i { width: 40px; height: 40px; }
+.ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
+.ex-load.pic small { line-height: 20px; opacity: 0.92; }
+.ex-load.pic .ex-load-go { position: absolute; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); text-shadow: none; }
+.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=fa109891"); }
+.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=8f2aa1a2"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ex-load i { animation-duration: 2.4s; } }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
@@ -3601,9 +3614,11 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Opening Inverloch's 3D town (the #explore link, or the Explore button): a loading screen over everything until the town
   // is up and the view has settled, so nothing jumps or jitters while it loads
   let exLoad = null;
-  const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => { if (exLoad) { exLoad.querySelector("b").textContent = `Loading ${where} 3D model`; return; }
-    const d = exLoad = document.createElement("div"); d.className = "ex-load"; d.setAttribute("role", "status");
-    d.innerHTML = `<i aria-hidden="true"></i><b>Loading ${where} 3D model</b><small>This takes a few seconds</small>`; document.body.appendChild(d);
+  const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
+    const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
+    if (exLoad) { exLoad.className = look; exLoad.querySelector("b").textContent = name; return; }
+    const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
+    d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small>${prime ? "Loading. This takes a few seconds" : "This takes a few seconds"}</small>`; document.body.appendChild(d);
     // still waiting after 5 seconds: say so kindly (Ash, 15 November 2026: "after the person has waited 5 secs, change this to show good things take time")
     setTimeout(() => { if (exLoad === d && !/^Nearly/.test(d.querySelector("small").textContent)) d.querySelector("small").textContent = "Good things take time"; }, 5000); };
   const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
@@ -26620,6 +26635,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Inverloch Prime's loading screen", "Reload the page: it says Inverloch Prime now, over a picture of the Rotary clock and the war memorial. You're standing where it was taken", -184.5, -350.2, -0.46, 0.04],
     ["Market day: all 65 stalls", "From the top of the Esplanade steps: go down, press the yellow button, and a stall goes up on every one of the Lions' 65 sites. The steps, the wooden stairs, both picnic shelters, the path by site 63 and two trees moved to where the Lions' drone photo has them, and the bank moved about 8 m with them, so the steps climb it", 11.2, -221.0, -2.959, -0.2],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -78.9, -294.7, 2.522, -0.2],
     ["Go to knows a lot more places", "Press Go to: under the popular places there's War and history, Sport and play, Boats, beaches and walks, Parks and playgrounds, Help and services, Getting around, and Places to stay. Or type what you're after: netball, war, boat ramp, toilets, playground, dog, parking, bus. Jump stands you at the netball courts, the oval, the heritage walk, the surf club and a few more facing the right way", -183.5, -348.3, -0.574, 0.02],
@@ -27013,6 +27029,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka Prime's loading screen", "Reload the page: it says Moorooka Prime now, over a picture of the vet's joke sign on Beaudesert Road. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -168.7, -278.9, 0.265, -0.05],
     ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
