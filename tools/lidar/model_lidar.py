@@ -826,6 +826,53 @@ def apply_glade_bank(b):
     return b if "gladeBankAt" in b else moved(b)
 
 
+BLOCKS_MARK = "/*anBlocks1*/"
+# (as the bundle's own code: @G is three.js's BufferGeometry, @A its BufferAttribute, @M its Mesh)
+BLOCKS = BLOCKS_MARK + r"""function anBlocks(g,most,least){const P=g.attributes.position,I=g.index?.array,n=P?.array?(I?I.length:P.count)/3|0:0;if(n<=most||g.groups.length||g.morphAttributes.position||g.userData.keepArrays||g.drawRange.count!==1/0)return null;
+const all=Object.entries(g.attributes);if(all.some(q=>!q[1].isBufferAttribute||q[1].isInterleavedBufferAttribute||!q[1].array||q[1].isInstancedBufferAttribute))return null;const A=P.array,X=new Float32Array(n),Z=new Float32Array(n);
+for(let t=0;t<n;t++){const a=(I?I[t*3]:t*3)*3,b=(I?I[t*3+1]:t*3+1)*3,c=(I?I[t*3+2]:t*3+2)*3;X[t]=(A[a]+A[b]+A[c])/3;Z[t]=(A[a+2]+A[b+2]+A[c+2])/3}
+let T=new Uint32Array(n),S=new Uint32Array(n);for(let t=0;t<n;t++)T[t]=t;const leaves=[],cut=(i,j)=>{let a=1/0,b=-1/0,c=1/0,d=-1/0;for(let k=i;k<j;k++){const x=X[T[k]],z=Z[T[k]];x<a&&(a=x);x>b&&(b=x);z<c&&(c=z);z>d&&(d=z)}
+if(!(j-i>most&&Math.max(b-a,d-c)>=least)){leaves.push([i,j]);return}const V=b-a>d-c?X:Z,mid=V===X?(a+b)/2:(c+d)/2;let l=i,r=0;for(let k=i;k<j;k++){const t=T[k];V[t]<mid?T[l++]=t:S[r++]=t}if(l===i||l===j){r&&T.set(S.subarray(0,r),l);leaves.push([i,j]);return}T.set(S.subarray(0,r),l);cut(i,l);cut(l,j)};cut(0,n);if(leaves.length<2)return null;
+const at=I?new Int32Array(P.count).fill(-1):null;return leaves.map(([i,j])=>{const q=new @G,m=(j-i)*3,from=new Uint32Array(m);let k=0,ix=null;if(I){ix=new Uint32Array(m);let w=0;for(let t=i;t<j;t++)for(let c=0;c<3;c++){const v=I[T[t]*3+c];at[v]<0&&(at[v]=k,from[k++]=v);ix[w++]=at[v]}for(let v=0;v<k;v++)at[from[v]]=-1;k<65536&&(ix=Uint16Array.from(ix))}else for(let t=i;t<j;t++)for(let c=0;c<3;c++)from[k++]=T[t]*3+c;
+for(const[name,a]of all){const s=a.itemSize,F=a.array,O=new F.constructor(k*s);for(let v=0;v<k;v++)for(let c=0,f=from[v]*s,o=v*s;c<s;c++)O[o+c]=F[f+c];q.setAttribute(name,new @A(O,s,a.normalized))}ix&&q.setIndex(new @A(ix,1));q.computeBoundingBox();q.computeBoundingSphere();return q})}
+function anInBlocks(d,most,least){const L=anBlocks(d.geometry,most,least);if(!L)return[d];d.geometry=L[0];return[d,...L.slice(1).map(g=>{const q=new @M(g,d.material);q.name=d.name;q.castShadow=d.castShadow;q.receiveShadow=d.receiveShadow;q.renderOrder=d.renderOrder;q.visible=d.visible;q.matrixAutoUpdate=d.matrixAutoUpdate;q.matrix.copy(d.matrix);q.userData.fixed=d.userData.fixed;return q})]}
+"""
+
+
+def apply_blocks(b):
+    """Inverloch's: the big pieces are cut into blocks, so what's behind you isn't drawn (Ash, 23 December 2026: "Do a lag check of Inverloch model. What could
+    we remove or optimise for best wins", then "Do 1 2 4 6"). three.js leaves out a piece only when all of it is out of view, and every street in town was one piece
+    (193,000 triangles), the buildings were 900 m squares and what the app adds was joined in 480 m ones (town3d/join-parts.mjs). So four in five of the triangles
+    sent to the graphics chip were off the screen, or in the sun's pass and too far off to throw a shadow you'd see. A piece with more triangles than `most` is
+    halved across its longer side until each block has no more than that, or is smaller than `least` metres across. The triangles, their order in a block and their
+    finish stay the same. Done once, as each piece is made. The numbers trade triangles for pieces to draw: smaller blocks saved more of the first and cost more of the second.
+    Left whole: what has an onMesh (the kerbs, the driveways, the construction worker's ground: they keep hold of their mesh), wet asphalt the rain shades, and
+    anything see-through. A part's handle works as before: its blocks move, glow and go together."""
+    if BLOCKS_MARK in b:
+        return b
+    hook = re.compile(r"/\*anPartHook1\*/([\w$]+)\.onMesh&&\1\.onMesh\(([\w$]+)\),([\w$]+)\.add\(\2\),\2\}\)")
+    made = re.compile(r"addParts\(t\)\{const e=new [\w$]+;e\.name=\"guest\";const n=t\.map\(s=>\{.{0,900}?=new ([\w$]+),[\w$]+=\(p,M\)=>new ([\w$]+)\(p instanceof Float32Array", re.S)
+    mesh = re.compile(r",([\w$]+)=new ([\w$]+)\(([\w$]+),([\w$]+)\);return \1\.matrixAutoUpdate=!1,[\w$]+\.onGround\|\|")
+    move = re.compile(r"(/\*anUnplaced1\*/([\w$]+)\.visible=!!\(([\w$]+)\[0\]\|\|\3\[1\]\|\|\3\[2\]\),\2\.matrixWorldNeedsUpdate=!0,)(this\.dirty=!0\)\})")
+    gone = re.compile(r"(this\.roadOverlay\.remove\(([\w$]+)\.geometry\.getAttribute\(\"position\"\)\.array\),)(\2\.geometry\.dispose\(\);)")
+    streets = re.compile(r"([\w$]+)\.name=\"road-markings\";const ([\w$]+)=new [\w$]+;\2\.add\(([\w$]+),\1\);")
+    houses = re.compile(r"const ([\w$]+)=new ([\w$]+)\(([\w$]+)\.build\(\),([\w$]+)\);\1\.castShadow=!0,\1\.receiveShadow=!0,([\w$]+)\.add\(\1\)\}return\{group:\5,footprints:")
+    for what, r in (("the part hook", hook), ("addParts' geometry", made), ("addParts' mesh", mesh), ("setMatrix", move), ("a part's removal", gone), ("the streets", streets), ("the buildings", houses)):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s to cut into blocks (%d matches)." % (what, len(r.findall(b))))
+    geometry, attribute = made.search(b).groups()
+    code = BLOCKS.replace("@G", geometry).replace("@A", attribute).replace("@M", mesh.search(b).group(2))
+    b = hook.sub(lambda q: "/*anPartHook1*/{r}.onMesh&&{r}.onMesh({d}),{r}.onMesh||{r}.opacity<1?{e}.add({d}):({d}.anBits=anInBlocks({d},9e3,110),{e}.add(...{d}.anBits)),{d}}})".format(r=q.group(1), d=q.group(2), e=q.group(3)), b, count=1)
+    b = move.sub(lambda q: "%s%s.anBits?.length>1&&%s.anBits.forEach(q=>{q.matrix.copy(%s.matrix),q.visible=%s.visible,q.matrixWorldNeedsUpdate=!0}),%s" % (q.group(1), q.group(2), q.group(2), q.group(2), q.group(2), q.group(4)), b, count=1)
+    b = gone.sub(lambda q: "%s%s.anBits?.forEach(q=>q.geometry.dispose()),%s" % (q.group(1), q.group(2), q.group(3)), b, count=1)
+    b = streets.sub(lambda q: q.group(0).replace("%s.add(%s,%s);" % (q.group(2), q.group(3), q.group(1)), "%s.add(...anInBlocks(%s,16e3,200),...anInBlocks(%s,16e3,200));" % (q.group(2), q.group(3), q.group(1))), b, count=1)
+    b = houses.sub(lambda q: q.group(0).replace("%s.add(%s)}" % (q.group(5), q.group(1)), "%s.add(...anInBlocks(%s,12e3,150))}" % (q.group(5), q.group(1))), b, count=1)
+    start = b.find(SETTLE_MARK)
+    if start < 0:
+        raise SystemExit("Can't find where to put the block cutter: run apply_settle first.")
+    return b[:start] + code + b[start:]
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -861,7 +908,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_decks(apply_settle(out))
+            out = apply_blocks(apply_decks(apply_settle(out)))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
