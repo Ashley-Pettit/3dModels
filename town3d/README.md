@@ -4696,6 +4696,25 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
   If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
+## Inverloch: the Lions Den (23 December 2026)
+
+Ash said "yes go" to the Lions Den next, from the same batch of his dad's photos. Explore had a plain box across the oval from the club rooms.
+
+- **`town3d/inverloch-lions-den.mjs`** builds the Lions' long charcoal shed, the taller one on its east end, the electronic scoreboard over the hotel's hoarding,
+  the Lions' community notice board, the mulch and mesh fence along the street, the logs, and the gravel round it all. About 4,600 triangles and three small drawn
+  pictures (corrugated iron, mesh, lettering).
+- **Where it comes from:** Rod's 15 photos of 18 December 2026. The sheds and 14 of the cameras were solved for together (about 110 points, most within 3 pixels of
+  1400), so sizes are good to 10 or 15 cm. The long shed came out 22.5 by 6.9 m, and OpenStreetMap has 22.4 by 6.8 (ODbL). The new shed isn't on the map, so its
+  size and place are from the photos alone. The photos aren't in the repo.
+- **The lettering** has the words on the real boards in plain type. The Lions' emblem is a plain gold and blue disc, the hotel's a plain oval, and phone numbers,
+  email and web addresses and the contact's name are left out.
+- **Estimated:** how far the gravel goes to the east and south, the fence west of the long shed, and anything on the roofs, which his photos barely show.
+- **Colours:** the walls are drawn lighter and warmer than the paint, because the town's light takes a dark colour down to navy.
+- **The ground:** both sheds share one floor (the real new one is about 20 cm lower, but Explore's ground rises that way). Bark mulch is a new kind of ground, 7 in
+  `TOWN_GROUND`. The gravel comes out of the grass over its last metre, so its edge is a straight line, not steps.
+- **The model leaves out** its own box, the tan path under the gravel, and one tree his photos show isn't there. If the module doesn't load, all of those stay.
+- **Not done:** inside the sheds, the trucks and caravan parked to the east, the netball courts and the skate park.
+
 ## Inverloch: the football and netball club rooms (23 December 2026)
 
 Ash: "Look through my dads whatsapp for the photos. Add football & netball club rooms". Explore had a grey two-storey office block at the Recreation Reserve,
