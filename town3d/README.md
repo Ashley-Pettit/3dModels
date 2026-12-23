@@ -4768,6 +4768,17 @@ card, and what a tap lands on. Nothing is looked up as you play.
 - **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
 
+## The pencil's close button, a road without lines, and Your character first (23 December 2026)
+
+Ash, with a picture of the pencil's button showing through under its tools: "Fix btn under menu. Make it just a close btn to turn off", "I want to be able to draw a road without lines", "Move adjust character
+to top of settings", and "'Like Google Maps.' Rather than the word simple". In every town:
+
+- **The tools have a cross** (`bsAdminX`) beside Save. The pencil (`bsEditBtn`) is out of sight while they're open, and back when they close.
+- **Road** has Lines or No lines in Inverloch, remembered on the device. No lines puts `n: 1` on the stroke (`{k: 2, w, p, n: 1}`): `tidy`, `lines` in `townEditsShim` and
+  `tools/town/add_edits.py` know it, and the Worker keeps whatever it's sent. In Moorooka and Logan a drawn road never had any.
+- **Your character** (what you play as, your name and colour, your height) is the first thing in Settings, over New to check.
+- The Simple controls are called **Like Google Maps** on the start card and in Settings.
+
 ## Inverloch: the shops' awnings, windows and signs (23 December 2026)
 
 Ash, on Hopetoun Street: "Fix overlapping objects and scan for other occurrences", then of the long verandah on Williams Street "Another doub render. Scan plz for more". The model draws every shop

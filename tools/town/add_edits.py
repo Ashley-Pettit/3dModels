@@ -41,7 +41,7 @@ for s in new.get("paint") or []:
     if not ok:
         skipped += 1
         continue
-    s = {"k": s["k"], "w": r2(s["w"]), "p": [r2(v) for v in s["p"]]}
+    s = {"k": s["k"], "w": r2(s["w"]), "p": [r2(v) for v in s["p"]], **({"n": 1} if s["k"] == 2 and s.get("n") else {})}  # (n: a road with no white lines)
     if s not in cur["paint"]:
         cur["paint"].append(s)
         added["paint"] += 1
