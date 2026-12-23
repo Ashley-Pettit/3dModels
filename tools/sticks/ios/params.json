@@ -1,21 +1,15 @@
 {
  "runs": 3,
  "hold": 10,
- "only": "one thumb,both at once,look held,taps,touch beside the thumb",
+ "only": "one thumb,touch beside the thumb",
  "ways": "",
  "sets": [
   {
-   "name": "pr1502-inverloch",
+   "name": "logan-main",
    "image": "macos-26",
-   "towns": "inverloch",
-   "builds": "origin/claude/stick-real-fingers"
-  },
-  {
-   "name": "pr1502-others",
-   "image": "macos-26",
-   "towns": "moorooka,logan",
-   "builds": "origin/claude/stick-real-fingers"
+   "towns": "logan,inverloch",
+   "builds": "9798304"
   }
  ],
- "note": "pull request 1502 as it stands"
+ "note": "Logan's live version again: its page stopped answering last time"
 }
