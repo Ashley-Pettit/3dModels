@@ -26586,6 +26586,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Dinosaur facts in two halves on a phone", "Call the Qantassaurus (Dino, come!) on a phone and walk with him: a long fact comes up in two parts, one after the other, so each covers about half as much of the screen. The same as before on a computer", -70.27, -279.35, 2.2, -0.15],
     ["The Glade's wooden stairs", "Below the rainbow playground, where two concrete paths ran side by side: the left one is wooden stairs now, boards along the flat and then steps down with handrails. The sloping path stays beside them. Walk down them", -72.2, -190.2, -1.75, -0.12],
     ["The Qantassaurus is life size and follows you", "About 1.8 m long and 1 m tall now, like the real one, and he isn't ridden any more. Press Dino, come! (H) and he walks with you, a little way ahead, round walls and fences, and catches up if you drive off. Dino, home sends him back to the Environment Centre. The dinosaur facts come up while he's with you", -70.27, -279.35, 2.2, -0.15],
     ["The golden plane is a secret now", "It's hidden until someone unlocks it with the golden possum mission: be the possum, run through the gold ring here, then six rings over the roofs in a minute. After that it's there every visit, and GPS has the way to it. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
@@ -74672,23 +74673,27 @@ float anNoise(vec2 p) {
   // floodplain of the rift valley, galleon-shaped upper jaw, named for Dr Doris Seegets-Villiers); Dinosaur Dreaming and Visit
   // Gippsland (the Cape Paterson Claw, 7 May 1903, William Ferguson, Eagles Nest about 7 km away, first thought a tooth); Bunurong
   // Environment Centre's Dinosaur Discovery trips (Flat Rocks, The Caves, Eagles Nest)
+  // A | is where a phone breaks a long one in two, the second half up as the first goes, so each covers less of the screen (Ash, 23 December
+  // 2026: "Split into 2 so doesn't cover so much of my screen. Mobile change only"). After a second |, a shorter second half for the phone. A
+  // computer shows the whole fact (townQantySay)
   const TOWN_QANTY_FACTS = [
-    "🦕 This is a Qantassaurus intrepidus, a real dinosaur from right here. Its first jaw was found at Flat Rocks, just along the coast, on 27 February 1996, by Nicole Evered of the Dinosaur Dreaming dig.",
-    "🦕 Why Qantas? Tom Rich and Patricia Vickers-Rich named it in 1999 to thank the airline for its fossil work: Qantas carried the Great Russian Dinosaurs exhibition around Australia from 1993 to 1996, and sponsored fossil expeditions to South America and Eastern Europe.",
-    "🦕 QANTAS is short for Queensland and Northern Territory Aerial Services, so there's no U after the Q in Qantassaurus. Intrepidus is Latin for fearless, for the tough polar climate it lived in.",
+    "🦕 This is a Qantassaurus intrepidus, a real dinosaur from right here.| Its first jaw was found at Flat Rocks, just along the coast, on 27 February 1996, by Nicole Evered of the Dinosaur Dreaming dig.",
+    "🦕 Why Qantas? Tom Rich and Patricia Vickers-Rich named it in 1999 to thank the airline for its fossil work:| Qantas carried the Great Russian Dinosaurs exhibition around Australia from 1993 to 1996, and sponsored fossil expeditions to South America and Eastern Europe.| Qantas carried the Great Russian Dinosaurs exhibition around Australia from 1993 to 1996, and sponsored digs overseas.",
+    "🦕 QANTAS is short for Queensland and Northern Territory Aerial Services, so there's no U after the Q in Qantassaurus.| Intrepidus is Latin for fearless, for the tough polar climate it lived in.",
     "🦕 Qantassaurus was a plant-eater that ran on two legs, about 1.8 m long and 1 m tall. This one is that size.",
-    "🦕 Only its lower jaws and teeth have ever been found. They're unusually short and deep, with just ten cheek teeth, so the rest of this one is drawn from its close relatives.",
+    "🦕 Only its lower jaws and teeth have ever been found.| They're unusually short and deep, with just ten cheek teeth, so the rest of this one is drawn from its close relatives.",
     "🦕 The first jaw found is only 56 mm long. Museums Victoria looks after it.",
-    "🦕 About 125 million years ago this coast was a forested floodplain in a rift valley opening up between Australia and Antarctica. It was inside the Antarctic Circle, with polar nights up to three months long.",
-    "🦕 Its cousin Galleonosaurus dorisae was found at Flat Rocks too, and named in 2019. Its upper jaw looks like the upturned hull of a galleon, an old sailing ship.",
-    "🦕 Australia's first dinosaur bone, the Cape Paterson Claw, was found at Eagles Nest, about 7 km from here, on 7 May 1903 by geologist William Ferguson. He was looking for coal, and thought it was a tooth.",
+    "🦕 About 125 million years ago this coast was a forested floodplain in a rift valley opening up between Australia and Antarctica.| It was inside the Antarctic Circle, with polar nights up to three months long.",
+    "🦕 Its cousin Galleonosaurus dorisae was found at Flat Rocks too, and named in 2019.| Its upper jaw looks like the upturned hull of a galleon, an old sailing ship.",
+    "🦕 Australia's first dinosaur bone, the Cape Paterson Claw, was found at Eagles Nest, about 7 km from here, on 7 May 1903 by geologist William Ferguson.| He was looking for coal, and thought it was a tooth.",
     "🦕 The Flat Rocks fossils come from Dinosaur Dreaming, a dig run by Monash University and Museums Victoria since 1994, with lots of volunteers.",
     "🦕 Possible dinosaur burrows, perhaps dug by small plant-eaters like Qantassaurus, have been found on Victoria's southern coast.",
-    "🦕 The Bunurong Environment Centre, right here, runs Dinosaur Discovery trips to Flat Rocks, The Caves and Eagles Nest, where you can hunt for fossils yourself.",
+    "🦕 The Bunurong Environment Centre, right here, runs Dinosaur Discovery trips| to Flat Rocks, The Caves and Eagles Nest, where you can hunt for fossils yourself.| They go to Flat Rocks, The Caves and Eagles Nest, and you can hunt for fossils yourself.",
   ];
   // how much of the screen each fact gets (Ash, 20 December 2026, of the facts: "make some of them p1 and p2 maybe p3 so it takes up less of
   // my screen"): 1 full size, as before; 2 a small strip, shown for less time; 3 not on a phone at all (a small strip on a computer)
   const TOWN_QANTY_FACT_P = [1, 1, 2, 1, 2, 3, 2, 3, 2, 3, 3, 1];
+  const townQantySay = (fact, phone) => { const [a, b, c] = fact.split("|"); if (b == null || !phone) return [a + (b || "")]; const end = a.trim().replace(/:$/, "."); return [/[.?!]$/.test(end) ? end : end + ".", "🦕 " + (c || b).trim()]; };
   // Inverloch's Qantassaurus comes with you as Arlo does in Moorooka (townHome6; Ash, 23 December 2026: "lets make him follow me like arlo
   // does in moorooka. instead of being driven"). Home is the lawn in front of the Environment Centre (TOWN_QANTY_HOME), where he potters
   // about; Dino, come! (H on a keyboard) or Follow me over his head brings him along, usually 7 to 11 m ahead where you can see him, and the
@@ -74700,7 +74705,7 @@ float anNoise(vec2 p) {
     const FAR = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -500, 0, 1], wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), g = (x, z) => T.footY?.(x, z) ?? m.groundAt(x, z);
     const solid = (x, z) => (T.invStatic?.depth(x, z, 0, 0, 0.35) || 0) > 0.02, make = one => m.addParts(townQantyParts(one).map(q => ({ ...q, matrix: FAR.slice() })));
     const parts = make(false), others = new Map();  // (others: another player's id -> { x, z, h, far, parts })
-    const pet = P.pet = { x: HOME.x, z: HOME.z, y: g(HOME.x, HOME.z), h: HOME.h, follow: false, off: [8, 1], offT: 0, to: null, rest: 3, gait: 0, stride: 0, held: 0, free: 0, factN: 0, factT: 4, sendT: 0, quiet: 0, sent: null };
+    const pet = P.pet = { x: HOME.x, z: HOME.z, y: g(HOME.x, HOME.z), h: HOME.h, follow: false, off: [8, 1], offT: 0, to: null, rest: 3, gait: 0, stride: 0, held: 0, free: 0, factN: 0, factT: 4, say: [], sayT: 0, sendT: 0, quiet: 0, sent: null };
     let shown = false, last = performance.now(), idleT = 0;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-fly-x bs-arlo"; btn.hidden = true; btn.textContent = "Dino, come!"; btn.dataset.key = "H";
     const tag = document.createElement("button"); tag.type = "button"; tag.className = "bs-peer bs-arlo-tag"; tag.textContent = "\ud83e\udd95 Follow me"; tag.hidden = true;
@@ -74741,6 +74746,8 @@ float anNoise(vec2 p) {
             M.compose(V.set(o.x, g(o.x, o.z) + (gap > 0.2 ? 0.05 * Math.abs(Math.sin(t * 13)) : 0), o.z), Q.setFromEuler(E.set(0, o.h, 0, "YXZ")), SIZE); o.parts.setMatrix(0, M.elements.slice()); }
           for (const [id, o] of others) if (!seen.has(id)) { try { o.parts.remove(); } catch {} others.delete(id); } } }
       if (d > 260 || up > 220) { if (shown) { for (let i = 0; i < 4; i++) parts.setMatrix(i, FAR.slice()); shown = false; } return; }
+      // (a fact, or its first half and then its second)
+      if (pet.say.length && now >= pet.sayT) { const [f, ms, small] = pet.say.shift(); pet.sayT = now + ms; toast(f, ms, true, true, small); }
       let v = 0;
       if (pet.follow) {
         if ((pet.offT -= dt) <= 0) { pet.offT = 2.5 + Math.random() * 4;
@@ -74749,7 +74756,7 @@ float anNoise(vec2 p) {
         if (L > 0.35 && !(L < 3 && solid(tx, tz))) { turn(Math.atan2(tx - pet.x, tz - pet.z), dt, 10); v = step(tx, tz, Math.min(L * 2, L > 10 ? 16 : 9) * dt, dt); } else turn(Math.atan2(me.x - pet.x, me.z - pet.z), dt, 4);
         // a fact about the real one every 30 s while you're on foot with him, each once a visit (the least important not on a phone)
         if (onFoot && pet.factN < TOWN_QANTY_FACTS.length && (pet.factT -= dt) <= 0) { const phone = matchMedia("(pointer: coarse)").matches; let k = pet.factN; while (phone && k < TOWN_QANTY_FACTS.length && TOWN_QANTY_FACT_P[k] === 3) k++;
-          if (k < TOWN_QANTY_FACTS.length) { const small = TOWN_QANTY_FACT_P[k] > 1, f = TOWN_QANTY_FACTS[k], ms = Math.max(12000, f.split(" ").length * 350); toast(f, small ? Math.round(ms * 0.7) : ms, true, true, small); }
+          if (k < TOWN_QANTY_FACTS.length) { const small = TOWN_QANTY_FACT_P[k] > 1; pet.say = townQantySay(TOWN_QANTY_FACTS[k], phone).map((f, i, L) => [f, Math.round(Math.max(L.length > 1 ? 7000 : 12000, f.split(" ").length * (L.length > 1 ? 400 : 350)) * (small ? 0.7 : 1)), small]); pet.sayT = 0; }
           pet.factN = k + 1; pet.factT = 30; } }
       else if (pet.to) { const L = Math.hypot(pet.to[0] - pet.x, pet.to[1] - pet.z); if (L < 0.08) { pet.to = null; pet.rest = 3 + Math.random() * 6; } else { turn(Math.atan2(pet.to[0] - pet.x, pet.to[1] - pet.z), dt, 6); v = step(pet.to[0], pet.to[1], Math.min(L, (L > 6 ? 4 : 0.8) * dt), dt); } }
       else if (d < 7 && onFoot) turn(Math.atan2(me.x - pet.x, me.z - pet.z), dt, 4);
