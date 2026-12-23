@@ -141,3 +141,6 @@ page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each,
 
 To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
 sign moves, `scene/paths.py` gives the new numbers for the CSS.
+
+The picture at the foot of the menu (`assets/town-*.webp`) is the same corner from above, taken the same way with the camera at (-150, 131.6, -560) looking at
+(-215, 36, -380), 44 degrees, and the shadows spread over 330 m.
