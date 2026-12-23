@@ -11,3 +11,12 @@
 16:02:38    held one thumb 3 {"err":null,"seen":1,"asked":1,"notes":3,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[47.2,42.8,45,47.8,44.5],"took":23,"pages":[],"mixed":false}
 16:03:13    DROP touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":4,"lastNote":"caught as the phone swapped it","held":10.2,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":240,"stalls":3,"fps":[44.6,40.8,45.1,44.3,46.6,45.1,43.9],"took":32,"pages":[],"mixed":false}
 16:03:15 inverloch 9798304
+16:03:56   open after 31 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[402,714],"stickLog":[]}
+16:04:10   page starts at [ 0, 62 ] landed on stick:move
+16:04:13   page starts at [ 0, 62 ] landed on stick:move
+16:04:13   parts of the screen that don't shut out scrolling: []
+16:04:41    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":253,"stalls":1,"fps":[43.7,43.4,40.1,38.7,49.4],"took":24,"pages":[],"mixed":false}
+16:05:07    DROP touch beside the thumb 1 {"err":null,"seen":9,"asked":5,"notes":1,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":190,"stalls":2,"fps":[49.7,50.5,49,42.8,29.8],"took":23,"pages":[],"mixed":false}
+16:05:35    held one thumb 2 {"err":null,"seen":1,"asked":1,"notes":1,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":285,"stalls":1,"fps":[35.2,42.4,48.3,46.2,50.2],"took":24,"pages":[],"mixed":false}
+16:06:03    DROP touch beside the thumb 2 {"err":null,"seen":9,"asked":5,"notes":2,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":235,"stalls":1,"fps":[49.7,45.8,49.2,51.9,49.6,48.9],"took":24,"pages":[],"mixed":false}
+16:06:28    held one thumb 3 {"err":null,"seen":1,"asked":1,"notes":2,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[50.1,55.4,44.7,55.2,57.8],"took":23,"pages":[],"mixed":false}
