@@ -60525,9 +60525,9 @@ const handle = async (m, post) => {
           W.put(win, wplane(sw, 1.95, mir ? [u1, u0, v0, v1] : [u0, u1, v0, v1]), 0xffffff, a + (j + .5) * sw, 1.43, .17); }
         for (let j = 0; j <= n; j++) W.put(plain, box(.07, 2.0, .09), ALU, a + j * sw, 1.42, .22); }
       W.put(win, wplane(dw, 2.25, R(512 + door * 128 + 3, 259, 122, 250)), 0xffffff, dAt, 1.15, .17);
-      for (const e of [d0 - .04, d1 + .04]) W.put(plain, box(.08, 2.4, .1), ALU, e, 1.2, .22);
+      for (const e of [d0 - .04, d1 + .04]) W.put(plain, box(.08, 2.4, .08), ALU, e, 1.2, .23);  // (their backs 2 cm in front of the windows: they were on the same plane, and flickered)
       const gw = t1 - t0 - .4, gc = (t0 + t1) / 2;
-      W.put(plain, box(gw, .08, .1), ALU, gc, 2.43, .22); W.put(plain, box(gw, .42, .05), 0x2b3a44, gc, 2.68, .15); W.put(plain, box(gw, .07, .1), ALU, gc, 2.9, .22); };
+      W.put(plain, box(gw, .08, .08), ALU, gc, 2.43, .23); W.put(plain, box(gw, .42, .05), 0x2b3a44, gc, 2.68, .15); W.put(plain, box(gw, .07, .08), ALU, gc, 2.9, .23); };
     front(.2, 11.2, 8.9, [512, 0], 0);    // Inver Accessories
     front(11.2, 22.4, 13.6, [0, 0], 1);   // Inver Convenience
     front(23.5, 31.1, 27.6, [0, 256], 0); // The Local
