@@ -11,6 +11,7 @@ The Local directory is built fresh each time from what the rest of this repo alr
   - the hand-written notes in data.js, which win where a place appears twice.
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, unicodedata
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_APP = os.path.join(HERE, "..", "app.html")
@@ -30,7 +31,7 @@ MEET = {
         {"id": "beangreen", "n": "Bean on the Green", "w": "76 Koala Rd, Moorooka"},
         {"id": "moorvale", "n": "The Moorvale shops", "w": "Beaudesert Rd, Moorooka"},
         {"id": "peggs", "n": "Pegg's Park", "w": "Vendale Ave, Moorooka"},
-        {"id": "ccentre", "n": "Moorooka Community Centre", "w": "Beaudesert Rd, Moorooka"},
+        {"id": "ccentre", "n": "Moorooka Community Centre", "w": "40 Gainsborough St, Moorooka"},
         {"id": "mayfield", "n": "Mayfield Gardens", "w": "311 Tarragindi Rd, Moorooka"},
         {"id": "evans", "n": "Evans Road dog park", "w": "Evans Rd, Salisbury"},
         {"id": "library", "n": "Coopers Plains Library", "w": "107 Orange Grove Rd"},
@@ -204,6 +205,28 @@ def from_curated(data_js):
     return out
 
 
+def read_events(data_js):
+    """The dated events in data.js (see "What's coming up" in SETUP.md), for what the AI is told."""
+    blk = data_js.split("  events: [", 1)[1].split("\n  ],", 1)[0]
+    blk = re.sub(r'\b(id|title|art|where|addr|from|to|cost|who|book|tags|blurb|web|dates):(?=["\[])', r'"\1":', blk)
+    blk = re.sub(r",(\s*[\]}])", r"\1", "[" + blk + "]")
+    return json.loads(blk)
+
+
+def event_lines(events):
+    """One line each, with every date and its weekday written out so the AI never has to work one out."""
+    out = []
+    for e in sorted(events, key=lambda e: e["dates"][0][0]):
+        d = [date.fromisoformat(x[0]) for x in e["dates"]]
+        say = lambda x: f"{x:%a} {x.day} {x:%b %Y}"
+        if len(d) > 3 and all((b - a).days == 7 for a, b in zip(d, d[1:])): when = f"every {d[0]:%A} from {say(d[0])} to {say(d[-1])}"
+        else: when = ", ".join(say(x) for x in d)
+        who = e["who"] and (f"Ages {e['who']}" if e["who"][0].isdigit() else e["who"])
+        bits = [e["cost"] or "Cost not listed", who, e["book"], e["blurb"].rstrip(".")]
+        out.append(f"- {e['title']}: {when}, {e['from']} to {e['to']}. {e['where']}, {e['addr']}. " + ". ".join(b for b in bits if b) + ".")
+    return "\n".join(out)
+
+
 ALIAS = {"rannchhodarcade": "ranchhodarcade", "salinarestaurant": "salinaeritreancafe", "theclubhousemoorooka": "theclubhousemoorooka",
          "arhibu": "arhibuethiopianrestaurant", "zeitoonrestaurant": "zeitoon", "sheeshmahalindianrestaurant": "sheeshmahal",
          "jaojormthairestaurant": "jaojormthai", "dominospizzamoorooka": "dominos", "brumbysbakeries": "brumbysbakeries",
@@ -280,6 +303,9 @@ def main():
     directory = "\n".join(line(b) for b in sorted(biz, key=lambda x: (x["c"], x["n"].lower())))
     knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D).replace("{{DIRECTORY}}", directory or "(not available)")
     knowledge = knowledge.replace("{{JOB_CATS}}", ", ".join(JOBS["cats"])).replace("{{JOB_SUBURBS}}", ", ".join(MEET["suburbs"]))
+    events = read_events(data)
+    knowledge = knowledge.replace("{{EVENTS}}", event_lines(events))
+    ejson = json.dumps([{k: e[k] for k in ("title", "where", "from", "to", "web", "dates")} for e in events], ensure_ascii=False, separators=(",", ":"))
     kjson = json.dumps(knowledge)
     mjson = json.dumps(MEET, ensure_ascii=False, separators=(",", ":"))
     jjson = json.dumps(JOBS, ensure_ascii=False, separators=(",", ":"))
@@ -296,7 +322,7 @@ def main():
                     .replace("IMG_ICON", uri("icons/icon-180.png", "image/png")))
     else:            # the site: separate files the browser can cache
         html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_3D", "moorooka-3d.jpg").replace("IMG_HERO", "moorooka-hero.jpg").replace("IMG_ICON", "icon-180.png")
-    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("BUILD_ID", build)
+    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*EVENTS*/", ejson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("BUILD_ID", build)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
