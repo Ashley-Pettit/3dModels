@@ -20830,7 +20830,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=8de7d85e" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=711d965c" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -26577,6 +26577,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The footy oval's grass follows its line", "The striped turf runs just past the white boundary line all the way round. It stopped short of the line on the plane's side and ran up to 10 m past it on others. The oval by the tennis club too", -199, -520, 0.62, -0.16],
     ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -1584.5, 393.0, -0.685, -0.1],
     ["A'Beckett Street: angle parking all the way", "Reilly Street to Inverloch Palace is one row of 25 angled bays, noses to the shops, as in your picture from above. The square bays outside the chemist are gone, and so is the footpath's bulge by the empty lot", -152.5, -346, -1.5, -0.14],
     ["No house inside a house", "2 Evergreen Avenue: an older grey house and a shed stood half inside it. The whole town was searched for doubles like it, and for walls, eaves and fences that flicker: about 20 houses are fixed", -1345, 16, 0.956, -0.02],
