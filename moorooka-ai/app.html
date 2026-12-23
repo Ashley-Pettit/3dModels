@@ -175,7 +175,73 @@ svg{flex:none}
 .when{display:block;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
 .hero h2{margin:10px 0 0;font-family:var(--display);font-size:clamp(44px,13vw,56px);line-height:.95;font-weight:680;letter-spacing:-.04em;font-variation-settings:"opsz" 96}
 .hero .lede{text-wrap:balance;margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
-.hero-gap{display:none}
+/* The street behind the words: Beaudesert Road at Moorooka Square, photographed in Moorooka 3D (tools: SETUP.md, "The street on the home
+   page"), one picture for each sky. The sky shows through, so clouds, stars and the sun move behind it and the traffic drives in front.
+   Everything in it is placed in % and cqw of the picture, so it all scales together. */
+.hero-gap{height:218px}
+.sky-move{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.scene{position:absolute;right:0;bottom:0;width:max(100%,780px);aspect-ratio:2600/750;z-index:-1;container-type:inline-size;opacity:0;transform:translateY(10px);transition:opacity .9s var(--ease),transform 1.1s var(--ease)}
+.scene.ready{opacity:1;transform:none}
+.scene i{display:block;position:absolute;pointer-events:none}
+.scene .street{inset:0;background:center/100% 100% no-repeat}
+.scene .sun{left:58%;top:22%;width:9%;aspect-ratio:1;border-radius:50%;background:var(--orb);box-shadow:0 0 0 1.3cqw rgba(var(--glow),.18),0 0 0 3.2cqw rgba(var(--glow),.1),0 0 12cqw 5cqw rgba(var(--glow),.5);opacity:0}
+.hero[data-sky=dusk] .scene .sun,.hero[data-sky=dawn] .scene .sun{opacity:1}
+.hero:not(.jhero)[data-sky=dusk] .orb,.hero:not(.jhero)[data-sky=dawn] .orb{display:none}
+.hero[data-sky=day] .on .street{background-image:url(IMG_SCENE_day)}
+.hero[data-sky=day] .on .car{background-image:url(IMG_CARS_day)}
+.hero[data-sky=dawn] .on .street{background-image:url(IMG_SCENE_dawn)}
+.hero[data-sky=dawn] .on .car{background-image:url(IMG_CARS_dawn)}
+.hero[data-sky=dusk] .on .street{background-image:url(IMG_SCENE_dusk)}
+.hero[data-sky=dusk] .on .car{background-image:url(IMG_CARS_dusk)}
+.hero[data-sky=night] .on .street{background-image:url(IMG_SCENE_night)}
+.hero[data-sky=night] .on .car{background-image:url(IMG_CARS_night)}
+.car{left:0;top:0;width:18.4615cqw;height:11.795cqw;margin:-9.436cqw 0 0 -8.2051cqw;transform-origin:44.444% 80%;background-size:400% 200%;background-position:calc(var(--c)*33.3333%) calc(var(--r)*100%);opacity:0;will-change:transform;animation:drive-in 46s linear var(--d) infinite}
+.car.off{animation-name:drive-off}
+.hero.still *{animation-play-state:paused!important}
+@keyframes drive-in{0.00%{transform:translate(36.87cqw,19.81cqw) scale(0.285);opacity:0}1.33%{transform:translate(37.61cqw,19.97cqw) scale(0.304);opacity:1}2.13%{transform:translate(38.11cqw,20.07cqw) scale(0.317);opacity:1}2.67%{transform:translate(38.48cqw,20.14cqw) scale(0.326);opacity:1}4.00%{transform:translate(39.50cqw,20.33cqw) scale(0.350);opacity:1}5.17%{transform:translate(40.53cqw,20.53cqw) scale(0.375);opacity:1}5.33%{transform:translate(40.65cqw,20.56cqw) scale(0.378);opacity:1}6.67%{transform:translate(41.78cqw,20.83cqw) scale(0.412);opacity:1}8.00%{transform:translate(43.12cqw,21.15cqw) scale(0.452);opacity:1}8.88%{transform:translate(44.15cqw,21.39cqw) scale(0.483);opacity:1}9.33%{transform:translate(44.72cqw,21.53cqw) scale(0.500);opacity:1}10.67%{transform:translate(46.64cqw,22.01cqw) scale(0.559);opacity:1}11.07%{transform:translate(47.32cqw,22.17cqw) scale(0.579);opacity:1}12.00%{transform:translate(48.53cqw,22.58cqw) scale(0.634);opacity:1}13.33%{transform:translate(50.72cqw,23.31cqw) scale(0.732);opacity:1}14.12%{transform:translate(52.37cqw,23.87cqw) scale(0.807);opacity:1}14.67%{transform:translate(53.44cqw,24.27cqw) scale(0.867);opacity:1}16.00%{transform:translate(56.89cqw,25.54cqw) scale(1.059);opacity:1}16.54%{transform:translate(58.75cqw,26.24cqw) scale(1.164);opacity:1}17.33%{transform:translate(62.04cqw,27.48cqw) scale(1.355);opacity:1}18.04%{transform:translate(66.04cqw,28.98cqw) scale(1.586);opacity:1}18.67%{transform:translate(71.31cqw,31.06cqw) scale(1.843);opacity:1}19.10%{transform:translate(76.05cqw,32.92cqw) scale(2.074);opacity:1}20.00%{transform:translate(95.47cqw,40.56cqw) scale(2.666);opacity:1}20.01%,100%{transform:translate(-50cqw,0);opacity:0}}
+@keyframes drive-off{0.00%{transform:translate(-5.90cqw,45.19cqw) scale(2.963);opacity:1}0.76%{transform:translate(8.95cqw,35.88cqw) scale(2.243);opacity:1}1.33%{transform:translate(14.21cqw,32.51cqw) scale(1.870);opacity:1}1.82%{transform:translate(17.44cqw,30.44cqw) scale(1.641);opacity:1}2.67%{transform:translate(20.56cqw,28.23cqw) scale(1.341);opacity:1}3.34%{transform:translate(22.33cqw,26.98cqw) scale(1.171);opacity:1}4.00%{transform:translate(23.80cqw,26.00cqw) scale(1.041);opacity:1}5.33%{transform:translate(25.97cqw,24.55cqw) scale(0.850);opacity:1}5.77%{transform:translate(26.51cqw,24.19cqw) scale(0.802);opacity:1}6.67%{transform:translate(27.23cqw,23.49cqw) scale(0.717);opacity:1}8.00%{transform:translate(28.06cqw,22.70cqw) scale(0.620);opacity:1}8.63%{transform:translate(28.37cqw,22.40cqw) scale(0.583);opacity:1}9.33%{transform:translate(28.78cqw,22.07cqw) scale(0.546);opacity:1}10.67%{transform:translate(29.42cqw,21.55cqw) scale(0.487);opacity:1}11.99%{transform:translate(29.94cqw,21.14cqw) scale(0.441);opacity:1}12.00%{transform:translate(29.95cqw,21.14cqw) scale(0.440);opacity:1}13.33%{transform:translate(30.46cqw,20.80cqw) scale(0.402);opacity:1}14.67%{transform:translate(30.90cqw,20.52cqw) scale(0.369);opacity:1}16.00%{transform:translate(31.27cqw,20.28cqw) scale(0.341);opacity:1}16.27%{transform:translate(31.34cqw,20.23cqw) scale(0.336);opacity:1}17.33%{transform:translate(31.52cqw,20.08cqw) scale(0.317);opacity:1}18.67%{transform:translate(31.72cqw,19.90cqw) scale(0.297);opacity:1}20.00%{transform:translate(31.90cqw,19.75cqw) scale(0.279);opacity:0}20.01%,100%{transform:translate(-50cqw,0);opacity:0}}
+/* the vet's sign, with a joke that changes (tap it for the next) */
+.joke{position:absolute;left:0;top:0;width:470px;height:325px;margin:0;border:0;padding:0;background:none;transform-origin:0 0;transform:scale(var(--k,.5)) matrix3d(-0.44838216,-0.31922546,0,-0.00061960598,-0.070578371,0.83430981,0,-5.4284367e-05,0,0,1,0,1964.664,353.8032,0,1);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;color:#16181D;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.joke span{display:block;font:800 45px/1.1 Geist,Arial,sans-serif;letter-spacing:-.01em;white-space:nowrap;transform-origin:50% 50%;text-shadow:none}
+.joke span:last-child{color:#17703A}
+.hero[data-sky=dusk] .joke span{color:#17102B}
+.hero[data-sky=dusk] .joke span:last-child{color:#0B4526}
+.joke:focus-visible{outline:6px solid #1F7A55;outline-offset:-6px;border-radius:10px}
+.joke.flip span{animation:flap .62s var(--ease) both}
+.joke.flip span:nth-child(2){animation-delay:.09s}
+.joke.flip span:nth-child(3){animation-delay:.6s}
+@keyframes flap{0%{transform:rotateX(-92deg);opacity:0}55%{transform:rotateX(18deg);opacity:1}100%{transform:none;opacity:1}}
+.signlight{left:69%;top:-14%;width:38%;height:118%;background:radial-gradient(closest-side,rgba(255,232,190,.34),rgba(255,226,170,.12) 55%,transparent);opacity:0}
+.hero[data-sky=night] .signlight{opacity:1;animation:buzz 11s linear infinite}
+@keyframes buzz{0%,91%,93.4%,95%,100%{opacity:1}92%,94.2%{opacity:.45}}
+/* the sky: clouds by day, stars and a plane by night, flying foxes heading out at sunset */
+.cloud{position:absolute;left:0;color:#fff;opacity:calc(var(--o)*.42);animation:cloud var(--t) linear var(--d) infinite}
+.cloud svg{display:block;width:var(--w);height:auto}
+.hero[data-sky=dawn] .cloud{color:#FFD9C7}
+.hero[data-sky=dusk] .cloud{color:#F7A58C}
+.hero[data-sky=night] .cloud{color:#5A6AA8;opacity:calc(var(--o)*.2)}
+@keyframes cloud{from{transform:translateX(-340px)}to{transform:translateX(max(110vw,900px))}}
+.hero[data-sky=night] .tw{animation:twinkle 5.5s ease-in-out infinite alternate}
+.hero[data-sky=night] .tw+.tw{animation-duration:3.7s;animation-delay:-2s}
+@keyframes twinkle{from{opacity:1}to{opacity:.3}}
+.shoot{position:absolute;left:62%;top:9%;width:120px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(24deg) translateX(-160px);opacity:0}
+.hero[data-sky=night] .shoot{animation:shoot 17s ease-in 4s infinite}
+@keyframes shoot{0%,1%{opacity:0;transform:rotate(24deg) translateX(-160px)}2%{opacity:.95}4.6%{opacity:0;transform:rotate(24deg) translateX(300px)}100%{opacity:0}}
+.plane{position:absolute;left:0;top:15%;color:rgba(255,255,255,.92);opacity:0}
+.hero[data-sky=day] .plane,.hero[data-sky=dawn] .plane,.hero[data-sky=night] .plane{animation:plane 58s linear 6s infinite}
+.plane svg{display:block;width:34px}
+.hero[data-sky=night] .plane{color:#1B2450}
+.plane u{position:absolute;width:4px;height:4px;border-radius:50%;left:16px;top:10px;background:#FF5A4E;box-shadow:0 0 8px 3px rgba(255,80,66,.7);opacity:0}
+.plane u+u{left:31px;top:7px;background:#fff;box-shadow:0 0 8px 3px rgba(255,255,255,.6)}
+.hero[data-sky=night] .plane u{animation:blink 1.5s steps(1) infinite}
+.hero[data-sky=night] .plane u+u{animation-delay:-.7s}
+@keyframes blink{0%,70%{opacity:0}71%,100%{opacity:1}}
+@keyframes plane{0%{transform:translate(-60px,60px);opacity:1}46%,100%{transform:translate(max(105vw,800px),-20px);opacity:1}}
+.foxes{display:none;position:absolute;left:0;top:24%;width:230px;height:90px;opacity:0;color:#231338}
+.hero[data-sky=dusk] .foxes{display:block;animation:foxes 34s linear 1s infinite}
+.foxes svg{position:absolute;width:var(--w);animation:wing .5s ease-in-out var(--d) infinite alternate}
+@keyframes wing{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+@keyframes foxes{0%{transform:translate(max(102vw,760px),40px);opacity:.9}72%,100%{transform:translate(-260px,-46px);opacity:.9}}
 /* Say it in your own words: three things you can do, examples to tap, and a button that says what happens next.
 The same box sits on the home page and at the top of Local jobs. */
 .aj{margin:18px 0 4px;max-width:600px;text-shadow:none}
@@ -680,7 +746,10 @@ The same box sits on the home page and at the top of Local jobs. */
   .hero h2{font-size:76px}
   .hero .lede{font-size:17.5px}
   .bubbles{margin-top:22px}
-  .hero-gap{display:block;height:26px}
+  .hero-gap{height:264px}
+  .sky-move{-webkit-mask-image:linear-gradient(90deg,transparent calc(50% + 130px),#000 calc(50% + 400px));mask-image:linear-gradient(90deg,transparent calc(50% + 130px),#000 calc(50% + 400px))}
+  .hero:not([data-sky=night]) .cloud{opacity:var(--o)}
+  .scene{width:max(100%,1180px)}
   .skyline{height:210px;margin-top:0}
   .hero[data-sky=day] .orb{top:64px;right:12%;width:64px;height:64px}
   .hero[data-sky=night] .orb{top:70px;right:13%;width:46px;height:46px}
@@ -698,6 +767,9 @@ The same box sits on the home page and at the top of Local jobs. */
   .grab{display:none}
 }
 @media (max-width:699px){
+  .cloud:nth-of-type(1),.cloud:nth-of-type(3){display:none}   /* clear of the big heading */
+  .cloud:nth-of-type(2){top:1.5%!important}
+  .plane{top:0}
   .side-item{min-height:47px;font-size:16px}
   .side-recent .side-item{min-height:42px;font-size:15px}
   .chip{min-height:40px;padding:5px 14px;font-size:14px}
@@ -745,7 +817,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .rel:active{color:var(--accent-text)}
   .d-feature:active{transform:scale(.99)}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.cloud{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -774,7 +846,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.1 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.2 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -793,8 +865,19 @@ The same box sits on the home page and at the top of Local jobs. */
   <section class="page-chat" id="p-chat">
     <div class="hero" id="empty" data-sky="day">
       <div class="hero-sky" aria-hidden="true"></div>
-      <div class="hero-stars" id="stars" aria-hidden="true"></div>
+      <div class="hero-stars tw" id="stars" aria-hidden="true"></div>
+      <div class="hero-stars tw" id="stars2" aria-hidden="true"></div>
       <div class="orb" aria-hidden="true"></div>
+      <div class="sky-move" aria-hidden="true">
+        <svg width="0" height="0" style="position:absolute"><symbol id="puff" viewBox="0 0 200 74"><path fill="currentColor" d="M22 72a20 20 0 0 1-3-39 27 27 0 0 1 46-14 38 38 0 0 1 67 5 26 26 0 0 1 38 14 18 18 0 0 1 9 34Z"/><path fill="#1B3A78" opacity=".09" d="M22 72a20 20 0 0 1-20-20c14 9 36 6 52-1 21 12 48 11 68-1 20 9 46 8 74 4a18 18 0 0 1-17 18Z"/></symbol></svg>
+        <div class="cloud" style="--w:250px;top:9%;--o:0.8;--t:170s;--d:-20s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:170px;top:20%;--o:0.62;--t:125s;--d:-88s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:320px;top:4%;--o:0.55;--t:210s;--d:-150s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:140px;top:30%;--o:0.5;--t:105s;--d:-46s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="shoot"></div>
+        <div class="plane"><svg viewBox="0 0 34 14"><path fill="currentColor" d="M1 3h3l3 4 9 0L12 0h3l7 6.500 7 .3c3 .2 4 1.200 4 2s-2 1.700-5 1.700L7 11C4 11 3 9.500 2.500 8Z"/></svg><u></u><u></u></div>
+        <div class="foxes"><svg viewBox="0 0 40 18" style="left:0px;top:40px;--w:22px;--d:-0.0s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:38px;top:22px;--w:17px;--d:-0.13s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:66px;top:52px;--w:20px;--d:-0.26s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:100px;top:8px;--w:14px;--d:-0.39s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:122px;top:60px;--w:18px;--d:-0.52s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:150px;top:30px;--w:13px;--d:-0.65s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:176px;top:4px;--w:16px;--d:-0.78s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:196px;top:48px;--w:12px;--d:-0.01s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:214px;top:24px;--w:11px;--d:-0.14s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg></div>
+      </div>
       <div class="hero-in">
         <span class="when" id="when"></span>
         <h2 id="greet">G'day,<br>Moorooka.</h2>
@@ -802,7 +885,12 @@ The same box sits on the home page and at the top of Local jobs. */
         <form class="aj" data-askjob="home" autocomplete="off"></form>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
-      <svg class="skyline" id="skyline" viewBox="0 0 2400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div class="scene" id="scene">
+        <i class="sun"></i><i class="street"></i><i class="signlight"></i>
+        <button class="joke" id="joke" type="button"></button>
+        <i class="car off" style="--c:0;--r:1;--d:-27s"></i><i class="car off" style="--c:1;--r:1;--d:-4s"></i><i class="car off" style="--c:2;--r:1;--d:-12s"></i><i class="car off" style="--c:3;--r:1;--d:-19s"></i>
+        <i class="car" style="--c:0;--r:0;--d:0s"></i><i class="car" style="--c:1;--r:0;--d:-31s"></i><i class="car" style="--c:2;--r:0;--d:-15s"></i><i class="car" style="--c:3;--r:0;--d:-23s"></i>
+      </div>
     </div>
     <div class="col">
       <div id="emptyMore">
@@ -1023,7 +1111,7 @@ function showPage(p){
   try{ history.replaceState(null, "", p==="chat" ? location.pathname + location.search : "#"+p); }catch(e){}
   setDrawer(false); window.scrollTo(0,0);
   if(p==="meet") loadMeet();
-  if(p==="jobs"){ const k = $("#jobSkyline"); if(!k.firstChild) k.innerHTML = $("#skyline").innerHTML; loadJobs(); }
+  if(p==="jobs") loadJobs();
 }
 let viaKeys = false;
 addEventListener("keydown", e => { if(e.key==="Tab" || e.key==="Enter" || e.key===" ") viaKeys = true; }, true);
@@ -1121,15 +1209,31 @@ function buildSkyline(){
   const near = [`<rect x="0" y="${H-20}" width="${W}" height="22"/>`];
   for(let fx = -10; fx < W+20; fx += R(24,46)) near.push(`<circle cx="${f(fx)}" cy="${f(H-R(12,26)+6*Math.sin(fx/140))}" r="${f(R(14,24))}"/>`);
   const birds = [[0,0,1],[26,10,.8],[-22,16,.7],[52,-6,.6]].map(([bx,by,sc]) => `<path d="M${1130+bx} ${52+by}q${6*sc} ${-6*sc} ${11*sc} 0q${5*sc} ${-6*sc} ${11*sc} 0"/>`).join("");
-  $("#skyline").innerHTML = `<path class="far" d="${far}"/><g class="birds">${birds}</g><g class="back" transform="translate(-140 40) scale(.72)">${behind.mid.join("")}<g class="win">${behind.win.join("")}</g></g><g class="jac">${jac.join("")}</g><g class="mid">${mid.join("")}</g><g class="line">${line.join("")}</g><g class="win">${win.join("")}</g><g class="near">${near.join("")}</g>`;
+  $("#jobSkyline").innerHTML = `<path class="far" d="${far}"/><g class="birds">${birds}</g><g class="back" transform="translate(-140 40) scale(.72)">${behind.mid.join("")}<g class="win">${behind.win.join("")}</g></g><g class="jac">${jac.join("")}</g><g class="mid">${mid.join("")}</g><g class="line">${line.join("")}</g><g class="win">${win.join("")}</g><g class="near">${near.join("")}</g>`;
   const s = rng(27); let stars = [];
-  for(let i=0;i<90;i++){ const a = (.35 + s()*.6).toFixed(2), big = s() < .14; stars.push(`${Math.round(s()*2600)}px ${Math.round(s()*330)}px 0 ${big?1:.4}px rgba(255,255,255,${a})`); }
-  $("#stars").style.boxShadow = stars.join(",");
+  for(let i=0;i<130;i++){ const a = (.35 + s()*.6).toFixed(2), big = s() < .14; stars.push(`${Math.round(s()*2600)}px ${Math.round(s()*330)}px 0 ${big?1:.4}px rgba(255,255,255,${a})`); }
+  $("#stars").style.boxShadow = stars.filter((x,i)=>i%2).join(","); $("#stars2").style.boxShadow = stars.filter((x,i)=>!(i%2)).join(",");
 }
 function syncTheme(){
   const overSky = $("#main").classList.contains("is-home") && !$("#top").classList.contains("scrolled") && !isDesktop();
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.base ??= m.content; const c = overSky ? SKY_TOP[sky] : m.dataset.base; if(m.content !== c) m.content = c; });
   const bg = overSky ? SKY_TOP[sky] : ""; if(syncTheme.bg !== bg){ syncTheme.bg = bg; document.documentElement.style.background = bg; }   // pulling down past the top shows more sky, not a white strip
+}
+// The street on the home page: the vet's sign, and only moving while it can be seen
+const JOKES = [["WHERE DO COWS","LIVE IN BRISBANE?","MOO-ROOKA"], ["WHAT DO YOU CALL","A SLEEPING BULL?","A BULLDOZER"], ["WHICH DOG CAN","TELL THE TIME?","A WATCHDOG"], ["WHAT DO YOU CALL","A FROZEN PUPPY?","A PUPSICLE"], ["MY DOG DRIVES.","HE CAN NEVER","FIND A BARK"], ["WHAT DO YOU CALL","A FISH WITH NO I?","A FSH"], ["OUR DOG ATE","THE CLOCK. IT WAS","TIME CONSUMING"]];
+function startScene(){
+  const sc = $("#scene"), jk = $("#joke"), hero = $("#empty"); let n = 0, seen = true, timer;
+  const put = flip => { const j = JOKES[n]; jk.innerHTML = j.map(x=>`<span>${x}</span>`).join(""); jk.setAttribute("aria-label", `The vet's sign: ${j.join(" ").toLowerCase()}. Show another joke`); jk.classList.remove("flip"); if(flip){ void jk.offsetWidth; jk.classList.add("flip"); } };
+  const next = () => { n = (n+1) % JOKES.length; put(true); }, tick = () => { clearInterval(timer); timer = setInterval(()=>{ if(seen && !document.hidden && !calm) next(); }, 14000); };
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  put(); tick(); jk.onclick = () => { next(); tick(); };
+  const size = () => sc.style.setProperty("--k", (sc.offsetWidth/2600).toFixed(5)); size(); new ResizeObserver(size).observe(sc);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; hero.classList.toggle("still", !seen); }).observe(sc);
+}
+function showScene(){   // the picture for this sky fades in once it's here
+  const sc = $("#scene"); sc.classList.add("on");   // (not before the sky is known, or the day picture is fetched as well)
+  const url = getComputedStyle(sc.querySelector(".street")).backgroundImage.slice(4,-1).replace(/"/g,""); if(showScene.url === url || !url) return; showScene.url = url;
+  const im = new Image(); im.onload = () => { if(showScene.url === url) sc.classList.add("ready"); }; im.src = url;
 }
 function renderSky(){
   const d = brisNow(), h = d.getHours();
@@ -1138,7 +1242,7 @@ function renderSky(){
   const hi = skyForce ? {dawn:"Morning", day:"Afternoon", dusk:"Evening", night:"Evening"}[skyForce] : h < 5 ? "" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 23 ? "Evening" : "";
   $("#greet").innerHTML = hi ? `${hi}, <br>Moorooka.` : `Still up, <br>Moorooka?`;
   $("#when").textContent = d.toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long"}) + ", " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, " ");
-  syncTheme();
+  syncTheme(); showScene();
 }
 
 /* ================= empty state ================= */
@@ -2539,7 +2643,7 @@ function renderInstallCard(){
 if("serviceWorker" in navigator && !inFrame && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 
 /* ================= boot ================= */
-buildSkyline(); renderSky(); renderSugs();
+buildSkyline(); startScene(); renderSky(); renderSugs();
 setInterval(() => { renderSky(); if(new Date().getMinutes() === 0) renderSugs(); }, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ renderSky(); renderSugs(); } });
 renderBiz(); renderCom(); renderTodo(); renderRecent(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();

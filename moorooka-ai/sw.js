@@ -12,7 +12,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   const isPage = req.mode === "navigate";
-  const isAsset = /\.(png|jpg|woff2|webmanifest)$/.test(new URL(req.url).pathname);
+  const isAsset = /\.(png|jpg|webp|woff2|webmanifest)$/.test(new URL(req.url).pathname);
   if (!isPage && !isAsset) return;
   e.respondWith((async () => {
     try {
