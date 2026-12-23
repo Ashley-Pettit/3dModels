@@ -20728,10 +20728,10 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=bf65401c", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=40987e65", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
-    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ff160c28", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
@@ -20830,7 +20830,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=3ddb2b58" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=981764ea" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -23242,6 +23242,7 @@ const handle = async (m, post) => {
         if (m.setLabelObstacles) { const lay = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; m.setLabelObstacles([[0, 0, w, 108], ...(touch ? [[0, h - 300, w, h]] : [])]); };
           lay(); let ro = null; try { ro = new ResizeObserver(lay); ro.observe(box); } catch {} addEventListener("resize", lay); T.unlay = () => { removeEventListener("resize", lay); ro?.disconnect(); }; }
         T.joined = joined?.();  // (the big pieces go in: how many, for checking)
+        if (driveAsset && m.addParts) try { T.joins = driveAsset[0].installJoins(T, m, driveAsset[1]); } catch (e) { console.warn("Inverloch: the short driveways could not be joined to the street", e); }  // (before the kerbs, which drop for them)
         if (T.kerbs) try { T.kerbs.laid = T.kerbs.finish(new BS.B.THREE.Color(INV_ASPHALT).toArray()); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); T.kerbs = null; }  // (last, once it's seen everything)
         if (driveAsset && m.addParts && m.insides) try { T.driveways = driveAsset[0].installDriveways(T, m, driveAsset[1]); } catch (e) { console.warn("Inverloch: the driveways could not be laid over the footpaths", e); }
       });
@@ -26591,6 +26592,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Driveways joined to the road", "Toorak Road, like the one in your picture: the driveway runs right to the kerb now, and the kerb drops for it. 119 driveways through Inverloch stopped short on the grass, most by one to seven metres. Where there's a footpath in between, the driveway goes over it", -1743.2, -49.3, 3.040, -0.18],
     ["Ramsey Boulevard's shops, polished", "From across the road by the Environment Centre: Hotondo Homes, Paradise Pizza, Inverloch Fish & Chips and MK Thai are single storey now, each a step down from the last with its own top (white boards, a low arch, brick, panels). One sign each, dead level, and one line of grey posts where there were red ones in among them", -84, -277, 1.527, 0.06],
     ["The Environment Centre at its real size", "By the car park, looking at the Bunurong Environment Centre: everything right of your orange line is gone, and what's left is the size and shape in your satellite picture. The toilets' green roof, the slanted solar panels and the charging bays are where they are in the picture too, with a walk between the toilets and the bays", -96.5, -250.1, -1.115, 0.02],
     ["The Australian Military Heritage Walk", "Along the hall's back wall, by the car park, from your dad's five photos: Navy, Gallipoli, World War 2, Army, Korea, Malaya, Vietnam, RAAF, Afghanistan, Peace Keeping, Reservists and the Womens Land Army, on navy, army red and air force blue. The headings are the real ones and the pictures are simple ones of our own", -237.47, -441.91, -1.794, 0.06],
