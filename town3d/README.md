@@ -5360,6 +5360,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from the Glade's own model:** the path along the lawn, the one from the foot of the steps to the Soundshell, the links to both shelters and the gravel one to the foreshore,
   with the Foreshore signpost where it turned off. They came with the Soundshell's handoff and aren't on any map.
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
+  (Its first part, from the wooden stairs to the side of the Soundshell, is real and came back the same day: see "the Glade's one path", below.)
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
   along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
 - Market day kept the same ways clear of stalls until later that day ("Market day's stalls where they really are", below).
@@ -5527,6 +5528,20 @@ Typing "netball", "war" or "toilets" found little or nothing: the popular places
 - **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
 
+## The loading screens: Moorooka Prime and Inverloch Prime (23 December 2026)
+
+Ash: "Update the loading screens to say moorooka prime and similar for Inverloch", then "Add a nice image relevant to the town on the loader. A first person thing of something the
+person will recognise".
+
+- **Moorooka Prime** is over the vet's joke sign on Beaudesert Road, **Inverloch Prime** over the Rotary clock and the war memorial. Both were taken in Explore at eye height, at High, and
+  lightened a little: `town3d/loading/<town>-wide.webp` (1600 x 1000) and `-tall.webp` (900 x 1600, for a screen taller than it's wide), 24 to 57 KB each. Only one is fetched. Where
+  they were taken from is in New to check.
+- **It's drawn twice, and the two have to match.** `build.py`'s `exBoot` is the page's first paint, before the script runs, and `.ex-load.pic` in `app.html` takes over from it. Everything
+  is a set way up from the bottom in both, so nothing moves as it changes over.
+- **To change a picture**, replace the file and put a new `?v=` in `app.html`'s style (`build.py` reads it from there).
+- Logan's is as it was: plain, "Loading Logan 3D model".
+- When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
+
 ## Inverloch: the top of A'Beckett Street (23 December 2026)
 
 Ash: "look for businesses near the top of abeckett street. before the dentist. add more detail. include the fire station". The motels both call the Sandy Mount Avenue end the top. The model had
@@ -5548,6 +5563,23 @@ plain two-storey boxes with shop windows there, one for half of the fire station
   found was Google's. https://inverloch.prime3d.au/fire-station opens there.
 - **Left out on purpose:** the mini golf beside the Warrawee Club. It's in Street View, but it's listed as closed for good, and the new one is on Wonthaggi Road.
 - **Not done:** the houses and units at 29 to 37 across the road, which are still the model's own, and the RSL behind the fire station.
+
+## Inverloch: the Glade's one path, and its car park (23 December 2026)
+
+Ash, with a picture from the bottom of the wooden stairs: "Look for photos of the glade, there is one path here". Then, with a satellite picture: "also add the carpark near the glade".
+
+- **What it's from.** Ash's satellite picture, lined up on the mapped streets, the Soundshell's roof, the shelter's and the houses round it (within a metre of each), and OpenStreetMap.
+  Checked against a second aerial of March 2022, which shows the same path and the same car park, and
+  [Council's photo of the Soundshell](https://eventvenuesgippsland.com.au/venues/inverloch-glade/) (March 2021), which shows the path leaving its side. None of the pictures is in the repo.
+- **The path** is one strip 2.8 m wide in `town.json`: from the foreshore path, up past the wooden stairs' path, along the lawn and round to the side of the Soundshell. The part below the
+  stairs was 1.8 m. The Lions' 65 surveyed market stalls line both sides of it and all clear it by 40 cm or more, which is a second check on where it is, and their drone photo shows it too
+  (`NATIVE_PATHS`; `town3d/glade-soundshell.md`, "Market day").
+- **The foreshore path** by the car park moved up to 3 m towards the sea, to where the pictures have it. OpenStreetMap's line went through the parked cars.
+- **The car park** isn't on OpenStreetMap. It's three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
+  east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.
+- **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
+  east the pictures don't show the bays, only cars between the branches.
+- Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.
 
 ## Inverloch: nothing coming up through anything else (23 December 2026)
 

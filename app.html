@@ -248,6 +248,19 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load b { font: 750 1.3rem/1.25 var(--display, var(--ui)); letter-spacing: -0.01em; }
 .ex-load small { font: 500 0.9rem var(--ui); opacity: 0.75; }
 .ex-load i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.22); border-top-color: #ffd36b; animation: exspin 0.9s linear infinite; }
+/* Moorooka's and Inverloch's have the town's Prime name over a picture of somewhere you'd know, from where you'd stand (Ash, 23 December 2026: "Update the loading
+   screens to say moorooka prime and similar for Inverloch", "Add a nice image relevant to the town on the loader. A first person thing of something the person will
+   recognise"): the vet's joke sign on Beaudesert Road, and the Rotary clock and the war memorial. Taken in Explore; a tall one for a phone. Everything's a set way up
+   from the bottom, the same as the page's first paint (build.py's exBoot), so nothing moves when one takes over from the other */
+.ex-load.pic { --pic: none; gap: 10px; align-content: end; padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); text-shadow: 0 1px 10px rgba(6, 18, 30, 0.75);
+  background: linear-gradient(180deg, rgba(11, 29, 46, 0) 40%, rgba(11, 29, 46, 0.72) 68%, rgba(11, 29, 46, 0.94) 100%), var(--pic) center / cover no-repeat, #12324d; }
+.ex-load.pic i { width: 40px; height: 40px; }
+.ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
+.ex-load.pic small { line-height: 20px; opacity: 0.92; }
+.ex-load.pic .ex-load-go { position: absolute; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); text-shadow: none; }
+.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=fa109891"); }
+.ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=8f2aa1a2"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ex-load i { animation-duration: 2.4s; } }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
@@ -3610,9 +3623,11 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Opening Inverloch's 3D town (the #explore link, or the Explore button): a loading screen over everything until the town
   // is up and the view has settled, so nothing jumps or jitters while it loads
   let exLoad = null;
-  const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => { if (exLoad) { exLoad.querySelector("b").textContent = `Loading ${where} 3D model`; return; }
-    const d = exLoad = document.createElement("div"); d.className = "ex-load"; d.setAttribute("role", "status");
-    d.innerHTML = `<i aria-hidden="true"></i><b>Loading ${where} 3D model</b><small>This takes a few seconds</small>`; document.body.appendChild(d);
+  const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
+    const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
+    if (exLoad) { exLoad.className = look; exLoad.querySelector("b").textContent = name; return; }
+    const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
+    d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small>${prime ? "Loading. This takes a few seconds" : "This takes a few seconds"}</small>`; document.body.appendChild(d);
     // still waiting after 5 seconds: say so kindly (Ash, 15 November 2026: "after the person has waited 5 secs, change this to show good things take time")
     setTimeout(() => { if (exLoad === d && !/^Nearly/.test(d.querySelector("small").textContent)) d.querySelector("small").textContent = "Good things take time"; }, 5000); };
   const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
@@ -13339,7 +13354,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=34", assets: TOWN3D, place: "inv", pre: ["town.json?v=e28bf34d", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=34", assets: TOWN3D, place: "inv", pre: ["town.json?v=7ae2c49a", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=9ba81168", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -20742,7 +20757,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=9", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=10", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20757,7 +20772,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=4", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=951c7b23", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=4", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=41521e61", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ff160c28", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20781,7 +20796,7 @@ const handle = async (m, post) => {
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
-    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
+    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -26654,6 +26669,9 @@ const handle = async (m, post) => {
     ["No lawn coming up through concrete", "Driveways, yards and patios all over Inverloch had jagged patches of grass or bare ground in the middle, where the ground is lumpy. They lie over the lumps now. This yard had the biggest, 63 square metres", -1040, -611, 0.656, -0.25],
     ["Verandah floors all there", "About 450 houses had half their verandah floor under the lawn, cut off on a slant. The whole floor shows now", -1965.5, -231.5, 0.606, -0.2],
     ["Whole kerbs", "The road came up through the concrete along the kerb in 350 or so places, like dark bites. This was one of the longest. And on a computer the kerbs could go from the whole town once the sharper graphics came in: they stay now", -173.8, -164.4, 0.971, -0.32],
+    ["Inverloch Prime's loading screen", "Reload the page: it says Inverloch Prime now, over a picture of the Rotary clock and the war memorial. You're standing where it was taken", -184.5, -350.2, -0.46, 0.04],
+    ["The Glade's path, and the car park it goes to", "From your satellite picture: one path, along the lawn from the side of the Soundshell to the bottom of the wooden stairs, then down through the park to the car park. It's nearly 3 m wide all the way, and on market day the stalls stand along both sides", -55, -180.9, -1.469, -0.06],
+    ["The car park near the Glade", "Off Ramsey Boulevard, opposite St Kilda Street: in round a grass island, bays under the trees to the left, bays along the foreshore path to the right, and 7 more nose in off the road. No kerbs, sandy edges. You can drive in", -196.2, -135.4, -2.339, -0.12],
     ["The fire station", "28 A'Beckett Street, up the top end: three engine bays with red doors, the pumper in the middle one, the red blade wall, the brick and board office, the flagpoles and the radio tower out the back. You can walk into the open bay. It's in Go to as well, and https://inverloch.prime3d.au/fire-station opens you here", -360.5, -375.8, -0.12, 0.05],
     ["Two motels at the top of A'Beckett", "Motel on A'Beckett (24), with its balcony, blue rails, palms and drive-through, and the Inverloch Central Motor Inn (32 to 34), red brick with its conifers and blue signs. The telephone exchange is between them. Tap a front for its phone number", -304.2, -369.2, 0.156, 0.03],
     ["The Warrawee Club and the food vans", "22 A'Beckett: the club's breeze blocks, white zigzag rail and gold name. Next door at 20A to D, Invy Kebab's trailer is out the front and Coffee at Bev's is down the back, with its tables", -270.5, -364.6, 0.433, 0.02],
@@ -27061,6 +27079,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka Prime's loading screen", "Reload the page: it says Moorooka Prime now, over a picture of the vet's joke sign on Beaudesert Road. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
@@ -34873,7 +34892,7 @@ const handle = async (m, post) => {
     // Explore metres measured east/south from the town.json origin. These runs follow the
     // native pavements. Add surface detail within their widths and leave the original joins.
     const concrete = [
-      [2.42, 0.15, [-133.86,-126.86, -120.92,-134.4, -104.82,-148.37, -106.33,-176.26, -92.17,-189.23, -70.95,-199.37,
+      [2.42, 0.15, [-133.2,-126, -120.92,-134.4, -104.82,-148.37, -106.33,-176.26, -92.17,-189.23, -70.95,-199.37,
         -67.99,-200.17, -59.45,-203.12, -9.75,-223.56, -1.47,-223.85, 4.33,-224.61, 14.18,-223.82,
         32.19,-229.8, 40.04,-227.73, 61.58,-213.58, 84,-199.14, 99.97,-193.17, 114.09,-191.21]],
       [1.64, 0.13, [-145.85,-176.67, -121.8,-212.95, -116.89,-227.37, -109.48,-238.21, -99.72,-252.48]],
@@ -68722,7 +68741,7 @@ float anNoise(vec2 p) {
     // footpath). Ash, 23 December 2026: "In Inverloch now the footpaths have been updated, update how the pedestrians walk". They paced up and down
     // the old shopfront lines, which ran through parking bays by then. Now they follow the footpath round corners and on to the next one, taking any
     // way at a join, never out onto a road; they keep left; and there are always some near you, anywhere in town, not only at the shops
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=98bd7667").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=10c1bdb9").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
         const w = { pts, at, length: at[n - 1], a: l[0], b: l[1] }; (nodes[w.a] ??= []).push([w, 0]); (nodes[w.b] ??= []).push([w, 1]); return w; }).filter(w => w.length > 0.3);
