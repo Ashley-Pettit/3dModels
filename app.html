@@ -20791,7 +20791,7 @@ const handle = async (m, post) => {
     const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=7610b635", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
-    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=5", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=3f06323a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=f2839573", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
@@ -26707,6 +26707,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Driveways tidied up", "Albatross Drive, where your picture was: straight sides and one even slope from the garage to the kerb, over the footpath, with the grass brought up to the edges. 120 of them around town are done", -2027.2, -737.5, -2.641, -0.12],
     ["No jagged bits in the grass", "A'Beckett Street, up the hill from Alma Street, where your picture was: the grass between the footpath and the kerb has straight edges again. The old concrete was coming up through it", -300, -366, 1.406, -0.15],
     ["No lawn coming up through concrete", "Driveways, yards and patios all over Inverloch had jagged patches of grass or bare ground in the middle, where the ground is lumpy. They lie over the lumps now. This yard had the biggest, 63 square metres", -1040, -611, 0.656, -0.25],
     ["Verandah floors all there", "About 450 houses had half their verandah floor under the lawn, cut off on a slant. The whole floor shows now", -1965.5, -231.5, 0.606, -0.2],
