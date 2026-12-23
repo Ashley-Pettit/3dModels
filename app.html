@@ -26562,6 +26562,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A'Beckett Street's angled parking", "Outside Inlet Fish & Chips the bays and the cars in them slanted for driving on the right. They lean the way you come in from the left lane now.", -104, -340, -1.2, -0.2],
     ["A higher verandah, and a straight bakery sign", "Inlet Fish & Chips, and the shops round the corner on Williams Street, have their verandah 0.42 m higher, with the signs on it. A Slice of Paradise's signs are level, where they sloped up the hill with the footpath.", -38, -362, 1.454, 0.05],
     ["Ray White Inverloch", "On Williams Street, just up from Hopetoun Street, where the model had Drift. Tap it for its address and phone number.", -41, -364, -1.012, 0.0],
     ["Shops' awnings and windows don't flicker", "Hopetoun Street, the long verandah on Williams Street and every other shop awning in town: the edge of the awning showed through the board in front of it. The bars down the shop windows and what's on the shelves got the same fix.", -13, -351, 0.588, 0.05],
@@ -59965,6 +59966,8 @@ const handle = async (m, post) => {
     // `edge` is the street's own edge where that isn't a straight line from b to d.
     const bays = (a,b,c,d,n,skew,occupied=[],edge=[b,d]) => {
       const gutter=(u,v) => at(u,v,.23), p=gutter(a,b), q=gutter(c,d);
+      // (skew: how far on along the row a bay's tail is from its nose. A negative one is for traffic running from a to c, which noses in forwards)
+      const span=1-Math.abs(skew), lead=Math.max(0,-skew);
       const far = t => { // that far along the edge
         const part=edge.slice(1).map((v,i) => len(edge[i],v)); let s=t*part.reduce((u,v) => u+v,0), i=0;
         while (i<part.length-1 && s>part[i]) s-=part[i++];
@@ -59980,7 +59983,7 @@ const handle = async (m, post) => {
           road(parking,mix(p,q,u),mix(p,q,v),far(v)); road(parking,mix(p,q,u),far(v),far(u));
         }
         for (const [index,colour] of occupied) {
-          const t=(index+.5)/n*(1-skew), front=mix(p,q,t), rear=mix(b,d,t+skew);
+          const t=lead+(index+.5)/n*span, front=mix(p,q,t), rear=mix(b,d,t+skew);
           const [x,z]=mix(front,rear,.54);
           cars.push({x,z,heading:Math.atan2(front[0]-rear[0],front[1]-rear[1]),colour,kind:0});
         }
@@ -59991,7 +59994,7 @@ const handle = async (m, post) => {
         quad(edge(u,1),edge(v,1),edge(v,-1),edge(u,-1),0xeeeadd,false);
       };
       for(let j=0;j<=n;j++) {
-        const t=j/n*(1-skew), u=mix(p,q,t), v=far(t+skew);
+        const t=lead+j/n*span, u=mix(p,q,t), v=far(t+skew);
         stroke(u,occupied.length ? at(v,u,.17) : v,.09);
       }
       // Shallow concrete channel where the bays meet the street, lying over the edge of both so neither shows through the other.
@@ -60042,7 +60045,8 @@ const handle = async (m, post) => {
     quad([-105.9,-351,.2],[-105.68,-350.87,.2],[-105.68,-351.15,.27],[-105.9,-351.25,.27],kerb,false);  // (the notch between the two kerbs)
     front(shop.slice(0,3).map(([p]) => [p[0],p[1],.25,p[2]-.25]),shop.slice(0,3).map(course),[brick,slab]);
     sheet(shop.slice(2).map(s => [s[0],at(...s,.14),...course(s)]),[slab,brick,slab]);
-    bays([-99.8,-351.07,.25],[-99.8,-346.69,.235],[-68.3,-346.24,.25],[-68.3,-342.28,.235],10,.055,
+    // (Angled for the traffic on this side, which goes east: they slanted for driving on the right. Ash, 23 December 2026: "Abeckett St parking gone American")
+    bays([-99.8,-351.07,.25],[-99.8,-346.69,.235],[-68.3,-346.24,.25],[-68.3,-342.28,.235],10,-.055,
       [[1,0xc5c9cf],[3,0x335575],[6,0xedece8],[7,0x884530]],[[-99.8,-346.69,.235],[-69.96,-342.68,.235],[-68.3,-342.28,.235]]);
     // The paving from the verandah out to the corner's kerb, and the strip between the garden and Williams Street.
     const abeckett = [-61.74,-340.69,.22], williams = [-50.8,-348.2,.30];

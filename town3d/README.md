@@ -4781,6 +4781,9 @@ within 420 m of the clock from one recipe, so one mistake was on all of them. Al
 - **`FLICKER_EACH=3 node tools/flicker/check.js inverloch ...`** looks at three places for each pair of colours, not every one. 500 m round the clock took 15 minutes without a graphics chip, not hours.
   Left as they are: views from inside Rescue 31's hull and inside a wall, where nobody stands, and specks under 100 pixels.
 
+The angled bays outside Inlet Fish & Chips (`bays` in `invCentreFootpaths`) lean the way the traffic on that side comes: `skew` is negative for a row that runs from a to c with the traffic. Ash:
+"Abeckett St parking gone American". All 1,697 parked cars were checked against the street beside them: those four were the only ones on a street the wrong way.
+
 And the shops at the corner of A'Beckett and Williams Streets (`ROWS` in `app.html`). Ash: "Move the veradana up a bit more, more the sign with it. Around the corner aswell. Slice bakery, make the
 sign straight".
 
