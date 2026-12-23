@@ -5784,3 +5784,23 @@ because it was taken as the ground behind the wall and walked at in a straight l
 - *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
 - *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
 - The laundry had no wall to the garage, and brick on the inside of its wall to the kitchen. Walls that face different ways are further apart in shade, so corners and doorways show.
+
+## Inverloch: a clear way along A'Beckett Street, from the fish and chip shop to the dentist (24 December 2026)
+
+Ash, with a picture outside Inlet Fish & Chips: "In real life I can walk down this footpath. Check the footpaths of a Beckett street from the fish and chip shop to the dentist. There is always a
+clear place for pedestrians to walk. Even if there are tables."
+
+Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, and what stops you. The widest way through, before and after:
+
+| | before | after |
+|---|---|---|
+| Fish and chip side, past what you see | 0.8 m | 1.8 m |
+| Pub side, past what you see | 0.6 m | 1.4 m, between the red chairs and the garden bed at x -155; 1.5 m or more everywhere else |
+| Solid posts with nothing drawn there | 8 | 0 |
+
+- **Inlet Fish & Chips** (`inlet()` in `townModelExtras`): the tables stood side on in the middle of the path. In Ash's Street View pictures they're end on to the glass, the umbrellas folded between them, the bin at
+  the kerb, and the sign tower's posts by the wall and out near the kerb, so you walk outside the tables and under the tower. Still nothing solid about the tables.
+- **By the fenced block:** a street tree stood in the middle of the path with a street light inside it. The pictures show no tree there, so it's gone (`INV_TOWN.t`), and the light is at the kerb.
+- **Posts you couldn't see:** the town centre leaves out what belongs to a building it doesn't draw, but asked only whether a post was in the block. `block.stands` asks both the same question.
+- **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
+- **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
