@@ -109,3 +109,7 @@
 [8d72ee10][HTTP] <-- GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 200 1030 ms - 560144
 [8d72ee10][HTTP] --> GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 
 [8d72ee10][HTTP] <-- GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 200 602 ms - 560144
+[8d72ee10][HTTP] --> GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 
+[HTTP] <-- GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 200 2164 ms - 1426440
+[8d72ee10][HTTP] --> GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 
+[8d72ee10][HTTP] <-- GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 200 3350 ms - 1436448
