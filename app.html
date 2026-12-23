@@ -14437,8 +14437,9 @@ const handle = async (m, post) => {
     const left=mix(nw,sw,.5), right=mix(ne,se,.5), peak=eave+.73;
     quad(at(left,peak),at(right,peak),at(ne,eave),at(nw,eave),steel);
     quad(at(sw,eave),at(se,eave),at(right,peak),at(left,peak),ridge);
-    tri(at(nw,eave),at(sw,eave),at(left,peak),weatherboard);
-    tri(at(se,eave),at(ne,eave),at(right,peak),weatherboard);
+    const west=p=>mix(p,p===nw?ne:p===sw?se:right,.0012), east=p=>mix(p,p===ne?nw:p===se?sw:left,.0012);  // (just behind the gutter)
+    tri(at(west(nw),eave),at(west(sw),eave),at(west(left),peak),weatherboard);
+    tri(at(east(se),eave),at(east(ne),eave),at(east(right),peak),weatherboard);
     surface('main-eaves',eave-.035,soffit,true);
     ring(rings['main-eaves'],(a,b)=>edge(a,b,eave-.077,eave-.077,eave+.024,eave+.024,gutter));
     const line=([a,b],offset,t)=>{
@@ -17406,7 +17407,7 @@ const handle = async (m, post) => {
         const count=Math.ceil(height/.19);
         for(let k=0;k<count;k++) {
           const [a,b]=points(k/count),[c,d]=points((k+1)/count);
-          const y=floor+height*(k+1)/count,low=k ? floor+height*k/count : (ground(a)+ground(b))/2;
+          const y=floor+height*(k+1)/count-.012,low=k ? floor+height*k/count-.012 : (ground(a)+ground(b))/2;
           quad(vertex(a,low),vertex(b,low),vertex(b,y),vertex(a,y),tint);
           quad(vertex(a,y),vertex(b,y),vertex(d,y),vertex(c,y),tint);
         }
@@ -19570,7 +19571,7 @@ const handle = async (m, post) => {
       panel(garageL+.008,garageR-.008,.06,2.15,.044,shutter);
       for (const stripe of [.48,.88,1.28,1.68,2.04])
         panel(garageL+.012,garageR-.012,stripe,stripe+.024,.046,eleven?0xbdbdb5:0x484b4b);
-      panel(doorL-.012,doorR+.012,.04,2.23,.026,0x35383a);
+      panel(doorL-.012,doorR+.012,.04,2.23,.031,0x35383a);
       panel(doorL+.020,doorR-.017,.07,2.13,.038,eleven?0x8b572f:0x873b35);
       panel(eleven?.03:.59,eleven?.40:.965,.32,2.62,.026,eleven?0x788897:0x887a6b);
       if (eleven) {
@@ -20876,6 +20877,8 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.63931063387, lon: 145.70983565325, r: 0.16 }); // Florida 37–41, packed house 178.
       if (inv) clearLatLon.push({ lat: -38.63929937347, lon: 145.70966051084, r: 0.16 }); // Florida 37–41, packed house 179.
       if (inv) clearLatLon.push({ lat: -38.63915524036, lon: 145.70981268376, r: 0.16 }); // Florida 37–41, packed house 181.
+      // 2 Evergreen Avenue: an older house and its shed that stood half inside the new one (tools/flicker/doubles.js)
+      if (inv) clearLatLon.push({ lat: -38.63720493926, lon: 145.71425441015, r: .16 }, { lat: -38.63733555989, lon: 145.71426589490, r: .16 }); // Packed houses 309 and 310.
       const m = T.model = townModelPair(T, lib, box, cfg, { assets, clearLatLon, clearPolygons, detailLatLon, ...(inv ? { roadGrounding: true, roundaboutIslands: false } : {}) },
         { onProgress: (f, label) => { if (!T.on && !T.dead) tip.textContent = `Loading the town model: ${String(label).toLowerCase()}…`; },
           onFloodLevel: v => T.onFlood?.(v),
@@ -21994,7 +21997,6 @@ const handle = async (m, post) => {
           else { const v = typeof p.fly === "function" ? p.fly() : p.fly; F.pos.set(v.x, v.y, v.z); F.yaw = v.yaw; F.pitch = v.pitch; } };
         if (inv && m.addParts) invToorakRoad80To84(T, m, BS.B.THREE);
         if (inv && m.addParts) invLohrAvenue50To54(T, m, BS.B.THREE);
-        if (inv && m.addParts) invLohrAvenue50To54(T, m, BS.B.THREE);
         if (inv && m.addParts) invRippleDrive34(T, m, BS.B.THREE);
         const goTo = cfg.flyTo && places.find(p => p.id === cfg.flyTo.id);
         if (inv && m.addParts) invAlbatrossDrive24And26(T, m, BS.B.THREE);
@@ -22402,14 +22404,15 @@ const handle = async (m, post) => {
               });
 
               for (const {paint,edge,faces} of site.surfaces) {
-                const gable = paint === 'silverRidge';
+                const gable = paint === 'silverRidge', turn = Math.sign(edge.reduce((t,p,i) => { const q = edge[(i+1)%edge.length]; return t+p[0]*q[1]-q[0]*p[1]; },0));
                 for (const [a,b,c] of faces) {
                   tri(at(a,a[2]),at(c,c[2]),at(b,b[2]),paint);
                   tri(at(a,a[2]-.09),at(b,b[2]-.09),at(c,c[2]-.09),timber?'slate':'silver');
                 }
                 visit(edge,(a,b) => {
                   const trim = timber || cottage ? 'frame' : 'green';
-                  quad(at(b,b[2]-.09),at(a,a[2]-.09),at(a,a[2]),at(b,b[2]),trim);
+                  const k = .014*turn/(Math.hypot(b[0]-a[0],b[1]-a[1]) || 1), out = p => [p[0]+(b[1]-a[1])*k,p[1]-(b[0]-a[0])*k,p[2]];  // (in front of the roof's edge, not in it)
+                  quad(at(out(b),b[2]-.09),at(out(a),a[2]-.09),at(out(a),a[2]),at(out(b),b[2]),trim);
                   if (gable && Math.abs(b[0]-a[0])<.6 && Math.min(a[2],b[2])<3.65) {
                     quad(at(b,shellTop(b)),at(a,shellTop(a)),at(a,a[2]-.09),at(b,b[2]-.09),'weatherboard');
                   }
@@ -26563,6 +26566,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No house inside a house", "2 Evergreen Avenue: an older grey house and a shed stood half inside it. The whole town was searched for doubles like it, and for walls, eaves and fences that flicker: about 20 houses are fixed", -1345, 16, 0.956, -0.02],
     ["Smooth street corners", "The corner of Cashin Street you sent, and every other kerbed corner. The kerb goes round in 14 pieces, not 8, and a footpath's ramp runs the way the path does, the same width and colour, where it was a patch at an angle", -1236, 7.5, 2.25, -0.42],
     ["Edit menu: put in and take out more", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Remove and Move now work on Inverloch's own trees, parked cars, street lights and power poles, and Remove on anything drawn, by anyone", -52, -281, 1.2, -0.12],
     ["One lawn round the Environment Centre", "The grass is one lawn from the shops down to the shared path: no brown smudge by the wall, no pale fuzz by the bus stop and no square edges in the Glade. Past the path the foreshore is as it was", -44, -243, 1.061, -0.1],
@@ -32048,421 +32052,6 @@ const handle = async (m, post) => {
 
 
   function invLohrAvenue50To54(T, model, THREE) {
-    const {origin, houses, shrubs, trees, fences, paving, paths} = {"origin":[-2574,923],"houses":[{"eaves":[[-2585.69,937.11],[-2593.85,937.38],[-2594.25,925.53],[-2586.09,925.26]],"walls":[[-2585.928,936.888],[-2593.628,937.143],[-2594.012,925.752],[-2586.312,925.497]],"height":4.42,"wall":9993056,"plinth":6514778,"fascia":6512460,"soffit":12896186,"roof":7833217,"roofAlt":7042672,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":7888968,"faces":[{"side":2,"windows":[[0.11,0.42,2.38,3.76],[0.56,0.89,2.39,3.75]],"garages":[],"cladding":0.17}],"slopeZ":-0.034,"lift":1.79,"deck":{"ring":[[-2593.73,923.25],[-2586.33,923.25],[-2586.33,926.05],[-2593.73,926.05]],"height":1.87,"rails":[[0,1],[0,3],[1,2]],"posts":[[-2593.61,923.39],[-2586.5699999999997,923.39]],"tint":7755589}},{"eaves":[[-2587.0,937.15],[-2593.0,937.35],[-2593.0,928.0],[-2587.0,928.0]],"walls":[[-2587.23,936.928],[-2592.77,937.112],[-2592.77,928.23],[-2587.23,928.23]],"height":1.88,"wall":7630684,"plinth":6514778,"fascia":6512460,"soffit":12896186,"roof":7630684,"roofAlt":7042672,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":7888968,"faces":[{"side":2,"windows":[],"garages":[],"cladding":null}]},{"eaves":[[-2580.18,929.89],[-2567.12,929.5],[-2566.88,937.32],[-2579.95,937.7]],"walls":[[-2579.943,930.113],[-2567.343,929.737],[-2567.117,937.097],[-2579.727,937.463]],"height":4.33,"wall":10397605,"plinth":10065802,"fascia":7832197,"soffit":13289651,"roof":10726055,"roofAlt":9673368,"roofRib":11450549,"door":6843752,"doorSeam":5725529,"claddingTint":8425359,"faces":[{"side":0,"windows":[[0.09,0.33,2.25,3.65],[0.42,0.66,2.25,3.65],[0.75,0.93,2.36,3.64]],"garages":[],"cladding":0.152}],"lift":1.65,"slopeZ":-0.043,"deck":{"ring":[[-2579.72,927.05],[-2567.31,927.05],[-2567.31,930.23],[-2579.72,930.23]],"height":1.7,"rails":[[0,1],[0,3],[1,2]],"posts":[[-2579.6,927.1899999999999],[-2567.5499999999997,927.1899999999999]],"tint":9475979}},{"eaves":[[-2568.62,937.37],[-2578.0,937.64],[-2578.0,932.3],[-2568.62,932.3]],"walls":[[-2568.85,937.147],[-2577.77,937.403],[-2577.77,932.53],[-2568.85,932.53]],"height":1.75,"wall":6909797,"plinth":10065802,"fascia":7832197,"soffit":13289651,"roof":6909797,"roofAlt":9673368,"roofRib":11450549,"door":6843752,"doorSeam":5725529,"claddingTint":8425359,"faces":[{"side":2,"windows":[],"garages":[],"cladding":null}]},{"eaves":[[-2553.35,924.55],[-2552.77,942.2],[-2564.52,942.58],[-2565.4,927.39],[-2565.48,924.94]],"walls":[[-2553.572,924.787],[-2553.007,941.978],[-2564.303,942.343],[-2565.17,927.38],[-2565.243,925.162]],"height":5.12,"wall":9921861,"plinth":8091485,"fascia":12762544,"soffit":13025709,"roof":11843237,"roofAlt":10330002,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":8479566,"faces":[{"side":4,"windows":[[0.05,0.18,2.95,4.74],[0.27,0.58,2.91,4.55],[0.62,0.9,2.95,4.46]],"garages":[],"cladding":null,"vertical":0.22}],"lift":2.48,"slope":0.044,"slopeZ":-0.056,"deck":{"ring":[[-2564.2,921.59],[-2553.88,921.59],[-2553.88,925.66],[-2564.2,925.66]],"height":2.54,"rails":[[0,1],[0,3],[1,2]],"posts":[[-2564.08,921.73],[-2554.12,921.73]],"tint":11645091,"cable":12896189}},{"eaves":[[-2553.33,925.09],[-2553.22,928.47],[-2553.22,939.88],[-2559.48,939.88],[-2559.48,925.09]],"walls":[[-2553.553,925.32],[-2553.45,928.474],[-2553.45,939.65],[-2559.25,939.65],[-2559.25,925.32]],"height":2.49,"wall":7645022,"plinth":10065802,"fascia":9221230,"soffit":13289651,"roof":7645022,"roofAlt":11845046,"roofRib":11450549,"door":6648684,"doorSeam":5662814,"claddingTint":8496997,"faces":[{"side":4,"windows":[[0.14,0.32,0.37,2.03],[0.42,0.84,0.46,2.05]],"garages":[],"cladding":0.28}]},{"eaves":[[-2564.52,942.58],[-2565.1,932.58],[-2565.1,930.05],[-2559.64,930.05],[-2559.64,942.42]],"walls":[[-2564.303,942.343],[-2564.87,932.573],[-2564.87,930.28],[-2559.87,930.28],[-2559.87,942.197]],"height":2.52,"wall":7645022,"plinth":10065802,"fascia":9221230,"soffit":13289651,"roof":7645022,"roofAlt":11845046,"roofRib":11450549,"door":6648684,"doorSeam":5662814,"claddingTint":8496997,"faces":[{"side":2,"windows":[],"garages":[[0.09,0.9,2.24]],"cladding":null}],"drive":{"points":[[-2562.27,930.2],[-2561.93,922.66],[-2561.78,914.6],[-2561.55,908.26],[-2561.59,907.34]],"width":[4.78,4.15,3.72,3.5,3.86],"concrete":true,"tones":[10920597,10789012,11446941,10854550]}},{"eaves":[[-2549.91,931.29],[-2550.63,918.71],[-2543.97,918.19],[-2542.98,930.75]],"walls":[[-2549.694,931.042],[-2550.388,918.922],[-2544.181,918.437],[-2543.227,930.539]],"height":2.68,"wall":12170658,"plinth":10196099,"fascia":7832697,"soffit":13749165,"roof":10923429,"roofAlt":9608599,"roofRib":11450549,"door":6843752,"doorSeam":5725529,"claddingTint":10131850,"faces":[{"side":1,"windows":[],"garages":[],"cladding":null}],"ridge":[[-2546.44,931.02],[-2547.3,918.45]],"hip":false,"rise":0.58}],"shrubs":[[-2594.79,920.3,1.35],[-2591.2,920.4,1.14],[-2585.6,920.7,1.2],[-2577.72,921.35,1.38],[-2569.32,920.7,1.11],[-2557.83,918.3,1.2],[-2553.92,913.32,1.43]],"trees":[[-2591.68,916.14,7.7,3.48,-0.46,0.93],[-2569.31,918.05,7.3,3.04,1.5,0.82],[-2556.58,915.04,8.4,3.48,-1.01,1.42]],"fences":[],"paths":[{"points":[[-2573.23,926.58],[-2573.47,916.82],[-2573.73,908.92],[-2573.78,907.91]],"width":[3.0,3.13,3.24,3.47],"concrete":true,"tones":[10064515,9670272,10590856,9932930]}],"paving":[]};
-    const positions = [], colors = [], crossing = [], crossingColours = [], palette = new Map();
-    const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
-    const mix = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    const ground = p => model.groundAt(p[0],p[1]);
-    const vertex = (p,y) => [p[0]-origin[0],y,p[1]-origin[1]];
-    const tri = (a,b,c,tint) => {
-      if (!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
-      const {r,g,b:blue} = palette.get(tint);
-      positions.push(...a,...b,...c);
-      colors.push(r,g,blue,r,g,blue,r,g,blue);
-    };
-    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
-    const fill = (ring,height,tint) => {
-      const faces = THREE.ShapeUtils.triangulateShape(ring.map(([x,z])=>new THREE.Vector2(x-origin[0],z-origin[1])),[]);
-      for (const [a,b,c] of faces) tri(vertex(ring[a],height(ring[a])),vertex(ring[b],height(ring[b])),
-        vertex(ring[c],height(ring[c])),tint);
-    };
-    const trim = (sheet,a,b,low,high,tint,frame) => {
-      sheet(a-.057,b+.057,low-.056,high+.057,.018,0x565953);
-      sheet(a,b,low,high,.027,tint);
-      sheet(a,b,low,low+(high-low)*.42,.030,0x526061);
-      sheet(a-.064,b+.064,low-.023,low+.018,.124,frame);
-      sheet(a-.05,b+.05,high,high+.045,.079,frame);
-      for (const u of [a-.037,(a+b)/2,b+.005]) sheet(u,u+.045,low,high,.062,frame);
-      sheet(a,b,low+(high-low)*.42,low+(high-low)*.42+.038,.058,frame);
-    };
-    // Find the actual asphalt lip on each section of the same driveway cross-section.
-    // The registry follows a separately batched draped mesh so feet and wheels use the drawn grade.
-    const fitCrossover = (start, finish, shades, concrete) => {
-      if (!model.roadSurfaceAt) return false;
-      const span = Math.hypot(finish[0][0]-start[0][0],finish[0][1]-start[0][1]);
-      if (span < .6) return false;
-      const sections = Array.from({length:5}, (_, lane) => {
-        const v=lane/4, a=mix(...start,v), b=mix(...finish,v);
-        const step=(distance)=>mix(a,b,distance);
-        if (model.roadSurfaceAt(...a) != null) return null;
-        let verge=0, asphalt=1.7;
-        if (model.roadSurfaceAt(...step(asphalt)) == null) return null;
-        for(let i=0;i<14;i++){
-          const probe=(verge+asphalt)/2;
-          if(model.roadSurfaceAt(...step(probe)) == null) verge=probe;
-          else asphalt=probe;
-        }
-        const end=step(asphalt+.035/Math.hypot(b[0]-a[0], b[1]-a[1]));
-        const height=model.roadSurfaceAt(...end);
-        return height==null ? null : {a,end,offset:height-ground(end)-.008};
-      });
-      if(sections.some(s=>s===null))return false;
-      const steps=6, at=(i,j)=>{
-        const {a,end,offset}=sections[i], t=j/steps, smooth=t*t*(3-2*t);
-        return vertex(mix(a,end,t),.031+(offset-.031)*smooth);
-      };
-      for(let i=0;i<4;i++){
-        for(let j=0;j<steps;j++){
-          const a=at(i,j), b=at(i,j+1), c=at(i+1,j), d=at(i+1,j+1);
-          crossing.push(...a,...c,...b,...c,...d,...b);
-          const tone=new THREE.Color(shades[(i+(concrete?Math.round(j/3):j))%shades.length]);
-          for(let k=0;k<6;k++)crossingColours.push(tone.r,tone.g,tone.b);
-        }
-      }
-      return true;
-    };
-    const drawDrive = (drive, apron) => {
-        const {points,width,tones,concrete}=drive;
-        const ribs=points.map((p,i)=>{
-          const a=points[Math.max(i-1,0)],b=points[Math.min(i+1,points.length-1)],norm=Math.hypot(b[0]-a[0],b[1]-a[1]);
-          const x=(b[1]-a[1])*width[i]/(2*norm),z=(a[0]-b[0])*width[i]/(2*norm);
-          return [[p[0]+x,p[1]+z],[p[0]-x,p[1]-z]];
-        });
-        if (apron) {
-          const [p,q]=apron.edge,[a,b]=ribs[0];
-          const forward=Math.hypot(p[0]-a[0],p[1]-a[1])+Math.hypot(q[0]-b[0],q[1]-b[1]);
-          const reversed=Math.hypot(q[0]-a[0],q[1]-a[1])+Math.hypot(p[0]-b[0],p[1]-b[1]);
-          ribs[0]=forward<=reversed?[p,q]:[q,p];
-        }
-        for (let i=1;i<ribs.length;i++){
-          const [a,b]=ribs[i-1],[c,d]=ribs[i];
-          if(i===ribs.length-1 && fitCrossover([a,b],[c,d],tones,concrete)) continue;
-          const cells=Math.max(1,Math.ceil(Math.hypot(a[0]-c[0],a[1]-c[1])/(concrete?2.6:1.35)));
-          const at=(u,v,lift=.031)=>{
-            const p=mix(mix(a,c,u),mix(b,d,u),v);
-            const draped=ground(p)+lift;
-            // Blend out the entry apron over the first private-drive segment.
-            const finish=i===1&&apron?draped+(apron.top-ground(mix(a,b,v))-.031)*(1-u):draped;
-            return vertex(p,finish);
-          };
-          for(let n=0;n<cells;n++){
-            const u=n/cells,w=(n+1)/cells;
-            for(let j=0;j<4;j++){
-              const l=j/4,r=(j+1)/4,tint=tones[(i+n+j)%tones.length];
-              quad(at(u,l),at(w,l),at(w,r),at(u,r),tint);
-            }
-            if(concrete) quad(at(u,.01,.038),at(u,.99,.038),at(u+.011,.99,.038),at(u+.011,.01,.038),0xa49987);
-          }
-        }
-      };
-    for (const h of houses) {
-      const floor = Math.max(...h.walls.map(ground))+.035;
-      const roofY = p => floor+h.height+(p[0]-h.eaves[0][0])*(h.slope??0)+(p[1]-h.eaves[0][1])*(h.slopeZ??0);
-      for (const [i,a] of h.walls.entries()) {
-        const j=(i+1)%h.walls.length,b=h.walls[j],low=ground(a),lowB=ground(b);
-        const topA=roofY(h.eaves[i]),topB=roofY(h.eaves[j]);
-        const wallBase=floor+(h.lift??.17);
-        if(!h.lift) quad(vertex(a,low-.11),vertex(b,lowB-.11),vertex(b,wallBase),vertex(a,wallBase),h.plinth);
-        quad(vertex(a,wallBase),vertex(b,wallBase),vertex(b,topB),vertex(a,topA),h.wall);
-        const p=h.eaves[i],q=h.eaves[j];
-        quad(vertex(p,topA-.173),vertex(q,topB-.173),vertex(q,topB+.057),vertex(p,topA+.057),h.fascia);
-        quad(vertex(p,topA-.17),vertex(a,topA-.17),vertex(b,topB-.17),vertex(q,topB-.17),h.soffit);
-      }
-      if (h.ridge) {
-        const [a,b,c,d]=h.eaves,[p,q]=h.ridge, ridge=roofY(p)+h.rise;
-        quad(vertex(a,roofY(a)),vertex(b,roofY(b)),vertex(q,ridge),vertex(p,ridge),h.roof);
-        quad(vertex(p,ridge),vertex(q,ridge),vertex(c,roofY(c)),vertex(d,roofY(d)),h.roofAlt);
-        if(h.hip) {
-          tri(vertex(b,roofY(b)),vertex(c,roofY(c)),vertex(q,ridge),h.roofAlt);
-          tri(vertex(d,roofY(d)),vertex(a,roofY(a)),vertex(p,ridge),h.roof);
-        } else {
-          tri(vertex(h.walls[1],roofY(b)),vertex(h.walls[2],roofY(c)),vertex(q,ridge),h.wall);
-          tri(vertex(h.walls[3],roofY(d)),vertex(h.walls[0],roofY(a)),vertex(p,ridge),h.wall);
-        }
-        for (const [lo,hi] of [[a,b],[d,c]]) {
-          const ribs=Math.round(Math.hypot(hi[0]-lo[0],hi[1]-lo[1])/.64);
-          const at=(u,v)=>{
-            const e=mix(lo,hi,u), r=mix(p,q,u);
-            return vertex(mix(e,r,v),roofY(e)+(ridge-roofY(e))*v+.014);
-          };
-          for(let i=1;i<ribs;i++){
-            const u=i/ribs,w=u+.061/ribs;
-            quad(at(u,.04),at(w,.04),at(w,.97),at(u,.97),h.roofRib);
-          }
-        }
-      } else if (h.panels) {
-        for (const [index,panel] of h.panels.entries()) {
-          const contour = panel.map(([x,z])=>new THREE.Vector2(x-origin[0],z-origin[1]));
-          const upper = ([x,z,lift]) => vertex([x,z],roofY([x,z])+lift);
-          for (const [a,b,c] of THREE.ShapeUtils.triangulateShape(contour,[])) {
-            tri(upper(panel[a]),upper(panel[b]),upper(panel[c]),index ? h.roofAlt : h.roof);
-          }
-          panel.forEach((a,i)=>{
-            const b=panel[(i+1)%panel.length];
-            if (a[3]) quad(vertex(a,roofY(a)),vertex(b,roofY(b)),upper(b),upper(a),h.fascia);
-          });
-        }
-      } else {
-        fill(h.eaves,roofY,h.roof);
-      }
-      if (h.deck) {
-        const deck = h.deck, level = floor+deck.height;
-        fill(deck.ring,()=>level,deck.tint);
-        deck.ring.forEach((a,i)=>{
-          const b=deck.ring[(i+1)%deck.ring.length];
-          quad(vertex(a,level-.18),vertex(b,level-.18),vertex(b,level),vertex(a,level),deck.tint);
-        });
-        for (const [a,b] of deck.rails) {
-          const start=deck.ring[a],end=deck.ring[b],divisions=Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/.22);
-          quad(vertex(start,level+.88),vertex(end,level+.88),vertex(end,level+.97),vertex(start,level+.97),deck.tint);
-          const edgeLength=Math.hypot(end[0]-start[0],end[1]-start[1]);
-          if(deck.cable) {
-            for(const height of [.23,.42,.61,.80]) {
-              const lo=level+height;
-              quad(vertex(start,lo),vertex(end,lo),vertex(end,lo+.017),vertex(start,lo+.017),deck.cable);
-            }
-            for(let i=0;i<=Math.ceil(edgeLength/1.72);i++) {
-              const v=i/Math.ceil(edgeLength/1.72);
-              const p=mix(start,end,v),q=mix(start,end,Math.min(1,v+.062/edgeLength));
-              quad(vertex(p,level),vertex(q,level),vertex(q,level+.92),vertex(p,level+.92),deck.cable);
-            }
-            continue;
-          }
-          for(let j=0;j<divisions;j++){
-            const p=mix(start,end,j/divisions),q=mix(start,end,(j+.3)/divisions);
-            quad(vertex(p,level),vertex(q,level),vertex(q,level+.91),vertex(p,level+.91),deck.tint);
-          }
-        }
-        for (const p of deck.posts) {
-          const q=[p[0]+.15,p[1]+.08];
-          quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,level),vertex(p,level),deck.tint);
-          grid.polygon([p,[p[0]+.15,p[1]],q,[p[0],p[1]+.08]]);
-        }
-      }
-      for (const cover of h.covers??[]) {
-        const eave=floor+cover.height;
-        fill(cover.ring,()=>eave,h.roofAlt);
-        for (const [i,a] of cover.ring.entries()){
-          const b=cover.ring[(i+1)%cover.ring.length];
-          quad(vertex(a,eave-(cover.raisedHead??.16)),vertex(b,eave-(cover.raisedHead??.16)),vertex(b,eave),vertex(a,eave),h.fascia);
-        }
-        if (cover.arch) {
-          for (let i=1;i<cover.posts.length;i++) {
-            const a=cover.posts[i-1],b=cover.posts[i];
-            for (let step=0;step<10;step++) {
-              const u=step/10,w=(step+1)/10;
-              const y=t=>eave-.37+.28*Math.sin(Math.PI*t);
-              const p=mix(a,b,u),q=mix(a,b,w);
-              quad(vertex(p,y(u)),vertex(q,y(w)),vertex(q,eave-.075),vertex(p,eave-.075),h.soffit);
-            }
-          }
-        }
-        for(const p of cover.posts??[]){
-          const low=ground(p),q=[p[0]+.10,p[1]+.06];
-          quad(vertex(p,low),vertex(q,low),vertex(q,eave),vertex(p,eave),h.fascia);
-          grid.polygon([p,[p[0]+.10,p[1]],[p[0]+.10,p[1]+.10],[p[0],p[1]+.10]]);
-        }
-      }
-      let apron;
-      for (const detail of h.faces??[]) {
-        const a=h.walls[detail.side],b=h.walls[(detail.side+1)%h.walls.length];
-        const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[1]-a[1])/length,dz=(a[0]-b[0])/length;
-        const v=(u,y,o)=>{
-          const p=mix(a,b,u/length);
-          return vertex([p[0]+o*dx,p[1]+o*dz],floor+y);
-        };
-        const sheet=(u,w,y,h,o,c)=>quad(v(u,y,o),v(w,y,o),v(w,h,o),v(u,h,o),c);
-        for (const [left,right,low,high] of detail.windows??[]){
-          trim(sheet,left*length,right*length,low,high,0x344247,h.soffit);
-        }
-        const garageOpenings=[];
-        const garages=detail.garages??[];
-        const edge = t => {
-          const p = mix(a,b,t/length);
-          return [p[0]+.041*dx,p[1]+.041*dz];
-        };
-        if (garages.length && h.drive) {
-          const apronEdge=[edge(garages[0][0]*length-.075),edge(garages.at(-1)[1]*length+.075)];
-          const datum=Math.max(...apronEdge.map(ground))+.07;
-          apron={edge:apronEdge,top:datum+.047,offset:datum-floor};
-        }
-        for (const [left,right,head] of garages) {
-          const u=left*length,w=right*length;
-          const offset=apron?.offset??0;
-          garageOpenings.push([left,right,offset,offset+head]);
-          sheet(u-.08,w+.08,offset+.015,offset+head+.086,.029,h.fascia);
-          sheet(u,w,offset+.051,offset+head,.041,h.door);
-          for(let y=.28;y<head-.1;y+=.23) sheet(u,w,offset+y,offset+y+.025,.049,h.doorSeam);
-          sheet(u-.065,u+.021,offset+.039,offset+head+.029,.095,h.soffit);
-          sheet(w-.021,w+.065,offset+.039,offset+head+.029,.095,h.soffit);
-          sheet(u,w,offset+head,offset+head+.058,.100,h.soffit);
-        }
-        if (detail.brick) {
-          const bays = [...detail.windows??[],...garageOpenings];
-          for (let y=.18;y<h.height-.13;y+=.124) {
-            const spans = bays.filter(([, ,low,high])=>y>low-.04&&y<high+.04).sort((f,g)=>f[0]-g[0]);
-            let from=0;
-            for (const [left,right] of spans) {
-              if (left>from) sheet(from*length,left*length,y,y+.012,.011,h.claddingTint);
-              from=Math.max(from,right);
-            }
-            if (from<1) sheet(from*length,length,y,y+.012,.011,h.claddingTint);
-          }
-        }
-        if(detail.vertical) {
-          const openings = [...detail.windows??[],...garageOpenings];
-          const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
-          for(let x=.13;x<length-.09;x+=detail.vertical) {
-            const blocked=openings.find(([u,w])=>x>u*length-.06&&x<w*length+.06);
-            if (!blocked) sheet(x,x+.018,.22,ceiling,.013,h.claddingTint);
-            else {
-              if (blocked[2]>.29) sheet(x,x+.018,.22,blocked[2]-.064,.013,h.claddingTint);
-              if (blocked[3]<ceiling-.093) sheet(x,x+.018,blocked[3]+.064,ceiling,.013,h.claddingTint);
-            }
-          }
-        }
-        if(detail.cladding) {
-          const cut = [...detail.windows??[],...garageOpenings];
-          const ceiling=Math.min(roofY(h.eaves[detail.side]),roofY(h.eaves[(detail.side+1)%h.eaves.length]))-floor-.16;
-          for(let y=.34;y<ceiling;y+=detail.cladding){
-            const spans = cut.filter(([, ,low,high])=>y>=low-.06&&y<=high+.06).sort((u,v)=>u[0]-v[0]);
-            let cursor=.01;
-            for(const [u,w] of spans){
-              if(u>cursor) sheet(cursor*length,(u-.009)*length,y,y+.015,.012,h.claddingTint);
-              cursor=Math.max(cursor,w+.009);
-            }
-            if(cursor<.99) sheet(cursor*length,.99*length,y,y+.015,.012,h.claddingTint);
-          }
-        }
-      }
-      if (h.drive) drawDrive(h.drive, apron);
-      if (!h.lift) grid.polygon(h.walls);
-    }
-    for (const path of paths) drawDrive(path);
-    for (const fence of fences) {
-      const [a,b]=fence.points, width=Math.hypot(b[0]-a[0],b[1]-a[1]);
-      const n=[(b[1]-a[1])*.034/width,(a[0]-b[0])*.034/width];
-      if (fence.boards) {
-        const left=Math.max(0, fence.gate-1.65/width),right=Math.min(1, fence.gate+1.65/width);
-        const tints=[0xb09a74,0xb7a37f,0xb3a083,0xc0ad8c,0xb5a080,0xab9574];
-        const commonY=ground(mix(a,b,fence.gate));
-        for (const [start,end,gateLeaf] of [[0,left,false],[left,fence.gate,true],[fence.gate,right,true],[right,1,false]]) {
-          const count=Math.ceil((end-start)*width/.125);
-          for(let i=0;i<count;i++){
-            const u=start+(end-start)*(i+.022)/count,v=start+(end-start)*(i+.977)/count;
-            const p=mix(a,b,u),q=mix(a,b,v),yp=gateLeaf?commonY:ground(p),yq=gateLeaf?commonY:ground(q);
-            const lower=gateLeaf?.09:0,upper=fence.height+(gateLeaf?0:.012*Math.sin(i));
-            quad(vertex(p,yp+lower),vertex(q,yq+lower),vertex(q,yq+upper),vertex(p,yp+upper),
-              tints[(i+(gateLeaf?2:0))%tints.length]);
-          }
-        }
-      } else if (!fence.open) {
-        quad(vertex(a,ground(a)),vertex(b,ground(b)),vertex(b,ground(b)+fence.height),vertex(a,ground(a)+fence.height),fence.tint);
-      } else {
-        for (const rail of [.16,fence.height-.12]) {
-          quad(vertex(a,ground(a)+rail),vertex(b,ground(b)+rail),
-            vertex(b,ground(b)+rail+.035),vertex(a,ground(a)+rail+.035),fence.tint);
-        }
-      }
-      if (fence.stone) {
-        const stones=[0xa99c83,0xc0b29b,0xb3a486,0x998e7c,0xb1a095,0xcaaf91];
-        const cells=Math.ceil(width/.405);
-        for(let row=0;row<2;row++){
-          for(let i=0;i<cells;i++){
-            const u=Math.max(0,(i+row*.46)/cells), v=Math.min(1,(i+.93+row*.46)/cells);
-            if(v<=u) continue;
-            const p=mix(a,b,u),q=mix(a,b,v);
-            const offset=row*fence.height/2+.015, top=offset+fence.height/2-.025;
-            for(const side of [-1,1]){
-              const pt=[p[0]+n[0]*side,p[1]+n[1]*side],qt=[q[0]+n[0]*side,q[1]+n[1]*side];
-              const y0=ground(p),y1=ground(q), jitter=Math.sin(i*3.13+row*.7)*.049;
-              quad(vertex(pt,y0+offset),vertex(qt,y1+offset+jitter),vertex(qt,y1+top+jitter),
-                vertex(pt,y0+top),stones[(i*5+row)%stones.length]);
-            }
-          }
-        }
-      }
-      const posts=Math.ceil(width/(fence.open?.22:2.25));
-      for(let i=0;i<posts;i++) {
-        const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.035/width));
-        const top=fence.height+(i%5===0?.04:0);
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+top),vertex(p,ground(p)+top),fence.tint);
-      }
-      grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
-    }
-    const bareCrown = (x,z,y,r,tints,lean=0) => {
-      const p=vertex([x+lean,z],y+r*.76),q=vertex([x,z],y-r*.58);
-      const rim=[[x-r,z],[x-r*.55,z-r*.78],[x+r*.47,z-r*.83],[x+r,z],[x+r*.58,z+r*.68],[x-r*.46,z+r*.81]];
-      rim.forEach((a,i)=>{
-        const b=rim[(i+1)%rim.length], c=vertex(a,y),d=vertex(b,y);
-        tri(c,d,p,tints[i%tints.length]); tri(d,c,q,tints[(i+1)%tints.length]);
-      });
-    };
-    const taperedBranch = (a,b,low,high,r0,r1,colours) => {
-      for (let i=0;i<6;i++) {
-        const point = (p,j,r) => {
-          const angle=j*Math.PI/3;
-          return [p[0]+Math.cos(angle)*r,p[1]+Math.sin(angle)*r];
-        };
-        quad(vertex(point(a,i,r0),low),vertex(point(a,i+1,r0),low),
-          vertex(point(b,i+1,r1),high),vertex(point(b,i,r1),high),colours[i%colours.length]);
-      }
-    };
-    for (const [x,z,height,radius,lean,phase] of trees) {
-      const base=[x,z],low=ground(base),fork=[x+lean*.25,z+.17],top=[x+lean,z+.42];
-      const bark=[0x726659,0xa59b82,0xc0b9a1,0x8e8170,0x998f76,0x655c4f];
-      taperedBranch(base,fork,low-.04,low+height*.52,.30,.19,bark);
-      taperedBranch(fork,top,low+height*.52,low+height*.96,.19,.047,bark);
-      for (let i=0;i<5;i++) {
-        const angle=phase+i*2*Math.PI/5;
-        const dx=Math.cos(angle),dz=Math.sin(angle);
-        const tip=[top[0]+dx*radius*.69,top[1]+dz*radius*.69];
-        const lift=height*(.86+(i%3)*.067);
-        taperedBranch(fork,tip,low+height*.52,low+lift,.095,.023,bark);
-        bareCrown(tip[0],tip[1],low+lift,radius*.54,
-          [0x536447,0x647355,0x748160,0x5e6f51,0x53674d,0x687755],dx*.38);
-        bareCrown(tip[0]+dz*.71,tip[1]-dx*.71,low+lift+radius*.29,radius*.38,
-          [0x5b6f56,0x788464,0x637454,0x718063],dx*.24);
-      }
-      bareCrown(top[0],top[1],low+height+radius*.40,radius*.58,
-        [0x607354,0x728168,0x5b6c50,0x748262],lean*.25);
-      grid.polygon([[x-.23,z-.23],[x+.23,z-.23],[x+.23,z+.23],[x-.23,z+.23]]);
-    }
-    const hedgeTints = [0x3b5134,0x4a603b,0x596c44,0x4d613f,0x62734a,0x697954,0x586947];
-    for (const [x,z,radius] of shrubs) {
-      const base=ground([x,z]);
-      for (let cluster=0;cluster<3;cluster++) {
-        const offset=(cluster-1)*radius*.42, r=radius*(.63+.075*(cluster%2));
-        const turn=x*.18+z*.15+cluster*.85;
-        const ring=(height,scale,phase)=>Array.from({length:7},(_,i)=>{
-          const angle=i*2*Math.PI/7+turn+phase, irregular=1+Math.sin(i*2.36+turn)*.12;
-          const p=[x+offset+Math.cos(angle)*r*scale*irregular,
-            z+Math.sin(angle)*r*scale*irregular+Math.sin(cluster*2.3)*radius*.23];
-          return vertex(p,base+r*height*(1+Math.sin(i*1.71+turn)*.075));
-        });
-        const rings=[ring(.04,.63,.05),ring(.53,1,.14),ring(1.07,.86,0),ring(1.48,.41,.19)];
-        for(let level=0;level<rings.length-1;level++){
-          const a=rings[level],b=rings[level+1];
-          for(let i=0;i<7;i++){
-            const next=(i+1)%7, tint=hedgeTints[(i+cluster+2*level)%hedgeTints.length];
-            quad(a[i],a[next],b[next],b[i],tint);
-          }
-        }
-        const top=vertex([x+offset,z+Math.sin(cluster*2.3)*radius*.23],base+r*1.55);
-        const crown=rings.at(-1);
-        crown.forEach((p,i)=>tri(p,crown[(i+1)%7],top,hedgeTints[3+(i+cluster)%4]));
-      }
-    }
-    for (const {ring,tint} of paving) {
-      fill(ring,p=>ground(p)+.042,tint);
-    }
-    model.addParts([{
-      positions:new Float32Array(positions),colors:new Float32Array(colors),
-      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
-      roughness:.94,doubleSide:true
-    }, ...(crossing.length?[{
-      positions:new Float32Array(crossing),colors:new Float32Array(crossingColours),
-      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,
-      roughness:.94,doubleSide:true,onGround:true,wetAsphalt:true
-    }]:[])]);
-  }
-
-
-
-
-
-
-  function invLohrAvenue50To54(T, model, THREE) {
     const {origin, houses, shrubs, trees, fences, paving, paths} = {"origin":[-2574,923],"houses":[{"eaves":[[-2585.69,937.11],[-2593.85,937.38],[-2594.25,925.53],[-2586.09,925.26]],"walls":[[-2585.928,936.888],[-2593.628,937.143],[-2594.012,925.752],[-2586.312,925.497]],"height":4.42,"wall":9993056,"plinth":6514778,"fascia":6512460,"soffit":12896186,"roof":7833217,"roofAlt":7042672,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":7888968,"faces":[{"side":2,"windows":[[0.11,0.42,2.38,3.76],[0.56,0.89,2.39,3.75]],"garages":[],"cladding":0.17}],"slopeZ":-0.034,"lift":1.79,"deck":{"ring":[[-2593.73,923.25],[-2586.33,923.25],[-2586.33,926.05],[-2593.73,926.05]],"height":1.87,"rails":[[0,1],[0,3],[1,2]],"posts":[[-2593.61,923.39],[-2586.5699999999997,923.39]],"tint":7755589}},{"eaves":[[-2587.0,937.15],[-2593.0,937.35],[-2593.0,928.0],[-2587.0,928.0]],"walls":[[-2587.23,936.928],[-2592.77,937.112],[-2592.77,928.23],[-2587.23,928.23]],"height":1.88,"wall":7630684,"plinth":6514778,"fascia":6512460,"soffit":12896186,"roof":7630684,"roofAlt":7042672,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":7888968,"faces":[{"side":2,"windows":[],"garages":[],"cladding":null}]},{"eaves":[[-2580.18,929.89],[-2567.12,929.5],[-2566.88,937.32],[-2579.95,937.7]],"walls":[[-2579.943,930.113],[-2567.343,929.737],[-2567.117,937.097],[-2579.727,937.463]],"height":4.33,"wall":10397605,"plinth":10065802,"fascia":7832197,"soffit":13289651,"roof":10726055,"roofAlt":9673368,"roofRib":11450549,"door":6843752,"doorSeam":5725529,"claddingTint":8425359,"faces":[{"side":0,"windows":[[0.09,0.33,2.25,3.65],[0.42,0.66,2.25,3.65],[0.75,0.93,2.36,3.64]],"garages":[],"cladding":0.152}],"lift":1.65,"slopeZ":-0.043,"deck":{"ring":[[-2579.72,927.05],[-2567.31,927.05],[-2567.31,930.23],[-2579.72,930.23]],"height":1.7,"rails":[[0,1],[0,3],[1,2]],"posts":[[-2579.6,927.1899999999999],[-2567.5499999999997,927.1899999999999]],"tint":9475979}},{"eaves":[[-2568.62,937.37],[-2578.0,937.64],[-2578.0,932.3],[-2568.62,932.3]],"walls":[[-2568.85,937.147],[-2577.77,937.403],[-2577.77,932.53],[-2568.85,932.53]],"height":1.75,"wall":6909797,"plinth":10065802,"fascia":7832197,"soffit":13289651,"roof":6909797,"roofAlt":9673368,"roofRib":11450549,"door":6843752,"doorSeam":5725529,"claddingTint":8425359,"faces":[{"side":2,"windows":[],"garages":[],"cladding":null}]},{"eaves":[[-2553.35,924.55],[-2552.77,942.2],[-2564.52,942.58],[-2565.4,927.39],[-2565.48,924.94]],"walls":[[-2553.572,924.787],[-2553.007,941.978],[-2564.303,942.343],[-2565.17,927.38],[-2565.243,925.162]],"height":5.12,"wall":9921861,"plinth":8091485,"fascia":12762544,"soffit":13025709,"roof":11843237,"roofAlt":10330002,"roofRib":11450549,"door":7896439,"doorSeam":6449507,"claddingTint":8479566,"faces":[{"side":4,"windows":[[0.05,0.18,2.95,4.74],[0.27,0.58,2.91,4.55],[0.62,0.9,2.95,4.46]],"garages":[],"cladding":null,"vertical":0.22}],"lift":2.48,"slope":0.044,"slopeZ":-0.056,"deck":{"ring":[[-2564.2,921.59],[-2553.88,921.59],[-2553.88,925.66],[-2564.2,925.66]],"height":2.54,"rails":[[0,1],[0,3],[1,2]],"posts":[[-2564.08,921.73],[-2554.12,921.73]],"tint":11645091,"cable":12896189}},{"eaves":[[-2553.33,925.09],[-2553.22,928.47],[-2553.22,939.88],[-2559.48,939.88],[-2559.48,925.09]],"walls":[[-2553.553,925.32],[-2553.45,928.474],[-2553.45,939.65],[-2559.25,939.65],[-2559.25,925.32]],"height":2.49,"wall":7645022,"plinth":10065802,"fascia":9221230,"soffit":13289651,"roof":7645022,"roofAlt":11845046,"roofRib":11450549,"door":6648684,"doorSeam":5662814,"claddingTint":8496997,"faces":[{"side":4,"windows":[[0.14,0.32,0.37,2.03],[0.42,0.84,0.46,2.05]],"garages":[],"cladding":0.28}]},{"eaves":[[-2564.52,942.58],[-2565.1,932.58],[-2565.1,930.05],[-2559.64,930.05],[-2559.64,942.42]],"walls":[[-2564.303,942.343],[-2564.87,932.573],[-2564.87,930.28],[-2559.87,930.28],[-2559.87,942.197]],"height":2.52,"wall":7645022,"plinth":10065802,"fascia":9221230,"soffit":13289651,"roof":7645022,"roofAlt":11845046,"roofRib":11450549,"door":6648684,"doorSeam":5662814,"claddingTint":8496997,"faces":[{"side":2,"windows":[],"garages":[[0.09,0.9,2.24]],"cladding":null}],"drive":{"points":[[-2562.27,930.2],[-2561.93,922.66],[-2561.78,914.6],[-2561.55,908.26],[-2561.59,907.34]],"width":[4.78,4.15,3.72,3.5,3.86],"concrete":true,"tones":[10920597,10789012,11446941,10854550]}}],"shrubs":[[-2594.79,920.3,1.35],[-2591.2,920.4,1.14],[-2585.6,920.7,1.2],[-2577.72,921.35,1.38],[-2569.32,920.7,1.11],[-2557.83,918.3,1.2],[-2553.92,913.32,1.43]],"trees":[[-2591.68,916.14,7.7,3.48,-0.46,0.93],[-2569.31,918.05,7.3,3.04,1.5,0.82],[-2556.58,915.04,8.4,3.48,-1.01,1.42]],"fences":[],"paths":[{"points":[[-2573.23,926.58],[-2573.47,916.82],[-2573.73,908.92],[-2573.78,907.91]],"width":[3.0,3.13,3.24,3.47],"concrete":true,"tones":[10064515,9670272,10590856,9932930]}],"paving":[]};
     const positions = [], colors = [], crossing = [], crossingColours = [], palette = new Map();
     const grid = T.invStatic ??= invCivicCollision((x,z) => [x,z], () => false);
@@ -33401,7 +32990,8 @@ const handle = async (m, post) => {
     const gable = (front,back,colour) => {
       const [a,b,d]=front, [e,f,g]=back;
       paint(colour,a,b,d); top(a,e,f,tin); top(a,f,b,tin); top(b,f,g,tin); top(b,g,d,tin);
-      const border=(a,b)=>quad([a[0],a[1]-.10,a[2]],a,b,[b[0],b[1]-.10,b[2]],beam);
+      const ox=a[0]-e[0],oz=a[2]-e[2],on=.014/Math.hypot(ox,oz), out=([x,y,z],d=0)=>[x+ox*on,y-d,z+oz*on];  // (just in front of the gable, not in it)
+      const border=(a,b)=>quad(out(a,.10),out(a),out(b),out(b,.10),beam);
       border(a,b); border(b,d);
     };
     gable([point([-10.84,5.03],eaveY),point([-10.84,2.93],4.55),point([-10.84,.78],eaveY)],
@@ -33439,8 +33029,8 @@ const handle = async (m, post) => {
       north(-3.445,u+.67,u+.74,.82,2.31,trim);
     }
 
-    const porchShapes=[[-10.58,-4.95,6.20,-3.40],[-10.58,-3.40,-9.12,.98]];
-    for (const [u,v,a,b] of porchShapes) block(u,v,a,b,-.21,0,0x947454);
+    const porchShapes=[[-10.58,-4.95,6.19,-3.41],[-10.58,-3.41,-9.13,.97]];
+    for (const [u,v,a,b] of porchShapes) block(u,v,a,b,-.14,0,0x947454);
     for (let i=0;i<porch.length;i++) {
       const a=porch[i], b=porch[(i+1)%porch.length];
       quad(point(a,level(a)-floor-.12),point(a,-.14),point(b,-.14),point(b,level(b)-floor-.12),beam);
@@ -33643,8 +33233,9 @@ const handle = async (m, post) => {
       const a=walls[i],b=walls[(i+1)%walls.length];
       paint([point(a,ground(a)-.08),point(b,ground(b)-.08),
         point(b,eave(b)),point(a,eave(a))],wall);
-      paint([point(a,eave(a)-.135),point(b,eave(b)-.135),
-        point(b,eave(b)+.018),point(a,eave(a)+.018)],rake);
+      const k=.014/Math.hypot(b[0]-a[0],b[1]-a[1]), out=p=>[p[0]+(a[1]-b[1])*k,p[1]+(b[0]-a[0])*k];  // (in front of the wall, not in it)
+      paint([point(out(a),eave(a)-.135),point(out(b),eave(b)-.135),
+        point(out(b),eave(b)+.018),point(out(a),eave(a)+.018)],rake);
     }
     surface(roof,p=>eave(p)+.021,weatherboard?0xb9beb5:0x859194);
     grid.polygon(walls);
@@ -36011,7 +35602,7 @@ const handle = async (m, post) => {
       const inside=k=>line(axis,n+.115,k);
       const top=y+3.06, toe=y-.32, lower=y+.67, sill=y+2.49;
       wall(a(start),a(end),toe,lower,wallColor);
-      wall(a(start),a(end),lower-.045,lower+.018,mortar);
+      wall(line(axis,n-.012,start),line(axis,n-.012,end),lower-.045,lower+.018,mortar);  // (in front of the bricks, not in them)
       wall(a(start),a(end),sill,top,wallColor);
       let last=start;
       for(const [l,r,bays] of openings){
@@ -37252,10 +36843,11 @@ const handle = async (m, post) => {
       const up = (b[2]-a[2])*(c[0]-a[0]) > (b[0]-a[0])*(c[2]-a[2]);
       const lo = p => [p[0],p[1]-.16,p[2]];
       tri(a,up?b:c,up?c:b,[0xc2c5c3,0xccceca,0xcad1d1][role]);
-      tri(lo(a),lo(up?c:b),lo(up?b:c),0xc4c6bc);
+      if (Math.abs((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])) > .2) tri(lo(a),lo(up?c:b),lo(up?b:c),0xc4c6bc);  // (no underside to the upright one)
     }
     for (const [a,b] of home.fascia) {
-      quad([a[0],a[2]-.16,a[1]],point(a),point(b),[b[0],b[2]-.16,b[1]],0xe8e6dd);
+      const k=.016/Math.hypot(b[0]-a[0],b[1]-a[1]), ox=(b[1]-a[1])*k, oz=-(b[0]-a[0])*k;  // (in front of the roof's edge, not in it)
+      quad([a[0]+ox,a[2]-.16,a[1]+oz],[a[0]+ox,a[2],a[1]+oz],[b[0]+ox,b[2],b[1]+oz],[b[0]+ox,b[2]-.16,b[1]+oz],0xe8e6dd);
     }
     for (const [a,b] of home.seams) {
       const [ax,az,al,ah] = a, [bx,bz,bl,bh] = b;
@@ -38010,7 +37602,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -39821,7 +39413,7 @@ const handle = async (m, post) => {
       quad(vertex(0,0,ridge),vertex(w,0,eave),vertex(w,length,eave),vertex(0,length,ridge),lightRoof);
       slab(-w,w,0,length,eave-.09,cladding);
       for (const v of [0,length]) {
-        triangle(vertex(-w,v,eave-.10),vertex(w,v,eave-.10),vertex(0,v,ridge-.09),cladding);
+        const back = v ? v-.014 : .014; triangle(vertex(-w,back,eave-.10),vertex(w,back,eave-.10),vertex(0,back,ridge-.09),cladding);  // (just behind the fascia)
         face([-w,v],[0,v],eave-.10,ridge-.10,eave,ridge,fascia);
         face([0,v],[w,v],ridge-.10,eave-.10,ridge,eave,fascia);
       }
@@ -41403,7 +40995,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -41639,7 +41231,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -41841,7 +41433,7 @@ const handle = async (m, post) => {
     const gable = [[12.71,.13,.2021],[14.735,.13,1.1539],[16.73,.13,.2162]];
     for (let i=0; i<gable.length-1; i++) {
       const a=gable[i], b=gable[i+1];
-      quad(at(a,top-.025),at(b,top-.025),at(b,top+b[2]-.055),at(a,top+a[2]-.055),timber);
+      quad(at(a,top+.02),at(b,top+.02),at(b,top+b[2]-.055),at(a,top+a[2]-.055),timber);
     }
 
     const garageSill = Math.max(ground([5.3,.02]),floor-.10);
@@ -42291,7 +41883,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -45379,7 +44971,7 @@ const handle = async (m, post) => {
     band(lower,p=>ground(p)-.19,()=>floor+.16,trim);
     band(lower,()=>floor+.16,p=>lowerRoof(p)-.10,wall);
     band(fascia,p=>lowerRoof(p)-.13,lowerRoof,boards);
-    band(upper,p=>lowerRoof(p)-.08,p=>upperRoof(p)-.065,boards);
+    band(upper,p=>lowerRoof(p)-.08,p=>upperRoof(p)-.10,boards);
     band(upper,p=>upperRoof(p)-.10,upperRoof,trim);
     for (const [planes,y,tint] of [[[[[-6.0136,3.6478],[-5.467,-5.953],[3.3095,-0.9548]],[[-6.0136,3.6478],[3.3095,-0.9548],[6.0432,5.9435]],[[6.0432,5.9435],[3.3095,-0.9548],[7.2247,-0.2093]],[[3.4105,-5.4009],[3.7172,-3.0789],[-5.467,-5.953]],[[-5.467,-5.953],[3.7172,-3.0789],[3.3095,-0.9548]]],lowerRoof,roof],[[[[-5.3847,3.1568],[-4.9023,-5.3167],[2.607,-0.4778]],[[-5.3847,3.1568],[2.607,-0.4778],[4.4,5.0199]],[[4.4,5.0199],[2.607,-0.4778],[4.4,-0.1364]],[[2.8803,-4.8326],[3.1096,-3.0966],[-4.9023,-5.3167]],[[-4.9023,-5.3167],[3.1096,-3.0966],[2.607,-0.4778]]],upperRoof,roof]]) {
       for (const [a,b,c] of planes) {
@@ -51206,7 +50798,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -51439,7 +51031,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -51665,8 +51257,8 @@ const handle = async (m, post) => {
     const frontRidge = shed(.5,1.026,garageRidge), backRidge = shed(.5,-.026,garageRidge);
     quad(eaves[0], backRidge, frontRidge, eaves[3], palette.garageRoof);
     quad(backRidge, eaves[1], eaves[2], frontRidge, palette.garageRoof);
-    triangle(eaves[0], eaves[1], backRidge, palette.garage);
-    triangle(eaves[2], eaves[3], frontRidge, palette.garage);
+    triangle(shed(-.023,-.024), shed(1.023,-.024), shed(.5,-.024,garageRidge), palette.garage);
+    triangle(shed(1.023,1.024), shed(-.023,1.024), shed(.5,1.024,garageRidge), palette.garage);  // (just behind the white boards)
     fascia(eaves[3], frontRidge);
     fascia(frontRidge, eaves[2]);
     facade(g, .19, .79, 1.004, garageFloor + .04, garageFloor + 1.98, palette.trim);
@@ -52422,7 +52014,7 @@ const handle = async (m, post) => {
         const count=Math.ceil(height/.19);
         for(let k=0;k<count;k++) {
           const [a,b]=points(k/count),[c,d]=points((k+1)/count);
-          const y=floor+height*(k+1)/count,low=k ? floor+height*k/count : (ground(a)+ground(b))/2;
+          const y=floor+height*(k+1)/count-.012,low=k ? floor+height*k/count-.012 : (ground(a)+ground(b))/2;
           quad(vertex(a,low),vertex(b,low),vertex(b,y),vertex(a,y),tint);
           quad(vertex(a,y),vertex(b,y),vertex(d,y),vertex(c,y),tint);
         }
@@ -52865,7 +52457,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -53192,7 +52784,7 @@ const handle = async (m, post) => {
         const count=Math.ceil(height/.19);
         for(let k=0;k<count;k++) {
           const [a,b]=points(k/count),[c,d]=points((k+1)/count);
-          const y=floor+height*(k+1)/count,low=k ? floor+height*k/count : (ground(a)+ground(b))/2;
+          const y=floor+height*(k+1)/count-.012,low=k ? floor+height*k/count-.012 : (ground(a)+ground(b))/2;
           quad(vertex(a,low),vertex(b,low),vertex(b,y),vertex(a,y),tint);
           quad(vertex(a,y),vertex(b,y),vertex(d,y),vertex(c,y),tint);
         }
@@ -53719,8 +53311,9 @@ const handle = async (m, post) => {
       const a=walls[i],b=walls[(i+1)%walls.length];
       paint([point(a,ground(a)-.08),point(b,ground(b)-.08),
         point(b,eave(b)),point(a,eave(a))],wall);
-      paint([point(a,eave(a)-.135),point(b,eave(b)-.135),
-        point(b,eave(b)+.018),point(a,eave(a)+.018)],rake);
+      const k=.014/Math.hypot(b[0]-a[0],b[1]-a[1]), out=p=>[p[0]+(a[1]-b[1])*k,p[1]+(b[0]-a[0])*k];  // (in front of the wall, not in it)
+      paint([point(out(a),eave(a)-.135),point(out(b),eave(b)-.135),
+        point(out(b),eave(b)+.018),point(out(a),eave(a)+.018)],rake);
     }
     surface(roof,p=>eave(p)+.021,weatherboard?0xb9beb5:0x859194);
     grid.polygon(walls);
@@ -54515,7 +54108,8 @@ const handle = async (m, post) => {
     for(const [a,b,c] of [[main[0],peakA,main[3]],[main[1],peakB,main[2]]]){
       paint([cap(a,0),cap(b,rise),cap(c,0)],cladding);
       for(const [p,q,h,j] of [[a,b,0,rise],[b,c,rise,0]]){
-        paint([cap(p,h-.11),cap(q,j-.11),cap(q,j+.01),cap(p,h+.01)],trim);
+        const o=a[0]<1?-.014:.014, P=[p[0]+o,p[1]], Q=[q[0]+o,q[1]];  // (in front of the gable, not in it)
+        paint([cap(P,h-.11),cap(Q,j-.11),cap(Q,j+.01),cap(P,h+.01)],trim);
       }
     }
     const wing=[[-.02,9.53],[8.18,9.53],[8.18,15.84],[-.02,15.84]];
@@ -54832,13 +54426,14 @@ const handle = async (m, post) => {
       const baseRoof=(p)=>eave+.10+(id===17?.037:.052)*Math.min(12,p[1]);
       for(const [index,ring] of rings.entries()){
         const skin=index===0?wall:0x9ca4a5;
-        const ringWorld=ring.map(loc);
+        const ringWorld=ring.map(loc), turn=Math.sign(ring.reduce((t,p,i)=>{ const q=ring[(i+1)%ring.length]; return t+p[0]*q[1]-q[0]*p[1]; },0));
         const top=p=>baseRoof(p)-(index===0?0:.53);
         for(let j=0;j<ring.length;j++){
           const p=ring[j],q=ring[(j+1)%ring.length],a=ringWorld[j],b=ringWorld[(j+1)%ring.length];
           paint([point(a,ground(a)-.08),point(b,ground(b)-.08),at(q,top(q)-.037),at(p,top(p)-.037)],skin);
           const stretch=Math.hypot(p[0]-q[0],p[1]-q[1]);
-          if(stretch>2.0) paint([at(p,top(p)-.11),at(q,top(q)-.11),at(q,top(q)+.012),at(p,top(p)+.012)],trim);
+          const k=.014*turn/stretch, P=[p[0]+(q[1]-p[1])*k,p[1]-(q[0]-p[0])*k], Q=[q[0]+(q[1]-p[1])*k,q[1]-(q[0]-p[0])*k];  // (in front of the wall, not in it)
+          if(stretch>2.0) paint([at(P,top(p)-.11),at(Q,top(q)-.11),at(Q,top(q)+.012),at(P,top(p)+.012)],trim);
         }
         surface(ringWorld,p=>top(ring[ringWorld.indexOf(p)]),index===0?roof:0xaab2b4);
         grid.polygon(ringWorld);
@@ -55031,12 +54626,13 @@ const handle = async (m, post) => {
       panel(mid-.003,mid+.003,bottom,top,.052,trim);
       panel(u,v,bottom+(top-bottom)*.34,bottom+(top-bottom)*.34+.023,.053,trim);
     };
-    const prism = (ring,low,high,tint) => {
+    const prism = (ring,low,high,tint,under=false) => {
       for (let i=0;i<ring.length;i++) {
         const p=ring[i],q=ring[(i+1)%ring.length];
         paint([point(p,low(p)),point(q,low(q)),point(q,high(q)),point(p,high(p))],tint);
       }
       surface(ring,high,tint);
+      if (under) surface(ring,low,tint);  // (what you look up into)
     };
     grid.polygon(walls);
     const eave = floor+5.52;
@@ -55052,7 +54648,7 @@ const handle = async (m, post) => {
     for (const [lo,hi,low,high] of [[.10,.32,3.39,4.99],[.40,.59,3.43,4.99],[.69,.89,3.40,4.98],[.13,.35,.95,2.12]]) {
       if (lo!==.40) {
         const bay=[at(lo-.018,0),at(hi+.018,0),at(hi-.025,.28),at(lo+.025,.28)];
-        prism(bay,()=>floor+low-.085,()=>floor+high+.08,0x9a9b8b);
+        prism(bay,()=>floor+low-.085,()=>floor+high+.08,0x9a9b8b,true);
         panel(lo+.027,hi-.027,low,high,.291,0x546367);
         panel((lo+hi)/2-.003,(lo+hi)/2+.003,low,high,.299,0xcfcbb9);
       } else opening(lo,hi,low,high,0xd3cdbd);
@@ -55061,7 +54657,7 @@ const handle = async (m, post) => {
     for (let y=.28;y<2.11;y+=.16) panel(.704,.960,y,y+.021,.047,0x626d56);
     opening(.45,.55,.13,2.18,0xc7c1ab);
     const balcony=[at(.085,0),at(.915,0),at(.915,1.34),at(.085,1.34)];
-    prism(balcony,()=>floor+2.79,()=>floor+3.02,0x747e68);
+    prism(balcony,()=>floor+2.79,()=>floor+3.02,0x747e68,true);
     for (const u of [.087,.49,.90]) {
       const pier=[at(u,1.28),at(u+.012,1.28),at(u+.012,1.37),at(u,1.37)];
       prism(pier,p=>ground(p)-.03,()=>floor+3.99,0x76816b);
@@ -56311,7 +55907,7 @@ const handle = async (m, post) => {
       const posts=Math.ceil(width/2.25);
       for(let i=0;i<=posts;i++) {
         const t=i/posts,p=mix(a,b,t),q=mix(a,b,Math.min(1,t+.016));
-        quad(vertex(p,ground(p)),vertex(q,ground(q)),vertex(q,ground(q)+fence.height+.055),vertex(p,ground(p)+fence.height+.055),0x8e8276);
+        for (const o of [-.9,.9]) { const f=[p[0]+n[0]*o,p[1]+n[1]*o],g=[q[0]+n[0]*o,q[1]+n[1]*o]; quad(vertex(f,ground(p)),vertex(g,ground(q)),vertex(g,ground(q)+fence.height+.055),vertex(f,ground(p)+fence.height+.055),0x8e8276); }  // (either side of the fence, not in it)
       }
       grid.polygon([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]]);
     }
@@ -58172,20 +57768,20 @@ const handle = async (m, post) => {
         if (h.glazedGable) {
           const left=h.walls[3],right=h.walls[0],span=Math.hypot(right[0]-left[0],right[1]-left[1]);
           const low=Math.max(roofY(a),roofY(d))+.08;
-          const pane=(u,y) => {
+          const pane=(u,y,out=.034) => {
             const eave=mix(left,right,u);
             const t=(y-roofY(a))/(ridge-roofY(a));
             const shift=[p[0]-(left[0]+right[0])*.5,p[1]-(left[1]+right[1])*.5];
-            return vertex([eave[0]+shift[0]*t+(right[1]-left[1])*.034/span,
-              eave[1]+shift[1]*t-(right[0]-left[0])*.034/span],y);
+            return vertex([eave[0]+shift[0]*t+(right[1]-left[1])*out/span,
+              eave[1]+shift[1]*t-(right[0]-left[0])*out/span],y);
           };
           const rise=ridge-low;
           for (const [u,v,high,corner] of [[.10,.475,.45,.475],[.525,.90,.45,.525]]) {
             const x=u===.10?u:v, shoulder=low+rise*.16, apex=low+rise*.84;
             quad(pane(u,low),pane(v,low),pane(corner,apex),pane(x,shoulder),0x63838e);
             const mullion=(u+v)*.5;
-            quad(pane(mullion,low),pane(mullion+.009,low),pane(mullion+.009,low+rise*high),
-              pane(mullion,low+rise*high),h.fascia);
+            quad(pane(mullion,low,.048),pane(mullion+.009,low,.048),pane(mullion+.009,low+rise*high,.048),
+              pane(mullion,low+rise*high,.048),h.fascia);
           }
           quad(pane(.475,low),pane(.525,low),pane(.525,low+rise*.84),pane(.475,low+rise*.84),h.soffit);
         }
@@ -59660,7 +59256,7 @@ const handle = async (m, post) => {
       for (const uu of [-27.0, -26.4, -25.8]) box(P, uu - .04, uu + .04, 2.62, 2.74, N, 7.9, 0x8a6e4e); quad(G, [[-27.1, 2.76, 7.9], [-25.4, 2.76, 7.9], [-25.4, 2.76, N], [-27.1, 2.76, N]], 0xdfe6e4); }
     // the shop: a timber deck 3 m deep behind the band, the posts holding the band, red hardwood rails either side of the way in, a ramp up
     { const u0 = -25.25, u1 = -13.55, dk = .25;
-      box(P, u0, u1, -.12, dk - .01, N, 7.9, 0x5e3f33); quad(A, [[u0, dk, 7.9], [u1, dk, 7.9], [u1, dk, N], [u0, dk, N]], 0, [[512.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 832.5 / 1024], [512.5 / 1024, 1 - 832.5 / 1024]]);
+      box(P, u0, u1, -.12, dk - .01, N, 7.88, 0x5e3f33); quad(A, [[u0, dk, 7.9], [u1, dk, 7.9], [u1, dk, N], [u0, dk, N]], 0, [[512.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 959.5 / 1024], [767.5 / 1024, 1 - 832.5 / 1024], [512.5 / 1024, 1 - 832.5 / 1024]]);
       for (const u of [-25.05, -21.65, -17.2, -13.75]) { box(P, u - .07, u + .07, 0, 2.52, N + .04, N + .18, TIMBER); solidBox(u - .09, u + .09, N + .02, N + .2); }
       for (const [ua, ub] of [[-24.98, -21.72], [-17.13, -13.82]]) { const L = ub - ua, cu = (ua + ub) / 2;
         box(P, ua, ub, dk, dk + .98, N + .06, N + .1, 0x7c3f2b); pic(cu, dk + .5, N + .06, L, .96, 0, -1, [512, 512, 512, 64], .015); box(P, ua, ub, dk + .98, dk + 1.04, N + .02, N + .16, TIMBER);
@@ -59895,7 +59491,7 @@ const handle = async (m, post) => {
       for (let i = 0; i < 4; i++) { const f = line(D[i], D[(i + 1) % 4], 1); if (i === 3) continue;  // (the side against the building is open)
         const n = Math.max(1, Math.round(f.L / 1.8));
         for (let k = 0; k <= n; k++) f.put(plain, box(.12, 2.2, .12), 0x6b4428, k * f.L / n, H0 + 1.1, 0);
-        f.put(plain, box(f.L, .95, .06), 0x9a6a3e, f.L / 2, H0 + .48, 0); for (let y = .1; y < .95; y += .16) f.put(plain, box(f.L, .03, .08), 0x7a5232, f.L / 2, H0 + y, .01);
+        f.put(plain, box(f.L, .95, .06), 0x9a6a3e, f.L / 2, H0 + .48, 0); for (let y = .1; y < .95; y += .16) f.put(plain, box(f.L, .03, .1), 0x7a5232, f.L / 2, H0 + y, .01);
         f.put(glassM, box(f.L, 1.2, .03), 0x9fb6bf, f.L / 2, H0 + 1.55, 0); f.put(plain, box(f.L + .1, .1, .12), 0x1b1c1f, f.L / 2, H0 + 2.2, 0); }
       const [cx, cz] = [D.reduce((a, p) => a + p[0], 0) / 4, D.reduce((a, p) => a + p[1], 0) / 4];
       for (const [dx, dz] of [[-2.2, -1], [0, .6], [2.2, 1.6]]) { add(plain, box(1.2, .05, .75), 0x2a2a2a, cx + dx, H0 + .75, cz + dz); add(plain, box(.08, .75, .08), 0x2a2a2a, cx + dx, H0 + .37, cz + dz); } }
@@ -60680,6 +60276,7 @@ const handle = async (m, post) => {
     const box = (F, u0, u1, v0, v1, y0, y1, hex, sides = hex) => {
       const p = (u, y, v) => F(u, y, v);
       quad(p(u0, y1, v0), p(u1, y1, v0), p(u1, y1, v1), p(u0, y1, v1), hex);  // top
+      { const y = y0 + 0.004; quad(p(u0, y, v0), p(u1, y, v0), p(u1, y, v1), p(u0, y, v1), sides); }  // and underneath, for the ones you look up at (a hair up: they stand on each other)
       quad(p(u0, y0, v0), p(u1, y0, v0), p(u1, y1, v0), p(u0, y1, v0), sides);
       quad(p(u0, y0, v1), p(u1, y0, v1), p(u1, y1, v1), p(u0, y1, v1), sides);
       quad(p(u0, y0, v0), p(u0, y0, v1), p(u0, y1, v1), p(u0, y1, v0), sides);
@@ -60791,7 +60388,7 @@ const handle = async (m, post) => {
       box(F, -hl, hl, -hd, hd, base - 0.3, top + 0.55, STONE);
       box(F, -hl, hl, -hd, hd, top + 0.55, YE, BRICK);
       for (let y = top + 0.8; y < YE - 0.1; y += 0.42) for (const sd of [-1, 1]) quad(F(-hl, y, sd * (hd + 0.005)), F(hl, y, sd * (hd + 0.005)), F(hl, y + 0.03, sd * (hd + 0.005)), F(-hl, y + 0.03, sd * (hd + 0.005)), BRICK2);
-      for (const s of [-1, 1]) { gableEnd(F, s * (hl + 0.004), hd, YE, YR, WHITE); box(F, s * hl - 0.03, s * hl + 0.03, -hd, hd, YE - 0.12, YE, WHITE); }
+      for (const s of [-1, 1]) { gableEnd(F, s * (hl + 0.004), hd, YE, YR, WHITE); box(F, s * hl - 0.03, s * hl + 0.03, -hd - 0.012, hd + 0.012, YE - 0.12, YE, WHITE); }
       gableRoof(F, -hl, hl, hd + 0.45, YE - 0.2, YR, ROOF, 0xe0e0dc, 0.4);
       for (const s of [-1, 1]) for (const v of [-1, 1]) stick(F(s * (hl + 0.4), YE - 0.22, v * (hd + 0.47)), F(s * (hl + 0.4), YR + 0.02, 0), 0.14, WHITE);
       // barred windows on the road side and the club's door and notice board under the west gable
@@ -60849,7 +60446,7 @@ const handle = async (m, post) => {
         tri(F(-hl - ov, YE - 0.1, -hw - ov), F(-hl - ov, YE - 0.1, hw + ov), F(-ru, YR, 0), 0xb7bcbf); tri(F(hl + ov, YE - 0.1, -hw - ov), F(hl + ov, YE - 0.1, hw + ov), F(ru, YR, 0), 0xb7bcbf);
         quad(F(-hl - ov, YE - 0.16, -hw - ov), F(hl + ov, YE - 0.16, -hw - ov), F(hl + ov, YE - 0.16, hw + ov), F(-hl - ov, YE - 0.16, hw + ov), 0x8f8a80); }
       box(F, -0.9, 0.9, -0.7, 0.7, g, YE - 0.1, 0x8a5a45); box(F, -0.35, 0.35, -0.35, 0.35, YE - 0.1, YR + 1.0, 0x8a5a45); box(F, -0.42, 0.42, -0.42, 0.42, YR + 1.0, YR + 1.12, 0x4d4a46);
-      box(F, -0.82, 0.82, -0.78, -0.7, g + 0.85, g + 0.92, 0x2f2f2f);
+      box(F, -0.82, 0.82, -0.78, -0.68, g + 0.85, g + 0.92, 0x2f2f2f);
       box(F, 0.95, 1.35, -0.3, 0.3, g, g + 0.95, 0x6b7a5c);  // the bin beside it
       table(F, -3.0, 0, g + 0.07); table(F, 3.0, 0, g + 0.07); }
 
@@ -63089,7 +62686,7 @@ float anNoise(vec2 p) {
         const count=Math.ceil(height/.19);
         for(let k=0;k<count;k++) {
           const [a,b]=points(k/count),[c,d]=points((k+1)/count);
-          const y=floor+height*(k+1)/count,low=k ? floor+height*k/count : (ground(a)+ground(b))/2;
+          const y=floor+height*(k+1)/count-.012,low=k ? floor+height*k/count-.012 : (ground(a)+ground(b))/2;
           quad(vertex(a,low),vertex(b,low),vertex(b,y),vertex(a,y),tint);
           quad(vertex(a,y),vertex(b,y),vertex(d,y),vertex(c,y),tint);
         }
@@ -65720,7 +65317,8 @@ float anNoise(vec2 p) {
       for (const [height, shade, fence] of house.fences) {
         edges(fence, (a, b) => {
           const yA = ground(a), yB = ground(b);
-          wall(a, b, yA, yB, yA + height, yB + height, shades[shade]);
+          const k = shade === 9 ? .014 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) : 0, off = ([x, z]) => [x + (b[1] - a[1]) * k, z - (b[0] - a[0]) * k];  // (where two fences share a side, one's in front)
+          wall(off(a), off(b), yA, yB, yA + height, yB + height, shades[shade]);
         });
         grid.polygon(fence);
       }
@@ -67776,7 +67374,7 @@ float anNoise(vec2 p) {
         const count=Math.ceil(height/.19);
         for(let k=0;k<count;k++) {
           const [a,b]=points(k/count),[c,d]=points((k+1)/count);
-          const y=floor+height*(k+1)/count,low=k ? floor+height*k/count : (ground(a)+ground(b))/2;
+          const y=floor+height*(k+1)/count-.012,low=k ? floor+height*k/count-.012 : (ground(a)+ground(b))/2;
           quad(vertex(a,low),vertex(b,low),vertex(b,y),vertex(a,y),tint);
           quad(vertex(a,y),vertex(b,y),vertex(d,y),vertex(c,y),tint);
         }
