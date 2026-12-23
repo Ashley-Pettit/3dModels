@@ -5,3 +5,9 @@
 16:00:22   page starts at [ 0, 62 ] landed on stick:move
 16:00:23   parts of the screen that don't shut out scrolling: []
 16:00:50    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":1,"lastNote":"the phone cancelled the touch (0 other fingers down)","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":428,"stalls":1,"fps":[38.2,46.6,39,46.1,51.1,45.1],"took":24,"pages":[],"mixed":false}
+16:01:16    DROP touch beside the thumb 1 {"err":null,"seen":9,"asked":5,"notes":2,"lastNote":"caught as the phone swapped it","held":10.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":4,"zeroed":0,"worstStall":3062,"stalls":3,"fps":[50.9,46.1,48.5,26.4,37],"took":23,"pages":[],"mixed":false}
+16:01:43    held one thumb 2 {"err":null,"seen":1,"asked":1,"notes":2,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":182,"stalls":1,"fps":[46.1,41.5,41.7,42.7,49.3],"took":24,"pages":[],"mixed":false}
+16:02:11    DROP touch beside the thumb 2 {"err":null,"seen":9,"asked":5,"notes":3,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":187,"stalls":1,"fps":[45,46.5,39.9,45.3,44.1],"took":24,"pages":[],"mixed":false}
+16:02:38    held one thumb 3 {"err":null,"seen":1,"asked":1,"notes":3,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[47.2,42.8,45,47.8,44.5],"took":23,"pages":[],"mixed":false}
+16:03:13    DROP touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":4,"lastNote":"caught as the phone swapped it","held":10.2,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":240,"stalls":3,"fps":[44.6,40.8,45.1,44.3,46.6,45.1,43.9],"took":32,"pages":[],"mixed":false}
+16:03:15 inverloch 9798304
