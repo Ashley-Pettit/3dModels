@@ -407,7 +407,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const now = body.now && typeof body.now === "object" ? {title: String(body.now.title || "").slice(0, TITLE_MAX), details: String(body.now.details || "").slice(0, DETAILS_MAX), cat: String(body.now.cat || "").slice(0, 40),
       suburb: String(body.now.suburb || "").slice(0, 40), price: cleanPrice(body.now.price), per: body.now.per === "hour" ? "hour" : "job"} : null;
     const home = MEET.suburbs.includes(body.suburb) ? body.suburb : "Moorooka";   // where they posted from last, sent by their phone
-    const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $50\"." : "Say what you need done, like \"Mow my lawn this Saturday, $60\".", 422, "not_a_job");
+    const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $100\"." : "Say what you need done, like \"Mow my lawn this Saturday, $100\".", 422, "not_a_job");
     if (rough.length < 3) return none();
     const d = await askJson(env, ctx, `You write posts for a local jobs board in Moorooka, Brisbane. ${now ? `Below is ${offer ? "a neighbour's post offering a service" : "a neighbour's post for a job they want done"} and the change they want. Make that change and keep everything else as it is.` : `A neighbour has described ${offer ? "a service they offer" : "a job they want done"}.`}
 Reply with one JSON object and nothing else: {"title": "...", "details": "...", "cat": "...", "suburb": "...", "price": number or null, "per": "job" or "hour"}.
