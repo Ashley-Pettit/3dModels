@@ -4874,6 +4874,17 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## People with arms and legs (23 December 2026)
+
+Ash: "can you add arms and legs to the people. some missing legs".
+
+- **Inverloch's own 300 or so** (the beach, the jetty, the streets round the clock) were a cone, a drum and a ball. `apply_limbs` in `tools/lidar/model_lidar.py` patches the built model: the same
+  two sets of copies for body and head, better shaped, and two more, a pair of legs and a pair of arms each. They swing as somebody walks (`anLimbs`), and hang still on the ones standing about.
+  Two more draws in all. After building the model, run that file again.
+- **The walkers on the footpaths, every town** (`townWalkers`): their arms were put where their feet are, so they had none. Now each of the five parts hangs from its shoulder or hip.
+  `townPlaneParts(colour, "person", look, true)` gives the legs as parts of their own. Everybody made with it has shoes.
+- **Players' legs** still don't move as they walk: only their arms do.
+
 ## Inverloch: driveways joined to the road (23 December 2026)
 
 Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
