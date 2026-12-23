@@ -81,6 +81,7 @@ export const PLACES = [
   p(ROUND, "Surf beach car park", "Surf Parade", -2452, 1001, "parking", { is: ["surf beach car park"], quiet: true }),
   p(ROUND, "Boat ramp car park", "The Esplanade", 298, -195, "parking trailer", { quiet: true }),
   p(ROUND, "The Glade car park", "The Esplanade", 50, -238, "parking", { quiet: true }),
+  p(ROUND, "The Glade car park, Ramsey Boulevard", "Under the trees, opposite St Kilda Street", -181.2, -112.8, "parking beach foreshore soundshell", { quiet: true }),
   p(ROUND, "Environment Centre car park", "Ramsey Boulevard", -89, -246, "parking", { quiet: true }),
   p(ROUND, "FoodWorks car park", "Reilly Street", -115, -422, "parking supermarket", { quiet: true }),
   p(ROUND, "Skate park and hall car park", "Behind The Hub", -278, -439, "parking hub rsl", { quiet: true }),
