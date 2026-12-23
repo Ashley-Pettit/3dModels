@@ -199,6 +199,8 @@ function cleanContact(v){
   if (/^\+?\d{8,12}$/.test(d)) return c;
   return "";
 }
+// A street address, shared privately after a yes: one line, or nothing.
+const cleanAddress = v => { const a = String(v || "").replace(/\s+/g, " ").trim().slice(0, 140); return a.length >= 6 && /\p{L}{2}/u.test(a) && !SLURS.test(a) ? a : ""; };
 const cleanPrice = v => { const n = Math.round(Number(v)); return n > 0 && n <= 100000 ? n : null; };
 const jobLeft = j => Math.max(60, Math.round((j.at + JOB_DAYS * 86400000 - Date.now()) / 1000));
 const saveJob = (kv, j) => kv.put("j:" + j.id, JSON.stringify(j), {expirationTtl: jobLeft(j), metadata: {...jobShown(j), hidden: !!j.hidden}});
@@ -300,7 +302,8 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const j = await getJob(body.id);
     if (!j) return bad("That post has gone.", 404);
     if (!await owns(j, body.token)) return bad("Only the phone that put this post up can see its replies.", 403);
-    const offers = (j.offers || []).map(o => ({id: o.id, name: o.name, msg: o.msg, contact: o.contact, price: o.price, at: o.at, state: o.state}));
+    const offers = (j.offers || []).map(o => ({id: o.id, name: o.name, msg: o.msg, contact: o.contact, price: o.price, at: o.at, state: o.state,
+      ...(o.state === "accepted" ? {address: o.address || "", mine: {contact: o.replyContact || "", address: o.replyAddress || ""}} : {})}));
     return json({job: {...fullShown(j), hidden: !!j.hidden}, offers}, 200, h);
   }
 
@@ -315,13 +318,35 @@ async function localJobs(req, env, h, what, ip, ctx) {
       if (body.contact && !contact) return bad("That doesn't look like a mobile number or an email address.");
       const note = String(body.note || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
       if (SLURS.test(note)) return bad("That wording isn't something we'll pass on. Please rewrite it.");
-      o.state = "accepted"; o.reply = note; o.replyContact = contact;
+      const address = cleanAddress(body.address);
+      if (body.address && !address) return bad("That address doesn't look right. A street number, street and suburb is plenty.");
+      o.state = "accepted"; o.reply = note; o.replyContact = contact; o.replyAddress = address;
       if (j.kind === "want") j.status = "taken";       // a job goes to one person; a service can say yes to many
     } else {
       o.state = "declined";
     }
     await saveJob(kv, j);
     return json({ok: true, job: jobShown(j)}, 200, h);
+  }
+
+  // Once it's a yes, either side can share a phone number (or email) and a street address with the other, change them, or take
+  // them back (Ash, 23 December 2026: "If a job is accepted a persons should be able to share their phone number or address
+  // privately"). Only the other person's phone can read them (inbox and sent), and they go when the post does.
+  if (what === "share" && req.method === "POST") {
+    if (overUsed("jshare:" + ip, TRIES_PER_DAY)) return bad("That's a lot of changes in one day. Try again tomorrow.", 429, "visitor_limit");
+    const j = await getJob(body.id), o = j && (j.offers || []).find(x => x.id === body.offer);
+    if (!o) return bad("That job has gone.", 404);
+    const poster = await owns(j, body.token), helper = !poster && !!body.token && await sha(String(body.token)) === o.hash;
+    if (!poster && !helper) return bad("Only the two of you can share details on this job.", 403);
+    if (o.state !== "accepted") return bad("You can share your details once it's a yes.");
+    if (j.hidden) return bad("This post was reported, so details can't be shared on it.");
+    const contact = cleanContact(body.contact), address = cleanAddress(body.address);
+    if (body.contact && !contact) return bad("That doesn't look like a mobile number or an email address.");
+    if (body.address && !address) return bad("That address doesn't look right. A street number, street and suburb is plenty.");
+    if (poster) { o.replyContact = contact; o.replyAddress = address; }
+    else { if (!contact) return bad("Keep a mobile number or an email address here, so they can reach you."); o.contact = contact; o.address = address; }
+    await saveJob(kv, j);
+    return json({ok: true, mine: {contact, address}}, 200, h);
   }
 
   if (what === "status" && req.method === "POST") {
@@ -342,7 +367,8 @@ async function localJobs(req, env, h, what, ip, ctx) {
       const o = j && (j.offers || []).find(x => x.id === it.offer);
       if (!o || !it.token || await sha(String(it.token)) !== o.hash) { out.push({id: it.id, offer: it.offer, gone: true}); continue; }
       out.push({id: j.id, offer: o.id, title: j.title, kind: j.kind, poster: j.name, state: o.state,
-        reply: o.state === "accepted" ? (o.reply || "") : "", contact: o.state === "accepted" ? (o.replyContact || "") : "", taken: j.status !== "open"});
+        reply: o.state === "accepted" ? (o.reply || "") : "", contact: o.state === "accepted" ? (o.replyContact || "") : "", taken: j.status !== "open",
+        ...(o.state === "accepted" ? {address: o.replyAddress || "", mine: {contact: o.contact || "", address: o.address || ""}} : {})});
     }
     return json({sent: out}, 200, h);
   }
@@ -376,6 +402,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const rough = String(body.text || "").trim().slice(0, 600), offer = body.kind === "offer";
     const now = body.now && typeof body.now === "object" ? {title: String(body.now.title || "").slice(0, TITLE_MAX), details: String(body.now.details || "").slice(0, DETAILS_MAX), cat: String(body.now.cat || "").slice(0, 40),
       suburb: String(body.now.suburb || "").slice(0, 40), price: cleanPrice(body.now.price), per: body.now.per === "hour" ? "hour" : "job"} : null;
+    const home = MEET.suburbs.includes(body.suburb) ? body.suburb : "Moorooka";   // where they posted from last, sent by their phone
     const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $50\"." : "Say what you need done, like \"Mow my lawn this Saturday, $60\".", 422, "not_a_job");
     if (rough.length < 3) return none();
     const d = await askJson(env, ctx, `You write posts for a local jobs board in Moorooka, Brisbane. ${now ? `Below is ${offer ? "a neighbour's post offering a service" : "a neighbour's post for a job they want done"} and the change they want. Make that change and keep everything else as it is.` : `A neighbour has described ${offer ? "a service they offer" : "a job they want done"}.`}
@@ -383,7 +410,7 @@ Reply with one JSON object and nothing else: {"title": "...", "details": "...", 
 - title: plain and specific, ${TITLE_MIN} to ${TITLE_MAX} characters, no emoji.
 - details: ${DETAILS_MIN} to ${DETAILS_MAX - 40} characters, plain Australian English, written as the neighbour. Say only what they told you. Never add tasks, times, tools, conditions or requests they didn't mention, and never talk about the post itself, an earlier draft or what is missing. One short sentence is fine.
 - cat: one of ${JOBS.cats.join(", ")}.
-- suburb: one of ${MEET.suburbs.join(", ")}. Moorooka unless they named another.
+- suburb: one of ${MEET.suburbs.join(", ")}. ${now ? "Keep the one it has" : home} unless they named another.
 - price: only if they named one, in whole Australian dollars, otherwise null.
 - Leave out names, phone numbers, emails, street addresses and social handles, even if given.
 - If the words don't describe ${now ? "a change to the post" : offer ? "something a person could do for a neighbour" : "a job someone could do"} (random letters, a test, a question), reply {"none": true}.`,
@@ -393,7 +420,7 @@ Reply with one JSON object and nothing else: {"title": "...", "details": "...", 
     const strip = t => String(t || "").replace(/\s+\n/g, "\n").trim();
     const title = strip(d.title).slice(0, TITLE_MAX), details = strip(d.details).slice(0, DETAILS_MAX);
     if (!title || !details) return bad("Couldn't tidy that up just now. Try again in a moment.", 502);
-    return json({title, details, cat: JOBS.cats.includes(d.cat) ? d.cat : "Other", suburb: MEET.suburbs.includes(d.suburb) ? d.suburb : now && MEET.suburbs.includes(now.suburb) ? now.suburb : "Moorooka",
+    return json({title, details, cat: JOBS.cats.includes(d.cat) ? d.cat : "Other", suburb: MEET.suburbs.includes(d.suburb) ? d.suburb : now && MEET.suburbs.includes(now.suburb) ? now.suburb : home,
       price: cleanPrice(d.price), per: d.per === "hour" ? "hour" : "job"}, 200, h);
   }
 

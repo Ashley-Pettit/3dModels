@@ -18,7 +18,7 @@ test("what Ash asked for is there when you type it", () => {
   assert.equal(first("netball")[0], "The netball courts"); assert.equal(first("skate park")[0], "The skate park"); assert.equal(first("boat ramp")[0], "The boat ramp"); assert.equal(first("eagles nest")[0], "Eagles Nest"); });
 
 test("whole words come before beginnings, and the small ones after", () => {
-  const w = first("war"); assert.ok(w.indexOf("The war memorial") < w.indexOf("Warrawee Senior Citizens Club")); assert.ok(w.indexOf("Inverloch RSL") < w.indexOf("Warrawee Senior Citizens Club"));
+  const w = first("war"); assert.ok(w.indexOf("The war memorial") < w.indexOf("Warrawee Club")); assert.ok(w.indexOf("Inverloch RSL") < w.indexOf("Warrawee Club"));
   const b = first("boat ramp"); assert.ok(b.indexOf("The yacht club's boat ramp") < b.indexOf("Boat ramp car park")); assert.ok(first("toilets").length >= 6); assert.ok(first("playground").length >= 4);
   assert.equal(fit("homewares", PLACES[0]), -1); assert.deepEqual(find("", all), []); assert.deepEqual(first("zzz"), []); });
 

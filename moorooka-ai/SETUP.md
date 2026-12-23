@@ -96,6 +96,9 @@ server updated, and everything else carries on.
   poster only. When the poster says yes they can send their own contact back. The replier sees it under My jobs.
 - **A job goes to one person.** Saying yes to a reply on a wanted job marks it Taken (the poster can reopen it). A
   service can say yes to as many people as it likes.
+- **Where it is.** Every post has a suburb, shown on its card. It starts at Moorooka, or the last one this device used (`mai:jobsMe` in browser storage).
+- **After a yes.** Either side can share a mobile or email and a street address with the other in My jobs, change them, or stop sharing (`/jobs/share`).
+  Only the other person's device can read them, they're never in the public list, and they're deleted with the post.
 - **Type it in.** The box on the home page and at the top of Local jobs. It uses AI but isn't a chat (Ash, 23 December 2026).
   Post a job and Offer skills go to `/jobs/draft` and open the post ready to check; Find work goes to `/jobs/find`, which picks
   matching posts from the board. If the server can't help, the page does both itself from the words (`guessPost`, `findMatches`).
@@ -141,3 +144,6 @@ page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each,
 
 To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
 sign moves, `scene/paths.py` gives the new numbers for the CSS.
+
+The picture at the foot of the menu (`assets/town-*.webp`) is the same corner from above, taken the same way with the camera at (-150, 131.6, -560) looking at
+(-215, 36, -380), 44 degrees, and the shadows spread over 330 m.
