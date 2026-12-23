@@ -13957,7 +13957,6 @@ const handle = async (m, post) => {
       T.pymblePicnic?.install(to);
       T.ayrBridge?.install(to);
       T.rainbowShelter?.install(to);
-      T.surfClubArrival?.install(to);
       T.outriggerPath?.install(to);
       T.hillsidePublic?.install(to);
       T.policeForecourt?.install(to);
@@ -20668,8 +20667,6 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({lat:-38.640423161289,lon:145.706016974458,r:.16}); // Outrigger public approach: replace oversized/overlapping seed 43167, individually pinned.
     const outriggerPathDetail = inv ? import(new URL("outrigger-public-path.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: outrigger-public-path load failed", error); return null; }) : null;
-    const surfClubArrivalDetail = inv ? import(new URL("surf-club-landward-arrival.mjs?v=2", new URL(cfg.assets, document.baseURI)))
-      .catch(error => { console.warn("Inverloch: surf-club-landward-arrival load failed", error); return null; }) : null;
     const rainbow = inv ? import(new URL("rainbow-picnic-shelter.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Rainbow picnic shelter could not be loaded", error); return null; }) : null;
     const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs", new URL(cfg.assets, document.baseURI)))
@@ -20704,7 +20701,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=6", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=7", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20722,7 +20719,7 @@ const handle = async (m, post) => {
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, surfClubArrivalDetail, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, surfClubArrivalAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -20922,11 +20919,6 @@ const handle = async (m, post) => {
           const layout = outriggerPathAsset.installArrival(BS.B.THREE, grid);
           layout.install(T.pair.cur); T.outriggerPath = layout; mine.push(...layout.jumps);
         } catch (error) { console.warn("Inverloch: outrigger-public-path placement failed", error); }
-        if (inv && surfClubArrivalAsset && m.addParts) try {
-          const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-          const layout = surfClubArrivalAsset.installArrival(BS.B.THREE, grid);
-          layout.install(T.pair.cur); T.surfClubArrival = layout; mine.push(...layout.jumps);
-        } catch (error) { console.warn("Inverloch: surf-club-landward-arrival placement failed", error); }
         if (inv && rainbowAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = rainbowAsset.installRainbowShelter(BS.B.THREE, grid);
@@ -21120,7 +21112,7 @@ const handle = async (m, post) => {
         if (streetsAsset && m.addParts) try {
           const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
-          const L = T.invLots = streetsAsset.installLots(BS.B.THREE, m, o); m.addCars?.([...R.cars, ...L.cars]);  // (in one go: each lot of cars added is more to draw)
+          const L = T.invLots = streetsAsset.installLots(BS.B.THREE, m, o); mine.push(streetsAsset.surfPark); m.addCars?.([...R.cars, ...L.cars]);  // (in one go: each lot of cars added is more to draw)
         } catch (e) { console.warn("Inverloch: the boat ramp and car parks could not be added", e); }
         if (streetsAsset?.installApproach && m.addParts) try { streetsAsset.installApproach(BS.B.THREE, m, { asphalt: INV_ASPHALT, lawn: townGroundShade(1) }); } catch (e) { console.warn("Inverloch: the highway's roundabout could not be finished", e); }
         if (inv && m.addParts) try { invBeachTeepees(T, m, BS.B.THREE); } catch (e) { console.warn("Inverloch: the beach teepees could not be added", e); }
@@ -26537,6 +26529,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The surf beach car park, from Street View", "One smooth car park in place of the jagged patches: 34 marked bays, one of them accessible, the give way out to Surf Parade, bollards along the surf club's concrete, tea-tree along Surf Parade, picnic tables and the club's yellow trailer", -2451.6, 1000.5, -2.5, -0.08],
     ["Shop cards only up close", "Tap a shop from across the street and you just walk to it. Its card, with hours and phone number, comes up when you tap it within about 5 m, and goes when you walk away.", -160.6, -343.9, 3.02, .05],
     ["The big roundabout: roads that join up, and lines that run on", "Drive in from Powlett Street, the highway or the Kongwak road. The road is one smooth width into the roundabout, the edge lines run on without a break, and nothing pinches in", -648, -1000, 0.54, -0.12],
     ["Low grass islands by the big roundabout", "The islands between the lanes are mown grass with a low kerb, where they were tall and gravel grey. No grass comes up through the road", -826, -1091, -1.446, -0.12],

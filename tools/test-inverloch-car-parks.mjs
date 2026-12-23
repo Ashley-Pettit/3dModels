@@ -19,14 +19,14 @@ test("every bay in every car park is on its asphalt, off the gardens, off the st
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(!insideRing(all[i].p, ...all[j].mid) && !insideRing(all[j].p, ...all[i].mid), `${l.name}: bays ${i} and ${j}`);
     for (const b of all) assert.ok(b.length > 4.5 && b.length < 6.5, `${l.name}: a bay ${b.length.toFixed(1)} m long`);
   }
-  assert.equal(LOTS.length, 23); assert.ok(n > 340);
+  assert.equal(LOTS.length, 24); assert.ok(n > 380);
 });
 
 test("what the model has there is cut out only inside each car park, by convex rings", () => {
   for (const l of LOTS) { const edge = plain(l); assert.ok(l.clear.length, l.name);
     for (const r of l.clear) { let sign = 0; r.forEach((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < .02) return; if (sign) assert.equal(Math.sign(k), sign, l.name + ": convex"); sign ||= Math.sign(k); });
       for (const p of r) assert.ok(insideRing(edge, ...p) && toEdge(edge, p) > .2, `${l.name}: a cut-out ends at ${p}`); } }
-  assert.equal(clearings.length, RAMP_CLEAR.length + LOTS.reduce((n, l) => n + l.clear.length, 0));
+  assert.equal(clearings.length, RAMP_CLEAR.length + LOTS.reduce((n, l) => n + l.clear.length + (l.gone?.length || 0), 0));
 });
 
 test("each has a way in, and no kerb across it", () => {
@@ -36,3 +36,11 @@ test("each has a way in, and no kerb across it", () => {
 });
 
 test("nobody stands in a car park", () => { for (const l of LOTS) for (const b of l.rows.flatMap(r => bays(r))) assert.ok(noPeople(...b.mid), l.name); });
+
+test("the surf beach's, drawn from Street View: 34 bays, the accessible one kept free, and nothing standing in a bay or on the way through", () => {
+  const l = LOTS.find(l => l.name === "Surf beach"), all = l.rows.flatMap(r => bays(r)); assert.equal(all.length, 34);
+  const [ax, az] = l.accessible[0], own = all.filter(b => insideRing(b.p, ax, az)); assert.equal(own.length, 1); assert.ok(!own[0].full);
+  for (const [x, z] of [...l.posts, ...l.trees, ...l.things.map(t => t.slice(1))]) assert.ok(!all.some(b => insideRing(b.p, x, z)), `${x}, ${z}`);
+  for (const [x, z] of [...l.posts, ...l.trees]) if (x < -2400) assert.ok(!insideRing(plain(l), x, z), `${x}, ${z} is on the asphalt`);
+  const { open } = roundRing(l.ring); assert.ok(open.includes(true) && open.includes(2) && open.includes(false));
+});
