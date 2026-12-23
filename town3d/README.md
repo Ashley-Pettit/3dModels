@@ -4886,6 +4886,13 @@ Ash: "can you add arms and legs to the people. some missing legs".
   `townPlaneParts(colour, "person", look, true)` gives the legs as parts of their own. Everybody made with it has shoes.
 - **Players' legs** still don't move as they walk: only their arms do.
 
+**Players' own legs, later the same day.** Asked if players' legs should swing as well, Ash said "Yes but keep it low memory". You (once zoomed out) and your friends are made with `stride`, and `townStride` swings
+the legs from the hips against the arms, by how far you've gone. Friends' arms and legs go by how far their drawing has moved since the last frame, so nothing more is sent. A giant takes a third as many steps.
+
+- **Memory:** a pair of arms or legs is one shape used twice: the same numbers, and in Inverloch (whose `addParts` calls `onMesh`) the same copy on the graphics chip too. A player there takes 11.4 KB, down from
+  15.2 KB when the legs were part of the body and each arm had its own; in Moorooka and Logan it's 16.5 KB. Two more draws for each player you can see, no pictures and nothing to load.
+- The Mayor in Logan had his arms on the ground at his feet, as the walkers did. They hang from his shoulders now.
+
 ## Inverloch: driveways joined to the road (23 December 2026)
 
 Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
