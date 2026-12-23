@@ -4933,7 +4933,6 @@ Ash, with four pictures of Powlett Street's roundabout and the highway either si
 - The Kongwak road has edge lines all the way north, as the highway does.
 - **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
 - Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
-<<<<<<< HEAD
 >>>>>>> origin/main
 
 ## What costs a phone the most, and lighter shadows (23 December 2026)
@@ -4972,5 +4971,3 @@ middle of a game.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
-=======
->>>>>>> origin/main
