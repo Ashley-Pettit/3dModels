@@ -26610,6 +26610,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Share links say Prime", "Tap Join a friend and send yourself a link: the preview says Inverloch Prime, over a picture from the street of the clock, the war memorial and The Hub, where you're standing now. It was an aerial view that said 3D. Older links still work", -183.6, -352.4, -0.47, 0.03],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -92.3, -53.3, 0.909, -0.1],
     ["Market day, where the stalls really go", "From beside the top of the Esplanade steps: go down and press the yellow button, and 56 stalls go up on the Lions' own sites, from their drone map and your GPS survey. There were about 30, up to 6 m out. The button's slab is level now, with no grass coming through its corner. It's 1.4 m further from the bank, and you can stand on it", 13.2, -213.2, -2.861, -0.2],
     ["People have arms and legs", "The oval's edge by the beach, or anywhere people are about: the 300 people round Inverloch were a cone with a drum and a ball on top. They have arms, legs, shoes and hair now, and swing them as they walk. The ones on the footpaths have their arms too (they'd been left on the ground at their feet)", -92.3, -53.3, 0.909, -0.1],
@@ -26905,6 +26906,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Share links say Prime", "Tap Join a friend and send yourself a link: the preview says Logan Prime, over a picture from the street of the council's front doors, where you're standing now. It was an aerial view that said 3D. Older links still work", 5782, -13290, -1.8, 0.05],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", 5754.2, -13194.7, 0.292, -0.05],
     ["People have arms and legs", "Logan Central, round the council: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", 5754.2, -13194.7, 0.292, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", 5754.2, -13194.7, 0.292, -0.05],
@@ -26995,6 +26997,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Share links say Prime", "Tap Join a friend and send yourself a link: the preview says Moorooka Prime, over a picture from the street of Moorooka Square's corner, where you're standing now. It was an aerial view that said 3D. Older links still work", -212, -445, 3.02, 0.02],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -168.7, -278.9, 0.265, -0.05],
     ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
@@ -64733,11 +64736,11 @@ float anNoise(vec2 p) {
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
     const invLink = async () => { invClose();
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
-      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
-      if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+      const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} Prime with them. Open this and you'll go straight to where they are.`;
+      if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} Prime`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
-    const invSpot = async () => { invClose(); const url = townShareUrl("view", { at: townSpotNow(T, F) }), text = `Have a look at this spot in ${TOWN_NAME} in 3D:`; if (!url) return toast("Links to a spot can't be made from this copy of the app.", 2800, true);
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+    const invSpot = async () => { invClose(); const url = townShareUrl("view", { at: townSpotNow(T, F) }), text = `Have a look at this spot in ${TOWN_NAME} Prime:`; if (!url) return toast("Links to a spot can't be made from this copy of the app.", 2800, true);
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `${TOWN_NAME} Prime`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(url); toast("Link to this spot copied.", 2400, true); } catch { toast(`The link to this spot: ${url}`, 8000, true); } };
     // straight to someone: beside them, or in with them as a passenger if they're in something
     const invGo = q => { invClose(); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
@@ -64771,7 +64774,7 @@ float anNoise(vec2 p) {
       item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
       invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
-        ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
+        ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} Prime`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
@@ -66383,8 +66386,8 @@ float anNoise(vec2 p) {
       panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
-      const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
-      if (navigator.share) { try { await navigator.share({ title: `Race around ${K.name}`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+      const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name} Prime! Open this and you'll be at the start line in a car, ready to go.`;
+      if (navigator.share) { try { await navigator.share({ title: `Race around ${K.name} Prime`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800); } catch { toast(`Send them this link: ${url}`, 8000); } };
     // arriving by an invite: in a standard car at the start line (a place on the grid, not the front row), the race panel open
     R.arrive = from => { if (dead || race) return; invitedBy = from || "The host"; const g = slot(2 + Math.floor(Math.random() * 6)); T.toStart?.(g.x, g.z, g.h);
@@ -69813,7 +69816,7 @@ float anNoise(vec2 p) {
       lt.append("To", to, dl); lx.append("Letter", text); const note = document.createElement("small"); note.textContent = "Three letters every 5 minutes. Letters aren't private: keep it friendly."; box.append(lt, lx, note);
       return ["Send it", () => { P.send(to.value, text.value).then(err => { if (err) toast(err, 3200); else { const who = to.value.trim(); toast(`\ud83d\udcee Posted to ${who}. If they're not about, they'll hear there's a letter waiting.`, 3800);
           // then: share the app with them? (Ash, 16 November 2026: "after sending a letter ask if they want to share the app with the person")
-          show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in 3D ${({ inv: "Inverloch", logan: "Logan" })[T.cfg?.place] || "Moorooka"}! Open this, then walk up to ${({ inv: "the postie by the clock in the town centre", logan: "the postie out the front of the council" })[T.cfg?.place] || "the Moorooka Post Office"} to read it.`;
+          show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in ${({ inv: "Inverloch", logan: "Logan" })[T.cfg?.place] || "Moorooka"} Prime! Open this, then walk up to ${({ inv: "the postie by the clock in the town centre", logan: "the postie out the front of the council" })[T.cfg?.place] || "the Moorooka Post Office"} to read it.`;
             if (navigator.share) navigator.share({ title: "Awesome News", text, url }).catch(() => {}); else navigator.clipboard?.writeText(`${text} ${url}`).then(() => toast("Link copied. Paste it to them.", 2600), () => {}); }, "ok"], ["No thanks", () => {}]]); } }); return "keep"; }, "ok"]; };
     // the post office card: your letters, and a new one to send
     P.card = (q, show, shut) => { const box = document.createElement("div"); box.className = "bs-mail"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 6);
@@ -81553,7 +81556,7 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
-  // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /3d/, /race/ and /help/, made by
+  // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /prime/, /race/ and /help/, made by
   // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
   // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
   // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
@@ -81566,8 +81569,8 @@ float anNoise(vec2 p) {
     const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
-  if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
-  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("prime", {}, k); if (u) c.href = u; }
+  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("prime") || url0, title = name ? `${name} Prime` : "Explore in 3D", text = name ? `Explore ${name} Prime` : title;  // ("Prime", not "3D", in every share link: Ash, 23 December 2026)
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];

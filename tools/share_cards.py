@@ -4,11 +4,11 @@
 
 Writes, for Moorooka News, The Logan Wire and Coastline News:
 - local/<slug>/share.png (1200 x 630): the town, the app's icon, name and tagline, on its colours (the app's link preview);
-- local/<slug>/explore-share.jpg (1200 x 630): the town full size with "Explore <town> in 3D" (the 3D model's link preview,
+- local/<slug>/explore-share.jpg (1200 x 630): the town full size with "<town> Prime" (the 3D model's link preview,
   Ash, 16 November 2026: "Better share links 4 explores").
-Both are made from local/<slug>/explore-shot.jpg, a 1200 x 630 view of the town from its 3D model (a render from Explore at
-high quality, with the place names showing). Uses Playwright's Chromium and the Inter font. build.py puts them in the pages'
-og:image (share.png?v=2, explore-share.jpg?v=2).
+Both are made from local/<slug>/explore-shot.jpg, a 1200 x 630 picture taken standing in the street in Explore, of a place
+people know (tools/share_shots.cjs; Ash, 23 December 2026: "of things people will recognise from explore ground level view"). Uses Playwright's Chromium and the Inter font. build.py puts them in the pages'
+og:image (share.png?v=2, explore-share.jpg?v=3: a new picture needs a new number, or apps go on showing the old one).
 """
 import base64, json, os
 from playwright.sync_api import sync_playwright
@@ -38,7 +38,7 @@ def card(slug):
     .chips span {{ font-size: 22px; font-weight: 700; padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35); }}
     </style></head><body><div class="town"></div><div class="fade"></div>
     <div class="copy"><img src="data:image/png;base64,{b64(os.path.join(d, "icon-512.png"))}"><h1>{b["name"]}</h1><p>{b["tagline"]}</p>
-    <div class="chips"><span>Local news first</span><span>{town} in 3D</span></div></div></body></html>"""
+    <div class="chips"><span>Local news first</span><span>{town} Prime</span></div></div></body></html>"""
     return page
 
 def explore(slug):
@@ -48,15 +48,15 @@ def explore(slug):
     * {{ margin: 0; box-sizing: border-box; }}
     body {{ width: 1200px; height: 630px; overflow: hidden; font-family: Inter, sans-serif; color: #fff; position: relative;
       background: url(data:image/jpeg;base64,{b64(os.path.join(d, "explore-shot.jpg"))}) center / cover no-repeat; }}
-    .fade {{ position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(8,10,14,.55) 62%, rgba(8,10,14,.88) 100%); }}
-    .copy {{ position: absolute; left: 64px; right: 64px; bottom: 54px; display: flex; gap: 30px; align-items: flex-end; }}
+    .fade {{ position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,14,0) 56%, rgba(8,10,14,.62) 76%, rgba(8,10,14,.9) 100%); }}
+    .copy {{ position: absolute; left: 56px; right: 56px; bottom: 34px; display: flex; gap: 30px; align-items: flex-end; }}
     img {{ width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.45); flex: none; }}
     h1 {{ font-family: "Inter Display", Inter, sans-serif; font-weight: 900; font-size: 74px; line-height: 1; letter-spacing: -1.5px; text-shadow: 0 2px 18px rgba(0,0,0,.45); }}
     .chips {{ display: flex; gap: 12px; margin-top: 18px; }}
     .chips span {{ font-size: 23px; font-weight: 700; padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.4); }}
     .chips span:first-child {{ background: {acc}; color: {col}; border-color: {acc}; }}
     </style></head><body><div class="fade"></div><div class="copy"><img src="data:image/png;base64,{b64(os.path.join(d, "explore-icon.png"))}">
-    <div><h1>Explore {town} in 3D</h1><div class="chips"><span>Free in your browser</span><span>Walk and drive</span><span>Meet the locals</span></div></div></div></body></html>"""
+    <div><h1>{town} Prime</h1><div class="chips"><span>Free in your browser</span><span>Walk and drive</span><span>Meet the locals</span></div></div></div></body></html>"""
 
 with sync_playwright() as pw:
     br = pw.chromium.launch()

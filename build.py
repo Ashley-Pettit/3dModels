@@ -392,16 +392,21 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             ex = os.path.join(out, "explore"); os.makedirs(ex, exist_ok=True)
             for fn in ("explore-share.jpg", "explore-icon.png", "explore-icon-192.png", "explore-icon-512.png"):
                 shutil.copy(os.path.join(here, "local", slug, fn), ex)
-            t, dsc, eu = f"3D model of {sub}", f"Explore {sub} in 3D: fly over it and walk its streets, right in your browser. Built from open map data.", f"{url}explore/"
+            # "Prime", not "3D", in what a link says, over a picture from the street of a place people know (Ash, 23 December 2026: "Update the
+            # share links for the 3d models to use the word prime not 3d. E.g. Moorooka Prime. Update the images to be of things people will
+            # recognise from explore ground level view"). The pictures: tools/share_shots.cjs, then tools/share_cards.py; a new one needs a new ?v=
+            t, dsc, eu = f"{sub} Prime", f"Walk, drive and fly around the real {sub}, right in your browser. Built from open map data.", f"{url}explore/"
+            shot, seen = "explore-share.jpg?v=3", {"inv": "The Rotary clock, the war memorial and The Hub in Inverloch Prime", "moo": "Moorooka Square's corner of Beaudesert Road in Moorooka Prime",
+                                                    "logan": "The front doors of Logan City Council in Logan Prime"}[slug]
             # The full app at this address (so a link preview, which runs the page, stays here), with the 3D model's own card and
             # icon, and a flag that opens Explore straight away
             ehead = lhead.replace('<base href="../">', '<base href="../../">', 1).replace(f"<title>{nm}</title>", f"<title>{t}</title>", 1)
-            for prop in ("og:title", "twitter:title"):
+            for prop in ("og:site_name", "og:title", "twitter:title"):
                 ehead = ehead.replace(f'"{prop}" content="{nm}"', f'"{prop}" content="{t}"')
             ehead = (ehead.replace(b["tagline"], dsc)
                           .replace(f'content="{url}"', f'content="{eu}"').replace(f'href="{url}"', f'href="{eu}"')
-                          .replace(f"{url}share.png?v=2", f"{eu}explore-share.jpg?v=2")
-                          .replace(f"{nm} app icon and name", f"{t}, seen from the air")
+                          .replace(f"{url}share.png?v=2", f"{eu}{shot}")
+                          .replace(f"{nm} app icon and name", html.escape(seen, quote=True))
                           .replace(f'href="{d}/icon-192.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
                           .replace(f'href="{d}/icon-180.png?v=3"', f'href="{d}/explore/explore-icon.png?v=3"')
                           .replace(f'href="{d}/manifest.webmanifest"', f'href="{d}/explore/manifest.webmanifest"')
@@ -432,19 +437,19 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             # fight. Any town with a local/<slug>/rex-share.jpg gets one (Logan's since 27 November 2026, with its fight)
             if os.path.exists(os.path.join(here, "local", slug, "rex-share.jpg")):
                 rx = os.path.join(out, "rex"); os.makedirs(rx, exist_ok=True); shutil.copy(os.path.join(here, "local", slug, "rex-share.jpg"), rx)
-                rt, rdsc, ru = f"🦖 HELP! A T-rex is loose in {sub}", "Your mate needs backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", f"{url}rex/"
+                rt, rdsc, ru = f"🦖 HELP! A T-rex is loose in {t}", "Your mate needs backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", f"{url}rex/"
                 # A town's own pictures for these links (local/<slug>/rex-cards.json, made by tools/rex_cards.py): Logan's are taken in Explore
                 # at the council building (Ash, 1 December 2026: "Add nice share links with photos"). "v" is the picture's ?v=: a new picture
                 # needs a new number, or WhatsApp, Messages and Facebook go on showing the one they kept.
                 rcf = os.path.join(here, "local", slug, "rex-cards.json")
                 rcards = json.load(open(rcf, encoding="utf-8")) if os.path.exists(rcf) else {}
-                rv = rcards.get("v", 1)
+                rv = rcards.get("v", 2)
                 ralt = rcards.get("main", {}).get("alt") or f"A T-rex towering over {sub}'s rooftops at sunset, a hotrod racing at it"
                 rhead = ehead.replace(f"<title>{t}</title>", f"<title>{rt}</title>", 1)
                 for prop in ("og:title", "twitter:title"):
                     rhead = rhead.replace(f'"{prop}" content="{t}"', f'"{prop}" content="{rt}"')
                 rhead = (rhead.replace(dsc, rdsc).replace(f'content="{eu}"', f'content="{ru}"').replace(f'href="{eu}"', f'href="{ru}"')
-                              .replace(f"{eu}explore-share.jpg?v=2", f"{ru}rex-share.jpg?v={rv}").replace(f"{t}, seen from the air", html.escape(ralt, quote=True)))
+                              .replace(f"{eu}{shot}", f"{ru}rex-share.jpg?v={rv}").replace(html.escape(seen, quote=True), html.escape(ralt, quote=True)))
                 assert "rex-share.jpg" in rhead and rt in rhead and "an-explore" in rhead, "rex page head"
                 with open(os.path.join(rx, "index.html"), "w", encoding="utf-8") as f:
                     f.write(stamped(rhead, lbody, rx) + lbody.strip() + "\n</body>\n</html>\n")
@@ -467,7 +472,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
 <meta name="robots" content="noindex">
 <link rel="canonical" href="{q(cu)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="{q(nm)}">
+<meta property="og:site_name" content="{q(t)}">
 <meta property="og:title" content="{q(c["title"])}">
 <meta property="og:description" content="{q(c["desc"])}">
 <meta property="og:url" content="{q(cu)}">
@@ -496,19 +501,27 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
 </body>
 </html>
 """)
+            # The town's own address (/<dir>/) opens the 3D model too, so its link shows the same card
+            home = Path(out) / "index.html"; hs = home.read_text(encoding="utf-8"); cut = hs.index("</head>"); hh = hs[:cut]
+            for prop in ("og:site_name", "og:title", "twitter:title"):
+                hh = hh.replace(f'"{prop}" content="{nm}"', f'"{prop}" content="{t}"')
+            hh = hh.replace(b["tagline"], dsc).replace(f"{url}share.png?v=2", f"{eu}{shot}").replace(f"{nm} app icon and name", html.escape(seen, quote=True))
+            assert shot in hh and f'"og:title" content="{t}"' in hh, "town page head"
+            home.write_text(hh + hs[cut:], encoding="utf-8")
             # The pages the game's own links go to (Ash, 22 December 2026: "Can you make it so that when I share the links like this it
             # looks nice?"): a few KB each, so Messages can read the picture and words (the town's page is nearly 8 MB), then on to the town
             # with whatever the link says (who asked, and where they are). app.html's townShareUrl makes the links
             has_rex = os.path.exists(os.path.join(here, "local", slug, "rex-share.jpg"))
             for kind, ct, cd, extra, img, alt, btn in (
-                    ("3d", f"Explore {sub} in 3D", f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", f"Explore {sub}"),
-                    ("join", f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "Join in"),
-                    ("view", f"Have a look at this spot in {sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "Take me there"),
-                    ("race", f"Race me around {sub}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "To the start line"),
-                    ("help", f"🦖 HELP! A T-rex is loose in {sub}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", "../rex/rex-share.jpg?v=1" if has_rex else "../explore/explore-share.jpg?v=2", f"A T-rex loose in {sub}", "Jump into the fight")):
+                    ("prime", f"Explore {t}", f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", f"../explore/{shot}", seen, f"Explore {t}"),
+                    ("join", f"Come and explore {t} with me", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", f"../explore/{shot}", seen, "Join in"),
+                    ("view", f"Have a look at this spot in {t}", "Tap to stand right there. It opens in your browser, nothing to install.", "", f"../explore/{shot}", seen, "Take me there"),
+                    ("race", f"Race me around {t}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", f"../explore/{shot}", seen, "To the start line"),
+                    ("help", f"🦖 HELP! A T-rex is loose in {t}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", f"../rex/rex-share.jpg?v={rv}" if has_rex else f"../explore/{shot}", f"A T-rex loose in {sub}", "Jump into the fight"),
+                    ("3d", f"Explore {t}", f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", f"../explore/{shot}", seen, f"Explore {t}")):  # (/3d/ was the address before /prime/: links already sent)
                 gd = os.path.join(out, kind); os.makedirs(gd, exist_ok=True)
                 with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
-                    f.write(share_page(f"{sub} 3D", ct, cd, f"{url}{kind}/", url + img[3:], img, alt, btn, "../explore/", extra))
+                    f.write(share_page(t, ct, cd, f"{url}{kind}/", url + img[3:], img, alt, btn, "../explore/", extra))
             # A short address for each common place, at the top of the site (Ash, 23 December 2026: "Create a link to load at specific location
             # /view? https://inverloch.prime3d.au/lions-den. Add the common places"): local/<slug>/places.json says where to stand and which way
             # to look, and local/<slug>/places/<place>.jpg is its link preview, taken in Explore from that spot
@@ -518,12 +531,12 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                 pd = Path(site) / key; assert not pd.exists(), f"{key} is already a page"
                 pd.mkdir(); photo = places.parent / "places" / f"{key}.jpg"; shutil.copy(photo, pd / "share.jpg")
                 pv = hashlib.sha1(photo.read_bytes()).hexdigest()[:8]
-                (pd / "index.html").write_text(share_page(f"{sub} 3D", f"{pl['name']}, {sub}", pl["what"], f"{site_url}{key}/", f"{site_url}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
-                    f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True), encoding="utf-8")
+                (pd / "index.html").write_text(share_page(t, f"{pl['name']}, {t}", pl["what"], f"{site_url}{key}/", f"{site_url}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
+                    f"{pl['name']} in {t}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True), encoding="utf-8")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-                json.dump({"name": t, "short_name": f"{sub} 3D", "description": dsc, "start_url": "./", "scope": "./", "id": "./",
+                json.dump({"name": f"3D model of {sub}", "short_name": f"{sub} 3D", "description": dsc, "start_url": "./", "scope": "./", "id": "./",
                            "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
         print(f"Built {out}/index.html")
