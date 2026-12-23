@@ -160,6 +160,10 @@ svg{flex:none}
 .sug svg{width:16px;height:16px;color:var(--accent-text)}
 .sug:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface)}
 .discover{margin-top:30px}
+.who{margin-top:26px;padding:18px 18px 14px;border-radius:18px;background:var(--accent-tint)}
+.who h3{margin:0 0 6px;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
+.who p{margin:0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--ink-2)}
+.who .linkbtn{margin:4px 0 0;padding:10px 0;color:var(--accent-text);font-size:14.5px;font-weight:600}
 .discover-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 12px}
 .discover-h h3{margin:0;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
 .discover-h span{font-size:13px;color:var(--ink-3)}
@@ -919,7 +923,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.8 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v5.0 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -970,6 +974,11 @@ The same box sits on the home page and at the top of Local jobs. */
         <section class="discover">
           <div class="discover-h"><h3>Around Moorooka</h3><span id="discoverNote"></span></div>
           <div class="bento" id="bento"></div>
+        </section>
+        <section class="who" aria-labelledby="whoH">
+          <h3 id="whoH">Who runs this?</h3>
+          <p>G'day, I'm Ash, and I live in Moorooka. I built Hey Moorooka so neighbours can get a hand, pick up some work and see what's on. It's free, there's no sign-up, and it isn't run by the council or any business.</p>
+          <button type="button" class="linkbtn" id="whoBtn">How it works and your privacy</button>
         </section>
         <div id="installCard"></div>
         <p class="small">Posts and answers are written with the help of AI and can be wrong, so check anything important. Emergency? Call 000.</p>
@@ -1364,12 +1373,12 @@ how to use ai to do it"). AI does the work, but it isn't a chat (Ash, the same d
 standard AI interfaces, should use AI but not look like a standard ai chatbot"): a post opens ready to check, work shows up on the
 board, and anything else opens as a page. */
 const ASKS = {
-  post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, about $60", go:"Write my post", form:"Use a form",
-    eg:["Mow my lawn this Saturday, $60","Help me move a couch on Sunday","Put together a flat-pack wardrobe","Clean my house before Christmas"]},
+  post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, $100", go:"Write my post", form:"Use a form",
+    eg:["Mow and edge my front yard, $100","Help me move a couch on Sunday","Put together a flat-pack wardrobe","Clean my house before Christmas"]},
   find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs on weekends", go:"Find jobs", form:"Browse all",
     eg:["Gardening or yard work this weekend","Moving and lifting, I have a ute","Cleaning jobs near Moorooka","Any small jobs going"]},
   offer: {i:"wrench", t:"Offer skills", lab:"What can you do?", ph:"I walk dogs around Moorooka, $25 an hour", go:"Write my post", form:"Use a form",
-    eg:["I mow lawns on weekends, $50","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]},
+    eg:["I mow lawns on weekends, $100","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]},
   look: {i:"calendar", t:"Look something up", lab:"What do you want to know?", ph:"What's on in Moorooka this weekend?", go:"Look it up", form:"Local businesses",
     eg:["What's on this weekend?","Who's our councillor?","Where's good for dinner tonight?","When do the bins go out?"]}};
 let askMode = "post";
@@ -1758,7 +1767,7 @@ async function runModel(msgs, on){
 }
 async function direct(key, msgs, on){
   const now = systemPrompt().slice(KNOWLEDGE.length).trim();
-  const body = (tools) => ({model:CONFIG.model, max_tokens:1200, stream:true, system: [{type:"text", text:KNOWLEDGE, cache_control:{type:"ephemeral"}}, {type:"text", text:now}], messages: msgs,
+  const body = (tools) => ({model:CONFIG.model, max_tokens:4000, output_config:{effort:"low"}, stream:true, system: [{type:"text", text:KNOWLEDGE, cache_control:{type:"ephemeral"}}, {type:"text", text:now}], messages: msgs,
     ...(tools ? {tools:[{type:"web_search_20250305", name:"web_search", max_uses:3, user_location:{type:"approximate", city:"Brisbane", region:"Queensland", country:"AU", timezone:"Australia/Brisbane"}}]} : {})});
   const headers = {"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
   try{ return await streamFrom("https://api.anthropic.com/v1/messages", body(true), headers, on); }
@@ -1840,6 +1849,8 @@ function cellRow(it){
 const CAT_ORDER = ["Food and drink","Hair and beauty","Health","Shopping","Cars and bikes","Fitness and activities","Kids and learning","Pets","Services","Trades and industrial","Community"];
 const SUB_ORDER = ["Moorooka","Salisbury","Rocklea","Annerley","Tarragindi","Yeronga","Yeerongpilly","Fairfield","Coopers Plains","Nathan","Tennyson"];
 let bizCat = "All", bizSub = "All", bizOpen = new Set();
+const homeFirst = (a,b) => (a.s!=="Moorooka") - (b.s!=="Moorooka") || a.n.localeCompare(b.n);   // Moorooka's own first, then the suburbs next door
+const inMoorooka = list => { const n = list.filter(b => b.s==="Moorooka").length; return n && n < list.length ? `, ${n} in Moorooka` : ""; };
 (function initBiz(){
   const subs = [...new Set(BIZ.map(b=>b.s))].sort((a,b)=>(SUB_ORDER.indexOf(a)+99*(SUB_ORDER.indexOf(a)<0))-(SUB_ORDER.indexOf(b)+99*(SUB_ORDER.indexOf(b)<0)));
   $("#bizSub").innerHTML = `<option value="All">All suburbs</option>` + subs.map(x=>`<option>${esc(x)}</option>`).join("");
@@ -1854,20 +1865,20 @@ function renderBiz(){
   if(bizCat!=="All" && !counts[bizCat]) bizCat = "All";
   $("#bizCats").innerHTML = `<button class="chip" aria-pressed="${bizCat==="All"}" data-bcat="All">All ${pool.length}</button>` + cats.map(c=>`<button class="chip" aria-pressed="${c===bizCat}" data-bcat="${esc(c)}">${esc(c)} ${counts[c]}</button>`).join("");
   const rank = b => term ? (b.n.toLowerCase().startsWith(term) ? 0 : b.n.toLowerCase().includes(term) ? 1 : 2) : 0;
-  const rows = list => list.sort((a,b)=>rank(a)-rank(b) || a.n.localeCompare(b.n)).map(b=>cellRow(item("biz", b.id))).join("");
+  const rows = list => list.sort((a,b)=>rank(a)-rank(b) || homeFirst(a,b)).map(b=>cellRow(item("biz", b.id))).join("");
   if(!pool.length){
     $("#bizList").innerHTML = `<div class="list"><div class="empty-list"><p style="margin:0 0 12px">No listed business matches “${esc(term)}”${bizSub!=="All"?` in ${esc(bizSub)}`:""}.</p><button class="btn soft" data-ask="${esc(`Find ${term || "businesses"} in or near ${bizSub==="All"?"Moorooka":bizSub}.`)}" data-fresh>${ico("search",2)}Search the web for it</button></div></div>`;
     return;
   }
   if(bizCat!=="All" || term){
     const list = pool.filter(b => bizCat==="All" || b.c===bizCat);
-    $("#bizList").innerHTML = `<p class="count">${list.length} ${list.length===1?"business":"businesses"}</p><div class="list">${rows(list)}</div>`;
+    $("#bizList").innerHTML = `<p class="count">${list.length} ${list.length===1?"business":"businesses"}${inMoorooka(list)}</p><div class="list">${rows(list)}</div>`;
     return;
   }
   $("#bizList").innerHTML = cats.map(c => {
-    const list = pool.filter(b => b.c===c).sort((a,b)=>a.n.localeCompare(b.n));
+    const list = pool.filter(b => b.c===c).sort(homeFirst);
     const show = bizOpen.has(c) ? list : list.slice(0,5);
-    return `<div class="sec-h"><h3>${esc(c)}</h3><span>${list.length}</span></div><div class="list">${rows(show)}${list.length>show.length?`<button class="more" data-more="${esc(c)}">Show all ${list.length}${ico("down",2.2)}</button>`:""}</div>`;
+    return `<div class="sec-h"><h3>${esc(c)}</h3><span>${inMoorooka(list) ? `${list.filter(b => b.s==="Moorooka").length} of ${list.length} in Moorooka` : list.length}</span></div><div class="list">${rows(show)}${list.length>show.length?`<button class="more" data-more="${esc(c)}">Show all ${list.length}${ico("down",2.2)}</button>`:""}</div>`;
   }).join("");
 }
 $("#bizQ").addEventListener("input", renderBiz);
@@ -2451,7 +2462,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
     <ol class="jf-prog" id="jProg" aria-hidden="true"><li></li><li></li><li></li></ol>
     <div class="jf-step" data-step="1">
       <div class="seg" id="jKind" role="group" aria-label="What are you posting?"><button type="button" data-k="want" aria-pressed="${want}">I need a hand</button><button type="button" data-k="offer" aria-pressed="${!want}">I'm offering</button></div>
-      <label class="field"><span class="sr">${want?"What do you need done?":"What can you do?"}</span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow a small front and back yard this weekend. Green bin's there for the clippings. $60":"Lawn mowing around Moorooka and Salisbury. I bring my own mower and take the clippings. $50"}">${esc(d.details)}</textarea></label>
+      <label class="field"><span class="sr">${want?"What do you need done?":"What can you do?"}</span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow a small front and back yard this weekend. Green bin's there for the clippings. $100":"Lawn mowing around Moorooka and Salisbury. I bring my own mower and take the clippings. $100"}">${esc(d.details)}</textarea></label>
       <div class="jf-under"><button type="button" class="btn soft" id="jAi">Tidy it up for me</button><span class="cnt" id="jCnt"></span></div>
       <div class="starts" id="jStarts">${STARTS[d.kind].map(([l], i) => `<button type="button" data-st="${i}">${esc(l)}</button>`).join("")}</div>
       <p class="private">${ico("lock",2)}<span>Leave out phone numbers and street addresses. People reply to you privately. Once you say yes to someone, you can share your number or address with just them.</span></p>
@@ -2466,7 +2477,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
     </div>
     <div class="jf-step" data-step="3" hidden>
       <div class="jf-prev" id="jPrev"></div>
-      <div class="jf-ask" id="jAsk"><input id="jSay" type="text" maxlength="200" enterkeyhint="go" aria-label="Say what to change" placeholder="Make it Sunday, or say $80"><button type="button" class="btn soft" id="jSayGo" disabled>Change it</button></div>
+      <div class="jf-ask" id="jAsk"><input id="jSay" type="text" maxlength="200" enterkeyhint="go" aria-label="Say what to change" placeholder="Make it Sunday, or say $120"><button type="button" class="btn soft" id="jSayGo" disabled>Change it</button></div>
       <div class="jf-edit"><button type="button" data-go="1">Edit the words</button><button type="button" data-go="2">Edit the details</button></div>
       <label class="field"><span>${want?"Where is the job?":"Where are you based?"}</span><select id="jSub">${MEET.suburbs.map(x=>`<option>${esc(x)}</option>`).join("")}</select><small>Everyone sees the suburb. Your street address stays private.</small></label>
       <label class="field"><span>Your first name</span><input id="jName" type="text" maxlength="24" autocomplete="given-name" placeholder="Sam" value="${esc(d.name)}"></label>
@@ -2745,17 +2756,19 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 if(!standalone){ $("#promo").hidden = false; }
 $("#promo").onclick = openInstall;
 document.addEventListener("click", e => { if(e.target.closest("[data-install]")) openInstall(); });
-$("#aboutBtn").onclick = openAbout;
+$("#aboutBtn").onclick = $("#whoBtn").onclick = openAbout;
 function openAbout(){
   setDrawer(false);
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
     <div class="sh-top">${MARK.replace('class="mark"','class="mark" style="width:52px;height:52px"')}<div><h3 id="sheetTitle">About Hey Moorooka</h3><span class="sub">A free guide for the Moorooka community</span></div></div>
     <div class="prose">
       <p>Ask about events, local businesses, your councillor, parks and services in Moorooka and the suburbs next door. Answers come from a quick web search plus local notes, and link to their sources.</p>
+      <h4>Who runs it</h4>
+      <p>Ash, a Moorooka local, built it so neighbours can get a hand, pick up some work and see what's on. It's free and takes no cut of any job.</p>
       <h4>Where the information comes from</h4>
-      <ul><li>Live web search for anything that changes, like events and opening hours</li><li>Local notes checked in November 2026</li><li>${BIZ.length} businesses from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors)</li></ul>
+      <ul><li>Live web search for anything that changes, like events and opening hours</li><li>Local notes checked in November 2026, and coming events checked on 23 December 2026</li><li>${BIZ.length} businesses from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors)</li></ul>
       <h4>Your privacy</h4>
-      <p>What you look up is saved on this device only. Please don't share private details like your address or phone number in a question.</p>
+      <p>What you look up is saved on this device only. Replies to a job are shown only to the person who posted it. Please don't share private details like your address or phone number in a question.</p>
       <h4>Good to know</h4>
       <p>Hey Moorooka is an independent community project. It isn't run by Brisbane City Council or any business listed. AI can get things wrong, so check important details before you go.</p>
     </div>
