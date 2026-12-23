@@ -181,6 +181,18 @@ for q in UNDER:
 for q, S in ENDS:
     if not any(np.hypot(*(h - S[-1][0])) < 4 and np.hypot(*(h - np.mean(S[-1], 0))) < 1 for h in have):
         g = min((p for p in paving(np.array(q, float)) if p[1] < .09), key=lambda p: p[0].distance(Point(q))); out.append([[round(float(v) * 255) for v in g[2]], round(g[1] * 100), [np.round(np.array(s).ravel() * 100).astype(int).tolist() for s in S]])
+# No corner past the kerb: where a street bends, its edge isn't the straight line the end was given. (1 at the end of the row: the town isn't to look further for the street)
+kerbs = shapely.unary_union([LineString(p) for p in (np.cumsum(np.array(r['p'], float).reshape(-1, 2), 0) / 100 for r in json.load(open(os.path.join(HERE, '..', '..', 'town3d', 'inverloch-kerbs-plan.json')))['runs']) if len(p) > 1])
+for i, j in enumerate(out):
+    if len(j) != 3:
+        continue
+    e = np.array(j[2][-1], float).reshape(2, 2) / 100; v = e.mean(0) - np.array(j[2][0], float).reshape(2, 2).mean(0) / 100; v /= np.hypot(*v); was = e.copy()
+    for k in (0, 1):
+        c = LineString([e[k] - v * 1.5, e[k] - v * .28]).intersection(kerbs)
+        if not c.is_empty:
+            e[k] = max((p.coords[0] for p in getattr(c, 'geoms', [c])), key=lambda p: (np.array(p) - e[k]) @ v)
+    if not np.allclose(e, was):
+        j[2][-1] = np.round(e.ravel() * 100).astype(int).tolist(); j.append(1); print(i, 'pulled back to the kerb', was.round(2).tolist(), e.round(2).tolist())
 print(len(out), 'driveways'); print(*bad, sep='\n')
 if '--write' in sys.argv:
     plan['join'] = out; open(FILE, 'w').write(json.dumps(plan, separators=(',', ':')))

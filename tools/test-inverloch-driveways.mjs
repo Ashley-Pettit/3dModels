@@ -28,7 +28,7 @@ const away = (x, z) => { let d = 1e9; for (const { w, p } of streets) for (let i
 
 test("each built driveway is one straight-sided shape from the paving to the street", () => {
   assert.ok(plan.join.length > 110); let ends = 0;
-  for (const j of plan.join) { const [colour, high, lines] = j; assert.equal(j.length, 3, "not tidied: run tools/inverloch/tidy_drives.py"); assert.equal(colour.length, 3); assert.ok(high >= 3 && high < 14); assert.ok(lines.length >= 2 && lines.length <= 4);
+  for (const j of plan.join) { const [colour, high, lines] = j; assert.ok(Array.isArray(lines[0]) && (j.length === 3 || j[3] === 1), "not tidied: run tools/inverloch/tidy_drives.py"); assert.equal(colour.length, 3); assert.ok(high >= 3 && high < 14); assert.ok(lines.length >= 2 && lines.length <= 4);
     const wide = lines.map(q => Math.hypot(q[2] - q[0], q[3] - q[1]) / 100); for (const w of wide) assert.ok(w > 1.8 && w < 9.5, `${w} m wide`);
     const a = lines[0], b = lines[lines.length - 1], L = Math.hypot(a[0] + a[2] - b[0] - b[2], a[1] + a[3] - b[1] - b[3]) / 200; assert.ok(L > .3 && L < 17, `${L} m long`);
     // (its sides don't cross, and each line goes the same way across)
@@ -45,6 +45,9 @@ test("and one even slope: over a footpath without a dip after it, up to the stre
     for (let k = 1; k < 20; k++) { const x = p[0] + (q[0] - p[0]) * k / 20, z = p[1] + (q[1] - p[1]) * k / 20, y = at(x, z, true); if (y == null) continue; const h = y - ground(x, z), r = road(x, z); assert.ok(r == null || y > r + .01, "under what it goes over"); assert.ok(h > most - .03, `a dip: ${most} then ${h}`); most = Math.max(most, h); } if (most > .2) up++; }
   assert.ok(up > some.length * .7, `${up} of ${some.length} come up to the street`);
 });
+test("no driveway's corner is past the kerb", () => { const K = []; for (const r of JSON.parse(fs.readFileSync(at("town3d/inverloch-kerbs-plan.json"), "utf8")).runs) { let x = 0, z = 0; const p = []; for (let i = 0; i < r.p.length; i += 2) { x += r.p[i]; z += r.p[i + 1]; p.push([x / 100, z / 100]); } for (let i = 1; i < p.length; i++) K.push([p[i - 1], p[i]]); }
+  for (const [, , lines] of plan.join) { const a = lines[0], b = lines[lines.length - 1], vx = b[0] + b[2] - a[0] - a[2], vz = b[1] + b[3] - a[1] - a[3], L = Math.hypot(vx, vz), dx = vx / L * 1.2, dz = vz / L * 1.2;
+    for (const [x, z] of [[b[0] / 100, b[1] / 100], [b[2] / 100, b[3] / 100]]) for (const [p, q] of K) { const ex = q[0] - p[0], ez = q[1] - p[1], D = dx * ez - dz * ex; if (Math.abs(D) < 1e-9) continue; const cx = x - p[0], cz = z - p[1], t = (cx * ez - cz * ex) / D, u = (cz * dx - cx * dz) / D; if (t > 0 && t < 1 && u >= 0 && u <= 1) assert.ok(t * 1.2 < .3, `${x}, ${z} is ${(t * 1.2).toFixed(2)} m past it`); } } });
 test("the drives of the homes for sale are laid the same way", () => { const ground = () => 5, { tiles, at } = layJoins({ sale: plan.sale }, { road: (x, z) => away(x, z) < 0 ? 5.22 : null, ground }); assert.ok(plan.sale.length > 5);
   for (const t of tiles) assert.ok([...t.pos, ...t.soil.pos].every(Number.isFinite)); for (const [, , A, B] of plan.sale) { const y = at((A[6] + B[6]) / 200, (A[7] + B[7]) / 200, true); assert.ok(y > 5.04 && y < 5.3, `${y}`); } });
 test("the app lays them before the kerbs, which look at each", () => { const a = app.indexOf("driveAsset[0].installJoins(T, m, driveAsset[1])"), b = app.indexOf("T.kerbs.laid = T.kerbs.finish("); assert.ok(a > 0 && a < b); assert.match(fs.readFileSync(at("town3d/inverloch-driveways.mjs"), "utf8"), /T\.kerbs\.seen\(/); });
