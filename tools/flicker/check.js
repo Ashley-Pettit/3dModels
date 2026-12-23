@@ -4,14 +4,16 @@
 //   node tools/flicker/check.js <moorooka|inverloch> [http://localhost:8765/3dModels] [x z radius] [folder for pictures]
 // No x z radius: the whole town (the best part of an hour without a graphics chip). It ends with FAIL and a list if anything flickers.
 // FLICKER_EACH=3 in front looks at only three places for each two colours: most of a town is the same few things over and over, so it finds
-// each kind of mistake in a fraction of the time. Fix them, then look again.
+// each kind of mistake in a fraction of the time. Fix them, then look again: FLICKER_AT='x,z,radius x,z,radius' looks at several places in one go.
 //
 // How: every solid triangle the town draws is read back from the page. Two that lie within 1 mm of each other, over the same patch and in
 // different colours, are a suspect. For each, somewhere to stand is found 4 m out from it, in the open; then the view from there is drawn four
 // times with the far distance changed a little, which rounds the depths differently. Pixels that change are fighting. (The far distance, not the
 // near one: that also cuts the ground at your feet.)
+// Never from inside a building you can't go into (Inverloch's solid walls, T.invStatic): what's stood on a wall outside is on the same plane as the
+// wall seen from in there, and nobody sees it.
 const { chromium } = require('playwright'); const fs = require('fs');
-const [town = 'moorooka', base = 'http://localhost:8765/3dModels', X, Z, R, out] = process.argv.slice(2), area = R ? [+X, +Z, +R] : null;
+const [town = 'moorooka', base = 'http://localhost:8765/3dModels', X, Z, R, out] = process.argv.slice(2), area = process.env.FLICKER_AT ? process.env.FLICKER_AT.split(' ').map(q => q.split(',').map(Number)) : R ? [[+X, +Z, +R]] : null;
 // what the page is served with: the town's own scene on window, and nothing let go after it's drawn, so it can be read back
 const swaps = { page: [['const BS = { B: null', 'const BS = window.BS = { B: null'], ['const free = function () { this.array = null; };', 'const free = function () {};']],
   moorooka: [['if(!g||!g.isBufferGeometry||g.userData.keepArrays)return;', 'return;']],
@@ -20,7 +22,7 @@ if (!swaps[town]) { console.error('moorooka or inverloch'); process.exit(2); }
 
 // in the page: the suspects, each with somewhere to stand
 const suspects = area => { const T = BS.town, m = T.model, S = window.anScene || window.__inv.scene; S.updateMatrixWorld(true);
-  const skip = /terrain|^trees|water|sky|skirt|markings|painted-lines|boundary/, near = (x, z, e = 0) => !area || Math.hypot(x - area[0], z - area[1]) < area[2] + e;
+  const skip = /terrain|^trees|water|sky|skirt|markings|painted-lines|boundary/, near = (x, z, e = 0) => !area || area.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + e);
   const P = [], N = [], C = [], big = {}; let n = 0; const add = []; S.traverse(o => { const A = o.geometry?.attributes?.position; if (!o.isMesh || !A || o.isBatchedMesh || !(A.array || A.data?.array)) return;
     const path = []; for (let q = o; q && q !== S; q = q.parent) { path.unshift(q.name || q.type); if (!q.visible && q !== o) return; } if (skip.test(path.join('/')) || skip.test(o.name || '')) return;
     const mt = [].concat(o.material)[0]; if (mt.isShaderMaterial || (mt.transparent && !mt.map && (mt.opacity ?? 1) < .9)) return; add.push([o, path.join('/'), mt]); });
@@ -47,7 +49,7 @@ const suspects = area => { const T = BS.town, m = T.model, S = window.anScene ||
   const out = [], hex = t => '#' + [0, 1, 2].map(k => { const c = C[t * 4 + k]; return Math.round((c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055) * 255).toString(16).padStart(2, '0'); }).join('') + (C[t * 4 + 3] ? ' (picture)' : '');
   // (from each side of it, and nearer when something hides it from 4 m: the Med Hub's was only seen looking up from close in)
   for (const list of found.values()) { list.sort((a, b) => b.ar - a.ar); for (const s of [1, -1]) { let ok = null; for (const D of [4, 2, 1.2]) { for (const w of list) { const n3 = w.nor, h = Math.hypot(n3[0], n3[2]) || 1, flat = Math.abs(n3[1]) > .9 || h < .2, e = [w.at[0] + (flat ? D * .7 : n3[0] / h * D * s), 0, w.at[2] + (flat ? D * .7 : n3[2] / h * D * s)], g = m.groundAt(e[0], e[2]); e[1] = Math.max(g + 1.6, flat ? w.at[1] + 2 * s * Math.sign(n3[1]) : Math.min(w.at[1], g + 12)); if (D < 4) e[1] = Math.max(g + 1.6, w.at[1] - 12);
-        const v = [e[0] - w.at[0], e[1] - w.at[1], e[2] - w.at[2]], l = Math.hypot(...v), a = w.at.map((q, k) => q + v[k] / l * .02); if ((v[0] * n3[0] + v[1] * n3[1] + v[2] * n3[2]) * s * (flat ? Math.sign(n3[1]) : 1) <= .1 || hit(a, e) || hit(e, [e[0], e[1] + 60, e[2]], true) > 0) continue; ok = { at: w.at, eye: e, colours: [hex(w.i), hex(w.j)] }; break; } if (ok) break; } if (ok) out.push(ok); } }
+        const v = [e[0] - w.at[0], e[1] - w.at[1], e[2] - w.at[2]], l = Math.hypot(...v), a = w.at.map((q, k) => q + v[k] / l * .02); if ((v[0] * n3[0] + v[1] * n3[1] + v[2] * n3[2]) * s * (flat ? Math.sign(n3[1]) : 1) <= .1 || (T.invStatic?.depth?.(e[0], e[2], 0, 0, .1) > .25 && (e[1] < g + 4 || hit(e, [e[0], e[1] + 60, e[2]]))) || hit(a, e) || hit(e, [e[0], e[1] + 60, e[2]], true) > 0) continue; ok = { at: w.at, eye: e, colours: [hex(w.i), hex(w.j)] }; break; } if (ok) break; } if (ok) out.push(ok); } }
   return [n, found.size, out]; };
 
 // in the page: stand at each and count the pixels that change

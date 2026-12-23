@@ -5162,6 +5162,22 @@ Not yet: Inverloch's houses, shops, shop furniture, benches, bins and fences tha
 
 Tests: `tools/test-inverloch-edit-things.mjs`.
 
+## Inverloch: nothing built twice, and the rest of the flickering houses (23 December 2026)
+
+Ash: "Another doub render. Scan plz for more" and "Fix overlapping objects and scan for other occurrences".
+
+- **50 to 54 Lohr Avenue was in the app twice**, function and call, since the 106 drafts went in, so all of it was drawn twice. One's gone.
+  `tools/test-inverloch-built-once.mjs` fails if a function or a building's call is ever in there twice (a clash kept "both sides" can do it).
+- **2 Evergreen Avenue** had an older house and its shed (packed houses 309 and 310) half inside it. They're cleared.
+- **`tools/flicker/doubles.js`** finds whole things standing in the same spot, which `check.js` can't, as it only looks for surfaces on the same plane. It puts everything 2 m or more up on
+  a 0.5 m map by which function made it. After these two, all it finds is two gum trees touching on Evergreen Avenue.
+- **`tools/flicker/check.js`** ran over the whole town. It no longer looks from inside a building you can't go into, where what's stood on a wall outside always looks like a fight, and
+  `FLICKER_AT` looks at a list of places in one go. Fixed: fence posts in the same plane as their fence (8 lots of houses), a flight's top step level with its deck (5), eaves boards
+  in the same plane as the gable or wall behind (Lohr 33 to 37, Cuttriss 15 to 17 and 36 and the villas, Lindsey 8, Honeyeater 8, Tamara 95, Hobson 5, Ceres 2), a shared fence side at
+  Albatross 5 and 7, a mullion in its glass at Toorak 71 to 77, the mortar line on the Williams Street shop, a door frame at Couta 11, a gable at Dalmont 9, bays and a balcony with no underside at Bayview 43, the
+  Environment Centre's deck, and the heritage sheds' boxes, which had no undersides.
+- Left: a few pixels each on things built into the model file itself (a shed's door hood, a ferry's stripe, two shop windows), inside the rescue boat, and sticks touching in the driftwood teepees.
+
 ## Racing with friends works again (23 December 2026)
 
 Ash, asked if he wanted it fixed: "yes". From 11 December (#1098) a race started for whoever pressed Start and no one else. `P.raceSend` in `townPeers` sat after a `//` on its
