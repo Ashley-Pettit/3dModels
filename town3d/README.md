@@ -4696,6 +4696,17 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
   If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
+## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
+
+Ash, with a picture from above: "all angle parking". The north side from Reilly Street to Inverloch Palace is one unbroken row in life. Explore had square bays outside the
+chemist, the footpath bulging out by the empty lot, then angled bays outside Inlet Fish & Chips.
+
+- **`INV_AB_BAYS`** (in `app.html`) is the whole row: 25 bays, 3.08 m apart along the kerb, 30 degrees off square with their noses to the east, measured off his picture. The
+  first 11 are painted by the town centre's block (`bayRun`), the rest by `invCentreFootpaths`. Four are left empty, and any with a tree in it.
+- **The kerb runs straight on past the empty lot.** The civic paving stops 4 m further west (`INV_PAVE_CIVIC`), and the wedge where the street narrows is asphalt.
+- **`INV_PAVE_CLEAR`** reaches a little further at the block's edge and by the corner: slivers of the model's old footpath stood up through the bays.
+- **Not changed:** the south side (parallel, as in the picture) and the square bays in front of the Hub, which the picture doesn't show.
+
 ## Inverloch: no painted grass on the sports grounds (23 December 2026)
 
 Ash: "With the footy oval and bowls club and similar remove the painted grass as they already have nice grass". The lawn the ground plan paints everywhere ran over

@@ -1381,9 +1381,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 .bs-fly-x.bs-pw.on { background: linear-gradient(90deg, #ff9f1c var(--charge, 100%), #8d8676 var(--charge, 100%)); }
 .bs-fly-x.bs-tk { bottom: calc(192px + env(safe-area-inset-bottom)); background: #d8d6d0; } .bs-fly-x.bs-tk.ready { background: #fff; }
 .bs-fly-x.bs-pw[hidden], .bs-fly-x.bs-tk[hidden] { display: none; }
-.bs-fly-x.bs-tk.bs-tk360 { bottom: calc(316px + env(safe-area-inset-bottom)); }  /* (the 360, over Boost them) */
+.bs-fly-x.bs-tk.bs-tk360 { bottom: calc(316px + env(safe-area-inset-bottom)); }  /* (the 360: over Boost them on a phone, on its right in the row on a computer. It kept the phone's height there and sat over the car: Ash, 23 December 2026, "Fix 360 position") */
 body.bspowers.bspossum .bs-fly-x.bs-boost, body.bspowers.bspossum .bs-fly-x.bs-hand { display: none !important; }  /* (a possum holding on is carried: Jump and Boost make way) */
-@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-tk.bs-tk360 { left: 50%; transform: translateX(-50%); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-tk.bs-tk360 { left: calc(50% + 202px); transform: none; bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   body.bstown .bs-fly-x.bs-tk { right: calc(max(18px, env(safe-area-inset-right)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); }
   body.bstown .bs-fly-x.bs-tk.bs-tk360 { bottom: calc(134px + env(safe-area-inset-bottom)); }
@@ -8324,8 +8324,14 @@ const handle = async (m, post) => {
             bays.push({ ...p, yaw: p.yaw + (side < 0 ? Math.PI / 2 : Math.PI) });
           }
         };
-        bayRun(-54.5, 5.5, 2.72, -1); bayRun(49.5, 95, 2.72, -1);
+        bayRun(-54.5, 5.5, 2.72, -1);
         bayRun(-54, 29, 6.4, 1); bayRun(50, 82.5, 6.4, 1);  // (none along the hotel: its kerb comes in, above)
+        // the north side east of Reilly Street, angled (INV_AB_BAYS): the lines, the line along their tails, and the cars
+        { const A = INV_AB_BAYS, NOSE = -9.85, TAIL = -5.05, lx = x => x + 196.72;  // (this block's own metres)
+          const line = (a, b, w) => { const l = Math.hypot(b.x - a.x, b.z - a.z); put(mark, new THREE.BoxGeometry(l, .016, w), 0xe7e5db, mtx((a.x + b.x) / 2, G0 + .123, (a.z + b.z) / 2, Math.atan2(a.z - b.z, b.x - a.x))); };
+          for (let i = 0; i <= A.block; i++) { const n = lx(A.x + i * A.step); line(streetAt(n - A.lean, TAIL), streetAt(n, NOSE), .10);
+            if (i < A.block) { line(streetAt(n - A.lean, TAIL), streetAt(n - A.lean + A.step, TAIL), .10);
+              const f = streetAt(n + A.step / 2, NOSE), r = streetAt(n + A.step / 2 - A.lean, TAIL); if (!A.empty.includes(i)) bays.push({ x: f.x + (r.x - f.x) * .54, z: f.z + (r.z - f.z) * .54, yaw: Math.atan2(f.x - r.x, f.z - r.z), full: true }); } } }
         // The end bay in front of the Hub has an adjoining yellow access aisle.
         for (const x of [5.5, 8.25, 10.55]) paint(x, -7.45, .11, 4.8, 0xe6c45c);
         paint(8.025, -5.05, 5.05, .11, 0xe6c45c);
@@ -9312,7 +9318,7 @@ const handle = async (m, post) => {
           put(cars, wheel, 0x17181a, mm); put(cars, hub, 0xa9adb1, mm); });
         [0.6, -0.6].forEach(b => { put(cars, new THREE.BoxGeometry(0.06, 0.14, 0.32), 0xf4f1e6, m.clone().multiply(new THREE.Matrix4().makeTranslation(2.27, 0.62, b)));
           put(cars, new THREE.BoxGeometry(0.06, 0.16, 0.3), 0xa3161c, m.clone().multiply(new THREE.Matrix4().makeTranslation(-2.29, 0.66, b))); }); };
-      if (ab) { bays.forEach((bay, i) => { if ((i * 7 + 3) % 10 < 6) carAt(bay.x, bay.z, bay.yaw, CARS[(i * 31) % CARS.length], i % 6 === 0); });
+      if (ab) { bays.forEach((bay, i) => { if (bay.full || (i * 7 + 3) % 10 < 6) carAt(bay.x, bay.z, bay.yaw, CARS[(i * 31) % CARS.length], i % 6 === 0); });
         let n = 0; ab.pts.forEach((p, i) => { if (i === ab.pts.length - 1) return; const [ax, az] = p, [bx, bz] = ab.pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, r = Math.atan2(ux, uz);
         for (let s = 2.9; s < L - 1; s += 2.9) [-1, 1].forEach(sd => { n++; if ((n * 7919) % 10 < 3) return;
           const x = ax + ux * (s + 1.4) - uz * (ab.w / 2 - 2.6) * sd, z = az + uz * (s + 1.4) + ux * (ab.w / 2 - 2.6) * sd;
@@ -26572,6 +26578,8 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["The footy oval's grass follows its line", "The striped turf runs just past the white boundary line all the way round. It stopped short of the line on the plane's side and ran up to 10 m past it on others. The oval by the tennis club too", -199, -520, 0.62, -0.16],
+    ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -1584.5, 393.0, -0.685, -0.1],
+    ["A'Beckett Street: angle parking all the way", "Reilly Street to Inverloch Palace is one row of 25 angled bays, noses to the shops, as in your picture from above. The square bays outside the chemist are gone, and so is the footpath's bulge by the empty lot", -152.5, -346, -1.5, -0.14],
     ["No house inside a house", "2 Evergreen Avenue: an older grey house and a shed stood half inside it. The whole town was searched for doubles like it, and for walls, eaves and fences that flicker: about 20 houses are fixed", -1345, 16, 0.956, -0.02],
     ["The ovals, greens and tennis courts back to their own turf", "The painted lawn ran over the top of them. It's gone inside the lines, so the footy oval has its mowing stripes again, and so has the one by the tennis club. The bowls club's greens and the tennis courts have their own colours", -250, -520, 0.5, -0.12],
     ["Walk right round the Lions Den", "The log across the back corner is gone: walk ahead, between the sheds and the street fence, and you come out by the scoreboard", -180.1, -620.8, 1.426, -0.02],
@@ -26839,6 +26847,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", 5754.2, -13194.7, 0.292, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Logan, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", 5754.2, -13194.7, 0.292, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", 390.5, 44.5, -2.486, -0.12],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", 390.5, 44.5, -2.486, -0.12],
@@ -26923,6 +26932,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -168.7, -278.9, 0.265, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Moorooka, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -168.7, -278.9, 0.265, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", -223.64, -466.56, 1.401, -.06],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -223.64, -466.56, 1.401, -.06],
@@ -59548,7 +59558,7 @@ const handle = async (m, post) => {
   // to the bakery's corner, the mapped path along Williams Street's east side from Hopetoun to High, the one round The Local, the
   // hotel's corner, and the start of the one south of Beach Box Cafe.
   const INV_PAVE_CLEAR = [
-    [[-99.6,-346.675],[-69.95,-342.69],[-69.95,-352],[-99.6,-355.6]], [[-69.95,-342.73],[-61.8,-340.77],[-61.8,-351],[-69.95,-352]],
+    [[-100,-346.73],[-69.95,-342.69],[-69.95,-352],[-100,-355.65]], [[-69.95,-342.695],[-61.8,-340.735],[-61.8,-351],[-69.95,-352]],
     [[-61.8,-340.77],[-57.12,-338.58],[-50.86,-348.24],[-50.9,-350.6],[-61.8,-351]],
     [[-30.7,-358.55],[-28.5,-358.26],[-29.8,-362.2],[-31.85,-361.85]], [[-31.85,-361.85],[-29.8,-362.2],[-30.95,-371],[-33.05,-370.95]],
     [[-33.05,-370.95],[-30.95,-371],[-28.27,-388.7],[-30.32,-389]], [[-30.32,-389],[-28.27,-388.7],[-26,-409.15],[-28.05,-409.5]],
@@ -59562,7 +59572,13 @@ const handle = async (m, post) => {
     [[-35.95,-348.34],[-38.139,-347.391],[-38.287,-346.6]], [[-22.354,-453.192],[-24.999,-453.549],[-24.602,-456.199]], [[-65.244,-330.491],[-63.245,-329.546],[-64.508,-327.731]],
   ];
   // and where the town centre's own paving stops for the build-out by the street tree on A'Beckett Street (townModelBlock)
-  const INV_PAVE_CIVIC = [[-105.8,-362],[-98,-362],[-98,-346],[-105.8,-346]];
+  const INV_PAVE_CIVIC = [[-109.9,-362],[-98,-362],[-98,-346],[-109.9,-346]];
+  // A'Beckett Street's north side, Reilly Street to Inverloch Palace: one unbroken row of angle parking (Ash, 23 December 2026, with a
+  // picture from above: "all angle parking"). It was square bays outside the chemist, the footpath bulging out by the empty lot, then angled ones.
+  // Explore metres east: where the first line meets the kerb, how far along the next one is, how many bays, and how far east of its tail each line's
+  // nose is (30 degrees off square, the way you come in from this side's lane). The first 11 bays are the town centre block's (townModelBlock's
+  // bayRun), the rest invCentreFootpaths'
+  const INV_AB_BAYS = { x: -145.6, step: 3.08, n: 25, lean: 2.77, block: 11, empty: [3, 14, 19, 23] };
   // Williams and A'Beckett, in Explore metres (east, south, height above terrain).
   // Frontages, mapped paths, photo checks and estimates are in town3d/inverloch-footpaths.md.
   // A section runs from the kerb to the property. Neighbouring sections share the actual edge,
@@ -59767,19 +59783,45 @@ const handle = async (m, post) => {
       }
       delete T.invCivicFoot;
     }
-    // The build-out by the street tree, between the civic bays and the angle parking, in one piece with the path behind it. The civic
-    // paving stops where it starts (INV_PAVE_CIVIC): it splayed out both ways there and was cut off square, on the grass and in the bays.
+    // Between the civic paving and the shops' own, past the empty lot: the kerb runs straight on (INV_AB_BAYS), and the civic paving
+    // stops where this starts (INV_PAVE_CIVIC). It bulged out to the street here until 23 December 2026
     const course = ([p,q]) => [at(p,q,.45),q];
-    front([[-105.8,-350.93,.19],[-102.6,-348.9,.215],[-99.8,-347.13,.245]],
-      [[[-105.8,-352.32,.262],[-105.8,-354.86,.26]],[[-102.6,-351.65,.30],[-102.6,-354.77,.262]],shop[0]],[slab,slab]);
-    end([[-99.66,-346.95,.24],[-99.8,-347.27,.33]],[[-99.66,-351.1,.254],[-99.8,-351.07,.345]]);
-    under([-105.8,-354.86,.26],[-105.8,-351.1,.268]);
-    quad([-105.9,-351,.2],[-105.68,-350.87,.2],[-105.68,-351.15,.27],[-105.9,-351.25,.27],kerb,false);  // (the notch between the two kerbs)
+    front([[-109.9,-352.69,.18,.10],[-105.8,-352.04,.207,.098],[-102.6,-351.53,.23,.096],[-99.8,-351.07,.25,.095]],
+      [[-109.9,-356.7,.26],[-105.8,-354.86,.26],[-102.6,-354.77,.262],shop[0][1]]);
+    under([-109.9,-356.7,.26],[-109.9,-352.85,.268]);
     front(shop.slice(0,3).map(([p]) => [p[0],p[1],.25,p[2]-.25]),shop.slice(0,3).map(course),[brick,slab]);
     sheet(shop.slice(2).map(s => [s[0],at(...s,.14),...course(s)]),[slab,brick,slab]);
+    // The angle parking from the civic bays to the corner: the asphalt from the street's own edge back to the kerb, then the lines and the cars.
     // (Angled for the traffic on this side, which goes east: they slanted for driving on the right. Ash, 23 December 2026: "Abeckett St parking gone American")
-    bays([-99.8,-351.07,.25],[-99.8,-346.69,.235],[-68.3,-346.24,.25],[-68.3,-342.28,.235],10,-.055,
-      [[1,0xc5c9cf],[3,0x335575],[6,0xedece8],[7,0x884530]],[[-99.8,-346.69,.235],[-69.96,-342.68,.235],[-68.3,-342.28,.235]]);
+    { const A=INV_AB_BAYS, KERB=[[-116,-353.5,.18],[-109.4,-352.61,.182],[-99.8,-351.07,.25],[-68.3,-346.24,.25]], EDGE=[[-99.8,-346.69,.235],[-69.96,-342.68,.235],[-68.3,-342.28,.235]];
+      const TAILS=[[-116,-348.52,.18],[-109.4,-347.64,.18],...EDGE], DECK=[[-109.4,-352.61],[-107,-351.6],[-105.8,-350.9],[-104,-349.7],[-102,-348.5],[-99.8,-347.2]].map(([x,z]) => [x,z,.2]);
+      const along = (line,x) => { let i=0; while (i<line.length-2 && x>line[i+1][0]) i++; return mix(line[i],line[i+1],(x-line[i][0])/(line[i+1][0]-line[i][0])); };
+      const strip = (a,b,c,d) => { road(asphalt,a,b,c); road(asphalt,a,c,d); }, every = (x0,x1,step,fn) => { const n=Math.ceil((x1-x0)/step); let p=fn(x0); for (let i=1;i<=n;i++) { const q=fn(x0+(x1-x0)*i/n); strip(p[0],p[1],q[1],q[0]); p=q; } };
+      // (the wedge where the street narrows, up to 6 cm over its edge; then the bays, their outer edge at the street's own height)
+      const rim = (line,x,out) => { const [px,pz,h]=along(line,x); return [px,pz+out,h]; };
+      const inner = x => level(rim(DECK,x,.06),street(rim(DECK,x,.12),.2)+.003); every(-109.4,-99.8,.8,x => [inner(x),along(KERB,x)]);
+      const outer = x => { const e=along(EDGE,x); return level(e,street(rim(EDGE,x,.08),e[2])); };
+      for (const [x0,x1] of [[-99.8,-69.96],[-69.96,-68.3]]) {  // (the street's edge turns there)
+      every(x0,x1,1.6,x => [outer(x),along(KERB,x)]);
+      every(x0,x1,1.6,x => { const e=outer(x); return [[e[0],e[1]+.22,e[2]+.01],[e[0],e[1]-.25,e[2]+.01]]; });  // (over the join of the two, so neither shows through the other)
+      }
+      const join=Math.max(...[-346.5,-346.9,-347.3].map(z => street([-100,z],.235)),outer(-99.7)[2])+.012;
+      strip([-101.2,-346.3,join],[-101.2,-348.2,join],[-99,-347.2,join],[-99,-346.2,join]);  // (and where the street changes width by the tree)
+      // the height of what a line is painted on: the street, or the asphalt above
+      const lies = ([x,z]) => { const k=along(KERB,x), west=x<-99.8, e=west ? inner(x) : outer(x), t=(z-k[1])/(e[1]-k[1]); let h=street([x,z],0);
+        if (t<=1.02) h=Math.max(h,k[2]+(e[2]-k[2])*Math.max(0,Math.min(1,t))); if (!west && Math.abs(z-e[1])<.3) h=Math.max(h,e[2]+.01); if (x>-101.6 && x<-98.6 && z>-348.6) h=Math.max(h,join); return h; };
+      const line = (a,b,w) => { const n=Math.max(1,Math.ceil(len(a,b)/.7)), h=w/2/len(a,b), dx=(b[1]-a[1])*h, dz=(a[0]-b[0])*h, spot=(t,s) => { const x=a[0]+(b[0]-a[0])*t+dx*s, z=a[1]+(b[1]-a[1])*t+dz*s; return [x,z,lies([x,z])+.014]; };
+        for (let i=0;i<n;i++) quad(spot(i/n,1),spot((i+1)/n,1),spot((i+1)/n,-1),spot(i/n,-1),0xe7e5db,false); };
+      const nose = i => A.x+i*A.step, tail = i => along(TAILS,nose(i)-A.lean), head = i => { const [x,z,h]=along(KERB,nose(i)); return [x,z+.15,h]; };
+      const TONES=[0xedece8,0x24272b,0xc5c9cf,0xf2f2f2,0x335575,0x3b3f45,0xedece8,0x8d9399,0x884530];
+      for (let i=A.block;i<=A.n;i++) {
+        if (i>A.block) line(tail(i),head(i),.10);
+        if (i===A.n) break;
+        for (const [p,q] of [[tail(i),tail(i+1)]]) { const m0=p[0], m1=q[0], bend=TAILS.map(v => v[0]).filter(x => x>m0 && x<m1); let a=p; for (const x of [...bend,m1]) { const b=along(TAILS,x); line(a,b,.10); a=b; } }
+        if (A.empty.includes(i)) continue;
+        const front=head(i+.5), rear=tail(i+.5), [x,z]=mix(front,rear,.54);
+        cars.push({x,z,heading:Math.atan2(front[0]-rear[0],front[1]-rear[1]),colour:TONES[(i*5)%TONES.length],kind:0});
+      } }
     // The paving from the verandah out to the corner's kerb, and the strip between the garden and Williams Street.
     const abeckett = [-61.74,-340.69,.22], williams = [-50.8,-348.2,.30];
     front([[-68.22,-342.28,.22],[-66.4,-341.82,.22],[-64.9,-341.45,.22],[-61.74,-340.69,.22],
