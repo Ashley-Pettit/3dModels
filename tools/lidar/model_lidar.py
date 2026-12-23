@@ -929,6 +929,40 @@ def apply_batches(b):
     return b[:at] + code + b[at:]
 
 
+PACK_MARK = "/*anPack1*/"
+# (as the bundle's own code: @A is three.js's BufferAttribute)
+PACK = PACK_MARK + r"""class anTight extends @A{constructor(array){super(array,4,!0);this.itemSize=3;this.isInterleavedBufferAttribute=!0;this.offset=0;this.data=new @A(array,4,!0);this.data.stride=4;this.top=array instanceof Int8Array?127:65535}
+getX(i){return this.data.array[i*4]/this.top}getY(i){return this.data.array[i*4+1]/this.top}getZ(i){return this.data.array[i*4+2]/this.top}}
+function anPack(g){if(g.userData.keepArrays)return g;for(const name of["normal","color"]){const a=g.attributes[name],F=a?.array;if(!(F instanceof Float32Array)||a.itemSize!==3||a.isInterleavedBufferAttribute||a.count<300)continue;
+const n=a.count,up=name==="normal",O=up?new Int8Array(n*4):new Uint16Array(n*4),top=up?127:65535,low=up?-1.001:0,high=up?1.001:1;let ok=!0;for(let i=0,j=0;i<F.length;i+=3,j+=4){const x=F[i],y=F[i+1],z=F[i+2];if(!(x>=low&&x<=high&&y>=low&&y<=high&&z>=low&&z<=high)){ok=!1;break}O[j]=Math.round(x*top);O[j+1]=Math.round(y*top);O[j+2]=Math.round(z*top)}
+ok&&g.setAttribute(name,new anTight(O))}return g}
+"""
+
+
+def apply_pack(b):
+    """Inverloch's: the shapes of the buildings and of what the app adds take a third less of the graphics chip's memory (Ash, 24 December 2026: "Do 1 2 4 6", 6 being
+    "Pack the shape data tighter"). Each corner was 36 bytes: where it is, which way it faces and its colour, 12 each. Where it is stays as it was. Which way it faces is
+    4 bytes now (to half a degree) and its colour 8 (65,536 steps a channel, so the dark ones don't band). Done once as each piece is made, before it's sent to the chip.
+    The ground, the streets and anything the rain shades are left alone: they're lit across long smooth slopes. The same shaders draw both, so there's nothing more to
+    compile. Moorooka had packed normals too, from #1194, and they came out with the rest of the memory updates on 14 December 2026 when the stick dropped: so this goes
+    in by itself, tried on Ash's iPhone."""
+    if PACK_MARK in b:
+        return b
+    free = re.compile(r"([\w$]+)\.array=([\w$]+)\.get\(([\w$]+)\)\}\}\},!0\}\)\(\)\)")
+    part = "e.add(...d.anBits)),d})"
+    house = re.compile(r"add\(\.\.\.anInBlocks\(([\w$]+),12e3,150\)\)\}")
+    made = re.compile(r"q\.setAttribute\(name,new ([\w$]+)\(O,s,a\.normalized\)\)")
+    for what, n in (("what lets the arrays go", len(free.findall(b))), ("the parts", b.count(part)), ("the buildings", len(house.findall(b))), ("the block cutter", len(made.findall(b)))):
+        if n != 1:
+            raise SystemExit("Can't find %s to pack (%d matches)." % (what, n))
+    attribute = made.search(b).group(1)
+    b = free.sub(lambda q: "{c}.array={m}.get({h}),{c}.data&&({c}.data.array={c}.array)}}}}}},!0}})())".format(c=q.group(1), m=q.group(2), h=q.group(3)), b, count=1)
+    b = b.replace(part, "e.add(...d.anBits)),(d.anBits||[d]).forEach(q=>anPack(q.geometry)),d})")
+    b = house.sub(lambda q: "add(...anInBlocks(%s,12e3,150).map(q=>(anPack(q.geometry),q)))}" % q.group(1), b, count=1)
+    start = b.find(BLOCKS_MARK)
+    return b[:start] + PACK.replace("@A", attribute) + b[start:]
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -964,7 +998,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_batches(apply_blocks(apply_decks(apply_settle(out))))
+            out = apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
