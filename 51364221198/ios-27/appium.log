@@ -69,3 +69,5 @@
 [82027994][HTTP] --> GET /session/82027994-bec8-4130-8d6e-20c3457055c4/screenshot 
 [HTTP] <-- GET /session/82027994-bec8-4130-8d6e-20c3457055c4/screenshot - - ms - -
 [82027994][HTTP] --> GET /session/82027994-bec8-4130-8d6e-20c3457055c4/window/rect 
+[HTTP] <-- GET /session/82027994-bec8-4130-8d6e-20c3457055c4/window/rect - - ms - -
+[82027994][HTTP] --> GET /session/82027994-bec8-4130-8d6e-20c3457055c4/screenshot 
