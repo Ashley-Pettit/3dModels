@@ -1,2 +1,10 @@
 15:48:34 session on undefined iOS 26.5
 15:48:36 moorooka 1843278
+15:49:17   Safari didn't open the page, try 1
+15:50:01   Safari didn't open the page, try 2
+15:51:09   open after 29 s {"ready":true,"walk":false,"card":false,"page":"3D model of Moorooka","inner":[402,714],"stickLog":[]}
+15:51:23   page starts at [ 0, 62 ] landed on stick:move
+15:51:26   page starts at [ 0, 62 ] landed on stick:move
+15:51:27   parts of the screen that don't shut out scrolling: []
+15:51:57    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":335,"stalls":2,"fps":[52.1,43,49.9,51.8,54.6],"took":27,"pages":[],"mixed":false}
+15:52:43    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":1305,"stalls":4,"fps":[50.6,52.7,49.9,51.9,48.7,50.9,32.8,49,46.6],"took":42,"pages":[],"mixed":false}
