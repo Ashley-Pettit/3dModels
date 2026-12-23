@@ -4778,7 +4778,7 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
 
 - **The card is Inverloch's** (`inverloch-shops.mjs`, below), over Moorooka's fronts (`moorooka-shops.mjs`): 348 businesses, from `MOO_FRONTS`, each with its name, what it is and its address. It has
   Brisbane's clock and Queensland's public holidays, the Ekka Wednesday included.
-- **Close by only, in both towns:** the card opens when you're within 8 m of the front (`CLOSE`). From further off a tap walks you there.
+- **Close by only, in both towns:** the card opens when you're within 5 m of the front (`CLOSE`; it was 8 until Ash, the same day, "make it 5"). From further off a tap walks you there.
 - **`DETAILS`** has the rest for 43 of them: hours, phone number, website or a line about it, each with `s`, who said so. **Nothing in it is a guess.** Days nobody gave hours for say "Not given" (`u`). A
   shop nobody has said anything about has no more than its name and address.
 - **Where they came from, 23 December 2026:** the business's own website (Greencross, Commonwealth Bank, H&R Block, QML, Snap Fitness, Starbucks); Queensland Health's service finder (Inline Physio, Harry's Optometrist,
@@ -4796,8 +4796,8 @@ Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and 
 card, and what a tap lands on. Nothing is looked up as you play.
 
 - **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
-  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 8 m the card
-  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 12 m off.
+  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 5 m the card
+  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 9 m off.
 - **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing and the card doesn't come or go. The card is laid over the
   view, so the page keeps its size.
 - **Telling people:** a line on the phone's welcome card, and one in the controls list on a computer. No pop-up note (Ash, 26 November 2026: "The toasts are often annoying").
