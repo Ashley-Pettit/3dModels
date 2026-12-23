@@ -75,17 +75,20 @@ export function installDriveways(T, m, plan) {
   // footpaths are, or seen low and from a way off the path comes through
   const NEAR = { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }, PLAIN = { polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
   const nearer = d => { d.onBeforeRender = () => Object.assign(d.material, NEAR); d.onAfterRender = () => Object.assign(d.material, PLAIN); };
-  let soil = earth(), count = 0; const list = layDriveways(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground }), tiles = [], parts = [], Att = soil?.geometry.attributes.uv.constructor, [wide, deep] = plan.size;
+  let soil = earth(), room = m.insides?.()?.scene, count = 0; const list = layDriveways(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground }), tiles = [], parts = [], Att = soil?.geometry.attributes.uv.constructor, [wide, deep] = plan.size;
   if (!soil) return null;
-  for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], own: null }; tiles.push(me);
+  // (each onMesh runs again when a sharper town takes this one's place, on a computer: a piece has that town's ground from then on, not this one's, or it isn't drawn. See inverloch-kerbs.mjs)
+  const keep = (me, town, d) => { if (me.town !== town) { me.town = town; me.meshes = []; me.on = true; } me.meshes.push(d); }, sceneOf = d => { while (d.parent) d = d.parent; return d; };
+  for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], own: null, fresh: false, town: 0 }; let sown = 0, laid = 0; tiles.push(me);
     if (t.own.idx.length) { const P = t.own.pos, uv = new Float32Array(P.length / 3 * 2); for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] / wide + .5; uv[i * 2 + 1] = .5 - P[i * 3 + 2] / deep; }
-      parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.own.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; nearer(d); d.geometry.setAttribute("uv", new Att(uv, 2)); me.own = d; me.meshes.push(d); } }); }
-    if (t.built.idx.length) parts.push({ positions: new Float32Array(t.built.pos), normals: up(t.built.pos.length), colors: new Float32Array(t.built.col), indices: t.built.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, NEAR); me.meshes.push(d); } });
+      parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.own.idx, matrix: ID, onMesh: d => { const n = sown++; d.castShadow = false; if (n) d.visible = false; else { d.material.dispose(); d.material = soil.material; } me.fresh = !!n; nearer(d); d.geometry.setAttribute("uv", new Att(uv, 2)); me.own = d; keep(me, n, d); } }); }
+    if (t.built.idx.length) parts.push({ positions: new Float32Array(t.built.pos), normals: up(t.built.pos.length), colors: new Float32Array(t.built.col), indices: t.built.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, NEAR); keep(me, laid++, d); } });
   }
   if (parts.length) m.addParts(parts);
   return { tiles, count: plan.over.length,
     frame(eye) { if (++count % 12 === 6) this.show(eye); },
     // only the squares near enough to make out (and if the ground's material has been swapped, for new graphics, so has ours)
     show(eye) { const far = FAR[T.pair?.quality] || FAR.medium, above = eye.y - ground(eye.x, eye.z);
-      T.joins?.show(eye, above); if (!soil.parent) soil = earth() || soil; for (const t of tiles) { if (t.own && t.own.material !== soil.material) t.own.material = soil.material; const on = Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - TILE / 2), Math.max(0, Math.abs(eye.z - t.z) - TILE / 2), above) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on; } } } };
+      T.joins?.show(eye, above); const s = m.insides?.()?.scene; if (s !== room || !soil.parent) { const g = earth(); if (g) { soil = g; room = s; } }
+      for (const t of tiles) { if (t.own && t.own.material !== soil.material && (!t.fresh || sceneOf(t.own) === room)) { if (t.fresh) { t.fresh = false; t.own.material.dispose(); t.own.visible = t.on; } t.own.material = soil.material; } const on = Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - TILE / 2), Math.max(0, Math.abs(eye.z - t.z) - TILE / 2), above) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on && !(t.fresh && d === t.own); } } } };
 }
