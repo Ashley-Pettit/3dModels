@@ -20739,12 +20739,14 @@ const handle = async (m, post) => {
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
     const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
+    const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      if (roomsAsset) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || roomsAsset.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || roomsAsset.noPeople(x, z); clearPolygons.push(...roomsAsset.clearings); }
+      for (const own of [roomsAsset, denAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -23090,6 +23092,7 @@ const handle = async (m, post) => {
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
+        if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
@@ -26563,6 +26566,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Lions Den, from Rod's photos", "Across the oval from the club rooms: the Lions' long charcoal shed and the new one on its end, with their real signs, in place of the model's box. Also the scoreboard, the Lions' community notice board on the street side, the mulch and the mesh fence", -175.4, -601.5, 0.864, 0.03],
     ["Smooth street corners", "The corner of Cashin Street you sent, and every other kerbed corner. The kerb goes round in 14 pieces, not 8, and a footpath's ramp runs the way the path does, the same width and colour, where it was a patch at an angle", -1236, 7.5, 2.25, -0.42],
     ["Edit menu: put in and take out more", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Remove and Move now work on Inverloch's own trees, parked cars, street lights and power poles, and Remove on anything drawn, by anyone", -52, -281, 1.2, -0.12],
     ["One lawn round the Environment Centre", "The grass is one lawn from the shops down to the shared path: no brown smudge by the wall, no pale fuzz by the bus stop and no square edges in the Glade. Past the path the foreshore is as it was", -44, -243, 1.061, -0.1],
@@ -62071,6 +62075,11 @@ float anNoise(vec2 p) {
     6: `float worn = smoothstep(0.5, 0.85, anNoise(w * 0.31 + 11.0) * 0.7 + anNoise(w * 1.3 + 4.0) * 0.3);
       float stone = anNoise(w * 43.0) * 0.6 + anNoise(w * 17.0) * 0.4;
       c = mix(vec3(0.205, 0.212, 0.222), vec3(0.285, 0.262, 0.222), worn * 0.75) * mix(1.0, 0.88 + 0.24 * anNoise(w * 2.1 + 9.0), mid) * (1.0 + (stone - 0.5) * 0.9 * fine);`,
+    // bark mulch: chips of tan and grey-brown, red-brown where it's fresh (behind Inverloch's Lions Den)
+    7: `float chip = 0.35;
+      for (int i = 0; i < 3; i++) { vec2 p = w * (13.0 + float(i) * 3.0) + float(i) * vec2(0.43, 0.71), id = floor(p), f = fract(p) - 0.5; float h = anHash(id + float(i) * 17.0), a = h * 6.2832; f = vec2(f.x * cos(a) + f.y * sin(a), f.y * cos(a) - f.x * sin(a)); chip = mix(chip, fract(h * 7.31), (1.0 - smoothstep(0.34, 0.48, abs(f.x))) * (1.0 - smoothstep(0.10, 0.20, abs(f.y)))); }
+      float fresh = smoothstep(0.55, 0.85, anNoise(w * 0.45 + 17.0));
+      c = mix(vec3(0.315, 0.235, 0.165), vec3(0.310, 0.180, 0.105), fresh * 0.6) * mix(1.0, 0.87 + 0.26 * anNoise(w * 1.9 + 2.0), mid) * (1.0 + (chip - 0.4) * 1.0 * fine);`,
   };
   // (the pencil's ground, and the grass on the highway's islands: installApproach)
   // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
