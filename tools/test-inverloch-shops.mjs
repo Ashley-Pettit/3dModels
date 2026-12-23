@@ -16,7 +16,7 @@ const shop = n => S.SHOPS.find(s => s.n.startsWith(n)), at = t => new Date(t), n
 test("every shop has a name, what it is, an address and a front", () => {
   assert.ok(S.SHOPS.length > 50); assert.equal(new Set(S.SHOPS.map(s => s.n)).size, S.SHOPS.length, "a name twice");
   for (const s of S.SHOPS) { assert.ok(s.n && s.k && s.a, s.n); for (const f of Array.isArray(s.f[0]) ? s.f : [s.f]) { assert.equal(f.length, 4, s.n); const L = Math.hypot(f[2] - f[0], f[3] - f[1]); assert.ok(L > 3 && L < 60, `${s.n}: a front ${L.toFixed(1)} m long`); }
-    if (s.p) assert.match(s.p, /^(0[35] \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, s.n); if (s.w) assert.match(s.w, /^https:\/\//, s.n); if (s.h || s.p) assert.ok(S.source(s).includes(S.CHECKED), `${s.n}: say where it came from`); } });
+    if (s.p) assert.match(s.p, /^(0[35] \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, s.n); if (s.w) assert.match(s.w, /^https:\/\//, s.n); if (s.h || s.p) assert.ok(S.source(s).includes(s.on || S.CHECKED), `${s.n}: say where it came from`); } });
 
 test("every shop's hours can be read, and run forwards", () => {
   for (const s of S.SHOPS) for (const h of [s.h, s.winter].filter(Boolean)) { const W = S.week(h); assert.equal(W.length, 7); assert.ok(W.some(d => d.length), s.n); for (const d of W) d.forEach(([a, b], i) => { assert.ok(a >= 0 && b > a && b <= 1440 && (!i || a > d[i - 1][1]), `${s.n}: ${h}`); }); } });
@@ -94,7 +94,7 @@ test("the shopfronts: awnings behind their boards, bars in front of the goods, R
   const model = readFileSync(new URL("../town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1], import.meta.url), "utf8");
   for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1", "anRoofUnits1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
   assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
-  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true, oneSign: true, noBlade: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true, oneSign: true, noBlade: true \}\]\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
 
 test("Ramsey Boulevard's four shops: single storey, level, one sign and one set of posts each", () => {
   assert.match(app, /const STRIP = \{ noPath: true, level: true, sky: 17\.2, oneSign: true, noBlade: true \}/);
