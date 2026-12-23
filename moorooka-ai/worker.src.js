@@ -56,6 +56,35 @@ function checkText(s, what){
   return "";
 }
 
+// Local jobs posts use their own, lighter version (23 December 2026). The list above turned away everyday jobs: "Clean my
+// house", "Fix my phone", "Pick up a couch from Facebook Marketplace", "a 10 minute drive", "9.00-11.00". Phone numbers,
+// emails, web and street addresses, and "message me" are still refused; naming a house, a phone or an app is not.
+const APPS = "(?:insta|instagram|facebook|fb|snapchat|snap|whats\\s?app|telegram|messenger|tiktok|discord|signal|viber|wechat|linkedin)";
+const PRIVATE = "a way to message you privately";
+const JOB_BANNED = [
+  ...BANNED.slice(0, 4),
+  // The words before the street type can't be a time or a distance ("10 minute drive"), nor the end of "one way" or "close by".
+  [/\b\d{1,5}[a-z]?[\s,]+(?!(?:mins?|minutes?|hrs?|hours?|days?|kms?|kilomet(?:re|er)s?|met(?:re|er)s?)\b)[a-z][a-z'-]+(?:\s+[a-z][a-z'-]+)?(?<!\b(?:one|each|either|both|half|the|a|any|all|this|that|short|quick|tennis|basketball|netball))\s+(?:rd|road|st|street|ave|avenue|dr|drive(?!\s*way)|ln|lane|cres|crescent|pde|parade|tce|terrace|ct|court|cl|close(?!\s+(?:by|to|together|enough)\b)|way|hwy|highway)\b/i, "a street address"],
+  [/\b(?:dm|pm|text|txt|call|ring|phone|email|message|msg|add|follow)\s+me\b/i, PRIVATE],
+  [new RegExp(`\\b(?:find|contact|reach|hit|look|get|see|chat|catch)\\s+(?:to\\s+|with\\s+)?(?:me|us)\\b.{0,25}\\b${APPS}\\b`, "i"), PRIVATE],
+  [new RegExp(`\\b(?:message|text|chat|contact|reply|dm|pm|i'?m|i am)\\s+(?:on|via|through|over)\\s+${APPS}\\b`, "i"), PRIVATE],
+  [new RegExp(`\\b${APPS}\\s*(?:me\\b|us\\b|[:=@])|\\bmy\\s+${APPS}(?:\\s+(?:name|handle|profile|page))?\\s+is\\b`, "i"), PRIVATE],
+  [/\bmy\s+(?:(?:phone|mobile|contact|home|street|email)\s+)?(?:number|address)\b/i, "private contact or address details"],
+  [/\bmy\s+(?:house|place|unit|home)\s+is\s+(?:at|number|no\.?)\b/i, "private contact or address details"],
+  [/(?:\b(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|double|triple)\b[\s,-]*){4,}/i, "the phone number"],
+];
+// Dates and times written with dots or dashes aren't phone numbers. Only a whole one counts, never part of a longer number.
+const notPhones = s => s
+  .replace(/(?<!\d[\s.\-]?)(?:0?[1-9]|[12]\d|3[01])([.\-])(?:0?[1-9]|1[0-2])\1(?:20)?\d{2}(?![\s.\-]?\d)/g, "a date")
+  .replace(/(?<!\d[\s.\-]?)(?:0?\d|1\d|2[0-3])\.[0-5]\d\s*(?:am|pm)?\s*(?:-|–|to)\s*(?:0?\d|1\d|2[0-3])\.[0-5]\d(?![\s.\-]?\d)/gi, "a time");
+function checkJob(s, what){
+  const say = why => `Please take ${why} out of your ${what}. Contact details are swapped privately, once someone replies.`;
+  if (/\d{6,}/.test(spaced(notPhones(s)))) return say("the phone number");
+  for (const [rx, why] of JOB_BANNED) if (rx.test(s)) return say(why);
+  if (SLURS.test(s)) return "That wording isn't something we'll put in front of the neighbourhood. Please rewrite it.";
+  return "";
+}
+
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)).buffer);
 const sha = async s => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
@@ -146,7 +175,7 @@ async function meetLocals(req, env, h, what, ip) {
 
 /* ================= Local jobs: an Airtasker-style board of jobs people want done and services people offer =================
 Posts live in the same KV namespace as Meet locals (LOCALS), under "j:". The public post carries no contact details
-(checkText again). Someone who wants to help, or wants a service, sends a reply that only the poster's phone can read,
+(checkJob above). Someone who wants to help, or wants a service, sends a reply that only the poster's phone can read,
 with their own phone number or email in it. The poster accepts or declines, and can send their own contact back with
 an acceptance. Nobody signs in: a post belongs to the phone that put it up, and a reply to the phone that sent it, by
 secrets kept in each browser (only hashes are stored). Hey Moorooka never takes payment: people pay each other. */
@@ -212,8 +241,8 @@ async function localJobs(req, env, h, what, ip, ctx) {
     if (!JOBS.cats.includes(body.cat)) return bad("Please choose a category from the list.");
     if (!MEET.suburbs.includes(body.suburb)) return bad("Please choose a suburb from the list.");
     for (const [text, where] of [[name, "name"], [title, "title"], [details, "details"]]) {
-      const why = checkText(text, where);
-      if (why) return bad(why.replace("The noticeboard never shows contact details: you arrange to meet at one of the public places instead.", "Contact details are swapped privately, once someone replies."), 400, "jobs_rules");
+      const why = checkJob(text, where);
+      if (why) return bad(why, 400, "jobs_rules");
     }
     if (overUsed("jnew:" + ip, JOB_NEW_PER_DAY)) return bad("You've put up a few posts today already. Try again tomorrow.", 429, "visitor_limit");
     const id = rand(8), token = rand(16);
@@ -323,7 +352,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
 
   // Hey Moorooka tidies a rough description into a title, details and a category. Counts as one question.
   if (what === "draft" && req.method === "POST") {
-    if (!env.ANTHROPIC_API_KEY) return bad("The AI isn't switched on yet.", 503);
+    if (!env.ANTHROPIC_API_KEY) return bad("Tidy it up isn't switched on yet.", 503);
     const stop = await throttle(env, ip, h);
     if (stop) return stop;
     const rough = String(body.text || "").trim().slice(0, 600);
@@ -336,11 +365,11 @@ async function localJobs(req, env, h, what, ip, ctx) {
         system: `You tidy up posts for a local jobs board in Moorooka, Brisbane. A resident has described ${kind}. Reply with JSON only: {"title": "...", "details": "...", "cat": "...", "price": number or null, "per": "job" or "hour"}. Title: plain, specific, under ${TITLE_MAX} characters, no emoji. Details: ${DETAILS_MIN} to ${DETAILS_MAX - 40} characters, Australian English, friendly and plain, say what, roughly when and anything a helper should know. Never include names, phone numbers, emails, street addresses or social handles, even if given. cat must be one of: ${JOBS.cats.join(", ")}. price only if the resident named one, in whole Australian dollars.`,
         messages: [{role: "user", content: rough}]})
     });
-    if (!res.ok) return bad("The AI couldn't help just now. Try again in a moment.", 502);
+    if (!res.ok) return bad("Couldn't tidy that up just now. Try again in a moment.", 502);
     const out = await res.json();
     ctx.waitUntil(addSpend(env, out.usage || {}, 0));
     const txt = (out.content || []).map(c => c.text || "").join("");
-    let d; try { d = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch { return bad("The AI couldn't help just now. Try again in a moment.", 502); }
+    let d; try { d = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch { return bad("Couldn't tidy that up just now. Try again in a moment.", 502); }
     const strip = t => String(t || "").replace(/\s+\n/g, "\n").trim();
     return json({title: strip(d.title).slice(0, TITLE_MAX), details: strip(d.details).slice(0, DETAILS_MAX), cat: JOBS.cats.includes(d.cat) ? d.cat : "Other",
       price: cleanPrice(d.price), per: d.per === "hour" ? "hour" : "job"}, 200, h);

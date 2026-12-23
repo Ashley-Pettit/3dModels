@@ -627,7 +627,7 @@ svg{flex:none}
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
     <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.7 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v3.8 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1136,10 +1136,10 @@ function draftCard(m, key){
   if(d.done) return `<div class="jchat done"><div class="jc-top">${tile("check")}<span><small>Posted to Local jobs</small><b>${esc(d.title || "Your post")}</b></span></div>
     <div class="jc-acts"><button class="btn soft" data-jall="mine">${ico("briefcase",2)}See it on Local jobs</button></div></div>`;
   if(d.rough) return `<div class="jchat"><div class="jc-top">${tile("plus")}<span><small>Local jobs</small><b>Want to post this as a job?</b></span></div>
-    <p class="jc-d">Neighbours nearby can see it and reply privately. Tidy it up with AI on the next screen.</p>
+    <p class="jc-d">Neighbours nearby can see it and reply privately. You can tidy it up on the next screen.</p>
     <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">${ico("plus",2)}Post it on Local jobs</button><button class="btn soft" data-jall="want">See jobs</button></div></div>`;
   return `<div class="jchat"><div class="jc-top">${tile(want ? (JOB_ICON[d.cat]||"plus") : "briefcase")}<span><small>Draft ${want?"job post":"service"} · not posted yet</small><b>${esc(d.title)}</b></span>
-      ${d.price?`<span class="jc-pr">${esc(money(d.price, d.per))}<small>${want?(d.per==="hour"?"per hour":"budget"):(d.per==="hour"?"per hour":"from")}</small></span>`:""}</div>
+      ${d.price?`<span class="jc-pr">${esc(money(d.price))}<small>${want?(d.per==="hour"?"per hour":"budget"):(d.per==="hour"?"per hour":"from")}</small></span>`:""}</div>
     <p class="jc-d">${esc(d.details)}</p>
     <div class="tg">${d.cat?`<span>${esc(d.cat)}</span>`:""}<span>${esc(d.suburb)}</span></div>
     <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">${ico("check",2)}Check and post</button></div></div>`;
@@ -1856,7 +1856,7 @@ async function jobsApi(path, body){
   if(!base) throw Object.assign(new Error("Local jobs isn't switched on yet."), {off:true});
   const res = await fetch(base + "/jobs" + path, body ? {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)} : {});
   let data = {}; try{ data = await res.json(); }catch(e){}
-  if(!res.ok) throw Object.assign(new Error(data.error?.message || (res.status===404 && !data.error ? "Local jobs needs its server updated first." : "Something went wrong (" + res.status + ")")), {off: data.error?.type === "jobs_off" || (res.status===404 && !data.error)});
+  if(!res.ok) throw Object.assign(new Error(data.error?.message || (res.status===404 && !data.error ? "Local jobs needs its server updated first." : "Something went wrong (" + res.status + ")")), {status: res.status, off: data.error?.type === "jobs_off" || (res.status===404 && !data.error)});
   return data;
 }
 async function loadJobs(force){
@@ -1864,8 +1864,13 @@ async function loadJobs(force){
   jobsBusy = true; if(!jobs) renderJobs();
   try{ const d = await jobsApi(""); jobs = d.jobs || []; jobsMsg = ""; jobsOff = false; }
   catch(e){ jobs = []; jobsMsg = e.message; jobsOff = !!e.off; }
-  if(!jobsOff && !jobsMsg){   // forget posts of ours that have gone (expired or taken down)
-    const live = new Set(jobs.map(j=>j.id)); store.set("jobsMine", jobsMine().filter(x=>live.has(x.id)));
+  if(!jobsOff && !jobsMsg){
+    // A new post can take a minute to reach the server's list, and one hidden after reports isn't in it. Missing from the
+    // list used to mean "gone", so reloading straight after posting lost the key to your own post for good. Now a post is
+    // forgotten once it's past its 30 days (or when My jobs hears it has gone), and a new one shows straight away.
+    const live = new Set(jobs.map(j=>j.id)), now = Date.now();
+    store.set("jobsMine", jobsMine().filter(x => live.has(x.id) || (x.at && now - x.at < 30*86400000)));
+    jobs = [...jobsMine().filter(x => x.job && !live.has(x.id) && now - x.at < 5*60000).map(x => x.job), ...jobs];
   }
   jobsBusy = false; renderJobs();
   if(jobOpenId) openJob(jobOpenId);
@@ -1876,7 +1881,7 @@ function jobCard(j){
   return `<div class="person job${mine?" mine":""}${taken?" taken":""}">
     <div class="jh">${tile(JOB_ICON[j.c]||"briefcase")}
       <span class="jt"><b>${esc(j.t)}</b><span>${esc(j.n)} · ${esc(j.s)} · ${esc(agoJob(j.at))}</span></span>
-      ${j.pr?`<span class="pr">${esc(money(j.pr, j.per))}<small>${offer?(j.per==="hour"?"per hour":"from"):(j.per==="hour"?"per hour":"budget")}</small></span>`:""}</div>
+      ${j.pr?`<span class="pr">${esc(money(j.pr))}<small>${offer?(j.per==="hour"?"per hour":"from"):(j.per==="hour"?"per hour":"budget")}</small></span>`:""}</div>
     <p class="ab"><span class="kd${offer?" offer":""}">${offer?"Offering":"Wanted"}</span>${taken?`<span class="kd taken">Taken</span>`:""}${esc(j.d)}${j.more?` <button class="linkbtn" data-jmore="${esc(j.id)}" style="color:var(--accent-text);font-size:inherit">Read more</button>`:""}</p>
     <div class="tg"><span>${esc(j.c)}</span>${replies?`<span>${esc(replies)}</span>`:""}${mine?`<span>Yours</span>`:""}</div>
     <div class="pa">${mine
@@ -1956,7 +1961,7 @@ function openJobForm(kind, onPosted){   // onPosted: a chat draft card waiting t
     <div class="warn"><b>No contact details on the post</b>People reply privately with their mobile or email, and only you see it. You choose who to say yes to.</div>
     <div id="jobErr"></div>
     <label class="field"><span>${want?"What do you need done?":"What do you offer?"} <span class="cnt" id="jCnt"></span></span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow and edge a small front and back yard in Moorooka, sometime this weekend. Green bin's there for clippings.":"Lawn mowing and edging around Moorooka and Salisbury. I bring my own mower and take the clippings away."}">${esc(d.details)}</textarea></label>
-    <div class="ai-help"><button type="button" class="btn soft" id="jAi">${ico("spark",2)}Tidy it up with AI</button><small>Fills in the title and category for you</small></div>
+    <div class="ai-help"><button type="button" class="btn soft" id="jAi">${ico("spark",2)}Tidy it up for me</button><small>Fills in the title and category for you</small></div>
     <label class="field"><span>Title</span><input id="jTitle" type="text" maxlength="70" placeholder="${want?"Mow front and back lawn":"Lawn mowing and edging"}" value="${esc(d.title)}"></label>
     <label class="field"><span>Category</span><select id="jCat"><option value="">Choose one</option>${JOBS.cats.map(c=>`<option${c===d.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
     <label class="field"><span>Suburb</span><select id="jSub">${MEET.suburbs.map(x=>`<option${x===d.suburb?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
@@ -1968,11 +1973,14 @@ function openJobForm(kind, onPosted){   // onPosted: a chat draft card waiting t
   const grab = () => { d.details=$("#jDetails").value.trim(); d.title=$("#jTitle").value.trim(); d.cat=$("#jCat").value; d.suburb=$("#jSub").value; d.price=$("#jPrice").value; d.per=$("#jPer").value; d.name=$("#jName").value.trim(); d.over18=$("#jAge").checked; };
   const count = () => { $("#jCnt").textContent = `${$("#jDetails").value.length}/400`; };
   $("#jDetails").addEventListener("input", count); count();
+  // Kept as you type, so closing the form by accident doesn't lose it: it's still there when you open it again.
+  const form = $("#jSave").closest(".inner"), keep = () => { if(jobDraft === d) grab(); };
+  form.addEventListener("input", keep); form.addEventListener("change", keep);
   $("#jKind").onclick = e => { const b = e.target.closest("[data-k]"); if(!b || b.dataset.k===d.kind) return; grab(); openJobForm(b.dataset.k, onPosted); };
   const err = m => { $("#jobErr").innerHTML = m ? `<p class="err-line">${esc(m)}</p>` : ""; if(m) $("#jobErr").scrollIntoView({block:"nearest", behavior:"smooth"}); };
   $("#jAi").onclick = async () => {
     grab(); const rough = [d.title, d.details].filter(Boolean).join(". ");
-    if(rough.length < 8) return err("Write a few words about it first, then tap Tidy it up.");
+    if(rough.length < 8) return err("Write a few words about it first, then tap Tidy it up for me.");
     const b = $("#jAi"); b.disabled = true; b.innerHTML = `${ico("spark",2)}Tidying…`; err("");
     try{
       const r = await jobsApi("/draft", {text: rough, kind: d.kind});
@@ -1980,16 +1988,16 @@ function openJobForm(kind, onPosted){   // onPosted: a chat draft card waiting t
       if(r.details) $("#jDetails").value = r.details;
       if(r.cat) $("#jCat").value = r.cat;
       if(r.price && !$("#jPrice").value){ $("#jPrice").value = r.price; $("#jPer").value = r.per; }
-      count(); toast("Tidied up. Check it over.");
+      count(); keep(); toast("Tidied up. Check it over.");
     }catch(e){ err(e.message); }
-    b.disabled = false; b.innerHTML = `${ico("spark",2)}Tidy it up with AI`;
+    b.disabled = false; b.innerHTML = `${ico("spark",2)}Tidy it up for me`;
   };
   $("#jSave").onclick = async () => {
     grab(); if(!d.cat) return err("Please choose a category.");
     const btn = $("#jSave"), label = btn.textContent; btn.disabled = true; btn.textContent = "Putting it up…";
     try{
       const r = await jobsApi("", {kind:d.kind, name:d.name, title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:d.price?Number(d.price):null, per:d.per, over18:d.over18});
-      store.set("jobsMine", [...jobsMine(), {id:r.id, token:r.token}]);
+      store.set("jobsMine", [...jobsMine(), {id:r.id, token:r.token, at:Date.now(), job:r.job}]);
       jobs = [r.job, ...(jobs||[]).filter(x=>x.id!==r.id)];
       jobDraft = {kind:d.kind, name:d.name, title:"", details:"", cat:"", suburb:d.suburb, price:"", per:"job", over18:false};
       jobSeg = "all"; jobCat = "All";
@@ -2036,7 +2044,8 @@ async function openMyJobs(focus){
     <div class="sh-top">${tile("person")}<div><h3 id="sheetTitle">My jobs</h3><span class="sub">Saved on this device</span></div></div>
     <div id="myJobs"><p class="blurb">Loading…</p></div></div>`);
   const box = () => $("#myJobs");
-  const posts = await Promise.all(jobsMine().map(m => jobsApi("/inbox", {id:m.id, token:m.token}).then(d => ({...d, token:m.token})).catch(() => null)));
+  const posts = await Promise.all(jobsMine().map(m => jobsApi("/inbox", {id:m.id, token:m.token}).then(d => ({...d, token:m.token}))
+    .catch(e => { if(e.status === 404 && !(Date.now() - m.at < 10*60000)) store.set("jobsMine", jobsMine().filter(x => x.id !== m.id)); return null; })));
   let sent = [];
   if(jobsSent().length){ try{ sent = (await jobsApi("/sent", {items: jobsSent()})).sent || []; }catch(e){} }
   // tidy away what has gone
