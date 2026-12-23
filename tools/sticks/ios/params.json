@@ -1,1 +1,12 @@
-{ "builds": "origin/main", "towns": "inverloch", "runs": 1, "hold": 10, "only": "", "images": ["macos-26"], "note": "first try: does the test itself work" }
+{
+ "builds": "origin/main",
+ "towns": "inverloch",
+ "runs": 1,
+ "hold": 10,
+ "only": "",
+ "images": [
+  "macos-26",
+  "xcode-27"
+ ],
+ "note": "second try: does the test itself work, on iOS 26 and iOS 27"
+}

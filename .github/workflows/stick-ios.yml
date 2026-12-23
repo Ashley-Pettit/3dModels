@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # (only to put the results on the stick-ios-results branch, as the App Store pictures go on theirs)
 
 jobs:
   plan:
@@ -44,11 +44,23 @@ jobs:
       - name: What is on this Mac
         run: sw_vers; xcodebuild -version; ls /Applications | grep -i xcode; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
       - name: Install Appium
-        run: npm i -g appium@3 >/dev/null && appium driver install xcuitest && appium --version
+        run: |
+          npm i -g appium@3 >/dev/null 2>&1; appium driver install xcuitest 2>&1 | tail -3
+          echo "WDA=$(find ~/.appium -type d -name appium-webdriveragent -path '*node_modules*' | head -1)" >> "$GITHUB_ENV"
+          echo "KEY=$(xcodebuild -version | tr -d ' \n')-$(appium driver list --installed --json 2>/dev/null | jq -r .xcuitest.version)" | tee -a "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: wda
+        with:
+          path: ${{ runner.temp }}/wda
+          key: wda-sim-${{ matrix.image }}-${{ env.KEY }}
+      - name: Build the part that makes the touches (Appium's WebDriverAgent)
+        if: steps.wda.outputs.cache-hit != 'true'
+        run: xcodebuild build-for-testing -project "$WDA/WebDriverAgent.xcodeproj" -scheme WebDriverAgentRunner -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/wda" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO | tail -3
       - name: Start an iPhone
         run: |
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test("^iPhone")) | . + {rt: $k}] | sort_by(.rt | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber)) | (map(select(.name | test("Pro$"))) + .) | last(.[] | select(.name | test("Pro$"))) // last(.[]) | .udid')
-          echo "UDID=$UDID" >> "$GITHUB_ENV"; xcrun simctl list devices | grep "$UDID"
+          IOS=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices | to_entries[] | select(any(.value[]; .udid == $u)) | .key | capture("iOS-(?<v>[0-9-]+)").v | gsub("-"; ".")')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "IOS=$IOS" >> "$GITHUB_ENV"; echo "iOS $IOS"; xcrun simctl list devices | grep "$UDID"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
           mkdir -p "$RUNNER_TEMP/out"
           (xcrun simctl spawn "$UDID" log stream --style compact --level info --predicate '(process == "MobileSafari" OR process CONTAINS "WebContent" OR process == "SpringBoard" OR process == "backboardd") AND (eventMessage CONTAINS[c] "cancel" OR eventMessage CONTAINS[c] "gesture" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memory pressure" OR eventMessage CONTAINS[c] "unresponsive")' > "$RUNNER_TEMP/out/ios.log" 2>&1 &)
@@ -58,13 +70,18 @@ jobs:
         env:
           OUT: ${{ runner.temp }}/out
         run: |
+          export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:derivedDataPath\": \"$RUNNER_TEMP/wda\", \"appium:usePrebuiltWDA\": true}"
           P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)"
           node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "$(jq -r .towns $P)" "$(jq -r .runs $P)" "$(jq -r .hold $P)"
       - name: What iOS said
         if: always()
         run: wc -l "$RUNNER_TEMP"/out/*.log; tail -c 3000 "$RUNNER_TEMP/out/appium.log"; gzip -f "$RUNNER_TEMP/out/ios.log" || true
-      - uses: actions/upload-artifact@v4
+      - name: Put the results on the stick-ios-results branch
         if: always()
-        with:
-          name: sticks-${{ matrix.image }}
-          path: ${{ runner.temp }}/out
+        run: |
+          D="$RUNNER_TEMP/res"; URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 -b stick-ios-results "$URL" "$D" 2>/dev/null || { git init -q -b stick-ios-results "$D"; git -C "$D" remote add origin "$URL"; }
+          mkdir -p "$D/$GITHUB_RUN_ID"; cp -R "$RUNNER_TEMP/out" "$D/$GITHUB_RUN_ID/${{ matrix.image }}"; cd "$D"
+          for f in $(find "$GITHUB_RUN_ID" -name '*.png'); do sips -Z 900 "$f" >/dev/null 2>&1; done
+          git add -A; git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Stick test $GITHUB_RUN_ID, ${{ matrix.image }}, from ${GITHUB_SHA::7}"
+          for i in 1 2 3 4; do git push -q origin HEAD:stick-ios-results && break; git pull -q --rebase origin stick-ios-results; done

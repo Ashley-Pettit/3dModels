@@ -2,12 +2,14 @@
 // node tools/sticks/ios/run.mjs <site folder> <build,build> <town,town> <runs of each> [seconds held]
 // The touches are written in advance, so the test knows when each thumb is truly down. A drop is the Move stick letting go before the thumb is due to lift.
 // It counts apart: a cancel from the phone, a lift the page was told of early, and the page letting go by itself with neither.
-import fs from "node:fs"; import path from "node:path"; import { execFileSync as run, spawn } from "node:child_process"; import { serve } from "./server.mjs";
+import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { execFileSync as run } from "node:child_process"; import { serve } from "./server.mjs";
 const [root, builds, towns, runs = "3", hold = "20"] = process.argv.slice(2), HOLD = +hold * 1000, out = process.env.OUT || "stick-results", PORT = 8765, APPIUM = process.env.APPIUM || "http://127.0.0.1:4723", UDID = process.env.UDID, BASE = process.env.BASE || `http://localhost:${PORT}`;
 fs.mkdirSync(out, { recursive: true }); const sleep = ms => new Promise(r => setTimeout(r, ms)), say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const only = (process.env.ONLY || "").split(",").filter(Boolean);
 let events = []; const all = fs.createWriteStream(path.join(out, "events.jsonl")), srv = serve(root, PORT, (page, ev) => { for (const e of ev) { events.push(e); all.write(JSON.stringify([page, ...e]) + "\n"); } });
-const wd = async (method, p, body, ms = 120000) => { const r = await fetch(APPIUM + p, { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) }), j = await r.json(); if (!r.ok) throw new Error(`${p}: ${JSON.stringify(j.value).slice(0, 600)}`); return j.value; };
+// (http.request, not fetch: fetch gives up on any answer slower than five minutes, and the first session can take that long)
+const wd = (method, p, body, ms = 120000) => new Promise((ok, no) => { const q = http.request(APPIUM + p, { method, headers: { "content-type": "application/json" } }, r => { let b = ""; r.on("data", d => b += d).on("end", () => { let v; try { v = JSON.parse(b).value; } catch { return no(new Error(p + ": " + b.slice(0, 300))); } r.statusCode < 300 ? ok(v) : no(new Error(`${p}: ${JSON.stringify(v).slice(0, 600)}`)); }); });
+  const t = setTimeout(() => q.destroy(new Error(`${p}: no answer in ${ms / 1000} s`)), ms); q.on("close", () => clearTimeout(t)).on("error", no); q.end(body && JSON.stringify(body)); });
 let sid; const S = (m, p, b, ms) => wd(m, `/session/${sid}${p}`, b, ms), shot = async n => { try { fs.writeFileSync(path.join(out, n + ".png"), Buffer.from(await S("GET", "/screenshot"), "base64")); } catch (e) { say("no picture:", e.message.slice(0, 100)); } };
 const open = async url => { srv.drop(); events = []; if (process.env.REAL) await S("POST", "/execute/sync", { script: "mobile: deepLink", args: [{ url, bundleId: "com.apple.mobilesafari" }] }); else run("xcrun", ["simctl", "openurl", UDID, url]); };
 // one finger is a list of [ms, x, y] while down; the W3C actions want every finger to have the same number of ticks
@@ -18,7 +20,7 @@ const finger = (path, spans) => { let on = false; return t => { const s = spans.
   if (!s && on) { on = false; return [{ type: "pointerUp", button: 0 }, ...pause(TICK)]; } if (s) { const [x, y] = path(t - s[0], t); return [{ type: "pointerMove", duration: TICK, x, y }, ...pause(0)]; } return [...pause(TICK), ...pause(0)]; }; };
 const main = async () => {
   const caps = { platformName: "iOS", "appium:automationName": "XCUITest", "appium:bundleId": "com.apple.mobilesafari", "appium:noReset": true, "appium:newCommandTimeout": 900, "appium:wdaLaunchTimeout": 600000, "appium:useNewWDA": false, "appium:waitForIdleTimeout": 0, ...(UDID ? { "appium:udid": UDID } : {}), ...JSON.parse(process.env.CAPS || "{}") };
-  const s = await wd("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 900000); sid = s.sessionId; say("session on", s.capabilities?.["appium:deviceName"] || s.capabilities?.deviceName, "iOS", s.capabilities?.["appium:platformVersion"] || s.capabilities?.platformVersion);
+  const s = await wd("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 1200000); sid = s.sessionId; say("session on", s.capabilities?.["appium:deviceName"] || s.capabilities?.deviceName, "iOS", s.capabilities?.["appium:platformVersion"] || s.capabilities?.platformVersion);
   await S("POST", "/appium/settings", { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } }).catch(() => {});
   const results = [];
   for (const town of towns.split(",")) for (const build of builds.split(",")) { try {
