@@ -4,7 +4,7 @@ The Inverloch beta adds the Soundshell and two permanent picnic shelters at The 
 
 The source shell centre `[9.348, 12.882]` fits the mapped Glade roof centre `[18.60, -178.55]`. The mapped roof axis supplies orientation. A uniform scale of 0.9649 and an X/Z rotation of −0.22557 radians also put the ends of the traced Esplanade centreline within 0.46 m of Explore's road. The closed side faces the foreshore. The steps use a second local tie-in at the native upper path near `[14.28, -222.51]`. Coordinates are Explore metres.
 
-Explore retains its terrain, Esplanade and mapped paths. The apron bridges the lawn and the curved edge of the level stage. Additional paths meet the existing park route, the steps and both shelters. The host fits the structures and walkable surfaces against the active terrain mesh, including after a graphics preset swap. Rails, stage sides, supports and shelter walls and furniture share the game's existing walk and vehicle collision. The previous Glade roaming aircraft location was moved off the stage.
+Explore retains its terrain, Esplanade and mapped paths. The apron bridges the lawn and the curved edge of the level stage. The handoff's paths across the lawn, to the Soundshell and both shelters, were taken out on 23 December 2026 (Ash: "most of these don't exist"), with the map's worn track through the Glade. The steps come down onto the grass. The host fits the structures and walkable surfaces against the active terrain mesh, including after a graphics preset swap. Rails, stage sides, supports and shelter walls and furniture share the game's existing walk and vehicle collision. The previous Glade roaming aircraft location was moved off the stage.
 
 To regenerate the three visual mesh groups from the handoff:
 
@@ -16,7 +16,7 @@ The runtime imports the shell and shelters. Stairs, apron and paths are fitted l
 
 ## Foreshore walking route
 
-The beta route uses the authored Esplanade stairway and lawn approach, adds a short gravel link east of the Soundshell, and follows the mapped park trail to the foreshore. It adds directional posts at the two turns and a **The Glade · Foreshore path** Jump to entry. The connector sits over the active terrain, aligns to both adjoining paths, and supplies the same raised surface to the walking controller.
+The way from the Esplanade steps past the Soundshell to the foreshore is over the grass: nothing is laid along it, but it's kept clear of stalls on market day. There's a directional post at the top of the steps and a **The Glade · Foreshore path** Jump to entry, by the path along the back of the beach.
 
 The route uses stairs. The [Bass Coast Shire Pathways Register](https://www.basscoast.vic.gov.au/assets/general-downloads/Communications/Publications/Pathways-Register-June-2024.pdf#page=38) records connections within The Glade. A separate step-free alignment and its gradients remain unverified.
 
