@@ -1,0 +1,32 @@
+[
+ {
+  "town": "inverloch",
+  "build": "e4fc746",
+  "name": "one thumb",
+  "n": 1,
+  "err": null,
+  "seen": 1,
+  "asked": 1,
+  "notes": 0,
+  "landed": true,
+  "held": 10.5,
+  "cancels": 0,
+  "cancelOfMove": 0,
+  "early": 0,
+  "letGo": 0,
+  "zeroed": 0,
+  "worstStall": 0,
+  "stalls": 0,
+  "fps": [
+   57.2,
+   57.5,
+   53,
+   58.8,
+   59.3
+  ],
+  "took": 23,
+  "pages": [],
+  "mixed": false,
+  "drop": false
+ }
+]

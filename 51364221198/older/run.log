@@ -1,0 +1,8 @@
+15:16:10 session on undefined iOS 26.5
+15:16:11 shut a Safari tip
+15:16:13 inverloch e4fc746
+15:16:45   open after 27 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[402,714],"stickLog":[]}
+15:17:13   page starts at [ 0, 62 ] landed on stick:move
+15:17:16   page starts at [ 0, 62 ] landed on stick:move
+15:17:16   parts of the screen that don't shut out scrolling: []
+15:17:42    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[57.2,57.5,53,58.8,59.3],"took":23,"pages":[],"mixed":false}
