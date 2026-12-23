@@ -31,7 +31,7 @@ test("the heritage walk: every heading, in order from the north end, on the righ
   for (const L of [WALK, ART]) for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const [a, b, c, d] = L[i], [e, f, g, k] = L[j]; assert.ok(!(b < e - .001 && f < a - .001 && c < k - .001 && g < d - .001), `${L[i][4]} over ${L[j][4]}`); }
 });
 test("the town makes room: the hall's outline is cut back, the old pieces are gone, and it's loaded, installed and drawn over level ground", () => {
-  assert.doesNotMatch(app, /13\.7,-55\.6/); assert.match(app, /inverloch-skate-park\.mjs\?v=\d+/); assert.match(app, /globalThis\.anOwnSkatePark = !!skateAsset/); assert.match(app, /skateAsset\.installSkatePark\(/); assert.match(app, /for \(const own of \[roomsAsset, denAsset(?:, \w+)*, skateAsset\]\)/); assert.ok(clearings[0].latLon.length > 4 && polys.length === SOLID.length + 1);
+  assert.doesNotMatch(app, /13\.7,-55\.6/); assert.match(app, /inverloch-skate-park\.mjs\?v=\d+/); assert.match(app, /globalThis\.anOwnSkatePark = !!skateAsset/); assert.match(app, /skateAsset\.installSkatePark\(/); assert.match(app, /for \(const own of \[roomsAsset, denAsset(?:, \w+)*, skateAsset(?:, \w+)*\]\)/); assert.ok(clearings[0].latLon.length > 4 && polys.length === SOLID.length + 1);
   assert.match(model, /\.s==="skateboard"&&!globalThis\.anOwnSkatePark&&/); assert.match(model, /const anSk=anSkateLevel\(/); const worker = Buffer.from(/\bcf="([A-Za-z0-9+/=]{20000,})"/.exec(model)[1], "base64").toString(); assert.match(worker, /const anSk=anSkateLevel\(/);
 });
 test("the ground: level under the park and the hall, the town's own at its edges, on a 10 m and a 20 m grid", () => {

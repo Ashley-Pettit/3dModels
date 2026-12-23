@@ -8203,26 +8203,36 @@ const handle = async (m, post) => {
         for (const side of sides) { walk(side); kerb(side); }
         // parallel parking each side of Reilly Street by the shops: 6 m bays, a line along the lane's edge and a tick at each end, each car
         // facing the way the traffic on its side goes (south on the shops' side, north on the other)
-        if (st === reilly) { let run = 0, next = 3;
+        if (st === reilly) { let run = 0, next = 3; const rows = { 1: [], [-1]: [] };
           for (let i = 1; i < frame.length; i++) {
             const a = frame[i - 1], b = frame[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (!L) continue;
             const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;   // (north: the frames run up from A'Beckett Street)
             for (; next < run + L; next += 6) {
               const t = (next - run) / L, nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, park = a.park + (b.park - a.park) * t;
               if (park < 2.45) continue;
-              const nl = Math.hypot(nx, nz), sx = a.side * nx / nl, sz = a.side * nz / nl, r = Math.atan2(ux, uz);  // (towards the shops)
+              const nl = Math.hypot(nx, nz), sx = a.side * nx / nl, sz = a.side * nz / nl;  // (towards the shops)
               const cx = a.x + (b.x - a.x) * t, cz = a.z + (b.z - a.z) * t;
               for (const shopsSide of [1, -1]) {
                 const k = shopsSide * a.side > 0 ? 1 : 0, kerbOut = Math.abs(a.edges[k] + (b.edges[k] - a.edges[k]) * t);  // (metres out to that side's kerb)
-                const at = out => [cx + shopsSide * sx * out, cz + shopsSide * sz * out], [lx, lz] = at(kerbOut - 2.5), [x, z] = at(kerbOut - 1.25);
+                const x = cx + shopsSide * sx * (kerbOut - 1.25), z = cz + shopsSide * sz * (kerbOut - 1.25), row = rows[shopsSide], last = row[row.length - 1];
                 if (nearOther(x, z, st, 1)) continue;
-                put(mark, new THREE.BoxGeometry(0.1, 0.03, 5.86), 0xeeeadc, mtx(lx, G0 + 0.115, lz, r));
-                const [tx, tz] = at(kerbOut - 2.05); put(mark, new THREE.BoxGeometry(0.1, 0.03, 0.9), 0xeeeadc, mtx(tx - ux * 3, G0 + 0.115, tz - uz * 3, r + Math.PI / 2));
-                bays.push({ x, z, yaw: shopsSide > 0 ? Math.atan2(-ux, -uz) : Math.atan2(ux, uz) });
+                if (last && next - last.end > .1) row.push(null); row.push({ x, z, ux, uz, ox: shopsSide * sx, oz: shopsSide * sz, end: next + 6 });
               }
             }
             run += L;
           }
+          // Each row of bays along one dead straight line, the best fit through the middles of them. (Every bay's stroke used to follow the middle of the street,
+          // which bends a little against the kerb, so the line stepped in or out by a hand at each tick, and the cars with it. Ash, 23 December 2026, with a
+          // picture from beside the war memorial: "straighten carparks")
+          for (const shopsSide of [1, -1]) for (let i = 0, row = rows[shopsSide]; i < row.length;) { let e = i; while (e < row.length && row[e]) e++; const B = row.slice(i, e), n = B.length; i = e + 1; if (!n) continue;
+            const mx = B.reduce((q, b) => q + b.x, 0) / n, mz = B.reduce((q, b) => q + b.z, 0) / n; let xx = 0, zz = 0, xz = 0; for (const b of B) { xx += (b.x - mx) ** 2; zz += (b.z - mz) ** 2; xz += (b.x - mx) * (b.z - mz); }
+            let ux = B[0].ux, uz = B[0].uz; if (n > 1) { const q = Math.atan2(2 * xz, xx - zz) / 2, sg = Math.cos(q) * ux + Math.sin(q) * uz < 0 ? -1 : 1; ux = Math.cos(q) * sg; uz = Math.sin(q) * sg; }
+            let ox = -uz, oz = ux; if (ox * B[0].ox + oz * B[0].oz < 0) { ox = -ox; oz = -oz; } const r = Math.atan2(ux, uz), at = (along, out) => [mx + ux * along + ox * out, mz + uz * along + oz * out];
+            // (the row's own straight line, and the bays as even along it as they were along the street: 1.25 m out from their middles, a tick at every end)
+            const s0 = (B[0].x - mx) * ux + (B[0].z - mz) * uz, s1 = (B[n - 1].x - mx) * ux + (B[n - 1].z - mz) * uz, step = n > 1 ? (s1 - s0) / (n - 1) : 6;
+            { const [x, z] = at((s0 + s1) / 2, -1.25); put(mark, new THREE.BoxGeometry(0.1, 0.03, s1 - s0 + step + .1), 0xeeeadc, mtx(x, G0 + 0.115, z, r)); }
+            for (let k = 0; k <= n; k++) { const [x, z] = at(s0 + (k - .5) * step, -.75); put(mark, new THREE.BoxGeometry(0.1, 0.03, 0.9), 0xeeeadc, mtx(x, G0 + 0.115, z, r + Math.PI / 2)); }
+            for (let k = 0; k < n; k++) { const [x, z] = at(s0 + k * step, 0); bays.push({ x, z, yaw: shopsSide > 0 ? Math.atan2(-ux, -uz) : Math.atan2(ux, uz) }); } }
           // a give-way line where Reilly Street comes out onto A'Beckett Street: dashes across its southbound lane, 1.2 m short of the corner
           const gi = gwI, g = frame[gi], gn = frame[Math.min(gi + 1, frame.length - 1)], gl = Math.hypot(gn.x - g.x, gn.z - g.z) || 1, gr = Math.atan2((gn.x - g.x) / gl, (gn.z - g.z) / gl);
           const gk = g.side > 0 ? 1 : 0, gE = Math.abs(g.edges[gk]), gnl = Math.hypot(g.nx, g.nz), gsx = g.side * g.nx / gnl, gsz = g.side * g.nz / gnl;
@@ -12947,12 +12957,13 @@ const handle = async (m, post) => {
   // For on foot as well"): you walked straight through every building there. T.footWalls is the same outlines its cars hit. Its model has no insides():
   // its scene and camera are window.anScene and anCam. Up number 6's stairs and on its decks they don't count, and well inside a building (put there
   // by a jump, or a car door) they let you walk out
-  const BS_NEAR = .3, bsScene = T => T.model?.insides?.() || (T.footWalls && window.anCam ? { scene: window.anScene, camera: window.anCam } : null);
-  const bsRoom = T => { const c = bsScene(T)?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
+  // Inside 1 Albatross Drive (T.openHouse) the doorways are 90 cm: you can get as close as 30 cm, and the view starts at 10 cm so it can't cut into a wall at that
+  const BS_NEAR = .3, bsIndoors = T => { const p = BS.fly?.pos; return !!p && !!T.openHouse?.holds(p.x, p.z); }, bsScene = T => T.model?.insides?.() || (T.footWalls && window.anCam ? { scene: window.anScene, camera: window.anCam } : null);
+  const bsRoom = T => { if (bsIndoors(T)) return .3; const c = bsScene(T)?.camera; if (!c?.isPerspectiveCamera) return .35; const t = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); return bsClamp(BS_NEAR * Math.hypot(1, t, t * c.aspect) + .12, .35, .95); };
   function bsNearWall(T) { const { scene, camera } = bsScene(T) || {}; if (!scene || scene.userData.bsNearWall) return; scene.userData.bsNearWall = true; const was = scene.onBeforeRender;  // (the model sets its own again each time it draws)
-    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
+    scene.onBeforeRender = function (r, s, c, ...a) { const F = BS.fly; if (c === camera && F?.walk && BS.town === T && bsIndoors(T)) { c.near = .1; c.updateProjectionMatrix(); } else if (c === camera && c.near > BS_NEAR && BS.town === T && F?.walk && (T.invStatic || T.footWalls)?.depth(F.pos.x, F.pos.z, 0, 0, 1.6)) { c.near = BS_NEAR; c.updateProjectionMatrix(); } return was.call(this, r, s, c, ...a); }; }
   function bsBlock(F, ox, oz) { const T = BS.town;
-    if (T?.invStatic) { bsNearWall(T); T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
+    if (T?.invStatic) { bsNearWall(T); T.invStatic.slide(F.pos, ox, oz, F.room = bsRoom(T), bsIndoors(T)); }
     else if (T?.footWalls && !T.bal6?.up?.(ox, oz) && T.footWalls.depth(ox, oz, 0, 0, .01) < .6) { bsNearWall(T); T.footWalls.slide(F.pos, ox, oz, F.room = bsRoom(T)); }
     if (F.noBlockTil > performance.now()) return;  // (just unstuck: let through)
     T?.screwCreek?.slideRail(F.pos, ox, oz, F.pos.y - F.eye);
@@ -12978,7 +12989,8 @@ const handle = async (m, post) => {
       const on = now - (F.keyT ?? -1e9) < 4000; if (on !== !!F.keyOn) { F.keyOn = on; document.body.classList.toggle("bskeys", on); } }
     if (F.drive) return F.drive(dt);  // driving a car in a town model (townCar): the car moves, and the view follows it
     // on foot, the gym makes you 10% quicker and Pandy's lime cordial lets you sprint half as fast again (Shift, or the Sprint button)
-    const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) : 1;
+    const indoors = !!F.walk && !!BS.town?.openHouse?.holds(F.pos.x, F.pos.z);  // (inside 1 Albatross Drive: walking pace, and a hop that stays under the ceiling)
+    const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) * (indoors ? 0.4 : 1) : 1;
     const sp = (has("ShiftLeft", "ShiftRight") ? 34 : 11) * (F.speed ? F.speed() : 1) * Math.min(dt, 0.1) * (F.walk && has("ShiftLeft", "ShiftRight") ? 11 / 34 : 1) * legs;  // the whole-town model flies faster the higher you are
     // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. The sticks themselves
     // aren't touched, so a thumb held on one walks you off the moment you're let go)
@@ -13049,7 +13061,7 @@ const handle = async (m, post) => {
     // ability to jump rather than be big"); C and Down still lower them
     // (whether Space was down is kept every frame on foot: it was only kept while Space was down or you were in the air, so holding Space
     // until you'd landed left it "down" for good and Space never jumped again. Ash, 3 December 2026, "Jump on pc is buggy", "Jump doesn't fire sometimes")
-    if (F.walk) { const want = has("Space") || F.jumpBtn; if (want && !pin && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = 7.2; F.jumpH = 0.001; } F.jumpWas = want;
+    if (F.walk) { const want = has("Space") || F.jumpBtn; if (want && !pin && !F.jumpWas && !(F.jumpH > 0.01)) { F.jumpV = indoors ? 4 : 7.2; F.jumpH = 0.001; } F.jumpWas = want;
       if (F.jumpH > 0) { F.jumpH = Math.max(0, F.jumpH + F.jumpV * lk); F.jumpV -= 22 * lk; if (!F.jumpH) F.jumpV = 0; } }
     if (F.walk) { const u2 = F.canJump ? Math.min(0, u) : u; if (u2) F.eye = bsClamp((F.eye || 2.6) + u2 * 3 * lk, 1.5, 30);  // Up and Down: eyes higher or lower above the ground
       bsSteady(F, F.walk(), F.jumpH || 0, lk); }  // walking in the whole-town model: your eyes follow the ground, up hill and down
@@ -13384,10 +13396,10 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=33", assets: TOWN3D, place: "inv", pre: ["town.json?v=7ae2c49a", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=34", assets: TOWN3D, place: "inv", pre: ["town.json?v=7ae2c49a", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
-      wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=9ba81168", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
+      wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=33",
@@ -13893,6 +13905,11 @@ const handle = async (m, post) => {
     const target = manual ? initialPreset : known || (loganPhone ? "low" : best);
     const direct = manual || target === "low" || loganPhone || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
+    // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
+    // what the app had laid by then (kerbs, driveways, asphalt, everything with a height of its own) stayed at Low's heights: the ground came up over the
+    // kerbs, and asphalt over the paint (Ash, 23 December 2026: "its a view distance issue"). So it's the one ground for the whole visit: every 10 m if
+    // High is where it's headed, and 20 m if not, whatever level it goes to later
+    const groundStep = graphics ? LV.indexOf(target) === 2 || target === "ultra" ? 1 : 2 : undefined;
     globalThis.anResLock = !graphics && manual;
     const hiBox = $("bsHiRes");
     let cur = null, next = null, dead = false;
@@ -13925,6 +13942,7 @@ const handle = async (m, post) => {
       // (Inverloch's power poles 0.6 m behind the kerb, in the nature strip, not 2.5 m out where the footpaths run; one may come within
       // 0.3 m of a street's pavement, not 0.7, so they still stand there. Ash, 13 December 2026: "Move power poles out of footpaths".
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
+      globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -20784,7 +20802,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=10", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=12", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20793,16 +20811,16 @@ const handle = async (m, post) => {
     const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=7" : "moorooka-shops.mjs?v=2", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=5e5e9472", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=4", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=5e5e9472", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=ed9fe82e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=4", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=ed9fe82e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
-    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ff160c28", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ff160c28", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
@@ -20813,11 +20831,18 @@ const handle = async (m, post) => {
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
-    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
+    // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
+    const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
+    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
+    const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     const placing = inv ? import(new URL("inverloch-gps.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Inverloch: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
+    // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
+    const housing = inv ? import(new URL("inverloch-open-house.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -20826,7 +20851,8 @@ const handle = async (m, post) => {
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+      globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -20834,9 +20860,11 @@ const handle = async (m, post) => {
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
+      if (houseAsset) clearLatLon.push(...houseAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
+      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -20913,7 +20941,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), ...(cfg.wider ? { wider: cfg.assets + cfg.wider.town, widerHeight: cfg.assets + cfg.wider.height, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f) } : {}), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=65b5e97c" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=75c6449b" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -21545,7 +21573,7 @@ const handle = async (m, post) => {
         const EARTH_TIP = "Free view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt. Double tap and hold, then slide, to zoom.";  // (Google Earth style on a phone)
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
-          T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
+          T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : T.openHouse?.holds(F.pos.x, F.pos.z) ? Math.min(F.eye, 1.7) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
           { const lid = !walk && !!T.svc?.lidarState?.()?.on; modeBox.querySelectorAll("button").forEach(bn => bn.setAttribute("aria-pressed", String(bn.dataset.townMode === "lidar" ? lid : bn.dataset.townMode === "walk" ? walk : !walk && !lid))); }
           if (F.on?.freeFor) F.on.freeFor(); else if (document.pointerLockElement) document.exitPointerLock?.();
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
@@ -22136,11 +22164,11 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invWilliamsStreet30And30A(T, m, BS.B.THREE);
         const goldOnes = () => { const C = T.car, out = []; if (!C) return out;
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
-          for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "Faster, and the only plane with a boost", G: P, k: "plane" });
+          for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "Faster, and the only plane with a boost", G: P, k: "plane" });
           return out; };
         if (inv && m.addParts) invToorakRoad54To58(T, m, BS.B.THREE);
         if (inv && m.addParts) invClerkCrescent3(T, m, BS.B.THREE);
-        const toGold = i => { const g = goldOnes()[i]; if (!g) return; const G = g.G; if (G.locked) T.car?.goldOut?.(); T.tween = null; if (!T.walk) setMode(true);
+        const toGold = i => { const g = goldOnes()[i]; if (!g) return; const G = g.G; if (G.locked) T.car?.goldOut?.(false, G); T.tween = null; if (!T.walk) setMode(true);
           const s = Math.sin(G.h), c = Math.cos(G.h); let dx, dz;
           if (g.k === "car") { dx = s * 5.5; dz = c * 5.5; } else if (g.k === "plane") { dx = s * 7 - c * 5; dz = c * 7 + s * 5; } else { dx = c * 9; dz = -s * 9; }  // in front of a car's nose; ahead of a plane and clear of its wing; beside a helicopter
           const x = G.x + dx, z = G.z + dz; F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(G.x - x), -(G.z - z)); F.pitch = -0.15; };
@@ -23204,9 +23232,13 @@ const handle = async (m, post) => {
         if (inv && !m.fov && m.insides) { let lens = 0; m.fov = () => lens ||= m.insides()?.camera?.fov || 60; }
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click() }); } catch (e) { T.sales = null; console.warn("Inverloch: the for sale signs could not be added", e); }
+        if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
         if (coastAsset && m.addParts) try { T.coast = coastAsset.installCoast(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: Eagles Nest could not be added", e); }
+        if (lookAsset && m.addParts) try { const L = T.lookout = lookAsset.installLookout(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => L.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the lookout could not be added", e); }
+        if (racvAsset && m.addParts) try { T.racv = racvAsset.installRacv(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the RACV resort could not be added", e); }
+        if (campAsset && m.addParts) try { T.caravanPark = campAsset.installCaravanPark(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the caravan park could not be added", e); }
         if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
         if (arcadeAsset && m.addParts && T.block) try { const A = T.arcade = arcadeAsset.installArcade(BS.B.THREE, m, { to: (x, z) => m.fromLatLon(...townLL(x, z)), grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => A.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the inside of the arcade could not be added", e); }
         if (willAsset && m.addParts) try { T.williams = willAsset.installWilliams(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), windows: BS.W?.invShopWin?.map?.image, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Williams Street's shops could not be added", e); }
@@ -23226,9 +23258,9 @@ const handle = async (m, post) => {
             if (T.race) out.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
             if (T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) out.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
             if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
-            // Inverloch's golden plane once you've unlocked it: the way to it (it's somewhere different each visit)
-            { const P = T.cfg?.place === "inv" && townPerks().goldPlane && (T.car?.planes || []).find(P => P.gold && !P.heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0;
-              if (P && d > 12) out.push(it("The golden plane", `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, "The golden plane"))); }
+            // Inverloch's golden plane and helicopter once you've unlocked them: the way to each (they're somewhere different each visit)
+            for (const heli of [false, true]) { const P = T.cfg?.place === "inv" && townPerks().goldPlane && (T.car?.planes || []).find(P => P.gold && !!P.heli === heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0, name = heli ? "The golden helicopter" : "The golden plane";
+              if (P && d > 12) out.push(it(name, `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, name))); }
             if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
             const res = out.length ? [{ head: "Go" }, ...out] : [];
             const who = (T.peers?.list?.() || []).map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
@@ -23345,6 +23377,14 @@ const handle = async (m, post) => {
         if (driveAsset && m.addParts) try { T.joins = driveAsset[0].installJoins(T, m, driveAsset[1]); } catch (e) { console.warn("Inverloch: the short driveways could not be joined to the street", e); }  // (before the kerbs, which drop for them)
         if (T.kerbs) try { T.kerbs.laid = T.kerbs.finish(new BS.B.THREE.Color(INV_ASPHALT).toArray()); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); T.kerbs = null; }  // (last, once it's seen everything)
         if (driveAsset && m.addParts && m.insides) try { T.driveways = driveAsset[0].installDriveways(T, m, driveAsset[1]); } catch (e) { console.warn("Inverloch: the driveways could not be laid over the footpaths", e); }
+        // Last of all, what stands about in the town goes on top of what's been laid: the model puts its parked cars and its people on its own streets and its
+        // bare ground, and the footpaths, kerbs, driveways and grass added since stand up to 40 cm over that (Ash, 23 December 2026, with pictures: "car in
+        // concrete, look for more like this", "person in concrete"). A sharper model swapped in later asks for the same heights as it places its own
+        if (inv && T.footY) try { globalThis.anStandY = (x, z) => T.footY(x, z);
+          const slabs = BS.W?.invSlabs; if (slabs?.length) { BS.W.invSlabs = null; (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { for (const q of slabs) { if (Math.abs(x - q[0][0]) > 40 || Math.abs(z - q[0][1]) > 40) continue; let a = 0, b = 0; for (let i = 0; i < 4; i++) { const [ax, az] = q[i], [bx, bz] = q[(i + 1) % 4]; (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0 ? a++ : b++; } if (!a || !b) return Math.max(g, m.groundAt(x, z) + 0.12); } return g; } }); }
+          const S = BS.W?.invStood; if (S && m.addParts) { BS.W.invStood = null; S.at.forEach(([from, x, z], k) => { const up = bsClamp(T.footY(x, z) - m.groundAt(x, z), 0, 0.5), to = S.at[k + 1]?.[0] ?? S.pos.length; for (let i = from + 1; i < to; i += 3) S.pos[i] += up; });
+            m.addParts([{ positions: new Float32Array(S.pos), normals: new Float32Array(S.nor), colors: new Float32Array(S.col), roughness: 0.78, matrix: new BS.B.THREE.Matrix4().elements, onGround: true }]); }
+ T.resat = m.insides?.().scene.children.find(g => g.name === "life")?.userData.life?.anResit?.(); } catch (e) { console.warn("Inverloch: the parked cars could not be put on top of the paving", e); }
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -26693,6 +26733,20 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", -1620, -40.3, 1.440, -0.12],
+    ["Eagles Nest's new lookout", "As it was rebuilt this year: the walkway climbs over the scrub between hardwood battens to a wide deck with a curved rail, facing the rock stack. Walk back along it to the lawns, the round of concrete with its seats, and the smaller lookout on the west side. The artwork and the new shelter aren't in it", -5187.6, 3659.6, -2.6, -0.04],
+    ["Eagles Nest car park", "Marked bays round an island of scrub, kerbs, and timber posts along the grass, where cars stood about anywhere", -5327.4, 3553.4, -2.3, -0.08],
+    ["The RACV resort, up close", "The main building is here now, where there was only a paddock: two storeys of glass to the sea under a charcoal roof, orange boards on the side you arrive at, the wings of rooms with their balconies, and both car parks", -3728, 1330, 1.15, 0.06],
+    ["The RACV's cabins, villas and playground", "Forty-two cabins and villas where they really stand, with decks and solar roofs, and the playground under its blue and yellow sails with the jumping pillow beside it", -4030, 1296, -0.75, 0.03],
+    ["The caravan park on the foreshore", "Seventy or so vans with their awnings out, tents, gravel tracks, the amenities and shady tea-tree, where there were rows of plain boxes. Drive in along The Esplanade", 1170, -299, 2.6, -0.02],
+    ["A house for sale you can walk into", "1 Albatross Drive: the front door's open. Every room is there, laid out from the floor plan on its listing and furnished after its photos: kitchen, pantry, four bedrooms, bathrooms, theatre room, living and dining, out to the patio, the deck and the fire pit. You walk at walking pace inside. The outside is its own too, in place of a stock house", -2059.1, -526.2, 1.376, 0.02],
+    ["1 Albatross Drive's kitchen", "Inside the same house: the kitchen, its island and stools, and the pantry past the fridge", -2076.6, -532.1, 2.154, -0.06],
+    ["Kerbs and bay lines that stay put", "Ramsey Boulevard's bays by the Environment Centre: a few seconds after opening on a computer, the sharper graphics came in, the ground moved up to 11 cm and the kerbs went black. Part of the white line went under the road, and kerbs all over town seemed to vanish. The ground is the same from start to finish now", -98, -268, -0.75, -0.25],
+    ["Nothing sunk in the concrete", "The bench on this corner is up on its legs, and so are the tables, chairs, A-frames and bins outside the shops. The golden car, the striped cars and the other parked cars sit on top of what's under them, all over town", -62, -340.5, 0.8, -0.35],
+    ["Townspeople on the move", "The people round the shops walk the footpaths, with their feet on top. Some of them stood still or paced up and down on one spot, ankle deep", -53, -423, -2.3, -0.15],
+    ["Straight bays by the war memorial", "Reilly Street: each row of parking bays is one straight line, with the cars square in them", -155.5, -402, 3.0, -0.22],
+    ["Walk through the fish and chip tables", "Inlet Fish & Chips: nothing stops you at the picnic tables or the umbrellas", -84, -349.8, 1.2, -0.25],
+    ["Bowls club lines on the green", "They lie on the grass all the way along, up and down with it. So do the lines on the ovals and tennis courts", 205, -148, 0.55, -0.12],
+    ["The golden helicopter is a secret too", "Hidden like the golden plane, and the same golden possum mission here brings out both, for good. Go to has the way to each after that. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
     ["Market day stays how you leave it", "Press the yellow button at the foot of the Esplanade steps (or Settings > The Glade > Market day): on stays on and off stays off, for every player, until you change it. Someone already there sees it within about half a minute. Other players' own presses only change their own screen", 13.6, -213.4, -2.613, -0.2],
     ["The houses for sale, in more detail", "13 Wonthaggi Road. The houses for sale have weatherboards or bricks, a tiled or iron roof, window frames and curtains, a proper front door, gutters and downpipes, and a garden bed and letterbox. It's our own detail, not the real house's: the listing has that", 68.6, -1262.1, 3.069, 0.06],
     ["A house for sale with a garage", "67 Tamara Crescent. Where a drive runs up to the front there's a garage door at the end of it. There's an air conditioner round the side and a meter box", -2042.6, -39.1, 0.051, 0.05],
@@ -38279,7 +38333,10 @@ const handle = async (m, post) => {
 
     const parts = [], used = [];
     for (const b of buckets.values()) { if (!b.pos.length) continue;
-      if (b.mat.userData.civicFoot) T.invCivicFoot = b.pos;  // walking heights for invCentreFootpaths
+      // walking heights for invCentreFootpaths: every flat piece of paving here, 5 to 42 cm up and big enough to stand on (it was the civic paths alone, and people
+      // waded through the arcade's floor and the paths in the car park)
+      if (!b.uv && b.nor && T.cfg?.place === "inv") { const P = b.pos, L = T.invCivicFoot ??= []; for (let i = 0; i + 8 < P.length; i += 9) { const y = P[i + 1]; if (!(y > .05 && y < .42) || Math.abs(P[i + 4] - y) > .1 || Math.abs(P[i + 7] - y) > .1 || b.nor[i + 1] < .9) continue;
+        if (Math.abs((P[i + 3] - P[i]) * (P[i + 8] - P[i + 2]) - (P[i + 5] - P[i + 2]) * (P[i + 6] - P[i])) > .5) for (let k = 0; k < 9; k++) L.push(P[i + k]); } }
       const ends = b.mat.userData.asphaltEnds;
       const asphaltEnds = ends && {
         west: at(...ends.points[0]), east: at(...ends.points[1]), distance: ends.distance * kx, halfWidth: ends.halfWidth * kz,
@@ -44799,28 +44856,35 @@ const handle = async (m, post) => {
       }
       return clear(0,1,old,next);
     }
-    // A step on foot, kept `room` clear of every wall. A wall in the way is slid along.
-    function stroll(x,z,dx,dz,room) {
+    // A step on foot, kept `room` clear of every wall. A wall in the way is slid along. `round`: and a corner is gone round, by being eased off it, where that
+    // still takes you the way you're going (indoors, where a doorway's two corners are most of what there is: Inverloch's 1 Albatross Drive)
+    function stroll(x,z,dx,dz,room,round) {
       const n = Math.ceil(Math.hypot(dx,dz)/0.16), sx = dx/n, sz = dz/n, normal = {};
       for (let i=0; i<n; i++) {
         const hit = contact(x+sx,z+sz,0,0,room,normal);
         if (!hit || hit < depth(x,z,0,0,room)-1e-7) { x+=sx; z+=sz; continue; }
         // Remove the inward component; retain movement parallel to an angled facade or rail.
         const inward = Math.min(0,sx*normal.x+sz*normal.z), tx = x+sx-inward*normal.x, tz = z+sz-inward*normal.z;
-        if (depth(tx,tz,0,0,room) > 1e-7) break;
+        if (depth(tx,tz,0,0,room) > 1e-7) {
+          if (!round) break;
+          const off = contact(tx,tz,0,0,room,normal), ox = tx+off*normal.x, oz = tz+off*normal.z;
+          if ((ox-x)*sx+(oz-z)*sz <= 0 || Math.hypot(ox-x,oz-z) > 1.3*Math.hypot(sx,sz) || depth(ox,oz,0,0,room) > 1e-4) break;
+          x=ox; z=oz; continue;
+        }
         x=tx; z=tz;
       }
       return [x,z];
     }
     // `room` is how far off a wall you're stopped: 35 cm, or more where the view would cut into the wall at that (bsRoom in app.html). Where there
     // isn't that much, through a doorway or between two posts, you still get as close as 35 cm, and are eased back out after, 2 cm at a time.
-    function slide(pos,x,z,room = 0.35) {
+    function slide(pos,x,z,room = 0.35,round = false) {
       const dx = pos.x-x, dz = pos.z-z, far = Math.hypot(dx,dz);
+      const least = round ? .3 : .35;
       if ((!far && room <= .35) || !nearby(x,z,room+Math.abs(dx)+Math.abs(dz))) return;
       let at = [x,z];
       if (far) {
-        const have = Math.max(.35, room-depth(x,z,0,0,room));  // no more than there is already
-        at = stroll(x,z,dx,dz,have);
+        const have = Math.max(least, room-depth(x,z,0,0,room));  // no more than there is already
+        at = stroll(x,z,dx,dz,have,round);
         if (have > .35 && Math.hypot(at[0]-x,at[1]-z) < far/2) {
           // Held up. If keeping 35 cm off would take you nearly a metre the way you're going, it's a way through, not a wall.
           const ux = dx/far, uz = dz/far, ahead = stroll(x,z,ux*1.3,uz*1.3,.35);
@@ -49715,11 +49779,14 @@ const handle = async (m, post) => {
     // a shape at a place in the town's metres; heights are above the ground
     const add = (b, geo, colour, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const g = geo.index ? geo.toNonIndexed() : geo;
       M.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(sx, sy, sz)); N.getNormalMatrix(M); if (b.col) c.setHex(colour);
-      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+      const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv; if (b.at) b.at.push([b.pos.length, ...block.at(x, z)]);
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const [X, Z] = block.at(v.x, v.z); b.pos.push(X, v.y, Z);
         v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); b.nor.push(v.x, v.y, v.z);
         if (b.col) b.col.push(c.r, c.g, c.b); else b.uv.push(U.getX(i), U.getY(i)); } };
     const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), rod = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
+    // (what stands on the footpath outside the outer shops: tables, chairs, A-frames, a bench, a bin. Set down last of all, on the paving as it is by then: they were
+    // put on the ground under it, so the bench was 34 cm down in the concrete. Ash, 23 December 2026: "raise chair, inside of concrete")
+    const stood = { ...mesh({ roughness: 0.78 }), at: [] }, slabs = []; parts.pop();  // (slabs: the footpaths laid in front of the shops that had none, 12 cm up)
     const bits = mesh({ roughness: 0.78 }), rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
     // The native OSM building includes the hotel, its bottle shop, and the businesses down Ramsey.
@@ -50635,14 +50702,14 @@ const handle = async (m, post) => {
           const deep = Math.min(vd + 0.4, road - 0.15), food = q.row ? !!q.tables : FOOD(q.name);
           // The continuous walks for the shop rows are built in invCentreFootpaths and along Ramsey.
           // (nor Sunni Rae's, in 2-4 Williams Street's row: it lay on top of the row's own)
-          if (!q.row && !q.noPath && !RAMSEY.test(q.name) && q.name !== "SUNNI RAE" && deep > 1.2) { put2(fronts, box(w + 0.6, 0.12, deep), 0xc4beb2, 0, 0.06, deep / 2); if (road < vd + 0.6) put2(fronts, box(w + 0.6, 0.16, 0.15), 0xdedad0, 0, 0.08, deep - 0.07); }
+          if (!q.row && !q.noPath && !RAMSEY.test(q.name) && q.name !== "SUNNI RAE" && deep > 1.2) { put2(fronts, box(w + 0.6, 0.12, deep), 0xc4beb2, 0, 0.06, deep / 2); slabs.push([[-w / 2 - 0.3, 0], [w / 2 + 0.3, 0], [w / 2 + 0.3, deep], [-w / 2 - 0.3, deep]].map(([a, o]) => block.at(...at(a, o)))); if (road < vd + 0.6) put2(fronts, box(w + 0.6, 0.16, 0.15), 0xdedad0, 0, 0.08, deep - 0.07); }
           if (food && Math.min(deep, road - 0.15) > 2.3 || food && (q.noPath || RAMSEY.test(q.name))) {
             for (const s2 of w > 6 ? [-w / 2 + 1.2, -w / 2 + 2.9] : [-w / 2 + 1.2]) { const [cx, cz] = at(s2, 1.55);
-              add(bits, rod(0.36, 0.035, 14), 0x2d3033, cx, 0.74, cz); add(bits, rod(0.035, 0.72), 0x3a3d40, cx, 0.36, cz); add(bits, rod(0.22, 0.03, 12), 0x3a3d40, cx, 0.015, cz); collision.post(cx, cz, 0.38);
+              add(stood, rod(0.36, 0.035, 14), 0x2d3033, cx, 0.74, cz); add(stood, rod(0.035, 0.72), 0x3a3d40, cx, 0.36, cz); add(stood, rod(0.22, 0.03, 12), 0x3a3d40, cx, 0.015, cz); collision.post(cx, cz, 0.38);
               for (const cs of [-0.62, 0.62]) { const [qx, qz] = at(s2 + cs, 1.55), [bx2, bz2] = at(s2 + cs * 1.3, 1.55), c2 = [0x6b7b6e, 0xb0603a, 0x3e5f7a][(h + i) % 3];
-                add(bits, box(0.42, 0.04, 0.42), c2, qx, 0.46, qz, r); add(bits, box(0.04, 0.42, 0.42), c2, bx2, 0.68, bz2, r);
-                for (const [a2, b2] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) { const [lx, lz] = at(s2 + cs + a2, 1.55 + b2); add(bits, rod(0.016, 0.45, 5), 0x8d9396, lx, 0.225, lz); } } }
-            { const [ax, az] = at(w / 2 - 1.6, Math.min(2.2, road - 0.5)); for (const t of [-0.2, 0.2]) add(bits, box(0.56, 0.86, 0.03), 0x24292b, ax + q.nx * t * 0.4, 0.42, az + q.nz * t * 0.4, r, -t); add(bits, box(0.6, 0.05, 0.09), 0xe8e4da, ax, 0.84, az, r); } }
+                add(stood, box(0.42, 0.04, 0.42), c2, qx, 0.46, qz, r); add(stood, box(0.04, 0.42, 0.42), c2, bx2, 0.68, bz2, r);
+                for (const [a2, b2] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) { const [lx, lz] = at(s2 + cs + a2, 1.55 + b2); add(stood, rod(0.016, 0.45, 5), 0x8d9396, lx, 0.225, lz); } } }
+            { const [ax, az] = at(w / 2 - 1.6, Math.min(2.2, road - 0.5)); for (const t of [-0.2, 0.2]) add(stood, box(0.56, 0.86, 0.03), 0x24292b, ax + q.nx * t * 0.4, 0.42, az + q.nz * t * 0.4, r, -t); add(stood, box(0.6, 0.05, 0.09), 0xe8e4da, ax, 0.84, az, r); } }
         }
         // where the brick shops' verandah turns a corner, the piece between the two runs
         { const run = shops.filter(q => q.brick), BASE = run.length ? baseOf(run[0]) : 0, curl = [[0, 0.02], [1.76, -0.04], [2.5, -0.17], [2.94, -0.4], [3.2, -0.72], [3.2, -0.81]];
@@ -50654,13 +50721,13 @@ const handle = async (m, post) => {
             const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g2.computeVertexNormals(); add(flat, g2, 0x1d1e21, 0, 0, 0); }
           // on the corner itself, out by the kerb: a kerbed bed of tussocks and shrubs, a white flagpole with a banner, and a bench
           const [gx, gz] = [134.6, 45.0], blade2 = new THREE.ConeGeometry(0.06, 1, 3), shrub = new THREE.IcosahedronGeometry(0.5, 1), disc2 = rod(1, 1, 22);
-          add(bits, disc2, 0xcfcabc, gx, 0.09, gz, 0.4, 0, 0, 2.15, 0.18, 1.35); add(bits, disc2, 0x5a4333, gx, 0.115, gz, 0.4, 0, 0, 2.0, 0.19, 1.2); collision.post(gx, gz, 1.2);
-          for (const [dx, dz, h, tint] of [[-1.1, 0.35, 0.95, 0xa89a5c], [0.1, -0.35, 1.15, 0x8f8a4e], [1.15, -0.3, 0.85, 0x6f8f3c]]) for (let j = 0; j < 13; j++) { const t = j / 13 * 6.283, l = 0.3 + rnd(j * 3.7 + dx) * 0.35; add(bits, blade2, tint, gx + dx + Math.cos(t) * 0.13, 0.2 + h * 0.44, gz + dz + Math.sin(t) * 0.13, 0, Math.sin(t) * l, -Math.cos(t) * l, 1, h, 1); }
-          for (const [dx, dz, k, tint] of [[-0.45, 0.5, 0.75, 0x3f5f35], [0.75, 0.45, 0.7, 0x8a6bb0], [-1.45, -0.25, 0.55, 0x3f5f35]]) add(bits, shrub, tint, gx + dx, 0.2 + 0.24 * k, gz + dz, k * 7, 0, 0, 1.2 * k, 0.7 * k, k);
-          add(bits, rod(0.05, 6.6, 10, 0.035), 0xeef0f0, gx - 0.1, 3.3, gz - 0.02); add(bits, box(0.035, 2.3, 0.85), 0x1f3f7a, gx - 0.1, 5.2, gz + 0.5); add(bits, box(0.045, 0.3, 0.86), 0xf2c21b, gx - 0.1, 4.3, gz + 0.5);
+          add(stood, disc2, 0xcfcabc, gx, 0.09, gz, 0.4, 0, 0, 2.15, 0.18, 1.35); add(stood, disc2, 0x5a4333, gx, 0.115, gz, 0.4, 0, 0, 2.0, 0.19, 1.2); collision.post(gx, gz, 1.2);
+          for (const [dx, dz, h, tint] of [[-1.1, 0.35, 0.95, 0xa89a5c], [0.1, -0.35, 1.15, 0x8f8a4e], [1.15, -0.3, 0.85, 0x6f8f3c]]) for (let j = 0; j < 13; j++) { const t = j / 13 * 6.283, l = 0.3 + rnd(j * 3.7 + dx) * 0.35; add(stood, blade2, tint, gx + dx + Math.cos(t) * 0.13, 0.2 + h * 0.44, gz + dz + Math.sin(t) * 0.13, 0, Math.sin(t) * l, -Math.cos(t) * l, 1, h, 1); }
+          for (const [dx, dz, k, tint] of [[-0.45, 0.5, 0.75, 0x3f5f35], [0.75, 0.45, 0.7, 0x8a6bb0], [-1.45, -0.25, 0.55, 0x3f5f35]]) add(stood, shrub, tint, gx + dx, 0.2 + 0.24 * k, gz + dz, k * 7, 0, 0, 1.2 * k, 0.7 * k, k);
+          add(stood, rod(0.05, 6.6, 10, 0.035), 0xeef0f0, gx - 0.1, 3.3, gz - 0.02); add(stood, box(0.035, 2.3, 0.85), 0x1f3f7a, gx - 0.1, 5.2, gz + 0.5); add(stood, box(0.045, 0.3, 0.86), 0xf2c21b, gx - 0.1, 4.3, gz + 0.5);
           const [sx, sz, sr] = [131.3, 43.6, -0.15], seat = (a, o) => [sx + Math.cos(sr) * a + Math.sin(sr) * o, sz - Math.sin(sr) * a + Math.cos(sr) * o]; collision.box(sx, sz, sr, 1.8, 0.6);
-          for (let k = 0; k < 4; k++) { const [x, z] = seat(0, k * 0.13 - 0.2); add(bits, box(1.8, 0.04, 0.11), 0x7a5b45, x, 0.46, z, sr); } for (let k = 0; k < 3; k++) { const [x, z] = seat(0, -0.31 - k * 0.02); add(bits, box(1.8, 0.1, 0.035), 0x7a5b45, x, 0.6 + k * 0.14, z, sr); }
-          for (const o of [-0.8, 0.8]) { const [x, z] = seat(o, 0), [x2, z2] = seat(o, -0.34); add(bits, box(0.06, 0.44, 0.5), 0x2d3033, x, 0.22, z, sr); add(bits, box(0.06, 0.52, 0.04), 0x2d3033, x2, 0.7, z2, sr); } }
+          for (let k = 0; k < 4; k++) { const [x, z] = seat(0, k * 0.13 - 0.2); add(stood, box(1.8, 0.04, 0.11), 0x7a5b45, x, 0.46, z, sr); } for (let k = 0; k < 3; k++) { const [x, z] = seat(0, -0.31 - k * 0.02); add(stood, box(1.8, 0.1, 0.035), 0x7a5b45, x, 0.6 + k * 0.14, z, sr); }
+          for (const o of [-0.8, 0.8]) { const [x, z] = seat(o, 0), [x2, z2] = seat(o, -0.34); add(stood, box(0.06, 0.44, 0.5), 0x2d3033, x, 0.22, z, sr); add(stood, box(0.06, 0.52, 0.04), 0x2d3033, x2, 0.7, z2, sr); } }
         // Inlet Fish & Chips, 4 A'Beckett Street: a wall of glass and white frames under one flat sign band, no verandah; picnic tables with their yellow
         // umbrellas folded down, a bin, its sign on a tower by the restaurant and another on its side wall, and the kitchen's exhaust on the roof
         function inlet(q, { w, r, top, at, put2, hang }) {
@@ -50681,14 +50748,14 @@ const handle = async (m, post) => {
           // the roof
           hang(fronts, rod(0.42, 0.95, 14), 0x9aa0a2, -w / 2 + 3.4, top + 0.6, -3.2); hang(fronts, rod(0.56, 0.16, 14), 0x868c8e, -w / 2 + 3.4, top + 1.14, -3.2); hang(fronts, box(1.3, 0.85, 1.0), 0xa9adac, 1.6, top + 0.55, -2.6); hang(fronts, box(1.1, 0.05, 0.8), 0x6f7577, 1.6, top + 1.0, -2.6);
           // out the front: the picnic tables, the umbrellas folded down, and the bin
-          for (const s2 of [-5.6, -1.9, 2.0]) { const [cx, cz] = at(s2, 2.15); add(bits, box(1.75, 0.05, 0.72), 0xb7b3a8, cx, 0.75, cz, r); for (const o of [-0.68, 0.68]) { const [bx, bz] = at(s2, 2.15 + o); add(bits, box(1.75, 0.045, 0.27), 0xaaa69b, bx, 0.45, bz, r); }
-            for (const a of [-0.62, 0.62]) { const [lx, lz] = at(s2 + a, 2.15); add(bits, box(0.06, 0.05, 1.5), 0x8f8b80, lx, 0.4, lz, r); for (const t of [-1, 1]) { const [fx, fz] = at(s2 + a, 2.15 + t * 0.34); add(bits, box(0.055, 0.8, 0.07), 0x8f8b80, fx, 0.37, fz, r, t * -0.42); } collision.post(lx, lz, 0.5); } }
-          for (const s2 of [-7.2, -3.75, 0.1]) { const [ux, uz] = at(s2, 1.35); add(bits, rod(0.028, 2.45, 8), 0xe9e7e0, ux, 1.225, uz); add(bits, rod(0.17, 1.25, 8, 0.05), 0xf2c21b, ux, 1.62, uz); add(bits, rod(0.185, 0.12, 8), 0xc62b2b, ux, 1.42, uz); add(bits, rod(0.24, 0.07, 10), 0x5b5f61, ux, 0.035, uz); collision.post(ux, uz, 0.2); }
+          for (const s2 of [-5.6, -1.9, 2.0]) { const [cx, cz] = at(s2, 2.15); add(stood, box(1.75, 0.05, 0.72), 0xb7b3a8, cx, 0.75, cz, r); for (const o of [-0.68, 0.68]) { const [bx, bz] = at(s2, 2.15 + o); add(stood, box(1.75, 0.045, 0.27), 0xaaa69b, bx, 0.45, bz, r); }
+            for (const a of [-0.62, 0.62]) { const [lx, lz] = at(s2 + a, 2.15); add(stood, box(0.06, 0.05, 1.5), 0x8f8b80, lx, 0.4, lz, r); for (const t of [-1, 1]) { const [fx, fz] = at(s2 + a, 2.15 + t * 0.34); add(stood, box(0.055, 0.8, 0.07), 0x8f8b80, fx, 0.37, fz, r, t * -0.42); } } }  // (nothing solid: you walk straight through the tables and the umbrellas. Ash, 23 December 2026: "remove collision from these tables so i can walk thru")
+          for (const s2 of [-7.2, -3.75, 0.1]) { const [ux, uz] = at(s2, 1.35); add(stood, rod(0.028, 2.45, 8), 0xe9e7e0, ux, 1.225, uz); add(stood, rod(0.17, 1.25, 8, 0.05), 0xf2c21b, ux, 1.62, uz); add(stood, rod(0.185, 0.12, 8), 0xc62b2b, ux, 1.42, uz); add(stood, rod(0.24, 0.07, 10), 0x5b5f61, ux, 0.035, uz); }
           // the empty block next door, as far as Paperplay: a builder's fence of wire panels on orange feet
-          { const n = 7, pl = 2.47, WIRE = 0xb4b9bb; for (let k = 0; k <= n; k++) { const s2 = -w / 2 - 0.55 - k * pl, [fx, fz] = at(s2, 0.7); add(bits, rod(0.022, 1.86, 6), 0x9fa5a8, fx, 0.95, fz); add(bits, box(0.24, 0.13, 0.62), 0xd9622b, fx, 0.065, fz, r); collision.post(fx, fz, 0.1);
-              if (k === n) break; const [mx, mz] = at(s2 - pl / 2, 0.7); collision.box(mx, mz, r, pl, 0.12); for (const y of [0.16, 0.62, 1.22, 1.84]) add(bits, box(pl - 0.05, 0.028, 0.028), y > 0.2 && y < 1.8 ? WIRE : 0x9fa5a8, mx, y, mz, r);
-              for (let j = 1; j < 10; j++) { const [wx, wz] = at(s2 - pl * j / 10, 0.7); add(bits, box(0.013, 1.68, 0.013), WIRE, wx, 1.0, wz, r); } } }
-          { const [bx, bz] = at(3.9, 3.2); add(bits, box(1.15, 0.98, 0.6), 0x8a6b52, bx, 0.52, bz, r); for (let k = -4; k <= 4; k++) for (const o of [-0.31, 0.31]) { const [sx, sz] = at(3.9 + k * 0.125, 3.2 + o); add(bits, box(0.08, 0.9, 0.03), 0xa9886b, sx, 0.53, sz, r); } add(bits, box(1.22, 0.14, 0.68), 0x9c9d98, bx, 1.09, bz, r); collision.post(bx, bz, 0.5); } }
+          { const n = 7, pl = 2.47, WIRE = 0xb4b9bb; for (let k = 0; k <= n; k++) { const s2 = -w / 2 - 0.55 - k * pl, [fx, fz] = at(s2, 0.7); add(stood, rod(0.022, 1.86, 6), 0x9fa5a8, fx, 0.95, fz); add(stood, box(0.24, 0.13, 0.62), 0xd9622b, fx, 0.065, fz, r); collision.post(fx, fz, 0.1);
+              if (k === n) break; const [mx, mz] = at(s2 - pl / 2, 0.7); collision.box(mx, mz, r, pl, 0.12); for (const y of [0.16, 0.62, 1.22, 1.84]) add(stood, box(pl - 0.05, 0.028, 0.028), y > 0.2 && y < 1.8 ? WIRE : 0x9fa5a8, mx, y, mz, r);
+              for (let j = 1; j < 10; j++) { const [wx, wz] = at(s2 - pl * j / 10, 0.7); add(stood, box(0.013, 1.68, 0.013), WIRE, wx, 1.0, wz, r); } } }
+          { const [bx, bz] = at(3.9, 3.2); add(stood, box(1.15, 0.98, 0.6), 0x8a6b52, bx, 0.52, bz, r); for (let k = -4; k <= 4; k++) for (const o of [-0.31, 0.31]) { const [sx, sz] = at(3.9 + k * 0.125, 3.2 + o); add(stood, box(0.08, 0.9, 0.03), 0xa9886b, sx, 0.53, sz, r); } add(stood, box(1.22, 0.14, 0.68), 0x9c9d98, bx, 1.09, bz, r); collision.post(bx, bz, 0.5); } }
         W.invOuterShops = shops.map(q => q.name); }
       // (the offices' signs on posts up A'Beckett's odd side came out on 14 December 2026: Ash's photos show 23 is Tomo Japanese, Bass
       // Coast Legal and Inverloch Animal Doc, and the medical clinic and the dentist have their own fronts now, invABeckettWest)
@@ -50698,6 +50765,7 @@ const handle = async (m, post) => {
     const out = parts.filter(b => b.pos.length).map(b => ({ positions: new Float32Array(b.pos), normals: new Float32Array(b.nor), colors: b.col ? new Float32Array(b.col) : undefined, uvs: b.uv ? new Float32Array(b.uv) : undefined,
       ...b.spec, matrix: new THREE.Matrix4().elements, onGround: !b.spec.flat }));  // (a `flat` one's heights are off the sea: signs that hang level)
     if (out.length) m.addParts(out);
+    W.invStood = stood.at.length ? stood : null; W.invSlabs = slabs;
   }
   // 2–12 Oceanic Drive. Separate houses replace the stock shells shared across the even-side titles.
   function invOceanicDrive2To12(T, model, THREE) {
@@ -60093,7 +60161,7 @@ const handle = async (m, post) => {
     if (civic) {
       for (let i=0;i<civic.length;i+=9) {
         const x=civic[i], z=civic[i+2];
-        if (x < -258 || x > -97 || z < -378 || z > -321) continue;
+        if (x < -262 || x > -20 || z < -500 || z > -321) continue;  // (all of it: it stopped at 378 north, so people waded through the paths round The Hub and down Reilly Street)
         const point = k => [civic[k],civic[k+2],civic[k+1]];
         floor(point(i),point(i+3),point(i+6));
       }
@@ -63653,7 +63721,7 @@ float anNoise(vec2 p) {
     // they zoom out (+ and -, or Ctrl and the wheel: F.camOut) (Ash, 18 December 2026: "with the ses and construction worker, stay in 1st person
     // unless the user zooms out"). Their hi-vis hides new clothes, so no show round them either
     const kitRole = () => { const r = townRole(); return r === "builder" || r === "worker" || r === "ses"; };
-    P.third = () => ((lc && townLookOf(lc).giant) || (performance.now() < showUntil && !kitRole()) || F.camOut > 0.05) && T.walk && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
+    P.third = () => ((lc && townLookOf(lc).giant) || (performance.now() < showUntil && !kitRole()) || F.camOut > 0.05) && T.walk && !T.openHouse?.holds(F.pos.x, F.pos.z) && !T.tween && !F.drive && !T.car?.in;  // (not for new clothes, a hairdo or the chef: Ash, 16 November 2026, "Even if I change my clothes or outfit don't go into 3rd person")
     P.frame = () => { const t0 = performance.now(); if (t0 - perkAt > 500) { perkAt = t0; chef = !!townPerks().chef; lc = townLookCode(); const lk = JSON.stringify(townPerks().look || {}); if (lc0 !== null && lk !== lc0) { showFrom = t0; showUntil = t0 + 7000; showYaw = F.yaw; } lc0 = lk; }
       if (!P.third()) { if (shown) { for (let i = 0; i < 5; i++) parts.setMatrix(i, NONE.slice()); shown = false; } last = null; return; }
       const role = townRole() === "builder" || townRole() === "worker" ? "builder" : chef ? "chef" : townRole() === "ses" ? "ses" : "person", want = role + "~" + lc; if (parts && kind !== want) { try { parts.remove(); } catch {} parts = null; }
@@ -68812,6 +68880,22 @@ float anNoise(vec2 p) {
           for (let i = 0; i < 12 && near.length; i++) { let s = Math.random() * all, k = 0; while (k < near.length - 1 && s > near[k].length) s -= near[k++].length; const q = own.where(near[k], s), d = Math.hypot(q[0] - x, q[1] - z); if (d < R && d > clear) { c.walk = near[k]; c.s = s; c.dir = Math.random() < 0.5 ? 1 : -1; return true; } } return false; },
         anStep(c, ds) { c.s += c.dir * ds; for (let g = 0; g < 6 && (c.s < 0 || c.s > c.walk.length); g++) { const end = c.s < 0 ? 0 : 1, over = end ? c.s - c.walk.length : -c.s, on = nodes[end ? c.walk.b : c.walk.a].filter(([w, e]) => (w !== c.walk || e !== end) && w.length > 0.3);
           if (!on.length) { c.dir = -c.dir; c.s = end ? c.walk.length - over : over; } else { const [w, e] = on[Math.floor(Math.random() * on.length)]; c.walk = w; c.dir = e ? -1 : 1; c.s = e ? w.length - over : over; } } c.s = bsClamp(c.s, 0, c.walk.length); } };
+      // The model's own townspeople walk the same footpaths, each on from the spot nearest where the model had them. They paced a metre or two up and down where
+      // they stood, or didn't move, some of them 11 cm down in the concrete (Ash, 23 December 2026, with pictures: "person stuck and in concrete"). They stay
+      // within about 60 m of there, so the shops don't empty out. The ones on the beach and in the parks are left to the model
+      const folk = [], HOME = 60; let looks = 0, lookAt = 0;
+      globalThis.anPeople = (i, x, z, dt, sp) => { const now = performance.now(); let w = folk[i]; if (w === null) return null;
+        if (!w) { if (now !== lookAt) { if (now - lookAt > 20) looks = 0; lookAt = now; } if (++looks > 4) return STILL;  // (a few at a time: finding their footpath takes a look at all of them)
+          let best = null, far = 8; for (const W of ways) { const P = W.pts, A = W.at, k = (A.length >> 1) * 2; if (Math.hypot(P[k] - x, P[k + 1] - z) > W.length + far) continue;
+            for (let j = 1; j < A.length; j++) { const ax = P[j * 2 - 2], az = P[j * 2 - 1], dx = P[j * 2] - ax, dz = P[j * 2 + 1] - az, t = bsClamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < far) { far = d; best = { walk: W, s: A[j - 1] + (A[j] - A[j - 1]) * t, dir: i % 2 ? 1 : -1 }; } } }
+          if (!(folk[i] = w = best && { c: best, h: null, y: null, yAt: 0, turned: 0, ph: i * 1.7, x, z })) return null; }
+        const cam = m.getCamera?.(); if (w.y != null && cam && Math.hypot(w.x - cam.x, w.z - cam.z) > 260) return STILL;  // (nobody near enough to see them walk)
+        own.anStep(w.c, sp * dt); let r = own.where(w.c.walk, w.c.s); if (now > w.turned && Math.hypot(r[0] - x, r[1] - z) > HOME && (r[0] - x) * r[2] * w.c.dir + (r[1] - z) * r[3] * w.c.dir > 0) { w.c.dir = -w.c.dir; w.turned = now + 4000; }
+        const to = Math.atan2(r[2] * w.c.dir, r[3] * w.c.dir), turn = w.h == null ? 0 : Math.atan2(Math.sin(to - w.h), Math.cos(to - w.h)); w.h = w.h == null ? to : w.h + turn * Math.min(1, dt * 5);
+        w.x = r[0] + Math.cos(w.h) * 0.32; w.z = r[1] - Math.sin(w.h) * 0.32; const st = now / 1000 * sp * 4.5 + w.ph;
+        if (now > w.yAt) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY ? T.footY(w.x, w.z) : m.groundAt(w.x, w.z); } w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
+        STEP.x = w.x; STEP.z = w.z; STEP.y = w.y + 0.035 * Math.abs(Math.sin(st)); STEP.h = w.h; STEP.a = st; return STEP; };
+      const STEP = { x: 0, y: 0, z: 0, h: 0, a: 0 }, STILL = { still: true }; P.folk = folk;
       spawn([{ p: ways[0].pts, off: 0, side: 1 }]); }).catch(() => {});
     // Logan: the council precinct's own footpaths round Logan Central, as lines worked out ahead (town3d/logan/walks.json, 22 KB, from
     // tools/walkers/logan_walks.py): nothing to work out here, and not map.json, the memory the GPS waits to spend until it's used
@@ -68863,7 +68947,7 @@ float anNoise(vec2 p) {
         // their arms and legs, swinging as they go (arms and all were put where the feet are, so they had none. Ash, 23 December 2026: "can you add arms and legs to the people. some missing legs")
         const a = Math.sin(st) * 0.36; for (let k = 1; k < w.n; k++) { const sd = k % 2 ? -1 : 1, lg = k > 2; LIMB.makeRotationX(lg ? -sd * a : sd * a).setPosition(sd * (lg ? 0.13 : 0.31), lg ? 0.86 : 1.42, 0); w.h.setMatrix(k, W2.multiplyMatrices(M, LIMB).elements.slice()); } w.on = true; } };
     P.list = () => walkers.map(w => { if (w.c && w.c.s >= 0 && w.net) { const r = w.net.where(w.c.walk, w.c.s); return { x: r[0], z: r[1], on: w.on }; } return { ...place(w), on: w.on }; });
-    P.dispose = () => { dead = true; for (const w of walkers) try { w.h.remove(); } catch {} };
+    P.dispose = () => { dead = true; if (P.folk) globalThis.anPeople = null; for (const w of walkers) try { w.h.remove(); } catch {} };
     return P;
   }
   // Low-detail additions, all in one shape (one draw call, nothing to download). First Moorooka Sports & Community Club, the bowls
@@ -76444,7 +76528,8 @@ float anNoise(vec2 p) {
       P.heli = !!home.heli;
       // Inverloch's golden plane is out of sight until you've unlocked it: the golden possum mission does, for good (Ash, 23 December 2026: "Hide the golden
       // plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only"). Ash's own jump to it brings it out for that visit
-      P.locked = P.gold && !P.heli && T.cfg?.place === "inv" && !townPerks().goldPlane;
+      // (and the golden helicopter with it, by the same rules: the one mission brings out both. Ash, later that night: "hide the golden helicopter similar rules to the golden plane")
+      P.locked = P.gold && T.cfg?.place === "inv" && !townPerks().goldPlane;
       P.parts = m.addParts((P.heli ? townPlaneParts(P.gold ? "#e2ad1c" : "#c8322b", "heli") : townPlaneParts(P.gold ? "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
     // ---- the golden car, the app's own mesh too: twice the top speed and the acceleration of a parked car
     const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue || !!G.shoved); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
@@ -76564,7 +76649,7 @@ float anNoise(vec2 p) {
       if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: T.hideTrees || [], people: [] }); } }
     // where a plane or helicopter (one at random), or a golden one, is now: for the locals' news (townLocals)
     C.rideSpot = heli => { const L = planes.filter(P => !P.gold && !!P.heli === heli); const P = L[Math.floor(Math.random() * L.length)]; return P ? { x: P.x, z: P.z, name: P.home.name } : null; };
-    C.goldSpot = k => { if (k === "car") return gold?.gold ? { x: gold.x, z: gold.z } : null; const P = planes.find(P => P.gold && !!P.heli === (k === "heli")); return P ? { x: P.x, z: P.z } : null; };
+    C.goldSpot = k => { if (k === "car") return gold?.gold ? { x: gold.x, z: gold.z } : null; const P = planes.find(P => P.gold && !P.locked && !!P.heli === (k === "heli")); return P ? { x: P.x, z: P.z } : null; };  // (not one that's still hidden)
     // ---- the possum (Moorooka only): the app's own brushtail possum, and the street lights it can climb. Being the possum,
     // W and S run forward and back at three times walking pace (half as fast again on the boost), A and D turn, Space jumps.
     // Run into a street light or a building and it climbs it (keep pushing forward); at the top it steps on to the roof or
@@ -76793,7 +76878,7 @@ float anNoise(vec2 p) {
       Ms.rings.forEach((r, i) => { if (!r.got && Math.hypot(P.x - r.x, P.y + 0.3 - r.y, P.z - r.z) < 2.0) { r.got = true; Ms.got++; snd.squeak(1.2 + Ms.got * 0.08); if (Ms.got < Ms.rings.length) toast(`${Ms.got} of ${Ms.rings.length}! Next ring\u2026`, 1400); }
         M.compose(new THREE.Vector3(r.x, r.y, r.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Ms.spin + i * 0.7, 0)), r.got ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(1, 1, 1)); ringParts?.setMatrix(i, M.elements.slice()); });
       if (Ms.got >= Ms.rings.length) { endMission(); P.gold = true; goldPossum(); snd.squeak(1.6); const out = T.cfg?.place === "inv" && C.goldOut(true);
-        toast(`Mission complete! You're the golden possum: faster, jumps higher, and Jump again in the air for a 360.${out ? " And you've unlocked the golden plane! Press the Go to button to find it." : ""}`, out ? 9000 : 6500, out, out); }
+        toast(`Mission complete! You're the golden possum: faster, jumps higher, and Jump again in the air for a 360.${out ? " And you've unlocked the golden plane and the golden helicopter! Press the Go to button to find them." : ""}`, out ? 9000 : 6500, out, out); }
       else if (Ms.t <= 0) { endMission(); missionWait = performance.now() + 2000; toast(`Out of time with ${Ms.got} of ${Ms.rings.length}. ${MSAY.again}`, 4500); } };
     // what the possum could grip from where it is: the nearest car (parked, the app's own, the traffic or another player's) within 2.5 m
     const gripFind = P => { let best = null, gap = 2.6; const look = (x, z, h, hl, hw, o) => { if (x == null || h == null) return; const dx = P.x - x, dz = P.z - z, along = dx * Math.sin(h) + dz * Math.cos(h), side = dx * Math.cos(h) - dz * Math.sin(h);
@@ -80861,7 +80946,7 @@ float anNoise(vec2 p) {
     };
     C.walkStuck = () => {
       if (!C.canUnstickWalk()) return false;
-      const { x, z } = F.pos;
+      const { x, z } = F.pos; if (T.openHouse?.holds(x, z)) return false;  // (inside 1 Albatross Drive you're nearly always within 35 cm of something: only bsUnstick's little side-step there)
       if (!inside(x, z) || groundSolid(x, z)) {
         const p = findWalkSpot(x, z, F.yaw, false, true);
         if (p) { standClear(p); return true; }
@@ -81062,7 +81147,7 @@ float anNoise(vec2 p) {
         Object.assign(pos, { x, z, h, p: 0, r: 0, v: 0, vy: 0, mode: "ground", wall: null, sit: false }); pos.y = surf(x, z); if (!possumMesh) wake();
         want = { possum: true }; try { C.enter(); } finally { want = null; } showPossum(); return veh === "possum"; }
     } catch (e) { console.warn("Town model: the race couldn't change rides", e); } return false; };  // a number changed in Settings: the ones read as it goes (turning) apply straight away
-    C.goldOut = keep => { const P = planes.find(P => P.locked); if (keep && T.cfg?.place === "inv") townPerkSet("goldPlane", true); if (!P) return false; P.locked = false; showPlane(P); return true; };
+    C.goldOut = (keep, only) => { const L = planes.filter(P => P.locked && (!only || P === only)); if (keep && T.cfg?.place === "inv") townPerkSet("goldPlane", true); for (const P of L) { P.locked = false; showPlane(P); } return L.length > 0; };  // (unlocked for good, both; or just the one you've jumped to, for this visit)
     C.planes = planes; C.owns = owns; C.gold = gold; C.goldHeli = planes.find(P => P.heli && P.gold) || null;
     // Logan's street life switched off (townLifeOff): every plane, helicopter and car nobody is in goes, its parts let go now; the one
     // you're in stays until you get out of it, and other players' stay with them
@@ -81071,7 +81156,7 @@ float anNoise(vec2 p) {
       for (const G of [...owns]) if (car?.own !== G && !G.takenBy) { try { G.parts.remove(); } catch {} owns.splice(owns.indexOf(G), 1); n++; }
       C.goldHeli = planes.find(P => P.heli && P.gold) || null; return n; };
     // to the golden plane (a key of Ash's own, not shown anywhere)
-    C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (G.locked) C.goldOut(); if (veh) leave(false);
+    C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (G.locked) C.goldOut(false, G); if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
     C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
@@ -81534,7 +81619,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.sales?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.openHouse?.frame(); T.sales?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -81722,7 +81807,7 @@ float anNoise(vec2 p) {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.beach?.dispose(); T.beach = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.openHouse?.dispose(); T.openHouse = null; T.beach?.dispose(); T.beach = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}

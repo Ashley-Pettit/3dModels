@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BODY, CAVES, FOOT, LOOKOUT, NEST, SIGNS, STAIRS } from "../town3d/inverloch-coast.mjs";
+import { BODY, CAVES, FOOT, NEST, SIGNS, STAIRS } from "../town3d/inverloch-coast.mjs";
 
 const at = f => new URL("../" + f, import.meta.url), read = f => readFileSync(at(f)), text = f => read(f).toString("utf8"), sha = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 8);
 const app = text("app.html"), town = () => JSON.parse(text("town3d/town.json")), wider = JSON.parse(text("town3d/wider/town.json")), M = wider.meta;
@@ -33,10 +33,10 @@ test("nothing new stands on the town's own ground", () => {
   const T = new Int16Array(new Uint8Array(Buffer.from(wider.trees, "base64")).buffer); for (let k = 0; k < T.length; k += 3) assert.ok(T[k] / 4 < OX || T[k + 1] / 4 > OZ);
 });
 test("the cliffs' finer ground is on the grid at every quality, in blocks that don't overlap, and meets the ground round it", () => {
-  const seen = new Set(); for (const { c: [a, b, c, d], k, h, w } of wider.fine) { for (const v of [a, b, c, d]) assert.equal(v % 2, 0); assert.ok(b <= M.breaks[0] && d < M.grid[1]); const nx = (b - a) * k + 1, nz = (d - c) * k + 1; assert.equal(Buffer.from(h, "base64").length, nx * nz * 2); assert.equal(Buffer.from(w, "base64").length, nx * nz); for (let i = a; i < b; i++) for (let j = c; j < d; j++) { const q = i + "," + j; assert.ok(!seen.has(q), "blocks overlap at " + q); seen.add(q); } }
+  const seen = new Set(); for (const { c: [a, b, c, d], k, h, w } of wider.fine) { for (const v of [a, b, c, d]) assert.equal(v % 2, 0); assert.ok((b <= M.breaks[0] || (a >= M.breaks[0] && d <= M.breaks[1])) && d < M.grid[1]);  /* (all on the one ground picture) */ const nx = (b - a) * k + 1, nz = (d - c) * k + 1; assert.equal(Buffer.from(h, "base64").length, nx * nz * 2); assert.equal(Buffer.from(w, "base64").length, nx * nz); for (let i = a; i < b; i++) for (let j = c; j < d; j++) { const q = i + "," + j; assert.ok(!seen.has(q), "blocks overlap at " + q); seen.add(q); } }
   for (const { c: [a, b, c, d], k, w } of wider.fine) { const W = Buffer.from(w, "base64"), nx = (b - a) * k + 1; for (let i = a; i < b; i++) { if (!seen.has(i + "," + (c - 1))) assert.equal(W[(i - a) * k], 0); if (!seen.has(i + "," + d)) assert.equal(W[(d - c) * k * nx + (i - a) * k], 0); } }
 });
 test("Eagles Nest is as long, wide and high as the LiDAR has it, and its places are on the new ground", () => {
-  const foot = BODY[1]; assert.ok(foot[3] * 2 > 40 && foot[3] * 2 < 52 && foot[4] * 2 > 12 && foot[4] * 2 < 20); assert.ok(LOOKOUT.x < OX && FOOT.every(([x]) => x < OX) && SIGNS.length === 3); for (const s of STAIRS) for (let i = 1; i < s.length; i++) assert.ok(Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]) < 30);
+  const foot = BODY[1]; assert.ok(foot[3] * 2 > 40 && foot[3] * 2 < 52 && foot[4] * 2 > 12 && foot[4] * 2 < 20); assert.ok(FOOT.every(([x]) => x < OX) && SIGNS.length === 3); for (const s of STAIRS) for (let i = 1; i < s.length; i++) assert.ok(Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]) < 30);
 });
 test("light enough for a phone", () => { const kb = f => statSync(at("town3d/wider/" + f)).size / 1024; assert.ok(kb("height.png") + kb("town.json") + kb("west-2k.webp") + kb("south.webp") < 900); });

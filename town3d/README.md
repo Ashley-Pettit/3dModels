@@ -5319,7 +5319,9 @@ Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in 
 - **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
 - **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
 - **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
-- Moorooka's, Logan's and every golden helicopter are as they were.
+- **The golden helicopter too**, that night (Ash: "hide the golden helicopter similar rules to the golden plane"): Inverloch only, the same mission brings out both, and Ash's jump brings out
+  just the one he jumps to. Anyone who had the plane already has them both.
+- Moorooka's and Logan's are as they were.
 
 ## Inverloch: the wooden stairs by the Glade (23 December 2026)
 
@@ -5507,11 +5509,29 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
   older model doesn't ask for any of it.
 - **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
-  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+  others are by eye), the stairs at Eagles Nest and Shack Bay, a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
 - **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
 
+## Inverloch: Eagles Nest's 2026 lookout, the RACV resort, and the foreshore caravan park (23 December 2026)
+
+Ash: "Polish the lookout to eagles nest, the carpark near it and the RACV club", then "Add the caravan park to Inverloch". Three modules on one small kit (`west-kit.mjs`: walls, roofs, glass, rails, bushes,
+paths that lie on the ground), each a few draws, all made as the town loads and nothing after.
+
+| Module | What it draws | Where it's from |
+| --- | --- | --- |
+| `inverloch-lookout.mjs` | the walkway and deck (you walk on them: `deckAt`), lawns, gravel, the round of concrete, the second lookout, the headland's scrub | the Sentinel-Times' photos of 9 September 2026 and Parks Victoria's drawing, looked at; the path is OpenStreetMap's |
+| `inverloch-racv.mjs` | the main building, wings, 19 cabins, 23 villas, playground, pillow, planting | a satellite picture of 27 January 2026 for where; the resort's own photos, looked at, for how |
+| `inverloch-caravan-park.mjs` | 72 vans, 19 tents, tracks, six buildings, trees, sign | OpenStreetMap for the park; a satellite picture of 23 February 2025 for where each van and building was |
+
+- **The car parks** (Eagles Nest, RACV front, RACV east) are in `tools/inverloch/lots.py` with the rest. It knows the wider ground's cars now, to tidy them.
+- **What the model had there:** its boxes for the villas are left out by `gone` (so no roof after them changes colour), houses, cabins and trees by `pins` and `clearings`. If a cabin or villa moves,
+  run `python3 tools/inverloch/racv_trees.py`.
+- **Not in it, or not known:** the artwork at the lookout (it's the artists' own) and the shelter due there in late October 2026 (no photo found); where the second lookout and the round of concrete are is
+  worked out from one photo from the air (3 m or so). Heights at the RACV are by eye. The long building by its courts is still the model's own. In the caravan park, which building is which, what each van looks
+  like and which way it points are made up; the picture is nearly two years old.
+- About 106,000 triangles in all, in 11 draws. **Not confirmed on Ash's iPhone yet.** To take one out, leave its import out (`looking`, `resorting`, `camping`).
 ## Inverloch: inside the arcade at 10 A'Beckett Street (23 December 2026)
 
 Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
@@ -5612,3 +5632,48 @@ Ash: "If I turn the market on in Inverloch, leave it on. For all players to see.
 - New for the sticks: with the market left on, the stalls now go up by themselves as you come to the Glade (9 ms on a slow test machine, once). If a
   stick drops near the Glade, turn Market day off first, then take this out.
 - `node --test tools/test-inverloch-market-day-shared.mjs`.
+
+## Inverloch: one ground for the whole visit, and nothing sunk in the paving (23 December 2026)
+
+Ash, with pictures: "try again to fix, no good, carpark near env centre", then "oh actually its a view distance issue"; "raise chair, inside of concerete"; "car in dirt"; "person stuck and in
+concrete"; "car in concrete, look for more like this"; "straighten carparks"; "remove collison from these tables so i can walk thru"; "lines on bowls club are floating".
+
+**What was behind most of it: the graphics changing mid-visit.** A computer opens on Low and swaps High in a few seconds later. Two things went wrong at the swap:
+
+- **The ground moved.** High measured it every 10 m, Low and Medium every 20 m. What the app lays by height (kerbs, driveways, asphalt patches, its own cars) stayed at Low's heights. By the
+  Environment Centre an asphalt strip ended up 11 cm over the road and hid 5.8 m of the bay line. Now `townModelPair` picks one step for the visit (`globalThis.anGroundStep`): 10 m if High is where
+  it's headed, 20 m if not. A phone is as it was. Opening took no longer here.
+- **The kerbs went black.** `inverloch-kerbs.mjs` shares one material between all its pieces, and after the swap it was still the old model's, with none of the new one's light on it. The kerbs and
+  driveways start afresh in each model now. Anything that keeps a material or a mesh from `onMesh` has to do the same.
+
+**To see faults like these, look after the swap**: `await BS.town.pair.setGraphics("high")` in a test browser, which stays on Low by itself without a graphics chip.
+
+**Standing on top.** The model put its parked cars on its own streets, and its people on bare ground, under the footpaths laid since.
+
+- `globalThis.anStandY` is `T.footY`, set once everything is laid. The model's `sit` asks it for each wheel, and `anResit` puts the cars already there on top.
+- The people round the shops walk `inverloch-walks.json` (`anPeople` in `townWalkers`), within about 60 m of where the model had them. The rest keep to their own spots, at the right height.
+- What stands outside the outer shops (`stood` in `townModelExtras`) is set down last, on the finished paving.
+- `T.footY` knows all the town centre's paving now: it had missed the paths round The Hub, Reilly Street, the arcade's floor and the paths in the car park.
+
+Checked by reading every flat surface the town draws and comparing it with 1,906 cars, 273 people and 26,000 small things. What's left under paving is plants, and the feet of posts and walls.
+
+**Also:** the lines on the greens, ovals and courts are laid every 1.5 m and 3.5 cm up (each was one straight piece from corner to corner, 22 cm up). Reilly Street's rows of bays are each one
+straight line. The tables and umbrellas at Inlet Fish & Chips aren't solid.
+
+**`inverloch-model-v78-13cee243.js?v=34`** is patched by hand (rebuilding from source loses it, so put it back): `anGroundStep1`, `anLife1`, `anStand1`, `anResit1`, `anPeople1` and `anLines1`.
+`node --test tools/test-inverloch-stand-on-top.mjs` looks for them.
+
+## Inverloch: a house for sale you can walk into (23 December 2026)
+
+Ash: "With the houses that are for sale use photos to do the inside of just one house". It's **1 Albatross Drive**, one of the four listings he'd sent: single storey, with a floor plan and 50 photos.
+
+- **`town3d/inverloch-open-house.mjs`** is the whole house: `WALLS` (each with its doors and windows), `ROOMS`, `SOLID` (what you can't walk through) and the furniture, in metres from its own south front corner.
+  The plan on its listing gives the walls to 10 cm or so; the rest is drawn by hand after looking at the photos. **No photo, plan or logo is in it**, and what's the family's own is left out: the children's rooms
+  have a plain bed and a shelf. Its card says it's open (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
+- **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
+  (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
+- **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
+  town opens: about 20,000 triangles in four parts, under 1 MB, no pictures, nothing fetched later.
+- **On foot indoors** (`T.openHouse.holds`): 0.4 of the usual pace, eyes at 1.7 m, a small hop, first person only, the view starts at 10 cm and you can get within 30 cm of a wall (`bsRoom`, `bsNearWall`), since the doorways are 90 cm.
+  `slide`'s `round` (`src/explore/collision.mjs`) goes round a doorway's corner where it used to stop dead. The "stuck" helper is left out in there: it thought you were inside the walls and threw you across the house.
+- **Tests:** `tools/test-inverloch-open-house.mjs` walks from the footpath into every room at 35 cm off the walls, and checks there's nowhere you can get into a wall.
