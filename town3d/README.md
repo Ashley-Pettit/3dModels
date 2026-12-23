@@ -5249,6 +5249,12 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: the fire truck, to drive (24 December 2026)
+
+Ash: "Make able to drive fire truck". The brigade's pumper was drawn into the fire station (`inverloch-abeckett-top.mjs`); now it's a ride (`TOWN_RIDES`, `fire: true`, drawn by `townPumperParts`), parked in the
+same open bay. It's `van: true` too, so whatever isn't said for the fire truck goes as it does for the wildlife van. Code 1 and Lights are the SES truck's (`sesSet`). No call-outs. The station's floor goes in after
+the rides, so `T.car.settleFire` sets it down once it has. Coming out, the view stays under the station's roof until the truck's clear.
+
 ## Inverloch: no shadows on the plain houses (24 December 2026)
 
 Ash, with a picture of a bare wall with a ragged dark band under its eaves: "From low res buildings remove shadows. Dont do it for nicely styled ones".
