@@ -34,6 +34,13 @@ down still needs the password.
 To change the password: delete the two `edits-salt` / `edits-pass` rows in the `settings` table (D1 console), then save a new
 one in Settings. A site or browser without the password is asked for it by Save itself, once (22 December 2026).
 
+## Market day (23 December 2026)
+
+Whether Inverloch's market is on is kept here too, so it stays how Ash leaves it for every player ("If I turn the market on in Inverloch,
+leave it on. For all players to see. And vica versa"). It's a layer of its own in the map edits' store, `inverloch-market`, so the Worker
+didn't change: each time Ash turns it on or off, `POST /edits/inverloch-market` adds `{paint: [[1 or 0, when]], gone: {}}`, and the newest
+`when` counts. No town loads that layer as map edits. To see it: `GET /edits/inverloch-market/all`.
+
 ## Taking posts down (21 December 2026)
 
 Ash asked for the noticeboard's Remove to use the Worker, not the GitHub key ("The only thing I care about is removing post. Can

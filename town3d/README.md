@@ -5580,3 +5580,15 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
 - Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.
+
+## Inverloch: Market day stays how Ash leaves it (23 December 2026)
+
+Ash: "If I turn the market on in Inverloch, leave it on. For all players to see. And vica versa".
+
+- Turned on or off while playing as Ash (the button or Settings), it's kept on his Worker and every player's market follows (`invMarketDay` in
+  `app.html`; `tools/posts-worker/README.md`, "Market day"). Anyone else's press changes only their own screen, as before.
+- Asked for within 400 m of the Glade, then every 30 s there. Nothing is asked for or put up under a held thumb, in a race or in a T-rex fight, and
+  nothing is redone unless Ash changed it. If you're standing where a stall goes, it waits until you move.
+- New for the sticks: with the market left on, the stalls now go up by themselves as you come to the Glade (9 ms on a slow test machine, once). If a
+  stick drops near the Glade, turn Market day off first, then take this out.
+- `node --test tools/test-inverloch-market-day-shared.mjs`.
