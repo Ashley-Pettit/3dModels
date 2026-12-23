@@ -6902,7 +6902,6 @@ const handle = async (m, post) => {
     if (t.closest("#unlockBack")) { unlock.pass = ""; unlock.step = "pass"; renderSettings(); $("adminPass")?.focus(); return; }
     const adm = t.closest("[data-admin]");
     if (adm) { A.full = !A.full; saveAdmin(); adm.setAttribute("aria-checked", String(A.full)); const sb = adm.querySelector(".sub"); if (sb) sb.textContent = A.full ? "On. Every story opens in full right here." : "Off. Stories show the publisher's preview."; toast(A.full ? "Full articles on" : "Full articles off"); applyVault(); for (const k in textCache) delete textCache[k]; store.set("brief.offlineAt", ""); saveOffline(); render(true); return; }
-    if (t.closest("[data-player-show]")) { try { if (localStorage.getItem("an-player-off") === "1") localStorage.removeItem("an-player-off"); else localStorage.setItem("an-player-off", "1"); } catch {} renderSettings(); return; }
     if (t.closest("#adminLock")) { A.unlocked = false; saveAdmin(); keepSecret(""); store.set("brief.ghToken", ""); vaultKey = null; applyVault(); renderSettings(); render(true); return; }
     if (t.closest("#weather") && bsClick(t)) return;
     const stb = t.closest("[data-stab]");
@@ -20733,11 +20732,14 @@ const handle = async (m, post) => {
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
+      if (roomsAsset) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || roomsAsset.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || roomsAsset.noPeople(x, z); clearPolygons.push(...roomsAsset.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -23082,6 +23084,7 @@ const handle = async (m, post) => {
         }
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
+        if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
@@ -26557,6 +26560,8 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["One lawn round the Environment Centre", "The grass is one lawn from the shops down to the shared path: no brown smudge by the wall, no pale fuzz by the bus stop and no square edges in the Glade. Past the path the foreshore is as it was", -44, -243, 1.061, -0.1],
     ["Bayview roundabout: grass on the corners", "The pale fuzz on the corners is lawn, and the corner with the canopy has concrete with a straight edge. Four parked cars that stood on footpaths are gone", -18, -585, 1.064, -0.1],
+    ["The football and netball club rooms, from Rod's photos", "The real pavilion at the Recreation Reserve in place of the grey office block: cream brick with a verandah in the club's gold and blue, two rows of white benches, the raised roof with its row of windows, solar panels, the kiosk, the timekeepers box and the phone tower. Walk along the verandah and round the back", -292.6, -518.4, 2.109, 0.02],
+    ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -159.3, -346.5, 3.02, .05],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", -1620, -40.3, 1.440, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 39.2, 19.9, -1.72, 0.0],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 39.2, 19.9, -1.72, 0.0],
@@ -26812,6 +26817,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 5816, -13314, -3.134, 0.1],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 5816, -13314, -3.134, 0.1],
@@ -26893,6 +26899,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -223.64, -466.56, 1.401, -.06],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 390.5, 44.5, -2.486, -0.12],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 390.5, 44.5, -2.486, -0.12],
@@ -62051,6 +62058,10 @@ float anNoise(vec2 p) {
     4: `float lumps = anNoise(w * 3.3 + 13.0) * 0.6 + anNoise(w * 9.0) * 0.4;
       float litter = anHash(floor(w * 21.0)) * 0.6 + anNoise(w * 12.0 + 4.0) * 0.4;
       c = mix(vec3(0.118, 0.085, 0.058), vec3(0.095, 0.082, 0.055), 0.4) * mix(1.0, 0.78 + 0.44 * lumps, mid) * (1.0 + (litter - 0.5) * 0.55 * fine);`,
+    // gravel: loose blue-grey stone, worn to sandy dust in patches (round Inverloch's football and netball club rooms)
+    6: `float worn = smoothstep(0.5, 0.85, anNoise(w * 0.31 + 11.0) * 0.7 + anNoise(w * 1.3 + 4.0) * 0.3);
+      float stone = anNoise(w * 43.0) * 0.6 + anNoise(w * 17.0) * 0.4;
+      c = mix(vec3(0.205, 0.212, 0.222), vec3(0.285, 0.262, 0.222), worn * 0.75) * mix(1.0, 0.88 + 0.24 * anNoise(w * 2.1 + 9.0), mid) * (1.0 + (stone - 0.5) * 0.9 * fine);`,
   };
   // (the pencil's ground, and the grass on the highway's islands: installApproach)
   // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
@@ -62714,8 +62725,7 @@ float anNoise(vec2 p) {
   // - Each player says where they are 5 times a second while moving and once every 3 s when still (seven small numbers), and
   //   their name when someone joins. What arrives is drawn a fifth of a second behind, gliding from the last place to the
   //   newest, so others move smoothly however unevenly word of them comes. At most 12 others are drawn.
-  // - Someone flying the camera about (not walking, not in anything) is not shown. Turning "Show me to other players" off in
-  //   Settings stops this device sending or joining at all.
+  // - Everyone always shows: there's no switch to hide (Ash, 23 December 2026: "remove, those settings force on").
   // - The player name is typed in Settings ("an-player"), not the news name; with none, "Player" and three digits.
   // - Things to do to each other (Ash, 15 November 2026: "interact with other players like wave or dance or lots of fun things, no
   //   shooting no violence"): TOWN_EMOTES. While someone else is in the town and you are walking, the Emote button (E) opens
@@ -63851,7 +63861,9 @@ float anNoise(vec2 p) {
     // (Moorooka a few more again, lighter on a phone: Ash, 19 November 2026, "mooroka needs a few more moving cars and people but consider lag impacts")
     // (two or three more were added on 21 November 2026 and taken off again the same day: Ash's left stick dropped on his iPhone
     // after it went live, "Joystick bug is back", and CLAUDE.md says to revert the latest main-thread change first)
-    let home = T.spawn || [F.pos.x, F.pos.z]; const N = T.cfg?.place === "moo" ? (matchMedia("(pointer: coarse)").matches ? 7 : 9) : 7, NEAR = 300, FAR = 800, NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;
+    // (two more in every town since 23 December 2026, and the ones that drive off come back to you: Ash, "Add a little more traffic and moving cars in the models as long as it won't cause
+    // much memory use". Under 1 MB for the two, and they come one at a time, out of your sight, and never while a thumb's on a stick: MORE)
+    let home = T.spawn || [F.pos.x, F.pos.z]; const N = T.cfg?.place === "moo" ? (matchMedia("(pointer: coarse)").matches ? 7 : 9) : 7, MORE = 2, NEAR = 300, FAR = 800, NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;
     if (!N) return P;  // nothing to load or draw
     let roads = null, nodes = null, dead = false, last = 0, reroad = null, moveAt = 0;
     const contact = cfg.place === "inv";
@@ -63887,11 +63899,11 @@ float anNoise(vec2 p) {
       const dx = x-F.pos.x, dz = z-F.pos.z, d = Math.hypot(dx,dz);
       return d > 450 || (d > 100 && F.pos.y-ground(F.pos.x,F.pos.z) < 35 && dx*Math.sin(F.yaw)+dz*Math.cos(F.yaw) > .6*d);
     };
-    const start = (C, hiddenOnly = false) => { // a random point on a street, mostly near the start
+    const start = (C, hiddenOnly = false) => { // a random point on a street, mostly near the start (hiddenOnly 2: nowhere you could see, in any town)
       const R = Math.random() < 0.7 ? NEAR : FAR * 0.85;
       const player = contact && T.car?.in ? T.car.pose?.() || F.pos : F.pos;
       for (let t = 0; t < 40; t++) { const r = roads[Math.floor(Math.random() * roads.length)], i = Math.floor(Math.random() * (r.n - 1)), x = r.p[i * 2], z = r.p[i * 2 + 1];
-        if (Math.hypot(x - home[0], z - home[1]) > R) continue;
+        if (Math.hypot(x - home[0], z - home[1]) > R || (hiddenOnly === 2 && !unobserved(x, z))) continue;
         if (contact && Math.hypot(x - player.x, z - player.z) < 14) continue;  // leave room for the player and the lane offset on spawn
         if (P.cars.some(D => D !== C && D.x != null && Math.hypot(D.x - x, D.z - z) < 40)) continue;  // not on top of another
         const d = r.one || Math.random() < 0.5 ? 1 : -1, a = d < 0 ? i+1 : i, b = a+d;
@@ -63963,11 +63975,14 @@ float anNoise(vec2 p) {
       reroad = () => { const R2 = []; for (const r of list) { const p = r.pts; let near = false; for (let k = 0; k < p.length; k += 2) if (Math.hypot(p[k] - home[0], p[k + 1] - home[1]) < FAR) { near = true; break; } if (near) R2.push({ p, n: p.length / 2, one: !!r.one, lane: laneOf(r) }); }
         if (R2.length < 3) return false; roads = R2; nodes = new Map(); for (const r of roads) for (let j = 0; j < r.n; j++) { const k = key(r.p[j * 2], r.p[j * 2 + 1]); let a = nodes.get(k); if (!a) nodes.set(k, a = []); a.push([r, j]); } return true; };
       if (!reroad()) return;
-      for (let i = 0; i < N; i++) { const C = { col: COLS[i % COLS.length], kind: i % 3, top: 8 + Math.random() * 6 }; if (!start(C)) continue;
+      const add = (i, hidden) => { const C = { col: COLS[i % COLS.length], kind: i % 3, top: 8 + Math.random() * 6 }; if (!start(C, hidden)) return false;
         C.parts = contact && m.addTrafficCar
           ? m.addTrafficCar(i % 3, parseInt(C.col.slice(1), 16), ...townTrafficBodies.car)
           : townSignalCar(m, i % 3, C.col, M.identity().elements.slice());  // (a sedan, a wagon or a ute: Inverloch's new cars, with indicators)
-        P.cars.push(C); }
+        P.cars.push(C); return true; };
+      for (let i = 0; i < N; i++) add(i);
+      let extra = 0, tries = 0; const later = () => { if (dead || extra >= MORE || tries++ > 60) return; if (!F.joys?.some(j => j.held()) && !document.hidden) try { if (add(N + extra, 2)) extra++; } catch (e) { console.warn("Another car for the traffic couldn't be made", e); return; } setTimeout(later, 2000); };
+      setTimeout(later, 6000);
       // Moorooka's bus drives itself (Ash, 16 November 2026: "I want the bus to actually move by itself and stop every now again so I can
       // get on. Drives without me moving it. I'm a passenger"): round the main roads like the traffic, a bit slower, stopping every few
       // hundred metres for 12 seconds. Walk up while it's stopped and Get on; Get off at a stop
@@ -64034,8 +64049,11 @@ float anNoise(vec2 p) {
       if (reroad && now - moveAt > 2000 && Math.hypot(F.pos.x - home[0], F.pos.z - home[1]) > 450 && F.pos.y - ground(F.pos.x, F.pos.z) < 200) { moveAt = now; const was = home; home = [F.pos.x, F.pos.z];
         if (reroad()) { for (const C of P.cars) if (!C.rider && C.x != null && Math.hypot(C.x - F.pos.x, C.z - F.pos.z) > 300) start(C); } else home = was; }
       P.cars.forEach((C, ci) => {
-        // more than 450 m from you: out of sight and left where it is until you come back (no work each frame)
-        if (C.x != null && Math.hypot(C.x - F.pos.x, C.z - F.pos.z) > 450) { if (!C.away) { C.away = true; C.parts.setMatrix(0, NONE.slice()); C.spin?.hide(); } return; } C.away = false;
+        // more than 450 m from you: out of sight, and no work each frame. It used to stay there till you came back, and one by one they all
+        // did: ten minutes in one place left none of Inverloch's seven within 450 m. After 8 s it's put on a street nearer you, where you can't
+        // see it turn up (23 December 2026, with the two more: MORE)
+        if (C.x != null && Math.hypot(C.x - F.pos.x, C.z - F.pos.z) > 450) { if (!C.away) { C.away = true; C.awayT = 0; C.parts.setMatrix(0, NONE.slice()); C.spin?.hide(); }
+          if (!C.rider && !C.bus && !C.back && (C.awayT += dt) > 8) { C.awayT = 0; start(C, 2); } return; } C.away = false;
         if (C.back) { backStep(C, me, dt); return; }  // (hit, and finding its way back to its lane)
         let [ax, az, bx, bz] = seg(C), L = Math.hypot(bx - ax, bz - az) || 0.01;
         const h0 = Math.atan2(bx - ax, bz - az), ux = Math.sin(h0), uz = Math.cos(h0), cx = C.x ?? ax, cz = C.z ?? az, fh = C.h ?? h0, fx = Math.sin(fh), fz = Math.cos(fh);
@@ -64247,10 +64265,9 @@ float anNoise(vec2 p) {
 
   function townPeers(T, m, F, ground, place, box) {
     const P = { frame() {}, dispose() {}, count: 0 };
-    // off: hidden from the other players. Only the iPhone app can be, now: on the website everyone always shows, whatever they picked before
-    // (Ash, 23 December 2026, with a picture of Settings' Other players: "remove, those settings force on"). The app keeps its switch, as its
-    // privacy page says you can turn it off to stop sharing (app-ios/pages/privacy): don't take it out there without changing that page
-    let off = false; if (window.EXPLORE_APP) try { off = localStorage.getItem("an-player-off") === "1"; } catch {}
+    // (everyone in town always shows to everyone, whatever they picked while Settings had a switch for it: Ash, 23 December 2026, with a
+    // picture of it, "remove, those settings force on", and "yes" to the iPhone app too. Its privacy and support pages say so, app-ios/pages:
+    // if there's ever a way to hide again, change them with it)
     if (!m.addParts || !m.getCamera) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;
     const M2s = new THREE.Matrix4(), T1s = new THREE.Matrix4(), T2s = new THREE.Matrix4(), T3s = new THREE.Matrix4();  // (another player's SES truck's ladder, up)
@@ -64277,7 +64294,6 @@ float anNoise(vec2 p) {
     chatIn.onblur = () => setTimeout(() => { if (document.activeElement !== chatIn) chatBar.hidden = true; }, 150);
     chatBar.onsubmit = e => { e.preventDefault(); chatSend(); };
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
-      if (off) return toast(exSay("Other players can't see you, so they can't see what you say either. Turn it on in Settings.", "Other people can't see you, so they can't see what you say either. Turn it on in Settings."), 3500);
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
@@ -64310,12 +64326,12 @@ float anNoise(vec2 p) {
     // each player's Arlo, while he's out with them (Ash, 3 December 2026: "I want to see multiple arlos where each player can have one and
     // I can see them following them"): where yours is, four times a second while he's following you (nothing when he's home); and where
     // theirs are, gone after 4 s without a word
-    let sendLadder = null; P.ladder = at => { if (off && at) return; try { sendLadder?.(at); } catch {} };  // (the SES ladder: [x, z, h, kind, y], or 0 when it's down)
+    let sendLadder = null; P.ladder = at => { try { sendLadder?.(at); } catch {} };  // (the SES ladder: [x, z, h, kind, y], or 0 when it's down)
     P.ladders = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.ladder && now - q.ladder.t < 6000 && q.b && q.b.k !== "none") L.push({ id, ...q.ladder }); return L; };
     // the Kit's things put down (townSiteKit): [[kind, x, z, heading, age in s], ...], every 5 s; what each player last sent
-    let sendKit = null; P.kit = list => { if (off && list?.length) list = []; try { sendKit?.(list); } catch {} };
+    let sendKit = null; P.kit = list => { try { sendKit?.(list); } catch {} };
     P.kits = () => { const L = []; for (const [id, q] of peers) if (q.kit) L.push({ id, ...q.kit }); return L; };
-    let sendArlo = null; P.arlo = at => { if (off && at) return; try { sendArlo?.(at); } catch {} };  // (not while you've hidden yourself)
+    let sendArlo = null; P.arlo = at => { try { sendArlo?.(at); } catch {} };
     P.arlos = () => { const now = performance.now(), L = []; for (const [id, q] of peers) if (q.arlo && now - q.arlo.t < 4000 && q.b && q.b.k !== "none") L.push({ id, x: q.arlo.x, z: q.arlo.z, h: q.arlo.h }); return L; };
     let sendPower = null; P.power = (id, kind, spin, gold) => { try { sendPower?.([kind, spin ? 1 : 0, gold ? 1 : 0], id); return !!sendPower; } catch { return false; } };
     // who is riding with you or holding on to you: a card at the top and their names over what you're in, while you drive or fly
@@ -64415,10 +64431,9 @@ float anNoise(vec2 p) {
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
       const q = peers.get(id), name = window.EXPLORE_APP ? exSay("Player ", "Visitor ") + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor");  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
     // ---- My player (Ash, 15 November 2026: "In multiplayer I want a settings btn where the person can control their player"):
-    // a button on the right edge opens the player's name, the colour of their top, and whether others see them. A change goes
-    // to everyone at once. Hidden, this device says nothing of where it is (and does not join at all if it opens that way).
+    // a button on the right edge opens the player's name and the colour of their top. A change goes to everyone at once.
     const meBtn = $("bsMeBtn"), meBox = $("bsMe"), myColour = () => { let c = NaN; try { c = parseInt(localStorage.getItem("an-player-colour"), 10); } catch {} return c >= 0 && c < TOPS.length ? c : -1; };
-    const tell = id => { if (off) return; try { sendName?.([window.EXPLORE_APP ? "" : playerName(), myColour()], id); } catch {} };  // hidden: your name isn't sent either (and the iPhone app never sends it)
+    const tell = id => { try { sendName?.([window.EXPLORE_APP ? "" : playerName(), myColour()], id); } catch {} };  // (the iPhone app never sends your name)
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const patchNotes = () => {
       const section = el("details", "bs-me-patches");
@@ -64657,13 +64672,8 @@ float anNoise(vec2 p) {
         : isAsh() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
         : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model.";
       as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl); if (asNote) as.append(el("p", "", asNote));
-      // whether other players see you (the iPhone app only: see off, above)
-      const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", exSay("Other players can see me", "Other people can see me")), el("i"));
       const t2 = el("button", "bs-me-show bs-me-tilt2"); t2.type = "button"; t2.setAttribute("role", "switch"); t2.setAttribute("aria-checked", String(bsTilt2())); t2.append(el("span", "", "Free view: two fingers up or down tilt the view"), el("i"));
       t2.onclick = () => { try { localStorage.setItem("an3d-tilt2", bsTilt2() ? "0" : "1"); } catch {} meDraw(); meBox.querySelector(".bs-me-tilt2")?.focus(); };
-      const here = el("p", "", peers.size ? exSay(`${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.`, `${peers.size} other ${peers.size === 1 ? "person is" : "people are"} in town now.`)
-        : room ? exSay("No other players in town right now.", "No one else is in town right now.") : exSay("Looking for other players\u2026", "Looking for other people\u2026"));
-      sw.onclick = () => { off = !off; try { if (off) localStorage.setItem("an-player-off", "1"); else localStorage.removeItem("an-player-off"); } catch {} if (!off) tell(); lastSent = null; meDraw(); meBox.querySelector(".bs-me-show")?.focus(); toast(off ? exSay("Other players can't see you now.", "Other people can't see you now.") : exSay("Other players can see you.", "Other people can see you."), 2500); };
       // the time of day (it was a button on the top bar)
       const tm = el("div", "bs-me-sec"), th = el("div", "bs-me-time"), tl = el("label", "bs-me-lbl", "Time of day"), tout = el("output", "", BS.exTimeSet ? $("bsFlyTimeOut")?.textContent || "" : "12:00 pm"), tr = el("input");
       tr.type = "range"; tr.id = "bsMeTime"; tl.htmlFor = "bsMeTime"; tr.min = "0"; tr.max = "1439"; tr.step = "5"; tr.value = BS.exTimeSet ? $("bsFlyTime")?.value || "720" : "720";
@@ -64815,7 +64825,7 @@ float anNoise(vec2 p) {
         if (on && T.lifeOff) { const go = el("button", "bs-me-go", "Reopen Logan now"); go.type = "button"; go.onclick = () => { meClose(); townModelOff(); setTimeout(() => townModelOpen(true, "logan"), 60); }; life.append(go); } }
       // in folding groups, You open to start with, each remembering if it's open (Ash, 6 December 2026: "Clean up the settings so easier to use")
       // each with a small line icon (Ash, 6 December 2026: "add nice icons")
-      const GI = { new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', others: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .8 3.5 2.4 3.5 5.2"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
+      const GI = { new: '<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/>', you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', ctl: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="14" r="1"/>', look: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>', towns: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>', ash: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/>' };
       const grp = (id, title, kids) => { kids = kids.filter(Boolean); if (!kids.length) return null; const d = el("details", "bs-me-grp"), sm = el("summary"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; sm.append(ic, el("span", "", title));
         d.open = meOpen.has(id); d.ontoggle = () => { if (d.open) meOpen.add(id); else meOpen.delete(id); }; body.append(...kids); d.append(sm, body); return d; };
@@ -64830,7 +64840,6 @@ float anNoise(vec2 p) {
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach ? beachSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
-        window.EXPLORE_APP ? grp("others", exSay("Other players", "Other people"), [here, sw]) : null,  // (who's in town is under the person button, P)
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
@@ -64859,13 +64868,12 @@ float anNoise(vec2 p) {
     const invClose = () => { if (invPick.hidden) return; invPick.hidden = true; invBtn.setAttribute("aria-expanded", "false"); };
     // send one: to a player, or with no one named, to everyone in town
     const invAsk = to => { if (!sendInvite) return toast("Still connecting to the others. Try again in a moment.", 2600, true);
-      if (off) return toast(exSay("Other players can't see you, so they can't come to you. Turn on Other players can see me in Settings.", "Other people can't see you, so they can't come to you. Turn on Other people can see me in Settings."), 4200, true);
       const now = performance.now(), key = to || "*"; if (now - (invSent.get(key) || 0) < 8000) return toast("Invite already sent. Give them a moment to answer.", 2400, true);
       invSent.set(key, now); const w = invWhere();
       try { sendInvite(["ask", T.car?.rideId?.() || "", Math.round(w.x * 10) / 10, Math.round(w.z * 10) / 10], to || undefined); } catch {}
       invClose(); toast(to ? `Invite sent to ${peers.get(to)?.name || "them"}.` : `Invite sent to everyone in ${TOWN_NAME}.`, 2600, true); };
     // the link, for someone who isn't in town yet: shared (a phone's share sheet) or copied, as the race's invite is
-    const invLink = async () => { invClose(); if (off) return toast(exSay("Other players can't see you, so the link can't bring anyone to you. Turn on Other players can see me in Settings.", "Other people can't see you, so the link can't bring anyone to you. Turn on Other people can see me in Settings."), 4200, true);
+    const invLink = async () => { invClose();
       const u = new URL(location.href); u.search = ""; u.hash = ""; const nm = String(playerName() || "").trim().slice(0, 16), id = P.myId(); if (id) u.searchParams.set("join", id); else u.searchParams.set("join", "1"); if (nm) u.searchParams.set("from", nm);
       const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
@@ -64962,14 +64970,12 @@ float anNoise(vec2 p) {
           q.kit = { t: performance.now(), list: raw.slice(0, 40).filter(a => Array.isArray(a) && a.length >= 5 && a.slice(0, 5).every(Number.isFinite) && a[0] >= 0 && a[0] < 6 && a[4] >= 0 && a[4] < 1800 && Math.abs(a[1]) < 2e4 && Math.abs(a[2]) < 2e4).map(a => a.slice(0, 5)) }; }); }
         const [sd, gd] = room.makeAction("arlo"); sendArlo = sd; gd((raw, id) => { const q = peers.get(id); if (!q) return; q.arlo = Array.isArray(raw) && raw.length >= 3 && raw.slice(0, 3).every(Number.isFinite) ? { x: raw[0], z: raw[1], h: raw[2], t: performance.now() } : null; });
       } catch (e) { console.warn("Town model: other players couldn't connect", e); } }, wait); };
-    // always in the room, so you see the others even while they can't see you (Ash, 15 November 2026: "I can't see the person
-    // I'm next to": with "Other players can see me" off you used to see no one either); hidden, you send no name and no place
+    // (always in the room: everyone in town sees everyone. Ash, 15 November 2026: "I can't see the person I'm next to")
     join(2500);
     // what I am doing now, as seven small numbers
     let lastWalk = null;  // (where you last stood in Explore: mine, below)
     const mine = () => { if (T.car?.riding?.()) return [0, 0, 0, 0, "none", 0, 0];  // riding with someone: they're what shows
-      const v = T.car?.in && !off ? T.car.pose?.() : null; if (v) return [v.x, v.y, v.z, v.h, v.k, v.p, v.r, T.car.fxFlags?.() || 0];
-      if (off) return [0, 0, 0, 0, "none", 0, 0];
+      const v = T.car?.in ? T.car.pose?.() : null; if (v) return [v.x, v.y, v.z, v.h, v.k, v.p, v.r, T.car.fxFlags?.() || 0];
       // (a ghost, wrecked in the T-rex fight, shows as one: townCar)
       // (in Free view, always where your player was on foot: the spot you left Explore from, else where you last walked, else the town's
       // starting spot. Ash, 10 December 2026: "If a player is in free view in multiplayer. Show their location as their explore location.

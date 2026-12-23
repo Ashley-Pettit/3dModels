@@ -1012,7 +1012,7 @@ load time should not be excessive and should not be jittery."
   one not heard from for 12 s is taken away.
 - Someone flying the camera (not walking, not in anything) is not shown.
 - **Settings > Exploring with others:** Player name (16 characters; "Player" and three digits if left empty) and
-  "Show me to other players", which when off stops the device joining at all.
+  "Show me to other players", which when off stops the device joining at all. (Gone since 23 December 2026: everyone always shows.)
 - Known gaps: a vehicle someone else is in is drawn as well as your own copy of it standing where it lives; cars
   others drive off still stand in your copy of the town; there is no chat and players pass through each other.
 - Checked with two pages in one browser: through a stand-in for the relay, each sees the other's figure and name, and
@@ -1352,7 +1352,8 @@ driving it, other players starting, and the ordinary weather view. Not checked o
 - **You always join the town's players** (Ash: "I can't see the person I'm next to"). With "Other players can see me"
   off you used to stay out of the room altogether, so you saw no one either. Now you're always in it: hidden, you send
   no name and no place, but you still see everyone else. Flying low (under 60 m) you show to others where your eyes
-  are, instead of not at all. Settings says how many other players are in town now.
+  are, instead of not at all. Settings says how many other players are in town now. (Since 23 December 2026 no one can hide, on the
+  website or in the iPhone app: Ash, "remove, those settings force on". The app's privacy and support pages say so too, `app-ios/pages/`.)
 - **Pandy** (`townPlaneParts(_, "pandy")`): long brown hair, a plum top, on the front lawn of 24 Beaudesert Road (lot
   2 RP59613, 1,037 m2; the cadastre has no street numbers, so the lot was matched by its 1,033 m2 listing), 3.5 m in from
   the front boundary, facing the street. Like Ash at number 6, she turns to you and waves when you walk up.
@@ -4695,6 +4696,25 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
   If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
+## Inverloch: the football and netball club rooms (23 December 2026)
+
+Ash: "Look through my dads whatsapp for the photos. Add football & netball club rooms". Explore had a grey two-storey office block at the Recreation Reserve,
+where the real one is a single-storey brick pavilion.
+
+- **`town3d/inverloch-club-rooms.mjs`** builds it: brick walls, the verandah on its gold and blue posts, two rows of benches, the raised roof with its row of
+  windows, solar panels, skylights, the sheds, tank and container behind, the sponsors' boards, the kiosk, the timekeepers box, the phone tower and the
+  gravel round it all. 8,445 triangles and three small drawn pictures (bricks, battens, lettering).
+- **Where it comes from:** Rod's 13 photos of 18 December 2026, which carry where he stood, which way he faced and his lens. His 13 cameras and the building were
+  solved for together from about 200 points, most within 3 pixels of 1400, so sizes are good to 10 or 15 cm. The brick courses (86 mm) and door heights gave
+  the scale; the roof came out 16.4 m deep, as OpenStreetMap has it. It's placed on OpenStreetMap's outline (ODbL). The photos aren't in the repo.
+- **The lettering** has the words on the real boards in plain type, without phone numbers: the club's eagle and the sponsors' logos are theirs. The name over the
+  door is read from a dim photo as "C.J. Butcher Pavilion"; nothing online confirms it. One board on the west end couldn't be read behind a parked car, so it's blank.
+- **The ground:** the floor is level and the survey's ground falls 1.4 m along it (Explore's hills are half as high again as life), so there are banks at the
+  front and the east end. You and cars stand on it through `T.pads`. The gravel is a new kind of ground, 6 in `TOWN_GROUND`.
+- **The model leaves out** its own block (`anGoneKeepColours`, so no other roof changes colour), the tan path under the gravel and one tree his photos show isn't
+  there (`clearings`). If the module doesn't load, all of those stay.
+- **Not done:** inside it, the netball pavilion by the courts, the fence round the oval, and the blue hut behind, which is really a green shed further west.
+
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
 Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
@@ -5057,3 +5077,18 @@ Ash, with a picture from above: "Fix grass around here. Invy env centre". And of
 - From more than 200 m the ground picture takes over, as everywhere, so high up the old colours still show.
 
 Running the tool again changes nothing. To lay more, add an outline to `LAWNS`.
+
+## A few more cars driving about (23 December 2026)
+
+Ash, 23 December 2026: "Add a little more traffic and moving cars in the models as long as it won't cause much memory use". Every town (`townTraffic`).
+
+- **They come back.** A car more than 450 m from you stops where it is, to save work, and nothing ever fetched it: standing still for ten minutes in
+  Inverloch left 0.1 of its 7 cars near you on average, and 2.7 of 10 in Moorooka. Now after 8 s it's put on a street nearer you, where you can't see it turn up.
+- **Two more** (`MORE`): 9 in Inverloch and Logan, 9 in Moorooka on a phone (11 on a computer) and its bus.
+- **What it costs:** measured with three more, before settling on two: 0 to 0.8 MB, 8 to 10 draws for each car you can see (shadows included), and about
+  0.1 ms a frame.
+- **The sticks:** two or three more cars on 21 November 2026 were followed by "Joystick bug is back". So these are made one at a time, from 10 s in, and
+  never while a thumb's on a stick. It went out by itself. If the stick drops, take this out before anything older.
+
+Checked by stepping eight minutes of it in each town, with ten cars: 7 near you in Inverloch and Logan, 10 in Moorooka, none sitting still for more than
+14% of the time, and one pair within 2 m of each other for a second.
