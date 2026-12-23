@@ -57,6 +57,7 @@ The whole building is `invBunurongCentre` in `app.html`, in place of OpenStreetM
 - **Evidence.** 21 photos supplied by Ash for modelling, taken 19 December 2026 between 8:40 and 8:59 am on a Samsung Galaxy S23, each with its GPS position and compass bearing. Kept out of this repository. They cover every side: the north front (shop, deck, Shell Museum), the west front to Ramsey Boulevard (the Society's Education Activities), the car park side (toilets, charger and bays) and the east wall from the vacant land at 16 The Esplanade. Their GPS positions sit about 4 to 5 m west of where the views show they were taken, so placement follows what each photo shows.
 - **What they show.** The shop's glazed doors stand behind a timber deck about 3 m deep on the north face, under BUNURONG ENVIRONMENT CENTRE, with the Shell Museum and Discovery Room beside it to the west over a covered walk; OpenStreetMap's main entrance node ([11897542004](https://www.openstreetmap.org/node/11897542004)) is on that face too. The west end, to Ramsey Boulevard, is the South Gippsland Conservation Society's Education Activities in stained timber glazing, with the fish panel, the albatross bench and the tree mural out the front and a flower mosaic wall round the corner. The car park side is the public toilets under a raised lantern roof. The east wall is plain grey block, 19 courses (3.8 m) to its parapet. Solar panels, a hot water panel and a flue on the roof; on the vacant land, five water tanks in cages and a tall sign pole with blank boards.
 - **Estimates.** Lengths along each front come from the photos (sign bands, posts and doors measured against each other), within OpenStreetMap's outline ([472789980](https://www.openstreetmap.org/way/472789980)). Heights, the lantern's size and place, the roof fittings and the planting are estimates. Interiors are pictures behind the glass. The deck, the covered walks and the north-west corner passage can be walked; the building itself is solid.
+- **Its size (23 December 2026).** Ash, with an orange line across the roof and a satellite picture: "the orange line shows a building which has been removed, remove right of the orange line. Then scale the environment centre correctly". It is 24.2 m long, not 34, and 25 m deep over the south wing. `E`, `W2`, `S1`, `S2` and `B0` at the top of `invBunurongCentre` are its lines. His picture was laid over the map's streets to read the sizes (about 3 px to the metre, so good to half a metre), and it also put the lantern roof, the two slanted solar rows and the bays in their places: the bays are up against the car park's lane, with a 5 m walk to the toilets. OpenStreetMap still has the old, longer outline, so `INV_BUN.wings` stays as it was: it clears the model's grey box.
 - **Charging court.** The Chargefox station ([12869788102](https://www.openstreetmap.org/node/12869788102): one CHAdeMO and one CCS lead, 60 kW) stands on the footpath along the toilets at the head of its two green bays, facing them, as the photos show (`INV_BUN_CHARGER`). The map node is 2.6 m out in the car park, where a car parks. Beside the green bays: the shared zone striped yellow with its blue bollard, the accessible bay, and the grey cabinet with two yellow bollards by the footpath. That row is asphalt, where the town drew pale paving. [Bass Coast EV project](https://engage.basscoast.vic.gov.au/electric-vehicle-charging-stations) · [March 2026 opening](https://www.sgst.com.au/inverloch-ev-recharge-station-open-for-business/)
 - **The Qantassaurus.** A Qantassaurus intrepidus stands on the lawn in front of the north front (`TOWN_QANTY_HOME`, `townQantyParts` and `townQantyPet` in `app.html`). Since 23 December 2026 (Ash: "render the invy dino as the real size, lets make him follow me like arlo does in moorooka. instead of being driven") he is life size, about 1.8 m long and 1 m tall (`TOWN_QANTY.size` scales the older, rideable shape), has no saddle, and isn't a vehicle. Dino, come! (H), or Follow me over his head, brings him along; he keeps 7 to 11 m ahead where you can see him, goes round walls (`T.invStatic`), catches up from 50 m, and Dino, home sends him back. Other players see each other's, on the channel Moorooka uses for Arlo. Qantassaurus is known only from lower jaws found at Flat Rocks, near Inverloch, from 1996 and named in 1999, so his body follows his close relatives. While he's with you on foot, a fact about the real finds round Inverloch comes up every 30 s, each once a visit; on a phone a long one comes in two halves (`townQantySay`). [Australian Museum](https://australianmuseum.net.au/qantassaurus-intrepidus) · [Galleonosaurus, Journal of Paleontology 2019](https://doi.org/10.1017/jpa.2018.95) · [Inverloch's dinosaur sites, RACV](https://www.racv.com.au/royalauto/travel/victoria/searching-for-victorias-dinosaurs.html)
 - **Cost.** About 4,300 triangles in six draw calls, one 1024 px picture for the signs and murals (the 14 December build had a 1024 by 512 one) and a small block-coursing picture. Built once when the town opens.
@@ -541,6 +542,23 @@ The new west jetty stands beside the existing launch ramp. It adds the pedestria
 
 - **Mapped and photographed.** [OpenStreetMap slipway node 1969363650](https://www.openstreetmap.org/node/1969363650) and [east pier way 235753492](https://www.openstreetmap.org/way/235753492) anchor the setting. The west footprint is estimated against [BobTanGo’s 7 December 2025 aerial](https://commons.wikimedia.org/wiki/File:Inverloch,_from_above._December_2025.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original vertex-coloured geometry represents that photographed layout. The aerial remains a source reference outside the runtime.
 - **As-built chronology and levels.** [Bass Coast Shire](https://engage.basscoast.vic.gov.au/inverlochjetty) documents the new fixed jetty west of the slipway and wave screens. [Better Boating Victoria](https://betterboating.vic.gov.au/ramp-upgrades/inverloch/) documents the December 2024 reopening and the approach, grip mesh and handrail updates in early 2025. The [awarded council tender](https://www.basscoast.vic.gov.au/assets/agendas-minutes/agendas/Council_Meeting_-_17_April_202_ciBlYPw2NkGGDA_DFjMHtg_v1.pdf#page=43) specifies main and lower deck levels at +2.00 m and +0.70 m AHD. Explore applies its existing vertical scale to those levels. The local approach profile, exact deck outline, connecting steps and fitting dimensions are provisional. The existing ramp's bearing is approximate and is a separate survey item.
+
+### The second boat ramp and the yacht club (23 December 2026)
+
+Ash: "Fix the 2nd boat ramp and the area there", with a satellite picture and two orange lines for the ramp's sides. `town3d/inverloch-yacht-club.mjs` builds it, beside the car park
+west of the main ramp: the ramp (`PLAN.ramp`, from the club's yard down to the sand, sides on his lines), sleeper wall, rocks, scrub, and the South Gippsland Yacht Club's
+clubhouse, north shed, long open west shed, two huts and boats.
+
+- **What's a guess.** Only the roofs show from above, so the walls, doors, heights and which boats are out are made up. Nothing is traced from his picture: it was read for what stands
+  where. The name is the club's own.
+- **The model's own ramp** (the slipway point it was built with, 63 degrees off his lines) is left out when `globalThis.anOwnRamp` is set, which the app does once the new one has
+  loaded (`apply_own_ramp` in `tools/lidar/model_lidar.py`; run it again after building the model).
+- **The ground.** `python3 tools/inverloch/yacht_club.py <folder with the old pictures>` fits 24 heights in `height.png` so the ramp has something to lie on, paints sand and scrub into the
+  ground pictures (the town centre's finer `detail-town-v2` pair too) and takes the lawn off the yard in the designed ground. It starts from the untouched pictures, so keep a copy of them from
+  before 23 December 2026 (`git show 529f197e:town3d/height.png` and so on) if you change `PLAN` and run it again.
+- **Gone:** OpenStreetMap's slipway path and the path along the back of the beach (it ran through the scrub and across the ramp), and the long barbecue shelter that stood where the
+  club's white shed is.
+- `tools/test-inverloch-yacht-club.mjs` checks the ramp only goes down, its sides, that nothing stands in it, and that the old one is off.
 
 ### Inverloch terrain-tiling trial
 
@@ -4470,6 +4488,19 @@ Ash, with an aerial photo and a marked-up screenshot: "Environment centre has tw
   along OpenStreetMap's outline, so the whole building may want shortening, which means re-fitting every sign, door and window.
 
 
+## Inverloch: Ramsey Boulevard's four shops polished (23 December 2026)
+
+Ash, with a picture of Hotondo Homes, Paradise Pizza, Inverloch Fish & Chips and MK Thai: "polish these up". They were one flat 7 m wall that sloped with the
+street, with each name on it twice (three times with the hanging sign), and red posts in among the model's grey ones.
+
+- **Single storey.** `STRIP` in `app.html` (above `ROWS`): `sky` is the top of their parapets in metres off the sea, 15 cm over the model's own roof (17.05), so
+  nothing grey shows over them. In Ash's satellite picture their shadow is about as long as the Environment Centre's, so they're about that tall. Each is level, a small step
+  down from the last, with one sign. Their tops (`parapet`) are our own design, not copies: white boards, a low arch, brick, panels.
+- **Posts.** The model's stop where the app says so (`globalThis.anNoPost`, `apply_no_posts` in `tools/lidar/model_lidar.py`), and each shop stands on its own, one
+  where two shops meet.
+- **The pub's upstairs** has a body 6 m deep behind its wall. It was a sheet standing by itself over the shops' roofs.
+- **Air conditioners** on the model's big buildings are left out where they'd hang off the roof (`apply_roof_units`): two floated over the yard behind these shops.
+
 ## Inverloch: the old red awning across from the pub (20 December 2026)
 
 Ash, at Inlet Fish & Chips: "Move signs up, fix flashing red roof". The model's own red awning still ran under the new verandahs along
@@ -5204,6 +5235,12 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 - **Inverloch's noticeboard** in the app is to read, and to report a note. No form, and no "Pin the first note" on an empty board (`townBoard`).
 - **Names.** The page says the app never sends the name you typed. The T-rex fight sent it a few times a second, and showed the names others typed. `nameless` in `townPeers`
   takes them out both ways; a race's were done with the race (above). `tools/test-inverloch-app-names.mjs`.
+- **The skate park, the hall and the Australian Military Heritage Walk** (Ash, 23 December 2026: "Do the skate park", then "also add the war mural of 2nd ww near the skate park, use the photos rod sent"). `inverloch-skate-park.mjs`, from Rod's 18 photos of 18 December 2026, kept out of this repository.
+  - *Evidence.* 13 photos of the skate park, each with where he stood, which way he faced and his lens. All the cameras and 211 points were solved together (median error 2.1 pixels of 1400), scaled by the hall's painted brick courses. Five more of the hall's west wall give the walk's panels and the hall's true depth.
+  - *What they show.* The hall is 38.5 by 21.4 m; [OpenStreetMap's outline](https://www.openstreetmap.org/#map=19/-38.63302/145.72790) (ODbL) runs on over the toilet block, 8 m further east, so `INV_TOWN`'s outline of it is cut back and the toilets stand in the gap. Every ramp, bank, ledge, rail and fence is at its measured place and height, and you can walk and drive over them (`T.pads`, `RAMPS`, `FLOOR`).
+  - *The ground.* The survey has the site level and the path behind it 1.2 m up, as the photos do, but a height every 10 m (20 m on Medium and Low) made that one long slope. `tools/ground/inverloch/skate_park_level.py` adds a finer, level piece to the built model, in the page's code and in the worker's: **run it again after a rebuild**. It also leaves out the model's own pale ramps when this file loads (`anOwnSkatePark`).
+  - *Paintings and panels.* The murals are local artists' work and the walk's panels are photographs, so both are simple drawings of our own in the same places, sizes and main colours. The walk's headings, its banner, its plaque and the board that credits the 2015 TRAX project have the real words; no crests or logos.
+  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting.
 - **Links to a spot** (Ash, 23 December 2026: "Create a link to load at specific location /view? https://inverloch.prime3d.au/lions-den. Add the common places"). `?at=x,z,yaw,pitch` on a town's Explore page puts you there on foot in model metres; a fifth number, metres up, opens Free view there instead (`townAtLink`). It's used once and taken off the address. Join a friend > Link to this spot makes one for where you are (`townSpotNow`), through the small page `/<town>/view/`. Inverloch's common places have short addresses at the top of the site (`/lions-den/`, `/skate-park/` and so on), made by `build.py` from `local/inv/places.json`, each with its own link picture, `local/inv/places/<slug>.jpg`: 1200 x 630, taken in Explore from that spot. To add one, add its line and its picture. After changing how a place looks, take its picture again.
 - **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
 - **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
@@ -5288,3 +5325,51 @@ Ash, with a picture of Ramsey Boulevard across from the fish and chip shop: "fix
   part of the tick under the road. They stop at the kerb's concrete channel.
 - **Centre lines on the grass** at the point of four islands at the Bayview Avenue roundabout (found by looking through the town's paint for more pieces that drop off a road). They stop
   where the asphalt parts (`road-lines.mjs`).
+
+## Inverloch: for sale signs, and pink pins on what's for sale (23 December 2026)
+
+Ash: "Property lisitings. Add in the properties for sale with a for sale sign out the front of them. Clicking on it when close should offer to go to the listing on the persons chrome", then
+"also add to layers, an ability to turn on the ability to see pink markers for sales from top down view".
+
+- **The list** is `tools/inverloch/sales.csv` (address, price, link), 108 of them, read on 23 December from Ray White Inverloch's and Barry Plant's own pages and Homely, with the four Ash sent. Only
+  what's on the listing's face: no photos, wording, phone numbers or agents' names. Homely keeps old listings, so its ones older than the oldest an agency still lists itself (its number
+  12667204) are left out, and so is anything under offer.
+- **Ash's four** had their links and map points one row out: 19 Anser Place's link was on 136 Surf Parade, and two went to houses in Wonthaggi and Kilcunda. So a sign is never placed from a listing's own point.
+- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house (kept in `sales-places.json`), then just inside the front boundary, square to its own
+  street, on grass, clear of the road, footpaths, drives, buildings, trees, parked cars and the next sign. It writes `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv,
+  set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
+- **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
+  it lets the mouse go, so the link can be clicked (`MENUS`).
+- **The pins** are a line in Layers (`ctx.more` in `services.mjs`, for a layer a town draws itself). They're made while you're 18 m up or more, and again when you've gone 1.35 times higher or lower.
+  Their taps are listened for only with the layer on and in Free view, passively, and nothing happens under a thumb.
+- **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
+  the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
+
+## Inverloch: past the RACV resort, The Caves and Eagles Nest, to Shack Bay (23 December 2026)
+
+Ash: "make the inverloch model slight bigger, as in cover a bit more of inverloch, it should cover a bit past eagles nest, rscv, and the caves and a little bit past it". The model's west
+edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further south now (10.6 by 7.9 km, was 8 by 6.9).
+
+- **The town itself didn't move.** The new ground is 256 more columns and 104 more rows of the same grid, so `town.json`, `height.png`, `ground.webp` and every spot, sign and edit keep their
+  numbers. Checked at 6,000 places in the first model's area: the ground and the roads are the same height to a thousandth of a millimetre. The new part has files of its own in `wider/`:
+
+  | File | What it is |
+  | --- | --- |
+  | `wider/height.png` | the new ground's heights, nothing where `height.png` goes: the model sets that in as it loads |
+  | `wider/west.webp`, `west-2k.webp` (phones), `south.webp` | the new ground's colours |
+  | `wider/town.json` | `join`: the 14 streets and paths cut off at the old edge, carried on. `roads`, `buildings`, `cars`, `trees`: new ones. `fine`: the cliffs' ground at 5 m, not 10 or 20 |
+
+- **Where it's from.** Roads, tracks, paths, ponds, woods and some buildings: OpenStreetMap. Heights: Geoscience Australia's 5 m LiDAR along the coast, its SRTM for the farms inland (the LiDAR
+  stops a paddock or so back from the cliffs). Paddocks, scrub, sand and rock platforms: Sentinel-2, 12 December 2026, 10 m, in the town's own colours. The rest of the buildings, 73 of them:
+  Microsoft's outlines. Tree by tree, the parked cars and the sea bed are made up, as in town.
+- **Built by** `tools/inverloch/wider/fetch.py` (about 60 MB, into a folder outside the repository) then `build.py`. Run `build.py` again if a street in `town.json` moves at the old edge
+  (`tools/test-inverloch-wider.mjs` says so), and raise the `?v=` in `app.html`.
+- **The model** takes it from `apply_wider` in `tools/lidar/model_lidar.py` (**run it again after a rebuild**): a ground grid that isn't centred, a picture for each part, the sea over all of it, the bare
+  cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
+  older model doesn't ask for any of it.
+- **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
+  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+- **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
+  the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
+- **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.

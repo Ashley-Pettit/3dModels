@@ -1,0 +1,108 @@
+// The properties for sale in Inverloch (Ash, 23 December 2026: "Add in the properties for sale with a for sale sign out the front of them. Clicking on
+// it when close should offer to go to the listing on the persons chrome", and "add to layers, an ability to turn on the ability to see pink markers for
+// sales from top down view"). A plain FOR SALE board out the front of each, a card with its address, price and a link to the real listing when you click
+// or tap one from close by, and a pink pin over each from above, off until Layers turns it on.
+// Which they are, their links and where the boards stand come from inverloch-sales.json, written by tools/inverloch/sales.py: change them there.
+// The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
+export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
+export const REACH = 45;   // how far off a click on one walks you up to it (Simple controls, as for a shop)
+export const ABOVE = 18;   // how high up you have to be for the pins (m over the ground)
+export const BOARD = { w: 1.8, low: .75, high: 1.95, post: .09 };
+const STEP = 1.35;         // the pins are made again when they'd be this many times too big or small
+const DAYS = 45;           // past this, the card says the list is getting old
+
+// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks)]
+export const read = file => file.sales.map(([address, price, link, x, z, yaw]) => ({ address, price, link, x, z, yaw, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
+export const site = link => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; } };
+export const when = iso => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`; };
+export const old = (iso, now = new Date()) => (now - new Date(iso + "T00:00:00+11:00")) / 864e5 > DAYS;
+
+// which board a line from the eye lands on: how far along it (m) and which. way: a unit vector. (a little round the edge counts: it's a small thing to hit)
+export const hit = (sales, y0, eye, [dx, dy, dz], stop = Infinity) => { let best = null;
+  sales.forEach((s, i) => { if (Math.abs(s.x - eye.x) > REACH || Math.abs(s.z - eye.z) > REACH) return; const into = dx * s.nx + dz * s.nz; if (Math.abs(into) < .04) return;
+    const t = ((s.x - eye.x) * s.nx + (s.z - eye.z) * s.nz) / into; if (!(t > .2) || t > REACH || t > stop + 1.5 || (best && t >= best.t)) return;
+    const a = (eye.x + dx * t - s.x) * s.nz - (eye.z + dz * t - s.z) * s.nx, y = eye.y + dy * t - y0[i]; if (Math.abs(a) < BOARD.w / 2 + .25 && y > -.1 && y < BOARD.high + .3) best = { t, s, i }; });
+  return best; };
+
+// the boards as one shape: a white board on two posts, its picture on the side that looks at the street and plain behind
+export const boards = (sales, y0) => { const P = [], C = [], U = [], quad = (a, b, c, d, w, uv) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(w, w, w); U.push(...(uv ? [0, .25, 1, .25, 1, 1, 0, .25, 1, 1, 0, 1] : Array(6).fill([.5, .1]).flat())); };
+  sales.forEach((s, i) => { const g = y0[i], ax = s.nz, az = -s.nx, at = (a, y, o) => [s.x + ax * a + s.nx * o, g + y, s.z + az * a + s.nz * o], W = BOARD.w / 2, { low, high, post: p } = BOARD, T = .03;  // (a: to the right of you as you read it)
+    quad(at(-W, low, T), at(W, low, T), at(W, high, T), at(-W, high, T), 1, true); quad(at(W, low, -T), at(-W, low, -T), at(-W, high, -T), at(W, high, -T), .92);
+    quad(at(-W, high, T), at(W, high, T), at(W, high, -T), at(-W, high, -T), .96); quad(at(-W, low, -T), at(W, low, -T), at(W, low, T), at(-W, low, T), .7);
+    quad(at(W, low, T), at(W, low, -T), at(W, high, -T), at(W, high, T), .85); quad(at(-W, low, -T), at(-W, low, T), at(-W, high, T), at(-W, high, -T), .85);
+    for (const c of [-W + .12, W - .12]) { const l = c - p / 2, r = c + p / 2, f = -T, b = -T - p, lo = -.4, hi = high + .08;  // (the posts stand behind the board, and into the ground so there's no gap on a slope)
+      quad(at(l, lo, f), at(r, lo, f), at(r, hi, f), at(l, hi, f), .95); quad(at(r, lo, b), at(l, lo, b), at(l, hi, b), at(r, hi, b), .82);
+      quad(at(r, lo, f), at(r, lo, b), at(r, hi, b), at(r, hi, f), .88); quad(at(l, lo, b), at(l, lo, f), at(l, hi, f), at(l, hi, b), .88); quad(at(l, hi, f), at(r, hi, f), at(r, hi, b), at(l, hi, b), 1); } });
+  return { positions: new Float32Array(P), colors: new Float32Array(C), uvs: new Float32Array(U) }; };
+
+// the pins: a pink cone standing on its point out the front, with a flat pink top in a white ring. r: how wide (m)
+export const pins = (sales, y0, r) => { const pink = [], dark = [], white = [], N = 14, H = Math.max(9, r * 2.4), ring = Array.from({ length: N + 1 }, (_, i) => [Math.sin(i / N * 2 * Math.PI), Math.cos(i / N * 2 * Math.PI)]);
+  sales.forEach((s, i) => { const y = y0[i], t = y + H; for (let k = 0; k < N; k++) { const [a, b] = ring[k], [c, d] = ring[k + 1], q = r * .76;
+      dark.push(s.x, y, s.z, s.x + c * r, t, s.z + d * r, s.x + a * r, t, s.z + b * r);
+      white.push(s.x + a * q, t, s.z + b * q, s.x + a * r, t, s.z + b * r, s.x + c * r, t, s.z + d * r, s.x + a * q, t, s.z + b * q, s.x + c * r, t, s.z + d * r, s.x + c * q, t, s.z + d * q);
+      pink.push(s.x, t, s.z, s.x + a * q, t, s.z + b * q, s.x + c * q, t, s.z + d * q); } });
+  return { pink: new Float32Array(pink), dark: new Float32Array(dark), white: new Float32Array(white), H }; };
+
+const CSS = `
+.bs-sale { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.35 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+.bs-sale[hidden] { display: none; }
+.bs-sale .hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.bs-sale .tag { display: inline-block; margin: 0 0 5px; padding: 2px 9px; border-radius: 999px; background: #ff4fa3; color: #1a0610; font-weight: 800; font-size: 0.78rem; }
+.bs-sale h2 { margin: 0; font: 800 1.12rem/1.2 var(--ui, system-ui, sans-serif); color: #fff; }
+.bs-sale .pr { margin: 4px 0 0; font-weight: 700; color: #ffd0e5; }
+.bs-sale .x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.bs-sale a { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 12px 0 0; box-sizing: border-box; padding: 0 14px; border-radius: 999px; background: #fff; color: #101820; font-weight: 700; text-decoration: none; }
+.bs-sale .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
+.bs-sale a:focus-visible, .bs-sale button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
+@media (max-height: 520px) { .bs-sale { top: calc(54px + env(safe-area-inset-top)); width: min(320px, calc(100% - 330px)); min-width: 260px; } }`;
+
+// root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); free: takes you to Free view; toast: a word on the screen
+export function installSales(T, m, file, { root, canvas, fly, free, toast, now = () => new Date() }) {
+  const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const paint = () => { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 256);  // (the board is the top three quarters; the rest is plain white, for its edges and posts)
+    g.fillStyle = "#e0317f"; g.fillRect(0, 0, 256, 84); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 52px Arial, Helvetica, sans-serif"; g.fillText("FOR SALE", 128, 45, 236);
+    g.fillStyle = "#33414e"; g.beginPath(); g.moveTo(76, 126); g.lineTo(128, 94); g.lineTo(180, 126); g.fill(); g.fillRect(88, 124, 80, 32); g.fillStyle = "#ffffff"; g.fillRect(120, 134, 16, 22); g.fillStyle = "#33414e"; g.font = "bold 21px Arial, Helvetica, sans-serif"; g.fillText("Tap for the listing", 128, 174, 236); return c; };
+  // (a little light of their own, so the half of them that face away from the sun can still be read)
+  m.addParts([{ ...boards(list, y0), map: paint(), roughness: .8, matrix: I4, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
+
+  // ---- the card
+  const style = el("style", "", CSS), card = el("div", "bs-sale"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
+  const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = s => { const F = fly(); return F ? Math.hypot(F.pos.x - s.x, F.pos.z - s.z) : Infinity; };
+  P.close = () => { if (card.hidden) return false; card.hidden = true; P.sale = null; return true; };
+  P.open = s => { P.sale = s; const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), a = el("a", "", "Open the listing"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
+    who.append(el("span", "tag", "For sale"), el("h2", "", s.address)); if (s.price) who.append(el("p", "pr", s.price)); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
+    card.replaceChildren(hd, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}.`)); card.hidden = false; };
+  // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
+  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
+    if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
+  // a click or a short tap with any controls, at a spot on the screen: only for a board you're close to
+  P.tapAt = (sx, sy) => { if (P.dead || !foot() || held() || !m.getCamera || !list.some(s => off(s) < CLOSE)) { P.close(); return false; }
+    const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
+    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), q = hit(list, y0, c, d.map(v => v / l));
+    if (!q || off(q.s) > CLOSE) { P.close(); return false; } P.open(q.s); return true; };
+
+  // ---- the pins, from above. Made when you're up there with the layer on, again when you've gone much higher or lower, and never under a thumb
+  let parts = null, size = 0, high = 0; const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, rgb = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => lin(v / 255));
+  const drop = () => { if (parts) { parts.remove(); parts = null; } size = 0; }, up = () => { const c = m.getCamera?.(); return c && c.x != null ? c.y - m.groundAt(c.x, c.z) : 0; };
+  const lay = () => { const h = up(); if (!P.on || h < ABOVE * (parts ? .85 : 1)) { drop(); return; } const r = Math.max(2.2, Math.min(100, h * .026)); if (parts && r < size * STEP && r > size / STEP) return;
+    drop(); size = r; const g = pins(list, y0, r); high = g.H; const part = (positions, hex) => ({ positions, color: rgb(hex), unlit: true, doubleSide: true, matrix: I4 }); parts = m.addParts([part(g.dark, 0xc2186b), part(g.pink, 0xff4fa3), part(g.white, 0xffffff)]); };
+  // which pin is at a spot on the screen: the nearest whose top is within a fingertip of it
+  P.pinAt = (sx, sy) => { const c = parts && m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch); let best = null;
+    list.forEach((s, i) => { const vx = s.x - c.x, vy = y0[i] + high - c.y, vz = s.z - c.z, x1 = cs * vx - sn * vz, z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) return;
+      const px = b.left + (x1 / -z2 / (t * W / H) + 1) / 2 * W, py = b.top + (1 - (cp * vy + sp * z1) / -z2 / t) / 2 * H, d = Math.hypot(px - sx, py - sy), near = Math.max(20, size / -z2 / t * H / 2); if (d < near && (!best || d < best.d)) best = { s, d }; });
+    return best?.s || null; };
+  // (listened for only while the layer is on and you're in Free view, passively: they can never hold a thumb up. One short tap with nothing else down)
+  const downs = new Map(), quiet = () => T.walk || document.body.classList.contains("bsadmin") || !!document.querySelector(".bs-town-list:not([hidden])"), mine = t => t === canvas || t?.id === "bsGl" || (t?.tagName === "CANVAS" && !!t.closest?.("#bsTown"));
+  const pd = e => { if (mine(e.target) && !quiet()) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: downs.size }); else downs.delete(e.pointerId); }, pc = e => downs.delete(e.pointerId);
+  const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || quiet() || performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; const s = P.pinAt(e.clientX, e.clientY); if (s) P.open(s); else P.close(); };
+  const listen = yes => { const o = { capture: true, passive: true }, f = yes ? addEventListener : removeEventListener; f("pointerdown", pd, o); f("pointerup", pu, o); f("pointercancel", pc, o); downs.clear(); };
+  P.show = want => { if (P.dead || want === P.on) return; P.on = want; listen(want); if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. The pink pins show from above: tap one for its listing.`); };
+  // the line for it in Layers (services.mjs, ctx.more)
+  P.layer = { id: "sale", name: "For sale", what: `A pink pin on the ${list.length} properties listed for sale, seen from above. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: "#ff4fa3", on: () => P.on, toggle: () => P.show(!P.on) };
+
+  let last = 0;  // (four times a second, and never under a thumb)
+  P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(); };
+  P.dispose = () => { P.dead = true; if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
+  return P;
+}

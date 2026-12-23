@@ -2,7 +2,8 @@
   "about": "Short links to places in Inverloch: https://inverloch.prime3d.au/<slug> (also on prime3d.au and GitHub Pages). at: where to stand and which way to look, in Explore's model metres (x east, z south), yaw and pitch. Add a place here with its picture in places/<slug>.jpg (1200 x 630, taken from that spot), and build.py makes its page.",
   "places": [
     { "slug": "lions-den", "name": "The Lions Den", "what": "The Lions Club's sheds by the Recreation Reserve. Tap to stand out the front in 3D.", "at": [-175.4, -601.5, 0.864, 0.03] },
-    { "slug": "skate-park", "name": "The skate park", "what": "On Reilly Street, behind The Hub. Tap to stand out the front in 3D.", "at": [-147.8, -443.8, 1.739, 0.02] },
+    { "slug": "skate-park", "name": "The skate park", "what": "On Reilly Street, behind The Hub, with every ramp where it really is. Tap to stand by it in 3D.", "at": [-170.1, -452.7, 1.937, -0.08] },
+    { "slug": "heritage-walk", "name": "The Australian Military Heritage Walk", "what": "Along the back wall of the hall by the skate park. Tap to stand in front of it in 3D.", "at": [-237.5, -441.9, -1.794, 0.06] },
     { "slug": "netball-courts", "name": "The netball courts", "what": "At the Recreation Reserve, off Reilly Street. Tap to stand beside them in 3D.", "at": [-160, -470, 1.096, -0.12] },
     { "slug": "football-club", "name": "The football and netball club rooms", "what": "The club rooms at the Recreation Reserve. Tap to stand out the front in 3D.", "at": [-292.6, -518.4, 2.109, 0.02] },
     { "slug": "footy-oval", "name": "The footy oval", "what": "The Recreation Reserve's oval. Tap to stand behind the goals in 3D.", "at": [-199, -520, 0.62, -0.08] },

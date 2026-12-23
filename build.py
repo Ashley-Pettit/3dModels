@@ -194,7 +194,7 @@ def inverloch_preloads(page_body):
     if not town_map:
         raise ValueError("Cannot find the Inverloch road map, height and ground URLs for the Explore head")
     # the ground past the town's first edges (tools/inverloch/wider): its lists and its two pictures
-    wider = dict(re.findall(r'(town|west|west2k|south): "([^"]+)"', (re.search(r"\n      wider: \{([^}]*)\}", page_body) or ["", ""])[1]))
+    wider = dict(re.findall(r'(height|town|west|west2k|south): "([^"]+)"', (re.search(r"\n      wider: \{([^}]*)\}", page_body) or ["", ""])[1]))
     return """<script>
 (() => {
   // A reload after switching towns restores the other town even on the Inverloch URL.
@@ -204,7 +204,7 @@ def inverloch_preloads(page_body):
   } catch {}
   const ground = matchMedia("(pointer: coarse)").matches ? GROUND_2K : GROUND;
   const wider = WIDER, west = matchMedia("(pointer: coarse)").matches ? wider.west2k : wider.west;
-  for (const [file, type] of [[MODEL, "script"], [TOWN_MAP, "fetch"], [HEIGHT, "fetch"], [ground, "image"], [wider.town, "fetch"], [west, "image"], [wider.south, "image"]]) {
+  for (const [file, type] of [[MODEL, "script"], [TOWN_MAP, "fetch"], [HEIGHT, "fetch"], [ground, "image"], [wider.town, "fetch"], [wider.height, "fetch"], [west, "image"], [wider.south, "image"]]) {
     if (!file) continue;
     const hint = document.createElement("link");
     hint.rel = "preload"; hint.as = type; hint.href = "town3d/" + file;

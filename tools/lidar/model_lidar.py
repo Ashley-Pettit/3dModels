@@ -455,6 +455,37 @@ def apply_corner_posts(b):
     return r.sub(lambda q: CORNER_MARK + q.group(1) + q.group(5) + "?-1:" + q.group(7) + q.group(9), b, count=1)
 
 
+UNITS_MARK = "/*anRoofUnits1*/"
+
+
+def apply_roof_units(b):
+    """Inverloch's: a big building's air conditioners stay on its roof. They were thrown anywhere in the box round it, so on an L-shaped one some hung in the
+    air over the yard (two behind the shops on Ramsey Boulevard)."""
+    if UNITS_MARK in b:
+        return b
+    r = re.compile(r"([\w$]+)\.box\(([\w$]+)-1\.1,([\w$]+),([\w$]+)-\.8,\2\+1\.1,\3\+\.9,\4\+\.8,[\w$]+\(11120304\)\)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the roofs' air conditioners (%d matches)." % len(r.findall(b)))
+    m = r.search(b)
+    poly = re.findall(r"\.cap\(([\w$]+),%s-\.05," % re.escape(m.group(3)), b[max(0, m.start() - 600):m.start()])
+    if len(poly) != 1:
+        raise SystemExit("Can't find the outline of a roof with air conditioners (%d matches)." % len(poly))
+    test = "%s[[-1.3,-1],[1.3,-1],[1.3,1],[-1.3,1]].every(([$x,$z])=>{$x+=%s;$z+=%s;let $n=0;const $p=%s;for(let $i=0,$j=$p.length-2;$i<$p.length;$j=$i,$i+=2)$p[$i+1]>$z!=$p[$j+1]>$z&&$x<($p[$j]-$p[$i])*($z-$p[$i+1])/($p[$j+1]-$p[$i+1])+$p[$i]&&($n^=1);return $n})&&" % (
+        UNITS_MARK, m.group(2), m.group(4), poly[0])
+    return b[:m.start()] + test + b[m.start():]
+
+
+def apply_no_posts(b):
+    """Inverloch's: no awning posts from the model where the app says it stands its own (globalThis.anNoPost(x, z): Ramsey Boulevard's four shops, whose
+    verandahs are level since 23 December 2026)."""
+    if "globalThis.anNoPost" in b:
+        return b
+    r = re.compile(r"(for\(let ([\w$]+)=0;\2<=[\w$]+;\2\+\+\)\{const ([\w$]+)=\.35\+\2/[\w$]+\*\([\w$]+\.length-\.7\),([\w$]+)=[\w$]+\.yAt\(([\w$]+)\.wx\(\3,([\w$]+)-\.14\),\5\.wz\(\3,\6-\.14\)\)-[\w$]+-\.1;)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the shops' awning posts (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: q.group(1) + "if(globalThis.anNoPost?.(%s.wx(%s,%s-.14),%s.wz(%s,%s-.14)))continue;" % (q.group(5), q.group(3), q.group(6), q.group(5), q.group(3), q.group(6)), b, count=1)
+
+
 CLUB_MARK = "/*anOwnClub1*/"
 
 
@@ -479,6 +510,8 @@ WIDER_JS = (WIDER_MARK +
     "for(const r of w.roads||[])t.roads.push([r[0],r[1],r[2],r[3],id(r[4]),r[5]]);t.buildings.push(...w.buildings||[]);"
     "for(const k of[\"houses\",\"cabins\",\"cars\",\"trees\"])w[k]&&(t[k]=[t[k],w[k]]);"
     "t.meta={...t.meta,...w.meta,sources:t.meta.sources+\" \"+w.meta.sources,fine:w.fine};return t}"
+    # the town's own heights, set into the wider ground's (which has nothing where they go), so town3d/height.png is the only copy of them
+    "function anSet(a,b){const c=Math.min(a.channels,b.channels),n=b.channels,m=a.channels,x0=b.width-a.width;for(let j=0;j<a.height;j++)for(let i=0;i<a.width;i++){const p=(j*a.width+i)*m,q=(j*b.width+i+x0)*n;for(let k=0;k<c;k++)b.data[q+k]=a.data[p+k]}return b}"
     # the cliffs: points in steps of a centimetre from the one before, and how much of each to take (none at the rim, where it meets the ground round it)
     "function anFine(h,m,s){const raw=q=>{const a=atob(q),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u};"
     "return(m.fine||[]).map(q=>{const[a,b,c,d]=q.c,k=q.k,v=new Int16Array(raw(q.h).buffer),w=raw(q.w),nx=(b-a)*k+1,nz=(d-c)*k+1,dx=h.cellX/k,dz=h.cellZ/k,"
@@ -560,8 +593,9 @@ def apply_wider(b):
         t = swap(t, r"const " + v + r"=new " + v + r"\(" + v + r"," + v + r"," + v + r"\.grid\[0\],\5\.grid\[1\],\5\.size\[0\],\5\.size\[1\]," + v + r"\),(" + v + r"=" + v + r"\(\1," + v + r"\),)(" + v + r"=" + v + r"\(\1\),.{0,200}?=\[\.\.\." + v + r"&&!" + v + r"\?\[\12\]:\[\],\.\.\." + v + r")\]",
                  r"const \1=new \2(\3,\4,\5.grid[0],\5.grid[1],\5.size[0],\5.size[1],\6,void 0,void 0,\5.shift),anQ=(\1.an=\5,anFine(\1,\5,\6)),\7\11,...anQ]", where + "'s ground")
         # the town's lists: the wider ones joined on, and each packed list read in its two parts
-        t = swap(t, r"async function " + v + r"\(" + v + r"," + v + r"," + v + r"\)\{(const\[" + v + r"," + v + r"\]=await Promise\.all\(\[fetch\(\2\.town,.{0,700}?\]\);)(if\(\4\.aborted\))",
-                 r'async function \1(\2,\3,\4){const anX=\2.wider?fetch(\2.wider,{signal:\4}).then(q=>{if(!q.ok)throw new Error("Could not load the town data");return q.json()}):null;anX&&anX.catch(()=>{});\5anX&&anMerge(\6,await anX);\8', where + "'s town", re.S)
+        t = swap(t, r"async function " + v + r"\(" + v + r"," + v + r"," + v + r"\)\{const\[" + v + r"," + v + r"\](=await Promise\.all\(\[fetch\(\2\.town,.{0,500}?\.arrayBuffer\(\)\}\)\.then\()" + v + r"(\).{0,120}?\]\);)(if\(\4\.aborted\))",
+                 r'async function \1(\2,\3,\4){const anG=(u,f)=>{const q=u?fetch(u,{signal:\4}).then(q=>{if(!q.ok)throw new Error("Could not load the town data");return f(q)}):null;q&&q.catch(()=>{});return q},'
+                 r'anX=anG(\2.wider,q=>q.json()),anH=anG(\2.wider&&\2.widerHeight,q=>q.arrayBuffer().then(\8));let[\5,\6]\7\8\9anX&&(anMerge(\5,await anX),\6=anSet(\6,await anH));\10', where + "'s town", re.S)
         t = swap(t, r"function " + v + r"\(" + v + r"\)\{(const " + v + r"=atob\(\2\),)", r"function \1(\2){if(Array.isArray(\2)){const q=\2.map(\1),r=new Int16Array(q.reduce((n,p)=>n+p.length,0));let n=0;for(const p of q)r.set(p,n),n+=p.length;return r}\3", where + "'s packed lists")
         return t
 
@@ -573,7 +607,7 @@ def apply_wider(b):
     b = b[:m.start(3)] + base64.b64encode(both(code, "the worker").encode("utf8")).decode() + b[m.end(3):]
     b = both(b, "the model")
     # where the wider lists are, and the new ground's pictures, fetched with the first one (and given to the graphics card with it, not mid-game)
-    b = swap(b, r"(\{town:new URL\(" + v + r"\.town,document\.baseURI\)\.href,)(height:)", r"\1wider:\2.wider?new URL(\2.wider,document.baseURI).href:void 0,\3", "the model's addresses")
+    b = swap(b, r"(\{town:new URL\(" + v + r"\.town,document\.baseURI\)\.href,)(height:)", r"\1wider:\2.wider?new URL(\2.wider,document.baseURI).href:void 0,widerHeight:\2.widerHeight?new URL(\2.widerHeight,document.baseURI).href:void 0,\3", "the model's addresses")
     b = swap(b, r":new " + v + r"\(\)\.loadAsync\(" + v + r"\.ground\)\)\.then\(", r":Promise.all([\2.ground,...\2.wings||[]].map((q,k)=>new \1().loadAsync(q).catch(e=>{if(!k)throw e;return null}))).then(q=>(q[0].anWings=q.slice(1),q[0]))).then(", "the ground picture")
     b = swap(b, r"(return " + v + r"\|\|\()(" + v + r")\.colorSpace=" + v + r",\3\.anisotropy=8,\3\.generateMipmaps=!0,\3\.minFilter=" + v + r"\)", r"\1[\3,...\3.anWings].forEach(q=>{q&&(q.colorSpace=\5,q.anisotropy=8,q.generateMipmaps=!0,q.minFilter=\6)}))", "the ground picture's settings")
     b = swap(b, r"(this\.hf=new " + v + r"\([^()]{0,200}?" + v + r"\.meta\.size\[1\],[\w$.]+,[\w$]+,[\w$]+)\)", r"\1,\3.meta.shift)", "the scene's ground")
@@ -619,6 +653,17 @@ WIDER_PLACES = (
 )
 
 
+def apply_own_ramp(b):
+    """Inverloch's: the model leaves out the boat ramp it draws at the yacht club, a slab straight out to sea, where the app has its own
+    (globalThis.anOwnRamp: town3d/inverloch-yacht-club.mjs)."""
+    if "globalThis.anOwnRamp" in b:
+        return b
+    was = "of[[-38.63595,145.73085]])"
+    if b.count(was) != 1:
+        raise SystemExit("Can't find the yacht club's ramp (%d matches)." % b.count(was))
+    return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -653,7 +698,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_wider(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))
+            out = apply_wider(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

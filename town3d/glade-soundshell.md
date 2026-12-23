@@ -16,7 +16,7 @@ The runtime imports the shell and shelters. Stairs, apron and paths are fitted l
 
 ## Foreshore walking route
 
-The way from the Esplanade steps past the Soundshell to the foreshore is over the grass: nothing is laid along it, but it's kept clear of stalls on market day. There's a directional post at the top of the steps and a **The Glade · Foreshore path** Jump to entry, by the path along the back of the beach.
+The way from the Esplanade steps past the Soundshell to the foreshore is over the grass: nothing is laid along it, but it's kept clear of stalls on market day. There's a directional post at the top of the steps and a **The yacht club's boat ramp** Jump to entry, on the sand at the foot of it.
 
 The route uses stairs. The [Bass Coast Shire Pathways Register](https://www.basscoast.vic.gov.au/assets/general-downloads/Communications/Publications/Pathways-Register-June-2024.pdf#page=38) records connections within The Glade. A separate step-free alignment and its gradients remain unverified.
 

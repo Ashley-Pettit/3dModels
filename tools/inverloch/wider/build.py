@@ -4,7 +4,7 @@
     python3 tools/inverloch/wider/fetch.py /tmp/inv-wider
     python3 tools/inverloch/wider/build.py /tmp/inv-wider        (add a folder for preview pictures)
 
-Writes height.png (the whole of the wider ground, the first model's part of it exactly as town3d/height.png has it), west.webp, west-2k.webp
+Writes height.png (the new ground's heights, with nothing where the first model's go), west.webp, west-2k.webp
 and south.webp (the ground pictures of the new ground alone), and town.json (the new streets, tracks, buildings, trees and cars, and the
 cliffs' finer ground). The model joins them to the first ones as it loads (tools/lidar/model_lidar.py, apply_wider), and so does the app
 (invWiderTown in app.html). town3d/town.json, height.png and ground.webp aren't touched. Same input, same output.
@@ -63,7 +63,7 @@ def heights():
     h = np.where(deep, WATER_FLAT - dep, h)
     band = ndi.binary_dilation(deep, iterations=3) & ~ndi.binary_erosion(deep, iterations=4) & ~(valid & (a > 2.0))  # (not the cliffs beside the sea)
     h = np.where(band, ndi.gaussian_filter(h, 1.3), h)
-    # the first model's own ground, to the last bit, and the new ground eased to meet it
+    # the new ground eased to meet the first model's own (which isn't in here: the model sets town3d/height.png into this as it loads)
     png = np.asarray(Image.open(os.path.join(T3D, "height.png"))).astype(np.int64); assert png.shape[:2] == (OLD_H, OLD_W)
     old, oex = (png[..., 0] * 256 + png[..., 1]) / 500.0 - 20, png[..., 2] / 255.0
     for f, o in ((h, old), (expo, oex)):
@@ -73,7 +73,7 @@ def heights():
         f[:OLD_H, COLS:] = o
     v = np.clip(np.round((h + 20) * 500), 0, 65535).astype(np.uint16); rgb = np.zeros((GH, GW, 3), np.uint8)
     rgb[..., 0], rgb[..., 1], rgb[..., 2] = v >> 8, v & 255, np.clip(np.round(expo * 255), 0, 255)
-    rgb[:OLD_H, COLS:] = png[..., :3]; Image.fromarray(rgb).save(os.path.join(OUT, "height.png"), optimize=True)
+    rgb[:OLD_H, COLS:] = 0; Image.fromarray(rgb).save(os.path.join(OUT, "height.png"), optimize=True)
     return h, expo, valid, miss
 
 def at(grid, x, z):
