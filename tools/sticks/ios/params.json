@@ -1,12 +1,13 @@
 {
  "builds": "origin/main",
- "towns": "inverloch",
- "runs": 2,
+ "towns": "",
+ "runs": 1,
  "hold": 10,
  "only": "",
+ "ways": "1",
  "images": [
   "macos-26",
   "xcode-27"
  ],
- "note": "no stray touches, a touch beside the thumb"
+ "note": "which way of writing the touches gives only the touches asked for"
 }

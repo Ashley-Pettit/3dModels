@@ -45,7 +45,7 @@ jobs:
         run: sw_vers; xcodebuild -version; ls /Applications | grep -i xcode; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
       - name: Install Appium
         run: |
-          npm i -g appium@3 >/dev/null 2>&1; appium driver install xcuitest 2>&1 | tail -3
+          npm i -g appium@4 >/dev/null 2>&1; appium driver install xcuitest 2>&1 | tail -3
           echo "WDA=$(find ~/.appium -type d -name appium-webdriveragent -path '*node_modules*' | head -1)" >> "$GITHUB_ENV"
           echo "KEY=$(xcodebuild -version | tr -d ' \n')-$(appium driver list --installed --json 2>/dev/null | jq -r .xcuitest.version)" | tee -a "$GITHUB_ENV"
       - uses: actions/cache@v4
@@ -82,7 +82,7 @@ jobs:
         run: |
           (while sleep 150; do bash tools/sticks/ios/put.sh >/dev/null 2>&1; done) &
           export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:webDriverAgentUrl\": \"http://127.0.0.1:8100\", \"appium:isHeadless\": true, \"appium:simulatorStartupTimeout\": 600000, \"appium:reduceMotion\": false}"
-          P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)"
+          P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)" WAYS="$(jq -r '.ways // ""' $P)"
           node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "$(jq -r .towns $P)" "$(jq -r .runs $P)" "$(jq -r .hold $P)" 2>&1 | tee "$RUNNER_TEMP/out/run.log"
       - name: What iOS said
         if: always()

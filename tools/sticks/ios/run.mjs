@@ -25,7 +25,25 @@ const main = async () => {
   // Safari's own first-time tips sit over the page's buttons: shut them on the small page, before the town is open
   for (let k = 0; k < 3; k++) { try { const e = await S("POST", "/element", { using: "-ios class chain", value: '**/XCUIElementTypeButton[`label IN {"Close", "Dismiss", "Continue", "Not Now", "Got It"}`]' }, 60000); await S("POST", `/element/${Object.values(e)[0]}/click`, {}, 60000); say("shut a Safari tip"); await sleep(1500); } catch { break; } } await shot("safari");
   const results = [];
-  for (const town of towns.split(",")) for (const build of builds.split(",")) { try {
+  // Which way of writing the touches gives only the touches asked for? On an empty page, with nothing else going on
+  if (process.env.WAYS) { const dir = path.join(root, "blank"); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "index.html"), '<!doctype html><head><meta name=viewport content="width=device-width,initial-scale=1"><script>' + fs.readFileSync(new URL("./recorder.js", import.meta.url), "utf8") + '</script></head><style>*{touch-action:none;-webkit-user-select:none}html,body{height:100%;margin:0;overflow:hidden}</style><body id=b>');
+    await open(`${BASE}/blank/`); for (let k = 0; k < 40 && !srv.page(); k++) await sleep(1000); await sleep(3000);
+    const mv = (x, y, d = 100) => ({ type: "pointerMove", duration: d, x, y }), dn = { type: "pointerDown", button: 0 }, up = { type: "pointerUp", button: 0 }, ps = d => ({ type: "pause", duration: d }), many = (n, f) => Array.from({ length: n }, (_, k) => f(k)).flat();
+    const hold1 = [mv(90, 600, 0), dn, ...many(40, k => mv(90 + k % 5, 560)), up], still1 = [mv(90, 600, 0), dn, ...many(40, () => ps(100)), up], src = (id, a) => ({ type: "pointer", id, parameters: { pointerType: "touch" }, actions: a });
+    const drag = (x, n = 5) => many(n, k => mv(x - k * 10, 300)), ways = {
+      "1 finger": [[src("a", hold1)], 1],
+      "both from the start": [[src("a", hold1), src("b", [mv(300, 300, 0), dn, ...drag(300, 40).map((m, k) => mv(300 - k, 300)), up])], 2],
+      "b: wait, move, down": [[src("a", hold1), src("b", [ps(0), ps(0), ...many(10, () => ps(100)), mv(300, 300, 0), dn, ...drag(300), up])], 2],
+      "b: move, wait, down": [[src("a", hold1), src("b", [mv(300, 300, 0), ps(0), ...many(10, () => ps(100)), dn, ...drag(300), up])], 2],
+      "b: down twice, same place": [[src("a", hold1), src("b", [mv(300, 300, 0), dn, ...drag(300), up, ...many(8, () => ps(100)), dn, ...drag(260), up])], 3],
+      "b: down twice, move between": [[src("a", hold1), src("b", [mv(300, 300, 0), dn, ...drag(300), up, ...many(8, () => ps(100)), mv(300, 200, 0), dn, ...drag(300), up])], 3],
+      "b then c, each its own finger": [[src("a", hold1), src("b", [mv(300, 300, 0), dn, ...drag(300), up]), src("c", [ps(0), ps(0), ...many(15, () => ps(100)), mv(300, 200, 0), dn, ...drag(300), up])], 3],
+      "a still; b down twice": [[src("a", still1), src("b", [mv(300, 300, 0), dn, ...drag(300), up, ...many(8, () => ps(100)), dn, ...drag(260), up])], 3],
+      "a alone, down twice": [[src("a", [mv(90, 600, 0), dn, ...drag(90), up, ...many(8, () => ps(100)), dn, ...drag(60), up])], 2],
+    };
+    for (const [n, [actions, asked]] of Object.entries(ways)) { events = []; let err = null; try { await S("POST", "/actions", { actions }, 90000); } catch (e) { err = e.message.slice(0, 160); } await sleep(1500); const ev = events.filter(e => /^touch/.test(e[1])), t0 = ev[0]?.[0], seen = ev.filter(e => e[1] === "touchstart").reduce((a, e) => a + e[2].t.length, 0);
+      say("  way", seen === asked ? "GOOD" : "BAD ", n, `seen ${seen}, asked ${asked}`, err || "", ev.map(e => `${e[0] - t0}${{ touchstart: "+", touchend: "-", touchcancel: "x" }[e[1]]}${e[2].t.map(t => `${Math.abs(t[0]) % 100}@${t[1]},${t[2]}`).join("&")}`).join(" ")); } }
+  for (const town of towns.split(",").filter(Boolean)) for (const build of builds.split(",")) { try {
     say(town, build); await open(`${BASE}/${build}/3dModels/${town}/explore/?t=${Date.now()}`); const t0 = Date.now(); let st = null;
     while (Date.now() - t0 < 420000) { await sleep(3000); try { st = await srv.ask("state", null, 8000); if (st.ready) break; } catch { if (Date.now() - t0 > 60000 && !srv.page()) { await shot(`${town}-${build}-nothing-yet`); } } }
     if (!st?.ready) { await shot(`${town}-${build}-not-ready`); throw new Error("the town didn't open"); }
