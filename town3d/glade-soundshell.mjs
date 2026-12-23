@@ -9,7 +9,6 @@ const WORLD_SHELL = [18.6, -178.55];
 const STAIRS_TOP = [16.95, -211.8];
 const STAIRS_FOOT = [16.95, -206.3];
 const UPPER_PATH = [[14.23, -223.45], STAIRS_TOP];
-const NATIVE_PATH = [2.7, -184.9];
 const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 // Town.json's named Glade roof and the Esplanade survey line register the traced blockout.
@@ -22,9 +21,8 @@ export function gladeWorld(x, z) {
 }
 
 const START = [13.9, -198.8];
-const access = [NATIVE_PATH, [8.7, -188.7], [17.03, -190.32], [28.16, -190.51], [39.01, -191.42]];
-const lowerTrail = [STAIRS_FOOT, [17.4, -204.4], START, [17.03, -191]];
-const apronLink = [[17.03, -189.65], [16.59, -187.36]];
+// (No paths across the lawn: the one along it, the one from the steps to the Soundshell and the links to both shelters came with the handoff, and
+// aren't there. Ash, 23 December 2026: "fix the footpaths at the glade, most of these don't exist". The steps come down onto the grass)
 const shellShape = { anchor: SOURCE_SHELL, yaw: -.015, floor: .207 };
 const stone = { anchor: [-27.816, -13.566], yaw: -.15, floor: .08 };
 const timber = { anchor: [52.725, 7.068], yaw: -.49, floor: .08 };
@@ -206,7 +204,6 @@ function apron(model, top, heights, feather) {
     ...(feather ? { map: feather, uvs: Float32Array.from(uvs) } : {}) };
 }
 
-// Use a shorter connector where the handoff leaves the existing mapped gravel spine.
 function pathParts(model, points, width, heights, color) {
   const mesh = [], draw = panels(mesh), support = panels(null, heights), station = [];
   for (let i = 0; i < points.length; i++) {
@@ -324,8 +321,8 @@ export function installGlade(THREE, kit, collision, details) {
     for (const side of [-1, 1]) solid(shape, 0, side * d / 4, w * .46, 1.42);
   }
   const shelters = [
-    { shape: stone, geometry: kit.stone, w: 6.27, d: 9.53, edgeSide: 1, entryZ: -2.71, tie: [-16.2, -185.65] },
-    { shape: timber, geometry: kit.timber, w: 8.82, d: 7.34, edgeSide: -1, entryZ: -1.4, tie: access.at(-1) },
+    { shape: stone, geometry: kit.stone, w: 6.27, d: 9.53, edgeSide: 1, entryZ: -2.71 },
+    { shape: timber, geometry: kit.timber, w: 8.82, d: 7.34, edgeSide: -1, entryZ: -1.4 },
   ];
   // The raised platform edges are solid, with an opening at each graded entry.
   for (const { shape, w, d, edgeSide, entryZ } of shelters) {
@@ -347,16 +344,12 @@ export function installGlade(THREE, kit, collision, details) {
     skirt(model, shellOutline, deck - .012, bases);
     solids.push({ outline: shellOutline, y: deck });
     const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights, details?.apronMask),
-      ...stairs(model, heights, THREE), pathParts(model, access, 1.35, heights, [.344, .30, .224]),
-      pathParts(model, lowerTrail, 1.6, heights, [.391, .363, .292]), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292]),
-      pathParts(model, apronLink, 1.36, heights, [.344, .30, .224])];
-    for (const { shape, geometry, w, d, edgeSide, entryZ, tie } of shelters) {
+      ...stairs(model, heights, THREE), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292])];
+    for (const { shape, geometry, w, d, edgeSide, entryZ } of shelters) {
       const outline = rectangle(shape, 0, 0, w, d);
       const floor = highestGround(model, outline, planar(shape, 0, 0)) + .035;
       const edge = w / 2 * edgeSide;
-      const approach = planar(shape, edge + shelterWalk * edgeSide, entryZ);
-      parts.push(...rigidParts(geometry, shape, floor), ...shelterEntry(model, heights, shape, floor, edge, entryZ),
-        pathParts(model, [approach, tie], 1.4, heights, [.344, .30, .224]));
+      parts.push(...rigidParts(geometry, shape, floor), ...shelterEntry(model, heights, shape, floor, edge, entryZ));
       if (shape === stone && details) parts.push(details.stoneFacing(model, outline, floor - .03));
       else skirt(model, outline, floor - .03, bases);
       solids.push({ outline, y: floor });
