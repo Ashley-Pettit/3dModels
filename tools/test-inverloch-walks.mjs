@@ -1,0 +1,30 @@
+// Where Inverloch's people walk (town3d/inverloch-walks.json, by tools/walkers/inverloch_walks.py)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const file = readFileSync(new URL("../town3d/inverloch-walks.json", import.meta.url)), { lines, box } = JSON.parse(file);
+const town = JSON.parse(readFileSync(new URL("../town3d/town.json", import.meta.url)));
+const walks = lines.map(l => { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); return { a: l[0], b: l[1], p }; });
+const inBox = ([x, z]) => x > box[0] - 1 && x < box[2] + 1 && z > box[1] - 1 && z < box[3] + 1;
+
+test("the app asks for these walks", () => {
+  const v = createHash("sha256").update(file).digest("hex").slice(0, 8);
+  assert.ok(readFileSync(new URL("../app.html", import.meta.url), "utf8").includes(`"inverloch-walks.json?v=${v}"`), `app.html should load inverloch-walks.json?v=${v}`);
+});
+
+test("lines that share a join meet there", () => {
+  const at = new Map(), bad = [];
+  for (const w of walks) for (const [n, q] of [[w.a, w.p[0]], [w.b, w.p.at(-1)]]) { const was = at.get(n); if (!was) at.set(n, q); else if (Math.hypot(was[0] - q[0], was[1] - q[1]) > .15) bad.push([n, was, q]); }
+  assert.deepEqual(bad, []);
+});
+
+test("nobody walks out onto a street", () => {
+  const segs = town.roads.filter(r => r[0] <= 3).flatMap(r => { const o = []; for (let i = 2; i < r[5].length; i += 2) o.push([r[5][i - 2] / 10, r[5][i - 1] / 10, r[5][i] / 10, r[5][i + 1] / 10, r[3] / 20]); return o; }), bad = [];
+  for (const w of walks) for (let i = 1; i < w.p.length; i++) { const [a, b] = [w.p[i - 1], w.p[i]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+    for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; if (inBox([x, z])) continue;  // (round the centre they come from the ground itself)
+      for (const [ax, az, bx, bz, hw] of segs) { if (Math.min(ax, bx) - 9 > x || Math.max(ax, bx) + 9 < x || Math.min(az, bz) - 9 > z || Math.max(az, bz) + 9 < z) continue; const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < hw - .3) { bad.push([Math.round(x), Math.round(z)]); break; } } } }
+  assert.deepEqual(bad.slice(0, 5), []);
+});
