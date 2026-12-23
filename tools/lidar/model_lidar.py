@@ -468,6 +468,17 @@ def apply_own_club(b):
     return r.sub(lambda q: q.group(1) + CLUB_MARK + "if(!globalThis.anOwnClub){" + q.group(6) + "}" + q.group(7), b, count=1)
 
 
+def apply_own_ramp(b):
+    """Inverloch's: the model leaves out the boat ramp it draws at the yacht club, a slab straight out to sea, where the app has its own
+    (globalThis.anOwnRamp: town3d/inverloch-yacht-club.mjs)."""
+    if "globalThis.anOwnRamp" in b:
+        return b
+    was = "of[[-38.63595,145.73085]])"
+    if b.count(was) != 1:
+        raise SystemExit("Can't find the yacht club's ramp (%d matches)." % b.count(was))
+    return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -502,7 +513,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))
+            out = apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

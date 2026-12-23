@@ -13336,7 +13336,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=992e5ac9", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=28", assets: TOWN3D, place: "inv", pre: ["town.json?v=dfe1e32b", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=32",
@@ -20743,7 +20743,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=53669ba1", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=bf65401c", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20755,12 +20755,14 @@ const handle = async (m, post) => {
     const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
-      globalThis.anOwnClub = !!clubAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
+    // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
+    const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+      globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      for (const own of [roomsAsset, denAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      for (const own of [roomsAsset, denAsset, yachtAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -20837,7 +20839,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=f1073ff1" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=3ddb2b58" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -23118,6 +23120,7 @@ const handle = async (m, post) => {
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
         if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
+        if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
@@ -23347,7 +23350,7 @@ const handle = async (m, post) => {
   // tools/test-inverloch-glade-lazy.mjs. The files come once the loading screen has gone and you're within INV_GLADE_NEAR metres of the
   // Soundshell (INV_GLADE_AT), or you turn on Market day (invGladeLoad); until then the open picnic shelter (townGlade) stands in its place
   const INV_GLADE_CLEARINGS = [{"lat":-38.6353916,"lon":145.7302136,"r":2},{"lat":-38.63525689,"lon":145.72968417,"r":0.16}];
-  const INV_GLADE_JUMPS = [["Inverloch Soundshell",[13.9,-198.8],[18.6,-178.55],-0.05],["The Glade · Esplanade steps",[12.5,-223.45],[16.95,-206.3],-0.05],["The Glade · Foreshore path",[75.38,-117.84],[73.8,-116.7],-0.04]];
+  const INV_GLADE_JUMPS = [["Inverloch Soundshell",[13.9,-198.8],[18.6,-178.55],-0.05],["The Glade · Esplanade steps",[12.5,-223.45],[16.95,-206.3],-0.05],["The yacht club's boat ramp",[70.5,-113.2],[97,-125.8],0]];
   const INV_GLADE_AT = [18.6, -178.55], INV_GLADE_NEAR = 250;
   const INV_GLADE_SHELTER = [[-38.6353608, 145.7301261], [-38.6353350, 145.7302765],
     [-38.6354224, 145.7303011], [-38.6354483, 145.7301507]];
@@ -26596,6 +26599,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The yacht club and its boat ramp", "On the sand at the foot of the second boat ramp, looking up it: it runs where your orange lines are, from the club's yard down to the beach, with rocks on the water side and scrub on the other. Walk up it to the South Gippsland Yacht Club: clubhouse, white shed, the long open shed, and boats on the sandy yard. The heights, doors and which boats are out are my guess", 66, -108, -0.927, -0.05],
     ["No stray lines on the road", "Ramsey Boulevard, across from the fish and chip shop: the little forked line in the parking bay is gone, and the thin white one right across the road is the road's own colour now, so you have to look for it. The same goes for the thin white and green lines at the joins in every other street. And the centre lines at the Bayview Avenue roundabout stop at its islands instead of running onto the grass", -82.5, -289.5, 2.634, -0.3],
     ["Rescue 31 along the landing", "At the end of the boat ramp jetty: the SES boat is tied up along the low landing now, outboards by the bottom of the steps, nose to the far end. Walk down the steps and get in", 318.5, -114.5, -2.262, -0.06],
     ["The Glade's lawn, without the made-up paths", "From the top of the Esplanade steps: the paths that ran across the grass, past the Soundshell and to the two shelters are gone. The steps come down onto the lawn. The path along the back of the beach is still there, and so are the wooden stairs", 11.5, -221.5, -2.978, -0.2],
@@ -60378,8 +60382,9 @@ const handle = async (m, post) => {
   // (22 The Esplanade), a pale yellow weatherboard shed, gabled, with brown double doors and a louvre under a white-trimmed gable; the
   // ketch Ripple beside it, a two-masted wooden ketch on a gravel and tussock bed; the timber boardwalk past them with its brown rails,
   // the history boards, a white flagpole and brown bollards; the South Gippsland Yacht Club's shed (20 The Esplanade), brick on a stone
-  // footing, white weatherboard gables and its SGYC pennant on the roof; and the two Lions barbecue shelters in the Glade (18 The
-  // Esplanade): a timber gable with the Lions badge and a chimney, and a longer one with a brick barbecue and flue in the middle.
+  // footing, white weatherboard gables and its SGYC pennant on the roof; and a Lions barbecue shelter in the Glade (18 The
+  // Esplanade): a timber gable with the Lions badge and a chimney. (The longer one, with a brick barbecue in the middle, stood where the yacht club's own white
+  // shed is: Ash's satellite picture of 23 December 2026. The Glade has a stone barbecue shelter already, glade-soundshell.mjs.)
   // Explore metres (east, south) from the model's origin. The OSM-less spots are cleared first (INV_ESP_CLEAR).
   const INV_ESP = {
     shed: [122.6, -173.4, 0.05, 4.6, 6.4],           // x, z, turn (radians, from facing north), width, length
@@ -60388,7 +60393,6 @@ const handle = async (m, post) => {
     walk: [[110.2, -190.6], [110.0, -178.9], [119.8, -178.4]],
     sgyc: [102.2, -187.0, -0.06, 11.0, 7.6],          // x, z, turn of its ridge (from east), length, depth
     lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // the gable with the badge: x, z, turn (from east), length, width
-    lionsB: [103.0, -165.0, 0.02, 13.2, 5.4],        // the long one with the brick barbecue
   };
   const INV_ESP_LL = (x, z) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072];
   // each footprint (turned) as four corners, so the model's trees and the house slot under the long shelter come out
@@ -60397,7 +60401,7 @@ const handle = async (m, post) => {
     const E = INV_ESP, east = a => [Math.cos(a), Math.sin(a)];
     const [sx, sz, st, sw, sl] = E.shed, [kx, kz, ka, kl, kb] = E.ketch, [gx, gz, ga, gl, gd] = E.sgyc;
     return [rect(sx, sz, Math.sin(st), -Math.cos(st), sl / 2 + 1, sw / 2 + 1), rect(kx, kz, ...east(ka), kl / 2 + 3, kb / 2 + 1.5),
-      rect(gx, gz, ...east(ga), gl / 2 + 1, gd / 2 + 1), ...["lionsA", "lionsB"].map(k => { const [x, z, a, l, w] = E[k]; return rect(x, z, ...east(a), l / 2 + 1.2, w / 2 + 1.2); }),
+      rect(gx, gz, ...east(ga), gl / 2 + 1, gd / 2 + 1), ...["lionsA"].map(k => { const [x, z, a, l, w] = E[k]; return rect(x, z, ...east(a), l / 2 + 1.2, w / 2 + 1.2); }),
       E.bed.map(([x, z]) => INV_ESP_LL(x, z))];
   })();
   function invEsplanadeHeritage(T, m, THREE) {
@@ -60567,21 +60571,6 @@ const handle = async (m, post) => {
       box(F, hl + 0.05, hl + 0.55, -0.35, 0.35, g, YR + 1.2, 0x9a8f84); box(F, hl + 0.02, hl + 0.58, -0.38, 0.38, YR + 1.2, YR + 1.3, 0x5a5550);
       box(F, hl - 0.5, hl - 0.3, hw + 0.05, hw + 0.4, g, g + 1.6, 0x7f7468); box(F, hl - 0.9, hl - 0.25, hw + 0.4, hw + 0.62, g + 0.7, g + 1.5, 0xd8d3c4);
       table(F, -0.8, 0, g + 0.07); }
-    { // B: the long one, a low roof on posts with a brick barbecue and flue in the middle, a table each side
-      const [x, z, a, L, W] = E.lionsB, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2 - 0.9, hw = W / 2 - 0.5, [g, low] = floorOf(F, hl + 0.6, hw + 0.6);
-      const YE = g + 2.5, YR = YE + 0.75;
-      box(F, -hl - 0.6, hl + 0.6, -hw - 0.6, hw + 0.6, low - 0.25, g + 0.07, 0xbdb9b0);
-      for (const u of [-hl, -hl / 2, 0, hl / 2, hl]) for (const s of [-1, 1]) if (!(u === 0)) box(F, u - 0.09, u + 0.09, s * hw - 0.09, s * hw + 0.09, g, YE, 0x6a5f53);
-      for (const s of [-1, 1]) box(F, -hl - 0.15, hl + 0.15, s * hw - 0.1, s * hw + 0.1, YE - 0.25, YE, 0xd8d8d4);
-      // a hipped roof: two long slopes and the two ends
-      { const ov = 0.6, ru = hl - 1.4; quad(F(-hl - ov, YE - 0.1, -hw - ov), F(hl + ov, YE - 0.1, -hw - ov), F(ru, YR, 0), F(-ru, YR, 0), 0xc8cdd0);
-        quad(F(-hl - ov, YE - 0.1, hw + ov), F(hl + ov, YE - 0.1, hw + ov), F(ru, YR, 0), F(-ru, YR, 0), 0xbfc4c7);
-        tri(F(-hl - ov, YE - 0.1, -hw - ov), F(-hl - ov, YE - 0.1, hw + ov), F(-ru, YR, 0), 0xb7bcbf); tri(F(hl + ov, YE - 0.1, -hw - ov), F(hl + ov, YE - 0.1, hw + ov), F(ru, YR, 0), 0xb7bcbf);
-        quad(F(-hl - ov, YE - 0.16, -hw - ov), F(hl + ov, YE - 0.16, -hw - ov), F(hl + ov, YE - 0.16, hw + ov), F(-hl - ov, YE - 0.16, hw + ov), 0x8f8a80); }
-      box(F, -0.9, 0.9, -0.7, 0.7, g, YE - 0.1, 0x8a5a45); box(F, -0.35, 0.35, -0.35, 0.35, YE - 0.1, YR + 1.0, 0x8a5a45); box(F, -0.42, 0.42, -0.42, 0.42, YR + 1.0, YR + 1.12, 0x4d4a46);
-      box(F, -0.82, 0.82, -0.78, -0.68, g + 0.85, g + 0.92, 0x2f2f2f);
-      box(F, 0.95, 1.35, -0.3, 0.3, g, g + 0.95, 0x6b7a5c);  // the bin beside it
-      table(F, -3.0, 0, g + 0.07); table(F, 3.0, 0, g + 0.07); }
 
     m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: 0.88, doubleSide: true }]);
   }
