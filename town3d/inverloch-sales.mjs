@@ -3,6 +3,7 @@
 // sales from top down view"). A plain FOR SALE board out the front of each, a card with its address, price and a link to the real listing when you click
 // or tap one from close by, and a pink pin over each from above, off until Layers turns it on.
 // Which they are, their links and where the boards stand come from inverloch-sales.json, written by tools/inverloch/sales.py: change them there.
+// Each board has its street number on it, so it's plain which house it's for (Ash: "right now its hard to know which of 2 properities are for sale").
 // The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
 export const REACH = 45;   // how far off a click on one walks you up to it (Simple controls, as for a shop)
@@ -24,10 +25,17 @@ export const hit = (sales, y0, eye, [dx, dy, dz], stop = Infinity) => { let best
     const a = (eye.x + dx * t - s.x) * s.nz - (eye.z + dz * t - s.z) * s.nx, y = eye.y + dy * t - y0[i]; if (Math.abs(a) < BOARD.w / 2 + .25 && y > -.1 && y < BOARD.high + .3) best = { t, s, i }; });
   return best; };
 
+// what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
+export const number = address => address.match(/^Lot \d+/)?.[0] || address.split(" ")[0].toUpperCase();
+// the drawing the boards share: their picture (ART), then a small space for each one's number
+export const SHEET = { w: 1024, h: 768, art: [256, 192], cell: [100, 50], cols: 10 };
+const cellAt = i => [2 + (i % SHEET.cols) * (SHEET.cell[0] + 2), SHEET.art[1] + 6 + Math.floor(i / SHEET.cols) * (SHEET.cell[1] + 2)];
+
 // the boards as one shape: a white board on two posts, its picture on the side that looks at the street and plain behind
-export const boards = (sales, y0) => { const P = [], C = [], U = [], quad = (a, b, c, d, w, uv) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(w, w, w); U.push(...(uv ? [0, .25, 1, .25, 1, 1, 0, .25, 1, 1, 0, 1] : Array(6).fill([.5, .1]).flat())); };
+export const boards = (sales, y0) => { const P = [], C = [], U = [], quad = (a, b, c, d, w, uv) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(w, w, w); const [x0, t, x1, u] = uv === true ? [0, 0, SHEET.art[0], SHEET.art[1]] : uv || [600, 60, 600, 60], X = v => v / SHEET.w, Y = v => 1 - v / SHEET.h; U.push(X(x0), Y(u), X(x1), Y(u), X(x1), Y(t), X(x0), Y(u), X(x1), Y(t), X(x0), Y(t)); };  // (no uv: plain white)
   sales.forEach((s, i) => { const g = y0[i], ax = s.nz, az = -s.nx, at = (a, y, o) => [s.x + ax * a + s.nx * o, g + y, s.z + az * a + s.nz * o], W = BOARD.w / 2, { low, high, post: p } = BOARD, T = .03;  // (a: to the right of you as you read it)
-    quad(at(-W, low, T), at(W, low, T), at(W, high, T), at(-W, high, T), 1, true); quad(at(W, low, -T), at(-W, low, -T), at(-W, high, -T), at(W, high, -T), .92);
+    quad(at(-W, low, T), at(W, low, T), at(W, high, T), at(-W, high, T), 1, true);
+    { const [x, y] = cellAt(i), n = .5, h0 = low + .24, h1 = low + .74; quad(at(-n, h0, T + .012), at(n, h0, T + .012), at(n, h1, T + .012), at(-n, h1, T + .012), 1, [x + 1, y + 1, x + SHEET.cell[0] - 1, y + SHEET.cell[1] - 1]); } quad(at(W, low, -T), at(-W, low, -T), at(-W, high, -T), at(W, high, -T), .92);
     quad(at(-W, high, T), at(W, high, T), at(W, high, -T), at(-W, high, -T), .96); quad(at(-W, low, -T), at(W, low, -T), at(W, low, T), at(-W, low, T), .7);
     quad(at(W, low, T), at(W, low, -T), at(W, high, -T), at(W, high, T), .85); quad(at(-W, low, -T), at(-W, low, T), at(-W, high, T), at(-W, high, -T), .85);
     for (const c of [-W + .12, W - .12]) { const l = c - p / 2, r = c + p / 2, f = -T, b = -T - p, lo = -.4, hi = high + .08;  // (the posts stand behind the board, and into the ground so there's no gap on a slope)
@@ -60,9 +68,10 @@ const CSS = `
 export function installSales(T, m, file, { root, canvas, fly, free, toast, now = () => new Date() }) {
   const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const paint = () => { const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 256);  // (the board is the top three quarters; the rest is plain white, for its edges and posts)
-    g.fillStyle = "#e0317f"; g.fillRect(0, 0, 256, 84); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 52px Arial, Helvetica, sans-serif"; g.fillText("FOR SALE", 128, 45, 236);
-    g.fillStyle = "#33414e"; g.beginPath(); g.moveTo(76, 126); g.lineTo(128, 94); g.lineTo(180, 126); g.fill(); g.fillRect(88, 124, 80, 32); g.fillStyle = "#ffffff"; g.fillRect(120, 134, 16, 22); g.fillStyle = "#33414e"; g.font = "bold 21px Arial, Helvetica, sans-serif"; g.fillText("Tap for the listing", 128, 174, 236); return c; };
+  const paint = () => { const c = document.createElement("canvas"); c.width = SHEET.w; c.height = SHEET.h; const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#e0317f"; g.fillRect(0, 0, 256, 74); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 50px Arial, Helvetica, sans-serif"; g.fillText("FOR SALE", 128, 39, 236);
+    g.fillStyle = "#33414e"; g.font = "bold 19px Arial, Helvetica, sans-serif"; g.fillText("Tap for the listing", 128, 173, 236);
+    g.fillStyle = "#1f2a33"; list.forEach((s, i) => { const [x, y] = cellAt(i), t = number(s.address); let px = 50; do g.font = `bold ${px}px Arial, Helvetica, sans-serif`; while (g.measureText(t).width > SHEET.cell[0] - 6 && (px -= 2) > 16); g.fillText(t, x + SHEET.cell[0] / 2, y + SHEET.cell[1] / 2 + 2); }); return c; };
   // (a little light of their own, so the half of them that face away from the sun can still be read)
   m.addParts([{ ...boards(list, y0), map: paint(), roughness: .8, matrix: I4, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
 

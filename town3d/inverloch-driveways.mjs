@@ -27,6 +27,47 @@ export function layDriveways(plan, { road, ground }) {
   return [...tiles.values()];
 }
 
+// The driveways that stopped short of the street, carried on to it (Ash, 23 December 2026: "Connect driveways properly in Inverloch"), in `plan.join` from
+// tools/inverloch/join_drives.py: [colour, how high the driveway lies (cm), the points along its front, the points along the street]. Each is a sheet from
+// one to the other: on the ground, up over a footpath if there's one between, and up to the street. Laid before the kerbs, which drop where they see one.
+// `at` gives the height of one at a spot, for your feet.
+const ROW = .35, SLOPE = .28, LIFT = .022;      // metres: how often it's measured along the way, how steep it gets, and how far it lies over a path or the street's edge
+export function layJoins(plan, { road, ground }) {
+  const tiles = new Map(), quads = [], cells = new Map(), lin = c => c / 255, cell = (i, j) => i * 8192 + j;
+  for (const [colour, high, A, B] of plan.join || []) {
+    const n = A.length / 2, a = i => [A[i * 2] / 100, A[i * 2 + 1] / 100], b = i => [B[i * 2] / 100, B[i * 2 + 1] / 100], mid = a(n >> 1), k = Math.floor(mid[0] / TILE) + "_" + Math.floor(mid[1] / TILE);
+    let t = tiles.get(k); if (!t) tiles.set(k, t = { x: (Math.floor(mid[0] / TILE) + .5) * TILE, z: (Math.floor(mid[1] / TILE) + .5) * TILE, pos: [], nor: [], col: [], idx: [] });
+    let far = 0; for (let i = 0; i < n; i++) { const p = a(i), q = b(i); far = Math.max(far, Math.hypot(q[0] - p[0], q[1] - p[1])); } const K = Math.max(2, Math.ceil(far / ROW)), up = high / 100 + .013, G = [];  // (a centimetre and a bit over the driveway, as it starts a hand's width inside it)
+    for (let i = 0; i < n; i++) { const p = a(i), q = b(i), L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ds = L / K, g = [], r = [];
+      // (on to the street itself, if the model has its edge a little further off than the plan does)
+      for (let e = 0; e < .6 && road(q[0], q[1]) == null; e += .1) { q[0] += (q[0] - p[0]) / L * .1; q[1] += (q[1] - p[1]) / L * .1; } if (road(q[0], q[1]) == null) [q[0], q[1]] = b(i);
+      const at = []; for (let j = 0; j <= K; j++) { const x = p[0] + (q[0] - p[0]) * j / K, z = p[1] + (q[1] - p[1]) * j / K, y = ground(x, z), w = road(x, z); at.push([x, z]); g.push(y); r.push(w != null && w - y > .03 && w - y < .6 ? w - y : 0); }
+      const y = g.map((v, j) => { let h = v + up; for (const k of [j - 1, j, j + 1]) if (r[k]) h = Math.max(h, Math.min(v + .6, g[k] + r[k] + LIFT)); return h; }); let s0 = K; while (s0 > 1 && r[s0] && r[s0 - 1]) s0--;
+      if (r[K]) for (const j of [s0 - 1, s0 - 2]) if (j > 0) y[j] = Math.max(y[j], Math.min(g[j] + .6, g[s0] + r[s0] + LIFT));  // (level with the street for a hand and a half past its edge, over the kerb's flat back)
+      if (!r[K]) y[K] = g[K] + FOOT;  // (it ends on a painted driveway, not a street: down to the ground)
+       for (let j = K - 1; j > 0; j--) y[j] = Math.max(y[j], y[j + 1] - SLOPE * ds); for (let j = 1; j < K; j++) y[j] = Math.max(y[j], y[j - 1] - SLOPE * ds); y[0] = Math.max(g[0] + up, Math.min(y[0], g[0] + up + .03));
+      G.push(at.map((v, j) => [v[0], y[j], v[1], g[j]])); }
+    const c = colour.map(lin), put = (v, nx, ny, nz, m = 1) => { t.pos.push(v[0], v[1], v[2]); t.nor.push(nx, ny, nz); t.col.push(c[0] * m, c[1] * m, c[2] * m); return t.pos.length / 3 - 1; };
+    const P = G.map(l => l.map(v => put(v, 0, 1, 0))), over = (a, b, c) => (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
+    for (let i = 0; i + 1 < n; i++) for (let j = 0; j < K; j++) { const q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]], w = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]], f = over(q[0], q[1], q[2]); t.idx.push(w[0], f ? w[1] : w[2], f ? w[2] : w[1], w[0], f ? w[2] : w[3], f ? w[3] : w[2]);
+        const id = quads.push(q) - 1, x = q.map(v => v[0]), z = q.map(v => v[2]); for (let u = Math.floor(Math.min(...x) / 4); u <= Math.floor(Math.max(...x) / 4); u++) for (let v = Math.floor(Math.min(...z) / 4); v <= Math.floor(Math.max(...z) / 4); v++) { const C = cell(u, v); (cells.get(C) || cells.set(C, []).get(C)).push(id); } }
+    // its two sides, down into the ground, where it stands clear of it
+    for (const [i, o] of [[0, 1], [n - 1, n - 2]]) for (let j = 0; j < K; j++) { const p = G[i][j], q = G[i][j + 1]; if (p[1] - p[3] < up + .02 && q[1] - q[3] < up + .02) continue; const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1; let nx = (q[2] - p[2]) / l, nz = -(q[0] - p[0]) / l; if (nx * (G[o][j][0] - p[0]) + nz * (G[o][j][2] - p[2]) > 0) { nx = -nx; nz = -nz; }
+      const w = [p, q, [q[0], q[3] - .05, q[2]], [p[0], p[3] - .05, p[2]]].map(v => put(v, nx, 0, nz, .8)), f = (q[2] - p[2]) * nx - (q[0] - p[0]) * nz > 0; t.idx.push(w[0], f ? w[1] : w[2], f ? w[2] : w[1], w[0], f ? w[2] : w[3], f ? w[3] : w[2]); }
+  }
+  const at = (x, z) => { let best = null; for (const id of cells.get(cell(Math.floor(x / 4), Math.floor(z / 4))) || []) { const q = quads[id]; for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) { const A = q[a], B = q[b], C = q[c], d = (B[0] - A[0]) * (C[2] - A[2]) - (C[0] - A[0]) * (B[2] - A[2]); if (Math.abs(d) < 1e-9) continue;
+        const u = ((x - A[0]) * (C[2] - A[2]) - (C[0] - A[0]) * (z - A[2])) / d, v = ((B[0] - A[0]) * (z - A[2]) - (x - A[0]) * (B[2] - A[2])) / d; if (u < -.001 || v < -.001 || u + v > 1.001) continue; const y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * v; if (best == null || y > best) best = y; } } return best; };
+  return { tiles: [...tiles.values()], at };
+}
+// (before the kerbs are finished: they look at each piece as it goes in)
+export function installJoins(T, m, plan) {
+  const { tiles, at } = layJoins(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground: (x, z) => m.groundAt(x, z) }), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], meshes = [];
+  const parts = tiles.map(t => ({ positions: new Float32Array(t.pos), normals: new Float32Array(t.nor), colors: new Float32Array(t.col), indices: t.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); meshes.push({ x: t.x, z: t.z, d }); } }));
+  for (const p of parts) T.kerbs?.seen(p);
+  if (parts.length) m.addParts(parts); (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const y = at(x, z); return y != null && y > g ? y : g; } });
+  return { meshes, at, count: (plan.join || []).length, show(eye, up) { const far = FAR[T.pair?.quality] || FAR.medium; for (const q of meshes) q.d.visible = Math.hypot(Math.max(0, Math.abs(eye.x - q.x) - TILE / 2 - 12), Math.max(0, Math.abs(eye.z - q.z) - TILE / 2 - 12), up) < far; } };
+}
+
 export function installDriveways(T, m, plan) {
   const ground = (x, z) => m.groundAt(x, z), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; };
   const earth = () => { const s = m.insides?.()?.scene; let g = null; s?.traverse(o => { if (!g && o.isMesh && o.name === "terrain" && o.geometry?.attributes?.uv) g = o; }); return g; };
@@ -46,5 +87,5 @@ export function installDriveways(T, m, plan) {
     frame(eye) { if (++count % 12 === 6) this.show(eye); },
     // only the squares near enough to make out (and if the ground's material has been swapped, for new graphics, so has ours)
     show(eye) { const far = FAR[T.pair?.quality] || FAR.medium, above = eye.y - ground(eye.x, eye.z);
-      if (!soil.parent) soil = earth() || soil; for (const t of tiles) { if (t.own && t.own.material !== soil.material) t.own.material = soil.material; const on = Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - TILE / 2), Math.max(0, Math.abs(eye.z - t.z) - TILE / 2), above) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on; } } } };
+      T.joins?.show(eye, above); if (!soil.parent) soil = earth() || soil; for (const t of tiles) { if (t.own && t.own.material !== soil.material) t.own.material = soil.material; const on = Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - TILE / 2), Math.max(0, Math.abs(eye.z - t.z) - TILE / 2), above) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on; } } } };
 }
